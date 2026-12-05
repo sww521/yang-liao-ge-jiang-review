@@ -4,15 +4,13 @@
 // starSegmentHit / resolveCheckpoint / checkpointRespawnPoint）与 groundBelow 在浮岛上的行为，
 // 不是 Cocos 编辑器运行。用 FIRST_LEVEL_V2 真实数据（另加一个合成关核对浮岛检查点配对）。
 //
-// 待决事项（本文件暂不含这两处，见阶段 2 实施报告第 5 节；不得把下面两项说成已验证）：
-//   ⑤ cameraBounds：计划原文写法 screenPointToLogic(0, h/2, 0, screen, SCREEN_MAPPING)
-//      通不过 tsc（TS2345：SCREEN_MAPPING 是 {cameraY, cameraZ, lookY, fovDeg}，
-//      screenPointToLogic 第 5 个参数要求 CameraParams {y, z, lookY}，缺 y、z）。
-//      函数未实现，⑤ 的 3 项测试（623.7/3336.3、480/480、camX 无关）暂缓，等裁决后再补。
-//   ⑦ 第 2、3 项：计划原文断言 groundBelow(V2, 2840, 219, 0) === null 与
-//      groundBelow(V2, 2760, 220, 0) === null，与真实 V2 数据不符——实测分别为 120 与 220
-//      （(2840,219) 下方有浮岛 C 顶 120；2760 是浮岛 B 左缘本身，含在 [2760,2920] 内）。
-//      这两项暂缓，等裁决后再按裁决值补；⑦ 其余 3 项（#1/#4/#5）与计划一致，已入内。
+// 两处冲突均已按 ChatGPT 阶段 2 裁决（2026-12-05，第六提交 eeb1fcc0）落实：
+//   ⑤ cameraBounds：接受建议 A——不传第 5 个参数，用 screenPointToLogic 自身的默认
+//      相机参数（跟随镜头 SCREEN_MAPPING）；left/right 为 null 时显式抛错（见函数注释）。
+//      3 项测试已补：623.7/3336.3、480/480、不同 camX 下可见宽相等。
+//   ⑦ 第 2、3 项：接受建议 A——按真实 V2 数据修正期望值：(2840,219,0) === 120
+//      （排除浮岛 B 后仍能找到下方浮岛 C 的顶面）；(2759,220,0) === null
+//      （2759 才是浮岛 B 左缘外 1 单位）。groundBelow 原有逻辑未动，浮岛坐标未动。
 
 import { FIRST_LEVEL_V2 } from './dist/scripts/core/first-level.js';
 import {
@@ -20,6 +18,7 @@ import {
     standingFloater, floaterCarryDx, checkCheckpoint,
     starSegmentHit, resolveCheckpoint, checkpointRespawnPoint,
 } from './dist/scripts/core/level-ground.js';
+import { cameraBounds, screenPointToLogic } from './dist/scripts/core/screen-mapping.js';
 
 function close(a, b, tol) { return Math.abs(a - b) <= tol; }
 
@@ -91,6 +90,22 @@ const SYNTH = {
     check('④ 线段退化为点时退化为点距（点距 70 > 60 不命中）', starSegmentHit(STAR, 1600, 180, 1600, 180) === false, '应不命中');
 }
 
+// ---- ⑤ cameraBounds（ChatGPT 阶段 2 裁决：接受建议 A，不传第 5 个参数） ----
+{
+    const S1280 = { width: 1280, height: 720 };
+    const b3960 = cameraBounds(3960, S1280);
+    check('⑤ 1280×720 + 3960 → 623.7/3336.3（容差 0.1）', close(b3960.minX, 623.7, 0.1) && close(b3960.maxX, 3336.3, 0.1), JSON.stringify(b3960));
+    const b960 = cameraBounds(960, S1280);
+    check('⑤ 1280×720 + 960 → 480/480（居中）', b960.minX === 480 && b960.maxX === 480, JSON.stringify(b960));
+    // camX 无关：cameraBounds 内部 camX 取 0 是任意锚点；此处直接对 screenPointToLogic
+    // 核对 camX=0 与 camX=500 算出的可见宽相等。
+    const l0 = screenPointToLogic(0, 360, 0, S1280);
+    const r0 = screenPointToLogic(1280, 360, 0, S1280);
+    const l500 = screenPointToLogic(0, 360, 500, S1280);
+    const r500 = screenPointToLogic(1280, 360, 500, S1280);
+    check('⑤ 不同 camX 下可见宽度相等', l0 !== null && r0 !== null && l500 !== null && r500 !== null && close(r0.x - l0.x, r500.x - l500.x, 1e-6), `得 ${l0 && r0 ? r0.x - l0.x : 'null'} / ${l500 && r500 ? r500.x - l500.x : 'null'}`);
+}
+
 // ---- ⑥ resolveCheckpoint / checkpointRespawnPoint ----
 {
     const r0 = resolveCheckpoint(L, 0);
@@ -119,9 +134,13 @@ const SYNTH = {
     check('⑥ 浮岛 (x,y) 四组各不相同（配对无歧义）', pairs.size === 4, `得 ${pairs.size} 组`);
 }
 
-// ---- ⑦ groundBelow 在浮岛上的行为（§6.3；第 2、3 项暂缓，见文件头） ----
+// ---- ⑦ groundBelow 在浮岛上的行为（§6.3；第 2、3 项按 ChatGPT 阶段 2 裁决修正） ----
 {
     check('⑦ (2840,220,0) === 220（浮岛 B 顶）', groundBelow(L, 2840, 220, 0) === 220, `得 ${groundBelow(L, 2840, 220, 0)}`);
+    // 裁决修正：计划原文写 (2840,219,0) === null 是错的——B 被排除后下方浮岛 C 顶 120 仍在，取最高顶面 ≤ y 应返回 120。
+    check('⑦ (2840,219,0) === 120（排除 B 后找到下方浮岛 C 的顶面）', groundBelow(L, 2840, 219, 0) === 120, `得 ${groundBelow(L, 2840, 219, 0)}`);
+    // 裁决修正：计划原文写 (2760,220,0) === null 是错的——2760 是 B 左缘本身（含在 [2760,2920] 内）；真正缘外是 2759。
+    check('⑦ (2759,220,0) === null（浮岛 B 左缘外 1 单位）', groundBelow(L, 2759, 220, 0) === null, `得 ${groundBelow(L, 2759, 220, 0)}`);
     check('⑦ (2840,220,0.75) === 220（B 移到 2920，左缘仍含旧中心）', groundBelow(L, 2840, 220, 0.75) === 220, `得 ${groundBelow(L, 2840, 220, 0.75)}`);
     check('⑦ (2920,220,0.75) === 220（新中心处有地面）', groundBelow(L, 2920, 220, 0.75) === 220, `得 ${groundBelow(L, 2920, 220, 0.75)}`);
 }
