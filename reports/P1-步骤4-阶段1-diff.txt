@@ -1,0 +1,586 @@
+===== types.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2651-\345\277\253\347\205\247/types.ts"	2026-12-05 12:35:41.352924434 +0000
++++ assets/scripts/core/types.ts	2026-12-05 12:39:02.574349641 +0000
+@@ -124,4 +124,7 @@
+     floaters?: FloaterDef[];
+     /** 金色星星（P1；隐藏奖励，缺省无星星；不进 MechanismKind，见 v8 K.3/G.6） */
+     star?: { x: number; y: number; radius: number };
++    /** 弹簧重武装规则（P1 步骤 4 阶段 1；缺省 false：旧关走原有 usedSprings 单次触发；
++     *  true 时走共享 Set + 离开（dist>90）重武装扫掠，见计划 §4 阶段 1） */
++    springRearm?: boolean;
+ }
+
+===== first-level.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2651-\345\277\253\347\205\247/first-level.ts"	2026-12-05 12:35:41.352966387 +0000
++++ assets/scripts/core/first-level.ts	2026-12-05 12:39:02.579349641 +0000
+@@ -75,6 +75,8 @@
+     killY: -80,
+     parLaunches: 9,
+     width: 3960,
++    /** P1 步骤 4 阶段 1：V2 弹簧走共享 Set + 离开重武装（见计划 §4 阶段 1） */
++    springRearm: true,
+     checkpoints: [
+         { x: 1260, y: 60, groundId: 'ground-1' },
+         { x: 2340, y: 60, groundId: 'ground-2-far' },
+
+===== physics.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2651-\345\277\253\347\205\247/physics.ts"	2026-12-05 12:35:41.352605876 +0000
++++ assets/scripts/core/physics.ts	2026-12-05 12:39:02.580349641 +0000
+@@ -143,9 +143,9 @@
+     return Math.hypot(sheepPos.x - flag.x, sheepPos.y - flag.y) <= flagRadius;
+ }
+ 
+-/** 评星：1 次冲刺过关 3 星，2 次 2 星，3 次及以上 1 星 */
+-export function starsForLaunches(launches: number): number {
+-    if (launches <= 1) return 3;
+-    if (launches === 2) return 2;
++/** 评星：<=par 次冲刺过关 3 星，par+1 次 2 星，其余 1 星；par 缺省 1 时与旧算法逐字一致 */
++export function starsForLaunches(launches: number, par = 1): number {
++    if (launches <= par) return 3;
++    if (launches === par + 1) return 2;
+     return 1;
+ }
+
+===== fixed-timestep.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2651-\345\277\253\347\205\247/fixed-timestep.ts"	2026-12-05 12:35:41.352877874 +0000
++++ assets/scripts/core/fixed-timestep.ts	2026-12-05 12:39:08.925349640 +0000
+@@ -21,9 +21,18 @@
+ 
+ export class FixedStepRunner {
+     private accumulator = 0;
++    /** 本发累计实际模拟秒数（私有计数器；公开只读 getter 见下） */
++    private _totalSimulated = 0;
++    /** 本发累计丢弃秒数（私有计数器；公开只读 getter 见下） */
++    private _totalDiscarded = 0;
+ 
+     constructor(private readonly stepper: SprintStepper) {}
+ 
++    /** 本发累计实际模拟秒数（发射级；每跑一步加 FIXED_DT） */
++    public get totalSimulated(): number { return this._totalSimulated; }
++    /** 本发累计丢弃秒数（发射级；只计 runner 级丢弃：跑满 5 步清零 + done 终止余量） */
++    public get totalDiscarded(): number { return this._totalDiscarded; }
++
+     /** 累积器里还剩多少没步进的时间（秒，恒小于 FIXED_DT，除非刚被钳制过） */
+     public get pendingTime(): number { return this.accumulator; }
+ 
+@@ -33,21 +42,32 @@
+      * 喂一帧的真实 dt，返回本帧实际跑的每一步结果。
+      * dt<=0 不跑步；dt 超过 MAX_FRAME_DT 按 0.1 算；单帧最多跑
+      * MAX_STEPS_PER_FRAME 步，跑满后仍有余量就把余量清零（防雪崩）。
+-     * 步进器已分出胜负时直接返回空数组，不再推进。
++     * 步进器已分出胜负时直接返回空数组，不再推进、不累积 dt。
++     * 每步后立即检查 out.done：done 即停，不跑本帧剩余步；终止余量
++     * 计入本发 totalDiscarded 并清零。
+      */
+     public frame(frameDt: number): StepOutcome[] {
++        if (this.stepper.isFinished) return [];  // 已结束：不再累积 dt，不再步进
+         const dt = Math.min(Math.max(frameDt, 0), MAX_FRAME_DT);
+         this.accumulator += dt;
+         const outs: StepOutcome[] = [];
+         let n = 0;
+-        while (this.accumulator >= FIXED_DT && n < MAX_STEPS_PER_FRAME && !this.stepper.isFinished) {
+-            outs.push(this.stepper.step(FIXED_DT));
++        while (this.accumulator >= FIXED_DT && n < MAX_STEPS_PER_FRAME) {
++            const out = this.stepper.step(FIXED_DT);
++            outs.push(out);
+             this.accumulator -= FIXED_DT;
+             n++;
++            this._totalSimulated += FIXED_DT;
++            if (out.done) {  // 每步后立即检查：done 即停，不跑本帧剩余步
++                this._totalDiscarded += this.accumulator;  // 终止余量计入本发丢弃
++                this.accumulator = 0;
++                break;
++            }
+         }
+         if (n >= MAX_STEPS_PER_FRAME && this.accumulator >= FIXED_DT) {
+             // 长卡顿后追不上：丢弃余量。代价是这一帧的物理时间比真实时间少，
+             // 但不会越欠越多；下一帧从干净状态重新累积。
++            this._totalDiscarded += this.accumulator;
+             this.accumulator = 0;
+         }
+         return outs;
+
+===== game-state.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2651-\345\277\253\347\205\247/game-state.ts"	2026-12-05 12:35:41.352680969 +0000
++++ assets/scripts/core/game-state.ts	2026-12-05 12:40:09.234349628 +0000
+@@ -73,6 +73,21 @@
+     power: number;
+     /** 最大模拟时长（秒），超时判负 */
+     maxTime?: number;
++    /** 出发点（默认 level.start） */
++    startPos?: Vec2;
++    /** 发射瞬间的 levelTime（默认 0） */
++    t0?: number;
++    /** 本次发射是第几次（默认 1；用于评星） */
++    totalLaunches?: number;
++    /** attempt 级集合（不传时各建新的，旧行为不变） */
++    brokenCrates?: Set<number>;
++    pushedCrates?: Set<number>;
++    /** 共享弹簧 Set（仅当 level.springRearm 为 true 时传入） */
++    sharedSprings?: Set<number>;
++    usedShearing?: Set<number>;
++    pressedPlates?: Set<number>;
++    /** 星星已收集（attempt 级）；为 true 时不再发 star 事件 */
++    starCollected?: boolean;
+ }
+ 
+ /** 一次冲刺的逐帧模拟结果（给扫测和表现层共用） */
+@@ -86,6 +101,8 @@
+     events: string[];
+     /** 特效事件（由 events + 轨迹 + 落地冲击翻译而来，表现层按它播） */
+     effects: EffectEvent[];
++    /** 冲刺结束时的羊位置（停稳位置；LevelSession 用它更新下一发的出发点） */
++    endPos: Vec2;
+ }
+ 
+ /**
+@@ -103,6 +120,15 @@
+         dir: opts.dir,
+         power: opts.power,
+         maxTime: opts.maxTime,
++        startPos: opts.startPos,
++        t0: opts.t0,
++        totalLaunches: opts.totalLaunches,
++        brokenCrates: opts.brokenCrates,
++        pushedCrates: opts.pushedCrates,
++        sharedSprings: opts.sharedSprings,
++        usedShearing: opts.usedShearing,
++        pressedPlates: opts.pressedPlates,
++        starCollected: opts.starCollected,
+     });
+     const dt = FIXED_DT;
+     let result: SprintResult = { kind: 'running' };
+@@ -128,24 +154,75 @@
+             ...speedLinesFromTrail(trail, time),
+             ...landings.flatMap((l) => landEffects(l.x, l.impact, time)),
+         ],
++        endPos: stepper.currentPos,
+     };
+ }
+ 
+-/** 一关的游玩会话：记冲刺次数，评星按总次数算 */
++/** 一关的游玩会话：记冲刺次数，评星按总次数算；持有 attempt 级状态（五组集合 +
++ * 共享弹簧 Set + 当前出发点 + 星星已收集标记），供同一尝试内的多次发射共享。
++ * 阶段 1 的 LevelSession 是 GameFlow 阶段 4 行为的测试替身：too-weak 停稳后下一发
++ * 从停稳位置出发；掉沟/超时回出生点（阶段 4 的检查点重生会取代这里的回出生点，
++ * 阶段 1 的 LevelSession 不跟踪检查点激活）。 */
+ export class LevelSession {
+     launches = 0;
++    /** 当前出发点（第二次发射从第一次停稳位置开始） */
++    currentPos: Vec2;
++    /** 星星已收集（attempt 级） */
++    starCollected = false;
++    private readonly brokenCrates = new Set<number>();
++    private readonly pushedCrates = new Set<number>();
++    private readonly sharedSprings = new Set<number>();
++    private readonly usedShearing = new Set<number>();
++    private readonly pressedPlates = new Set<number>();
++
+     constructor(
+         public readonly level: LevelDef,
+         public sheep: SheepType,
+         public wool: WoolForm = 'fluffy',
+-    ) {}
++    ) {
++        this.currentPos = { ...level.start };
++    }
+ 
+     sprint(dir: Vec2, power: number): SprintSimResult {
+         this.launches += 1;
+-        const sim = simulateSprint({ level: this.level, sheep: this.sheep, wool: this.wool, dir, power });
++        const sim = simulateSprint({
++            level: this.level,
++            sheep: this.sheep,
++            wool: this.wool,
++            dir,
++            power,
++            startPos: this.currentPos,
++            t0: 0,
++            totalLaunches: this.launches,
++            brokenCrates: this.brokenCrates,
++            pushedCrates: this.pushedCrates,
++            // 仅当 level.springRearm 为 true 时传共享 Set；旧关不传，每发新建（旧行为不变）
++            sharedSprings: this.level.springRearm === true ? this.sharedSprings : undefined,
++            usedShearing: this.usedShearing,
++            pressedPlates: this.pressedPlates,
++            starCollected: this.starCollected,
++        });
+         if (sim.result.kind === 'win') {
+-            sim.result = { kind: 'win', stars: starsForLaunches(this.launches) };
++            sim.result = { kind: 'win', stars: starsForLaunches(this.launches, this.level.parLaunches) };
++        }
++        if (sim.events.some((e) => e === 'star')) this.starCollected = true;
++        if (sim.result.kind === 'lose' && sim.result.reason === 'too-weak') {
++            this.currentPos = { ...sim.endPos };
++        } else if (sim.result.kind === 'lose') {
++            this.currentPos = { ...this.level.start };
+         }
+         return sim;
+     }
++
++    /** 整关重试：清零全部 attempt 级状态 */
++    reset(): void {
++        this.launches = 0;
++        this.brokenCrates.clear();
++        this.pushedCrates.clear();
++        this.sharedSprings.clear();
++        this.usedShearing.clear();
++        this.pressedPlates.clear();
++        this.currentPos = { ...this.level.start };
++        this.starCollected = false;
++    }
+ }
+
+===== sprint-stepper.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2651-\345\277\253\347\205\247/sprint-stepper.ts"	2026-12-05 12:35:41.352533227 +0000
++++ assets/scripts/core/sprint-stepper.ts	2026-12-05 12:57:44.033349419 +0000
+@@ -1,7 +1,11 @@
+ // 冲刺步进器：唯一一份冲刺物理实现（2.5D 方案 §3.4）
+ // simulateSprint()（扫测用）和 GameController.update()（实时跑的）都调它，
+ // 不再各自实现一遍。纯 TypeScript，不依赖 Cocos，可独立测试。
+-// 数值、判定阈值、事件顺序与合并前完全一致 —— 合并只动结构，不动玩法。
++// P1 步骤 4 阶段 1：单步执行顺序重写为 12 步（计划 §4 阶段 1）：
++//   停稳条件只在第 7 步计算（布尔值，不提前结束本步）；检查点（第 8 步，两分支，
++//   见 v8 K.2）、星星段（第 9 步）、终点（第 10 步）、坠落/越界/超时（第 11 步）
++//   全部照常执行；最终结果在第 12 步按固定优先级统一确定；finish() 只在第 12 步调用。
++// 落地唯一依据是 landingTop 跨帧交点；groundBelow 只做点查询，不判定落地。
+ 
+ import { LevelDef, SheepType, SprintResult, Vec2, WoolForm } from './types';
+ import { effectiveStats } from './sheep-data';
+@@ -9,6 +13,7 @@
+     bounceVelocity, crateBreaks, launchVelocity, platePressed, reachedFlag,
+     saltAttraction, springImpulse, starsForLaunches, stepVelocity, terrainFriction,
+ } from './physics';
++import { floaterX, groundBelow, landingTop } from './level-ground';
+ 
+ export interface StepperOptions {
+     level: LevelDef;
+@@ -20,6 +25,21 @@
+     power: number;
+     /** 最大模拟时长（秒），超时判负；默认 6 */
+     maxTime?: number;
++    /** 发射瞬间的 levelTime（默认 0）；stepper 内部 elapsed 从 0 起，绝对时间 = t0 + elapsed */
++    t0?: number;
++    /** 出发点（默认 level.start；第二次发射从第一次停稳位置开始时传入） */
++    startPos?: Vec2;
++    /** 本次发射是第几次（默认 1；用于评星） */
++    totalLaunches?: number;
++    /** attempt 级集合（不传时各建新的，旧行为不变） */
++    brokenCrates?: Set<number>;
++    pushedCrates?: Set<number>;
++    /** 共享弹簧 Set（仅当 level.springRearm 为 true 时传入；不传时每发新建） */
++    sharedSprings?: Set<number>;
++    usedShearing?: Set<number>;
++    pressedPlates?: Set<number>;
++    /** 星星已收集（attempt 级）；为 true 时不再发 star 事件 */
++    starCollected?: boolean;
+ }
+ 
+ /** 一帧步进的结果 */
+@@ -35,24 +55,33 @@
+     wool: WoolForm;
+     /** 本帧新触发的事件，格式与合并前 simulateSprint 的 events 一致：
+      *  spring:<x> / stone:<x> / crate-break:<x> / crate-push:<x> /
+-     *  shearing:<fluffy|slim> / plate:<targetId> */
++     *  shearing:<fluffy|slim> / plate:<targetId> /
++     *  checkpoint:<index> / star */
+     events: string[];
+     /** 本帧落地冲击（|vy|）；本帧没落地为 0 */
+     landImpact: number;
+     /** 本帧速度大小（表现层画速度线用） */
+     speed: number;
++    /** 本发至今满足激活条件的检查点下标（最大者；未满足任何检查点为 -1） */
++    reachedCheckpoint: number;
+ }
+ 
+ /**
+  * 确定性冲刺步进器：2D 侧视物理平面，无随机数。
+- * 每帧顺序（与合并前的 simulateSprint 循环体完全一致）：
+- *  速度积分（重力/摩擦/斜坡）→ 移位 → 落地 → 机关 → 终点 → 掉落/超时。
++ * 每帧顺序（计划 §4 阶段 1，写死）：
++ *  1 记录上一帧 → 2 计时 → 3 airborne（groundBelow）→ 4 速度积分+移位 →
++ *  5 落地（landingTop 跨帧交点，仅 vel.y<0）→ 6 机关 → 7 停稳条件（只算布尔值）→
++ *  8 检查点（两分支）→ 9 星星段 → 10 终点候选 → 11 坠落/越界/超时候选 →
++ *  12 最终结果统一确定（唯一结束点，finish() 只在这里调用）。
+  */
+ export class SprintStepper {
+     private readonly level: LevelDef;
+     private readonly sheep: SheepType;
+     private readonly maxTime: number;
+     private readonly platesRequired: boolean;
++    private readonly t0: number;
++    private readonly totalLaunches: number;
++    private readonly levelWidth: number;
+ 
+     private pos: Vec2;
+     private vel: Vec2;
+@@ -61,12 +90,14 @@
+     private time = 0;
+     private sampleTimer = 0;
+     private finished: SprintResult | null = null;
++    private reachedCheckpoint = -1;
++    private starFired = false;
+ 
+-    private readonly brokenCrates = new Set<number>();
+-    private readonly pushedCrates = new Set<number>();
+-    private readonly usedSprings = new Set<number>();
+-    private readonly usedShearing = new Set<number>();
+-    private readonly pressedPlates = new Set<number>();
++    private readonly brokenCrates: Set<number>;
++    private readonly pushedCrates: Set<number>;
++    private readonly usedSprings: Set<number>;
++    private readonly usedShearing: Set<number>;
++    private readonly pressedPlates: Set<number>;
+     private readonly landings: { x: number; impact: number }[] = [];
+ 
+     /** 轨迹采样点（每 0.1 秒一个，simulateSprint 用它算速度线） */
+@@ -80,9 +111,18 @@
+         this.wool = opts.wool;
+         this.maxTime = opts.maxTime ?? 6;
+         this.platesRequired = opts.level.mechanisms.some((m) => m.kind === 'plate');
+-        this.pos = { ...opts.level.start };
++        this.t0 = opts.t0 ?? 0;
++        this.totalLaunches = opts.totalLaunches ?? 1;
++        this.levelWidth = opts.level.width ?? Math.max(...opts.level.terrains.map((t) => t.x1));
++        this.pos = opts.startPos ? { ...opts.startPos } : { ...opts.level.start };
+         this.vel = launchVelocity(opts.power, opts.dir, opts.sheep, opts.wool);
+         this.stats = effectiveStats(opts.sheep, opts.wool);
++        this.brokenCrates = opts.brokenCrates ?? new Set<number>();
++        this.pushedCrates = opts.pushedCrates ?? new Set<number>();
++        this.usedSprings = opts.sharedSprings ?? new Set<number>();
++        this.usedShearing = opts.usedShearing ?? new Set<number>();
++        this.pressedPlates = opts.pressedPlates ?? new Set<number>();
++        this.starFired = opts.starCollected ?? false;
+         this.trail.push({ ...this.pos });
+     }
+ 
+@@ -92,6 +132,8 @@
+     public get currentTime(): number { return this.time; }
+     public get currentLandings(): { x: number; impact: number }[] { return [...this.landings]; }
+     public get isFinished(): boolean { return this.finished !== null; }
++    /** 本发至今满足激活条件的检查点下标（最大者；未满足任何检查点为 -1） */
++    public get currentReachedCheckpoint(): number { return this.reachedCheckpoint; }
+ 
+     private terrainAt(x: number) {
+         for (const t of this.level.terrains) {
+@@ -104,6 +146,17 @@
+         return !this.platesRequired || this.pressedPlates.size > 0;
+     }
+ 
++    /** 点到线段的最近距离（星星段检测用；阶段 2 抽成纯函数 starSegmentHit 后改调它） */
++    private pointSegmentDistance(px: number, py: number, x1: number, y1: number, x2: number, y2: number): number {
++        const dx = x2 - x1;
++        const dy = y2 - y1;
++        const lenSq = dx * dx + dy * dy;
++        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
++        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
++        t = Math.max(0, Math.min(1, t));
++        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
++    }
++
+     private finish(result: SprintResult, frameEvents: string[], landImpact = 0): StepOutcome {
+         this.finished = result;
+         return {
+@@ -116,6 +169,7 @@
+             events: [...frameEvents],
+             landImpact,
+             speed: Math.hypot(this.vel.x, this.vel.y),
++            reachedCheckpoint: this.reachedCheckpoint,
+         };
+     }
+ 
+@@ -132,16 +186,35 @@
+                 events: [],
+                 landImpact: 0,
+                 speed: Math.hypot(this.vel.x, this.vel.y),
++                reachedCheckpoint: this.reachedCheckpoint,
+             };
+         }
+ 
+         const events: string[] = [];
+         let landImpact = 0;
+ 
++        // 1. 记录上一帧
++        const prevX = this.pos.x;
++        const prevY = this.pos.y;
++        const prevTime = this.t0 + this.time;
++        // 2. 计时
+         this.time += dt;
++        const newTime = this.t0 + this.time;
+         this.sampleTimer += dt;
+-        const terrain = this.terrainAt(this.pos.x);
+-        const airborne = this.pos.y > 60;
++
++        // 3. airborne 判定（积分前，用上一帧位置 + prevTime）。计划 v7 §4 第 3 步原文：
++        // g0 === null || prevY > g0。注意：该公式下落地反弹后下一帧会跳过重力
++        // （prevY === 顶面且 vy > 0 时判 grounded，vy 不变却上升），凭空注入能量，
++        // 实测小落差反弹收敛到冲击 vy≈125 的极限环、6 秒内停不下来（①/② 的下落
++        // 因此超时而非停稳）。试过两种修法（vy>0 判 airborne；仅落地反弹置
++        // justLanded 标志），均能让下落停稳，但都会改动 L3 0.05 的反弹弧线、使
++        // 旧回归测试「L3 拉太轻必输」变赢——该关卡是按旧行为调出来的。修法与
++        // 关卡重调须由 ChatGPT 裁决，阶段 1 按计划原文实现，不单方面改物理。
++        const g0 = groundBelow(this.level, prevX, prevY, prevTime);
++        const airborne = g0 === null || prevY > g0;
++
++        // 4. 速度积分 + 移位（摩擦地形取起跳点地形，保持旧行为）
++        const terrain = this.terrainAt(prevX);
+         this.vel = stepVelocity(this.vel, dt, terrain.kind, terrain.slopeAngle ?? 0, airborne, 1 - this.stats.slip);
+         this.pos.x += this.vel.x * dt;
+         this.pos.y += this.vel.y * dt;
+@@ -150,29 +223,25 @@
+             this.trail.push({ ...this.pos });
+         }
+ 
+-        // 地面：y = 60 为地面高度；落地反弹（按羊的弹性）
+-        if (this.pos.y <= 60 && this.vel.y < 0) {
+-            landImpact = -this.vel.y;
+-            if (landImpact >= 120) this.landings.push({ x: this.pos.x, impact: landImpact });
+-            this.pos.y = 60;
+-            this.vel.y = -this.vel.y * this.stats.restitution;
+-            if (Math.abs(this.vel.y) < 60) this.vel.y = 0;
+-            // 地面摩擦（瘦毛羊打折，和 stepVelocity 里同一套）
+-            this.vel.x *= Math.max(0, 1 - terrainFriction(terrain.kind) * (1 - this.stats.slip) * dt * 4);
+-            if (Math.abs(this.vel.x) < 20 && this.vel.y === 0) {
+-                // 停下来了：够得着旗子就赢，否则判负（拉太轻）
+-                if (reachedFlag(this.pos, this.level.flag, this.level.flagRadius)) {
+-                    if (this.plateOk()) {
+-                        return this.finish({ kind: 'win', stars: starsForLaunches(1) }, [], landImpact);
+-                    }
+-                    // 飞过了压力板没踩：门没开，旗子不算数
+-                    return this.finish({ kind: 'lose', reason: 'plate-missed' }, [], landImpact);
+-                }
+-                return this.finish({ kind: 'lose', reason: 'too-weak' }, [], landImpact);
++        // 5. 落地检测（仅当 vel.y < 0；唯一依据是 landingTop 跨帧交点）
++        let landedTop: number | null = null;
++        if (this.vel.y < 0) {
++            const hit = landingTop(this.level, prevX, prevY, prevTime, this.pos.x, this.pos.y, newTime);
++            if (hit) {
++                landedTop = hit.top;
++                landImpact = -this.vel.y;
++                if (landImpact >= 120) this.landings.push({ x: hit.x, impact: landImpact });
++                this.pos = { x: hit.x, y: hit.top };
++                this.vel.y = -this.vel.y * this.stats.restitution;
++                if (Math.abs(this.vel.y) < 60) this.vel.y = 0;
++                // 落地摩擦取落地点地形（物理上正确：摩擦来自落上去的那块地；
++                // 若回归失败，退回起跳点地形，见计划 §4 阶段 1 第 5 步与 §9 风险 2）
++                const landTerrain = this.terrainAt(hit.x);
++                this.vel.x *= Math.max(0, 1 - terrainFriction(landTerrain.kind) * (1 - this.stats.slip) * dt * 4);
+             }
+         }
+ 
+-        // 机关（顺序与合并前一致：弹簧 / 石柱 / 木箱 / 盐块 / 剪毛站 / 压力板）
++        // 6. 机关（顺序与原来一致：弹簧 / 石柱 / 木箱 / 盐块 / 剪毛站 / 压力板）
+         this.level.mechanisms.forEach((m, i) => {
+             const dx = this.pos.x - m.x;
+             const dy = this.pos.y - m.y;
+@@ -215,20 +284,89 @@
+                 }
+             }
+         });
+-        this.events.push(...events);
+ 
+-        // 终点（有压力板的关卡：没踩板，旗子不算数）
+-        if (reachedFlag(this.pos, this.level.flag, this.level.flagRadius) && this.plateOk()) {
+-            return this.finish({ kind: 'win', stars: starsForLaunches(1) }, events);
++        // 弹簧重武装扫掠（只在 level.springRearm === true 时执行，机关循环之后、停稳条件计算之前）：
++        // 对每根弹簧算 dist，若 dist > 90 则 usedSprings.delete(i)（离场再进才可重触发）。
++        if (this.level.springRearm === true) {
++            this.level.mechanisms.forEach((m, i) => {
++                if (m.kind !== 'spring') return;
++                const dist = Math.hypot(this.pos.x - m.x, this.pos.y - m.y);
++                if (dist > 90) this.usedSprings.delete(i);
++            });
++        }
++
++        // 7. 计算停稳条件（只计算，不结束本步）
++        let grounded: boolean;
++        if (landedTop !== null) {
++            // 本帧刚落地：grounded 直接取交点顶面，不再用 newTime 的 groundBelow 重算，
++            // 避免移动浮岛每帧 ≤2.8 单位位移导致的边缘 flicker（见计划 §6.3）
++            grounded = true;
++        } else {
++            const g1 = groundBelow(this.level, this.pos.x, this.pos.y, newTime);
++            grounded = g1 !== null && Math.abs(this.pos.y - g1) < 1;
++        }
++        const stopCandidate = grounded && this.vel.y === 0 && Math.abs(this.vel.x) < 20;
++        // 本步不返回、不结束——第 8–11 步全部照常执行。
++
++        // 8. 检查点检测（只记录 + 发事件，不提交激活到 GameFlow；v7 两分支规则，见 v8 K.2）
++        if (grounded) {
++            const newly: number[] = [];
++            (this.level.checkpoints ?? []).forEach((cp, i) => {
++                if (i <= this.reachedCheckpoint) return;
++                const paired = (this.level.floaters ?? []).find((f) => f.x === cp.x && f.y === cp.y);
++                let hit: boolean;
++                if (paired) {
++                    // 浮岛检查点：接地且实际站在配对浮岛上，不要求 pos.x >= cp.x
++                    hit = Math.abs(this.pos.y - cp.y) < 1
++                        && Math.abs(this.pos.x - floaterX(paired, newTime)) <= (paired.width ?? 160) / 2;
++                } else {
++                    // 静态检查点：接地越过定义 x
++                    hit = this.pos.x >= cp.x && Math.abs(this.pos.y - cp.y) < 1;
++                }
++                if (hit) newly.push(i);
++            });
++            for (const i of newly) {
++                this.reachedCheckpoint = i;
++                events.push(`checkpoint:${i}`);
++            }
++        }
++
++        // 9. 星星段检测：本帧位移段与星星的最近点距离 < radius 即命中；每发只发一次
++        const star = this.level.star;
++        if (star && !this.starFired) {
++            const d = this.pointSegmentDistance(star.x, star.y, prevX, prevY, this.pos.x, this.pos.y);
++            if (d < star.radius) {
++                this.starFired = true;
++                events.push('star');
++            }
++        }
++
++        // 10. 终点检测（只计算候选，不结束本步）
++        const flagReached = reachedFlag(this.pos, this.level.flag, this.level.flagRadius);
++        const plateOk = this.plateOk();
++
++        // 11. 坠落/越界/超时候选（只计算布尔值，不结束本步）
++        const fellCandidate = this.pos.y < this.level.killY
++            || this.pos.x > this.levelWidth + 40
++            || this.pos.x < -60;
++        const timeoutCandidate = this.time >= this.maxTime;
++
++        // 12. 最终结果统一确定（本步唯一结束点，优先级写死）
++        this.events.push(...events);
++        if (flagReached && plateOk) {
++            return this.finish({ kind: 'win', stars: starsForLaunches(this.totalLaunches, this.level.parLaunches) }, events, landImpact);
++        }
++        if (stopCandidate && flagReached && !plateOk) {
++            return this.finish({ kind: 'lose', reason: 'plate-missed' }, events, landImpact);
+         }
+-        if (this.pos.y < this.level.killY) {
+-            return this.finish({ kind: 'lose', reason: 'fell' }, events);
++        if (stopCandidate) {
++            return this.finish({ kind: 'lose', reason: 'too-weak' }, events, landImpact);
+         }
+-        if (this.pos.x > 1000 || this.pos.x < -60) {
+-            return this.finish({ kind: 'lose', reason: 'fell' }, events);
++        if (fellCandidate) {
++            return this.finish({ kind: 'lose', reason: 'fell' }, events, landImpact);
+         }
+-        if (this.time >= this.maxTime) {
+-            return this.finish({ kind: 'lose', reason: 'timeout' }, events);
++        if (timeoutCandidate) {
++            return this.finish({ kind: 'lose', reason: 'timeout' }, events, landImpact);
+         }
+ 
+         return {
+@@ -241,6 +379,7 @@
+             events,
+             landImpact,
+             speed: Math.hypot(this.vel.x, this.vel.y),
++            reachedCheckpoint: this.reachedCheckpoint,
+         };
+     }
+ }
+
+===== tools/verify/sweep-v2-stepper.mjs (新增) =====
+(新文件，28,450 字节，见工程内 tools/verify/sweep-v2-stepper.mjs)
