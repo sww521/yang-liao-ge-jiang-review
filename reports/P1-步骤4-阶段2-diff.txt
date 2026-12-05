@@ -1,0 +1,290 @@
+P1 步骤 4 阶段 2 完整 Diff（2026-12-05）
+基线：阶段 2 前快照 hidden_files/P1-步骤4-阶段2-快照/（level-ground.ts、screen-mapping.ts）
+说明：只改 level-ground.ts（加 6 个纯函数 + 文件头注释 1 行 + import 1 行）；screen-mapping.ts 未动（cameraBounds 因计划原文调用通不过 tsc，暂缓，见阶段 2 报告第 5 节）；sweep-v2-flow-logic.mjs 为新增文件，附完整源码。
+
+===== assets/scripts/core/level-ground.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2652-\345\277\253\347\205\247/level-ground.ts"	2026-12-05 13:18:10.174775175 +0000
++++ assets/scripts/core/level-ground.ts	2026-12-05 13:21:30.905349136 +0000
+@@ -6,7 +6,7 @@
+ //     —— x 处、顶面 ≤ y 的所有地面（含移动浮岛瞬时位置）中取最高顶面；无候选返回 null（沟壑）。
+ //   floaterX(f, levelTime): number
+ //     —— 浮岛中心 x 的纯函数：f.x + f.amp·sin(2π·levelTime / f.period)。
+-//     唯一时间源是 GameFlow.levelTime（自 loadLevel 起累计）；浮岛只水平移动。
++//     唯一时间源是 GameFlow.levelTime：有效模拟时间（只按实际模拟步推进，见计划 §5）；浮岛只水平移动。
+ // v1.2 新增：
+ //   landingTop(level, prevX, prevY, prevTime, newX, newY, newTime): { top, x } | null
+ //     —— 跨帧落地检测（线段相交法）：上一帧 (prevX, prevY, prevTime) 到当前帧
+@@ -18,7 +18,7 @@
+ //   1. 平台无下沿碰撞：羊从高台/浮岛下方升起时会穿过板体（groundBelow 只认"下方最高的顶面"）。
+ //   2. 浮岛只水平移动，不做上下浮动与旋转。
+ 
+-import { FloaterDef, LevelDef } from './types';
++import { CheckpointDef, FloaterDef, LevelDef, Vec2 } from './types';
+ 
+ /** 浮岛中心 x 的纯函数（v8 L 节）：f.x + f.amp·sin(2π·levelTime / f.period) */
+ export function floaterX(f: FloaterDef, levelTime: number): number {
+@@ -110,3 +110,129 @@
+     }
+     return best;
+ }
++
++// ---- P1 步骤 4 阶段 2：纯逻辑辅助函数（v7 §4 阶段 2；不改已有三个函数） ----
++
++/** CheckpointRecord（运行时激活记录；全部字段由定义算出，不含羊的位置） */
++export interface CheckpointRecord {
++    /** checkpoints 数组下标 */
++    index: number;
++    /** 关卡数据里的检查点定义 */
++    def: CheckpointDef;
++    kind: 'static' | 'floater';
++    /** kind==='floater' 时，floaters 数组下标 */
++    floaterIndex?: number;
++    /** kind==='floater' 时，def.x − floater.x（由定义算出，D 为 0） */
++    offsetX?: number;
++}
++
++/**
++ * 识别当前承载浮岛（阶段 2，§6.1）。
++ * g = groundBelow(level, x, y, time)；g===null 或 |y−g|>=1 → null（没站在任何地面上）。
++ * 否则在 level.floaters 里找 f.y===g 且 x ∈ [floaterX(f,time)−f.width/2, floaterX(f,time)+f.width/2] 的浮岛。
++ * 浮岛优先于静态地面。时间参数必须是有效模拟时间（见计划 §5）。
++ */
++export function standingFloater(level: LevelDef, x: number, y: number, time: number): FloaterDef | null {
++    const g = groundBelow(level, x, y, time);
++    if (g === null || Math.abs(y - g) >= 1) return null;
++    for (const f of level.floaters ?? []) {
++        if (f.y === g) {
++            const cx = floaterX(f, time);
++            const half = f.width / 2;
++            if (x >= cx - half && x <= cx + half) return f;
++        }
++    }
++    return null;
++}
++
++/**
++ * 承载位移（阶段 2，§6.1）。用上一帧的状态识别 standingFloater；无 → 0；
++ * 返回 floaterX(f, newTime) − floaterX(f, prevTime)。只返回位移量，不碰速度；地面高度不变。
++ */
++export function floaterCarryDx(level: LevelDef, x: number, y: number, prevTime: number, newTime: number): number {
++    const f = standingFloater(level, x, y, prevTime);
++    if (f === null) return 0;
++    return floaterX(f, newTime) - floaterX(f, prevTime);
++}
++
++/**
++ * 接地时已满足激活条件的检查点下标（最大者），未满足返回 -1（阶段 2，§6.2；v7 两分支，与 stepper 第 8 步同一规则）。
++ * 先算 grounded（groundBelow == y，容差 1）；未接地返回 -1。
++ * 静态检查点：x >= cp.x 且 |y−cp.y| < 1；浮岛检查点：|y−cp.y| < 1 且 |x − floaterX(paired,time)| <= (paired.width ?? 160)/2，不要求 x >= cp.x。
++ * 只做判定，不提交激活；不决定检查点的身份与所属浮岛（那是 resolveCheckpoint 的事）。
++ */
++export function checkCheckpoint(level: LevelDef, x: number, y: number, time: number): number {
++    const g = groundBelow(level, x, y, time);
++    if (g === null || Math.abs(y - g) >= 1) return -1;
++    let best = -1;
++    const cps = level.checkpoints ?? [];
++    for (let i = 0; i < cps.length; i++) {
++        const cp = cps[i];
++        const paired = (level.floaters ?? []).find((f) => f.x === cp.x && f.y === cp.y);
++        if (paired !== undefined) {
++            if (Math.abs(y - cp.y) < 1 && Math.abs(x - floaterX(paired, time)) <= (paired.width ?? 160) / 2) {
++                best = i;
++            }
++        } else {
++            if (x >= cp.x && Math.abs(y - cp.y) < 1) {
++                best = i;
++            }
++        }
++    }
++    return best;
++}
++
++/**
++ * 星星线段最近点收集判定（阶段 2，§7.1）。点（星星中心）到线段（上一帧位置 → 当前位置）的最近点距离 < star.radius 即命中。
++ * 线段退化为点时退化为点距。不用单帧点距，避免高速飞越漏收集。
++ */
++export function starSegmentHit(star: { x: number; y: number; radius: number }, prevX: number, prevY: number, newX: number, newY: number): boolean {
++    const dx = newX - prevX;
++    const dy = newY - prevY;
++    const lenSq = dx * dx + dy * dy;
++    let cx: number;
++    let cy: number;
++    if (lenSq === 0) {
++        cx = prevX;
++        cy = prevY;
++    } else {
++        let t = ((star.x - prevX) * dx + (star.y - prevY) * dy) / lenSq;
++        t = Math.max(0, Math.min(1, t));
++        cx = prevX + t * dx;
++        cy = prevY + t * dy;
++    }
++    return Math.hypot(star.x - cx, star.y - cy) < star.radius;
++}
++
++/**
++ * 按检查点定义解析身份与所属浮岛（阶段 2，§6.2）。只读定义，不读羊的位置；groundId 不参与查找。
++ * def = (level.checkpoints ?? [])[index]，无定义返回 null；
++ * floaterIndex = (level.floaters ?? []).findIndex(f => f.x === def.x && f.y === def.y)；
++ * >= 0 → { index, def, kind: 'floater', floaterIndex, offsetX: def.x − f.x }，否则 → { index, def, kind: 'static' }。
++ */
++export function resolveCheckpoint(level: LevelDef, index: number): CheckpointRecord | null {
++    const def = (level.checkpoints ?? [])[index];
++    if (!def) return null;
++    const floaters = level.floaters ?? [];
++    const floaterIndex = floaters.findIndex((f) => f.x === def.x && f.y === def.y);
++    if (floaterIndex >= 0) {
++        return { index, def, kind: 'floater', floaterIndex, offsetX: def.x - floaters[floaterIndex].x };
++    }
++    return { index, def, kind: 'static' };
++}
++
++/**
++ * 按记录与当前时间算重生坐标（阶段 2，§6.2）。static → { def.x, def.y }；
++ * floater → { floaterX(f, time) + (record.offsetX ?? 0), f.y }，f = level.floaters[record.floaterIndex]，time 取当前有效模拟时间。
++ * 注：计划原文 `f = level.floaters[record.floaterIndex]` 在 strict 下须处理可选字段；
++ *   此处先判 kind/floaterIndex/f 存在，非法记录回退到定义坐标（resolveCheckpoint 产出的记录恒合法，不走回退）。
++ */
++export function checkpointRespawnPoint(level: LevelDef, record: CheckpointRecord, time: number): Vec2 {
++    if (record.kind === 'floater' && record.floaterIndex !== undefined) {
++        const f = (level.floaters ?? [])[record.floaterIndex];
++        if (f) {
++            return { x: floaterX(f, time) + (record.offsetX ?? 0), y: f.y };
++        }
++    }
++    return { x: record.def.x, y: record.def.y };
++}
+
+===== assets/scripts/core/screen-mapping.ts（未改动） =====
+（无差异）
+
+===== tools/verify/sweep-v2-flow-logic.mjs（新增，完整源码） =====
+// P1 步骤 4 阶段 2 纯逻辑辅助函数扫测（v7 §4 阶段 2）。
+// 跑法：先 tsc -p tsconfig.json（输出到 tools/verify/dist），再 node tools/verify/sweep-v2-flow-logic.mjs
+// 扫的是 level-ground.ts 的纯函数（standingFloater / floaterCarryDx / checkCheckpoint /
+// starSegmentHit / resolveCheckpoint / checkpointRespawnPoint）与 groundBelow 在浮岛上的行为，
+// 不是 Cocos 编辑器运行。用 FIRST_LEVEL_V2 真实数据（另加一个合成关核对浮岛检查点配对）。
+//
+// 待决事项（本文件暂不含这两处，见阶段 2 实施报告第 5 节；不得把下面两项说成已验证）：
+//   ⑤ cameraBounds：计划原文写法 screenPointToLogic(0, h/2, 0, screen, SCREEN_MAPPING)
+//      通不过 tsc（TS2345：SCREEN_MAPPING 是 {cameraY, cameraZ, lookY, fovDeg}，
+//      screenPointToLogic 第 5 个参数要求 CameraParams {y, z, lookY}，缺 y、z）。
+//      函数未实现，⑤ 的 3 项测试（623.7/3336.3、480/480、camX 无关）暂缓，等裁决后再补。
+//   ⑦ 第 2、3 项：计划原文断言 groundBelow(V2, 2840, 219, 0) === null 与
+//      groundBelow(V2, 2760, 220, 0) === null，与真实 V2 数据不符——实测分别为 120 与 220
+//      （(2840,219) 下方有浮岛 C 顶 120；2760 是浮岛 B 左缘本身，含在 [2760,2920] 内）。
+//      这两项暂缓，等裁决后再按裁决值补；⑦ 其余 3 项（#1/#4/#5）与计划一致，已入内。
+
+import { FIRST_LEVEL_V2 } from './dist/scripts/core/first-level.js';
+import {
+    groundBelow, floaterX,
+    standingFloater, floaterCarryDx, checkCheckpoint,
+    starSegmentHit, resolveCheckpoint, checkpointRespawnPoint,
+} from './dist/scripts/core/level-ground.js';
+
+function close(a, b, tol) { return Math.abs(a - b) <= tol; }
+
+let pass = 0;
+let fail = 0;
+function check(name, cond, extra = '') {
+    if (cond) { pass++; console.log(`  PASS ${name}`); }
+    else { fail++; console.log(`  FAIL ${name} ${extra}`); }
+}
+
+const L = FIRST_LEVEL_V2;
+const FLOATER_B = L.floaters[1]; // (2840,220) 宽 160、振幅 80、周期 3
+const STAR = L.star; // (1670,180) r60
+
+// 合成关（③ 浮岛检查点配对核对）：地形 [0,2000]@160、检查点 (1000,160) 配对浮岛 (1000,160) 宽 140
+const SYNTH = {
+    id: 998, name: '合成关', world: 'test', teaching: '',
+    start: { x: 0, y: 160 }, flag: { x: 1900, y: 160 }, flagRadius: 55,
+    terrains: [{ kind: 'grass', x0: 0, x1: 2000, top: 160 }],
+    mechanisms: [], killY: -80, parLaunches: 9, width: 2000,
+    checkpoints: [{ x: 1000, y: 160, groundId: 'synth' }],
+    floaters: [{ x: 1000, y: 160, width: 140, amp: 0, period: 3 }],
+};
+
+// ---- ① standingFloater ----
+{
+    const b = standingFloater(L, 2840, 220, 0);
+    check('① 站在浮岛 B 上返回 B', b !== null && b.x === 2840 && b.y === 220 && b === L.floaters[1], JSON.stringify(b));
+    check('① 站在静态地面返回 null', standingFloater(L, 120, 60, 0) === null, String(standingFloater(L, 120, 60, 0)));
+    check('① 站在高台（顶 220）返回 null（不是浮岛）', standingFloater(L, 1860, 220, 0) === null, String(standingFloater(L, 1860, 220, 0)));
+    check('① 悬空返回 null', standingFloater(L, 120, 300, 0) === null, String(standingFloater(L, 120, 300, 0)));
+    check('① x 在浮岛范围外返回 null', standingFloater(L, 2700, 220, 0) === null, String(standingFloater(L, 2700, 220, 0)));
+}
+
+// ---- ② floaterCarryDx ----
+{
+    const dx = floaterCarryDx(L, 2840, 220, 0, 1 / 60);
+    check('② 站在 B 上 t=0→1/60 得中心差（约 +2.79）', close(dx, 80 * Math.sin((2 * Math.PI) / 180), 0.01), `得 ${dx}`);
+    check('② 站在静止浮岛得 0', floaterCarryDx(L, 3050, 160, 0, 1 / 60) === 0, `得 ${floaterCarryDx(L, 3050, 160, 0, 1 / 60)}`);
+    check('② 站在静态地面得 0', floaterCarryDx(L, 120, 60, 0, 1 / 60) === 0, `得 ${floaterCarryDx(L, 120, 60, 0, 1 / 60)}`);
+    check('② 悬空得 0', floaterCarryDx(L, 120, 300, 0, 1 / 60) === 0, `得 ${floaterCarryDx(L, 120, 300, 0, 1 / 60)}`);
+    const newX = 2840 + dx;
+    const newCx = floaterX(FLOATER_B, 1 / 60);
+    check('② 相对位置保持（新 x 与新中心偏移量与旧偏移量相等）', close(newX - newCx, 2840 - 2840, 1e-9), `新偏移 ${newX - newCx}`);
+}
+
+// ---- ③ checkCheckpoint ----
+{
+    check('③ 停在 A 附近返回 0', checkCheckpoint(L, 1260, 60, 0) === 0, `得 ${checkCheckpoint(L, 1260, 60, 0)}`);
+    check('③ 越过 B 返回 1', checkCheckpoint(L, 2340, 60, 0) === 1, `得 ${checkCheckpoint(L, 2340, 60, 0)}`);
+    check('③ 站在浮岛 D 上返回 2', checkCheckpoint(L, 3050, 160, 0) === 2, `得 ${checkCheckpoint(L, 3050, 160, 0)}`);
+    check('③ 空中飞过返回 -1（未接地）', checkCheckpoint(L, 2000, 200, 0) === -1, `得 ${checkCheckpoint(L, 2000, 200, 0)}`);
+    check('③ 同 x 不同高度返回 -1', checkCheckpoint(L, 1260, 100, 0) === -1, `得 ${checkCheckpoint(L, 1260, 100, 0)}`);
+    // v7 两分支（与阶段 1 第 ⑫ 项同位置核对）
+    check('③ D 左半部分（x=3000 < 3050）仍返回 2', checkCheckpoint(L, 3000, 160, 0) === 2, `得 ${checkCheckpoint(L, 3000, 160, 0)}`);
+    check('③ D 右半部分（x=3100）返回 2', checkCheckpoint(L, 3100, 160, 0) === 2, `得 ${checkCheckpoint(L, 3100, 160, 0)}`);
+    check('③ 合成关：同高度但不在配对浮岛上返回 -1', checkCheckpoint(SYNTH, 1200, 160, 0) === -1, `得 ${checkCheckpoint(SYNTH, 1200, 160, 0)}`);
+    check('③ D 正上方空中经过返回 -1', checkCheckpoint(L, 3050, 200, 0) === -1, `得 ${checkCheckpoint(L, 3050, 200, 0)}`);
+}
+
+// ---- ④ starSegmentHit ----
+{
+    check('④ 慢速经过命中', starSegmentHit(STAR, 1650, 180, 1670, 180) === true, '应命中');
+    check('④ 高速一帧飞越星星仍命中', starSegmentHit(STAR, 1600, 180, 1740, 180) === true, '应命中');
+    const d0 = Math.hypot(STAR.x - 1600, STAR.y - 180);
+    const d1 = Math.hypot(STAR.x - 1740, STAR.y - 180);
+    check('④ 飞越构造有效：两端点距都 > 60', d0 > 60 && d1 > 60, `端点距 ${d0} / ${d1}`);
+    check('④ 擦边不命中（段距 70 > 60）', starSegmentHit(STAR, 1600, 250, 1740, 250) === false, '应不命中');
+    check('④ 线段退化为点时退化为点距（点距 70 > 60 不命中）', starSegmentHit(STAR, 1600, 180, 1600, 180) === false, '应不命中');
+}
+
+// ---- ⑥ resolveCheckpoint / checkpointRespawnPoint ----
+{
+    const r0 = resolveCheckpoint(L, 0);
+    const r1 = resolveCheckpoint(L, 1);
+    const r2 = resolveCheckpoint(L, 2);
+    check('⑥ 下标 0（A）→ static', r0 !== null && r0.kind === 'static' && r0.index === 0, JSON.stringify(r0));
+    check('⑥ 下标 1（B）→ static', r1 !== null && r1.kind === 'static' && r1.index === 1, JSON.stringify(r1));
+    check('⑥ 下标 2（C）→ floater', r2 !== null && r2.kind === 'floater', JSON.stringify(r2));
+    check('⑥ 下标 2（C）→ floater 下标 3（浮岛 D）', r2 !== null && r2.floaterIndex === 3, JSON.stringify(r2));
+    check('⑥ 下标 2（C）→ offsetX 0', r2 !== null && r2.offsetX === 0, JSON.stringify(r2));
+    check('⑥ 下标越界（3）返回 null', resolveCheckpoint(L, 3) === null, String(resolveCheckpoint(L, 3)));
+    check('⑥ 下标越界（-1）返回 null', resolveCheckpoint(L, -1) === null, String(resolveCheckpoint(L, -1)));
+    const pC0 = checkpointRespawnPoint(L, r2, 0);
+    const pC075 = checkpointRespawnPoint(L, r2, 0.75);
+    check('⑥ C 的重生点在 D 上恒为 (3050,160)（t=0）', pC0.x === 3050 && pC0.y === 160, JSON.stringify(pC0));
+    check('⑥ C 的重生点在 D 上恒为 (3050,160)（t=0.75）', pC075.x === 3050 && pC075.y === 160, JSON.stringify(pC075));
+    // 移动浮岛上的检查点重生（合成记录，浮岛 B）：重生 x = floaterX(B, t) + offsetX
+    const recB = { index: 99, def: { x: 2840, y: 220, groundId: 'synth-B' }, kind: 'floater', floaterIndex: 1, offsetX: 0 };
+    const pB0 = checkpointRespawnPoint(L, recB, 0);
+    const pB075 = checkpointRespawnPoint(L, recB, 0.75);
+    check('⑥ 浮岛 B 重生 x 在 t=0 为 floaterX(B,0)=2840', close(pB0.x, floaterX(FLOATER_B, 0), 1e-9) && pB0.y === 220, JSON.stringify(pB0));
+    check('⑥ 浮岛 B 重生 x 在 t=0.75 为 floaterX(B,0.75)=2920', close(pB075.x, floaterX(FLOATER_B, 0.75), 1e-9) && pB075.y === 220, JSON.stringify(pB075));
+    const pA = checkpointRespawnPoint(L, r0, 5);
+    check('⑥ 静态检查点 A 重生点恒为定义坐标 (1260,60)', pA.x === 1260 && pA.y === 60, JSON.stringify(pA));
+    const pairs = new Set(L.floaters.map((f) => `${f.x},${f.y}`));
+    check('⑥ 浮岛 (x,y) 四组各不相同（配对无歧义）', pairs.size === 4, `得 ${pairs.size} 组`);
+}
+
+// ---- ⑦ groundBelow 在浮岛上的行为（§6.3；第 2、3 项暂缓，见文件头） ----
+{
+    check('⑦ (2840,220,0) === 220（浮岛 B 顶）', groundBelow(L, 2840, 220, 0) === 220, `得 ${groundBelow(L, 2840, 220, 0)}`);
+    check('⑦ (2840,220,0.75) === 220（B 移到 2920，左缘仍含旧中心）', groundBelow(L, 2840, 220, 0.75) === 220, `得 ${groundBelow(L, 2840, 220, 0.75)}`);
+    check('⑦ (2920,220,0.75) === 220（新中心处有地面）', groundBelow(L, 2920, 220, 0.75) === 220, `得 ${groundBelow(L, 2920, 220, 0.75)}`);
+}
+
+console.log(`\n纯逻辑辅助函数扫测：${pass} 通过，${fail} 失败`);
+process.exit(fail === 0 ? 0 : 1);
