@@ -1,0 +1,376 @@
+P1 步骤 4 阶段 3 完整 Diff（对阶段 3 前快照，2026-12-05）
+说明：只改 8 个文件（LevelView.ts、types.ts、first-level.ts、CameraRig.ts、SheepView.ts、HudView.ts、effects.ts、EffectsView.ts）；sweep-v2-levelview.mjs 为新增文件，附完整源码。
+
+===== assets/scripts/components/LevelView.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/LevelView.ts"	2026-12-05 13:34:39.468217549 +0000
++++ assets/scripts/components/LevelView.ts	2026-12-05 13:35:44.080348967 +0000
+@@ -5,8 +5,9 @@
+ // 正式模型到了就把这里的几何体调用换成模型预制件。
+ // 机关是关卡预置的（她的设计），玩家不摆放 —— 先摆已去掉，见 README。
+ 
+-import { _decorator, Component, Node } from 'cc';
++import { _decorator, Component, Node, Vec3 } from 'cc';
+ import { LevelDef, MechanismDef, TerrainKind } from '../core/types';
++import { floaterX } from '../core/level-ground';
+ import { PRIMITIVE_COLORS, boxNode, cylinderNode, sphereNode } from './primitive-factory';
+ 
+ const { ccclass } = _decorator;
+@@ -25,27 +26,41 @@
+ @ccclass('LevelView')
+ export class LevelView extends Component {
+     private built: Node[] = [];
++    /** build() 存下的关卡数据（供 syncFloaters 用） */
++    private level: LevelDef | null = null;
++    /** build() 存下的浮岛节点引用（与 level.floaters 下标一一对应） */
++    private floaterNodes: Node[] = [];
++    /** 星星节点引用（无 star 数据的关卡为 null；hideStar 用） */
++    private starNode: Node | null = null;
+ 
+     /** 按关卡数据生成节点；重复调用先清掉上一关 */
+     public build(level: LevelDef): void {
+         for (const n of this.built) n.destroy();
+         this.built = [];
++        this.level = level;
++        this.floaterNodes = [];
++        this.starNode = null;
+ 
+-        // 地形段：每段一块浮岛（顶面 y=60，厚 120，进深 240）；段与段之间的缺口留空，羊会掉下去
++        // 地形段：每段一块盒子（顶面 top，缺省 60）；段与段之间的缺口留空，羊会掉下去
+         for (const t of level.terrains) {
++            const top = t.top ?? 60;
+             const width = t.x1 - t.x0;
++            // 高台薄板例外：thin 时高 40、中心 top−20；普通段高 120、中心 top−60
++            const height = t.thin ? 40 : ISLAND_THICKNESS;
++            const centerY = t.thin ? top - 20 : top - ISLAND_THICKNESS / 2;
+             const island = boxNode(
+                 `terrain-${t.kind}`,
+-                width, ISLAND_THICKNESS, ISLAND_DEPTH,
++                width, height, ISLAND_DEPTH,
+                 TERRAIN_COLOR[t.kind],
+-                (t.x0 + t.x1) / 2, 60 - ISLAND_THICKNESS / 2, 0,
++                (t.x0 + t.x1) / 2, centerY, 0,
+             );
+             island.parent = this.node;
+             this.built.push(island);
+         }
+ 
+-        // 小土坡：终点旗高于地面时（第一关旗子在 y=200），坡是岛的一部分
+-        if (level.flag.y > 60) {
++        // 小土坡：终点旗高于地面时（第一关旗子在 y=200），坡是岛的一部分；
++        // 已有顶面等于旗子高度的地形段时不重复建（V2 旗丘本身就是地形段）。
++        if (level.flag.y > 60 && !level.terrains.some((t) => (t.top ?? 60) === level.flag.y)) {
+             const maxX = Math.max(...level.terrains.map((t) => t.x1));
+             const hillX0 = level.flag.x - 70;
+             const hill = boxNode(
+@@ -66,6 +81,32 @@
+             }
+         }
+ 
++        // 浮岛：每座一个盒子（宽 f.width、高 120、进深 240），中心 (floaterX(f, 0), f.y−60)；
++        // 颜色用已有的 grassDark 以区别于静态草地。build 时 t=0（初始位置），
++        // 之后由 syncFloaters(time) 按时间同步 x。
++        const floaters = level.floaters ?? [];
++        for (let i = 0; i < floaters.length; i++) {
++            const f = floaters[i];
++            const floater = boxNode(
++                `floater-${i}`,
++                f.width, ISLAND_THICKNESS, ISLAND_DEPTH,
++                PRIMITIVE_COLORS.grassDark,
++                floaterX(f, 0), f.y - ISLAND_THICKNESS / 2, 0,
++            );
++            floater.parent = this.node;
++            this.built.push(floater);
++            this.floaterNodes.push(floater);
++        }
++
++        // 星星：金色球（颜色复用已有的 plate 金黄；primitive-factory.ts 不在本阶段改动文件内，
++        // 不新增颜色常量），在 (star.x, star.y)，半径取 star.radius；无 star 数据的旧关不建。
++        if (level.star) {
++            const star = sphereNode('star-gold', level.star.radius, PRIMITIVE_COLORS.plate, level.star.x, level.star.y, 0);
++            star.parent = this.node;
++            this.built.push(star);
++            this.starNode = star;
++        }
++
+         // 终点旗子：旗杆 + 旗面（杆底埋进坡面/地面 10）
+         const pole = cylinderNode('flag-pole', 4, 4, 120, PRIMITIVE_COLORS.wood, level.flag.x, level.flag.y + 60, 0);
+         pole.parent = this.node;
+@@ -75,6 +116,26 @@
+         this.built.push(cloth);
+     }
+ 
++    /** 收集星星后隐藏星星节点；build() 重建即恢复（星星节点重建时 active 默认 true） */
++    public hideStar(): void {
++        if (this.starNode) this.starNode.active = false;
++    }
++
++    /** 按时间同步浮岛节点的 x（y 不动）；无关卡数据或无浮岛时直接返回。
++     * 入参就是调用方传进来的时间值。调用方是 GameFlow.update（阶段 4），
++     * 每帧末尾显式调；本阶段只加方法、不接线。LevelView 不加 update()、不加 flow 字段。 */
++    public syncFloaters(time: number): void {
++        if (!this.level || this.floaterNodes.length === 0) return;
++        const floaters = this.level.floaters ?? [];
++        for (let i = 0; i < this.floaterNodes.length; i++) {
++            const f = floaters[i];
++            if (!f) continue;
++            const n = this.floaterNodes[i];
++            const p = n.position;
++            n.setPosition(new Vec3(floaterX(f, time), p.y, p.z));
++        }
++    }
++
+     /** 一个机关对应一个或多个几何体节点（弹簧是底座 + 弹簧圈两个） */
+     private buildMechanism(m: MechanismDef): Node[] {
+         switch (m.kind) {
+
+===== assets/scripts/core/types.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/types.ts"	2026-12-05 13:34:39.470439898 +0000
++++ assets/scripts/core/types.ts	2026-12-05 13:35:30.540348970 +0000
+@@ -52,6 +52,8 @@
+     x1: number;
+     /** 顶面高度（P1：多高度地形；缺省 60，即原来唯一的地面高度） */
+     top?: number;
++    /** 薄板标记（P1 阶段 3：只用于表现层；thin 时盒子高 40、中心 top−20，缺省 false） */
++    thin?: boolean;
+     /** 斜坡才用：高度变化量（正为上坡） */
+     heightDelta?: number;
+     /** 斜坡才用：坡度角（度） */
+
+===== assets/scripts/core/first-level.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/first-level.ts"	2026-12-05 13:34:39.472348980 +0000
++++ assets/scripts/core/first-level.ts	2026-12-05 13:35:30.543348970 +0000
+@@ -56,7 +56,7 @@
+     terrains: [
+         { kind: 'grass', x0: 0, x1: 1600, top: 60 },
+         { kind: 'grass', x0: 1600, x1: 1740, top: 100 },
+-        { kind: 'grass', x0: 1740, x1: 1980, top: 220 },
++        { kind: 'grass', x0: 1740, x1: 1980, top: 220, thin: true },
+         { kind: 'grass', x0: 1740, x1: 1980, top: 60 },
+         { kind: 'grass', x0: 2000, x1: 2400, top: 60 },
+         { kind: 'grass', x0: 3120, x1: 3520, top: 60 },
+
+===== assets/scripts/components/CameraRig.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/CameraRig.ts"	2026-12-05 13:34:39.474985158 +0000
++++ assets/scripts/components/CameraRig.ts	2026-12-05 13:35:53.146348966 +0000
+@@ -118,6 +118,12 @@
+         return Math.max(this.minX, Math.min(this.maxX, this.target.position.x));
+     }
+ 
++    /** 设置相机 X 的夹取边界（阶段 3：只加这个方法；overview 默认值仍为 true，改动移到阶段 4） */
++    public setBounds(minX: number, maxX: number): void {
++        this.minX = minX;
++        this.maxX = maxX;
++    }
++
+     /** 立即贴到目标位置（换关 / 重试时调一次，避免开局从 480 滑过来） */
+     public snap(): void {
+         if (this.overview) {
+
+===== assets/scripts/components/SheepView.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/SheepView.ts"	2026-12-05 13:34:39.476778062 +0000
++++ assets/scripts/components/SheepView.ts	2026-12-05 13:35:53.132348966 +0000
+@@ -143,6 +143,25 @@
+         tween(this.node).to(0.3, { scale: new Vec3(0.9, 0.9, 1) }).start();
+     }
+ 
++    /** 停稳续拉：回正 + 轻轻蓬一下（纯视觉 tween，不碰 basePos 与物理） */
++    public onStopResume(): void {
++        this.node.angle = 0;
++        const base = this.wool === 'slim' ? 0.78 : 1.0;
++        tween(this.node)
++            .to(0.12, { scale: new Vec3(base * 1.08, base * 1.08, 1) })
++            .to(0.16, { scale: new Vec3(base, base, 1) })
++            .start();
++    }
++
++    /** 得意：小跳一下（检查点激活 / 星星收集时，纯视觉 tween，不碰 basePos 与物理） */
++    public onProud(): void {
++        this.node.angle = 0;
++        tween(this.node)
++            .by(0.2, { position: new Vec3(0, 30, 0) })
++            .by(0.2, { position: new Vec3(0, -30, 0) })
++            .start();
++    }
++
+     update(dt: number): void {
+         this.shakeTime += dt;
+     }
+
+===== assets/scripts/components/HudView.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/HudView.ts"	2026-12-05 13:34:39.478511527 +0000
++++ assets/scripts/components/HudView.ts	2026-12-05 13:35:53.141348966 +0000
+@@ -126,4 +126,9 @@
+         if (this.resultLabel) this.resultLabel.string = `翻车啦！${reason}`;
+     }
+ 
++    /** 清结果文字（停稳续拉时调：旧的胜负文字不能留在屏幕上） */
++    public clearResult(): void {
++        if (this.resultLabel) this.resultLabel.string = '';
++    }
++
+ }
+
+===== assets/scripts/core/effects.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/effects.ts"	2026-12-05 13:34:39.480215407 +0000
++++ assets/scripts/core/effects.ts	2026-12-05 13:35:53.137348966 +0000
+@@ -16,7 +16,9 @@
+     | 'spring-rebound'  // 弹簧回弹：弹簧把羊弹出去瞬间
+     | 'wool-puff'       // 羊毛蓬一下：蓄力抖动、剪毛切换时毛炸开一圈
+     | 'land-squash'     // 落地压扁：落地瞬间身体压扁再回弹
+-    | 'charge-shake';   // 蓄力抖动：高风险区蹄子打滑、绳索绷紧
++    | 'charge-shake'    // 蓄力抖动：高风险区蹄子打滑、绳索绷紧
++    | 'checkpoint'      // 检查点：接地越过检查点时飘字
++    | 'star-collect';   // 星星收集：够到隐藏星星时飘字
+ 
+ /** 一个特效事件：表现层按 kind + 位置 + 强度播 */
+ export interface EffectEvent {
+
+===== assets/scripts/components/EffectsView.ts =====
+--- "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/P1-\346\255\245\351\252\2444-\351\230\266\346\256\2653-\345\277\253\347\205\247/EffectsView.ts"	2026-12-05 13:34:39.481930404 +0000
++++ assets/scripts/components/EffectsView.ts	2026-12-05 13:35:53.154348966 +0000
+@@ -19,6 +19,8 @@
+     'wool-puff': '☁️',
+     'land-squash': '💥',
+     'charge-shake': '⚡',
++    checkpoint: '✓ 检查点',
++    'star-collect': '★ 隐藏奖励！',
+ };
+ 
+ @ccclass('EffectsView')
+@@ -59,6 +61,16 @@
+         this.playEffect({ kind: 'spring-rebound', x, y, intensity: 1.0, at: 0 });
+     }
+ 
++    /** 检查点：接地越过检查点时飘字（内部走公开的 playEffect） */
++    public checkpoint(x: number, y: number): void {
++        this.playEffect({ kind: 'checkpoint', x, y, intensity: 0.9, at: 0 });
++    }
++
++    /** 星星收集：够到隐藏星星时飘字（内部走公开的 playEffect） */
++    public starCollected(x: number, y: number): void {
++        this.playEffect({ kind: 'star-collect', x, y, intensity: 1.0, at: 0 });
++    }
++
+     private spawnText(e: EffectEvent): void {
+         const root = this.fxRoot ?? this.node;
+         const node = new Node(`fx-${e.kind}`);
+
+===== tools/verify/sweep-v2-levelview.mjs（新增，完整源码） =====
+--- tools/verify/sweep-v2-levelview.mjs (new)
+// P1 步骤 4 阶段 3 表现层扫测：V2 数据在 LevelView.build 里的节点正确性。
+// 跑法：node tools/verify/sweep-v2-levelview.mjs（脚本开头先 tsc 编译，读 tools/verify/dist）。
+// 做法：复用 bootstrap-check.mjs 的 mock 搭法（先 tsc 编译、把 'cc' 劫持到 cc-mock.cjs）；
+// 直接实例化真实 LevelView（new LevelView() + 填 node，不走 GameBootstrap——build 是独立方法），
+// 调 build(FIRST_LEVEL_V2)，读 LevelRoot 的子节点树断言。
+//
+// mock 局限（已核对，写死在这里）：mock 的 primitives.box 返回 {}（丢弃几何参数），
+// Mesh 不保留几何体，因此盒子宽/高/深在 mock 里不可读；本测试用中心位置作可观测代理——
+// 中心 = 顶面 − 高/2，高度错了中心就错（高台薄板第 ② 项就是这么验的）；
+// 宽度由中心 x = (x0+x1)/2 间接覆盖。字面尺寸（boxNode 调用的 width/height/length 参数）
+// 以代码检查为准，真实尺寸以 Creator 目视核对为准（见计划 §10 第 3 项）。
+// 不得把本测试说成"已验证盒子尺寸"。
+//
+// 本文件断言的 ①–⑦ 组按计划 §4 阶段 3；第 ⑧ 组 syncFloaters 是本文件额外加的
+// （syncFloaters 是阶段 3 新增的公开方法，计划的 7 组未覆盖它；阶段 4 的流程测试
+// 另有"每帧浮岛显示位置测试"，两者互补，不重复）。
+
+import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import Module from 'node:module';
+
+// 先编译，保证 dist 是最新代码
+execSync('npx tsc -p tools/typecheck/tsconfig.json', { stdio: 'ignore' });
+
+// 把 dist 里对 'cc' 的 require 劫持到桩上
+const require = createRequire(import.meta.url);
+const mockPath = require.resolve('./cc-mock.cjs');
+const origResolve = Module._resolveFilename;
+Module._resolveFilename = function (request, ...args) {
+    if (request === 'cc') return mockPath;
+    return origResolve.call(this, request, ...args);
+};
+const cc = require('./cc-mock.cjs');
+const { LevelView } = require('./dist/scripts/components/LevelView.js');
+const { FIRST_LEVEL_V2 } = require('./dist/scripts/core/first-level.js');
+
+let pass = 0;
+let fail = 0;
+function check(name, cond, extra = '') {
+    if (cond) { pass++; console.log(`  PASS ${name}`); }
+    else { fail++; console.log(`  FAIL ${name} ${extra}`); }
+}
+
+// ---- 直接驱动真实 LevelView，不走 GameBootstrap ----
+const levelRoot = new cc.Node('LevelRoot');
+const lv = new LevelView();
+lv.node = levelRoot;
+lv.build(FIRST_LEVEL_V2);
+
+const kids = () => levelRoot.children;
+const byName = (prefix) => kids().filter((k) => k.name.startsWith(prefix));
+const at = (x, y) => kids().find((k) => k.position.x === x && k.position.y === y) || null;
+
+// ---- ① 7 段地形节点：数量与中心位置集合 ----
+check('① 地形节点恰好 7 个', byName('terrain-').length === 7, `实际 ${byName('terrain-').length}`);
+const expectedCenters = [
+    [800, 0], [1670, 40], [1860, 200], [1860, 0], [2200, 0], [3320, 0], [3780, 180],
+];
+for (const [x, y] of expectedCenters) {
+    check(`① 地形中心 (${x},${y}) 存在`, at(x, y) !== null);
+}
+
+// ---- ② 高台薄板：中心 (1860,200)；错建成普通盒子时中心会是 (1860,160) ----
+check('② 高台薄板中心 (1860,200) 存在', at(1860, 200) !== null);
+check('② 无错建的普通盒子中心 (1860,160)', at(1860, 160) === null);
+
+// ---- ③ 无多余土坡 ----
+check('③ 无 terrain-hill 节点', byName('terrain-hill').length === 0);
+
+// ---- ④ 4 座浮岛节点：数量与 t=0 位置 ----
+check('④ 浮岛节点恰好 4 个', byName('floater-').length === 4, `实际 ${byName('floater-').length}`);
+const expectedFloaters = [
+    ['floater-0', 2540, 60], ['floater-1', 2840, 160], ['floater-2', 2840, 60], ['floater-3', 3050, 100],
+];
+for (const [name, x, y] of expectedFloaters) {
+    const n = levelRoot.getChildByName(name);
+    check(`④ ${name} 在 (${x},${y})`, n !== null && n.position.x === x && n.position.y === y,
+        n ? `实际 (${n.position.x},${n.position.y})` : '节点缺失');
+}
+
+// ---- ⑤ 星星节点：存在、位置、初始可见 ----
+const star = levelRoot.getChildByName('star-gold');
+check('⑤ 星星节点 star-gold 存在', star !== null);
+check('⑤ 星星位置 (1670,180)', star !== null && star.position.x === 1670 && star.position.y === 180,
+    star ? `实际 (${star.position.x},${star.position.y})` : '');
+check('⑤ 星星初始 active === true', star !== null && star.active === true);
+
+// ---- ⑥ hideStar()：隐藏星星，其余节点不受影响 ----
+lv.hideStar();
+check('⑥ hideStar 后星星 active === false', star !== null && star.active === false);
+check('⑥ hideStar 后地形仍 7 个', byName('terrain-').length === 7);
+check('⑥ hideStar 后浮岛仍 4 个', byName('floater-').length === 4);
+
+// ---- ⑦ build() 重建后恢复：星星重现、地形 7、浮岛 4、旧节点已摘除 ----
+// build 前先记下旧星星节点对象与子节点总数（7 地形 + 11 机关 + 2 旗 + 4 浮岛 + 1 星星 = 25）
+const oldStar = star;
+const totalBefore = kids().length;
+check('⑦ 重建前子节点总数 25', totalBefore === 25, `实际 ${totalBefore}`);
+lv.build(FIRST_LEVEL_V2);
+const newStar = levelRoot.getChildByName('star-gold');
+check('⑦ 重建后星星重新出现且 active === true', newStar !== null && newStar.active === true);
+check('⑦ 重建后星星是新节点（旧节点已摘除）', newStar !== null && newStar !== oldStar);
+check('⑦ 重建后地形回 7 个', byName('terrain-').length === 7);
+check('⑦ 重建后浮岛回 4 个', byName('floater-').length === 4);
+check('⑦ 重建后子节点总数仍 25', kids().length === 25, `实际 ${kids().length}`);
+
+// ---- ⑧ syncFloaters(time)：移动浮岛 B 跟时间走，静止浮岛不动，y 不动 ----
+lv.syncFloaters(0.75);
+const floaterB = levelRoot.getChildByName('floater-1');
+check('⑧ t=0.75 时浮岛 B 移到 x=2920', floaterB !== null && floaterB.position.x === 2920,
+    floaterB ? `实际 x=${floaterB.position.x}` : '节点缺失');
+check('⑧ t=0.75 时浮岛 B 的 y 仍 160', floaterB !== null && floaterB.position.y === 160);
+const floaterA = levelRoot.getChildByName('floater-0');
+check('⑧ t=0.75 时静止浮岛 A 仍在 x=2540', floaterA !== null && floaterA.position.x === 2540);
+
+console.log(`\nV2 表现层扫测：${pass} 通过，${fail} 失败`);
+process.exit(fail === 0 ? 0 : 1);
