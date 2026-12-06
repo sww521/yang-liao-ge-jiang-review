@@ -1,0 +1,165 @@
+{
+  "material_merge": [
+    "EyeSclera_L",
+    "EyeSclera_R",
+    "EyeHighlight_L",
+    "EyeHighlight_R"
+  ],
+  "materials_after": [
+    "DarkHoof",
+    "EyeBrown",
+    "FacePeach",
+    "InnerEarPink",
+    "WoolCream"
+  ],
+  "mouth_boundary_edges": {
+    "before": 12,
+    "after": 0
+  },
+  "curl_merge": {
+    "CurlsBody_from": 140,
+    "CurlsHead_from": 45
+  },
+  "bones": [
+    "Body",
+    "Ear_L",
+    "Ear_R",
+    "Head",
+    "Leg_BL",
+    "Leg_BR",
+    "Leg_FL",
+    "Leg_FR",
+    "Root"
+  ],
+  "rigged_meshes": [
+    "Body",
+    "Head",
+    "Face",
+    "Nose",
+    "Mouth",
+    "Ear_L",
+    "EarInner_L",
+    "Ear_R",
+    "EarInner_R",
+    "Leg_0",
+    "Hoof_0",
+    "Leg_1",
+    "Hoof_1",
+    "Leg_2",
+    "Hoof_2",
+    "Leg_3",
+    "Hoof_3",
+    "CurlsBody",
+    "CurlsHead",
+    "EyeSclera_L",
+    "EyeSclera_R",
+    "EyeIris_L",
+    "EyeIris_R",
+    "EyePupil_L",
+    "EyePupil_R",
+    "EyeHighlight_L",
+    "EyeHighlight_R",
+    "Eyebrow_L",
+    "Eyebrow_R"
+  ],
+  "actions": {
+    "idle": {
+      "frames": [
+        1,
+        48
+      ],
+      "duration_s": 2.0
+    },
+    "charge": {
+      "frames": [
+        1,
+        24
+      ],
+      "duration_s": 1.0
+    },
+    "sprint": {
+      "frames": [
+        1,
+        24
+      ],
+      "duration_s": 1.0
+    },
+    "landing": {
+      "frames": [
+        1,
+        18
+      ],
+      "duration_s": 0.75
+    },
+    "respawn_sheepish": {
+      "frames": [
+        1,
+        36
+      ],
+      "duration_s": 1.5
+    },
+    "intro": {
+      "frames": [
+        1,
+        36
+      ],
+      "duration_s": 1.5
+    }
+  },
+  "mesh_objects": 29,
+  "triangles": 5872,
+  "triangles_per_object": {
+    "Body": 320,
+    "CurlsBody": 2800,
+    "CurlsHead": 900,
+    "Ear_L": 80,
+    "Ear_R": 80,
+    "EarInner_L": 20,
+    "EarInner_R": 20,
+    "Eyebrow_L": 20,
+    "Eyebrow_R": 20,
+    "EyeHighlight_L": 20,
+    "EyeHighlight_R": 20,
+    "EyeIris_L": 80,
+    "EyeIris_R": 80,
+    "EyePupil_L": 20,
+    "EyePupil_R": 20,
+    "EyeSclera_L": 80,
+    "EyeSclera_R": 80,
+    "Face": 320,
+    "Head": 320,
+    "Hoof_0": 44,
+    "Hoof_1": 44,
+    "Hoof_2": 44,
+    "Hoof_3": 44,
+    "Leg_0": 44,
+    "Leg_1": 44,
+    "Leg_2": 44,
+    "Leg_3": 44,
+    "Mouth": 200,
+    "Nose": 20
+  },
+  "materials": 5,
+  "bbox_min": [
+    -0.6075,
+    -0.7482,
+    0.0
+  ],
+  "bbox_max": [
+    0.5968,
+    0.5232,
+    1.199
+  ],
+  "bbox_size": [
+    1.2043,
+    1.2714,
+    1.199
+  ],
+  "body_scale_x": 1.0,
+  "body_visual_radius_x": 0.56,
+  "creator_scale_for_radius_34": 60.71,
+  "blend": "/home/hatch/workspace/films/yang-liao-ge-jiang/fluffy-sheep-v2/fluffy-sheep-v2.blend",
+  "glb": "/home/hatch/workspace/films/yang-liao-ge-jiang/fluffy-sheep-v2/fluffy-sheep-v2.glb",
+  "blend_bytes": 1362296,
+  "glb_bytes": 415784
+}

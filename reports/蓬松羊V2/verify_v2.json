@@ -1,0 +1,488 @@
+{
+  "expected": {
+    "actions": [
+      "idle",
+      "charge",
+      "sprint",
+      "landing",
+      "respawn_sheepish",
+      "intro"
+    ],
+    "bones": [
+      "Root",
+      "Body",
+      "Head",
+      "Ear_L",
+      "Ear_R",
+      "Leg_FL",
+      "Leg_FR",
+      "Leg_BL",
+      "Leg_BR"
+    ],
+    "materials": [
+      "WoolCream",
+      "FacePeach",
+      "InnerEarPink",
+      "DarkHoof",
+      "EyeBrown"
+    ]
+  },
+  "glb_import": {
+    "tag": "glb",
+    "objects": 32,
+    "mesh_objects": 29,
+    "import_artifacts_excluded": [
+      "Icosphere"
+    ],
+    "mesh_names": [
+      "Body",
+      "CurlsBody",
+      "CurlsHead",
+      "EarInner_L",
+      "EarInner_R",
+      "Ear_L",
+      "Ear_R",
+      "EyeHighlight_L",
+      "EyeHighlight_R",
+      "EyeIris_L",
+      "EyeIris_R",
+      "EyePupil_L",
+      "EyePupil_R",
+      "EyeSclera_L",
+      "EyeSclera_R",
+      "Eyebrow_L",
+      "Eyebrow_R",
+      "Face",
+      "Head",
+      "Hoof_0",
+      "Hoof_1",
+      "Hoof_2",
+      "Hoof_3",
+      "Leg_0",
+      "Leg_1",
+      "Leg_2",
+      "Leg_3",
+      "Mouth",
+      "Nose"
+    ],
+    "triangles": 5872,
+    "triangles_per_object": {
+      "Body": 320,
+      "CurlsBody": 2800,
+      "CurlsHead": 900,
+      "Ear_L": 80,
+      "Ear_R": 80,
+      "EarInner_L": 20,
+      "EarInner_R": 20,
+      "Eyebrow_L": 20,
+      "Eyebrow_R": 20,
+      "EyeHighlight_L": 20,
+      "EyeHighlight_R": 20,
+      "EyeIris_L": 80,
+      "EyeIris_R": 80,
+      "EyePupil_L": 20,
+      "EyePupil_R": 20,
+      "EyeSclera_L": 80,
+      "EyeSclera_R": 80,
+      "Face": 320,
+      "Head": 320,
+      "Hoof_0": 44,
+      "Hoof_1": 44,
+      "Hoof_2": 44,
+      "Hoof_3": 44,
+      "Leg_0": 44,
+      "Leg_1": 44,
+      "Leg_2": 44,
+      "Leg_3": 44,
+      "Mouth": 200,
+      "Nose": 20
+    },
+    "materials": [
+      "DarkHoof",
+      "EyeBrown",
+      "FacePeach",
+      "InnerEarPink",
+      "WoolCream"
+    ],
+    "bones": [
+      "Body",
+      "Ear_L",
+      "Ear_R",
+      "Head",
+      "Leg_BL",
+      "Leg_BR",
+      "Leg_FL",
+      "Leg_FR",
+      "Root"
+    ],
+    "actions": [
+      "charge_SheepArmature",
+      "idle_SheepArmature",
+      "intro_SheepArmature",
+      "landing_SheepArmature",
+      "respawn_sheepish_SheepArmature",
+      "sprint_SheepArmature"
+    ],
+    "bbox_min": [
+      -0.6075,
+      -0.7482,
+      -0.0
+    ],
+    "bbox_max": [
+      0.5968,
+      0.5232,
+      1.199
+    ],
+    "bbox_size": [
+      1.2043,
+      1.2714,
+      1.199
+    ],
+    "nose_pos": [
+      0.0,
+      -0.68,
+      0.8
+    ],
+    "root_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mesh_integrity": {
+      "boundary_edges_welded": 0,
+      "degenerate_faces": 0,
+      "loose_vertices": 0
+    },
+    "mouth_boundary_edges_welded": 0
+  },
+  "action_motion": {
+    "idle": {
+      "frame_range": [
+        1,
+        48
+      ],
+      "sampled_frames": [
+        1,
+        24,
+        48
+      ],
+      "body_scale_z": [
+        1.0,
+        1.035,
+        1.0
+      ],
+      "body_rot_x": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "head_rot_x": [
+        0.0,
+        -0.03,
+        0.0
+      ],
+      "body_scale_z_range": 0.035,
+      "body_rot_x_range": 0.0,
+      "moves": true
+    },
+    "charge": {
+      "frame_range": [
+        1,
+        24
+      ],
+      "sampled_frames": [
+        1,
+        12,
+        24
+      ],
+      "body_scale_z": [
+        1.0,
+        0.93,
+        0.86
+      ],
+      "body_rot_x": [
+        0.0,
+        -0.14,
+        -0.28
+      ],
+      "head_rot_x": [
+        0.0,
+        -0.08,
+        -0.15
+      ],
+      "body_scale_z_range": 0.14,
+      "body_rot_x_range": 0.28,
+      "moves": true
+    },
+    "sprint": {
+      "frame_range": [
+        1,
+        24
+      ],
+      "sampled_frames": [
+        1,
+        12,
+        24
+      ],
+      "body_scale_z": [
+        0.94,
+        0.96,
+        0.94
+      ],
+      "body_rot_x": [
+        0.16,
+        0.12,
+        0.16
+      ],
+      "head_rot_x": [
+        -0.1,
+        -0.08,
+        -0.1
+      ],
+      "body_scale_z_range": 0.02,
+      "body_rot_x_range": 0.04,
+      "moves": true
+    },
+    "landing": {
+      "frame_range": [
+        1,
+        18
+      ],
+      "sampled_frames": [
+        1,
+        9,
+        18
+      ],
+      "body_scale_z": [
+        0.95,
+        0.9,
+        1.0
+      ],
+      "body_rot_x": [
+        0.1,
+        -0.0415,
+        0.0
+      ],
+      "head_rot_x": [
+        0.05,
+        0.04,
+        0.0
+      ],
+      "body_scale_z_range": 0.1,
+      "body_rot_x_range": 0.1415,
+      "moves": true
+    },
+    "respawn_sheepish": {
+      "frame_range": [
+        1,
+        36
+      ],
+      "sampled_frames": [
+        1,
+        18,
+        36
+      ],
+      "body_scale_z": [
+        1.0,
+        0.97,
+        1.0
+      ],
+      "body_rot_x": [
+        0.0,
+        0.02,
+        0.0
+      ],
+      "head_rot_x": [
+        0.0,
+        0.12,
+        -0.06
+      ],
+      "body_scale_z_range": 0.03,
+      "body_rot_x_range": 0.02,
+      "moves": true
+    },
+    "intro": {
+      "frame_range": [
+        1,
+        36
+      ],
+      "sampled_frames": [
+        1,
+        18,
+        36
+      ],
+      "body_scale_z": [
+        0.55,
+        1.02,
+        1.0
+      ],
+      "body_rot_x": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "head_rot_x": [
+        0.2,
+        -0.05,
+        0.0
+      ],
+      "body_scale_z_range": 0.47,
+      "body_rot_x_range": 0.0,
+      "moves": true
+    },
+    "_skinning_proof_charge_body_top_vertex": {
+      "frame_1": [
+        0.0,
+        -0.0,
+        1.0077
+      ],
+      "frame_24": [
+        0.0,
+        0.1429,
+        1.0169
+      ],
+      "moved": true
+    }
+  },
+  "blend_source": {
+    "tag": "blend",
+    "objects": 31,
+    "mesh_objects": 29,
+    "import_artifacts_excluded": [],
+    "mesh_names": [
+      "Body",
+      "CurlsBody",
+      "CurlsHead",
+      "EarInner_L",
+      "EarInner_R",
+      "Ear_L",
+      "Ear_R",
+      "EyeHighlight_L",
+      "EyeHighlight_R",
+      "EyeIris_L",
+      "EyeIris_R",
+      "EyePupil_L",
+      "EyePupil_R",
+      "EyeSclera_L",
+      "EyeSclera_R",
+      "Eyebrow_L",
+      "Eyebrow_R",
+      "Face",
+      "Head",
+      "Hoof_0",
+      "Hoof_1",
+      "Hoof_2",
+      "Hoof_3",
+      "Leg_0",
+      "Leg_1",
+      "Leg_2",
+      "Leg_3",
+      "Mouth",
+      "Nose"
+    ],
+    "triangles": 5872,
+    "triangles_per_object": {
+      "Body": 320,
+      "CurlsBody": 2800,
+      "CurlsHead": 900,
+      "Ear_L": 80,
+      "Ear_R": 80,
+      "EarInner_L": 20,
+      "EarInner_R": 20,
+      "Eyebrow_L": 20,
+      "Eyebrow_R": 20,
+      "EyeHighlight_L": 20,
+      "EyeHighlight_R": 20,
+      "EyeIris_L": 80,
+      "EyeIris_R": 80,
+      "EyePupil_L": 20,
+      "EyePupil_R": 20,
+      "EyeSclera_L": 80,
+      "EyeSclera_R": 80,
+      "Face": 320,
+      "Head": 320,
+      "Hoof_0": 44,
+      "Hoof_1": 44,
+      "Hoof_2": 44,
+      "Hoof_3": 44,
+      "Leg_0": 44,
+      "Leg_1": 44,
+      "Leg_2": 44,
+      "Leg_3": 44,
+      "Mouth": 200,
+      "Nose": 20
+    },
+    "materials": [
+      "DarkHoof",
+      "EyeBrown",
+      "FacePeach",
+      "InnerEarPink",
+      "WoolCream"
+    ],
+    "bones": [
+      "Body",
+      "Ear_L",
+      "Ear_R",
+      "Head",
+      "Leg_BL",
+      "Leg_BR",
+      "Leg_FL",
+      "Leg_FR",
+      "Root"
+    ],
+    "actions": [
+      "charge",
+      "idle",
+      "intro",
+      "landing",
+      "respawn_sheepish",
+      "sprint"
+    ],
+    "bbox_min": [
+      -0.6075,
+      -0.7482,
+      0.0
+    ],
+    "bbox_max": [
+      0.5968,
+      0.5232,
+      1.199
+    ],
+    "bbox_size": [
+      1.2043,
+      1.2714,
+      1.199
+    ],
+    "nose_pos": [
+      0.0,
+      -0.68,
+      0.8
+    ],
+    "root_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mesh_integrity": {
+      "boundary_edges_welded": 0,
+      "degenerate_faces": 0,
+      "loose_vertices": 0
+    },
+    "mouth_boundary_edges_welded": 0
+  },
+  "v1_hashes": {
+    "fluffy-sheep.blend": "8e436f272d863c4f6c775520503ec1ead68214f848c023b4b5d45d1f9203b065",
+    "fluffy-sheep.glb": "509b226e272eeba2332d2b94b09985e18babbee8fefb510cbe6313c9b4bf263e"
+  },
+  "v1_hashes_expected": {
+    "fluffy-sheep.blend": "8e436f272d863c4f6c775520503ec1ead68214f848c023b4b5d45d1f9203b065",
+    "fluffy-sheep.glb": "509b226e272eeba2332d2b94b09985e18babbee8fefb510cbe6313c9b4bf263e"
+  },
+  "v1_hashes_match": true,
+  "v2_files": {
+    "blend_bytes": 1362296,
+    "glb_bytes": 415784,
+    "blend_sha256": "bc2a7834951c0ad50dc0de063ea9621afdb72c9ec04d54709a86fbcda9e9df95",
+    "glb_sha256": "96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d"
+  }
+}
