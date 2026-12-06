@@ -1,0 +1,270 @@
+# 《羊了个犟》AI 游戏开发工具适配性调查报告 v1
+
+- **调查日期：** 2026-12-07
+- **调查范围：** 辅助线 B（AI 游戏开发工具全面适配调查），共 12 项
+- **调查方式：** Web 搜索 + 官方页面原文读取（GitHub README、官方文档、定价页、许可证）；其中 4 项做了原文级核实（见“核实方法”）
+- **本轮边界：** 只调查、不安装任何新工具、不增加工程依赖、不修改正式工程；所有“能用”结论以官方资料为准，未经实际验证的功能一律标注“未验证”，不得写成已经支持
+
+## 一、评估基准（本项目实际情况）
+
+- **引擎：** Cocos Creator 3.8.6 + TypeScript；**目标平台：** 微信小游戏
+- **第一关《第一次犟起来》：** 自定义物理（重力 1400、固定步进 dt=1/60），19 个 TS、3,410 行，843 项 Node 自动化测试全过；角色为 Blender 程序化建模的蓬松羊 GLB（5,872 面、5 材质、9 骨骼、6 动画，V2.0 已完成、等 ChatGPT 审核）
+- **工作流：** Muse（阿九）负责工程与代码，ChatGPT 负责架构审查与测试标准，用户负责 Windows 端 Creator 实测；每步须经 ChatGPT 审核 + 用户批准才能进正式工程；本机无 Linux 版 Creator 编辑器，Creator 实测与真机测试只能在用户 Windows 端做
+- **已有能力：** AI 视频/图片生成、Blender 程序化建模、Node sweep 测试；**尚无：** 音效系统（14 条音效只定了方案）、广告/存档/排行榜接入、自动化 UI 测试
+- **评估原则：** 优先免费或低成本方案；不重复引入功能相同的工具；不为了使用工具而迁移引擎；不以工具数量作为开发效率指标；优先选择能让 Muse 直接节省开发时间的工具
+
+## 二、核实方法（本次实际做的核查）
+
+除常规搜索外，以下 4 项做了原文级核实，结论以实查为准：
+
+1. **Context7 索引：** 2026-12-07 实调 Context7 搜索 API（`context7.com/api/v2/libs/search?query=cocos creator`），确认 Cocos Creator 3.8.6 文档在索引内（见 §4）。
+2. **OhMyGame README：** 2026-12-07 实读 GitHub README 全文并站内检索 "Cocos"，结果为 **0 处**（见 §1）。
+3. **OpenGame README：** 2026-12-07 实读 GitHub README 全文并站内检索 "Cocos"，全文仅 1 处（L802 开源致谢表），不是开发目标（见 §2）。
+4. **Serena 许可证：** 2026-12-07 实读 GitHub 仓库页，README 徽章为 GPL-3.0-or-later，仓库用 LICENSES/ 目录管理多许可证（见 §5）。
+5. **Omni Game Studio README：** 2026-12-07 实读 GitHub README 全文（见 §3）。
+
+其余价格、免费额度、许可证均以官方来源为准并在文中注明来源；凡未实际跑过的功能均标注“未验证”。
+
+---
+
+## 第一组 AI 游戏开发工作流
+
+### 1. OhMyGame（WhiteTowerAI/ohmygame）—— 推荐等级：D（需要实际试验才能确定）
+
+- **① 实际用途：** 开源 AI 游戏工作室桌面应用（Electron）。描述一个游戏，内置 agent（Pi，可换 Claude Code、Codex、OpenCode）起草设计文档、写代码、在实时预览里运行并试玩、发现问题尝试修复；同一画布上生成图片、视频、3D 模型、动画、语音、音效、音乐；发布到链接供浏览器游玩，自带多人房间、登录、存档、排行榜。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：未验证，且官方 README 未提及 Cocos。** 2026-12-07 实读官方 README 全文并站内检索 "Cocos"，结果为 0 处。README 列出的预装插件是 Godot、Unity、Unreal Engine、Blender、Aseprite、Tiled，以及 WeChat、Douyin Mini Games 等发布平台；“最适合起步的是 Web 游戏（Phaser、Three.js、React Three Fiber），通用游戏可用任何引擎”。“Cocos Creator 插件”的说法仅见于第三方镜像/评测页（bestgithubrepositories、lootllama 等），插件是否存在、能操作已有 Cocos 项目到什么程度（角色/动画/场景/代码/测试各到哪一步），**全部未验证**。
+- **③ 是否能用于现有工程：未验证。** 理论上 agent 可读取现有工程文件并改代码，但本项目已有 Muse+ChatGPT 分工和 843 项测试，OhMyGame 的 agent 是另一套工作流，两者如何分工、会不会互相覆盖代码，**未验证**。直接把现有工程交给它重构风险高；只做新素材（图片/3D/音效）生成画布使用，相对安全，但这与已有 AI 生成能力重叠。
+- **④ 能节省哪些具体工作：** 若 Cocos 插件真实可用，可省：美术素材生成与整理、简单代码生成、试玩自检；微信小游戏发布流程若插件覆盖，可省打包发布的手工步骤。以上均以“插件真实可用”为前提，**目前一项都未证实**。
+- **⑤ 安装、配置和学习成本：** 桌面应用，macOS（Apple silicon）与 Windows x64 安装包；Windows 安装包尚未代码签名，首次安装会弹 SmartScreen 警告；Intel Mac 与 Linux 在路线图上（本机 Linux 无法直接用，只能用户 Windows 端装）。源码运行需 Bun 1.4.5+ 与 Node.js 22.19+。当前 beta 5（v0.0.0-beta.5.0，2026-10-29），README 明确写着 “OhMyGame is in beta. Expect rough edges”。
+- **⑥ 免费额度及可能产生的费用：** 应用本身免费；BYOK（自带模型与媒体生成 key，无按次积分、无加价），模型与媒体生成费用按各自供应商账单另付。来源：GitHub README（2026-12-07 查）。
+- **⑦ 商业授权和许可证：** Apache-2.0（仓库 License 字段与 README 均标明）；OhMyGame 名称与 Logo 不在许可证覆盖范围内。来源：GitHub 仓库页（2026-12-07 查，5,600 stars、641 forks、34 个 release、创建于 2026-08-11）。
+- **⑧ 安全性及维护风险：** 开源、项目与 key 留在本地，提示词直发所选供应商；Release 构建会发送使用数据与崩溃报告（可在设置里关闭）。风险点：① beta 状态，功能不稳定；② Windows 包未签名；③ 2026-08 才创建的项目，历史短；④ 与现有 Muse+ChatGPT 分工重叠，引入后要重新划定谁改代码，否则会出现两个 agent 改同一份工程的冲突；⑤ 审查流程要求每步经 ChatGPT 审核，OhMyGame 自带的 agent 产出同样要过审，不会绕过这道门。
+- **⑨ 实际推荐等级：D。** 判定理由：Cocos 插件在官方 README 里根本没出现，功能深度完全未知；与现有工作流重叠；beta 状态。试验方案（本轮不做）：用户 Windows 端装 beta 5，先只做两件事——① 确认 Cocos Creator 插件是否存在、能否打开现有 v2 工程读代码；② 用它生成一个小道具并导出 GLB。两件事都通过再谈是否接入；任一失败即降为 C。
+
+### 2. OpenGame（nexu-io/opengame）—— 推荐等级：C（不值得引入）
+
+- **① 实际用途：** “Super Game Agent”——把本地编码 agent（Claude Code、Codex、DeepSeek 等 22 个）变成游戏工作室的 harness：12 个 `openmotion_game_*` MCP 工具 + skill + 本地 Game Studio + 25 个可玩模板；发布到 TapTap、微信、抖音、Telegram、itch.io 及 9 个广告网络的可玩广告；带自动化 QA、平衡模拟、自动预告片。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：无。** 2026-12-07 实读官方 README 全文并站内检索 "Cocos"，全文仅 1 处（L802 开源致谢表）：“Cocos Creator / Cocos Engine | MIT | Open-source game engine runtime powering offline-playable mini-game templates”——即 Cocos 只是某些离线可玩小游戏模板底层的运行时依赖，不是开发目标。README 定位是 “Unity & Unreal for 20+ coding agents”，25 个模板全部是 HTML5/Three.js 源码（`templates/games/`），仓库 topics 只有 unity、unreal-engine、threejs、wechat-minigame，没有 cocos。**结论：OpenGame 没有 Cocos Creator 支持，这是 README 原文核实的，不是推测。**
+- **③ 是否能用于现有工程：不能。** 要用它的模板与工作流，等于把《羊了个犟》从 Cocos Creator 迁移到 Unity/Unreal 或 HTML5/Three.js 重写。第一关 3,410 行代码、843 项测试、自定义物理、已完成的蓬松羊 GLB 全部作废。任务书明确要求“不推倒重建现有工程、不重复开发已有成果”，迁移引擎直接违反这条。
+- **④ 能节省哪些具体工作：** 对本项目为零。可独立复用的部分只有思路层面的东西（模板里“可玩广告 9:16 竖屏循环”的设计、自动化 QA 与平衡模拟的检查清单），这些可以读文档学走，不用装工具。
+- **⑤ 安装、配置和学习成本：** 需 Git、Git LFS、npm、Node.js 22.18+（CI 锁定 Node.js 26.11.1）；从源码运行 Game Studio（`npm ci`、`npm run build:studio`、`npm start`）。成本本身不高，但对本项目是纯沉没成本。
+- **⑥ 免费额度及可能产生的费用：** 开源免费；BYOA + BYOK（无自带模型），模型费用另付。来源：GitHub README（2026-12-07 查）。
+- **⑦ 商业授权和许可证：** Apache-2.0。来源：GitHub 仓库页（2026-12-07 查，5,783 stars、884 forks、创建于 2026-11-25，至今无 release）。
+- **⑧ 安全性及维护风险：** 开源、本地运行、BYOK，数据风险低。主要风险是方向性风险：2026-11-25 才创建的项目，25 个模板的质量与长期维护均未经时间检验；更重要的是，引入它会把团队注意力从“把第一关做完”引向“换引擎重做”，这是本项目当前最大的隐性成本。
+- **⑨ 实际推荐等级：C。** 判定理由：无 Cocos 支持是原文核实的事实；用它等于迁移引擎，与“不推倒重建”直接冲突。唯一可取的是读它的模板设计与 QA 检查清单当参考，不装、不接。
+
+### 3. Omni Game Studio for Codex（NextAgentX/omni-game-studio-codex）—— 推荐等级：D（需要实际试验才能确定）
+
+- **① 实际用途：** 面向 AI 编码 agent 的全流程游戏制作插件：33 个 Codex skill（28 个游戏生产 + 5 个中国软著申报）、25 个专家角色 TOML 配置、16 个 Python 工具、27 份文档模板、3 个引擎 starter（Godot 4、Unity、Cocos Creator 3.x）+ 1 个浏览器 Three.js/Vite starter；覆盖策划、美术、动画、音频、工程、QA、发布、运营；另有一条软著申报线（名字锁定、源程序文档、风险审计、申报材料包）。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：纸面上有，实际未验证。** 2026-12-07 实读 README 全文：skill 清单里有 `cocos-engineering`（引擎工程）、`wechat-minigame-operations`（微信小游戏运营）、`game-qa-testing`、`game-animation-production`、`game-audio-production`、`game-art-production`；starter 里有 Cocos Creator 3.x。但这些 skill 的具体内容（是否写到 3.8.6 的 API 细节、是否覆盖 SkeletalAnimation/GLB 导入/微信构建）**未逐条读过，未验证**。
+- **③ 是否能用于现有工程：理论上能，实际未验证。** README 明确写着 “For an existing project, start with its current engine and codebase instead of replacing them with a template”，以及 “Use it for one focused task in an existing game”——即不强制从头搭，支持在已有工程上做单点任务，这一点与本项目的工作方式契合。角色接入、动画、代码、测试分别对应 `cocos-engineering`、`game-animation-production`、`game-qa-testing` 三个 skill。但 skill 是提示词文本，能否在 Muse 环境里被正确加载与执行，**未验证**。
+- **④ 能节省哪些具体工作：** 若可用，可省：① 微信小游戏运营流程（提审、软著、发布检查清单）；② 动画/音频生产流程文档；③ QA 检查清单。注意：这些省的是“流程文档”类工作，不是直接写代码；本项目已有 ChatGPT 做架构审查，skill 里的工程指导与现有审查流程可能重叠甚至冲突，以 ChatGPT 的裁决为准。
+- **⑤ 安装、配置和学习成本：** 需要 Codex CLI（带 Git plugin-marketplace 支持）、Python 3.9+、Pillow；媒体直连 API 时才需要 OPENAI_API_KEY 或 ELEVENLABS_API_KEY。适配器注册表有 19 个安装目标，包括 Claude Code、Codex、Cursor、Gemini CLI 等，以及 “Muse (Muse Code)”——但 README 自己写明：“18 个目标仅为 packaged（适配文件能打包出来），OpenCode 一个是 install-verified（装完能发现并加载 skill），**没有任何一个目标是 behavior-verified（行为验证过）**”。即 Muse 适配器存在，但没人验证过它在 Muse 里真能工作。完整装插件依赖 Codex，Muse 环境下只能考虑“只抄 skill 文本文件复用”，这条路**未验证**。
+- **⑥ 免费额度及可能产生的费用：** 仓库本身免费开源；费用只来自可选的媒体生成 API（OpenAI/ElevenLabs，按供应商账单）。来源：GitHub README（2026-12-07 查）。
+- **⑦ 商业授权和许可证：未验证，有风险。** 2026-12-07 实查仓库根目录文件清单，**未见 LICENSE 文件**（根目录只有 .agents/plugins、adapters、docs、marketplace、subagents、tools、INSTALL.md、ADOPTION.md、OPTIMIZATION.md、README 等）。无许可证意味着默认保留全部权利，复用其 skill 文本、脚本、模板前须向作者确认授权，不能默认“开源即随便用”。来源：GitHub 仓库页（2026-12-07 查，7 stars、0 forks、57 次提交、创建于 2026-11-08，4 个 release）。
+- **⑧ 安全性及维护风险：** 风险点：① 项目极新（2026-11-08 创建）、极小（7 stars、0 forks），长期维护无保障；② 无 LICENSE，复用有授权风险；③ 适配器未经行为验证；④ 33 个 skill 一次性引入会淹没现有工作流，Muse 已有自己的 skill 库，重叠部分以哪个为准需要人工裁决；⑤ 软著申报线涉及法律文件，脚本输出须人工核对，不能直接当申报材料交。
+- **⑨ 实际推荐等级：D。** 判定理由：纸面契合度是 12 项里最高的（Cocos skill + 微信小游戏 skill + 支持已有工程），但项目太新太小、无许可证、Muse 适配未经验证。试验方案（本轮不做）：不装完整插件，只读 `cocos-engineering` 与 `wechat-minigame-operations` 两个 skill 的原文，用其中一条检查清单对当前工程做一次人工核查，看内容是否比现有计划更具体；有价值再谈复用方式，同时先向作者确认许可证。试验前不引入。
+
+---
+
+## 第二组 AI 代码开发效率工具
+
+### 4. Context7（upstash/context7）—— 推荐等级：D（需要实际试验才能确定）
+
+- **① 实际用途：** 给编码 agent 提供最新、版本特定的官方文档与代码示例的 MCP 服务器。两个工具：`resolve-library-id`（把库名解析为 Context7 库 ID）与 `query-docs`（按库 ID + 主题查文档，只读）。解决的是“模型训练数据过时、凭记忆编 API”的问题——本项目已真实踩过这个坑（此前 ChatGPT 复审发现并纠正过真实的 Cocos 3.8.6 API 不兼容问题）。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：已验证，覆盖在。** 2026-12-07 实调 Context7 搜索 API（`context7.com/api/v2/libs/search?query=cocos creator`），返回结果包括：`/cocos/cocos-engine`（Cocos Engine，分支 v3.8.9，**versions 字段含 3.8.6**，6,391 个片段，trustScore 9.6）、`/websites/cocos_creator_manual_en`（Cocos Creator 手册，versions 含 3.8，5,785 个片段，trustScore 9.9）、`/cocos/cocos-docs`（6,060 个片段）。即 SkeletalAnimation、GLB 导入、Prefab、Tween、微信小游戏构建这几类文档，理论上都能按 3.8.6 版本查到。但“查得到”不等于“查得准”——返回片段与具体问题的匹配质量，**未实际验证**。
+- **③ 是否能用于现有工程：取决于 Muse 能否接入，未验证。** Context7 的 MCP 服务器是标准 MCP 协议（本地 stdio：`npx -y @upstash/context7-mcp`，需 Node ≥ 20.18.1；或托管端点 `https://mcp.context7.com/mcp`），支持 Claude Code、Cursor、VS Code、Codex 等 30+ 客户端。**Muse 当前开发环境是否支持以 MCP 客户端方式调用它，本次未验证**——这是决定性问题：能接上，它就是现成的 3.8.6 文档源；接不上，它对本项目等于不存在。
+- **④ 能节省哪些具体工作：** 若能接上，可省：① 写 Cocos API 前先查官方文档的人工往返；② 因 API 记错导致的返工与 ChatGPT 复审回合（本项目已有真实返工案例）；③ GLB 导入、SkeletalAnimation 状态机等不常用 API 的查阅时间。省的是 Muse 的开发时间，符合“优先选择能让 Muse 直接节省开发时间的工具”。
+- **⑤ 安装、配置和学习成本：** 极低。MCP 服务器代码开源，本地一行命令启动；API key 可选（有 key 限速更高、可查私有仓库）。学习成本几乎为零（两个工具、只读）。
+- **⑥ 免费额度及可能产生的费用：** 免费版 $0/月：公开仓库、每月 1,000 次 API 调用（含搜索与上下文调用，用完即被阻止，每日补 20 次直至月度重置）；Pro $10/席/月：每席每月 2,000 次调用，超出按 $5/1,000 次计费，私有仓库解析 $5/1M tokens；企业版定制。来源：Context7 定价页 context7.com/plans（2026-12-07 查）。按本项目用量（每天查几次 API 文档），免费 1,000 次/月足够，大概率零费用。
+- **⑦ 商业授权和许可证：** MCP 服务器代码 MIT 开源；后端 API、解析与爬取引擎私有（不在开源范围内）。来源：GitHub README（upstash/context7，2026-12-07 查，v4.4.4，2026-10-19 发布）。查文档本身不产生代码授权问题。
+- **⑧ 安全性及维护风险：** 隐私：官方 FAQ 写明“只有文档查询语句与库名发往服务器，不发代码、对话历史或敏感数据”。风险点：① 后端私有，服务可用性依赖 Upstash；② 免费版每月 1,000 次调用有上限，重度使用会触发 блокировка；③ 文档片段可能滞后（索引更新日期以 API 返回的 lastUpdateDate 为准，本次查到的 Cocos Engine 为 2026-11-19，Cocos 手册为 2026-11-27，尚新鲜）；④ 只读工具，不改代码，误操作风险低。
+- **⑨ 实际推荐等级：D。** 判定理由：Cocos 3.8.6 覆盖已用真 API 调通验证，这是 12 项里验证程度最高的一项；但 Muse 接入方式未验证，一票否决前不能升 B。试验方案（本轮不做，10 分钟可完成）：在 Muse 环境里尝试启动 Context7 MCP 并查一次 `SkeletalAnimation` 的 3.8.6 文档，看返回是否准确可用。能通则升为 B（值得以后采用），长期作为写 Cocos 代码前的查文档步骤；不能通则降为 C。
+
+### 5. Serena（oraios/serena）—— 推荐等级：C（不值得引入）
+
+- **① 实际用途：** 开源 MCP 编码 agent 工具包，给 agent 提供 IDE 级语义代码检索与编辑：符号级查找（`find_symbol`、`find_referencing_symbols`）、重命名、符号级编辑（替换符号体、前后插入、安全删除），基于语言服务器（LSP）后端；另有记忆系统与 REPL 式 agent 界面（v2 新功能）。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：间接兼容。** Serena 不认识 Cocos 引擎，它认识的是代码语言：支持 40+ 语言，含 TypeScript/JavaScript 直接支持。GameFlow、SheepView、GameBootstrap 都是 TS 类，Serena 能做符号级检索与跨文件引用查找，技术上可行。但 Cocos 特有的东西（装饰器 @property、组件生命周期、场景序列化字段）它不理解，语义检索到的是 TS 符号层面，不是 Cocos 语义层面。
+- **③ 是否能用于现有工程：能用，但收益存疑。** 能做的事：查 GameFlow 里某个方法被哪些文件调用、跨文件重命名、符号级改代码而不整文件重写。对本项目（19 个 TS、3,410 行）而言，现有 grep 搜索 + 整文件读取已经够用：文件少、类名唯一、调用链短，语义检索省下的步骤有限。Serena 自己的用户评价也集中在“大型复杂代码库”（其官网引用的 Opus 4.6、GPT 5.4 评价均以大型 Python/Java 代码库、monorepo 为背景）。**小代码库下收益有限，这是按项目规模判定的，不是工具不好。**
+- **④ 能节省哪些具体工作：** 跨文件重命名与引用查找从“多次 grep + 人工核对”变成“一次符号调用”；大重构时减少漏改。但本项目当前阶段（第一关收尾、改动以小修小补为主）几乎没有大重构，重命名需求极少，省下的时间可忽略。
+- **⑤ 安装、配置和学习成本：** 需装 uv（Python 包管理器），`uv tool install serena-agent`（Python 3.13），再 `serena init` 初始化；TypeScript 语言服务器需另装依赖。维护成本：LSP 后端要随语言版本更新；MCP 配置要接进 Muse 环境（接入方式未验证）。另有付费 Serena JetBrains 插件后端（更深重构能力，免费试用），本项目用不上。
+- **⑥ 免费额度及可能产生的费用：** LSP 后端免费开源；JetBrains 插件后端付费（价格未查，本项目不需要）。来源：GitHub README（2026-12-07 查，约 32,001 stars，v2.1.0，2026-10-19 发布）。
+- **⑦ 商业授权和许可证：** 2026-12-07 实读仓库页核实：README 徽章为 **GPL-3.0-or-later**，SolidLSP 组件为 MIT，仓库用 LICENSES/ 目录（REUSE 规范）管理多许可证；GitHub 元数据 License 字段标为 NOASSERTION。注意：此前有第三方页面称其为 MIT，**以仓库原文为准，MIT 的说法不准确**。补充说明：GPL 约束的是分发 Serena 本身，把它当开发工具用不改变游戏代码的许可证，这点不构成采用障碍；但许可证表述混乱本身是维护信号之一。
+- **⑧ 安全性及维护风险：** 开源、本地运行，代码不外发，数据风险低。风险点：① 引入一个 MCP 服务 + LSP 后端是新增的运维负担；② 与 Muse 现有搜索/编辑能力重叠，收益/成本比低；③ README 明确警告“不要从 MCP 或插件市场安装 Serena，那里的安装命令过时”——须按官方 Quick Start 走 uv 安装。
+- **⑨ 实际推荐等级：C。** 判定理由：工具本身是好的，但本项目 19 个文件的小代码库用不上它的核心优势，Muse 接入也未验证，引入属于“为用工具而用工具”。重评条件：代码量增长到数万行、或跨文件重构变多时，可重评为 D（先试验再定）。
+
+---
+
+## 第三组 自动化测试工具
+
+### 6. Playwright（microsoft/playwright）—— 推荐等级：B（值得以后采用）
+
+- **① 实际用途：** 微软开源浏览器自动化框架：自带 Chromium、Firefox、WebKit 三个引擎、自动等待、追踪、测试运行器、录屏截图、codegen（录制操作生成代码）、可视化 HTML 测试报告。对本项目的作用是补上现有 843 项 Node 测试覆盖不到的一层——**渲染与 UI 层**：Node 测试只能验证逻辑（物理步进、检查点、失败判定），看不见画面；Playwright 可以打开 Cocos Creator Web 构建/预览，截图、点按钮、断言画面上的 Label 文本与节点状态。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：兼容，有社区实证。** 社区项目 cocos-mcp 已用 Playwright 对运行中的 Cocos 预览做截图；另有社区 “Cocos Preview Automated Testing” skill（基于 browser-skill），对 localhost:7456 预览做截图式 UI 遍历、模拟真实鼠标事件点击 canvas 内按钮、断言节点树与 Label 文本、生成可视化 HTML 报告。**关键坑已核实（来自 cocos-mcp README）：** Cocos 在 canvas 上注册的是 `mousedown`/`mouseup`，合成 PointerEvent 会被忽略，须派发真实 MouseEvent，并用 `worldToScreen` 换算坐标、每次重测 `getBoundingClientRect()`。这个坑是别人踩过并写进文档的，本项目直接避开。
+- **③ 是否能用于现有工程：能，分两步走。** 第一步（立即可做、无需改工程）：对 Creator Web 预览/构建做截图回归——开局画面、HUD、失败飘字、结算画面、RetryButton 显隐，与 843 项 Node 测试互补。第二步（须试验）：模拟蓄力拖动、冲刺、落地、失败、重试等操作。蓄力是“按住拖动”类输入，能否用真实鼠标事件序列稳定模拟，**未实际验证**，须先跑一个最小试验。若模拟不稳定，Playwright 仍可保留第一步的截图回归价值。
+- **④ 能节省哪些具体工作：** ① 每次改 UI/飘字/HUD 后的人工开预览核对，改为自动截图对比；② 阶段 5 验收里“开局无按钮、结算后有按钮”这类检查，从用户 Windows 端人工截图改为自动断言；③ 回归范围从逻辑层扩展到渲染层，提前发现“逻辑对了、画面没出”的问题（A1 飘字事件就是典型：逻辑全过、画面上看不见）。省的是用户 Windows 端的人工验证时间，这是当前最大的瓶颈之一。
+- **⑤ 安装、配置和学习成本：** `npm i -D @playwright/test` + `npx playwright install chromium`（只需 Chromium 一个引擎）；测试脚本用 TypeScript，与工程语言一致；codegen 可录制生成初版脚本。学习成本中等偏低，有官方文档与社区 skill 可抄。注意：Playwright 跑在 Node 环境，不进 Cocos 工程依赖，不污染游戏包体。
+- **⑥ 免费额度及可能产生的费用：** 完全免费开源，无额度、无付费项。来源：GitHub（microsoft/playwright，2026-12-07 查）。
+- **⑦ 商业授权和许可证：** Apache 2.0。来源：GitHub 仓库（2026-12-07 查）。
+- **⑧ 安全性及维护风险：** 开源、本地运行，不上传代码，风险低。风险点：① 浏览器自动化有 flakiness（时序、动画帧），测试脚本要写等待与重试，不能写死 sleep；② Cocos 预览须在用户 Windows 端跑（本机无 Creator 编辑器），Playwright 脚本本身可在本机写，但执行环境在 Windows，路径与端口（localhost:7456）要按 Windows 端实际情况配；③ **明确说明：Playwright 不能代替微信开发者工具和手机真机测试。** 它测的是 Web 构建/预览，微信小游戏运行环境（微信客户端、真机性能、包体、微信 API）一概测不到，阶段 5 的 D/E 门仍须 Windows 端 + 真机完成。
+- **⑨ 实际推荐等级：B。** 判定理由：免费、成熟、与现有 843 项测试互补而不重复、社区已有 Cocos 实证与已知坑文档；唯一未验证点（蓄力拖动模拟）不影响第一步的截图回归价值。采用顺序：先做最小试验（截图 + 点 RetryButton + 断言 Label），通过后再扩展到蓄力拖动模拟；试验失败则退回只做截图回归，不硬上。
+
+### 7. WebdriverIO（webdriver.io）—— 推荐等级：C（不值得引入）
+
+- **① 实际用途：** 开源自动化框架，同一框架覆盖 Web + 原生 iOS/Android（经 Appium），插件生态大；v9 已默认走 WebDriver BiDi 协议。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：** 原则上能测 Web 构建（与 Playwright 同类），但本项目没有已验证的 Cocos + WebdriverIO 实证，社区资料远少于 Playwright + Cocos 的组合。
+- **③ 是否能用于现有工程：能用，但没必要。** 它的独特优势是“同一框架测 Web 又测原生 App（Appium 驱动 iOS/Android 原生应用）”。本项目目标产物是微信小游戏——跑在微信客户端内，不是原生 App，Appium 驱动原生应用的能力**不适用**。只为 Web 构建测试引入它，与 Playwright 属于功能重复。
+- **④ 能节省哪些具体工作：** 相对 Playwright 无新增节省。纯 Web 测试上 Playwright 更快、开箱即用（一家来源的同 300 测试用例实测：Playwright 约 7 分钟，WebdriverIO 约 18 分钟）。
+- **⑤ 安装、配置和学习成本：** 需 Node.js 与浏览器驱动配置，学习成本与 Playwright 相当；但团队要同时维护两套测试框架的心智成本是净增加。
+- **⑥ 免费额度及可能产生的费用：** 完全免费开源。来源：webdriver.io 官网（2026-12-07 查）。
+- **⑦ 商业授权和许可证：** MIT。来源：webdriver.io 官网与 GitHub（2026-12-07 查）。
+- **⑧ 安全性及维护风险：** 开源、本地运行，风险低。主要风险是重复引入：两套框架、两套配置、两套 flakiness 要修，收益为零。
+- **⑨ 实际推荐等级：C。** 判定理由：与 Playwright 功能重复，原生移动端优势对微信小游戏不适用。**不要为了功能重复而同时引入两个测试框架**——测试框架只留 Playwright 一个。
+
+---
+
+## 第四组 AI 美术和 3D 资源生产
+
+> **本组统一边界：不要重新生成已经完成的蓬松羊 V2.0。** V2.0（5,872 面、5 材质、9 骨骼、6 动画、GLB 约 0.41MB）已完成并等 ChatGPT 审核，是第一只正式角色。本组三项工具只评估后续道具/石头/树木/场景装饰物的生产，不碰角色。
+
+### 8. Meshy（meshy.ai）—— 推荐等级：B（值得以后采用）
+
+- **① 实际用途：** 文生/图生 3D 托管服务：输入文字或图片，生成带纹理的 3D 模型；另有贴图生成、自动绑定（humanoid）、500+ 动画库（Pro）。适合快速生产游戏道具、石头、树木、场景装饰物这类“量大、单个要求不高”的资产。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：兼容。** 导出 GLB、FBX、OBJ、USDZ、STL、BLEND、3MF、DXF 共 8 种格式，GLB 可直接进 Cocos；有 Blender、Unity、Unreal、Godot 插件，可走 Blender 中转做减面与材质整理。**拓扑与面数注意：** Smart Topology 模型最高 30,000 三角面，对本项目偏高（整只羊才 5,872 面），道具导出后须在 Blender 里减面再进 Cocos；**面数与材质质量须以实际生成结果为准，未验证。**
+- **③ 是否能用于现有工程：能，用于后续关卡。** 第一关是灰盒验证阶段，不需要装饰道具；第 2–10 关需要石头、树木、装饰物时可用。角色、动画、核心玩法不依赖它。
+- **④ 能节省哪些具体工作：** 单个道具从“Blender 程序化建模半天”变成“一段提示词 + 减面整理”，第 2–10 关的场景装饰量上来后节省明显。当前第一关用不上，价值在后面。
+- **⑤ 安装、配置和学习成本：** 网页服务，无需安装；Blender 插件可选装。学习成本低（写提示词 + 选模型）。
+- **⑥ 免费额度及可能产生的费用：** 免费计划：每月 100 credits（约 3 个完整带纹理模型：mesh 20 credits + texture 10 credits），每月最多下载 10 个（仅限无纹理 Meshy 6 Lite 模型）。付费：Pro $20/月（1,000 credits、约 100 资产、无限下载、私有许可证）；Premium $40/月、Studio $70/月、Ultra $100/月。来源：Meshy 定价页 meshy.ai/pricing 与 FAQ（2026-12-07 查）。
+- **⑦ 商业授权和许可证：免费计划产物许可证为 CC BY 4.0，商业可用，须署名 “Model created with Meshy – CC BY 4.0 License”。** Pro 及以上为私有许可证，无须署名。来源：Meshy 定价页 FAQ（2026-12-07 查）。这是 Meshy 与 Tripo 的关键区别：Meshy 免费额度即可商用（加署名），Tripo 免费不可商用。
+- **⑧ 安全性及维护风险：** 托管服务，提示词与图片要上传到 Meshy 服务器；免费计划生成的模型默认公开（他人可见），不要把未公开的角色设计图传上去。风险点：① 免费额度每月重置、不累计，3 个模型/月要省着用；② 生成质量不稳定，同一提示词多次结果差异大，要预留筛选时间；③ 30,000 面上限意味着导出后必须减面，多一道工序；④ 服务商调价与免费政策变化不受我方控制。
+- **⑨ 实际推荐等级：B。** 判定理由：免费额度可商用（加署名）是三家里最划算的；GLB 导出 + Blender 插件与现有管线合得上；第一关暂不需要，等第 2 关起道具需求出现时再用。采用时先拿免费额度做 1–2 个石头/树木试效果，质量达标再考虑是否付费 Pro；不要为它提前付费。
+
+### 9. Tripo（tripo3d.ai，VAST）—— 推荐等级：C（不值得引入）
+
+- **① 实际用途：** 文生/图生/草图生 3D 托管服务；带自动绑定（角色与生物）、Smart Mesh。定位与 Meshy 同类，都是快速生产 3D 资产。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：兼容。** 导出 GLB、FBX、OBJ、USD、STL、3MF，GLB 可直接进 Cocos。拓扑、材质、面数、动画质量以官方页面为准，**未实际生成验证**。
+- **③ 是否能用于现有工程：能，但没必要。** 与 Meshy 同一用途，功能重叠。道具生产只留一个服务即可，二选一。
+- **④ 能节省哪些具体工作：** 与 Meshy 相同（单个道具快速生成），无新增节省。
+- **⑤ 安装、配置和学习成本：** 网页服务，无需安装；有 Blender 插件。学习成本低。
+- **⑥ 免费额度及可能产生的费用：** 免费计划：每月 200 credits（约 13 个模型），导出限 15 次且仅限 H2.5 旧模型。付费：Pro $20/月（3,000 credits、约 200 模型、10 并行任务、Smart Mesh）；Max $90/月、Team $55/席/月。来源：Tripo 定价页 tripo3d.ai/pricing（2026-12-07 查）。免费额度数量上比 Meshy 大方（13 个 vs 3 个），但见第⑦条。
+- **⑦ 商业授权和许可证：免费计划模型公开、不可商用。** Pro 及以上私有模型、商业可用。来源：Tripo 官方定价页（2026-12-07 查，2026-11-06 读取版本）。注意：个别第三方页面称免费模型为 CC BY 4.0，**以官方定价页“公开、不可商用”为准**。这是与 Meshy 的决定性区别：Tripo 免费额度多，但不能用在要上线的商业游戏里；要商用就得付 $20/月 Pro，与 Meshy Pro 同价。
+- **⑧ 安全性及维护风险：** 托管服务，提示词与图片上传至服务器；免费模型公开。风险点：① API 下载链接 5 分钟过期，下载要及时；② 免费不可商用，误用有侵权风险；③ 与 Meshy 功能重复。
+- **⑨ 实际推荐等级：C。** 判定理由：同类服务二选一，Meshy 免费即可商用（加署名）胜出；Tripo 免费不可商用，付费又与 Meshy Pro 同价，没有胜出的理由。重评条件：若 Meshy 在某类道具（例如特定风格的树木/石头）上质量持续不达标，可拿 Tripo 免费额度做对比测试，但那时再议。
+
+### 10. Rodin（hyper3d.ai，Deemos）—— 推荐等级：C（不值得引入）
+
+- **① 实际用途：** 文生/图生 3D 托管服务，旗舰模型 Gen-2.5（Gen-2 为 10B 参数模型，2025-11-06 发布）；带 PBR 材质、部件分割、自动绑定。三家里模型参数规模最大，定位偏高质量单体资产。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：兼容。** 导出 GLB、FBX、OBJ、glTF、USDZ、STL，GLB 可直接进 Cocos；有 Blender、Unity、Unreal、Godot、Maya、3ds Max、ComfyUI 插件。拓扑、材质、面数、动画质量以官方页面为准，**未实际生成验证**。
+- **③ 是否能用于现有工程：能，但没必要。** 与 Meshy/Tripo 同一用途，三选一。Rodin 的差异化是 Gen-2.5 的单体质量，但本项目道具需求是“量大、单个要求不高”，高质量单体不是当前瓶颈。
+- **④ 能节省哪些具体工作：** 与 Meshy 相同，无新增节省；单体质量可能更高，但要以实际生成对比为准。
+- **⑤ 安装、配置和学习成本：** 网页服务，无需安装；有 Blender 插件。学习成本低。
+- **⑥ 免费额度及可能产生的费用：** 免费计划：“先生成预览、确认才扣费”（直接购买 credits 为 $1.50/个；确认一个 Gen-2.5 结果实测约 0.5 credits），10 个私有资产。付费：Creator $30/月（约 60 模型；按年付 $24/月；无限导出与 any use 权利）；Business $120/月（约 416 模型，API 访问；按年付 $96/月）。来源：Rodin 定价页 hyper3d.ai/pricing（2026-12-07 查）。注意：不同来源的 Creator 档价格有出入（有 $15/月的旧档说法），**以本次读取的定价页 $30/月为准**。
+- **⑦ 商业授权和许可证：免费计划不含 unlimited export 与 any use 权利，免费模型是否可商用不明确（存疑，未验证）。** Creator 及以上含 any use 权利。来源：Rodin 定价页（2026-12-07 查）。免费商用不明确是采用障碍：不能把授权状态不明的资产放进要上线的游戏。
+- **⑧ 安全性及维护风险：** 托管服务，提示词与图片上传至服务器。风险点：① 免费商用授权不明；② Creator $30/月比 Meshy Pro $20/月贵 50%，性价比低；③ 与 Meshy/Tripo 功能重复；④ 定价档位在不同来源中有出入，付费前须以定价页实时价格为准。
+- **⑨ 实际推荐等级：C。** 判定理由：同类服务三选一，Meshy 已胜出；Rodin 更贵、免费商用不明，没有胜出的理由。重评条件：若 Meshy 在某类高要求单体资产上质量持续不达标，可用 Rodin 免费预览做一次对比生成（先确认授权再用），但那时再议。
+
+---
+
+## 第五组 现有引擎和工作流优化
+
+### 11. Blender 与 GLB 动画导出（流程规范）—— 推荐等级：A（可以立即采用）
+
+- **① 实际用途：** 把“Blender 里多个独立动画片段 → 一个 GLB → Cocos Creator 3.8.6 里逐个播放”的导出流程固定下来，让每次 Blender 到 Cocos 的资源交付都稳定可复现，不再靠运气。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：兼容，流程以 Blender 官方手册为准。** 正确做法（Blender 官方手册 glTF 2.0 导出章节）：以 NLA Editor 为核心——每个 Action（idle、charge、sprint、landing、respawn_sheepish、intro）用 Push Down/Stash 压成 NLA strip，每条 strip 单独命名（即导出后的动画名），每条 strip 各占独立 track、不重叠；给所有要保留的 Action 开 Fake User（否则会被清理）；导出用 glTF 2.0，Animation 分组模式默认 “Group by NLA Track”（Action 须为 active 或已 stash 到 NLA track，否则不导出；同名 track 会合并为同一个 glTF 动画）；也可选用 “NLA Tracks” 模式（每条 track 独立导出为一个动画）或 “Bake All Actions”。本项目 V2.0 的 6 个动画已按此流程导出并通过 Blender 干净场景重导入验证（29 网格/5,872 面/5 材质/9 骨骼/6 动画与 .blend 逐项一致）。
+- **③ 是否能用于现有工程：能，立即能用。** 这是流程改进，不改工程、不装工具、不产生依赖；下一次改模型或做新角色直接按此流程走。
+- **④ 能节省哪些具体工作：** 省的是返工。以下两个是本项目 V2.0 制作中真实踩过的坑（已验证、非理论），规范直接堵住它们：**① join 共享网格陷阱：** `bpy.ops.object.join()` 会把几何追加进 active 对象的共享 mesh 数据块；卷毛共享网格时，第一次 join 后第二次 join 的卷毛每只贡献整份大几何，CurlsHead 一度冲到 42,600 面。修复：join 前给每个卷毛做独立拷贝（`o.data = o.data.copy()`）。**② NLA 污染包围盒：** 6 个动作全挂 NLA 后，evaluated 包围盒会在第 1 帧叠加所有动作，量出的尺寸是错的。修复：量包围盒前关 NLA、清动作、复位姿态。把这两条写进固定流程，后续每个模型都不再重踩。
+- **⑤ 安装、配置和学习成本：** 零安装、零费用；成本是一次把流程写成检查清单（本报告即清单来源），后续每次导出照单勾选。
+- **⑥ 免费额度及可能产生的费用：** 零。Blender 开源免费，流程是知识。
+- **⑦ 商业授权和许可证：** Blender GPL，流程本身无授权问题；导出的 GLB 是用户自己的资产。
+- **⑧ 安全性及维护风险：** 风险低。唯一注意点：流程须随 Blender 版本更新复核（当前为 Blender 4.2.0 实测环境）；Cocos 端导入结果仍须 Windows 端实测（GLB 验收报告已列为未测量项，流程规范替代不了导入实测）。
+- **⑨ 实际推荐等级：A。** 判定理由：零成本、零依赖、堵住两个已验证的真实坑、立即能用。这是 12 项里确定性最高的采用项。
+
+### 12. Cocos Creator 自带性能工具—— 推荐等级：A（可以立即采用）
+
+- **① 实际用途：** 不装任何第三方工具，用 Creator 自带能力回答三类问题：① 画面性能（Draw Call、三角面数、FPS）；② 内存（纹理内存、总内存）；③ 包体与加载（构建统计、Asset Bundle、微信小游戏主包大小）。
+- **② 与 Cocos Creator 3.8.6 的兼容情况：原生兼容。** 工具清单（以官方文档与社区资料为准，编辑器内具体菜单位置须在用户 Windows 端 Creator 3.8.6 里确认，本次未在编辑器内实测）：Profiler（预览中按 Ctrl/Cmd + F1 调出，显示 Draw Call、三角面数、纹理内存、脚本执行时间）；`cc.macro.SHOW_FPS = true` 显示 FPS；`cc.sys.getMemoryInfo()` 读取内存信息；构建发布面板带渲染统计（Draw Call）；微信开发者工具的 Performance 与 Memory 面板可看真机 FPS 曲线与内存曲线；构建时可裁剪未用模块以满足包体限制（微信小游戏主包 4MB 上限，本项目包体目标 ≤3.2MB）。
+- **③ 是否能用于现有工程：能，立即能用。** 零安装、零依赖；且这些工具直接对应当前卡住的验收项：蓬松羊 GLB 验收报告（等级 B）里“未测量”的 21 项中，Creator 导入后的 MeshRenderer 数、实际 Draw Call、合批情况、内存、手机帧率，全部要靠这套工具在 Windows 端实测；GLB 验收附录 A 的 Windows 实测脚本就是按这套工具写的。
+- **④ 能节省哪些具体工作：** ① 不用为“看 Draw Call、看内存”另找第三方工具；② 把“GLB 能不能用”的争论变成可测量的数字（Draw Call 几个、内存多少、帧率多少），验收有据可依；③ 包体超限时可裁剪模块、有据可查。省的是“找工具、学工具、验证工具”的全部时间。
+- **⑤ 安装、配置和学习成本：** 零安装；学习成本是一次读官方文档（Profiler 与构建面板），半小时量级。
+- **⑥ 免费额度及可能产生的费用：** 零。Creator 与微信开发者工具均免费使用本功能。
+- **⑦ 商业授权和许可证：** Cocos Creator 引擎 MIT 协议（开源部分）；微信开发者工具按微信官方条款使用。无新增授权问题。
+- **⑧ 安全性及维护风险：** 风险低。注意点：① 第三方工具不能替代的部分——微信开发者工具与真机测试本身，这套自带工具是“在微信开发者工具与真机上看数据”，不是绕过它们；② Profiler 数据只在预览/真机运行时有效，Node 测试给不出这些数字，不要把两者混为一谈；③ 低端机帧率与内存须真机实测，编辑器预览数据只能参考。
+- **⑨ 实际推荐等级：A。** 判定理由：已在手、零成本、直接对应当前未闭合的 GLB 验收与阶段 5 验收，是“不用就亏”的项。下一步不是“采用”，而是“在 Windows 端按 GLB 验收附录 A 的脚本实际跑一次，把未测量项变成实测数字”。
+
+---
+
+## 三、推荐等级总表
+
+| # | 工具 | 等级 | 一句话判定 |
+|---|------|------|-----------|
+| 1 | OhMyGame | **D** | Cocos 插件在官方 README 里未出现，功能深度未知；beta 状态；与现有工作流重叠，须先试验 |
+| 2 | OpenGame | **C** | 无 Cocos 支持（README 原文核实）；用它等于迁移引擎，与“不推倒重建”冲突 |
+| 3 | Omni Game Studio for Codex | **D** | 纸面契合最高（Cocos skill + 微信小游戏 skill），但项目太新太小、无 LICENSE、Muse 适配未经验证，须先试验 |
+| 4 | Context7 | **D** | Cocos 3.8.6 覆盖已用真 API 调通验证；但 Muse 能否接入未验证，10 分钟试验定升降 |
+| 5 | Serena | **C** | 工具好，但 19 个文件的小代码库用不上语义检索；Muse 接入未验证 |
+| 6 | Playwright | **B** | 免费成熟，补渲染/UI 测试层，与 843 项 Node 测试互补；社区已有 Cocos 实证与已知坑文档 |
+| 7 | WebdriverIO | **C** | 与 Playwright 功能重复；原生移动端优势对微信小游戏不适用 |
+| 8 | Meshy | **B** | 免费额度可商用（CC BY 4.0 加署名），三家里最划算；等第 2 关起道具需求出现时用 |
+| 9 | Tripo | **C** | 免费不可商用；付费与 Meshy Pro 同价，无胜出理由 |
+| 10 | Rodin | **C** | 更贵（$30/月）、免费商用不明；同类三选一已被 Meshy 胜出 |
+| 11 | Blender GLB 动画导出规范 | **A** | 零成本，堵住两个已验证的真实坑，立即能用 |
+| 12 | Cocos Creator 自带性能工具 | **A** | 已在手、零成本，直接对应未闭合的 GLB 验收与阶段 5 验收 |
+
+**分类统计：A 2 项（11、12）；B 2 项（6、8）；C 5 项（2、5、7、9、10）；D 3 项（1、3、4）。**
+
+- **A 可以立即采用：** Blender GLB 动画导出规范、Cocos Creator 自带性能工具
+- **B 值得以后采用：** Playwright、Meshy
+- **C 不值得引入：** OpenGame、Serena、WebdriverIO、Tripo、Rodin
+- **D 需要实际试验才能确定：** OhMyGame、Omni Game Studio for Codex、Context7
+
+## 四、最值得采用的前 3 名
+
+### 第 1 名：Cocos Creator 自带性能工具（A）
+零成本、已在手，不用就亏。它直接回答当前卡住的问题：蓬松羊 GLB 验收报告里 21 项“未测量”（MeshRenderer 数、实际 Draw Call、合批、内存、手机帧率）全靠它在 Windows 端实测；阶段 5 验收与微信构建包体（目标 ≤3.2MB）也靠它。下一步不是“采用”，而是按 GLB 验收附录 A 的脚本在 Windows 端实际跑一次，把未测量变成实测数字。
+
+### 第 2 名：Blender GLB 动画导出规范（A）
+零成本、零依赖、立即能用。堵住 V2.0 制作中真实踩过的两个坑（join 共享网格导致 42,600 面、NLA 叠加导致包围盒量错），后续每个模型、每次导出都按同一张检查清单走，不再重踩。这是 12 项里确定性最高的采用项。
+
+### 第 3 名：Playwright（B）
+唯一能补上渲染/UI 测试层的工具：843 项 Node 测试看不见画面，Playwright 能对 Cocos Web 预览截图、点按钮、断言 Label 文本与节点状态，把“逻辑对了、画面没出”的问题（A1 飘字事件就是典型）提前抓住。免费、Apache 2.0、社区已有 Cocos 实证与已知坑文档（真实鼠标事件 + worldToScreen 换算）。采用顺序：先跑最小试验（截图 + 点 RetryButton + 断言 Label），通过后再扩展到蓄力拖动模拟。**明确说明：Playwright 不能代替微信开发者工具和手机真机测试**，阶段 5 的 D/E 门仍须 Windows 端 + 真机完成。
+
+## 五、本轮不做的事（重申边界）
+
+- 未安装任何新工具，未增加工程依赖，未修改正式工程任何文件。
+- 未把任何 D 级工具的“试验”付诸执行；D 级的三项试验方案已写在各节内，是否执行由用户决定，执行前仍须按流程审批。
+- 未重新生成蓬松羊 V2.0；Meshy/Tripo/Rodin 只评估后续道具生产。
+- 未因工具调查改变任何已批准的保护范围（物理参数、检查点、GameFlow、相机、输入逻辑、UUID/Meta）。
+
+## 六、未能核实项清单（须后续试验或实测才能闭合）
+
+1. **OhMyGame Cocos 插件是否存在、功能深度如何**——官方 README 全文无 Cocos，第三方说法未经证实；须在 Windows 端装 beta 5 实测。
+2. **Omni Game Studio 的许可证**——仓库根目录未见 LICENSE 文件，复用 skill 文本、脚本、模板前须向作者确认授权。
+3. **Omni Game Studio 的 `cocos-engineering` 与 `wechat-minigame-operations` 两个 skill 的具体内容深度**——未逐条读过。
+4. **Omni Game Studio 的 Muse 适配器能否在 Muse 环境里工作**——README 自认没有任何目标经过行为验证。
+5. **Context7 能否接入 Muse 当前开发环境**——Muse 是否支持以 MCP 客户端方式调用，未验证；10 分钟试验可闭合。
+6. **Context7 返回的 Cocos 文档片段与具体问题的匹配质量**——索引覆盖已验证，查得准不准未验证。
+7. **Serena 能否接入 Muse 当前开发环境**——未验证（但本项目暂不引入，优先级低）。
+8. **Playwright 能否稳定模拟本项目的蓄力拖动操作**——Cocos 的 mousedown/mouseup 真实事件坑已知，但蓄力拖动序列未实际跑过；须最小试验闭合。
+9. **Meshy/Tripo/Rodin 的实际生成质量（拓扑、材质、面数、动画）**——均以官方页面为准，未实际生成过本项目道具；须各做 1 个道具实测才能定。
+10. **Rodin 免费模型是否可商用**——定价页未明确写清，存疑；付费前须以定价页实时说明为准。
+11. **Cocos Creator 自带性能工具在 3.8.6 编辑器内的具体菜单位置与行为**——以官方文档与社区资料为准，未在编辑器内实测（本机无 Linux 版编辑器），须用户 Windows 端确认。
+12. **OhMyGame、OpenGame、Omni Game Studio 三者的长期维护与版本更新**——三者均创建于 2026 年 8–11 月，历史短，维护持续性未经时间检验。
+
+## 七、主要来源（查询日期均为 2026-12-07）
+
+- OhMyGame：GitHub 仓库 WhiteTowerAI/ohmygame（README 全文实读 + 站内检索 "Cocos" 0 处；Apache-2.0；5,600 stars；beta 5，v0.0.0-beta.5.0，2026-10-29）
+- OpenGame：GitHub 仓库 nexu-io/opengame（README 全文实读 + 站内检索 "Cocos" 仅 L802 致谢表 1 处；Apache-2.0；5,783 stars；创建于 2026-11-25）
+- Omni Game Studio for Codex：GitHub 仓库 NextAgentX/omni-game-studio-codex（README 全文实读；7 stars；创建于 2026-11-08；根目录未见 LICENSE 文件）
+- Context7：GitHub 仓库 upstash/context7（MCP 服务器 MIT；v4.4.4，2026-10-19）；Context7 搜索 API 实调（`context7.com/api/v2/libs/search?query=cocos creator`，返回含 3.8.6 的 `/cocos/cocos-engine` 等 5 条结果）；定价页 context7.com/plans（免费 1,000 次调用/月；Pro $10/席/月）
+- Serena：GitHub 仓库 oraios/serena（README 全文实读；约 32,001 stars；v2.1.0，2026-10-19；README 徽章 GPL-3.0-or-later，LICENSES/ 目录，SolidLSP MIT）
+- Playwright：GitHub 仓库 microsoft/playwright（Apache 2.0）；cocos-mcp README（真实 MouseEvent 坑）；社区 “Cocos Preview Automated Testing” skill（localhost:7456 预览截图式 UI 遍历）
+- WebdriverIO：webdriver.io 官网（MIT；v9 默认 WebDriver BiDi）；Playwright vs WebdriverIO 速度对比（同 300 用例约 7 分钟 vs 约 18 分钟，一家来源数据）
+- Meshy：定价页 meshy.ai/pricing 与 FAQ（免费 100 credits/月；CC BY 4.0 商业可用须署名；Pro $20/月）
+- Tripo：定价页 tripo3d.ai/pricing（免费 200 credits/月、公开、不可商用；Pro $20/月）
+- Rodin：定价页 hyper3d.ai/pricing（免费预览确认才扣费；Creator $30/月；Business $120/月；免费计划不含 unlimited export 与 any use 权利）
+- Blender GLB 动画导出：Blender 官方手册 glTF 2.0 导出章节（NLA Track 分组、Fake User、Group by NLA Track）；本项目 V2.0 制作实测教训两条（join 共享网格、CurlsHead 42,600 面；NLA 叠加污染包围盒）
+- Cocos Creator 自带性能工具：Cocos Creator 官方文档（Profiler、SHOW_FPS、构建统计）与微信开发者工具文档（Performance/Memory 面板）；本项目 GLB 验收报告附录 A（Windows 实测脚本）
+
+---
+
+*报告版本 v1，2026-12-07。价格、免费额度、许可证均以官方来源为准并注明查询日期；未经实际验证的功能已在文中标注“未验证”，不得写成已经支持。*
