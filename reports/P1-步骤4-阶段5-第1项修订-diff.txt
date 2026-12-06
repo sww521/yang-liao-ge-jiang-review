@@ -1,8 +1,25 @@
-# P1 步骤 4 第 1 项修订 Diff（2026-12-06，仅改文档）
+# P1 步骤 4 第 1 项修订 Diff（2026-12-06，仅改文档，第二次修订后完整版）
 
-依据：ChatGPT 已批准第十四提交 5e66d950 场景结构核查结论。
-范围：v7 计划（§0.1、§2、§4、§8、§9、§10 第 1 项、§13）与阶段 5 验收计划（第 1 项 + 文件头修订说明）。
-未改动：任何代码、场景、资源。
+依据：ChatGPT 批准第十四提交 5e66d950 场景结构核查结论；ChatGPT 复审第十五提交 abd90923，结构性内容全部接受，但指出出生点相机 X 数值矛盾（197 是竖屏值），本次修正。
+范围：v7 计划（§0.1、§2、§4、§5、§8、§9、§10 第 1 项、§13）与阶段 5 验收计划（第 1 项 + 文件头修订说明）。
+未改动：任何代码、场景、资源。第 12 项完整跟随与边界验收职责不变。
+
+## 数值依据（出生点相机 X = 623.7，不再是 197）
+
+调用链（源码）：GameFlow.start() 先 refreshScreenSize()（读 view.getVisibleSize()）再 loadLevel(1)；
+loadLevel 把羊同步到出生点 (120,60)，再调 cameraBounds(3960, screenSize) → camera.setBounds(minX, maxX) → camera.snap()；
+CameraRig.snap()（跟随模式）取 targetCameraX() = clamp(羊 x, minX, maxX)；
+cameraBounds 的 visibleWidth 由左右两点反投影算出（screenPointToLogic(0, h/2) 与 (w, h/2)），1280×720 时为 1247.4，
+minX = visibleWidth/2 = 623.7，maxX = 3960 − 623.7 = 3336.3；羊 x=120 < 623.7，故夹取后相机 X = 623.7。
+
+实算核对（用编译产物 tools/verify/dist/scripts/core/screen-mapping.js 跑 cameraBounds）：
+  cameraBounds(3960, 1280×720) = {minX: 623.678, maxX: 3336.322}
+  cameraBounds(3960, 720×1280)  = {minX: 197.336, maxX: 3762.664}  ← 197 的来源：竖屏值，误用于横屏验收
+  cameraBounds(960, 1280×720)   = {minX: 480, maxX: 480}（旧关居中）
+  visibleWidth @1280×720 = 1247.4（与 v7 §5、步骤 1 实测一致）
+
+CameraRig.ts 里写死的 minX/maxX = 197/763 是旧关默认值，loadLevel 里 setBounds 已覆盖，运行时不起作用。
+验收标准因此写成可计算表达式 cameraBounds(3960, view.getVisibleSize()).minX，1280×720 时预期 623.7（容差 ±1）。
 
 ===== plans/P1-步骤4实施计划-v7.md =====
 --- a/plans/P1-步骤4实施计划-v7.md（修订前）
@@ -25,6 +42,15 @@
  | `assets/scripts/components/GameBootstrap.ts` | `onLoad` 建 5 个表现层组件、`camera.target = sheepNode`、建 GameFlow 并 `start()`；`update(dt)` **只调 `this.flow?.update(dt)`**（实查全文：除此之外无任何每帧驱动逻辑）。`levelView` 是局部变量，未存为字段。**v4 结论**：GameBootstrap **不改**——每帧驱动顺序收进 `GameFlow.update` 内部（末尾显式调 `levelView.syncFloaters`），不需要 GameBootstrap 再存 levelView 或给 LevelView 接 flow。 |
  | `assets/scripts/components/SheepView.ts` | 有 `onWin/onLose/onLand/onSpring/onCollide/onWoolPuff/onLaunch/applyCharge/applySheep/setBasePosition`。**没有 `onStopResume`、`onProud`**（本轮加）。其余方法都是视觉 tween，不碰物理。 |
  | `assets/scripts/components/EffectsView.ts` | `playEffect`/`dust`/`stars`/`spring` 公开；`spawnText` **私有**；`EFFECT_TEXT` 按 `EffectKind` 映射 emoji。无检查点/星星飘字入口（本轮加）。 |
+@@ -348,7 +348,7 @@
+ 2. `floaterCarryDx(level, x, y, prevTime, newTime): number`——承载位移。步骤：`f = standingFloater(level, x, y, prevTime)`（**用上一帧的状态识别**，羊上一帧确实站在它上面）；若无 → 0；返回 `floaterX(f, newTime) − floaterX(f, prevTime)`。**相对位置由构造保持**：羊的新 x = 旧 x + dx，相对浮岛中心的偏移量不变，因此承载本身永远不会把羊甩出浮岛边缘；羊只能靠发射离开浮岛。**不改速度**：只返回位移量，不碰任何速度值。**地面高度不变**：浮岛只水平移动，羊的 y 不动。
+ 3. `checkCheckpoint(level, x, y, time): number`——返回羊在当前位置（接地时）已满足激活条件的检查点下标（最大者），未满足返回 -1。先算 `grounded`（`groundBelow == y`，容差 1）；未接地返回 -1。接地时对每个检查点按分支判定（**v7，与 stepper 第 8 步同一规则的两处实现，须保持一致**）：**静态检查点**（定义坐标与任何浮岛定义都不配对）：`x >= cp.x` 且 `|y − cp.y| < 1`；**浮岛检查点**（定义坐标与某座浮岛定义逐值相等）：`|y − cp.y| < 1` 且 `|x − floaterX(paired, time)| <= (paired.width ?? 160) / 2`（实际站在配对浮岛上，**不要求 `x >= cp.x`**；`paired` 由坐标配对确定，见第 6 条的 `resolveCheckpoint`）。返回满足条件的最大下标。**本函数只做判定（羊满足了哪一个下标的激活条件），不提交激活**（提交在阶段 4 的事件循环里做）；**不决定检查点的身份与所属浮岛**（那是 `resolveCheckpoint` 的事，见第 6 条）。
+ 4. `starSegmentHit(star, prevX, prevY, newX, newY): boolean`——星星线段最近点收集判定。算点（星星中心）到线段（上一帧位置 → 当前位置）的最近点距离 `< star.radius` 即命中。线段退化为点时退化为点距。**不用单帧点距**，避免高速飞越漏收集。
+-5. `cameraBounds(levelWidth, screen): { minX, maxX }`——相机边界纯函数。步骤：相机参数取跟随镜头 `SCREEN_MAPPING`（y=560、z=560、lookY=57.6、FOV 50），**不用** CameraRig 当前参数（总览模式下会是另一组值）；屏幕尺寸取传入的 `screen`（运行时是 `view.getVisibleSize()` 的真实值，Node 测试用 `DEFAULT_SCREEN_SIZE` 1280×720）；`left = screenPointToLogic(0, screen.height/2, 0, screen, SCREEN_MAPPING).x`，`right = screenPointToLogic(screen.width, screen.height/2, 0, screen, SCREEN_MAPPING).x`（camX 取 0 只是任意锚点，可见宽与 camX 无关，测试会用两个不同 camX 验证同一可见宽）；`visibleWidth = right − left`。若 `levelWidth <= visibleWidth` → `{ minX: levelWidth/2, maxX: levelWidth/2 }`（镜头居中，不跟随）；否则 `{ minX: visibleWidth/2, maxX: levelWidth − visibleWidth/2 }`。**1280×720 时期望值**：`visibleWidth = 1247.4`，V2（3960）→ `minX = 623.7`、`maxX = 3336.3`，与步骤 1 实测一致；旧关（960）→ `minX = maxX = 480`（居中）。
++5. `cameraBounds(levelWidth, screen): { minX, maxX }`——相机边界纯函数。步骤：相机参数取跟随镜头 `SCREEN_MAPPING`（y=560、z=560、lookY=57.6、FOV 50），**不用** CameraRig 当前参数（总览模式下会是另一组值）；屏幕尺寸取传入的 `screen`（运行时是 `view.getVisibleSize()` 的真实值，Node 测试用 `DEFAULT_SCREEN_SIZE` 1280×720）；`left = screenPointToLogic(0, screen.height/2, 0, screen, SCREEN_MAPPING).x`，`right = screenPointToLogic(screen.width, screen.height/2, 0, screen, SCREEN_MAPPING).x`（camX 取 0 只是任意锚点，可见宽与 camX 无关，测试会用两个不同 camX 验证同一可见宽）；`visibleWidth = right − left`。若 `levelWidth <= visibleWidth` → `{ minX: levelWidth/2, maxX: levelWidth/2 }`（镜头居中，不跟随）；否则 `{ minX: visibleWidth/2, maxX: levelWidth − visibleWidth/2 }`。**1280×720 时期望值**：`visibleWidth = 1247.4`，V2（3960）→ `minX = 623.7`、`maxX = 3336.3`，与步骤 1 实测一致；旧关（960）→ `minX = maxX = 480`（居中）。**§10 第 1 项的出生点相机 X 即按本式验收**：`cameraBounds(3960, view.getVisibleSize()).minX`，1280×720 时为 623.7（羊出生点 x=120 小于 minX，夹取后相机 X = minX）。【2026-12-06 补充：197 是 `cameraBounds(3960, 720×1280).minX` = 197.3 的竖屏值，误用于横屏验收已被修正，见 §10 第 1 项。】
+ 6. `resolveCheckpoint(level, index): CheckpointRecord | null`——**按检查点定义解析身份与所属浮岛（v3 新增，v4 不变）**。步骤：`def = (level.checkpoints ?? [])[index]`，无定义返回 null；`floaterIndex = (level.floaters ?? []).findIndex(f => f.x === def.x && f.y === def.y)`；若 `>= 0` → `{ index, def, kind: 'floater', floaterIndex, offsetX: def.x − f.x }`，否则 → `{ index, def, kind: 'static' }`。**只读定义，不读羊的位置**：不调 `standingFloater`，不取羊的停稳坐标。`groundId` 不参与查找（只作人类可读标签，与 types.ts 现有注释一致）。V2 核对：下标 0（A 1260,60）→ static；下标 1（B 2340,60）→ static；下标 2（C 3050,160）→ floater，下标 3（浮岛 D），`offsetX = 3050 − 3050 = 0`。
+ 7. `checkpointRespawnPoint(level, record, time): Vec2`——按记录与当前时间算重生坐标（v3 新增）。`kind === 'static'` → `{ x: record.def.x, y: record.def.y }`；`kind === 'floater'` → `{ x: floaterX(f, time) + (record.offsetX ?? 0), y: f.y }`（`f = level.floaters[record.floaterIndex]`；`time` 取当前有效模拟时间）。V2 核对：检查点 C 的重生点恒为 (3050,160)（浮岛 D amp=0），与 v8 K.2 一致。
+ 
 @@ -435,7 +435,7 @@
  10. **胜负**：`win` 时 `resolve(true, out.result.stars)`（星数取 stepper 结果里的 `stars`，只算一次，见 §7）。`plate-missed` 时仍 `resolve(false, '门没开！先踩一下压力板')`（V2 无压力板，此分支不触发，行为不变）。`resolve(true)` 后留 `onWin` 回调点（空钩子，不做界面、不加 HUD 按钮）。
  11. **V2 切换**：`loadLevel` 用 `FIRST_LEVEL_V2`（`useFirstLevel` 仍为 `true`，字段初始值同步改）；`FIRST_LEVEL` 原样保留。`loadLevel` 里调 `cameraBounds(level.width ?? 地形最大 x1, this.screenSize)` + `camera.setBounds(minX, maxX)`，再 `camera.snap()`。**屏幕尺寸来源**：`this.screenSize`（`start()` 与 `onTouchStart` 时从 `view.getVisibleSize()` 刷新；Node mock 里是 720×1280，见 §1 的 mock 局限说明）。
@@ -57,7 +83,7 @@
  工程路径：`D:\桌面文件\yang-liao-ge-jiang-v2`。以下每一项都须在 Creator 预览里实际看到/做到，只打勾不算通过。**本清单是独立验收门（见 §4 阶段 5）：Node 测试、tsc、构建通过不等于 Creator 实际运行通过；用户返回本清单结果前，阶段 5 不算完成。**
  
 -1. **场景值核对**：打开场景，选中 MainCamera → CameraRig → `overview` **已取消勾选**（代码默认值改了不等于场景值改了；若仍勾选，预览会停留在总览模式，相机不跟随）。
-+1. **相机默认模式验证（运行态）**：点 ▶ 预览，羊在出生点 (120,60) 时相机 X 在 197 附近（夹取下限），Y/Z=560；拖动发射一次，相机 X 随羊向右移动，不固定在总览位置 (480,1390,1400)。【2026-12-06 修订，ChatGPT 已批准第十四提交核查结论：CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点；场景文件里没有 CameraRig 组件，不存在“场景序列化的 overview 值”，`overview` 只来自代码默认值（阶段 4 已改为 `false`）；用户不得在编辑器里手动挂载 CameraRig。本项只检查默认模式，从出生点到终点的完整跟随与边界见第 12 项。】若预览是总览模式（相机固定在关卡中心、羊移动时相机不动），说明代码默认值未生效，须检查同步的代码版本，按 §10.1 处理。
++1. **相机默认模式验证（运行态）**：点 ▶ 预览，羊在出生点 (120,60) 时相机 X 等于 `cameraBounds(3960, view.getVisibleSize()).minX`（出生点相机 X 的可计算表达式）；预览窗口 1280×720 时预期 **623.7**（容差 ±1），Y/Z=560；拖动发射一次，相机 X 随羊向右移动，不固定在总览位置 (480,1390,1400)。【2026-12-06 两次修订：第一次修订误把出生点相机 X 写成 197——197 是 720×1280 竖屏下 `cameraBounds(3960, 720×1280).minX` = 197.3 的值，不是横屏值；ChatGPT 复审指出数值矛盾后按源码逻辑修正为 623.7。数值依据：`GameFlow.start()` 先 `refreshScreenSize()`（读 `view.getVisibleSize()`）再 `loadLevel(1)`；`loadLevel` 把羊同步到出生点 (120,60)，再调 `cameraBounds(3960, screenSize)` → `camera.setBounds(minX, maxX)` → `camera.snap()`；`CameraRig.snap()`（跟随模式）取 `targetCameraX()` = `clamp(羊 x, minX, maxX)`；`cameraBounds` 的 `visibleWidth` 由左右两点反投影算出，1280×720 时为 1247.4，`minX = visibleWidth/2 = 623.7`，`maxX = 3960 − 623.7 = 3336.3`；羊 x=120 < 623.7，故夹取后相机 X = 623.7。已用编译产物实算核对：`cameraBounds(3960, 1280×720) = {minX: 623.678, maxX: 3336.322}`。`CameraRig.ts` 里写死的 `minX/maxX = 197/763` 是旧关默认值，`loadLevel` 里 `setBounds` 已覆盖，运行时不起作用。】【CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点；场景文件里没有 CameraRig 组件，不存在“场景序列化的 overview 值”，`overview` 只来自代码默认值（阶段 4 已改为 `false`）；用户不得在编辑器里手动挂载 CameraRig。本项只检查默认模式，从出生点到终点的完整跟随与边界见第 12 项。】若预览是总览模式（相机固定在关卡中心、羊移动时相机不动），说明代码默认值未生效，须检查同步的代码版本，按 §10.1 处理。
  2. **打开无报错**：场景在 Creator 里打开无红字；控制台无新增报错。
  3. **V2 地形显示**：7 段地形高度正确（基线 60、中岛 100、高台 220 且是薄板、远端 60、区域四 60、旗丘 240）；高台下方有净空（能看到羊从下面通过）。**本项同时核对盒子真实尺寸**（mock 测不到，见 §9 第 15 项）。
  4. **机关显示**：3 根弹簧（各有底座 + 弹簧圈，共 6 个节点）、3 只木箱、1 根石柱、终点旗在旗丘上（3760,240）。
@@ -74,15 +100,16 @@
 ===== reports/P1-步骤4-阶段5验收计划-2026-12-05.md =====
 --- a/reports/P1-步骤4-阶段5验收计划-2026-12-05.md（修订前）
 +++ b/reports/P1-步骤4-阶段5验收计划-2026-12-05.md（修订后）
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,8 @@
  - 设计：第一关重设计方案-v8-2026-12-05（已批准，唯一设计依据）
  - 状态：**本文件只是验收计划，等待 ChatGPT 审核批准。计划批准前不改任何工程代码与资源，不推进后续工作。**
  - 阶段 4 已通过 ChatGPT 正式复审（第九提交 46751bdd，687 项全过，tsc 0、构建 0）。阶段 4 代码自此冻结，除非按 §10.1 先报告并取得明确批准，否则一律不动。
 +- 2026-12-06 修订（ChatGPT 已批准第十四提交核查结论）：第 1 项由“场景值核对（Inspector 取消勾选 overview）”改为“运行态相机默认跟随模式验证”，与 v7 §10 第 1 项同标准；删除“场景文件里存有 overview=true”的错误描述。v7 §10 第 1 项与 §0.1、§2、§4、§8、§9、§13 中的同类描述同步修订。
++- 2026-12-06 数值修正（ChatGPT 复审第十五提交后）：第 1 项的出生点相机 X 由 197 修正为可计算表达式 `cameraBounds(3960, view.getVisibleSize()).minX`，预览窗口 1280×720 时预期 623.7（容差 ±1）。197 是 `cameraBounds(3960, 720×1280).minX` = 197.3 的竖屏值，误用于横屏验收；623.7 已用编译产物实算核对（`cameraBounds(3960, 1280×720) = {minX: 623.678, maxX: 3336.322}`，可见宽 1247.4）。第 12 项完整跟随与边界验收职责不变。
  
  ## 1. 验收目标与分级
  
-@@ -36,12 +37,13 @@
+@@ -36,12 +38,14 @@
  
  每项格式：操作步骤 → 预期结果 → 失败时记录什么。**全部由用户在 Windows Creator 预览里手动操作**，阿九不代做、不远程操作。每一项都要返回结果（通过 / 失败 + 现象 / 截图），只打勾不算通过。
  
@@ -93,9 +120,10 @@
 -- 预期：**已取消勾选**。注意：阶段 4 只改了代码默认值（true→false），场景文件里存的值仍是 `true`，改代码不等于改场景值；**必须由用户在编辑器里手动取消勾选，并保存场景（Ctrl+S）**。
 -- 若仍勾选：取消勾选并保存，然后重新预览，确认预览是跟随模式（相机跟随羊移动）而不是总览模式。
 -- 失败记录：勾选框状态截图；取消勾选后是否能保存；保存后重新打开是否又变回勾选。
-+- 背景（2026-12-06 修订，ChatGPT 已批准第十四提交核查结论）：CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点；**场景文件里没有 CameraRig 组件，不存在“场景序列化的 overview 值”**。`overview` 的值只来自代码默认值，阶段 4 已改为 `false`。**用户不得在编辑器里手动挂载 CameraRig**（会重复两份，组件没有 `@disallowMultiple`，属 EDITOR-SETUP.md 明令禁止）。本项只检查默认模式，从出生点到终点的完整跟随与边界见第 12 项。
++- 背景（2026-12-06 两次修订）：CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点；**场景文件里没有 CameraRig 组件，不存在“场景序列化的 overview 值”**。`overview` 的值只来自代码默认值，阶段 4 已改为 `false`。**用户不得在编辑器里手动挂载 CameraRig**（会重复两份，组件没有 `@disallowMultiple`，属 EDITOR-SETUP.md 明令禁止）。本项只检查默认模式，从出生点到终点的完整跟随与边界见第 12 项。
++- 数值依据（ChatGPT 复审第十五提交后修正）：出生点相机 X 的标准是可计算表达式 `cameraBounds(3960, view.getVisibleSize()).minX`，不是写死的 197。调用链：`GameFlow.start()` 先 `refreshScreenSize()`（读 `view.getVisibleSize()`）再 `loadLevel(1)`；`loadLevel` 把羊同步到出生点 (120,60)，再调 `cameraBounds(3960, screenSize)` → `camera.setBounds(minX, maxX)` → `camera.snap()`；`CameraRig.snap()`（跟随模式）取 `targetCameraX()` = `clamp(羊 x, minX, maxX)`。`cameraBounds` 的 `visibleWidth` 由左右两点反投影算出，1280×720 时为 1247.4，`minX = visibleWidth/2 = 623.7`，`maxX = 3960 − 623.7 = 3336.3`；羊 x=120 < 623.7，故夹取后相机 X = 623.7。已用编译产物实算核对：`cameraBounds(3960, 1280×720) = {minX: 623.678, maxX: 3336.322}`。197 的来源：`cameraBounds(3960, 720×1280).minX` = 197.3，是竖屏值，误用于横屏验收，现已修正。`CameraRig.ts` 里写死的 `minX/maxX = 197/763` 是旧关默认值，`loadLevel` 里 `setBounds` 已覆盖，运行时不起作用。
 +- 操作：点 ▶ 运行预览，羊在出生点 (120,60) 时观察相机；再拖动发射一次，观察相机是否跟随羊向右移动。
-+- 预期：**默认是跟随模式**——预览开始时相机 X 在 197 附近（羊在出生点时夹取下限），相机 Y/Z=560；羊向右移动后相机 X 随之向右移动，不固定在总览位置 (480,1390,1400)。
++- 预期：**默认是跟随模式**——预览开始时相机 X 等于 `cameraBounds(3960, view.getVisibleSize()).minX`；**预览窗口 1280×720 时为 623.7（容差 ±1）**，相机 Y/Z=560；羊向右移动后相机 X 随之向右移动，不固定在总览位置 (480,1390,1400)。若预览窗口不是 1280×720，按表达式现算（`visibleWidth` 由左右两点反投影得出，`minX = visibleWidth/2`）。
 +- 若是总览模式（相机固定在关卡中心、拉远框住整关，羊移动时相机不动）：说明代码默认值未生效（可能同步的仍是旧代码），按 §10.1 处理——记录、截图、暂停，不要在编辑器里手动改什么。
 +- 失败记录：预览开始与发射后的相机位置/画面截图；是否跟随。
  
