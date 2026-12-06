@@ -1,0 +1,103 @@
+# P1 步骤 4 第 1 项修订 Diff（2026-12-06，仅改文档）
+
+依据：ChatGPT 已批准第十四提交 5e66d950 场景结构核查结论。
+范围：v7 计划（§0.1、§2、§4、§8、§9、§10 第 1 项、§13）与阶段 5 验收计划（第 1 项 + 文件头修订说明）。
+未改动：任何代码、场景、资源。
+
+===== plans/P1-步骤4实施计划-v7.md =====
+--- a/plans/P1-步骤4实施计划-v7.md（修订前）
++++ b/plans/P1-步骤4实施计划-v7.md（修订后）
+@@ -55,7 +55,7 @@
+ | 4 | too-weak 状态 | 只由"停稳"触发：接地（`groundBelow == pos.y`，容差 1；本帧刚落地的取 hit.top）且 `vel.y == 0` 且 `\|vel.x\| < 20`。**v4 修正**：停稳条件在第 7 步计算（在机关检测之后，让已武装弹簧先有机会触发），但**不提前结束本步**；第 8–11 步（检查点、星星、终点、坠落/超时）全部照常执行；最终结果在第 12 步按固定优先级统一确定：终点胜利 > plate-missed > too-weak > fell > timeout > 继续。too-weak 与 fell 在物理上互斥（停稳要求接地，接地位置 y ≥ 60 > killY −80，且 x 在关卡地面范围内），两者相对顺序不可观测，为与 v3 一致列在 fell 之前；killY、左右界、timeout 三者相对顺序保持不变（killY → 左右界 → timeout）。只有停稳回 plan，羊留在实际停稳位置。停稳判定独立于落地块（同时覆盖落地停稳与平地滑行停稳，后者是旧代码 latent 缺陷，顺带修掉）。卡住/异常无单独状态，6 秒超时走检查点重生。 | 阶段 1（stepper）、阶段 4（GameFlow） |
+ | 5 | 检查点与浮岛重生 | **v4 修正：恢复已批准规则——接地越过即激活，不要求停稳**。stepper 第 8 步在接地时检查越过（`grounded && pos.x >= cp.x && \|pos.y − cp.y\| < 1`），越过新检查点时发 `checkpoint:<index>` 事件（每下标每发只发一次）；GameFlow 在 `handleStepOutcome` 的事件循环里提交激活（见 §6.2）。**记录由检查点定义确定，不由羊停稳位置推断**：纯函数 `resolveCheckpoint(level, index)` 只读 `level.checkpoints[index]` 与 `level.floaters`，用定义自身的 (x, y) 配对确定所属浮岛（`f.x === def.x && f.y === def.y`），`offsetX = def.x − f.x`（D 为 0）；配对不上即静态检查点。重生坐标由纯函数 `checkpointRespawnPoint(level, record, time)` 算出。重生后重新确认地面归属，失败回 level.start。重生不重置发射次数。groundId 只作人类可读标签，运行时不用它查表（与 types.ts 现有注释一致）。 | 阶段 1、2（纯函数）、阶段 4（接入）、§6.2 |
+ | 6 | 星星跨帧收集 | 用本帧前后位置与星星的线段最近点距离判收集（纯函数 `starSegmentHit`），不用单帧点距。一次尝试只收集一次；retry 恢复星星；检查点重生保留已收集状态；逻辑状态与 LevelView 隐藏节点同步。**v4 补充**：星星检测在第 9 步（最终结果确定之前），事件进 `events[]`，即使本步最终结果是赢/停稳/坠落，星星事件也不被吞掉（见 §7）。 | 阶段 2（纯函数）、阶段 3（节点）、阶段 4（接入） |
+-| 7 | 相机边界 | `cameraBounds(levelWidth, screen)` 用真实 `screenPointToLogic` 计算，不硬编码结果；相机参数取跟随镜头 `SCREEN_MAPPING`，屏幕尺寸取运行时 `view.getVisibleSize()`（Node 测试用 `DEFAULT_SCREEN_SIZE` 1280×720）。1280×720 时结果须与步骤 1 实测 623.7 / 3336.3 一致；窄关居中。**overview 默认值修改与 bootstrap-check 对应断言调整统一移到阶段 4**（阶段 3 不动这两处，阶段 3 的旧测试门才能通过）；Creator 场景里序列化的 `overview=true` 必须实查，不能认为改 TS 默认值就改了场景值。**v4 修正**：bootstrap-check 的总览/跟随断言改为两次运行、两个分支都断言（31 → 35 项），见 §0.1 第 7 项。见 §4 阶段 2、§10。 | 阶段 2（纯函数）、阶段 4（接入 + overview 改动）、阶段 5（Creator 清单） |
++| 7 | 相机边界 | `cameraBounds(levelWidth, screen)` 用真实 `screenPointToLogic` 计算，不硬编码结果；相机参数取跟随镜头 `SCREEN_MAPPING`，屏幕尺寸取运行时 `view.getVisibleSize()`（Node 测试用 `DEFAULT_SCREEN_SIZE` 1280×720）。1280×720 时结果须与步骤 1 实测 623.7 / 3336.3 一致；窄关居中。**overview 默认值修改与 bootstrap-check 对应断言调整统一移到阶段 4**（阶段 3 不动这两处，阶段 3 的旧测试门才能通过）；【2026-12-06 修订，ChatGPT 已批准第十四提交核查结论】场景文件里没有 CameraRig 组件，不存在序列化的 `overview` 值——`overview` 只来自代码默认值（阶段 4 已改为 `false`），CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点，用户不得在编辑器里手动挂载。§10 第 1 项改为运行态验证（相机默认跟随模式）。**v4 修正**：bootstrap-check 的总览/跟随断言改为两次运行、两个分支都断言（31 → 35 项），见 §0.1 第 7 项。见 §4 阶段 2、§10。 | 阶段 2（纯函数）、阶段 4（接入 + overview 改动）、阶段 5（Creator 清单） |
+ | 8 | 发射次数与评星 | 单一计数点：只在 `onTouchEnd` 有效松手建 stepper 时 `launches += 1`（无效松手不计）。too-weak 计入（它是有效发射）。传给 stepper 的 `totalLaunches` 就是本次计数后的 `this.launches`。评星统一 `starsForLaunches(launches, par)`；胜负星数取 stepper 结果里的 `stars`（只算一次）。HUD 无发射次数标签（实查 HudView 确认），唯一数字是 `showWin` 的星数，与 stepper 同源。见 §7。 | 阶段 1（stepper/physics）、阶段 4（GameFlow） |
+ | 9 | killY 与关卡边界 | 判定顺序：先终点旗，后 `killY`，再左右界，最后超时（**v4 补充**：停稳条件不改变这四者的相对顺序；最终结果在第 12 步按"终点胜利 > plate-missed > too-weak > fell > timeout"的优先级统一确定，其中 killY → 左右界 → timeout 的相对顺序与原来一致）。`killY` 是 LevelDef 必填字段（旧关全是 -80，无兼容问题）。右界 `levelWidth + 40`（`levelWidth = level.width ?? 地形最大 x1`，旧关 960+40=1000，与原来写死的 `x>1000` 一致）；左界 `-60` 不变。旗在 3760、半径 55（最远 3815），羊必先过旗半径（先判赢）才到右界，不会提前判负。fell/timeout 进检查点重生。见 §4 阶段 1。 | 阶段 1 |
+ | 10 | levelTime 唯一时间来源 | **levelTime 即有效模拟时间**（见第 2 项与 §5）。GameFlow 是唯一权威时钟：非冲刺阶段在 `GameFlow.update` 里推进一次（dt 钳制 0.1），冲刺阶段按每个 StepOutcome 的绝对时间推进（`levelTime = sprintT0 + out.time`，v4 修正）；`loadLevel`/`retry` 清零。stepper 不累加 levelTime，只读 `t0 + elapsed`。当前**无暂停实现**（实查：PauseButton 只有节点引用，未接回调，GameFlow 无暂停状态），故 levelTime 在 update 运行时始终推进；后续若加暂停须冻结 levelTime。见 §5。 | 阶段 4 |
+@@ -118,7 +118,7 @@
+ | `assets/scripts/core/types.ts` | 步骤 2/3 已加：`TerrainSegment.top?`、`LevelDef.width?/checkpoints?/sheepHint?/allowedSheep?/floaters?/star?`、`CheckpointDef`、`FloaterDef`。**没有 `thin` 字段**（本轮阶段 3 加）、**没有 `springRearm` 字段**（本轮阶段 1 加）。`CheckpointDef` 的注释已写明"运行时不按 id 查表，激活与重生按坐标 + groundBelow 判定"（v4 的 `resolveCheckpoint` 与这条注释一致：按 (x, y) 配对，不按 groundId 查表）。`FloaterDef` 没有 id 字段（`{x, y, width, amp, period}`），因此检查点与浮岛的配对只能按 (x, y)，不能按 id。`killY` 是必填字段；`GamePhase` 无暂停态；`SprintResult` 有未使用的 `trapped`。 |
+ | `assets/scripts/core/first-level.ts` | `FIRST_LEVEL` 原样保留；`FIRST_LEVEL_V2` 已通过验收（3960 宽、7 段地形、8 机关、3 检查点、4 浮岛、星星 (1670,180) r60、`parLaunches=9`）。V2 机关：木箱×3、石柱×1、**弹簧×3（S1 1480、S2 2370、S3 3480）**。检查点定义：A (1260,60) `ground-1`、B (2340,60) `ground-2-far`、C (3050,160) `floater-D`——其中 C 的 (3050,160) 与浮岛 D 的定义 (x=3050, y=160) **逐值相等**，是 `resolveCheckpoint` 配对的依据。浮岛定义：A (2540,120)、B (2840,220,amp 80)、C (2840,120)、D (3050,160)，(x, y) 四组各不相同，配对无歧义。 |
+ | `assets/scripts/components/LevelView.ts` | 地形盒子一律按顶面 60 建（高 120、中心 y=0），不认 `top`；旗子高就补土坡的特例还在；无浮岛节点、无星星节点、**无 `update()`、无 `flow` 字段**。`buildMechanism` 的 `spring` 分支返回 `[base, coil]` 两个节点（决定 2 的依据）。地形节点命名 `terrain-${kind}`（每段同名无序号）；浮岛与星星节点尚未存在（本轮阶段 3 加，命名 `floater-<i>` 与 `star-gold`）。盒子尺寸由 `boxNode(name, width, height, length, ...)` 的参数直接给出（见 `primitive-factory.ts`：`primitives.box({width, height, length})` 建网格，节点位置即盒子中心）。 |
+-| `assets/scripts/components/CameraRig.ts` | `overview=true`（默认值）；`minX/maxX` 写死 197/763（960 宽关卡的值）；`OVERVIEW_X/Y/Z` 保留；`targetCameraX()` 做夹取；无 `setBounds`。**关键坑**：改代码里 overview 的默认值不会改变已存进场景文件的值——现有场景里 CameraRig 的 overview 仍是 true，必须由用户在 Creator 编辑器里手动改掉（计划 v2 的 Creator 清单第 1 项），否则预览仍是总览。**v4 调整**：默认值修改移到阶段 4（与 V2 切换同阶段），阶段 3 只加 `setBounds`。 |
++| `assets/scripts/components/CameraRig.ts` | `overview=true`（默认值）；`minX/maxX` 写死 197/763（960 宽关卡的值）；`OVERVIEW_X/Y/Z` 保留；`targetCameraX()` 做夹取；无 `setBounds`。【2026-12-06 修订，ChatGPT 已批准第十四提交核查结论】场景文件里没有 CameraRig 组件，改代码里 `overview` 的默认值即决定运行时的值；CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点，用户不得在编辑器里手动挂载。**v4 调整**：默认值修改移到阶段 4（与 V2 切换同阶段），阶段 3 只加 `setBounds`。 |
+ | `assets/scripts/components/GameBootstrap.ts` | `onLoad` 建 5 个表现层组件、`camera.target = sheepNode`、建 GameFlow 并 `start()`；`update(dt)` **只调 `this.flow?.update(dt)`**（实查全文：除此之外无任何每帧驱动逻辑）。`levelView` 是局部变量，未存为字段。**v4 结论**：GameBootstrap **不改**——每帧驱动顺序收进 `GameFlow.update` 内部（末尾显式调 `levelView.syncFloaters`），不需要 GameBootstrap 再存 levelView 或给 LevelView 接 flow。 |
+ | `assets/scripts/components/SheepView.ts` | 有 `onWin/onLose/onLand/onSpring/onCollide/onWoolPuff/onLaunch/applyCharge/applySheep/setBasePosition`。**没有 `onStopResume`、`onProud`**（本轮加）。其余方法都是视觉 tween，不碰物理。 |
+ | `assets/scripts/components/EffectsView.ts` | `playEffect`/`dust`/`stars`/`spring` 公开；`spawnText` **私有**；`EFFECT_TEXT` 按 `EffectKind` 映射 emoji。无检查点/星星飘字入口（本轮加）。 |
+@@ -435,7 +435,7 @@
+ 10. **胜负**：`win` 时 `resolve(true, out.result.stars)`（星数取 stepper 结果里的 `stars`，只算一次，见 §7）。`plate-missed` 时仍 `resolve(false, '门没开！先踩一下压力板')`（V2 无压力板，此分支不触发，行为不变）。`resolve(true)` 后留 `onWin` 回调点（空钩子，不做界面、不加 HUD 按钮）。
+ 11. **V2 切换**：`loadLevel` 用 `FIRST_LEVEL_V2`（`useFirstLevel` 仍为 `true`，字段初始值同步改）；`FIRST_LEVEL` 原样保留。`loadLevel` 里调 `cameraBounds(level.width ?? 地形最大 x1, this.screenSize)` + `camera.setBounds(minX, maxX)`，再 `camera.snap()`。**屏幕尺寸来源**：`this.screenSize`（`start()` 与 `onTouchStart` 时从 `view.getVisibleSize()` 刷新；Node mock 里是 720×1280，见 §1 的 mock 局限说明）。
+ 12. **overview 默认值与 bootstrap-check 断言（本阶段统一做，见 §0.1 第 2、7 项）**：
+-    - `CameraRig`：`overview` 代码默认值 `true` → `false`。**场景文件里存的值仍是 `true`，本阶段不改场景文件**（见 §10 清单，须在 Creator 里另行取消勾选）。
++    - `CameraRig`：`overview` 代码默认值 `true` → `false`。【2026-12-06 修订，ChatGPT 已批准第十四提交核查结论】场景文件里没有 CameraRig 组件，不存在场景存值，代码默认值即决定运行时的值；§10 第 1 项改为运行态验证（相机默认跟随模式）。
+     - `bootstrap-check.mjs`：第 116 行弹簧断言 `=== 2` → `=== 6`（已按真实生成代码确认，见 §0.3 决定 2）。第 104/105 行总览断言改为**两次运行、两个分支都断言**（v4，替代 v3 的"按当前模式分流"）：
+       - **A 轮（overview=true，默认）**：按现有搭法跑场景，断言 `rig?.overview === true` 且总览相机在 (480,1390,1400)。（现有第 104/105 行断言，内容不动。）
+       - **B 轮（overview=false）**：重新搭同一场景，`onLoad` 后设 `rig.overview = false`，再调 `rig.snap()`，断言以下 4 项（**新增**）：(1) 相机 Y=560 且 Z=560（跟随镜头固定高度）；(2) 相机 X 在 `[rig.minX, rig.maxX]` 内；(3) 发一次发射并跑若干帧后，相机 X 随羊位置移动（跟随生效）；(4) `rig.minX/maxX` 等于 `cameraBounds(3960, mockScreen)` 的现算返回值（用纯函数现算，不硬编码 623.7/3336.3——mock 屏幕是 720×1280，期望值按 mock 屏幕尺寸算）。
+@@ -640,7 +640,7 @@
+ | `springRearm` / `thin` 缺省 | 两字段均为可选，缺省 false；旧关不填，行为与原来完全一致。 |
+ | 土坡特例 | 旧 FIRST_LEVEL 旗子 y=200 且无顶面 200 的地形段，土坡照旧建；bootstrap-check 土坡断言仍过。 |
+ | CameraRig 旧关 | 旧关 960 ≤ 可见宽 1247.4，`cameraBounds` 返回居中 480/480（原来是跟随 197/763；旧关整关一屏能看全，居中是正确行为，bootstrap-check 不断言跟随边界，只断言总览模式）。 |
+-| `overview` 默认值（v3 调整） | 代码默认值在**阶段 4**才改 `false`；阶段 3 不动，阶段 3 的旧测试门（含两项总览断言）不受影响。场景存值由用户在 Creator 里改（见 §10）。旧关的 Creator 预览若仍需总览，可在编辑器里临时勾回。**v4 补充**：bootstrap-check 在阶段 4 改为两次运行，overview=true 与 false 两个分支都断言（31 → 35 项），不删除任何断言。 |
++| `overview` 默认值（v3 调整） | 代码默认值在**阶段 4**才改 `false`；阶段 3 不动，阶段 3 的旧测试门（含两项总览断言）不受影响。【2026-12-06 修订，ChatGPT 已批准第十四提交核查结论】场景文件里没有 CameraRig 组件，不存在场景存值；旧关的 Creator 预览若仍需总览，须在运行时改值（代码默认值或运行时赋值），编辑器里没有可勾的组件。**v4 补充**：bootstrap-check 在阶段 4 改为两次运行，overview=true 与 false 两个分支都断言（31 → 35 项），不删除任何断言。 |
+ 
+ ---
+ 
+@@ -653,7 +653,7 @@
+ | 3 | **单步最终结果统一确定点的优先级写错（v4 新增风险）** | v4 把停稳/终点/坠落/超时统一到第 12 步按固定优先级确定，优先级本身就是新逻辑。应对：阶段 1 的第 ⑩ 项边界测试（T1–T4）逐项验证同帧组合（停稳+检查点、停稳+星星、停稳+终点、多事件同帧）；若旧测试变化，检查优先级表（终点胜利 > plate-missed > too-weak > fell > timeout）是否按 §4 阶段 1 第 12 步实现。回滚：用阶段 1 快照恢复 `sprint-stepper.ts`。 |
+ | 4 | V2 切换后 bootstrap-check 弹簧断言必须同步改（2→6） | 已按真实生成代码确认（§0.3 决定 2）；回滚切换只需把 `loadLevel` 指回 `FIRST_LEVEL` 一行。 |
+ | 5 | bootstrap-check 的总览断言与 `overview` 默认值改动冲突 | **v4 已处理**：默认值修改与断言调整统一移到阶段 4，与 V2 切换同阶段；阶段 3 不动这两处，阶段 3 的旧测试门不受影响。断言改为**两次运行、两个分支都断言**（阶段 4 第 12 条），不断言删除；实施时由 ChatGPT 复核。 |
+-| 6 | CameraRig `overview` 代码默认值改了，场景存值仍是 `true` | 阶段 5 Creator 清单第一项核对；漏改的表现很明显（总览模式不跟随），修复就是编辑器里取消勾选。 |
++| 6 | CameraRig `overview` 代码默认值改了，但若代码默认值未生效（如同步的仍是旧代码），预览会停留在总览模式不跟随 | 阶段 5 Creator 清单第 1 项改为运行态验证（相机默认跟随羊移动）；若预览是总览，说明代码默认值未生效，须检查同步的代码版本，按 §10.1 处理，不要在编辑器里手动改什么。【2026-12-06 修订，ChatGPT 已批准第十四提交核查结论】 |
+ | 7 | `levelTime` 语义改变：所有读时间的调用点必须同一切到有效模拟时间线，漏一处就会导致浮岛显示与物理错位 | **v4 的核心风险**。应对：① 时间线只有一处推进点（`GameFlow.update`）与一处显示同步点（`update` 末尾的 `syncFloaters`）；② stepper 只用 `t0 + elapsed`；③ 阶段 1 的 runner 审计测试（10/20 FPS 精确值）与阶段 4 的低帧率流程测试（显示与物理同源）与**逐条时间同步测试（第 13 项，记录桩 fx）**是三道门；④ Diff 检查时逐处核对时间参数来源。回滚：用阶段 4 快照恢复 `GameFlow.ts`（时间线改动只在该文件与 `fixed-timestep.ts` 的审计量里）。 |
+ | 8 | dt 钳制后 stepper 时间线与 levelTime 有界偏差 | **v2 的说法已撤回**：偏差不是"≤约 1 帧"，而是每帧最多丢 1 步、逐帧累积（10 FPS 下 60 帧丢 1.0 秒）。应对：共用有效模拟时间线（§5）——丢弃只让世界变慢，不让显示与物理错位；**两种丢弃分别审计**（`totalDiscarded` 只计 runner 级丢弃——跑满 5 步清零与 done 终止余量两条路径，`totalClamped` 只计 GameFlow 钳制，见 §5.2）；10/20 FPS 测试验证。`MAX_STEPS_PER_FRAME` 保持 5 不改（见 §5.2）。 |
+ | 9 | GameFlow 流程逻辑跑不了纯 Node 测试（依赖 `cc`） | 复用 bootstrap-check 的 cc-mock 搭法驱动真实 GameFlow（阶段 4 的 `sweep-v2-flow.mjs`）；纯逻辑抽成纯函数进 Node 测试；TS 通过不等于流程正确，见 §4 阶段 4。 |
+@@ -677,7 +677,7 @@
+ 
+ 工程路径：`D:\桌面文件\yang-liao-ge-jiang-v2`。以下每一项都须在 Creator 预览里实际看到/做到，只打勾不算通过。**本清单是独立验收门（见 §4 阶段 5）：Node 测试、tsc、构建通过不等于 Creator 实际运行通过；用户返回本清单结果前，阶段 5 不算完成。**
+ 
+-1. **场景值核对**：打开场景，选中 MainCamera → CameraRig → `overview` **已取消勾选**（代码默认值改了不等于场景值改了；若仍勾选，预览会停留在总览模式，相机不跟随）。
++1. **相机默认模式验证（运行态）**：点 ▶ 预览，羊在出生点 (120,60) 时相机 X 在 197 附近（夹取下限），Y/Z=560；拖动发射一次，相机 X 随羊向右移动，不固定在总览位置 (480,1390,1400)。【2026-12-06 修订，ChatGPT 已批准第十四提交核查结论：CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点；场景文件里没有 CameraRig 组件，不存在“场景序列化的 overview 值”，`overview` 只来自代码默认值（阶段 4 已改为 `false`）；用户不得在编辑器里手动挂载 CameraRig。本项只检查默认模式，从出生点到终点的完整跟随与边界见第 12 项。】若预览是总览模式（相机固定在关卡中心、羊移动时相机不动），说明代码默认值未生效，须检查同步的代码版本，按 §10.1 处理。
+ 2. **打开无报错**：场景在 Creator 里打开无红字；控制台无新增报错。
+ 3. **V2 地形显示**：7 段地形高度正确（基线 60、中岛 100、高台 220 且是薄板、远端 60、区域四 60、旗丘 240）；高台下方有净空（能看到羊从下面通过）。**本项同时核对盒子真实尺寸**（mock 测不到，见 §9 第 15 项）。
+ 4. **机关显示**：3 根弹簧（各有底座 + 弹簧圈，共 6 个节点）、3 只木箱、1 根石柱、终点旗在旗丘上（3760,240）。
+@@ -756,7 +756,7 @@
+ - **本计划本身不是验证**。计划获 ChatGPT 批准只代表"方案通过审查"，不代表任何一行代码已在 Creator 里跑过。
+ - **Node 测试（sweep、sweep-level1、bootstrap-check、sweep-v2-*）不是 Creator 实际运行**。它们验证的是 TypeScript 逻辑、启动接线与 mock 驱动的流程；真实触摸、渲染、帧率、编辑器场景值、真机性能一律不在其覆盖范围内。**不得把任何一项 Node 测试通过说成"Creator 运行通过"或"第一关已完整可玩"。**
+ - **mock 的已知局限**（见 §1）：`view.getVisibleSize()` 返回 720×1280（竖屏），与真实横屏 1280×720 不同；`primitives.box` 丢弃几何参数，盒子宽/高/深在 mock 里不可读；`tween` 是桩函数。阶段 3 的 V2 表现层测试因此只能验中心位置与节点数量，盒子真实尺寸须由 Creator 目视核对（§10 第 3 项）。
+-- **以下内容在用户按 §10 清单在 Windows Creator 预览实际验证并返回结果之前，一律视为"未验证"**：V2 地形/浮岛/星星的真实显示与尺寸；浮岛移动与羊承载的真实表现；弹簧触发与重武装的真实手感；星星收集与恢复的真实表现；检查点重生的真实表现；相机跟随与边界的真实表现；HUD 显示；失败、重试与通关流程；低帧率下的真实表现；`overview` 场景值是否已取消勾选。
++- **以下内容在用户按 §10 清单在 Windows Creator 预览实际验证并返回结果之前，一律视为"未验证"**：V2 地形/浮岛/星星的真实显示与尺寸；浮岛移动与羊承载的真实表现；弹簧触发与重武装的真实手感；星星收集与恢复的真实表现；检查点重生的真实表现；相机跟随与边界的真实表现；HUD 显示；失败、重试与通关流程；低帧率下的真实表现；相机默认是否为跟随模式（运行态验证，§10 第 1 项）。
+ - **移动浮岛检查点尚未验证（v5 新增）**：V2 检查点 C 位于静止浮岛 D 上（amp=0）；本轮测试只证明静止浮岛检查点的定义配对、重生坐标和地面确认。移动浮岛上的检查点动态重生属于后续扩展，本轮不宣称已经验证，也不要求本轮新增移动浮岛检查点数据。
+ - **C/D/E 分级**：A（TypeScript 检查）与 B（Node 测试）通过 ≠ C（Creator 编辑器实际打开）≠ D（Creator 实际运行）≠ E（微信开发者工具）。本轮计划只覆盖到 D 的清单（§10），E 验证在步骤 13 做，不在本轮。
+ - **第一关完整可玩的判定**：只有 §10 清单 17 项全部在 Creator 预览里实际通过、且阶段 5 的 Node 回归全过，才能说第一关 P1 灰盒验证完成。在此之前，任何"已完成""已通过"的说法都须注明是哪个级别（A/B/C/D/E）。
+
+===== reports/P1-步骤4-阶段5验收计划-2026-12-05.md =====
+--- a/reports/P1-步骤4-阶段5验收计划-2026-12-05.md（修订前）
++++ b/reports/P1-步骤4-阶段5验收计划-2026-12-05.md（修订后）
+@@ -4,6 +4,7 @@
+ - 设计：第一关重设计方案-v8-2026-12-05（已批准，唯一设计依据）
+ - 状态：**本文件只是验收计划，等待 ChatGPT 审核批准。计划批准前不改任何工程代码与资源，不推进后续工作。**
+ - 阶段 4 已通过 ChatGPT 正式复审（第九提交 46751bdd，687 项全过，tsc 0、构建 0）。阶段 4 代码自此冻结，除非按 §10.1 先报告并取得明确批准，否则一律不动。
++- 2026-12-06 修订（ChatGPT 已批准第十四提交核查结论）：第 1 项由“场景值核对（Inspector 取消勾选 overview）”改为“运行态相机默认跟随模式验证”，与 v7 §10 第 1 项同标准；删除“场景文件里存有 overview=true”的错误描述。v7 §10 第 1 项与 §0.1、§2、§4、§8、§9、§13 中的同类描述同步修订。
+ 
+ ## 1. 验收目标与分级
+ 
+@@ -36,12 +37,13 @@
+ 
+ 每项格式：操作步骤 → 预期结果 → 失败时记录什么。**全部由用户在 Windows Creator 预览里手动操作**，阿九不代做、不远程操作。每一项都要返回结果（通过 / 失败 + 现象 / 截图），只打勾不算通过。
+ 
+-### 第 1 项：场景值核对（MainCamera overview 必须取消勾选）
++### 第 1 项：相机默认模式验证（运行态：默认跟随模式）
+ 
+-- 操作：打开场景，在层级管理器选中 MainCamera → Inspector 找到 CameraRig 组件 → 看 `overview` 勾选框。
+-- 预期：**已取消勾选**。注意：阶段 4 只改了代码默认值（true→false），场景文件里存的值仍是 `true`，改代码不等于改场景值；**必须由用户在编辑器里手动取消勾选，并保存场景（Ctrl+S）**。
+-- 若仍勾选：取消勾选并保存，然后重新预览，确认预览是跟随模式（相机跟随羊移动）而不是总览模式。
+-- 失败记录：勾选框状态截图；取消勾选后是否能保存；保存后重新打开是否又变回勾选。
++- 背景（2026-12-06 修订，ChatGPT 已批准第十四提交核查结论）：CameraRig 由 `GameBootstrap.onLoad` 在运行时用 `addComponent` 添加到 MainCamera 节点；**场景文件里没有 CameraRig 组件，不存在“场景序列化的 overview 值”**。`overview` 的值只来自代码默认值，阶段 4 已改为 `false`。**用户不得在编辑器里手动挂载 CameraRig**（会重复两份，组件没有 `@disallowMultiple`，属 EDITOR-SETUP.md 明令禁止）。本项只检查默认模式，从出生点到终点的完整跟随与边界见第 12 项。
++- 操作：点 ▶ 运行预览，羊在出生点 (120,60) 时观察相机；再拖动发射一次，观察相机是否跟随羊向右移动。
++- 预期：**默认是跟随模式**——预览开始时相机 X 在 197 附近（羊在出生点时夹取下限），相机 Y/Z=560；羊向右移动后相机 X 随之向右移动，不固定在总览位置 (480,1390,1400)。
++- 若是总览模式（相机固定在关卡中心、拉远框住整关，羊移动时相机不动）：说明代码默认值未生效（可能同步的仍是旧代码），按 §10.1 处理——记录、截图、暂停，不要在编辑器里手动改什么。
++- 失败记录：预览开始与发射后的相机位置/画面截图；是否跟随。
+ 
+ ### 第 2 项：打开无报错
+ 
