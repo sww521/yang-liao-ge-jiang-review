@@ -1,0 +1,11 @@
+--- EDITOR-SETUP-before-B.md	2026-12-06 10:11:17.614143410 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2/assets/docs/EDITOR-SETUP.md	2026-12-06 10:14:37.385159331 +0000
+@@ -37,6 +37,8 @@
+ ```
+ level1-first-stubborn
+ ├── Game                  ← 空节点，挂 GameBootstrap
++│     + RenderRoot2D 组件（第二阶段在编辑器里添加；添加前场景里暂无该组件，勿当成已挂）
++│     世界飘字（EffectsView.spawnText）须在 RenderRoot2D 子树下，否则不渲染
+ ├── MainCamera            ← Camera 组件（3D 主相机，拍关卡）
+ │     位置 (480, 560, 560)；旋转：绕 X 轴约 -42°（俯角 42°）
+ │     Camera：Projection = Perspective，FOV = 50，Near = 1，Far = 3000

@@ -1,0 +1,100 @@
+=== 1. assets/scripts/components/EffectsView.ts ===
+
+--- EffectsView-before-B.ts	2026-12-06 10:11:17.607953881 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2/assets/scripts/components/EffectsView.ts	2026-12-06 10:13:26.925156597 +0000
+@@ -4,7 +4,7 @@
+ // 正式 3D 粒子（尘土、速度线、碎片）到位后，把 spawnText 换成粒子预制件，
+ // 调用方（GameFlow / SheepView）不用改——接口就是 playEffect。
+ 
+-import { _decorator, Component, Node, Label, Color, Vec3, tween } from 'cc';
++import { _decorator, Component, Node, Label, Color, Vec3, tween, UITransform} from 'cc';
+ import { EffectEvent, EffectKind } from '../core/effects';
+ 
+ const { ccclass, property } = _decorator;
+@@ -90,6 +90,7 @@
+     private spawnText(e: EffectEvent): void {
+         const root = this.fxRoot ?? this.node;
+         const node = new Node(`fx-${e.kind}`);
++        if (!node.getComponent(UITransform)) node.addComponent(UITransform); // 新增：守卫式添加
+         node.setPosition(new Vec3(e.x, e.y, 0));
+         const label = node.addComponent(Label);
+         label.string = EFFECT_TEXT[e.kind] ?? '✦';
+
+=== 2. tools/verify/cc-mock.cjs ===
+
+--- hidden_files/cc-mock-before-B.cjs	2026-12-06 18:11:17.610036216 +0800
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2/tools/verify/cc-mock.cjs	2026-12-06 18:17:24.415165814 +0800
+@@ -35,11 +35,21 @@
+         this._children = [];
+         this._handlers = {};
+         this._parent = null;
+-        // 真实引擎里每个节点天生带一个 UITransform；桩也默认挂一个，
++        this._addComponentCalls = [];
++        this.layer = 1 << 30; // Layers.Enum.DEFAULT（真实引擎默认值）
++        this.scale = new Vec3(1, 1, 1);
++        // 桩默认挂一个 UITransform（由 Node.autoUITransform 开关控制，默认开），
+         // 否则 HudView 的布局诊断读不到 contentSize/anchorPoint。
+-        const ut = new UITransform();
+-        ut.node = this;
+-        this._comps.set(UITransform, ut);
++        // 真实引擎的行为已核实（cocos-engine v3.8.6 源码：UIRenderer 带
++        // @requireComponent(UITransform)，addComponent(Label) 时引擎自动补
++        // UITransform）；桩的构造函数默认挂载是对该结果的简化模拟（真实机制
++        // 是在加 Label 时补，不是在 new Node 时就有）。第 ② 组测试以调用
++        // 记录为准，不以该默认值为准。
++        if (Node.autoUITransform !== false) {
++            const ut = new UITransform();
++            ut.node = this;
++            this._comps.set(UITransform, ut);
++        }
+     }
+     get parent() { return this._parent; }
+     /** 子节点数组（真实引擎的公开 API；LevelView.build 的诊断日志用它计数） */
+@@ -59,6 +69,7 @@
+     }
+     setScale() {}
+     addComponent(ctor) {
++        this._addComponentCalls.push(ctor);
+         const c = new ctor();
+         c.node = this;
+         this._comps.set(ctor, c);
+@@ -77,6 +88,9 @@
+         for (const c of [...this._children]) c.destroy();
+     }
+ }
++// UITransform 自动挂载开关（sweep-v2-fxroot.mjs 第 ② 组用；默认开，既有测试不碰它，
++// 行为不变）。关掉时 Node 构造函数不再默认挂 UITransform，模拟“初始无 UITransform”的节点。
++Node.autoUITransform = true;
+ class Component {
+     constructor() { this.node = null; }
+     getComponent(ctor) { return this.node ? this.node.getComponent(ctor) : null; }
+@@ -203,6 +217,7 @@
+         this.anchorPoint = { x: 0.5, y: 0.5 };
+     }
+ }
++class RenderRoot2D extends Component {}
+ Button.EventType = { CLICK: 'click' };
+ class CCFloat {}
+ class CCInteger {}
+@@ -257,6 +272,6 @@
+ module.exports = {
+     Vec2, Vec3, Color, Node, Component, Sprite, SpriteFrame,
+     Mesh, MeshRenderer, Material, Camera, primitives, utils,
+-    Label, ProgressBar, Button, UITransform, CCFloat, CCInteger, CCBoolean,
++    Label, ProgressBar, Button, UITransform, RenderRoot2D, CCFloat, CCInteger, CCBoolean,
+     input, Input, EventTouch, view, resources, tween, _decorator,
+ };
+
+=== 3. assets/docs/EDITOR-SETUP.md ===
+
+--- EDITOR-SETUP-before-B.md	2026-12-06 10:11:17.614143410 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2/assets/docs/EDITOR-SETUP.md	2026-12-06 10:14:37.385159331 +0000
+@@ -37,6 +37,8 @@
+ ```
+ level1-first-stubborn
+ ├── Game                  ← 空节点，挂 GameBootstrap
++│     + RenderRoot2D 组件（第二阶段在编辑器里添加；添加前场景里暂无该组件，勿当成已挂）
++│     世界飘字（EffectsView.spawnText）须在 RenderRoot2D 子树下，否则不渲染
+ ├── MainCamera            ← Camera 组件（3D 主相机，拍关卡）
+ │     位置 (480, 560, 560)；旋转：绕 X 轴约 -42°（俯角 42°）
+ │     Camera：Projection = Perspective，FOV = 50，Near = 1，Far = 3000

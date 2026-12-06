@@ -1,0 +1,19 @@
+--- EffectsView-before-B.ts	2026-12-06 10:11:17.607953881 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2/assets/scripts/components/EffectsView.ts	2026-12-06 10:13:26.925156597 +0000
+@@ -4,7 +4,7 @@
+ // 正式 3D 粒子（尘土、速度线、碎片）到位后，把 spawnText 换成粒子预制件，
+ // 调用方（GameFlow / SheepView）不用改——接口就是 playEffect。
+ 
+-import { _decorator, Component, Node, Label, Color, Vec3, tween } from 'cc';
++import { _decorator, Component, Node, Label, Color, Vec3, tween, UITransform} from 'cc';
+ import { EffectEvent, EffectKind } from '../core/effects';
+ 
+ const { ccclass, property } = _decorator;
+@@ -90,6 +90,7 @@
+     private spawnText(e: EffectEvent): void {
+         const root = this.fxRoot ?? this.node;
+         const node = new Node(`fx-${e.kind}`);
++        if (!node.getComponent(UITransform)) node.addComponent(UITransform); // 新增：守卫式添加
+         node.setPosition(new Vec3(e.x, e.y, 0));
+         const label = node.addComponent(Label);
+         label.string = EFFECT_TEXT[e.kind] ?? '✦';
