@@ -1,0 +1,399 @@
+Only in yang-liao-ge-jiang-v2-sheep-test/assets/resources: sheep
+diff -r '--exclude=node_modules' '--exclude=dist' '--exclude=fluffy-sheep-v2.glb' yang-liao-ge-jiang-v2/assets/scripts/components/SheepView.ts yang-liao-ge-jiang-v2-sheep-test/assets/scripts/components/SheepView.ts
+5a6,15
+> //
+> // 蓬松羊 V2.0 接入（独立测试版本，test 工作区）：
+> //  - 模型 GLB（assets/resources/sheep/fluffy-sheep-v2.glb）在 onLoad 时经
+> //    resources.load 动态加载，instantiate 后挂到 Sheep 节点下，替代白球；
+> //    加载失败（或模型上没有 SkeletalAnimation）时保持白球，不静默无羊。
+> //  - 骨骼动画只驱动模型内部的骨骼节点；原有节点级 tween 全部留在 Sheep 根节点上，
+> //    两者驱动的节点不同，不抢同一变换（冲突分析见接入报告 §6）。
+> //  - 5 个基础动作（idle/charge/sprint/landing/respawn_sheepish）+ 开局 intro，
+> //    调用点见接入报告 §4；intro 只播一次（关卡会话级静态标志），首次触摸打断。
+> //  - 本文件不碰物理、地图、检查点、GameFlow、相机——只改表现层。
+7c17
+< import { _decorator, Component, Node, Sprite, SpriteFrame, Vec3, tween } from 'cc';
+---
+> import { _decorator, Component, instantiate, Node, Prefab, resources, SkeletalAnimation, Sprite, SpriteFrame, tween, Vec3, WrapMode } from 'cc';
+15a26,39
+> /** 蓬松羊 V2.0 模型在 assets/resources 下的路径（不带扩展名） */
+> const SHEEP_MODEL_PATH = 'sheep/fluffy-sheep-v2';
+> /** 模型节点缩放：视觉身体半径约 0.56 Blender 单位 → 34 / 0.56 ≈ 60.71（实测见接入报告 §5） */
+> const SHEEP_MODEL_SCALE = 60.71;
+> /** GLB 内的动画名（实测：glTF animations 数组，见接入报告 §1） */
+> const CLIP_IDLE = 'idle';
+> const CLIP_CHARGE = 'charge';
+> const CLIP_SPRINT = 'sprint';
+> const CLIP_LANDING = 'landing';
+> const CLIP_RESPAWN = 'respawn_sheepish';
+> const CLIP_INTRO = 'intro';
+> /** 循环动作（其余动作播一次，播完由 FINISHED 处理回 idle/sprint） */
+> const LOOP_CLIPS = [CLIP_IDLE, CLIP_SPRINT];
+> 
+37a62,76
+>     /** 模型实例节点（GLB 加载成功后挂在 Sheep 节点下，替代白球） */
+>     private modelNode: Node | null = null;
+>     /** 模型上的骨骼动画组件（GLB 导入时引擎自动挂在 Prefab 上） */
+>     private modelAnim: SkeletalAnimation | null = null;
+>     /** 模型是否已加载并接管表现（未加载时全部走白球原逻辑） */
+>     private modelReady = false;
+>     /** 用户是否已触摸过（intro 只在无人触摸时播；一旦触摸过就不再播） */
+>     private touched = false;
+>     /** 当前正在播的骨骼动作名（避免重复 crossFade 同一动作） */
+>     private currentClip: string | null = null;
+>     /** 开局亮相是否已播过（关卡会话级：重试/重生/场景重载都不重复播）。
+>      *  注意：本轮只保证同一会话内不重复；离开第一关时的清零点留给后续提案，
+>      *  不得为此改 GameFlow 或加本地存储。 */
+>     private static introPlayed = false;
+> 
+45a85
+>         this.loadModel();
+58a99,186
+>     /** 动态加载蓬松羊模型（异步；失败时保持白球，不抛错、不静默无羊） */
+>     private loadModel(): void {
+>         resources.load(SHEEP_MODEL_PATH, Prefab, (err, asset) => {
+>             if (!this.node) return;
+>             const prefab = asset as Prefab | null;
+>             if (err || !prefab || !prefab.data) {
+>                 console.warn('[SheepView] 蓬松羊模型加载失败，保持白球占位：', err ? String(err) : 'prefab 为空');
+>                 return;
+>             }
+>             this.attachModel(prefab);
+>         });
+>     }
+> 
+>     /** 把模型实例挂到 Sheep 节点下，替代白球；接管骨骼动画 */
+>     private attachModel(prefab: Prefab): void {
+>         const inst = instantiate(prefab);
+>         inst.name = 'FluffySheepModel';
+>         inst.setPosition(new Vec3(0, 0, 0));
+>         inst.setScale(new Vec3(SHEEP_MODEL_SCALE, SHEEP_MODEL_SCALE, SHEEP_MODEL_SCALE));
+>         inst.parent = this.node;
+>         // 摘掉白球：模型与球体不同时出现
+>         const ball = this.node.getChildByName('Sheep3DBody');
+>         if (ball) ball.destroy();
+>         this.modelNode = inst;
+>         this.modelAnim = inst.getComponent(SkeletalAnimation);
+>         if (!this.modelAnim) {
+>             console.warn('[SheepView] 模型上没有 SkeletalAnimation 组件，保持白球占位');
+>             inst.destroy();
+>             this.modelNode = null;
+>             this.ensure3DBody();
+>             return;
+>         }
+>         this.modelReady = true;
+>         this.setupClipWrapModes();
+>         // 一次性动作播完后的归位（landing→sprint、respawn/intro→idle），见接入报告 §4。
+>         // FINISHED 是组件级事件，回调不依赖具体是哪个 state 结束，只看 currentClip——
+>         // 若播完前已被别的调用切走，守卫会拦住，不会错切。
+>         this.modelAnim.on(SkeletalAnimation.EventType.FINISHED, () => {
+>             if (this.currentClip === CLIP_LANDING) this.playClip(CLIP_SPRINT, 0.15);
+>             else if (this.currentClip === CLIP_RESPAWN || this.currentClip === CLIP_INTRO) this.playClip(CLIP_IDLE, 0.15);
+>         }, this);
+>         // 开局亮相：只在无人触摸、且本会话没播过时播一次
+>         if (!this.touched && !SheepView.introPlayed) {
+>             SheepView.introPlayed = true;
+>             this.playClip(CLIP_INTRO, 0);
+>         } else {
+>             this.playClip(CLIP_IDLE, 0);
+>         }
+>     }
+> 
+>     /** 导入的 clip 默认 wrapMode 不可靠（以编辑器导入面板为准）；运行时显式设置，
+>      *  不依赖导入默认值：待机/冲刺循环，其余一次。设置 wrapMode 会重置 time，
+>      *  因此必须在任何播放之前做（这里是 attach 时）。 */
+>     private setupClipWrapModes(): void {
+>         if (!this.modelAnim) return;
+>         for (const name of [CLIP_IDLE, CLIP_CHARGE, CLIP_SPRINT, CLIP_LANDING, CLIP_RESPAWN, CLIP_INTRO]) {
+>             const st = this.modelAnim.getState(name);
+>             if (st) st.wrapMode = LOOP_CLIPS.includes(name) ? WrapMode.Loop : WrapMode.Normal;
+>         }
+>     }
+> 
+>     /** 切骨骼动作（模型未加载时什么都不做；同名不重复切）。
+>      *  对应旧 tween 的处理见接入报告 §6：模型分支里对应方法本身已不再起根节点
+>      *  scale/angle tween（只留骨骼调用），其余方法的根节点 tween 短暂且自回归，
+>      *  不在此处统一停掉——停掉会打断 onProud/onWin 的位置 tween 收尾。 */
+>     private playClip(name: string, fade = 0.2): void {
+>         if (!this.modelAnim) return;
+>         if (this.currentClip === name) return;
+>         this.currentClip = name;
+>         if (fade > 0) this.modelAnim.crossFade(name, fade);
+>         else this.modelAnim.play(name);
+>     }
+> 
+>     /** 按蓄力比采样 charge 姿势（3.x 正确写法：状态级 setTime + sample；
+>      *  组件上没有 sample(name)，也没有 setCurrentTime——见接入报告 §1）。 */
+>     private sampleCharge(power: number): void {
+>         if (!this.modelAnim) return;
+>         const st = this.modelAnim.getState(CLIP_CHARGE);
+>         if (!st) return;
+>         if (this.currentClip !== CLIP_CHARGE) {
+>             this.modelAnim.play(CLIP_CHARGE);
+>             st.pause();
+>             this.currentClip = CLIP_CHARGE;
+>         }
+>         st.setTime(Math.min(1, Math.max(0, power)) * st.duration);
+>         st.sample();
+>     }
+> 
+71c199,215
+<         this.node.angle = -fb.leanBackDeg; // 后仰
+---
+>         this.touched = true;
+>         if (this.modelReady && this.modelAnim) {
+>             // 模型已接管：按蓄力比采样 charge 骨骼姿势；根节点的 angle/scale 直接赋值停用
+>             // （骨骼 Body 已有后仰+压低，再叠加根节点后仰会翻倍）；风险抖动是 position，
+>             // 与骨骼姿势不在同一变换上，保留。
+>             if (fb.power < 0.02) {
+>                 this.playClip(CLIP_IDLE, 0.15);
+>             } else {
+>                 this.sampleCharge(fb.power);
+>             }
+>             if (fb.risk) {
+>                 this.node.setPosition(new Vec3(this.basePos.x + Math.sin(this.shakeTime * 40) * 3, this.basePos.y, 0));
+>             }
+>             return;
+>         }
+>         // 白球回退：原行为一字不动
+>         this.node.angle = -fb.leanBackDeg;
+82a227,233
+>         if (this.modelReady) {
+>             // 模型已接管：根节点 scale 拉伸 tween 停用（骨骼 sprint 已有前倾拉伸，叠加会翻倍）；
+>             // 只回正角度（angle 与骨骼 rot_x 不在同一轴上，可共存），播 sprint 循环。
+>             this.node.angle = 0;
+>             this.playClip(CLIP_SPRINT, 0.15);
+>             return;
+>         }
+91a243,246
+>         if (this.modelReady) {
+>             this.playClip(CLIP_LANDING, 0.1);
+>             return;
+>         }
+99a255,259
+>         if (this.modelReady && this.currentClip !== CLIP_SPRINT) {
+>             // 弹簧把羊弹回空中：若当前不是冲刺步态（例如刚落地还在 landing 里），切回 sprint；
+>             // 根节点压扁/拉长 tween 按原方案保留（短暂 0.43s 的整体 accent，见报告 §6）。
+>             this.playClip(CLIP_SPRINT, 0.1);
+>         }
+133a294,298
+>         if (this.modelReady) {
+>             // 模型已接管：sprint 是循环动作，胜利后若不切走会一直循环冲刺步态；
+>             // 根节点跳跃 tween 保留（位置，与骨骼姿势不在同一变换上），骨骼切回 idle。
+>             this.playClip(CLIP_IDLE, 0.2);
+>         }
+141a307,313
+>         if (this.modelReady) {
+>             // 失败/重生：根节点 angle/scale tween 停用（骨骼 respawn_sheepish 已有蔫→不服气全套），
+>             // 播一次，播完由 FINISHED 处理回 idle；根节点回正，骨骼 clip 自带低头/抬头。
+>             this.node.angle = 0;
+>             this.playClip(CLIP_RESPAWN, 0.15);
+>             return;
+>         }
+147a320
+>         if (this.modelReady) this.playClip(CLIP_IDLE, 0.2);
+diff -r '--exclude=node_modules' '--exclude=dist' '--exclude=fluffy-sheep-v2.glb' yang-liao-ge-jiang-v2/tools/typecheck/cc.d.ts yang-liao-ge-jiang-v2-sheep-test/tools/typecheck/cc.d.ts
+158a159,212
+>     // ---- 骨骼动画 / Prefab / Tween 静态方法（蓬松羊 V2.0 接入用，test 工作区新增）----
+>     // 依据（Cocos Creator 3.8.6，2026-12-07 核查，见接入报告 §1）：
+>     //  - SkeletalAnimation 继承 Animation：play(name?) / crossFade(name, duration=0.3) /
+>     //    getState(name)（无则 null）/ pause() / resume() / stop() / on/once/off；
+>     //    组件上没有 sample(name)，也没有 setCurrentTime（2.x 旧 API，别写）。
+>     //  - AnimationState：sample() 无参、setTime(t)、time、duration、wrapMode、speed、
+>     //    repeatCount、isPlaying、isPaused；事件经 Animation.EventType.FINISHED 等。
+>     //  - Tween.stopAllByTarget 是 Tween 类的静态方法；tween() 只是工具函数，没有静态方法，
+>     //    写 tween.stopAllByTarget 会在真机报 TypeError（不是函数）。
+>     //  - resources.load(path, Prefab, cb) + instantiate(prefab) 是官方动态加载写法，
+>     //    path 是 assets/resources 下不带扩展名的相对路径。
+>     export enum WrapMode { Default = 0, Normal = 1, Reverse = 2, Loop = 3, LoopReverse = 4, PingPong = 5, PingPongReverse = 6 }
+>     export class AnimationClip { name: string; duration: number; }
+>     export class AnimationState {
+>         name: string;
+>         clip: AnimationClip | null;
+>         duration: number;
+>         time: number;
+>         speed: number;
+>         wrapMode: WrapMode;
+>         repeatCount: number;
+>         readonly isPlaying: boolean;
+>         readonly isPaused: boolean;
+>         play(): void;
+>         stop(): void;
+>         pause(): void;
+>         resume(): void;
+>         setTime(time: number): void;
+>         sample(): void;
+>     }
+>     export class SkeletalAnimation extends Component {
+>         static EventType: { PLAY: string; STOP: string; PAUSE: string; RESUME: string; LASTFRAME: string; FINISHED: string };
+>         clips: (AnimationClip | null)[];
+>         defaultClip: AnimationClip | null;
+>         playOnLoad: boolean;
+>         useBakedAnimation: boolean;
+>         play(name?: string): void;
+>         crossFade(name: string, duration?: number): void;
+>         getState(name: string): AnimationState | null;
+>         pause(): void;
+>         resume(): void;
+>         stop(): void;
+>         on(type: string, callback: (...args: any[]) => void, target?: unknown): void;
+>         once(type: string, callback: (...args: any[]) => void, target?: unknown): void;
+>         off(type: string, callback?: (...args: any[]) => void, target?: unknown): void;
+>     }
+>     export class Prefab { data: Node | null; }
+>     export function instantiate(original: Prefab): Node;
+>     export class Tween {
+>         constructor(target?: unknown);
+>         static stopAll(): void;
+>         static stopAllByTag(tag: number, target?: unknown): void;
+>         static stopAllByTarget(target?: unknown): void;
+>     }
+diff -r '--exclude=node_modules' '--exclude=dist' '--exclude=fluffy-sheep-v2.glb' yang-liao-ge-jiang-v2/tools/verify/cc-mock.cjs yang-liao-ge-jiang-v2-sheep-test/tools/verify/cc-mock.cjs
+70c70,75
+<     setScale() {}
+---
+>     setScale(x, y, z) {
+>         // 真实引擎行为：setScale(Vec3) 或 setScale(x, y, z) 都会写 this.scale；
+>         // 旧桩是空实现，scale 赋值测不到（本轮 SheepView 模型缩放 60.71 须可断言）。
+>         if (x instanceof Vec3) this.scale = new Vec3(x.x, x.y, x.z);
+>         else if (typeof x === 'number') this.scale = new Vec3(x, y === undefined ? x : y, z === undefined ? x : z);
+>     }
+249a255,257
+> // 测试用：把 mock Prefab 注册到指定 resources 路径；SheepView 加载该路径时拿到它，
+> // 未注册的路径仍按旧行为返回 SpriteFrame（HUDController 的 'white' 加载不受影响）。
+> const resourcePrefabs = new Map();
+252a261
+>         if (resourcePrefabs.has(path)) { cb(null, resourcePrefabs.get(path)); return; }
+255a265,266
+>     _registerPrefab(path, prefab) { resourcePrefabs.set(path, prefab); },
+>     _unregisterPrefab(path) { resourcePrefabs.delete(path); },
+271a283,408
+> // ---- 骨骼动画桩（蓬松羊 V2.0 接入测试用，test 工作区新增）----
+> // 只模拟 SheepView 实际用到的 API，行为按 Cocos Creator 3.8.6 引擎源码：
+> //  - SkeletalAnimation 继承 Animation：play(name?) / crossFade(name, duration=0.3) /
+> //    getState(name)（无则 null）/ pause() / resume() / stop() / on/once/off；
+> //    组件上没有 sample(name)，也没有 setCurrentTime（2.x 旧 API）。
+> //  - AnimationState：sample()（无参，按当前 time 采样）/ setTime(t) / time / duration /
+> //    wrapMode / speed / repeatCount / isPlaying / isPaused。
+> //  - WrapMode 符号名与引擎一致（Default/Normal/Reverse/Loop/LoopReverse/PingPong/
+> //    PingPongReverse）；代码只用符号名，不依赖数值。
+> //  - 事件：SkeletalAnimation.EventType.FINISHED 等，字符串值与引擎一致。
+> //  - instantiate(prefab) 浅克隆 prefab.data：新节点 + 各组件新实例（自身属性浅拷贝，
+> //    因此 _calls 日志数组与 _states 表与 prefab 上的组件共享，测试可从任一实例读到调用记录）。
+> const WrapMode = { Default: 0, Normal: 1, Reverse: 2, Loop: 3, LoopReverse: 4, PingPong: 5, PingPongReverse: 6 };
+> class AnimationState {
+>     constructor(name, duration) {
+>         this.name = name;
+>         this.clip = { name, duration };
+>         this.duration = duration;
+>         this.wrapMode = WrapMode.Normal;
+>         this.time = 0;
+>         this.speed = 1;
+>         this.repeatCount = 1;
+>         this.isPlaying = false;
+>         this.isPaused = false;
+>         this._calls = [];
+>     }
+>     play() { this.isPlaying = true; this.isPaused = false; this._calls.push(['play']); }
+>     stop() { this.isPlaying = false; this._calls.push(['stop']); }
+>     pause() { this.isPaused = true; this._calls.push(['pause']); }
+>     resume() { this.isPaused = false; this._calls.push(['resume']); }
+>     setTime(t) { this.time = t; this._calls.push(['setTime', t]); }
+>     sample() { this._calls.push(['sample', this.time]); }
+> }
+> class SkeletalAnimation extends Component {
+>     constructor() {
+>         super();
+>         this.clips = [];
+>         this.defaultClip = null;
+>         this.playOnLoad = false;
+>         this.useBakedAnimation = true;
+>         this._calls = [];
+>         this._states = new Map();
+>         this._handlers = {};
+>         this._current = null;
+>     }
+>     _stateFor(name) {
+>         if (!this._states.has(name)) {
+>             const clip = this.clips.find((c) => c && c.name === name);
+>             if (!clip) return null;
+>             this._states.set(name, new AnimationState(name, clip.duration || 0));
+>         }
+>         return this._states.get(name);
+>     }
+>     play(name) {
+>         this._calls.push(['play', name]);
+>         const n = name || (this.defaultClip && this.defaultClip.name);
+>         if (!n) return;
+>         this._current = n;
+>         const st = this._stateFor(n);
+>         if (st) st.play();
+>     }
+>     crossFade(name, duration = 0.3) {
+>         this._calls.push(['crossFade', name, duration]);
+>         this._current = name;
+>         const st = this._stateFor(name);
+>         if (st) st.play();
+>     }
+>     getState(name) {
+>         this._calls.push(['getState', name]);
+>         return this._stateFor(name);
+>     }
+>     pause() { this._calls.push(['pause']); for (const st of this._states.values()) st.pause(); }
+>     resume() { this._calls.push(['resume']); for (const st of this._states.values()) st.resume(); }
+>     stop() {
+>         this._calls.push(['stop']);
+>         this._current = null;
+>         for (const st of this._states.values()) st.stop();
+>     }
+>     on(type, cb, target) { this._calls.push(['on', type]); (this._handlers[type] = this._handlers[type] || []).push({ cb, target }); }
+>     once(type, cb, target) { this._calls.push(['once', type]); (this._handlers[type] = this._handlers[type] || []).push({ cb, target, once: true }); }
+>     off(type, cb) { this._calls.push(['off', type]); if (cb) this._handlers[type] = (this._handlers[type] || []).filter((h) => h.cb !== cb); else delete this._handlers[type]; }
+>     /** 测试用：手动触发已注册的事件回调（模拟引擎在 clip 播完时派发 FINISHED）。 */
+>     _emit(type) {
+>         const list = (this._handlers[type] || []).slice();
+>         this._handlers[type] = (this._handlers[type] || []).filter((h) => !h.once);
+>         for (const h of list) h.cb.call(h.target);
+>     }
+> }
+> SkeletalAnimation.EventType = { PLAY: 'play', STOP: 'stop', PAUSE: 'pause', RESUME: 'resume', LASTFRAME: 'lastframe', FINISHED: 'finished' };
+> class Prefab {
+>     constructor() { this.data = null; }
+> }
+> function instantiate(original) {
+>     const src = original && original.data !== undefined ? original.data : original;
+>     if (!src) return new Node('Empty');
+>     const copy = new Node(src.name);
+>     for (const [ctor, comp] of src._comps) {
+>         const c = new ctor();
+>         for (const k of Object.keys(comp)) {
+>             if (k !== 'node') c[k] = comp[k];
+>         }
+>         c.node = copy;
+>         copy._comps.set(ctor, c);
+>     }
+>     for (const ch of src._children) {
+>         instantiate(ch).parent = copy;
+>     }
+>     return copy;
+> }
+> // 3.8.6 真实 API：stopAll/stopAllByTag/stopAllByTarget 是 Tween 类的静态方法，
+> // tween() 只是工具函数，没有这些静态方法——写 tween.stopAllByTarget 会在真机报
+> // TypeError（不是函数）。mock 按真实引擎分开提供：tween() 仍是链式桩，Tween 类带静态方法。
+> class Tween {
+>     constructor(target) { this._target = target; }
+>     to() { return this; }
+>     by() { return this; }
+>     call() { return this; }
+>     delay() { return this; }
+>     start() { return this; }
+>     stop() { return this; }
+>     static stopAll() { Tween._stopped.push(['stopAll']); }
+>     static stopAllByTag(tag, target) { Tween._stopped.push(['stopAllByTag', tag, target]); }
+>     static stopAllByTarget(target) { Tween._stopped.push(['stopAllByTarget', target]); }
+> }
+> Tween._stopped = [];
+> 
+276a414
+>     WrapMode, AnimationState, SkeletalAnimation, Prefab, instantiate, Tween,
+Only in yang-liao-ge-jiang-v2-sheep-test/tools/verify: sweep-v2-sheep.mjs
