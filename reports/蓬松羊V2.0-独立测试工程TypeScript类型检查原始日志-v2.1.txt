@@ -1,0 +1,139 @@
+蓬松羊 V2.0 独立测试工程 TypeScript 类型检查原始日志 v2.1
+==================================================
+（为 ChatGPT 复审提交 108e38b2 补充的 tsc 证据；只补证据，不改四份 v2.1 文档、不改测试逻辑）
+
+运行时间：2026-12-07 05:55:50–05:55:52 UTC（北京时间 13:55:50–13:55:52）
+运行目录：/tmp/q5test（独立测试工程副本；绝不在真实测试工程或正式工程里跑）
+运行命令：cd /tmp/q5test && npm run typecheck
+退出码：0
+合计结果：0 错（TypeScript 类型检查通过）
+
+被检查文件清单及 SHA-256（全部实测）
+----------------------------------------
+1. assets/scripts/components/SheepView.ts（v3 提案版，454 行）
+   SHA-256：71c3a7843d7f85af83a15920e63e2608fe3f90d6ac153e7f86b0a7e87e4ca863
+   含公开方法 interruptIntro()（第 230 行，Q3 修复）。
+2. assets/scripts/game/GameFlow.ts（已补齐 interruptIntro() 调用，506 行）
+   SHA-256（补齐后）：1883e683699e0357e39da1103b44afa84c3a886f71f8628781098374fef552f1
+   SHA-256（补齐前）：1ba49e4be60b9ac992e1d2dea2b71155a88bf61edebd0757b5b2d4cb7c58d1ad（503 行）
+   补齐内容：按已批准的 v2 GameFlow Diff，在 onTouchStart 内第 230 行后插入 +3 行
+   （两行注释 + this.sheep.interruptIntro();，第 231–233 行）；diff 核对见本日志末尾。
+   补齐只在 /tmp 副本里做，真实测试工程与正式工程的 GameFlow.ts 仍为原版 1ba49e4b…。
+3. tools/typecheck/cc.d.ts（手写桩声明，224 行）
+   SHA-256：cfec1c5fc9da73f72fbe419da95d6e720f732e6755c94b663180dfd4eba003a1
+   含 SkeletalAnimation（第 192 行）、WrapMode 五值（第 173 行：Reverse=36、Loop=2、
+   LoopReverse=38、PingPong=22、PingPongReverse=54）、Node.getComponentInChildren（第 39 行）。
+   注意：v2 提案记录中曾把 cfec1c5f… 标注为“正式 cc.d.ts v2”，该标注不准确；
+   以实际文件内容为准——本文件是测试工程 tools/typecheck/cc.d.ts（224 行），
+   它既是测试工程的桩声明，也是正式接入方案中要用的同一份桩声明内容。
+4. tools/typecheck/tsconfig.json
+   extends ../../tsconfig.json；include：../../assets/scripts/**/*.ts 与 ./cc.d.ts。
+   因此本次 tsc 检查的是 assets/scripts 下全部 19 个 TS 脚本，不只上面三份文件。
+5. tsconfig.json（工程根）
+   strict: true、noImplicitAny: true、target ES2020、module CommonJS、
+   experimentalDecorators: true、skipLibCheck: true、outDir tools/verify/dist、
+   rootDir assets；exclude node_modules 与 tools/verify/dist。
+6. package.json（typecheck 命令定义）
+   "typecheck": "tsc -p tools/typecheck/tsconfig.json --noEmit"
+
+完整原始输出（未截断、未摘要、未改写）
+----------------------------------------
+
+> yang-liao-ge-jiang-v2@3.8.6 typecheck
+> tsc -p tools/typecheck/tsconfig.json --noEmit
+
+（输出到此结束，共 90 字节；无任何错误、无警告、无其他输出；退出码 0。）
+
+说明：本次是单独一次 `npm run typecheck` 运行，不是 `npm test` 的一部分。
+上次提交的 1016 项 Node 测试结果保持原样，本轮没有重跑、没有修改任何测试逻辑。
+
+--------------------------------------------------
+§1. 是否使用了模拟类型声明（以 cc.d.ts 实际内容为准）
+--------------------------------------------------
+是。tools/typecheck/cc.d.ts 是手写桩声明（declare module 'cc'），不是引擎自带的类型定义。
+tsc 通过只证明 TS 代码与这份桩声明自洽，不证明桩声明与真实引擎一致。
+桩声明覆盖的 Creator API（按实际文件行号）：
+- 基础类型：Vec2（第 6 行）、Vec3（第 14 行）、Color（第 21 行）。
+- Node（第 24–43 行）：name、parent、active、children、position、angle、
+  setPosition、setScale、addComponent、getComponent、
+  getComponentInChildren（第 39 行，Q1 提案补充；与引擎 node.ts:948-980 一致的
+  只查子节点、深度优先、首个匹配语义已在第二轮核查中按 3.8.6 源码证实）、
+  getChildByName、on、destroy。
+- Component（第 44 行）、Sprite / SpriteFrame（第 51–54 行）。
+- 3D 几何：IGeometry、Mesh、MeshRenderer（第 62–76 行）；Camera（clearColor，第 77 行）；
+  Material（第 80 行）；primitives、utils.MeshUtils.createMesh（第 94–106 行）。
+- UI：Label、ProgressBar、Button、UITransform（第 107–123 行）。
+- 输入与视图：input.on/off（第 124 行）、resources.load（第 131 行）、
+  view.getVisibleSize / getVisibleOrigin / getFrameSize / getDesignResolutionSize（第 140 行）、
+  Input.EventType（TOUCH_START/MOVE/END/CANCEL，第 146 行）、EventTouch.getLocation（第 154 行）。
+- tween() 工具函数（第 157 行）；Tween 类静态方法 stopAll / stopAllByTag /
+  stopAllByTarget（第 210 行）。
+- 骨骼动画（第 173–207 行）：WrapMode（Default=0、Normal=1、Reverse=36、Loop=2、
+  LoopReverse=38、PingPong=22、PingPongReverse=54）、AnimationClip、AnimationState
+  （sample()、setTime、time、duration、wrapMode、speed、repeatCount、isPlaying、isPaused）、
+  SkeletalAnimation（play、crossFade、getState、pause、resume、stop、on/once/off、
+  EventType.FINISHED 等、clips、defaultClip、playOnLoad、useBakedAnimation）。
+- Prefab（第 208 行）、instantiate（第 209 行）。
+- 装饰器：_decorator.ccclass / property（第 216 行）；CCFloat / CCInteger / CCBoolean（第 221–223 行）。
+未声明的 API（本轮如实记录）：
+- RenderRoot2D：cc.d.ts 中没有声明；但 /tmp 副本内全部 19 个脚本均未引用它，
+  tsc 不需要它，故 0 错不受影响。RenderRoot2D 的真实性仍以 Windows Creator 场景为准。
+- Canvas、cc.sys、profiler 等：cc.d.ts 中没有声明；被检查的脚本也未引用它们。
+
+--------------------------------------------------
+§2. 哪些 Creator API 尚未经过 Windows Creator 实际验证
+--------------------------------------------------
+以下 18 项（U1–U14 + W1–W4，引自文件清单 v2.1 §6）全部仍未验证；tsc 通过不等于
+这些 API 在 Creator 预览或真机上可用。本次 tsc 只在 /tmp 测试工程副本内跑过，
+U6/U10 要求的“正式工程内跑 tsc”仍待实施轮验证。
+- U1：SkeletalAnimation 组件实际挂载位置（根节点还是子节点）——Windows Creator，看导入后的真实 Prefab。
+- U2：charge 暂停采样是否真实更新蒙皮网格（蓄力姿势跟手）——Windows Creator 真机预览。
+- U3：FINISHED 真机时序（延迟派发是否如源码所述）——Windows Creator，落地→弹簧连续操作录屏。
+- U4：异步加载真机耗时（加载完成窗口的实际长度）——真机首次进关计时。
+- U5：introPlayed 清零点（会话级，未决项）——真机重进关卡两次；不得擅自改生命周期。
+- U6：提案版在正式工程内未过 tsc——实施轮在正式工程内跑 tsc（/tmp 测试工程副本内已通过）。
+- U7：导入后 Prefab / .meta / UUID——Windows 端导入 GLB 后确认。
+- U8：多 SkeletalAnimation（多个同类型组件）——Windows 端确认只有一个；多个时记录并暂停实施。
+- U9：Draw Call / 内存 / 手机帧率——真机 Profiler 读数。
+- U10：v3 提案版 SheepView.ts 在正式工程内未过 tsc——实施轮在正式工程内跑 tsc。
+- U11：新专项测试在正式工程内未跑——测试工程内已跑过（46 通过，见上次提交原始日志）；正式工程内仍待实施轮验证。
+- U12：Q4-c 残留：同剪辑两次落地在真机上能否到达、发生频率——Windows Creator 弹簧区连续两次落地并录屏；已知残留，未修复，不得隐瞒。
+- U13：Q5 挂载首播（A–G 各场景）的真机录屏验证——真机在 A–G 各场景下进关/重生录屏。
+- U14：v3 的 pendingClip / inSprint 在真机上的时序——Windows 端（与 U4 同源）。
+- W1：模型缩放 60.71 是否合适——Windows Creator 正式场景按观感微调，物理半径不变；候选值，未验证。
+- W2：根节点 Tween 与模型动画是否视觉冲突——Windows Creator 实际预览。
+- W3：模型在正式场景的显示完整性——Windows Creator：全身、卷毛、脸、腿蹄齐全，无缺件、破面、黑块。
+- W4：微信开发者工具运行与真机性能——微信开发者工具构建 + 至少 1 台手机实测帧率与内存。
+
+--------------------------------------------------
+§3. 与上次提交（108e38b2）相比的 Diff
+--------------------------------------------------
+新增文件（1 个）：
+- 本日志：蓬松羊V2.0-独立测试工程TypeScript类型检查原始日志-v2.1.txt
+未改动的文件：
+- 四份 v2.1 文档 SHA 与上次提交一致（逐个实测）：
+  * 蓬松羊V2.0-Windows正式接入实施手册-v2.1.md：28fb4fd06a09e572500b5784f243f1ac64cfd5492fda574ce8ae1dcd96316f44
+  * 蓬松羊V2.0-Windows模型导入验收清单-v2.1.md：50f895a2d1ad93c7bc88feee7be952d3b948decb9cb892aadea194e715e26996
+  * 蓬松羊V2.0-Windows代码接入顺序与回滚方案-v2.1.md：2b836b853a9b8a495845de4ceb8b956d92cfc514d434b21d5b84dd36446f6730
+  * 蓬松羊V2.0-正式接入文件清单与SHA256-v2.1.md：4261df2673ffbdc4f92b7d09d4e77c9e9c335e67228e54f041fc0b8873ea846c
+- 上次提交的测试原始日志（1016 项）未动；1016 项 Node 测试逻辑未改、未重跑。
+/tmp 副本内为补齐 GameFlow 所做的改动（仅 /tmp 副本，真实工程未动）：
+- /tmp/q5test/assets/scripts/game/GameFlow.ts：1ba49e4b…（503 行）→ 1883e683…（506 行）
+- 与原版 diff 恰好 +3 行（230a231,233）：
+    230a231,233
+    >         // Q3 提案：首次触摸打断 intro——首次 TOUCH_START 就调，不等 TOUCH_MOVE；
+    >         // 只转发给表现层，不改蓄力输入、胜负流程与物理逻辑。
+    >         this.sheep.interruptIntro();
+  其余内容与原版逐字节一致（diff 只输出上述 3 行新增，无任何修改或删除行）。
+- /tmp 副本内其余被检查文件未动：SheepView.ts 仍为 71c3a784…、cc.d.ts 仍为 cfec1c5f…。
+
+--------------------------------------------------
+§4. 保护范围哈希对照（本轮前后一致，零改动）
+--------------------------------------------------
+- 正式工程 GameFlow.ts：1ba49e4be60b9ac992e1d2dea2b71155a88bf61edebd0757b5b2d4cb7c58d1ad
+- 正式工程 SheepView.ts：a62867efc40e5beec4346e660fc237b43ed47f57a6bf4e63549ff4c74c8c0d22
+- 真实测试工程 GameFlow.ts：1ba49e4be60b9ac992e1d2dea2b71155a88bf61edebd0757b5b2d4cb7c58d1ad
+- 真实测试工程 SheepView.ts：f362cedeae57de3b15fece12d85c0306ba3d8628b5c0f7078bf08af1cec10c15
+- 原始 GLB：96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
+未修改正式工程、真实测试工程、原始 BLEND/GLB、任何 .meta、UUID、场景、脚本；
+未复制模型文件到工程；未修改四份 v2.1 文档；未修改测试逻辑；未改动 Q4-c 残留问题。
