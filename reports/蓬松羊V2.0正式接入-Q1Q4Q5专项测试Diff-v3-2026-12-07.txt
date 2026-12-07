@@ -1,0 +1,472 @@
+蓬松羊 V2.0 正式接入 — Q1/Q4/Q5 专项测试 Diff v3（2026-12-07）
+全部为真实 diff -u 生成；新文件以 /dev/null 为 before；既有文件 before = 当前测试工程原文件。
+本文件只作 ChatGPT 复审材料，不代表已修改任何工程文件。
+应用顺序：先应用 v2 Diff（cc-mock 含 getComponentInChildren 桩、_emit(type, state)、WrapMode 修正）
+与 v3 Diff B（SheepView v3），再应用本文件；§3 的 before 是 v2 提案版测试 cc.d.ts。
+
+----------------------------------------------------------------------
+§1 新文件 tools/verify/sweep-v2-q1q4q5.mjs — Q1/Q4/Q5 专项测试（46 项）
+before: （新文件，无）
+after:  /tmp 提案副本（Q1 三态 12 项 + Q4 延迟 FINISHED 6 项 + Q5 A–G 与边界 27 项 + 收尾 1 项）
+----------------------------------------------------------------------
+--- a/tools/verify/sweep-v2-q1q4q5.mjs
++++ b/tools/verify/sweep-v2-q1q4q5.mjs
+@@ -0,0 +1,396 @@
++// P1 步骤 4：蓬松羊 V2.0 接入 Q1/Q4/Q5 专项测试（第三轮，2026-12-07）。
++// 跑法：node tools/verify/sweep-v2-q1q4q5.mjs（脚本开头先 tsc 编译，读 tools/verify/dist）。
++// 前置依赖（按顺序应用，缺任一时本文件直接报错退出，不静默跳过）：
++//   v2 Diff（cc-mock 含 Node.getComponentInChildren 桩、_emit(type, state)、WrapMode 修正）
++//   + v3 Diff B（SheepView v3：inSprint/pendingClip/lastChargePower）
++//   + v3 Mock 扩展 Diff（resources._deferLoads/_flushLoads）。
++// 不测编辑器运行：GLB 导入、MeshRenderer 数、Draw Call、合批、内存、手机帧率、.meta 生成
++// 全部须 Windows Creator 实测。
++// 与 sweep-v2-sheep.mjs（48 项）的关系：本文件是新增独立文件，不改其中任何断言；
++// 另见本轮测试 Diff §2——既有文件的 4 处 _emit('finished') 须补 state 参数，
++// 否则它们在 v2/v3 的 FINISHED 守卫下会因 state 为 undefined 而提前返回、断言失败。
++
++import { execSync } from 'node:child_process';
++import { createRequire } from 'node:module';
++import Module from 'node:module';
++
++// 先编译，保证 dist 是最新代码
++execSync('npx tsc -p tools/typecheck/tsconfig.json', { stdio: 'ignore' });
++
++// 把 dist 里对 'cc' 的 require 劫持到桩上
++const require = createRequire(import.meta.url);
++const mockPath = require.resolve('./cc-mock.cjs');
++const origResolve = Module._resolveFilename;
++Module._resolveFilename = function (request, ...args) {
++    if (request === 'cc') return mockPath;
++    return origResolve.call(this, request, ...args);
++};
++const cc = require('./cc-mock.cjs');
++const { GameBootstrap } = require('./dist/scripts/components/GameBootstrap.js');
++const { SheepView } = require('./dist/scripts/components/SheepView.js');
++const { CameraRig } = require('./dist/scripts/components/CameraRig.js');
++const { chargeFeedback } = require('./dist/scripts/core/game-state.js');
++
++// 前置依赖检查：缺失时直接报错，不跑空测试
++if (typeof cc.resources._flushLoads !== 'function' || typeof cc.resources._deferLoads === 'undefined') {
++    throw new Error('前置缺失：cc-mock 未含 resources._deferLoads/_flushLoads（v3 Mock 扩展 Diff 未应用）');
++}
++if (typeof new cc.Node('x').getComponentInChildren !== 'function') {
++    throw new Error('前置缺失：cc-mock 未含 Node.getComponentInChildren（v2 Diff C-测试工程 §2 未应用）');
++}
++
++let pass = 0;
++let fail = 0;
++function check(name, cond, extra = '') {
++    if (cond) { pass++; console.log(`  PASS ${name}`); }
++    else { fail++; console.log(`  FAIL ${name} ${extra}`); }
++}
++const approx = (a, b, tol) => Math.abs(a - b) <= tol;
++
++const MODEL_PATH = 'sheep/fluffy-sheep-v2';
++const CLIP_DURATIONS = { idle: 2.0, charge: 1.0, sprint: 1.0, landing: 0.75, respawn_sheepish: 1.5, intro: 1.5 };
++
++// ---- mock Prefab：data 节点挂一个带 6 个 clip 的 SkeletalAnimation（与 GLB 实测一致） ----
++function makeMockPrefab() {
++    const prefab = new cc.Prefab();
++    const root = new cc.Node('FluffySheep');
++    const skel = root.addComponent(cc.SkeletalAnimation);
++    skel.clips = Object.entries(CLIP_DURATIONS).map(([name, duration]) => ({ name, duration }));
++    prefab.data = root;
++    return { prefab, skel };
++}
++
++/** Q1 用：按组件位置变体建 prefab（root / child / none 三态）。 */
++function makePrefabVariant(mode) {
++    const prefab = new cc.Prefab();
++    const root = new cc.Node('FluffySheep');
++    const clips = Object.entries(CLIP_DURATIONS).map(([name, duration]) => ({ name, duration }));
++    if (mode === 'root') {
++        const skel = root.addComponent(cc.SkeletalAnimation);
++        skel.clips = clips;
++    } else if (mode === 'child') {
++        // 组件只在子节点上（模拟导入器把 SkeletalAnimation 挂在 SheepArmature 上）
++        const arm = new cc.Node('SheepArmature');
++        arm.parent = root;
++        const skel = arm.addComponent(cc.SkeletalAnimation);
++        skel.clips = clips;
++    }
++    // mode === 'none'：根节点与子节点都不挂组件
++    prefab.data = root;
++    return prefab;
++}
++
++// ---- 搭一个最小“编辑器场景”（与 sweep-v2-sheep.mjs 同款搭法） ----
++function buildScene() {
++    const gameNode = new cc.Node('Game');
++    const sheepNode = new cc.Node('Sheep');
++    const levelRoot = new cc.Node('LevelRoot');
++    const mainCamera = new cc.Node('MainCamera');
++    mainCamera.addComponent(cc.Camera);
++    const canvas = new cc.Node('Canvas');
++    const hudRoot = new cc.Node('HUD');
++    hudRoot.parent = canvas;
++    const labelNode = (name) => { const n = new cc.Node(name); n.addComponent(cc.Label); n.parent = hudRoot; return n; };
++    const barNode = (name) => { const n = new cc.Node(name); n.addComponent(cc.ProgressBar); n.parent = hudRoot; return n; };
++    const buttonNode = (name) => { const n = new cc.Node(name); n.addComponent(cc.Button); n.parent = hudRoot; return n; };
++    labelNode('LevelLabel');
++    labelNode('TeachingLabel');
++    barNode('ChargeBar');
++    labelNode('ChargeLabel');
++    labelNode('WoolLabel');
++    labelNode('ResultLabel');
++    buttonNode('RetryButton');
++    buttonNode('PauseButton');
++    const bootstrap = new GameBootstrap();
++    bootstrap.node = gameNode;
++    bootstrap.sheepNode = sheepNode;
++    bootstrap.levelRoot = levelRoot;
++    bootstrap.mainCamera = mainCamera;
++    bootstrap.hudRoot = hudRoot;
++    bootstrap.onLoad();
++    const flow = bootstrap['flow'];
++    const rig = mainCamera.getComponent(CameraRig);
++    rig.overview = false;
++    rig.snap();
++    // 记账桩 fx：只记录，不播真实特效（与 sweep-v2-flow.mjs 同款做法）。
++    const fxCalls = [];
++    flow['fx'] = {
++        playEffect(e) { fxCalls.push({ method: 'playEffect', kind: e.kind }); },
++        dust(x, y, intensity) { fxCalls.push({ method: 'dust', x, y, intensity }); },
++        stars(x, y, intensity) { fxCalls.push({ method: 'stars', x, y, intensity }); },
++        spring(x, y) { fxCalls.push({ method: 'spring', x, y }); },
++        checkpoint(x, y) { fxCalls.push({ method: 'checkpoint', x, y }); },
++        starCollected(x, y) { fxCalls.push({ method: 'starCollected', x, y }); },
++        failFloat(reason, toCheckpoint, x, y) { fxCalls.push({ method: 'failFloat', reason, toCheckpoint, x, y }); },
++    };
++    return { bootstrap, flow, rig, sheepNode, fxCalls };
++}
++
++/** 建一个带模型的场景（每组一个新 prefab，调用日志互不干扰；同步加载）。 */
++function sceneWithModel() {
++    SheepView.introPlayed = false;
++    const { prefab } = makeMockPrefab();
++    cc.resources._registerPrefab(MODEL_PATH, prefab);
++    const S = buildScene();
++    S.sheep = S.sheepNode.getComponent(SheepView);
++    S.modelNode = S.sheepNode.getChildByName('FluffySheepModel');
++    S.skel = S.modelNode ? S.modelNode.getComponent(cc.SkeletalAnimation) : null;
++    return S;
++}
++
++/** Q1 用：按变体建场景（同步加载）。 */
++function sceneWithVariant(mode) {
++    SheepView.introPlayed = false;
++    cc.resources._registerPrefab(MODEL_PATH, makePrefabVariant(mode));
++    const S = buildScene();
++    S.sheep = S.sheepNode.getComponent(SheepView);
++    S.modelNode = S.sheepNode.getChildByName('FluffySheepModel');
++    S.skel = S.modelNode
++        ? (S.modelNode.getComponent(cc.SkeletalAnimation) || S.modelNode.getComponentInChildren(cc.SkeletalAnimation))
++        : null;
++    return S;
++}
++
++/** Q5 用：建一个加载被挂起的场景——loadModel 已发起、回调未执行，白球仍在，modelReady 为 false。
++ *  注意：_deferLoads=true 时 HudView 的 'white' 加载回调也会一并入队，随 _flushLoads() 一起放行，
++ *  不影响断言（本文件不断言 'white' 加载时序）。 */
++function sceneDeferred() {
++    SheepView.introPlayed = false;
++    const { prefab } = makeMockPrefab();
++    cc.resources._registerPrefab(MODEL_PATH, prefab);
++    cc.resources._deferLoads = true;
++    cc.Tween._stopped = [];
++    const S = buildScene();
++    S.sheep = S.sheepNode.getComponent(SheepView);
++    return S;
++}
++
++/** Q5 用：放行挂起的加载回调（模拟 resources.load 完成），刷新模型引用。 */
++function flushLoad(S) {
++    cc.resources._flushLoads();
++    cc.resources._deferLoads = false;
++    S.modelNode = S.sheepNode.getChildByName('FluffySheepModel');
++    S.skel = S.modelNode ? S.modelNode.getComponent(cc.SkeletalAnimation) : null;
++    return S;
++}
++
++const callsOf = (skel, method, name) => skel._calls.filter((c) => c[0] === method && (name === undefined || c[1] === name));
++const countCalls = (skel, method, name) => callsOf(skel, method, name).length;
++
++// ---- Q1：SkeletalAnimation 获取位置（三态） ----
++{
++    // Q1-a：组件在根节点 → 挂载成功，白球摘除
++    const S = sceneWithVariant('root');
++    check('Q1-a 根节点有组件：挂载成功', S.modelNode !== null && S.sheep['modelReady'] === true);
++    check('Q1-a 根节点有组件：白球已摘除', S.sheepNode.getChildByName('Sheep3DBody') === null);
++    check('Q1-a 根节点有组件：找到的是根节点上的组件', S.sheep['modelAnim'] !== null && S.sheep['modelAnim'].node === S.modelNode,
++        S.sheep['modelAnim'] ? `node=${S.sheep['modelAnim'].node.name}` : 'modelAnim 为 null');
++    check('Q1-a 根节点有组件：6 个剪辑齐全', S.skel !== null && S.skel.clips.length === 6);
++}
++{
++    // Q1-b：组件只在子节点 → 递归找到，白球摘除
++    const S = sceneWithVariant('child');
++    check('Q1-b 子节点有组件：挂载成功', S.modelNode !== null && S.sheep['modelReady'] === true);
++    check('Q1-b 子节点有组件：白球已摘除', S.sheepNode.getChildByName('Sheep3DBody') === null);
++    check('Q1-b 子节点有组件：找到的是子节点上的组件', S.sheep['modelAnim'] !== null && S.sheep['modelAnim'].node.name === 'SheepArmature',
++        S.sheep['modelAnim'] ? `node=${S.sheep['modelAnim'].node.name}` : 'modelAnim 为 null');
++    check('Q1-b 子节点有组件：6 个剪辑齐全', S.skel !== null && S.skel.clips.length === 6);
++}
++{
++    // Q1-c：无组件 → 白球完整保留、实例已销毁、modelReady 为 false
++    const S = sceneWithVariant('none');
++    check('Q1-c 无组件：不挂载模型', S.modelNode === null);
++    check('Q1-c 无组件：白球完整保留', S.sheepNode.getChildByName('Sheep3DBody') !== null);
++    check('Q1-c 无组件：modelReady 为 false', S.sheep['modelReady'] === false);
++    check('Q1-c 无组件：modelAnim 为 null', S.sheep['modelAnim'] === null);
++}
++
++// ---- Q4：旧动画 FINISHED 延迟到达，不得误切新动画 ----
++// 引擎语义（v3.8.6，animation-state.ts:410 pushDelayEvent、:737-739）：FINISHED 以延迟事件
++// 在帧末派发，回调参数为 (type='finished', state=结束的 AnimationState)。mock 用
++// _emit(type, state) 模拟“迟到的旧动画 FINISHED”。
++{
++    // Q4-a：landing FINISHED 迟到——landing 已被 spring 切走，新动画是 sprint，不得切
++    const S = sceneWithModel();
++    S.skel._emit('finished', S.skel.getState('intro')); // intro 正常播完 → idle
++    S.sheep.onLand();   // landing
++    S.sheep.onSpring(); // 切回 sprint（新动画）
++    const sprintBefore = countCalls(S.skel, 'crossFade', 'sprint');
++    S.skel._emit('finished', S.skel.getState('landing')); // 旧 landing 的 FINISHED 延迟到达
++    check('Q4-a 旧 landing FINISHED 迟到：当前动画仍是 sprint', S.skel._current === 'sprint', `current=${S.skel._current}`);
++    check('Q4-a 旧 landing FINISHED 迟到：不产生新的切动画调用', countCalls(S.skel, 'crossFade', 'sprint') === sprintBefore);
++}
++{
++    // Q4-b：v2 报告 §4.2 的误切序列——landing FINISHED 已排队 → onLose 切走 → 帧末到达
++    const S = sceneWithModel();
++    S.skel._emit('finished', S.skel.getState('intro')); // intro 正常播完 → idle
++    S.sheep.onLand(); // landing
++    S.sheep.onLose(); // 新动画 respawn_sheepish
++    const idleBefore = countCalls(S.skel, 'crossFade', 'idle');
++    S.skel._emit('finished', S.skel.getState('landing')); // 旧 landing 的 FINISHED 延迟到达
++    check('Q4-b 新版：旧 landing FINISHED 迟到不切 respawn', S.skel._current === 'respawn_sheepish', `current=${S.skel._current}`);
++    check('Q4-b 新版：旧 landing FINISHED 迟到不产生 idle 切换', countCalls(S.skel, 'crossFade', 'idle') === idleBefore);
++    // 对照：旧版回调原文（测试版 SheepView.ts:136-139，v2 前）在同一序列下会误切。
++    // 旧回调只读 currentClip：帧末读到 respawn_sheepish，命中第二分支，立即切 idle。
++    let oldCut = null;
++    const oldHandler = (currentClip) => {
++        if (currentClip === 'landing') oldCut = 'sprint';
++        else if (currentClip === 'respawn_sheepish' || currentClip === 'intro') oldCut = 'idle';
++    };
++    oldHandler('respawn_sheepish');
++    check('Q4-b 对照：旧版只读 currentClip 会误切 idle', oldCut === 'idle', `oldCut=${oldCut}`);
++}
++{
++    // Q4-c [已知残留]：同剪辑两次落地——landing #1 的 FINISHED 在 landing #2 期间到达。
++    // 名字守卫无法区分同名两次播放（state 对象也是同一个），会把 landing #2 切回 sprint。
++    // 影响：一次 0.75s 落地压扁被跳过，稳态仍是 sprint；真实引擎上能否到达此窗口未核实
++    // （须 Windows 实测），本项只把 mock 层行为钉死，不把残留说成已修复。
++    const S = sceneWithModel();
++    S.skel._emit('finished', S.skel.getState('intro')); // intro 正常播完 → idle
++    S.sheep.onLand();   // landing #1
++    S.sheep.onSpring(); // sprint
++    S.sheep.onLand();   // landing #2（同名再次开播）
++    S.skel._emit('finished', S.skel.getState('landing')); // landing #1 的 FINISHED 迟到
++    check('Q4-c [已知残留] 同剪辑两次落地：旧 FINISHED 切走新 landing（行为已钉死，见报告 §3.2）',
++        S.skel._current === 'sprint', `current=${S.skel._current}`);
++}
++
++// ---- Q5：A–G 场景 + 边界（挂载首播决议） ----
++// 驱动方式：按 GameFlow 实际调用顺序直接调 SheepView 方法（调用点行号见各场景注释），
++// 再放行挂起的加载回调，断言挂载瞬间的首播剪辑与根节点变换。loadModel 的异步窗口
++// 由 mock 的 _deferLoads/_flushLoads 模拟（见 Mock 扩展 Diff）。
++{
++    // A. 发射后加载完成（GameFlow :306 onLaunch）→ sprint
++    const S = sceneDeferred();
++    S.sheep.update(0.1); // 让 shakeTime 非 0，白球蓄力 scale 偏离 1，便于断言挂载复位
++    S.sheep.applyCharge(chargeFeedback(130, 260)); // GameFlow :247 onTouchMove
++    S.sheep.onLaunch(); // GameFlow :306
++    flushLoad(S);
++    check('Q5-A 发射后加载完成：挂载成功', S.modelNode !== null && S.sheep['modelReady'] === true);
++    check('Q5-A 发射后加载完成：首播 sprint', S.skel._current === 'sprint', `current=${S.skel._current}`);
++    check('Q5-A 发射后加载完成：inSprint=true，pendingClip=sprint',
++        S.sheep['inSprint'] === true && S.sheep['pendingClip'] === 'sprint');
++    check('Q5-A 发射后加载完成：挂载停掉根节点残留 tween',
++        cc.Tween._stopped.some((c) => c[0] === 'stopAllByTarget' && c[1] === S.sheepNode));
++    check('Q5-A 发射后加载完成：根节点变换已复位（angle 0、scale 1）',
++        S.sheepNode.angle === 0 && approx(S.sheepNode.scale.x, 1, 1e-9) && approx(S.sheepNode.scale.y, 1, 1e-9),
++        `angle=${S.sheepNode.angle} scale=(${S.sheepNode.scale.x},${S.sheepNode.scale.y})`);
++    check('Q5-A 发射后加载完成：白球已摘除', S.sheepNode.getChildByName('Sheep3DBody') === null);
++}
++{
++    // B. 落地后加载完成（GameFlow :360 onLand）→ sprint（不是 idle；v2 报告 §5.4 的矛盾点）
++    const S = sceneDeferred();
++    S.sheep.applyCharge(chargeFeedback(130, 260));
++    S.sheep.onLaunch();
++    S.sheep.onLand(); // GameFlow :360，landImpact > 0
++    flushLoad(S);
++    check('Q5-B 落地后加载完成：首播 sprint（不是 idle）', S.skel._current === 'sprint', `current=${S.skel._current}`);
++    check('Q5-B 落地后加载完成：inSprint=true，pendingClip=landing',
++        S.sheep['inSprint'] === true && S.sheep['pendingClip'] === 'landing');
++    // 边界：landing one-shot 播完、FINISHED 回切前加载完成——挂载后迟到的 landing FINISHED 不得切走 sprint
++    const sprintBefore = countCalls(S.skel, 'crossFade', 'sprint');
++    S.skel._emit('finished', S.skel.getState('landing'));
++    check('Q5-B 边界：挂载后迟到的 landing FINISHED 不切 sprint',
++        S.skel._current === 'sprint' && countCalls(S.skel, 'crossFade', 'sprint') === sprintBefore);
++}
++{
++    // C. 落地后弹簧再次起跳（GameFlow :372 onSpring）→ sprint
++    const S = sceneDeferred();
++    S.sheep.applyCharge(chargeFeedback(130, 260));
++    S.sheep.onLaunch();
++    S.sheep.onLand();
++    S.sheep.onSpring(); // GameFlow :372，事件 'spring'
++    flushLoad(S);
++    check('Q5-C 落地后弹簧再起跳：首播 sprint', S.skel._current === 'sprint', `current=${S.skel._current}`);
++    check('Q5-C 落地后弹簧再起跳：inSprint=true，pendingClip=sprint',
++        S.sheep['inSprint'] === true && S.sheep['pendingClip'] === 'sprint');
++}
++{
++    // D. 多次落地和弹簧 → sprint（inSprint 全程不落，pendingClip 在 landing/sprint 间交替）
++    const S = sceneDeferred();
++    S.sheep.applyCharge(chargeFeedback(130, 260));
++    S.sheep.onLaunch();
++    S.sheep.onLand();
++    S.sheep.onSpring();
++    S.sheep.onLand();
++    S.sheep.onSpring();
++    S.sheep.onLand();
++    flushLoad(S);
++    check('Q5-D 多次落地和弹簧：首播 sprint', S.skel._current === 'sprint', `current=${S.skel._current}`);
++    check('Q5-D 多次落地和弹簧：inSprint=true，pendingClip=landing（最后一次落地）',
++        S.sheep['inSprint'] === true && S.sheep['pendingClip'] === 'landing');
++}
++{
++    // E. 失败重生前加载完成（GameFlow :466 respawnAfterFall → onLose）→ respawn_sheepish
++    // v2 会误播 idle、跳过 1.5s 蔫动作，本轮修正后须播 respawn。
++    const S = sceneDeferred();
++    S.sheep.applyCharge(chargeFeedback(130, 260));
++    S.sheep.onLaunch();
++    S.sheep.onLose(); // GameFlow :466
++    flushLoad(S);
++    check('Q5-E 失败重生前加载完成：首播 respawn_sheepish（不是 idle）',
++        S.skel._current === 'respawn_sheepish', `current=${S.skel._current}`);
++    check('Q5-E 失败重生前加载完成：inSprint=false，pendingClip=respawn_sheepish',
++        S.sheep['inSprint'] === false && S.sheep['pendingClip'] === 'respawn_sheepish');
++    check('Q5-E 失败重生前加载完成：根节点已回正（不是白球 -12°）', S.sheepNode.angle === 0, `angle=${S.sheepNode.angle}`);
++}
++{
++    // F. 胜利前加载完成（GameFlow :479 resolve(true) → onWin）→ idle
++    const S = sceneDeferred();
++    S.sheep.applyCharge(chargeFeedback(130, 260));
++    S.sheep.onLaunch();
++    S.sheep.onWin(); // GameFlow :479
++    flushLoad(S);
++    check('Q5-F 胜利前加载完成：首播 idle', S.skel._current === 'idle', `current=${S.skel._current}`);
++    check('Q5-F 胜利前加载完成：inSprint=false，pendingClip=idle',
++        S.sheep['inSprint'] === false && S.sheep['pendingClip'] === 'idle');
++}
++{
++    // G. 停稳续拉时加载完成（GameFlow :408 too-weak → onStopResume）→ idle
++    const S = sceneDeferred();
++    S.sheep.applyCharge(chargeFeedback(130, 260));
++    S.sheep.onLaunch();
++    S.sheep.onLand();
++    S.sheep.onStopResume(); // GameFlow :408
++    flushLoad(S);
++    check('Q5-G 停稳续拉时加载完成：首播 idle', S.skel._current === 'idle', `current=${S.skel._current}`);
++    check('Q5-G 停稳续拉时加载完成：inSprint=false，pendingClip=idle',
++        S.sheep['inSprint'] === false && S.sheep['pendingClip'] === 'idle');
++}
++{
++    // 边界：加载完成时正处于 charge 蓄力中 → 按 lastChargePower 采样 charge 姿势
++    const S = sceneDeferred();
++    S.sheep.applyCharge(chargeFeedback(130, 260)); // power 0.5
++    flushLoad(S);
++    const chargeState = S.skel.getState('charge');
++    check('Q5-边界 蓄力中加载完成：首播 charge（暂停态采样）', S.skel._current === 'charge', `current=${S.skel._current}`);
++    check('Q5-边界 蓄力中加载完成：charge 态已暂停', chargeState.isPaused === true);
++    check('Q5-边界 蓄力中加载完成：setTime(0.5 × 1.0s)',
++        chargeState._calls.some((c) => c[0] === 'setTime' && approx(c[1], 0.5, 1e-9)),
++        `setTime 记录=${JSON.stringify(chargeState._calls.filter((c) => c[0] === 'setTime'))}`);
++}
++{
++    // 边界：intro 与 Q3 的配合——(i) 无人触摸 → intro；(ii) 触摸后加载完成 → 不播 intro；
++    // (iii) intro 播出后首次触摸打断 → idle
++    const S1 = sceneDeferred();
++    flushLoad(S1);
++    check('Q5-边界 intro(i) 无人触摸：首播 intro', countCalls(S1.skel, 'play', 'intro') === 1);
++    check('Q5-边界 intro(i) introPlayed 已置位', SheepView.introPlayed === true);
++    const S2 = sceneDeferred(); // introPlayed 已重置为 false
++    S2.sheep.interruptIntro(); // GameFlow.onTouchStart（v2 Diff C-正式工程 §2 的 +3 行）
++    flushLoad(S2);
++    check('Q5-边界 intro(ii) 触摸后加载完成：不播 intro、播 idle',
++        countCalls(S2.skel, 'play', 'intro') === 0 && countCalls(S2.skel, 'play', 'idle') === 1);
++    const S3 = sceneDeferred();
++    flushLoad(S3); // intro 正在播
++    S3.sheep.interruptIntro();
++    check('Q5-边界 intro(iii) intro 播出后触摸打断：切回 idle', S3.skel._current === 'idle', `current=${S3.skel._current}`);
++}
++
++// ---- 收尾：挂起的加载必须全部放行，不得残留 ----
++check('收尾：_deferLoads 已复位、无挂起的加载回调',
++    cc.resources._deferLoads === false && cc.resources._pendingLoads.length === 0,
++    `_deferLoads=${cc.resources._deferLoads} pending=${cc.resources._pendingLoads.length}`);
++
++console.log(`\nQ1/Q4/Q5 专项测试：${pass} 通过，${fail} 失败（共 ${pass + fail} 项）`);
++process.exitCode = fail > 0 ? 1 : 0;
+
+----------------------------------------------------------------------
+§2 既有文件 tools/verify/sweep-v2-sheep.mjs — 4 处 _emit 补 state 参数
+before: tools/verify/sweep-v2-sheep.mjs（测试工程，SHA cfec7318…）
+after:  /tmp 提案副本（②-c/③-h/④-c/④-e 的 _emit 须带结束的 state，否则 v2/v3 的
+        FINISHED 守卫因 state 为 undefined 而提前返回、断言失败；只改这 4 行）
+----------------------------------------------------------------------
+--- a/tools/verify/sweep-v2-sheep.mjs
++++ b/tools/verify/sweep-v2-sheep.mjs
+@@ -207,7 +207,7 @@
+     check('②-a 首次加载播 intro（play intro，fade 0）', countCalls(S.skel, 'play', 'intro') === 1);
+     check('②-b introPlayed 静态标志已置位', SheepView.introPlayed === true);
+     check('②-c intro 播完（FINISHED）切回 idle', (() => {
+-        S.skel._emit('finished');
++        S.skel._emit('finished', S.skel.getState('intro'));
+         return countCalls(S.skel, 'crossFade', 'idle') === 1;
+     })());
+     // 同会话第二个 SheepView 不再播 intro，改为 idle
+@@ -242,7 +242,7 @@
+     const idleBefore = countCalls(S2.skel, 'crossFade', 'idle');
+     S2.sheep.applyCharge(chargeFeedback(130, 260));
+     check('③-g 首次触摸打断 intro（当前 clip 变为 charge）', S2.skel._current === 'charge');
+-    S2.skel._emit('finished');
++    S2.skel._emit('finished', S2.skel.getState('intro'));
+     check('③-h intro 被打断后 FINISHED 不再切 idle', countCalls(S2.skel, 'crossFade', 'idle') === idleBefore);
+ }
+ 
+@@ -253,12 +253,12 @@
+     check('④-a 松手冲刺播 sprint（循环），根节点回正', countCalls(S.skel, 'crossFade', 'sprint') === 1 && S.sheepNode.angle === 0);
+     S.sheep.onLand();
+     check('④-b 落地播 landing 一次', countCalls(S.skel, 'crossFade', 'landing') === 1);
+-    S.skel._emit('finished');
++    S.skel._emit('finished', S.skel.getState('landing'));
+     check('④-c landing 播完切回 sprint', countCalls(S.skel, 'crossFade', 'sprint') === 2);
+     S.sheep.onLose();
+     check('④-d 失败播 respawn_sheepish，根节点回正（不是 -12°）',
+         countCalls(S.skel, 'crossFade', 'respawn_sheepish') === 1 && S.sheepNode.angle === 0);
+-    S.skel._emit('finished');
++    S.skel._emit('finished', S.skel.getState('respawn_sheepish'));
+     check('④-e respawn 播完切回 idle', countCalls(S.skel, 'crossFade', 'idle') === 1);
+     // 停稳续拉
+     S.sheep.onLaunch();
+
+----------------------------------------------------------------------
+§3 测试工程 tools/typecheck/cc.d.ts — Node 声明补 getComponentInChildren（+3 行）
+before: v2 提案版测试 cc.d.ts（SHA 待核，WrapMode 已修正，但 Node 声明无 getComponentInChildren）
+after:  /tmp 提案副本（与 v2 正式工程 cc.d.ts 追加的 Node +3 行完全一致；
+        v2 的 Diff C-测试工程只改了 WrapMode，漏了这一处，v3 提案版 SheepView.ts
+        在测试工程内 tsc 会报 TS2339，本轮补上）
+----------------------------------------------------------------------
+--- a/tools/typecheck/cc.d.ts (v2 提案版，测试工程）
++++ b/tools/typecheck/cc.d.ts (v3 提案版，未合入）
+@@ -34,6 +34,9 @@
+         setScale(x: number | Vec3, y?: number, z?: number): void;
+         addComponent<T>(ctor: new () => T): T;
+         getComponent<T>(ctor: new () => T): T | null;
++        // Q1 提案补充：与引擎一致（cocos/scene-graph/node.ts:948-980，v3.8.6）——
++        // 只查子节点、不含自身，深度优先、只返回第一个匹配。
++        getComponentInChildren<T>(ctor: new () => T): T | null;
+         getChildByName(name: string): Node | null;
+         on(type: string, callback: (...args: any[]) => void, target?: unknown): void;
+         destroy(): void;

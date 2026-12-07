@@ -1,0 +1,30 @@
+--- a/tools/verify/cc-mock.cjs (v2 提案版）
++++ b/tools/verify/cc-mock.cjs (v3 提案版，未合入）
+@@ -267,12 +267,25 @@
+ const resources = {
+     load(path, type, cb) {
+         resourceLoads.push(path);
+-        if (resourcePrefabs.has(path)) { cb(null, resourcePrefabs.get(path)); return; }
+-        cb(null, new SpriteFrame());
++        const asset = resourcePrefabs.has(path) ? resourcePrefabs.get(path) : new SpriteFrame();
++        // Q5 v3 补充：可控的异步加载。默认仍同步回调（既有测试行为不变）；
++        // 置 _deferLoads = true 后回调先入队，测试调 _flushLoads() 才执行，
++        // 用于模拟“加载完成前已触发 applyCharge/onLaunch/onLand/onLose”的竞态窗口。
++        if (resources._deferLoads) { resources._pendingLoads.push(() => cb(null, asset)); return; }
++        cb(null, asset);
+     },
+     _loads: resourceLoads,
+     _registerPrefab(path, prefab) { resourcePrefabs.set(path, prefab); },
+     _unregisterPrefab(path) { resourcePrefabs.delete(path); },
++    /** Q5 v3：为 true 时 load 回调入队不执行（默认 false，行为与旧 mock 一致）。 */
++    _deferLoads: false,
++    /** Q5 v3：挂起的 load 回调队列（按发起顺序）。 */
++    _pendingLoads: [],
++    /** Q5 v3：按顺序执行全部挂起的 load 回调并清空队列。 */
++    _flushLoads() {
++        const q = resources._pendingLoads.splice(0, resources._pendingLoads.length);
++        for (const fn of q) fn();
++    },
+ };
+ function tween() {
+     const chain = {
