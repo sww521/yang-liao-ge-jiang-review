@@ -1,0 +1,133 @@
+--- "hidden_files/sheep-acceptance-v1.1.1/\346\243\200\346\265\213\346\212\245\345\221\212-v1.1.1-orig.md"	2026-12-07 02:58:07.325026523 +0000
++++ "files/\350\223\254\346\235\276\347\276\212V2.0\344\270\200\351\224\256\351\252\214\346\224\266\345\267\245\345\205\267-\346\243\200\346\265\213\346\212\245\345\221\212-v1.1.1-2026-12-07.md"	2026-12-07 02:59:29.636570112 +0000
+@@ -7,7 +7,7 @@
+ 
+ ## 一、结论
+ 
+-- **A 级（Node 静态检查）：通过**——36 项中失败 0 项。A 级 16 项全部通过（含 S16）。
++- **A 级（Node 静态检查）：通过**——36 项中失败 0 项。A 级 16 项中失败 0 项，结论通过；其中通过 14 项、警告 1 项（S12）、尚未验证 1 项（S13）。“A 级通过”是指“16 项中失败 0 项”（accept.mjs 第 300 行），不是“16 项全部通过”。
+ - **B 级（Creator 实际导入检查）：尚未验证**——须 Windows 端运行编辑器扩展。
+ - **C 级（Creator 运行时检查）：尚未验证**——须 Windows 端运行扩展采样 + 预览人工验证。
+ - **D 级（Windows/手机真机性能检查）：尚未验证**——须真机实测。
+@@ -165,3 +165,121 @@
+   profiler.showStats() 输出与真机 FPS/内存（U5）、Mouth 边界边实测值已闭环（§二，本机实测 0）、
+   导入剪辑默认 wrapMode 实测值（U7）、FINISHED 事件与状态残留（U8）。
+ - **本轮未做**：未安装新工具、未增加工程依赖、未修改正式工程；未宣布最终验收通过。
++
++## 九、统计一致性核查修正说明（2026-12-07）
++
++用户复审发现本报告 §一与 §三的数字无法直接同时成立：§一写“A 级 16 项全部通过”，
++§三写总计 36 项：通过 14、失败 0、警告 1、尚未验证 21。本节是针对该矛盾的统计一致性核查结果。
++
++### 定性结论：(a) 报告文字错误
++
++- **统计代码正确**：`tools/acceptance/accept.mjs` 第 293–296 行按状态计数
++  （pass/fail/warn/notYet），第 298–301 行级别结论为
++  `A: aFail === 0 ? '通过' : '未通过'`，第 328–329 行输出
++  “共 36 项：通过 14 项，失败 0 项，警告 1 项，尚未验证 21 项”与
++  “A 级（静态文件检查）：通过（16 项中失败 0 项）”。代码的“A 级通过”定义是
++  “A 级 16 项中失败 0 项”，不是“16 项全部通过”。
++- **原始检测结果正确**：原始结果 `tools/acceptance/out/accept-20261207-104703.json`
++  的 summary 为 total 36、pass 14、fail 0、warn 1、notYet 21；同目录 .md 与 .log
++  三者一致；重新运行 accept.mjs（accept-20261207-105820.json）的汇总与逐项均与
++  104703 运行完全一致（items 与 glb 逐项相同）。
++- **§三数字正确**：总计 36 项：通过 14、失败 0、警告 1、尚未验证 21，与原始 JSON 一致。
++- **错的只有 §一的一句话**：原句“A 级 16 项全部通过（含 S16）”把级别结论“通过”
++  误写为“16 项全部通过”。事实是 A 级 16 项中：通过 14 项
++  （S1、S2、S3、S4、S5、S6、S7、S8、S9、S10、S11、S14、S15、S16）、
++  警告 1 项（S12，无场景文件，预期状态）、尚未验证 1 项（S13，无场景文件无法检查）、
++  失败 0 项。各级别小计：A 级 16 + B 级 8 + C 级 8 + D 级 4 = 36；
++  通过 14 + 失败 0 + 警告 1 + 尚未验证 21 = 36。
++- **不是状态分类错误，也不是汇总逻辑错误**：没有哪一项的状态分错，也没有哪一行
++  汇总代码算错。不得为了让数字一致而修改真实检测结果——原始 JSON 一个字未改，
++  accept.mjs 的统计口径未动。
++
++### 本次修正了什么
++
++- 只修正本报告 §一第 10 行一句话（见上），并新增本节与附录 36 项逐项表。
++- 技术方案与用户操作说明经全文检索，无“A 级 16 项全部通过”或等效表述，未改。
++- 工具代码、检测结果、原始 JSON、原始运行日志均未动；正式工程零改动（见下）。
++- 重新运行核对：accept.mjs 新运行（2026-12-07 10:58:20）汇总与 104703 运行完全一致；
++  `node --check` 5 个文件通过；typecheck 0、build 0；npm test 180 通过、
++  sweep-v2 790 通过，**总计 970 通过、0 失败**，与 v1.1.1 报告一致。
++- 正式工程零改动核实：修正前后正式工程 34 个文件（assets + package.json + tsconfig.json）
++  SHA-256 逐个对照，完全一致；原始 BLEND（SHA-256 `bc2a7834…`）与 GLB（`96e75c59…`）
++  未动；正式工程内 0 个 .meta；场景、GameFlow、物理参数、已批准玩法均未修改。
++
++### 修改文件 SHA-256 清单
++
++| 文件 | SHA-256 |
++|---|---|
++| 本报告（修正后） | 本文件无法自含自身 SHA-256（自指）；修正后报告的 SHA-256 见提交汇报（父代理实测给出） |
++| 36 项逐项清单 `files/蓬松羊V2.0一键验收工具v1.1.1-36项逐项清单-2026-12-07.md` | `efd002d4f420a1b60e0c77e17f100def057b1aad898afda96838bcd0235fa61c` |
++| 报告 before-copy `hidden_files/sheep-acceptance-v1.1.1/检测报告-v1.1.1-orig.md` | `cde2bf14f3608d2a2aa4fc2c6b9bf98031bbc22b92ebc3d5f8ceac1d7bb24e75` |
++| 原始证据 `hidden_files/sheep-acceptance-v1.1.1/accept-20261207-104703.json` | `5ab1ac360b5e0bec132a8dba4220d0d1acf52fc63c199dc263ae0de4f982a0af` |
++| 原始证据 `hidden_files/sheep-acceptance-v1.1.1/accept-20261207-104703.md` | `74511ce05601d6f2e340f8f0c0ef0a7a72610e451d895d9d6dc1beb4fd9a168d` |
++| 原始证据 `hidden_files/sheep-acceptance-v1.1.1/accept-20261207-104703.log` | `27f2130d33a855c25939032f78000a01dfccb219581df27189cdb7e963ab7566` |
++
++- 修改 Diff：`files/蓬松羊V2.0一键验收工具v1.1.1-统计修正Diff-2026-12-07.txt`
++  （真实 diff 生成，before = `hidden_files/sheep-acceptance-v1.1.1/检测报告-v1.1.1-orig.md`）。
++- **本结论是 Muse 自查，不是最终验收；最终是否通过由 ChatGPT 独立复审后判断。**
++
++## 附录：36 项逐项表（原始 JSON 照录）
++
++## A 级 16 项小计（逐项点名）
++
++- 通过 14 项：S1、S2、S3、S4、S5、S6、S7、S8、S9、S10、S11、S14、S15、S16。
++- 警告 1 项：S12（无场景文件，预期状态）。
++- 尚未验证 1 项：S13（无场景文件，无法检查场景顶层节点）。
++- 失败 0 项。
++- A 级结论“通过”的含义（accept.mjs 第 300 行）：A 级 16 项中失败 0 项，即 `aFail === 0 ? '通过' : '未通过'`；不是“16 项全部通过”。
++
++## 36 项逐项表
++
++| # | ID | 级别 | 状态 | 检查项 | detail |
++|---:|---|---|---|---|---|
++| 1 | S1 | A | 通过 | GLB 文件存在 | assets/resources/sheep/fluffy-sheep-v2.glb |
++| 2 | S2 | A | 通过 | GLB SHA-256 与大小 | SHA-256 一致；大小 一致 |
++| 3 | S3 | A | 通过 | GLB 结构：网格 29 | 实测 29，预期 29 |
++| 4 | S4 | A | 通过 | GLB 结构：骨骼 9 | 实测 9，预期 9；骨骼名 [Root, Body, Head, Ear_L, Ear_R, Leg_FL, Leg_FR, Leg_BL, Leg_BR]，预期 [Root, Body, Head, Ear_L, Ear_R, Leg_FL, Leg_FR, Leg_BL, Leg_BR]，一致 |
++| 5 | S5 | A | 通过 | GLB 结构：材质 5 | 实测 5，预期 5 |
++| 6 | S6 | A | 通过 | GLB 结构：三角面 5,872 | 实测 5872，预期 5872 |
++| 7 | S7 | A | 通过 | GLB 动画 6 个存在 | 实测 [idle, charge, sprint, landing, respawn_sheepish, intro] |
++| 8 | S8 | A | 通过 | 动画与骨骼关联 | 全部动画通道 target 节点存在，skin joints 引用有效 |
++| 9 | S9 | A | 通过 | Mouth 边界边实测 | Mouth 所在网格 'SmileCurve'（节点 Mouth）边界边 0 条（位置焊接后）；全模型边界边总数 0（位置焊接后），预期 0；注：直接按索引计数为 5232 条，系 glTF 导出器在法线/UV 接缝处拆分顶点所致，不代表真实破洞，判定以焊接后计数为准 |
++| 10 | S10 | A | 通过 | 动画时长与结构 | idle：时长 2.000s、通道 27、采样器 27、路径 [translation/rotation/scale]；charge：时长 1.000s、通道 27、采样器 27、路径 [translation/rotation/scale]；sprint：时长 1.000s、通道 27、采样器 27、路径 [translation/rotation/scale]；landing：时长 0.750s、通道 27、采样器 27、路径 [translation/rotation/scale]；respawn_sheepish：时长 1.500s、通道 27、采样器 27、路径 [translation/rotation/scale]；intro：时长 1.500s、通道 27、采样器 27、路径 [translation/rotation/scale] |
++| 11 | S11 | A | 通过 | .meta 只读检查 | 工作区内 0 个 .meta——预期状态（从未用编辑器打开过），不是缺失；工具未创建任何 .meta |
++| 12 | S12 | A | 警告 | 场景文件存在性 | 测试工作区内无 .scene 文件——预期状态（场景只在用户 Windows 正式工程里）。提供场景的办法：从 Windows 正式工程复制 assets/scenes/level1-first-stubborn.scene 进测试工程对应目录，或在正式工程里只读检查；不得凭空编场景。 |
++| 13 | S13 | A | 尚未验证 | 场景顶层节点 | 无场景文件，无法检查；须提供场景后由扩展（B 级 E5）在编辑器内检查。 |
++| 14 | S14 | A | 通过 | SheepView 常量一致 | SHEEP_MODEL_PATH='sheep/fluffy-sheep-v2'、SHEEP_MODEL_SCALE=60.71、6 个 CLIP 常量与 GLB 动画名一致；循环由运行时显式设置（idle/sprint=Loop，其余=Normal），GLB 本身不含循环属性 |
++| 15 | S15 | A | 通过 | 工作区完整性 | package.json、关键脚本、GLB、测试脚本齐全 |
++| 16 | S16 | A | 通过 | 三层架构代码依据（E6b 静态证据） | GameBootstrap.onLoad 运行时 addComponent(SheepView)；SheepView.loadModel 经 resources.load 动态加载、instantiate 后实例名 FluffySheepModel、其上 getComponent(SkeletalAnimation)；容器 Sheep 节点本身无组件是架构使然 |
++| 17 | E1 | B | 尚未验证 | GLB 导入状态（Creator 实际导入） | 须 Windows 端在 Creator 3.8.6 内运行扩展：asset-db query-asset-info 查 imported/invalid。 |
++| 18 | E2 | B | 尚未验证 | GLB 子资源清单（Mesh/Skeleton/Material/AnimationClip） | 须 Windows 端运行扩展：asset-db subAssets/subMetas 清单。 |
++| 19 | E3 | B | 尚未验证 | 动画剪辑正确关联（6 个剪辑名与 GLB 一致，精确匹配） | 须 Windows 端运行扩展：核对 AnimationClip 子资源名（v1.1.0 起精确匹配，idle_loop/Idle/charge2 之类相似名不算匹配）。 |
++| 20 | E4 | B | 尚未验证 | .meta 内容 | 须 Windows 端运行扩展：query-asset-meta。测试工作区当前无 .meta，须在 Windows 打开工程、编辑器生成 .meta 后检查。 |
++| 21 | E5 | B | 尚未验证 | 场景树（有场景时） | 须 Windows 端运行扩展：scene query-node-tree；须先提供场景文件。 |
++| 22 | E6a | B | 尚未验证 | 组件 ① 场景容器 Sheep 节点 | 须 Windows 端运行扩展：容器是空节点，无 SkeletalAnimation 是预期状态，不判失败（v1.1.0 三层区分；v1.1.1：场景已加载但无 Sheep 节点判失败，场景未加载/无法确定标尚未验证，节点不存在 ≠ 空容器）。 |
++| 23 | E6b | B | 尚未验证 | 组件 ② SheepView 组件 | 须 Windows 端运行扩展：SheepView 由 GameBootstrap 运行时添加，静态检查无法观测，须预览运行时确认。 |
++| 24 | E6c | B | 尚未验证 | 组件 ③ 运行时动态实例化模型节点 | 须 Windows 端运行扩展/预览：检查 FluffySheepModel 实例及其子节点上的 SkeletalAnimation；静态检查拿不到运行时实例时标尚未验证。 |
++| 25 | R1 | C | 尚未验证 | 动画采样驱动骨骼（扩展 scene.js 逐骨骼采样 position/rotation/scale） | 须 Windows 端运行扩展：scene.js 加载 GLB 后逐个动画、逐根骨骼采样 position/rotation/scale（v1.1.1 起 5 个采样时刻 0%/25%/50%/75%/100%），保留逐骨骼原始数据；采样异常标失败/尚未验证，不判通过。抽样不能替代完整动画视觉验收。 |
++| 26 | R2 | C | 尚未验证 | 导入剪辑 wrapMode/时长实测 | 须 Windows 端运行扩展：读 getState().wrapMode 与时长实测值（GLB 无循环属性，导入默认值以实测为准）。 |
++| 27 | R3 | C | 尚未验证 | 动画实际播放与切换 | 须 Windows 端预览 ▶ 人工判定：idle→charge→sprint→landing→idle。 |
++| 28 | R4 | C | 尚未验证 | 动画结束事件（FINISHED 后自动回切） | 须 Windows 端预览 ▶ 人工判定：landing→sprint、respawn/intro→idle。 |
++| 29 | R5 | C | 尚未验证 | 动画状态残留 | 须 Windows 端预览 ▶ 人工判定：切换后姿态回到目标动画，无上一动画残留。 |
++| 30 | R6 | C | 尚未验证 | 姿态异常 | 须 Windows 端预览 ▶ 人工判定：无关节错位、抽搐、非预期形变。 |
++| 31 | R7 | C | 尚未验证 | 控制台错误 | 须 Windows 端预览人工判定：导入与预览期间 Console 无报错。 |
++| 32 | R8 | C | 尚未验证 | 材质丢失 / 模型变形 / 穿模 | 须 Windows 端预览 ▶ 人工判定：无粉色默认材质、无变形、无穿模。 |
++| 33 | P1 | D | 尚未验证 | Draw Call | 须 Creator 运行统计 / 真机实测。 |
++| 34 | P2 | D | 尚未验证 | FPS（目标均值 ≥50、最低 ≥30） | 须真机实测。 |
++| 35 | P3 | D | 尚未验证 | 内存（目标 ≤256MB） | 须真机实测。 |
++| 36 | P4 | D | 尚未验证 | 包体（≤3.2MB） | 须构建后实测。 |
++
++## 各级别小计核对
++
++| 级别 | 项数 | 通过 | 失败 | 警告 | 尚未验证 |
++|---|---|---|---|---|---|
++| A | 16 | 14 | 0 | 1 | 1 |
++| B | 8 | 0 | 0 | 0 | 8 |
++| C | 8 | 0 | 0 | 0 | 8 |
++| D | 4 | 0 | 0 | 0 | 4 |
++| 合计 | 36 | 14 | 0 | 1 | 21 |
++
++本结论是 Muse 自查，不是最终验收；最终是否通过由 ChatGPT 独立复审后判断。
