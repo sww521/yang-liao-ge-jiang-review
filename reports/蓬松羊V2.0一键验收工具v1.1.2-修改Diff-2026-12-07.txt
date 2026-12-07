@@ -1,0 +1,706 @@
+======================================================================
+diff: v1.1.1 -> v1.1.2  extensions/sheep-acceptance/main.js
+======================================================================
+--- /tmp/v111-orig/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/main.js	2026-12-07 02:45:24.000000000 +0000
++++ extensions/sheep-acceptance/main.js	2026-12-07 09:45:17.880852725 +0000
+@@ -13,6 +13,18 @@
+ //      无法确定标尚未验证；节点不存在 ≠ 节点是空容器；
+ //   ② 动画采样时刻 3 点 → 5 点（0%/25%/50%/75%/100%，scene.js）。
+ //      抽样不能替代完整动画视觉验收（见 scene.js 注释、技术方案、检测报告）。
++// v1.1.2 修正（Windows 端 v1.1.1 实测复现的两处缺陷，用户 2026-12-07 报告）：
++//   ① E3 动画名识别错误：旧 matchClipNames 取子资源字典键的最后一段当动画名，
++//      但 3.8.6 实际返回的键是 UUID（如 1f586、3d705），6 个剪辑全判缺失。
++//      新 resolveClipNames 按顺序读真实名：(a) 子资源值 AssetInfo 的 name 字段；
++//      (b) query-asset-meta 对应 uuid 的 subMeta 的 name 字段（全等或 uuid 后缀匹配）；
++//      (c) 两处都没有名字 → 列入 unresolved，标尚未验证，绝不编造名字、不判通过。
++//      matchClipNames 改为对解析出的真实名精确全等比较（大小写敏感，v1.1.0 规则保留）。
++//   ② E5 场景树查询报错：query-node-tree 在 3.8.6 返回根节点对象（带 uuid/children），
++//      不是数组；旧代码 (tree || []).map 直接对对象调 map 抛错。
++//      新 normalizeNodeTree 兼容数组 / {children} / {result:{children}} / 节点字典 /
++//      null 等返回结构；无法解析 → E5 标尚未验证（写明实测形状），绝不判失败；
++//      query-node-tree 抛错同样标尚未验证（接口错误不是场景失败）。
+ // 运行环境：Cocos Creator 3.8.6 编辑器主进程（Node.js）。
+ // 只读铁律：除写检测报告文件（tools/acceptance/out/）外，不写任何工程文件；
+ // 不写场景、不改资源、不加组件、不删文件、不创建/修改/删除.meta。
+@@ -24,7 +36,7 @@
+ const path = require('path');
+ const crypto = require('crypto');
+ 
+-const TOOL_VERSION = '1.1.1';
++const TOOL_VERSION = '1.1.2';
+ const TOOL_NAME = 'sheep-acceptance';
+ const GLB_URL = 'db://assets/resources/sheep/fluffy-sheep-v2.glb';
+ const GLB_REL = 'assets/resources/sheep/fluffy-sheep-v2.glb';
+@@ -63,21 +75,82 @@
+ return '(未知组件)';
+ }
+ 
+-// ---- 纯函数：E3 动画剪辑名精确匹配（不依赖 Editor，可在 Node 下单元测试） ----
+-// 规则：先按子资源类型/键名含 'AnimationClip' 识别剪辑子资源，再取其键的最后一段
+-// 路径（'a/b/idle' → 'idle'）与预期名全等比较（大小写敏感）。
+-// indexOf 包含匹配已废弃：'idle_loop'、'Idle'、'charge2'、'intro_v2' 的最后一段
+-// 都不等于预期名，不得算作匹配，须进“多余名称”。
+-// 返回：{ clipKeys: [子资源键], actual: [实际名称], missing: [缺失名称],
+-//         duplicates: [重复名称], extra: [多余名称] }。
+-function matchClipNames(subAssets, expectedClips) {
++// ---- 纯函数：E3 动画剪辑真实名解析（v1.1.2，不依赖 Editor，可在 Node 下单元测试） ----
++// 根因（v1.1.1 实测）：query-asset-info 返回的 subAssets 字典键是 UUID
++// （如 1f586、3d705），旧代码取键的最后一段当动画名去比对，6 个剪辑全判缺失。
++// 官方接口定义（Cocos 论坛引用的编辑器 API）：subAssets: { [key: string]: AssetInfo }，
++// 每个子资源值本身就是 AssetInfo，带 name: string 字段；query-asset-meta 返回的
++// IAssetMeta 也有 subMetas: { [index: string]: IAssetMeta }，每个子 Meta 同样带 name。
++// 解析顺序（每个 type 含 AnimationClip 的子资源）：
++//   (a) 子资源值 AssetInfo 的 name 字段（来源 'asset-info'）；
++//   (b) query-asset-meta 里对应 uuid 的 subMeta 的 name 字段（来源 'asset-meta'；
++//       subMeta 键可能为短形式 uuid，匹配规则：先全等，再 uuid 后缀双向匹配，
++//       后缀匹配到多个不同名字的 subMeta 时判歧义，不猜）；
++//   (c) 两处都没有名字 → 列入 unresolved，只写键/uuid/类型，绝不编造名字。
++// 返回：{ entries: [{ key, uuid, type, name, source }]（name 为 null 表示未解析），
++//         clipKeys: [子资源键], unresolved: [{ key, type, reason }] }。
++// 注意：name 可能是 { value: string } 包裹形式（dump 数据常见），统一解包。
++function strVal(v) {
++if (typeof v === 'string') return v;
++if (v && typeof v === 'object' && typeof v.value === 'string') return v.value;
++return null;
++}
++function resolveClipNames(subAssets, subMetas) {
+ const keys = Object.keys(subAssets || {});
+ const clipKeys = keys.filter((k) => {
+ const t = subAssets[k] && subAssets[k].type ? String(subAssets[k].type) : '';
+ return /AnimationClip/i.test(t) || /AnimationClip/i.test(k);
+ });
+-const lastSeg = (k) => { const parts = String(k).split('/'); return parts[parts.length - 1]; };
+-const actual = clipKeys.map(lastSeg);
++const metaKeys = Object.keys(subMetas || {});
++// subMeta 名查找：先全等，再 uuid 后缀双向匹配；多个不同名字匹配 → 歧义。
++function findMetaName(key) {
++const lowerKey = String(key).toLowerCase();
++const exact = metaKeys.find((mk) => mk.toLowerCase() === lowerKey);
++if (exact) return { name: strVal(subMetas[exact] && subMetas[exact].name), match: '全等' };
++const suffixHits = metaKeys.filter((mk) => {
++const lk = mk.toLowerCase();
++return lk !== lowerKey && (lowerKey.endsWith(lk) || lk.endsWith(lowerKey));
++});
++const namedHits = suffixHits.map((mk) => ({ key: mk, name: strVal(subMetas[mk] && subMetas[mk].name) }))
++.filter((h) => h.name && h.name.trim().length > 0);
++const distinctNames = [...new Set(namedHits.map((h) => h.name))];
++if (distinctNames.length === 1) return { name: distinctNames[0], match: 'uuid 后缀' };
++if (distinctNames.length > 1) return { name: null, match: '歧义', ambiguous: distinctNames };
++return { name: null, match: '无' };
++}
++const entries = [];
++const unresolved = [];
++for (const key of clipKeys) {
++const val = subAssets[key] || {};
++const type = val.type ? String(val.type) : '(未知类型)';
++const infoName = strVal(val.name);
++if (infoName && infoName.trim().length > 0) {
++entries.push({ key, uuid: key, type, name: infoName, source: 'asset-info' });
++continue;
++}
++const metaHit = findMetaName(key);
++if (metaHit.name) {
++entries.push({ key, uuid: key, type, name: metaHit.name, source: `asset-meta（${metaHit.match}匹配）` });
++continue;
++}
++const reason = metaHit.match === '歧义'
++? `subMeta 后缀匹配歧义：多个不同名字 [${metaHit.ambiguous.join('、')}]，无法确定`
++: 'asset-info 无 name 字段，asset-meta 里也无对应 uuid 的 name';
++entries.push({ key, uuid: key, type, name: null, source: '未解析' });
++unresolved.push({ key, type, reason });
++}
++return { entries, clipKeys, unresolved };
++}
++
++// ---- 纯函数：E3 动画剪辑名精确匹配（v1.1.2，对解析出的真实名比较） ----
++// 输入：resolveClipNames 的返回值 resolved；只比较已解析出的真实名（大小写敏感）。
++// indexOf 包含匹配已废弃：'idle_loop'、'Idle'、'charge2'、'intro_v2' 的真实名
++// 都不等于预期名，不得算作匹配，须进“多余名称”。
++// 返回：{ clipKeys, actual: [已解析真实名], missing, duplicates, extra,
++//         unresolved: [{ key, type, reason }], mapping: [{ key, uuid, name, source }] }。
++function matchClipNames(subAssets, expectedClips, subMetas) {
++const resolved = resolveClipNames(subAssets, subMetas);
++const actual = resolved.entries.filter((e) => e.name).map((e) => e.name);
+ const missing = expectedClips.filter((c) => !actual.includes(c));
+ const seen = new Map();
+ const duplicates = [];
+@@ -86,16 +159,73 @@
+ if (seen.get(n) === 2) duplicates.push(n);
+ }
+ const extra = [...new Set(actual.filter((n) => !expectedClips.includes(n)))];
+-return { clipKeys, actual, missing, duplicates, extra };
++return {
++clipKeys: resolved.clipKeys,
++actual,
++missing,
++duplicates,
++extra,
++unresolved: resolved.unresolved,
++mapping: resolved.entries,
++};
+ }
+ 
+-// E3 判定规则：缺失或重复 → 失败；仅多余 → 警告；其余 → 通过。
++// E3 判定规则（v1.1.2）：
++//   重复 → 失败（已解析名字里的重复是确定的结构问题）；
++//   有未解析 → 尚未验证（未解析的剪辑可能就是缺失的那一个，不得先判失败，更不得判通过）；
++//   缺失 → 失败；仅多余 → 警告；其余（6 个全解析且与预期名一一对应）→ 通过。
++// 只发现 6 个 AnimationClip 但名字对不上，一律不判通过。
+ function e3Verdict(m) {
+-if (m.missing.length > 0 || m.duplicates.length > 0) return '失败';
++if (m.duplicates.length > 0) return '失败';
++if (m.unresolved && m.unresolved.length > 0) return '尚未验证';
++if (m.missing.length > 0) return '失败';
+ if (m.extra.length > 0) return '警告';
+ return '通过';
+ }
+ 
++// ---- 纯函数：E5 场景树返回结构归一化（v1.1.2，不依赖 Editor，可在 Node 下单元测试） ----
++// 根因（v1.1.1 实测）：query-node-tree 在 3.8.6 返回场景根节点对象（带 uuid/children），
++// 不是数组；旧代码 (tree || []).map 直接对对象调 map 抛错。
++// 兼容形状：
++//   array → 直接用（shape='array'）；
++//   对象带 Array children → 用 children（shape='object.children'，即 3.8.6 实测形状）；
++//   对象带 result → 递归解包（shape='object.result/<内层 shape>'，最多 3 层防自引用）；
++//   对象是节点字典（值带 name/uuid）→ Object.values（shape='object.dict'）；
++//   null/undefined → topNodes=null（shape='empty'）；
++//   其他 → topNodes=null，shape 写 typeof 和实际键名（shape='object.unknown' / '<typeof>'）。
++// 返回：{ topNodes: [...]|null, shape: string, detail: string }。
++// 铁律：绝不伪造空数组、绝不跳过检查来制造通过——无法解析时 topNodes 为 null，
++// 调用方须标尚未验证并写明实测形状。
++function normalizeNodeTree(raw, depth) {
++const d = typeof depth === 'number' ? depth : 0;
++if (raw === null || raw === undefined) {
++return { topNodes: null, shape: 'empty', detail: 'query-node-tree 返回 null/undefined（场景未加载或接口无返回）' };
++}
++if (Array.isArray(raw)) {
++return { topNodes: raw, shape: 'array', detail: `返回数组，共 ${raw.length} 个顶层节点` };
++}
++if (typeof raw === 'object') {
++if (Array.isArray(raw.children)) {
++const nm = strVal(raw.name);
++const id = strVal(raw.uuid);
++return { topNodes: raw.children, shape: 'object.children',
++detail: `返回根节点对象${nm ? `（name='${nm}'` : ''}${id ? `，uuid=${id}` : ''}，取其 children 作顶层节点，共 ${raw.children.length} 个` };
++}
++if (raw.result !== undefined && d < 3) {
++const inner = normalizeNodeTree(raw.result, d + 1);
++return { topNodes: inner.topNodes, shape: `object.result/${inner.shape}`, detail: `返回对象含 result 字段，递归解包：${inner.detail}` };
++}
++const vals = Object.values(raw);
++if (vals.length > 0 && vals.every((v) => v && typeof v === 'object' && ('name' in v || 'uuid' in v))) {
++return { topNodes: vals, shape: 'object.dict', detail: `返回节点字典（${vals.length} 个值均带 name/uuid），取 Object.values 作顶层节点` };
++}
++const keys = Object.keys(raw);
++return { topNodes: null, shape: 'object.unknown',
++detail: `返回对象，键 [${keys.join('、') || '无'}]，无 children/result/节点字典结构，无法识别为节点树` };
++}
++return { topNodes: null, shape: typeof raw, detail: `返回类型为 ${typeof raw}（非对象/数组），无法解析为节点树` };
++}
++
+ // ---- 纯函数：E6 三层组件检查（不依赖 Editor，可在 Node 下单元测试） ----
+ // 架构事实（SheepView.ts / GameBootstrap.ts）：
+ //   ① 场景容器 Sheep 节点是空节点，编辑器里本来就没有 SkeletalAnimation；
+@@ -254,31 +384,46 @@
+ add('E2', 'B', 'GLB 子资源清单', subKeys.length > 0? '通过': '失败',
+ `子资源 ${subKeys.length} 个；按类型：${Object.entries(subTypes).map(([t, n]) => `${t}×${n}`).join('、') || '无'}；` +
+ `子资源名（前 20 个）：${subKeys.slice(0, 20).join('、')}${subKeys.length > 20? ` 等 ${subKeys.length} 个`: ''}`);
+-// ---------- E3：动画剪辑关联（精确匹配，v1.1.0） ----------
+-const m3 = matchClipNames(sub, EXPECTED_CLIPS);
++// ---------- E3/E4 共用的 .meta：只查一次（v1.1.2，E3 名字解析要用 subMetas） ----------
++// E3 名字解析顺序：asset-info 子资源值 name → asset-meta 对应 uuid 的 subMeta name。
++// .meta 查不到/查失败不影响 E3 的 asset-info 解析；E4 按原规则报告 .meta 本身的状态。
++let assetMeta = null;
++let assetMetaError = null;
++try {
++assetMeta = await Editor.Message.request('asset-db', 'query-asset-meta', assetInfo.uuid);
++} catch (e) {
++assetMetaError = e;
++}
++// ---------- E3：动画剪辑关联（精确匹配真实名，v1.1.2） ----------
++// 旧版取子资源键最后一段当名是错的：3.8.6 实测键是 UUID（如 1f586），6 个全判缺失。
++// 新版 resolveClipNames 读子资源值 name / subMeta name；未解析的剪辑列入 unresolved，
++// 标尚未验证，绝不判通过；只发现 6 个 AnimationClip 但名字对不上，一律不判通过。
++const m3 = matchClipNames(sub, EXPECTED_CLIPS, assetMeta && assetMeta.subMetas ? assetMeta.subMetas : null);
+ const e3Status = e3Verdict(m3);
++const mappingLines = m3.mapping.map((e) => `${e.uuid}→${e.name ? `'${e.name}'` : '（未解析）'}（${e.source}）`).join('、') || '无';
+ add('E3', 'B', '动画剪辑正确关联', e3Status,
+-`动画剪辑子资源 ${m3.clipKeys.length} 个，子资源键：${m3.clipKeys.join('、') || '无'}；` +
++`动画剪辑子资源 ${m3.clipKeys.length} 个；名称映射（uuid→真实名，来源）：${mappingLines}；` +
+ `实际名称 [${m3.actual.join(', ')}]` +
++`${m3.unresolved.length ? '；未解析：' + m3.unresolved.map((u) => `${u.key}（${u.type}，${u.reason}）`).join('、') : ''}` +
+ `${m3.missing.length ? '；缺失：' + m3.missing.join('、') : ''}` +
+ `${m3.duplicates.length ? '；重复：' + m3.duplicates.join('、') : ''}` +
+ `${m3.extra.length ? '；多余：' + m3.extra.join('、') : ''}` +
+-`（精确匹配：取子资源键最后一段与预期名全等比较；idle_loop/Idle/charge2 之类相似名不算匹配。` +
+-`${m3.missing.length || m3.duplicates.length ? '缺失或重复 → 失败。' : ''}` +
+-`${m3.extra.length && !m3.missing.length && !m3.duplicates.length ? '仅多余剪辑 → 警告（6 个必需动画齐全，多余剪辑须人工确认来源）。' : ''}` +
+-`剪辑按子资源类型/键名含 'AnimationClip' 识别，若命名规则不同请人工核对）`);
+-// ---------- E4：.meta 内容 ----------
+-try {
+-const meta = await Editor.Message.request('asset-db', 'query-asset-meta', assetInfo.uuid);
+-if (!meta) {
++`（精确匹配：对解析出的真实名与预期名全等比较，大小写敏感；idle_loop/Idle/charge2 之类相似名不算匹配。` +
++`${m3.duplicates.length ? '重复 → 失败。' : ''}` +
++`${m3.unresolved.length ? '有剪辑名字未解析出 → 尚未验证（未解析的剪辑可能就是缺失的那一个，不得先判失败，更不得判通过；请在 Windows 端确认 Creator 返回的 subAssets/subMetas 结构）。' : ''}` +
++`${!m3.unresolved.length && m3.missing.length ? '缺失 → 失败。' : ''}` +
++`${!m3.unresolved.length && !m3.missing.length && !m3.duplicates.length && m3.extra.length ? '仅多余剪辑 → 警告（6 个必需动画齐全，多余剪辑须人工确认来源）。' : ''}` +
++`剪辑按子资源类型/键名含 'AnimationClip' 识别，名字取子资源值 AssetInfo.name，` +
++`无 name 时取 query-asset-meta 对应 uuid 的 subMeta.name（全等或 uuid 后缀匹配）；若命名规则不同请人工核对）`);
++// ---------- E4：.meta 内容（复用上面已查的 assetMeta，不再重复调用） ----------
++if (assetMetaError) {
++add('E4', 'B', '.meta 内容', '失败', `query-asset-meta 调用失败：${assetMetaError && assetMetaError.message? assetMetaError.message: assetMetaError}`);
++} else if (!assetMeta) {
+ add('E4', 'B', '.meta 内容', '警告', 'query-asset-meta 返回空（无.meta 或未生成）；在 Windows 打开工程后编辑器应自动生成.meta。');
+ } else {
+-const subMetaKeys = meta.subMetas? Object.keys(meta.subMetas): [];
+-add('E4', 'B', '.meta 内容', meta.imported === true? '通过': '失败',
+-`importer='${meta.importer}'、imported=${meta.imported}、uuid=${meta.uuid}、subMetas ${subMetaKeys.length} 个（${subMetaKeys.slice(0, 20).join('、')}${subMetaKeys.length > 20? ' 等': ''}）`);
+-}
+-} catch (e) {
+-add('E4', 'B', '.meta 内容', '失败', `query-asset-meta 调用失败：${e && e.message? e.message: e}`);
++const subMetaKeys = assetMeta.subMetas? Object.keys(assetMeta.subMetas): [];
++add('E4', 'B', '.meta 内容', assetMeta.imported === true? '通过': '失败',
++`importer='${assetMeta.importer}'、imported=${assetMeta.imported}、uuid=${assetMeta.uuid}、subMetas ${subMetaKeys.length} 个（${subMetaKeys.slice(0, 20).join('、')}${subMetaKeys.length > 20? ' 等': ''}）`);
+ }
+ } else if (items.findIndex((i) => i.id === 'E1') === -1) {
+ add('E1', 'B', 'GLB 导入状态（Creator 实际导入）', '失败', `query-asset-info 返回空：未找到 ${GLB_URL}，请确认 GLB 在 assets/resources/sheep/ 下且工程已完成导入。`);
+@@ -302,17 +447,30 @@
+ } else {
+ try {
+ const tree = await Editor.Message.request('scene', 'query-node-tree');
+-const topNames = (tree || []).map((n) => propVal(n.name));
++// v1.1.2：query-node-tree 在 3.8.6 返回根节点对象（带 uuid/children），不是数组；
++// 旧代码 (tree || []).map 直接对对象调 map 抛错。normalizeNodeTree 兼容实测形状。
++const norm = normalizeNodeTree(tree);
++if (!norm.topNodes) {
++add('E5', 'B', '场景树（有场景时）', '尚未验证',
++`query-node-tree 返回结构无法解析为节点树（shape=${norm.shape}）：${norm.detail}。` +
++`未判定场景失败；请在 Windows 端确认 Creator 版本与接口返回结构，见检测报告 v1.1.2。`);
++add('E6a', 'B', '组件 ① 场景容器 Sheep 节点', '尚未验证', '场景树无法解析，无法检查组件。');
++add('E6b', 'B', '组件 ② SheepView 组件', '尚未验证', '场景树无法解析，无法检查组件。');
++add('E6c', 'B', '组件 ③ 运行时动态实例化模型节点', '尚未验证', '场景树无法解析，无法检查组件。');
++} else {
++const topNames = norm.topNodes.map((n) => propVal(n.name));
+ const missingTop = EXPECTED_TOP_NODES.filter((n) => !topNames.includes(n));
+ add('E5', 'B', '场景树（有场景时）', missingTop.length === 0? '通过': '失败',
+ `顶层节点 [${topNames.join(', ')}]${missingTop.length? '；缺失：' + missingTop.join('、'): ''}；` +
++`返回结构 shape=${norm.shape}（${norm.detail}）；` +
+ `注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 MainCamera 上的组件，不是独立节点。`);
+ // E6：三层组件检查（v1.1.0，纯函数 evaluateE6；只读 dump）
+ // 运行时模型实例：Sheep 子树下名为 FluffySheepModel 的子节点（SheepView.attachModel 命名）；
+ // 编辑器静态检查拿不到运行时实例是预期状态，E6c 标尚未验证，不判失败、不添加组件。
+-// sceneState='loaded'：evaluateE6 只在场景已就绪（query-is-ready 为真）且场景树已拿到时
+-// 调用，故场景已加载且第一关场景要求存在 Sheep 节点；未打开场景 / 树查询失败的分支
+-// 不调 evaluateE6，直接写尚未验证。v1.1.1：无 Sheep 节点时按 sceneState 区分失败/尚未验证。
++// sceneState='loaded'：evaluateE6 只在场景已就绪（query-is-ready 为真）且场景树已
++// 归一化成功时调用，故场景已加载且第一关场景要求存在 Sheep 节点；未打开场景 /
++// 树查询失败 / 树结构无法解析的分支不调 evaluateE6，直接写尚未验证。v1.1.1：
++// 无 Sheep 节点时按 sceneState 区分失败/尚未验证。
+ const findNode = (nodes, name) => {
+ for (const n of nodes || []) {
+ if (propVal(n.name) === name) return n;
+@@ -323,11 +481,14 @@
+ }
+ return null;
+ };
+-const sheepNode = findNode(tree, 'Sheep');
++const sheepNode = findNode(norm.topNodes, 'Sheep');
+ const runtimeModel = sheepNode ? findNode(sheepNode.children || [], 'FluffySheepModel') : null;
+ for (const r of evaluateE6({ sheepNode, runtimeModel, sceneState: 'loaded' })) add(r.id, 'B', r.name, r.status, r.detail);
++}
+ } catch (e) {
+-add('E5', 'B', '场景树（有场景时）', '失败', `query-node-tree 调用失败：${e && e.message? e.message: e}`);
++// v1.1.2：query-node-tree 抛错 → E5 标尚未验证并附错误原文。接口错误不是场景失败，
++// v1.1.1 在此判失败是错的，已改掉。
++add('E5', 'B', '场景树（有场景时）', '尚未验证', `query-node-tree 调用失败：${e && e.message? e.message: e}。接口错误不是场景失败，不得误判为失败；请检查 Creator 版本与场景状态后重跑。`);
+ add('E6a', 'B', '组件 ① 场景容器 Sheep 节点', '尚未验证', '场景树查询失败，无法检查组件。');
+ add('E6b', 'B', '组件 ② SheepView 组件', '尚未验证', '场景树查询失败，无法检查组件。');
+ add('E6c', 'B', '组件 ③ 运行时动态实例化模型节点', '尚未验证', '场景树查询失败，无法检查组件。');
+@@ -450,6 +611,8 @@
+ 
+ // 供 Node 单元测试直接调用的纯函数（Creator 只读 exports.methods/load/unload，其余导出无影响）。
+ exports.matchClipNames = matchClipNames;
++exports.resolveClipNames = resolveClipNames;
++exports.normalizeNodeTree = normalizeNodeTree;
+ exports.e3Verdict = e3Verdict;
+ exports.evaluateE6 = evaluateE6;
+ exports.evaluateSamplingResult = evaluateSamplingResult;
+
+======================================================================
+diff: v1.1.1 -> v1.1.2  extensions/sheep-acceptance/scene.js
+======================================================================
+--- /tmp/v111-orig/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/scene.js	2026-12-07 02:45:30.000000000 +0000
++++ extensions/sheep-acceptance/scene.js	2026-12-07 09:43:55.461853051 +0000
+@@ -1,5 +1,6 @@
+ // scene.js — 蓬松羊 V2.0 一键验收扩展（场景脚本）
+-// 版本：sheep-acceptance v1.1.1
++// 版本：sheep-acceptance v1.1.2
++// v1.1.2：本文件无功能改动，只同步版本号（E3/E5 两处修正都在 main.js；见 main.js 头部注释与检测报告 v1.1.2）。
+ // 运行环境：Cocos Creator 3.8.6 编辑器场景视图运行时（与项目脚本同运行时，可调引擎 API）。
+ // 只读铁律：实例化的预制体绝不挂到场景上（脱离场景的节点），采样完即销毁；
+ // 不写场景、不改资源、不加组件、不留痕迹。
+
+======================================================================
+diff: v1.1.1 -> v1.1.2  extensions/sheep-acceptance/package.json
+======================================================================
+--- /tmp/v111-orig/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/package.json	2026-12-07 02:45:40.000000000 +0000
++++ extensions/sheep-acceptance/package.json	2026-12-07 09:43:58.986853037 +0000
+@@ -1 +1 @@
+-{"author": "阿九", "contributions": {"menu": [{"label": "蓬松羊 V2.0 一键验收", "message": "run-acceptance", "path": "羊了个犟"}], "messages": {"run-acceptance": {"methods": ["runAcceptance"]}}, "scene": {"script": "./scene.js"}}, "description": "蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.1.1）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。v1.1.1 修正：E6a 缺失 Sheep 节点不再判通过（sceneState 三态区分）、scene.js 动画采样 3 点→5 点（0%/25%/50%/75%/100%）。", "editor": ">=3.8.0", "main": "./main.js", "name": "sheep-acceptance", "package_version": 2, "version": "1.1.1"}
+\ No newline at end of file
++{"author": "阿九", "contributions": {"menu": [{"label": "蓬松羊 V2.0 一键验收", "message": "run-acceptance", "path": "羊了个犟"}], "messages": {"run-acceptance": {"methods": ["runAcceptance"]}}, "scene": {"script": "./scene.js"}}, "description": "蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.1.2）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。v1.1.2 修正：E3 按子资源值 name/subMeta name 解析动画真实名（旧版以 UUID 键当名，6 个全判缺失）、E5 兼容 query-node-tree 返回根节点对象（旧版 (tree || []).map 抛错）。", "editor": ">=3.8.0", "main": "./main.js", "name": "sheep-acceptance", "package_version": 2, "version": "1.1.2"}
+\ No newline at end of file
+
+======================================================================
+diff: v1.1.1 -> v1.1.2  tools/acceptance/accept.mjs
+======================================================================
+--- /tmp/v111-orig/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/accept.mjs	2026-12-07 02:45:35.000000000 +0000
++++ tools/acceptance/accept.mjs	2026-12-07 09:44:04.236853016 +0000
+@@ -11,7 +11,7 @@
+ import { execSync } from 'node:child_process';
+ import { parseGlb, EXPECTED } from './glb-check.mjs';
+ 
+-export const TOOL_VERSION = '1.1.1';
++export const TOOL_VERSION = '1.1.2';
+ export const TOOL_NAME = 'sheep-acceptance';
+ 
+ const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'];
+@@ -267,7 +267,7 @@
+   const bcd = [
+     ['E1', 'B', 'GLB 导入状态（Creator 实际导入）', '须 Windows 端在 Creator 3.8.6 内运行扩展：asset-db query-asset-info 查 imported/invalid。'],
+     ['E2', 'B', 'GLB 子资源清单（Mesh/Skeleton/Material/AnimationClip）', '须 Windows 端运行扩展：asset-db subAssets/subMetas 清单。'],
+-    ['E3', 'B', '动画剪辑正确关联（6 个剪辑名与 GLB 一致，精确匹配）', '须 Windows 端运行扩展：核对 AnimationClip 子资源名（v1.1.0 起精确匹配，idle_loop/Idle/charge2 之类相似名不算匹配）。'],
++    ['E3', 'B', '动画剪辑正确关联（6 个剪辑名与 GLB 一致，精确匹配）', '须 Windows 端运行扩展：核对 AnimationClip 子资源真实名（v1.1.0 起精确匹配，idle_loop/Idle/charge2 之类相似名不算匹配；v1.1.2 起名字取子资源值 AssetInfo.name 或 subMeta.name，不再以 UUID 键当名；名字未解析出标尚未验证，绝不判通过）。'],
+     ['E4', 'B', '.meta 内容', '须 Windows 端运行扩展：query-asset-meta。测试工作区当前无 .meta，须在 Windows 打开工程、编辑器生成 .meta 后检查。'],
+     ['E5', 'B', '场景树（有场景时）', '须 Windows 端运行扩展：scene query-node-tree；须先提供场景文件。'],
+     ['E6a', 'B', '组件 ① 场景容器 Sheep 节点', '须 Windows 端运行扩展：容器是空节点，无 SkeletalAnimation 是预期状态，不判失败（v1.1.0 三层区分；v1.1.1：场景已加载但无 Sheep 节点判失败，场景未加载/无法确定标尚未验证，节点不存在 ≠ 空容器）。'],
+
+======================================================================
+diff: v1.1.1 -> v1.1.2  tools/acceptance/README.md
+======================================================================
+--- /tmp/v111-orig/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/README.md	2026-12-07 02:45:49.000000000 +0000
++++ tools/acceptance/README.md	2026-12-07 09:44:04.215853016 +0000
+@@ -1,11 +1,27 @@
+ # 蓬松羊 V2.0 一键验收工具 — 用户操作说明
+ 
+-工具版本：sheep-acceptance v1.1.1　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
++工具版本：sheep-acceptance v1.1.2　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
+ 
+ 本工具分两部分：① Node 静态一键检查（不用开 Creator）；② Creator 编辑器扩展一键检查
+ （开 Creator、点菜单）。两部分都只读检查，**不改工程、不改场景、不加组件、不动 .meta**。
+ A 级（静态）通过不代表 B/C/D 级通过——四级结论各自独立，报告里各有一行。
+ 
++## v1.1.2 修正（Windows 端 v1.1.1 实测复现的两处缺陷，用户 2026-12-07 报告）
++
++- **E3 动画名识别错误**：v1.1.1 取子资源字典的键（UUID，如 1f586、3d705）当动画名比对，
++  6 个剪辑全判缺失。新版按顺序读真实名：① 子资源值 AssetInfo 的 `name` 字段；
++  ② query-asset-meta 里对应 uuid 的 subMeta 的 `name` 字段（全等或 uuid 后缀匹配）；
++  ③ 两处都没有名字 → 列入未解析，标**尚未验证**，绝不编造名字、不判通过。
++  报告里逐条写出 uuid→真实名的映射与名字来源（asset-info / asset-meta / 未解析）作为证据。
++  仍保留 v1.1.0 精确匹配规则：idle_loop/Idle/charge2 之类相似名只进多余清单，不算匹配；
++  只发现 6 个 AnimationClip 但名字对不上，一律不判通过。
++- **E5 场景树查询报错**：v1.1.1 报 `(tree || []).map is not a function`，因为
++  query-node-tree 在 3.8.6 返回的是场景根节点对象（带 uuid/children），不是数组，
++  旧代码直接对对象调 map 必然抛错。新版兼容数组 / 根节点对象 / {result} 包裹 / 节点字典 /
++  空返回等多种结构；无法解析时 E5 标**尚未验证**并写明实测到的返回形状，绝不判失败；
++  query-node-tree 抛错同样标尚未验证（接口错误不是场景失败，v1.1.1 在此判失败是错的，已改掉）。
++- 其余操作步骤与 v1.1.1 相同（下面 §一–§三未变）。
++
+ ## v1.1.1 修正（ChatGPT 独立复审 v1.1.0 代码 Diff 后）
+ 
+ - **E6a 缺失 Sheep 节点不再判通过**：场景里根本没有 Sheep 节点时，旧版直接判通过是错的。
+
+======================================================================
+diff: v1.1.1 -> v1.1.2  tools/verify/sweep-v2-acceptance.mjs
+======================================================================
+--- /tmp/v111-orig/yang-liao-ge-jiang-v2-sheep-test/tools/verify/sweep-v2-acceptance.mjs	2026-12-07 02:46:32.000000000 +0000
++++ tools/verify/sweep-v2-acceptance.mjs	2026-12-07 09:45:17.880852725 +0000
+@@ -1,5 +1,5 @@
+-// P1 步骤 4：sheep-acceptance v1.1.1 专项测试（ChatGPT 独立复审 v1.1.0 Diff 后的两处缺陷；
+-// 另含 v1.1.0 三处缺陷的 59 项，全部保留）。
++// P1 步骤 4：sheep-acceptance v1.1.2 专项测试（Windows 端 v1.1.1 实测复现的两处缺陷；
++// 另含 v1.1.0 三处缺陷与 v1.1.1 两处缺陷的测试，全部保留）。
+ // 跑法：node tools/verify/sweep-v2-acceptance.mjs（不依赖 Creator、不依赖 dist，只测工具纯函数与 GLB 实测数据）。
+ // 覆盖缺陷：
+ //   ① E3 动画名精确匹配（main.js matchClipNames/e3Verdict）：相似名不得冒充，输出实际/缺失/重复/多余四类清单；
+@@ -15,6 +15,12 @@
+ //      ⑥b 动画采样 5 点（scene.js）：25% 偏转、50% 恢复的短暂动作，新版 5 点采样能发现、
+ //         旧版 3 点采样（0%/50%/100%）会漏检；9 根骨骼 × 5 个采样点原始数据逐点保留；
+ //         抽样不能替代完整动画视觉验收（scene.js 注释、技术方案、检测报告三处写明）。
++//   ⑦ v1.1.2 新增：E3 真实名解析（main.js resolveClipNames/matchClipNames/e3Verdict）：
++//      3.8.6 实测子资源键是 UUID（如 1f586），真实名在子资源值 AssetInfo.name 或
++//      subMeta.name 里；以键当名是 v1.1.1 的错，已废弃。名字未解析出 → 尚未验证，绝不判通过。
++//   ⑧ v1.1.2 新增：E5 场景树归一化（main.js normalizeNodeTree）：query-node-tree 在
++//      3.8.6 返回根节点对象（带 uuid/children），不是数组；兼容数组 / {children} /
++//      {result} 包裹 / 节点字典 / 空返回；无法解析 → topNodes=null，调用方标尚未验证。
+ // 不测编辑器运行：扩展在 Creator 内的实际执行、预览采样、Draw Call/帧率/内存/包体
+ // 全部须 Windows 端验证，见技术方案 U2/U4。
+ 
+@@ -41,25 +47,29 @@
+ const EXPECTED_CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
+ const EXPECTED_JOINTS = ['Root', 'Body', 'Head', 'Ear_L', 'Ear_R', 'Leg_FL', 'Leg_FR', 'Leg_BL', 'Leg_BR'];
+ 
+-// ---------- ① E3 精确匹配 ----------
++// ---------- ① E3 精确匹配（v1.1.2：真实名在子资源值 name 字段里，键是 UUID） ----------
+ console.log('① E3 动画名精确匹配（matchClipNames / e3Verdict）');
+ {
++  // v1.1.2：3.8.6 实测形状——子资源键是 UUID（如 1f586），真实名在值 name 字段里。
++  // v1.1.1 以键最后一段当名是错的（键里根本没有名），本组测试全部用真实数据形状。
++  const uuids = ['1f586', '3d705', '74d9e', 'f9b45', 'a272c', 'c11c5'];
+   const sub = {};
+-  for (const c of EXPECTED_CLIPS) sub[`fluffy-sheep-v2/${c}`] = { type: 'cc.AnimationClip' };
++  EXPECTED_CLIPS.forEach((c, i) => { sub[uuids[i]] = { type: 'cc.AnimationClip', name: c }; });
+   const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+-  check('E3-a 6 个精确名全中：缺失/重复/多余均为空', m.missing.length === 0 && m.duplicates.length === 0 && m.extra.length === 0, JSON.stringify(m));
++  check('E3-a 6 个 UUID 键 + name 字段：缺失/重复/多余均为空', m.missing.length === 0 && m.duplicates.length === 0 && m.extra.length === 0, JSON.stringify(m));
+   check('E3-a 实际名称与预期完全一致', eqArr([...m.actual].sort(), [...EXPECTED_CLIPS].sort()), JSON.stringify(m.actual));
+   check('E3-a 判定为通过', mainJs.e3Verdict(m) === '通过');
++  check('E3-a mapping 逐条写出 uuid→真实名，来源均为 asset-info', m.mapping.length === 6 && m.mapping.every((e) => e.source === 'asset-info' && EXPECTED_CLIPS.includes(e.name) && uuids.includes(e.key)), JSON.stringify(m.mapping));
+ }
+ {
+   // 相似名冒充：idle_loop / Idle / charge2 / intro_v2 只能进“多余”，不能算匹配。
+   const sub = {
+-    'fluffy-sheep-v2/idle_loop': { type: 'cc.AnimationClip' },
+-    'fluffy-sheep-v2/Idle': { type: 'cc.AnimationClip' },
+-    'fluffy-sheep-v2/charge2': { type: 'cc.AnimationClip' },
+-    'fluffy-sheep-v2/intro_v2': { type: 'cc.AnimationClip' },
+-    'fluffy-sheep-v2/landing': { type: 'cc.AnimationClip' },
+-    'fluffy-sheep-v2/sprint': { type: 'cc.AnimationClip' },
++    u1: { type: 'cc.AnimationClip', name: 'idle_loop' },
++    u2: { type: 'cc.AnimationClip', name: 'Idle' },
++    u3: { type: 'cc.AnimationClip', name: 'charge2' },
++    u4: { type: 'cc.AnimationClip', name: 'intro_v2' },
++    u5: { type: 'cc.AnimationClip', name: 'landing' },
++    u6: { type: 'cc.AnimationClip', name: 'sprint' },
+   };
+   const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+   check('E3-b 相似名不算匹配：idle/charge/respawn_sheepish/intro 在缺失清单里', eqArr([...m.missing].sort(), ['charge', 'idle', 'intro', 'respawn_sheepish']), JSON.stringify(m.missing));
+@@ -69,19 +79,19 @@
+ }
+ {
+   const sub = {};
+-  for (const c of EXPECTED_CLIPS) sub[`a/${c}`] = { type: 'cc.AnimationClip' };
+-  sub['b/idle'] = { type: 'cc.AnimationClip' };
++  EXPECTED_CLIPS.forEach((c, i) => { sub[`uuid-${i}`] = { type: 'cc.AnimationClip', name: c }; });
++  sub['uuid-dup'] = { type: 'cc.AnimationClip', name: 'idle' };
+   const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+   check('E3-c 同名出现在两个子资源里 → 重复清单含 idle', eqArr(m.duplicates, ['idle']), JSON.stringify(m.duplicates));
+   check('E3-c 重复 → 判定为失败', mainJs.e3Verdict(m) === '失败');
+ }
+ {
+   const sub = {};
+-  for (const c of EXPECTED_CLIPS) sub[c] = { type: 'cc.AnimationClip' };
+-  sub['fluffy-sheep-v2/idle_loop'] = { type: 'cc.AnimationClip' };
+-  sub['foo/bar'] = { type: 'cc.Mesh' };
++  EXPECTED_CLIPS.forEach((c, i) => { sub[`k${i}`] = { type: 'cc.AnimationClip', name: c }; });
++  sub.kx = { type: 'cc.AnimationClip', name: 'idle_loop' };
++  sub.km = { type: 'cc.Mesh', name: 'bar' };
+   const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+-  check('E3-d 无斜杠的裸名 idle 也能精确匹配', m.actual.includes('idle') && m.missing.length === 0);
++  check('E3-d 6 个精确名全中且仅多余 idle_loop：缺失为空', m.actual.includes('idle') && m.missing.length === 0);
+   check('E3-d 仅多余 idle_loop → 判定为警告（不是失败）', mainJs.e3Verdict(m) === '警告' && eqArr(m.extra, ['idle_loop']), JSON.stringify(m));
+   check('E3-d 非 AnimationClip 类型子资源不计入实际名称', !m.actual.includes('bar') && m.actual.length === 7, JSON.stringify(m.actual));
+ }
+@@ -332,6 +342,144 @@
+   check('SMP-i 全程不动的 9 根骨骼：drivenBoneCount=0、errors 为空', res.drivenBoneCount === 0 && res.errors.length === 0);
+ }
+ 
++// ---------- ⑦ v1.1.2 新增：E3 真实名解析（resolveClipNames） ----------
++console.log('⑦ E3 真实名解析 v1.1.2（resolveClipNames / matchClipNames / e3Verdict）');
++{
++  // ⑦a：名字只在 subMeta 里（asset-info 值无 name 字段）→ 经 asset-meta 解析，全过。
++  const uuids = ['1f586', '3d705', '74d9e', 'f9b45', 'a272c', 'c11c5'];
++  const sub = {};
++  uuids.forEach((u) => { sub[u] = { type: 'cc.AnimationClip' }; });
++  const subMetas = {};
++  EXPECTED_CLIPS.forEach((c, i) => { subMetas[uuids[i]] = { name: c }; });
++  const r = mainJs.resolveClipNames(sub, subMetas);
++  check('E3-v2-a 名字只在 subMeta 里：6 个全解析，无未解析', r.unresolved.length === 0 && r.entries.every((e) => e.name), JSON.stringify(r));
++  check('E3-v2-a 来源均为 asset-meta（全等匹配）', r.entries.every((e) => e.source.startsWith('asset-meta')), JSON.stringify(r.entries.map((e) => e.source)));
++  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS, subMetas);
++  check('E3-v2-a 经 subMeta 解析后判定为通过', mainJs.e3Verdict(m) === '通过' && m.missing.length === 0, JSON.stringify(m));
++}
++{
++  // ⑦b：subMeta 键为短形式 uuid 后缀 → 后缀匹配解析。
++  const sub = {
++    'zz1f586': { type: 'cc.AnimationClip' },
++    'zz3d705': { type: 'cc.AnimationClip' },
++    'zz74d9e': { type: 'cc.AnimationClip' },
++    'zzf9b45': { type: 'cc.AnimationClip' },
++    'zza272c': { type: 'cc.AnimationClip' },
++    'zzc11c5': { type: 'cc.AnimationClip' },
++  };
++  const subMetas = {};
++  EXPECTED_CLIPS.forEach((c, i) => { subMetas[['1f586', '3d705', '74d9e', 'f9b45', 'a272c', 'c11c5'][i]] = { name: c }; });
++  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS, subMetas);
++  check('E3-v2-b subMeta 短形式 uuid 后缀匹配：6 个全解析', m.unresolved.length === 0 && eqArr([...m.actual].sort(), [...EXPECTED_CLIPS].sort()), JSON.stringify(m));
++  check('E3-v2-b 后缀匹配后判定为通过', mainJs.e3Verdict(m) === '通过');
++  check('E3-v2-b 来源写明 uuid 后缀匹配', m.mapping.every((e) => e.source.includes('uuid 后缀')), JSON.stringify(m.mapping.map((e) => e.source)));
++}
++{
++  // ⑦c：两处都没有名字 → 全部未解析，标尚未验证（绝不判通过，也不得先判失败）。
++  const sub = {};
++  ['1f586', '3d705', '74d9e', 'f9b45', 'a272c', 'c11c5'].forEach((u) => { sub[u] = { type: 'cc.AnimationClip' }; });
++  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS, null);
++  check('E3-v2-c 两处无名：6 个全进 unresolved，实际名称为空', m.unresolved.length === 6 && m.actual.length === 0, JSON.stringify(m));
++  check('E3-v2-c 有未解析 → 判定为尚未验证（不是通过、不是失败）', mainJs.e3Verdict(m) === '尚未验证', mainJs.e3Verdict(m));
++  check('E3-v2-c unresolved 写明键/类型/原因，不编造名字', m.unresolved.every((u) => u.key && u.type === 'cc.AnimationClip' && u.reason), JSON.stringify(m.unresolved));
++}
++{
++  // ⑦d：5 个解析正确 + 1 个未解析 → 尚未验证（未解析的可能就是缺失的那一个）。
++  const sub = {};
++  EXPECTED_CLIPS.slice(0, 5).forEach((c, i) => { sub[`u${i}`] = { type: 'cc.AnimationClip', name: c }; });
++  sub.u5 = { type: 'cc.AnimationClip' };
++  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS, null);
++  check('E3-v2-d 5 解析 + 1 未解析：unresolved 恰好 1 个（intro 待定）', m.unresolved.length === 1 && m.unresolved[0].key === 'u5', JSON.stringify(m.unresolved));
++  check('E3-v2-d 有未解析 → 判定为尚未验证（不得因已解析 5 个就判缺失失败）', mainJs.e3Verdict(m) === '尚未验证', mainJs.e3Verdict(m));
++}
++{
++  // ⑦e：v1.1.1 原始故障回归——键是 UUID、值无 name、无 subMetas：旧代码会把
++  // 键当名比对、6 个全判缺失；新代码必须一个名都不认，标尚未验证。
++  const sub = {};
++  ['1f586', '3d705', '74d9e', 'f9b45', 'a272c', 'c11c5'].forEach((u) => { sub[u] = { type: 'cc.AnimationClip' }; });
++  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
++  check('E3-v2-e 回归：UUID 键绝不被当成动画名（actual 里无 1f586/3d705）', !m.actual.includes('1f586') && !m.actual.includes('3d705') && !m.actual.includes('c11c5'), JSON.stringify(m.actual));
++  check('E3-v2-e 回归：6 个剪辑全未解析 → 尚未验证（不是 v1.1.1 的失败）', m.unresolved.length === 6 && mainJs.e3Verdict(m) === '尚未验证');
++}
++{
++  // ⑦f：subMeta 后缀匹配歧义（两个不同名字的 subMeta 都匹配同一键）→ 未解析，不猜。
++  const sub = { ab1f586: { type: 'cc.AnimationClip' } };
++  const subMetas = {
++    '1f586': { name: 'idle' },
++    'b1f586': { name: 'charge' },
++  };
++  const r = mainJs.resolveClipNames(sub, subMetas);
++  check('E3-v2-f 后缀匹配到两个不同名字 → 未解析（歧义，不猜）', r.unresolved.length === 1 && r.unresolved[0].reason.includes('歧义'), JSON.stringify(r.unresolved));
++  check('E3-v2-f 歧义时 mapping 里 name 为 null、来源未解析', r.entries[0].name === null && r.entries[0].source === '未解析', JSON.stringify(r.entries[0]));
++}
++{
++  // ⑦g：源码级守卫——旧的“键最后一段当名”逻辑已删除；新解析函数已导出。
++  const mainSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8');
++  check('E3-v2-g main.js 已无 lastSeg（键当名逻辑删除）', !/function\s+lastSeg/.test(mainSrc) && !mainSrc.includes('lastSeg('));
++  check('E3-v2-g main.js 导出 resolveClipNames 供测试与复用', typeof mainJs.resolveClipNames === 'function');
++  check('E3-v2-g main.js 注释写明真实名来源（AssetInfo.name / subMeta.name）', mainSrc.includes('AssetInfo') && mainSrc.includes('subMeta'));
++}
++
++// ---------- ⑧ v1.1.2 新增：E5 场景树归一化（normalizeNodeTree） ----------
++console.log('⑧ E5 场景树归一化 v1.1.2（normalizeNodeTree）');
++{
++  // ⑧a：数组形状（旧假设）→ 直接用。
++  const arr = [{ name: 'Game' }, { name: 'Sheep' }, { name: 'Canvas' }];
++  const n = mainJs.normalizeNodeTree(arr);
++  check('E5-v2-a 数组输入：topNodes 即原数组，shape=array', n.topNodes === arr && n.shape === 'array', JSON.stringify(n));
++}
++{
++  // ⑧b：3.8.6 实测形状——根节点对象带 uuid/children → 取 children。
++  const root = {
++    uuid: 'scene-uuid-1234', name: 'level1-first-stubborn',
++    children: ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'].map((nm) => ({ name: nm, children: [] })),
++  };
++  const n = mainJs.normalizeNodeTree(root);
++  check('E5-v2-b 根节点对象：取 children 作顶层节点，shape=object.children', n.shape === 'object.children' && n.topNodes.length === 7, JSON.stringify(n));
++  check('E5-v2-b 顶层节点名与第一关清单一致', ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'].every((nm) => n.topNodes.some((t) => t.name === nm)), JSON.stringify(n.topNodes.map((t) => t.name)));
++  check('E5-v2-b detail 写明根节点 uuid', n.detail.includes('scene-uuid-1234'), n.detail);
++}
++{
++  // ⑧c：{result:{children}} 包裹 → 递归解包。
++  const wrapped = { result: { name: 'root', children: [{ name: 'Game' }, { name: 'Sheep' }] } };
++  const n = mainJs.normalizeNodeTree(wrapped);
++  check('E5-v2-c {result} 包裹：递归解包，shape=object.result/object.children', n.shape === 'object.result/object.children' && n.topNodes.length === 2, JSON.stringify(n));
++}
++{
++  // ⑧d：节点字典（值带 name/uuid）→ Object.values。
++  const dict = {
++    a1: { name: 'Game', uuid: 'a1' },
++    a2: { name: 'Sheep', uuid: 'a2' },
++    a3: { name: 'Canvas', uuid: 'a3' },
++  };
++  const n = mainJs.normalizeNodeTree(dict);
++  check('E5-v2-d 节点字典：取 Object.values，shape=object.dict', n.shape === 'object.dict' && n.topNodes.length === 3, JSON.stringify(n));
++}
++{
++  // ⑧e：null / undefined → topNodes=null，shape=empty（调用方标尚未验证）。
++  const nNull = mainJs.normalizeNodeTree(null);
++  const nUndef = mainJs.normalizeNodeTree(undefined);
++  check('E5-v2-e null 输入：topNodes=null、shape=empty', nNull.topNodes === null && nNull.shape === 'empty', JSON.stringify(nNull));
++  check('E5-v2-e undefined 输入：topNodes=null、shape=empty', nUndef.topNodes === null && nUndef.shape === 'empty', JSON.stringify(nUndef));
++}
++{
++  // ⑧f：怪异对象（无 children/result/节点字典）→ topNodes=null，shape 写清实际键名。
++  const weird = { foo: 1, bar: 'x' };
++  const n = mainJs.normalizeNodeTree(weird);
++  check('E5-v2-f 怪异对象：topNodes=null、shape=object.unknown、detail 含实际键名', n.topNodes === null && n.shape === 'object.unknown' && n.detail.includes('foo') && n.detail.includes('bar'), JSON.stringify(n));
++  const nStr = mainJs.normalizeNodeTree('not-a-tree');
++  check('E5-v2-f 非对象输入（字符串）：topNodes=null、shape=string', nStr.topNodes === null && nStr.shape === 'string', JSON.stringify(nStr));
++}
++{
++  // ⑧g：源码级守卫——旧的 (tree || []).map 已删除；新归一化函数已导出。
++  // 注释里会提到旧代码写法，扫查须去注释后进行（与 E6-h 同款做法）。
++  const stripComments = (s) => s.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
++  const mainSrc = stripComments(fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8'));
++  check('E5-v2-g main.js 代码（去注释后）已无 (tree || []).map', !mainSrc.includes('(tree || []).map'));
++  check('E5-v2-g main.js 导出 normalizeNodeTree 供测试与复用', typeof mainJs.normalizeNodeTree === 'function');
++  check('E5-v2-g main.js 注释写明 query-node-tree 返回根节点对象（非数组）', mainSrc.includes('根节点对象') && mainSrc.includes('query-node-tree'));
++}
++
+ // ---------- ④ 三层架构代码依据（S16 的测试侧证据） ----------
+ console.log('④ 三层架构代码依据（GameBootstrap / SheepView 源码事实）');
+ {
+@@ -344,21 +492,23 @@
+   check('ARC-e 模型未加载时保持白球（不静默无羊）', sv.includes('ensure3DBody()') && sv.includes('保持白球占位'));
+ }
+ 
+-// ---------- ⑤ 版本号同步（v1.1.1） ----------
+-console.log('⑤ 版本号同步（v1.1.1）');
++// ---------- ⑤ 版本号同步（v1.1.2） ----------
++console.log('⑤ 版本号同步（v1.1.2）');
+ {
+   const acceptSrc = fs.readFileSync(path.join(ROOT, 'tools/acceptance/accept.mjs'), 'utf8');
+   const mainSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8');
+   const sceneSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/scene.js'), 'utf8');
+   const readme = fs.readFileSync(path.join(ROOT, 'tools/acceptance/README.md'), 'utf8');
++  const winReadme = fs.readFileSync(path.join(ROOT, 'WINDOWS-README.txt'), 'utf8');
+   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/package.json'), 'utf8'));
+-  check('VER-a accept.mjs TOOL_VERSION 为 1.1.1', acceptSrc.includes("TOOL_VERSION = '1.1.1'"));
+-  check('VER-b main.js TOOL_VERSION 为 1.1.1', mainSrc.includes("TOOL_VERSION = '1.1.1'"));
+-  check('VER-c package.json version 为 1.1.1', pkg.version === '1.1.1');
+-  check('VER-d README 标 v1.1.1 且写明两处修正（E6a 缺失节点、5 点采样）', readme.includes('v1.1.1') && readme.includes('E6a') && readme.includes('5 点'));
+-  check('VER-e scene.js 标 v1.1.1 且无旧 collectPositions', sceneSrc.includes('v1.1.1') && !/function\s+collectPositions/.test(sceneSrc));
++  check('VER-a accept.mjs TOOL_VERSION 为 1.1.2', acceptSrc.includes("TOOL_VERSION = '1.1.2'"));
++  check('VER-b main.js TOOL_VERSION 为 1.1.2', mainSrc.includes("TOOL_VERSION = '1.1.2'"));
++  check('VER-c package.json version 为 1.1.2', pkg.version === '1.1.2');
++  check('VER-d README 标 v1.1.2 且写明两处修正（E3 真实名、E5 根节点对象）', readme.includes('v1.1.2') && readme.includes('E3') && readme.includes('E5') && readme.includes('尚未验证'));
++  check('VER-e scene.js 标 v1.1.2 且无旧 collectPositions', sceneSrc.includes('v1.1.2') && !/function\s+collectPositions/.test(sceneSrc));
+   check('VER-f main.js evaluateE6 含 sceneState 三态区分（loaded/not-loaded/unknown）', mainSrc.includes('sceneState') && mainSrc.includes("'loaded'") && mainSrc.includes("'not-loaded'") && mainSrc.includes("'unknown'"));
+   check('VER-g scene.js 采样时刻为 5 点且 README 写明抽样不能替代视觉验收', sceneSrc.includes('duration * 0.25') && sceneSrc.includes('duration * 0.75') && readme.includes('抽样不能替代完整动画视觉验收'));
++  check('VER-h WINDOWS-README.txt 标 v1.1.2 且写明两处修正（E3/E5）', winReadme.includes('v1.1.2') && winReadme.includes('E3') && winReadme.includes('E5'));
+ }
+ 
+ console.log(`\nsweep-v2-acceptance: ${pass} 通过，${fail} 失败`);
+
+======================================================================
+diff: v1.1.1 -> v1.1.2  WINDOWS-README.txt
+======================================================================
+--- /tmp/v111-orig/yang-liao-ge-jiang-v2-sheep-test/WINDOWS-README.txt	2026-12-07 02:49:18.000000000 +0000
++++ WINDOWS-README.txt	2026-12-07 09:44:11.040852989 +0000
+@@ -1,11 +1,15 @@
+ 羊了个犟 — 蓬松羊 V2.0 一键验收工具 Windows 测试工程（独立测试版本）
+ ================================================================
+-日期：2026-12-07｜工具版本：sheep-acceptance v1.1.1
++日期：2026-12-07｜工具版本：sheep-acceptance v1.1.2
+ 对应技术方案：files/蓬松羊V2.0一键验收工具-技术方案-2026-12-07.md
+ 本包 = 正式工程 yang-liao-ge-jiang-v2 的完整复制 + 蓬松羊接入改动 + 一键验收工具
+ （只改测试区，正式工程未动）。
+-本版 v1.1.1：修正 ChatGPT 复审 v1.1.0 发现的两处缺陷（E6a 缺失 Sheep 节点不再判通过、
+-动画采样 3 点→5 点 0%/25%/50%/75%/100%），详见检测报告 v1.1.1
++本版 v1.1.2：修正 Windows 端 v1.1.1 实测复现的两处缺陷（E3 按子资源值 name/subMeta name
++解析动画真实名，旧版以 UUID 键当名致 6 个全判缺失；E5 兼容 query-node-tree 返回根节点
++对象，旧版 (tree || []).map 抛错），详见检测报告 v1.1.2
++（files/蓬松羊V2.0一键验收工具-检测报告-v1.1.2-2026-12-07.md）。
++v1.1.1 修正（ChatGPT 复审 v1.1.0 发现的两处缺陷：E6a 缺失 Sheep 节点不再判通过、
++动画采样 3 点→5 点 0%/25%/50%/75%/100%）已包含在本版，详见检测报告 v1.1.1
+ （files/蓬松羊V2.0一键验收工具-检测报告-v1.1.1-2026-12-07.md）。
+ 
+ 包内内容
+
