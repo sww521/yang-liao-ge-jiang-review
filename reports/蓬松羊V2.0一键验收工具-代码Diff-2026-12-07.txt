@@ -1,0 +1,1253 @@
+蓬松羊 V2.0 一键验收工具 sheep-acceptance v1.0.0 — 新增文件 Diff
+来源：独立测试工作区 yang-liao-ge-jiang-v2-sheep-test/（相对正式工程的新增文件，正式工程零改动）
+生成方式：git diff --no-index（新文件全量内容）；2026-12-07
+
+diff --git a/tools/acceptance/accept.mjs b/tools/acceptance/accept.mjs
+new file mode 100644
+index 0000000..bf5789d
+--- /dev/null
++++ b/tools/acceptance/accept.mjs
+@@ -0,0 +1,426 @@
++// accept.mjs — 蓬松羊 V2.0 一键静态验收（A 级）
++// 用法：node tools/acceptance/accept.mjs [--project <工程根目录>]
++// 只读检查，不修改任何工程文件；输出 JSON + Markdown 报告 + 原始日志到 tools/acceptance/out/。
++// 退出码：0 = 无失败项；1 = 存在失败项。
++// 注意：本检查器只覆盖 A 级（静态文件检查）。B/C/D 级须在 Windows 端用编辑器扩展、
++// 预览与真机完成，A 级通过绝不代表 B/C/D 级通过。
++
++import fs from 'node:fs';
++import path from 'node:path';
++import crypto from 'node:crypto';
++import { execSync } from 'node:child_process';
++import { parseGlb, EXPECTED } from './glb-check.mjs';
++
++export const TOOL_VERSION = '1.0.0';
++export const TOOL_NAME = 'sheep-acceptance';
++
++const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'];
++const EXPECTED_CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
++const SHEEPVIEW_REL = 'assets/scripts/components/SheepView.ts';
++const GLB_REL = 'assets/resources/sheep/fluffy-sheep-v2.glb';
++const REVIEW_REPO = path.resolve(process.env.HOME || '~', 'workspace/goals/yang-liao-ge-jiang-mini-game/review-repo');
++
++// ---------- 小工具 ----------
++const lines = [];
++function log(s = '') { lines.push(s); console.log(s); }
++function sha256File(p) {
++  return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
++}
++function shanghaiNow() {
++  const d = new Date();
++  const fmt = new Intl.DateTimeFormat('zh-CN', {
++    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
++    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
++  });
++  return fmt.format(d).replace(/\//g, '-');
++}
++function fileStamp() {
++  const parts = new Intl.DateTimeFormat('en-CA', {
++    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
++    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
++  }).formatToParts(new Date());
++  const get = (t) => parts.find((p) => p.type === t).value;
++  return `${get('year')}${get('month')}${get('day')}-${get('hour')}${get('minute')}${get('second')}`;
++}
++function gitHead(dir) {
++  try {
++    return execSync('git rev-parse HEAD', { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
++  } catch {
++    return null;
++  }
++}
++function walk(dir, pred, out = []) {
++  if (!fs.existsSync(dir)) return out;
++  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
++    const p = path.join(dir, e.name);
++    if (e.isDirectory()) {
++      if (e.name === 'node_modules') continue;
++      walk(p, pred, out);
++    } else if (pred(p)) out.push(p);
++  }
++  return out;
++}
++
++// ---------- 检查项 ----------
++const items = [];
++function add(id, level, name, status, detail) {
++  items.push({ id, level, name, status, detail });
++}
++
++// ---------- 主流程 ----------
++function main() {
++  const args = process.argv.slice(2);
++  let projectRoot = process.cwd();
++  const pi = args.indexOf('--project');
++  if (pi >= 0 && args[pi + 1]) projectRoot = path.resolve(args[pi + 1]);
++  // 若当前目录不是工程根，向上找含 package.json 的目录
++  let root = projectRoot;
++  while (!fs.existsSync(path.join(root, 'package.json')) && path.dirname(root) !== root) root = path.dirname(root);
++  projectRoot = root;
++  const stamp = fileStamp();
++  const testTimeShanghai = shanghaiNow();
++  const testTimeISO = new Date().toISOString();
++  const outDir = path.join(projectRoot, 'tools', 'acceptance', 'out');
++  fs.mkdirSync(outDir, { recursive: true });
++
++  log('==============================================================');
++  log('蓬松羊 V2.0 一键静态验收（A 级）');
++  log(`工具版本：${TOOL_NAME} v${TOOL_VERSION}`);
++  log(`测试时间：${testTimeShanghai}（Asia/Shanghai）/ ${testTimeISO}（UTC）`);
++  log(`工程目录：${projectRoot}`);
++  log('==============================================================');
++  log('');
++
++  const glbPath = path.join(projectRoot, GLB_REL);
++
++  // ---- S1：GLB 文件存在 ----
++  if (fs.existsSync(glbPath)) {
++    add('S1', 'A', 'GLB 文件存在', '通过', GLB_REL);
++  } else {
++    add('S1', 'A', 'GLB 文件存在', '失败', `缺失：${GLB_REL}`);
++    log('GLB 文件不存在，后续 GLB 相关检查无法执行。');
++  }
++
++  let glb = null;
++  if (fs.existsSync(glbPath)) {
++    glb = parseGlb(glbPath);
++    log(`GLB：${glb.fileSize} 字节，SHA-256 ${glb.sha256}`);
++    log(`GLB：网格 ${glb.meshCount}、材质 ${glb.materialCount}、skin ${glb.skinCount}、骨骼 ${glb.jointCount}、三角面 ${glb.triangleCount}、动画 ${glb.animationCount}、边界边总数 ${glb.boundaryEdgesTotal}`);
++    log('');
++
++    // ---- S2：SHA-256 与大小 ----
++    const shaOk = glb.sha256 === EXPECTED.sha256;
++    const sizeOk = glb.fileSize === EXPECTED.fileSize;
++    add('S2', 'A', 'GLB SHA-256 与大小', shaOk && sizeOk ? '通过' : '失败',
++      `SHA-256 ${shaOk ? '一致' : '不一致（预期 ' + EXPECTED.sha256 + '，实测 ' + glb.sha256 + '）'}；` +
++      `大小 ${sizeOk ? '一致' : '不一致（预期 ' + EXPECTED.fileSize + '，实测 ' + glb.fileSize + '）'}`);
++    // ---- S3-S6：结构计数 ----
++    add('S3', 'A', 'GLB 结构：网格 29', glb.meshCount === EXPECTED.meshes ? '通过' : '失败', `实测 ${glb.meshCount}，预期 ${EXPECTED.meshes}`);
++    add('S4', 'A', 'GLB 结构：骨骼 9', glb.jointCount === EXPECTED.joints ? '通过' : '失败', `实测 ${glb.jointCount}，预期 ${EXPECTED.joints}`);
++    add('S5', 'A', 'GLB 结构：材质 5', glb.materialCount === EXPECTED.materials ? '通过' : '失败', `实测 ${glb.materialCount}，预期 ${EXPECTED.materials}`);
++    add('S6', 'A', 'GLB 结构：三角面 5,872', glb.triangleCount === EXPECTED.triangles ? '通过' : '失败', `实测 ${glb.triangleCount}，预期 ${EXPECTED.triangles}`);
++    // ---- S7：6 个动画存在 ----
++    const names = glb.animations.map((a) => a.name);
++    const missing = EXPECTED.animations.filter((n) => !names.includes(n));
++    const extra = names.filter((n) => !EXPECTED.animations.includes(n));
++    add('S7', 'A', 'GLB 动画 6 个存在', missing.length === 0 ? '通过' : '失败',
++      `实测 [${names.join(', ')}]${missing.length ? '；缺失：' + missing.join(', ') : ''}${extra.length ? '；多余：' + extra.join(', ') : ''}`);
++    // ---- S8：动画与骨骼关联 ----
++    const assocIssues = glb.issues.filter((i) => i.startsWith('动画 ') || i.startsWith('skin '));
++    add('S8', 'A', '动画与骨骼关联', assocIssues.length === 0 ? '通过' : '失败',
++      assocIssues.length === 0 ? '全部动画通道 target 节点存在，skin joints 引用有效' : assocIssues.join('；'));
++    // ---- S9：Mouth 边界边实测（位置焊接后计数为准） ----
++    const mouthMesh = glb.meshes.find((m) => m.nodeNames.some((n) => n.toLowerCase() === 'mouth'));
++    const mouthDetail = mouthMesh
++      ? `Mouth 所在网格 '${mouthMesh.name}'（节点 Mouth）边界边 ${mouthMesh.boundaryEdges} 条（位置焊接后）`
++      : 'GLB 内无名为 Mouth 的节点/网格，无法按名定位 Mouth';
++    const s9ok = glb.boundaryEdgesTotal === EXPECTED.boundaryEdgesTotal;
++    add('S9', 'A', 'Mouth 边界边实测', s9ok ? '通过' : '失败',
++      `${mouthDetail}；全模型边界边总数 ${glb.boundaryEdgesTotal}（位置焊接后），预期 ${EXPECTED.boundaryEdgesTotal}` +
++      `；注：直接按索引计数为 ${glb.boundaryEdgesIndexBasedTotal} 条，系 glTF 导出器在法线/UV 接缝处拆分顶点所致，不代表真实破洞，判定以焊接后计数为准` +
++      (glb.boundaryEdgesTotal > 0
++        ? '；有边界边的网格：' + glb.meshes.filter((m) => m.boundaryEdges > 0)
++          .map((m) => `${m.name}（节点 ${m.nodeNames.join('/') || '-'}）${m.boundaryEdges} 条`).join('、')
++        : ''));
++    // ---- S10：动画时长与结构 ----
++    const durLines = [];
++    let s10ok = true;
++    for (const a of glb.animations) {
++      const bad = a.issues.length > 0;
++      if (bad) s10ok = false;
++      durLines.push(`${a.name}：时长 ${a.duration.toFixed(3)}s、通道 ${a.channels}、采样器 ${a.samplers}、路径 [${[...new Set(a.paths)].join('/')}]${bad ? '；问题：' + a.issues.join('；') : ''}`);
++    }
++    // 预期时长（V2.0 报告：24fps；idle 2.0s、charge 1.0s、sprint 1.0s、landing 0.75s、respawn 1.5s、intro 1.5s）
++    const expectedDur = { idle: 2.0, charge: 1.0, sprint: 1.0, landing: 0.75, respawn_sheepish: 1.5, intro: 1.5 };
++    for (const a of glb.animations) {
++      const exp = expectedDur[a.name];
++      if (exp !== undefined && Math.abs(a.duration - exp) > 0.05) {
++        s10ok = false;
++        durLines.push(`时长不符：${a.name} 实测 ${a.duration.toFixed(3)}s，预期约 ${exp}s`);
++      }
++    }
++    add('S10', 'A', '动画时长与结构', s10ok ? '通过' : '失败', durLines.join('；'));
++    // 解析级其他问题
++    const otherIssues = glb.issues.filter((i) => !i.startsWith('动画 ') && !i.startsWith('skin ') && !i.startsWith('网格 '));
++    if (otherIssues.length) {
++      add('S0', 'A', 'GLB 文件解析', '失败', otherIssues.join('；'));
++    }
++  }
++
++  // ---- S11：.meta 只读检查 ----
++  const metaFiles = walk(path.join(projectRoot, 'assets'), (p) => p.endsWith('.meta'));
++  if (metaFiles.length === 0) {
++    add('S11', 'A', '.meta 只读检查', '通过', '工作区内 0 个 .meta——预期状态（从未用编辑器打开过），不是缺失；工具未创建任何 .meta');
++  } else {
++    add('S11', 'A', '.meta 只读检查', '通过', `发现 ${metaFiles.length} 个 .meta（只读检查，未修改）：` + metaFiles.slice(0, 5).map((p) => path.relative(projectRoot, p)).join('、') + (metaFiles.length > 5 ? ` 等 ${metaFiles.length} 个` : ''));
++  }
++
++  // ---- S12/S13：场景文件 ----
++  const sceneFiles = walk(path.join(projectRoot, 'assets'), (p) => p.endsWith('.scene'));
++  if (sceneFiles.length === 0) {
++    add('S12', 'A', '场景文件存在性', '警告',
++      '测试工作区内无 .scene 文件——预期状态（场景只在用户 Windows 正式工程里）。' +
++      '提供场景的办法：从 Windows 正式工程复制 assets/scenes/level1-first-stubborn.scene 进测试工程对应目录，或在正式工程里只读检查；不得凭空编场景。');
++    add('S13', 'A', '场景顶层节点', '尚未验证', '无场景文件，无法检查；须提供场景后由扩展（B 级 E5）在编辑器内检查。');
++  } else {
++    add('S12', 'A', '场景文件存在性', '通过', sceneFiles.map((p) => path.relative(projectRoot, p)).join('、'));
++    // 尽力解析场景顶层节点（Cocos .scene 为 JSON 数组，cc.Scene 的 _children 指向顶层节点）
++    try {
++      const sceneJson = JSON.parse(fs.readFileSync(sceneFiles[0], 'utf8'));
++      const arr = Array.isArray(sceneJson) ? sceneJson : [];
++      const sceneObj = arr.find((o) => o && o.__type__ === 'cc.Scene');
++      let topNames = [];
++      if (sceneObj && Array.isArray(sceneObj._children)) {
++        topNames = sceneObj._children.map((c) => {
++          const o = arr[c.__id__];
++          return o && o._name ? o._name : `(id ${c.__id__})`;
++        });
++      }
++      if (topNames.length === 0) {
++        add('S13', 'A', '场景顶层节点', '警告', '场景文件结构无法解析出顶层节点（未按预期 cc.Scene/_children 结构），须在编辑器内人工核对。');
++      } else {
++        const missingTop = EXPECTED_TOP_NODES.filter((n) => !topNames.includes(n));
++        add('S13', 'A', '场景顶层节点', missingTop.length === 0 ? '通过' : '失败',
++          `顶层节点 [${topNames.join(', ')}]${missingTop.length ? '；缺失：' + missingTop.join(', ') : ''}；注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 MainCamera 上的组件，不是独立节点。`);
++      }
++    } catch (e) {
++      add('S13', 'A', '场景顶层节点', '警告', `场景文件解析失败（${e.message}），须在编辑器内人工核对。`);
++    }
++  }
++
++  // ---- S14：SheepView 常量一致 ----
++  const svPath = path.join(projectRoot, SHEEPVIEW_REL);
++  if (!fs.existsSync(svPath)) {
++    add('S14', 'A', 'SheepView 常量一致', '失败', `缺失：${SHEEPVIEW_REL}`);
++  } else {
++    const src = fs.readFileSync(svPath, 'utf8');
++    const problems = [];
++    const mPath = src.match(/SHEEP_MODEL_PATH\s*=\s*'([^']+)'/);
++    if (!mPath || mPath[1] !== 'sheep/fluffy-sheep-v2') problems.push(`SHEEP_MODEL_PATH 实测 '${mPath ? mPath[1] : '未找到'}'，预期 'sheep/fluffy-sheep-v2'`);
++    const mScale = src.match(/SHEEP_MODEL_SCALE\s*=\s*([\d.]+)/);
++    if (!mScale || Math.abs(parseFloat(mScale[1]) - 60.71) > 0.001) problems.push(`SHEEP_MODEL_SCALE 实测 '${mScale ? mScale[1] : '未找到'}'，预期 60.71`);
++    for (const c of EXPECTED_CLIPS) {
++      if (!src.includes(`'${c}'`)) problems.push(`SheepView 缺 CLIP 常量 '${c}'`);
++    }
++    if (!src.includes('resources.load(SHEEP_MODEL_PATH, Prefab')) problems.push('未找到 resources.load(SHEEP_MODEL_PATH, Prefab) 动态加载调用');
++    if (!src.includes('LOOP_CLIPS')) problems.push('未找到 LOOP_CLIPS（循环属性运行时设置）');
++    add('S14', 'A', 'SheepView 常量一致', problems.length === 0 ? '通过' : '失败',
++      problems.length === 0
++        ? "SHEEP_MODEL_PATH='sheep/fluffy-sheep-v2'、SHEEP_MODEL_SCALE=60.71、6 个 CLIP 常量与 GLB 动画名一致；循环由运行时显式设置（idle/sprint=Loop，其余=Normal），GLB 本身不含循环属性"
++        : problems.join('；'));
++  }
++
++  // ---- S15：工作区完整性 ----
++  const need = ['package.json', 'assets/scripts/components/SheepView.ts', GLB_REL, 'tools/verify/sweep.mjs', 'tools/verify/sweep-level1.mjs', 'tools/verify/bootstrap-check.mjs'];
++  const missingNeed = need.filter((f) => !fs.existsSync(path.join(projectRoot, f)));
++  add('S15', 'A', '工作区完整性', missingNeed.length === 0 ? '通过' : '失败',
++    missingNeed.length === 0 ? 'package.json、关键脚本、GLB、测试脚本齐全' : '缺失：' + missingNeed.join('、'));
++
++  // ---- B/C/D 级：Node 环境无法执行，逐项列为尚未验证 ----
++  const bcd = [
++    ['E1', 'B', 'GLB 导入状态（Creator 实际导入）', '须 Windows 端在 Creator 3.8.6 内运行扩展：asset-db query-asset-info 查 imported/invalid。'],
++    ['E2', 'B', 'GLB 子资源清单（Mesh/Skeleton/Material/AnimationClip）', '须 Windows 端运行扩展：asset-db subAssets/subMetas 清单。'],
++    ['E3', 'B', '动画剪辑正确关联（6 个剪辑名与 GLB 一致）', '须 Windows 端运行扩展：核对 AnimationClip 子资源名。'],
++    ['E4', 'B', '.meta 内容', '须 Windows 端运行扩展：query-asset-meta。测试工作区当前无 .meta，须在 Windows 打开工程、编辑器生成 .meta 后检查。'],
++    ['E5', 'B', '场景树（有场景时）', '须 Windows 端运行扩展：scene query-node-tree；须先提供场景文件。'],
++    ['E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '须 Windows 端运行扩展：场景里无实例时为预期“仅运行时存在”，不判失败、不添加组件。'],
++    ['R1', 'C', '动画采样驱动骨骼（扩展 scene.js 脱离场景采样）', '须 Windows 端运行扩展：scene.js 加载 GLB 后逐个动画 getState + sample，比对关节变换。'],
++    ['R2', 'C', '导入剪辑 wrapMode/时长实测', '须 Windows 端运行扩展：读 getState().wrapMode 与时长实测值（GLB 无循环属性，导入默认值以实测为准）。'],
++    ['R3', 'C', '动画实际播放与切换', '须 Windows 端预览 ▶ 人工判定：idle→charge→sprint→landing→idle。'],
++    ['R4', 'C', '动画结束事件（FINISHED 后自动回切）', '须 Windows 端预览 ▶ 人工判定：landing→sprint、respawn/intro→idle。'],
++    ['R5', 'C', '动画状态残留', '须 Windows 端预览 ▶ 人工判定：切换后姿态回到目标动画，无上一动画残留。'],
++    ['R6', 'C', '姿态异常', '须 Windows 端预览 ▶ 人工判定：无关节错位、抽搐、非预期形变。'],
++    ['R7', 'C', '控制台错误', '须 Windows 端预览人工判定：导入与预览期间 Console 无报错。'],
++    ['R8', 'C', '材质丢失 / 模型变形 / 穿模', '须 Windows 端预览 ▶ 人工判定：无粉色默认材质、无变形、无穿模。'],
++    ['P1', 'D', 'Draw Call', '须 Creator 运行统计 / 真机实测。'],
++    ['P2', 'D', 'FPS（目标均值 ≥50、最低 ≥30）', '须真机实测。'],
++    ['P3', 'D', '内存（目标 ≤256MB）', '须真机实测。'],
++    ['P4', 'D', '包体（≤3.2MB）', '须构建后实测。'],
++  ];
++  for (const [id, level, name, detail] of bcd) add(id, level, name, '尚未验证', detail);
++
++  // ---- 汇总 ----
++  const byStatus = (s) => items.filter((i) => i.status === s);
++  const pass = byStatus('通过').length;
++  const fail = byStatus('失败').length;
++  const warn = byStatus('警告').length;
++  const notYet = items.filter((i) => i.status === '尚未验证' || i.status === '需要人工验证').length;
++  const aItems = items.filter((i) => i.level === 'A');
++  const aFail = aItems.filter((i) => i.status === '失败').length;
++  const levelConclusion = {
++    A: aFail === 0 ? '通过' : '未通过',
++    B: '尚未验证',
++    C: '尚未验证',
++    D: '尚未验证',
++  };
++  const reviewHead = gitHead(REVIEW_REPO);
++  const projectHead = gitHead(projectRoot);
++  const gitInfo = {
++    reviewRepoHead: reviewHead || '无（审查仓库 staging 目录非 git 仓库，无 HEAD 可读）',
++    testWorkspaceHead: projectHead || '无（测试工作区非 git 仓库）',
++    note: '本报告推送到审查仓库后的 commit SHA 由推送方补记，不在本报告生成时编造。',
++  };
++  const toolFiles = ['tools/acceptance/accept.mjs', 'tools/acceptance/glb-check.mjs'];
++  const toolSha = {};
++  for (const f of toolFiles) {
++    const p = path.join(projectRoot, f);
++    if (fs.existsSync(p)) toolSha[f] = sha256File(p);
++  }
++
++  // ---- 打印逐项 ----
++  log('---------- 逐项结果 ----------');
++  for (const it of items) {
++    log(`[${it.level}-${it.id}] ${it.status} — ${it.name}`);
++    log(`    ${it.detail}`);
++  }
++  log('');
++  log('---------- 汇总 ----------');
++  log(`共 ${items.length} 项：通过 ${pass} 项，失败 ${fail} 项，警告 ${warn} 项，尚未验证 ${notYet} 项。`);
++  log(`A 级（静态文件检查）：${levelConclusion.A}（${aItems.length} 项中失败 ${aFail} 项）`);
++  log('B 级（Creator 实际导入检查）：尚未验证——须 Windows 端运行编辑器扩展。');
++  log('C 级（Creator 运行时检查）：尚未验证——须 Windows 端运行扩展采样 + 预览人工验证。');
++  log('D 级（Windows/手机真机性能检查）：尚未验证——须真机实测。');
++  log('注意：A 级通过绝不代表 B/C/D 级通过；四级结论各自独立。');
++  log('');
++
++  // ---- 写 JSON 报告 ----
++  const report = {
++    tool: `${TOOL_NAME} v${TOOL_VERSION}`,
++    toolVersion: TOOL_VERSION,
++    testTimeShanghai,
++    testTimeISO,
++    projectRoot,
++    glbPath: GLB_REL,
++    glb: glb ? {
++      fileSize: glb.fileSize, sha256: glb.sha256,
++      meshes: glb.meshCount, materials: glb.materialCount, joints: glb.jointCount,
++      triangles: glb.triangleCount, animations: glb.animations.map((a) => ({ name: a.name, duration: +a.duration.toFixed(3), channels: a.channels, samplers: a.samplers })),
++      boundaryEdgesTotal: glb.boundaryEdgesTotal,
++      boundaryEdgesIndexBasedTotal: glb.boundaryEdgesIndexBasedTotal,
++      mouthMesh: (() => {
++        const m = glb.meshes.find((x) => x.nodeNames.some((n) => n.toLowerCase() === 'mouth'));
++        return m ? { nodeName: 'Mouth', meshName: m.name, boundaryEdges: m.boundaryEdges } : null;
++      })(),
++      issues: glb.issues,
++    } : null,
++    git: gitInfo,
++    toolFilesSha256: toolSha,
++    summary: { total: items.length, pass, fail, warn, notYet },
++    levelConclusions: levelConclusion,
++    items,
++  };
++  const jsonName = `accept-${stamp}.json`;
++  const mdName = `accept-${stamp}.md`;
++  const logName = `accept-${stamp}.log`;
++  fs.writeFileSync(path.join(outDir, jsonName), JSON.stringify(report, null, 2) + '\n', 'utf8');
++
++  // ---- 写 Markdown 报告 ----
++  const md = [];
++  md.push(`# 蓬松羊 V2.0 一键验收报告（A 级静态检查实测 + B/C/D 级待验证清单）`);
++  md.push('');
++  md.push(`- 工具版本：${TOOL_NAME} v${TOOL_VERSION}`);
++  md.push(`- 测试时间：${testTimeShanghai}（Asia/Shanghai）/ ${testTimeISO}（UTC）`);
++  md.push(`- 工程目录：${projectRoot}`);
++  md.push(`- GLB 文件：${GLB_REL}`);
++  if (glb) {
++    md.push(`- GLB 大小：${glb.fileSize} 字节（预期 415,784）`);
++    md.push(`- GLB SHA-256：\`${glb.sha256}\`（预期 \`96e75c59…\` 全文见技术方案 §二）`);
++  }
++  md.push(`- Git commit SHA（审查仓库本地 HEAD）：${gitInfo.reviewRepoHead}`);
++  md.push(`- Git commit SHA（测试工作区）：${gitInfo.testWorkspaceHead}`);
++  md.push(`- ${gitInfo.note}`);
++  md.push(`- 原始测试日志：\`tools/acceptance/out/${logName}\`（SHA-256 见本报告末尾文件清单）`);
++  md.push(`- 工具文件 SHA-256：${Object.entries(toolSha).map(([f, h]) => `\`${f}\` \`${h}\``).join('；')}`);
++  md.push('');
++  md.push('## 四级独立结论（互不冒充）');
++  md.push('');
++  md.push(`- **A 级（静态文件检查）：${levelConclusion.A}**`);
++  md.push('- **B 级（Creator 实际导入检查）：尚未验证**——须 Windows 端运行编辑器扩展。');
++  md.push('- **C 级（Creator 运行时检查）：尚未验证**——须 Windows 端运行扩展采样 + 预览人工验证。');
++  md.push('- **D 级（Windows/手机真机性能检查）：尚未验证**——须真机实测。');
++  md.push('');
++  md.push('> 真实测试结果与推测性判断严格区分：本报告中凡标“尚未验证”/“需要人工验证”/“警告”的项，');
++  md.push('> 均未计入通过项；A 级通过只证明静态文件符合基准，不证明模型能在 Creator 里正常导入、');
++  md.push('> 播放动画或在真机上达到性能目标。推测性文字均带“推测：”前缀（本报告无推测性结论）。');
++  md.push('');
++  md.push('## 汇总');
++  md.push('');
++  md.push(`共 ${items.length} 项：通过 ${pass} 项，失败 ${fail} 项，警告 ${warn} 项，尚未验证 ${notYet} 项。`);
++  md.push('');
++  const list = (title, arr) => {
++    md.push(`### ${title}（${arr.length} 项）`);
++    md.push('');
++    if (!arr.length) { md.push('无。'); md.push(''); return; }
++    for (const it of arr) md.push(`- [${it.level}-${it.id}] ${it.name}：${it.detail}`);
++    md.push('');
++  };
++  list('通过项', byStatus('通过'));
++  list('失败项', byStatus('失败'));
++  list('警告项', byStatus('警告'));
++  list('尚未验证项', items.filter((i) => i.status === '尚未验证' || i.status === '需要人工验证'));
++  md.push('## 逐项检测结果');
++  md.push('');
++  md.push('| 编号 | 等级 | 检查项 | 结果 | 说明 |');
++  md.push('|---|---|---|---|---|');
++  for (const it of items) {
++    const d = it.detail.replace(/\|/g, '｜').replace(/\n/g, ' ');
++    md.push(`| ${it.id} | ${it.level} | ${it.name} | ${it.status} | ${d} |`);
++  }
++  md.push('');
++  if (glb) {
++    md.push('## GLB 实测数据（模型基准核对）');
++    md.push('');
++    md.push(`- 大小：${glb.fileSize} 字节（预期 415,784）`);
++    md.push(`- SHA-256：\`${glb.sha256}\``);
++    md.push(`- 网格：${glb.meshCount}（预期 29）；材质：${glb.materialCount}（预期 5）；骨骼：${glb.jointCount}（预期 9）；三角面：${glb.triangleCount}（预期 5,872）`);
++    md.push(`- 边界边总数：${glb.boundaryEdgesTotal}（位置焊接后，预期 0）；直接按索引计数 ${glb.boundaryEdgesIndexBasedTotal} 条（导出拆分顶点所致，仅供参考）`);
++    const mm = glb.meshes.find((x) => x.nodeNames.some((n) => n.toLowerCase() === 'mouth'));
++    md.push(mm ? `- Mouth 所在网格：节点 Mouth → 网格 '${mm.name}'，边界边 ${mm.boundaryEdges} 条` : '- Mouth：GLB 内无名为 Mouth 的节点/网格，无法按名定位（以全模型边界边总数为准）');
++    md.push('- 动画：');
++    for (const a of glb.animations) md.push(`  - ${a.name}：时长 ${a.duration.toFixed(3)}s，通道 ${a.channels}，采样器 ${a.samplers}`);
++    md.push('- 注意：GLB 本身不含循环属性字段；循环由 SheepView 运行时显式设置（idle/sprint=Loop，其余=Normal）。');
++    md.push('');
++  }
++  md.push('## 文件清单与 SHA-256');
++  md.push('');
++  md.push(`- GLB：\`${GLB_REL}\`${glb ? ` \`${glb.sha256}\`` : '（不存在）'}`);
++  for (const [f, h] of Object.entries(toolSha)) md.push(`- 工具：\`${f}\` \`${h}\``);
++  md.push(`- 本报告 JSON：\`tools/acceptance/out/${jsonName}\``);
++  md.push(`- 本报告 Markdown：\`tools/acceptance/out/${mdName}\``);
++  md.push(`- 原始测试日志：\`tools/acceptance/out/${logName}\``);
++  md.push('');
++  fs.writeFileSync(path.join(outDir, mdName), md.join('\n'), 'utf8');
++
++  // ---- 写原始日志（stdout 原样）----
++  log(`报告已写：tools/acceptance/out/${jsonName}`);
++  log(`报告已写：tools/acceptance/out/${mdName}`);
++  log(`日志已写：tools/acceptance/out/${logName}`);
++  const logSha = crypto.createHash('sha256').update(lines.join('\n') + '\n').digest('hex');
++  fs.writeFileSync(path.join(outDir, logName), lines.join('\n') + '\n', 'utf8');
++  // 补写日志 SHA 到 Markdown 报告末尾（日志写完后才能算哈希）
++  fs.appendFileSync(path.join(outDir, mdName), `\n- 原始测试日志 SHA-256：\`${logSha}\`\n`, 'utf8');
++
++  process.exitCode = fail > 0 ? 1 : 0;
++}
++
++main();
+
+diff --git a/tools/acceptance/glb-check.mjs b/tools/acceptance/glb-check.mjs
+new file mode 100644
+index 0000000..c805e03
+--- /dev/null
++++ b/tools/acceptance/glb-check.mjs
+@@ -0,0 +1,270 @@
++// glb-check.mjs — 蓬松羊 V2.0 GLB 静态解析库（无依赖，Node 内置 only）
++// 用途：被 tools/acceptance/accept.mjs 调用；只读，不修改任何文件。
++// 解析内容：GLB 头、JSON chunk、BIN chunk、accessor 读取、三角面计数、
++// 边界边计数（逐网格）、动画时长与结构校验、skin/动画节点关联校验。
++
++import fs from 'node:fs';
++import crypto from 'node:crypto';
++
++const COMPONENT_BYTES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
++const TYPE_COUNT = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };
++
++function readAccessor(json, bin, index) {
++  const acc = json.accessors[index];
++  if (!acc) return null;
++  const bv = json.bufferViews[acc.bufferView];
++  if (!bv) return null;
++  const compBytes = COMPONENT_BYTES[acc.componentType];
++  const numComp = TYPE_COUNT[acc.type];
++  if (!compBytes || !numComp) return null;
++  const start = (bv.byteOffset || 0) + (acc.byteOffset || 0);
++  const stride = bv.byteStride || compBytes * numComp;
++  const out = [];
++  for (let i = 0; i < acc.count; i++) {
++    const base = start + i * stride;
++    const vals = [];
++    for (let c = 0; c < numComp; c++) {
++      const off = base + c * compBytes;
++      if (acc.componentType === 5126) vals.push(bin.readFloatLE(off));
++      else if (acc.componentType === 5125) vals.push(bin.readUInt32LE(off));
++      else if (acc.componentType === 5123) vals.push(bin.readUInt16LE(off));
++      else if (acc.componentType === 5121) vals.push(bin.readUInt8(off));
++      else if (acc.componentType === 5122) vals.push(bin.readInt16LE(off));
++      else if (acc.componentType === 5120) vals.push(bin.readInt8(off));
++    }
++    out.push(numComp === 1 ? vals[0] : vals);
++  }
++  return { accessor: acc, values: out };
++}
++
++function countBoundaryEdges(indices, triCount) {
++  // indices: 三角形顶点索引数组（每 3 个一组）；返回边界边数（出现次数恰为 1 的无向边）。
++  const edgeCount = new Map();
++  for (let t = 0; t < triCount; t++) {
++    const a = indices[t * 3], b = indices[t * 3 + 1], c = indices[t * 3 + 2];
++    for (const [u, v] of [[a, b], [b, c], [c, a]]) {
++      const key = u < v ? `${u}_${v}` : `${v}_${u}`;
++      edgeCount.set(key, (edgeCount.get(key) || 0) + 1);
++    }
++  }
++  let boundary = 0;
++  for (const n of edgeCount.values()) if (n === 1) boundary++;
++  return { boundary, edgeTotal: edgeCount.size };
++}
++
++export function parseGlb(glbPath) {
++  const buf = fs.readFileSync(glbPath);
++  const result = {
++    fileSize: buf.length,
++    sha256: crypto.createHash('sha256').update(buf).digest('hex'),
++    header: {},
++    json: null,
++    meshCount: 0,
++    materialCount: 0,
++    skinCount: 0,
++    jointCount: 0,
++    animationCount: 0,
++    triangleCount: 0,
++    meshes: [], // { name, nodeNames[], primitives, triangles, boundaryEdges, boundaryEdgesIndexBased }
++    boundaryEdgesTotal: 0,
++    boundaryEdgesIndexBasedTotal: 0,
++    animations: [], // { name, duration, channels, samplers, paths, issues[] }
++    issues: [], // 解析级问题（结构断裂等）
++    skins: [],
++  };
++  if (buf.length < 20) { result.issues.push('文件过小，不是合法 GLB'); return result; }
++  const magic = buf.toString('ascii', 0, 4);
++  const version = buf.readUInt32LE(4);
++  const totalLen = buf.readUInt32LE(8);
++  result.header = { magic, version, declaredLength: totalLen };
++  if (magic !== 'glTF') result.issues.push(`GLB magic 非 'glTF'，实测 '${magic}'`);
++  if (version !== 2) result.issues.push(`GLB 版本非 2，实测 ${version}`);
++  if (totalLen !== buf.length) result.issues.push(`GLB 声明长度 ${totalLen} 与实际 ${buf.length} 不符`);
++
++  const chunkLen = buf.readUInt32LE(12);
++  const chunkType = buf.toString('ascii', 16, 20);
++  if (chunkType !== 'JSON') { result.issues.push(`首 chunk 类型非 JSON，实测 '${chunkType}'`); return result; }
++  let json;
++  try {
++    json = JSON.parse(buf.toString('utf8', 20, 20 + chunkLen));
++  } catch (e) {
++    result.issues.push(`JSON chunk 解析失败：${e.message}`);
++    return result;
++  }
++  result.json = json;
++
++  // BIN chunk（若存在）
++  let bin = Buffer.alloc(0);
++  const binStart = 20 + chunkLen;
++  if (binStart + 8 <= buf.length) {
++    const binLen = buf.readUInt32LE(binStart);
++    const binType = buf.toString('ascii', binStart + 4, binStart + 8);
++    if (binType === 'BIN\0') bin = buf.subarray(binStart + 8, binStart + 8 + binLen);
++  }
++
++  const meshes = json.meshes || [];
++  const materials = json.materials || [];
++  const skins = json.skins || [];
++  const animations = json.animations || [];
++  const nodes = json.nodes || [];
++  result.meshCount = meshes.length;
++  result.materialCount = materials.length;
++  result.skinCount = skins.length;
++  result.animationCount = animations.length;
++
++  // 节点名 → 网格索引（用于定位 Mouth 等网格）
++  const meshNodeNames = new Map(); // meshIndex -> [nodeName]
++  nodes.forEach((n) => {
++    if (typeof n.mesh === 'number') {
++      if (!meshNodeNames.has(n.mesh)) meshNodeNames.set(n.mesh, []);
++      meshNodeNames.get(n.mesh).push(n.name || `(节点)`);
++    }
++  });
++
++  // 逐网格：三角面 + 边界边
++  meshes.forEach((mesh, mi) => {
++    const info = {
++      index: mi,
++      name: mesh.name || `(网格 ${mi})`,
++      nodeNames: meshNodeNames.get(mi) || [],
++      primitives: (mesh.primitives || []).length,
++      triangles: 0,
++      boundaryEdges: 0, // 位置焊接后计数（判定用）
++      boundaryEdgesIndexBased: 0, // 直接按索引计数（导出拆分顶点造成的虚高，仅供参考）
++      issues: [],
++    };
++    for (const prim of mesh.primitives || []) {
++      const posAcc = json.accessors[prim.attributes?.POSITION];
++      if (!posAcc) { info.issues.push('图元缺 POSITION accessor'); continue; }
++      const vertCount = posAcc.count;
++      let indices = null;
++      let triCount = 0;
++      if (typeof prim.indices === 'number') {
++        const idx = readAccessor(json, bin, prim.indices);
++        if (!idx) { info.issues.push('索引 accessor 读取失败'); continue; }
++        indices = idx.values;
++        triCount = Math.floor(indices.length / 3);
++        // 索引越界检查
++        for (const v of indices) {
++          if (v < 0 || v >= vertCount) { info.issues.push(`索引越界：${v}（顶点数 ${vertCount}）`); break; }
++        }
++      } else {
++        // 非索引图元：顺序三角形
++        triCount = Math.floor(vertCount / 3);
++        indices = [];
++        for (let i = 0; i < triCount * 3; i++) indices.push(i);
++      }
++      info.triangles += triCount;
++      // 边界边必须按“位置焊接后”计数：glTF 导出器会在法线/UV 接缝处拆分顶点，
++      // 同一几何位置对应多个顶点索引；直接按索引计数会把共享几何边误判为边界边。
++      // 焊接方法：同一精确坐标（float32 原值）视为同一顶点，再建无向边计数表。
++      const pos = readAccessor(json, bin, prim.attributes.POSITION);
++      const posKey = (i) => {
++        const p = pos.values[i];
++        return `${p[0]}|${p[1]}|${p[2]}`;
++      };
++      const remap = new Map();
++      let next = 0;
++      const welded = indices.map((v) => {
++        const k = posKey(v);
++        if (!remap.has(k)) remap.set(k, next++);
++        return remap.get(k);
++      });
++      const { boundary: weldedBoundary } = countBoundaryEdges(welded, triCount);
++      const { boundary: indexBoundary } = countBoundaryEdges(indices, triCount);
++      info.boundaryEdges += weldedBoundary;
++      info.boundaryEdgesIndexBased += indexBoundary;
++    }
++    result.triangleCount += info.triangles;
++    result.boundaryEdgesTotal += info.boundaryEdges;
++    result.boundaryEdgesIndexBasedTotal += info.boundaryEdgesIndexBased;
++    result.meshes.push(info);
++    for (const i of info.issues) result.issues.push(`网格 ${info.name}：${i}`);
++  });
++
++  // skin / 骨骼
++  for (const skin of skins) {
++    const joints = skin.joints || [];
++    result.jointCount += joints.length;
++    const bad = joints.filter((j) => typeof nodes[j] === 'undefined');
++    result.skins.push({ name: skin.name || '(skin)', joints: joints.length, badJointRefs: bad.length });
++    if (bad.length) result.issues.push(`skin '${skin.name || ''}' 有 ${bad.length} 个 joints 指向不存在的节点`);
++  }
++
++  // 动画：名称、时长、结构、数据有效性
++  for (const anim of animations) {
++    const a = {
++      name: anim.name || '(未命名)',
++      duration: 0,
++      channels: (anim.channels || []).length,
++      samplers: (anim.samplers || []).length,
++      paths: [],
++      issues: [],
++    };
++    const samplerInputs = [];
++    for (const s of anim.samplers || []) {
++      const input = readAccessor(json, bin, s.input);
++      if (!input) { a.issues.push(`采样器 input accessor ${s.input} 读取失败`); continue; }
++      const times = input.values;
++      samplerInputs.push(times);
++      for (let i = 0; i < times.length; i++) {
++        const t = times[i];
++        if (!Number.isFinite(t)) { a.issues.push(`采样器时间含非有限值（第 ${i} 个）`); break; }
++        if (i > 0 && times[i] < times[i - 1]) { a.issues.push('采样器时间非单调递增'); break; }
++        if (t > a.duration) a.duration = t;
++      }
++      // 输出 accessor 存在性 + 四元数模长（rotation 通道）
++      const output = readAccessor(json, bin, s.output);
++      if (!output) { a.issues.push(`采样器 output accessor ${s.output} 读取失败`); continue; }
++      if (output.values.length !== times.length) {
++        a.issues.push(`采样器输入(${times.length})与输出(${output.values.length})计数不一致`);
++      }
++    }
++    for (const ch of anim.channels || []) {
++      const target = ch.target || {};
++      const path = target.path || '(未知)';
++      a.paths.push(path);
++      if (typeof nodes[target.node] === 'undefined') {
++        a.issues.push(`通道 target.node ${target.node} 不存在`);
++      }
++      if (!['translation', 'rotation', 'scale', 'weights'].includes(path)) {
++        a.issues.push(`通道目标路径异常：${path}`);
++      }
++      // rotation 通道：四元数模长检查
++      if (path === 'rotation' && typeof ch.sampler === 'number') {
++        const s = anim.samplers[ch.sampler];
++        if (s) {
++          const out = readAccessor(json, bin, s.output);
++          if (out) {
++            for (let i = 0; i < out.values.length; i++) {
++              const q = out.values[i];
++              if (!Array.isArray(q) || q.length !== 4) { a.issues.push('rotation 输出非四元数'); break; }
++              const norm = Math.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2 + q[3] ** 2);
++              if (!Number.isFinite(norm) || Math.abs(norm - 1) > 0.01) {
++                a.issues.push(`rotation 四元数模长异常（第 ${i} 个，模=${norm.toFixed(4)}）`);
++                break;
++              }
++            }
++          }
++        }
++      }
++    }
++    if (a.channels === 0) a.issues.push('动画无通道');
++    if (a.duration <= 0) a.issues.push(`动画时长异常：${a.duration}`);
++    result.animations.push(a);
++    for (const i of a.issues) result.issues.push(`动画 ${a.name}：${i}`);
++  }
++
++  return result;
++}
++
++export const EXPECTED = {
++  fileSize: 415784,
++  sha256: '96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d',
++  triangles: 5872,
++  meshes: 29,
++  joints: 9,
++  materials: 5,
++  animations: ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'],
++  boundaryEdgesTotal: 0,
++};
+
+diff --git a/tools/acceptance/README.md b/tools/acceptance/README.md
+new file mode 100644
+index 0000000..43fef1f
+--- /dev/null
++++ b/tools/acceptance/README.md
+@@ -0,0 +1,73 @@
++# 蓬松羊 V2.0 一键验收工具 — 用户操作说明
++
++工具版本：sheep-acceptance v1.0.0　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
++
++本工具分两部分：① Node 静态一键检查（不用开 Creator）；② Creator 编辑器扩展一键检查
++（开 Creator、点菜单）。两部分都只读检查，**不改工程、不改场景、不加组件、不动 .meta**。
++A 级（静态）通过不代表 B/C/D 级通过——四级结论各自独立，报告里各有一行。
++
++## 一、Node 静态一键检查（A 级，不用开 Creator）
++
++1. 在测试工程文件夹里打开命令行（Windows：在文件夹地址栏输 `cmd` 回车，或右键“在终端中打开”）。
++2. 执行：
++   ```
++   node tools/acceptance/accept.mjs
++   ```
++3. 看最后一行汇总：
++   - 看到 `A 级（静态文件检查）：通过`，且 `失败 0 项` → A 级通过。
++   - 看到 `失败 N 项` → 按屏幕逐项提示定位问题（每项都写了原因），修好再跑一次。
++4. 报告在 `tools/acceptance/out/` 下，文件名带时间，如 `accept-20261207-100330.md`
++   （.json 是机器读的，.log 是原始日志原样保存，.md 是给人看的）。
++
++## 二、Creator 编辑器扩展一键检查（B/C 级）
++
++**首次使用先启用扩展（只需做一次）：**
++
++1. 用 Creator 3.8.6 打开测试工程，等右下角导入完成（进度条消失）。
++2. 顶部菜单：扩展 → 扩展管理器 → 项目 → 找到 `sheep-acceptance` → 点启用。
++3. 若列表里没有它：关闭 Creator 再重新打开工程；仍没有，检查工程文件夹下
++   `extensions/sheep-acceptance/` 里是否有 `package.json`、`main.js`、`scene.js` 三个文件。
++
++**每次验收：**
++
++1. 用 Creator 3.8.6 打开测试工程（首次打开等导入完成）。
++2. 若要检查场景：先打开场景。测试工程默认没有场景文件——从 Windows 正式工程复制
++   `assets/scenes/level1-first-stubborn.scene` 到测试工程 `assets/scenes/` 下，
++   再在 Creator 里双击打开它。不提供场景也能跑，但场景相关项会显示“尚未验证”。
++3. 顶部菜单：羊了个犟 → 蓬松羊 V2.0 一键验收。
++4. 等弹出提示框，上面写着报告路径（如 `tools/acceptance/out/accept-extension-*.md`），
++   点确定；用记事本或 VS Code 打开那个 .md 文件看结果。
++5. 报告里 `B 级`、`C 级（采样部分）` 各有一行结论；`尚未验证` 的项按 §三 手动做。
++
++## 三、必须人工做的项（扩展和静态检查都做不了）
++
++| 项 | 点哪里 | 看什么 | 什么算通过 |
++|---|---|---|---|
++| 动画实际播放与切换（R3） | 打开场景 → 点顶部 ▶ 预览 → 按住蓄力再松开 | 羊从待机→蓄力→冲刺→落地→待机依次切换 | 每次切换动作都对得上，无卡住、无跳变 |
++| 动画结束事件（R4） | 同上，盯着落地/复活/亮相三段 | 落地播完自动回冲刺；复活/亮相播完自动回待机 | 自动回切，无停在原地不动 |
++| 动画状态残留（R5） | 同上，多切换几次 | 每次切换后姿态回到目标动画的样子 | 无上一动画的姿态残留（如一直压低身子） |
++| 姿态异常（R6） | 同上 | 关节有无错位、抽搐、非预期形变 | 全程姿态自然 |
++| 控制台错误（R7） | Creator 底部“控制台”面板 | 导入与预览期间有无红色报错 | 无红色报错（黄色警告抄下来发给阿九） |
++| 材质丢失/变形/穿模（R8） | 预览画面 | 羊有无变粉色（材质丢失）、身体变形、穿进地面/箱子 | 颜色正常、形态正常、无穿模 |
++| Draw Call / FPS / 内存（P1–P3） | 预览里按 `profiler.showStats()`（在预览控制台输）或真机测试 | 帧率、内存数值 | FPS 均值 ≥50、最低 ≥30；内存 ≤256MB |
++| 包体（P4） | 构建发布后看构建产物大小 | 构建出的包体 | ≤3.2MB |
++
++## 四、常见问题
++
++- **菜单里没有“羊了个犟”**：扩展没启用或没加载。按 §二“首次使用”启用；仍没有就重启 Creator。
++- **报告里某项是“尚未验证”**：不是失败，是这台机器/这次运行没法自动判定。看该项的说明，
++  按 §三 手动做，或等 Windows 端验证。
++- **报告里某项是“警告”**：符合预期但有缺口（如测试工程无场景文件）。按说明处理即可。
++- **报告里某项是“失败”**：按该项写的定位信息处理，修好重跑；不要为通过检测去改模型或场景——
++  有问题先发给阿九。
++- **扩展说“采样未能执行”**：`resources.load` 在编辑器场景视图中是否可用尚未核实（技术方案 L4），
++  不判模型失败；按 §三 预览人工检查代替。
++
++## 五、文件清单
++
++- `tools/acceptance/accept.mjs` — Node 静态检查器（A 级）
++- `tools/acceptance/glb-check.mjs` — GLB 解析库（网格/骨骼/材质/动画/边界边）
++- `tools/acceptance/README.md` — 本说明
++- `tools/acceptance/out/` — 每次运行生成的报告（.md/.json/.log）
++- `extensions/sheep-acceptance/package.json`、`main.js`、`scene.js` — Creator 扩展（B/C 级）
++- 技术方案：`蓬松羊V2.0一键验收工具-技术方案-2026-12-07.md`
+
+diff --git a/extensions/sheep-acceptance/package.json b/extensions/sheep-acceptance/package.json
+new file mode 100644
+index 0000000..7034c9c
+--- /dev/null
++++ b/extensions/sheep-acceptance/package.json
+@@ -0,0 +1 @@
++{"author":"阿九","contributions":{"menu":[{"label":"蓬松羊 V2.0 一键验收","message":"run-acceptance","path":"羊了个犟"}],"messages":{"run-acceptance":{"methods":["runAcceptance"]}},"scene":{"script":"./scene.js"}},"description":"蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.0.0）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。","editor":">=3.8.0","main":"./main.js","name":"sheep-acceptance","package_version":2,"version":"1.0.0"}
+\ No newline at end of file
+
+diff --git a/extensions/sheep-acceptance/main.js b/extensions/sheep-acceptance/main.js
+new file mode 100644
+index 0000000..0cd3efc
+--- /dev/null
++++ b/extensions/sheep-acceptance/main.js
+@@ -0,0 +1,283 @@
++// main.js — 蓬松羊 V2.0 一键验收扩展（主进程）
++// 版本：sheep-acceptance v1.0.0（与 Node 检查器 tools/acceptance 同一版本号）
++// 运行环境：Cocos Creator 3.8.6 编辑器主进程（Node.js）。
++// 只读铁律：除写检测报告文件（tools/acceptance/out/）外，不写任何工程文件；
++// 不写场景、不改资源、不加组件、不删文件、不创建/修改/删除.meta。
++// 本文件只在 Windows 端 Creator 内运行，本机无 Creator，未实测——见技术方案 U2。
++
++'use strict';
++
++const fs = require('fs');
++const path = require('path');
++const crypto = require('crypto');
++
++const TOOL_VERSION = '1.0.0';
++const TOOL_NAME = 'sheep-acceptance';
++const GLB_URL = 'db://assets/resources/sheep/fluffy-sheep-v2.glb';
++const GLB_REL = 'assets/resources/sheep/fluffy-sheep-v2.glb';
++const EXPECTED_SHA256 = '96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d';
++const EXPECTED_SIZE = 415784;
++const EXPECTED_CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
++const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'];
++
++function stamp() {
++const d = new Date(Date.now() + 8 * 3600 * 1000); // UTC+8
++const p = (n) => String(n).padStart(2, '0');
++return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}`;
++}
++
++function shanghaiString() {
++const d = new Date(Date.now() + 8 * 3600 * 1000);
++const p = (n) => String(n).padStart(2, '0');
++return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
++}
++
++function sha256File(file) {
++return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
++}
++
++// dump 数据里的属性可能是 { value:...} 或直接值，统一取值。
++function propVal(p) {
++if (p && typeof p === 'object' && 'value' in p) return p.value;
++return p;
++}
++
++function compTypeName(c) {
++if (!c || typeof c!== 'object') return String(c);
++if (typeof c.__type__ === 'string') return c.__type__;
++const v = c.value;
++if (v && typeof v === 'object' && typeof v.name === 'string') return v.name;
++return '(未知组件)';
++}
++
++async function runAcceptance() {
++const items = [];
++const add = (id, level, name, status, detail) => items.push({ id, level, name, status, detail});
++const projectRoot = Editor.Project.path;
++const outDir = path.join(projectRoot, 'tools', 'acceptance', 'out');
++fs.mkdirSync(outDir, { recursive: true});
++const st = stamp();
++const testTimeShanghai = shanghaiString();
++const testTimeISO = new Date().toISOString();
++
++// ---------- B 级：GLB 导入状态（asset-db） ----------
++let assetInfo = null;
++try {
++assetInfo = await Editor.Message.request('asset-db', 'query-asset-info', GLB_URL);
++} catch (e) {
++add('E1', 'B', 'GLB 导入状态（Creator 实际导入）', '失败', `query-asset-info 调用失败：${e && e.message? e.message: e}`);
++}
++if (assetInfo) {
++const ok = assetInfo.imported === true && assetInfo.invalid === false;
++add('E1', 'B', 'GLB 导入状态（Creator 实际导入）', ok? '通过': '失败',
++`imported=${assetInfo.imported}、invalid=${assetInfo.invalid}、importer='${assetInfo.importer}'、uuid=${assetInfo.uuid}、type='${assetInfo.type}'`);
++// ---------- E2：子资源清单 ----------
++const sub = assetInfo.subAssets || {};
++const subKeys = Object.keys(sub);
++const subTypes = {};
++for (const k of subKeys) {
++const t = sub[k] && sub[k].type? sub[k].type: '(未知类型)';
++subTypes[t] = (subTypes[t] || 0) + 1;
++}
++add('E2', 'B', 'GLB 子资源清单', subKeys.length > 0? '通过': '失败',
++`子资源 ${subKeys.length} 个；按类型：${Object.entries(subTypes).map(([t, n]) => `${t}×${n}`).join('、') || '无'}；` +
++`子资源名（前 20 个）：${subKeys.slice(0, 20).join('、')}${subKeys.length > 20? ` 等 ${subKeys.length} 个`: ''}`);
++// ---------- E3：动画剪辑关联 ----------
++const clipNames = subKeys.filter((k) => {
++const t = sub[k] && sub[k].type? String(sub[k].type): '';
++return /AnimationClip/i.test(t) || /AnimationClip/i.test(k);
++});
++const missingClips = EXPECTED_CLIPS.filter((c) =>!clipNames.some((k) => k === c || k.endsWith('/' + c) || k.indexOf(c)!== -1));
++add('E3', 'B', '动画剪辑正确关联', missingClips.length === 0 && clipNames.length >= 6? '通过': '失败',
++`识别到动画剪辑 ${clipNames.length} 个：${clipNames.join('、') || '无'}${missingClips.length? '；缺失：' + missingClips.join('、'): ''}` +
++`（注：剪辑名按子资源名/类型含 'AnimationClip' 识别，若命名规则不同请人工核对）`);
++// ---------- E4：.meta 内容 ----------
++try {
++const meta = await Editor.Message.request('asset-db', 'query-asset-meta', assetInfo.uuid);
++if (!meta) {
++add('E4', 'B', '.meta 内容', '警告', 'query-asset-meta 返回空（无.meta 或未生成）；在 Windows 打开工程后编辑器应自动生成.meta。');
++} else {
++const subMetaKeys = meta.subMetas? Object.keys(meta.subMetas): [];
++add('E4', 'B', '.meta 内容', meta.imported === true? '通过': '失败',
++`importer='${meta.importer}'、imported=${meta.imported}、uuid=${meta.uuid}、subMetas ${subMetaKeys.length} 个（${subMetaKeys.slice(0, 20).join('、')}${subMetaKeys.length > 20? ' 等': ''}）`);
++}
++} catch (e) {
++add('E4', 'B', '.meta 内容', '失败', `query-asset-meta 调用失败：${e && e.message? e.message: e}`);
++}
++} else if (items.findIndex((i) => i.id === 'E1') === -1) {
++add('E1', 'B', 'GLB 导入状态（Creator 实际导入）', '失败', `query-asset-info 返回空：未找到 ${GLB_URL}，请确认 GLB 在 assets/resources/sheep/ 下且工程已完成导入。`);
++add('E2', 'B', 'GLB 子资源清单', '尚未验证', 'GLB 未找到，无法列出子资源。');
++add('E3', 'B', '动画剪辑正确关联', '尚未验证', 'GLB 未找到，无法核对剪辑。');
++add('E4', 'B', '.meta 内容', '尚未验证', 'GLB 未找到，无法读取.meta。');
++}
++
++// ---------- B 级：场景树与组件 ----------
++let sceneReady = false;
++try {
++sceneReady = await Editor.Message.request('scene', 'query-is-ready');
++} catch (e) {
++sceneReady = false;
++}
++if (!sceneReady) {
++add('E5', 'B', '场景树（有场景时）', '尚未验证', '当前未打开场景（或场景未就绪）。请先打开 first-level 场景再运行验收；测试工作区默认无场景文件，须先从 Windows 正式工程复制场景文件。');
++add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '尚未验证', '未打开场景，无法检查组件。');
++} else {
++try {
++const tree = await Editor.Message.request('scene', 'query-node-tree');
++const topNames = (tree || []).map((n) => propVal(n.name));
++const missingTop = EXPECTED_TOP_NODES.filter((n) => topNames.indexOf(n) === -1);
++add('E5', 'B', '场景树（有场景时）', missingTop.length === 0? '通过': '失败',
++`顶层节点 [${topNames.join(', ')}]${missingTop.length? '；缺失：' + missingTop.join('、'): ''}；` +
++`注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 MainCamera 上的组件，不是独立节点。`);
++// E6：找 Sheep 节点上的组件（只读 dump）
++const findNode = (nodes, name) => {
++for (const n of nodes || []) {
++if (propVal(n.name) === name) return n;
++if (Array.isArray(n.children)) {
++const hit = findNode(n.children, name);
++if (hit) return hit;
++}
++}
++return null;
++};
++const sheepNode = findNode(tree, 'Sheep');
++if (!sheepNode) {
++add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '通过',
++'场景里无 Sheep 节点——SkeletalAnimation 只在运行时动态加载后存在（SheepView resources.load），编辑器里无挂好组件的实例是预期状态，不是失败；不添加组件。');
++} else {
++const comps = (sheepNode.__comps__ || []).map(compTypeName);
++const hasSkel = comps.some((c) => /SkeletalAnimation/i.test(c));
++add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', hasSkel? '通过': '失败',
++`Sheep 节点组件：${comps.join('、') || '无'}${hasSkel? '': '；未见 SkeletalAnimation（若该 Sheep 实例应为运行时动态加载的模型，请人工核对实例来源）'}`);
++}
++} catch (e) {
++add('E5', 'B', '场景树（有场景时）', '失败', `query-node-tree 调用失败：${e && e.message? e.message: e}`);
++add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '尚未验证', '场景树查询失败，无法检查组件。');
++}
++}
++
++// ---------- C 级：脱离场景采样（scene.js） ----------
++let sampleResult = null;
++try {
++sampleResult = await Editor.Message.request('scene', 'execute-scene-script', {
++name: 'sheep-acceptance',
++method: 'sampleAnimations',
++args: [],
++});
++} catch (e) {
++sampleResult = { ok: false, error: `execute-scene-script 调用失败：${e && e.message? e.message: e}`};
++}
++if (!sampleResult || sampleResult.ok!== true) {
++const reason = (sampleResult && (sampleResult.error || sampleResult.reason)) || 'scene.js 未返回结果';
++add('R1', 'C', '动画采样驱动骨骼（扩展 scene.js 脱离场景采样）', '尚未验证',
++`采样未能执行（${reason}）。此为项：不判模型失败；请按用户操作说明走预览人工检查。`);
++add('R2', 'C', '导入剪辑 wrapMode/时长实测', '尚未验证', '采样未执行，无法读取导入剪辑实测值。');
++} else {
++const clips = sampleResult.clips || [];
++const bad = clips.filter((c) =>!c.exists ||!c.drivesJoints);
++const lines = clips.map((c) => {
++if (!c.exists) return `${c.name}：getState 不存在`;
++return `${c.name}：时长 ${c.duration}s、wrapMode=${c.wrapMode}、采样驱动骨骼 ${c.drivesJoints? '是': '否'}（变化关节数 ${c.changedJoints}、最大位移 ${c.maxDelta}）`;
++});
++add('R1', 'C', '动画采样驱动骨骼（扩展 scene.js 脱离场景采样）', bad.length === 0? '通过': '失败', lines.join('；'));
++const wrapLines = clips.filter((c) => c.exists).map((c) => `${c.name}: wrapMode=${c.wrapMode}（${c.wrapModeName || ''}）、时长 ${c.duration}s`);
++add('R2', 'C', '导入剪辑 wrapMode/时长实测', '通过',
++`实测值照实报告：${wrapLines.join('；')}。注：GLB 本身无循环属性，导入默认值以实测为准；` +
++`游戏运行时 SheepView 会显式设置 idle/sprint=Loop、其余=Normal（见 SheepView.ts:38,152-156），与导入默认值不同是正常的。`);
++}
++
++// ---------- C/D 级人工项（扩展无法自动完成，逐项列出） ----------
++add('R3', 'C', '动画实际播放与切换', '尚未验证', '须 Windows 端预览 ▶ 人工判定：idle→charge→sprint→landing→idle 切换正常。');
++add('R4', 'C', '动画结束事件（FINISHED 后自动回切）', '尚未验证', '须 Windows 端预览 ▶ 人工判定：landing→sprint、respawn/intro→idle 自动回切正常。');
++add('R5', 'C', '动画状态残留', '尚未验证', '须 Windows 端预览 ▶ 人工判定：切换后姿态回到目标动画，无上一动画残留姿态。');
++add('R6', 'C', '姿态异常', '尚未验证', '须 Windows 端预览 ▶ 人工判定：无关节错位、抽搐、非预期形变。');
++add('R7', 'C', '控制台错误', '尚未验证', '须 Windows 端预览人工判定：导入与预览期间 Console 无报错。');
++add('R8', 'C', '材质丢失 / 模型变形 / 穿模', '尚未验证', '须 Windows 端预览 ▶ 人工判定：无粉色默认材质、无变形、无穿模。');
++add('P1', 'D', 'Draw Call', '尚未验证', '须 Creator 运行统计 / 真机实测。');
++add('P2', 'D', 'FPS（目标均值 ≥50、最低 ≥30）', '尚未验证', '须真机实测。');
++add('P3', 'D', '内存（目标 ≤256MB）', '尚未验证', '须真机实测。');
++add('P4', 'D', '包体（≤3.2MB）', '尚未验证', '须构建后实测。');
++
++// ---------- 汇总与写报告 ----------
++const pass = items.filter((i) => i.status === '通过').length;
++const fail = items.filter((i) => i.status === '失败').length;
++const warn = items.filter((i) => i.status === '警告').length;
++const notYet = items.filter((i) => i.status === '尚未验证' || i.status === '需要人工验证').length;
++const bItems = items.filter((i) => i.level === 'B');
++const cAuto = items.filter((i) => i.level === 'C' && (i.id === 'R1' || i.id === 'R2'));
++const levelConclusions = {
++B: bItems.some((i) => i.status === '失败')? '未通过': (bItems.every((i) => i.status === '通过')? '通过': '尚未验证'),
++C: cAuto.some((i) => i.status === '失败')? '未通过（采样部分）': '尚未验证（采样部分见 R1/R2；播放与视觉部分须预览人工验证）',
++D: '尚未验证',
++};
++const glbAbs = path.join(projectRoot, GLB_REL);
++const glbSha = fs.existsSync(glbAbs)? sha256File(glbAbs): null;
++const glbSize = fs.existsSync(glbAbs)? fs.statSync(glbAbs).size: null;
++const report = {
++tool: `${TOOL_NAME} v${TOOL_VERSION}`,
++toolVersion: TOOL_VERSION,
++testTimeShanghai,
++testTimeISO,
++projectRoot,
++glb: { path: GLB_REL, size: glbSize, sha256: glbSha, expectedSize: EXPECTED_SIZE, expectedSha256: EXPECTED_SHA256},
++summary: { total: items.length, pass, fail, warn, notYet},
++levelConclusions,
++items,
++};
++const jsonName = `accept-extension-${st}.json`;
++const mdName = `accept-extension-${st}.md`;
++fs.writeFileSync(path.join(outDir, jsonName), JSON.stringify(report, null, 2) + '\n', 'utf8');
++const md = [];
++md.push('# 蓬松羊 V2.0 一键验收报告（编辑器扩展，B/C 级）');
++md.push('');
++md.push(`- 工具版本：${TOOL_NAME} v${TOOL_VERSION}`);
++md.push(`- 测试时间：${testTimeShanghai}（Asia/Shanghai）/ ${testTimeISO}（UTC）`);
++md.push(`- 工程目录：${projectRoot}`);
++md.push(`- GLB 文件：${GLB_REL}${glbSha? `，SHA-256 \`${glbSha}\`，${glbSize} 字节`: '（不存在）'}`);
++md.push('- Git commit SHA：本报告由编辑器扩展在 Windows 端生成，推送后的 commit SHA 由推送方补记。');
++md.push('');
++md.push('## 四级独立结论（互不冒充）');
++md.push('');
++md.push('- **A 级（静态文件检查）：见 Node 检查器报告**（`tools/acceptance/out/accept-*.md`，须单独运行 `node tools/acceptance/accept.mjs`）。');
++md.push(`- **B 级（Creator 实际导入检查）：${levelConclusions.B}**`);
++md.push(`- **C 级（Creator 运行时检查）：${levelConclusions.C}**`);
++md.push('- **D 级（Windows/手机真机性能检查）：尚未验证**——须真机实测。');
++md.push('');
++md.push('> 真实测试结果与推测性判断严格区分：凡标“尚未验证”的项均未计入通过项；');
++md.push('> 扩展采样只能证明动画曲线能驱动骨骼，不能证明 FINISHED 事件、状态残留与视觉正确性。');
++md.push('');
++md.push('## 汇总');
++md.push('');
++md.push(`共 ${items.length} 项：通过 ${pass} 项，失败 ${fail} 项，警告 ${warn} 项，尚未验证 ${notYet} 项。`);
++md.push('');
++const list = (title, arr) => {
++md.push(`### ${title}（${arr.length} 项）`);
++md.push('');
++if (!arr.length) { md.push('无。'); md.push(''); return;}
++for (const it of arr) md.push(`- [${it.level}-${it.id}] ${it.name}：${it.detail}`);
++md.push('');
++};
++list('通过项', items.filter((i) => i.status === '通过'));
++list('失败项', items.filter((i) => i.status === '失败'));
++list('警告项', items.filter((i) => i.status === '警告'));
++list('尚未验证项', items.filter((i) => i.status === '尚未验证' || i.status === '需要人工验证'));
++md.push('## 逐项检测结果');
++md.push('');
++md.push('| 编号 | 等级 | 检查项 | 结果 | 说明 |');
++md.push('|---|---|---|---|---|');
++for (const it of items) {
++md.push(`| ${it.id} | ${it.level} | ${it.name} | ${it.status} | ${it.detail.replace(/\|/g, '｜').replace(/\n/g, ' ')} |`);
++}
++md.push('');
++fs.writeFileSync(path.join(outDir, mdName), md.join('\n'), 'utf8');
++
++Editor.Dialog.info(`蓬松羊 V2.0 一键验收完成：通过 ${pass} 项，失败 ${fail} 项，警告 ${warn} 项，尚未验证 ${notYet} 项。\nB 级：${levelConclusions.B}；C 级：${levelConclusions.C}；D 级：尚未验证。\n报告已写到 tools/acceptance/out/${mdName}`);
++return { ok: true, pass, fail, warn, notYet, jsonName, mdName};
++}
++
++exports.methods = {
++runAcceptance,
++};
++
++exports.load = function () {};
++exports.unload = function () {};
+
+diff --git a/extensions/sheep-acceptance/scene.js b/extensions/sheep-acceptance/scene.js
+new file mode 100644
+index 0000000..a5117af
+--- /dev/null
++++ b/extensions/sheep-acceptance/scene.js
+@@ -0,0 +1,154 @@
++// scene.js — 蓬松羊 V2.0 一键验收扩展（场景脚本）
++// 版本：sheep-acceptance v1.0.0
++// 运行环境：Cocos Creator 3.8.6 编辑器场景视图运行时（与项目脚本同运行时，可调引擎 API）。
++// 只读铁律：实例化的预制体绝不挂到场景上（脱离场景的节点），采样完即销毁；
++// 不写场景、不改资源、不加组件、不留痕迹。
++// 采样能证明的：动画曲线能驱动骨骼（关节变换随采样时间变化）。
++// 采样不能证明的：FINISHED 事件、状态残留、视觉正确性——见技术方案 L12，须预览人工验证。
++// 本文件只在 Windows 端 Creator 内运行，本机无 Creator，未实测——见技术方案 U4。
++
++'use strict';
++
++const CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
++
++// WrapMode 实测值（A 线验收报告已核实：Default 0、Normal 1、Reverse 36、Loop 2、
++// LoopReverse 38、PingPong 22、PingPongReverse 54）。
++const WRAP_MODE_NAMES = {
++0: 'Default',
++1: 'Normal',
++2: 'Loop',
++22: 'PingPong',
++36: 'Reverse',
++38: 'LoopReverse',
++54: 'PingPongReverse',
++};
++
++function resolveCC() {
++try {
++if (typeof cc!== 'undefined' && cc) return cc;
++} catch (e) { /* ignore */}
++try {
++return require('cc');
++} catch (e) {
++return null;
++}
++}
++
++function collectPositions(root) {
++const out = [];
++const walk = (node) => {
++if (!node) return;
++let p = null;
++try {
++const pos = node.getPosition? node.getPosition(): node.position;
++if (pos) p = [pos.x, pos.y, pos.z];
++} catch (e) { p = null;}
++out.push({ name: node.name || '(未命名)', pos: p});
++const children = node.children || [];
++for (let i = 0; i < children.length; i++) walk(children[i]);
++};
++walk(root);
++return out;
++}
++
++async function sampleAnimations() {
++const cc = resolveCC();
++if (!cc) {
++return { ok: false, error: '无法获取 cc 命名空间（全局 cc 与 require(\'cc\') 均不可用）'};
++}
++if (!cc.resources ||!cc.resources.load) {
++return { ok: false, error: 'resources.load 不可用（编辑器场景视图未提供 resources bundle）'};
++}
++if (!cc.Prefab ||!cc.SkeletalAnimation ||!cc.instantiate) {
++return { ok: false, error: 'cc.Prefab / cc.SkeletalAnimation / cc.instantiate 有缺失，无法执行采样'};
++}
++
++let prefab = null;
++try {
++prefab = await new Promise((resolve, reject) => {
++cc.resources.load('sheep/fluffy-sheep-v2', cc.Prefab, (err, asset) => {
++if (err) reject(err);
++else resolve(asset);
++});
++});
++} catch (e) {
++return { ok: false, error: `resources.load('sheep/fluffy-sheep-v2', Prefab) 失败：${e && e.message? e.message: e}（技术方案 L4：编辑器场景视图中 resources.load 是否可用未核实，此项标，不判模型失败）`};
++}
++if (!prefab) {
++return { ok: false, error: 'resources.load 返回空（未加载到 Prefab）'};
++}
++
++// 脱离场景实例化：绝不挂到场景上，不脏场景。
++let node = null;
++try {
++node = cc.instantiate(prefab);
++} catch (e) {
++return { ok: false, error: `instantiate(prefab) 失败：${e && e.message? e.message: e}`};
++}
++try {
++const skel = node.getComponent? node.getComponent(cc.SkeletalAnimation): null;
++if (!skel) {
++return { ok: false, error: '实例上无 SkeletalAnimation 组件（GLB 导入后应自动挂载；若缺失请检查导入状态）'};
++}
++const clips = [];
++for (const name of CLIPS) {
++let state = null;
++try {
++state = skel.getState? skel.getState(name): null;
++} catch (e) {
++clips.push({ name, exists: false, error: `getState 抛错：${e && e.message? e.message: e}`});
++continue;
++}
++if (!state) {
++clips.push({ name, exists: false});
++continue;
++}
++const duration = typeof state.duration === 'number'? state.duration: 0;
++const wrapMode = typeof state.wrapMode === 'number'? state.wrapMode: -1;
++let changedJoints = 0;
++let maxDelta = 0;
++let sampleError = null;
++try {
++state.setTime(0);
++state.sample();
++const atZero = collectPositions(node);
++state.setTime(duration * 0.5);
++state.sample();
++const atHalf = collectPositions(node);
++for (let i = 0; i < atZero.length && i < atHalf.length; i++) {
++const a = atZero[i].pos;
++const b = atHalf[i].pos;
++if (!a ||!b) continue;
++const d = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) + Math.abs(b[2] - a[2]);
++if (d > 1e-6) {
++changedJoints++;
++if (d > maxDelta) maxDelta = d;
++}
++}
++} catch (e) {
++sampleError = `采样抛错：${e && e.message? e.message: e}`;
++}
++clips.push({
++name,
++exists: true,
++duration: Math.round(duration * 1000) / 1000,
++wrapMode,
++wrapModeName: WRAP_MODE_NAMES[wrapMode] || '未知',
++drivesJoints: changedJoints > 0,
++changedJoints,
++maxDelta: Math.round(maxDelta * 1000000) / 1000000,
++error: sampleError,
++});
++}
++return { ok: true, clips};
++} finally {
++// 不留痕迹：销毁脱离节点。
++try {
++if (node && node.destroy) node.destroy();
++} catch (e) { /* ignore */}
++}
++}
++
++exports.methods = {
++sampleAnimations,
++};
