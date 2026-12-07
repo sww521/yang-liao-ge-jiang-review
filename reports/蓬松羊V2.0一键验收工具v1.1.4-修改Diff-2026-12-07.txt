@@ -1,0 +1,258 @@
+=================================================================================
+diff -- v1.1.3 -> v1.1.4 : extensions/sheep-acceptance/main.js
+=================================================================================
+--- /tmp/v114-before/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/main.js	2026-12-07 18:13:28.000000000 +0800
++++ extensions/sheep-acceptance/main.js	2026-12-07 18:59:58.289895653 +0800
+@@ -1,5 +1,5 @@
+ // main.js — 蓬松羊 V2.0 一键验收扩展（主进程）
+-// 版本：sheep-acceptance v1.1.3（与 Node 检查器 tools/acceptance 同一版本号）
++// 版本：sheep-acceptance v1.1.4（与 Node 检查器 tools/acceptance 同一版本号）
+ // v1.1.0 修正（ChatGPT 独立审查 v1.0.0 Diff 后）：
+ //   ① E3 改精确匹配（废弃 indexOf 包含匹配；输出实际/缺失/重复/多余四类清单）；
+ //   ② E6 改三层区分（容器 Sheep 节点 / SheepView 组件 / 运行时模型实例；
+@@ -53,14 +53,21 @@
+ //      “开发者 → 消息列表”面板可见），故不编造消息名。
+ //   ③ E6a 是 E5 的连带失败：错误场景下不再连带判失败；正确场景加载后逻辑不变
+ //      （节点不存在判失败；节点存在但无组件按实际情况报告）。
+-const TOOL_VERSION = '1.1.3';
++// v1.1.4 修正（Windows 端 v1.1.3 实测唯一失败项 B-E5，用户 2026-12-07 报告）：
++//   E5 期望顶层节点名写错：工具写 'MainCamera'，正式场景实际节点名是 'Main Camera'
++//   （带空格，Creator 新建场景默认相机节点名；v8 设计文档 §65 与本次实测顶层清单一致）。
++//   指南 EDITOR-SETUP.md:35 的 'MainCamera' 只是建议名（“名字只是建议，不靠名字”，
++//   GameBootstrap 只认拖进 @property 的引用），不是正式要求。只改验收规则的期望名，
++//   不改场景、不改 GameBootstrap/CameraRig；多余节点 Camera / MainLight 仍不判失败，
++//   清理等 ChatGPT 裁决。E6b/E6c 与 C/D 级判定逻辑不动，仍标尚未验证。
++const TOOL_VERSION = '1.1.4';
+ const TOOL_NAME = 'sheep-acceptance';
+ const GLB_URL = 'db://assets/resources/sheep/fluffy-sheep-v2.glb';
+ const GLB_REL = 'assets/resources/sheep/fluffy-sheep-v2.glb';
+ const EXPECTED_SHA256 = '96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d';
+ const EXPECTED_SIZE = 415784;
+ const EXPECTED_CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
+-const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'];
++const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'Main Camera', 'UICamera', 'MainLight', 'Canvas'];
+ 
+ function stamp() {
+ const d = new Date(Date.now() + 8 * 3600 * 1000); // UTC+8
+@@ -631,7 +638,7 @@
+ `顶层节点 [${topNames.join(', ')}]${missingTop.length? '；缺失：' + missingTop.join('、'): ''}；` +
+ `场景身份：${guard.sceneName ? `根节点名 '${guard.sceneName}'${guard.sceneUuid ? `（uuid=${guard.sceneUuid}）` : ''}` : '未确认（根 dump 无 name）'}；` +
+ `返回结构 shape=${norm.shape}（${norm.detail}）；` +
+-`注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 MainCamera 上的组件，不是独立节点。`);
++`注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 Main Camera 节点上的组件，不是独立节点。`);
+ // E6：三层组件检查（v1.1.0，纯函数 evaluateE6；只读 dump）
+ // 运行时模型实例：Sheep 子树下名为 FluffySheepModel 的子节点（SheepView.attachModel 命名）；
+ // 编辑器静态检查拿不到运行时实例是预期状态，E6c 标尚未验证，不判失败、不添加组件。
+=================================================================================
+diff -- v1.1.3 -> v1.1.4 : extensions/sheep-acceptance/scene.js
+=================================================================================
+--- /tmp/v114-before/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/scene.js	2026-12-07 18:12:30.000000000 +0800
++++ extensions/sheep-acceptance/scene.js	2026-12-07 18:59:58.295811927 +0800
+@@ -1,6 +1,6 @@
+ // scene.js — 蓬松羊 V2.0 一键验收扩展（场景脚本）
+-// 版本：sheep-acceptance v1.1.3
+-// v1.1.3：本文件无功能改动，只同步版本号（E3/E5/E6a 三处修正都在 main.js；见 main.js 头部注释与检测报告 v1.1.3）。
++// 版本：sheep-acceptance v1.1.4
++// v1.1.4：本文件无功能改动，只同步版本号（E5 期望节点名修正见 main.js 头部注释与检测报告 v1.1.4）。
+ // 运行环境：Cocos Creator 3.8.6 编辑器场景视图运行时（与项目脚本同运行时，可调引擎 API）。
+ // 只读铁律：实例化的预制体绝不挂到场景上（脱离场景的节点），采样完即销毁；
+ // 不写场景、不改资源、不加组件、不留痕迹。
+=================================================================================
+diff -- v1.1.3 -> v1.1.4 : extensions/sheep-acceptance/package.json
+=================================================================================
+--- /tmp/v114-before/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/package.json	2026-12-07 18:14:22.000000000 +0800
++++ extensions/sheep-acceptance/package.json	2026-12-07 18:59:58.296322345 +0800
+@@ -1 +1 @@
+-{"author": "阿九", "contributions": {"menu": [{"label": "蓬松羊 V2.0 一键验收", "message": "run-acceptance", "path": "羊了个犟"}], "messages": {"run-acceptance": {"methods": ["runAcceptance"]}}, "scene": {"script": "./scene.js"}}, "description": "蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.1.3）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。v1.1.3 修正：E3 动画名带 .animation 类型后缀，严格规范化后比对逻辑名；E5 场景身份守卫，空白新建场景不再当第一关判失败；E6a 连带失败随 E5 修正。", "editor": ">=3.8.0", "main": "./main.js", "name": "sheep-acceptance", "package_version": 2, "version": "1.1.3"}
+\ No newline at end of file
++{"author": "阿九", "contributions": {"menu": [{"label": "蓬松羊 V2.0 一键验收", "message": "run-acceptance", "path": "羊了个犟"}], "messages": {"run-acceptance": {"methods": ["runAcceptance"]}}, "scene": {"script": "./scene.js"}}, "description": "蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.1.4）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。v1.1.4 修正：E5/S13 期望顶层节点名 MainCamera 改为正式场景实际名 Main Camera（带空格）；v1.1.3 修正（E3 .animation 规范化、E5 场景守卫、E6a 连带）已包含。", "editor": ">=3.8.0", "main": "./main.js", "name": "sheep-acceptance", "package_version": 2, "version": "1.1.4"}
+\ No newline at end of file
+=================================================================================
+diff -- v1.1.3 -> v1.1.4 : tools/acceptance/accept.mjs
+=================================================================================
+--- /tmp/v114-before/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/accept.mjs	2026-12-07 18:12:30.000000000 +0800
++++ tools/acceptance/accept.mjs	2026-12-07 18:59:58.319455380 +0800
+@@ -11,10 +11,14 @@
+ import { execSync } from 'node:child_process';
+ import { parseGlb, EXPECTED } from './glb-check.mjs';
+ 
+-export const TOOL_VERSION = '1.1.3';
++export const TOOL_VERSION = '1.1.4';
+ export const TOOL_NAME = 'sheep-acceptance';
+ 
+-const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'];
++// v1.1.4：期望主相机节点名是正式场景实际名 'Main Camera'（带空格；Creator 新建场景默认
++// 相机节点名，v1.1.3 Windows 实测顶层清单与 v8 设计文档 §65 一致）。指南里的 'MainCamera'
++// 只是建议名（EDITOR-SETUP.md:35），GameBootstrap 只认 @property 引用不认名字；只改本
++// 常量，不改场景。E5（扩展）与 S13（本检查器）共用本常量，改一处两边同步。
++const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'Main Camera', 'UICamera', 'MainLight', 'Canvas'];
+ const EXPECTED_CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
+ const SHEEPVIEW_REL = 'assets/scripts/components/SheepView.ts';
+ const GLB_REL = 'assets/resources/sheep/fluffy-sheep-v2.glb';
+@@ -207,7 +211,7 @@
+       } else {
+         const missingTop = EXPECTED_TOP_NODES.filter((n) => !topNames.includes(n));
+         add('S13', 'A', '场景顶层节点', missingTop.length === 0 ? '通过' : '失败',
+-          `顶层节点 [${topNames.join(', ')}]${missingTop.length ? '；缺失：' + missingTop.join(', ') : ''}；注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 MainCamera 上的组件，不是独立节点。`);
++          `顶层节点 [${topNames.join(', ')}]${missingTop.length ? '；缺失：' + missingTop.join(', ') : ''}；注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 Main Camera 节点上的组件，不是独立节点。`);
+       }
+     } catch (e) {
+       add('S13', 'A', '场景顶层节点', '警告', `场景文件解析失败（${e.message}），须在编辑器内人工核对。`);
+=================================================================================
+diff -- v1.1.3 -> v1.1.4 : tools/acceptance/README.md
+=================================================================================
+--- /tmp/v114-before/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/README.md	2026-12-07 18:12:30.000000000 +0800
++++ tools/acceptance/README.md	2026-12-07 18:59:58.324728998 +0800
+@@ -1,11 +1,23 @@
+ # 蓬松羊 V2.0 一键验收工具 — 用户操作说明
+ 
+-工具版本：sheep-acceptance v1.1.3　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
++工具版本：sheep-acceptance v1.1.4　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
+ 
+ 本工具分两部分：① Node 静态一键检查（不用开 Creator）；② Creator 编辑器扩展一键检查
+ （开 Creator、点菜单）。两部分都只读检查，**不改工程、不改场景、不加组件、不动 .meta**。
+ A 级（静态）通过不代表 B/C/D 级通过——四级结论各自独立，报告里各有一行。
+ 
++## v1.1.4 修正（Windows 端 v1.1.3 实测唯一失败项 B-E5，用户 2026-12-07 报告）
++
++- **E5/S13 期望顶层节点名写错**：工具写 `MainCamera`，正式场景实际节点名是 `Main Camera`
++  （带空格，Creator 新建场景默认相机节点名；v1.1.3 实测顶层清单 Main Light、Main Camera、
++  Game、Sheep、LevelRoot、Camera、UICamera、MainLight、Canvas 与 v8 设计文档 §65 一致）。
++  指南 EDITOR-SETUP.md:35 的 `MainCamera` 只是建议名（“名字只是建议，不靠名字”），
++  GameBootstrap 只认拖进 `@property` 的引用，不认名字。只改验收规则两处常量
++  （`main.js` 与 `accept.mjs` 的 `EXPECTED_TOP_NODES`）与两处说明文字，不改场景、
++  不改 GameBootstrap.ts、不改 CameraRig.ts。多余节点 Camera、MainLight 仍不判失败，
++  清理等 ChatGPT 裁决。E6b、E6c 与 C/D 级判定逻辑不动，仍标尚未验证。
++- 其余操作步骤与 v1.1.3 相同（下面 §一–§三未变）。
++
+ ## v1.1.3 修正（Windows 端 v1.1.2 实测复现的三处失败，用户 2026-12-07 报告）
+ 
+ - **E3 动画名带 .animation 后缀**：v1.1.2 实测读到的 6 个动画子资源名是 idle.animation、
+=================================================================================
+diff -- v1.1.3 -> v1.1.4 : tools/verify/sweep-v2-acceptance.mjs
+=================================================================================
+--- /tmp/v114-before/yang-liao-ge-jiang-v2-sheep-test/tools/verify/sweep-v2-acceptance.mjs	2026-12-07 18:13:08.000000000 +0800
++++ tools/verify/sweep-v2-acceptance.mjs	2026-12-07 19:00:21.345333112 +0800
+@@ -1,4 +1,4 @@
+-// P1 步骤 4：sheep-acceptance v1.1.3 专项测试（Windows 端 v1.1.2 实测复现的三处失败；
++// P1 步骤 4：sheep-acceptance v1.1.4 专项测试（Windows 端 v1.1.3 实测唯一失败项 B-E5；
+ // 另含 v1.1.0 三处缺陷、v1.1.1 两处缺陷与 v1.1.2 两处缺陷的测试，全部保留）。
+ // 跑法：node tools/verify/sweep-v2-acceptance.mjs（不依赖 Creator、不依赖 dist，只测工具纯函数与 GLB 实测数据）。
+ // 覆盖缺陷：
+@@ -28,6 +28,10 @@
+ //   ⑩ v1.1.3 新增：E5/E6 场景身份守卫（main.js sceneGuard）：顶层缺少 Game 即不是第一关
+ //      场景（空白新建场景默认只有 Main Light、Main Camera），E5/E6a/b/c 一律标尚未验证，
+ //      绝不判失败；Game 在场才是第一关场景，缺其他节点是真实缺陷才判失败。
++//   ⑪ v1.1.4 新增：E5/S13 期望顶层节点名（main.js / accept.mjs EXPECTED_TOP_NODES）：
++//      正式场景实际主相机节点名是 'Main Camera'（带空格），不是指南建议名 'MainCamera'；
++//      两处常量须同步为同一数组；精确全等比对，'MainCamera' 不得冒充 'Main Camera'；
++//      E6b/E6c 与 C/D 级判定逻辑不动，仍标尚未验证。
+ // 不测编辑器运行：扩展在 Creator 内的实际执行、预览采样、Draw Call/帧率/内存/包体
+ // 全部须 Windows 端验证，见技术方案 U2/U4。
+ 
+@@ -648,8 +652,47 @@
+   check('ARC-e 模型未加载时保持白球（不静默无羊）', sv.includes('ensure3DBody()') && sv.includes('保持白球占位'));
+ }
+ 
+-// ---------- ⑤ 版本号同步（v1.1.3） ----------
+-console.log('⑤ 版本号同步（v1.1.3）');
++// ---------- ⑪ v1.1.4 新增：E5/S13 期望顶层节点名 'Main Camera'（带空格） ----------
++console.log('⑪ E5/S13 期望顶层节点名 v1.1.4（EXPECTED_TOP_NODES 同步为正式场景实际名）');
++{
++  // 从两处源码原文解析 EXPECTED_TOP_NODES 常量（不硬编码期望数组，防测试与 shipped 代码脱节）。
++  const parseTopNodes = (src) => {
++    const m = src.match(/const EXPECTED_TOP_NODES = \[([^\]]+)\]/);
++    if (!m) return null;
++    return m[1].split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, ''));
++  };
++  const mainSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8');
++  const acceptSrc = fs.readFileSync(path.join(ROOT, 'tools/acceptance/accept.mjs'), 'utf8');
++  const EXPECTED_TOP = ['Game', 'Sheep', 'LevelRoot', 'Main Camera', 'UICamera', 'MainLight', 'Canvas'];
++  const missingOf = (topNames, expected) => expected.filter((n) => !topNames.includes(n));
++  const mainTop = parseTopNodes(mainSrc);
++  const acceptTop = parseTopNodes(acceptSrc);
++  check('E5-⑪a main.js EXPECTED_TOP_NODES 解析成功且等于正式场景期望数组', eqArr(mainTop, EXPECTED_TOP), JSON.stringify(mainTop));
++  check('S13-⑪a accept.mjs EXPECTED_TOP_NODES 解析成功且与 main.js 同步', eqArr(acceptTop, EXPECTED_TOP) && eqArr(acceptTop, mainTop), JSON.stringify(acceptTop));
++  // ⑪b：v1.1.3 Windows 实测真实顶层清单（9 个节点，含 Main Camera 与多余 Camera/Main Light）→ 缺失为空。
++  const realTop = ['Main Light', 'Main Camera', 'Game', 'Sheep', 'LevelRoot', 'Camera', 'UICamera', 'MainLight', 'Canvas'];
++  check('E5-⑪b v1.1.3 实测 9 节点顶层清单：缺失为空 → 通过', missingOf(realTop, mainTop).length === 0, JSON.stringify(missingOf(realTop, mainTop)));
++  check('S13-⑪b 同一清单对 accept.mjs 常量：缺失为空 → 通过', missingOf(realTop, acceptTop).length === 0);
++  // ⑪c：旧名 MainCamera（无空格）不得冒充 Main Camera → 缺失恰好是 Main Camera，判失败。
++  const oldNameTop = ['Main Light', 'MainCamera', 'Game', 'Sheep', 'LevelRoot', 'Camera', 'UICamera', 'MainLight', 'Canvas'];
++  check('E5-⑪c 顶层只有 MainCamera（无空格）：缺失恰好是 Main Camera', eqArr(missingOf(oldNameTop, mainTop), ['Main Camera']), JSON.stringify(missingOf(oldNameTop, mainTop)));
++  // ⑪d：空白新建场景（Main Light、Main Camera）→ 缺 6 项（Game/Sheep/LevelRoot/UICamera/MainLight/Canvas）。
++  check('E5-⑪d 空白新建场景：缺失 6 项', eqArr(missingOf(['Main Light', 'Main Camera'], mainTop), ['Game', 'Sheep', 'LevelRoot', 'UICamera', 'MainLight', 'Canvas']), JSON.stringify(missingOf(['Main Light', 'Main Camera'], mainTop)));
++  // ⑪e：7 个期望节点齐全（无多余）→ 通过；缺 Main Camera 一个 → 失败。
++  check('E5-⑪e 7 个期望节点齐全：缺失为空', missingOf(EXPECTED_TOP, mainTop).length === 0);
++  check('E5-⑪e 缺 Main Camera 一个：缺失恰好是 Main Camera', eqArr(missingOf(EXPECTED_TOP.filter((n) => n !== 'Main Camera'), mainTop), ['Main Camera']));
++  // ⑪f：源码级守卫——两处常量行含 'Main Camera' 且不含 'MainCamera'；说明文字已同步。
++  const topLine = (src) => (src.match(/const EXPECTED_TOP_NODES = \[[^\]]+\]/) || [''])[0];
++  check('E5-⑪f main.js 常量行含 Main Camera 且无 MainCamera', topLine(mainSrc).includes("'Main Camera'") && !topLine(mainSrc).includes('MainCamera'));
++  check('S13-⑪f accept.mjs 常量行含 Main Camera 且无 MainCamera', topLine(acceptSrc).includes("'Main Camera'") && !topLine(acceptSrc).includes('MainCamera'));
++  check('E5-⑪g 两处说明文字已改为“挂在 Main Camera 节点上”', mainSrc.includes('挂在 Main Camera 节点上') && acceptSrc.includes('挂在 Main Camera 节点上') && !mainSrc.includes('挂在 MainCamera 上') && !acceptSrc.includes('挂在 MainCamera 上'));
++  // ⑪h：E6b/E6c/C/D 判定逻辑未动——main.js 仍有 E6b/E6c 尚未验证分支，D 级仍标尚未验证。
++  check('E6-⑪h main.js E6b/E6c 尚未验证分支仍在（未改成通过）', mainSrc.includes("add('E6b', 'B', '组件 ② SheepView 组件', '尚未验证'") && mainSrc.includes("add('E6c', 'B', '组件 ③ 运行时动态实例化模型节点', '尚未验证'"));
++  check('E6-⑪h main.js D 级仍标尚未验证', mainSrc.includes('D 级：尚未验证'));
++}
++
++// ---------- ⑤ 版本号同步（v1.1.4） ----------
++console.log('⑤ 版本号同步（v1.1.4）');
+ {
+   const acceptSrc = fs.readFileSync(path.join(ROOT, 'tools/acceptance/accept.mjs'), 'utf8');
+   const mainSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8');
+@@ -657,14 +700,14 @@
+   const readme = fs.readFileSync(path.join(ROOT, 'tools/acceptance/README.md'), 'utf8');
+   const winReadme = fs.readFileSync(path.join(ROOT, 'WINDOWS-README.txt'), 'utf8');
+   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/package.json'), 'utf8'));
+-  check('VER-a accept.mjs TOOL_VERSION 为 1.1.3', acceptSrc.includes("TOOL_VERSION = '1.1.3'"));
+-  check('VER-b main.js TOOL_VERSION 为 1.1.3', mainSrc.includes("TOOL_VERSION = '1.1.3'"));
+-  check('VER-c package.json version 为 1.1.3', pkg.version === '1.1.3');
+-  check('VER-d README 标 v1.1.3 且写明三处修正（E3 规范化、E5 守卫、E6a 连带）', readme.includes('v1.1.3') && readme.includes('E3') && readme.includes('E5') && readme.includes('E6a') && readme.includes('尚未验证'));
+-  check('VER-e scene.js 标 v1.1.3 且无旧 collectPositions', sceneSrc.includes('v1.1.3') && !/function\s+collectPositions/.test(sceneSrc));
++  check('VER-a accept.mjs TOOL_VERSION 为 1.1.4', acceptSrc.includes("TOOL_VERSION = '1.1.4'"));
++  check('VER-b main.js TOOL_VERSION 为 1.1.4', mainSrc.includes("TOOL_VERSION = '1.1.4'"));
++  check('VER-c package.json version 为 1.1.4', pkg.version === '1.1.4');
++  check('VER-d README 标 v1.1.4 且写明 E5/S13 节点名修正（Main Camera）', readme.includes('v1.1.4') && readme.includes('E5') && readme.includes('Main Camera') && readme.includes('尚未验证'));
++  check('VER-e scene.js 标 v1.1.4 且无旧 collectPositions', sceneSrc.includes('v1.1.4') && !/function\s+collectPositions/.test(sceneSrc));
+   check('VER-f main.js evaluateE6 含 sceneState 三态区分（loaded/not-loaded/unknown）', mainSrc.includes('sceneState') && mainSrc.includes("'loaded'") && mainSrc.includes("'not-loaded'") && mainSrc.includes("'unknown'"));
+   check('VER-g scene.js 采样时刻为 5 点且 README 写明抽样不能替代视觉验收', sceneSrc.includes('duration * 0.25') && sceneSrc.includes('duration * 0.75') && readme.includes('抽样不能替代完整动画视觉验收'));
+-  check('VER-h WINDOWS-README.txt 标 v1.1.3 且写明三处修正（E3/E5/E6a）', winReadme.includes('v1.1.3') && winReadme.includes('E3') && winReadme.includes('E5'));
++  check('VER-h WINDOWS-README.txt 标 v1.1.4 且写明 E5/S13 节点名修正', winReadme.includes('v1.1.4') && winReadme.includes('E5') && winReadme.includes('Main Camera'));
+ }
+ 
+ console.log(`\nsweep-v2-acceptance: ${pass} 通过，${fail} 失败`);
+=================================================================================
+diff -- v1.1.3 -> v1.1.4 : WINDOWS-README.txt
+=================================================================================
+--- /tmp/v114-before/yang-liao-ge-jiang-v2-sheep-test/WINDOWS-README.txt	2026-12-07 18:12:30.000000000 +0800
++++ WINDOWS-README.txt	2026-12-07 19:01:20.484651594 +0800
+@@ -1,12 +1,14 @@
+ 羊了个犟 — 蓬松羊 V2.0 一键验收工具 Windows 测试工程（独立测试版本）
+ ================================================================
+-日期：2026-12-07｜工具版本：sheep-acceptance v1.1.3
++日期：2026-12-07｜工具版本：sheep-acceptance v1.1.4
+ 对应技术方案：files/蓬松羊V2.0一键验收工具-技术方案-2026-12-07.md
+ 本包 = 正式工程 yang-liao-ge-jiang-v2 的完整复制 + 蓬松羊接入改动 + 一键验收工具
+ （只改测试区，正式工程未动）。
+-本版 v1.1.3：修正 Windows 端 v1.1.2 实测复现的三处失败（E3 动画名带 .animation 类型后缀，
+-严格规范化后比对逻辑名；E5 场景身份守卫，空白新建场景不再当第一关判失败；
+-E6a 连带失败随 E5 修正），详见检测报告 v1.1.3
++本版 v1.1.4：修正 Windows 端 v1.1.3 实测唯一失败项 B-E5（E5/S13 期望顶层节点名
++MainCamera 改为正式场景实际名 Main Camera；只改验收规则，不改场景），详见检测报告 v1.1.4
++（files/蓬松羊V2.0一键验收工具-检测报告-v1.1.4-2026-12-07.md）。
++v1.1.3 修正（E3 动画名带 .animation 类型后缀，严格规范化后比对逻辑名；E5 场景身份守卫，
++空白新建场景不再当第一关判失败；E6a 连带失败随 E5 修正）已包含在本版，详见检测报告 v1.1.3
+ （files/蓬松羊V2.0一键验收工具-检测报告-v1.1.3-2026-12-07.md）。
+ v1.1.2 修正（E3 按子资源值 name/subMeta name 解析动画真实名；E5 兼容 query-node-tree
+ 返回根节点对象）已包含在本版，详见检测报告 v1.1.2
+@@ -80,8 +82,8 @@
+    node tools/verify/sweep-v2-levelview.mjs   （31 项）
+    node tools/verify/sweep-v2-sheep.mjs       （48 项，蓬松羊接入）
+    node tools/verify/sweep-v2-stepper.mjs     （108 项）
+-   node tools/verify/sweep-v2-acceptance.mjs  （79 项，验收工具 v1.1.1 专项）
+-   合计 970 项（npm test 180 + sweep-v2 790），加验收工具后 Linux 已重跑全过、0 失败。
++   node tools/verify/sweep-v2-acceptance.mjs  （158 项，验收工具 v1.1.4 专项）
++   合计 1,049 项（npm test 180 + sweep-v2 869），加验收工具后 Linux 已重跑全过、0 失败。
+ 
+ 4) 回退
+ --------
