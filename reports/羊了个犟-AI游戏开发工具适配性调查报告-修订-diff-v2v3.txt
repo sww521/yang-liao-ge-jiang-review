@@ -1,0 +1,165 @@
+--- "hidden_files/\347\276\212\344\272\206\344\270\252\347\212\237-AI\346\270\270\346\210\217\345\274\200\345\217\221\345\267\245\345\205\267\351\200\202\351\205\215\346\200\247\350\260\203\346\237\245\346\212\245\345\221\212-v2-orig.md"	2026-12-07 00:35:33.819533057 +0000
++++ "files/\347\276\212\344\272\206\344\270\252\347\212\237-AI\346\270\270\346\210\217\345\274\200\345\217\221\345\267\245\345\205\267\351\200\202\351\205\215\346\200\247\350\260\203\346\237\245\346\212\245\345\221\212-v1.md"	2026-12-07 00:37:12.387654064 +0000
+@@ -2,7 +2,7 @@
+ 
+ - **调查日期：** 2026-12-07
+ - **调查范围：** 辅助线 B（AI 游戏开发工具全面适配调查），共 12 项
+-- **调查方式：** Web 搜索 + 官方页面原文读取（GitHub README、官方文档、定价页、许可证）；其中 8 项做了原文级核实（见“核实方法”）
++- **调查方式：** Web 搜索 + 官方页面原文读取（GitHub README、官方文档、定价页、许可证）；其中 9 项做了原文级核实（见“核实方法”）
+ - **本轮边界：** 只调查、不安装任何新工具、不增加工程依赖、不修改正式工程；所有“能用”结论以官方资料为准，未经实际验证的功能一律标注“未验证”，不得写成已经支持
+ 
+ ## v2 修订记录（2026-12-07，按 ChatGPT 第一次审核意见修订）
+@@ -12,6 +12,7 @@
+ 3. **其他工具（第 1–10 项）：分类与结论一律未动**（无明确证据证明原结论错误）；只同步修正了两处与第 12 项直接相关的引用（§七来源、§六第 11 项）。
+ 4. **§六“未能核实项清单”更新：** 第 11 项改为部分核实状态（官方文档的操作步骤已核实，编辑器内实际操作仍未实测）；新增第 13–15 项（旧版 Profiler 在微信小游戏运行时的实际表现、微信开发者工具面板的具体操作细节、iOS 真机性能数据的获取方式）。
+ 5. **小修正：** “核实方法”一节原写“其中 4 项”，但 v1 正文实际列出 5 项，v2 补正为 8 项（新增第 6–8 项核查）。
++6. **v3 修订记录（2026-12-07，按 B 线实际验证结论修订）：** ① §1 OhMyGame：纠正 v2“插件说法仅见于第三方”的错误——官方仓库预装清单含 cocos-creator 0.1.1，实物 zip SHA-256 与清单一致，插件真实存在（目标 Creator 3.8 LTS）；但无 Linux 安装包、与本工程目录形态不匹配，仍为 D（暂缓）；② §3 Omni：仓库已改名（omni-game-studio-codex → omni-game-studio），许可证三重核实均为“无”，两个 skill 全文 0 处 3.8.6 API 内容，评级 D→C（放弃）；③ §4 Context7：版本锁定实测未兑现（点名 3.8.6 查 SkeletalAnimation 回退到 4.0 文档或只给 native 片段），仅手册库可用且须人工复核，仍为 D（暂缓）；④ §六未实测清单更新为 15 项（第 1–6 项按实测结果改写，其中第 2、3 项已闭合）；⑤ 分类统计改为 A 2、B 2、C 6、D 2。A 线 API 核实未证明 v2 有事实或版本错误（3.8.6 API 结论与 v2 §12 一致），故 A 线不产生修订。
+ 
+ ## 一、评估基准（本项目实际情况）
+ 
+@@ -23,7 +24,7 @@
+ 
+ ## 二、核实方法（本次实际做的核查）
+ 
+-除常规搜索外，以下 8 项做了原文级核实，结论以实查为准：
++除常规搜索外，以下 9 项做了原文级核实，结论以实查为准：
+ 
+ 1. **Context7 索引：** 2026-12-07 实调 Context7 搜索 API（`context7.com/api/v2/libs/search?query=cocos creator`），确认 Cocos Creator 3.8.6 文档在索引内（见 §4）。
+ 2. **OhMyGame README：** 2026-12-07 实读 GitHub README 全文并站内检索 "Cocos"，结果为 **0 处**（见 §1）。
+@@ -33,6 +34,7 @@
+ 6. **Cocos Creator 3.8.6 引擎源码整树核查（v2 新增，2026-12-07）：** 下载 cocos-engine 3.8.6 源码整包（tag `3.8.6`），对 TypeScript/JavaScript 源码 grep `getMemoryInfo` 全树 0 处、`SHOW_FPS` 全树 0 处；`cocos/core/platform/sys.ts`（405 行）方法表无任何内存相关方法；`cocos/profiler/profiler.ts` 核实旧版 Profiler 的 11 项显示内容与 `showStats()` / `stats` 公开接口（`profiler` 单例，`cocos/profiler/profiler.ts:478`）；`cocos/core/platform/debug.ts` 核实 `setDisplayStats()` 自 v3.6 起已废弃（见 §12）。
+ 7. **Cocos Creator 3.8 官方手册（v2 新增，2026-12-07）：** 实读《Native Performance Profiler》（仅原生平台、开启条件、默认统计四类）、《Project Preview & Debugging》（浏览器预览 Show FPS 开关）、《小游戏分包》（主包 ≤ 4MB、分包总和 ≤ 30MB）（见 §12）。
+ 8. **Blender 4.2.0 本地实查（v2 新增，2026-12-07）：** 本地 Blender 4.2.0 headless bpy 实查 `export_scene.gltf` 的动画相关选项与默认值（`export_animation_mode` 5 个枚举值、`export_nla_strips` 默认 True 等）；实读 Blender 4.2 官方手册 glTF 2.0 导出章节与 Blender 4.4 发行说明（Action Slots、总是烘焙场景动画、插值回退选项）（见 §11）。
++9. **三个开发工具实际小任务验证（v3 新增，2026-12-07）：** 对 OhMyGame、Context7、Omni Game Studio for Codex 各做真实小任务——OhMyGame 拉取官方预装清单并下载插件实物校验 SHA-256、Context7 自写 Node JSON-RPC 客户端直连 MCP 服务器做 9 次真实调用、Omni 只读两个 skill 原文全文并做人工核查；结论见《三个开发工具实际验证报告-2026-12-07.md》。
+ 
+ 其余价格、免费额度、许可证均以官方来源为准并在文中注明来源；凡未实际跑过的功能均标注“未验证”。
+ 
+@@ -43,14 +45,14 @@
+ ### 1. OhMyGame（WhiteTowerAI/ohmygame）—— 推荐等级：D（需要实际试验才能确定）
+ 
+ - **① 实际用途：** 开源 AI 游戏工作室桌面应用（Electron）。描述一个游戏，内置 agent（Pi，可换 Claude Code、Codex、OpenCode）起草设计文档、写代码、在实时预览里运行并试玩、发现问题尝试修复；同一画布上生成图片、视频、3D 模型、动画、语音、音效、音乐；发布到链接供浏览器游玩，自带多人房间、登录、存档、排行榜。
+-- **② 与 Cocos Creator 3.8.6 的兼容情况：未验证，且官方 README 未提及 Cocos。** 2026-12-07 实读官方 README 全文并站内检索 "Cocos"，结果为 0 处。README 列出的预装插件是 Godot、Unity、Unreal Engine、Blender、Aseprite、Tiled，以及 WeChat、Douyin Mini Games 等发布平台；“最适合起步的是 Web 游戏（Phaser、Three.js、React Three Fiber），通用游戏可用任何引擎”。“Cocos Creator 插件”的说法仅见于第三方镜像/评测页（bestgithubrepositories、lootllama 等），插件是否存在、能操作已有 Cocos 项目到什么程度（角色/动画/场景/代码/测试各到哪一步），**全部未验证**。
++- **② 与 Cocos Creator 3.8.6 的兼容情况：插件真实存在，但深度与可用性仍待 Windows 端验证。** 2026-12-07 实读官方 README 全文并站内检索 "Cocos"，结果为 0 处（README 列出的预装插件是 Godot、Unity、Unreal Engine、Blender、Aseprite、Tiled，以及 WeChat、Douyin Mini Games 等发布平台）。**纠正 v2 的错误：** “Cocos Creator 插件”的说法并非仅见于第三方——官方仓库 `config/preinstalled-plugins.json`（预装清单，共 17 个插件）含 `cocos-creator` 0.1.1，插件实物 zip 已下载并校验 SHA-256 `e3ca3b4e…` 与清单记载逐字节一致；skill 原文（约 30 行）目标为 Creator 3.8 LTS，要求从 `package.json` 的 `creator.version` 读工程版本、不迁移工程，只贡献 1 条只读命令 `play-in-cocos`（打开工程、预览、汇报画面与报错，不改文件）。但 skill 全文无任何 3.8.6 专属 API 细节，不含编辑器自动化；插件能操作已有 Cocos 项目到什么程度（角色/动画/场景/代码/测试各到哪一步），**仍未验证**，须用户 Windows 端实测。另有两个与本工程直接相关的硬不匹配：插件读版本依赖 `package.json` 的 `creator.version` 字段，本工程没有该字段；插件激活条件是 `settings/v2/packages/project.json` 存在，本工程目录无 `settings/`、无 `.scene` 文件。
+ - **③ 是否能用于现有工程：未验证。** 理论上 agent 可读取现有工程文件并改代码，但本项目已有 Muse+ChatGPT 分工和 843 项测试，OhMyGame 的 agent 是另一套工作流，两者如何分工、会不会互相覆盖代码，**未验证**。直接把现有工程交给它重构风险高；只做新素材（图片/3D/音效）生成画布使用，相对安全，但这与已有 AI 生成能力重叠。
+ - **④ 能节省哪些具体工作：** 若 Cocos 插件真实可用，可省：美术素材生成与整理、简单代码生成、试玩自检；微信小游戏发布流程若插件覆盖，可省打包发布的手工步骤。以上均以“插件真实可用”为前提，**目前一项都未证实**。
+-- **⑤ 安装、配置和学习成本：** 桌面应用，macOS（Apple silicon）与 Windows x64 安装包；Windows 安装包尚未代码签名，首次安装会弹 SmartScreen 警告；Intel Mac 与 Linux 在路线图上（本机 Linux 无法直接用，只能用户 Windows 端装）。源码运行需 Bun 1.4.5+ 与 Node.js 22.19+。当前 beta 5（v0.0.0-beta.5.0，2026-10-29），README 明确写着 “OhMyGame is in beta. Expect rough edges”。
++- **⑤ 安装、配置和学习成本：** 桌面应用，macOS（Apple silicon）与 Windows x64 安装包；Windows 安装包尚未代码签名，首次安装会弹 SmartScreen 警告；Intel Mac 与 Linux 在路线图上（本机 Linux 无法直接用，只能用户 Windows 端装）。源码运行需 Bun 1.4.5+ 与 Node.js 22.19+。当前 beta.5.14（v0.0.0-beta.5.14，2026-12-04），安装包只有 mac-arm64 与 Windows x64，无 Linux 安装包，README 明确写着 “OhMyGame is in beta. Expect rough edges”。
+ - **⑥ 免费额度及可能产生的费用：** 应用本身免费；BYOK（自带模型与媒体生成 key，无按次积分、无加价），模型与媒体生成费用按各自供应商账单另付。来源：GitHub README（2026-12-07 查）。
+ - **⑦ 商业授权和许可证：** Apache-2.0（仓库 License 字段与 README 均标明）；OhMyGame 名称与 Logo 不在许可证覆盖范围内。来源：GitHub 仓库页（2026-12-07 查，5,600 stars、641 forks、34 个 release、创建于 2026-08-11）。
+ - **⑧ 安全性及维护风险：** 开源、项目与 key 留在本地，提示词直发所选供应商；Release 构建会发送使用数据与崩溃报告（可在设置里关闭）。风险点：① beta 状态，功能不稳定；② Windows 包未签名；③ 2026-08 才创建的项目，历史短；④ 与现有 Muse+ChatGPT 分工重叠，引入后要重新划定谁改代码，否则会出现两个 agent 改同一份工程的冲突；⑤ 审查流程要求每步经 ChatGPT 审核，OhMyGame 自带的 agent 产出同样要过审，不会绕过这道门。
+-- **⑨ 实际推荐等级：D。** 判定理由：Cocos 插件在官方 README 里根本没出现，功能深度完全未知；与现有工作流重叠；beta 状态。试验方案（本轮不做）：用户 Windows 端装 beta 5，先只做两件事——① 确认 Cocos Creator 插件是否存在、能否打开现有 v2 工程读代码；② 用它生成一个小道具并导出 GLB。两件事都通过再谈是否接入；任一失败即降为 C。
++- **⑨ 实际推荐等级：D。** 判定理由：Cocos 插件真实存在已证实（官方预装清单 + SHA 校验过的实物），但无 Linux 安装包、本机跑不了；skill 只是提示词 + 1 条只读预览命令，功能深度未证实；与本工程目录形态不匹配（无 `creator.version`、无 `settings/`）；与现有工作流重叠；beta 状态。试验方案（须用户 Windows 端）：装 beta.5.14，先只做两件事——① 用真实工程跑一次 `play-in-cocos`（只读预览）；② 用它生成一个小道具并导出 GLB。两件事都通过再谈是否接入；任一失败即降为 C。
+ 
+ ### 2. OpenGame（nexu-io/opengame）—— 推荐等级：C（不值得引入）
+ 
+@@ -64,17 +66,17 @@
+ - **⑧ 安全性及维护风险：** 开源、本地运行、BYOK，数据风险低。主要风险是方向性风险：2026-11-25 才创建的项目，25 个模板的质量与长期维护均未经时间检验；更重要的是，引入它会把团队注意力从“把第一关做完”引向“换引擎重做”，这是本项目当前最大的隐性成本。
+ - **⑨ 实际推荐等级：C。** 判定理由：无 Cocos 支持是原文核实的事实；用它等于迁移引擎，与“不推倒重建”直接冲突。唯一可取的是读它的模板设计与 QA 检查清单当参考，不装、不接。
+ 
+-### 3. Omni Game Studio for Codex（NextAgentX/omni-game-studio-codex）—— 推荐等级：D（需要实际试验才能确定）
++### 3. Omni Game Studio for Codex（NextAgentX/omni-game-studio，原 omni-game-studio-codex，2026-12-07 已改名）—— 推荐等级：C（放弃）
+ 
+ - **① 实际用途：** 面向 AI 编码 agent 的全流程游戏制作插件：33 个 Codex skill（28 个游戏生产 + 5 个中国软著申报）、25 个专家角色 TOML 配置、16 个 Python 工具、27 份文档模板、3 个引擎 starter（Godot 4、Unity、Cocos Creator 3.x）+ 1 个浏览器 Three.js/Vite starter；覆盖策划、美术、动画、音频、工程、QA、发布、运营；另有一条软著申报线（名字锁定、源程序文档、风险审计、申报材料包）。
+-- **② 与 Cocos Creator 3.8.6 的兼容情况：纸面上有，实际未验证。** 2026-12-07 实读 README 全文：skill 清单里有 `cocos-engineering`（引擎工程）、`wechat-minigame-operations`（微信小游戏运营）、`game-qa-testing`、`game-animation-production`、`game-audio-production`、`game-art-production`；starter 里有 Cocos Creator 3.x。但这些 skill 的具体内容（是否写到 3.8.6 的 API 细节、是否覆盖 SkeletalAnimation/GLB 导入/微信构建）**未逐条读过，未验证**。
+-- **③ 是否能用于现有工程：理论上能，实际未验证。** README 明确写着 “For an existing project, start with its current engine and codebase instead of replacing them with a template”，以及 “Use it for one focused task in an existing game”——即不强制从头搭，支持在已有工程上做单点任务，这一点与本项目的工作方式契合。角色接入、动画、代码、测试分别对应 `cocos-engineering`、`game-animation-production`、`game-qa-testing` 三个 skill。但 skill 是提示词文本，能否在 Muse 环境里被正确加载与执行，**未验证**。
++- **② 与 Cocos Creator 3.8.6 的兼容情况：名义支持，内容无 3.8.6 专属物。** 2026-12-07 实读 README 全文：skill 清单里有 `cocos-engineering`（引擎工程）、`wechat-minigame-operations`（微信小游戏运营）等；starter 里有 Cocos Creator 3.x，模板 `package.json` 钉死 `creator.version: 3.8.6`。但两个 skill 原文已全文读过（`cocos-engineering` 52 行、`wechat-minigame-operations` 44 行）：grep “3.8 / SkeletalAnimation / GLB / crossFade” **0 处**，全文无任何 3.8.6 API 细节、无 SkeletalAnimation/GLB 导入/微信构建的具体做法；验收指标是占位符（“首包 ≤ X MB”，X 未填）。skill 自身要求一切结论“以 X.Y.Z 官方文档核实为准”，即它不提供版本事实。
++- **③ 是否能用于现有工程：理论上能，实际未验证。** README 明确写着 “For an existing project, start with its current engine and codebase instead of replacing them with a template”，以及 “Use it for one focused task in an existing game”——即不强制从头搭，支持在已有工程上做单点任务，这一点与本项目的工作方式契合。角色接入、动画、代码、测试分别对应 `cocos-engineering`、`game-animation-production`、`game-qa-testing` 三个 skill。但 skill 是提示词文本；Muse 适配器只是文件复制清单（`adapters/muse/adapter.json` 18 行），README 自认没有任何目标经过行为验证，**未在 Muse 里加载执行过**（放弃结论下不再测）。
+ - **④ 能节省哪些具体工作：** 若可用，可省：① 微信小游戏运营流程（提审、软著、发布检查清单）；② 动画/音频生产流程文档；③ QA 检查清单。注意：这些省的是“流程文档”类工作，不是直接写代码；本项目已有 ChatGPT 做架构审查，skill 里的工程指导与现有审查流程可能重叠甚至冲突，以 ChatGPT 的裁决为准。
+ - **⑤ 安装、配置和学习成本：** 需要 Codex CLI（带 Git plugin-marketplace 支持）、Python 3.9+、Pillow；媒体直连 API 时才需要 OPENAI_API_KEY 或 ELEVENLABS_API_KEY。适配器注册表有 19 个安装目标，包括 Claude Code、Codex、Cursor、Gemini CLI 等，以及 “Muse (Muse Code)”——但 README 自己写明：“18 个目标仅为 packaged（适配文件能打包出来），OpenCode 一个是 install-verified（装完能发现并加载 skill），**没有任何一个目标是 behavior-verified（行为验证过）**”。即 Muse 适配器存在，但没人验证过它在 Muse 里真能工作。完整装插件依赖 Codex，Muse 环境下只能考虑“只抄 skill 文本文件复用”，这条路**未验证**。
+ - **⑥ 免费额度及可能产生的费用：** 仓库本身免费开源；费用只来自可选的媒体生成 API（OpenAI/ElevenLabs，按供应商账单）。来源：GitHub README（2026-12-07 查）。
+-- **⑦ 商业授权和许可证：未验证，有风险。** 2026-12-07 实查仓库根目录文件清单，**未见 LICENSE 文件**（根目录只有 .agents/plugins、adapters、docs、marketplace、subagents、tools、INSTALL.md、ADOPTION.md、OPTIMIZATION.md、README 等）。无许可证意味着默认保留全部权利，复用其 skill 文本、脚本、模板前须向作者确认授权，不能默认“开源即随便用”。来源：GitHub 仓库页（2026-12-07 查，7 stars、0 forks、57 次提交、创建于 2026-11-08，4 个 release）。
++- **⑦ 商业授权和许可证：无许可证，复用无授权依据。** 三重核实均为“无”：GitHub API `license: None`；全树 768 条路径无 LICENSE 文件；README 全文无许可证声明。无许可证意味着默认保留全部权利，复用其 skill 文本、脚本、模板前须向作者确认授权，不能默认“开源即随便用”。来源：GitHub API 与仓库全树核查（2026-12-07 查；7 stars、0 forks、创建于 2026-11-08，最后推送 2026-12-04）。
+ - **⑧ 安全性及维护风险：** 风险点：① 项目极新（2026-11-08 创建）、极小（7 stars、0 forks），长期维护无保障；② 无 LICENSE，复用有授权风险；③ 适配器未经行为验证；④ 33 个 skill 一次性引入会淹没现有工作流，Muse 已有自己的 skill 库，重叠部分以哪个为准需要人工裁决；⑤ 软著申报线涉及法律文件，脚本输出须人工核对，不能直接当申报材料交。
+-- **⑨ 实际推荐等级：D。** 判定理由：纸面契合度是 12 项里最高的（Cocos skill + 微信小游戏 skill + 支持已有工程），但项目太新太小、无许可证、Muse 适配未经验证。试验方案（本轮不做）：不装完整插件，只读 `cocos-engineering` 与 `wechat-minigame-operations` 两个 skill 的原文，用其中一条检查清单对当前工程做一次人工核查，看内容是否比现有计划更具体；有价值再谈复用方式，同时先向作者确认许可证。试验前不引入。
++- **⑨ 实际推荐等级：C（放弃）。** 否决理由（任一成立都够）：① 法律前置条件不满足——无 LICENSE（三重核实），复用 skill 文本/脚本/模板无授权依据；② 内容价值为零（对本项目）——两个 skill 全文无 3.8.6 API、无具体检查数字、无 GLB/骨骼动画/微信构建做法；人工核查证实它走不完自己的“量化现状”流程，给不出本项目已有的验收体系（843 项测试、GLB 验收、阶段 5 验收）之外的任何东西；starter 模板因禁重建而用不上。重评条件（两者同时满足才重评）：① 作者补上明确的开源许可证；② skill 内容出现 3.8.6 专属、可执行的检查清单，且比现有 ChatGPT 审查 + 阶段 5 验收更具体。缺任一条件，不再复议。
+ 
+ ---
+ 
+@@ -83,14 +85,14 @@
+ ### 4. Context7（upstash/context7）—— 推荐等级：D（需要实际试验才能确定）
+ 
+ - **① 实际用途：** 给编码 agent 提供最新、版本特定的官方文档与代码示例的 MCP 服务器。两个工具：`resolve-library-id`（把库名解析为 Context7 库 ID）与 `query-docs`（按库 ID + 主题查文档，只读）。解决的是“模型训练数据过时、凭记忆编 API”的问题——本项目已真实踩过这个坑（此前 ChatGPT 复审发现并纠正过真实的 Cocos 3.8.6 API 不兼容问题）。
+-- **② 与 Cocos Creator 3.8.6 的兼容情况：已验证，覆盖在。** 2026-12-07 实调 Context7 搜索 API（`context7.com/api/v2/libs/search?query=cocos creator`），返回结果包括：`/cocos/cocos-engine`（Cocos Engine，分支 v3.8.9，**versions 字段含 3.8.6**，6,391 个片段，trustScore 9.6）、`/websites/cocos_creator_manual_en`（Cocos Creator 手册，versions 含 3.8，5,785 个片段，trustScore 9.9）、`/cocos/cocos-docs`（6,060 个片段）。即 SkeletalAnimation、GLB 导入、Prefab、Tween、微信小游戏构建这几类文档，理论上都能按 3.8.6 版本查到。但“查得到”不等于“查得准”——返回片段与具体问题的匹配质量，**未实际验证**。
+-- **③ 是否能用于现有工程：取决于 Muse 能否接入，未验证。** Context7 的 MCP 服务器是标准 MCP 协议（本地 stdio：`npx -y @upstash/context7-mcp`，需 Node ≥ 20.18.1；或托管端点 `https://mcp.context7.com/mcp`），支持 Claude Code、Cursor、VS Code、Codex 等 30+ 客户端。**Muse 当前开发环境是否支持以 MCP 客户端方式调用它，本次未验证**——这是决定性问题：能接上，它就是现成的 3.8.6 文档源；接不上，它对本项目等于不存在。
++- **② 与 Cocos Creator 3.8.6 的兼容情况：已验证，覆盖在。** 2026-12-07 实调 Context7 搜索 API（`context7.com/api/v2/libs/search?query=cocos creator`），返回结果包括：`/cocos/cocos-engine`（Cocos Engine，分支 v3.8.9，**versions 字段含 3.8.6**，6,391 个片段，trustScore 9.6）、`/websites/cocos_creator_manual_en`（Cocos Creator 手册，versions 含 3.8，5,785 个片段，trustScore 9.9）、`/cocos/cocos-docs`（6,060 个片段）。即 SkeletalAnimation、GLB 导入、Prefab、Tween、微信小游戏构建这几类文档，理论上都能按 3.8.6 版本查到。但“查得到”不等于“查得准”——**2026-12-07 已实际验证，版本锁定未兑现**：MCP 服务器 v4.9.6 在本机经 `npx` 走 stdio 直连全通（initialize / tools/list / tools/call，9 次真实调用），但点名 3.8.6 查 `SkeletalAnimation` 时，`/cocos/cocos-docs` 库回退到 **4.0** 文档并明示无 3.8.6 索引，`/cocos/cocos-engine` 库或无匹配、或只给 native C++ CMakeLists 片段；仅 `/websites/cocos_creator_manual_en` 手册库两次返回可用的 3.8 内容（通用 Animation 组件 + 入门教程，非 `SkeletalAnimation` 类 API 全貌）。
++- **③ 是否能用于现有工程：取决于 Muse 能否接入，未验证。** Context7 的 MCP 服务器是标准 MCP 协议（本地 stdio：`npx -y @upstash/context7-mcp`，需 Node ≥ 20.18.1；或托管端点 `https://mcp.context7.com/mcp`），支持 Claude Code、Cursor、VS Code、Codex 等 30+ 客户端。**Muse 当前开发环境未找到原生 MCP 客户端配置入口**（家目录 maxdepth 3 未见 MCP 配置文件），本次是自写 Node JSON-RPC 客户端驱动的，不等于原生接入——这是决定性问题：能接上，它就是现成的 3.8.6 文档源；接不上，它对本项目等于不存在。即可用的形态是“命令行/脚本调用”，不是“agent 内置工具”。
+ - **④ 能节省哪些具体工作：** 若能接上，可省：① 写 Cocos API 前先查官方文档的人工往返；② 因 API 记错导致的返工与 ChatGPT 复审回合（本项目已有真实返工案例）；③ GLB 导入、SkeletalAnimation 状态机等不常用 API 的查阅时间。省的是 Muse 的开发时间，符合“优先选择能让 Muse 直接节省开发时间的工具”。
+ - **⑤ 安装、配置和学习成本：** 极低。MCP 服务器代码开源，本地一行命令启动；API key 可选（有 key 限速更高、可查私有仓库）。学习成本几乎为零（两个工具、只读）。
+ - **⑥ 免费额度及可能产生的费用：** 免费版 $0/月：公开仓库、每月 1,000 次 API 调用（含搜索与上下文调用，用完即被阻止，每日补 20 次直至月度重置）；Pro $10/席/月：每席每月 2,000 次调用，超出按 $5/1,000 次计费，私有仓库解析 $5/1M tokens；企业版定制。来源：Context7 定价页 context7.com/plans（2026-12-07 查）。按本项目用量（每天查几次 API 文档），免费 1,000 次/月足够，大概率零费用。
+ - **⑦ 商业授权和许可证：** MCP 服务器代码 MIT 开源；后端 API、解析与爬取引擎私有（不在开源范围内）。来源：GitHub README（upstash/context7，2026-12-07 查，v4.4.4，2026-10-19 发布）。查文档本身不产生代码授权问题。
+ - **⑧ 安全性及维护风险：** 隐私：官方 FAQ 写明“只有文档查询语句与库名发往服务器，不发代码、对话历史或敏感数据”。风险点：① 后端私有，服务可用性依赖 Upstash；② 免费版每月 1,000 次调用有上限，重度使用会触发 блокировка；③ 文档片段可能滞后（索引更新日期以 API 返回的 lastUpdateDate 为准，本次查到的 Cocos Engine 为 2026-11-19，Cocos 手册为 2026-11-27，尚新鲜）；④ 只读工具，不改代码，误操作风险低。
+-- **⑨ 实际推荐等级：D。** 判定理由：Cocos 3.8.6 覆盖已用真 API 调通验证，这是 12 项里验证程度最高的一项；但 Muse 接入方式未验证，一票否决前不能升 B。试验方案（本轮不做，10 分钟可完成）：在 Muse 环境里尝试启动 Context7 MCP 并查一次 `SkeletalAnimation` 的 3.8.6 文档，看返回是否准确可用。能通则升为 B（值得以后采用），长期作为写 Cocos 代码前的查文档步骤；不能通则降为 C。
++- **⑨ 实际推荐等级：D。** 判定理由：机械层面全通（MCP 服务器可跑、REST 可调、索引覆盖 3.8.6），但**核心承诺没兑现**：点名要 3.8.6 的 `SkeletalAnimation` TS API，拿到的却是 4.0 通用文档、native C++ 片段或无匹配；唯一可用的路是走手册库（manual_en）+ 人工复核。本项目此前已真实踩过“凭记忆编 API”的坑，查文档工具本身再给错版本是不可接受的。**可用形态（降级使用，不算正式采用）：** 把它当手工查文档的辅助——固定走 `/websites/cocos_creator_manual_en` 库查 3.8 手册，每次结果再以官方文档为准复核；不作为写 Cocos 代码前的权威查文档步骤。**升 B 的条件：** 任一满足即可重评——① 出现 Muse 原生 MCP 接入方式并实测打通；② 对 `/cocos/cocos-engine` 或 `/cocos/cocos-docs` 的 3.8.6 版本锁定实测兑现（返回 3.8.6 分支的 TS API 文档而非 4.0/ native 内容）。
+ 
+ ### 5. Serena（oraios/serena）—— 推荐等级：C（不值得引入）
+ 
+@@ -226,10 +228,10 @@
+ 
+ | # | 工具 | 等级 | 一句话判定 |
+ |---|------|------|-----------|
+-| 1 | OhMyGame | **D** | Cocos 插件在官方 README 里未出现，功能深度未知；beta 状态；与现有工作流重叠，须先试验 |
++| 1 | OhMyGame | **D** | Cocos 插件真实存在已证实（官方预装清单 + SHA 校验），但无 Linux 版、本机跑不了，功能深度未证实；须用户 Windows 端实测 `play-in-cocos` 后再定 |
+ | 2 | OpenGame | **C** | 无 Cocos 支持（README 原文核实）；用它等于迁移引擎，与“不推倒重建”冲突 |
+-| 3 | Omni Game Studio for Codex | **D** | 纸面契合最高（Cocos skill + 微信小游戏 skill），但项目太新太小、无 LICENSE、Muse 适配未经验证，须先试验 |
+-| 4 | Context7 | **D** | Cocos 3.8.6 覆盖已用真 API 调通验证；但 Muse 能否接入未验证，10 分钟试验定升降 |
++| 3 | Omni Game Studio for Codex | **C** | 放弃：无许可证（三重核实）+ skill 全文无 3.8.6 API 内容；人工核查给不出已有验收体系之外的东西 |
++| 4 | Context7 | **D** | MCP 直连全通，但点名 3.8.6 的查询回退到 4.0 文档或只给 native 片段；仅手册库可用且须人工复核 |
+ | 5 | Serena | **C** | 工具好，但 19 个文件的小代码库用不上语义检索；Muse 接入未验证 |
+ | 6 | Playwright | **B** | 免费成熟，补渲染/UI 测试层，与 843 项 Node 测试互补；社区已有 Cocos 实证与已知坑文档 |
+ | 7 | WebdriverIO | **C** | 与 Playwright 功能重复；原生移动端优势对微信小游戏不适用 |
+@@ -239,12 +241,12 @@
+ | 11 | Blender GLB 动画导出规范 | **A** | 零成本，堵住两个已验证的真实坑，立即能用 |
+ | 12 | Cocos Creator 自带性能工具 | **A** | 已在手、零成本，直接对应未闭合的 GLB 验收与阶段 5 验收 |
+ 
+-**分类统计：A 2 项（11、12）；B 2 项（6、8）；C 5 项（2、5、7、9、10）；D 3 项（1、3、4）。**
++**分类统计：A 2 项（11、12）；B 2 项（6、8）；C 6 项（2、3、5、7、9、10）；D 2 项（1、4）。**
+ 
+ - **A 可以立即采用：** Blender GLB 动画导出规范、Cocos Creator 自带性能工具
+ - **B 值得以后采用：** Playwright、Meshy
+-- **C 不值得引入：** OpenGame、Serena、WebdriverIO、Tripo、Rodin
+-- **D 需要实际试验才能确定：** OhMyGame、Omni Game Studio for Codex、Context7
++- **C 不值得引入：** OpenGame、Omni Game Studio for Codex、Serena、WebdriverIO、Tripo、Rodin
++- **D 需要实际试验才能确定：** OhMyGame、Context7
+ 
+ ## 四、最值得采用的前 3 名
+ 
+@@ -266,12 +268,12 @@
+ 
+ ## 六、未能核实项清单（须后续试验或实测才能闭合）
+ 
+-1. **OhMyGame Cocos 插件是否存在、功能深度如何**——官方 README 全文无 Cocos，第三方说法未经证实；须在 Windows 端装 beta 5 实测。
+-2. **Omni Game Studio 的许可证**——仓库根目录未见 LICENSE 文件，复用 skill 文本、脚本、模板前须向作者确认授权。
+-3. **Omni Game Studio 的 `cocos-engineering` 与 `wechat-minigame-operations` 两个 skill 的具体内容深度**——未逐条读过。
+-4. **Omni Game Studio 的 Muse 适配器能否在 Muse 环境里工作**——README 自认没有任何目标经过行为验证。
+-5. **Context7 能否接入 Muse 当前开发环境**——Muse 是否支持以 MCP 客户端方式调用，未验证；10 分钟试验可闭合。
+-6. **Context7 返回的 Cocos 文档片段与具体问题的匹配质量**——索引覆盖已验证，查得准不准未验证。
++1. **OhMyGame Cocos 插件的功能深度与 Windows 端表现**——插件存在已证实（官方预装清单含 cocos-creator 0.1.1，实物 SHA-256 与清单一致，目标 Creator 3.8 LTS）；功能深度（能否打开现有 v2 工程读代码、能否改 TS 代码）与 Windows 端 `play-in-cocos` 表现仍未验证，须用户 Windows 端装 beta.5.14 实测；插件 CDN 分发不一致的原因（wechat-minigame 清单 SHA 与 GitHub 产物不符）未查明。
++2. **Omni Game Studio 的许可证**——已闭合（三重核实均为“无”：GitHub API `license: None`、全树 768 条路径无 LICENSE 文件、README 全文无许可证声明）；复用前须向作者确认授权。放弃结论下不再推进；若将来重评，确认许可证是第一步。
++3. **Omni Game Studio 的 `cocos-engineering` 与 `wechat-minigame-operations` 两个 skill 的具体内容深度**——已闭合（全文读过，52/44 行）：grep “3.8 / SkeletalAnimation / GLB / crossFade” 0 处，无 3.8.6 API 细节、无具体检查数字，验收指标为占位符；人工核查证实给不出已有验收体系之外的东西。
++4. **Omni Game Studio 的 Muse 适配器能否在 Muse 环境里工作**——适配器只是文件复制清单（`adapters/muse/adapter.json` 18 行），README 自认没有任何目标经过行为验证；放弃结论下不测。
++5. **Context7 能否接入 Muse 当前开发环境**——Muse 原生 MCP 客户端接入仍未验证（本环境无配置入口；B 线是自写 Node JSON-RPC 客户端驱动 MCP 服务器，不等于原生接入）；REST 搜索 API 已证实直连可用。
++6. **Context7 返回的 Cocos 文档片段与具体问题的匹配质量**——已实际验证（2026-12-07，9 次真实调用）：点名 3.8.6 查 `SkeletalAnimation` 时版本锁定未兑现（`cocos-docs` 回退到 4.0 文档并明示，`cocos-engine` 或无匹配或只给 native C++ 片段）；仅 `/websites/cocos_creator_manual_en` 手册库两次返回可用的 3.8 内容，须人工复核；其他主题（GLB 导入、Prefab、Tween、微信构建）的匹配质量未测。
+ 7. **Serena 能否接入 Muse 当前开发环境**——未验证（但本项目暂不引入，优先级低）。
+ 8. **Playwright 能否稳定模拟本项目的蓄力拖动操作**——Cocos 的 mousedown/mouseup 真实事件坑已知，但蓄力拖动序列未实际跑过；须最小试验闭合。
+ 9. **Meshy/Tripo/Rodin 的实际生成质量（拓扑、材质、面数、动画）**——均以官方页面为准，未实际生成过本项目道具；须各做 1 个道具实测才能定。
+@@ -284,10 +286,11 @@
+ 
+ ## 七、主要来源（查询日期均为 2026-12-07）
+ 
+-- OhMyGame：GitHub 仓库 WhiteTowerAI/ohmygame（README 全文实读 + 站内检索 "Cocos" 0 处；Apache-2.0；5,600 stars；beta 5，v0.0.0-beta.5.0，2026-10-29）
++- OhMyGame：GitHub 仓库 WhiteTowerAI/ohmygame（README 全文实读 + 站内检索 "Cocos" 0 处；Apache-2.0；5,600 stars；beta.5.14，v0.0.0-beta.5.14，2026-12-04）；官方预装清单 `config/preinstalled-plugins.json`（17 个插件，含 cocos-creator 0.1.1），插件实物 zip SHA-256 与清单一致（见《三个开发工具实际验证报告》）
+ - OpenGame：GitHub 仓库 nexu-io/opengame（README 全文实读 + 站内检索 "Cocos" 仅 L802 致谢表 1 处；Apache-2.0；5,783 stars；创建于 2026-11-25）
+-- Omni Game Studio for Codex：GitHub 仓库 NextAgentX/omni-game-studio-codex（README 全文实读；7 stars；创建于 2026-11-08；根目录未见 LICENSE 文件）
+-- Context7：GitHub 仓库 upstash/context7（MCP 服务器 MIT；v4.4.4，2026-10-19）；Context7 搜索 API 实调（`context7.com/api/v2/libs/search?query=cocos creator`，返回含 3.8.6 的 `/cocos/cocos-engine` 等 5 条结果）；定价页 context7.com/plans（免费 1,000 次调用/月；Pro $10/席/月）
++- Omni Game Studio for Codex：GitHub 仓库 NextAgentX/omni-game-studio（原 omni-game-studio-codex，2026-12-07 已改名；7 stars；创建于 2026-11-08；GitHub API `license: None`，全树 768 条路径无 LICENSE 文件；两个 skill 原文全文已读，grep “3.8 / SkeletalAnimation / GLB / crossFade” 0 处）
++- Context7：GitHub 仓库 upstash/context7（MCP 服务器 MIT；v4.4.4，2026-10-19）；Context7 搜索 API 实调（`context7.com/api/v2/libs/search?query=cocos creator`，返回含 3.8.6 的 `/cocos/cocos-engine` 等 5 条结果）；MCP 服务器 v4.9.6 stdio 实测（2026-12-07，9 次真实调用：版本锁定未兑现，见《三个开发工具实际验证报告》）；定价页 context7.com/plans（免费 1,000 次调用/月；Pro $10/席/月）
++- 三个开发工具实际验证（2026-12-07）：《三个开发工具实际验证报告-2026-12-07.md》（OhMyGame 插件实物 SHA 校验、Context7 MCP 9 次真实调用、Omni skill 原文全文核查与人工核查）
+ - Serena：GitHub 仓库 oraios/serena（README 全文实读；约 32,001 stars；v2.1.0，2026-10-19；README 徽章 GPL-3.0-or-later，LICENSES/ 目录，SolidLSP MIT）
+ - Playwright：GitHub 仓库 microsoft/playwright（Apache 2.0）；cocos-mcp README（真实 MouseEvent 坑）；社区 “Cocos Preview Automated Testing” skill（localhost:7456 预览截图式 UI 遍历）
+ - WebdriverIO：webdriver.io 官网（MIT；v9 默认 WebDriver BiDi）；Playwright vs WebdriverIO 速度对比（同 300 用例约 7 分钟 vs 约 18 分钟，一家来源数据）
+@@ -299,4 +302,4 @@
+ 
+ ---
+ 
+-*报告版本 v2，2026-12-07（按 ChatGPT 第一次审核意见修订）。价格、免费额度、许可证均以官方来源为准并注明查询日期；未经实际验证的功能已在文中标注“未验证”，不得写成已经支持。*
++*报告版本 v3，2026-12-07（按 B 线实际验证结论修订；v2 按 ChatGPT 第一次审核意见修订）。价格、免费额度、许可证均以官方来源为准并注明查询日期；未经实际验证的功能已在文中标注“未验证”，不得写成已经支持。*
