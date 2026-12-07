@@ -1,0 +1,1264 @@
+蓬松羊 V2.0 独立测试工程自动化验证原始日志 v2.1
+==================================================
+运行时间：2026-12-07 05:45:01 UTC 至 2026-12-07 05:46:50 UTC（北京时间 13:45–13:46）
+运行目录：/tmp/q5test（独立测试工程副本；绝不在真实测试工程里跑，npm test/build 会写 dist）
+被测代码版本（全部实测）：
+- assets/scripts/components/SheepView.ts（v3 提案版，454 行）：SHA-256 71c3a7843d7f85af83a15920e63e2608fe3f90d6ac153e7f86b0a7e87e4ca863
+- tools/verify/sweep-v2-q1q4q5.mjs（Q1/Q4/Q5 新专项测试，46 项）：SHA-256 216254dbcff4c1789d436af89afb45ea7344ecbbf78311c692b4e1961165ac58
+- tools/verify/cc-mock.cjs（v3 版）：SHA-256 99aa2a591ba1f29884e8ae321053adc4d12093bcf15d0e17490201907beb2f2a
+- tools/typecheck/cc.d.ts（测试工程 v3 版）：SHA-256 cfec1c5fc9da73f72fbe419da95d6e720f732e6755c94b663180dfd4eba003a1
+运行命令：
+- cd /tmp/q5test && npm test
+- cd /tmp/q5test && for f in tools/verify/sweep-v2-*.mjs; do node "$f"; done
+合计：1016 通过、0 失败（npm test 180 项 + sweep-v2 836 项）
+覆盖范围：
+- npm test（180 项）：sweep 99 + sweep-level1 46 + bootstrap-check 35
+- sweep-v2-acceptance 79、sweep-v2-data 80、sweep-v2-failfloat 109、sweep-v2-flow-logic 45、sweep-v2-flow 202、sweep-v2-fxroot 35、sweep-v2-ground 42、sweep-v2-hud 11、sweep-v2-levelview 31、sweep-v2-q1q4q5 46、sweep-v2-sheep 48、sweep-v2-stepper 108（合计 836 项）
+- 说明：以上为 Node 测试模拟层（第 1 层）与 TypeScript 类型检查层（第 2 层）的结果，不是 Windows Creator 预览（第 3 层）或真机验证（第 5 层）的结果，不得互相代替。
+- 说明：以下为完整原始输出，未截断、未摘要、未改写。如有失败项会如实保留（本轮 0 失败；全部退出码均为 0）。
+--------------------------------------------------
+
+=== npm test ===
+
+> yang-liao-ge-jiang-v2@3.8.6 test
+> node tools/verify/sweep.mjs && node tools/verify/sweep-level1.mjs && node tools/verify/bootstrap-check.mjs
+
+== 校验关卡数据 ==
+  PASS validateLevels() 通过
+  PASS 10 关都在（咩咩草原 1–10）
+  PASS L1 无机关（空旷草地）
+  PASS L2 有 2 个木箱
+  PASS L3 有弹簧+石柱+剪毛站
+  PASS L4 有泥地
+  PASS L5 有冰面+上坡
+  PASS L6 有 3 个木箱
+  PASS L7 有斜坡地形
+  PASS L8 有弹簧+石柱+盐块
+  PASS L9 有剪毛站+长泥地
+  PASS L10 有木箱+弹簧+石柱+压力板+盐块
+== 蓄力三档 ==
+  PASS 轻拉 <0.34
+  PASS 中拉 0.34–0.67
+  PASS 重拉 >0.67
+  PASS 0.85 进入高风险区
+  PASS 拉 0 → 蓄力 0
+  PASS 拉满 → 蓄力 1
+  PASS 拉 200 反馈：后仰>0、绳紧>0
+== 特效层 ==
+  PASS 弹簧事件 → 压缩+回弹两个特效
+  PASS 撞碎木箱 → 碎片+星星+尘土
+  PASS 撞石柱 → 星星+尘土
+  PASS 高速轨迹 → 速度线（80 单位/0.1 秒 = 800/秒）
+  PASS 低速轨迹 → 没有速度线
+  PASS 高风险区蓄力 → 打滑特效
+  PASS 轻拉蓄力 → 没有特效
+== 冲刺扫测（方向向右，蓄力每 0.1 一档） ==
+  PASS L1 fluffy 能赢
+       L1 fluffy: 蓄力 0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L1 horned 能赢
+       L1 horned: 蓄力 0.3/0.4/0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L1 cool 能赢
+       L1 cool: 蓄力 0.4/0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L1 拉太轻（0.05）必输
+  PASS L2 fluffy 能赢
+       L2 fluffy: 蓄力 0.7/0.8/0.9/1 过关
+  PASS L2 horned 能赢
+       L2 horned: 蓄力 0.4/0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L2 cool 能赢
+       L2 cool: 蓄力 0.6/0.7/0.8/0.9/1 过关
+  PASS L2 拉太轻（0.05）必输
+  PASS L3 fluffy 能赢
+       L3 fluffy: 蓄力 0.3/0.4 过关
+  PASS L3 horned 能赢
+       L3 horned: 蓄力 0.1/0.2 过关
+  PASS L3 cool 能赢
+       L3 cool: 蓄力 0.2/0.3 过关
+  PASS L3 拉太轻（0.03）必输
+  PASS L4 fluffy 能赢
+       L4 fluffy: 蓄力 1 过关
+  PASS L4 horned 能赢
+       L4 horned: 蓄力 0.6/0.7/0.8/0.9/1 过关
+  PASS L4 cool 能赢
+       L4 cool: 蓄力 0.8/0.9/1 过关
+  PASS L4 拉太轻（0.05）必输
+  PASS L5 fluffy 能赢
+       L5 fluffy: 蓄力 0.6/0.7/0.8/0.9/1 过关
+  PASS L5 horned 能赢
+       L5 horned: 蓄力 0.4/0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L5 cool 能赢
+       L5 cool: 蓄力 0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L5 拉太轻（0.05）必输
+  PASS L6 fluffy 能赢
+       L6 fluffy: 蓄力 1 过关
+  PASS L6 horned 能赢
+       L6 horned: 蓄力 0.6/0.7/0.8/0.9/1 过关
+  PASS L6 cool 能赢
+       L6 cool: 蓄力 0.8/0.9/1 过关
+  PASS L6 拉太轻（0.05）必输
+  PASS L7 fluffy 能赢
+       L7 fluffy: 蓄力 0.8/0.9/1 过关
+  PASS L7 horned 能赢
+       L7 horned: 蓄力 0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L7 cool 能赢
+       L7 cool: 蓄力 0.7/0.8/0.9/1 过关
+  PASS L7 拉太轻（0.05）必输
+  PASS L8 fluffy 能赢
+       L8 fluffy: 蓄力 0.3/0.4/0.5/0.6 过关
+  PASS L8 horned 能赢
+       L8 horned: 蓄力 0.1/0.2/0.3 过关
+  PASS L8 cool 能赢
+       L8 cool: 蓄力 0.2/0.3/0.4/0.5 过关
+  PASS L8 拉太轻（0.05）必输
+  PASS L9 fluffy 能赢
+       L9 fluffy: 蓄力 0.7/0.8/0.9/1 过关
+  PASS L9 horned 能赢
+       L9 horned: 蓄力 0.4/0.5/0.6/0.7/0.8/0.9/1 过关
+  PASS L9 cool 能赢
+       L9 cool: 蓄力 0.6/0.7/0.8/0.9/1 过关
+  PASS L9 拉太轻（0.05）必输
+  PASS L10 fluffy 能赢
+       L10 fluffy: 蓄力 0.7/0.8/0.9 过关
+  PASS L10 horned 能赢
+       L10 horned: 蓄力 0.3/0.4/0.5 过关
+  PASS L10 cool 能赢
+       L10 cool: 蓄力 0.5/0.6/0.7 过关
+  PASS L10 拉太轻（0.05）必输
+== 机关真的起作用（对照关卡：去掉关键机关后，获胜窗口应该变小或消失） ==
+  PASS L8 盐块拓宽了获胜窗口
+  PASS L9 剪毛站降低了过关所需蓄力
+  PASS L10 获胜必须踩过压力板
+  PASS 第 1 关 · 第一次犟起来 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 1 关 · 第一次犟起来 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 1 关 · 第一次犟起来 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 2 关 · 木箱挡路 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 2 关 · 木箱挡路 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 2 关 · 木箱挡路 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 3 关 · 借力弹射 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 3 关 · 借力弹射 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 3 关 · 借力弹射 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 4 关 · 泥地刹车 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 4 关 · 泥地刹车 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 4 关 · 泥地刹车 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 5 关 · 冰面滑行 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 5 关 · 冰面滑行 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 5 关 · 冰面滑行 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 6 关 · 木箱巷 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 6 关 · 木箱巷 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 6 关 · 木箱巷 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 7 关 · 斜坡上冲 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 7 关 · 斜坡上冲 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 7 关 · 斜坡上冲 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 8 关 · 盐块引路 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 8 关 · 盐块引路 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 8 关 · 盐块引路 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 9 关 · 剪毛钻泥 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 9 关 · 剪毛钻泥 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 9 关 · 剪毛钻泥 cool：混合帧率获胜窗口与模拟一致
+  PASS 第 10 关 · 草原综合考 fluffy：混合帧率获胜窗口与模拟一致
+  PASS 第 10 关 · 草原综合考 horned：混合帧率获胜窗口与模拟一致
+  PASS 第 10 关 · 草原综合考 cool：混合帧率获胜窗口与模拟一致
+
+结果：99 通过，0 失败
+== 第一关结构（任务书 V1.0：只保留草原浮岛/蓬松羊/木箱/弹簧/终点旗） ==
+  PASS 关名是《第一次犟起来》
+  PASS 只用蓬松羊
+  PASS 只有草地一种地形
+  PASS 只有 2 个机关：1 木箱 + 1 弹簧
+  PASS 没有石柱/盐块/剪毛站/压力板（第一关不该有）
+== 蓬松羊冲刺扫测（蓄力每 0.1 一档） ==
+  获胜蓄力档位：0.3 / 0.4 / 0.5 / 0.6 / 0.7 / 0.8 / 0.9 / 1
+  PASS 蓬松羊有获胜蓄力
+  PASS 获胜窗口至少 3 档连续（不是单点运气）
+  PASS 中拉（0.4–0.6）能赢（教学关不能只靠拉满）
+  PASS 拉太轻（0.05）必输
+== 木箱和弹簧真的起了作用 ==
+  PASS 获胜的冲刺里撞碎过木箱
+  PASS 获胜的冲刺里触发过弹簧
+  去掉弹簧后获胜档位：（全档都输）
+  PASS 去掉弹簧后获胜窗口变小或消失（弹簧是必需的）
+== 触摸方向换算（screen-mapping.ts，相机反投影，2.5D 方案 §2.5） ==
+  PASS 屏幕中心 → 逻辑 (480, 57.6)
+  PASS 水平向右拖 → 逻辑 (1, 0)
+  PASS 水平向左拖 → 逻辑 (-1, 0)
+  PASS 正中竖直向上拖 → 逻辑 (0, 1)
+  PASS 45° 斜拖 → 逻辑方向约 -130.3°（不是 -135°）
+  PASS 同一拖动的冲刺方向约 49.7°（不是 45°）
+  PASS 100 像素 45° 拖动的逻辑长度约 168.3（不是 100）
+  PASS 相机 X=197 与 X=763 时同一拖动方向相同
+  PASS 零长度拖动返回 null
+  PASS 零长度拖动无冲刺输入
+  PASS 羊附近 X 比例约 0.97 逻辑单位/像素
+  PASS 羊附近 Y 比例约 1.31 逻辑单位/像素
+  PASS 偏离正中的竖直拖（x=380）约 77.3°（带 12.7° 的 X 分量）
+  PASS 右侧对称位置竖直拖约 102.7°（X 分量反向，对称）
+  PASS 左边缘起拖的水平拖动 → 逻辑 (1, 0)
+  PASS 固定 1/60 喂帧与模拟完全一致（胜负+时间）
+  PASS 混合帧率 30/60/120/90Hz 获胜窗口与模拟一致
+  PASS 120Hz 喂帧获胜窗口与模拟一致
+  PASS 30Hz 喂帧获胜窗口与模拟一致
+  PASS dt=0 不跑步
+  PASS dt 为负不跑步
+  PASS 单帧 0.2 秒只补 5 步且清掉余量（防雪崩）
+  PASS 单帧 1.0 秒（切后台回来）也只补 5 步
+  PASS 大卡顿丢余量后继续跑仍能赢（0.5 蓄力）
+  PASS 快甩（无 MOVE）按 END 坐标算出蓄力，不为 0
+  PASS MOVE 落点与 END 落点不同时，END 蓄力更大（用 END 不用 MOVE）
+  PASS MOVE 蓄力会输、END 蓄力能赢（同一组起落点）
+  PASS 慢拖与快拖同一组起落点蓄力相同（只看位置不看速度）
+  PASS 拉得太轻（20 像素）蓄力长度小于发射门槛 24
+  PASS 默认尺寸与显式 1280×720 换算一致（兼容旧测试）
+  PASS 窄屏手机屏幕中心仍对准相机目标 (480, 57.6)
+  PASS 窄屏手机左边缘逻辑 x 比 1280 宽屏更靠右（可见区域更窄）
+  PASS 窄屏手机 45° 斜拖逻辑角与 1280 宽屏相同（宽度在方向里约掉了）
+  PASS 同高屏幕横向 100 像素拖动逻辑长度与宽度无关（只看高）
+
+第一关扫测：46 通过，0 失败
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+== A 轮：启动接线（总览模式） ==
+  PASS SheepView 挂到 Sheep 上
+  PASS LevelView 挂到 LevelRoot 上
+  PASS HudView 挂到 HUD 上
+  PASS EffectsView 挂到 Game 上
+  PASS CameraRig 挂到 MainCamera 上
+  PASS CameraRig.target 是 Sheep
+  PASS Sheep 有 3D 身体（Sheep3DBody）
+  PASS 总览模式默认开启
+  PASS 总览相机在 (480,1390,1400)
+  PASS 背景为浅天蓝
+== A 轮：第一关几何体（FIRST_LEVEL_V2） ==
+  PASS 浮岛建出来了
+  PASS V2 下无多余土坡（旗丘即地形段）
+  PASS 木箱建出来了
+  PASS 弹簧建出来了（3 根×底座+弹簧圈=6）
+  PASS 旗杆+旗面建出来了
+  PASS 羊在出生点 (120,60)
+== A 轮：HUD 文案 ==
+  PASS 关卡名显示
+  PASS 教学提示显示
+  PASS 开局羊毛状态已同步
+  PASS 蓄力条初始为 0
+  PASS 拖动后蓄力条 > 0
+  PASS 松手后蓄力文字已清掉
+  PASS 松手后结果显示“冲啊！”
+  PASS 冲刺结束后有结果文案
+  PASS 重试按钮已接回调
+  PASS 重试后旧浮岛被清掉
+  PASS 重试后浮岛重建
+  PASS 重试后木箱重建
+  PASS 重试后羊回出生点 (120,60)
+  PASS 重试后蓄力条清零
+  PASS 重试后结果文案清掉
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+== B 轮：跟随模式相机 ==
+  PASS B 轮：跟随相机 Y=560 且 Z=560
+  PASS B 轮：跟随相机 X 在边界内
+  PASS B 轮：相机边界等于 cameraBounds 现算值
+  PASS B 轮：发射后相机 X 随羊移动
+
+bootstrap-check: 35 通过，0 失败
+
+=== sweep-v2 files (from project root) ===
+--- tools/verify/sweep-v2-acceptance.mjs ---
+① E3 动画名精确匹配（matchClipNames / e3Verdict）
+  PASS E3-a 6 个精确名全中：缺失/重复/多余均为空
+  PASS E3-a 实际名称与预期完全一致
+  PASS E3-a 判定为通过
+  PASS E3-b 相似名不算匹配：idle/charge/respawn_sheepish/intro 在缺失清单里
+  PASS E3-b 相似名进多余清单：idle_loop/Idle/charge2/intro_v2
+  PASS E3-b 实际名称里没有 idle/charge/intro
+  PASS E3-b 缺失 → 判定为失败
+  PASS E3-c 同名出现在两个子资源里 → 重复清单含 idle
+  PASS E3-c 重复 → 判定为失败
+  PASS E3-d 无斜杠的裸名 idle 也能精确匹配
+  PASS E3-d 仅多余 idle_loop → 判定为警告（不是失败）
+  PASS E3-d 非 AnimationClip 类型子资源不计入实际名称
+② E6 三层组件区分（evaluateE6）
+  PASS E6-a1 sceneState 缺失 + 无 Sheep 节点：E6a 尚未验证（不得判通过）
+  PASS E6-a1 detail 说明 sceneState 未提供、按 unknown 处理
+  PASS E6-a2 场景已加载且要求 Sheep、但无 Sheep 节点：E6a 失败
+  PASS E6-a2 detail 说明节点不存在 ≠ 空容器
+  PASS E6-a3 场景未加载 + 无 Sheep 节点：E6a 尚未验证
+  PASS E6-a4 场景无法确定 + 无 Sheep 节点：E6a 尚未验证
+  PASS E6-a5 sceneState 非法值按 unknown 处理：E6a 尚未验证（不得判通过）
+  PASS E6-b 无 Sheep 节点时 E6b 尚未验证并说明 GameBootstrap 运行时添加
+  PASS E6-c 无运行时实例：E6c 尚未验证并说明 resources.load/FluffySheepModel
+  PASS E6-a 五种无节点输入里没有判通过的，loaded 一项判失败
+  PASS E6-d 容器空节点无组件：E6a 通过（绝不判失败）
+  PASS E6-d 三项里没有失败
+  PASS E6-e 容器上意外出现 SkeletalAnimation：E6a 警告（不判通过、不判失败、不删除）
+  PASS E6-f SheepView 已在 dump 里：E6b 通过
+  PASS E6-g 运行时实例子树上有 SkeletalAnimation：E6c 通过
+  PASS E6-g 运行时实例存在但无组件：E6c 失败
+  PASS E6-g 实例检查只看实例子树：容器仍判通过
+  PASS E6-h 工具代码（去注释后）无 addComponent 调用
+  PASS E6-h 扩展文件无 .indexOf( 残留
+  PASS E6-h scene.js 已无 collectPositions 函数定义
+③ scene.js 逐骨骼采样（analyzeBoneSamples / findBoneNodes）
+  PASS SMP-a GLB skin.joints 与 EXPECTED_JOINTS 完全一致（顺序一致）
+  PASS SMP-a scene.js 导出的 EXPECTED_JOINTS 与 GLB 一致
+  PASS SMP-a glb-check EXPECTED.jointNames 与 GLB 一致
+  PASS SMP-b 只有 rotation 变化、position 不变：新做法检出 driven
+  PASS SMP-b 旋转变化量约 30°
+  PASS SMP-b 位移变化量约 0
+  PASS SMP-b 旧 position-only 做法漏检（变化骨骼 0 根）
+  PASS SMP-c 只有 scale 变化：新做法检出 driven，缩放变化量约 0.2
+  PASS SMP-c 只有 position 变化：新做法同样检出 driven
+  PASS SMP-d 全程不动的骨骼：driven=false，三项变化量均为 0
+  PASS SMP-d 采样值含 NaN：标 error、不判 driven
+  PASS SMP-d 采样点不足（<2）：标 error、不判 driven
+  PASS SMP-e 假树找骨骼：恰好 9 根，名字与 GLB 一致
+  PASS SMP-e 网格节点（CurlsBody/SmileCurve/CurlsHead）不被当成骨骼
+  PASS SMP-e 缺骨骼时 missing 清单正确（含 Head/Ear_L 等 7 根）
+  PASS SMP-e 重复骨骼名进 duplicates 清单
+  PASS SMP-f sampleResult 为 null：R1 尚未验证
+  PASS SMP-f 环境原因（severity=unverified）：R1 尚未验证
+  PASS SMP-f 模型结构原因（severity=fail）：R1 失败
+  PASS SMP-f 6 动画全部驱动且无异常：R1 通过
+  PASS SMP-f 某动画采样异常：R1 失败（不判通过）
+  PASS SMP-f 某动画 getState 不存在：R1 失败
+  PASS SMP-f 某动画骨骼未被驱动：R1 失败
+  PASS SMP-f R1 通过时 R2 也通过并给出 wrapMode 实测值
+⑥ 动画采样 5 点（scene.js v1.1.1，旧 3 点漏检对照）
+  PASS SMP-g 25% 偏转 30°、50% 恢复：新版 5 点采样检出 driven
+  PASS SMP-g 新版 5 点采样：最大旋转变化量约 30°
+  PASS SMP-g 旧版 3 点采样（0%/50%/100%）漏检：driven=false、最大旋转 0°
+  PASS SMP-g 新旧对照：同一函数、同一动画，只换采样点集合（5 点检出、3 点漏检）
+  PASS SMP-h scene.js 采样含 25%/75% 时刻（duration*0.25 / duration*0.75）
+  PASS SMP-h scene.js 注释写明 5 个采样时刻 0%/25%/50%/75%/100%
+  PASS SMP-h scene.js 注释写明抽样不能替代完整动画视觉验收
+  PASS SMP-h main.js 扩展报告模板同样写明抽样不能替代完整动画视觉验收
+  PASS SMP-i 9 根骨骼全部输出，无缺失
+  PASS SMP-i 每根骨骼保留 5 个采样点原始数据（t=0/0.25/0.5/0.75/1）
+  PASS SMP-i 全程不动的 9 根骨骼：drivenBoneCount=0、errors 为空
+④ 三层架构代码依据（GameBootstrap / SheepView 源码事实）
+  PASS ARC-a GameBootstrap.onLoad 运行时 addComponent(SheepView)
+  PASS ARC-b SheepView 经 resources.load 动态加载 GLB
+  PASS ARC-c 模型实例命名 FluffySheepModel 并挂在 Sheep 节点下
+  PASS ARC-d 实例上取 SkeletalAnimation 组件
+  PASS ARC-e 模型未加载时保持白球（不静默无羊）
+⑤ 版本号同步（v1.1.1）
+  PASS VER-a accept.mjs TOOL_VERSION 为 1.1.1
+  PASS VER-b main.js TOOL_VERSION 为 1.1.1
+  PASS VER-c package.json version 为 1.1.1
+  PASS VER-d README 标 v1.1.1 且写明两处修正（E6a 缺失节点、5 点采样）
+  PASS VER-e scene.js 标 v1.1.1 且无旧 collectPositions
+  PASS VER-f main.js evaluateE6 含 sceneState 三态区分（loaded/not-loaded/unknown）
+  PASS VER-g scene.js 采样时刻为 5 点且 README 写明抽样不能替代视觉验收
+
+sweep-v2-acceptance: 79 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-data.mjs ---
+== 数据与 v8 B 节逐项一致 ==
+  PASS 地图宽 3960
+  PASS 关卡 ID 1
+  PASS 关卡名是《第一次犟起来》
+  PASS 世界名是咩咩草原
+  PASS 出生点 (120,60)
+  PASS 终点旗 (3760,240) 半径 55
+  PASS killY -80
+  PASS parLaunches 9
+  PASS 教学文案是 v8 新文案
+  PASS 地形 7 段
+  PASS 基线地面 [0,1600] 顶 60
+  PASS 中岛 [1600,1740] 顶 100
+  PASS 高台 [1740,1980] 顶 220
+  PASS 高台下方地面 [1740,1980] 顶 60
+  PASS 远端地面 [2000,2400] 顶 60
+  PASS 区域四地面 [3120,3520] 顶 60
+  PASS 旗丘 [3600,3960] 顶 240
+  PASS 机关 8 个
+  PASS 木箱1 (450,60) hp=1
+  PASS 石柱 (620,60)
+  PASS 木箱2 (950,60) hp=1
+  PASS S1 (1480,40) 80°/700
+  PASS 高台木箱 (1930,220) hp=1
+  PASS S2 (2370,40) 80°/700
+  PASS 守门木箱 (3380,60) hp=1
+  PASS S3 (3480,40) 75°/780
+  PASS 浮岛 4 座
+  PASS 浮岛 A (2540,120) 宽 160 静止
+  PASS 浮岛 A period=3（静止浮岛周期也写死）
+  PASS 浮岛 B (2840,220) 宽 160 振幅 80 周期 3
+  PASS 浮岛 C (2840,120) 宽 160 静止
+  PASS 浮岛 C period=3（静止浮岛周期也写死）
+  PASS 浮岛 D (3050,160) 宽 140 静止
+  PASS 浮岛 D period=3（静止浮岛周期也写死）
+  PASS 检查点 3 个
+  PASS 检查点 A (1260,60) ground-1
+  PASS 检查点 B (2340,60) ground-2-far
+  PASS 检查点 C (3050,160) floater-D
+  PASS 金色星星 (1670,180) 半径 60
+  PASS 推荐羊 fluffy
+  PASS V2 与旧 FIRST_LEVEL 是两个不同对象
+== 地形连续与三处缺口（groundBelow，y=1000 取最高顶面） ==
+  PASS 基线 x=500 → 60
+  PASS 中岛 x=1670 → 100
+  PASS 高台 x=1800 → 220
+  PASS 远端地面 x=2200 → 60
+  PASS 区域四地面 x=3300 → 60
+  PASS 旗丘 x=3800 → 240
+  PASS 缺口1 [1980,2000]：x=1990 → null
+  PASS 缺口2 [2400,3120]：x=2420 → null（浮岛 A 之前）
+  PASS 缺口2 [2400,3120]：x=2700 → null（浮岛 A 与 C/B 之间）
+  PASS 缺口2 [2400,3120]：x=2950 → null（浮岛 B/C 与 D 之间）
+  PASS 缺口3 [3520,3600]：x=3560 → null
+== groundBelow 在真实数据上：浮岛瞬时位置（t=0） ==
+  PASS 浮岛 A t=0：x=2540、y=250 → 120
+  PASS 浮岛 B t=0：x=2840、y=250 → 220（B 220 高于 C 120，取最高）
+  PASS 浮岛 C：x=2840、y=150 → 120（B 顶 220 高于 y，不算"下方"）
+  PASS 浮岛 D t=0：x=3050、y=250 → 160
+  PASS 浮岛 A 上方 y=100 时不算"下方"：x=2540、y=100 → null
+== 浮岛 B 的正弦运动（floaterX） ==
+  PASS 浮岛 B t=0 在中心 2840
+  PASS 浮岛 B t=0.75 移到右端 2920
+  PASS 浮岛 B t=2.25 移到左端 2760
+== landingTop 在真实数据上 ==
+  PASS 落中岛：(1670,150)→(1670,80) 落顶 100
+  PASS 快落穿过高台顶与地面：(1800,250)→(1800,50) 落最高顶 220，不穿透到 60
+  PASS 落旗丘：(3800,280)→(3800,200) 落顶 240
+  PASS 掉进缺口1：(1990,100)→(1990,50) → null
+  PASS 掉进缺口3：(3560,100)→(3560,50) → null
+  PASS 大缺口 x=2700 不误判为落地：(2700,200)→(2700,50) → null
+  PASS 大缺口斜落也不误判：(2680,200)→(2720,50) → null
+  PASS 落浮岛 A：(2540,150)→(2540,110) 落顶 120
+  PASS 落浮岛 D：(3050,200)→(3050,150) 落顶 160
+  PASS 落浮岛 B：(2840,250)→(2840,210) 落顶 220
+  PASS 浮岛 B 跨帧落地按交点时刻算位置：(2921,250)→(2921,210)，t=0→1/60，交点时刻 t=0.0125 时 B 中心≈2842.09、右缘≈2922.09，x=2921 在内落顶 220；若错用帧首 t=0 的位置，右缘=2920 会漏判
+  PASS 中岛左缘 1600：(1590,110)→(1610,90) 交点 x=1600 落顶 100
+  PASS 高台左缘 1740：(1730,230)→(1750,210) 交点 x=1740 落顶 220
+  PASS 无竖直位移：(500,100)→(520,100) → null
+  PASS 上升不落地：(500,50)→(500,100) → null
+== 检查点重生安全（v8 K.2：重生坐标处 groundBelow 非 null） ==
+  PASS 检查点 A (1260,60) 下方是地面 60
+  PASS 检查点 B (2340,60) 下方是地面 60
+  PASS 检查点 C (3050,160) 下方是浮岛 D 顶 160
+== 金色星星（v8 K.3） ==
+  PASS 星星下方是中岛顶 100：groundBelow(1670,180) === 100
+  PASS Op3-low 落中岛时羊中心 (1670,134) 距星星 46 < 60，必收集
+
+第一关 V2 数据扫测：80 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-failfloat.mjs ---
+== ① fell → 检查点（激活 B 后掉沟，重生 B） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ① L1：触摸发射成功（phase=sprint）
+  PASS ① L1：触摸反推精度
+  PASS ① L1 以 too-weak 停稳
+  PASS ① L1 飘字为 fail-weak（停稳位置）
+  PASS ① L2：触摸发射成功（phase=sprint）
+  PASS ① L2：触摸反推精度
+  PASS ① L2 独立 stepper 预言激活检查点 B
+  PASS ① L2 以 fell 结束
+  PASS ① 坠落后重生回 B (2340,60)
+  PASS ① lastCheckpointIndex 为 1
+  PASS ① L2 只多 1 次 failFloat（fell/检查点/(2340,60)）
+  PASS ① 重生后 phase=plan，可立即再拉
+  PASS ① 失败不显示「再试」按钮
+== ② fell → 出生点（未激活检查点时向左掉沟） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ②：触摸发射成功（phase=sprint）
+  PASS ②：触摸反推精度
+  PASS ② 独立 stepper 预言以 fell 结束且未激活检查点
+  PASS ② 重生回出生点 (120,60)
+  PASS ② lastCheckpointIndex 仍为 -1
+  PASS ② 只多 1 次 failFloat（fell/出生点/(120,60)）
+  PASS ② 失败不显示「再试」按钮
+== ③ timeout → 检查点（触发 S1 后超时，重生 A） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ③：触摸发射成功（phase=sprint）
+  PASS ③：触摸反推精度
+  PASS ③ 独立 stepper 预言激活检查点 A 且以 timeout 结束
+  PASS ③ 超时后重生回检查点 A (1260,60)
+  PASS ③ lastCheckpointIndex 为 0
+  PASS ③ 只多 1 次 failFloat（timeout/检查点/(1260,60)）
+  PASS ③ 超时后发射次数不重置（仍为 1 次）
+  PASS ③ 失败不显示「再试」按钮
+== ④ timeout → 出生点（原地弹跳满 6 秒，无检查点） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ④：触摸发射成功（phase=sprint）
+  PASS ④：触摸反推精度
+  PASS ④ 独立 stepper 预言以 timeout 结束且未激活检查点
+  PASS ④ 超时后重生回出生点 (120,60)
+  PASS ④ lastCheckpointIndex 仍为 -1
+  PASS ④ 只多 1 次 failFloat（timeout/出生点/(120,60)）
+  PASS ④ 失败不显示「再试」按钮
+== ⑤ too-weak（弱发射平地滑行停稳，原地再拉） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑤：触摸发射成功（phase=sprint）
+  PASS ⑤：触摸反推精度
+  PASS ⑤ 独立 stepper 预言以 too-weak 停稳
+  PASS ⑤ 羊留在停稳位置（与独立 stepper 一致）
+  PASS ⑤ 只多 1 次 failFloat（too-weak，锚在停稳位置）
+  PASS ⑤ 停稳后 phase=plan，可立即再拉
+  PASS ⑤ 结果文案仍为空（clearResult 未被破坏）
+  PASS ⑤ 失败不显示「再试」按钮
+== ⑥ 胜利与 plate-missed 不受影响（沿用第 ⑦ 组三段链，再从 C 赢） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑥ L1：触摸发射成功（phase=sprint）
+  PASS ⑥ L1：触摸反推精度
+  PASS ⑥ L1 掉沟后重生回 A (1260,60)
+  PASS ⑥ L2：触摸发射成功（phase=sprint）
+  PASS ⑥ L2：触摸反推精度
+  PASS ⑥ L2 掉沟后重生回 B (2340,60)
+  PASS ⑥ L3：触摸发射成功（phase=sprint）
+  PASS ⑥ L3：触摸反推精度
+  PASS ⑥ L3 掉沟后重生回 C (3050,160)
+  PASS ⑥ L4 赢：触摸发射成功（phase=sprint）
+  PASS ⑥ L4 赢：触摸反推精度
+  PASS ⑥ L4 独立 stepper 预言赢
+  PASS ⑥ L4 赢得 3 星（共 4 发 ≤ par 9）
+  PASS ⑥ 赢后 phase=resolve
+  PASS ⑥ 赢后结果文案为过关三星
+  PASS ⑥ 赢后显示「重试」按钮（showWin 逻辑未动）
+  PASS ⑥ 赢的那发不增加 failFloat 调用
+== ⑦ A→B→C→D 检查点推进（核心） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑦ L1：触摸发射成功（phase=sprint）
+  PASS ⑦ L1：触摸反推精度
+  PASS ⑦ L1 独立 stepper 预言激活 A、不激活 B，以 fell 结束
+  PASS ⑦ L1 失败后重生回 A (1260,60)
+  PASS ⑦ L1 后 lastCheckpointIndex 为 0
+  PASS ⑦ L1 只多 1 次 failFloat（fell/检查点/(1260,60)）
+  PASS ⑦ L2：触摸发射成功（phase=sprint）
+  PASS ⑦ L2：触摸反推精度
+  PASS ⑦ L2 独立 stepper 预言激活 B、不激活 C，以 fell 结束
+  PASS ⑦ L2 失败后重生回 B (2340,60)，不是 A
+  PASS ⑦ L2 后 lastCheckpointIndex 为 1
+  PASS ⑦ L2 只多 1 次 failFloat（fell/检查点/(2340,60)）
+  PASS ⑦ L3：触摸发射成功（phase=sprint）
+  PASS ⑦ L3：触摸反推精度
+  PASS ⑦ L3 独立 stepper 预言触发 S2 弹簧
+  PASS ⑦ L3 独立 stepper 预言落在浮岛 D 上即激活 C（不停稳）
+  PASS ⑦ L3 以 fell 结束
+  PASS ⑦ L3 失败后重生回 C (3050,160)，不是 A/B/出生点
+  PASS ⑦ L3 后 lastCheckpointIndex 为 2
+  PASS ⑦ L3 只多 1 次 failFloat（fell/检查点/(3050,160)）
+  PASS ⑦ 三段失败均不显示「再试」按钮
+== ⑧ 时序与去重（复用第 ① 组构造） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑧ L1：触摸发射成功（phase=sprint）
+  PASS ⑧ L1：触摸反推精度
+  PASS ⑧ L2：触摸发射成功（phase=sprint）
+  PASS ⑧ L2：触摸反推精度
+  PASS ⑧ L2 独立 stepper 预言激活 B 且以 fell 结束
+  PASS ⑧ 掉沟飘字恰 1 次
+  PASS ⑧ 飘字调用时 phase 已是 plan（重生完成后才飘字）
+  PASS ⑧ 飘字锚点等于重生后位置 (2340,60)，不是坠落点
+  PASS ⑧ 重生路径上 checkpoint 方法调用次数为 0（方案 a：已替换）
+  PASS ⑧ 检查点激活飘字保留（sprint 阶段 checkpoint 调用为 2 次：A 与 B）
+== ⑨ 文案映射（直接驱动真实 EffectsView） ==
+  PASS ⑨ failFloat(fell, true) → fail-fell-checkpoint「掉沟了，回到检查点！」
+  PASS ⑨ fail-fell-checkpoint 字号为 53（intensity 0.9）
+  PASS ⑨ fail-fell-checkpoint 只建 1 个飘字节点
+  PASS ⑨ failFloat(fell, false) → fail-fell-start「掉沟了，回到出生点！」
+  PASS ⑨ fail-fell-start 字号为 53（intensity 0.9）
+  PASS ⑨ fail-fell-start 只建 1 个飘字节点
+  PASS ⑨ failFloat(timeout, true) → fail-timeout-checkpoint「超时了，回到检查点！」
+  PASS ⑨ fail-timeout-checkpoint 字号为 53（intensity 0.9）
+  PASS ⑨ fail-timeout-checkpoint 只建 1 个飘字节点
+  PASS ⑨ failFloat(timeout, false) → fail-timeout-start「超时了，回到出生点！」
+  PASS ⑨ fail-timeout-start 字号为 53（intensity 0.9）
+  PASS ⑨ fail-timeout-start 只建 1 个飘字节点
+  PASS ⑨ failFloat(too-weak, false) → fail-weak「力度不够，再试一次！」
+  PASS ⑨ fail-weak 字号为 53（intensity 0.9）
+  PASS ⑨ fail-weak 只建 1 个飘字节点
+  PASS ⑨ failFloat(too-weak, true) → fail-weak「力度不够，再试一次！」
+  PASS ⑨ fail-weak 字号为 53（intensity 0.9）
+  PASS ⑨ fail-weak 只建 1 个飘字节点
+
+sweep-v2-failfloat: 109 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-flow-logic.mjs ---
+  PASS ① 站在浮岛 B 上返回 B
+  PASS ① 站在静态地面返回 null
+  PASS ① 站在高台（顶 220）返回 null（不是浮岛）
+  PASS ① 悬空返回 null
+  PASS ① x 在浮岛范围外返回 null
+  PASS ② 站在 B 上 t=0→1/60 得中心差（约 +2.79）
+  PASS ② 站在静止浮岛得 0
+  PASS ② 站在静态地面得 0
+  PASS ② 悬空得 0
+  PASS ② 相对位置保持（新 x 与新中心偏移量与旧偏移量相等）
+  PASS ③ 停在 A 附近返回 0
+  PASS ③ 越过 B 返回 1
+  PASS ③ 站在浮岛 D 上返回 2
+  PASS ③ 空中飞过返回 -1（未接地）
+  PASS ③ 同 x 不同高度返回 -1
+  PASS ③ D 左半部分（x=3000 < 3050）仍返回 2
+  PASS ③ D 右半部分（x=3100）返回 2
+  PASS ③ 合成关：同高度但不在配对浮岛上返回 -1
+  PASS ③ D 正上方空中经过返回 -1
+  PASS ④ 慢速经过命中
+  PASS ④ 高速一帧飞越星星仍命中
+  PASS ④ 飞越构造有效：两端点距都 > 60
+  PASS ④ 擦边不命中（段距 70 > 60）
+  PASS ④ 线段退化为点时退化为点距（点距 70 > 60 不命中）
+  PASS ⑤ 1280×720 + 3960 → 623.7/3336.3（容差 0.1）
+  PASS ⑤ 1280×720 + 960 → 480/480（居中）
+  PASS ⑤ 不同 camX 下可见宽度相等
+  PASS ⑥ 下标 0（A）→ static
+  PASS ⑥ 下标 1（B）→ static
+  PASS ⑥ 下标 2（C）→ floater
+  PASS ⑥ 下标 2（C）→ floater 下标 3（浮岛 D）
+  PASS ⑥ 下标 2（C）→ offsetX 0
+  PASS ⑥ 下标越界（3）返回 null
+  PASS ⑥ 下标越界（-1）返回 null
+  PASS ⑥ C 的重生点在 D 上恒为 (3050,160)（t=0）
+  PASS ⑥ C 的重生点在 D 上恒为 (3050,160)（t=0.75）
+  PASS ⑥ 浮岛 B 重生 x 在 t=0 为 floaterX(B,0)=2840
+  PASS ⑥ 浮岛 B 重生 x 在 t=0.75 为 floaterX(B,0.75)=2920
+  PASS ⑥ 静态检查点 A 重生点恒为定义坐标 (1260,60)
+  PASS ⑥ 浮岛 (x,y) 四组各不相同（配对无歧义）
+  PASS ⑦ (2840,220,0) === 220（浮岛 B 顶）
+  PASS ⑦ (2840,219,0) === 120（排除 B 后找到下方浮岛 C 的顶面）
+  PASS ⑦ (2759,220,0) === null（浮岛 B 左缘外 1 单位）
+  PASS ⑦ (2840,220,0.75) === 220（B 移到 2920，左缘仍含旧中心）
+  PASS ⑦ (2920,220,0.75) === 220（新中心处有地面）
+
+纯逻辑辅助函数扫测：45 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-flow.mjs ---
+== ① 第二次发射从停稳位置开始 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ① L1：触摸发射成功（phase=sprint）
+  PASS ① L1：触摸反推精度
+  PASS ① L1 停稳位置与独立 stepper 一致
+  PASS ① L1 以 too-weak 停稳
+  PASS ① L2：触摸发射成功（phase=sprint）
+  PASS ① L2：触摸反推精度
+  PASS ① L2 起点就是 L1 停稳位置
+  PASS ① L2 落点与从停稳点出发的独立 stepper 一致
+  PASS ① 发射计数为 2
+== ② 木箱跨发射状态共享 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ② L1：触摸发射成功（phase=sprint）
+  PASS ② L1：触摸反推精度
+  PASS ② L1 撞碎木箱 1（450）
+  PASS ② L1 破箱与独立 stepper 一致
+  PASS ② L2：触摸发射成功（phase=sprint）
+  PASS ② L2：触摸反推精度
+  PASS ② L2 经过已碎木箱不再触发破箱特效
+  PASS ② 破箱集合仍只有木箱 1
+  PASS ② L2 落点与共享破箱集的独立 stepper 一致
+== ③ 弹簧不会重复触发（V2 共享弹簧接线；旧关路径见本文件头注 (1)） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ③ L1：触摸发射成功（phase=sprint）
+  PASS ③ L1：触摸反推精度
+  PASS ③ L1 弹簧触发次数与独立 stepper 一致
+  PASS ③ L1 弹簧触发时刻与独立 stepper 一致
+  PASS ③ L1 超时后重生回检查点 A
+  PASS ③ L2：触摸发射成功（phase=sprint）
+  PASS ③ L2：触摸反推精度
+  PASS ③ L2 离场后回来再次触发弹簧
+  PASS ③ L2 触发次数与共享集的独立 stepper 一致
+== ④ 检查点激活后坠落正确重生 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ④ L1：触摸发射成功（phase=sprint）
+  PASS ④ L1：触摸反推精度
+  PASS ④ L2：触摸发射成功（phase=sprint）
+  PASS ④ L2：触摸反推精度
+  PASS ④ 独立 stepper 预言 L2 激活检查点 B
+  PASS ④ L2 以 fell 结束
+  PASS ④ 坠落后重生回 B 的定义坐标 (2340,60)，不是激活时位置
+  PASS ④ lastCheckpointIndex 为 1
+  PASS ④ 重生后可立即再拉（phase=plan）
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ④ 对照：触摸发射成功（phase=sprint）
+  PASS ④ 对照：触摸反推精度
+  PASS ④ 对照：向左发射以 fell 结束且未激活检查点
+  PASS ④ 对照：重生回出生点 (120,60)
+== ⑤ 重生后发射次数/机关/星星状态正确 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑤a L1：触摸发射成功（phase=sprint）
+  PASS ⑤a L1：触摸反推精度
+  PASS ⑤a L2：触摸发射成功（phase=sprint）
+  PASS ⑤a L2：触摸反推精度
+  PASS ⑤a 重生后发射次数保留（2 次）
+  PASS ⑤a 重生后已推木箱状态保留
+  PASS ⑤a L3：触摸发射成功（phase=sprint）
+  PASS ⑤a L3：触摸反推精度
+  PASS ⑤a 重生后可立即再发（第 3 发）
+  PASS ⑤a 第 3 发后发射计数为 3
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑤b 星星发射：触摸发射成功（phase=sprint）
+  PASS ⑤b 星星发射：触摸反推精度
+  PASS ⑤b 独立 stepper 预言收星
+  PASS ⑤b 超时重生后星星仍已收集
+  PASS ⑤b 超时重生后星星节点仍隐藏
+  PASS ⑤b 超时重生后破箱状态保留
+  PASS ⑤b 超时重生后发射次数保留（1 次）
+  PASS ⑤b 超时重生回检查点 A (1260,60)
+== ⑥ plan/charge 浮岛承载有效（等价构造：直接放 B 上；见本文件头注 (2)） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑥ L1：触摸发射成功（phase=sprint）
+  PASS ⑥ L1：触摸反推精度
+  PASS ⑥ 前置：停稳后 phase=plan
+  PASS ⑥ plan 阶段承载 dx 等于 floaterCarryDx
+  PASS ⑥ plan 阶段羊随 B 移动（dx≠0）
+  PASS ⑥ 进入 charge 阶段
+  PASS ⑥ charge 阶段承载 dx 等于 floaterCarryDx
+  PASS ⑥ 无效松手回 plan 且不计数
+== ⑦ sprint 阶段浮岛不承载 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑦：触摸发射成功（phase=sprint）
+  PASS ⑦：触摸反推精度
+  PASS ⑦ 独立 stepper 预言落在浮岛 B 上
+  PASS ⑦：冲刺轨迹与独立 stepper 一致（sprint 不承载）
+  PASS ⑦ 落上 B 后仍在冲刺中
+== ⑧ 星星跨帧经过不漏收集 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑧：触摸发射成功（phase=sprint）
+  PASS ⑧：触摸反推精度
+  PASS ⑧ 独立 stepper 预言高速飞越星星（单步位移段命中）
+  PASS ⑧ 星星已收集
+  PASS ⑧ 星星节点已隐藏
+  PASS ⑧ 星星飘字只播一次，坐标为星星中心
+  PASS ⑧ 星星在冲刺中途收集（不在结束帧）
+== ⑨ 多高度平台跨帧落地正确 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑨a：触摸发射成功（phase=sprint）
+  PASS ⑨a：触摸反推精度
+  PASS ⑨a 独立 stepper 预言三高度落点（220/60/120）
+  PASS ⑨a：冲刺轨迹与独立 stepper 一致（sprint 不承载）
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑨b：触摸发射成功（phase=sprint）
+  PASS ⑨b：触摸反推精度
+  PASS ⑨b 独立 stepper 预言中岛 (100) 落点
+  PASS ⑨b：冲刺轨迹与独立 stepper 一致（sprint 不承载）
+== ⑩ 不同地形边缘落地正确 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑩：触摸发射成功（phase=sprint）
+  PASS ⑩：触摸反推精度
+  PASS ⑩ 独立 stepper 预言边缘落点（1600/1740 附近）
+  PASS ⑩ 边缘落点地面归属正确（y == groundBelow）
+  PASS ⑩：冲刺轨迹与独立 stepper 一致（sprint 不承载）
+== ⑪ 低帧率流程测试 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑪ 10FPS：触摸发射成功（phase=sprint）
+  PASS ⑪ 10FPS：触摸反推精度
+  PASS ⑪ 独立 stepper 预言 5 秒内不分胜负（>300 步）
+  PASS ⑪ 10FPS：第 10/30/60 帧采样 levelTotalDiscarded==runner.totalDiscarded 且 totalClamped==0，B 节点同步
+  PASS ⑪ 10FPS：60 帧后仍在 sprint
+  PASS ⑪ 10FPS：levelTime 前进 5.0（有效模拟）
+  PASS ⑪ 10FPS：levelTotalDiscarded === 1.0
+  PASS ⑪ 10FPS：runner.totalDiscarded === 1.0
+  PASS ⑪ 10FPS：记账恒等式
+  PASS ⑪ 10FPS：300 步落点与 60FPS 参照差 ≤ 1
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑪ 20FPS：触摸发射成功（phase=sprint）
+  PASS ⑪ 20FPS：触摸反推精度
+  PASS ⑪ 20FPS：60 帧后仍在 sprint
+  PASS ⑪ 20FPS：totalDiscarded === 0
+  PASS ⑪ 20FPS：getLevelTime() === 墙钟（3 秒）
+  PASS ⑪ 20FPS：180 步落点与 60FPS 180 帧参照差 ≤ 1
+== ⑫ 浮岛检查点重生 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑫ L1：触摸发射成功（phase=sprint）
+  PASS ⑫ L1：触摸反推精度
+  PASS ⑫ L2：触摸发射成功（phase=sprint）
+  PASS ⑫ L2：触摸反推精度
+  PASS ⑫ 独立 stepper 预言落在浮岛 D 左半部（x≈3000）
+  PASS ⑫ 落在 D 上即激活检查点 C（不停稳）
+  PASS ⑫ L2 以 fell 结束
+  PASS ⑫ 重生回 C 的定义坐标 (3050,160)
+  PASS ⑫ lastCheckpointIndex 为 2
+  PASS ⑫ 重生点地面归属正确（groundBelow==160）
+== ⑬ 逐条时间同步测试 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑬ L1：触摸发射成功（phase=sprint）
+  PASS ⑬ L1：触摸反推精度
+  PASS ⑬ L1 停稳点与预期一致（464.3,60）
+  PASS ⑬ L2：触摸发射成功（phase=sprint）
+  PASS ⑬ L2：触摸反推精度
+  PASS ⑬ 独立 stepper 预言 B 边缘落点（上一帧不含、本步含）
+  PASS ⑬ B 落点尘土已播
+  PASS ⑬ 落地尘土记录到的 getLevelTime() == sprintT0 + out.time
+  PASS ⑬ 落地尘土记录到的时间不等于上一帧的 levelTime
+  PASS ⑬ 冲刺结束时 levelTime 与 stepper 时间一致
+== ⑭ 每帧浮岛显示位置测试 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑭ 60FPS：每帧每座浮岛节点 x == floaterX(f, levelTime)
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑭ 10FPS：每帧每座浮岛节点 x == floaterX(f, levelTime)
+== ⑮ dt 钳制测试 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑮ sprint：触摸发射成功（phase=sprint）
+  PASS ⑮ sprint：触摸反推精度
+  PASS ⑮ 独立 stepper 预言 50 步内不分胜负
+  PASS ⑮ sprint：进行中 levelTotalDiscarded==runner.totalDiscarded
+  PASS ⑮ sprint：totalClamped === 1.5
+  PASS ⑮ sprint：runner.totalDiscarded === 10/60
+  PASS ⑮ sprint：levelTime 前进 10×5/60
+  PASS ⑮ sprint：记账恒等式
+  PASS ⑮ sprint：10 帧后仍在 sprint
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑮ plan：levelTime 前进 1.0
+  PASS ⑮ plan：totalClamped === 1.5
+  PASS ⑮ plan：totalDiscarded === 0
+== ⑯ done 帧内停止测试 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑯：触摸发射成功（phase=sprint）
+  PASS ⑯：触摸反推精度
+  PASS ⑯ 独立 stepper 预言 done 在第 2 步（187 步，187%5==2）
+  PASS ⑯ done 在第 38 帧
+  PASS ⑯ done 那帧之后羊位置等于 done 那步的结果（无多余推进）
+  PASS ⑯ done 那帧之后 levelTime 等于 done 那步的时间
+  PASS ⑯ done 后 runner 已置空
+  PASS ⑯ done 后 pendingAccumulator === 0
+  PASS ⑯ done 后 plan 帧 levelTime 按 dtC 全额推进
+  PASS ⑯ done 后 levelTotalSimulated 不变
+  PASS ⑯ done 后 levelTotalDiscarded 不变
+== ⑰ 事件先于最终结果提交 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑰a L1：触摸发射成功（phase=sprint）
+  PASS ⑰a L1：触摸反推精度
+  PASS ⑰a L2：触摸发射成功（phase=sprint）
+  PASS ⑰a L2：触摸反推精度
+  PASS ⑰a 独立 stepper 预言同一发内先收星星、后坠落
+  PASS ⑰a 坠落重生后星星仍已收集
+  PASS ⑰a 坠落重生后星星节点仍隐藏
+  PASS ⑰a 星星只收集一次
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑰b：触摸发射成功（phase=sprint）
+  PASS ⑰b：触摸反推精度
+  PASS ⑰b 独立 stepper 预言 done 那步含 stone 事件且以 too-weak 收尾
+  PASS ⑰b 石柱事件已提交（stars 特效已播）
+  PASS ⑰b too-weak 后回 plan、羊留停稳位置
+  PASS ⑰b too-weak 不调 onLose、不进 resolve（结果文案为空）
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑰c L1：触摸发射成功（phase=sprint）
+  PASS ⑰c L1：触摸反推精度
+  PASS ⑰c L2：触摸发射成功（phase=sprint）
+  PASS ⑰c L2：触摸反推精度
+  PASS ⑰c 前置：重生回 B，lastCheckpointIndex=1
+  PASS ⑰c L3：触摸发射成功（phase=sprint）
+  PASS ⑰c L3：触摸反推精度
+  PASS ⑰c 再次经过 B 不重复激活（lastCheckpointIndex 仍为 1）
+  PASS ⑰c 再次经过 B 不生成新检查点记录（同一对象）
+  PASS ⑰c 再次经过 B 不再调 checkpoint 特效（A1 方案 a：重生飘字已替换）
+  PASS ⑰c L3 落进缺口后从 B 重生，failFloat 多 1 次（fell/检查点/(2340,60)）
+== ⑱ 整关记账恒等式测试 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑱ plan1：levelTime 前进 0.5
+  PASS ⑱ A：触摸发射成功（phase=sprint）
+  PASS ⑱ A：触摸反推精度
+  PASS ⑱ 独立 stepper 预言 A 恰好 50 步
+  PASS ⑱ A 结束后 phase=plan
+  PASS ⑱ A 的 totalSimulated === 50/60
+  PASS ⑱ A 的 totalDiscarded === 10/60
+  PASS ⑱ A 后：记账恒等式
+  PASS ⑱ plan2：totalClamped === 1.5
+  PASS ⑱ plan2 后：记账恒等式
+  PASS ⑱ B：触摸发射成功（phase=sprint）
+  PASS ⑱ B：触摸反推精度
+  PASS ⑱ 独立 stepper 预言 B 为 21 步
+  PASS ⑱ B 进行中第 2 帧：记账恒等式
+  PASS ⑱ B 进行中第 4 帧：记账恒等式
+  PASS ⑱ B 进行中实时采样两次
+  PASS ⑱ B 结束后 phase=plan
+  PASS ⑱ levelTotalSimulated === A + B 的 totalSimulated
+  PASS ⑱ levelTotalSimulated ≠ 发射 B 的 stepper.currentTime
+  PASS ⑱ levelTotalDiscarded === 19/60（A 10/60 + B 9/60）
+  PASS ⑱ B 后：记账恒等式
+  PASS ⑱ trailing plan 后 levelTotalSimulated 仍为 A + B
+  PASS ⑱ trailing plan 后 levelTotalDiscarded 不变
+  PASS ⑱ levelTime − levelTotalSimulated === plan 阶段累计推进量（2.5）
+  PASS ⑱ 结束：记账恒等式
+
+sweep-v2-flow: 202 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-fxroot.mjs ---
+== ① RenderRoot2D 归属（轻拖 too-weak，真实 spawnText） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ①：触摸发射成功（phase=sprint）
+  PASS ①：触摸反推精度
+  PASS ① 独立 stepper 预言以 too-weak 停稳
+  PASS ① 停稳后创建了 fx-fail-weak 节点
+  PASS ① fx-fail-weak 的祖先链中存在带 RenderRoot2D 的节点
+  PASS ① fx-fail-weak 的 parent 是 Game（fxRoot 为 null）
+== ②a UITransform 守卫添加：初始无 UITransform 时添加 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ②a：触摸发射成功（phase=sprint）
+  PASS ②a：触摸反推精度
+  PASS ②a 独立 stepper 预言以 too-weak 停稳
+  PASS ②a 初始无 UITransform 时，创建后 fx 节点有 UITransform
+  PASS ②a 调用记录里有 addComponent(UITransform)（守卫式添加确实执行）
+== ②b UITransform 守卫添加：添加顺序早于 Label ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ②b：触摸发射成功（phase=sprint）
+  PASS ②b：触摸反推精度
+  PASS ②b 独立 stepper 预言以 too-weak 停稳
+  PASS ②b 调用记录中 UITransform 添加早于 Label 添加
+== ②c UITransform 守卫添加：初始已有时不重复添加 ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ②c：触摸发射成功（phase=sprint）
+  PASS ②c：触摸反推精度
+  PASS ②c 独立 stepper 预言以 too-weak 停稳
+  PASS ②c 调用记录里没有 addComponent(UITransform)（守卫跳过）
+  PASS ②c fx 节点仍有 UITransform（构造函数挂的那一个）
+== ③ Layer（轻拖 too-weak，真实 spawnText） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ③：触摸发射成功（phase=sprint）
+  PASS ③：触摸反推精度
+  PASS ③ 独立 stepper 预言以 too-weak 停稳
+  PASS ③ 停稳后创建了 fx-fail-weak 节点
+  PASS ③ fx-fail-weak 的 layer 为 DEFAULT（1 << 30 = 1073741824）
+== ④ 3D 不受影响（Game/Sheep/LevelRoot 为兄弟节点） ==
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ④ 场景建好后 Sheep 与 LevelRoot 下已有 3D 子节点（快照非空）
+  PASS ④ 加 RenderRoot2D 后 Sheep 的 position/angle/scale/layer/子节点/MeshRenderer 全未变
+  PASS ④ 加 RenderRoot2D 后 LevelRoot 的 position/angle/scale/layer/子节点/MeshRenderer 全未变
+  PASS ④：触摸发射成功（phase=sprint）
+  PASS ④：触摸反推精度
+  PASS ④ 独立 stepper 预言以 too-weak 停稳
+  PASS ④ too-weak 后 LevelRoot 的 position/angle/scale/layer/子节点/MeshRenderer 全未变
+  PASS ④ too-weak 后 Sheep 的 angle/scale/layer/子节点/MeshRenderer 未变（position 除外：羊节点由 syncSheepNode 跟随移动，属正常玩法，见文件头注释 (1)）
+  PASS ④ Game 下新增的子节点全部是 fx-* 节点，且 fx-fail-weak 在其中（无 3D/几何节点被加到 Game 下）
+  PASS ④ fx-fail-weak 的 parent 是 Game，不是 Sheep/LevelRoot
+
+sweep-v2-fxroot: 35 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-ground.mjs ---
+== floaterX：浮岛中心是 levelTime 的纯函数 ==
+  PASS 浮岛 B t=0 中心 2840
+  PASS 浮岛 B t=0.75（1/4 周期）中心 2920（+80）
+  PASS 浮岛 B t=1.5（1/2 周期）中心回到 2840
+  PASS 浮岛 B t=2.25（3/4 周期）中心 2760（-80）
+  PASS 浮岛 B t=3（整周期）中心回到 2840
+  PASS 浮岛 A（amp=0）任意时刻中心恒为 2540
+== groundBelow：静态地形 ==
+  PASS 基线地面 x=500、y=100 → 60
+  PASS 中岛 x=1670、y=150 → 100（取最高顶面）
+  PASS 高台 x=1800、y=250 → 220（取最高顶面）
+  PASS 高台下方 x=1800、y=150 → 60（顶 220 高于 y，不算"下方"）
+  PASS 沟壑 x=1990、y=100 → null（无地面）
+  PASS y=50 低于所有顶面 → null
+  PASS 无 top 字段的地形缺省 60：x=3150、y=100 → 60
+  PASS 无 floaters 字段的旧关卡不报错：x=500、y=100 → 60
+  PASS 无 floaters 字段时浮岛位置无地面：x=2540、y=150 → null
+== groundBelow：移动浮岛瞬时位置 ==
+  PASS 浮岛 B t=0：x=2840、y=250 → 220
+  PASS 浮岛 B t=0.75：x=2920、y=250 → 220（浮岛移到 [2840,3000]）
+  PASS 浮岛 B t=0.75：x=2760、y=250 → null（浮岛已移走，该处无地面）
+  PASS 浮岛 A（静止）：x=2540、y=150 → 120
+  PASS 浮岛 A 顶 120 高于 y=100 时不算"下方"：x=2540、y=100 → null
+== landingTop：垂直下落与无跨越 ==
+  PASS 垂直落到基线地面：(500,100)→(500,50) 落顶 60、x=500
+  PASS 落到中岛：(1670,150)→(1670,80) 落顶 100（不穿到 60）
+  PASS 快落穿过高台顶与地面：(1800,250)→(1800,50) 落最高顶 220，不穿透到 60
+  PASS 掉进沟壑：(1990,100)→(1990,50) 无跨越 → null
+  PASS 无竖直位移：(500,100)→(520,100) → null
+  PASS 上升不落地：(500,50)→(500,100) → null
+  PASS 恰好站在顶面上下一帧：(500,60)→(500,59) 落顶 60（prevY==T 也算跨越）
+== landingTop：中岛左右边缘（水平跨越） ==
+  PASS 中岛左缘 1600：(1590,110)→(1610,90) 交点 x=1600 落顶 100
+  PASS 中岛左缘外侧：(1590,110)→(1605,90) 交点 x=1597.5 在岛外 → null（不误判落地）
+  PASS 中岛右缘 1740：(1730,110)→(1750,90) 交点 x=1740 落顶 100
+  PASS 中岛右缘外侧：(1730,110)→(1760,90) 交点 x=1745 在岛外 → null（不误判落地）
+== landingTop：高台左右边缘（水平跨越） ==
+  PASS 高台左缘 1740：(1730,230)→(1750,210) 交点 x=1740 落顶 220
+  PASS 高台左缘外侧：(1730,230)→(1745,210) 交点 x=1737.5 在台外 → null（不误判落地）
+  PASS 高台右缘 1980：(1970,230)→(1990,210) 交点 x=1980 落顶 220
+  PASS 高台右缘外侧：(1970,230)→(2000,210) 交点 x=1985 在台外 → null（不误判落地）
+== landingTop：静止浮岛 A 左右边缘 ==
+  PASS 浮岛 A 左缘 2460：(2450,130)→(2470,110) 交点 x=2460 落顶 120
+  PASS 浮岛 A 左缘外侧：(2450,130)→(2455,110) 交点 x=2452.5 在岛外 → null
+  PASS 浮岛 A 右缘 2620：(2610,130)→(2630,110) 交点 x=2620 落顶 120
+  PASS 浮岛 A 右缘外侧：(2610,130)→(2640,110) 交点 x=2625 在岛外 → null
+== landingTop：移动浮岛 B 交点时刻判定（tCross） ==
+  PASS 浮岛 B 垂直落：(2900,230)→(2900,210) 落顶 220、x=2900
+  PASS 浮岛 B 左缘：上一帧内在、交点时刻已移走 → null（x=2760.5，t=0 时在 [2760,2920] 内，tCross 时左缘已移到 2761.4）
+  PASS 浮岛 B 右缘：上一帧外、交点时刻已移入 → 落顶 220（x=2920.5，t=0 时在 [2760,2920] 外，tCross 时右缘已移到 2921.4）
+
+地面接口扫测：42 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-hud.mjs ---
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ① 开局 RetryButton 隐藏
+  PASS ② showLose 后 RetryButton 显示
+  PASS ③-a showLevel 后 RetryButton 再次隐藏
+  PASS ③-b showWin 后 RetryButton 显示
+  PASS ④-a 重试按钮已接回调
+  PASS ④-b retry() 后 RetryButton 隐藏
+  PASS ④-c retry() 后结果文案已清掉
+  PASS ⑤-a 开局隐藏时 showSprint 不显示按钮
+  PASS ⑤-b 结算显示时 clearResult 不隐藏按钮
+  PASS ⑤-c 结算显示时 showSprint 不隐藏按钮
+[HudView] HUD 下缺子节点 LevelLabel：请在编辑器里按 EDITOR-SETUP.md 补上
+[HudView] HUD 下缺子节点 TeachingLabel：请在编辑器里按 EDITOR-SETUP.md 补上
+[HudView] HUD 下缺子节点 ChargeBar：请在编辑器里按 EDITOR-SETUP.md 补上
+[HudView] HUD 下缺子节点 ChargeLabel：请在编辑器里按 EDITOR-SETUP.md 补上
+[HudView] HUD 下缺子节点 WoolLabel：请在编辑器里按 EDITOR-SETUP.md 补上
+[HudView] HUD 下缺子节点 ResultLabel：请在编辑器里按 EDITOR-SETUP.md 补上
+[HudView] HUD 下缺子节点 RetryButton：请在编辑器里按 EDITOR-SETUP.md 补上
+[HudView] HUD 下缺子节点 PauseButton：请在编辑器里按 EDITOR-SETUP.md 补上
+  PASS ⑥ 缺 RetryButton 节点时 setRetryVisible 不抛错
+
+sweep-v2-hud: 11 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-levelview.mjs ---
+  PASS ① 地形节点恰好 7 个
+  PASS ① 地形中心 (800,0) 存在
+  PASS ① 地形中心 (1670,40) 存在
+  PASS ① 地形中心 (1860,200) 存在
+  PASS ① 地形中心 (1860,0) 存在
+  PASS ① 地形中心 (2200,0) 存在
+  PASS ① 地形中心 (3320,0) 存在
+  PASS ① 地形中心 (3780,180) 存在
+  PASS ② 高台薄板中心 (1860,200) 存在
+  PASS ② 无错建的普通盒子中心 (1860,160)
+  PASS ③ 无 terrain-hill 节点
+  PASS ④ 浮岛节点恰好 4 个
+  PASS ④ floater-0 在 (2540,60)
+  PASS ④ floater-1 在 (2840,160)
+  PASS ④ floater-2 在 (2840,60)
+  PASS ④ floater-3 在 (3050,100)
+  PASS ⑤ 星星节点 star-gold 存在
+  PASS ⑤ 星星位置 (1670,180)
+  PASS ⑤ 星星初始 active === true
+  PASS ⑥ hideStar 后星星 active === false
+  PASS ⑥ hideStar 后地形仍 7 个
+  PASS ⑥ hideStar 后浮岛仍 4 个
+  PASS ⑦ 重建前子节点总数 25
+  PASS ⑦ 重建后星星重新出现且 active === true
+  PASS ⑦ 重建后星星是新节点（旧节点已摘除）
+  PASS ⑦ 重建后地形回 7 个
+  PASS ⑦ 重建后浮岛回 4 个
+  PASS ⑦ 重建后子节点总数仍 25
+  PASS ⑧ t=0.75 时浮岛 B 移到 x=2920
+  PASS ⑧ t=0.75 时浮岛 B 的 y 仍 160
+  PASS ⑧ t=0.75 时静止浮岛 A 仍在 x=2540
+
+V2 表现层扫测：31 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-q1q4q5.mjs ---
+  PASS Q1-a 根节点有组件：挂载成功
+  PASS Q1-a 根节点有组件：白球已摘除
+  PASS Q1-a 根节点有组件：找到的是根节点上的组件
+  PASS Q1-a 根节点有组件：6 个剪辑齐全
+  PASS Q1-b 子节点有组件：挂载成功
+  PASS Q1-b 子节点有组件：白球已摘除
+  PASS Q1-b 子节点有组件：找到的是子节点上的组件
+  PASS Q1-b 子节点有组件：6 个剪辑齐全
+[SheepView] 模型上没有 SkeletalAnimation 组件，保持白球占位
+  PASS Q1-c 无组件：不挂载模型
+  PASS Q1-c 无组件：白球完整保留
+  PASS Q1-c 无组件：modelReady 为 false
+  PASS Q1-c 无组件：modelAnim 为 null
+  PASS Q4-a 旧 landing FINISHED 迟到：当前动画仍是 sprint
+  PASS Q4-a 旧 landing FINISHED 迟到：不产生新的切动画调用
+  PASS Q4-b 新版：旧 landing FINISHED 迟到不切 respawn
+  PASS Q4-b 新版：旧 landing FINISHED 迟到不产生 idle 切换
+  PASS Q4-b 对照：旧版只读 currentClip 会误切 idle
+  PASS Q4-c [已知残留] 同剪辑两次落地：旧 FINISHED 切走新 landing（行为已钉死，见报告 §3.2）
+  PASS Q5-A 发射后加载完成：挂载成功
+  PASS Q5-A 发射后加载完成：首播 sprint
+  PASS Q5-A 发射后加载完成：inSprint=true，pendingClip=sprint
+  PASS Q5-A 发射后加载完成：挂载停掉根节点残留 tween
+  PASS Q5-A 发射后加载完成：根节点变换已复位（angle 0、scale 1）
+  PASS Q5-A 发射后加载完成：白球已摘除
+  PASS Q5-B 落地后加载完成：首播 sprint（不是 idle）
+  PASS Q5-B 落地后加载完成：inSprint=true，pendingClip=landing
+  PASS Q5-B 边界：挂载后迟到的 landing FINISHED 不切 sprint
+  PASS Q5-C 落地后弹簧再起跳：首播 sprint
+  PASS Q5-C 落地后弹簧再起跳：inSprint=true，pendingClip=sprint
+  PASS Q5-D 多次落地和弹簧：首播 sprint
+  PASS Q5-D 多次落地和弹簧：inSprint=true，pendingClip=landing（最后一次落地）
+  PASS Q5-E 失败重生前加载完成：首播 respawn_sheepish（不是 idle）
+  PASS Q5-E 失败重生前加载完成：inSprint=false，pendingClip=respawn_sheepish
+  PASS Q5-E 失败重生前加载完成：根节点已回正（不是白球 -12°）
+  PASS Q5-F 胜利前加载完成：首播 idle
+  PASS Q5-F 胜利前加载完成：inSprint=false，pendingClip=idle
+  PASS Q5-G 停稳续拉时加载完成：首播 idle
+  PASS Q5-G 停稳续拉时加载完成：inSprint=false，pendingClip=idle
+  PASS Q5-边界 蓄力中加载完成：首播 charge（暂停态采样）
+  PASS Q5-边界 蓄力中加载完成：charge 态已暂停
+  PASS Q5-边界 蓄力中加载完成：setTime(0.5 × 1.0s)
+  PASS Q5-边界 intro(i) 无人触摸：首播 intro
+  PASS Q5-边界 intro(i) introPlayed 已置位
+  PASS Q5-边界 intro(ii) 触摸后加载完成：不播 intro、播 idle
+  PASS Q5-边界 intro(iii) intro 播出后触摸打断：切回 idle
+  PASS 收尾：_deferLoads 已复位、无挂起的加载回调
+
+Q1/Q4/Q5 专项测试：46 通过，0 失败（共 46 项）
+exit: 0
+--- tools/verify/sweep-v2-sheep.mjs ---
+  PASS ①-a 模型节点已挂载（FluffySheepModel）
+  PASS ①-b 白球已摘除（模型与球体不同时出现）
+  PASS ①-c 模型节点缩放 60.71
+  PASS ①-d 模型节点相对 Sheep 节点位置 (0,0,0)
+  PASS ①-e resources.load 请求过 sheep/fluffy-sheep-v2
+  PASS ①-f modelReady 为 true
+  PASS ①-g wrapMode：idle/sprint 循环，其余一次
+  PASS ②-a 首次加载播 intro（play intro，fade 0）
+  PASS ②-b introPlayed 静态标志已置位
+  PASS ②-c intro 播完（FINISHED）切回 idle
+  PASS ②-d 同会话第二只羊不播 intro、直接 idle
+  PASS ③-a 蓄力 0.5：charge 态已暂停
+  PASS ③-b 蓄力 0.5：setTime(0.5 × 1.0s)
+  PASS ③-c 蓄力 0.5：sample() 按当前 time 采样
+  PASS ③-d 蓄力 1.0：setTime(1.0)，不重复 play charge
+  PASS ③-e 蓄力 0：切回 idle
+  PASS ③-f 模型分支不碰根节点 angle/scale
+  PASS ③-g 首次触摸打断 intro（当前 clip 变为 charge）
+  PASS ③-h intro 被打断后 FINISHED 不再切 idle
+  PASS ④-a 松手冲刺播 sprint（循环），根节点回正
+  PASS ④-b 落地播 landing 一次
+  PASS ④-c landing 播完切回 sprint
+  PASS ④-d 失败播 respawn_sheepish，根节点回正（不是 -12°）
+  PASS ④-e respawn 播完切回 idle
+  PASS ④-f 停稳续拉切回 idle
+  PASS ④-g 弹簧在 landing 期间切回 sprint
+  PASS ④-h 弹簧在 sprint 期间不重复切
+  PASS ④-i 胜利切回 idle（sprint 循环不再继续）
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑤-a 未注册 prefab：白球保留、无模型
+  PASS ⑤-b 未注册 prefab：modelReady 为 false
+  PASS ⑤-c 白球蓄力仍改 angle（-11°）
+  PASS ⑤-d 白球蓄力仍改 scale（脉冲）
+  PASS ⑤-e 白球失败 angle -12°
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑤-f data=null 的 prefab 不抛错、白球保留
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑤-g 白球下各动作方法不抛错
+  PASS ⑥-a Tween.stopAllByTarget 是静态方法
+  PASS ⑥-b tween.stopAllByTarget 不存在（工具函数无静态方法）
+  PASS ⑥-c 组件上无 sample 方法（sample 只在 AnimationState 上）
+  PASS ⑥-d getState(不存在的名字) 返回 null
+  PASS ⑥-e SkeletalAnimation.EventType.FINISHED 为 finished
+[SheepView] 蓬松羊模型加载失败，保持白球占位： prefab 为空
+  PASS ⑦-a 真实触摸蓄力：charge 已采样（time>0 且已暂停）
+  PASS ⑦-b 真实触摸蓄力：intro 已被打断（当前 clip 为 charge）
+  PASS ⑦-c 真实触摸松手：phase=sprint 且播 sprint
+  PASS ⑦-d 冲刺在 400 帧内结束
+  PASS ⑦-e 冲刺中有落地（landing 播过）
+  PASS ⑦-f 冲刺结束时 clip 回到 idle 或 respawn_sheepish（不再循环 sprint）
+  PASS ⑦-g 同一输入：模型版落点与白球版完全一致（物理未动）
+  PASS ⑦-h 同一输入：模型版结算 phase 与白球版一致
+
+sweep-v2-sheep: 48 通过，0 失败
+exit: 0
+--- tools/verify/sweep-v2-stepper.mjs ---
+== ① 多高度跨帧落地（V2 数据，不穿透） ==
+  PASS 中岛 100 落到顶面
+  PASS 高台 220 落到顶面
+  PASS 浮岛 A 120 落到顶面
+  PASS 浮岛 B 220 落到顶面
+  PASS 浮岛 C 120 落到顶面
+  PASS 浮岛 D 160 落到顶面
+  PASS 中岛 100 高速 不穿透
+  PASS 浮岛 B 220 高速 不穿透
+  PASS 中岛低速下落反弹冲击逐次衰减
+  PASS 中岛低速下落最终停稳（too-weak，非超时）
+  PASS 中岛低速下落停稳点在顶面、速度归零
+  PASS 中岛高速 6 秒内反弹冲击逐次衰减
+  PASS 中岛高速 放宽 maxTime 到 30 秒后最终停稳
+  PASS 浮岛 B 高速 6 秒内反弹冲击逐次衰减
+  PASS 浮岛 B 高速 放宽 maxTime 到 30 秒后最终停稳
+== ② 地形边缘落地（交点在段内才算落地） ==
+  PASS 中岛左缘 1600 落
+  PASS 中岛左缘外 1599 落地 60
+  PASS 高台左缘 1740 落
+  PASS 高台左缘外 1739 落中岛 100
+  PASS 中岛左缘 1600 落最终停稳（too-weak，落点=顶面 100）
+  PASS 中岛左缘 1600 落反弹冲击逐次衰减
+  PASS 中岛左缘外 1599 落地 60最终停稳（too-weak，落点=顶面 60）
+  PASS 中岛左缘外 1599 落地 60反弹冲击逐次衰减
+  PASS 高台左缘 1740 落最终停稳（too-weak，落点=顶面 220）
+  PASS 高台左缘 1740 落反弹冲击逐次衰减
+  PASS 高台左缘外 1739 落中岛 100最终停稳（too-weak，落点=顶面 100）
+  PASS 高台左缘外 1739 落中岛 100反弹冲击逐次衰减
+== ③ 滑行停稳（弱发射判 too-weak，不判超时） ==
+  PASS 平地弱发射停稳
+  PASS 停稳耗时 < maxTime 6 秒
+  PASS 停稳点 x≈484.5
+== ④ 第二次发射从第一次停稳位置开始 ==
+  PASS 第一发 too-weak
+  PASS 停稳后 currentPos = 停稳点
+  PASS 第二发起点 = 第一发停稳点
+  PASS 第二发滚得更远
+== ⑤ 木箱跨发射仍碎 ==
+  PASS 第一发赢且撞碎 450 木箱
+  PASS 第二发仍赢
+  PASS 第二发经过不再触发 crate-break:450
+== ⑥ 弹簧重武装分流 ==
+  PASS 旧关路径一发内只 1 次 spring:
+  PASS V2 路径一发内 2 次 spring:
+  PASS 两次触发之间离弹簧最远 > 90
+  PASS 跨发第一发触发 1 次
+  PASS 第一发结束时弹簧仍在共享 Set 里
+  PASS 第二发从弹簧附近（<90）朝弹簧出发 0 次
+  PASS 对照：第二发从 >90 外朝弹簧出发 1 次
+== ⑦ 边界 ==
+  PASS V2 x=1000 处不判负
+  PASS V2 x>4000 判 fell
+  PASS 旧关 x>1000 仍判 fell
+  PASS 旧关 x=1000 恰在边界上不判 fell
+== ⑧ 评星按 par ==
+  PASS V2 par=9：9 次三星
+  PASS V2 par=9：10 次二星
+  PASS V2 par=9：11 次一星
+  PASS 旧关 par 缺省 1：1 次三星
+  PASS 旧关 par 缺省 1：2 次二星
+  PASS 旧关 par 缺省 1：3 次一星
+  PASS 第一发 0.05 输
+  PASS 第二发 0.5 赢得 2 星
+  PASS 第一发就赢得 3 星
+== ⑨ FixedStepRunner 低帧率审计（冰面平地关卡，5 秒内不出现 done） ==
+  PASS 10 FPS totalSimulated===5.0
+  PASS 10 FPS totalDiscarded===1.0
+  PASS 10 FPS stepper.currentTime===totalSimulated
+  PASS 10 FPS 每帧 pendingTime===0
+  PASS 10 FPS 60 帧内未 done
+  PASS 10 FPS vs 60 FPS 落点差 ≤ 1
+  PASS 20 FPS totalSimulated===3.0
+  PASS 20 FPS totalDiscarded===0
+  PASS 20 FPS 每帧 pendingTime===0
+  PASS 20 FPS vs 60 FPS 落点差 ≤ 1
+  PASS dt=0.03 每帧 0<=pendingTime<FIXED_DT
+  PASS dt=0.03 至少一帧 pendingTime>0
+  PASS dt=0.03 totalSimulated===stepper.currentTime
+== ⑩ 同帧多事件 T1–T6 ==
+  PASS T1 停稳+检查点同帧 too-weak
+  PASS T1 reachedCheckpoint===0
+  PASS T1 events 含 checkpoint:0
+  PASS T1 对照：检查点在停稳点后 100 不触发
+  PASS T2 停稳+星星同帧 too-weak
+  PASS T2 events 含 star
+  PASS T2 对照：星星在停稳点后 100 不触发
+  PASS T3 停稳+终点同帧判赢（不是 too-weak）
+  PASS T3 星数 3（totalLaunches=1，par=1）
+  PASS T4 三者同帧判赢
+  PASS T4 reachedCheckpoint===0
+  PASS T4 events 同时含 checkpoint:0 与 star
+  PASS T4 变体（无旗）too-weak
+  PASS T4 变体 reachedCheckpoint===0 且有 star
+  PASS T5 星星+fell 同帧判 fell
+  PASS T5 events 含 star（不因 fell 被吞）
+  PASS T6 最终结果唯一 fell
+  PASS T6 events 同时含 checkpoint:0 与 star（checkpoint 在前）
+  PASS T6 reachedCheckpoint===0
+  PASS T6 pos.x>1040 且 |pos.y-60|<1（水平越界）
+  PASS T6 对照 A：无检查点，有 star，仍 fell
+  PASS T6 对照 B：有检查点，无 star，仍 fell
+  PASS T6 对照 C：两事件都在但未越界，result running
+== ⑪ done 帧内停止 ==
+  PASS 一帧跑 5 步只返回 2 个结果
+  PASS 第 2 个结果 done
+  PASS totalSimulated===2/60
+  PASS totalSimulated===stepper.currentTime
+  PASS 终止后 pendingTime===0
+  PASS totalDiscarded===0.1-2/60
+  PASS outs 里无 done 之后的事件
+  PASS 再调 frame(0.1) 返回 []
+  PASS totalSimulated 不变
+  PASS 对照：逐帧跑 totalSimulated 相同
+  PASS 对照：事件序列相同（均为空）
+== ⑫ 浮岛检查点 C 激活条件（V2 数据） ==
+  PASS C 左半部分 (3000,160) 激活
+  PASS C 右半部分 (3100,160) 激活
+  PASS 同高度但不在配对浮岛上不激活
+  PASS 空中经过 D 正上方不激活
+
+结果：108 通过，0 失败
+exit: 0
