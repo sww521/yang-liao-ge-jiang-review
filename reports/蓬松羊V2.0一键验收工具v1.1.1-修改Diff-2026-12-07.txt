@@ -1,0 +1,409 @@
+sheep-acceptance v1.1.0 → v1.1.1 修改 Diff（真实 diff -u 生成）
+before：hidden_files/sheep-acceptance-v1.1.0/（v1.1.0 副本；sweep-v2-acceptance.mjs 取自 v1.1.0 ZIP，SHA 与 v1.1.0 报告一致 b11ec440…）
+after：测试工作区当前文件
+
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/sheep-acceptance-v1.1.0/accept.mjs	2026-12-07 02:44:08.166510440 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/accept.mjs	2026-12-07 02:45:35.563510095 +0000
+@@ -11,7 +11,7 @@
+ import { execSync } from 'node:child_process';
+ import { parseGlb, EXPECTED } from './glb-check.mjs';
+ 
+-export const TOOL_VERSION = '1.1.0';
++export const TOOL_VERSION = '1.1.1';
+ export const TOOL_NAME = 'sheep-acceptance';
+ 
+ const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'];
+@@ -270,10 +270,10 @@
+     ['E3', 'B', '动画剪辑正确关联（6 个剪辑名与 GLB 一致，精确匹配）', '须 Windows 端运行扩展：核对 AnimationClip 子资源名（v1.1.0 起精确匹配，idle_loop/Idle/charge2 之类相似名不算匹配）。'],
+     ['E4', 'B', '.meta 内容', '须 Windows 端运行扩展：query-asset-meta。测试工作区当前无 .meta，须在 Windows 打开工程、编辑器生成 .meta 后检查。'],
+     ['E5', 'B', '场景树（有场景时）', '须 Windows 端运行扩展：scene query-node-tree；须先提供场景文件。'],
+-    ['E6a', 'B', '组件 ① 场景容器 Sheep 节点', '须 Windows 端运行扩展：容器是空节点，无 SkeletalAnimation 是预期状态，不判失败（v1.1.0 三层区分）。'],
++    ['E6a', 'B', '组件 ① 场景容器 Sheep 节点', '须 Windows 端运行扩展：容器是空节点，无 SkeletalAnimation 是预期状态，不判失败（v1.1.0 三层区分；v1.1.1：场景已加载但无 Sheep 节点判失败，场景未加载/无法确定标尚未验证，节点不存在 ≠ 空容器）。'],
+     ['E6b', 'B', '组件 ② SheepView 组件', '须 Windows 端运行扩展：SheepView 由 GameBootstrap 运行时添加，静态检查无法观测，须预览运行时确认。'],
+     ['E6c', 'B', '组件 ③ 运行时动态实例化模型节点', '须 Windows 端运行扩展/预览：检查 FluffySheepModel 实例及其子节点上的 SkeletalAnimation；静态检查拿不到运行时实例时标尚未验证。'],
+-    ['R1', 'C', '动画采样驱动骨骼（扩展 scene.js 逐骨骼采样 position/rotation/scale）', '须 Windows 端运行扩展：scene.js 加载 GLB 后逐个动画、逐根骨骼采样 position/rotation/scale（v1.1.0），保留逐骨骼原始数据；采样异常标失败/尚未验证，不判通过。'],
++    ['R1', 'C', '动画采样驱动骨骼（扩展 scene.js 逐骨骼采样 position/rotation/scale）', '须 Windows 端运行扩展：scene.js 加载 GLB 后逐个动画、逐根骨骼采样 position/rotation/scale（v1.1.1 起 5 个采样时刻 0%/25%/50%/75%/100%），保留逐骨骼原始数据；采样异常标失败/尚未验证，不判通过。抽样不能替代完整动画视觉验收。'],
+     ['R2', 'C', '导入剪辑 wrapMode/时长实测', '须 Windows 端运行扩展：读 getState().wrapMode 与时长实测值（GLB 无循环属性，导入默认值以实测为准）。'],
+     ['R3', 'C', '动画实际播放与切换', '须 Windows 端预览 ▶ 人工判定：idle→charge→sprint→landing→idle。'],
+     ['R4', 'C', '动画结束事件（FINISHED 后自动回切）', '须 Windows 端预览 ▶ 人工判定：landing→sprint、respawn/intro→idle。'],
+
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/sheep-acceptance-v1.1.0/glb-check.mjs	2026-12-07 02:44:08.167849300 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/glb-check.mjs	2026-12-07 02:45:40.616510075 +0000
+@@ -1,6 +1,6 @@
+ // glb-check.mjs — 蓬松羊 V2.0 GLB 静态解析库（无依赖，Node 内置 only）
+-// 版本：sheep-acceptance v1.1.0（v1.1.0 新增：输出 jointNames，供 accept.mjs S4
+-// 核对骨骼名与 GLB skin.joints 完全一致——scene.js 逐骨骼采样的准绳）。
++// 版本：sheep-acceptance v1.1.1（v1.1.0 新增：输出 jointNames，供 accept.mjs S4
++// 核对骨骼名与 GLB skin.joints 完全一致——scene.js 逐骨骼采样的准绳；v1.1.1 本轮未改）。
+ // 用途：被 tools/acceptance/accept.mjs 调用；只读，不修改任何文件。
+ // 解析内容：GLB 头、JSON chunk、BIN chunk、accessor 读取、三角面计数、
+ // 边界边计数（逐网格）、动画时长与结构校验、skin/动画节点关联校验。
+
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/sheep-acceptance-v1.1.0/README.md	2026-12-07 02:44:08.167913717 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/README.md	2026-12-07 02:45:49.880510038 +0000
+@@ -1,11 +1,27 @@
+ # 蓬松羊 V2.0 一键验收工具 — 用户操作说明
+ 
+-工具版本：sheep-acceptance v1.1.0　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
++工具版本：sheep-acceptance v1.1.1　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
+ 
+ 本工具分两部分：① Node 静态一键检查（不用开 Creator）；② Creator 编辑器扩展一键检查
+ （开 Creator、点菜单）。两部分都只读检查，**不改工程、不改场景、不加组件、不动 .meta**。
+ A 级（静态）通过不代表 B/C/D 级通过——四级结论各自独立，报告里各有一行。
+ 
++## v1.1.1 修正（ChatGPT 独立复审 v1.1.0 代码 Diff 后）
++
++- **E6a 缺失 Sheep 节点不再判通过**：场景里根本没有 Sheep 节点时，旧版直接判通过是错的。
++  新版按场景状态区分：场景已加载且要求存在 Sheep（第一关场景顶层节点清单含 Sheep），
++  但树里找不到 → **失败**；场景未加载或无法确定 → **尚未验证**。
++  节点不存在 ≠ 节点是空容器（空容器是“节点存在、组件为空”，缺失是“节点本身不存在”）。
++  容器存在、无 SkeletalAnimation 是预期状态，仍判通过（v1.1.0 结论不变）。
++- **动画采样 3 点 → 5 点**：scene.js 采样时刻由 0%/50%/100% 改为 0%/25%/50%/75%/100%。
++  旧 3 点会漏掉 25%/75% 附近的短暂动作（例如 25% 偏转、50% 恢复的动作，在 0%/50%/100%
++  三个时刻上全是原值）。六个动画分别检查，九根骨骼分别记录 position、rotation、scale，
++  每个采样点保留原始数据（报告 JSON 的 sampling 字段），采样异常不判通过。
++  **抽样不能替代完整动画视觉验收**：只采 5 个离散时刻，时刻之间的短暂动作仍可能被漏掉；
++  动画全程的视觉正确性须在预览里人工看全程（§三 R3–R6），不得把采样通过说成动画视觉通过。
++
++操作步骤与 v1.1.0 相同（下面 §一–§三未变）。
++
+ ## v1.1.0 修正（ChatGPT 独立审查 v1.0.0 代码 Diff 后）
+ 
+ - **E3 动画名精确匹配**：扩展核对剪辑名时不再用包含匹配，`idle_loop`、`Idle`、`charge2` 之类
+
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/sheep-acceptance-v1.1.0/package.json	2026-12-07 02:44:08.170222323 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/package.json	2026-12-07 02:45:40.708674430 +0000
+@@ -1 +1 @@
+-{"author":"阿九","contributions":{"menu":[{"label":"蓬松羊 V2.0 一键验收","message":"run-acceptance","path":"羊了个犟"}],"messages":{"run-acceptance":{"methods":["runAcceptance"]}},"scene":{"script":"./scene.js"}},"description":"蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.1.0）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。v1.1.0 修正：E3 精确匹配动画名、E6 三层区分组件检查、scene.js 逐骨骼采样 position/rotation/scale。","editor":">=3.8.0","main":"./main.js","name":"sheep-acceptance","package_version":2,"version":"1.1.0"}
+\ No newline at end of file
++{"author": "阿九", "contributions": {"menu": [{"label": "蓬松羊 V2.0 一键验收", "message": "run-acceptance", "path": "羊了个犟"}], "messages": {"run-acceptance": {"methods": ["runAcceptance"]}}, "scene": {"script": "./scene.js"}}, "description": "蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.1.1）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。v1.1.1 修正：E6a 缺失 Sheep 节点不再判通过（sceneState 三态区分）、scene.js 动画采样 3 点→5 点（0%/25%/50%/75%/100%）。", "editor": ">=3.8.0", "main": "./main.js", "name": "sheep-acceptance", "package_version": 2, "version": "1.1.1"}
+\ No newline at end of file
+
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/sheep-acceptance-v1.1.0/main.js	2026-12-07 02:44:08.170543114 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/main.js	2026-12-07 02:45:24.708510137 +0000
+@@ -1,11 +1,18 @@
+ // main.js — 蓬松羊 V2.0 一键验收扩展（主进程）
+-// 版本：sheep-acceptance v1.1.0（与 Node 检查器 tools/acceptance 同一版本号）
++// 版本：sheep-acceptance v1.1.1（与 Node 检查器 tools/acceptance 同一版本号）
+ // v1.1.0 修正（ChatGPT 独立审查 v1.0.0 Diff 后）：
+ //   ① E3 改精确匹配（废弃 indexOf 包含匹配；输出实际/缺失/重复/多余四类清单）；
+ //   ② E6 改三层区分（容器 Sheep 节点 / SheepView 组件 / 运行时模型实例；
+ //      容器无 SkeletalAnimation 是预期状态，不判失败；严禁添加组件）；
+ //   ③ R1 改逐骨骼采样判定（scene.js v1.1.0 逐根骨骼 position/rotation/scale；
+ //      采样异常标失败/尚未验证，不判通过；逐骨骼原始数据写入报告 JSON）。
++// v1.1.1 修正（ChatGPT 独立复审 v1.1.0 Diff 后）：
++//   ① E6a 缺失 Sheep 节点时不再判通过：evaluateE6 新增 sceneState 显式输入
++//      （'loaded' 场景已加载且要求 Sheep / 'not-loaded' 场景未加载 / 'unknown' 无法确定；
++//      未提供按 'unknown' 处理），场景已加载但无 Sheep 节点判失败，场景未加载或
++//      无法确定标尚未验证；节点不存在 ≠ 节点是空容器；
++//   ② 动画采样时刻 3 点 → 5 点（0%/25%/50%/75%/100%，scene.js）。
++//      抽样不能替代完整动画视觉验收（见 scene.js 注释、技术方案、检测报告）。
+ // 运行环境：Cocos Creator 3.8.6 编辑器主进程（Node.js）。
+ // 只读铁律：除写检测报告文件（tools/acceptance/out/）外，不写任何工程文件；
+ // 不写场景、不改资源、不加组件、不删文件、不创建/修改/删除.meta。
+@@ -17,7 +24,7 @@
+ const path = require('path');
+ const crypto = require('crypto');
+ 
+-const TOOL_VERSION = '1.1.0';
++const TOOL_VERSION = '1.1.1';
+ const TOOL_NAME = 'sheep-acceptance';
+ const GLB_URL = 'db://assets/resources/sheep/fluffy-sheep-v2.glb';
+ const GLB_REL = 'assets/resources/sheep/fluffy-sheep-v2.glb';
+@@ -95,7 +102,13 @@
+ //   ② SheepView 由 GameBootstrap.onLoad 运行时 addComponent，静态 dump 里不存在是预期状态；
+ //   ③ SkeletalAnimation 只可能出现在运行时动态实例化的模型节点（FluffySheepModel）上。
+ // 输入：sheepNode——场景树 dump 里的 Sheep 节点（或 null）；
+-//       runtimeModel——场景树 dump 里 Sheep 子树下的运行时模型实例节点（名 FluffySheepModel，或 null）。
++//       runtimeModel——场景树 dump 里 Sheep 子树下的运行时模型实例节点（名 FluffySheepModel，或 null）；
++//       sceneState——显式输入，区分“场景已加载且要求有 Sheep”与“场景未加载/无法确定”：
++//         'loaded'（场景已加载，第一关场景要求存在 Sheep 容器节点，E5 顶层节点清单含 Sheep）；
++//         'not-loaded'（场景尚未加载）；'unknown'（无法确定场景是否已加载/是否要求 Sheep）。
++//         缺失或非法值一律按 'unknown' 处理，并在 detail 中说明，不得靠猜测或默认值蒙混。
++//         v1.1.1 修正（ChatGPT 复审 v1.1.0）：节点不存在 ≠ 节点是空容器。
++//         v1.1.0 的 `if (!sheepNode) 直接返回 E6a 通过` 是错误的，已废弃。
+ // 返回：[{ id: 'E6a'|'E6b'|'E6c', name, status, detail }]。
+ // 判定铁律：容器无 SkeletalAnimation 不判失败；严禁添加组件（本函数与本文件全篇
+ // 无任何 addComponent 调用，见专项测试 sweep-v2-acceptance.mjs 的源码扫查项）。
+@@ -116,13 +129,27 @@
+ return walk(dumpNode);
+ }
+ 
+-function evaluateE6({ sheepNode, runtimeModel }) {
++function evaluateE6({ sheepNode, runtimeModel, sceneState }) {
+ const out = [];
+ const compNames = (n) => (n && Array.isArray(n.__comps__) ? n.__comps__.map(compTypeName) : []);
++// sceneState 归一化：只认 'loaded' / 'not-loaded' / 'unknown' 三个显式值；
++// 缺失或非法值按 'unknown' 处理，并在 detail 中写明，不得猜测。
++const st = (sceneState === 'loaded' || sceneState === 'not-loaded' || sceneState === 'unknown') ? sceneState : 'unknown';
++const sceneStateNote = sceneState ? '' : '（调用方未提供 sceneState，按 unknown 处理）';
+ // E6a：场景容器 Sheep 节点
++// v1.1.1 修正：节点不存在 ≠ 节点是空容器，禁止把“无 Sheep 节点”解释为“容器是空节点”而判通过。
++//   - 容器存在、无 SkeletalAnimation → 通过（预期状态，v1.1.0 结论保留）；
++//   - 容器存在、有 SkeletalAnimation → 警告（疑似手动添加，工具不删除）；
++//   - 容器不存在 + 场景已加载且要求 Sheep（sceneState='loaded'）→ 失败；
++//   - 容器不存在 + 场景未加载/无法确定 → 尚未验证。
+ if (!sheepNode) {
+-out.push({ id: 'E6a', name: '组件 ① 场景容器 Sheep 节点', status: '通过',
+-detail: '场景里无 Sheep 节点——容器本就是空节点，SkeletalAnimation 只在运行时动态加载后存在，编辑器里无实例是预期状态，不是失败；不添加组件。' });
++if (st === 'loaded') {
++out.push({ id: 'E6a', name: '组件 ① 场景容器 Sheep 节点', status: '失败',
++detail: '场景已加载且第一关场景要求存在 Sheep 容器节点（E5 顶层节点清单含 Sheep），但场景树里找不到 Sheep 节点。节点不存在 ≠ 节点是空容器：空容器是“节点存在、组件为空”，缺失是“节点本身不存在”——请检查场景文件是否被删改、或是否打开了错误的场景；工具不恢复场景。' });
++} else {
++out.push({ id: 'E6a', name: '组件 ① 场景容器 Sheep 节点', status: '尚未验证',
++detail: `场景里无 Sheep 节点，但当前无法判断缺失是场景问题还是场景未加载（sceneState='${st}'${sceneStateNote}）。不得把节点不存在解释为节点是空容器；请先打开第一关场景再运行验收。` });
++}
+ } else {
+ const comps = compNames(sheepNode);
+ const hasSkel = comps.some((c) => /SkeletalAnimation/i.test(c));
+@@ -138,7 +165,9 @@
+ out.push({ id: 'E6b', name: '组件 ② SheepView 组件', status: hasSheepView ? '通过' : '尚未验证',
+ detail: hasSheepView
+ ? 'Sheep 节点上已见 SheepView 组件（编辑器里手动挂载或已运行过，须人工确认来源）。'
+-: '静态 dump 里 Sheep 节点上无 SheepView——预期状态：SheepView 由 GameBootstrap.onLoad 运行时 addComponent（GameBootstrap.ts），静态检查无法观测；代码依据由 A 级 S16 核对 GameBootstrap.ts 与 SheepView.ts；须预览运行时确认 SheepView 已挂上且模型已加载。' });
++: (sheepNode
++? '静态 dump 里 Sheep 节点上无 SheepView——预期状态：SheepView 由 GameBootstrap.onLoad 运行时 addComponent（GameBootstrap.ts），静态检查无法观测；代码依据由 A 级 S16 核对 GameBootstrap.ts 与 SheepView.ts；须预览运行时确认 SheepView 已挂上且模型已加载。'
++: '场景里无 Sheep 节点，无法检查 SheepView 组件（节点缺失问题见 E6a）；SheepView 由 GameBootstrap.onLoad 运行时 addComponent（GameBootstrap.ts），须先确认 Sheep 节点存在、再在预览运行时确认 SheepView 已挂上且模型已加载。') });
+ // E6c：运行时动态实例化模型节点
+ if (!runtimeModel) {
+ out.push({ id: 'E6c', name: '组件 ③ 运行时动态实例化模型节点', status: '尚未验证',
+@@ -281,6 +310,9 @@
+ // E6：三层组件检查（v1.1.0，纯函数 evaluateE6；只读 dump）
+ // 运行时模型实例：Sheep 子树下名为 FluffySheepModel 的子节点（SheepView.attachModel 命名）；
+ // 编辑器静态检查拿不到运行时实例是预期状态，E6c 标尚未验证，不判失败、不添加组件。
++// sceneState='loaded'：evaluateE6 只在场景已就绪（query-is-ready 为真）且场景树已拿到时
++// 调用，故场景已加载且第一关场景要求存在 Sheep 节点；未打开场景 / 树查询失败的分支
++// 不调 evaluateE6，直接写尚未验证。v1.1.1：无 Sheep 节点时按 sceneState 区分失败/尚未验证。
+ const findNode = (nodes, name) => {
+ for (const n of nodes || []) {
+ if (propVal(n.name) === name) return n;
+@@ -293,7 +325,7 @@
+ };
+ const sheepNode = findNode(tree, 'Sheep');
+ const runtimeModel = sheepNode ? findNode(sheepNode.children || [], 'FluffySheepModel') : null;
+-for (const r of evaluateE6({ sheepNode, runtimeModel })) add(r.id, 'B', r.name, r.status, r.detail);
++for (const r of evaluateE6({ sheepNode, runtimeModel, sceneState: 'loaded' })) add(r.id, 'B', r.name, r.status, r.detail);
+ } catch (e) {
+ add('E5', 'B', '场景树（有场景时）', '失败', `query-node-tree 调用失败：${e && e.message? e.message: e}`);
+ add('E6a', 'B', '组件 ① 场景容器 Sheep 节点', '尚未验证', '场景树查询失败，无法检查组件。');
+@@ -378,6 +410,8 @@
+ md.push('');
+ md.push('> 真实测试结果与推测性判断严格区分：凡标“尚未验证”的项均未计入通过项；');
+ md.push('> 扩展采样只能证明动画曲线能驱动骨骼，不能证明 FINISHED 事件、状态残留与视觉正确性。');
++md.push('> 抽样不能替代完整动画视觉验收：采样只在 0%/25%/50%/75%/100% 五个时刻进行，');
++md.push('> 采样点之间的短暂动作仍可能被漏掉；动画全程的视觉正确性须在预览里人工看全程（见 R3–R6）。');
+ md.push('> 逐骨骼采样原始数据（每动画 × 每骨骼的 position/rotation/scale 采样值与变化量）');
+ md.push('> 见同名 .json 报告的 sampling 字段，不只写结论。');
+ md.push('');
+
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/sheep-acceptance-v1.1.0/scene.js	2026-12-07 02:44:08.171028803 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/scene.js	2026-12-07 02:45:30.855510113 +0000
+@@ -1,5 +1,5 @@
+ // scene.js — 蓬松羊 V2.0 一键验收扩展（场景脚本）
+-// 版本：sheep-acceptance v1.1.0
++// 版本：sheep-acceptance v1.1.1
+ // 运行环境：Cocos Creator 3.8.6 编辑器场景视图运行时（与项目脚本同运行时，可调引擎 API）。
+ // 只读铁律：实例化的预制体绝不挂到场景上（脱离场景的节点），采样完即销毁；
+ // 不写场景、不改资源、不加组件、不留痕迹。
+@@ -9,8 +9,17 @@
+ //      不计入“骨骼驱动”结论；采样异常标失败/尚未验证，不判通过；保留逐骨骼原始数据。
+ //   ② 采样度量写清：position 用欧氏距离；rotation 用四元数夹角（度）；scale 用分量
+ //      最大绝对差。阈值：位置 >1e-4（模型单位）、旋转角 >0.01°、缩放 >1e-4 计为变化。
+-// 采样能证明的：动画曲线能驱动骨骼（关节变换随采样时间变化）。
++// v1.1.1 修正（ChatGPT 独立复审 v1.1.0 Diff 后）：
++//   ① 采样时刻 3 点（0%/50%/100%）→ 5 点（0%/25%/50%/75%/100%）：3 点会漏掉
++//      25%/75% 附近的短暂动作（例如 25% 偏转、50% 恢复的动作，在 0%/50%/100%
++//      三个时刻上全是原值，旧采样判“无变化”）。
++//   ② 明确说明：抽样不能替代完整动画视觉验收——采样只覆盖 5 个离散时刻，
++//      采样点之间的短暂动作仍可能被漏掉；动画全程的视觉正确性（姿态、切换、
++//      残留、形变）须在预览里人工看全程（技术方案 R3–R6），不得把采样通过
++//      说成动画视觉通过。
++// 采样能证明的：动画曲线在 5 个采样时刻上能驱动骨骼（关节变换随采样时间变化）。
+ // 采样不能证明的：FINISHED 事件、状态残留、视觉正确性——见技术方案 L12，须预览人工验证。
++// 抽样不能替代完整动画视觉验收：只采 5 个离散时刻，时刻之间的短暂动作仍可能被漏掉。
+ // 本文件只在 Windows 端 Creator 内运行，本机无 Creator，未实测——见技术方案 U4。
+ 
+ 'use strict';
+@@ -250,8 +259,9 @@
+ clipError = `动画时长异常（${duration}），无法采样`;
+ } else {
+ try {
+-// 3 个采样时刻：起始 / 中间 / 结束（duration>0 才有意义）。
+-const times = [0, duration * 0.5, duration];
++// 5 个采样时刻：0%、25%、50%、75%、100%（v1.1.1；3 点会漏掉 25%/75% 附近的短暂动作）。
++// 抽样不能替代完整动画视觉验收：只采 5 个离散时刻，时刻之间的短暂动作仍可能被漏掉。
++const times = [0, duration * 0.25, duration * 0.5, duration * 0.75, duration];
+ const boneSamples = discovered.bones.map(({ name: boneName, node: boneNode }) => {
+ const samples = times.map((t) => {
+ state.setTime(t);
+
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/sheep-acceptance-v1.1.0/sweep-v2-acceptance.mjs	2026-12-07 02:47:12.592509711 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/tools/verify/sweep-v2-acceptance.mjs	2026-12-07 02:46:32.122509871 +0000
+@@ -1,12 +1,20 @@
+-// P1 步骤 4：sheep-acceptance v1.1.0 专项测试（ChatGPT 独立审查 v1.0.0 Diff 后的三处缺陷）。
++// P1 步骤 4：sheep-acceptance v1.1.1 专项测试（ChatGPT 独立复审 v1.1.0 Diff 后的两处缺陷；
++// 另含 v1.1.0 三处缺陷的 59 项，全部保留）。
+ // 跑法：node tools/verify/sweep-v2-acceptance.mjs（不依赖 Creator、不依赖 dist，只测工具纯函数与 GLB 实测数据）。
+-// 覆盖三组缺陷：
++// 覆盖缺陷：
+ //   ① E3 动画名精确匹配（main.js matchClipNames/e3Verdict）：相似名不得冒充，输出实际/缺失/重复/多余四类清单；
+ //   ② E6 三层组件区分（main.js evaluateE6）：容器无组件不判失败、运行时实例可取时检查实例组件、
+ //      不可取时标尚未验证并说明原因；源码扫查确认工具内无 addComponent 调用；
+ //   ③ scene.js 逐骨骼采样（analyzeBoneSamples/findBoneNodes）：以 GLB skin.joints 为准绳，
+ //      rotation/scale 变化能被检测到（旧 position-only 做法会漏检），非骨骼节点变化不计入结论，
+ //      采样异常标失败/尚未验证；另核三层架构代码依据（GameBootstrap/SheepView 源码事实）。
++//   ⑥ v1.1.1 新增两组：
++//      ⑥a E6a 缺失 Sheep 节点三态区分（evaluateE6 + sceneState）：容器存在无组件 → 通过；
++//         场景已加载且要求 Sheep 但无节点 → 失败；场景未加载/无法确定且无节点 → 尚未验证；
++//         sceneState 缺失按 unknown 处理，不得判通过；节点不存在 ≠ 节点是空容器；
++//      ⑥b 动画采样 5 点（scene.js）：25% 偏转、50% 恢复的短暂动作，新版 5 点采样能发现、
++//         旧版 3 点采样（0%/50%/100%）会漏检；9 根骨骼 × 5 个采样点原始数据逐点保留；
++//         抽样不能替代完整动画视觉验收（scene.js 注释、技术方案、检测报告三处写明）。
+ // 不测编辑器运行：扩展在 Creator 内的实际执行、预览采样、Draw Call/帧率/内存/包体
+ // 全部须 Windows 端验证，见技术方案 U2/U4。
+ 
+@@ -81,26 +89,40 @@
+ // ---------- ② E6 三层组件区分 ----------
+ console.log('② E6 三层组件区分（evaluateE6）');
+ {
+-  const r = mainJs.evaluateE6({ sheepNode: null, runtimeModel: null });
+-  check('E6-a 场景里无 Sheep 节点：E6a 通过', r[0].status === '通过');
+-  check('E6-b 无 Sheep 节点时 E6b 尚未验证并说明 GameBootstrap 运行时添加', r[1].status === '尚未验证' && r[1].detail.includes('GameBootstrap'));
+-  check('E6-c 无运行时实例：E6c 尚未验证并说明 resources.load/FluffySheepModel', r[2].status === '尚未验证' && r[2].detail.includes('FluffySheepModel'));
++  // v1.1.1 修正：v1.1.0 的 `if (!sheepNode) 直接返回 E6a 通过` 是错误的，已废弃。
++  // 节点不存在 ≠ 节点是空容器——三种情况必须区分，覆盖如下。
++  const rMissing = mainJs.evaluateE6({ sheepNode: null, runtimeModel: null });
++  check('E6-a1 sceneState 缺失 + 无 Sheep 节点：E6a 尚未验证（不得判通过）', rMissing[0].status === '尚未验证', JSON.stringify(rMissing[0]));
++  check('E6-a1 detail 说明 sceneState 未提供、按 unknown 处理', rMissing[0].detail.includes('未提供') || rMissing[0].detail.includes('unknown'), rMissing[0].detail);
++  const rLoaded = mainJs.evaluateE6({ sheepNode: null, runtimeModel: null, sceneState: 'loaded' });
++  check('E6-a2 场景已加载且要求 Sheep、但无 Sheep 节点：E6a 失败', rLoaded[0].status === '失败', JSON.stringify(rLoaded[0]));
++  check('E6-a2 detail 说明节点不存在 ≠ 空容器', rLoaded[0].detail.includes('节点不存在') && rLoaded[0].detail.includes('空容器'), rLoaded[0].detail);
++  const rNotLoaded = mainJs.evaluateE6({ sheepNode: null, runtimeModel: null, sceneState: 'not-loaded' });
++  check('E6-a3 场景未加载 + 无 Sheep 节点：E6a 尚未验证', rNotLoaded[0].status === '尚未验证', JSON.stringify(rNotLoaded[0]));
++  const rUnknown = mainJs.evaluateE6({ sheepNode: null, runtimeModel: null, sceneState: 'unknown' });
++  check('E6-a4 场景无法确定 + 无 Sheep 节点：E6a 尚未验证', rUnknown[0].status === '尚未验证', JSON.stringify(rUnknown[0]));
++  const rBadState = mainJs.evaluateE6({ sheepNode: null, runtimeModel: null, sceneState: 'whatever' });
++  check('E6-a5 sceneState 非法值按 unknown 处理：E6a 尚未验证（不得判通过）', rBadState[0].status === '尚未验证', JSON.stringify(rBadState[0]));
++  check('E6-b 无 Sheep 节点时 E6b 尚未验证并说明 GameBootstrap 运行时添加', rMissing[1].status === '尚未验证' && rMissing[1].detail.includes('GameBootstrap'));
++  check('E6-c 无运行时实例：E6c 尚未验证并说明 resources.load/FluffySheepModel', rMissing[2].status === '尚未验证' && rMissing[2].detail.includes('FluffySheepModel'));
++  check('E6-a 五种无节点输入里没有判通过的，loaded 一项判失败', [rMissing[0], rLoaded[0], rNotLoaded[0], rUnknown[0], rBadState[0]].every((x) => x.status !== '通过') && rLoaded[0].status === '失败', JSON.stringify([rMissing[0].status, rLoaded[0].status, rNotLoaded[0].status, rUnknown[0].status]));
+ }
+ {
+-  // 核心回归：容器是空节点、无任何组件——旧做法判失败，新做法必须判通过。
++  // 核心回归：容器是空节点、无任何组件——旧做法判失败，新做法必须判通过（v1.1.0 结论保留）。
++  // 前提输入写清：sceneState='loaded'（场景已加载，容器存在）。
+   const sheepNode = { name: 'Sheep', __comps__: [], children: [] };
+-  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null });
++  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null, sceneState: 'loaded' });
+   check('E6-d 容器空节点无组件：E6a 通过（绝不判失败）', r[0].status === '通过', JSON.stringify(r[0]));
+   check('E6-d 三项里没有失败', r.every((x) => x.status !== '失败'), JSON.stringify(r.map((x) => x.status)));
+ }
+ {
+   const sheepNode = { name: 'Sheep', __comps__: [{ __type__: 'cc.SkeletalAnimation' }], children: [] };
+-  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null });
++  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null, sceneState: 'loaded' });
+   check('E6-e 容器上意外出现 SkeletalAnimation：E6a 警告（不判通过、不判失败、不删除）', r[0].status === '警告', JSON.stringify(r[0]));
+ }
+ {
+   const sheepNode = { name: 'Sheep', __comps__: [{ __type__: 'cc.SheepView' }], children: [] };
+-  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null });
++  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null, sceneState: 'loaded' });
+   check('E6-f SheepView 已在 dump 里：E6b 通过', r[1].status === '通过');
+ }
+ {
+@@ -112,9 +134,9 @@
+       : [{ name: 'FluffySheep', __comps__: [], children: [] }],
+   });
+   const sheepNode = { name: 'Sheep', __comps__: [], children: [] };
+-  const rOk = mainJs.evaluateE6({ sheepNode, runtimeModel: mkModel(true) });
++  const rOk = mainJs.evaluateE6({ sheepNode, runtimeModel: mkModel(true), sceneState: 'loaded' });
+   check('E6-g 运行时实例子树上有 SkeletalAnimation：E6c 通过', rOk[2].status === '通过', JSON.stringify(rOk[2]));
+-  const rBad = mainJs.evaluateE6({ sheepNode, runtimeModel: mkModel(false) });
++  const rBad = mainJs.evaluateE6({ sheepNode, runtimeModel: mkModel(false), sceneState: 'loaded' });
+   check('E6-g 运行时实例存在但无组件：E6c 失败', rBad[2].status === '失败', JSON.stringify(rBad[2]));
+   check('E6-g 实例检查只看实例子树：容器仍判通过', rBad[0].status === '通过');
+ }
+@@ -262,6 +284,54 @@
+   check('SMP-f R1 通过时 R2 也通过并给出 wrapMode 实测值', mainJs.evaluateSamplingResult(okClips).r2Status === '通过' && mainJs.evaluateSamplingResult(okClips).r2Detail.includes('wrapMode=2'));
+ }
+ 
++// ---------- ⑥ v1.1.1 新增：动画采样 5 点（0%/25%/50%/75%/100%） ----------
++console.log('⑥ 动画采样 5 点（scene.js v1.1.1，旧 3 点漏检对照）');
++{
++  // 短暂动作：Body 骨骼在 25% 时绕 Y 偏转 30°，50% 时恢复原值（0°），其余时刻不动。
++  // 旧版 3 点采样（0%/50%/100%）三个时刻全是原值 → 判“无变化”；新版 5 点采样能发现 25% 的偏转。
++  const q30 = [0, 0.258819, 0, 0.965926]; // 绕 Y 30° 的四元数
++  const q0 = [0, 0, 0, 1];
++  const mkSample = (t, q) => ({ t, pos: [0, 0.52, 0], rotEuler: [0, 0, 0], rotQuat: q, scale: [1, 1, 1] });
++  const transient5 = [{
++    name: 'Body',
++    samples: [mkSample(0, q0), mkSample(0.25, q30), mkSample(0.5, q0), mkSample(0.75, q0), mkSample(1, q0)],
++  }];
++  const res5 = sceneJs.analyzeBoneSamples(transient5);
++  check('SMP-g 25% 偏转 30°、50% 恢复：新版 5 点采样检出 driven', res5.bones[0].driven === true && res5.drivenBoneCount === 1, JSON.stringify(res5.bones[0]));
++  check('SMP-g 新版 5 点采样：最大旋转变化量约 30°', approx(res5.bones[0].maxDeltaRotDeg, 30, 0.01), String(res5.bones[0].maxDeltaRotDeg));
++  // 旧版 3 点采样对照：同一 analyzeBoneSamples、同一动画，只取 0%/50%/100% 三个时刻。
++  const transient3 = [{
++    name: 'Body',
++    samples: [mkSample(0, q0), mkSample(0.5, q0), mkSample(1, q0)],
++  }];
++  const res3 = sceneJs.analyzeBoneSamples(transient3);
++  check('SMP-g 旧版 3 点采样（0%/50%/100%）漏检：driven=false、最大旋转 0°', res3.bones[0].driven === false && res3.bones[0].maxDeltaRotDeg === 0, JSON.stringify(res3.bones[0]));
++  check('SMP-g 新旧对照：同一函数、同一动画，只换采样点集合（5 点检出、3 点漏检）', res5.bones[0].driven === true && res3.bones[0].driven === false);
++}
++{
++  // scene.js 源码级守卫：采样时刻确为 5 点（0%/25%/50%/75%/100%）。
++  const sceneSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/scene.js'), 'utf8');
++  check('SMP-h scene.js 采样含 25%/75% 时刻（duration*0.25 / duration*0.75）', sceneSrc.includes('duration * 0.25') && sceneSrc.includes('duration * 0.75'), '未找到 5 点采样代码');
++  check('SMP-h scene.js 注释写明 5 个采样时刻 0%/25%/50%/75%/100%', sceneSrc.includes('0%/25%/50%/75%/100%'));
++  check('SMP-h scene.js 注释写明抽样不能替代完整动画视觉验收', sceneSrc.includes('抽样不能替代完整动画视觉验收'));
++  const mainSrc2 = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8');
++  check('SMP-h main.js 扩展报告模板同样写明抽样不能替代完整动画视觉验收', mainSrc2.includes('抽样不能替代完整动画视觉验收'));
++}
++{
++  // 9 根骨骼 × 5 个采样点：原始数据逐点保留（每动画 × 每骨骼的 samples 数组原样在输出里）。
++  const q0 = [0, 0, 0, 1];
++  const all9 = EXPECTED_JOINTS.map((name, bi) => ({
++    name,
++    samples: [0, 0.25, 0.5, 0.75, 1].map((t) => ({
++      t, pos: [bi * 0.01, 0.5, 0], rotEuler: [0, 0, 0], rotQuat: q0, scale: [1, 1, 1],
++    })),
++  }));
++  const res = sceneJs.analyzeBoneSamples(all9);
++  check('SMP-i 9 根骨骼全部输出，无缺失', res.bones.length === 9 && res.totalBones === 9, JSON.stringify(res.bones.map((b) => b.name)));
++  check('SMP-i 每根骨骼保留 5 个采样点原始数据（t=0/0.25/0.5/0.75/1）', res.bones.every((b) => b.samples.length === 5 && eqArr(b.samples.map((s) => s.t), [0, 0.25, 0.5, 0.75, 1])), JSON.stringify(res.bones[0].samples.map((s) => s.t)));
++  check('SMP-i 全程不动的 9 根骨骼：drivenBoneCount=0、errors 为空', res.drivenBoneCount === 0 && res.errors.length === 0);
++}
++
+ // ---------- ④ 三层架构代码依据（S16 的测试侧证据） ----------
+ console.log('④ 三层架构代码依据（GameBootstrap / SheepView 源码事实）');
+ {
+@@ -274,19 +344,21 @@
+   check('ARC-e 模型未加载时保持白球（不静默无羊）', sv.includes('ensure3DBody()') && sv.includes('保持白球占位'));
+ }
+ 
+-// ---------- ⑤ 版本号同步 ----------
+-console.log('⑤ 版本号同步（v1.1.0）');
++// ---------- ⑤ 版本号同步（v1.1.1） ----------
++console.log('⑤ 版本号同步（v1.1.1）');
+ {
+   const acceptSrc = fs.readFileSync(path.join(ROOT, 'tools/acceptance/accept.mjs'), 'utf8');
+   const mainSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8');
+   const sceneSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/scene.js'), 'utf8');
+   const readme = fs.readFileSync(path.join(ROOT, 'tools/acceptance/README.md'), 'utf8');
+   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/package.json'), 'utf8'));
+-  check('VER-a accept.mjs TOOL_VERSION 为 1.1.0', acceptSrc.includes("TOOL_VERSION = '1.1.0'"));
+-  check('VER-b main.js TOOL_VERSION 为 1.1.0', mainSrc.includes("TOOL_VERSION = '1.1.0'"));
+-  check('VER-c package.json version 为 1.1.0', pkg.version === '1.1.0');
+-  check('VER-d README 标 v1.1.0 且写明三处修正', readme.includes('v1.1.0') && readme.includes('精确匹配') && readme.includes('三层区分') && readme.includes('逐骨骼采样'));
+-  check('VER-e scene.js 标 v1.1.0 且无旧 collectPositions', sceneSrc.includes('v1.1.0') && !/function\s+collectPositions/.test(sceneSrc));
++  check('VER-a accept.mjs TOOL_VERSION 为 1.1.1', acceptSrc.includes("TOOL_VERSION = '1.1.1'"));
++  check('VER-b main.js TOOL_VERSION 为 1.1.1', mainSrc.includes("TOOL_VERSION = '1.1.1'"));
++  check('VER-c package.json version 为 1.1.1', pkg.version === '1.1.1');
++  check('VER-d README 标 v1.1.1 且写明两处修正（E6a 缺失节点、5 点采样）', readme.includes('v1.1.1') && readme.includes('E6a') && readme.includes('5 点'));
++  check('VER-e scene.js 标 v1.1.1 且无旧 collectPositions', sceneSrc.includes('v1.1.1') && !/function\s+collectPositions/.test(sceneSrc));
++  check('VER-f main.js evaluateE6 含 sceneState 三态区分（loaded/not-loaded/unknown）', mainSrc.includes('sceneState') && mainSrc.includes("'loaded'") && mainSrc.includes("'not-loaded'") && mainSrc.includes("'unknown'"));
++  check('VER-g scene.js 采样时刻为 5 点且 README 写明抽样不能替代视觉验收', sceneSrc.includes('duration * 0.25') && sceneSrc.includes('duration * 0.75') && readme.includes('抽样不能替代完整动画视觉验收'));
+ }
+ 
+ console.log(`\nsweep-v2-acceptance: ${pass} 通过，${fail} 失败`);
