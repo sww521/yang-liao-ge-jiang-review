@@ -1,0 +1,116 @@
+--- "hidden_files/\347\276\212\344\272\206\344\270\252\347\212\237-AI\346\270\270\346\210\217\345\274\200\345\217\221\345\267\245\345\205\267\351\200\202\351\205\215\346\200\247\350\260\203\346\237\245\346\212\245\345\221\212-v1-orig.md"	2026-12-07 00:45:12.574608398 +0800
++++ "files/\347\276\212\344\272\206\344\270\252\347\212\237-AI\346\270\270\346\210\217\345\274\200\345\217\221\345\267\245\345\205\267\351\200\202\351\205\215\346\200\247\350\260\203\346\237\245\346\212\245\345\221\212-v1.md"	2026-12-07 00:51:34.371866002 +0800
+@@ -1,10 +1,18 @@
+-# 《羊了个犟》AI 游戏开发工具适配性调查报告 v1
++# 《羊了个犟》AI 游戏开发工具适配性调查报告 v2
+ 
+ - **调查日期：** 2026-12-07
+ - **调查范围：** 辅助线 B（AI 游戏开发工具全面适配调查），共 12 项
+-- **调查方式：** Web 搜索 + 官方页面原文读取（GitHub README、官方文档、定价页、许可证）；其中 4 项做了原文级核实（见“核实方法”）
++- **调查方式：** Web 搜索 + 官方页面原文读取（GitHub README、官方文档、定价页、许可证）；其中 8 项做了原文级核实（见“核实方法”）
+ - **本轮边界：** 只调查、不安装任何新工具、不增加工程依赖、不修改正式工程；所有“能用”结论以官方资料为准，未经实际验证的功能一律标注“未验证”，不得写成已经支持
+ 
++## v2 修订记录（2026-12-07，按 ChatGPT 第一次审核意见修订）
++
++1. **第 12 项（Cocos Creator 3.8.6 性能工具）全文重写：** ① 删除 `cc.sys.getMemoryInfo()`——经 cocos-engine 3.8.6 源码整树核查，该接口不存在（TypeScript/JavaScript 源码全树 grep 0 处），未用未经核实的 API 代替；② 删除 `cc.macro.SHOW_FPS` 的错误写法（3.8.6 源码整树 grep 0 处），改为经源码核实的 `profiler.showStats()`；③ 删除“构建发布面板带渲染统计（Draw Call）”（无法从官方文档核实）与“预览中按 Ctrl/Cmd + F1 调出”（3.8.6 源码与官方手册中未找到依据）；④ 四种性能查看途径分开写清（编辑器浏览器预览 + 旧版 Profiler、原生平台 Native Performance Profiler、微信开发者工具 Performance/Memory 面板、真机测试），明确 Native Performance Profiler 仅原生平台、微信小游戏不可用；⑤ 7 个性能指标逐个写清查看工具、运行环境与操作方法，标明微信小游戏环境下的可用性。A 级推荐保留。
++2. **第 11 项（Blender GLB 动画导出）补充 4.2.0 专属注意事项：** 修正“Bake All Actions”的笼统写法，改为 4.2.0 的准确选项名（Animation Mode 下拉 5 个枚举值、Bake Animation 复选框默认关）；补充 4.2.0 与 4.4+ 的三处行为差异（Action Slots、总是烘焙场景动画、插值回退选项），明确本规范以 4.2.0 为准。A 级建议保留。
++3. **其他工具（第 1–10 项）：分类与结论一律未动**（无明确证据证明原结论错误）；只同步修正了两处与第 12 项直接相关的引用（§七来源、§六第 11 项）。
++4. **§六“未能核实项清单”更新：** 第 11 项改为部分核实状态（官方文档的操作步骤已核实，编辑器内实际操作仍未实测）；新增第 13–15 项（旧版 Profiler 在微信小游戏运行时的实际表现、微信开发者工具面板的具体操作细节、iOS 真机性能数据的获取方式）。
++5. **小修正：** “核实方法”一节原写“其中 4 项”，但 v1 正文实际列出 5 项，v2 补正为 8 项（新增第 6–8 项核查）。
++
+ ## 一、评估基准（本项目实际情况）
+ 
+ - **引擎：** Cocos Creator 3.8.6 + TypeScript；**目标平台：** 微信小游戏
+@@ -15,13 +23,16 @@
+ 
+ ## 二、核实方法（本次实际做的核查）
+ 
+-除常规搜索外，以下 4 项做了原文级核实，结论以实查为准：
++除常规搜索外，以下 8 项做了原文级核实，结论以实查为准：
+ 
+ 1. **Context7 索引：** 2026-12-07 实调 Context7 搜索 API（`context7.com/api/v2/libs/search?query=cocos creator`），确认 Cocos Creator 3.8.6 文档在索引内（见 §4）。
+ 2. **OhMyGame README：** 2026-12-07 实读 GitHub README 全文并站内检索 "Cocos"，结果为 **0 处**（见 §1）。
+ 3. **OpenGame README：** 2026-12-07 实读 GitHub README 全文并站内检索 "Cocos"，全文仅 1 处（L802 开源致谢表），不是开发目标（见 §2）。
+ 4. **Serena 许可证：** 2026-12-07 实读 GitHub 仓库页，README 徽章为 GPL-3.0-or-later，仓库用 LICENSES/ 目录管理多许可证（见 §5）。
+ 5. **Omni Game Studio README：** 2026-12-07 实读 GitHub README 全文（见 §3）。
++6. **Cocos Creator 3.8.6 引擎源码整树核查（v2 新增，2026-12-07）：** 下载 cocos-engine 3.8.6 源码整包（tag `3.8.6`），对 TypeScript/JavaScript 源码 grep `getMemoryInfo` 全树 0 处、`SHOW_FPS` 全树 0 处；`cocos/core/platform/sys.ts`（405 行）方法表无任何内存相关方法；`cocos/profiler/profiler.ts` 核实旧版 Profiler 的 11 项显示内容与 `showStats()` / `stats` 公开接口（`profiler` 单例，`cocos/profiler/profiler.ts:478`）；`cocos/core/platform/debug.ts` 核实 `setDisplayStats()` 自 v3.6 起已废弃（见 §12）。
++7. **Cocos Creator 3.8 官方手册（v2 新增，2026-12-07）：** 实读《Native Performance Profiler》（仅原生平台、开启条件、默认统计四类）、《Project Preview & Debugging》（浏览器预览 Show FPS 开关）、《小游戏分包》（主包 ≤ 4MB、分包总和 ≤ 30MB）（见 §12）。
++8. **Blender 4.2.0 本地实查（v2 新增，2026-12-07）：** 本地 Blender 4.2.0 headless bpy 实查 `export_scene.gltf` 的动画相关选项与默认值（`export_animation_mode` 5 个枚举值、`export_nla_strips` 默认 True 等）；实读 Blender 4.2 官方手册 glTF 2.0 导出章节与 Blender 4.4 发行说明（Action Slots、总是烘焙场景动画、插值回退选项）（见 §11）。
+ 
+ 其余价格、免费额度、许可证均以官方来源为准并在文中注明来源；凡未实际跑过的功能均标注“未验证”。
+ 
+@@ -170,25 +181,43 @@
+ ### 11. Blender 与 GLB 动画导出（流程规范）—— 推荐等级：A（可以立即采用）
+ 
+ - **① 实际用途：** 把“Blender 里多个独立动画片段 → 一个 GLB → Cocos Creator 3.8.6 里逐个播放”的导出流程固定下来，让每次 Blender 到 Cocos 的资源交付都稳定可复现，不再靠运气。
+-- **② 与 Cocos Creator 3.8.6 的兼容情况：兼容，流程以 Blender 官方手册为准。** 正确做法（Blender 官方手册 glTF 2.0 导出章节）：以 NLA Editor 为核心——每个 Action（idle、charge、sprint、landing、respawn_sheepish、intro）用 Push Down/Stash 压成 NLA strip，每条 strip 单独命名（即导出后的动画名），每条 strip 各占独立 track、不重叠；给所有要保留的 Action 开 Fake User（否则会被清理）；导出用 glTF 2.0，Animation 分组模式默认 “Group by NLA Track”（Action 须为 active 或已 stash 到 NLA track，否则不导出；同名 track 会合并为同一个 glTF 动画）；也可选用 “NLA Tracks” 模式（每条 track 独立导出为一个动画）或 “Bake All Actions”。本项目 V2.0 的 6 个动画已按此流程导出并通过 Blender 干净场景重导入验证（29 网格/5,872 面/5 材质/9 骨骼/6 动画与 .blend 逐项一致）。
++- **② 与 Cocos Creator 3.8.6 的兼容情况：兼容，流程以 Blender 4.2 官方手册 glTF 2.0 导出章节为准。** 正确做法：以 NLA Editor 为核心——每个 Action（idle、charge、sprint、landing、respawn_sheepish、intro）用 Push Down/Stash 压成 NLA strip，每条 strip 单独命名（即导出后的动画名），每条 strip 各占独立 track、不重叠；给所有要保留的 Action 开 Fake User（否则会被清理）；导出用 glTF 2.0，Animation Mode（动画模式）下拉默认 **Actions**（导出 active action 与 NLA track 上的 action，各自成为独立动画；Action 须为 active 或已 stash 到 NLA track，否则不导出；两个对象上同名 track 会合并为同一个 glTF 动画）；也可选用 **NLA Tracks**（每条 track 独立导出为一个动画）、**Scene**（烘焙整个场景为单个动画）等模式（本地 Blender 4.2.0 实查，`export_animation_mode` 共 5 个枚举值：ACTIONS / ACTIVE_ACTIONS / BROADCAST / NLA_TRACKS / SCENE）。**Blender 4.2.0 专属注意事项（v2 新增，4.4+ 已变化，本规范以 4.2.0 为准）：** ① 4.2.0 没有 Action Slots（4.4 引入，单个 Action 可承载多个数据块的动画），本规范的 NLA 组织方式是 4.2.0 的非槽位行为，升级到 4.4+ 后须按 4.4 发行说明重新复核；② 4.2.0 不会“总是烘焙场景动画”（4.4 新增行为，默认总是烘焙），4.2.0 下 Bake Animation（`export_bake_animation`，默认关）须手动勾选才对约束/驱动动画强制逐对象导出，不勾选可能丢驱动动画；③ 4.2.0 没有插值回退（interpolation fallback）选项（4.4 新增），本地实查无此选项；④ 本地 4.2.0 实查的关键默认值：`export_animations`=True、`export_nla_strips`=True（即手册所说的 Group by NLA Track 默认开）、`export_force_sampling`=True、`export_optimize_animation_size`=True、`export_skins`=True、`export_current_frame`=False（关时以第 0 帧为静置姿态）、`export_frame_range`=False。本项目 V2.0 的 6 个动画已按此流程导出并通过 Blender 干净场景重导入验证（29 网格/5,872 面/5 材质/9 骨骼/6 动画与 .blend 逐项一致）。
+ - **③ 是否能用于现有工程：能，立即能用。** 这是流程改进，不改工程、不装工具、不产生依赖；下一次改模型或做新角色直接按此流程走。
+ - **④ 能节省哪些具体工作：** 省的是返工。以下两个是本项目 V2.0 制作中真实踩过的坑（已验证、非理论），规范直接堵住它们：**① join 共享网格陷阱：** `bpy.ops.object.join()` 会把几何追加进 active 对象的共享 mesh 数据块；卷毛共享网格时，第一次 join 后第二次 join 的卷毛每只贡献整份大几何，CurlsHead 一度冲到 42,600 面。修复：join 前给每个卷毛做独立拷贝（`o.data = o.data.copy()`）。**② NLA 污染包围盒：** 6 个动作全挂 NLA 后，evaluated 包围盒会在第 1 帧叠加所有动作，量出的尺寸是错的。修复：量包围盒前关 NLA、清动作、复位姿态。把这两条写进固定流程，后续每个模型都不再重踩。
+ - **⑤ 安装、配置和学习成本：** 零安装、零费用；成本是一次把流程写成检查清单（本报告即清单来源），后续每次导出照单勾选。
+ - **⑥ 免费额度及可能产生的费用：** 零。Blender 开源免费，流程是知识。
+ - **⑦ 商业授权和许可证：** Blender GPL，流程本身无授权问题；导出的 GLB 是用户自己的资产。
+-- **⑧ 安全性及维护风险：** 风险低。唯一注意点：流程须随 Blender 版本更新复核（当前为 Blender 4.2.0 实测环境）；Cocos 端导入结果仍须 Windows 端实测（GLB 验收报告已列为未测量项，流程规范替代不了导入实测）。
++- **⑧ 安全性及维护风险：** 风险低。唯一注意点：流程须随 Blender 版本更新复核（当前为 Blender 4.2.0 实测环境）；**升级到 4.4+ 后导出行为会变（Action Slots、总是烘焙场景动画、插值回退选项），不得直接沿用本规范，须按 4.4 发行说明重新复核**；Cocos 端导入结果仍须 Windows 端实测（GLB 验收报告已列为未测量项，流程规范替代不了导入实测）。
+ - **⑨ 实际推荐等级：A。** 判定理由：零成本、零依赖、堵住两个已验证的真实坑、立即能用。这是 12 项里确定性最高的采用项。
+ 
+ ### 12. Cocos Creator 自带性能工具—— 推荐等级：A（可以立即采用）
+ 
+ - **① 实际用途：** 不装任何第三方工具，用 Creator 自带能力回答三类问题：① 画面性能（Draw Call、三角面数、FPS）；② 内存（纹理内存、总内存）；③ 包体与加载（构建统计、Asset Bundle、微信小游戏主包大小）。
+-- **② 与 Cocos Creator 3.8.6 的兼容情况：原生兼容。** 工具清单（以官方文档与社区资料为准，编辑器内具体菜单位置须在用户 Windows 端 Creator 3.8.6 里确认，本次未在编辑器内实测）：Profiler（预览中按 Ctrl/Cmd + F1 调出，显示 Draw Call、三角面数、纹理内存、脚本执行时间）；`cc.macro.SHOW_FPS = true` 显示 FPS；`cc.sys.getMemoryInfo()` 读取内存信息；构建发布面板带渲染统计（Draw Call）；微信开发者工具的 Performance 与 Memory 面板可看真机 FPS 曲线与内存曲线；构建时可裁剪未用模块以满足包体限制（微信小游戏主包 4MB 上限，本项目包体目标 ≤3.2MB）。
+-- **③ 是否能用于现有工程：能，立即能用。** 零安装、零依赖；且这些工具直接对应当前卡住的验收项：蓬松羊 GLB 验收报告（等级 B）里“未测量”的 21 项中，Creator 导入后的 MeshRenderer 数、实际 Draw Call、合批情况、内存、手机帧率，全部要靠这套工具在 Windows 端实测；GLB 验收附录 A 的 Windows 实测脚本就是按这套工具写的。
++- **② 与 Cocos Creator 3.8.6 的兼容情况：原生兼容，但 v1 的工具清单有三处错误，v2 已按 3.8.6 官方文档与引擎源码逐项修正。** 先写清三处删除与替换：① `cc.sys.getMemoryInfo()` **在 Creator 3.8.6 中不存在**——2026-12-07 对 cocos-engine 3.8.6 源码整树核查，TypeScript/JavaScript 源码中 `getMemoryInfo` 出现 0 次；`cocos/core/platform/sys.ts`（405 行）的方法表为 hasFeature、getNetworkType、getBatteryLevel、garbageCollect、isObjectValid、dump、openURL、now、restartVM、getSafeAreaRect，无任何内存相关方法。**已从报告中删除，未用任何未经核实的 API 代替。** ② `cc.macro.SHOW_FPS` **在 3.8.6 源码中也不存在**（整树 grep 0 次），v1 的“`cc.macro.SHOW_FPS = true` 显示 FPS”是错误写法，已改为经源码核实的 `profiler.showStats()`（见途径 A）。③ “构建发布面板带渲染统计（Draw Call）”无法从官方文档核实，**已删除**；包体改为按官方手册核实的方式检查（见指标表“包体大小”）。
++
++  **四种性能查看途径（不得混淆）：**
++  - **途径 A——编辑器浏览器预览 + 旧版 Profiler（Web 预览，开发期参考）：** 预览页工具栏有 **Show FPS** 开关（官方手册《Project Preview & Debugging》：可选择是否在左下角显示帧率与 Draw Call 等调试信息）；或代码调用 `profiler.showStats()`（`cocos/profiler/profiler.ts` 公开方法，`profiler` 单例见该文件第 478 行；初始状态由 `settings` 的 `showFPS` 开关控制；`debug.setDisplayStats()` 自 v3.6 起已废弃，内部转调 `showStats()`）。显示项（源码实测，`_profileInfo`）：Framerate (FPS)、Draw call、Frame time (ms)、Instance Count、Triangle、Game Logic (ms)、Physics (ms)、Renderer (ms)、Present (ms)、GFX Texture Mem (M)、GFX Buffer Mem (M)。运行环境：编辑器浏览器预览（桌面 Chrome）。**数据不是真机数据，只能参考。** v1 写的“预览中按 Ctrl/Cmd + F1 调出”在 3.8.6 源码与官方手册中均未找到依据，已删除，改按上述两种经核实的方式写。
++  - **途径 B——原生平台 Native Performance Profiler（仅原生平台，微信小游戏不可用）：** 官方手册《Native Performance Profiler》首句即写“currently only available on native platforms”。开启条件：编辑器主菜单 Project → Project Settings → Feature cropping，勾选 Debug Renderer（默认关闭）；再把 `native/cocos/base/Config.h` 中 `CC_USE_PROFILER` 改为 1，用完改回 0。默认统计四类：CoreStats（帧率、每帧渲染时间、GFX 后端、多线程、遮挡查询、阴影贴图、屏幕分辨率）、ObjectStats（渲染调用数、实例化数、三角面数、2D 渲染批次、已渲染模型数、相机数）、MemoryStats（DebugRenderer 顶点缓冲、原生字体内存、纹理显存、Buffer 显存、GeometryRenderer 顶点缓冲）、PerformanceStats（逻辑线程调用栈逐段耗时）。**本项目目标平台是微信小游戏，此工具不可用；v1 把它与预览 Profiler 混写在一起是错误的，v2 已分开。**
++  - **途径 C——微信开发者工具 Performance / Memory 面板（Chrome DevTools 内置，模拟器环境）：** 开发者工具内打开 Performance 面板，勾选 Screenshots 与 Memory 后录制，可看 FPS、CPU、NET、HEAP 概览与 JS Heap 曲线、Main 火焰图；Memory 面板做 Heap snapshot，看当前时刻的 JS 对象与 DOM 节点内存（微信开放社区文章）。运行环境是开发者工具模拟器（桌面浏览器渲染引擎），**与真机渲染管线不同，数据只能参考，不能代替真机结论**。注意口径：这里的内存是 JS Heap 与浏览器 GPU Memory，不是引擎的 GFX 纹理显存，不可直接等同。
++  - **途径 D——真机测试（唯一可信的微信小游戏性能结论来源）：** 微信 Android 7.0.7+ 为小游戏开发版/体验版提供**性能监控面板**（胶囊按钮 → 开发调试 → 打开性能监控面板），实时监控 summary.native-heap（native 内存）、summary.system（系统内存）、summary.total-pss（总内存）、summary.graphics（显存）、summary.java-heap 等指标；另有 Heap Snapshot 与 V8-CPU-Profile（微信开放社区文章）。iOS 真机性能数据的获取方式本次未核实（见 §六第 15 项）。低端机帧率与内存以真机实测为准。
++
++  **每个性能指标在微信小游戏环境下的查看方式（工具 / 运行环境 / 操作方法）：**
++
++  | 指标 | 查看工具与操作 | 运行环境 | 微信小游戏可用性 |
++  |---|---|---|---|
++  | Draw Call | 途径 A 旧版 Profiler（`draws` 项），或代码读 `profiler.stats`；途径 B 仅原生，不可用；微信开发者工具内无直接的 Draw Call 读数 | 编辑器浏览器预览 | 预览可用；真机无官方直接读数，须用 `profiler.stats` 代码读取后上报/打印（**未实测**，见 §六第 13 项） |
++  | 三角面数 | 途径 A 旧版 Profiler（`tricount` 项）；途径 B 仅原生，不可用 | 编辑器浏览器预览 | 同上 |
++  | FPS | 途径 A Show FPS 开关 / `profiler.stats` 的 `fps`；途径 C 微信开发者工具 Performance 概览 FPS（模拟器）；途径 D Android 真机性能监控面板 / 真机调试 | 预览、模拟器、真机 | 三处都可用；验收以真机为准 |
++  | 纹理内存 | 途径 A 旧版 Profiler（`textureMemory`，GFX Texture Mem）；途径 B 仅原生，不可用；途径 C 看 GPU Memory 曲线（浏览器口径，与引擎 GFX 纹理显存口径不同，不可等同） | 编辑器浏览器预览、模拟器 | 预览可用；模拟器口径不同，只作参考 |
++  | 总内存 | 引擎层面无“总内存”一站式读数（`getMemoryInfo` 不存在，见上）；途径 C 看 JS Heap；途径 D Android 真机 summary.total-pss | 模拟器、真机 | **编辑器预览给不出总内存**；以真机 total-pss 为准 |
++  | 脚本执行时间 | 途径 A 旧版 Profiler（`logic` Game Logic ms、`physics`、`render`、`present`）；途径 B 仅原生，不可用；途径 C 微信开发者工具 Performance 的 Main 火焰图（主线程调用栈耗时）；途径 D Android 真机 V8-CPU-Profile | 预览、模拟器、真机 | 三处都可用；真机 V8-CPU-Profile 最准 |
++  | 包体大小 | Creator 构建发布面板（项目 → 构建，选微信小游戏平台）产出 build 目录；主包 ≤ 4MB、分包总和 ≤ 30MB（Cocos 3.8 官方手册《小游戏分包》）；Asset Bundle 配置自动写入发布包 game.json；构建后检查 build/wechatgame-*/ 目录大小与 game.json 分包配置；另可在项目设置 → 功能裁剪中取消勾选未用模块以减包体；项目目标 ≤ 3.2MB | 编辑器构建 + 微信开发者工具上传前检查 | 可用；主包超 4MB 无法上传（平台限制） |
++- **③ 是否能用于现有工程：能，立即能用。** 零安装、零依赖；且这些工具直接对应当前卡住的验收项：蓬松羊 GLB 验收报告（等级 B）里“未测量”的 21 项中，Creator 导入后的 MeshRenderer 数、实际 Draw Call、合批情况、内存、手机帧率，全部要靠这套工具在 Windows 端实测；GLB 验收附录 A 的 Windows 实测脚本就是按这套工具写的。**注意：GLB 验收报告附录 A 的实测脚本沿用了 v1 的工具清单，其中 `cc.sys.getMemoryInfo()` 一项同样不成立，须在该报告修订时同步修正；本次只改本报告，不动验收报告。**
+ - **④ 能节省哪些具体工作：** ① 不用为“看 Draw Call、看内存”另找第三方工具；② 把“GLB 能不能用”的争论变成可测量的数字（Draw Call 几个、内存多少、帧率多少），验收有据可依；③ 包体超限时可裁剪模块、有据可查。省的是“找工具、学工具、验证工具”的全部时间。
+ - **⑤ 安装、配置和学习成本：** 零安装；学习成本是一次读官方文档（Profiler 与构建面板），半小时量级。
+ - **⑥ 免费额度及可能产生的费用：** 零。Creator 与微信开发者工具均免费使用本功能。
+ - **⑦ 商业授权和许可证：** Cocos Creator 引擎 MIT 协议（开源部分）；微信开发者工具按微信官方条款使用。无新增授权问题。
+-- **⑧ 安全性及维护风险：** 风险低。注意点：① 第三方工具不能替代的部分——微信开发者工具与真机测试本身，这套自带工具是“在微信开发者工具与真机上看数据”，不是绕过它们；② Profiler 数据只在预览/真机运行时有效，Node 测试给不出这些数字，不要把两者混为一谈；③ 低端机帧率与内存须真机实测，编辑器预览数据只能参考。
++- **⑧ 安全性及维护风险：** 风险低。注意点：① **原生平台 Native Performance Profiler 与微信小游戏无关**，不得把它的统计项写成微信小游戏可直接查看的功能（v1 的混淆已在 ② 中纠正）；② 旧版 Profiler 与 Show FPS 的数据只在预览运行时有效，Node 测试给不出这些数字，不要把两者混为一谈；③ 微信开发者工具模拟器的数据与真机数据口径不同（渲染引擎不同、内存统计口径不同），模拟器结论不能代替真机结论；④ 低端机帧率与内存须真机实测，编辑器预览数据只能参考；⑤ Draw Call 与三角面数在微信小游戏真机上无官方直接读数，`profiler.stats` 代码读取方案尚未实测（见 §六第 13 项），实测前不得写成已验证的流程。
+ - **⑨ 实际推荐等级：A。** 判定理由：已在手、零成本、直接对应当前未闭合的 GLB 验收与阶段 5 验收，是“不用就亏”的项。下一步不是“采用”，而是“在 Windows 端按 GLB 验收附录 A 的脚本实际跑一次，把未测量项变成实测数字”。
+ 
+ ---
+@@ -247,8 +276,11 @@
+ 8. **Playwright 能否稳定模拟本项目的蓄力拖动操作**——Cocos 的 mousedown/mouseup 真实事件坑已知，但蓄力拖动序列未实际跑过；须最小试验闭合。
+ 9. **Meshy/Tripo/Rodin 的实际生成质量（拓扑、材质、面数、动画）**——均以官方页面为准，未实际生成过本项目道具；须各做 1 个道具实测才能定。
+ 10. **Rodin 免费模型是否可商用**——定价页未明确写清，存疑；付费前须以定价页实时说明为准。
+-11. **Cocos Creator 自带性能工具在 3.8.6 编辑器内的具体菜单位置与行为**——以官方文档与社区资料为准，未在编辑器内实测（本机无 Linux 版编辑器），须用户 Windows 端确认。
++11. **Cocos Creator 自带性能工具在 3.8.6 编辑器内的具体菜单位置与行为**——官方手册的操作步骤已在 v2 按官方文档核实并写入 §12（Native Profiler 开启条件、预览 Show FPS 开关、微信开发者工具面板），但**未在真实编辑器内操作验证**（本机无 Linux 版编辑器），须用户 Windows 端确认。
+ 12. **OhMyGame、OpenGame、Omni Game Studio 三者的长期维护与版本更新**——三者均创建于 2026 年 8–11 月，历史短，维护持续性未经时间检验。
++13. **旧版 Profiler（`profiler.showStats()` / `profiler.stats`）在微信小游戏运行时的实际表现**——引擎源码中无平台限制，但未在微信开发者工具或真机上实测；Draw Call / 三角面数在真机上的代码读取与上报方式待验证。
++14. **微信开发者工具 Performance/Memory 面板在微信小游戏项目上的具体操作细节**（录制设置、结果判读）——大类功能已按微信开放社区文章核实，但未在真实项目上操作验证。
++15. **iOS 真机性能数据的获取方式**——Android 真机性能监控面板已核实；iOS 侧未核实。
+ 
+ ## 七、主要来源（查询日期均为 2026-12-07）
+ 
+@@ -262,9 +294,9 @@
+ - Meshy：定价页 meshy.ai/pricing 与 FAQ（免费 100 credits/月；CC BY 4.0 商业可用须署名；Pro $20/月）
+ - Tripo：定价页 tripo3d.ai/pricing（免费 200 credits/月、公开、不可商用；Pro $20/月）
+ - Rodin：定价页 hyper3d.ai/pricing（免费预览确认才扣费；Creator $30/月；Business $120/月；免费计划不含 unlimited export 与 any use 权利）
+-- Blender GLB 动画导出：Blender 官方手册 glTF 2.0 导出章节（NLA Track 分组、Fake User、Group by NLA Track）；本项目 V2.0 制作实测教训两条（join 共享网格、CurlsHead 42,600 面；NLA 叠加污染包围盒）
+-- Cocos Creator 自带性能工具：Cocos Creator 官方文档（Profiler、SHOW_FPS、构建统计）与微信开发者工具文档（Performance/Memory 面板）；本项目 GLB 验收报告附录 A（Windows 实测脚本）
++- Blender GLB 动画导出：Blender 4.2 官方手册 glTF 2.0 导出章节（NLA Track 分组、Fake User、Group by NLA Track、Animation Mode）；本地 Blender 4.2.0 headless bpy 实查 `export_scene.gltf` 动画相关选项与默认值（`export_animation_mode` 5 个枚举值、`export_nla_strips` 默认 True、`export_bake_animation` 默认 False 等）；Blender 4.4 发行说明（Action Slots、总是烘焙场景动画、插值回退选项）；本项目 V2.0 制作实测教训两条（join 共享网格、CurlsHead 42,600 面；NLA 叠加污染包围盒）
++- Cocos Creator 自带性能工具：Cocos Creator 3.8 官方手册《Native Performance Profiler》（仅原生平台、开启条件、默认统计四类）、《Project Preview & Debugging》（浏览器预览 Show FPS 开关）、《小游戏分包》（主包 ≤ 4MB、分包总和 ≤ 30MB）；cocos-engine 3.8.6 源码整树核查（tag `3.8.6`：`getMemoryInfo` 与 `SHOW_FPS` 全树 0 处；`cocos/core/platform/sys.ts` 方法表；`cocos/profiler/profiler.ts` 旧版 Profiler 显示项与 `showStats()` / `stats` 接口；`cocos/core/platform/debug.ts` 的 `setDisplayStats()` 自 v3.6 起废弃）；微信开放社区文章（微信开发者工具 Performance 与 Memory、Android 真机性能监控面板）；本项目 GLB 验收报告附录 A（Windows 实测脚本——注：其中 `getMemoryInfo` 一项待同步修正）
+ 
+ ---
+ 
+-*报告版本 v1，2026-12-07。价格、免费额度、许可证均以官方来源为准并注明查询日期；未经实际验证的功能已在文中标注“未验证”，不得写成已经支持。*
++*报告版本 v2，2026-12-07（按 ChatGPT 第一次审核意见修订）。价格、免费额度、许可证均以官方来源为准并注明查询日期；未经实际验证的功能已在文中标注“未验证”，不得写成已经支持。*
