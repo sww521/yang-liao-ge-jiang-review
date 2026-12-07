@@ -1,0 +1,114 @@
+======================================================================
+蓬松羊 V2.0 正式接入 — 其他文件 Diff v2（正式工程部分，2026-12-07）
+全部为真实 diff -u 生成；before = 当前工程原文件，after = /tmp 提案副本。
+本文件只作 ChatGPT 复审材料，不代表已修改任何工程文件。
+======================================================================
+
+----------------------------------------------------------------------
+§1 正式工程 tools/typecheck/cc.d.ts — 追加接入所需声明（修正后的正确值）
+before: tools/typecheck/cc.d.ts（正式工程，167 行，SHA beecf864…）
+after:  /tmp 提案副本（225 行：Node 声明 +3 行 getComponentInChildren；
+        追加 +54 行接入声明块，其中 WrapMode 数值已修正为 3.8.6 真实值）
+----------------------------------------------------------------------
+--- a/tools/typecheck/cc.d.ts (正式工程 167 行）
++++ b/tools/typecheck/cc.d.ts (v2 提案 225 行）
+@@ -34,6 +34,9 @@
+         setScale(x: number | Vec3, y?: number, z?: number): void;
+         addComponent<T>(ctor: new () => T): T;
+         getComponent<T>(ctor: new () => T): T | null;
++        // Q1 提案补充：与引擎一致（cocos/scene-graph/node.ts:948-980，v3.8.6）——
++        // 只查子节点、不含自身，深度优先、只返回第一个匹配。
++        getComponentInChildren<T>(ctor: new () => T): T | null;
+         getChildByName(name: string): Node | null;
+         on(type: string, callback: (...args: any[]) => void, target?: unknown): void;
+         destroy(): void;
+@@ -156,6 +159,60 @@
+         by(duration: number, props: Record<string, unknown>): any;
+         start(): any;
+     };
++    // ---- 骨骼动画 / Prefab / Tween 静态方法（蓬松羊 V2.0 接入用，test 工作区新增）----
++    // 依据（Cocos Creator 3.8.6，2026-12-07 核查，见接入报告 §1）：
++    //  - SkeletalAnimation 继承 Animation：play(name?) / crossFade(name, duration=0.3) /
++    //    getState(name)（无则 null）/ pause() / resume() / stop() / on/once/off；
++    //    组件上没有 sample(name)，也没有 setCurrentTime（2.x 旧 API，别写）。
++    //  - AnimationState：sample() 无参、setTime(t)、time、duration、wrapMode、speed、
++    //    repeatCount、isPlaying、isPaused；事件经 Animation.EventType.FINISHED 等。
++    //  - Tween.stopAllByTarget 是 Tween 类的静态方法；tween() 只是工具函数，没有静态方法，
++    //    写 tween.stopAllByTarget 会在真机报 TypeError（不是函数）。
++    //  - resources.load(path, Prefab, cb) + instantiate(prefab) 是官方动态加载写法，
++    //    path 是 assets/resources 下不带扩展名的相对路径。
++    export enum WrapMode { Default = 0, Normal = 1, Reverse = 36, Loop = 2, LoopReverse = 38, PingPong = 22, PingPongReverse = 54 }
++    export class AnimationClip { name: string; duration: number; }
++    export class AnimationState {
++        name: string;
++        clip: AnimationClip | null;
++        duration: number;
++        time: number;
++        speed: number;
++        wrapMode: WrapMode;
++        repeatCount: number;
++        readonly isPlaying: boolean;
++        readonly isPaused: boolean;
++        play(): void;
++        stop(): void;
++        pause(): void;
++        resume(): void;
++        setTime(time: number): void;
++        sample(): void;
++    }
++    export class SkeletalAnimation extends Component {
++        static EventType: { PLAY: string; STOP: string; PAUSE: string; RESUME: string; LASTFRAME: string; FINISHED: string };
++        clips: (AnimationClip | null)[];
++        defaultClip: AnimationClip | null;
++        playOnLoad: boolean;
++        useBakedAnimation: boolean;
++        play(name?: string): void;
++        crossFade(name: string, duration?: number): void;
++        getState(name: string): AnimationState | null;
++        pause(): void;
++        resume(): void;
++        stop(): void;
++        on(type: string, callback: (...args: any[]) => void, target?: unknown): void;
++        once(type: string, callback: (...args: any[]) => void, target?: unknown): void;
++        off(type: string, callback?: (...args: any[]) => void, target?: unknown): void;
++    }
++    export class Prefab { data: Node | null; }
++    export function instantiate(original: Prefab): Node;
++    export class Tween {
++        constructor(target?: unknown);
++        static stopAll(): void;
++        static stopAllByTag(tag: number, target?: unknown): void;
++        static stopAllByTarget(target?: unknown): void;
++    }
+     export const _decorator: {
+         ccclass(name: string): (ctor: any) => any;
+         property(options?: Record<string, unknown>): (target: any, key: string) => void;
+
+----------------------------------------------------------------------
+§2 正式工程 assets/scripts/game/GameFlow.ts — Q3 首次触摸打断（+3 行）
+before: assets/scripts/game/GameFlow.ts（正式工程，503 行）
+after:  /tmp 提案副本（仅 onTouchStart 内 +3 行：调 sheep.interruptIntro()；
+        不改蓄力输入、胜负流程、物理逻辑）
+----------------------------------------------------------------------
+--- a/assets/scripts/game/GameFlow.ts (正式工程）
++++ b/assets/scripts/game/GameFlow.ts (v2 提案）
+@@ -228,6 +228,9 @@
+         if (this.phase !== 'observe' && this.phase !== 'plan') {
+             return;
+         }
++        // Q3 提案：首次触摸打断 intro——首次 TOUCH_START 就调，不等 TOUCH_MOVE；
++        // 只转发给表现层，不改蓄力输入、胜负流程与物理逻辑。
++        this.sheep.interruptIntro();
+         this.refreshScreenSize();
+         const loc = event.getLocation();
+         this.dragStart.set(loc.x, loc.y);
+
+----------------------------------------------------------------------
+§3 不改的文件（明确）
+----------------------------------------------------------------------
+以下文件本次提案不改：SprintStepper.ts、first-level.ts、level-ground.ts、
+sheep-data.ts、types.ts、GameBootstrap.ts、LevelView.ts、HudView.ts、
+EffectsView.ts、CameraRig.ts、primitive-factory.ts、effects.ts、
+game-state.ts、levels.ts、physics.ts、screen-mapping.ts、fixed-timestep.ts、
+package.json、tsconfig.json、全部场景文件、全部已有 .meta、原始 BLEND/GLB。
+GLB 本身只复制进 Windows 正式工程（SHA 核对），不重新导出、不改内容。

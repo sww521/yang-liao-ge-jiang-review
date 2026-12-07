@@ -1,0 +1,336 @@
+--- a/assets/scripts/components/SheepView.ts (正式版 168 行)
++++ b/assets/scripts/components/SheepView.ts (v2 提案版，未合入）
+@@ -3,8 +3,25 @@
+ // 3D 骨架：没有立绘时用一个奶白球体当羊身（primitive-factory），正式 3D 模型
+ // 到了就把球体换成模型；Sprite 路径只留作兼容，球体和立绘不同时出现。
+ // 动画分镜见策划书 §8。
++//
++// 蓬松羊 V2.0 接入（独立测试版本，test 工作区）：
++//  - 模型 GLB（assets/resources/sheep/fluffy-sheep-v2.glb）在 onLoad 时经
++//    resources.load 动态加载，instantiate 后挂到 Sheep 节点下，替代白球；
++//    加载失败（或模型上没有 SkeletalAnimation）时保持白球，不静默无羊。
++//  - 骨骼动画只驱动模型内部的骨骼节点；原有节点级 tween 全部留在 Sheep 根节点上，
++//    两者驱动的节点不同，不抢同一变换（冲突分析见接入报告 §6）。
++//  - 5 个基础动作（idle/charge/sprint/landing/respawn_sheepish）+ 开局 intro，
++//    调用点见接入报告 §4；intro 只播一次（关卡会话级静态标志），首次触摸打断。
++//  - 本文件不碰物理、地图、检查点、GameFlow、相机——只改表现层。
++//
++// 第二轮提案（v2，2026-12-07，未实施、未合入，仅作 ChatGPT 复审材料）：
++//  - Q1：找 SkeletalAnimation 改为根节点 + 递归子节点（findSkeletalAnimation）。
++//  - Q2：attachModel 改为先检查（组件 + 6 个剪辑）再挂载、白球最后摘。
++//  - Q3：新增 interruptIntro()（由 GameFlow.onTouchStart 调，见 GameFlow Diff）。
++//  - Q4：FINISHED 回调改用回调参数识别真正结束的动画。
++//  - Q5：挂载时停掉根节点残留白球 tween 并复位根节点变换；新增 airborne 标志。
+ 
+-import { _decorator, Component, Node, Sprite, SpriteFrame, Vec3, tween } from 'cc';
++import { _decorator, Component, instantiate, Node, Prefab, resources, SkeletalAnimation, Sprite, SpriteFrame, tween, Tween, Vec3, WrapMode } from 'cc';
+ import { ChargeFeedback } from '../core/game-state';
+ import { EffectKind } from '../core/effects';
+ import { SheepType, WoolForm } from '../core/types';
+@@ -13,6 +30,22 @@
+ 
+ const { ccclass, property } = _decorator;
+ 
++/** 蓬松羊 V2.0 模型在 assets/resources 下的路径（不带扩展名） */
++const SHEEP_MODEL_PATH = 'sheep/fluffy-sheep-v2';
++/** 模型节点缩放：视觉身体半径约 0.56 Blender 单位 → 34 / 0.56 ≈ 60.71（实测见接入报告 §5） */
++const SHEEP_MODEL_SCALE = 60.71;
++/** GLB 内的动画名（实测：glTF animations 数组，见接入报告 §1） */
++const CLIP_IDLE = 'idle';
++const CLIP_CHARGE = 'charge';
++const CLIP_SPRINT = 'sprint';
++const CLIP_LANDING = 'landing';
++const CLIP_RESPAWN = 'respawn_sheepish';
++const CLIP_INTRO = 'intro';
++/** 循环动作（其余动作播一次，播完由 FINISHED 处理回 idle/sprint） */
++const LOOP_CLIPS = [CLIP_IDLE, CLIP_SPRINT];
++/** 模型必须齐全的 6 个动画（Q2 检查清单；缺失或重名即视为不合格、白球保留） */
++const EXPECTED_CLIPS = [CLIP_IDLE, CLIP_CHARGE, CLIP_SPRINT, CLIP_LANDING, CLIP_RESPAWN, CLIP_INTRO];
++
+ @ccclass('SheepView')
+ export class SheepView extends Component {
+     @property({ type: Sprite, tooltip: '羊的立绘（占位；正式版换 3D 模型）' })
+@@ -35,6 +68,23 @@
+      * 当前坐标上累加 sin()*3，抖几十帧就漂走了（2.5D 方案 §3.4 发现的 bug）。 */
+     private basePos = new Vec3(0, 0, 0);
+ 
++    /** 模型实例节点（GLB 加载成功后挂在 Sheep 节点下，替代白球） */
++    private modelNode: Node | null = null;
++    /** 模型上的骨骼动画组件（GLB 导入时引擎自动挂在 Prefab 上） */
++    private modelAnim: SkeletalAnimation | null = null;
++    /** 模型是否已加载并接管表现（未加载时全部走白球原逻辑） */
++    private modelReady = false;
++    /** 用户是否已触摸过（intro 只在无人触摸时播；一旦触摸过就不再播） */
++    private touched = false;
++    /** 当前正在播的骨骼动作名（避免重复 crossFade 同一动作） */
++    private currentClip: string | null = null;
++    /** 是否已发射且未落地/结算（Q5：加载完成时若正在冲刺，首播 sprint 而非 idle） */
++    private airborne = false;
++    /** 开局亮相是否已播过（关卡会话级：重试/重生/场景重载都不重复播）。
++     *  注意：本轮只保证同一会话内不重复；离开第一关时的清零点留给后续提案，
++     *  不得为此改 GameFlow 或加本地存储。 */
++    private static introPlayed = false;
++
+     /** GameFlow 每帧调：同步基准位置（逻辑坐标 → 节点位置） */
+     public setBasePosition(x: number, y: number): void {
+         this.basePos.set(x, y, 0);
+@@ -43,6 +93,7 @@
+ 
+     onLoad(): void {
+         this.ensure3DBody();
++        this.loadModel();
+     }
+ 
+     /** 3D 骨架：没有立绘时给羊挂一个奶白球体当身体（半径 = 羊的逻辑半径，
+@@ -56,6 +107,151 @@
+         body.parent = this.node;
+     }
+ 
++    /** 动态加载蓬松羊模型（异步；失败时保持白球，不抛错、不静默无羊） */
++    private loadModel(): void {
++        resources.load(SHEEP_MODEL_PATH, Prefab, (err, asset) => {
++            if (!this.node) return;
++            const prefab = asset as Prefab | null;
++            if (err || !prefab || !prefab.data) {
++                console.warn('[SheepView] 蓬松羊模型加载失败，保持白球占位：', err ? String(err) : 'prefab 为空');
++                return;
++            }
++            this.attachModel(prefab);
++        });
++    }
++
++    /** 在模型实例上找 SkeletalAnimation（Q1 修正）：
++     * 先查根节点（导入器通常挂在 Prefab 根节点），再递归查子节点。
++     * getComponentInChildren 只查子节点、不含自身，深度优先、只返回第一个匹配
++     * （cocos/scene-graph/node.ts:948-980，v3.8.6）。
++     * 两处都没有返回 null，调用方按失败处理、白球保留。 */
++    private findSkeletalAnimation(inst: Node): SkeletalAnimation | null {
++        const onRoot = inst.getComponent(SkeletalAnimation);
++        if (onRoot) return onRoot;
++        return inst.getComponentInChildren(SkeletalAnimation);
++    }
++
++    /** 把模型实例挂到 Sheep 节点下，替代白球；接管骨骼动画。
++     * Q2 修正顺序：先检查（组件 + 6 个剪辑）→ 再挂载 → 白球最后摘。
++     * 检查全部在挂载前完成（组件查找与 clips 数组检查都不依赖节点已入场），
++     * 任一步失败都直接销毁实例返回，白球全程 untouched；挂载后才销毁白球。 */
++    private attachModel(prefab: Prefab): void {
++        const inst = instantiate(prefab);
++        inst.name = 'FluffySheepModel';
++        // ① 组件：先根节点、再递归子节点（Q1）
++        const anim = this.findSkeletalAnimation(inst);
++        if (!anim) {
++            console.warn('[SheepView] 模型上没有 SkeletalAnimation 组件，保持白球占位');
++            inst.destroy();
++            return;
++        }
++        // ② 剪辑：6 个动画须齐全且无重名。注意不能用 getState 检查——state 是
++        // onLoad 时由 clips 创建的（animation-component.ts:163-166），挂载前
++        // _nameToState 还是空的，getState 一律返回 null；clips 是序列化数组，
++        // 实例化后即有（animation-component.ts:63-64），挂载前就可查。
++        const clipNames: string[] = [];
++        for (const c of anim.clips || []) { if (c) clipNames.push(c.name); }
++        const missing = EXPECTED_CLIPS.filter((n) => !clipNames.includes(n));
++        const dupes = EXPECTED_CLIPS.filter((n) => clipNames.filter((x) => x === n).length > 1);
++        if (missing.length > 0 || dupes.length > 0) {
++            console.warn('[SheepView] 模型动画剪辑不完整，保持白球占位：缺失 [' + missing.join(',') + '] 重复 [' + dupes.join(',') + ']');
++            inst.destroy();
++            return;
++        }
++        // ③ 全部合格：挂载、定 transform（挂载触发组件 onLoad，state 随之创建）
++        inst.setPosition(new Vec3(0, 0, 0));
++        inst.setScale(new Vec3(SHEEP_MODEL_SCALE, SHEEP_MODEL_SCALE, SHEEP_MODEL_SCALE));
++        inst.parent = this.node;
++        this.modelNode = inst;
++        this.modelAnim = anim;
++        this.modelReady = true;
++        // Q5：停掉挂载前白球逻辑在根节点上启动的残留 tween（tween 的目标是 Sheep
++        // 根节点，模型是其子节点，挂载后它们仍会作用于模型），并把根节点变换复位。
++        Tween.stopAllByTarget(this.node);
++        this.resetRootTransform();
++        this.setupClipWrapModes();
++        // Q4 修正：FINISHED 回调改用回调参数识别真正结束的动画。
++        // 引擎把 FINISHED 以延迟事件派发（animation-state.ts:410-411 pushDelayEvent），
++        // 回调在帧末才执行，参数为 (type='finished', state=结束的 AnimationState)
++        // （animation-state.ts:737-739）；只读 currentClip 会把旧动画的 FINISHED
++        // 误算到新动画头上。双守卫：结束的剪辑名须等于当前剪辑才回切。
++        this.modelAnim.on(SkeletalAnimation.EventType.FINISHED, (_type, state) => {
++            const finished = state?.clip?.name;
++            if (!finished || this.currentClip !== finished) return;
++            if (finished === CLIP_LANDING) this.playClip(CLIP_SPRINT, 0.15);
++            else if (finished === CLIP_RESPAWN || finished === CLIP_INTRO) this.playClip(CLIP_IDLE, 0.15);
++        }, this);
++        // 首播：若加载完成时正在冲刺（Q5），直接播 sprint，不播 intro/idle
++        if (this.airborne) {
++            this.playClip(CLIP_SPRINT, 0);
++        } else if (!this.touched && !SheepView.introPlayed) {
++            // 开局亮相：只在无人触摸、且本会话没播过时播一次
++            SheepView.introPlayed = true;
++            this.playClip(CLIP_INTRO, 0);
++        } else {
++            this.playClip(CLIP_IDLE, 0);
++        }
++        // 白球最后摘：全部合格、模型已接管后才销毁
++        const ball = this.node.getChildByName('Sheep3DBody');
++        if (ball) ball.destroy();
++    }
++
++    /** 首次触摸打断 intro（Q3：由 GameFlow.onTouchStart 调用，见 GameFlow Diff）。
++     * 只在 intro 正在播时切回 idle；模型未加载时只置 touched 标志，
++     * attachModel 见到 touched=true 就不会再播 intro。 */
++    public interruptIntro(): void {
++        this.touched = true;
++        if (this.modelReady && this.modelAnim && this.currentClip === CLIP_INTRO) {
++            this.playClip(CLIP_IDLE, 0.15);
++        }
++    }
++
++    /** 把 Sheep 根节点变换复位到基准值（Q5：挂载模型前清掉白球逻辑留下的 angle/scale/position） */
++    private resetRootTransform(): void {
++        const base = this.wool === 'slim' ? 0.78 : 1.0;
++        this.node.angle = 0;
++        this.node.setScale(new Vec3(base, base, 1));
++        this.node.setPosition(this.basePos);
++    }
++
++    /** 导入的 clip 默认 wrapMode 不可靠（以编辑器导入面板为准）；运行时显式设置，
++     *  不依赖导入默认值：待机/冲刺循环，其余一次。设置 wrapMode 会重置 time，
++     *  因此必须在任何播放之前做（这里是 attach 时）。 */
++    private setupClipWrapModes(): void {
++        if (!this.modelAnim) return;
++        for (const name of [CLIP_IDLE, CLIP_CHARGE, CLIP_SPRINT, CLIP_LANDING, CLIP_RESPAWN, CLIP_INTRO]) {
++            const st = this.modelAnim.getState(name);
++            if (st) st.wrapMode = LOOP_CLIPS.includes(name) ? WrapMode.Loop : WrapMode.Normal;
++        }
++    }
++
++    /** 切骨骼动作（模型未加载时什么都不做；同名不重复切）。
++     *  对应旧 tween 的处理见接入报告 §6：模型分支里对应方法本身已不再起根节点
++     *  scale/angle tween（只留骨骼调用），其余方法的根节点 tween 短暂且自回归，
++     *  不在此处统一停掉——停掉会打断 onProud/onWin 的位置 tween 收尾。 */
++    private playClip(name: string, fade = 0.2): void {
++        if (!this.modelAnim) return;
++        if (this.currentClip === name) return;
++        this.currentClip = name;
++        if (fade > 0) this.modelAnim.crossFade(name, fade);
++        else this.modelAnim.play(name);
++    }
++
++    /** 按蓄力比采样 charge 姿势（3.x 正确写法：状态级 setTime + sample；
++     *  组件上没有 sample(name)，也没有 setCurrentTime——见接入报告 §1）。 */
++    private sampleCharge(power: number): void {
++        if (!this.modelAnim) return;
++        const st = this.modelAnim.getState(CLIP_CHARGE);
++        if (!st) return;
++        if (this.currentClip !== CLIP_CHARGE) {
++            this.modelAnim.play(CLIP_CHARGE);
++            st.pause();
++            this.currentClip = CLIP_CHARGE;
++        }
++        st.setTime(Math.min(1, Math.max(0, power)) * st.duration);
++        st.sample();
++    }
++
+     /** 换羊 / 换羊毛形态：换立绘 + 体型缩放（瘦毛更窄） */
+     public applySheep(type: SheepType, wool: WoolForm): void {
+         this.type = type;
+@@ -68,7 +264,23 @@
+ 
+     /** 蓄力反馈：后仰 + 羊毛抖动（缩放脉冲） */
+     public applyCharge(fb: ChargeFeedback): void {
+-        this.node.angle = -fb.leanBackDeg; // 后仰
++        this.touched = true;
++        if (this.modelReady && this.modelAnim) {
++            // 模型已接管：按蓄力比采样 charge 骨骼姿势；根节点的 angle/scale 直接赋值停用
++            // （骨骼 Body 已有后仰+压低，再叠加根节点后仰会翻倍）；风险抖动是 position，
++            // 与骨骼姿势不在同一变换上，保留。
++            if (fb.power < 0.02) {
++                this.playClip(CLIP_IDLE, 0.15);
++            } else {
++                this.sampleCharge(fb.power);
++            }
++            if (fb.risk) {
++                this.node.setPosition(new Vec3(this.basePos.x + Math.sin(this.shakeTime * 40) * 3, this.basePos.y, 0));
++            }
++            return;
++        }
++        // 白球回退：原行为一字不动
++        this.node.angle = -fb.leanBackDeg;
+         const shake = 1 + fb.woolShake * 0.06 * Math.sin(this.shakeTime * 30);
+         const base = this.wool === 'slim' ? 0.78 : 1.0;
+         this.node.setScale(new Vec3(base * shake, base * (2 - shake), 1));
+@@ -80,6 +292,14 @@
+ 
+     /** 松手冲刺：回正 + 拉伸 */
+     public onLaunch(): void {
++        this.airborne = true; // Q5：标记已发射，加载完成时首播 sprint 而非 idle
++        if (this.modelReady) {
++            // 模型已接管：根节点 scale 拉伸 tween 停用（骨骼 sprint 已有前倾拉伸，叠加会翻倍）；
++            // 只回正角度（angle 与骨骼 rot_x 不在同一轴上，可共存），播 sprint 循环。
++            this.node.angle = 0;
++            this.playClip(CLIP_SPRINT, 0.15);
++            return;
++        }
+         this.node.angle = 0;
+         tween(this.node)
+             .to(0.12, { scale: new Vec3(1.15, 0.85, 1) })
+@@ -89,6 +309,10 @@
+ 
+     /** 落地：压扁回弹（策划书 §8：落地动画） */
+     public onLand(): void {
++        if (this.modelReady) {
++            this.playClip(CLIP_LANDING, 0.1);
++            return;
++        }
+         tween(this.node)
+             .to(0.08, { scale: new Vec3(1.2, 0.75, 1) })
+             .to(0.16, { scale: new Vec3(1, 1, 1) })
+@@ -97,6 +321,12 @@
+ 
+     /** 弹簧：先压扁（压缩），再拉长弹起（回弹）——表现层钩子，配 EffectsView 的弹簧特效 */
+     public onSpring(): void {
++        this.airborne = true; // Q5：弹簧把羊重新弹回空中，仍算发射中
++        if (this.modelReady && this.currentClip !== CLIP_SPRINT) {
++            // 弹簧把羊弹回空中：若当前不是冲刺步态（例如刚落地还在 landing 里），切回 sprint；
++            // 根节点压扁/拉长 tween 按原方案保留（短暂 0.43s 的整体 accent，见报告 §6）。
++            this.playClip(CLIP_SPRINT, 0.1);
++        }
+         tween(this.node)
+             .to(0.1, { scale: new Vec3(1.25, 0.6, 1) })
+             .to(0.18, { scale: new Vec3(0.85, 1.25, 1) })
+@@ -131,6 +361,12 @@
+ 
+     /** 胜利：跳一下 */
+     public onWin(): void {
++        this.airborne = false; // Q5：发射已结算
++        if (this.modelReady) {
++            // 模型已接管：sprint 是循环动作，胜利后若不切走会一直循环冲刺步态；
++            // 根节点跳跃 tween 保留（位置，与骨骼姿势不在同一变换上），骨骼切回 idle。
++            this.playClip(CLIP_IDLE, 0.2);
++        }
+         tween(this.node)
+             .by(0.25, { position: new Vec3(0, 60, 0) })
+             .by(0.25, { position: new Vec3(0, -60, 0) })
+@@ -139,12 +375,22 @@
+ 
+     /** 失败：蔫了（缩小一点、倾斜） */
+     public onLose(): void {
++        this.airborne = false; // Q5：发射已结算
++        if (this.modelReady) {
++            // 失败/重生：根节点 angle/scale tween 停用（骨骼 respawn_sheepish 已有蔫→不服气全套），
++            // 播一次，播完由 FINISHED 处理回 idle；根节点回正，骨骼 clip 自带低头/抬头。
++            this.node.angle = 0;
++            this.playClip(CLIP_RESPAWN, 0.15);
++            return;
++        }
+         this.node.angle = -12;
+         tween(this.node).to(0.3, { scale: new Vec3(0.9, 0.9, 1) }).start();
+     }
+ 
+     /** 停稳续拉：回正 + 轻轻蓬一下（纯视觉 tween，不碰 basePos 与物理） */
+     public onStopResume(): void {
++        this.airborne = false; // Q5：发射已结算（停稳）
++        if (this.modelReady) this.playClip(CLIP_IDLE, 0.2);
+         this.node.angle = 0;
+         const base = this.wool === 'slim' ? 0.78 : 1.0;
+         tween(this.node)

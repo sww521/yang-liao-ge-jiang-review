@@ -1,0 +1,76 @@
+======================================================================
+蓬松羊 V2.0 正式接入 — 其他文件 Diff v2（测试工程部分，2026-12-07）
+全部为真实 diff -u 生成；before = 当前工程原文件，after = /tmp 提案副本。
+本文件只作 ChatGPT 复审材料，不代表已修改任何工程文件。
+======================================================================
+
+----------------------------------------------------------------------
+§1 测试工程 tools/typecheck/cc.d.ts — WrapMode 五个数值修正
+before: tools/typecheck/cc.d.ts（测试工程，SHA 95c13aa4…）
+after:  /tmp 提案副本（仅改 1 行：第 170 行 WrapMode 枚举数值）
+----------------------------------------------------------------------
+--- a/tools/typecheck/cc.d.ts (测试工程）
++++ b/tools/typecheck/cc.d.ts (v2 提案）
+@@ -167,7 +167,7 @@
+     //    写 tween.stopAllByTarget 会在真机报 TypeError（不是函数）。
+     //  - resources.load(path, Prefab, cb) + instantiate(prefab) 是官方动态加载写法，
+     //    path 是 assets/resources 下不带扩展名的相对路径。
+-    export enum WrapMode { Default = 0, Normal = 1, Reverse = 2, Loop = 3, LoopReverse = 4, PingPong = 5, PingPongReverse = 6 }
++    export enum WrapMode { Default = 0, Normal = 1, Reverse = 36, Loop = 2, LoopReverse = 38, PingPong = 22, PingPongReverse = 54 }
+     export class AnimationClip { name: string; duration: number; }
+     export class AnimationState {
+         name: string;
+
+----------------------------------------------------------------------
+§2 测试工程 tools/verify/cc-mock.cjs — WrapMode 数值修正 + 实施轮测试桩补充
+before: tools/verify/cc-mock.cjs（测试工程，SHA b028d6a8…）
+after:  /tmp 提案副本（改 3 处：WrapMode 数值；Node.getComponentInChildren 桩；
+        SkeletalAnimation._emit(type, state) 传参——后两处是提案代码可被扫测的
+        前提，见修订报告 §1.5 与 §4.5）
+----------------------------------------------------------------------
+--- a/tools/verify/cc-mock.cjs (测试工程）
++++ b/tools/verify/cc-mock.cjs (v2 提案）
+@@ -86,6 +86,15 @@
+     getChildByName(name) {
+         return this._children.find((c) => c.name === name) || null;
+     }
++    // Q1 实施轮补充：与引擎 getComponentInChildren 同语义（只查子节点、不含自身，
++    // 深度优先、只返回第一个匹配；cocos/scene-graph/node.ts:948-980，v3.8.6）。
++    getComponentInChildren(ctor) {
++        for (const c of this._children) {
++            const hit = c.getComponent(ctor) || c.getComponentInChildren(ctor);
++            if (hit) return hit;
++        }
++        return null;
++    }
+     on(type, cb) { this._handlers[type] = cb; }
+     destroy() {
+         // 从父节点摘除（LevelView.build 靠它清上一局的几何体）
+@@ -292,7 +301,7 @@
+ //  - 事件：SkeletalAnimation.EventType.FINISHED 等，字符串值与引擎一致。
+ //  - instantiate(prefab) 浅克隆 prefab.data：新节点 + 各组件新实例（自身属性浅拷贝，
+ //    因此 _calls 日志数组与 _states 表与 prefab 上的组件共享，测试可从任一实例读到调用记录）。
+-const WrapMode = { Default: 0, Normal: 1, Reverse: 2, Loop: 3, LoopReverse: 4, PingPong: 5, PingPongReverse: 6 };
++const WrapMode = { Default: 0, Normal: 1, Reverse: 36, Loop: 2, LoopReverse: 38, PingPong: 22, PingPongReverse: 54 };
+ class AnimationState {
+     constructor(name, duration) {
+         this.name = name;
+@@ -361,11 +370,13 @@
+     on(type, cb, target) { this._calls.push(['on', type]); (this._handlers[type] = this._handlers[type] || []).push({ cb, target }); }
+     once(type, cb, target) { this._calls.push(['once', type]); (this._handlers[type] = this._handlers[type] || []).push({ cb, target, once: true }); }
+     off(type, cb) { this._calls.push(['off', type]); if (cb) this._handlers[type] = (this._handlers[type] || []).filter((h) => h.cb !== cb); else delete this._handlers[type]; }
+-    /** 测试用：手动触发已注册的事件回调（模拟引擎在 clip 播完时派发 FINISHED）。 */
+-    _emit(type) {
++    /** 测试用：手动触发已注册的事件回调（模拟引擎在 clip 播完时派发 FINISHED）。
++     * Q4 实施轮补充：与引擎一致，把 (type, state) 传给回调（animation-state.ts:737-739），
++     * 否则提案的 FINISHED 守卫（state?.clip?.name）在测试里永远走不到。 */
++    _emit(type, state) {
+         const list = (this._handlers[type] || []).slice();
+         this._handlers[type] = (this._handlers[type] || []).filter((h) => !h.once);
+-        for (const h of list) h.cb.call(h.target);
++        for (const h of list) h.cb.call(h.target, type, state);
+     }
+ }
+ SkeletalAnimation.EventType = { PLAY: 'play', STOP: 'stop', PAUSE: 'pause', RESUME: 'resume', LASTFRAME: 'lastframe', FINISHED: 'finished' };
+
+----------------------------------------------------------------------
