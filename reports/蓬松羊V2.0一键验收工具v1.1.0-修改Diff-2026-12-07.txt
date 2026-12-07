@@ -1,0 +1,1099 @@
+===== diff tools/acceptance/accept.mjs =====
+--- hidden_files/sheep-acceptance-v1.0.0/accept.mjs	2026-12-07 02:21:17.949075774 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/accept.mjs	2026-12-07 02:26:05.912514714 +0000
+@@ -11,7 +11,7 @@
+ import { execSync } from 'node:child_process';
+ import { parseGlb, EXPECTED } from './glb-check.mjs';
+ 
+-export const TOOL_VERSION = '1.0.0';
++export const TOOL_VERSION = '1.1.0';
+ export const TOOL_NAME = 'sheep-acceptance';
+ 
+ const EXPECTED_TOP_NODES = ['Game', 'Sheep', 'LevelRoot', 'MainCamera', 'UICamera', 'MainLight', 'Canvas'];
+@@ -116,7 +116,13 @@
+       `大小 ${sizeOk ? '一致' : '不一致（预期 ' + EXPECTED.fileSize + '，实测 ' + glb.fileSize + '）'}`);
+     // ---- S3-S6：结构计数 ----
+     add('S3', 'A', 'GLB 结构：网格 29', glb.meshCount === EXPECTED.meshes ? '通过' : '失败', `实测 ${glb.meshCount}，预期 ${EXPECTED.meshes}`);
+-    add('S4', 'A', 'GLB 结构：骨骼 9', glb.jointCount === EXPECTED.joints ? '通过' : '失败', `实测 ${glb.jointCount}，预期 ${EXPECTED.joints}`);
++    // S4 兼核骨骼名：scene.js 逐骨骼采样的准绳是 GLB skin.joints 的 9 个名字，
++    // 名字与数量都须与预期完全一致（顺序一致），否则采样无从对齐。
++    const jointsOk = glb.jointCount === EXPECTED.joints
++      && glb.jointNames.length === EXPECTED.jointNames.length
++      && glb.jointNames.every((n, i) => n === EXPECTED.jointNames[i]);
++    add('S4', 'A', 'GLB 结构：骨骼 9', jointsOk ? '通过' : '失败',
++      `实测 ${glb.jointCount}，预期 ${EXPECTED.joints}；骨骼名 [${glb.jointNames.join(', ')}]，预期 [${EXPECTED.jointNames.join(', ')}]${jointsOk ? '，一致' : '，不一致'}`);
+     add('S5', 'A', 'GLB 结构：材质 5', glb.materialCount === EXPECTED.materials ? '通过' : '失败', `实测 ${glb.materialCount}，预期 ${EXPECTED.materials}`);
+     add('S6', 'A', 'GLB 结构：三角面 5,872', glb.triangleCount === EXPECTED.triangles ? '通过' : '失败', `实测 ${glb.triangleCount}，预期 ${EXPECTED.triangles}`);
+     // ---- S7：6 个动画存在 ----
+@@ -236,15 +242,38 @@
+   add('S15', 'A', '工作区完整性', missingNeed.length === 0 ? '通过' : '失败',
+     missingNeed.length === 0 ? 'package.json、关键脚本、GLB、测试脚本齐全' : '缺失：' + missingNeed.join('、'));
+ 
++  // ---- S16：三层架构代码依据（E6b 的静态证据） ----
++  // E6 区分三层的前提是代码事实：GameBootstrap 运行时 addComponent(SheepView)；
++  // SheepView 经 resources.load 动态加载、instantiate 后实例名 FluffySheepModel、
++  // 其上 getComponent(SkeletalAnimation)。三者缺一，E6 的“预期状态”说法即不成立。
++  const gbPath = path.join(projectRoot, 'assets/scripts/components/GameBootstrap.ts');
++  const gbSrc = fs.existsSync(gbPath) ? fs.readFileSync(gbPath, 'utf8') : null;
++  const svSrc = fs.existsSync(svPath) ? fs.readFileSync(svPath, 'utf8') : null;
++  const s16problems = [];
++  if (!gbSrc) s16problems.push('缺失 GameBootstrap.ts');
++  else if (!gbSrc.includes('this.sheepNode.addComponent(SheepView)')) s16problems.push('GameBootstrap.ts 未找到 this.sheepNode.addComponent(SheepView)');
++  if (!svSrc) s16problems.push('缺失 SheepView.ts');
++  else {
++    if (!svSrc.includes('inst.getComponent(SkeletalAnimation)')) s16problems.push('SheepView.ts 未找到 inst.getComponent(SkeletalAnimation)');
++    if (!svSrc.includes("inst.name = 'FluffySheepModel'")) s16problems.push("SheepView.ts 未找到实例命名 FluffySheepModel");
++    if (!svSrc.includes('resources.load(SHEEP_MODEL_PATH, Prefab')) s16problems.push('SheepView.ts 未找到 resources.load 动态加载');
++  }
++  add('S16', 'A', '三层架构代码依据（E6b 静态证据）', s16problems.length === 0 ? '通过' : '失败',
++    s16problems.length === 0
++      ? 'GameBootstrap.onLoad 运行时 addComponent(SheepView)；SheepView.loadModel 经 resources.load 动态加载、instantiate 后实例名 FluffySheepModel、其上 getComponent(SkeletalAnimation)；容器 Sheep 节点本身无组件是架构使然'
++      : s16problems.join('；'));
++
+   // ---- B/C/D 级：Node 环境无法执行，逐项列为尚未验证 ----
+   const bcd = [
+     ['E1', 'B', 'GLB 导入状态（Creator 实际导入）', '须 Windows 端在 Creator 3.8.6 内运行扩展：asset-db query-asset-info 查 imported/invalid。'],
+     ['E2', 'B', 'GLB 子资源清单（Mesh/Skeleton/Material/AnimationClip）', '须 Windows 端运行扩展：asset-db subAssets/subMetas 清单。'],
+-    ['E3', 'B', '动画剪辑正确关联（6 个剪辑名与 GLB 一致）', '须 Windows 端运行扩展：核对 AnimationClip 子资源名。'],
++    ['E3', 'B', '动画剪辑正确关联（6 个剪辑名与 GLB 一致，精确匹配）', '须 Windows 端运行扩展：核对 AnimationClip 子资源名（v1.1.0 起精确匹配，idle_loop/Idle/charge2 之类相似名不算匹配）。'],
+     ['E4', 'B', '.meta 内容', '须 Windows 端运行扩展：query-asset-meta。测试工作区当前无 .meta，须在 Windows 打开工程、编辑器生成 .meta 后检查。'],
+     ['E5', 'B', '场景树（有场景时）', '须 Windows 端运行扩展：scene query-node-tree；须先提供场景文件。'],
+-    ['E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '须 Windows 端运行扩展：场景里无实例时为预期“仅运行时存在”，不判失败、不添加组件。'],
+-    ['R1', 'C', '动画采样驱动骨骼（扩展 scene.js 脱离场景采样）', '须 Windows 端运行扩展：scene.js 加载 GLB 后逐个动画 getState + sample，比对关节变换。'],
++    ['E6a', 'B', '组件 ① 场景容器 Sheep 节点', '须 Windows 端运行扩展：容器是空节点，无 SkeletalAnimation 是预期状态，不判失败（v1.1.0 三层区分）。'],
++    ['E6b', 'B', '组件 ② SheepView 组件', '须 Windows 端运行扩展：SheepView 由 GameBootstrap 运行时添加，静态检查无法观测，须预览运行时确认。'],
++    ['E6c', 'B', '组件 ③ 运行时动态实例化模型节点', '须 Windows 端运行扩展/预览：检查 FluffySheepModel 实例及其子节点上的 SkeletalAnimation；静态检查拿不到运行时实例时标尚未验证。'],
++    ['R1', 'C', '动画采样驱动骨骼（扩展 scene.js 逐骨骼采样 position/rotation/scale）', '须 Windows 端运行扩展：scene.js 加载 GLB 后逐个动画、逐根骨骼采样 position/rotation/scale（v1.1.0），保留逐骨骼原始数据；采样异常标失败/尚未验证，不判通过。'],
+     ['R2', 'C', '导入剪辑 wrapMode/时长实测', '须 Windows 端运行扩展：读 getState().wrapMode 与时长实测值（GLB 无循环属性，导入默认值以实测为准）。'],
+     ['R3', 'C', '动画实际播放与切换', '须 Windows 端预览 ▶ 人工判定：idle→charge→sprint→landing→idle。'],
+     ['R4', 'C', '动画结束事件（FINISHED 后自动回切）', '须 Windows 端预览 ▶ 人工判定：landing→sprint、respawn/intro→idle。'],
+@@ -280,7 +309,8 @@
+     testWorkspaceHead: projectHead || '无（测试工作区非 git 仓库）',
+     note: '本报告推送到审查仓库后的 commit SHA 由推送方补记，不在本报告生成时编造。',
+   };
+-  const toolFiles = ['tools/acceptance/accept.mjs', 'tools/acceptance/glb-check.mjs'];
++  const toolFiles = ['tools/acceptance/accept.mjs', 'tools/acceptance/glb-check.mjs', 'tools/acceptance/README.md',
++    'extensions/sheep-acceptance/package.json', 'extensions/sheep-acceptance/main.js', 'extensions/sheep-acceptance/scene.js'];
+   const toolSha = {};
+   for (const f of toolFiles) {
+     const p = path.join(projectRoot, f);
+@@ -314,6 +344,7 @@
+     glb: glb ? {
+       fileSize: glb.fileSize, sha256: glb.sha256,
+       meshes: glb.meshCount, materials: glb.materialCount, joints: glb.jointCount,
++      jointNames: glb.jointNames,
+       triangles: glb.triangleCount, animations: glb.animations.map((a) => ({ name: a.name, duration: +a.duration.toFixed(3), channels: a.channels, samplers: a.samplers })),
+       boundaryEdgesTotal: glb.boundaryEdgesTotal,
+       boundaryEdgesIndexBasedTotal: glb.boundaryEdgesIndexBasedTotal,
+@@ -393,6 +424,7 @@
+     md.push(`- 大小：${glb.fileSize} 字节（预期 415,784）`);
+     md.push(`- SHA-256：\`${glb.sha256}\``);
+     md.push(`- 网格：${glb.meshCount}（预期 29）；材质：${glb.materialCount}（预期 5）；骨骼：${glb.jointCount}（预期 9）；三角面：${glb.triangleCount}（预期 5,872）`);
++    md.push(`- 骨骼名：[${glb.jointNames.join(', ')}]（预期 [Root, Body, Head, Ear_L, Ear_R, Leg_FL, Leg_FR, Leg_BL, Leg_BR]）`);
+     md.push(`- 边界边总数：${glb.boundaryEdgesTotal}（位置焊接后，预期 0）；直接按索引计数 ${glb.boundaryEdgesIndexBasedTotal} 条（导出拆分顶点所致，仅供参考）`);
+     const mm = glb.meshes.find((x) => x.nodeNames.some((n) => n.toLowerCase() === 'mouth'));
+     md.push(mm ? `- Mouth 所在网格：节点 Mouth → 网格 '${mm.name}'，边界边 ${mm.boundaryEdges} 条` : '- Mouth：GLB 内无名为 Mouth 的节点/网格，无法按名定位（以全模型边界边总数为准）');
+===== diff tools/acceptance/glb-check.mjs =====
+--- hidden_files/sheep-acceptance-v1.0.0/glb-check.mjs	2026-12-07 02:21:17.953126696 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/glb-check.mjs	2026-12-07 02:25:01.808514967 +0000
+@@ -1,4 +1,6 @@
+ // glb-check.mjs — 蓬松羊 V2.0 GLB 静态解析库（无依赖，Node 内置 only）
++// 版本：sheep-acceptance v1.1.0（v1.1.0 新增：输出 jointNames，供 accept.mjs S4
++// 核对骨骼名与 GLB skin.joints 完全一致——scene.js 逐骨骼采样的准绳）。
+ // 用途：被 tools/acceptance/accept.mjs 调用；只读，不修改任何文件。
+ // 解析内容：GLB 头、JSON chunk、BIN chunk、accessor 读取、三角面计数、
+ // 边界边计数（逐网格）、动画时长与结构校验、skin/动画节点关联校验。
+@@ -63,6 +65,7 @@
+     materialCount: 0,
+     skinCount: 0,
+     jointCount: 0,
++    jointNames: [], // skin.joints 对应的骨骼名（按 GLB 内顺序；scene.js 逐骨骼采样的准绳）
+     animationCount: 0,
+     triangleCount: 0,
+     meshes: [], // { name, nodeNames[], primitives, triangles, boundaryEdges, boundaryEdgesIndexBased }
+@@ -186,6 +189,10 @@
+   for (const skin of skins) {
+     const joints = skin.joints || [];
+     result.jointCount += joints.length;
++    for (const j of joints) {
++      const nm = nodes[j] && nodes[j].name;
++      if (typeof nm === 'string' && !result.jointNames.includes(nm)) result.jointNames.push(nm);
++    }
+     const bad = joints.filter((j) => typeof nodes[j] === 'undefined');
+     result.skins.push({ name: skin.name || '(skin)', joints: joints.length, badJointRefs: bad.length });
+     if (bad.length) result.issues.push(`skin '${skin.name || ''}' 有 ${bad.length} 个 joints 指向不存在的节点`);
+@@ -264,6 +271,7 @@
+   triangles: 5872,
+   meshes: 29,
+   joints: 9,
++  jointNames: ['Root', 'Body', 'Head', 'Ear_L', 'Ear_R', 'Leg_FL', 'Leg_FR', 'Leg_BL', 'Leg_BR'],
+   materials: 5,
+   animations: ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'],
+   boundaryEdgesTotal: 0,
+===== diff tools/acceptance/README.md =====
+--- hidden_files/sheep-acceptance-v1.0.0/README.md	2026-12-07 02:21:17.959446554 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/tools/acceptance/README.md	2026-12-07 02:25:21.224514890 +0000
+@@ -1,11 +1,25 @@
+ # 蓬松羊 V2.0 一键验收工具 — 用户操作说明
+ 
+-工具版本：sheep-acceptance v1.0.0　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
++工具版本：sheep-acceptance v1.1.0　｜　适用：Cocos Creator 3.8.6　｜　日期：2026-12-07
+ 
+ 本工具分两部分：① Node 静态一键检查（不用开 Creator）；② Creator 编辑器扩展一键检查
+ （开 Creator、点菜单）。两部分都只读检查，**不改工程、不改场景、不加组件、不动 .meta**。
+ A 级（静态）通过不代表 B/C/D 级通过——四级结论各自独立，报告里各有一行。
+ 
++## v1.1.0 修正（ChatGPT 独立审查 v1.0.0 代码 Diff 后）
++
++- **E3 动画名精确匹配**：扩展核对剪辑名时不再用包含匹配，`idle_loop`、`Idle`、`charge2` 之类
++  相似名不算匹配；报告输出实际名称、缺失名称、重复名称、多余名称四类清单。
++- **E6 组件检查三层区分**：① 场景容器 Sheep 节点（空节点，无 SkeletalAnimation 是预期状态，
++  不判失败）；② SheepView 组件（由 GameBootstrap 运行时添加，静态检查看不到是预期状态，
++  须预览运行时确认）；③ 运行时动态实例化模型节点 FluffySheepModel（有实例时才检查其上
++  的 SkeletalAnimation）。工具绝不为通过检测添加组件。
++- **scene.js 逐骨骼采样**：按 GLB skin.joints 的 9 根骨骼逐根采样 position/rotation/scale
++  （旧版只比位置，会漏检纯旋转/纯缩放动画）；非骨骼节点的变化不计入结论；采样异常
++  标失败/尚未验证，不判通过；逐骨骼原始数据写入报告 JSON 的 sampling 字段。
++
++操作步骤与 v1.0.0 相同（下面 §一–§三未变）。
++
+ ## 一、Node 静态一键检查（A 级，不用开 Creator）
+ 
+ 1. 在测试工程文件夹里打开命令行（Windows：在文件夹地址栏输 `cmd` 回车，或右键“在终端中打开”）。
+===== diff extensions/sheep-acceptance/package.json =====
+--- hidden_files/sheep-acceptance-v1.0.0/package.json	2026-12-07 02:21:17.963674852 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/package.json	2026-12-07 02:25:21.219514890 +0000
+@@ -1 +1 @@
+-{"author":"阿九","contributions":{"menu":[{"label":"蓬松羊 V2.0 一键验收","message":"run-acceptance","path":"羊了个犟"}],"messages":{"run-acceptance":{"methods":["runAcceptance"]}},"scene":{"script":"./scene.js"}},"description":"蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.0.0）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。","editor":">=3.8.0","main":"./main.js","name":"sheep-acceptance","package_version":2,"version":"1.0.0"}
+\ No newline at end of file
++{"author":"阿九","contributions":{"menu":[{"label":"蓬松羊 V2.0 一键验收","message":"run-acceptance","path":"羊了个犟"}],"messages":{"run-acceptance":{"methods":["runAcceptance"]}},"scene":{"script":"./scene.js"}},"description":"蓬松羊 V2.0 一键验收工具（sheep-acceptance v1.1.0）：只读检查 GLB 导入状态、子资源、场景树、组件与脱离场景的动画采样，生成中文验收报告。不修改任何工程文件。v1.1.0 修正：E3 精确匹配动画名、E6 三层区分组件检查、scene.js 逐骨骼采样 position/rotation/scale。","editor":">=3.8.0","main":"./main.js","name":"sheep-acceptance","package_version":2,"version":"1.1.0"}
+\ No newline at end of file
+===== diff extensions/sheep-acceptance/main.js =====
+--- hidden_files/sheep-acceptance-v1.0.0/main.js	2026-12-07 02:21:17.967824322 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/main.js	2026-12-07 02:26:05.926514714 +0000
+@@ -1,5 +1,11 @@
+ // main.js — 蓬松羊 V2.0 一键验收扩展（主进程）
+-// 版本：sheep-acceptance v1.0.0（与 Node 检查器 tools/acceptance 同一版本号）
++// 版本：sheep-acceptance v1.1.0（与 Node 检查器 tools/acceptance 同一版本号）
++// v1.1.0 修正（ChatGPT 独立审查 v1.0.0 Diff 后）：
++//   ① E3 改精确匹配（废弃 indexOf 包含匹配；输出实际/缺失/重复/多余四类清单）；
++//   ② E6 改三层区分（容器 Sheep 节点 / SheepView 组件 / 运行时模型实例；
++//      容器无 SkeletalAnimation 是预期状态，不判失败；严禁添加组件）；
++//   ③ R1 改逐骨骼采样判定（scene.js v1.1.0 逐根骨骼 position/rotation/scale；
++//      采样异常标失败/尚未验证，不判通过；逐骨骼原始数据写入报告 JSON）。
+ // 运行环境：Cocos Creator 3.8.6 编辑器主进程（Node.js）。
+ // 只读铁律：除写检测报告文件（tools/acceptance/out/）外，不写任何工程文件；
+ // 不写场景、不改资源、不加组件、不删文件、不创建/修改/删除.meta。
+@@ -11,7 +17,7 @@
+ const path = require('path');
+ const crypto = require('crypto');
+ 
+-const TOOL_VERSION = '1.0.0';
++const TOOL_VERSION = '1.1.0';
+ const TOOL_NAME = 'sheep-acceptance';
+ const GLB_URL = 'db://assets/resources/sheep/fluffy-sheep-v2.glb';
+ const GLB_REL = 'assets/resources/sheep/fluffy-sheep-v2.glb';
+@@ -50,6 +56,143 @@
+ return '(未知组件)';
+ }
+ 
++// ---- 纯函数：E3 动画剪辑名精确匹配（不依赖 Editor，可在 Node 下单元测试） ----
++// 规则：先按子资源类型/键名含 'AnimationClip' 识别剪辑子资源，再取其键的最后一段
++// 路径（'a/b/idle' → 'idle'）与预期名全等比较（大小写敏感）。
++// indexOf 包含匹配已废弃：'idle_loop'、'Idle'、'charge2'、'intro_v2' 的最后一段
++// 都不等于预期名，不得算作匹配，须进“多余名称”。
++// 返回：{ clipKeys: [子资源键], actual: [实际名称], missing: [缺失名称],
++//         duplicates: [重复名称], extra: [多余名称] }。
++function matchClipNames(subAssets, expectedClips) {
++const keys = Object.keys(subAssets || {});
++const clipKeys = keys.filter((k) => {
++const t = subAssets[k] && subAssets[k].type ? String(subAssets[k].type) : '';
++return /AnimationClip/i.test(t) || /AnimationClip/i.test(k);
++});
++const lastSeg = (k) => { const parts = String(k).split('/'); return parts[parts.length - 1]; };
++const actual = clipKeys.map(lastSeg);
++const missing = expectedClips.filter((c) => !actual.includes(c));
++const seen = new Map();
++const duplicates = [];
++for (const n of actual) {
++seen.set(n, (seen.get(n) || 0) + 1);
++if (seen.get(n) === 2) duplicates.push(n);
++}
++const extra = [...new Set(actual.filter((n) => !expectedClips.includes(n)))];
++return { clipKeys, actual, missing, duplicates, extra };
++}
++
++// E3 判定规则：缺失或重复 → 失败；仅多余 → 警告；其余 → 通过。
++function e3Verdict(m) {
++if (m.missing.length > 0 || m.duplicates.length > 0) return '失败';
++if (m.extra.length > 0) return '警告';
++return '通过';
++}
++
++// ---- 纯函数：E6 三层组件检查（不依赖 Editor，可在 Node 下单元测试） ----
++// 架构事实（SheepView.ts / GameBootstrap.ts）：
++//   ① 场景容器 Sheep 节点是空节点，编辑器里本来就没有 SkeletalAnimation；
++//   ② SheepView 由 GameBootstrap.onLoad 运行时 addComponent，静态 dump 里不存在是预期状态；
++//   ③ SkeletalAnimation 只可能出现在运行时动态实例化的模型节点（FluffySheepModel）上。
++// 输入：sheepNode——场景树 dump 里的 Sheep 节点（或 null）；
++//       runtimeModel——场景树 dump 里 Sheep 子树下的运行时模型实例节点（名 FluffySheepModel，或 null）。
++// 返回：[{ id: 'E6a'|'E6b'|'E6c', name, status, detail }]。
++// 判定铁律：容器无 SkeletalAnimation 不判失败；严禁添加组件（本函数与本文件全篇
++// 无任何 addComponent 调用，见专项测试 sweep-v2-acceptance.mjs 的源码扫查项）。
++function findCompInSubtree(dumpNode, re) {
++const walk = (n) => {
++if (!n) return null;
++const comps = Array.isArray(n.__comps__) ? n.__comps__.map(compTypeName) : [];
++for (const c of comps) {
++if (re.test(c)) return { nodeName: propVal(n.name) || '(未命名)' };
++}
++const children = Array.isArray(n.children) ? n.children : [];
++for (const ch of children) {
++const hit = walk(ch);
++if (hit) return hit;
++}
++return null;
++};
++return walk(dumpNode);
++}
++
++function evaluateE6({ sheepNode, runtimeModel }) {
++const out = [];
++const compNames = (n) => (n && Array.isArray(n.__comps__) ? n.__comps__.map(compTypeName) : []);
++// E6a：场景容器 Sheep 节点
++if (!sheepNode) {
++out.push({ id: 'E6a', name: '组件 ① 场景容器 Sheep 节点', status: '通过',
++detail: '场景里无 Sheep 节点——容器本就是空节点，SkeletalAnimation 只在运行时动态加载后存在，编辑器里无实例是预期状态，不是失败；不添加组件。' });
++} else {
++const comps = compNames(sheepNode);
++const hasSkel = comps.some((c) => /SkeletalAnimation/i.test(c));
++out.push({ id: 'E6a', name: '组件 ① 场景容器 Sheep 节点', status: hasSkel ? '警告' : '通过',
++detail: hasSkel
++? `容器 Sheep 节点上发现 SkeletalAnimation（非预期：容器本是空节点，疑似手动添加，请人工核对来源；工具不删除、不改动）。节点组件：${comps.join('、')}`
++: `容器 Sheep 节点组件：${comps.join('、') || '无'}；无 SkeletalAnimation——预期状态（容器是空节点，SkeletalAnimation 只可能出现在运行时动态实例化的模型子节点上，见 SheepView.attachModel），不判失败。` });
++}
++// E6b：SheepView 组件（运行时由 GameBootstrap 添加）
++const hasSheepView = sheepNode
++? compNames(sheepNode).some((c) => /(^|[./])SheepView$/i.test(c))
++: false;
++out.push({ id: 'E6b', name: '组件 ② SheepView 组件', status: hasSheepView ? '通过' : '尚未验证',
++detail: hasSheepView
++? 'Sheep 节点上已见 SheepView 组件（编辑器里手动挂载或已运行过，须人工确认来源）。'
++: '静态 dump 里 Sheep 节点上无 SheepView——预期状态：SheepView 由 GameBootstrap.onLoad 运行时 addComponent（GameBootstrap.ts），静态检查无法观测；代码依据由 A 级 S16 核对 GameBootstrap.ts 与 SheepView.ts；须预览运行时确认 SheepView 已挂上且模型已加载。' });
++// E6c：运行时动态实例化模型节点
++if (!runtimeModel) {
++out.push({ id: 'E6c', name: '组件 ③ 运行时动态实例化模型节点', status: '尚未验证',
++detail: '编辑器静态检查无法取得运行时模型实例：模型由 SheepView.loadModel 经 resources.load 异步加载、instantiate 后挂在 Sheep 节点下（实例名 FluffySheepModel）；须在预览运行时检查实例及其子节点上的 SkeletalAnimation。' });
++} else {
++const found = findCompInSubtree(runtimeModel, /SkeletalAnimation/i);
++out.push({ id: 'E6c', name: '组件 ③ 运行时动态实例化模型节点', status: found ? '通过' : '失败',
++detail: found
++? `运行时模型实例 '${propVal(runtimeModel.name)}' 子树上发现 SkeletalAnimation（位于 '${found.nodeName}' 节点），引用有效。`
++: `运行时模型实例 '${propVal(runtimeModel.name)}' 子树上未见 SkeletalAnimation——模型实例存在但无骨骼动画组件，请检查 GLB 导入状态（导入时引擎应自动挂载）。` });
++}
++return out;
++}
++
++// ---- 纯函数：R1/R2 采样结果判定（不依赖 Editor，可在 Node 下单元测试） ----
++// 输入：scene.js sampleAnimations() 的返回值 sampleResult（或 null）。
++// 规则：采样异常（clip.error、getState 不存在、骨骼未被驱动）一律判失败，不得判通过；
++//   环境原因（ok=false 且 severity='unverified'：cc/resources.load 不可用、加载失败）
++//   标尚未验证；模型结构原因（severity='fail'：实例无 SkeletalAnimation、骨骼与
++//   skin.joints 不符）判失败。
++// 返回：{ r1Status, r1Detail, r2Status, r2Detail }。
++function evaluateSamplingResult(sampleResult) {
++if (!sampleResult || sampleResult.ok !== true) {
++const reason = (sampleResult && (sampleResult.error || sampleResult.reason)) || 'scene.js 未返回结果';
++const isFail = sampleResult && sampleResult.severity === 'fail';
++return {
++r1Status: isFail ? '失败' : '尚未验证',
++r1Detail: isFail
++? `采样执行但模型结构异常，判失败：${reason}`
++: `采样未能执行（${reason}）。此为环境项：不判模型失败；请按用户操作说明走预览人工检查。`,
++r2Status: '尚未验证',
++r2Detail: '采样未执行，无法读取导入剪辑实测值。',
++};
++}
++const clips = sampleResult.clips || [];
++const bad = clips.filter((c) => !c.exists || c.error || !c.drivesBones);
++const lines = clips.map((c) => {
++if (!c.exists) return `${c.name}：getState 不存在`;
++if (c.error) return `${c.name}：采样异常（${c.error}），不判通过`;
++const maxRot = c.bones && c.bones.length ? Math.max(...c.bones.map((b) => b.maxDeltaRotDeg || 0)) : 0;
++const maxPos = c.bones && c.bones.length ? Math.max(...c.bones.map((b) => b.maxDeltaPos || 0)) : 0;
++const maxScale = c.bones && c.bones.length ? Math.max(...c.bones.map((b) => b.maxDeltaScale || 0)) : 0;
++return `${c.name}：时长 ${c.duration}s、wrapMode=${c.wrapMode}、驱动骨骼 ${c.drivenBoneCount}/${c.totalBones}（最大旋转 Δ${maxRot}°、最大位移 Δ${maxPos}、最大缩放 Δ${maxScale}）`;
++});
++const wrapLines = clips.filter((c) => c.exists).map((c) => `${c.name}: wrapMode=${c.wrapMode}（${c.wrapModeName || ''}）、时长 ${c.duration}s`);
++return {
++r1Status: bad.length === 0 ? '通过' : '失败',
++r1Detail: lines.join('；'),
++r2Status: '通过',
++r2Detail: `实测值照实报告：${wrapLines.join('；')}。注：GLB 本身无循环属性，导入默认值以实测为准；` +
++`游戏运行时 SheepView 会显式设置 idle/sprint=Loop、其余=Normal（见 SheepView.ts:38,152-156），与导入默认值不同是正常的。`,
++};
++}
++
+ async function runAcceptance() {
+ const items = [];
+ const add = (id, level, name, status, detail) => items.push({ id, level, name, status, detail});
+@@ -82,15 +225,19 @@
+ add('E2', 'B', 'GLB 子资源清单', subKeys.length > 0? '通过': '失败',
+ `子资源 ${subKeys.length} 个；按类型：${Object.entries(subTypes).map(([t, n]) => `${t}×${n}`).join('、') || '无'}；` +
+ `子资源名（前 20 个）：${subKeys.slice(0, 20).join('、')}${subKeys.length > 20? ` 等 ${subKeys.length} 个`: ''}`);
+-// ---------- E3：动画剪辑关联 ----------
+-const clipNames = subKeys.filter((k) => {
+-const t = sub[k] && sub[k].type? String(sub[k].type): '';
+-return /AnimationClip/i.test(t) || /AnimationClip/i.test(k);
+-});
+-const missingClips = EXPECTED_CLIPS.filter((c) =>!clipNames.some((k) => k === c || k.endsWith('/' + c) || k.indexOf(c)!== -1));
+-add('E3', 'B', '动画剪辑正确关联', missingClips.length === 0 && clipNames.length >= 6? '通过': '失败',
+-`识别到动画剪辑 ${clipNames.length} 个：${clipNames.join('、') || '无'}${missingClips.length? '；缺失：' + missingClips.join('、'): ''}` +
+-`（注：剪辑名按子资源名/类型含 'AnimationClip' 识别，若命名规则不同请人工核对）`);
++// ---------- E3：动画剪辑关联（精确匹配，v1.1.0） ----------
++const m3 = matchClipNames(sub, EXPECTED_CLIPS);
++const e3Status = e3Verdict(m3);
++add('E3', 'B', '动画剪辑正确关联', e3Status,
++`动画剪辑子资源 ${m3.clipKeys.length} 个，子资源键：${m3.clipKeys.join('、') || '无'}；` +
++`实际名称 [${m3.actual.join(', ')}]` +
++`${m3.missing.length ? '；缺失：' + m3.missing.join('、') : ''}` +
++`${m3.duplicates.length ? '；重复：' + m3.duplicates.join('、') : ''}` +
++`${m3.extra.length ? '；多余：' + m3.extra.join('、') : ''}` +
++`（精确匹配：取子资源键最后一段与预期名全等比较；idle_loop/Idle/charge2 之类相似名不算匹配。` +
++`${m3.missing.length || m3.duplicates.length ? '缺失或重复 → 失败。' : ''}` +
++`${m3.extra.length && !m3.missing.length && !m3.duplicates.length ? '仅多余剪辑 → 警告（6 个必需动画齐全，多余剪辑须人工确认来源）。' : ''}` +
++`剪辑按子资源类型/键名含 'AnimationClip' 识别，若命名规则不同请人工核对）`);
+ // ---------- E4：.meta 内容 ----------
+ try {
+ const meta = await Editor.Message.request('asset-db', 'query-asset-meta', assetInfo.uuid);
+@@ -120,16 +267,20 @@
+ }
+ if (!sceneReady) {
+ add('E5', 'B', '场景树（有场景时）', '尚未验证', '当前未打开场景（或场景未就绪）。请先打开 first-level 场景再运行验收；测试工作区默认无场景文件，须先从 Windows 正式工程复制场景文件。');
+-add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '尚未验证', '未打开场景，无法检查组件。');
++add('E6a', 'B', '组件 ① 场景容器 Sheep 节点', '尚未验证', '未打开场景，无法检查组件。');
++add('E6b', 'B', '组件 ② SheepView 组件', '尚未验证', '未打开场景，无法检查组件。');
++add('E6c', 'B', '组件 ③ 运行时动态实例化模型节点', '尚未验证', '未打开场景，无法检查组件。');
+ } else {
+ try {
+ const tree = await Editor.Message.request('scene', 'query-node-tree');
+ const topNames = (tree || []).map((n) => propVal(n.name));
+-const missingTop = EXPECTED_TOP_NODES.filter((n) => topNames.indexOf(n) === -1);
++const missingTop = EXPECTED_TOP_NODES.filter((n) => !topNames.includes(n));
+ add('E5', 'B', '场景树（有场景时）', missingTop.length === 0? '通过': '失败',
+ `顶层节点 [${topNames.join(', ')}]${missingTop.length? '；缺失：' + missingTop.join('、'): ''}；` +
+ `注意：工程里没有名为 "GameRoot" 的节点，顶层节点是 Game（挂 GameBootstrap），CameraRig 是运行时挂在 MainCamera 上的组件，不是独立节点。`);
+-// E6：找 Sheep 节点上的组件（只读 dump）
++// E6：三层组件检查（v1.1.0，纯函数 evaluateE6；只读 dump）
++// 运行时模型实例：Sheep 子树下名为 FluffySheepModel 的子节点（SheepView.attachModel 命名）；
++// 编辑器静态检查拿不到运行时实例是预期状态，E6c 标尚未验证，不判失败、不添加组件。
+ const findNode = (nodes, name) => {
+ for (const n of nodes || []) {
+ if (propVal(n.name) === name) return n;
+@@ -141,22 +292,18 @@
+ return null;
+ };
+ const sheepNode = findNode(tree, 'Sheep');
+-if (!sheepNode) {
+-add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '通过',
+-'场景里无 Sheep 节点——SkeletalAnimation 只在运行时动态加载后存在（SheepView resources.load），编辑器里无挂好组件的实例是预期状态，不是失败；不添加组件。');
+-} else {
+-const comps = (sheepNode.__comps__ || []).map(compTypeName);
+-const hasSkel = comps.some((c) => /SkeletalAnimation/i.test(c));
+-add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', hasSkel? '通过': '失败',
+-`Sheep 节点组件：${comps.join('、') || '无'}${hasSkel? '': '；未见 SkeletalAnimation（若该 Sheep 实例应为运行时动态加载的模型，请人工核对实例来源）'}`);
+-}
++const runtimeModel = sheepNode ? findNode(sheepNode.children || [], 'FluffySheepModel') : null;
++for (const r of evaluateE6({ sheepNode, runtimeModel })) add(r.id, 'B', r.name, r.status, r.detail);
+ } catch (e) {
+ add('E5', 'B', '场景树（有场景时）', '失败', `query-node-tree 调用失败：${e && e.message? e.message: e}`);
+-add('E6', 'B', '组件（有实例时）SkeletalAnimation 引用有效', '尚未验证', '场景树查询失败，无法检查组件。');
++add('E6a', 'B', '组件 ① 场景容器 Sheep 节点', '尚未验证', '场景树查询失败，无法检查组件。');
++add('E6b', 'B', '组件 ② SheepView 组件', '尚未验证', '场景树查询失败，无法检查组件。');
++add('E6c', 'B', '组件 ③ 运行时动态实例化模型节点', '尚未验证', '场景树查询失败，无法检查组件。');
+ }
+ }
+ 
+-// ---------- C 级：脱离场景采样（scene.js） ----------
++// ---------- C 级：脱离场景采样（scene.js v1.1.0 逐骨骼采样） ----------
++// 采样异常判失败/尚未验证，不判通过；逐骨骼原始数据写入报告 JSON（report.sampling）。
+ let sampleResult = null;
+ try {
+ sampleResult = await Editor.Message.request('scene', 'execute-scene-script', {
+@@ -165,26 +312,11 @@
+ args: [],
+ });
+ } catch (e) {
+-sampleResult = { ok: false, error: `execute-scene-script 调用失败：${e && e.message? e.message: e}`};
+-}
+-if (!sampleResult || sampleResult.ok!== true) {
+-const reason = (sampleResult && (sampleResult.error || sampleResult.reason)) || 'scene.js 未返回结果';
+-add('R1', 'C', '动画采样驱动骨骼（扩展 scene.js 脱离场景采样）', '尚未验证',
+-`采样未能执行（${reason}）。此为项：不判模型失败；请按用户操作说明走预览人工检查。`);
+-add('R2', 'C', '导入剪辑 wrapMode/时长实测', '尚未验证', '采样未执行，无法读取导入剪辑实测值。');
+-} else {
+-const clips = sampleResult.clips || [];
+-const bad = clips.filter((c) =>!c.exists ||!c.drivesJoints);
+-const lines = clips.map((c) => {
+-if (!c.exists) return `${c.name}：getState 不存在`;
+-return `${c.name}：时长 ${c.duration}s、wrapMode=${c.wrapMode}、采样驱动骨骼 ${c.drivesJoints? '是': '否'}（变化关节数 ${c.changedJoints}、最大位移 ${c.maxDelta}）`;
+-});
+-add('R1', 'C', '动画采样驱动骨骼（扩展 scene.js 脱离场景采样）', bad.length === 0? '通过': '失败', lines.join('；'));
+-const wrapLines = clips.filter((c) => c.exists).map((c) => `${c.name}: wrapMode=${c.wrapMode}（${c.wrapModeName || ''}）、时长 ${c.duration}s`);
+-add('R2', 'C', '导入剪辑 wrapMode/时长实测', '通过',
+-`实测值照实报告：${wrapLines.join('；')}。注：GLB 本身无循环属性，导入默认值以实测为准；` +
+-`游戏运行时 SheepView 会显式设置 idle/sprint=Loop、其余=Normal（见 SheepView.ts:38,152-156），与导入默认值不同是正常的。`);
++sampleResult = { ok: false, severity: 'unverified', error: `execute-scene-script 调用失败：${e && e.message? e.message: e}`};
+ }
++const samplingEval = evaluateSamplingResult(sampleResult);
++add('R1', 'C', '动画采样驱动骨骼（扩展 scene.js 逐骨骼采样 position/rotation/scale）', samplingEval.r1Status, samplingEval.r1Detail);
++add('R2', 'C', '导入剪辑 wrapMode/时长实测', samplingEval.r2Status, samplingEval.r2Detail);
+ 
+ // ---------- C/D 级人工项（扩展无法自动完成，逐项列出） ----------
+ add('R3', 'C', '动画实际播放与切换', '尚未验证', '须 Windows 端预览 ▶ 人工判定：idle→charge→sprint→landing→idle 切换正常。');
+@@ -222,6 +354,7 @@
+ glb: { path: GLB_REL, size: glbSize, sha256: glbSha, expectedSize: EXPECTED_SIZE, expectedSha256: EXPECTED_SHA256},
+ summary: { total: items.length, pass, fail, warn, notYet},
+ levelConclusions,
++sampling: sampleResult && sampleResult.ok === true ? sampleResult : null,
+ items,
+ };
+ const jsonName = `accept-extension-${st}.json`;
+@@ -245,6 +378,8 @@
+ md.push('');
+ md.push('> 真实测试结果与推测性判断严格区分：凡标“尚未验证”的项均未计入通过项；');
+ md.push('> 扩展采样只能证明动画曲线能驱动骨骼，不能证明 FINISHED 事件、状态残留与视觉正确性。');
++md.push('> 逐骨骼采样原始数据（每动画 × 每骨骼的 position/rotation/scale 采样值与变化量）');
++md.push('> 见同名 .json 报告的 sampling 字段，不只写结论。');
+ md.push('');
+ md.push('## 汇总');
+ md.push('');
+@@ -279,5 +414,11 @@
+ runAcceptance,
+ };
+ 
++// 供 Node 单元测试直接调用的纯函数（Creator 只读 exports.methods/load/unload，其余导出无影响）。
++exports.matchClipNames = matchClipNames;
++exports.e3Verdict = e3Verdict;
++exports.evaluateE6 = evaluateE6;
++exports.evaluateSamplingResult = evaluateSamplingResult;
++
+ exports.load = function () {};
+ exports.unload = function () {};
+===== diff extensions/sheep-acceptance/scene.js =====
+--- hidden_files/sheep-acceptance-v1.0.0/scene.js	2026-12-07 02:21:17.972618710 +0000
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/extensions/sheep-acceptance/scene.js	2026-12-07 02:25:38.543617168 +0000
+@@ -1,8 +1,14 @@
+ // scene.js — 蓬松羊 V2.0 一键验收扩展（场景脚本）
+-// 版本：sheep-acceptance v1.0.0
++// 版本：sheep-acceptance v1.1.0
+ // 运行环境：Cocos Creator 3.8.6 编辑器场景视图运行时（与项目脚本同运行时，可调引擎 API）。
+ // 只读铁律：实例化的预制体绝不挂到场景上（脱离场景的节点），采样完即销毁；
+ // 不写场景、不改资源、不加组件、不留痕迹。
++// v1.1.0 修正（ChatGPT 独立审查 v1.0.0 Diff 后）：
++//   ① 废弃 collectPositions()（只比位置，漏检 rotation/scale 动画）；改为按 GLB
++//      skin.joints 的 9 根骨骼逐根采样 position/rotation/scale，非骨骼节点的变化
++//      不计入“骨骼驱动”结论；采样异常标失败/尚未验证，不判通过；保留逐骨骼原始数据。
++//   ② 采样度量写清：position 用欧氏距离；rotation 用四元数夹角（度）；scale 用分量
++//      最大绝对差。阈值：位置 >1e-4（模型单位）、旋转角 >0.01°、缩放 >1e-4 计为变化。
+ // 采样能证明的：动画曲线能驱动骨骼（关节变换随采样时间变化）。
+ // 采样不能证明的：FINISHED 事件、状态残留、视觉正确性——见技术方案 L12，须预览人工验证。
+ // 本文件只在 Windows 端 Creator 内运行，本机无 Creator，未实测——见技术方案 U4。
+@@ -11,6 +17,9 @@
+ 
+ const CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
+ 
++// GLB skin.joints 的 9 根骨骼（以 GLB 为准绳；Node 侧 accept.mjs S4 核对名字与数量完全一致）。
++const EXPECTED_JOINTS = ['Root', 'Body', 'Head', 'Ear_L', 'Ear_R', 'Leg_FL', 'Leg_FR', 'Leg_BL', 'Leg_BR'];
++
+ // WrapMode 实测值（A 线验收报告已核实：Default 0、Normal 1、Reverse 36、Loop 2、
+ // LoopReverse 38、PingPong 22、PingPongReverse 54）。
+ const WRAP_MODE_NAMES = {
+@@ -23,6 +32,11 @@
+ 54: 'PingPongReverse',
+ };
+ 
++// 变化阈值（模型单位/度）：高于阈值计为“该骨骼被驱动”。
++const THRESHOLD_POS = 1e-4;
++const THRESHOLD_ROT_DEG = 0.01;
++const THRESHOLD_SCALE = 1e-4;
++
+ function resolveCC() {
+ try {
+ if (typeof cc!== 'undefined' && cc) return cc;
+@@ -34,33 +48,151 @@
+ }
+ }
+ 
+-function collectPositions(root) {
+-const out = [];
++// ---- 纯函数：逐骨骼采样分析（不依赖 cc，可在 Node 下单元测试） ----
++// 输入：bones = [{ name, samples: [{ t, pos: [x,y,z]|null, rotEuler: [x,y,z]|null,
++//              rotQuat: [x,y,z,w]|null, scale: [x,y,z]|null }] }]（samples 至少 2 个时刻）
++// 输出：{ bones: [{ name, samples, maxDeltaPos, maxDeltaRotDeg, maxDeltaScale, driven, error }],
++//         drivenBoneCount, totalBones, errors: [] }
++// 规则：
++//   - 每根骨骼单独比较 position/rotation/scale；任一分量超阈值即 driven=true。
++//   - 采样点不足、采样值缺失/非有限、差值计算失败 → 该骨骼 error，driven=false，
++//     错误进 errors 列表；调用方不得把含 error 的动画判为通过。
++//   - 只分析传入的 bones；调用方只传入 skin.joints 骨骼，非骨骼节点不得传入。
++function vecDelta(a, b) {
++if (!a || !b) return null;
++let s = 0;
++for (let i = 0; i < 3; i++) {
++const d = b[i] - a[i];
++if (typeof d !== 'number' || !Number.isFinite(d)) return null;
++s += d * d;
++}
++return Math.sqrt(s);
++}
++
++function quatAngleDeg(q1, q2) {
++if (!q1 || !q2) return null;
++let dot = 0;
++for (let i = 0; i < 4; i++) {
++dot += q1[i] * q2[i];
++if (typeof dot !== 'number' || !Number.isFinite(dot)) return null;
++}
++dot = Math.min(1, Math.abs(dot));
++return 2 * Math.acos(dot) * 180 / Math.PI;
++}
++
++function maxCompDiff(a, b) {
++if (!a || !b) return null;
++let m = 0;
++for (let i = 0; i < a.length && i < b.length; i++) {
++const d = Math.abs(b[i] - a[i]);
++if (typeof d !== 'number' || !Number.isFinite(d)) return null;
++if (d > m) m = d;
++}
++return m;
++}
++
++function analyzeBoneSamples(bones) {
++const out = { bones: [], drivenBoneCount: 0, totalBones: bones.length, errors: [] };
++for (const b of bones) {
++const r = {
++name: b.name,
++samples: b.samples || [],
++maxDeltaPos: 0,
++maxDeltaRotDeg: 0,
++maxDeltaScale: 0,
++driven: false,
++error: null,
++};
++const s = r.samples;
++if (s.length < 2) {
++r.error = '采样点不足（<2 个时刻），无法比较变化';
++out.errors.push(`${b.name}：${r.error}`);
++out.bones.push(r);
++continue;
++}
++for (const sm of s) {
++if (!sm.pos || !sm.scale || (!sm.rotQuat && !sm.rotEuler)) { r.error = '采样值缺失（position/rotation/scale 有空值）'; break; }
++const all = [].concat(sm.pos, sm.scale, sm.rotQuat || sm.rotEuler);
++if (all.some((v) => typeof v !== 'number' || !Number.isFinite(v))) { r.error = '采样值含非有限数'; break; }
++}
++if (r.error) { out.errors.push(`${b.name}：${r.error}`); out.bones.push(r); continue; }
++for (let i = 1; i < s.length; i++) {
++const dp = vecDelta(s[0].pos, s[i].pos);
++const dr = (s[0].rotQuat && s[i].rotQuat)
++? quatAngleDeg(s[0].rotQuat, s[i].rotQuat)
++: maxCompDiff(s[0].rotEuler, s[i].rotEuler);
++const ds = maxCompDiff(s[0].scale, s[i].scale);
++if (dp === null || dr === null || ds === null) { r.error = '差值计算失败（数值异常）'; break; }
++if (dp > r.maxDeltaPos) r.maxDeltaPos = dp;
++if (dr > r.maxDeltaRotDeg) r.maxDeltaRotDeg = dr;
++if (ds > r.maxDeltaScale) r.maxDeltaScale = ds;
++}
++if (r.error) { out.errors.push(`${b.name}：${r.error}`); out.bones.push(r); continue; }
++r.maxDeltaPos = Math.round(r.maxDeltaPos * 1e6) / 1e6;
++r.maxDeltaRotDeg = Math.round(r.maxDeltaRotDeg * 1e6) / 1e6;
++r.maxDeltaScale = Math.round(r.maxDeltaScale * 1e6) / 1e6;
++r.driven = r.maxDeltaPos > THRESHOLD_POS || r.maxDeltaRotDeg > THRESHOLD_ROT_DEG || r.maxDeltaScale > THRESHOLD_SCALE;
++if (r.driven) out.drivenBoneCount++;
++out.bones.push(r);
++}
++return out;
++}
++
++// ---- 骨骼节点发现（实例化模型子树内，精确匹配骨骼名） ----
++// 只认名字恰好等于 EXPECTED_JOINTS 的节点；网格（CurlsBody、SmileCurve 等）与
++// 其他非骨骼节点一律不采、不计入“骨骼驱动”结论。
++// 返回 { bones: [{ name, node }], missing: [名], duplicates: [名] }。
++function findBoneNodes(root) {
++const found = new Map();
++const duplicates = [];
+ const walk = (node) => {
+ if (!node) return;
+-let p = null;
+-try {
+-const pos = node.getPosition? node.getPosition(): node.position;
+-if (pos) p = [pos.x, pos.y, pos.z];
+-} catch (e) { p = null;}
+-out.push({ name: node.name || '(未命名)', pos: p});
++const nm = node.name;
++if (typeof nm === 'string' && EXPECTED_JOINTS.includes(nm)) {
++if (found.has(nm)) { if (!duplicates.includes(nm)) duplicates.push(nm); }
++else found.set(nm, node);
++}
+ const children = node.children || [];
+ for (let i = 0; i < children.length; i++) walk(children[i]);
+ };
+ walk(root);
++const bones = EXPECTED_JOINTS.filter((n) => found.has(n)).map((n) => ({ name: n, node: found.get(n) }));
++const missing = EXPECTED_JOINTS.filter((n) => !found.has(n));
++return { bones, missing, duplicates };
++}
++
++// ---- 读单根骨骼在当前采样时刻的变换（原始数据，原样返回） ----
++function readBoneTransform(node) {
++const out = { pos: null, rotEuler: null, rotQuat: null, scale: null, error: null };
++try {
++const p = node.getPosition ? node.getPosition() : node.position;
++if (p) out.pos = [p.x, p.y, p.z];
++} catch (e) { out.error = 'position 读取失败'; }
++try {
++const q = node.getRotation ? node.getRotation() : node.rotation;
++if (q) {
++out.rotQuat = [q.x, q.y, q.z, q.w];
++const e = node.eulerAngles;
++if (e) out.rotEuler = [e.x, e.y, e.z];
++}
++} catch (e) { out.error = (out.error ? out.error + '；' : '') + 'rotation 读取失败'; }
++try {
++const s = node.getScale ? node.getScale() : node.scale;
++if (s) out.scale = [s.x, s.y, s.z];
++} catch (e) { out.error = (out.error ? out.error + '；' : '') + 'scale 读取失败'; }
+ return out;
+ }
+ 
+ async function sampleAnimations() {
+ const cc = resolveCC();
+ if (!cc) {
+-return { ok: false, error: '无法获取 cc 命名空间（全局 cc 与 require(\'cc\') 均不可用）'};
++return { ok: false, severity: 'unverified', error: '无法获取 cc 命名空间（全局 cc 与 require(\'cc\') 均不可用）'};
+ }
+ if (!cc.resources ||!cc.resources.load) {
+-return { ok: false, error: 'resources.load 不可用（编辑器场景视图未提供 resources bundle）'};
++return { ok: false, severity: 'unverified', error: 'resources.load 不可用（编辑器场景视图未提供 resources bundle）'};
+ }
+ if (!cc.Prefab ||!cc.SkeletalAnimation ||!cc.instantiate) {
+-return { ok: false, error: 'cc.Prefab / cc.SkeletalAnimation / cc.instantiate 有缺失，无法执行采样'};
++return { ok: false, severity: 'unverified', error: 'cc.Prefab / cc.SkeletalAnimation / cc.instantiate 有缺失，无法执行采样'};
+ }
+ 
+ let prefab = null;
+@@ -72,10 +204,10 @@
+ });
+ });
+ } catch (e) {
+-return { ok: false, error: `resources.load('sheep/fluffy-sheep-v2', Prefab) 失败：${e && e.message? e.message: e}（技术方案 L4：编辑器场景视图中 resources.load 是否可用未核实，此项标，不判模型失败）`};
++return { ok: false, severity: 'unverified', error: `resources.load('sheep/fluffy-sheep-v2', Prefab) 失败：${e && e.message? e.message: e}（技术方案 L4：编辑器场景视图中 resources.load 是否可用未核实，此项标尚未验证，不判模型失败）`};
+ }
+ if (!prefab) {
+-return { ok: false, error: 'resources.load 返回空（未加载到 Prefab）'};
++return { ok: false, severity: 'unverified', error: 'resources.load 返回空（未加载到 Prefab）'};
+ }
+ 
+ // 脱离场景实例化：绝不挂到场景上，不脏场景。
+@@ -83,12 +215,19 @@
+ try {
+ node = cc.instantiate(prefab);
+ } catch (e) {
+-return { ok: false, error: `instantiate(prefab) 失败：${e && e.message? e.message: e}`};
++return { ok: false, severity: 'unverified', error: `instantiate(prefab) 失败：${e && e.message? e.message: e}`};
+ }
+ try {
+ const skel = node.getComponent? node.getComponent(cc.SkeletalAnimation): null;
+ if (!skel) {
+-return { ok: false, error: '实例上无 SkeletalAnimation 组件（GLB 导入后应自动挂载；若缺失请检查导入状态）'};
++return { ok: false, severity: 'fail', error: '实例上无 SkeletalAnimation 组件（GLB 导入后应自动挂载；模型已加载成功，结构异常，判失败）'};
++}
++// 骨骼发现：只认 GLB skin.joints 的 9 根骨骼；缺失/重复即结构异常，判失败（不是环境问题）。
++const discovered = findBoneNodes(node);
++if (discovered.missing.length > 0 || discovered.duplicates.length > 0) {
++return { ok: false, severity: 'fail',
++error: `骨骼节点与 GLB skin.joints 不符：实测 ${discovered.bones.length} 根，预期 9 根（${EXPECTED_JOINTS.join('/')}）；` +
++`缺失：${discovered.missing.join('、') || '无'}；重复：${discovered.duplicates.join('、') || '无'}。模型结构异常，判失败。`};
+ }
+ const clips = [];
+ for (const name of CLIPS) {
+@@ -105,28 +244,36 @@
+ }
+ const duration = typeof state.duration === 'number'? state.duration: 0;
+ const wrapMode = typeof state.wrapMode === 'number'? state.wrapMode: -1;
+-let changedJoints = 0;
+-let maxDelta = 0;
+-let sampleError = null;
++let clipError = null;
++let analysis = null;
++if (!(duration > 0)) {
++clipError = `动画时长异常（${duration}），无法采样`;
++} else {
+ try {
+-state.setTime(0);
+-state.sample();
+-const atZero = collectPositions(node);
+-state.setTime(duration * 0.5);
++// 3 个采样时刻：起始 / 中间 / 结束（duration>0 才有意义）。
++const times = [0, duration * 0.5, duration];
++const boneSamples = discovered.bones.map(({ name: boneName, node: boneNode }) => {
++const samples = times.map((t) => {
++state.setTime(t);
+ state.sample();
+-const atHalf = collectPositions(node);
+-for (let i = 0; i < atZero.length && i < atHalf.length; i++) {
+-const a = atZero[i].pos;
+-const b = atHalf[i].pos;
+-if (!a ||!b) continue;
+-const d = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) + Math.abs(b[2] - a[2]);
+-if (d > 1e-6) {
+-changedJoints++;
+-if (d > maxDelta) maxDelta = d;
++const tr = readBoneTransform(boneNode);
++return { t: Math.round(t * 1000) / 1000, pos: tr.pos, rotEuler: tr.rotEuler, rotQuat: tr.rotQuat, scale: tr.scale, readError: tr.error };
++});
++return { name: boneName, samples };
++});
++analysis = analyzeBoneSamples(boneSamples);
++// 读数错误并入 clipError（采样异常不判通过）。
++const readErrors = [];
++for (const b of boneSamples) {
++for (const sm of b.samples) {
++if (sm.readError) readErrors.push(`${b.name}@t=${sm.t}：${sm.readError}`);
+ }
+ }
++if (analysis.errors.length > 0) clipError = '逐骨骼采样异常：' + analysis.errors.join('；');
++else if (readErrors.length > 0) clipError = '骨骼读数异常：' + readErrors.join('；');
+ } catch (e) {
+-sampleError = `采样抛错：${e && e.message? e.message: e}`;
++clipError = `采样抛错：${e && e.message? e.message: e}`;
++}
+ }
+ clips.push({
+ name,
+@@ -134,13 +281,14 @@
+ duration: Math.round(duration * 1000) / 1000,
+ wrapMode,
+ wrapModeName: WRAP_MODE_NAMES[wrapMode] || '未知',
+-drivesJoints: changedJoints > 0,
+-changedJoints,
+-maxDelta: Math.round(maxDelta * 1000000) / 1000000,
+-error: sampleError,
++bones: analysis ? analysis.bones : [],
++drivenBoneCount: analysis ? analysis.drivenBoneCount : 0,
++totalBones: analysis ? analysis.totalBones : discovered.bones.length,
++drivesBones: analysis ? (analysis.drivenBoneCount > 0 && analysis.errors.length === 0 && !clipError) : false,
++error: clipError,
+ });
+ }
+-return { ok: true, clips};
++return { ok: true, joints: EXPECTED_JOINTS.slice(), boneCount: discovered.bones.length, clips };
+ } finally {
+ // 不留痕迹：销毁脱离节点。
+ try {
+@@ -152,3 +300,9 @@
+ exports.methods = {
+ sampleAnimations,
+ };
++
++// 供 Node 单元测试直接调用的纯函数（Creator 只读 exports.methods，其余导出无影响）。
++exports.analyzeBoneSamples = analyzeBoneSamples;
++exports.findBoneNodes = findBoneNodes;
++exports.EXPECTED_JOINTS = EXPECTED_JOINTS;
++exports.THRESHOLDS = { pos: THRESHOLD_POS, rotDeg: THRESHOLD_ROT_DEG, scale: THRESHOLD_SCALE };
+===== NEW tools/verify/sweep-v2-acceptance.mjs (full file) =====
+// P1 步骤 4：sheep-acceptance v1.1.0 专项测试（ChatGPT 独立审查 v1.0.0 Diff 后的三处缺陷）。
+// 跑法：node tools/verify/sweep-v2-acceptance.mjs（不依赖 Creator、不依赖 dist，只测工具纯函数与 GLB 实测数据）。
+// 覆盖三组缺陷：
+//   ① E3 动画名精确匹配（main.js matchClipNames/e3Verdict）：相似名不得冒充，输出实际/缺失/重复/多余四类清单；
+//   ② E6 三层组件区分（main.js evaluateE6）：容器无组件不判失败、运行时实例可取时检查实例组件、
+//      不可取时标尚未验证并说明原因；源码扫查确认工具内无 addComponent 调用；
+//   ③ scene.js 逐骨骼采样（analyzeBoneSamples/findBoneNodes）：以 GLB skin.joints 为准绳，
+//      rotation/scale 变化能被检测到（旧 position-only 做法会漏检），非骨骼节点变化不计入结论，
+//      采样异常标失败/尚未验证；另核三层架构代码依据（GameBootstrap/SheepView 源码事实）。
+// 不测编辑器运行：扩展在 Creator 内的实际执行、预览采样、Draw Call/帧率/内存/包体
+// 全部须 Windows 端验证，见技术方案 U2/U4。
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { parseGlb, EXPECTED } from '../acceptance/glb-check.mjs';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const mainJs = require('../../extensions/sheep-acceptance/main.js');
+const sceneJs = require('../../extensions/sheep-acceptance/scene.js');
+
+let pass = 0;
+let fail = 0;
+function check(name, cond, extra = '') {
+  if (cond) { pass++; console.log(`  PASS ${name}`); }
+  else { fail++; console.log(`  FAIL ${name} ${extra}`); }
+}
+const approx = (a, b, tol) => Math.abs(a - b) <= tol;
+const eqArr = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+
+const EXPECTED_CLIPS = ['idle', 'charge', 'sprint', 'landing', 'respawn_sheepish', 'intro'];
+const EXPECTED_JOINTS = ['Root', 'Body', 'Head', 'Ear_L', 'Ear_R', 'Leg_FL', 'Leg_FR', 'Leg_BL', 'Leg_BR'];
+
+// ---------- ① E3 精确匹配 ----------
+console.log('① E3 动画名精确匹配（matchClipNames / e3Verdict）');
+{
+  const sub = {};
+  for (const c of EXPECTED_CLIPS) sub[`fluffy-sheep-v2/${c}`] = { type: 'cc.AnimationClip' };
+  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+  check('E3-a 6 个精确名全中：缺失/重复/多余均为空', m.missing.length === 0 && m.duplicates.length === 0 && m.extra.length === 0, JSON.stringify(m));
+  check('E3-a 实际名称与预期完全一致', eqArr([...m.actual].sort(), [...EXPECTED_CLIPS].sort()), JSON.stringify(m.actual));
+  check('E3-a 判定为通过', mainJs.e3Verdict(m) === '通过');
+}
+{
+  // 相似名冒充：idle_loop / Idle / charge2 / intro_v2 只能进“多余”，不能算匹配。
+  const sub = {
+    'fluffy-sheep-v2/idle_loop': { type: 'cc.AnimationClip' },
+    'fluffy-sheep-v2/Idle': { type: 'cc.AnimationClip' },
+    'fluffy-sheep-v2/charge2': { type: 'cc.AnimationClip' },
+    'fluffy-sheep-v2/intro_v2': { type: 'cc.AnimationClip' },
+    'fluffy-sheep-v2/landing': { type: 'cc.AnimationClip' },
+    'fluffy-sheep-v2/sprint': { type: 'cc.AnimationClip' },
+  };
+  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+  check('E3-b 相似名不算匹配：idle/charge/respawn_sheepish/intro 在缺失清单里', eqArr([...m.missing].sort(), ['charge', 'idle', 'intro', 'respawn_sheepish']), JSON.stringify(m.missing));
+  check('E3-b 相似名进多余清单：idle_loop/Idle/charge2/intro_v2', eqArr([...m.extra].sort(), ['Idle', 'charge2', 'idle_loop', 'intro_v2']), JSON.stringify(m.extra));
+  check('E3-b 实际名称里没有 idle/charge/intro', !m.actual.includes('idle') && !m.actual.includes('charge') && !m.actual.includes('intro'));
+  check('E3-b 缺失 → 判定为失败', mainJs.e3Verdict(m) === '失败');
+}
+{
+  const sub = {};
+  for (const c of EXPECTED_CLIPS) sub[`a/${c}`] = { type: 'cc.AnimationClip' };
+  sub['b/idle'] = { type: 'cc.AnimationClip' };
+  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+  check('E3-c 同名出现在两个子资源里 → 重复清单含 idle', eqArr(m.duplicates, ['idle']), JSON.stringify(m.duplicates));
+  check('E3-c 重复 → 判定为失败', mainJs.e3Verdict(m) === '失败');
+}
+{
+  const sub = {};
+  for (const c of EXPECTED_CLIPS) sub[c] = { type: 'cc.AnimationClip' };
+  sub['fluffy-sheep-v2/idle_loop'] = { type: 'cc.AnimationClip' };
+  sub['foo/bar'] = { type: 'cc.Mesh' };
+  const m = mainJs.matchClipNames(sub, EXPECTED_CLIPS);
+  check('E3-d 无斜杠的裸名 idle 也能精确匹配', m.actual.includes('idle') && m.missing.length === 0);
+  check('E3-d 仅多余 idle_loop → 判定为警告（不是失败）', mainJs.e3Verdict(m) === '警告' && eqArr(m.extra, ['idle_loop']), JSON.stringify(m));
+  check('E3-d 非 AnimationClip 类型子资源不计入实际名称', !m.actual.includes('bar') && m.actual.length === 7, JSON.stringify(m.actual));
+}
+
+// ---------- ② E6 三层组件区分 ----------
+console.log('② E6 三层组件区分（evaluateE6）');
+{
+  const r = mainJs.evaluateE6({ sheepNode: null, runtimeModel: null });
+  check('E6-a 场景里无 Sheep 节点：E6a 通过', r[0].status === '通过');
+  check('E6-b 无 Sheep 节点时 E6b 尚未验证并说明 GameBootstrap 运行时添加', r[1].status === '尚未验证' && r[1].detail.includes('GameBootstrap'));
+  check('E6-c 无运行时实例：E6c 尚未验证并说明 resources.load/FluffySheepModel', r[2].status === '尚未验证' && r[2].detail.includes('FluffySheepModel'));
+}
+{
+  // 核心回归：容器是空节点、无任何组件——旧做法判失败，新做法必须判通过。
+  const sheepNode = { name: 'Sheep', __comps__: [], children: [] };
+  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null });
+  check('E6-d 容器空节点无组件：E6a 通过（绝不判失败）', r[0].status === '通过', JSON.stringify(r[0]));
+  check('E6-d 三项里没有失败', r.every((x) => x.status !== '失败'), JSON.stringify(r.map((x) => x.status)));
+}
+{
+  const sheepNode = { name: 'Sheep', __comps__: [{ __type__: 'cc.SkeletalAnimation' }], children: [] };
+  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null });
+  check('E6-e 容器上意外出现 SkeletalAnimation：E6a 警告（不判通过、不判失败、不删除）', r[0].status === '警告', JSON.stringify(r[0]));
+}
+{
+  const sheepNode = { name: 'Sheep', __comps__: [{ __type__: 'cc.SheepView' }], children: [] };
+  const r = mainJs.evaluateE6({ sheepNode, runtimeModel: null });
+  check('E6-f SheepView 已在 dump 里：E6b 通过', r[1].status === '通过');
+}
+{
+  const mkModel = (withSkel) => ({
+    name: 'FluffySheepModel',
+    __comps__: [],
+    children: withSkel
+      ? [{ name: 'FluffySheep', __comps__: [{ __type__: 'cc.SkeletalAnimation' }], children: [] }]
+      : [{ name: 'FluffySheep', __comps__: [], children: [] }],
+  });
+  const sheepNode = { name: 'Sheep', __comps__: [], children: [] };
+  const rOk = mainJs.evaluateE6({ sheepNode, runtimeModel: mkModel(true) });
+  check('E6-g 运行时实例子树上有 SkeletalAnimation：E6c 通过', rOk[2].status === '通过', JSON.stringify(rOk[2]));
+  const rBad = mainJs.evaluateE6({ sheepNode, runtimeModel: mkModel(false) });
+  check('E6-g 运行时实例存在但无组件：E6c 失败', rBad[2].status === '失败', JSON.stringify(rBad[2]));
+  check('E6-g 实例检查只看实例子树：容器仍判通过', rBad[0].status === '通过');
+}
+{
+  // 源码扫查：工具代码里不得有任何 addComponent 调用（注释除外）；扩展文件里不得残留 indexOf。
+  const stripComments = (s) => s.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const mainSrc = stripComments(fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8'));
+  const sceneSrc = stripComments(fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/scene.js'), 'utf8'));
+  check('E6-h 工具代码（去注释后）无 addComponent 调用', !/addComponent\s*\(/.test(mainSrc) && !/addComponent\s*\(/.test(sceneSrc));
+  check('E6-h 扩展文件无 .indexOf( 残留', !mainSrc.includes('.indexOf(') && !sceneSrc.includes('.indexOf('));
+  check('E6-h scene.js 已无 collectPositions 函数定义', !/function\s+collectPositions/.test(sceneSrc));
+}
+
+// ---------- ③ scene.js 逐骨骼采样 ----------
+console.log('③ scene.js 逐骨骼采样（analyzeBoneSamples / findBoneNodes）');
+{
+  const glb = parseGlb(path.join(ROOT, 'assets/resources/sheep/fluffy-sheep-v2.glb'));
+  check('SMP-a GLB skin.joints 与 EXPECTED_JOINTS 完全一致（顺序一致）', eqArr(glb.jointNames, EXPECTED_JOINTS), JSON.stringify(glb.jointNames));
+  check('SMP-a scene.js 导出的 EXPECTED_JOINTS 与 GLB 一致', eqArr(sceneJs.EXPECTED_JOINTS, EXPECTED_JOINTS));
+  check('SMP-a glb-check EXPECTED.jointNames 与 GLB 一致', eqArr(EXPECTED.jointNames, EXPECTED_JOINTS));
+}
+{
+  // v1.0.0 旧做法的参照实现：只比 position（用于对比，证明旧做法漏检）。
+  const oldPositionOnlyChanged = (boneSamples) => {
+    let changed = 0;
+    for (const b of boneSamples) {
+      const s = b.samples;
+      for (let i = 1; i < s.length; i++) {
+        const d = Math.abs(s[i].pos[0] - s[0].pos[0]) + Math.abs(s[i].pos[1] - s[0].pos[1]) + Math.abs(s[i].pos[2] - s[0].pos[2]);
+        if (d > 1e-6) { changed++; break; }
+      }
+    }
+    return changed;
+  };
+  const rotOnly = [{
+    name: 'Body',
+    samples: [
+      { t: 0, pos: [0, 0.52, 0], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+      { t: 0.5, pos: [0, 0.52, 0], rotEuler: [0, 15, 0], rotQuat: [0, 0.130526, 0, 0.991445], scale: [1, 1, 1] },
+      { t: 1, pos: [0, 0.52, 0], rotEuler: [0, 30, 0], rotQuat: [0, 0.258819, 0, 0.965926], scale: [1, 1, 1] },
+    ],
+  }];
+  const res = sceneJs.analyzeBoneSamples(rotOnly);
+  check('SMP-b 只有 rotation 变化、position 不变：新做法检出 driven', res.bones[0].driven === true && res.drivenBoneCount === 1, JSON.stringify(res.bones[0]));
+  check('SMP-b 旋转变化量约 30°', approx(res.bones[0].maxDeltaRotDeg, 30, 0.01), String(res.bones[0].maxDeltaRotDeg));
+  check('SMP-b 位移变化量约 0', approx(res.bones[0].maxDeltaPos, 0, 1e-9), String(res.bones[0].maxDeltaPos));
+  check('SMP-b 旧 position-only 做法漏检（变化骨骼 0 根）', oldPositionOnlyChanged(rotOnly) === 0);
+}
+{
+  const scaleOnly = [{
+    name: 'Leg_FL',
+    samples: [
+      { t: 0, pos: [0.1, 0.1, 0.1], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+      { t: 1, pos: [0.1, 0.1, 0.1], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1.2, 0.9, 1] },
+    ],
+  }];
+  const res = sceneJs.analyzeBoneSamples(scaleOnly);
+  check('SMP-c 只有 scale 变化：新做法检出 driven，缩放变化量约 0.2', res.bones[0].driven === true && approx(res.bones[0].maxDeltaScale, 0.2, 1e-9), JSON.stringify(res.bones[0]));
+  const posOnly = [{
+    name: 'Root',
+    samples: [
+      { t: 0, pos: [0, 0, 0], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+      { t: 1, pos: [0.05, 0, 0], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+    ],
+  }];
+  const res2 = sceneJs.analyzeBoneSamples(posOnly);
+  check('SMP-c 只有 position 变化：新做法同样检出 driven', res2.bones[0].driven === true && approx(res2.bones[0].maxDeltaPos, 0.05, 1e-9));
+}
+{
+  const still = [{
+    name: 'Ear_L',
+    samples: [
+      { t: 0, pos: [0, 0.9, 0.1], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+      { t: 1, pos: [0, 0.9, 0.1], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+    ],
+  }];
+  const res = sceneJs.analyzeBoneSamples(still);
+  check('SMP-d 全程不动的骨骼：driven=false，三项变化量均为 0', res.bones[0].driven === false && res.bones[0].maxDeltaPos === 0 && res.bones[0].maxDeltaRotDeg === 0 && res.bones[0].maxDeltaScale === 0);
+  const nanBone = [{
+    name: 'Head',
+    samples: [
+      { t: 0, pos: [0, 0.9, 0.3], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+      { t: 1, pos: [NaN, 0.9, 0.3], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] },
+    ],
+  }];
+  const resNaN = sceneJs.analyzeBoneSamples(nanBone);
+  check('SMP-d 采样值含 NaN：标 error、不判 driven', resNaN.bones[0].error !== null && resNaN.bones[0].driven === false && resNaN.errors.length === 1, JSON.stringify(resNaN.bones[0]));
+  const onePoint = [{ name: 'Body', samples: [{ t: 0, pos: [0, 0, 0], rotEuler: [0, 0, 0], rotQuat: [0, 0, 0, 1], scale: [1, 1, 1] }] }];
+  const resOne = sceneJs.analyzeBoneSamples(onePoint);
+  check('SMP-d 采样点不足（<2）：标 error、不判 driven', resOne.bones[0].error !== null && resOne.bones[0].driven === false);
+}
+{
+  // findBoneNodes：假树里混入网格等非骨骼节点，只认 9 根骨骼。
+  const fakeTree = {
+    name: 'FluffySheep', children: [
+      { name: 'SheepArmature', children: [
+        { name: 'Root', children: [
+          { name: 'Body', children: [
+            { name: 'Head', children: [] },
+            { name: 'Ear_L', children: [] },
+            { name: 'Ear_R', children: [] },
+            { name: 'Leg_FL', children: [] },
+            { name: 'Leg_FR', children: [] },
+            { name: 'Leg_BL', children: [] },
+            { name: 'Leg_BR', children: [] },
+            { name: 'CurlsBody', children: [] },
+            { name: 'SmileCurve', children: [] },
+          ] },
+        ] },
+      ] },
+      { name: 'CurlsHead', children: [] },
+    ],
+  };
+  const found = sceneJs.findBoneNodes(fakeTree);
+  check('SMP-e 假树找骨骼：恰好 9 根，名字与 GLB 一致', found.bones.length === 9 && eqArr(found.bones.map((b) => b.name), EXPECTED_JOINTS), JSON.stringify(found.bones.map((b) => b.name)));
+  check('SMP-e 网格节点（CurlsBody/SmileCurve/CurlsHead）不被当成骨骼', found.missing.length === 0 && found.duplicates.length === 0);
+  const missingTree = { name: 'FluffySheep', children: [{ name: 'Root', children: [{ name: 'Body', children: [] }] }] };
+  const foundMiss = sceneJs.findBoneNodes(missingTree);
+  check('SMP-e 缺骨骼时 missing 清单正确（含 Head/Ear_L 等 7 根）', foundMiss.missing.length === 7 && foundMiss.missing.includes('Head') && foundMiss.missing.includes('Leg_BR'), JSON.stringify(foundMiss.missing));
+  const dupTree = { name: 'FluffySheep', children: [{ name: 'Root', children: [] }, { name: 'Root', children: [] }] };
+  const foundDup = sceneJs.findBoneNodes(dupTree);
+  check('SMP-e 重复骨骼名进 duplicates 清单', eqArr(foundDup.duplicates, ['Root']), JSON.stringify(foundDup.duplicates));
+}
+{
+  // evaluateSamplingResult：采样异常不得判通过。
+  check('SMP-f sampleResult 为 null：R1 尚未验证', mainJs.evaluateSamplingResult(null).r1Status === '尚未验证');
+  check('SMP-f 环境原因（severity=unverified）：R1 尚未验证', mainJs.evaluateSamplingResult({ ok: false, severity: 'unverified', error: 'resources.load 失败' }).r1Status === '尚未验证');
+  check('SMP-f 模型结构原因（severity=fail）：R1 失败', mainJs.evaluateSamplingResult({ ok: false, severity: 'fail', error: '骨骼节点与 GLB skin.joints 不符' }).r1Status === '失败');
+  const okClips = {
+    ok: true, joints: EXPECTED_JOINTS, boneCount: 9,
+    clips: EXPECTED_CLIPS.map((n) => ({ name: n, exists: true, duration: 1, wrapMode: 2, wrapModeName: 'Loop', bones: [{ name: 'Body', maxDeltaRotDeg: 10, maxDeltaPos: 0.01, maxDeltaScale: 0 }], drivenBoneCount: 9, totalBones: 9, drivesBones: true, error: null })),
+  };
+  check('SMP-f 6 动画全部驱动且无异常：R1 通过', mainJs.evaluateSamplingResult(okClips).r1Status === '通过');
+  const errClip = JSON.parse(JSON.stringify(okClips));
+  errClip.clips[0].error = '采样抛错：x';
+  errClip.clips[0].drivesBones = false;
+  check('SMP-f 某动画采样异常：R1 失败（不判通过）', mainJs.evaluateSamplingResult(errClip).r1Status === '失败');
+  const missingClip = JSON.parse(JSON.stringify(okClips));
+  missingClip.clips[1] = { name: 'charge', exists: false };
+  check('SMP-f 某动画 getState 不存在：R1 失败', mainJs.evaluateSamplingResult(missingClip).r1Status === '失败');
+  const notDriven = JSON.parse(JSON.stringify(okClips));
+  notDriven.clips[2].drivesBones = false;
+  notDriven.clips[2].drivenBoneCount = 0;
+  check('SMP-f 某动画骨骼未被驱动：R1 失败', mainJs.evaluateSamplingResult(notDriven).r1Status === '失败');
+  check('SMP-f R1 通过时 R2 也通过并给出 wrapMode 实测值', mainJs.evaluateSamplingResult(okClips).r2Status === '通过' && mainJs.evaluateSamplingResult(okClips).r2Detail.includes('wrapMode=2'));
+}
+
+// ---------- ④ 三层架构代码依据（S16 的测试侧证据） ----------
+console.log('④ 三层架构代码依据（GameBootstrap / SheepView 源码事实）');
+{
+  const gb = fs.readFileSync(path.join(ROOT, 'assets/scripts/components/GameBootstrap.ts'), 'utf8');
+  const sv = fs.readFileSync(path.join(ROOT, 'assets/scripts/components/SheepView.ts'), 'utf8');
+  check('ARC-a GameBootstrap.onLoad 运行时 addComponent(SheepView)', gb.includes('this.sheepNode.addComponent(SheepView)'));
+  check('ARC-b SheepView 经 resources.load 动态加载 GLB', sv.includes('resources.load(SHEEP_MODEL_PATH, Prefab'));
+  check('ARC-c 模型实例命名 FluffySheepModel 并挂在 Sheep 节点下', sv.includes("inst.name = 'FluffySheepModel'") && sv.includes('inst.parent = this.node'));
+  check('ARC-d 实例上取 SkeletalAnimation 组件', sv.includes('inst.getComponent(SkeletalAnimation)'));
+  check('ARC-e 模型未加载时保持白球（不静默无羊）', sv.includes('ensure3DBody()') && sv.includes('保持白球占位'));
+}
+
+// ---------- ⑤ 版本号同步 ----------
+console.log('⑤ 版本号同步（v1.1.0）');
+{
+  const acceptSrc = fs.readFileSync(path.join(ROOT, 'tools/acceptance/accept.mjs'), 'utf8');
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/main.js'), 'utf8');
+  const sceneSrc = fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/scene.js'), 'utf8');
+  const readme = fs.readFileSync(path.join(ROOT, 'tools/acceptance/README.md'), 'utf8');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'extensions/sheep-acceptance/package.json'), 'utf8'));
+  check('VER-a accept.mjs TOOL_VERSION 为 1.1.0', acceptSrc.includes("TOOL_VERSION = '1.1.0'"));
+  check('VER-b main.js TOOL_VERSION 为 1.1.0', mainSrc.includes("TOOL_VERSION = '1.1.0'"));
+  check('VER-c package.json version 为 1.1.0', pkg.version === '1.1.0');
+  check('VER-d README 标 v1.1.0 且写明三处修正', readme.includes('v1.1.0') && readme.includes('精确匹配') && readme.includes('三层区分') && readme.includes('逐骨骼采样'));
+  check('VER-e scene.js 标 v1.1.0 且无旧 collectPositions', sceneSrc.includes('v1.1.0') && !/function\s+collectPositions/.test(sceneSrc));
+}
+
+console.log(`\nsweep-v2-acceptance: ${pass} 通过，${fail} 失败`);
+process.exitCode = fail > 0 ? 1 : 0;
