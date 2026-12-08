@@ -458,6 +458,9 @@
 - `reports/蓬松羊V2.0-独立测试工程TypeScript类型检查原始日志-v2.1.txt` — **独立测试工程 TypeScript 类型检查原始日志 v2.1**：阿九在 `/tmp` 副本内实际运行 `npm run typecheck` 的完整原始输出（退出码 0、0 错；被检查文件含 v3 版 SheepView.ts `71c3a784…`、测试工程 cc.d.ts `cfec1c5f…`、补齐 interruptIntro() 调用的 GameFlow.ts `1883e683…`；含手写桩声明说明与未验证 Creator API 清单 U1–U14 + W1–W4）；等 ChatGPT 复审。
 - `reports/蓬松羊动画State全部不存在-专项只读排查-2026-12-08.md` — **蓬松羊动画 State 全部不存在专项只读排查**：Windows 预览 8 条警告（6 个剪辑全“State 不存在，循环模式未设置”、intro 与 idle 全“State 不存在，无法播放”）的只读排查——后缀推断作废的证据链审计、State 名 = `clip.name` 的引擎源码链（cocos-engine tag 3.8.6）、根因排序（运行时 `_clips` 为空或全 null 最可能、第三种名字次之、纯名 + 烘焙无动作再次之）、时序与取错组件排除、最小诊断方案（编辑器检查 5 步 + 临时打印代码，须用户确认才贴入，验证完即删）、后续修复建议（本轮不执行）；只读，未改任何文件；等 ChatGPT 复审。
 - `reports/蓬松羊动画运行时诊断-实施Diff-2026-12-08.txt` — **蓬松羊动画运行时诊断实施 Diff**：测试工程 SheepView.ts 355 行 → 424 行的真实 `diff -u`（+69 行、0 删）：`attachModel` 内 `getComponent(SkeletalAnimation)` 之后、`setupClipWrapModes()` 之前插入临时只读 `[Diag]` 打印（用户原样指定）与一段 `typeof` 守卫的 1 秒延迟重复打印；只改测试工程 SheepView.ts 一个文件，正式工程、Prefab、GLB、meta、Library、Temp 未动；静态测试：npm test 180/0、sweep-v2-acceptance 158/0、sweep-v2-sheep 57/1（唯一失败 ⑧-f 为诊断探针清单本身含裸名，临时、可恢复）；Windows Creator 实测尚未进行；等 ChatGPT 复审。
+- `releases/yang-liao-ge-jiang-v2-sheep-test-diag-sheepview-2026-12-08.zip` — **蓬松羊动画运行时诊断同步包**：诊断版 SheepView.ts（424 行、20,055 字节、SHA-256 `658cbfcf…`）的独立同步包，包内唯一文件为 `assets/scripts/components/SheepView.ts`，Windows 端解压到测试工程根目录即可覆盖对应文件；同步包本身 7,122 字节、SHA-256 `f6bea67a…`；包内文件与源文件逐字节一致；未改任何工程文件。
+- `reports/蓬松羊动画运行时诊断-SheepView-完整文件-2026-12-08.ts` — **诊断版 SheepView.ts 完整文件**：与同步包内文件、与 Linux 测试工程源文件逐字节一致的完整文件（424 行、20,055 字节、SHA-256 `658cbfcf…`）；临时诊断代码在位，验证完即删。
+- `reports/蓬松羊动画运行时诊断-交付说明-2026-12-08.md` — **蓬松羊动画运行时诊断交付说明**：源文件路径、同步包路径与 SHA、完整文件路径与 SHA、逐字节一致核实结果、本次是否修改工程文件（未改）的简短交付记录。
 
 ## 关键事实（审查时以这些为准）
 
