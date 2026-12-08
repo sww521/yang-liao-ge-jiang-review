@@ -351,6 +351,16 @@
    - **暂不通过**：指出哪一点不对、正确的结论是什么（逐条写清，不要只给方向）。
 4. 注意：本次只提交排查报告，**未改任何工程文件**；诊断代码须用户确认后才贴入测试工程，验证完即删；`SheepView.ts:30-33` 的注释把后缀推断写成事实，现已证伪，修复时须改掉。
 
+### AF. 蓬松羊动画运行时诊断实施复审（新增）
+
+1. 先读本 README，再读 `reports/蓬松羊动画运行时诊断-实施Diff-2026-12-08.txt` 全文，并对照 `reports/蓬松羊动画State全部不存在-专项只读排查-2026-12-08.md`（AE 节）。
+2. 核对六点：① 诊断代码是否与任务指定的一致：`[Diag]` 打印是否原样（modelAnim 状态、clips.length、每项 clip.name 与 duration、`_nameToState` 全部 key、12 个名字纯名/带后缀的 getState 结果、defaultClip），插入位置是否正确（`attachModel` 内 `getComponent(SkeletalAnimation)` 之后、`setupClipWrapModes()` 调用之前）；② 延迟打印是否恰当：1 秒延迟重复打印是否只读、是否未引入复杂逻辑、`typeof` 守卫是否合理（桩声明与 mock 里没有 `scheduleOnce`，直接调用会破 tsc 与静态测试）；③ 是否只读：是否未改动画播放逻辑、未改动画名称/循环模式/默认动画/Play on Load；④ 范围是否守住：是否只改测试工程 SheepView.ts 一个文件（355 行 → 424 行、+69 行、0 删），正式工程、Prefab、GLB、meta、Library、Temp 是否未动；⑤ 静态测试影响是否如实说明：sweep-v2-sheep 57/1 的唯一失败是否为 ⑧-f“无裸纯名 string 字面量（防回归）”、是否确实因诊断探针清单本身含 6 个裸名、是否为临时的（诊断删掉即恢复）、npm test 180/0 与 sweep-v2-acceptance 158/0 是否真实；⑥ Windows 下一步是否写清：替换文件、运行游戏场景预览、回传 `[Diag]` / `[Diag 1s]` 日志。
+3. 给出明确结论，三选一：
+   - **诊断实施通过，可进 Windows 端验证**；或
+   - **诊断实施通过，但须先改**：列出必须修改的具体项（逐条写清问题、位置、改法）；或
+   - **暂不通过**：指出哪一点不对、正确的结论是什么（逐条写清，不要只给方向）。
+4. 注意：本次只提交实施 Diff，**诊断版 SheepView.ts 完整文件未进仓库**（临时代码，验证完即删）；Windows Creator 实测尚未进行，不得把静态测试通过说成 Creator 通过。
+
 以上二十八项均不推翻 v7 的整体方向，不重新设计玩法，不增加本轮功能，不改动已批准的 V2 地形、机关、物理参数。
 
 ## 仓库文件
@@ -447,6 +457,7 @@
 - `reports/蓬松羊V2.0-独立测试工程自动化验证原始日志-v2.1.txt` — **独立测试工程自动化验证原始日志 v2.1**：阿九在 `/tmp` 副本内实际运行的完整原始输出（`npm test` 180 项 + sweep-v2 836 项，合计 1016 通过、0 失败；被测代码为 v3 提案版 SheepView.ts `71c3a784…`），模拟层与类型检查层结果，不是 Creator/真机验证；等 ChatGPT 复审实施包。
 - `reports/蓬松羊V2.0-独立测试工程TypeScript类型检查原始日志-v2.1.txt` — **独立测试工程 TypeScript 类型检查原始日志 v2.1**：阿九在 `/tmp` 副本内实际运行 `npm run typecheck` 的完整原始输出（退出码 0、0 错；被检查文件含 v3 版 SheepView.ts `71c3a784…`、测试工程 cc.d.ts `cfec1c5f…`、补齐 interruptIntro() 调用的 GameFlow.ts `1883e683…`；含手写桩声明说明与未验证 Creator API 清单 U1–U14 + W1–W4）；等 ChatGPT 复审。
 - `reports/蓬松羊动画State全部不存在-专项只读排查-2026-12-08.md` — **蓬松羊动画 State 全部不存在专项只读排查**：Windows 预览 8 条警告（6 个剪辑全“State 不存在，循环模式未设置”、intro 与 idle 全“State 不存在，无法播放”）的只读排查——后缀推断作废的证据链审计、State 名 = `clip.name` 的引擎源码链（cocos-engine tag 3.8.6）、根因排序（运行时 `_clips` 为空或全 null 最可能、第三种名字次之、纯名 + 烘焙无动作再次之）、时序与取错组件排除、最小诊断方案（编辑器检查 5 步 + 临时打印代码，须用户确认才贴入，验证完即删）、后续修复建议（本轮不执行）；只读，未改任何文件；等 ChatGPT 复审。
+- `reports/蓬松羊动画运行时诊断-实施Diff-2026-12-08.txt` — **蓬松羊动画运行时诊断实施 Diff**：测试工程 SheepView.ts 355 行 → 424 行的真实 `diff -u`（+69 行、0 删）：`attachModel` 内 `getComponent(SkeletalAnimation)` 之后、`setupClipWrapModes()` 之前插入临时只读 `[Diag]` 打印（用户原样指定）与一段 `typeof` 守卫的 1 秒延迟重复打印；只改测试工程 SheepView.ts 一个文件，正式工程、Prefab、GLB、meta、Library、Temp 未动；静态测试：npm test 180/0、sweep-v2-acceptance 158/0、sweep-v2-sheep 57/1（唯一失败 ⑧-f 为诊断探针清单本身含裸名，临时、可恢复）；Windows Creator 实测尚未进行；等 ChatGPT 复审。
 
 ## 关键事实（审查时以这些为准）
 

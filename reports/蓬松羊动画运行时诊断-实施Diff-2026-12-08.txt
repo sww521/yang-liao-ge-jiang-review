@@ -1,0 +1,78 @@
+--- /tmp/SheepView-before-diag.ts	2026-12-08 19:39:12.474325754 +0800
++++ /home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/scripts/components/SheepView.ts	2026-12-08 19:39:16.259808479 +0800
+@@ -124,6 +124,75 @@
+         if (ball) ball.destroy();
+         this.modelNode = inst;
+         this.modelAnim = inst.getComponent(SkeletalAnimation);
++        // ---- 临时诊断（只读打印，验证完即删） ----
++        const skel: any = this.modelAnim;
++        console.log(
++            '[Diag] modelAnim null?',
++            !skel,
++            '所在节点:',
++            skel?.node?.name,
++            'enabled:',
++            skel?.enabled,
++            'enabledInHierarchy:',
++            skel?.enabledInHierarchy,
++            'activeInHierarchy:',
++            skel?.node?.activeInHierarchy
++        );
++        const clips: any[] = skel?.clips ?? [];
++        console.log('[Diag] clips.length =', clips.length);
++        clips.forEach((c, i) => {
++            console.log(
++                '[Diag] clips[' + i + ']:',
++                c
++                    ? ('name=' + JSON.stringify(c.name) + ' duration=' + c.duration)
++                    : 'NULL'
++            );
++        });
++        console.log(
++            '[Diag] _nameToState keys =',
++            JSON.stringify(Object.keys(skel?._nameToState ?? {}))
++        );
++        for (const n of [
++            'idle',
++            'charge',
++            'sprint',
++            'landing',
++            'respawn_sheepish',
++            'intro',
++            'idle.animation',
++            'charge.animation',
++            'sprint.animation',
++            'landing.animation',
++            'respawn_sheepish.animation',
++            'intro.animation'
++        ]) {
++            console.log(
++                '[Diag] getState(' + JSON.stringify(n) + ') =',
++                skel?.getState
++                    ? (skel.getState(n) ? 'OK' : 'null')
++                    : 'no getState'
++            );
++        }
++        console.log(
++            '[Diag] defaultClip =',
++            skel?.defaultClip
++                ? JSON.stringify(skel.defaultClip.name)
++                : 'null'
++        );
++        // ---- 临时诊断结束 ----
++        // 延迟 1 秒再打一次，排除初始化时序问题（只读，验证完即删）。
++        // 桩声明与 mock 里没有 scheduleOnce，用 typeof 守卫：真机跑、静态测试跳过。
++        if (typeof (this as any).scheduleOnce === 'function') {
++            (this as any).scheduleOnce(() => {
++                const skel2: any = this.modelAnim;
++                const clips2: any[] = skel2?.clips ?? [];
++                console.log('[Diag 1s] clips.length =', clips2.length);
++                clips2.forEach((c, i) => {
++                    console.log('[Diag 1s] clips[' + i + ']:', c ? ('name=' + JSON.stringify(c.name)) : 'NULL');
++                });
++                console.log('[Diag 1s] _nameToState keys =', JSON.stringify(Object.keys(skel2?._nameToState ?? {})));
++            }, 1);
++        }
+         if (!this.modelAnim) {
+             console.warn('[SheepView] 模型上没有 SkeletalAnimation 组件，保持白球占位');
+             inst.destroy();
