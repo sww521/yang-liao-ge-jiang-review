@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一关俯视布局示意图（第一批）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; background: #f4f1ea; color: #333; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 14px; margin: 0 0 16px; line-height: 1.7; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; min-width: 1100px; width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; margin-top: 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 18px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,.25); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+  th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+  th { background: #f0ead9; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  p, li { font-size: 14px; line-height: 1.8; }
+  .warn { color: #b3261e; }
+</style>
+</head>
+<body>
+<h1>第一关俯视布局示意图（第一批）</h1>
+<p class="sub">关卡 FIRST_LEVEL_V2：宽 3960、高 640，横屏 1280×720。x 轴 0–3960 按真实比例缩放；y 轴按 top 高度示意（图内纵坐标 = 380 − 世界 y）。地面块按顶面 top 向下画 120 高（模型 y 尺寸），G3 薄板只画 40 高；浮岛按顶面 y 向下画 120 高。浮岛 B 以基准位置实线 + 左右移动范围虚线表示。本图仅为布局示意，不改变任何关卡数据、物理与碰撞。</p>
+
+<div class="card">
+  <div class="scroll">
+  <svg viewBox="0 0 3960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="第一关四区俯视布局示意图">
+    <!-- 区域底色带 -->
+    <rect x="0" y="0" width="1480" height="520" fill="#e9f4d8"/>
+    <rect x="1480" y="0" width="920" height="520" fill="#fdf3d3"/>
+    <rect x="2400" y="0" width="720" height="520" fill="#dceef7"/>
+    <rect x="3120" y="0" width="840" height="520" fill="#ffe9d3"/>
+    <!-- 区域分界线 -->
+    <line x1="1480" y1="0" x2="1480" y2="520" stroke="#999" stroke-width="3" stroke-dasharray="10 6"/>
+    <line x1="2400" y1="0" x2="2400" y2="520" stroke="#999" stroke-width="3" stroke-dasharray="10 6"/>
+    <line x1="3120" y1="0" x2="3120" y2="520" stroke="#999" stroke-width="3" stroke-dasharray="10 6"/>
+    <!-- 区域标题 -->
+    <text x="740" y="46" font-size="54" font-weight="bold" fill="#4a7a2e" text-anchor="middle">区域1 起步草原</text>
+    <text x="740" y="92" font-size="34" fill="#5b7a45" text-anchor="middle">x 0–1480</text>
+    <text x="1940" y="46" font-size="54" font-weight="bold" fill="#8a6d1f" text-anchor="middle">区域2 弹跳机关区</text>
+    <text x="1940" y="92" font-size="34" fill="#8a6d1f" text-anchor="middle">x 1480–2400</text>
+    <text x="2760" y="46" font-size="54" font-weight="bold" fill="#2f6b8f" text-anchor="middle">区域3 浮岛跨越区</text>
+    <text x="2760" y="92" font-size="34" fill="#2f6b8f" text-anchor="middle">x 2400–3120</text>
+    <text x="3540" y="46" font-size="54" font-weight="bold" fill="#a05a1f" text-anchor="middle">区域4 终点挑战区</text>
+    <text x="3540" y="92" font-size="34" fill="#a05a1f" text-anchor="middle">x 3120–3960</text>
+
+    <!-- 浮岛 B 移动范围（虚线，画在底层） -->
+    <rect x="2680" y="160" width="320" height="120" fill="none" stroke="#b07a45" stroke-width="4" stroke-dasharray="14 10"/>
+    <text x="2840" y="150" font-size="32" fill="#8a5a2e" text-anchor="middle">B 移动范围 [2680,3000]</text>
+
+    <!-- 浮岛 -->
+    <g>
+      <rect x="2460" y="260" width="160" height="120" fill="#b07a45" stroke="#7d5226" stroke-width="3"/>
+      <rect x="2460" y="260" width="160" height="16" fill="#8fd06a"/>
+      <text x="2540" y="335" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">浮岛 A</text>
+      <text x="2540" y="372" font-size="30" fill="#ffe9c4" text-anchor="middle">顶面 120 · 固定</text>
+      <rect x="2760" y="160" width="160" height="120" fill="#b07a45" stroke="#7d5226" stroke-width="3"/>
+      <rect x="2760" y="160" width="160" height="16" fill="#8fd06a"/>
+      <text x="2840" y="232" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">浮岛 B</text>
+      <text x="2840" y="268" font-size="30" fill="#ffe9c4" text-anchor="middle">顶面 220 · 移动 ±80</text>
+      <rect x="2760" y="260" width="160" height="120" fill="#a06a38" stroke="#7d5226" stroke-width="3"/>
+      <rect x="2760" y="260" width="160" height="16" fill="#7ec850"/>
+      <text x="2840" y="335" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">浮岛 C</text>
+      <text x="2840" y="372" font-size="30" fill="#ffe9c4" text-anchor="middle">顶面 120 · 固定</text>
+      <rect x="2980" y="220" width="140" height="120" fill="#b07a45" stroke="#7d5226" stroke-width="3"/>
+      <rect x="2980" y="220" width="140" height="16" fill="#8fd06a"/>
+      <text x="3050" y="292" font-size="40" font-weight="bold" fill="#fff" text-anchor="middle">浮岛 D</text>
+      <text x="3050" y="326" font-size="28" fill="#ffe9c4" text-anchor="middle">顶面 160 · 固定</text>
+    </g>
+
+    <!-- 地面 -->
+    <g>
+      <rect x="0" y="320" width="1600" height="120" fill="#79c25f" stroke="#4a8a3a" stroke-width="3"/>
+      <rect x="0" y="320" width="1600" height="14" fill="#a5dd85"/>
+      <text x="800" y="392" font-size="48" font-weight="bold" fill="#fff" text-anchor="middle">G1 · top 60 · 地面 v4 ×4</text>
+      <rect x="1600" y="280" width="140" height="120" fill="#79c25f" stroke="#4a8a3a" stroke-width="3"/>
+      <rect x="1600" y="280" width="140" height="14" fill="#a5dd85"/>
+      <text x="1670" y="352" font-size="34" font-weight="bold" fill="#fff" text-anchor="middle">G2</text>
+      <text x="1670" y="386" font-size="26" fill="#eaf7dd" text-anchor="middle">top 100</text>
+      <rect x="1740" y="160" width="240" height="40" fill="#79c25f" stroke="#4a8a3a" stroke-width="3"/>
+      <rect x="1740" y="160" width="240" height="10" fill="#a5dd85"/>
+      <text x="1860" y="152" font-size="32" font-weight="bold" fill="#2f6b1f" text-anchor="middle">G3 薄板 · top 220</text>
+      <rect x="1740" y="320" width="240" height="120" fill="#79c25f" stroke="#4a8a3a" stroke-width="3"/>
+      <rect x="1740" y="320" width="240" height="14" fill="#a5dd85"/>
+      <text x="1860" y="392" font-size="40" font-weight="bold" fill="#fff" text-anchor="middle">G4 · top 60</text>
+      <rect x="2000" y="320" width="400" height="120" fill="#79c25f" stroke="#4a8a3a" stroke-width="3"/>
+      <rect x="2000" y="320" width="400" height="14" fill="#a5dd85"/>
+      <text x="2200" y="392" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">G5 · top 60 · 地面 v4</text>
+      <rect x="3120" y="320" width="400" height="120" fill="#79c25f" stroke="#4a8a3a" stroke-width="3"/>
+      <rect x="3120" y="320" width="400" height="14" fill="#a5dd85"/>
+      <text x="3320" y="392" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">G6 · top 60 · 地面 v4</text>
+      <rect x="3600" y="140" width="360" height="120" fill="#79c25f" stroke="#4a8a3a" stroke-width="3"/>
+      <rect x="3600" y="140" width="360" height="14" fill="#a5dd85"/>
+      <text x="3780" y="212" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">G7 · top 240 · 地面 360</text>
+    </g>
+
+    <!-- 石柱 -->
+    <rect x="590" y="200" width="60" height="120" fill="#9aa0a6" stroke="#6e747a" stroke-width="3"/>
+    <text x="620" y="192" font-size="32" font-weight="bold" fill="#555" text-anchor="middle">石柱 620</text>
+
+    <!-- 木箱 -->
+    <g fill="#a9713f" stroke="#7d4e22" stroke-width="3">
+      <rect x="416" y="252" width="68" height="68"/>
+      <rect x="916" y="252" width="68" height="68"/>
+      <rect x="1896" y="92" width="68" height="68"/>
+      <rect x="3346" y="252" width="68" height="68"/>
+    </g>
+    <text x="450" y="244" font-size="30" fill="#7d4e22" text-anchor="middle">木箱 450</text>
+    <text x="950" y="244" font-size="30" fill="#7d4e22" text-anchor="middle">木箱 950</text>
+    <text x="1930" y="84" font-size="30" fill="#7d4e22" text-anchor="middle">木箱 1930</text>
+    <text x="3380" y="244" font-size="30" fill="#7d4e22" text-anchor="middle">木箱 3380</text>
+
+    <!-- 弹簧（红色） -->
+    <g fill="#d43d2a">
+      <polygon points="1448,320 1480,238 1512,320"/>
+      <polygon points="2338,320 2370,238 2402,320"/>
+      <polygon points="3448,320 3480,238 3512,320"/>
+    </g>
+    <text x="1480" y="228" font-size="32" font-weight="bold" fill="#b3261e" text-anchor="middle">弹簧 1480 · 80° · 700</text>
+    <text x="2370" y="228" font-size="32" font-weight="bold" fill="#b3261e" text-anchor="middle">弹簧 2370 · 80° · 700</text>
+    <text x="3480" y="228" font-size="32" font-weight="bold" fill="#b3261e" text-anchor="middle">弹簧 3480 · 75° · 780</text>
+
+    <!-- 星星 -->
+    <text x="1670" y="222" font-size="72" fill="#f5b301" stroke="#b97f00" stroke-width="2" text-anchor="middle">★</text>
+    <text x="1670" y="128" font-size="30" font-weight="bold" fill="#8a6d00" text-anchor="middle">星星 (1670,180)</text>
+
+    <!-- 出生点 -->
+    <circle cx="120" cy="320" r="26" fill="#fff" stroke="#333" stroke-width="4"/>
+    <text x="120" y="312" font-size="26" font-weight="bold" fill="#333" text-anchor="middle">羊</text>
+    <text x="120" y="452" font-size="28" fill="#333" text-anchor="middle">出生 (120,60)</text>
+
+    <!-- 检查点 -->
+    <g fill="#2f7de1" stroke="#174e8f" stroke-width="3">
+      <polygon points="1260,288 1292,320 1260,352 1228,320"/>
+      <polygon points="2340,288 2372,320 2340,352 2308,320"/>
+      <polygon points="3050,188 3082,220 3050,252 3018,220"/>
+    </g>
+    <text x="1260" y="452" font-size="28" font-weight="bold" fill="#174e8f" text-anchor="middle">检查点 A 1260</text>
+    <text x="2340" y="452" font-size="28" font-weight="bold" fill="#174e8f" text-anchor="middle">检查点 B 2340</text>
+    <text x="3050" y="180" font-size="28" font-weight="bold" fill="#174e8f" text-anchor="middle">检查点 C 3050</text>
+
+    <!-- 终点旗 -->
+    <circle cx="3760" cy="140" r="55" fill="none" stroke="#d43d2a" stroke-width="3" stroke-dasharray="8 6"/>
+    <line x1="3760" y1="140" x2="3760" y2="52" stroke="#7d4e22" stroke-width="6"/>
+    <polygon points="3760,52 3852,76 3760,100" fill="#d43d2a"/>
+    <text x="3760" y="44" font-size="32" font-weight="bold" fill="#b3261e" text-anchor="middle">终点旗 3760 · r=55</text>
+
+    <!-- killY -->
+    <line x1="0" y1="460" x2="3960" y2="460" stroke="#b3261e" stroke-width="3" stroke-dasharray="16 10"/>
+    <text x="3900" y="452" font-size="28" fill="#b3261e" text-anchor="end">killY = -80</text>
+
+    <!-- 缺口标注 -->
+    <g stroke="#b3261e" stroke-width="4">
+      <line x1="1980" y1="408" x2="2000" y2="408"/>
+      <line x1="2400" y1="408" x2="2460" y2="408"/>
+      <line x1="2620" y1="408" x2="2760" y2="408"/>
+      <line x1="2920" y1="408" x2="2980" y2="408"/>
+      <line x1="3520" y1="408" x2="3600" y2="408"/>
+    </g>
+    <g font-size="26" fill="#b3261e" text-anchor="middle">
+      <text x="1990" y="436">缺口① 20</text>
+      <text x="2430" y="436">缺口② 60</text>
+      <text x="2690" y="436">缺口③ 140</text>
+      <text x="2950" y="436">缺口④ 60</text>
+      <text x="3560" y="436">缺口⑤ 80</text>
+    </g>
+
+    <!-- x 轴刻度 -->
+    <line x1="0" y1="490" x2="3960" y2="490" stroke="#333" stroke-width="3"/>
+    <g font-size="28" fill="#333" text-anchor="middle">
+      <text x="0" y="516">0</text>
+      <text x="400" y="516">400</text>
+      <text x="800" y="516">800</text>
+      <text x="1200" y="516">1200</text>
+      <text x="1600" y="516">1600</text>
+      <text x="2000" y="516">2000</text>
+      <text x="2400" y="516">2400</text>
+      <text x="2800" y="516">2800</text>
+      <text x="3200" y="516">3200</text>
+      <text x="3600" y="516">3600</text>
+      <text x="3940" y="516">3960</text>
+    </g>
+  </svg>
+  </div>
+  <div class="legend">
+    <span class="chip"><span class="sw" style="background:#e9f4d8"></span>区域1 起步草原</span>
+    <span class="chip"><span class="sw" style="background:#fdf3d3"></span>区域2 弹跳机关区</span>
+    <span class="chip"><span class="sw" style="background:#dceef7"></span>区域3 浮岛跨越区</span>
+    <span class="chip"><span class="sw" style="background:#ffe9d3"></span>区域4 终点挑战区</span>
+    <span class="chip"><span class="sw" style="background:#79c25f"></span>地面段（G1–G7）</span>
+    <span class="chip"><span class="sw" style="background:#b07a45"></span>浮岛（A/B/C/D）</span>
+    <span class="chip"><span class="sw" style="background:#a9713f"></span>木箱 ×4</span>
+    <span class="chip"><span class="sw" style="background:#9aa0a6"></span>石柱 ×1</span>
+    <span class="chip"><span class="sw" style="background:#d43d2a"></span>弹簧 ×3 / 终点旗（红色信号）</span>
+    <span class="chip"><span class="sw" style="background:#f5b301"></span>星星 ×1</span>
+    <span class="chip"><span class="sw" style="background:#2f7de1"></span>检查点 A/B/C</span>
+    <span class="chip"><span class="sw" style="background:#fff;border-color:#b3261e"></span><span class="warn">缺口 ①–⑤（不得填）</span></span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>地面段—模型映射</h2>
+  <table>
+    <tr><th>地面段</th><th>x 范围</th><th>top</th><th>模型</th><th>实例数</th></tr>
+    <tr><td>G1</td><td>0–1600</td><td>60</td><td>地面 v4（400 宽 ×4）</td><td>4</td></tr>
+    <tr><td>G2</td><td>1600–1740</td><td>100</td><td>地面 140</td><td>1</td></tr>
+    <tr><td>G3</td><td>1740–1980</td><td>220</td><td>薄板 240（厚 40）</td><td>1</td></tr>
+    <tr><td>G4</td><td>1740–1980</td><td>60</td><td>地面 240</td><td>1</td></tr>
+    <tr><td>G5</td><td>2000–2400</td><td>60</td><td>地面 v4</td><td>1</td></tr>
+    <tr><td>G6</td><td>3120–3520</td><td>60</td><td>地面 v4</td><td>1</td></tr>
+    <tr><td>G7</td><td>3600–3960</td><td>240</td><td>地面 360</td><td>1</td></tr>
+    <tr><td>浮岛 A</td><td>[2460,2620]</td><td>120</td><td>浮岛 A v4</td><td>1</td></tr>
+    <tr><td>浮岛 B</td><td>基准 [2760,2920]，移动时 [2680,3000]</td><td>220</td><td>浮岛 A v4</td><td>1</td></tr>
+    <tr><td>浮岛 C</td><td>[2760,2920]</td><td>120</td><td>浮岛 A v4</td><td>1</td></tr>
+    <tr><td>浮岛 D</td><td>[2980,3120]</td><td>160</td><td>浮岛 140</td><td>1</td></tr>
+  </table>
+  <p>实例汇总：地面 v4 ×6、地面 140 ×1、地面 240 ×1、地面 360 ×1、薄板 240 ×1、浮岛 A v4 ×3、浮岛 140 ×1，地面 + 浮岛合计 14 实例；木箱 v4 ×4（450、950、1930、3380）；石柱 ×1（620，模型不在本批）；弹簧 ×3（1480、2370、3480，模型不在本批）。</p>
+</div>
+
+<div class="card">
+  <h2>必须保留的缺口</h2>
+  <table>
+    <tr><th>编号</th><th>缺口 x 范围</th><th>宽</th><th>跳跃意义</th></tr>
+    <tr><td>①</td><td>1980–2000</td><td>20</td><td>G3 高台跌落回 G4/G5 的小断口</td></tr>
+    <tr><td>②</td><td>2400–2460</td><td>60</td><td>浮岛区入口第一跳（G5 → 浮岛 A）</td></tr>
+    <tr><td>③</td><td>2620–2760（基准）</td><td>140（基准）</td><td>浮岛区最难一跳；B 移动时 60–220 之间变化</td></tr>
+    <tr><td>④</td><td>2920–2980（基准）</td><td>60（基准）</td><td>浮岛区收束一跳；B 移动时 140 至重叠 20 之间变化</td></tr>
+    <tr><td>⑤</td><td>3520–3600</td><td>80</td><td>终点前最后一跳，由弹簧 3480（75°，780）完成</td></tr>
+  </table>
+  <p class="warn">全部缺口不得为填满场景而填，不得加装饰平台、加小岛、加视觉填充物暗示可落脚。1600 处是台阶（60→100）不是缺口；3120 处无缝对接不是缺口。</p>
+</div>
+
+<div class="card">
+  <h2>说明</h2>
+  <ul>
+    <li>区域划分：区域1 x 0–1480、区域2 x 1480–2400、区域3 x 2400–3120、区域4 x 3120–3960；边界分别落在首个弹簧（1480）、G5 末端（2400）、浮岛 D 与 G6 交接点（3120）。</li>
+    <li>浮岛 B 与 C 同一 x 范围、顶面垂直相距 100（220 与 120），侧视投影上有 20 高的重叠带，视觉上须分层处理，不得移动位置。</li>
+    <li>完整文字方案、连续跳跃路线、机关预留空间、风险章节与待裁决事项，见《第一关地形资源布局方案》（第一批）。</li>
+  </ul>
+</div>
+</body>
+</html>
