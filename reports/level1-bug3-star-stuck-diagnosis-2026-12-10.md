@@ -206,3 +206,119 @@
 1. 卡住时屏幕显示“冲啊！”。经只读核对，“冲啊！”是 HudView `showSprint()`（HudView.ts:188-191）在发射时给 resultLabel 设的常驻文字，松手后即显示、一直留在屏幕上，直到过关（`showWin`）或翻车（`showLose`）才换掉；它不是失败提示。A 与 C 两种情况它都在，因此“冲啊！”本身不区分 A/C。
 2. 卡住位置在第一个弹簧旁边绿色方块（薄平台）上方。薄平台为 x 1740–1980、顶面 y=220，即第一处弹簧 (1480,40) 右侧紧邻的绿色方块；羊在其上方。该位置与候选 C（薄平台 too-weak 停稳，约 (1862,220)）一致，与候选 A（重生回检查点 A 地面 (1260,60)，在弹簧左侧贴地）不一致。位置是目前区分 A/C 的最可靠信号，指向 C。
 3. 用户从没见过“掉沟了/超时了/力度不够”等失败提示。含义：失败飘字无法用来区分 A 与 C（对用户不出现）；位置仍是唯一可靠信号（指向 C）。另存疑：用户看得到“✓ 检查点”飘字（第一把视频 24 秒有），却从没见过失败飘字——或为一闪而过未注意，或为失败飘字未显示；原报告按“失败飘字会出现”书写，本条为新增未覆盖项，请 ChatGPT 复核：失败飘字是否实际显示、若不显示是否另有显示层问题、以及这是否影响 A/C 判定。
+
+## 补充（二）：失败提示为什么用户从未看到（2026-12-10，只读核查；原正文 §1–§8 与附录及补充（一）未动）
+
+- 任务：用户下达 Bug3 补充调查——为什么从未见过失败提示。只读测试工程源码核查，不修改任何文件，不主动复现，不要求用户重新试玩。
+- 基准确认：本次只读核对的 5 份文件 SHA-256 与报告附录 B 一致（GameFlow.ts `686debb3…`、EffectsView.ts `6e59122a…`、HudView.ts `c6fe172b…`、sprint-stepper.ts `320fa93c…`、GameBootstrap.ts `4b491354…`），基准未变。本次未修改任何源码或工程文件。
+
+### （一）三条用户实际观察（准确记录，不改写成代码结论）
+
+1. “冲啊！”不是失败提示。它是羊发射后常驻的标签，A 和 C 两种情况都会显示，不能用它区分候选根因 A、C。（注：本补充（二）核查后发现，该句对 C 情形需订正，见“（三）对补充（一）的订正”。）
+2. 卡住位置是第一个弹簧旁边绿色方块（薄平台）上方。对应薄平台 X=1740–1980、顶面 Y=220。这个位置更符合候选 C（薄平台停稳），而不是候选 A（重生回检查点 A，坐标约 1260、60）。
+3. 用户从未见过“掉沟了”“超时了”“力度不够”等失败提示。用户能看到“✓ 检查点”，但从未注意到任何失败飘字。因此失败提示目前不能作为区分 A、C 的证据，卡住位置是目前更可靠的观察依据。
+
+### （二）8 点调查的逐项核实结果
+
+**1. `EffectsView.showFail()` 的具体实现及其调用链。**
+
+- 事实：`EffectsView.showFail()` 这个方法不存在（全工程 grep 无此方法）。实际存在两个失败提示实现：
+  - (a) `EffectsView.failFloat(reason, toCheckpoint, x, y)`（EffectsView.ts:97-99）：世界飘字路径，经 `playEffect` → `spawnText`；但全工程无任何调用点（仅定义与注释引用），其注释明确“GameFlow 已改调 HudView.showFailMessage（独立 FailLabel），本方法保留备用，不再是失败提示的主路径”（EffectsView.ts:95）。
+  - (b) `HudView.showFailMessage(text)`（HudView.ts:121-139）：当前主路径，独立 FailLabel。
+- 调用链（当前唯一，全工程 grep 确认仅两处）：
+  - `GameFlow.handleStepOutcome` 的 done 分支 → too-weak 时 `GameFlow.ts:417` 直接调 `hud.showFailMessage(EffectsView.failText('too-weak', false))`；
+  - `fell`/`timeout` 时 `GameFlow.ts:418-419` → `respawnAfterFall` → `GameFlow.ts:475` 调 `hud.showFailMessage(EffectsView.failText(reason, fromCheckpoint))`。
+  - 文案由静态映射 `EffectsView.failText`（EffectsView.ts:82-84）经 `failKind`（:75-79）查 `EFFECT_TEXT`（:24-28）得到。
+- 接线证实：`GameBootstrap.ts:onLoad` 把 `HudView` 挂在 hudRoot（要求为 Canvas 的子节点）、`EffectsView` 挂在 Game 节点，并注入 `GameFlow`；`hud` 非空（`showSprint` 等无 `?.` 的调用正常执行、用户能看到“冲啊！”，即 `HudView.onLoad` 已跑、FailLabel 已创建）。因此调用链是通的，`showFailMessage` 会被执行。
+
+**2. 三条文案分别由什么条件触发。**
+
+- “掉沟了，回到检查点！”（EffectsView.ts:24）/“掉沟了，回到出生点！”（:25）：`reason='fell'`，`toCheckpoint=fromCheckpoint`（是否实际重生到检查点）。`fell` 由步进器判定（sprint-stepper.ts:425-427）：`pos.y < killY(-80)` 或 `pos.x > levelWidth+40` 或 `pos.x < -60`。经 `GameFlow.ts:418-419` → `respawnAfterFall('fell')` → `:475` 显示。
+- “超时了，回到检查点！”（:26）/“超时了，回到出生点！”（:27）：`reason='timeout'`。`timeout` 由步进器判定（sprint-stepper.ts:428）：`time >= maxTime`（6 秒，:154）。经 `:418-419` → `respawnAfterFall('timeout')` → `:475` 显示。
+- “力度不够，再试一次！”（:28）：`reason='too-weak'`。由步进器判定（sprint-stepper.ts:384）：`stopCandidate = grounded && vel.y === 0 && |vel.x| < 20`（第 7 步停稳条件）。经 `GameFlow.ts:412-417` 直接调 `showFailMessage`，不进重生。
+- 优先级（sprint-stepper.ts:432-446，写死）：win > plate-missed > too-weak > fell > timeout。
+
+**3. 失败提示显示多长时间，是否会自动隐藏，是否可能一闪而过。**
+
+- FailLabel（当前主路径）：`HudView.showFailMessage`（HudView.ts:129-136）以 tween 实现“延迟 1.2 秒 + 0.3 秒淡出”，合计 1.5 秒，随后 `active=false` 自动隐藏。会自己消失。1.5 秒不算“闪一下就没”（<0.5 秒），但对注意力在羊身上的玩家来说很短，容易错过。
+- `failFloat`（备用路径，未使用）：仅 600 毫秒（EffectsView.ts:143 `setTimeout` 销毁；淡出为 0.15 秒延迟 + 0.45 秒）。若走这条路径，确实一闪而过。但 `GameFlow` 不调它，与本案无关。
+- 对比：检查点飘字同样走 `spawnText`，仅 600 毫秒（EffectsView.ts:106-143），比失败提示更短，但用户看到了。说明“时长”不是决定因素（见第 7 点）。
+
+**4. `respawnAfterFall()` 调用失败提示后，是否可能被其他 HUD 更新覆盖。**
+
+- 否。`showFailMessage` 是 `respawnAfterFall` 的最后一行（GameFlow.ts:475），调用后 `handleStepOutcome` 即返回。之后能触及 HUD 的更新全部只写别的 Label：
+  - `showSprint`（GameFlow.ts:307 → HudView.ts:188-191）只写 ResultLabel；`showCharge` 只写 ChargeBar/ChargeLabel；`showWin`/`showLose`（HudView.ts:193-202）只写 ResultLabel + RetryButton；`showLevel`（:152-156）只清 ResultLabel、藏 RetryButton；`clearResult`（:206-208）只清 ResultLabel。
+  - 全工程 grep 确认：除 `showFailMessage` 自身外，没有任何代码触碰 `failLabel` / `failOpacity` / `failLabelNode` / `failSeq`（HudView.ts 之外零引用）。
+  - 唯一能“替换”失败提示的是下一次 `showFailMessage` 调用（新文案替换旧文案、重启 1.5 秒计时），且有双重保护（`Tween.stopAllByTarget` + `failSeq` 序号，HudView.ts:124-125、134），旧淡出回调不会误清新提示。这是正确替换，不是覆盖丢失。
+  - 结论：失败提示一旦调出，不会被其他 HUD 更新覆盖或提前隐藏；唯一的消失途径是 1.5 秒后自己的淡出回调，或被下一条失败提示替换。
+
+**5. 失败提示所在节点是否激活、是否可能被遮挡，实际显示条件是什么。**
+
+- 节点创建：`HudView.onLoad`（HudView.ts:54-72）运行时新建 `Node('FailLabel')`，位置 (0,100,0)（:58），字号 28（:61），深灰字（:62）+ 白描边 2px（:63-65），UIOpacity 255（:66-67），父节点为 HUD 根节点（:68），初始 `active=false`（:69）。
+- 显示条件：`showFailMessage`（:121-128）要求 `failLabel` / `failOpacity` / `failLabelNode` 均非空（否则静默返回，:122），然后设文案、opacity=255、`active=true`。
+- 遮挡：按设计，FailLabel 在 ResultLabel (0,180) 下方 80 处，不重叠；y=100 高于画面中心，不遮羊（HudView.ts:54-56 注释）。代码层面无遮挡。
+- 无法确认的部分：FailLabel 是否真正渲染，取决于场景层级（HUD 根节点是否在 Canvas 下、兄弟节点顺序、Canvas 设置），而 Linux 测试工程内无 `.scene` 文件（场景只在用户 Windows 机器上）。因此源码能证实“调用链完整、节点已创建、调用会执行”，但不能证实“用户屏幕上确实渲染出来”。若场景层级有问题（如 HUD 根节点未正确挂在 Canvas 下、或 FailLabel 被不透明节点盖住），提示会全程不显示——源码无法排除这一可能，须真机证据。
+
+**6. 检查点提示和失败提示是否使用同一个 Label 或同一显示区域，二者是否存在覆盖、时序或状态冲突。**
+
+- 否，完全分开：
+  - 检查点：`EffectsView` 世界飘字（`GameFlow.ts:430-443` `submitCheckpoint` → `fx.checkpoint(p.x, p.y)` → `playEffect` → `spawnText`，EffectsView.ts:106-143），节点 `fx-checkpoint`，世界坐标（羊所在位置），600 毫秒。
+  - 失败：`HudView` 屏幕固定 FailLabel（`GameFlow.ts:417` / `:475` → `showFailMessage`），屏幕坐标 (0,100)，1.5 秒。
+  - 不同 Label、不同坐标系（世界 vs 屏幕）、不同位置、不同时长。无共享 Label，无共享区域，无覆盖冲突。
+  - 两者可能同时显示（同一发内先过检查点、后失败），但位置不同（羊身旁 vs 屏幕上方），互不遮挡。
+
+**7. 为什么用户能看到“✓ 检查点”，却从未见过失败提示。**
+
+- 位置/注意力是主因：检查点飘字出现在羊的世界位置——用户视线正跟着羊走，飘字就在注视点上；失败提示固定在屏幕上方 (0,100)——用户视线在羊身上，屏幕上方是视野边缘。0.6 秒的世界飘字被看到、1.5 秒的屏幕标签被错过，说明决定因素是位置/注意力，不是时长。
+- 时机：失败提示出现在发射结束瞬间（重生/停稳），正是画面发生剧烈变化（羊 snap 回检查点、或突然停住）的时刻，用户的注意力被羊的位置突变占据；1.5 秒的窗口在用户处理“羊怎么回来了/怎么不动了”的过程中过去。等用户回过神看屏幕文字时，提示已消失，只剩常驻的“冲啊！”（A 情形）或空白（C 情形）。
+- “冲啊！”的掩盖作用：A 情形下 ResultLabel 的“冲啊！”一直留着（见第 8 点），是用户事后回忆时屏幕上唯一的文字；失败提示只是短暂出现又消失，事后无痕。用户“从没见过”不等于“从没显示过”。
+- 不能排除的另一种可能：显示层问题（见第 5 点）。源码无法证实 FailLabel 在用户 Windows 构建中确实渲染。若场景层级有问题，提示会一次都不显示——与用户“一次都没见过”也吻合。两种解释（注意力错过 vs 显示层未渲染）在现有证据下无法区分，须真机证据（见“尚未解决的问题”）。
+
+**8. `too-weak` 的“力度不够”提示是否也使用同一显示节点，是否存在显示冲突。**
+
+- 是，同一节点。三条失败文案全部走同一个 FailLabel：too-weak（GameFlow.ts:417）、fell/timeout（:475）。连续调用之间无冲突：`stopAllByTarget` + `failSeq` 双重保护（HudView.ts:124-125、134），新提示正确替换旧提示，旧回调不会误清新提示。
+- 但 too-weak 与 fell/timeout 在“冲啊！”的处理上有不对称（本次新增的关键发现，见（三））：
+  - too-weak（GameFlow.ts:412-417）：先 `hud.clearResult()`（:415）清掉“冲啊！”，再 `showFailMessage`（:417）。停稳后 1.5 秒内屏幕显示“力度不够，再试一次！”；1.5 秒后两个 Label 都空，屏幕无文字。
+  - fell/timeout（`respawnAfterFall`，:455-476）：不调 `clearResult`，“冲啊！”一直留在 ResultLabel 上；失败提示在 FailLabel 上并行显示 1.5 秒后消失；之后屏幕上只剩“冲啊！”。
+
+### （三）对补充（一）的订正（重要）
+
+- 补充（一）（2026-12-10 21:16–21:21，已推送，提交 `92540165`）写道：“‘冲啊！’……A 与 C 两种情况它都在，因此‘冲啊！’本身不区分 A/C。”
+- 该句对 C 情形不准确：C（too-weak）分支调了 `hud.clearResult()`（GameFlow.ts:415），停稳瞬间即清掉“冲啊！”。因此在“羊已停稳不动”的状态下：
+  - A（fell/timeout 重生）：屏幕显示“冲啊！”（常驻）+ 失败提示 1.5 秒 → 之后只剩“冲啊！”。
+  - C（too-weak 停稳）：屏幕先显示“力度不够”1.5 秒 → 之后两个 Label 都空，无文字。
+- 所以“冲啊！”在停稳状态下的有无，实际上可以区分 A 与 C（A 有、C 无），与补充（一）的结论相反。但本订正的有效性取决于用户看到“冲啊！”的精确时刻：
+  - 若用户是在照片里看到“冲啊！”（照片中羊在空中，属发射中），那是 sprint 阶段，A、C 都有，不区分。
+  - 若用户是在“羊已停住不动”时看到屏幕上有“冲啊！”，则指向 A，与位置证据（指向 C）形成张力。
+  - 用户 21:16 的原话是“有一个冲啊的显示。怎么区分a和c，就是第一个弹簧旁边绿色方块的上方”——将“冲啊！”与卡住位置并列陈述，未明确“冲啊！”是在飞行中还是停住后看到的。照片中羊在空中，倾向于飞行中。精确时刻未解决（见“尚未解决的问题”第 2 项）。
+
+### （四）候选 A、C、A+C 的更新判断
+
+- 候选 A（fell/timeout → 重生回检查点）：权重不变，仍为主候选之一。失败提示的 1.5 秒短暂显示 + 注意力解释，说明“用户没看到失败提示”与 A 并不矛盾——A 也会产生用户看不到提示的情况（提示 1.5 秒后消失，只剩“冲啊！”）。A 的张力仍是位置（重生点 1260,60 与用户说的薄平台上方不一致），这一点未变。
+- 候选 C（too-weak → 停稳在薄平台）：仍是“卡住位置”的最佳解释（位置指向薄平台约 (1862,220)，与用户描述一致）。但新增一张力：若用户在“羊已停住”时确实看到“冲啊！”，则与 C 的 `clearResult` 行为矛盾（C 会清掉它）。该张力的强度取决于用户看到“冲啊！”的精确时刻，目前未解决。若照片（飞行中）是“冲啊！”的唯一来源，则此张力不存在。
+- A+C 组合：仍是能完整复现用户序列的解释（先 C 停稳薄平台 → 拖动再发射 → A 重生回检查点）。补充一点时序细节：组合中的 C 步结束时屏幕无文字（`clearResult` + 1.5 秒后失败提示消失），A 步结束时屏幕留“冲啊！”。用户最终看到的屏幕状态取决于序列停在 C 步还是 A 步。
+- 失败提示的缺席：不能作为区分 A/C 的证据（两者共用同一 FailLabel、同一 1.5 秒机制、同一错过原因）。位置仍是目前区分 A/C 的最可靠信号，指向 C。
+
+### （五）事实 / 判断 / 假设 的明确区分
+
+- 已由源码证实（事实）：
+  - F7：`EffectsView.showFail()` 不存在；当前失败提示主路径是 `HudView.showFailMessage`（独立 FailLabel），`EffectsView.failFloat` 是未被调用的备用路径。
+  - F8：三条失败文案的触发条件与优先级（too-weak = 停稳条件；fell = 低于 killY/越界；timeout = 6 秒；优先级 win > plate-missed > too-weak > fell > timeout）。
+  - F9：失败提示显示 1.5 秒后自动隐藏；不会被其他 HUD 更新覆盖或提前隐藏；检查点飘字与失败提示分属不同 Label/坐标系，无冲突。
+  - F10：too-weak 分支调 `clearResult()` 清掉“冲啊！”，fell/timeout 分支不调；停稳状态下 A 留“冲啊！”、C 不留。补充（一）“A 与 C 两种情况‘冲啊！’都在”的说法对 C 情形不准确。
+  - F11：FailLabel 的调用链完整、节点已创建；但 Linux 测试工程内无 `.scene` 文件，无法从源码证实其在用户 Windows 构建中确实渲染。
+- 根据用户试玩记录得到的判断：
+  - J1：卡住位置（薄平台上方）仍是区分 A/C 的最可靠信号，指向 C。
+  - J2：用户“从没见过失败提示”最可能的解释是注意力错过（1.5 秒 + 屏幕上方边缘位置 + 发射结束瞬间的视觉干扰 + “冲啊！”掩盖），而非提示从未触发。
+  - J3：用户看到“冲啊！”的精确时刻未明确，照片倾向于飞行中；若仅为飞行中，则“冲啊！”不区分 A/C。
+- 尚未验证的假设：
+  - H1：FailLabel 在用户 Windows 构建中可能因场景层级问题未渲染（与“一次都没见过”也吻合）。源码无法证实或证伪，须真机证据。
+  - H2：若用户在羊已停住时确实看到“冲啊！”，则指向 A、与位置证据（指向 C）冲突。须用户确认精确时刻才能定性。
+
+### （六）尚未解决的问题和所需证据
+
+1. FailLabel 在用户 Windows 构建中是否实际渲染？所需证据：用户在下一次 fell/timeout 或 too-weak 发生后 1.5 秒内截图/录像（或开 Console 看有无报错）。若多次失败后 1.5 秒内截图仍无失败提示，则指向显示层问题（H1）；若某次拍到，则证实显示正常、此前是注意力错过（J2）。
+2. 用户看到“冲啊！”的精确时刻：是飞行中（照片），还是羊已停住不动时？所需证据：用户确认。这一项决定“冲啊！”能否作为区分 A/C 的信号（见（三））。
+3. 卡住时屏幕的完整状态：失败提示是否在 1.5 秒内出现过、屏幕最终是留“冲啊！”还是空白。所需证据：10 秒内录像或连拍（从发射结束到卡住后 3 秒）。
+4. 原 §6 的其余项（拖动后时序、收星飘字、卡住时动画、木箱细节）仍有效，未解决。
+5. 本补充不宣布 Bug3 已查明，不开始修复，不实施 §7 的验证方案。完成后停下等 ChatGPT 复审。
