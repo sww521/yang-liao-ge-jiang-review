@@ -18,10 +18,11 @@ Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test
 Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\components\LevelView.ts'
 ```
 
-行尾差异处理：若哈希不一致，先用 `(Get-Content -Raw '<文件路径>') -match "`r"` 查是否只是 CRLF 与 LF 之别（返回 True 即 CRLF），再用归一化命令算一次哈希与上面 Linux 值比对（把 `$f` 换成对应路径）；归一化后一致即内容相同，只是行尾不同，不得误判为代码不同，仍不一致才是代码真的不同。
+行尾差异处理（字节级，不做文本解码）：若哈希不一致，先算一次字节级归一化哈希再比对——直接读原始文件字节，只把 CRLF 字节序列（13,10）换成 LF（10），不做文本解码、编码转换，其他字节保持完全不变；归一化后一致即内容相同，只是行尾不同，不得误判为代码不同，仍不一致才是代码真的不同。原方法的问题：`Get-Content -Raw` 解码文本后再用 UTF-8 重新编码，在 Windows PowerShell 5.1 下无 BOM 的 UTF-8 文件可能被错误解码，中文字符会影响归一化后的 SHA。命令（PowerShell 5.1 可用；把 `$f` 换成对应文件路径）：
 ```powershell
-$f = 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\game\GameFlow.ts'; $b = [System.Text.Encoding]::UTF8.GetBytes((Get-Content -Raw $f) -replace "`r`n","`n"); (Get-FileHash -InputStream ([System.IO.MemoryStream]::new($b)) -Algorithm SHA256).Hash
+$f = 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\game\GameFlow.ts'; $b = [System.IO.File]::ReadAllBytes($f); $o = New-Object byte[] $b.Length; $j = 0; for ($i = 0; $i -lt $b.Length; $i++) { if ($b[$i] -eq 13 -and ($i + 1) -lt $b.Length -and $b[$i+1] -eq 10) { continue } $o[$j] = $b[$i]; $j++ }; (Get-FileHash -InputStream ([System.IO.MemoryStream]::new($o, 0, $j)) -Algorithm SHA256).Hash
 ```
+三份文件分别执行：把 `$f` 依次换成 GameFlow.ts、first-level.ts、LevelView.ts 的路径，各算一次，与上面 Linux 值逐一比对。
 
 ## 2. LevelView 坐标转换链核对（`assets/scripts/components/LevelView.ts`，187 行）
 
@@ -65,3 +66,8 @@ $f = 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang
 - 改动 1（LevelView.ts SHA 改为必检项）：结论先行、§1、§3 情况 A/B/C 同步修改——GameFlow.ts、first-level.ts、LevelView.ts 三份文件均须比对（Linux SHA 已列出三份；Windows 命令由两条增至三条，均为必检项）；三份文件内容一致，才允许引用 Linux 已审查的转换链作为 Windows 运行坐标证明；LevelView.ts 不一致或无法确认时，必须停止精确坐标证明，不能按情况 A 放行；行尾差异仍按 §1 的 LF/CRLF 归一化方法处理。其余内容未动。
 - 改动 2（LevelRoot 恒等变换条件补完整）：§2 LevelRoot 条、§3 情况 C、§4 表格同步修改——由“位置 0,0,0、缩放 1”补全为世界位置 (0,0,0)、世界旋转 (0,0,0)、世界缩放 (1,1,1)，且父节点及祖先节点没有引入额外变换；Inspector 只显示本地变换，须同时确认父链（LevelRoot 直接挂在场景根节点下且本地变换为恒等，即可确认世界变换为恒等，否则须逐级确认祖先节点）；任一环节无法确认即标记为[待验证]，不得声称 1:1 坐标链已在 Windows 侧成立。其余内容未动。
 - 未改：LevelView 转换链核对结论（1:1）、三项精确门槛、SHA 实测值、V0 报告及其他已通过报告；未改任何工程文件；未开展真机验证。
+
+## 修订记录（2026-12-10，LF/CRLF 归一化命令兼容性修正）
+
+- 改动（§1 行尾差异处理）：归一化命令由文本解码方式改为字节级处理——直接读原始文件字节，只把 CRLF 字节序列（13,10）换成 LF（10），不做文本解码、编码转换，其他字节保持完全不变；命令可在 Windows PowerShell 5.1 使用，三份文件分别执行（把 `$f` 依次换成对应路径）。原方法的问题：`Get-Content -Raw` 解码文本后再用 UTF-8 重新编码，在 PowerShell 5.1 下无 BOM 的 UTF-8 文件可能被错误解码，中文字符会影响归一化后的 SHA。
+- 未改：三份文件必检项、LevelRoot 世界变换条件、LevelView 转换链核对结论（1:1）、三项精确门槛、SHA 实测值、V0 报告及其他已通过报告；未改任何工程文件；未开展真机验证。
