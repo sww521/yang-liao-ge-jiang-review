@@ -1,19 +1,21 @@
 # V0 版本识别补充说明：SHA 比对与坐标转换链（静态分析，2026-12-10）
 
-结论先行：Windows 两份文件 SHA 与 Linux 一致，即可确认审查的关卡数据源与加载器版本一致；LevelView 转换链经核对为 1:1（无偏移、无缩放、无换算），此时源码坐标即运行坐标，三项精确门槛由源码 + 转换链证明，不由画面目测证明。画面只能定性确认 V2 已加载，永远不能证明精确坐标。
+结论先行：Windows 三份文件（GameFlow.ts、first-level.ts、LevelView.ts）SHA 与 Linux 一致，方可确认审查的关卡数据源、加载器与转换链版本一致；LevelView 转换链经核对为 1:1（无偏移、无缩放、无换算），此时源码坐标即运行坐标，三项精确门槛由源码 + 转换链证明，不由画面目测证明。画面只能定性确认 V2 已加载，永远不能证明精确坐标。LevelView.ts 不一致或无法确认时，必须停止精确坐标证明。
 
 ## 1. SHA 比对：能否确认代码版本一致
 
-[已确认事实] 能到“两份文件一致”这一步。两文件 SHA 一致只能证明关卡数据源（first-level.ts）与加载器（GameFlow.ts）与审查版本一致，不能证明整个工程同步（场景文件、LevelView、stepper 等其他文件可能不同）。
+[已确认事实] 能到“三份文件一致”这一步。三份文件 SHA 一致只能证明关卡数据源（first-level.ts）、加载器（GameFlow.ts）与转换链（LevelView.ts）与审查版本一致，不能证明整个工程同步（场景文件、stepper 等其他文件可能不同）。
 
-Linux 实测 SHA-256（`sha256sum`，两文件均为 LF，无回车符）：
+Linux 实测 SHA-256（`sha256sum`，三文件均为 LF，无回车符）：
 - `assets/scripts/game/GameFlow.ts`：`686debb31d06b7bf7c09fa6626b2aee7919b9cd12bf618d9ce8bca1d9a1cb40c`
 - `assets/scripts/core/first-level.ts`：`9a32ee32d1105fc5f6c66d00d7601add7f4500e883ab3c2bdbfdeb2b1ee9ce89`
+- `assets/scripts/components/LevelView.ts`：`24eafe86afca3ec8f5e28ca263b8f2e5e0822ac32807537790cdb084e115a3ae`
 
-Windows 最少操作（PowerShell，逐条复制执行；不需要打开 Cocos、不改任何文件；如同步后文件夹名有变，只改路径中的文件夹部分）：
+Windows 最少操作（PowerShell，三条命令均为必检项，逐条复制执行；不需要打开 Cocos、不改任何文件；如同步后文件夹名有变，只改路径中的文件夹部分）：
 ```powershell
 Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\game\GameFlow.ts'
 Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\core\first-level.ts'
+Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\components\LevelView.ts'
 ```
 
 行尾差异处理：若哈希不一致，先用 `(Get-Content -Raw '<文件路径>') -match "`r"` 查是否只是 CRLF 与 LF 之别（返回 True 即 CRLF），再用归一化命令算一次哈希与上面 Linux 值比对（把 `$f` 换成对应路径）；归一化后一致即内容相同，只是行尾不同，不得误判为代码不同，仍不一致才是代码真的不同。
@@ -31,18 +33,18 @@ $f = 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang
 - 星星：球心 (star.x, star.y)，视觉半径 radius×0.5，收集判定 radius。1:1。
 - 终点旗：杆底在 flag.y（flag.y 是旗所在地面高度），旗面在 (flag.x+32, flag.y+100)。（注：LevelView 注释称“杆底埋进坡面/地面 10”，与代码底面恰在 flag.y 不符，不影响三项门控。）
 - 几何体：`primitive-factory.ts` 的 box/cylinder/sphere 均直接 `setPosition(x, y, z)`，无偏移；z 恒为 0。
-- LevelRoot：`GameBootstrap.ts`（`assets/scripts/components/GameBootstrap.ts:46`）只给 LevelRoot 挂 LevelView 组件，代码层面无任何 transform 设置；但 LevelRoot 节点本身在场景里的 position/scale 由编辑器场景文件决定，本地无 .scene 文件，无法静态确认——1:1 链成立的前提是场景中 LevelRoot 为恒等变换（位置 0,0,0、缩放 1）。
+- LevelRoot：`GameBootstrap.ts`（`assets/scripts/components/GameBootstrap.ts:46`）只给 LevelRoot 挂 LevelView 组件，代码层面无任何 transform 设置；但 LevelRoot 节点本身在场景里的 transform 由编辑器场景文件决定，本地无 .scene 文件，无法静态确认——1:1 链成立的前提是场景中 LevelRoot 的世界变换为恒等变换：世界位置 (0,0,0)、世界旋转 (0,0,0)、世界缩放 (1,1,1)，且父节点及祖先节点没有引入额外变换。只确认本地位置和缩放不够；若最少操作无法可靠确认世界变换，标记为[待验证]，不得声称 1:1 坐标链已在 Windows 侧成立。
 - CameraRig：只改 MainCamera 节点位置（跟随），只影响视图，不改变世界坐标。
 - 物理：stepper/level-ground 直接用同一套数据坐标（`landingTop` 用 `seg.top`，`groundBelow` 用 f.y 作顶面，`springImpulse` 用 angle/power）；视觉与物理用同一套坐标，无第二套换算。
 - 关于 LevelView 注释“位置按 (m.x, m.y, 0) 的逻辑坐标换算，见 2.5D 方案 §2.2”：代码中不存在坐标换算公式，所谓“换算”只是几何体以中心定位所需的固定偏移（盒子中心 = 顶面 − 高/2）；逻辑坐标本身 1:1。
 
 ## 3. 三项精确门槛能否被证明
 
-[坐标转换推导] 情况 A——Windows 两文件 SHA 与 Linux 一致，且 LevelView 转换 1:1（本机已核对）：源码坐标即运行坐标。三项精确门槛（弹簧 (1480,40)、薄平台 x=1740–1980、顶面 y=220）由源码 + 转换链证明，不由画面目测证明；运行画面的作用只是定性确认 V2 确实被加载（有浮岛、三处弹簧、宽地图），不是精确坐标验证。
+[坐标转换推导] 情况 A——Windows 三份文件 SHA 与 Linux 一致，且 LevelView 转换 1:1（本机已核对）：源码坐标即运行坐标。三项精确门槛（弹簧 (1480,40)、薄平台 x=1740–1980、顶面 y=220）由源码 + 转换链证明，不由画面目测证明；运行画面的作用只是定性确认 V2 确实被加载（有浮岛、三处弹簧、宽地图），不是精确坐标验证。
 
-[坐标转换推导] 情况 B——转换逻辑本身也须一致才成立：建议把 LevelView.ts 也加入 SHA 比对（可选项，非强制；Linux SHA `24eafe86afca3ec8f5e28ca263b8f2e5e0822ac32807537790cdb084e115a3ae`，命令：`Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\components\LevelView.ts'`）。若 LevelView.ts SHA 不一致，转换链须按 Windows 侧文件重新核对，情况 A 的结论不成立。
+[坐标转换推导] 情况 B——LevelView.ts SHA 比对为必检项（不是可选项）：三份文件内容一致，才允许引用 Linux 已审查的转换链作为 Windows 运行坐标证明。LevelView.ts 不一致或无法确认时，必须停止精确坐标证明，不能按情况 A 放行；转换链须按 Windows 侧文件重新核对。行尾差异仍按 §1 的 LF/CRLF 归一化方法处理。
 
-[待验证事项] 情况 C——任一环不能成立，还缺的证据（逐项）：Windows 两文件 SHA 未做；LevelView.ts 未比对（可选）；LevelRoot 场景 transform 未确认（须 Windows 侧在 Inspector 只看，确认位置 0,0,0、缩放 1）；场景挂载未确认（V0 报告 §3 缺少 2）；画面确认未做（V0 报告 §4 五步）。
+[待验证事项] 情况 C——任一环不能成立，还缺的证据（逐项）：Windows 三份文件 SHA 未做；LevelView.ts 未比对（必检项）；LevelRoot 世界变换未确认（须 Windows 侧在 Inspector 只看：确认 LevelRoot 世界位置 (0,0,0)、世界旋转 (0,0,0)、世界缩放 (1,1,1)，且父节点及祖先节点没有引入额外变换；Inspector 只显示本地变换，须同时确认父链——若 LevelRoot 直接挂在场景根节点下且本地变换为恒等，即可确认世界变换为恒等，否则须逐级确认祖先节点；任一环节无法确认即标记为[待验证]，不得声称 1:1 坐标链已在 Windows 侧成立）；场景挂载未确认（V0 报告 §3 缺少 2）；画面确认未做（V0 报告 §4 五步）。
 
 [已确认事实] 画面目测永远不能证明精确坐标：1480、1740–1980、220 这三个数字来自源码与转换链，不来自目测。
 
@@ -51,9 +53,15 @@ $f = 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang
 | 类别 | 内容 | 能证明什么 |
 |---|---|---|
 | [源码数据] | first-level.ts 写明的坐标：弹簧 (1480,40)、薄平台 x0 1740 / x1 1980 / top 220、浮岛 A/B/C/D、旗 (3760,240) | 数据本身的精确值 |
-| [坐标转换推导] | LevelView 转换链：1:1，无偏移/缩放/换算；f.y、top、m.y 语义如 §2；前提是 LevelRoot 恒等变换 | 源码坐标 = 运行坐标 |
+| [坐标转换推导] | LevelView 转换链：1:1，无偏移/缩放/换算；f.y、top、m.y 语义如 §2；前提是 LevelRoot 世界变换为恒等变换（世界位置 (0,0,0)、世界旋转 (0,0,0)、世界缩放 (1,1,1)，父节点及祖先节点无额外变换），未确认前不得声称 1:1 坐标链已在 Windows 侧成立 | 源码坐标 = 运行坐标 |
 | [运行时画面证据] | 预览画面：有浮岛、三处弹簧、宽地图 | 只能定性确认 V2 已加载，不能证明精确坐标 |
 
 三类不得混写；模拟结果不得写成真机结论；本说明未写任何尚未实现的自动化能力。
 
 本说明为静态分析，不是真机运行结论；Windows 确认结果出来后另行记录。
+
+## 修订记录（2026-12-10，ChatGPT 审核后两处文字修订）
+
+- 改动 1（LevelView.ts SHA 改为必检项）：结论先行、§1、§3 情况 A/B/C 同步修改——GameFlow.ts、first-level.ts、LevelView.ts 三份文件均须比对（Linux SHA 已列出三份；Windows 命令由两条增至三条，均为必检项）；三份文件内容一致，才允许引用 Linux 已审查的转换链作为 Windows 运行坐标证明；LevelView.ts 不一致或无法确认时，必须停止精确坐标证明，不能按情况 A 放行；行尾差异仍按 §1 的 LF/CRLF 归一化方法处理。其余内容未动。
+- 改动 2（LevelRoot 恒等变换条件补完整）：§2 LevelRoot 条、§3 情况 C、§4 表格同步修改——由“位置 0,0,0、缩放 1”补全为世界位置 (0,0,0)、世界旋转 (0,0,0)、世界缩放 (1,1,1)，且父节点及祖先节点没有引入额外变换；Inspector 只显示本地变换，须同时确认父链（LevelRoot 直接挂在场景根节点下且本地变换为恒等，即可确认世界变换为恒等，否则须逐级确认祖先节点）；任一环节无法确认即标记为[待验证]，不得声称 1:1 坐标链已在 Windows 侧成立。其余内容未动。
+- 未改：LevelView 转换链核对结论（1:1）、三项精确门槛、SHA 实测值、V0 报告及其他已通过报告；未改任何工程文件；未开展真机验证。
