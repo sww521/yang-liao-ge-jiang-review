@@ -1,0 +1,59 @@
+# V0 版本识别补充说明：SHA 比对与坐标转换链（静态分析，2026-12-10）
+
+结论先行：Windows 两份文件 SHA 与 Linux 一致，即可确认审查的关卡数据源与加载器版本一致；LevelView 转换链经核对为 1:1（无偏移、无缩放、无换算），此时源码坐标即运行坐标，三项精确门槛由源码 + 转换链证明，不由画面目测证明。画面只能定性确认 V2 已加载，永远不能证明精确坐标。
+
+## 1. SHA 比对：能否确认代码版本一致
+
+[已确认事实] 能到“两份文件一致”这一步。两文件 SHA 一致只能证明关卡数据源（first-level.ts）与加载器（GameFlow.ts）与审查版本一致，不能证明整个工程同步（场景文件、LevelView、stepper 等其他文件可能不同）。
+
+Linux 实测 SHA-256（`sha256sum`，两文件均为 LF，无回车符）：
+- `assets/scripts/game/GameFlow.ts`：`686debb31d06b7bf7c09fa6626b2aee7919b9cd12bf618d9ce8bca1d9a1cb40c`
+- `assets/scripts/core/first-level.ts`：`9a32ee32d1105fc5f6c66d00d7601add7f4500e883ab3c2bdbfdeb2b1ee9ce89`
+
+Windows 最少操作（PowerShell，逐条复制执行；不需要打开 Cocos、不改任何文件；如同步后文件夹名有变，只改路径中的文件夹部分）：
+```powershell
+Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\game\GameFlow.ts'
+Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\core\first-level.ts'
+```
+
+行尾差异处理：若哈希不一致，先用 `(Get-Content -Raw '<文件路径>') -match "`r"` 查是否只是 CRLF 与 LF 之别（返回 True 即 CRLF），再用归一化命令算一次哈希与上面 Linux 值比对（把 `$f` 换成对应路径）；归一化后一致即内容相同，只是行尾不同，不得误判为代码不同，仍不一致才是代码真的不同。
+```powershell
+$f = 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\game\GameFlow.ts'; $b = [System.Text.Encoding]::UTF8.GetBytes((Get-Content -Raw $f) -replace "`r`n","`n"); (Get-FileHash -InputStream ([System.IO.MemoryStream]::new($b)) -Algorithm SHA256).Hash
+```
+
+## 2. LevelView 坐标转换链核对（`assets/scripts/components/LevelView.ts`，187 行）
+
+[坐标转换推导] 数据 → 节点位置 → 物理碰撞坐标，三步全部 1:1，无偏移、无缩放、无换算公式。
+- 地形段：`top` 是顶面（`top = t.top ?? 60`）；薄板高 40、中心 `top−20`，普通段高 120、中心 `top−60`；x 中心 `(x0+x1)/2`。薄平台（1740–1980，top 220，thin）：盒子 240×40，中心 (1860,200)，顶面恰为 220。
+- 浮岛：盒子中心 `(floaterX(f,t), f.y−60)`，高 120 → **f.y 是顶面**（此前“浮岛 y 语义未写明”现已明确：y 是顶面，不是中心）。`floaterX = f.x + amp·sin(2πt/period)`（`level-ground.ts:24`）；B 在 t=0 时 x=2840，范围 2760–2920；`syncFloaters` 只改 x，不动 y。
+- 弹簧：m.x 是弹簧中心 x；**m.y 是底座底面（地面高度），不是中心**——底座中心 m.y+10、顶面 m.y+20，弹簧圈中心 m.y+32。`angle` 不用于视觉（视觉弹簧不旋转），只用于物理 `springImpulse(angle, power)`（`physics.ts:112`）。弹簧 (1480,40)：底座底面在 y=40。
+- 检查点：LevelView 不建检查点节点，坐标直接取自 first-level.ts 数据，由 GameFlow/stepper 使用，无转换。
+- 星星：球心 (star.x, star.y)，视觉半径 radius×0.5，收集判定 radius。1:1。
+- 终点旗：杆底在 flag.y（flag.y 是旗所在地面高度），旗面在 (flag.x+32, flag.y+100)。（注：LevelView 注释称“杆底埋进坡面/地面 10”，与代码底面恰在 flag.y 不符，不影响三项门控。）
+- 几何体：`primitive-factory.ts` 的 box/cylinder/sphere 均直接 `setPosition(x, y, z)`，无偏移；z 恒为 0。
+- LevelRoot：`GameBootstrap.ts`（`assets/scripts/components/GameBootstrap.ts:46`）只给 LevelRoot 挂 LevelView 组件，代码层面无任何 transform 设置；但 LevelRoot 节点本身在场景里的 position/scale 由编辑器场景文件决定，本地无 .scene 文件，无法静态确认——1:1 链成立的前提是场景中 LevelRoot 为恒等变换（位置 0,0,0、缩放 1）。
+- CameraRig：只改 MainCamera 节点位置（跟随），只影响视图，不改变世界坐标。
+- 物理：stepper/level-ground 直接用同一套数据坐标（`landingTop` 用 `seg.top`，`groundBelow` 用 f.y 作顶面，`springImpulse` 用 angle/power）；视觉与物理用同一套坐标，无第二套换算。
+- 关于 LevelView 注释“位置按 (m.x, m.y, 0) 的逻辑坐标换算，见 2.5D 方案 §2.2”：代码中不存在坐标换算公式，所谓“换算”只是几何体以中心定位所需的固定偏移（盒子中心 = 顶面 − 高/2）；逻辑坐标本身 1:1。
+
+## 3. 三项精确门槛能否被证明
+
+[坐标转换推导] 情况 A——Windows 两文件 SHA 与 Linux 一致，且 LevelView 转换 1:1（本机已核对）：源码坐标即运行坐标。三项精确门槛（弹簧 (1480,40)、薄平台 x=1740–1980、顶面 y=220）由源码 + 转换链证明，不由画面目测证明；运行画面的作用只是定性确认 V2 确实被加载（有浮岛、三处弹簧、宽地图），不是精确坐标验证。
+
+[坐标转换推导] 情况 B——转换逻辑本身也须一致才成立：建议把 LevelView.ts 也加入 SHA 比对（可选项，非强制；Linux SHA `24eafe86afca3ec8f5e28ca263b8f2e5e0822ac32807537790cdb084e115a3ae`，命令：`Get-FileHash -Algorithm SHA256 'D:\桌面文件\yang-liao-ge-jiang-v2-sheep-test-v1.1.4\yang-liao-ge-jiang-v2-sheep-test\assets\scripts\components\LevelView.ts'`）。若 LevelView.ts SHA 不一致，转换链须按 Windows 侧文件重新核对，情况 A 的结论不成立。
+
+[待验证事项] 情况 C——任一环不能成立，还缺的证据（逐项）：Windows 两文件 SHA 未做；LevelView.ts 未比对（可选）；LevelRoot 场景 transform 未确认（须 Windows 侧在 Inspector 只看，确认位置 0,0,0、缩放 1）；场景挂载未确认（V0 报告 §3 缺少 2）；画面确认未做（V0 报告 §4 五步）。
+
+[已确认事实] 画面目测永远不能证明精确坐标：1480、1740–1980、220 这三个数字来自源码与转换链，不来自目测。
+
+## 4. 三类证据区分
+
+| 类别 | 内容 | 能证明什么 |
+|---|---|---|
+| [源码数据] | first-level.ts 写明的坐标：弹簧 (1480,40)、薄平台 x0 1740 / x1 1980 / top 220、浮岛 A/B/C/D、旗 (3760,240) | 数据本身的精确值 |
+| [坐标转换推导] | LevelView 转换链：1:1，无偏移/缩放/换算；f.y、top、m.y 语义如 §2；前提是 LevelRoot 恒等变换 | 源码坐标 = 运行坐标 |
+| [运行时画面证据] | 预览画面：有浮岛、三处弹簧、宽地图 | 只能定性确认 V2 已加载，不能证明精确坐标 |
+
+三类不得混写；模拟结果不得写成真机结论；本说明未写任何尚未实现的自动化能力。
+
+本说明为静态分析，不是真机运行结论；Windows 确认结果出来后另行记录。
