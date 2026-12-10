@@ -2,6 +2,7 @@
 
 - 日期：2026-12-10
 - 状态：**阶段二补充验证（工程外制作）**，待 ChatGPT 最终审核；最终审核通过之前，不得进入阶段三，不得修改测试工程，不得进行任何工程接入。
+- 修订（2026-12-10，最小补充）：链接栏七处填入已核对的 Release 直接下载链接；新增 §十三 阶段一批准方案与阶段二实际交付的验收关系说明；其余已认可内容未动。
 - 依据：阶段一方案最终修订提交 `be386c455f5ce454c26b253a3e17e7f2aa6d4f43`（440 行）；原阶段二报告提交 `47016ad75ed9b95a22c899b2a81bb2da49a4473e`（140 行）；原阶段二 Release：https://github.com/sww521/yang-liao-ge-jiang-review/releases/tag/level1-stage2-visual-sample-2026-12-10 ；三羊参考图 `1000044044_1_e4p9.png`；《羊羊大师》参考视频 `c3266fd47a0a0443f2d75337f54182bbf794db5dc8a03ac6d240b37fd4694a7e.mp4`（动作与尘土方向）。
 - 标注：[已确认] 用户已拍板或已有实物；[验收数据] 已实测的数据；[待验证] 尚未实测、不得写成结论；[待决策] 须用户或 ChatGPT 定；[估算] 推算值、非实测。
 
@@ -15,17 +16,17 @@
 
 | # | 文件 | 内容 | 分辨率 | 大小 | SHA-256 | 链接 |
 |---|---|---|---|---|---|---|
-| 1 | `level1-stage2-visual-sample-2026-12-10-overview.png` | 原始整体关卡效果图 | 2096×1184 | 2,646,979 B | `7fef5482542e14178b51805cd7f563ce693ee933aa9237bf17fe5fb2b844fedb` | 待 Release 补齐 |
-| 2 | `level1-stage2-visual-sample-2026-12-10-sheep-scale.png` | 原始羊与场景比例图 | 2048×1152 | 1,808,904 B | `7549746533039d06f99a7163394f11ae69e14f7888a3209003ec9efadfe9e1f0` | 待 Release 补齐 |
-| 3 | `level1-stage2-visual-sample-2026-12-10-floater-bc.png` | 原始浮岛 B/C 细节图 | 2048×1152 | 1,675,930 B | `6f23913f1b0427b8317b4444d2a088526cb3ba95078ddd3b7809c8003d32a2ed` | 待 Release 补齐 |
-| 4 | `level1-stage2-visual-sample-2026-12-10-thin-platform-star.png` | 原始薄高台与星星细节图 | 2048×1152 | 2,287,870 B | `4f41f756c6afe24a1a56b2f85156f1e50f4500bd180e40051eb58dd326d1a6a3` | 待 Release 补齐 |
-| 5 | `level1-stage2-visual-sample-2026-12-10-finish.png` | 原始终点旗与终点区域细节图 | 2048×1152 | 2,707,408 B | `37bbcd1864abf430b46c50fc10394ef159de2d7924bf6e6f7ab55f430ab95b55` | 待 Release 补齐 |
-| 6 | `level1-stage2-visual-sample-2026-12-10-camera-frame.png` | 新增真实游戏相机单帧构图验证图 | 2048×1152 | 3,358,131 B | `f26df2f772704bf5d5494dde885fceeb9967b62e7ed7f4e126461e4af5934157` | 待 Release 补齐 |
-| 7 | `level1-stage2-visual-sample-2026-12-10-sheep-distance.png` | 新增羊近、中、远距离可读性验证图 | 2736×912 | 2,652,032 B | `f0cb58f515a86213fffc61d622529f9596d4e7839ebab0b2b5365a7cedec9300` | 待 Release 补齐 |
+| 1 | `level1-stage2-visual-sample-2026-12-10-overview.png` | 原始整体关卡效果图 | 2096×1184 | 2,646,979 B | `7fef5482542e14178b51805cd7f563ce693ee933aa9237bf17fe5fb2b844fedb` | https://github.com/sww521/yang-liao-ge-jiang-review/releases/download/level1-stage2-complete-delivery-2026-12-10/level1-stage2-visual-sample-2026-12-10-overview.png |
+| 2 | `level1-stage2-visual-sample-2026-12-10-sheep-scale.png` | 原始羊与场景比例图 | 2048×1152 | 1,808,904 B | `7549746533039d06f99a7163394f11ae69e14f7888a3209003ec9efadfe9e1f0` | https://github.com/sww521/yang-liao-ge-jiang-review/releases/download/level1-stage2-complete-delivery-2026-12-10/level1-stage2-visual-sample-2026-12-10-sheep-scale.png |
+| 3 | `level1-stage2-visual-sample-2026-12-10-floater-bc.png` | 原始浮岛 B/C 细节图 | 2048×1152 | 1,675,930 B | `6f23913f1b0427b8317b4444d2a088526cb3ba95078ddd3b7809c8003d32a2ed` | https://github.com/sww521/yang-liao-ge-jiang-review/releases/download/level1-stage2-complete-delivery-2026-12-10/level1-stage2-visual-sample-2026-12-10-floater-bc.png |
+| 4 | `level1-stage2-visual-sample-2026-12-10-thin-platform-star.png` | 原始薄高台与星星细节图 | 2048×1152 | 2,287,870 B | `4f41f756c6afe24a1a56b2f85156f1e50f4500bd180e40051eb58dd326d1a6a3` | https://github.com/sww521/yang-liao-ge-jiang-review/releases/download/level1-stage2-complete-delivery-2026-12-10/level1-stage2-visual-sample-2026-12-10-thin-platform-star.png |
+| 5 | `level1-stage2-visual-sample-2026-12-10-finish.png` | 原始终点旗与终点区域细节图 | 2048×1152 | 2,707,408 B | `37bbcd1864abf430b46c50fc10394ef159de2d7924bf6e6f7ab55f430ab95b55` | https://github.com/sww521/yang-liao-ge-jiang-review/releases/download/level1-stage2-complete-delivery-2026-12-10/level1-stage2-visual-sample-2026-12-10-finish.png |
+| 6 | `level1-stage2-visual-sample-2026-12-10-camera-frame.png` | 新增真实游戏相机单帧构图验证图 | 2048×1152 | 3,358,131 B | `f26df2f772704bf5d5494dde885fceeb9967b62e7ed7f4e126461e4af5934157` | https://github.com/sww521/yang-liao-ge-jiang-review/releases/download/level1-stage2-complete-delivery-2026-12-10/level1-stage2-visual-sample-2026-12-10-camera-frame.png |
+| 7 | `level1-stage2-visual-sample-2026-12-10-sheep-distance.png` | 新增羊近、中、远距离可读性验证图 | 2736×912 | 2,652,032 B | `f0cb58f515a86213fffc61d622529f9596d4e7839ebab0b2b5365a7cedec9300` | https://github.com/sww521/yang-liao-ge-jiang-review/releases/download/level1-stage2-complete-delivery-2026-12-10/level1-stage2-visual-sample-2026-12-10-sheep-distance.png |
 
 - 7 张合计 17,137,254 B（约 16.34 MiB），均为审查用示意文件，**不得打包进游戏**，不计入包体预算。
 - 7 张图均已逐张读图核对：**图中无任何中文文字**（中文说明只在报告里，不在图里）；终点旗为纯红旗；羊为奔跑弹跳姿态加白色蓬松尘土拖尾。
-- 链接栏“待 Release 补齐”：Release 计划标签 `level1-stage2-complete-delivery-2026-12-10`，由主代理制作 Release 后补齐；原阶段二 Release（`level1-stage2-visual-sample-2026-12-10`）继续有效，5 张原图仍可从原 Release 查看下载。
+- 链接栏（2026-12-10 最小补充，已填入）：七个直接下载链接已按 Release 资产逐一核对（GitHub API 取回资产清单：七个文件名、大小、SHA-256 摘要与本报告 §1 清单完全一致；Release 标签 `level1-stage2-complete-delivery-2026-12-10`，目标提交 `0ea314c1425a25d973a176023a2b1d97b7523321`，已发布，发布时间 2026-12-10T14:56:42Z）。原阶段二 Release（`level1-stage2-visual-sample-2026-12-10`）继续有效，5 张原图仍可从原 Release 查看下载。
 - 存放位置：`~/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/`（工作副本目录；由主代理统一推送并制作 Release）。
 
 ## 二、五张原图复核结果
@@ -180,7 +181,43 @@
 | 项 | 内容 |
 |---|---|
 | 风险等级 | **低**：本次只做工程外文档与图片，不碰任何工程文件；零工程风险。唯一风险是验证结论被误读（把方向示意当作实机结论），已在 §3.2、§4.2、§7.2、§9.1 中明确标注未证明项 |
-| 修改文件 | 新增：`level1-stage2-visual-sample-2026-12-10-camera-frame.png`（3,358,131 B）、`level1-stage2-visual-sample-2026-12-10-sheep-distance.png`（2,652,032 B）、`level1-stage2-supplement-verification-2026-12-10.md`（本报告）。修改：无。5 张原图未动（SHA 已复核一致） |
+| 修改文件 | 新增：`level1-stage2-visual-sample-2026-12-10-camera-frame.png`（3,358,131 B）、`level1-stage2-visual-sample-2026-12-10-sheep-distance.png`（2,652,032 B）、`level1-stage2-supplement-verification-2026-12-10.md`（本报告）。修改：无。5 张原图未动（SHA 已复核一致）。本次最小修订（2026-12-10）：修改本报告链接栏七处（填入已核对的 Release 直接下载链接）并新增 §十三；7 张图未动（文件、SHA-256 均未变） |
 | 自动测试 | **不适用 / 未运行**：本交付为视觉样板与验证说明，无自动化测试；通过 0、失败 0、未运行 0——数字不适用，不得编造 |
 | 回退方式 | 删 2 张新增验证图与本补充报告即回退；5 张原图、阶段一方案、原阶段二报告与原 Release 均原样保留 |
 | 未验证事项 | 真实游戏距离下羊脸可读性（Cocos 实机）；终点区与浮岛区单帧构图；512 贴图版本与画质；主包合计实测；五件变体与三件 v4 的 Cocos 导入、Draw Call、内存、包体增量、真机帧率；新建 N1–N15；羊模型路线 V2.1/全新建模；背景风格用户确认；微信 4MB 规则发布前复核 |
+
+## 十三、阶段一批准方案与阶段二实际交付的验收关系（2026-12-10 最小补充）
+
+### 13.1 阶段一 §10 对阶段二的验收要求（原文）
+
+- 至少一张**实际游戏斜俯视镜头下的整体关卡效果图**（3960 宽全关，四区、地面、浮岛、天空与远景、装饰、机关、羊全部入画，相机角度与游戏一致 Y=560、Z=560、约 42°、FOV 50）。
+- 至少一张**羊在场景中的比例与视觉效果图**（羊与木箱、浮岛、弹簧、终点旗同框，验证羊是视觉中心、脸部在游戏距离下可读）。
+- 至少一张**关键区域细节图**（浮岛跨越区 B/C 上下叠放、薄高台与星星、终点旗丘，验证接缝、穿插、遮挡）。
+- 样板在工程外制作（Blender 渲染或等效方式），不碰任何工程文件；样板须标注哪些是最终模型、哪些是占位。
+- 验收：用户看样板定风格与比例；ChatGPT 审核（阶段三）。
+
+### 13.2 实际交付与逐项对照
+
+| 阶段一 §10 要求 | 实际交付 | 结论 |
+|---|---|---|
+| 整体关卡效果图（3960 宽全关、四区全部入画、相机角度与游戏一致） | 图 1：四区、地面、浮岛、天空与远景、装饰、机关、羊全部入画，斜俯视约 42° 方向；但为四区左右压缩排布的全关一览示意，**不是真实单帧**。图 6：真实单帧，但只含弹簧区一个局部区域 | **未完全满足（见 13.3 缺口 1）** |
+| 羊比例与视觉效果图（羊与木箱、浮岛、弹簧、终点旗同框，羊是视觉中心、脸部在游戏距离下可读） | 图 2：羊与四种对象同框，羊是视觉中心，脸部可读方向已验证（羊画大以便检查）。图 7：近档通过、远档界限确认；**真实游戏距离档未证明**（中档约为真实的 2.7 倍） | **未完全满足（见 13.3 缺口 2）** |
+| 关键区域细节图（浮岛 B/C、薄高台与星星、终点旗丘，验证接缝、穿插、遮挡） | 图 3、图 4、图 5 各关键区域各 1 张；图 6 与图 4 同区域互相印证 | **样板层面完成**（实机接缝、穿插、遮挡仍须阶段四/五验证） |
+| 工程外制作、不碰工程文件、标注最终/占位 | 7 张图均为工程外 AI 生成；标注见原阶段二报告 §4；未碰任何工程文件 | **完成** |
+| 用户看样板定风格与比例；ChatGPT 审核（阶段三） | 背景风格未由用户在样板上确认；ChatGPT 最终审核待进行 | **待完成（验收关口本身）** |
+
+### 13.3 结论：是否完整满足原阶段二批准的整体场景视觉验收要求
+
+**不完全满足。** 整体场景视觉验收要求（阶段一 §10 第一项）按字面是“实际游戏斜俯视镜头下的整体关卡效果图（3960 宽全关……全部入画）”，即一帧之内既要是真实游戏相机、又要装下 3960 宽全关。实际交付是两张图分工：图 1 装下全关但不是真实单帧；图 6 是真实单帧但只装下一个区域。**没有任何一张图同时满足“真实单帧”和“全关入画”。** 这不是制作疏漏，而是物理限制：真实单帧视野约 900–1300 世界单位（约 1/4–1/3 关卡宽度，见 §3.1 推算），一帧物理上无法覆盖 3960 宽全关。
+
+明确列出的缺口（不得自行降低原验收标准，不得自行修改阶段一方案）：
+1. **缺口 1（整体场景视觉验收，核心缺口）**：无单张图同时满足“真实单帧 + 全关入画”。图 1 与图 6 的两图分工是本次交付对该字面要求的实际覆盖方式，但**是否接受两图分工作为该项验收的满足方式，须由 ChatGPT 最终审核裁决**；本报告不自行把两图分工写成已满足该项字面要求，不降低验收标准，不修改阶段一 §10 原文。
+2. **缺口 2（羊脸在游戏距离下可读）**：图 7 中档约为真实的 2.7 倍，真实游戏距离下羊脸可读性未证明（见 §4.2、§7.2），仍为[待验证]，须 Cocos 实机渲染闭环。
+3. **缺口 3（终点区与浮岛区真实单帧构图）**：仅弹簧区有真实单帧验证（图 6）；终点区与浮岛区的真实单帧构图未单独验证，仍为[待验证]（见 §5、§7.3），须阶段四实机验证。
+4. **缺口 4（图 6 羊的真实单帧比例）**：图 6 中的羊约为真实的 2.2 倍，羊在单帧中的大小未验证（见 §3.2、§7.2）；构图结论不受影响，但大小结论不得冒充已验证。
+
+### 13.4 本节不改变的内容
+
+- 本节不修改阶段一方案任何文字；阶段一 §10 原文维持原样，缺口由 ChatGPT 最终审核裁决。
+- 本节不把任何未验证结论改成通过：§7.2、§7.3 的未验证/未证明项全部保留原状（真实游戏距离下羊脸可读性、终点区和浮岛区真实单帧构图、图 6 羊的真实单帧比例、Cocos 导入、Draw Call、包体、内存和真机性能）。
+- 本节不重新生成、不修改任何一张图；7 张图的文件、SHA-256 均未动（见 §1、§2）。
