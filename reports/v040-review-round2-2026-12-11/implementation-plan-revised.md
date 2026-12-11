@@ -13,10 +13,10 @@
 | 1 | 子 UUID 修复回灌：SUB_UUID_RE + resolvePrefabSubUuid 六项识别 + 步骤 2.5，createModelNode 改传子 UUID，失败关闭不回退主 UUID | 第一轮阻断 1；v0.1.3 已实机证明路径 | Mock 识别用例全过 + 无回退静态检查 |
 | 2 | 格式门修复：readAndValidateGlbMeta 子 UUID 接受 `@<子id>` 后缀 | 第一轮阻断 2 | 真实结构假夹具 24 子项通过、旧结构仍拒绝 |
 | 3 | 安全修订回灌：scene.js removeAssembly 独立场景名检查、removeNode 删除复查、main.js disassembleRun 先 ping 校验场景名 | 第一轮阻断 3；v0.1.3 参照实现 | Mock：游戏场景拆除被拒、预览场景正常 |
-| 4 | 菜单⑨整改：进运行锁 + 过安全门 + 两段式确认 + 逐批清除 + 删除清单日志；修正误导注释 | B10/B4 例外；menu9 审查 | Mock 五项（运行中拒/非登记工程拒/单击不删/双击才删/逐批隔离） |
+| 4 | 菜单⑨整改：进运行锁 + 过安全门 + 两段式确认 + 逐批清除 + 删除清单日志；修正误导注释；删除清单不含 last-run.json | B10/B4 例外；menu9 审查 | Mock 五项 + 两段式状态机用例（状态仅内存、60 秒超时失效、等待期不持锁、范围不一致不确认、清上游连带下游标记失效、last-run.json 保留） |
 | 5 | B3 补齐：第 2–4 批前重验增加上一批 Prefab 文件复核 | B3 缺口 | Mock：上一批文件损坏时下一批被拒 |
-| 6 | B6/E21：不一致三处对照判定 + E21 日志（处理建议写清动作）；分批日志措辞与契约对齐或同步修订契约留痕 | B1/B6 | Mock 覆盖矩阵主要组合，日志逐字核对 |
-| 7 | B5 报告统一：组装结果并入 last-run.json（tag=assemble），或修订契约明示双文件 | B5 缺口 | Mock：组装后 last-run.json 含组装记录 |
+| 6 | B6/E21：不一致三处对照判定 + E21 日志（处理建议写清动作）；分批日志措辞与契约对齐或同步修订契约留痕 | B1/B6 | Mock 逐项覆盖 §3.4 八组合（见 contract-b1-b10-review B6 测试表），E21 文本逐字核对，缺一组合不通过 |
+| 7 | B5 报告统一（定稿）：组装结果并入 last-run.json，tag=assemble；assemble-last-run.json 不再作为独立报告文件、不得再写入；菜单⑨不得删除 last-run.json 与既有 assemble-last-run.json | B5 缺口；2026-12-11 裁决 | Mock：组装后 last-run.json 含 tag=assemble 记录且无新 assemble-last-run.json 生成；菜单⑨删除清单不含两文件 |
 | 8 | layout 携带弹簧偏移：生成脚本映射 visual_offset_logic_y→visualOffsetY，assemblePreview 应用；layout 自检（88/29 资产/六层/id 不重复） | 美术裁决一；B9 部分 | Mock：三弹簧 placements y=60；自检失败即停 |
 
 另：版本号升 0.4.1，隔离目录构建 + ZIP + SHA 清单，
