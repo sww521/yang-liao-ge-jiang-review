@@ -1,0 +1,16 @@
+[PrefabAuto] 当前工程：D:\桌面文件\yang-liao-ge-jiang-v041-stage1-acceptance（登记路径校验通过）
+PASS G1 登记表只有专用验收路径一条
+PASS G2 验收路径放行
+[PrefabAuto] 当前工程：D:\桌面文件\yang-liao-ge-jiang-v041-stage1-acceptance\（登记路径校验通过）
+PASS G3 验收路径尾斜杠变体放行
+[PrefabAuto] 当前工程：D:\桌面文件\YANG-LIAO-GE-JIANG-V041-STAGE1-ACCEPTANCE（登记路径校验通过）
+PASS G4 验收路径大小写变体放行(Windows语义)
+PASS G5 现有测试工程路径拒绝
+PASS G6 正式工程形路径拒绝
+PASS G7 正式工程v2形路径拒绝
+PASS G8 相对路径拒绝
+PASS G9 UNC路径拒绝
+PASS G10 空路径拒绝
+PASS G11 其他目录同名拒绝
+PASS G12 子目录路径拒绝
+TOTAL pass=12 fail=0
