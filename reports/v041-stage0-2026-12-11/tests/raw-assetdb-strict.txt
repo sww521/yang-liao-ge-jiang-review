@@ -1,0 +1,19 @@
+PASS S1a 包装:存在+有效UUID -> exists
+PASS S1b 包装:返回null -> absent(确认不存在)
+PASS S1c 包装:请求抛错 -> error(非absent)
+PASS S1d 包装:异常结构/UUID无效(7种) -> error
+PASS S2a refreshAsset成功 -> {ok:true}
+PASS S2b refreshAsset抛错 -> {ok:false,reason}
+PASS S3 初次查询抛错+磁盘无文件 gate拒绝不create
+PASS S3b 初次查询抛错 inner停下不新建
+PASS S4 初次查询异常结构 gate拒绝不create
+PASS S5 组合3刷新后查询抛错 拒绝新建无删写
+PASS S6 组合3刷新后确认不存在 按组合5允许新建
+PASS S6b 组合3刷新失败 停止不create
+PASS S7 组合4刷新失败 停止保留文件
+PASS S8 组合6刷新失败 停止保留文件
+PASS S9 组合4刷新后查询抛错 停止保留文件
+PASS S10 组合6刷新后查询抛错 停止保留文件
+PASS S11 inner GLB查询抛错 拒绝不新建
+PASS S12 对照:确认不存在+磁盘无 组合5允许新建
+TOTAL pass=18 fail=0

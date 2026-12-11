@@ -175,3 +175,85 @@ SHA-256 `6d311c4dcc00916949929db09ef16ebe8bfad7577cda6d174efb8045d72cca7b`，
 步骤；磁盘 `.prefab.meta` UUID 字段结构待实机核对；合成夹具
 只证明校验函数对合成输入的判定，不证明 Creator 真实文件
 形态。等 ChatGPT 独立复审，不安装、不进阶段 1。
+
+## 第三轮代码审核修订（2026-12-11，阶段 0 内）
+
+阻断：AssetDB 查询失败被错误当成资源不存在。旧
+`queryAssetInfo()` 请求成功无资源与请求抛错同返 `null`，
+`refreshAsset()` 吞刷新异常；磁盘无文件时 consistencyGate
+可能错误按组合 5 放行 `action:'create'`。本轮只改隔离副本
+`main.js`（88,959 B/1731 行，SHA `17105f84…`），scene.js/
+layout.json/package.json 未改；不安装、不进阶段 1。
+Mock ≠ Creator 实机验证。
+
+**修复**：
+1. 新增严格三态查询 `queryAssetInfoStrict(url)`（L259）：
+   `{state:'exists',uuid,info}` 查询成功且存在、UUID 有效；
+   `{state:'absent'}` 查询成功确认不存在（返回 null/undefined）；
+   `{state:'error',reason}` 查询抛错、返回结构异常（非对象/
+   数组/无 uuid）或 UUID 无效——无法判定。旧 `queryAssetInfo`
+   已删除，代码中 `queryAssetInfo(` 调用 0 处，无绕过入口。
+2. 查询失败/结构异常/UUID 无效一律 fail-closed：返回
+   `ok:false`，记录失败原因与资源路径，不按组合 5 放行、
+   不返回 `action:'create'`、不创建/删除/覆盖 Prefab 或
+   `.meta`。组合 5 仅在初查 `state:'absent'`（确认不存在）
+   且磁盘无文件时到达。
+3. `refreshAsset(url)`（L755）明确返回 `{ok:true}` /
+   `{ok:false,reason}`；组合 3/4/6 刷新失败即停止保留现有
+   文件，不把未知状态当刷新成功；刷新后查询失败同样停止。
+4. 调用点排查表（全部迁移至严格查询，逐处处理）：
+
+   | 调用点 | 处理 |
+   |---|---|
+   | consistencyGate 初查（L775） | error → `ok:false, combo:'query-error'`，记录原因+磁盘路径，禁止新建 |
+   | 组合 6 刷新（L787）/刷新后查询（L793） | 刷新失败或查询 error → 停止保留 Prefab 与 .meta |
+   | 组合 4 刷新（L821）/刷新后查询（L827） | 同上，禁止重建 |
+   | 组合 3 刷新（L863）/刷新后查询（L869） | 刷新失败或查询 error → 停止，禁止组合 5/新建；确认 absent 才组合 5 |
+   | recheckBatchPrefabs GLB 查询（L456） | 非 exists 拒绝下一批，error 与 absent 文案区分 |
+   | assemblePreview Prefab 查询（L499） | error → 整组装停止（状态未知不做部分组装）；absent 才记 missing 留空 |
+   | createOnePrefabInner GLB 查询（L1100） | error → fail-closed 停止不新建；absent → 找不到 GLB |
+   | 创建后轮询查询（L1195/L1205）+刷新（L1200） | 查询/刷新失败 → 停止，Prefab 可能已生成但状态未知，保留文件人工核对，不当未生成 |
+   | batch1 试跑 GLB 查询（L1423） | 非 exists 拒绝，error/absent 区分 |
+   | confirmBatch 试跑 GLB（L1555）/批次 GLB（L1589） | 非 exists 拒绝确认 |
+
+**新增真实依赖行为 Mock** `tests/test-assetdb-strict.js`
+（原始输出 `tests/raw-assetdb-strict.txt`，18/0）：被测为真实
+`queryAssetInfoStrict`/`refreshAsset`/`consistencyGate`/
+`createOnePrefabInner`（逐字提取），不替换 queryAssetInfo 为
+固定返回值；唯一注入 `Editor.Message.request` 假实现模拟
+asset-db 成功/不存在/抛错/异常结构/刷新失败，驱动真实包装
+错误分支。覆盖：包装三态+7 种异常结构、refreshAsset 成功/
+失败、初查抛错+磁盘无文件 gate 与 inner 均拒绝、初查异常
+结构拒绝、组合 3 刷新后查询抛错拒绝/确认不存在允许组合 5/
+刷新失败停止、组合 4/6 刷新失败与刷新后查询抛错停止保留、
+inner GLB 查询抛错拒绝、对照确认不存在组合 5 放行。拒绝用例
+断言文件不变、无删除/写入/创建。`verifyPrefabFileSafe` 为
+预设假函数（文件校验由 test-verify-real.js 真实套件覆盖），
+本套件只证明查询判定与 fail-closed 入口逻辑。旧
+test-b6-combos/test-v041-revision1 夹具同步改为经
+Editor 假实现驱动真实严格包装（不再注入 queryAssetInfo 假函数）。
+
+**重跑统计**：新严格查询套件 18/0；真实校验 28/0；
+revision1 14/0；B6 8/0；v0.4.1 Mock 30/0；识别 43/0；
+格式门 13/0；旧回归 67/0（v0.1.3 基线）；旧加载 4/0；
+node --check main.js/scene.js 通过。静态检查：
+`queryAssetInfo(` 0 处；createModelNode 唯一调用点（L1158）
+传子 UUID、无主 UUID 回退；unlinkSync 3 处均为标记文件，
+删除清单不含 last-run.json 与既有 assemble-last-run.json；
+交付物无完整真实 UUID、无邮箱、无夹具。
+
+**重建 ZIP**：`ylgj-prefab-auto-v041-2026-12-11.zip`
+33,520 B，SHA-256
+`9f0902d5aca4d573c6d6b80947e962c806bd581c5c8169888e20698bd94fa904`，
+顶层 `ylgj-prefab-auto/` 恰好 4 文件（main.js 88,959 B/
+1731 行 `17105f84…`；scene.js 11,759 B `c1851b2c…`；
+layout.json 16,528 B `b624ad16…`；package.json 4,236 B
+`2bc950d4…`，版本 0.4.1），解压回验逐字一致，夹具不进 ZIP。
+v0.4.0 原件四文件 SHA 前后未变（main `b440e32f…`、scene
+`921839f9…`、layout `55a75641…`、package `93a04e47…`）。
+
+**未验证**：Windows Creator 实机全部未验（asset-db 真实
+返回形态、refresh-asset 真实行为、加载/菜单/批量组装拆除
+清除、FPS/包体/DC）；组合 4 重开工程为人工步骤；
+`.prefab.meta` 结构待实机核对。等 ChatGPT 独立复审，
+不安装、不进阶段 1。

@@ -6,7 +6,10 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'ylgj-prefab-auto', 'main
 const start = src.indexOf('function e21(');
 const end = src.indexOf('\nfunction collectPrefabRefs');
 if (start < 0 || end < 0) { process.stdout.write('FAIL extract\n'); process.exit(1); }
-const body = src.slice(start, end);
+const qStart = src.indexOf('async function queryAssetInfoStrict');
+const qEnd = src.indexOf('\n// ---- 场景脚本桥', qStart);
+if (qStart < 0 || qEnd < 0) { process.stdout.write('FAIL extract strict\n'); process.exit(1); }
+const body = src.slice(qStart, qEnd) + '\n' + src.slice(start, end);
 
 let pass = 0, fail = 0;
 function check(id, label, cond) {
@@ -19,11 +22,13 @@ function makeGate(state) {
   const sandbox = {
     fs: { existsSync: () => state.diskExists, statSync: () => ({ size: 100 }),
           readFileSync: () => JSON.stringify({ uuid: state.diskUuid }) },
-    Editor: { Message: { request: async (t, m) => { if (m === 'refresh-asset' && state.onRefresh) state.onRefresh(); return true; } } },
+    Editor: { Message: { request: async (t, m) => {
+      if (m === 'refresh-asset') { if (state.onRefresh) state.onRefresh(); return true; }
+      if (m === 'query-asset-info') return state.assetUuid ? { uuid: state.assetUuid } : null;
+      return null; } } },
     error: m => logs.push(m), log: m => logs.push(m), warn: m => logs.push(m),
     prefabUrl: n => 'db://assets/resources/level1/' + n + '.prefab',
     prefabDiskPath: n => '/fake/' + n + '.prefab',
-    queryAssetInfo: async () => state.assetUuid ? { uuid: state.assetUuid } : null,
     verifyPrefabFileSafe: () => state.verifyOk ? { ok: true } : { ok: false, reason: '假校验失败' },
     UUID_RE: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
     crypto: require('crypto'),

@@ -249,15 +249,29 @@ error('已拒绝：当前工程路径“' + projPath + '”不在登记的测试
 return false;
 }
 
-// ---- asset-db 查询（只读） ----
-async function queryAssetInfo(url) {
+// ---- asset-db 查询（只读，严格三态） ----
+// queryAssetInfoStrict 区分三种结果，调用方不得把「无法查询」当「不存在」：
+//   { state:'exists', uuid, info } 查询成功且资源存在、UUID 有效；
+//   { state:'absent' }            查询成功且确认资源不存在（返回 null/undefined）；
+//   { state:'error', reason }     查询抛错、返回结构异常或 UUID 无效——无法判定，
+//                                 调用方必须 fail-closed，禁止据此新建/放行。
+// 旧 queryAssetInfo（抛错与不存在同返 null）已删除，无绕过入口。
+async function queryAssetInfoStrict(url) {
+let info = null;
 try {
-const info = await Editor.Message.request('asset-db', 'query-asset-info', url);
-return info || null;
+info = await Editor.Message.request('asset-db', 'query-asset-info', url);
 } catch (e) {
-warn('查询 asset-db 失败：' + url + '，' + (e && e.message? e.message: e));
-return null;
+const reason = '查询 asset-db 失败：' + url + '，' + (e && e.message ? e.message : e);
+warn(reason);
+return { state: 'error', reason: reason };
 }
+if (info === null || info === undefined) { return { state: 'absent' }; }
+if (typeof info !== 'object' || Array.isArray(info) || typeof info.uuid !== 'string' || !UUID_RE.test(info.uuid)) {
+const reason = '查询 asset-db 返回结构异常或 UUID 无效：' + url + '（返回 ' + JSON.stringify(info) + '），无法判定资源是否存在';
+warn(reason);
+return { state: 'error', reason: reason };
+}
+return { state: 'exists', uuid: info.uuid, info: info };
 }
 
 // ---- 场景脚本桥（scene.js 在场景进程运行，可调 cc API） ----
@@ -439,12 +453,12 @@ const item = list[i];
 // v0.4.1 B3+B6 统一入口：上一批必须具备人工确认标记（expectMarker=true），
 // 经 consistencyGate 做三处核对（含上一批 Prefab 六项文件复核）；
 // gate 返回 action:'create' 说明上一批文件已消失，同样拒绝下一批。
-const glbInfo = await queryAssetInfo(glbUrl(item.name));
-if (!glbInfo || !glbInfo.uuid) {
-error('批量被拒绝：查不到第 ' + n + ' 批 Prefab ' + item.name + ' 对应 GLB 的 uuid，无法复核。请重跑第 ' + n + ' 批。');
+const glbQ = await queryAssetInfoStrict(glbUrl(item.name));
+if (glbQ.state !== 'exists') {
+error('批量被拒绝：' + (glbQ.state === 'error' ? '查询第 ' + n + ' 批 Prefab ' + item.name + ' 对应 GLB 失败或无法判定（' + glbQ.reason + '）' : '查不到第 ' + n + ' 批 Prefab ' + item.name + ' 对应 GLB 的 uuid') + '，无法复核。请重跑第 ' + n + ' 批。');
 return false;
 }
-const gate = await consistencyGate(item.name, item.prefabUuid, glbInfo.uuid, true);
+const gate = await consistencyGate(item.name, item.prefabUuid, glbQ.uuid, true);
 if (!gate.ok || gate.action === 'create') {
 error('批量被拒绝：第 ' + n + ' 批的 Prefab ' + item.name + ' 三处核对未通过（见 E21 日志）。请按回退步骤处理后重跑第 ' + n + ' 批。');
 return false;
@@ -482,8 +496,11 @@ const a = layout.instances[i].asset;
 if (distinct.indexOf(a) === -1) { distinct.push(a); }
 }
 for (let i = 0; i < distinct.length; i++) {
-const info = await queryAssetInfo(prefabUrl(distinct[i]));
-if (info && info.uuid) { prefabUuids[distinct[i]] = info.uuid; }
+const q = await queryAssetInfoStrict(prefabUrl(distinct[i]));
+if (q.state === 'error') {
+return { ok: false, error: '组装停止：查询 Prefab ' + distinct[i] + ' 失败或无法判定（' + q.reason + '）；asset-db 状态未知时不做部分组装，请确认编辑器 asset-db 正常后重跑组装。' };
+}
+if (q.state === 'exists') { prefabUuids[distinct[i]] = q.uuid; }
 else { missing.push(distinct[i]); }
 }
 if (missing.length > 0) {
@@ -733,8 +750,17 @@ return { exists: true, uuid: uuid, uuidState: uuidState, size: size, sha256: sha
 function diskEvidence(disk) {
 return '路径 ' + disk.path + '，大小 ' + disk.size + ' 字节，SHA-256 ' + (disk.sha256 || '无法计算') + '，磁盘 .prefab.meta UUID 状态 ' + disk.uuidState + (disk.uuid ? '（' + disk.uuid + '）' : '');
 }
+// 刷新 asset-db：明确返回成功/失败。刷新失败时调用方必须停止并保留
+// 现有文件，不得把刷新后的未知状态当成刷新成功继续判定。
 async function refreshAsset(url) {
-try { await Editor.Message.request('asset-db', 'refresh-asset', url); } catch (e) { /* 刷新失败继续复查 */ }
+try {
+await Editor.Message.request('asset-db', 'refresh-asset', url);
+return { ok: true };
+} catch (e) {
+const reason = '刷新 asset-db 失败：' + url + '，' + (e && e.message ? e.message : e);
+warn(reason);
+return { ok: false, reason: reason };
+}
 }
 // markerUuid 为 null 表示无标记（组合 7 仅在 expectMarker 时判定：
 // 上一批/试跑必须有人工确认标记；当前批次尚无标记属正常，不判定）。
@@ -746,17 +772,31 @@ try { await Editor.Message.request('asset-db', 'refresh-asset', url); } catch (e
 // 防止在 asset-db 仍有旧资源记录时 scene:create-prefab 同名重建。
 // 磁盘有文件时任何不一致都 fail-closed，禁止自动删除、覆盖或重建。
 async function consistencyGate(name, markerUuid, glbUuid, expectMarker) {
-const info = await queryAssetInfo(prefabUrl(name));
-const assetUuid = info && info.uuid ? info.uuid : null;
+const q0 = await queryAssetInfoStrict(prefabUrl(name));
+if (q0.state === 'error') {
+error('部分 Prefab 不一致，已停止：' + name + '（asset-db 查询失败或无法判定，磁盘文件状态未据此放行）。处理：' + q0.reason + '；fail-closed：停止该件、保留磁盘 Prefab 与 .meta（路径 ' + prefabDiskPath(name) + '），禁止按组合 5 新建、禁止自动删除、覆盖或重建；请确认编辑器 asset-db 正常后重跑。');
+return { ok: false, combo: 'query-error', reason: q0.reason };
+}
+const assetUuid = q0.state === 'exists' ? q0.uuid : null;
 const disk = diskPrefabState(name);
 const markerState = !markerUuid ? '无标记' : (markerUuid === assetUuid ? '一致' : '不一致');
 // 组合 6：asset-db 有记录，但磁盘 UUID 与 asset-db 不一致，
 // 或磁盘 .prefab.meta 缺失/损坏/UUID 无法读取（不得按组合 1 放行）
 if (assetUuid && disk.exists && (disk.uuidState !== 'valid' || disk.uuid !== assetUuid)) {
 log(name + '：不一致组合 6 刷新前三处状态：asset-db uuid=' + assetUuid + '，磁盘文件 uuid=' + (disk.uuid || '无法读取') + '，标记 uuid=' + (markerUuid || '无标记') + '；' + diskEvidence(disk) + '。执行 asset-db 刷新后复核……');
-await refreshAsset(prefabUrl(name));
-const info2 = await queryAssetInfo(prefabUrl(name));
-const assetUuid2 = info2 && info2.uuid ? info2.uuid : null;
+const rf6 = await refreshAsset(prefabUrl(name));
+if (!rf6.ok) {
+e21(name, '有', '有', markerState,
+'组合 6 刷新 asset-db 失败（' + rf6.reason + '），刷新后状态未知；fail-closed：停止该件、保留 Prefab 与 .meta（' + diskEvidence(disk) + '），禁止自动删除、覆盖或重建，交人工排查');
+return { ok: false, combo: 6, reason: rf6.reason };
+}
+const q2 = await queryAssetInfoStrict(prefabUrl(name));
+if (q2.state === 'error') {
+e21(name, '有', '有', markerState,
+'组合 6 刷新后查询 asset-db 失败或无法判定（' + q2.reason + '）；fail-closed：停止该件、保留 Prefab 与 .meta（' + diskEvidence(disk) + '），禁止自动删除、覆盖或重建，交人工排查');
+return { ok: false, combo: 6, reason: q2.reason };
+}
+const assetUuid2 = q2.state === 'exists' ? q2.uuid : null;
 const disk2 = diskPrefabState(name);
 log(name + '：刷新后三处状态：asset-db uuid=' + (assetUuid2 || '查不到') + '，磁盘文件 uuid=' + (disk2.uuid || '无法读取') + '，标记 uuid=' + (markerUuid || '无标记') + '；' + diskEvidence(disk2) + '。');
 if (!assetUuid2 || disk2.uuidState !== 'valid' || disk2.uuid !== assetUuid2) {
@@ -778,9 +818,19 @@ return { ok: true, combo: 6, prefabUuid: assetUuid2 };
 // 必须重跑六项校验且 asset-db UUID 与磁盘 .prefab.meta UUID 一致。
 if (!assetUuid && disk.exists) {
 log(name + '：不一致组合 4 刷新前状态：asset-db 查不到，磁盘 .prefab.meta UUID=' + (disk.uuid || '无法读取') + '；' + diskEvidence(disk) + '。执行 asset-db 刷新后复核……');
-await refreshAsset(prefabUrl(name));
-const info4 = await queryAssetInfo(prefabUrl(name));
-const assetUuid4 = info4 && info4.uuid ? info4.uuid : null;
+const rf4 = await refreshAsset(prefabUrl(name));
+if (!rf4.ok) {
+e21(name, '无', '有', markerState,
+'组合 4 刷新 asset-db 失败（' + rf4.reason + '），刷新后状态未知；fail-closed：停止该件、保留磁盘文件与 .meta（' + diskEvidence(disk) + '）、记录证据，禁止自动重新创建、删除或覆盖，交人工排查');
+return { ok: false, combo: 4, reason: rf4.reason };
+}
+const q4 = await queryAssetInfoStrict(prefabUrl(name));
+if (q4.state === 'error') {
+e21(name, '无', '有', markerState,
+'组合 4 刷新后查询 asset-db 失败或无法判定（' + q4.reason + '）；fail-closed：停止该件、保留磁盘文件与 .meta（' + diskEvidence(disk) + '）、记录证据，禁止自动重新创建、删除或覆盖，交人工排查');
+return { ok: false, combo: 4, reason: q4.reason };
+}
+const assetUuid4 = q4.state === 'exists' ? q4.uuid : null;
 const disk4 = diskPrefabState(name);
 log(name + '：刷新后状态：asset-db uuid=' + (assetUuid4 || '查不到') + '，磁盘 .prefab.meta UUID=' + (disk4.uuid || '无法读取') + '；' + diskEvidence(disk4) + '。');
 if (!assetUuid4) {
@@ -810,9 +860,19 @@ return { ok: true, combo: 4, prefabUuid: assetUuid4 };
 // 校验，任一无法判定或不一致停下，不直接放行。
 if (assetUuid && !disk.exists) {
 log(name + '：不一致组合 3 刷新前状态：asset-db uuid=' + assetUuid + '，磁盘文件不存在（路径 ' + disk.path + '）。执行 asset-db 刷新后复核……');
-await refreshAsset(prefabUrl(name));
-const info3 = await queryAssetInfo(prefabUrl(name));
-const assetUuid3 = info3 && info3.uuid ? info3.uuid : null;
+const rf3 = await refreshAsset(prefabUrl(name));
+if (!rf3.ok) {
+e21(name, '有', '无', markerState,
+'组合 3 刷新 asset-db 失败（' + rf3.reason + '），刷新后状态未知；fail-closed：停止该件、记录证据（磁盘路径 ' + disk.path + '），禁止返回新建、禁止创建、删除或覆盖任何文件，交人工排查');
+return { ok: false, combo: 3, reason: rf3.reason };
+}
+const q3 = await queryAssetInfoStrict(prefabUrl(name));
+if (q3.state === 'error') {
+e21(name, '有', '无', markerState,
+'组合 3 刷新后查询 asset-db 失败或无法判定（' + q3.reason + '）；fail-closed：停止该件、记录证据（磁盘路径 ' + disk.path + '），禁止按组合 5 新建、禁止创建、删除或覆盖任何文件；请确认编辑器 asset-db 正常后重跑');
+return { ok: false, combo: 3, reason: q3.reason };
+}
+const assetUuid3 = q3.state === 'exists' ? q3.uuid : null;
 const disk3 = diskPrefabState(name);
 log(name + '：刷新后状态：asset-db uuid=' + (assetUuid3 || '查不到') + '，磁盘文件' + (disk3.exists ? '存在' : '不存在') + '（路径 ' + disk3.path + '）。');
 if (!disk3.exists && assetUuid3) {
@@ -838,7 +898,8 @@ return { ok: false, combo: 3 };
 log(name + '：组合 3 刷新后磁盘文件出现，UUID 一致且六项校验通过，继续。');
 return { ok: true, combo: 3, prefabUuid: assetUuid3 };
 }
-// 组合 5：两处皆无，未生成
+// 组合 5：asset-db 查询成功且确认不存在（state:'absent'，查询失败已在
+// 入口 fail-closed 返回，绝不到达此处）且磁盘无文件，未生成
 if (!assetUuid && !disk.exists) { return { ok: true, combo: 5, action: 'create' }; }
 // 以下 asset-db 与磁盘均有且 UUID 一致（组合 6 已拦截不一致/无法读取）
 // 组合 2：磁盘存在但校验失败
@@ -1036,13 +1097,15 @@ const targetPrefabUrl = prefabUrl(name);
 const targetGlbUrl = glbUrl(name);
 
 // 1) GLB 必须存在，先取其 uuid（后面校验 Prefab 模型引用要用）
-const glbInfo = await queryAssetInfo(targetGlbUrl);
-if (!glbInfo ||!glbInfo.uuid) {
-result.error = '找不到 GLB：' + targetGlbUrl + '（请先确认 8 个 GLB 已导入到 assets/resources/level1/）';
+const glbQ = await queryAssetInfoStrict(targetGlbUrl);
+if (glbQ.state !== 'exists') {
+result.error = glbQ.state === 'error'
+? '查询 GLB 失败或无法判定：' + targetGlbUrl + '（' + glbQ.reason + '）；fail-closed 停止，不新建 Prefab。'
+: '找不到 GLB：' + targetGlbUrl + '（请先确认 8 个 GLB 已导入到 assets/resources/level1/）';
 error(result.error);
 return result;
 }
-const glbUuid = glbInfo.uuid;
+const glbUuid = glbQ.uuid;
 result.steps.glbUuid = glbUuid;
 log(name + '：GLB uuid=' + glbUuid);
 
@@ -1121,28 +1184,44 @@ await cleanupSceneNode(name, nodeUuid);
 return result;
 }
 
-// 5) 轮询 asset-db，等编辑器生成 Prefab（最多 15 秒）；一次不成则刷新再查一次
-let prefabInfo = null;
+// 5) 轮询 asset-db，等编辑器生成 Prefab（最多 15 秒）；一次不成则刷新再查一次。
+// 查询失败/无法判定与刷新失败均 fail-closed 停止（Prefab 可能已生成但状态
+// 未知，保留磁盘文件人工核对，绝不把查询失败当「未生成」继续处理）。
+let prefabUuidNew = null;
+let queryFailReason = null;
 const deadline = Date.now() + CREATE_PREFAB_TIMEOUT_MS;
 while (Date.now() < deadline) {
 await sleep(CREATE_PREFAB_POLL_MS);
-prefabInfo = await queryAssetInfo(targetPrefabUrl);
-if (prefabInfo && prefabInfo.uuid) { break;}
+const pq = await queryAssetInfoStrict(targetPrefabUrl);
+if (pq.state === 'exists') { prefabUuidNew = pq.uuid; break; }
+if (pq.state === 'error') { queryFailReason = pq.reason; break; }
 }
-if (!prefabInfo ||!prefabInfo.uuid) {
-try { await Editor.Message.request('asset-db', 'refresh-asset', targetPrefabUrl);} catch (e) { /* 刷新失败不致命，继续查一次 */}
+if (!prefabUuidNew && !queryFailReason) {
+const rfPoll = await refreshAsset(targetPrefabUrl);
+if (!rfPoll.ok) {
+queryFailReason = rfPoll.reason;
+} else {
 await sleep(1000);
-prefabInfo = await queryAssetInfo(targetPrefabUrl);
+const pq2 = await queryAssetInfoStrict(targetPrefabUrl);
+if (pq2.state === 'exists') { prefabUuidNew = pq2.uuid; }
+else if (pq2.state === 'error') { queryFailReason = pq2.reason; }
 }
-if (!prefabInfo ||!prefabInfo.uuid) {
+}
+if (queryFailReason) {
+result.error = '创建后查询/刷新 asset-db 失败或无法判定：' + targetPrefabUrl + '（' + queryFailReason + '）；Prefab 可能已生成但状态未知，fail-closed 停止，保留磁盘文件与 .meta 人工核对，禁止删除、覆盖或重建。';
+error(result.error);
+await cleanupSceneNode(name, nodeUuid);
+return result;
+}
+if (!prefabUuidNew) {
 result.error = '超时：编辑器未生成 ' + targetPrefabUrl + '（scene:create-prefab 在 3.8.x 上不可靠，见 README-windows.md 回退步骤）';
 error(result.error);
 await cleanupSceneNode(name, nodeUuid);
 return result;
 }
-result.prefabUuid = prefabInfo.uuid;
-result.steps.prefabUuid = prefabInfo.uuid;
-log(name + '：Prefab 已生成，uuid=' + prefabInfo.uuid);
+result.prefabUuid = prefabUuidNew;
+result.steps.prefabUuid = prefabUuidNew;
+log(name + '：Prefab 已生成，uuid=' + prefabUuidNew);
 
 // 6) 校验 Prefab 文件
 const check = verifyPrefabFileSafe(name, glbUuid);
@@ -1341,13 +1420,13 @@ if (!marker || !marker.prefabUuid) {
 error('第 1 批被拒绝：试跑标记内没有记录 Prefab uuid（标记损坏或为旧版）。请重跑试跑 ①。');
 return;
 }
-const trialGlbInfo = await queryAssetInfo(glbUrl(TRIAL_NAME));
-if (!trialGlbInfo || !trialGlbInfo.uuid) {
-error('第 1 批被拒绝：查不到试跑 GLB 的 uuid，无法复核。请重跑试跑 ①。');
+const trialGlbQ = await queryAssetInfoStrict(glbUrl(TRIAL_NAME));
+if (trialGlbQ.state !== 'exists') {
+error('第 1 批被拒绝：' + (trialGlbQ.state === 'error' ? '查询试跑 GLB 失败或无法判定（' + trialGlbQ.reason + '）' : '查不到试跑 GLB 的 uuid') + '，无法复核。请重跑试跑 ①。');
 return;
 }
 // 统一入口：试跑标记为人工确认标记（expectMarker=true），三处核对含六项复核
-const trialGate = await consistencyGate(TRIAL_NAME, marker.prefabUuid, trialGlbInfo.uuid, true);
+const trialGate = await consistencyGate(TRIAL_NAME, marker.prefabUuid, trialGlbQ.uuid, true);
 if (!trialGate.ok || trialGate.action === 'create') {
 error('第 1 批被拒绝：试跑 Prefab 三处核对未通过（见 E21 日志）。请重跑试跑 ①。');
 return;
@@ -1473,12 +1552,12 @@ if (!trialPending.prefabUuid) {
 error('人工确认被拒绝：试跑待确认记录内没有 Prefab uuid（记录损坏或为旧版）。请重跑试跑 ①。');
 return;
 }
-const trialGlbInfo2 = await queryAssetInfo(glbUrl(TRIAL_NAME));
-if (!trialGlbInfo2 || !trialGlbInfo2.uuid) {
-error('人工确认被拒绝：查不到试跑 GLB 的 uuid，无法核对。请重跑试跑 ① 后再确认。');
+const trialGlbQ2 = await queryAssetInfoStrict(glbUrl(TRIAL_NAME));
+if (trialGlbQ2.state !== 'exists') {
+error('人工确认被拒绝：' + (trialGlbQ2.state === 'error' ? '查询试跑 GLB 失败或无法判定（' + trialGlbQ2.reason + '）' : '查不到试跑 GLB 的 uuid') + '，无法核对。请重跑试跑 ① 后再确认。');
 return;
 }
-const trialGate2 = await consistencyGate(TRIAL_NAME, trialPending.prefabUuid, trialGlbInfo2.uuid, true);
+const trialGate2 = await consistencyGate(TRIAL_NAME, trialPending.prefabUuid, trialGlbQ2.uuid, true);
 if (!trialGate2.ok || trialGate2.action === 'create') {
 error('人工确认被拒绝：试跑 Prefab 三处核对未通过（见 E21 日志）。请重跑试跑 ① 后再确认。');
 return;
@@ -1507,9 +1586,9 @@ return;
 }
 let bad = null;
 for (let i = 0; i < list.length; i++) {
-const glbInfoC = await queryAssetInfo(glbUrl(list[i].name));
-if (!glbInfoC || !glbInfoC.uuid) { bad = list[i]; break; }
-const gateC = await consistencyGate(list[i].name, list[i].prefabUuid, glbInfoC.uuid, true);
+const glbQC = await queryAssetInfoStrict(glbUrl(list[i].name));
+if (glbQC.state !== 'exists') { bad = list[i]; break; }
+const gateC = await consistencyGate(list[i].name, list[i].prefabUuid, glbQC.uuid, true);
 if (!gateC.ok || gateC.action === 'create') { bad = list[i]; break; }
 }
 if (bad) {

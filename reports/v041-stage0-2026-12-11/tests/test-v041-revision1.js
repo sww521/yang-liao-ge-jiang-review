@@ -10,7 +10,8 @@ function slice(a, b) {
   if (i < 0 || j < 0) { process.stdout.write('FAIL extract ' + a + '\n'); process.exit(1); }
   return src.slice(i, j);
 }
-const gateBody = slice('function e21(', '\nfunction collectPrefabRefs');
+const strictBody = slice('async function queryAssetInfoStrict', '\n// ---- 场景脚本桥');
+const gateBody = strictBody + '\n' + slice('function e21(', '\nfunction collectPrefabRefs');
 const innerBody = slice('async function createOnePrefabInner', '\n// ---- 运行一批名字');
 const layoutBody = slice('const LAYOUT_ASSET_WHITELIST', '\n// ---- 排除检查');
 
@@ -40,15 +41,17 @@ function makeEnv(state) {
   const sandbox = {
     fs: fakeFs, crypto: require('crypto'),
     UUID_RE: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    Editor: { Message: { request: async (t, m) => { if (m === 'refresh-asset' && state.onRefresh) state.onRefresh(state); return true; } } },
+    Editor: { Message: { request: async (t, m, url) => {
+      if (m === 'refresh-asset') { if (state.onRefresh) state.onRefresh(state); return true; }
+      if (m === 'query-asset-info') {
+        if (url && url.endsWith('.glb')) return { uuid: '99999999-9999-4999-8999-999999999999' };
+        return state.assetUuid ? { uuid: state.assetUuid } : null;
+      }
+      return null; } } },
     error: m => logs.push(m), log: m => logs.push(m), warn: m => logs.push(m),
     prefabUrl: n => 'db://assets/resources/level1/' + n + '.prefab',
     glbUrl: n => 'db://assets/resources/level1/' + n + '.glb',
     prefabDiskPath: n => '/fake/' + n + '.prefab',
-    queryAssetInfo: async url => {
-      if (url.endsWith('.glb')) return { uuid: 'glb-uuid' };
-      return state.assetUuid ? { uuid: state.assetUuid } : null;
-    },
     verifyPrefabFileSafe: () => state.verifyOk ? { ok: true, size: 10, glbSize: 10, metaSubCount: 1, meshRefs: 1 } : { ok: false, reason: '假六项校验失败' },
     readAndValidateGlbMeta: () => ({ ok: false, reason: '不应到达' }),
     resolvePrefabSubUuid: () => ({ ok: false, reason: '不应到达' }),
@@ -61,7 +64,7 @@ function makeEnv(state) {
   const keys = Object.keys(sandbox), vals = keys.map(k => sandbox[k]);
   const gate = new Function(...keys, gateBody + '\nreturn consistencyGate;')(...vals);
   sandbox.consistencyGate = gate;
-  const inner = new Function(...Object.keys(sandbox), innerBody + '\nreturn createOnePrefabInner;')(...Object.keys(sandbox).map(k => sandbox[k]));
+  const inner = new Function(...Object.keys(sandbox), strictBody + '\n' + innerBody + '\nreturn createOnePrefabInner;')(...Object.keys(sandbox).map(k => sandbox[k]));
   return { gate, inner, logs };
 }
 function unchanged(state, before) {
