@@ -4,10 +4,17 @@
 > 输入：用户转述的 Windows 测试工程 `ground-v4.glb.meta` 确认事实（见 §1）
 > 只读：未改任何文件（本报告除外）、未生成新包、未操作 Creator、
 > 未执行扩展菜单、未触碰正式工程。修复未获授权，本报告的代码差异只是草案。
+> 本次修订（2026-12-11，按 ChatGPT 审查意见）：强化识别条件（§6）、
+> 收紧结论措辞（§0、§3、§7）、补齐官方资料 URL/版本/章节并标注
+> 跨版本辅助证据（§3.4）。总体修复方向已通过审查，实施仍须另行批准。
 > 结论先说：**`loadModelAsset()` 本身不用改，错的是传给它的 uuid。**
 > 扩展里唯一把 GLB 主 uuid 当资产加载的位置是 `main.js` L701 →
 > `scene.js` L116；其余主 uuid 用途都是身份核对，必须保留。
-> 最小修复是主进程从 `.meta` 唯一确定 gltf-scene Prefab 子资源 uuid
+> `.meta` 已证明存在一个已导入的 gltf-scene Prefab 子资源；
+> 官方资料支持 glTF Scene 转换为 Prefab 的资产关系（跨版本辅助证据，
+> 见 §3.4）；**`loadAny({uuid: 子资源 UUID})` 在用户 Creator 3.8.6
+> 环境中能否成功，仍须 Windows 实机验证，本报告不把它写成已验证事实。**
+> 最小修复是主进程从 `.meta` 唯一确定该子资源 uuid
 > 并改传该 uuid（失败关闭、不回退主 uuid），场景脚本零改动。
 > **另发现一处必须一并修的不一致**：`readAndValidateGlbMeta` 的子 uuid
 > 正则不接受真实的 `@<子 id>` 后缀，真实 `.meta` 下校验会误判
@@ -66,7 +73,8 @@ resolve(asset);
 查场景 → 查同名节点 → L116 `await loadModelAsset(glbUuid)` →
 L117 `createNodeFromAsset(asset)` → 命名、挂场景根、返回节点 uuid。
 参数名 `glbUuid` 只是命名，逻辑对任何可加载资产 uuid 成立。
-改传 Prefab 子 uuid 后，该函数的行为变为“加载 Prefab 子资产并实例化”，
+改传 Prefab 子 uuid 后，该函数的预期行为变为“加载 Prefab 子资产
+并实例化”（实际加载结果待实机验证，§7.3），
 与 `placeAssembly`（L190 加载独立 Prefab 的 uuid、同一函数、
 同一 `createNodeFromAsset`）完全同构——**组装路径早已是 Prefab uuid 路径，
 修复只是让建节点路径与它一致**。
@@ -87,7 +95,7 @@ L117 `createNodeFromAsset(asset)` → 命名、挂场景根、返回节点 uuid�
 修复 = 主进程先从 `.meta` 唯一确定 Prefab 子 uuid（失败关闭），
 步骤 3 改传子 uuid。草案见 §6。
 
-## §3 任务 2：gltf-scene 子资源是否对应可加载的 Prefab（官方依据）
+## §3 任务 2：gltf-scene 子资源与 Prefab 的资产关系（官方依据）
 
 ### 3.1 本工程.meta 本身的证据（最强）
 
@@ -155,11 +163,29 @@ Prefab Asset 是 Assets 面板中的 Prefab 序列化文件，
 拖入 Hierarchy 生成 Prefab Instance。
 
 
-判断：**gltf-scene 子资源对应可加载的 Prefab，成立。**
-依据链：本工程 `.meta` 已证实该子资产存在且导入完成（§3.1）+
-接口定义确认子项结构（§3.2）+ 官方文档确认 glTF Scene → Prefab
-的转换与自动生成 `.prefab` 子资产（§3.3，3.4/3.7 手册；
-3.8 手册 glTF 页未取回，版本差异已标注，不以其他版本冒充 3.8.6 原文）。
+判断（措辞已按审查意见收紧）：
+**`.meta` 已证明存在一个已导入的 gltf-scene Prefab 子资源；
+官方资料支持 glTF Scene 转换为 Prefab 的资产关系。**
+`loadAny({uuid: 子资源 UUID})` 在用户 Creator 3.8.6 环境中
+能否成功加载该子资源，仍须 Windows 实机验证（§7.3），
+本报告不把未实测内容写成已验证事实。
+
+### 3.4 资料来源清单（URL / 版本 / 章节 / 证据等级）
+
+| # | URL | 版本 | 章节 | 证据等级 |
+|---|---|---|---|---|
+| 1 | https://docs.cocos.com/creator/3.4/manual/en/asset/model/glTF.html | 3.4 手册 | glTF Models / Conversion Relationships、glTF Scene | **跨版本辅助证据**（转换关系）；非 3.8.6 直接证据 |
+| 2 | https://docs.cocos.com/creator/3.7/manual/en/asset/model/mesh.html | 3.7 手册 | Model Assets / Model Import、Using Models | **跨版本辅助证据**（自动生成 `.prefab` 子资产与编辑器用法）；非 3.8.6 直接证据 |
+| 3 | https://docs.cocos.com/creator/3.8/manual/en/asset/prefab.html | 3.8 手册 | Prefab / Basic Concepts、Using Prefabs | 3.8 直接证据（仅 Prefab 资产概念，不含 glTF 转换） |
+| 4 | https://docs.cocos.com/creator/3.2/api/en/classes/asset_manager.assetmanager.html | 3.2 API | AssetManager / loadAny | **跨版本辅助证据**（loadAny 签名）；非 3.8.6 直接证据 |
+| 5 | https://forum.cocosengine.org/t/load-assets-with-something-different-than-its-uuid/58686 | 论坛（非官方手册） | AssetInfo / IAssetMeta 接口定义引用 | 非官方；接口定义与真实 `.meta` 字段逐项吻合 |
+| 6 | https://forum.cocosengine.org/t/how-to-programmatically-access-to-assets-when-in-executeineditmode/58604 | 论坛（非官方手册） | 编辑器内 loadAny({uuid}) 用法（3.7.x 语境） | 非官方经验；不作官方结论 |
+| — | 3.8 手册 glTF 页、3.8 API AssetManager 页 | 3.8 | — | **未取回**；相关结论以已取回版本为准并标注差异 |
+
+3.4、3.7、3.2 资料一律只作跨版本辅助证据，
+不得冒充 Creator 3.8.6 的直接证据；
+3.8.6 的直接证据目前只有本工程 `.meta` 事实（§3.1）
+与 3.8 手册 Prefab 页的资产概念（来源 3）。
 
 ## §4 任务 3：loadAny 调用参数是否适用于该子资源
 
@@ -167,11 +193,12 @@ Prefab Asset 是 Assets 面板中的 Prefab 序列化文件，
 
 `assetManager.loadAny({ uuid: uuid}, callback)` 与 API 定义一致：
 `loadAny(requests, onComplete)`，requests 可为含 `uuid` 的对象
-（3.2 API 文档 AssetManager 页；3.8 API 页本次未取回，
-签名在 3.2–3.8 间无已知变更，版本差异已标注）。
+（3.2 API 文档 AssetManager / loadAny 章节，**跨版本辅助证据**；
+3.8 API 页本次未取回，见 §3.4 来源 4）。
 
-论坛实测（3.7.x 语境）确认编辑器内可用
-`assetManager.loadAny({uuid:"AssetUUID"}, (err, res)=>{})` 加载资产。
+论坛实测（3.7.x 语境，非官方）确认编辑器内可用
+`assetManager.loadAny({uuid:"AssetUUID"}, (err, res)=>{})` 加载资产
+（§3.4 来源 6，不作官方结论）。
 
 
 ### 4.2 @ 子 uuid 的适用性
@@ -260,24 +287,39 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 +if (!entry || typeof entry!== 'object' || typeof entry.uuid!== 'string' ||!SUB_UUID_RE.test(entry.uuid)) {
 
 +// main.js 新增：从已校验的 subMetas 中唯一确定 gltf-scene Prefab 子资源。
-+// 失败关闭：不存在 / 无法识别 / 歧义一律返回 ok:false，绝不回退 GLB 主 uuid。
++// 识别条件（全部满足才放行；不存在 / 字段缺失 / 条件不符 / 歧义
++// 一律失败关闭，绝不回退 GLB 主 uuid）：
++//   ① importer === 'gltf-scene' 的子项恰好 1 个（唯一性明确检查）；
++//   ② sub.imported === true；
++//   ③ sub.id 是有效字符串；
++//   ④ subMetas 的键与 sub.id 一致；
++//   ⑤ sub.uuid 严格等于 glbUuid + '@' + sub.id；
++//   ⑥ sub.name === name + '.prefab'。
 +function resolvePrefabSubUuid(name, glbUuid, subMetas) {
 + const hits = [];
 + const keys = Object.keys(subMetas);
 + for (let i = 0; i < keys.length; i++) {
 + const entry = subMetas[keys[i]];
-+ if (entry && entry.importer === 'gltf-scene') { hits.push(entry);}
++ if (entry && entry.importer === 'gltf-scene') { hits.push({ key: keys[i], entry: entry });}
++}
++ function fail(why) {
++ return { ok: false, reason: 'Prefab 子资源识别条件不符（' + why + '）；已失败关闭，不回退 GLB 主 uuid'};
 +}
 + if (hits.length!== 1) {
-+ return { ok: false, reason: '无法唯一确定 Prefab 子资源：.meta 中 importer=gltf-scene 的子项有 ' + hits.length + ' 个（须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid'};
++ return fail('.meta 中 importer=gltf-scene 的子项有 ' + hits.length + ' 个，须恰好 1 个');
 +}
-+ const sub = hits[0];
-+ if (typeof sub.uuid!== 'string' || sub.uuid.indexOf(glbUuid + '@')!== 0) {
-+ return { ok: false, reason: 'Prefab 子资源 uuid 与 GLB 主 uuid 不属同一资产：' + sub.uuid + '；已失败关闭，不回退 GLB 主 uuid'};
-+}
-+ if (sub.name!== name + '.prefab') {
-+ return { ok: false, reason: 'Prefab 子资源名称不是 ' + name + '.prefab（实际是 ' + sub.name + '）；已失败关闭，不回退 GLB 主 uuid'};
-+}
++ const key = hits[0].key;
++ const sub = hits[0].entry;
++ if (sub.imported!== true) { return fail('imported 不是 true');}
++ if (typeof sub.id!== 'string' ||!sub.id) { return fail('id 不是有效字符串');}
++ // 键与 id 的确切形式（带不带前导 @）未经真实 .meta 原文核对，
++ // 比较前各剥一层前导 @ 做归一化（理由见草案说明）；
++ // 身份锚点是 ⑤ 的严格等式，归一化不放宽它。
++ const normKey = key.charAt(0) === '@' ? key.slice(1) : key;
++ const normId = sub.id.charAt(0) === '@' ? sub.id.slice(1) : sub.id;
++ if (!normId || normKey!== normId) { return fail('subMetas 键 ' + key + ' 与 id ' + sub.id + ' 不一致');}
++ if (sub.uuid!== glbUuid + '@' + normId) { return fail('uuid 不是 ' + glbUuid + '@' + normId + '（实际 ' + sub.uuid + '）');}
++ if (sub.name!== name + '.prefab') { return fail('名称不是 ' + name + '.prefab（实际 ' + sub.name + '）');}
 + return { ok: true, prefabSubUuid: sub.uuid};
 +}
 +
@@ -311,9 +353,30 @@ try {
 - `readAndValidateGlbMeta` 成功时本就返回 `subMetas`（L489），
 识别函数直接消费，不新增文件读取；步骤 6 校验仍独立再读一次，
 行为不变。
-- 识别三重条件：`importer === 'gltf-scene'` 恰好一个 +
-uuid 以 `<主 uuid>@` 开头 + 名称为 `<name>.prefab`。
-任一不满足即失败关闭。名称条件是辅助核对，不单独作为识别依据。
+- 识别条件六项（§6 代码注释①–⑥）：唯一性、`imported === true`、
+`id` 有效字符串、键与 `id` 一致、`uuid` 严格等式、名称等式。
+任一不满足（不存在、字段缺失、条件不符、歧义）即失败关闭，
+不得回退主 uuid。名称条件是辅助核对，不单独作为识别依据。
+- **键与 id 形式的未核实点（实施前须确认）**：`.meta` 完整原文未附，
+键与 `id` 的确切形式（`f16a4` 还是 `@f16a4`）未经核对。
+草案比较前对两者各剥一层前导 `@` 做归一化：若真实形式是
+键 `@f16a4` / id `f16a4`，字面等式会误杀健康资产；
+归一化后比较仍是跨字段一致性检查，且身份锚点是
+`uuid === glbUuid + '@' + 归一化 id` 的严格等式，不被放宽。
+实施前应以 `.meta` 原文确认确切形式；若确认为裸形式，
+可去掉归一化改字面等式。此点请 ChatGPT 裁决。
+- **`SUB_UUID_RE` 的用途与严格检查的关系**：
+`SUB_UUID_RE` 是 `readAndValidateGlbMeta` 里对**全部**子项的
+**格式门**——保证每个子 uuid 都是 `<uuid>@<子 id>` 形状，
+后续 `subKeys` 交叉核对才有意义；不放宽它，真实 `.meta`
+会在通用校验处误判“无法判定”（§5.2）。
+六项严格条件是针对**唯一一个** Prefab 子资源的**身份门**——
+跨字段等式证明“就是它”。
+两者关系：正则只证形状、不证身份（mesh / material 等其他子项
+同样能通过格式门）；严格检查只证该子项身份、不保证其他子项
+结构完好。**互不替代，缺一不可**；执行顺序为格式门在先
+（`readAndValidateGlbMeta`），身份门在后（`resolvePrefabSubUuid`
+消费已校验的 `subMetas`）。
 - `scene.js` 不改。`createModelNode` 参数名 `glbUuid` 语义随之变窄，
 改名属可选可读性修订，建议与功能修复分开，避免混审。
 - 本草案未实施、未测试；Mock 只能验证识别分支逻辑，
@@ -325,29 +388,35 @@ uuid 以 `<主 uuid>@` 开头 + 名称为 `<name>.prefab`。
 
 1. 主 GLB UUID 为 `e8630a52-fdd9-49e5-8a1a-e661776d4b9f`，
 与 asset-db 查询结果、报错 uuid 三者一致。
-2. 存在唯一的 Prefab 子资源：uuid `e8630a52-…@f16a4`，
-importer `gltf-scene`，名称 `ground-v4.prefab`，imported `true`。
+2. 存在一个已导入的 gltf-scene Prefab 子资源（用户确认唯一）：
+uuid `e8630a52-…@f16a4`，importer `gltf-scene`，
+名称 `ground-v4.prefab`，imported `true`。
 3. 子 uuid 形式为 `<主 uuid>@<子 id>`（推翻扩展原先的裸 UUID 假设，
 见 §5.2）。
 4. （此前实测）library 中子导入文件存在、主导入文件缺失。
 
-### 7.2 已由 Creator 资料证明的事实（版本已标注）
+### 7.2 官方资料支持的事实（跨版本辅助证据已标注，来源见 §3.4）
 
-1. glTF Scene 导入后转为 Prefab 资产（3.4 手册转换表）。
+1. glTF Scene 导入后转为 Prefab 资产（3.4 手册转换表，
+**跨版本辅助证据**，来源 1）。
 2. 模型导入自动生成 `.prefab` 子资产，编辑器内可拖拽使用
-（3.7 手册模型页）。
-3. Prefab Asset 是可实例化的序列化资产（3.8 手册 Prefab 页）。
+（3.7 手册模型页，**跨版本辅助证据**，来源 2）。
+3. Prefab Asset 是可实例化的序列化资产（3.8 手册 Prefab 页，
+3.8 直接证据，来源 3）。
 4. `IAssetMeta` 子项自带 `importer / name / uuid / imported` 字段
-（论坛引用的接口定义，与真实 `.meta` 逐项吻合）。
-5. `loadAny({uuid}, callback)` 是通用加载接口，编辑器内可用
-（3.2 API 文档签名 + 论坛 3.7.x 实测）。
+（论坛引用的接口定义，非官方，与真实 `.meta` 逐项吻合，来源 5）。
+5. `loadAny({uuid}, callback)` 是通用加载接口
+（3.2 API 文档签名，**跨版本辅助证据**，来源 4）；
+编辑器内可用为论坛 3.7.x 经验（非官方，来源 6），不作官方结论。
 6. 未取回：3.8 手册 glTF 页、3.8 API AssetManager 页——
-相关结论以已取回版本为准并标注差异，不冒充 3.8.6 原文。
+3.4、3.7、3.2 资料一律只作跨版本辅助证据，
+不冒充 Creator 3.8.6 的直接证据。
 
 ### 7.3 尚待 Windows 实机验证的推断
 
-1. `loadAny({uuid: 'e8630a52-…@f16a4'})` 在 3.8.6 场景进程内
-能否成功返回 Prefab 资产（下载目标存在是强旁证，非实测）。
+1. `loadAny({uuid: 子资源 UUID})` 在用户 Creator 3.8.6 环境中
+能否成功（返回 Prefab 资产），必须通过 Windows 实机验证；
+下载目标存在只是强旁证，未实测前不得写成已验证事实。
 2. `createNodeFromAsset` 实际走分支 A（createNode）还是
 分支 B（instantiate），以返回的 `via` 为准。
 3. 临时节点经 `scene:create-prefab` 序列化出的独立 Prefab
@@ -358,6 +427,9 @@ importer `gltf-scene`，名称 `ground-v4.prefab`，imported `true`。
 一致（改走子资源），裁决不阻塞修复草案。
 5. `.meta` 的 `redirect` 字段是否存在、指向何处（原文未附）；
 识别规则不依赖它，故不阻塞草案。
+6. `subMetas` 键与 `sub.id` 的确切形式（带不带前导 `@`）：
+原文未附，草案以归一化比较处理（§6 草案说明），
+实施前须以原文确认，请 ChatGPT 裁决是否改字面等式。
 
 ## §8 边界
 
@@ -369,5 +441,5 @@ importer `gltf-scene`，名称 `ground-v4.prefab`，imported `true`。
 - 证据来源：代码逐字引自试验包工作副本
 `hidden_files/level1-scene-landing-2026-12-11/line-b/trial/ylgj-scene-trial/`
 （`main.js` 1097 行、`scene.js` 261 行，与提交 `c63ddaa9` 审核值一致）；
-`.meta` 事实为用户转述（§1）；官方依据链接见 §3、§4。
+`.meta` 事实为用户转述（§1）；资料来源清单见 §3.4。
 - 完成后停止，等待 ChatGPT 审核。
