@@ -754,7 +754,12 @@ return '路径 ' + disk.path + '，大小 ' + disk.size + ' 字节，SHA-256 ' +
 // 现有文件，不得把刷新后的未知状态当成刷新成功继续判定。
 async function refreshAsset(url) {
 try {
-await Editor.Message.request('asset-db', 'refresh-asset', url);
+const r = await Editor.Message.request('asset-db', 'refresh-asset', url);
+if (r === false) {
+const reason = '刷新 asset-db 失败：' + url + '，refresh-asset 明确返回 false';
+warn(reason);
+return { ok: false, reason: reason };
+}
 return { ok: true };
 } catch (e) {
 const reason = '刷新 asset-db 失败：' + url + '，' + (e && e.message ? e.message : e);

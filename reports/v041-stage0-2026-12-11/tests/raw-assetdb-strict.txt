@@ -16,4 +16,9 @@ PASS S9 组合4刷新后查询抛错 停止保留文件
 PASS S10 组合6刷新后查询抛错 停止保留文件
 PASS S11 inner GLB查询抛错 拒绝不新建
 PASS S12 对照:确认不存在+磁盘无 组合5允许新建
-TOTAL pass=18 fail=0
+PASS S13 refreshAsset显式返回false -> {ok:false}
+PASS S13b refreshAsset返回undefined -> {ok:true}(不擅自判失败)
+PASS S14 组合3刷新返回false 立即停止不create
+PASS S15 组合4刷新返回false 立即停止保留文件
+PASS S16 组合6刷新返回false 立即停止保留文件
+TOTAL pass=23 fail=0

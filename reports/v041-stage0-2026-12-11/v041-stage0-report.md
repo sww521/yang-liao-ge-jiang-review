@@ -257,3 +257,11 @@ v0.4.0 原件四文件 SHA 前后未变（main `b440e32f…`、scene
 清除、FPS/包体/DC）；组合 4 重开工程为人工步骤；
 `.prefab.meta` 结构待实机核对。等 ChatGPT 独立复审，
 不安装、不进阶段 1。
+
+## 第四轮修订（refreshAsset 显式失败返回值，2026-12-11）
+
+- 阻断：`refreshAsset()` 只要请求不抛异常就返回成功，消息处理函数正常返回 `false` 时仍判刷新成功，组合 3/4/6 会继续刷新后核验。
+- 修复：`refreshAsset()` 接收返回值，明确返回 `false` 时判失败并返回 `{ok:false, reason}`（reason 含资源路径与「refresh-asset 明确返回 false」）；返回 `undefined` 等无明确失败信号时仍判成功，不擅自判失败；抛错路径保留原有处理。组合 3/4/6 刷新失败即停止的既有逻辑随之生效，不返回 `action:'create'`，不创建/删除/覆盖 Prefab 或 `.meta`，已有文件保留。
+- 新增真实函数测试（test-assetdb-strict.js S13–S16，原始输出 raw-assetdb-strict.txt）：refresh-asset 返回 false 时 refreshAsset 返回失败；返回 undefined 时返回成功；组合 3/4/6 刷新返回 false 后立即停止且断言无创建/删除/覆盖、已有文件保留。原有抛错测试（S2b/S7/S8 等）保留并全过，成功路径未破坏。
+- 测试统计：assetdb-strict 23/0；真实校验 28/0；revision1 14/0；B6 8/0；Mock 30/0；识别 43/0；格式门 13/0；旧回归 67/0（v0.1.3 基线）；旧加载 4/0；node --check 通过。Mock≠Creator 实机验证；refresh-asset 真实返回值形态待 Windows 实机核对。
+- 修改文件：ylgj-prefab-auto/main.js、tests/test-assetdb-strict.js、tests/raw-assetdb-strict.txt、本报告。v0.4.0 原件未改，未安装，未进阶段 1。不自行认定阶段 0 通过，等待 ChatGPT 独立复审。

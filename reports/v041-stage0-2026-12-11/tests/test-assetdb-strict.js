@@ -197,6 +197,33 @@ const prefabQuery = (fn) => (url, n, st) => url.endsWith('.glb') ? { uuid: GLB }
   r = await env.gate('x', null, GLB, false);
   check('S12', '对照:确认不存在+磁盘无 组合5允许新建', r.ok && r.combo === 5 && r.action === 'create');
 
+
+  // ---- 第四轮：refresh-asset 显式返回 false 必须判失败 ----
+  st = { query: () => null, refresh: () => false }; env = makeEnv(st);
+  rf = await env.api.refreshAsset('db://x.prefab');
+  check('S13', 'refreshAsset显式返回false -> {ok:false}', rf.ok === false && /明确返回 false/.test(rf.reason));
+
+  st = { query: () => null, refresh: () => undefined }; env = makeEnv(st);
+  rf = await env.api.refreshAsset('db://x.prefab');
+  check('S13b', 'refreshAsset返回undefined -> {ok:true}(不擅自判失败)', rf.ok === true);
+
+  st = { files: {}, query: prefabQuery(() => ({ uuid: A })), refresh: () => false };
+  before = JSON.stringify(st.files); env = makeEnv(st);
+  r = await env.gate('x', null, GLB, false);
+  check('S14', '组合3刷新返回false 立即停止不create', !r.ok && r.combo === 3 && r.action !== 'create' && unchanged(st, before));
+
+  st = { files: { '/fake/x.prefab': PREFAB, '/fake/x.prefab.meta': JSON.stringify({ uuid: A }) },
+         query: prefabQuery(() => null), refresh: () => false };
+  before = JSON.stringify(st.files); env = makeEnv(st);
+  r = await env.gate('x', null, GLB, false);
+  check('S15', '组合4刷新返回false 立即停止保留文件', !r.ok && r.combo === 4 && r.action !== 'create' && unchanged(st, before));
+
+  st = { files: { '/fake/x.prefab': PREFAB, '/fake/x.prefab.meta': JSON.stringify({ uuid: B }) },
+         query: prefabQuery(() => ({ uuid: A })), refresh: () => false };
+  before = JSON.stringify(st.files); env = makeEnv(st);
+  r = await env.gate('x', A, GLB, true);
+  check('S16', '组合6刷新返回false 立即停止保留文件', !r.ok && r.combo === 6 && r.action !== 'create' && unchanged(st, before));
+
   process.stdout.write('TOTAL pass=' + pass + ' fail=' + fail + '\n');
   process.exit(fail ? 1 : 0);
 })();
