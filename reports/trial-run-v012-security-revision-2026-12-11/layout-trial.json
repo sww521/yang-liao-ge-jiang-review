@@ -1,0 +1,68 @@
+{
+ "meta": {
+  "source": "level1-layout.json, ground-v4 only",
+  "note": "Trial: the 6 ground-v4 instances (G1 x4, G5, G6)."
+ },
+ "instances": [
+  {
+   "id": "terrain-g1-0",
+   "asset": "ground-v4",
+   "layer": "L2",
+   "x": 200,
+   "y": -60,
+   "depth": 0.0,
+   "rotZ": 0.0,
+   "scale": 1.0
+  },
+  {
+   "id": "terrain-g1-1",
+   "asset": "ground-v4",
+   "layer": "L2",
+   "x": 600,
+   "y": -60,
+   "depth": 0.0,
+   "rotZ": 0.0,
+   "scale": 1.0
+  },
+  {
+   "id": "terrain-g1-2",
+   "asset": "ground-v4",
+   "layer": "L2",
+   "x": 1000,
+   "y": -60,
+   "depth": 0.0,
+   "rotZ": 0.0,
+   "scale": 1.0
+  },
+  {
+   "id": "terrain-g1-3",
+   "asset": "ground-v4",
+   "layer": "L2",
+   "x": 1400,
+   "y": -60,
+   "depth": 0.0,
+   "rotZ": 0.0,
+   "scale": 1.0
+  },
+  {
+   "id": "terrain-g5-0",
+   "asset": "ground-v4",
+   "layer": "L2",
+   "x": 2200,
+   "y": -60,
+   "depth": 0.0,
+   "rotZ": 0.0,
+   "scale": 1.0
+  },
+  {
+   "id": "terrain-g6-0",
+   "asset": "ground-v4",
+   "layer": "L2",
+   "x": 3320,
+   "y": -60,
+   "depth": 0.0,
+   "rotZ": 0.0,
+   "scale": 1.0
+  }
+ ]
+}
