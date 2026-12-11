@@ -42,7 +42,7 @@ function buildFakeProj(dir) {
   glb.writeUInt32LE(2, 4);
   glb.writeUInt32LE(20, 8);
   fs.writeFileSync(path.join(lv, 'ground-v4.glb'), glb);
-  fs.writeFileSync(path.join(lv, 'ground-v4.glb.meta'), JSON.stringify({ uuid: GLB_UUID, subMetas: { '@abc12': { uuid: MESH_UUID } } }, null, 2));
+  fs.writeFileSync(path.join(lv, 'ground-v4.glb.meta'), JSON.stringify({ uuid: GLB_UUID, subMetas: { 'abc12': { importer: 'gltf-mesh', uuid: GLB_UUID + '@abc12', id: 'abc12', name: 'Mesh.mesh', imported: true }, 'f16a4': { importer: 'gltf-scene', uuid: GLB_UUID + '@f16a4', id: 'f16a4', name: 'ground-v4.prefab', imported: true } } }, null, 2)); // 正式回归夹具修订（2026-12-11）：假 .meta 更新为真实 Creator 导入结构（gltf-mesh + gltf-scene，裸 ID 键、importer/imported/id/uuid/name 齐全）；67 项断言一字未改
   return lv;
 }
 function buildFakeExt(dir) {

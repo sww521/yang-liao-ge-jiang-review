@@ -17,6 +17,7 @@
 | 2 | 候选格式门 B1–B4、B6–B8（真实 24 项夹具） | `node test-format-gate-candidate.js` | 0 | **13 / 0** |
 | 3 | v0.1.2 原有 67 项安全回归（候选副本，旧断言未改） | `node run-regression-candidate.js` | 1 | **54 / 13**（见根因分析） |
 | 3b | 诊断对照：同上但假 .meta 更新为真实结构（断言未改） | `node run-regression-diagnostic.js` | 0 | **67 / 0** |
+| 3c | 正式回归（夹具修订后，断言未改，见文末修订节） | `node run-regression-candidate.js` | 0 | **67 / 0** |
 | 4a | node --check 候选 main.js / scene.js | `node --check candidate/main.js` | 0 / 0 | 通过 |
 | 4b | Node 真实加载 + 导出方法齐全（无 stub） | `node test-load-check.js` | 0 | **4 / 0** |
 | 5 | 静态检查无回退主 UUID 路径 | `grep -n glbUuid candidate/main.js` 等 | — | 无回退路径（清单见 §5） |
@@ -183,3 +184,50 @@ scene.js L42 以传入 uuid 加载（候选未改 scene.js）。
 `test-resolve-mock.js`、`test-format-gate-candidate.js`、
 `test-load-check.js`、`run-regression-candidate.js`、
 `run-regression-diagnostic.js`、`raw-*.txt`。
+
+## 修订节（2026-12-11）：回归夹具正式修订与正式回归重跑
+
+按用户指令，只修改隔离目录 `run-regression-candidate.js` 的测试
+夹具一行（L45 假 `.meta` 构造），不改候选 `main.js`/`scene.js`，
+67 项断言一字未改（diff 证明：与修订前脚本仅 L45 一行不同）。
+
+夹具变化：旧假 `.meta` 为
+`{ uuid: GLB_UUID, subMetas: { '@abc12': { uuid: MESH_UUID } } }`
+（键带 `@`、子 uuid 裸形式、无 importer/id/name/imported）；
+更新为真实 Creator 导入结构：`gltf-mesh` 子项（键/id `abc12`、
+uuid 为主 uuid + `@abc12`、name `Mesh.mesh`、imported true）+
+`gltf-scene` 子项（键/id `f16a4`、uuid 为主 uuid + `@f16a4`、
+name `ground-v4.prefab`、imported true）。合成 UUID 不变，
+不含真实 UUID。
+
+三组结果明确区分：
+
+| 组别 | 脚本/夹具 | 命令 | 退出码 | 结果 | 原始输出 |
+|---|---|---|---|---|---|
+| 原始失败结果 | 修订前脚本 + 旧假夹具 | `node run-regression-candidate.js` | 1 | PASS 54 / FAIL 13 | `raw-regression.txt`（保留未覆盖，SHA-256 `cb43e581…`） |
+| 诊断对照结果 | 诊断脚本 + 真实结构假夹具 | `node run-regression-diagnostic.js` | 0 | PASS 67 / FAIL 0 | `raw-regression-diagnostic.txt` |
+| 修正夹具后正式回归 | 修订后正式脚本 + 真实结构假夹具 | `node run-regression-candidate.js` | 0 | **PASS 67 / FAIL 0** | `raw-regression-fixed.txt`（SHA-256 `0311ac25…`） |
+
+13 项原失败确实进入各自预期后续阶段（非跳过/放宽/屏蔽）：
+原 FAIL 为 T4-1、T4-2、T4-4、T4-5、T4-6（临时节点清理
+成功/失败两路）、T5a-1、T5a-4（组装抛错统一回退）、
+T5b-1、T5b-3（实例数不符回退）、T5c-1（回退失败可能残留）、
+T5d-1、T5d-2、T5d-3（全流程成功写 trial-pending.json、
+输出“试跑全流程通过”、removeAssembly 恰好 1 次）；
+正式回归中 13 项逐项 PASS，断言内容与阶段专属证据
+（cleanup.ok、removeAssembly 调用、日志文案、标记文件）
+均实际命中，证明流程越过步骤 2.5 进入清理/组装/回退/
+全流程阶段。原失败错误原文为步骤 2.5 识别失败
+（旧假夹具子项无合法字符串 uuid），与根因分析一致。
+
+候选实现未改证据：候选 `main.js` SHA-256 修订前后均为
+`d2a5145c4b38bfaea1f8d27b189c710ba100790ec064ddbb1490d00a78fa2095`，
+`scene.js` 为 `1009123c…`（与 v0.1.2 逐字一致）；
+正式源码 `main.js` 仍为 `af9182a1…`。
+修订后脚本 SHA-256 `256f47c2…`（修订前 `c896386e…`）。
+
+边界：只改隔离目录测试夹具；未改扩展正式源码或候选实现；
+未生成/发布 ZIP；未操作 Creator/菜单；未重新导入 GLB；
+未修改 `.meta`/Library/Prefab/场景；未触碰正式工程；
+未执行公开 UUID 清理、未删远端文件、未重写历史、未强推。
+Mock 通过不等于 Creator 实机成功。
