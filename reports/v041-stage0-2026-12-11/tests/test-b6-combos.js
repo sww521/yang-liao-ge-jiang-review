@@ -25,6 +25,8 @@ function makeGate(state) {
     prefabDiskPath: n => '/fake/' + n + '.prefab',
     queryAssetInfo: async () => state.assetUuid ? { uuid: state.assetUuid } : null,
     verifyPrefabFileSafe: () => state.verifyOk ? { ok: true } : { ok: false, reason: '假校验失败' },
+    UUID_RE: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    crypto: require('crypto'),
   };
   const fn = new Function(...Object.keys(sandbox), body + '\nreturn consistencyGate;')(...Object.values(sandbox));
   return { gate: fn, logs };
@@ -41,7 +43,10 @@ function makeGate(state) {
 
   s = { assetUuid: P, diskExists: false, diskUuid: null, verifyOk: false };
   g = makeGate(s); r = await g.gate('x', null, 'g', false);
-  check('C3', '组合3 刷新仍无按未生成创建', r.ok && r.combo === 3 && r.action === 'create' && g.logs.some(l => l.includes('磁盘文件：无')));
+  check('C3', '组合3 刷新后asset-db仍有UUID磁盘仍无 fail-closed拒绝创建', !r.ok && r.combo === 3 && r.action !== 'create' && g.logs.some(l => l.includes('磁盘文件：无') && l.includes('禁止在 asset-db 仍有旧资源记录时重新创建')));
+  s = { assetUuid: P, diskExists: false, diskUuid: null, verifyOk: false, onRefresh: () => { s.assetUuid = null; } };
+  g = makeGate(s); r = await g.gate('x', null, 'g', false);
+  check('C3b', '组合3 刷新后记录消失磁盘仍无 按组合5允许新建', r.ok && r.combo === 5 && r.action === 'create');
 
   s = { assetUuid: null, diskExists: true, diskUuid: P, verifyOk: true };
   g = makeGate(s); r = await g.gate('x', null, 'g', false);

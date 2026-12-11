@@ -1,0 +1,29 @@
+PASS V0 有效文件与有效网格引用通过 :: {"ok":true,"size":240,"hasPrefabType":true,"glbSize":20,"metaSubCount":1,"meshRefs":1,"meshNodeNames":["mock-asset"],"nameMatch":false,"note":"网格所属节点名（mock-asset）与 GLB 名 mock-valid 不一致（仅提示：GLB 内部节点名与文件名未必相同，请人工确认步骤核对引用网格是否正确）"}
+PASS V0b verifyPrefabFileSafe 有效通过
+PASS V1 Prefab文件不存在 :: 文件不存在：<fixtures-project>/assets/resources/level1/mock-no-prefab.prefab
+PASS V2 Prefab空文件 :: 文件为空：<fixtures-project>/assets/resources/level1/mock-empty.prefab
+PASS V3 Prefab非法JSON :: 文件不是合法 JSON：Unexpected token 'o', "not-json{" is not valid JSON
+PASS V4 Prefab错误顶层结构 :: Prefab 顶层结构不符合预期：不是以 cc.Prefab 开头的 JSON 数组
+PASS V4b Prefab顶层非数组 :: Prefab 顶层结构不符合预期：不是以 cc.Prefab 开头的 JSON 数组
+PASS V5 .prefab.meta缺失 :: 磁盘 .prefab.meta 缺失：<fixtures-project>/assets/resources/level1/mock-no-pmeta.prefab.meta（保留文件与 .meta，人工排查；扩展不自动删除、覆盖或重建）
+PASS V6 .prefab.meta损坏 :: 磁盘 .prefab.meta 损坏或 UUID 无效：<fixtures-project>/assets/resources/level1/mock-bad-pmeta.prefab.meta（保留文件与 .meta，人工排查；扩展不自动删除、覆盖或重建）
+PASS V7 .prefab.meta UUID无效 :: 磁盘 .prefab.meta 损坏或 UUID 无效：<fixtures-project>/assets/resources/level1/mock-bad-puuid.prefab.meta（保留文件与 .meta，人工排查；扩展不自动删除、覆盖或重建）
+PASS V8 GLB文件不存在 :: GLB 文件不存在：<fixtures-project>/assets/resources/level1/mock-no-glb.glb
+PASS V9 GLB文件头magic错误 :: GLB 文件头 magic 不是 glTF：<fixtures-project>/assets/resources/level1/mock-bad-magic.glb
+PASS V10 GLB版本错误 :: GLB 版本不是 2（实际：1）：<fixtures-project>/assets/resources/level1/mock-bad-ver.glb
+PASS V11 GLB头内长度不一致 :: GLB 头内长度（999）与文件大小（20）不一致，文件可能损坏：<fixtures-project>/assets/resources/level1/mock-bad-len.glb
+PASS V11b GLB文件过小 :: GLB 文件过小（不足 12 字节文件头）：<fixtures-project>/assets/resources/level1/mock-tiny-glb.glb
+PASS V12 .glb.meta缺失无法判定 :: 无法判定：GLB .meta 文件不存在：<fixtures-project>/assets/resources/level1/mock-no-gmeta.glb.meta（Creator 导入 GLB 后才会生成 .meta；若刚导入请确认导入完成，或在 Creator 内检查该 GLB 是否已正常导入）
+PASS V12b .glb.meta缺失带indeterminate
+PASS V13 .glb.meta结构异常无subMetas :: 无法判定：GLB .meta 内没有 subMetas 对象（结构与假设不符）
+PASS V13b .glb.meta子资产uuid非法 :: 无法判定：GLB .meta 的 subMetas[abc12] 没有合法字符串 uuid（结构与假设不符）
+PASS V13c .glb.meta非法JSON :: 无法判定：GLB .meta 文件不是合法 JSON：Unexpected token 'o', "not-json{" is not valid JSON
+PASS V14 .glb.meta主UUID不一致 :: GLB .meta 主 uuid 与 asset-db 的 GLB uuid 不一致（.meta：00000000-0000-4000-8000-0000000000cc，asset-db：00000000-0000-4000-8000-0000000000aa），.meta 可能属于另一资产或已过期
+PASS V15 Prefab网格引用缺失 :: Prefab 内找不到指向该 GLB 的网格（_mesh）引用（GLB uuid：00000000-0000-4000-8000-0000000000aa），模型可能未挂进 Prefab
+PASS V15b 网格引用指向其他GLB :: Prefab 内找不到指向该 GLB 的网格（_mesh）引用（GLB uuid：00000000-0000-4000-8000-0000000000aa），模型可能未挂进 Prefab
+PASS V16 网格引用悬空子UUID :: Prefab 内的网格引用 @sub 后缀在 GLB .meta 的 subMetas 中不存在（悬空引用），模型引用不可信
+PASS V17 expectedType不符无法判定 :: 无法判定：Prefab 内有指向该 GLB 的网格引用，但 __expectedType__ 未表明是 Mesh（结构与假设不符），请人工核对
+PASS V17b expectedType不符带indeterminate
+PASS V17c expectedType缺失无法判定 :: 无法判定：Prefab 内有指向该 GLB 的网格引用，但 __expectedType__ 未表明是 Mesh（结构与假设不符），请人工核对
+PASS V18 verifyPrefabFileSafe失败结构化返回 :: 文件不存在：<fixtures-project>/assets/resources/level1/mock-no-prefab.prefab
+TOTAL pass=28 fail=0

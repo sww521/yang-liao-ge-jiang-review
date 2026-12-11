@@ -149,6 +149,24 @@ function unchanged(state, before) {
   const bad4 = JSON.parse(JSON.stringify(layout)); bad4.instances[0].id = '';
   check('R9', 'asset/id缺失或为空拒绝', !validateLayout(bad2).ok && !validateLayout(bad3).ok && !validateLayout(bad4).ok);
 
+  // ⑩ 第二轮：组合3 刷新后 asset-db 仍有 UUID、磁盘仍无文件 → fail-closed 拒绝创建
+  st = { assetUuid: A, verifyOk: true, files: {} };
+  before = JSON.stringify(st.files); env = makeEnv(st);
+  r = await env.gate('x', null, 'g', false);
+  check('R10', '组合3刷新后asset-db仍有UUID磁盘仍无 拒绝创建不删不写', !r.ok && r.combo === 3 && r.action !== 'create' && unchanged(st, before) && env.logs.some(l => l.includes(A) && l.includes('/fake/x.prefab')));
+  // ⑩b 经 inner 入口同样不得进入新建（不调 createModelNode/sendCreatePrefab）
+  st = { assetUuid: A, verifyOk: true, files: {} };
+  before = JSON.stringify(st.files); env = makeEnv(st);
+  r = await env.inner('x', {});
+  check('R10b', '组合3危险态 inner停下不新建', !r.ok && unchanged(st, before));
+
+  // ⑪ 第二轮：组合3 刷新后 asset-db 记录消失、磁盘仍无文件 → 按组合5允许新建
+  st = { assetUuid: A, verifyOk: true, files: {},
+    onRefresh: s => { s.assetUuid = null; } };
+  before = JSON.stringify(st.files); env = makeEnv(st);
+  r = await env.gate('x', null, 'g', false);
+  check('R11', '组合3刷新后记录消失磁盘仍无 按组合5允许新建无删写', r.ok && r.combo === 5 && r.action === 'create' && unchanged(st, before));
+
   process.stdout.write('TOTAL pass=' + pass + ' fail=' + fail + '\n');
   process.exit(fail ? 1 : 0);
 })();

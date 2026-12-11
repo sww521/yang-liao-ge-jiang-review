@@ -12,4 +12,7 @@ PASS R7b 已有Prefab一致 inner经gate跳过
 PASS R8a 真实layout自检通过
 PASS R8 白名单外资产拒绝
 PASS R9 asset/id缺失或为空拒绝
-TOTAL pass=11 fail=0
+PASS R10 组合3刷新后asset-db仍有UUID磁盘仍无 拒绝创建不删不写
+PASS R10b 组合3危险态 inner停下不新建
+PASS R11 组合3刷新后记录消失磁盘仍无 按组合5允许新建无删写
+TOTAL pass=14 fail=0

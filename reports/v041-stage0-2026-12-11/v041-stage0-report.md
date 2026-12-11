@@ -104,3 +104,74 @@ ChatGPT 第一轮审核暂不通过，6 类阻断已在隔离副本修订（main
 **重建 ZIP**：`ylgj-prefab-auto-v041-2026-12-11.zip` 32,144 B，SHA-256 `c444d27e02d191041d4882cecebc82230d4fba0a00bffbb25f6d1c8ea218aa3b`，顶层 4 文件，解压回验逐字一致。v0.4.0 原件四文件 SHA 前后未变（main `b440e32f…`）。
 
 **未验证**：Windows Creator 实机全部未验（加载/14 菜单/批量组装拆除清除真实行为/FPS/包体/DC）；组合 4 重开工程为人工步骤；磁盘 `.prefab.meta` UUID 字段结构待实机核对。等 ChatGPT 复审，不安装、不进阶段 1。
+
+## 第二轮代码审核修订（2026-12-11，阶段 0 内）
+
+ChatGPT 第一轮复审仍不通过，只处理两项（main.js 1640→1652 行，
+SHA `759ba9d2…`；scene.js/layout.json/package.json 未改）。
+Mock≠Creator 实机验证。
+
+1. **组合 3 危险放行修复（阻断）**：`consistencyGate` 组合 3 分支
+   刷新后重新查询 asset-db 并重读磁盘状态，分三支——
+   ①asset-db 仍有 UUID、磁盘仍无 Prefab：fail-closed 返回
+   `ok:false, combo:3`，E21 记录 asset-db UUID、磁盘路径及状态，
+   停止操作；绝不返回 `action:'create'`，不创建/删除/覆盖任何
+   文件（防止 asset-db 仍有旧资源记录时 `scene:create-prefab`
+   同名重建）。②asset-db 记录消失、磁盘也无文件：按组合 5
+   返回 `ok:true, combo:5, action:'create'` 允许新建。
+   ③磁盘文件出现：保留原有 UUID 一致性检查 + 完整文件校验，
+   任一无法判定或不一致停止。未改其他入口；gate 注释与
+   createOnePrefabInner 注释同步为「action:'create' 仅当
+   asset-db 与磁盘两处皆无」。
+   新增 Mock（`tests/test-v041-revision1.js` R10/R10b/R11，
+   原始输出 `tests/raw-v041-revision1.txt`）：刷新后仍有 UUID
+   磁盘仍无 → gate 拒绝且经 inner 入口同样停下、不调新建；
+   记录消失磁盘仍无 → 组合 5 允许新建；两例断言无意外
+   删除/覆盖/创建。`tests/test-b6-combos.js` C3 同步新口径，
+   新增 C3b。
+2. **真实七项文件校验测试**：新增 `tests/test-verify-real.js`
+   （原始输出 `tests/raw-verify-real.txt`），实际执行 main.js
+   真实 `verifyPrefabFile()`/`verifyPrefabFileSafe()` 及其真实
+   依赖（checkGlbFile/readAndValidateGlbMeta/diskPrefabState/
+   collectPrefabRefs/路径函数，逐字提取），不替换被测函数；
+   唯一注入 Editor.Project.path 指向合成夹具工程
+   `tests/fixtures-verify/project/`（合成 Mock 夹具、合成 UUID，
+   非 Creator 实机数据，不进 ZIP）。28/0，覆盖：有效文件+
+   有效网格引用通过、Prefab 不存在/空/非法 JSON/错误顶层/
+   顶层非数组、`.prefab.meta` 缺失/损坏/UUID 无效、GLB 不存在/
+   magic 错误/版本错误/长度不一致/文件过小、`.glb.meta` 缺失
+   （indeterminate）/无 subMetas/子资产 uuid 非法/非法 JSON/
+   主 UUID 不一致、网格引用缺失/指向其他 GLB/悬空子 UUID/
+   expectedType 不符或缺失（indeterminate）、Safe 包装结构化
+   返回。
+   **真实函数 Mock 与假依赖 Mock 区分**：本套件为真实函数
+   Mock（被测校验逻辑为真实实现，仅工程路径指向合成夹具）；
+   `test-v041-revision1.js`/`test-b6-combos.js` 为假依赖 Mock
+   （consistencyGate/inner/validateLayout 为真实提取，但
+   verifyPrefabFileSafe 被替换为预设 true/false 假函数），
+   其结论只证明判定/入口逻辑，不证明文件校验本身——该局限
+   由本套件补足，两者不可互相替代。
+
+**重跑统计**：真实校验 28/0；revision1 14/0（原 11 + R10/R10b/R11）；
+B6 8/0（原 7 + C3b）；v0.4.1 Mock 30/0；识别 43/0；格式门 13/0；
+旧回归 67/0（v0.1.3 基线）；旧加载 4/0；node --check main.js/
+scene.js 通过。静态检查：createModelNode 唯一调用点（L1095）
+传子 UUID、无主 UUID 回退；unlinkSync 3 处均为标记文件，
+删除清单不含 last-run.json 与既有 assemble-last-run.json；
+扩展交付物无完整 UUID、无邮箱、无夹具（合成夹具仅在
+tests/fixtures-verify/，不进 ZIP）。
+
+**重建 ZIP**：`ylgj-prefab-auto-v041-2026-12-11.zip` 32,307 B，
+SHA-256 `6d311c4dcc00916949929db09ef16ebe8bfad7577cda6d174efb8045d72cca7b`，
+顶层 `ylgj-prefab-auto/` 恰好 4 文件（main.js 83,177 B/1652 行
+`759ba9d2…`；scene.js 11,759 B `c1851b2c…`；layout.json
+16,528 B `b624ad16…`；package.json 4,236 B `2bc950d4…`，
+版本 0.4.1），解压回验逐字一致。v0.4.0 原件四文件 SHA
+前后未变（main `b440e32f…`、scene `921839f9…`、layout
+`55a75641…`、package `93a04e47…`）。
+
+**未验证**：Windows Creator 实机全部未验（加载/14 菜单/批量
+组装拆除清除真实行为/FPS/包体/DC）；组合 4 重开工程为人工
+步骤；磁盘 `.prefab.meta` UUID 字段结构待实机核对；合成夹具
+只证明校验函数对合成输入的判定，不证明 Creator 真实文件
+形态。等 ChatGPT 独立复审，不安装、不进阶段 1。

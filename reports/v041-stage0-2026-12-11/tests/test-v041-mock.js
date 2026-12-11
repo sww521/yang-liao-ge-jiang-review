@@ -198,6 +198,7 @@ const has = (env, s) => env.logs.some(l => l.includes(s));
   env = makeEnv(); ext = loadExt(env);
   glbFile(env, 'ground-v4'); glbMeta(env, 'ground-v4');
   fs.writeFileSync(path.join(env.level1, 'ground-v4.prefab'), 'not json');
+  fs.writeFileSync(path.join(env.level1, 'ground-v4.prefab.meta'), JSON.stringify({ uuid: P }));
   env.assetDb['db://assets/resources/level1/ground-v4.glb'] = G;
   env.assetDb['db://assets/resources/level1/ground-v4.prefab'] = P;
   await ext.methods.trialRun();
@@ -237,10 +238,11 @@ const has = (env, s) => env.logs.some(l => l.includes(s));
   marker(env, 'batch1-passed.json', { humanConfirmed: true, prefabUuids: [{ name: 'floater-a-v4', prefabUuid: P }] });
   glbFile(env, 'floater-a-v4'); glbMeta(env, 'floater-a-v4');
   fs.writeFileSync(path.join(env.level1, 'floater-a-v4.prefab'), 'broken');
+  fs.writeFileSync(path.join(env.level1, 'floater-a-v4.prefab.meta'), JSON.stringify({ uuid: P }));
   env.assetDb['db://assets/resources/level1/floater-a-v4.glb'] = G;
   env.assetDb['db://assets/resources/level1/floater-a-v4.prefab'] = P;
   await ext.methods.batch2Run();
-  check('B3', '上一批文件损坏拒绝下一批', has(env, '文件复核失败'));
+  check('B3', '上一批文件损坏拒绝下一批', has(env, '批量被拒绝') && has(env, '磁盘文件：损坏'));
   env.restoreConsole();
 
   // ---------- B5 组装写 last-run tag=assemble + layout 自检/弹簧偏移 ----------

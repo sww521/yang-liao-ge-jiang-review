@@ -740,9 +740,11 @@ try { await Editor.Message.request('asset-db', 'refresh-asset', url); } catch (e
 // 上一批/试跑必须有人工确认标记；当前批次尚无标记属正常，不判定）。
 // 所有 Prefab 入口（已存在跳过 / 新建前核对 / 批量前上一批复核 /
 // 人工确认前核对）统一经本函数做三处状态核对，无绕过分支。
-// 返回 action:'create' 仅当磁盘确无 Prefab 文件（组合 3 刷新仍无 /
-// 组合 5 两处皆无）；磁盘有文件时任何不一致都 fail-closed，
-// 禁止自动删除、覆盖或重新创建。
+// 返回 action:'create' 仅当 asset-db 与磁盘两处皆无 Prefab
+// （组合 5，或组合 3 刷新后 asset-db 记录消失且磁盘仍无文件）；
+// asset-db 仍有 UUID 而磁盘无文件时 fail-closed，绝不返回 create，
+// 防止在 asset-db 仍有旧资源记录时 scene:create-prefab 同名重建。
+// 磁盘有文件时任何不一致都 fail-closed，禁止自动删除、覆盖或重建。
 async function consistencyGate(name, markerUuid, glbUuid, expectMarker) {
 const info = await queryAssetInfo(prefabUrl(name));
 const assetUuid = info && info.uuid ? info.uuid : null;
@@ -800,17 +802,27 @@ return { ok: false, combo: 4 };
 log(name + '：组合 4 刷新后 asset-db 恢复可见，UUID 一致且六项校验通过，继续。');
 return { ok: true, combo: 4, prefabUuid: assetUuid4 };
 }
-// 组合 3：asset-db 有、磁盘不存在。刷新后文件出现不得直接放行：
-// 重新查询 asset-db、重读磁盘 UUID、核对一致、重跑六项校验。
+// 组合 3：asset-db 有、磁盘不存在。刷新后重新查询 asset-db 并重读
+// 磁盘状态，分三支：①asset-db 仍有 UUID、磁盘仍无文件 → fail-closed
+// 停下（asset-db 仍有旧资源记录时禁止 scene:create-prefab 同名重建，
+// 不得返回 action:'create'）；②asset-db 记录消失、磁盘也无文件 →
+// 按组合 5 允许新建；③磁盘文件出现 → 核对 UUID 一致 + 重跑六项
+// 校验，任一无法判定或不一致停下，不直接放行。
 if (assetUuid && !disk.exists) {
+log(name + '：不一致组合 3 刷新前状态：asset-db uuid=' + assetUuid + '，磁盘文件不存在（路径 ' + disk.path + '）。执行 asset-db 刷新后复核……');
 await refreshAsset(prefabUrl(name));
 const info3 = await queryAssetInfo(prefabUrl(name));
 const assetUuid3 = info3 && info3.uuid ? info3.uuid : null;
 const disk3 = diskPrefabState(name);
-if (!disk3.exists) {
-e21(name, '有', '无', markerState,
-'在 Creator 内对该资源点刷新；仍查不到则按未生成处理，重跑该名字重新创建');
-return { ok: true, combo: 3, action: 'create' };
+log(name + '：刷新后状态：asset-db uuid=' + (assetUuid3 || '查不到') + '，磁盘文件' + (disk3.exists ? '存在' : '不存在') + '（路径 ' + disk3.path + '）。');
+if (!disk3.exists && assetUuid3) {
+e21(name, '有', '无', markerUuid ? (markerUuid === assetUuid3 ? '一致' : '不一致') : '无标记',
+'刷新后 asset-db 仍保留该 Prefab 的 UUID（' + assetUuid3 + '）但磁盘文件不存在（路径 ' + disk3.path + '）；fail-closed：停止该件、记录证据，禁止在 asset-db 仍有旧资源记录时重新创建同名 Prefab，禁止自动删除或覆盖任何文件；请在 Creator 内人工排查该资源记录（Assets 面板是否可见、是否已被外部删除），查清并使 asset-db 记录消失或磁盘文件恢复后再重跑');
+return { ok: false, combo: 3 };
+}
+if (!disk3.exists && !assetUuid3) {
+log(name + '：组合 3 刷新后 asset-db 记录已消失且磁盘无文件，按组合 5 未生成处理，允许新建。');
+return { ok: true, combo: 5, action: 'create' };
 }
 const check3 = verifyPrefabFileSafe(name, glbUuid);
 if (!assetUuid3 || disk3.uuidState !== 'valid' || disk3.uuid !== assetUuid3 || !check3.ok) {
@@ -1036,7 +1048,7 @@ log(name + '：GLB uuid=' + glbUuid);
 
 // 2) 统一入口：无论 asset-db 是否已查到 Prefab，先经 consistencyGate
 // 做三处状态核对（当前批次尚无人工确认标记属正常，expectMarker=false）。
-// 只有 gate 返回 action:'create'（磁盘确无文件）才进入新建；
+// 只有 gate 返回 action:'create'（asset-db 与磁盘两处皆无）才进入新建；
 // gate 放行且已有 Prefab 时跳过创建；不一致一律停下保留文件。
 const gate0 = await consistencyGate(name, null, glbUuid, false);
 if (!gate0.ok) {
