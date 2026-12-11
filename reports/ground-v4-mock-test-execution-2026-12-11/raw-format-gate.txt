@@ -1,0 +1,18 @@
+已从候选 main.js 提取 UUID_RE / SUB_UUID_RE / readAndValidateGlbMeta
+候选函数含 SUB_UUID_RE 校验行: true
+按 importer: gltf-embeded-image 3/3, gltf-material 11/11, gltf-mesh 6/6, gltf-scene 1/1, texture 3/3
+PASS B1 SUB_UUID_RE 接受真实 24 子项 :: 24/24
+PASS B2a 拒绝裸主 uuid
+PASS B2b 拒绝 @f16a4
+PASS B2c 拒绝非 hex 后缀
+PASS B2d 拒绝空后缀
+PASS B3a UUID_RE 接受裸主 uuid
+PASS B3b UUID_RE 拒绝带 @ 后缀
+PASS B4 候选格式门真实夹具通过 :: ok=true subCount=24
+PASS B6 主 uuid 不匹配失败关闭 :: GLB .meta 主 uuid 与 asset-db 的 GLB uuid 不一致（.meta：e8630a52-****-****-****-********4b9f，asset-db：11111111-1111-4111-8111-111111111111），.meta 可能属于另一资产或已过期
+PASS B7 子 uuid 裸 UUID 变体 indeterminate 失败关闭 :: 无法判定：GLB .meta 的 subMetas[abc12] 没有合法字符串 uuid（结构与假设不符）
+PASS B8a .meta 缺失 indeterminate :: 无法判定：GLB .meta 文件不存在：/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/mock-test-execution-2026-12-11/tmp/does-not-exist.meta.json（Creator 导入 GLB 后才会生成 .meta；若刚导入请确认导入完成，或在 Creator 内检查该 GLB 是否已正常导入）
+PASS B8b 非 JSON indeterminate :: 无法判定：GLB .meta 文件不是合法 JSON：Unexpected token 'h', "this is not json {" is not valid JSON
+PASS B8c subMetas 为空 indeterminate :: 无法判定：GLB .meta 的 subMetas 为空（无子资产）
+通过 13 失败 0
+注：B5（原版误判）属原版对照，已在上一轮格式门核验执行，本次测候选代码不重复。

@@ -1,0 +1,45 @@
+已从候选 main.js 提取 resolvePrefabSubUuid（1178 字符）
+PASS A1 真实完整 .meta 唯一命中 :: prefabSubUuid=e8630a52-…@f16a4
+PASS A2 没有 gltf-scene 失败关闭 :: Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid
+PASS A2 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A3 两个 gltf-scene 失败关闭 :: Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 2 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid
+PASS A3 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 2 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A4 多候选其一损坏仍失败关闭（唯一性先判定） :: Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 2 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid
+PASS A4 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 2 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A5 imported=false 失败关闭 :: Prefab 子资源识别条件不符（imported 不是 true）；已失败关闭，不回退 GLB 主 uuid
+PASS A5 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（imported 不是 true）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A6 imported='true' 字符串失败关闭 :: Prefab 子资源识别条件不符（imported 不是 true）；已失败关闭，不回退 GLB 主 uuid
+PASS A6 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（imported 不是 true）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A7 imported 缺失失败关闭 :: Prefab 子资源识别条件不符（imported 不是 true）；已失败关闭，不回退 GLB 主 uuid
+PASS A7 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（imported 不是 true）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A8a id 缺失失败关闭 :: Prefab 子资源识别条件不符（id 不是有效字符串）；已失败关闭，不回退 GLB 主 uuid
+PASS A8a 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（id 不是有效字符串）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A8b id 空字符串失败关闭 :: Prefab 子资源识别条件不符（id 不是有效字符串）；已失败关闭，不回退 GLB 主 uuid
+PASS A8b 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（id 不是有效字符串）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A8c id 非字符串失败关闭 :: Prefab 子资源识别条件不符（id 不是有效字符串）；已失败关闭，不回退 GLB 主 uuid
+PASS A8c 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（id 不是有效字符串）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A9 key!==id 失败关闭 :: Prefab 子资源识别条件不符（subMetas 键 f16a4 与 id f16a5 不一致）；已失败关闭，不回退 GLB 主 uuid
+PASS A9 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（subMetas 键 f16a4 与 id f16a5 不一致）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A10a key 带 @ 前缀失败关闭（不归一化） :: Prefab 子资源识别条件不符（subMetas 键 @f16a4 与 id f16a4 不一致）；已失败关闭，不回退 GLB 主 uuid
+PASS A10a 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（subMetas 键 @f16a4 与 id f16a4 不一致）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A10b id 带 @ 前缀失败关闭（不归一化） :: Prefab 子资源识别条件不符（subMetas 键 f16a4 与 id @f16a4 不一致）；已失败关闭，不回退 GLB 主 uuid
+PASS A10b 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（subMetas 键 f16a4 与 id @f16a4 不一致）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A11 子 uuid id 段不匹配失败关闭 :: Prefab 子资源识别条件不符（uuid 不是 11111111-1111-4111-8111-111111111111@f16a4（实际 11111111-1111-4111-8111-111111111111@fffff））；已失败关闭，不回退 GLB 主 uuid
+PASS A11 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（uuid 不是 11111111-1111-4111-8111-111111111111@f16a4（实际 11111111-1111-4111-8111-111111111111@fffff））；已失败关闭，不回退 GLB 主 uuid"}
+PASS A12 子 uuid 属另一资产失败关闭 :: Prefab 子资源识别条件不符（uuid 不是 11111111-1111-4111-8111-111111111111@f16a4（实际 22222222-2222-4222-8222-222222222222@f16a4））；已失败关闭，不回退 GLB 主 uuid
+PASS A12 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（uuid 不是 11111111-1111-4111-8111-111111111111@f16a4（实际 22222222-2222-4222-8222-222222222222@f16a4））；已失败关闭，不回退 GLB 主 uuid"}
+PASS A13 子 uuid 为裸主 uuid 失败关闭 :: Prefab 子资源识别条件不符（uuid 不是 11111111-1111-4111-8111-111111111111@f16a4（实际 11111111-1111-4111-8111-111111111111））；已失败关闭，不回退 GLB 主 uuid
+PASS A13 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（uuid 不是 11111111-1111-4111-8111-111111111111@f16a4（实际 11111111-1111-4111-8111-111111111111））；已失败关闭，不回退 GLB 主 uuid"}
+PASS A14a name 不匹配失败关闭 :: Prefab 子资源识别条件不符（名称不是 ground-v4.prefab（实际 ground-v4-copy.prefab））；已失败关闭，不回退 GLB 主 uuid
+PASS A14a 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（名称不是 ground-v4.prefab（实际 ground-v4-copy.prefab））；已失败关闭，不回退 GLB 主 uuid"}
+PASS A14b name 缺失失败关闭 :: Prefab 子资源识别条件不符（名称不是 ground-v4.prefab（实际 undefined））；已失败关闭，不回退 GLB 主 uuid
+PASS A14b 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（名称不是 ground-v4.prefab（实际 undefined））；已失败关闭，不回退 GLB 主 uuid"}
+PASS A15 subMetas 为空失败关闭 :: Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid
+PASS A15 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A16a 子项 null 失败关闭不抛错 :: Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid
+PASS A16a 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A16b 子项非对象失败关闭不抛错 :: Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid
+PASS A16b 无回退断言 :: {"ok":false,"reason":"Prefab 子资源识别条件不符（.meta 中 importer=gltf-scene 的子项有 0 个，须恰好 1 个）；已失败关闭，不回退 GLB 主 uuid"}
+PASS A17a 步骤2.5区域无 glbUuid 加载/兜底（仅识别入参）
+PASS A17b 步骤3 只传 sub.prefabSubUuid
+通过 43 失败 0

@@ -1,0 +1,8 @@
+PASS exports.methods.trialRun 是函数
+PASS exports.methods.disassembleRun 是函数
+PASS exports.methods.confirmTrial 是函数
+PASS exports.methods.resetAll 是函数
+exports 键: methods,load,unload
+methods 键: trialRun,disassembleRun,confirmTrial,resetAll
+load/unload 类型: function/function
+通过 4 失败 0
