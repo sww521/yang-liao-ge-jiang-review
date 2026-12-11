@@ -41,6 +41,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PACKAGE_NAME = 'ylgj-prefab-auto';
 
@@ -300,8 +301,19 @@ layoutCache = data;
 return data;
 }
 
-// v0.4.1 布局自检：88 实例 / 29 种资产 / 六层（L0/L1/L2/L3/L4/L6）/
-// id 不重复；任一不符失败即停，不组装。
+// v0.4.1 布局自检：88 实例 / 29 种批准资产白名单 / 六层
+// （L0/L1/L2/L3/L4/L6）/ id 不重复 / id 与 asset 为有效非空字符串；
+// 任一不符失败即停，不组装。白名单为 layout.json 现有 29 种资产名，
+// 新增资产须先修订白名单并重新审核，不得只改 layout.json 绕过。
+const LAYOUT_ASSET_WHITELIST = [
+'checkpoint-n5', 'cloud-large', 'cloud-medium', 'cloud-small', 'clover',
+'crate-v4', 'finish-flag-n3-v2', 'floater-140', 'floater-a-v4',
+'flower-daisy', 'flower-yellow', 'grass-tuft-a', 'grass-tuft-b',
+'ground-140', 'ground-240', 'ground-360', 'ground-thin-240', 'ground-v4',
+'mountain-far', 'mountain-mid', 'mountain-near', 'mushroom-v2',
+'rock-a', 'rock-b', 'spring-n2', 'star-n4', 'stone-pillar-n1',
+'tree-pine', 'tree-round',
+];
 function validateLayout(data) {
 const inst = (data && data.instances) || [];
 if (inst.length !== 88) { return { ok: false, reason: '实例数应为 88，实际 ' + inst.length }; }
@@ -309,6 +321,9 @@ const assets = {};
 const layers = {};
 const ids = {};
 for (let i = 0; i < inst.length; i++) {
+if (typeof inst[i].id !== 'string' || !inst[i].id) { return { ok: false, reason: '实例 #' + i + ' 的 id 缺失或为空' }; }
+if (typeof inst[i].asset !== 'string' || !inst[i].asset) { return { ok: false, reason: '实例 ' + inst[i].id + ' 的 asset 缺失或为空' }; }
+if (LAYOUT_ASSET_WHITELIST.indexOf(inst[i].asset) === -1) { return { ok: false, reason: '实例 ' + inst[i].id + ' 的资产 ' + inst[i].asset + ' 不在批准的 29 种资产白名单内' }; }
 assets[inst[i].asset] = true;
 layers[inst[i].layer] = true;
 if (ids[inst[i].id]) { return { ok: false, reason: '实例 id 重复：' + inst[i].id }; }
@@ -421,24 +436,19 @@ return false;
 }
 for (let i = 0; i < list.length; i++) {
 const item = list[i];
-const info = await queryAssetInfo(prefabUrl(item.name));
-if (!info || !info.uuid || info.uuid !== item.prefabUuid) {
-error('批量被拒绝：第 ' + n + ' 批的 Prefab ' + item.name + ' 已不存在或 uuid 已变化（标记：' + item.prefabUuid + '，当前：' + (info && info.uuid ? info.uuid : '查不到') + '）。请重跑第 ' + n + ' 批。');
-return false;
-}
-// v0.4.1 B3：第 2–4 批前重验增加上一批 Prefab 文件复核（六项校验），
-// 文件损坏/校验失败拒绝下一批，不得只查 asset-db 存在与 uuid。
+// v0.4.1 B3+B6 统一入口：上一批必须具备人工确认标记（expectMarker=true），
+// 经 consistencyGate 做三处核对（含上一批 Prefab 六项文件复核）；
+// gate 返回 action:'create' 说明上一批文件已消失，同样拒绝下一批。
 const glbInfo = await queryAssetInfo(glbUrl(item.name));
-const fileCheck = glbInfo && glbInfo.uuid
-? verifyPrefabFileSafe(item.name, glbInfo.uuid)
-: { ok: false, reason: '查不到 GLB uuid，无法复核' };
-if (!fileCheck.ok) {
-error('批量被拒绝：第 ' + n + ' 批的 Prefab ' + item.name + ' 文件复核失败：' + fileCheck.reason + '。请按回退步骤处理后重跑第 ' + n + ' 批。');
+if (!glbInfo || !glbInfo.uuid) {
+error('批量被拒绝：查不到第 ' + n + ' 批 Prefab ' + item.name + ' 对应 GLB 的 uuid，无法复核。请重跑第 ' + n + ' 批。');
 return false;
 }
-// v0.4.1 B6：三处状态对照判定（asset-db / 磁盘文件 / 标记 uuid）
-const gate = await consistencyGate(item.name, item.prefabUuid, glbInfo.uuid);
-if (!gate.ok) { return false; }
+const gate = await consistencyGate(item.name, item.prefabUuid, glbInfo.uuid, true);
+if (!gate.ok || gate.action === 'create') {
+error('批量被拒绝：第 ' + n + ' 批的 Prefab ' + item.name + ' 三处核对未通过（见 E21 日志）。请按回退步骤处理后重跑第 ' + n + ' 批。');
+return false;
+}
 }
 return true;
 }
@@ -695,75 +705,130 @@ function e21(name, assetDb, disk, marker, advice) {
 error('部分 Prefab 不一致，已停止：' + name + '（asset-db：' + assetDb + '，磁盘文件：' + disk + '，标记 uuid：' + marker + '）。处理：' + advice + '。');
 }
 function diskPrefabState(name) {
+// 磁盘 Prefab 状态：文件存在性 + .prefab.meta UUID 三态
+// （valid 有效 / missing .meta 缺失 / unreadable 损坏或 UUID 无效）
+// + 路径/大小/SHA-256 证据。UUID 缺失或无法读取绝不按一致处理。
 const file = prefabDiskPath(name);
-if (!fs.existsSync(file)) { return { exists: false, uuid: null, size: 0 }; }
+if (!fs.existsSync(file)) { return { exists: false, uuid: null, uuidState: 'missing', size: 0, sha256: null, path: file }; }
 let size = 0;
-try { size = fs.statSync(file).size; } catch (e) { /* 大小取不到不致命 */ }
+let sha256 = null;
+try {
+const buf = fs.readFileSync(file);
+size = buf.length;
+try { sha256 = crypto.createHash('sha256').update(buf).digest('hex'); } catch (e) { sha256 = null; }
+} catch (e) {
+try { size = fs.statSync(file).size; } catch (e2) { /* 大小取不到不致命 */ }
+}
 let uuid = null;
+let uuidState = 'missing';
+if (fs.existsSync(file + '.meta')) {
 try {
 const meta = JSON.parse(fs.readFileSync(file + '.meta', 'utf8'));
-if (meta && typeof meta.uuid === 'string') { uuid = meta.uuid; }
-} catch (e) { /* .prefab.meta 读不到时 uuid 为 null，按未知处理 */ }
-return { exists: true, uuid: uuid, size: size, path: file };
+if (meta && typeof meta.uuid === 'string' && UUID_RE.test(meta.uuid)) { uuid = meta.uuid; uuidState = 'valid'; }
+else { uuidState = 'unreadable'; }
+} catch (e) { uuidState = 'unreadable'; }
+}
+return { exists: true, uuid: uuid, uuidState: uuidState, size: size, sha256: sha256, path: file };
+}
+function diskEvidence(disk) {
+return '路径 ' + disk.path + '，大小 ' + disk.size + ' 字节，SHA-256 ' + (disk.sha256 || '无法计算') + '，磁盘 .prefab.meta UUID 状态 ' + disk.uuidState + (disk.uuid ? '（' + disk.uuid + '）' : '');
 }
 async function refreshAsset(url) {
 try { await Editor.Message.request('asset-db', 'refresh-asset', url); } catch (e) { /* 刷新失败继续复查 */ }
 }
-// markerUuid 为 null 表示无标记（组合 7 仅在 expectMarker 时判定）
+// markerUuid 为 null 表示无标记（组合 7 仅在 expectMarker 时判定：
+// 上一批/试跑必须有人工确认标记；当前批次尚无标记属正常，不判定）。
+// 所有 Prefab 入口（已存在跳过 / 新建前核对 / 批量前上一批复核 /
+// 人工确认前核对）统一经本函数做三处状态核对，无绕过分支。
+// 返回 action:'create' 仅当磁盘确无 Prefab 文件（组合 3 刷新仍无 /
+// 组合 5 两处皆无）；磁盘有文件时任何不一致都 fail-closed，
+// 禁止自动删除、覆盖或重新创建。
 async function consistencyGate(name, markerUuid, glbUuid, expectMarker) {
 const info = await queryAssetInfo(prefabUrl(name));
 const assetUuid = info && info.uuid ? info.uuid : null;
 const disk = diskPrefabState(name);
 const markerState = !markerUuid ? '无标记' : (markerUuid === assetUuid ? '一致' : '不一致');
-// 组合 6：磁盘 uuid 与 asset-db/标记不一致（标记与 asset-db 一致）
-if (assetUuid && disk.exists && disk.uuid && disk.uuid !== assetUuid) {
-log(name + '：不一致组合 6 刷新前三处状态：asset-db uuid=' + assetUuid + '，磁盘文件 uuid=' + disk.uuid + '，标记 uuid=' + (markerUuid || '无标记') + '。执行 asset-db 刷新后复核……');
+// 组合 6：asset-db 有记录，但磁盘 UUID 与 asset-db 不一致，
+// 或磁盘 .prefab.meta 缺失/损坏/UUID 无法读取（不得按组合 1 放行）
+if (assetUuid && disk.exists && (disk.uuidState !== 'valid' || disk.uuid !== assetUuid)) {
+log(name + '：不一致组合 6 刷新前三处状态：asset-db uuid=' + assetUuid + '，磁盘文件 uuid=' + (disk.uuid || '无法读取') + '，标记 uuid=' + (markerUuid || '无标记') + '；' + diskEvidence(disk) + '。执行 asset-db 刷新后复核……');
 await refreshAsset(prefabUrl(name));
 const info2 = await queryAssetInfo(prefabUrl(name));
 const assetUuid2 = info2 && info2.uuid ? info2.uuid : null;
 const disk2 = diskPrefabState(name);
-log(name + '：刷新后三处状态：asset-db uuid=' + (assetUuid2 || '查不到') + '，磁盘文件 uuid=' + (disk2.uuid || '未知') + '，标记 uuid=' + (markerUuid || '无标记') + '。');
-if (!assetUuid2 || !disk2.uuid || disk2.uuid !== assetUuid2) {
+log(name + '：刷新后三处状态：asset-db uuid=' + (assetUuid2 || '查不到') + '，磁盘文件 uuid=' + (disk2.uuid || '无法读取') + '，标记 uuid=' + (markerUuid || '无标记') + '；' + diskEvidence(disk2) + '。');
+if (!assetUuid2 || disk2.uuidState !== 'valid' || disk2.uuid !== assetUuid2) {
 e21(name, assetUuid2 ? '有' : '无', '有', markerUuid ? (markerUuid === assetUuid2 ? '一致' : '不一致') : '无标记',
-'磁盘文件 uuid 与 asset-db/标记 uuid 不一致，Prefab 疑被重新生成替换；已记录刷新前后三处状态，刷新后仍不一致则停下保留文件与 .meta（路径 ' + disk2.path + '，大小 ' + disk2.size + ' 字节）人工排查，禁止自动删除、覆盖或重建；不得手动改标记 uuid');
+'磁盘文件 uuid 与 asset-db/标记 uuid 不一致或磁盘 .prefab.meta 缺失/损坏/UUID 无法读取，Prefab 疑被重新生成替换或元数据损坏；已记录刷新前后三处状态与证据（' + diskEvidence(disk2) + '），停下保留 Prefab 与 .meta 人工排查，禁止自动删除、覆盖或重建；不得手动改标记 uuid');
 return { ok: false, combo: 6 };
 }
 // 恢复一致：重跑六项校验并核对标记，全过才继续
 const check6 = verifyPrefabFileSafe(name, glbUuid);
-if (!check6.ok || (markerUuid && markerUuid !== assetUuid2)) {
+if (!check6.ok || (expectMarker && markerUuid !== assetUuid2)) {
 e21(name, '有', check6.ok ? '有' : '损坏', markerUuid ? (markerUuid === assetUuid2 ? '一致' : '不一致') : '无标记',
 '刷新后 uuid 恢复一致，但六项校验或标记核对未通过（' + (check6.ok ? '标记不一致' : check6.reason) + '）；停下保留现有 Prefab，按组合 2/7 处理，禁止自动删除或覆盖');
 return { ok: false, combo: 6 };
 }
 log(name + '：组合 6 刷新后恢复一致，六项校验与标记核对通过，继续。');
-return { ok: true, combo: 6 };
+return { ok: true, combo: 6, prefabUuid: assetUuid2 };
 }
-// 组合 4：asset-db 无、磁盘存在
+// 组合 4：asset-db 无、磁盘存在。刷新后恢复可见不得直接放行：
+// 必须重跑六项校验且 asset-db UUID 与磁盘 .prefab.meta UUID 一致。
 if (!assetUuid && disk.exists) {
-const check4 = verifyPrefabFileSafe(name, glbUuid);
+log(name + '：不一致组合 4 刷新前状态：asset-db 查不到，磁盘 .prefab.meta UUID=' + (disk.uuid || '无法读取') + '；' + diskEvidence(disk) + '。执行 asset-db 刷新后复核……');
 await refreshAsset(prefabUrl(name));
 const info4 = await queryAssetInfo(prefabUrl(name));
-if (!info4 || !info4.uuid) {
-e21(name, '无', check4.ok ? '有' : '损坏', markerState,
-'刷新后 asset-db 仍查不到该 Prefab；请关闭重开工程后再查，仍查不到时必须 fail-closed：停止该件、保留磁盘文件（路径 ' + disk.path + '，大小 ' + disk.size + ' 字节）、记录证据，禁止自动重新创建；人工排查：确认文件确在 assets/resources/level1/、Assets 面板是否可见、.meta 是否存在且 uuid 与文件一致、工程路径是否为登记路径；查清前不得删除或重建该 Prefab');
+const assetUuid4 = info4 && info4.uuid ? info4.uuid : null;
+const disk4 = diskPrefabState(name);
+log(name + '：刷新后状态：asset-db uuid=' + (assetUuid4 || '查不到') + '，磁盘 .prefab.meta UUID=' + (disk4.uuid || '无法读取') + '；' + diskEvidence(disk4) + '。');
+if (!assetUuid4) {
+e21(name, '无', '有', markerState,
+'刷新后 asset-db 仍查不到该 Prefab；请关闭重开工程后再查，仍查不到时必须 fail-closed：停止该件、保留磁盘文件与 .meta（' + diskEvidence(disk4) + '）、记录证据，禁止自动重新创建；人工排查：确认文件确在 assets/resources/level1/、Assets 面板是否可见、.meta 是否存在且 uuid 与文件一致、工程路径是否为登记路径；查清前不得删除或重建该 Prefab');
 return { ok: false, combo: 4 };
 }
-log(name + '：组合 4 刷新后 asset-db 已查到 Prefab，继续。');
-return { ok: true, combo: 4 };
+const check4 = verifyPrefabFileSafe(name, glbUuid);
+if (disk4.uuidState !== 'valid' || disk4.uuid !== assetUuid4 || !check4.ok) {
+e21(name, '有', check4.ok ? '有' : '损坏', markerUuid ? (markerUuid === assetUuid4 ? '一致' : '不一致') : '无标记',
+'刷新后 asset-db 恢复可见，但复核未通过（磁盘 .prefab.meta UUID 状态 ' + disk4.uuidState + '，asset-db UUID 与磁盘 UUID ' + (disk4.uuid === assetUuid4 ? '一致' : '不一致') + '，六项校验' + (check4.ok ? '通过' : '失败：' + check4.reason) + '）；fail-closed：停止该件、保留文件与 .meta（' + diskEvidence(disk4) + '）、记录证据，禁止自动删除、覆盖或重建，交人工排查');
+return { ok: false, combo: 4 };
 }
-// 组合 3：asset-db 有、磁盘不存在
+if (expectMarker && markerUuid !== assetUuid4) {
+e21(name, '有', '有', markerUuid ? '不一致' : '无标记',
+'刷新后状态一致且六项校验通过，但标记 uuid 不一致或无标记；重跑试跑 ①+人工检查+点菜单 ⑧ 确认重写标记，再跑批量。不得手动改标记');
+return { ok: false, combo: 4 };
+}
+log(name + '：组合 4 刷新后 asset-db 恢复可见，UUID 一致且六项校验通过，继续。');
+return { ok: true, combo: 4, prefabUuid: assetUuid4 };
+}
+// 组合 3：asset-db 有、磁盘不存在。刷新后文件出现不得直接放行：
+// 重新查询 asset-db、重读磁盘 UUID、核对一致、重跑六项校验。
 if (assetUuid && !disk.exists) {
 await refreshAsset(prefabUrl(name));
+const info3 = await queryAssetInfo(prefabUrl(name));
+const assetUuid3 = info3 && info3.uuid ? info3.uuid : null;
 const disk3 = diskPrefabState(name);
 if (!disk3.exists) {
 e21(name, '有', '无', markerState,
 '在 Creator 内对该资源点刷新；仍查不到则按未生成处理，重跑该名字重新创建');
 return { ok: true, combo: 3, action: 'create' };
 }
-return { ok: true, combo: 3 };
+const check3 = verifyPrefabFileSafe(name, glbUuid);
+if (!assetUuid3 || disk3.uuidState !== 'valid' || disk3.uuid !== assetUuid3 || !check3.ok) {
+e21(name, assetUuid3 ? '有' : '无', check3.ok ? '有' : '损坏', markerUuid ? (markerUuid === assetUuid3 ? '一致' : '不一致') : '无标记',
+'刷新后磁盘文件出现，但复核未通过（asset-db UUID=' + (assetUuid3 || '查不到') + '，磁盘 .prefab.meta UUID 状态 ' + disk3.uuidState + '，UUID ' + (disk3.uuid === assetUuid3 ? '一致' : '不一致') + '，六项校验' + (check3.ok ? '通过' : '失败：' + check3.reason) + '）；停止该件、保留文件与 .meta（' + diskEvidence(disk3) + '）、记录证据，禁止自动删除、覆盖或重建，交人工排查');
+return { ok: false, combo: 3 };
+}
+if (expectMarker && markerUuid !== assetUuid3) {
+e21(name, '有', '有', markerUuid ? '不一致' : '无标记',
+'刷新后状态一致且六项校验通过，但标记 uuid 不一致或无标记；重跑试跑 ①+人工检查+点菜单 ⑧ 确认重写标记，再跑批量。不得手动改标记');
+return { ok: false, combo: 3 };
+}
+log(name + '：组合 3 刷新后磁盘文件出现，UUID 一致且六项校验通过，继续。');
+return { ok: true, combo: 3, prefabUuid: assetUuid3 };
 }
 // 组合 5：两处皆无，未生成
 if (!assetUuid && !disk.exists) { return { ok: true, combo: 5, action: 'create' }; }
+// 以下 asset-db 与磁盘均有且 UUID 一致（组合 6 已拦截不一致/无法读取）
 // 组合 2：磁盘存在但校验失败
 const check = verifyPrefabFileSafe(name, glbUuid);
 if (!check.ok) {
@@ -778,7 +843,7 @@ e21(name, '有', '有', markerState,
 return { ok: false, combo: 7 };
 }
 // 组合 1：一致
-return { ok: true, combo: 1 };
+return { ok: true, combo: 1, prefabUuid: assetUuid };
 }
 
 function collectPrefabRefs(parsed) {
@@ -845,6 +910,8 @@ function verifyPrefabFile(name, glbUuid) {
 // ④ .glb.meta 可读且结构符合假设、主 uuid 与 asset-db 一致；
 // ⑤ Prefab 内至少一个 _mesh 引用指向该 GLB（base uuid 一致），且其 @sub 后缀是
 //    .meta subMetas 的真实子资产键（交叉核对），__expectedType__ 含 'Mesh'；
+// ⑦（v0.4.1 补充）磁盘 .prefab.meta 存在、可读、含有效 UUID 字符串；
+// 缺失/损坏/UUID 无效一律校验失败（fail-closed），不得按一致放行。
 // ⑥ 名称：记录网格所属节点名并比对 GLB 名——子资产键是 @hash 形式、GLB 内部节点名
 //    与文件名未必相同，故名称只能作“报告项”：命中则记 nameMatch:true，未命中记
 //    nameMatch:false 并写明实际节点名，最终由人工确认步骤核对（见 README §2 第 5 步），
@@ -870,6 +937,10 @@ return { ok: false, reason: '文件不是合法 JSON：' + (e && e.message ? e.m
 }
 if (!parsed || typeof parsed !== 'object' || typeof parsed.length !== 'number' || parsed.length === 0 || parsed[0].__type__ !== 'cc.Prefab') {
 return { ok: false, reason: 'Prefab 顶层结构不符合预期：不是以 cc.Prefab 开头的 JSON 数组' };
+}
+const prefabMeta = diskPrefabState(name);
+if (prefabMeta.uuidState !== 'valid') {
+return { ok: false, reason: '磁盘 .prefab.meta ' + (prefabMeta.uuidState === 'missing' ? '缺失' : '损坏或 UUID 无效') + '：' + file + '.meta（保留文件与 .meta，人工排查；扩展不自动删除、覆盖或重建）' };
 }
 const glbCheck = checkGlbFile(name);
 if (!glbCheck.ok) { return { ok: false, reason: glbCheck.reason }; }
@@ -963,31 +1034,28 @@ const glbUuid = glbInfo.uuid;
 result.steps.glbUuid = glbUuid;
 log(name + '：GLB uuid=' + glbUuid);
 
-// 2) Prefab 已存在时也要校验，不把坏 Prefab 当成通过
-const existing = await queryAssetInfo(targetPrefabUrl);
-if (!existing || !existing.uuid) {
-// v0.4.1 B6 组合 4/5：asset-db 查不到时先对照磁盘，磁盘有文件禁止自动重建
+// 2) 统一入口：无论 asset-db 是否已查到 Prefab，先经 consistencyGate
+// 做三处状态核对（当前批次尚无人工确认标记属正常，expectMarker=false）。
+// 只有 gate 返回 action:'create'（磁盘确无文件）才进入新建；
+// gate 放行且已有 Prefab 时跳过创建；不一致一律停下保留文件。
 const gate0 = await consistencyGate(name, null, glbUuid, false);
 if (!gate0.ok) {
 result.error = '三处状态不一致，已停止（见 E21 日志）；保留现有文件，禁止自动删除、覆盖或重新创建。';
 return result;
 }
-}
-if (existing && existing.uuid) {
+if (gate0.action !== 'create') {
 const check = verifyPrefabFileSafe(name, glbUuid);
-if (check.ok) {
-result.ok = true;
-result.skipped = true;
-result.prefabUuid = existing.uuid;
-result.steps.verify = check;
-log(name + '：Prefab 已存在且校验通过（' + existing.uuid + '），跳过创建。');
-if (check.note) { warn(name + '：' + check.note); }
-return result;
-}
+if (!check.ok) {
 result.error = 'Prefab 已存在但文件校验失败：' + check.reason + '（请按 README-windows.md 回退步骤删除后重跑）';
 error(result.error);
-// v0.4.1 B6 组合 2：E21 日志（磁盘文件损坏）
-e21(name, '有', '损坏', '无标记', '人工删除该 .prefab（回退步骤 L1）后重跑。扩展不自动删');
+return result;
+}
+result.ok = true;
+result.skipped = true;
+result.prefabUuid = gate0.prefabUuid;
+result.steps.verify = check;
+log(name + '：Prefab 已存在且三处核对与校验通过（' + gate0.prefabUuid + '），跳过创建。');
+if (check.note) { warn(name + '：' + check.note); }
 return result;
 }
 
@@ -1261,17 +1329,15 @@ if (!marker || !marker.prefabUuid) {
 error('第 1 批被拒绝：试跑标记内没有记录 Prefab uuid（标记损坏或为旧版）。请重跑试跑 ①。');
 return;
 }
-const trialPrefabInfo = await queryAssetInfo(prefabUrl(TRIAL_NAME));
-if (!trialPrefabInfo || !trialPrefabInfo.uuid || trialPrefabInfo.uuid !== marker.prefabUuid) {
-error('第 1 批被拒绝：试跑 Prefab 已不存在或 uuid 已变化。请重跑试跑 ①。');
+const trialGlbInfo = await queryAssetInfo(glbUrl(TRIAL_NAME));
+if (!trialGlbInfo || !trialGlbInfo.uuid) {
+error('第 1 批被拒绝：查不到试跑 GLB 的 uuid，无法复核。请重跑试跑 ①。');
 return;
 }
-const trialGlbInfo = await queryAssetInfo(glbUrl(TRIAL_NAME));
-const recheck = trialGlbInfo && trialGlbInfo.uuid
-? verifyPrefabFileSafe(TRIAL_NAME, trialGlbInfo.uuid)
-: { ok: false, reason: '查不到 GLB uuid，无法复核' };
-if (!recheck.ok) {
-error('第 1 批被拒绝：试跑 Prefab 文件复核失败：' + recheck.reason + '。请重跑试跑 ①。');
+// 统一入口：试跑标记为人工确认标记（expectMarker=true），三处核对含六项复核
+const trialGate = await consistencyGate(TRIAL_NAME, marker.prefabUuid, trialGlbInfo.uuid, true);
+if (!trialGate.ok || trialGate.action === 'create') {
+error('第 1 批被拒绝：试跑 Prefab 三处核对未通过（见 E21 日志）。请重跑试跑 ①。');
 return;
 }
 log('批量前复核通过：试跑 Prefab ' + TRIAL_NAME + ' 存在，uuid 与标记一致，文件校验通过。');
@@ -1395,9 +1461,14 @@ if (!trialPending.prefabUuid) {
 error('人工确认被拒绝：试跑待确认记录内没有 Prefab uuid（记录损坏或为旧版）。请重跑试跑 ①。');
 return;
 }
-const trialPrefabInfo = await queryAssetInfo(prefabUrl(TRIAL_NAME));
-if (!trialPrefabInfo || !trialPrefabInfo.uuid || trialPrefabInfo.uuid !== trialPending.prefabUuid) {
-error('人工确认被拒绝：试跑 Prefab 已不存在或 uuid 已变化（记录：' + trialPending.prefabUuid + '，当前：' + (trialPrefabInfo && trialPrefabInfo.uuid ? trialPrefabInfo.uuid : '查不到') + '）。请重跑试跑 ① 后再确认。');
+const trialGlbInfo2 = await queryAssetInfo(glbUrl(TRIAL_NAME));
+if (!trialGlbInfo2 || !trialGlbInfo2.uuid) {
+error('人工确认被拒绝：查不到试跑 GLB 的 uuid，无法核对。请重跑试跑 ① 后再确认。');
+return;
+}
+const trialGate2 = await consistencyGate(TRIAL_NAME, trialPending.prefabUuid, trialGlbInfo2.uuid, true);
+if (!trialGate2.ok || trialGate2.action === 'create') {
+error('人工确认被拒绝：试跑 Prefab 三处核对未通过（见 E21 日志）。请重跑试跑 ① 后再确认。');
 return;
 }
 const wrote = writeTrialMarkerFromPending(trialPending);
@@ -1424,8 +1495,10 @@ return;
 }
 let bad = null;
 for (let i = 0; i < list.length; i++) {
-const info = await queryAssetInfo(prefabUrl(list[i].name));
-if (!info || !info.uuid || info.uuid !== list[i].prefabUuid) { bad = list[i]; break; }
+const glbInfoC = await queryAssetInfo(glbUrl(list[i].name));
+if (!glbInfoC || !glbInfoC.uuid) { bad = list[i]; break; }
+const gateC = await consistencyGate(list[i].name, list[i].prefabUuid, glbInfoC.uuid, true);
+if (!gateC.ok || gateC.action === 'create') { bad = list[i]; break; }
 }
 if (bad) {
 error('人工确认被拒绝：第 ' + n + ' 批的 Prefab ' + bad.name + ' 已不存在或 uuid 已变化。请重跑第 ' + n + ' 批后再确认。');

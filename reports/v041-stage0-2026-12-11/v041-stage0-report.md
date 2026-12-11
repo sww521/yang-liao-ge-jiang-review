@@ -87,3 +87,20 @@ v0.4.0 原件 SHA 前后一致：main.js `b440e32f…`、scene.js
   提示，无法代操作重开工程。
 - 磁盘 Prefab uuid 取自 `.prefab.meta`，该结构假设待实机核对。
 - 阶段 0 完成不代表获准安装或进入阶段 1；等 ChatGPT 审核。
+
+## 第一轮代码审核修订（2026-12-11，阶段 0 内）
+
+ChatGPT 第一轮审核暂不通过，6 类阻断已在隔离副本修订（main.js 1567→1640 行，SHA `44993941…`；scene.js/layout.json/package.json 未改）。Mock≠Creator 实机验证。
+
+1. **组合 4 刷新恢复不直接放行**：刷新前记录 asset-db 状态、磁盘 `.prefab.meta` UUID、路径/大小/SHA-256；刷新后重新查询 asset-db 与磁盘 UUID；恢复可见后重跑六项校验且确认 asset-db UUID 与磁盘 UUID 一致；任一无法读取/不一致/校验失败 fail-closed 停下保留文件与 `.meta` 记录证据，禁止自动删除覆盖重建；一致且全过才放行。原 check4 未参与判断问题已消除。
+2. **组合 6 磁盘 UUID 三态**：`diskPrefabState` 区分 valid/missing/unreadable；asset-db 有记录而磁盘 UUID 缺失或无法读取不再按组合 1 放行，保留文件记录证据停下；六项校验补充第 ⑦ 项：磁盘 `.prefab.meta` 存在性/可读性/UUID 有效性；组合 6 刷新前后记录含路径/大小/SHA-256。
+3. **组合 3 刷新后重核验**：文件出现后重新查询 asset-db、重读磁盘 UUID、核对一致、重跑六项校验；任一不一致或无法判定停下保留证据，不直接继续。
+4. **入口统一（防绕过）**：`consistencyGate` 为唯一三处核对入口，5 个调用点——createOnePrefabInner 新建前/已存在跳过（expectMarker=false，当前批次无标记正常，只有 gate 返回 action:'create' 即磁盘确无文件才新建）、recheckBatchPrefabs 上一批复核（expectMarker=true，gate 返回 create 同样拒绝）、batch1 试跑复核（true）、confirmBatch 试跑与批次确认前核对（true）。原 createOnePrefabInner asset-db 已查到直接普通校验的绕过分支已删除；组装路径只读 asset-db 查存在性、不创建不删除 Prefab，不属 Prefab 状态变更入口。
+5. **布局白名单**：validateLayout 增加 29 种批准资产明确白名单（checkpoint-n5、cloud-large/medium/small、clover、crate-v4、finish-flag-n3-v2、floater-140、floater-a-v4、flower-daisy/yellow、grass-tuft-a/b、ground-140/240/360、ground-thin-240、ground-v4、mountain-far/mid/near、mushroom-v2、rock-a/b、spring-n2、star-n4、stone-pillar-n1、tree-pine/round），每实例 asset 须在白名单、id/asset 有效非空字符串，保留 88/六层/id 不重复，任一不符停止组装。
+6. **新增 Mock** `tests/test-v041-revision1.js`（原始输出 `tests/raw-v041-revision1.txt`）：9 项全覆盖（组合4 三例、组合6 三子例、组合3 两例、inner 不绕过+一致跳过、白名单外拒绝、id/asset 空缺拒绝、真实 layout 通过），11/0；已有 Prefab 失败用例断言文件内容不变、不删、不覆盖、不重建。旧 Mock 两处夹具补 `.prefab.meta`（新规则下无 meta 属组合 6），B3 断言口径同步。
+
+**重跑统计**：新修订 Mock 11/0；v0.4.1 Mock 30/0；B6 七组合 7/0；识别 43/0；格式门 13/0；旧回归 67/0（v0.1.3 基线）；旧加载 4/0；node --check 通过。静态检查：createModelNode 唯一调用点传子 UUID、无主 UUID 回退；unlinkSync 3 处（标记文件）；交付物无完整 UUID/邮箱/夹具。
+
+**重建 ZIP**：`ylgj-prefab-auto-v041-2026-12-11.zip` 32,144 B，SHA-256 `c444d27e02d191041d4882cecebc82230d4fba0a00bffbb25f6d1c8ea218aa3b`，顶层 4 文件，解压回验逐字一致。v0.4.0 原件四文件 SHA 前后未变（main `b440e32f…`）。
+
+**未验证**：Windows Creator 实机全部未验（加载/14 菜单/批量组装拆除清除真实行为/FPS/包体/DC）；组合 4 重开工程为人工步骤；磁盘 `.prefab.meta` UUID 字段结构待实机核对。等 ChatGPT 复审，不安装、不进阶段 1。

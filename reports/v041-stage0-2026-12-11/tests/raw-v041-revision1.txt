@@ -1,0 +1,15 @@
+PASS R1 组合4刷新恢复但UUID不一致 fail-closed不删不覆盖
+PASS R2 组合4刷新恢复但校验失败 fail-closed
+PASS R3 组合4刷新恢复但.meta缺失 fail-closed
+PASS R4-缺失 组合6磁盘UUID无法读取停下保留
+PASS R4-损坏 组合6磁盘UUID无法读取停下保留
+PASS R4-UUID无效 组合6磁盘UUID无法读取停下保留
+PASS R4 组合6 .meta缺失/损坏/UUID无效三子例全停下
+PASS R5 组合3刷新后文件出现UUID不一致停下不重建
+PASS R6 组合3刷新后文件出现校验失败停下
+PASS R7 已有Prefab不一致 inner经gate停下不跳过不重建
+PASS R7b 已有Prefab一致 inner经gate跳过
+PASS R8a 真实layout自检通过
+PASS R8 白名单外资产拒绝
+PASS R9 asset/id缺失或为空拒绝
+TOTAL pass=11 fail=0
