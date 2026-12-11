@@ -9,6 +9,8 @@
 > 应改为“未直接核实；最一致的解释是返回 null”。
 > ② `ground-v4.glb.meta` 在本机不存在（§4），gltf-scene 子资源的完整定义
 > 无法提供，只能列出需要取回的确切内容与第三方结构预览。
+> 本次修订（2026-12-11，按 ChatGPT 复核意见）：统一 Fix 2 为一律失败关闭
+> （不得回退 GLB 主 uuid）；修正步骤 2 表述（§7 第 4 点）；新增 §9 只读取证清单。
 
 ## §0 自我更正（主报告 §2.1 / §3.4 的一处越界）
 
@@ -343,10 +345,11 @@ folder and open the project, and the asset library will be rebuilt.”
 用 `loadAny({uuid: <redirect 值>})` 加载。
 该方式的字段存在性与值的形式须以 §4 取回的真实 `.meta` 为准；
 在取回之前，不得把任何猜测的 `@<子 id>` 写进代码。
-4. **不得使用的引用方式**：`db://assets/resources/level1/ground-v4.prefab`
-——步骤 2 已实测该地址查不到资产（流程走到步骤 3 的逻辑蕴含，
-加磁盘上无该文件）。自动生成的 Prefab 子资产没有独立的磁盘 `.prefab` 文件，
-其地址不是“模型路径换扩展名”。
+4. **不得使用的引用方式**：`db://assets/resources/level1/ground-v4.prefab`。
+本次流程未进入 Prefab 已存在分支；步骤 2 实际返回值未被直接记录，
+查询异常是否发生也未排除（§5.2）；Windows 磁盘检查未发现独立的
+`ground-v4.prefab` 文件。因此不得把该地址当作自动生成的 Prefab 子资产地址
+来使用；该子资产的地址不是“模型路径换扩展名”。
 
 **与本试验的关系（重要区分）**：试验的交付物始终是**新建的独立
 `ground-v4.prefab` 文件**（经 `scene:create-prefab` 生成、经六项校验），
@@ -395,9 +398,13 @@ catch 映射只在 `download failed` + `import://` 同时出现时触发。
 
 ### Fix 2——改走自动生成的 Prefab 子资源
 
-- **内容**：步骤 1 之后读 `.meta`，取 gltf-scene 转成的 Prefab 子资产 uuid
-（`redirect` 字段值），传给 `createModelNode` 替代主 uuid；
-找不到可识别的 Prefab 子项时回退主 uuid（现行行为）并依赖 Fix 1 报错。
+- **内容**：步骤 1 之后读 `.meta`，仅当真实 `.meta` 能唯一确定
+gltf-scene 转成的 Prefab 子资源时，才取该子资源 uuid 传给
+`createModelNode` 替代主 uuid；子资源不存在、无法识别或存在歧义时，
+一律失败关闭，**不得回退 GLB 主 uuid**。子资源的识别依据
+（`redirect` 字段或子项字段）以取回的真实 `.meta` 为准；
+`redirect` 结构目前只是第三方线索，未经 Creator 3.8.6 验证，
+不得写成已确认事实。
 - **必要性：视 H1/H2 裁决而定，不是无条件必要。**
 若 H2 成立（主 uuid 不可直接加载），Fix 2 是**必要的正确寻址**，
 是根本修复的候选。若 H1 成立（导入损坏），Fix 2 只是**绕开损坏点的
@@ -408,8 +415,9 @@ catch 映射只在 `download failed` + `import://` 同时出现时触发。
 `redirect` / 子项字段，而真实 `.meta` 尚未取回（§4）。
 若识别规则猜错，可能把 mesh 或其他子资产当成 Prefab 加载，
 建出错误节点并序列化为错误的独立 prefab——**比 loud 失败更坏**。
-缓解：识别必须 fail-closed——只有唯一可确定的 Prefab 子项时才用，
-否则回退主 uuid；识别规则本身须以真实 `.meta` 为准，不得猜测。
+缓解：识别必须 fail-closed——只有真实 `.meta` 能唯一确定 Prefab 子资源时才用；
+不存在、无法识别或存在歧义时一律失败关闭，不得回退 GLB 主 uuid；
+识别规则本身须以真实 `.meta` 为准，不得猜测。
 2. 覆盖不全风险（中）：若 H1 成立且导入损坏，Prefab 子项的导入文件
 也可能缺失或损坏，Fix 2 会以另一个 uuid 报同样的下载失败。
 缓解：Fix 1 的预检与报错映射须同时存在，使新失败同样可读。
@@ -417,8 +425,9 @@ catch 映射只在 `download failed` + `import://` 同时出现时触发。
 但 `verifyPrefabFile` 的 mesh 引用校验（base uuid + `@sub` 交叉核对）
 不受寻址方式影响，交付物标准不变。
 - **验证方法**：
-- Mock 可验证的：仅分支逻辑——有可识别 Prefab 子项时取子项 uuid、
-无时回退主 uuid、识别歧义时失败关闭。**Mock 不能证明子项 uuid
+- Mock 可验证的：仅分支逻辑——真实 `.meta` 能唯一确定 Prefab 子资源时
+取该子资源 uuid；不存在、无法识别或存在歧义时一律失败关闭
+且不回退 GLB 主 uuid。**Mock 不能证明子项 uuid
 在真实编辑器里可加载、不能证明 `createNode` / `instantiate` 分支
 在真实资产上的行为。**
 - 只有 Windows Creator 实机可验证的：① 取回真实 `.meta` 后识别规则
@@ -443,7 +452,40 @@ catch 映射只在 `download failed` + `import://` 同时出现时触发。
 **Mock 不能证明该分支在真实编辑器里的行为，实机也测不到它——
 该修复的验收标准只能是“代码审查通过 + 试跑无回归”。**
 
-## §9 边界
+## §9 下一步只读取证清单（只读，不运行试跑、不修改工程）
+
+原则：优先不打开 Creator、不运行任何菜单、不修改工程文件的取证方式；
+必须由 Windows Creator 实机读取的，单独标注并给出最少操作步骤。
+本清单只列证据，不授权任何操作；取证本身须用户或 ChatGPT 另行批准。
+
+| # | 证据 | 只读取证方法 | 需 Creator 实机？ |
+|---|---|---|---|
+| 1 | `ground-v4.glb.meta` 完整内容 | Windows 资源管理器打开测试工程 `assets/resources/level1/`，用记事本打开 `ground-v4.glb.meta`，全文复制发出（或作附件）；只读，不修改、不保存 | 否（纯文件读取） |
+| 2 | `redirect` 字段（若存在） | 包含在第 1 项全文中；若 `.meta` 中无此字段，请明确回复“无 redirect 字段”，不要猜测 | 否 |
+| 3 | `subMetas` 全部子项定义 | 同上，包含在第 1 项全文中（每个 `@<子 id>` 条目的全部字段） | 否 |
+| 4a | GLB 主资源的 AssetInfo 类型信息 | Creator 打开测试工程，在 Assets 面板选中 `ground-v4.glb`，截图 Inspector 全貌（只选中、只截图，不拖拽、不修改、不点扩展菜单） | 是（最少步骤见下） |
+| 4b | Prefab 子资源的 AssetInfo 类型信息 | 同上：展开 `ground-v4.glb` 节点，选中其下的 `.prefab` 子资产，截图 Inspector 全貌 | 是（最少步骤见下） |
+| 5 | Creator 3.8.6 官方文档或实际 API 证据 | 本机侧继续查 3.8 手册对应页（glTF 转换关系、场景脚本、asset-db 消息定义、3.8 API `loadAny`）；Windows 侧无需操作。官方页取不回时，以第 1–4 项实测证据为准，不以其他版本文档冒充 3.8.6 | 否（本机侧） |
+| 6（可选） | `library/e8/` 文件名清单 | 资源管理器打开测试工程 `library/e8/`，只列文件名截图或复制文件名清单；不打开、不修改、不删除任何文件。辅助 H1/H2 判断（主导入文件与子导入文件的存在情况） | 否（纯文件列表） |
+
+第 4 项最少操作步骤（须用户在 Windows 上做，约 2 分钟）：
+
+1. 打开 Creator 3.8.6 与测试工程（不运行预览、不点任何扩展菜单）。
+2. Assets 面板定位到 `assets/resources/level1/ground-v4.glb` 并选中，
+截图右侧 Inspector。
+3. 展开该模型节点，选中其下 `.prefab` 子资产，截图 Inspector。
+4. 关闭 Creator，不保存任何修改（若弹出保存提示，选不保存）。
+
+说明：Inspector 是否显示 AssetInfo 的 `type` 字符串尚不确定；
+截图本身即是证据——若类型字符串不可见，说明该信息无法经界面只读取得，
+届时再议是否需要只读查询手段（须另行批准，本清单不授权）。
+
+用途说明：第 1–3 项判定 Prefab 子资源能否被真实 `.meta` 唯一确定
+（Fix 2 的前置条件）；第 4 项判定 GLB 主资源与 Prefab 子资源的实际类型
+（H1/H2 与 §6.3 的未知项）；第 5 项补齐 3.8.6 官方依据；
+第 6 项辅助判断导入数据完整性。
+
+## §10 边界
 
 - 本补充只读：未改代码、未提交、未发布、未安装、未运行试跑；
 未修改白名单；未建议手动创建或伪造 Library JSON。
@@ -457,4 +499,4 @@ catch 映射只在 `download failed` + `import://` 同时出现时触发。
 `hidden_files/level1-scene-landing-2026-12-11/line-b/trial/ylgj-scene-trial/`
 （`main.js` 1097 行、`scene.js` 261 行，与提交 `c63ddaa9` 审核值一致）；
 官方依据链接见 §6.2；`.meta` 缺失的核查见 §4。
-- 完成后停止，等待 ChatGPT 审核。
+- 完成后停止，等待 ChatGPT 复核。
