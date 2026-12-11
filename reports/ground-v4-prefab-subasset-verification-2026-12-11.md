@@ -1,12 +1,16 @@
 # 羊了个犟｜Prefab 子资源只读技术核验报告（v0.1.2，不修复）
 
 > 核验日期：2026-12-11
-> 输入：用户转述的 Windows 测试工程 `ground-v4.glb.meta` 确认事实（见 §1）
+> 输入：Windows 测试工程 `ground-v4.glb.meta` 确认事实（见 §1；
+> 完整原文已由用户提供、ChatGPT 核对，键与 id 为裸 ID）
 > 只读：未改任何文件（本报告除外）、未生成新包、未操作 Creator、
 > 未执行扩展菜单、未触碰正式工程。修复未获授权，本报告的代码差异只是草案。
 > 本次修订（2026-12-11，按 ChatGPT 审查意见）：强化识别条件（§6）、
 > 收紧结论措辞（§0、§3、§7）、补齐官方资料 URL/版本/章节并标注
 > 跨版本辅助证据（§3.4）。总体修复方向已通过审查，实施仍须另行批准。
+> 末次修订（2026-12-11，按 ChatGPT 最终审查意见）：完整 `.meta` 原文
+> 已核对，`subMetas` 键与 `sub.id` 均为裸 ID `f16a4`（不带前导 `@`）；
+> 删除归一化逻辑，改 `key === sub.id` 字面严格比较（§6）。
 > 结论先说：**`loadModelAsset()` 本身不用改，错的是传给它的 uuid。**
 > 扩展里唯一把 GLB 主 uuid 当资产加载的位置是 `main.js` L701 →
 > `scene.js` L116；其余主 uuid 用途都是身份核对，必须保留。
@@ -22,7 +26,8 @@
 
 ## §1 输入事实与证据边界
 
-用户转述的 `.meta` 确认事实（本轮核验的输入）：
+`.meta` 确认事实（本轮核验的输入；完整原文已由用户提供、
+ChatGPT 核对确认）：
 
 | 项 | 值 |
 |---|---|
@@ -31,15 +36,19 @@
 | 子资源 importer | `gltf-scene` |
 | 子资源名称 | `ground-v4.prefab` |
 | 子资源 imported | `true` |
-| Prefab 子资源唯一性 | 用户确认存在唯一的 Prefab 子资源 |
+| `subMetas` 键 | `f16a4`（裸 ID，不带前导 `@`） |
+| `sub.id` | `f16a4`（裸 ID，不带前导 `@`） |
+| Prefab 子资源唯一性 | 完整原文核对确认存在唯一的 Prefab 子资源 |
 
 证据边界（必须先说明）：
 
-- `.meta` **完整原文未随消息附上**，本机仍无该文件副本；
-以上五项是用户转述的确认事实，本报告以此为输入，但未亲自核对原文。
-- 未见内容包括：`redirect` 字段是否存在及其值、`subMetas` 的全量条目
-（总数、各子项的 importer / name / uuid）、顶层 `files` / `userData` 等字段。
-- 因此“唯一”目前是用户基于原文的确认；识别规则的设计（§6）按
+- `.meta` **完整原文已由用户提供并经 ChatGPT 核对**，
+键与 id 的实际形式为裸 ID `f16a4`；本机仍未持有原文副本，
+本报告的原文事实以 ChatGPT 核对结果为准，未亲自逐字核对。
+- 未向本报告转述的内容包括：`redirect` 字段是否存在及其值、
+`subMetas` 的全量条目（总数、各子项的 importer / name / uuid）、
+顶层 `files` / `userData` 等字段；识别规则不依赖这些内容。
+- “唯一”已由完整原文核对确认；识别规则的设计（§6）仍按
 “运行时重新唯一性判定、歧义即失败关闭”处理，不把唯一性写死为假设。
 
 ## §2 任务 1：对照 v0.1.2 scene.js，loadModelAsset 应如何使用 Prefab 子资源 UUID
@@ -142,7 +151,8 @@ imported: boolean; invalid: boolean;
 
 
 要点：每个 `subMetas` 子项自带 `importer` / `name` / `uuid` / `imported`
-字段——用户转述的五项事实与该结构逐项吻合；
+字段——`.meta` 确认事实与该结构逐项吻合
+（键与 id 均为裸 ID `f16a4`，已由完整原文核对）；
 “按 `importer === 'gltf-scene'` 识别 Prefab 子项”的规则有接口定义依据，
 不是猜测。来源标注：论坛帖引用的接口定义，非 3.8 手册原文；
 但与真实 `.meta` 字段逐项对得上，可信度高。
@@ -312,13 +322,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 + const sub = hits[0].entry;
 + if (sub.imported!== true) { return fail('imported 不是 true');}
 + if (typeof sub.id!== 'string' ||!sub.id) { return fail('id 不是有效字符串');}
-+ // 键与 id 的确切形式（带不带前导 @）未经真实 .meta 原文核对，
-+ // 比较前各剥一层前导 @ 做归一化（理由见草案说明）；
-+ // 身份锚点是 ⑤ 的严格等式，归一化不放宽它。
-+ const normKey = key.charAt(0) === '@' ? key.slice(1) : key;
-+ const normId = sub.id.charAt(0) === '@' ? sub.id.slice(1) : sub.id;
-+ if (!normId || normKey!== normId) { return fail('subMetas 键 ' + key + ' 与 id ' + sub.id + ' 不一致');}
-+ if (sub.uuid!== glbUuid + '@' + normId) { return fail('uuid 不是 ' + glbUuid + '@' + normId + '（实际 ' + sub.uuid + '）');}
++ // 键与 id 均为裸 ID（完整 .meta 原文已核对：键 'f16a4'、id 'f16a4'），
++ // 字面严格比较，不做任何归一化。
++ if (key!== sub.id) { return fail('subMetas 键 ' + key + ' 与 id ' + sub.id + ' 不一致');}
++ if (sub.uuid!== glbUuid + '@' + sub.id) { return fail('uuid 不是 ' + glbUuid + '@' + sub.id + '（实际 ' + sub.uuid + '）');}
 + if (sub.name!== name + '.prefab') { return fail('名称不是 ' + name + '.prefab（实际 ' + sub.name + '）');}
 + return { ok: true, prefabSubUuid: sub.uuid};
 +}
@@ -357,14 +364,11 @@ try {
 `id` 有效字符串、键与 `id` 一致、`uuid` 严格等式、名称等式。
 任一不满足（不存在、字段缺失、条件不符、歧义）即失败关闭，
 不得回退主 uuid。名称条件是辅助核对，不单独作为识别依据。
-- **键与 id 形式的未核实点（实施前须确认）**：`.meta` 完整原文未附，
-键与 `id` 的确切形式（`f16a4` 还是 `@f16a4`）未经核对。
-草案比较前对两者各剥一层前导 `@` 做归一化：若真实形式是
-键 `@f16a4` / id `f16a4`，字面等式会误杀健康资产；
-归一化后比较仍是跨字段一致性检查，且身份锚点是
-`uuid === glbUuid + '@' + 归一化 id` 的严格等式，不被放宽。
-实施前应以 `.meta` 原文确认确切形式；若确认为裸形式，
-可去掉归一化改字面等式。此点请 ChatGPT 裁决。
+- **键与 id 形式已核实为裸 ID**：完整 `.meta` 原文已由用户提供、
+ChatGPT 核对，`subMetas` 键为 `f16a4`、`sub.id` 为 `f16a4`，
+均不带前导 `@`，`sub.uuid` 为主 UUID + `@f16a4`。
+草案已删除归一化逻辑，直接以 `key === sub.id` 字面严格比较，
+`sub.uuid` 继续严格校验为 `glbUuid + '@' + sub.id`。
 - **`SUB_UUID_RE` 的用途与严格检查的关系**：
 `SUB_UUID_RE` 是 `readAndValidateGlbMeta` 里对**全部**子项的
 **格式门**——保证每个子 uuid 都是 `<uuid>@<子 id>` 形状，
@@ -384,13 +388,14 @@ try {
 
 ## §7 任务 6：三类事实区分
 
-### 7.1 已由.meta 证明的事实（用户转述，未亲核原文）
+### 7.1 已由.meta 证明的事实（完整原文已由用户提供、ChatGPT 核对）
 
 1. 主 GLB UUID 为 `e8630a52-fdd9-49e5-8a1a-e661776d4b9f`，
 与 asset-db 查询结果、报错 uuid 三者一致。
-2. 存在一个已导入的 gltf-scene Prefab 子资源（用户确认唯一）：
+2. 存在一个已导入的 gltf-scene Prefab 子资源（完整原文核对确认唯一）：
 uuid `e8630a52-…@f16a4`，importer `gltf-scene`，
-名称 `ground-v4.prefab`，imported `true`。
+名称 `ground-v4.prefab`，imported `true`；
+`subMetas` 键与 `sub.id` 均为裸 ID `f16a4`（不带前导 `@`）。
 3. 子 uuid 形式为 `<主 uuid>@<子 id>`（推翻扩展原先的裸 UUID 假设，
 见 §5.2）。
 4. （此前实测）library 中子导入文件存在、主导入文件缺失。
@@ -425,11 +430,9 @@ uuid `e8630a52-…@f16a4`，importer `gltf-scene`，
 现有证据明显偏向 H2（主资产为容器、场景是子资产），
 但未经重新导入对照测试，不写成定论；且修复方向在两种假设下
 一致（改走子资源），裁决不阻塞修复草案。
-5. `.meta` 的 `redirect` 字段是否存在、指向何处（原文未附）；
+5. `.meta` 的 `redirect` 字段是否存在、指向何处
+（未向本报告转述；完整原文已由 ChatGPT 持有）；
 识别规则不依赖它，故不阻塞草案。
-6. `subMetas` 键与 `sub.id` 的确切形式（带不带前导 `@`）：
-原文未附，草案以归一化比较处理（§6 草案说明），
-实施前须以原文确认，请 ChatGPT 裁决是否改字面等式。
 
 ## §8 边界
 
@@ -441,5 +444,5 @@ uuid `e8630a52-…@f16a4`，importer `gltf-scene`，
 - 证据来源：代码逐字引自试验包工作副本
 `hidden_files/level1-scene-landing-2026-12-11/line-b/trial/ylgj-scene-trial/`
 （`main.js` 1097 行、`scene.js` 261 行，与提交 `c63ddaa9` 审核值一致）；
-`.meta` 事实为用户转述（§1）；资料来源清单见 §3.4。
+`.meta` 事实以完整原文核对结果为准（§1）；资料来源清单见 §3.4。
 - 完成后停止，等待 ChatGPT 审核。
