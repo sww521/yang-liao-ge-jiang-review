@@ -1,0 +1,115 @@
+hidden_files/level1-scene-landing-2026-12-11/line-b/extension/ylgj-prefab-auto/layout.json 13971 sha256 55a75641cb6b9fbabcc5f0f465c7a77581d35fdac04785827bb5d8fe35c1d38d
+ top keys: ['meta', 'instances']
+ instances: 88
+ instance keys sample: ['asset', 'depth', 'id', 'layer', 'rotZ', 'scale', 'x', 'y']
+ meta: {'meta': {'source': 'level1-layout-v2-corrected.json (95 instances)', 'source_sha256': '31a543c9613f156152f4f3ed07c3e7591532faaaa7bf6a9fef8681ac22cedc65', 'generated': '2026-12-11', 'note': 'Only the 88 runtime instances. Excluded: floater-B greybox (asset null), sheep V2.1 visual stand-in, 3 FX preview GLBs. Positions are logic coords; prefab scale = 60.71 * layout scale; star position is its CENTER. Flag/mushroom refs synced to layout v2 (finish-flag-n3-v2, mushroom-v2). Spring visual_offset_logic_y and B/C material annotations are NOT carried here; applied by assembly implementation per line A diff report §8/§1 (pending).'}}
+hidden_files/level1-scene-landing-2026-12-11/line-a/scene/level1-layout-v2-corrected.json 81637 sha256 31a543c9613f156152f4f3ed07c3e7591532faaaa7bf6a9fef8681ac22cedc65
+ top keys: ['meta', 'level_tables', 'instances', 'visual_overrides']
+ instances: 95
+ instance keys sample: ['asset', 'blender', 'cocos', 'dc_estimate_materials', 'id', 'layer', 'logic', 'materials', 'meshes', 'module', 'name', 'note', 'rotation_z_deg', 'scale', 'source_glb', 'status', 'tris']
+ meta: {'meta': {'title': 'Level 1 full 3D scene — layout data, LINE A corrected v2 (visual-only)', 'date': '2026-12-11', 'level': 'FIRST_LEVEL_V2 《第一次犟起来》', 'level_size_logic': {'width': 3960, 'height': 640}, 'unit_scale': 60.71, 'mapping': 'Blender X = logic x / 60.71; Blender Z = logic y / 60.71 (up); Blender Y = -depth / 60.71 (gameplay plane 0; background positive Y, away from the game camera which sits at -Y — this keeps image-right = +X, same as Cocos)', 'sources': ['first-level.ts FIRST_LEVEL_V2 (read-only)', 'scene3d-layout.ts levelModelPlacements() (read-only)', 'level1-asset-inventory-2026-12-11.md App. A/B (measured)', 'assets-manifest.md §1 (measured)', 'level1-complete-3d-scene-plan-2026-12-10.md §4, App. A'], 'camera_game': {'y_logic': 560, 'z_logic': 560, 'pitch_deg': 42, 'fov_deg': 50, 'aspect': '1280x720'}, 'notes': ['Gaps [1980,2000], [2400,3120], [3520,3600] are by design (fall = respawn); the scene does NOT fill them.', 'Floater B is a greybox placeholder (scheme 4), not a model swap.', 'FX instances (blob-shadow / parabola / dust) are Blender preview stand-ins only.', 'Sheep V2.1 is a Blender visual stand-in only; the game still uses V2.0 and V2.1 is unapproved.'], 'derived_from': {'file': 'hidden_files/level1-scene-production-2026-12-11/scene/level1-layout.json', 'sha256': '903bfec7ed678fd0f4c4b693ddbba211b302513f99596d3d40ca635c05391581', 'instances': 95}, 'line_a': 'LINE A 2026-12-11: corrected layout. All 95 instances keep their v1 logic coordinates; level_tables copied verbatim. Only asset swaps (flag v2, mushroom v2), spring visual offsets and visual_only annotations change.', 'corrections': ['flag: finish-flag-n3 -> finish-flag-n3-v2 (pure-red TRIANGLE, confirmed shape; pole/ball/red/origin unchanged; logic 3760,240 unchanged; tris 400 -> 376). ASSET CHANGE, visual-only.', 'mushroom x4: mushroom -> mushroom-v2 (cap red 215,60,50 -> orange-brown 180,120,60; geometry/stem/dots unchanged; logic unchanged; tris 184 unchanged). ASSET CHANGE, visual-only.', 'spring x3: visual_offset_logic_y +20 (presentation only). logic.y stays 40; blender z 0.6589 -> 0.9883 so the base disc sits on the ground top (60). Trigger/collision data UNCHANGED.', 'floater B/C: visual_only material-override annotations only (B underside darker band, C top edge highlight). NO coordinate change. The 20-unit geometric overlap itself is NOT fixed by any visual-only means; logic fixes are proposals only, unapproved.', 'G1 seam / sky 3D-vs-2D / sheep readability / far-mountain crop / lower empty sky: NO layout change this round; see diff report for the per-item treatment and the pending-decision proposals.']}, 'level_tables': {'terrains': [{'id': 'G1', 'x0': 0, 'x1': 1600, 'top': 60}, {'id': 'G2', 'x0': 1600, 'x1': 1740, 'top': 100}, {'id': 'G3', 'x0': 1740, 'x1': 1980, 'top': 220, 'thin': True}, {'id': 'G4', 'x0': 1740, 'x1': 1980, 'top': 60}, {'id': 'G5', 'x0': 2000, 'x1': 2400, 'top': 60}, {'id': 'G6', 'x0': 3120, 'x1': 3520, 'top': 60}, {'id': 'G7', 'x0': 3600, 'x1': 3960, 'top': 240}], 'mechanisms': [{'kind': 'crate', 'x': 450, 'y': 60, 'hp': 1}, {'kind': 'stone', 'x': 620, 'y': 60}, {'kind': 'crate', 'x': 950, 'y': 60, 'hp': 1}, {'kind': 'spring', 'x': 1480, 'y': 40, 'angle': 80, 'power': 700}, {'kind': 'crate', 'x': 1930, 'y': 220, 'hp': 1}, {'kind': 'spring', 'x': 2370, 'y': 40, 'angle': 80, 'power': 700}, {'kind': 'crate', 'x': 3380, 'y': 60, 'hp': 1}, {'kind': 'spring', 'x': 3480, 'y': 40, 'angle': 75, 'power': 780}], 'checkpoints': [{'id': 'A', 'x': 1260, 'y': 60, 'groundId': 'ground-1'}, {'id': 'B', 'x': 2340, 'y': 60, 'groundId': 'ground-2-far'}, {'id': 'C', 'x': 3050, 'y': 160, 'groundId': 'floater-D'}], 'floaters': [{'id': 'A', 'x': 2540, 'y': 120, 'width': 160, 'amp': 0, 'period': 3}, {'id': 'B', 'x': 2840, 'y': 220, 'width': 160, 'amp': 80, 'period': 3}, {'id': 'C', 'x': 2840, 'y': 120, 'width': 160, 'amp': 0, 'period': 3}, {'id': 'D', 'x': 3050, 'y': 160, 'width': 140, 'amp': 0, 'period': 3}], 'star': {'x': 1670, 'y': 180, 'radius': 60}, 'flag': {'x': 3760, 'y': 240, 'radius': 55}, 'start': {'x': 120, 'y': 60}, 'gaps_by_design': [[1980, 2000], [2400, 3120], [3520, 3600]], 'zones': [{'id': 1, 'name': '起步草原', 'x0': 0, 'x1': 1600}, {'id': 2, 'name': '弹跳机关区', 'x0': 1600, 'x1': 2400}, {'id': 3, 'name': '浮岛跨越区', 'x0': 2400, 'x1': 3120}, {'id': 4, 'name': '终点挑战区', 'x0': 3120, 'x1': 3960}]}, 'visual_overrides': [{'id': 'vo-bc-layering', 'scope': ['floater-b-greybox', 'floater-c'], 'kind': 'visual-only (material override, Cocos-side)', 'instruction': 'B underside darker band (bottom 20 logic); C top edge lighter rim. No coordinate, scale or collision change.'}, {'id': 'vo-spring-base', 'scope': ['spring-1', 'spring-2', 'spring-3'], 'kind': 'visual-only (presentation offset, see visual_offset_logic_y)', 'instruction': 'Render the spring-n2 model 20 logic above its logic y (40) so the base disc sits on ground top (60). Logic y stays 40 everywhere (trigger, level_tables, first-level.ts).'}, {'id': 'vo-g1-seam-watch', 'scope': ['terrain-g1-0', 'terrain-g1-1', 'terrain-g1-2', 'terrain-g1-3'], 'kind': 'visual-only (watch item, NO change this round)', 'instruction': 'No layout change. Windows目视定接缝是否明显; if visible, proposal P-G1 (single 1600-wide ground block, new asset) needs approval — NOT built, NOT applied.'}, {'id': 'vo-sky-pending', 'scope': 'background L0/L1 (mountain-*/cloud-*)', 'kind': 'visual-only (decision pending, NO change this round)', 'instruction': '3D mountains+clouds stay as built (v1 layout unchanged). Unified-scheme recommendation (keep 3D, 2D as fallback) is in the diff report §5 and is UNDECIDED — pending ChatGPT裁决.'}, {'id': 'vo-sheep-readability-pending', 'scope': ['sheep-v21'], 'kind': 'visual-only (decision pending, NO change this round)', 'instruction': "No camera change, no sheep scale change. Three options (zoom in / accept 'recognisable' / HUD assist) are in the diff report §6, UNDECIDED."}, {'id': 'vo-mountain-crop-accept', 'scope': ['mountain-near-*', 'mountain-mid-*', 'mountain-far-*'], 'kind': 'visual-only (accept, NO change this round)', 'instruction': 'Frame-top cropping of distant peaks accepted for now (reads as a distant range); backup proposal (scale 0.4/0.45/0.5 -> 0.32/0.36/0.4) is UNAPPROVED, see diff report §6.'}, {'id': 'vo-lower-sky-accept', 'scope': 'camera framing', 'kind': 'visual-only (accept, NO change this round)', 'instruction': 'Lower ~45% empty sky accepted for now (real camera + 240-deep ground slab). Foreground-band proposal is UNAPPROVED, see diff report §6.'}]}
+
+== ext layout.json vs line-a v2 ==
+same instance count: False
+same id set: False dup ids ext: 0
+field diffs (same-id): 1500
+
+== per-asset instance counts (ext layout.json) ==
+batch0 ground-v4: 6
+-- batch0 assets=1 instances=6
+batch1 floater-a-v4: 2
+batch1 crate-v4: 4
+batch1 floater-140: 1
+batch1 ground-140: 1
+batch1 ground-240: 1
+batch1 ground-360: 1
+batch1 ground-thin-240: 1
+-- batch1 assets=7 instances=11
+batch2 stone-pillar-n1: 1
+batch2 spring-n2: 3
+batch2 finish-flag-n3-v2: 1
+batch2 star-n4: 1
+batch2 checkpoint-n5: 3
+-- batch2 assets=5 instances=9
+batch3 mountain-near: 4
+batch3 mountain-mid: 3
+batch3 mountain-far: 4
+batch3 cloud-small: 2
+batch3 cloud-medium: 2
+batch3 cloud-large: 2
+-- batch3 assets=6 instances=17
+batch4 grass-tuft-a: 6
+batch4 grass-tuft-b: 6
+batch4 flower-daisy: 5
+batch4 flower-yellow: 5
+batch4 clover: 6
+batch4 mushroom-v2: 4
+batch4 rock-a: 4
+batch4 rock-b: 4
+batch4 tree-round: 3
+batch4 tree-pine: 2
+-- batch4 assets=10 instances=45
+assets in layout: 29 assets in batches: 29
+layout assets not in batches: []
+batch assets not in layout: []
+batch instance total (incl trial batch0): 88 layout total: 88
+batches1-4 instances: 82
+
+== per-layer ==
+L0 13
+L1 9
+L2 10
+L3 3
+L4 13
+L6 40
+layer total: 88
+
+== batch x layer ==
+batch 0 {'L2': 6} sum 6
+batch 1 {'L2': 4, 'L3': 3, 'L4': 4} sum 11
+batch 2 {'L4': 9} sum 9
+batch 3 {'L0': 13, 'L1': 4} sum 17
+batch 4 {'L1': 5, 'L6': 40} sum 45
+
+== L6 decor detail ==
+clover 6 batch 4
+flower-daisy 5 batch 4
+flower-yellow 5 batch 4
+grass-tuft-a 6 batch 4
+grass-tuft-b 6 batch 4
+mushroom-v2 4 batch 4
+rock-a 4 batch 4
+rock-b 4 batch 4
+L6 total 40
+
+== batch4 detail by layer ==
+grass-tuft-a {'L6': 6} sum 6
+grass-tuft-b {'L6': 6} sum 6
+flower-daisy {'L6': 5} sum 5
+flower-yellow {'L6': 5} sum 5
+clover {'L6': 6} sum 6
+mushroom-v2 {'L6': 4} sum 4
+rock-a {'L6': 4} sum 4
+rock-b {'L6': 4} sum 4
+tree-round {'L1': 3} sum 3
+tree-pine {'L1': 2} sum 2
+
+== spring-n2 instances ==
+{'id': 'spring-1', 'asset': 'spring-n2', 'layer': 'L4', 'x': 1480, 'y': 40, 'depth': 0.0, 'rotZ': 0.0, 'scale': 1.0}
+{'id': 'spring-2', 'asset': 'spring-n2', 'layer': 'L4', 'x': 2370, 'y': 40, 'depth': 0.0, 'rotZ': 0.0, 'scale': 1.0}
+{'id': 'spring-3', 'asset': 'spring-n2', 'layer': 'L4', 'x': 3480, 'y': 40, 'depth': 0.0, 'rotZ': 0.0, 'scale': 1.0}
+
+== floater instances ==
+floater-a floater-a-v4 L3 2540 0 0.0 1.0
+floater-c floater-a-v4 L3 2840 0 0.0 1.0
+floater-d floater-140 L3 3050 40 0.0 1.0
+
+== v2(95) -> ext(88) excluded ==
+floater-b-greybox None L3
+sheep-spawn sheep-v21 L5
+fx-blob-shadow blob-shadow L7
+fx-parabola parabola L7
+fx-dust-1 dust-puff L7
+fx-dust-2 dust-puff L7
+fx-dust-3 dust-puff L7
+coord/asset/layer mismatches: 0
