@@ -1,0 +1,86 @@
+
+--- T2 withLock 异常捕获 ---
+PASS: T2-1 抛错后 withLock 的 Promise 正常落定（不向外抛）
+PASS: T2-2 Console 有 [PrefabAuto] 错误日志
+PASS: T2-3 日志含方法名 testMethod
+PASS: T2-4 日志含“未预期异常”和原始错误消息
+PASS: T2-5 抛错后运行锁已释放（isLocked=false）
+PASS: T2-6 锁释放后第二次调用能正常执行
+  T2 捕获到的日志：
+    [error] [PrefabAuto] [testMethod] 未预期异常：模拟未预期异常 XYZ（运行锁已释放；请把 Console 日志与 last-run.json 发回来排查，不要重复点击）。
+
+--- T3 cleanupSceneNode 返回结果 ---
+PASS: T3-删除成功 -> ok=true, removed=true
+PASS: T3-节点本来就不存在 -> ok=true, removed=false
+PASS: T3-删除失败 -> ok=false, removed=false
+PASS: T3-删除失败 失败时 reason 非空
+PASS: T3-场景脚本无响应（抛错） -> ok=false, removed=false
+PASS: T3-场景脚本无响应（抛错） 失败时 reason 非空
+PASS: T3-返回状态不明确（null） -> ok=false, removed=false
+PASS: T3-返回状态不明确（null） 失败时 reason 非空
+PASS: T3-nodeUuid 为空 -> ok=true（无需清理）
+
+--- T4 createOnePrefab 临时节点清理门 ---
+PASS: T4-1 删除成功时 ok=true
+PASS: T4-2 删除成功时 steps.cleanup.ok=true
+PASS: T4-3 删除失败时 ok=false（不得设置 ok=true）
+PASS: T4-4 删除失败时 error 含“清理未确认”
+PASS: T4-5 删除失败时 steps.cleanup.ok=false
+PASS: T4-6 删除失败时 nodeUuid 保留在 steps 里（未被清空）
+PASS: T4-7 删除失败时日志有 [PrefabAuto] 错误
+PASS: T4-8 场景脚本无响应时 ok=false
+
+--- T5 trialRunImpl 组装失败统一回退 ---
+PASS: T5a-1 组装抛错时调用了 removeAssembly（统一回退）
+PASS: T5a-2 组装抛错时未写 trial-pending.json
+PASS: T5a-3 组装抛错时未输出“试跑全流程通过”
+PASS: T5a-4 组装抛错时日志含“组装步骤异常”（场景桥的抛错被 assemblePreview 接住转为错误返回）
+PASS: T5a-5 代码存在“组装步骤抛错”分支且随后调用 rollbackAssembly（静态检查）
+PASS: T5b-1 实例数不符时调用了 removeAssembly
+PASS: T5b-2 实例数不符时未写 trial-pending.json
+PASS: T5b-3 实例数不符时日志含“实例数量不符”
+PASS: T5c-1 回退失败时日志含“可能残留”
+PASS: T5c-2 回退失败时未写 trial-pending.json
+PASS: T5c-3 回退失败时未输出“试跑全流程通过”
+PASS: T5d-1 全流程成功时写了 trial-pending.json
+PASS: T5d-2 全流程成功时输出“试跑全流程通过”
+PASS: T5d-3 全流程成功时 removeAssembly 恰好调用 1 次（回退演练）
+
+--- T6 runList last-run.json 写入失败关闭 ---
+PASS: T6-1 报告写入失败时 reportWritten=false
+PASS: T6-2 报告写入失败时日志明确指出“写运行报告失败”
+PASS: T6-3 报告写入失败时 trialRunImpl 不输出“==== 试跑全流程通过”成功行
+PASS: T6-4 报告写入失败时日志含“未成功写入”
+PASS: T6-5 报告写入失败时未写 trial-pending.json
+
+--- T7 scene.js removeNode 删除后复查 ---
+PASS: T7-1 正常删除 -> ok=true, removed=true
+PASS: T7-2 删除后节点确实不在树里
+PASS: T7-3 删除后复查仍在树里 -> ok=false
+PASS: T7-4 复查失败时 error 含“仍在场景树里”
+PASS: T7-5 节点本来就不存在 -> ok=true, removed=false
+
+--- T8 菜单②场景安全门 ---
+PASS: T8a-1 预览场景：允许调用 removeAssembly（恰好 1 次）
+PASS: T8a-2 预览场景：日志输出“预览组装已拆除”
+PASS: T8a-3 预览场景：日志不含“拆除已拒绝”
+PASS: T8b-1 游戏场景：removeAssembly 调用次数为 0
+PASS: T8b-2 游戏场景：日志含“拆除已拒绝”
+PASS: T8b-3 游戏场景：日志点名当前场景 level1-first-stubborn
+PASS: T8c-1 无场景：removeAssembly 调用次数为 0
+PASS: T8c-2 无场景：日志含“拆除已拒绝”
+PASS: T8d-1 ping 抛错：removeAssembly 调用次数为 0
+PASS: T8d-2 ping 抛错：日志含“拆除已拒绝”和“无响应”
+PASS: T8e-1 ping 不完整：removeAssembly 调用次数为 0
+PASS: T8e-2 ping 不完整：日志含“拆除已拒绝”和“不完整”
+PASS: T8e2-1 ping 空场景名：removeAssembly 调用次数为 0
+PASS: T8e2-2 ping 空场景名：日志含“拆除已拒绝”
+PASS: T8f-1 游戏场景直接调 removeAssembly -> ok=false
+PASS: T8f-2 游戏场景直接调 removeAssembly -> 组装根节点仍在场景里（未删除）
+PASS: T8f-3 游戏场景直接调 removeAssembly -> error 含“拒绝拆除”
+PASS: T8g-1 预览场景直接调 removeAssembly -> ok=true, removed=true
+PASS: T8g-2 预览场景直接调 removeAssembly -> 组装根节点已不在场景里
+PASS: T8h-1 游戏场景无组装根节点 -> 仍返回 ok=false（不因“无需拆除”而放行）
+
+===== 汇总 =====
+PASS: 67  FAIL: 0
