@@ -1,0 +1,893 @@
+{
+  "meta": {
+    "source": "level1-layout-v2-corrected.json (95 instances)",
+    "source_sha256": "31a543c9613f156152f4f3ed07c3e7591532faaaa7bf6a9fef8681ac22cedc65",
+    "generated": "2026-12-11",
+    "note": "Only the 88 runtime instances. Excluded: floater-B greybox (asset null), sheep V2.1 visual stand-in, 3 FX preview GLBs. Positions are logic coords; prefab scale = 60.71 * layout scale; star position is its CENTER. Flag/mushroom refs synced to layout v2 (finish-flag-n3-v2, mushroom-v2). Spring visual_offset_logic_y and B/C material annotations are NOT carried here; applied by assembly implementation per line A diff report §8/§1 (pending)."
+  },
+  "instances": [
+    {
+      "id": "terrain-g1-0",
+      "asset": "ground-v4",
+      "layer": "L2",
+      "x": 200,
+      "y": -60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g1-1",
+      "asset": "ground-v4",
+      "layer": "L2",
+      "x": 600,
+      "y": -60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g1-2",
+      "asset": "ground-v4",
+      "layer": "L2",
+      "x": 1000,
+      "y": -60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g1-3",
+      "asset": "ground-v4",
+      "layer": "L2",
+      "x": 1400,
+      "y": -60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g2-0",
+      "asset": "ground-140",
+      "layer": "L2",
+      "x": 1670,
+      "y": -20,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g3-0",
+      "asset": "ground-thin-240",
+      "layer": "L2",
+      "x": 1860,
+      "y": 180,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g4-0",
+      "asset": "ground-240",
+      "layer": "L2",
+      "x": 1860,
+      "y": -60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g5-0",
+      "asset": "ground-v4",
+      "layer": "L2",
+      "x": 2200,
+      "y": -60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g6-0",
+      "asset": "ground-v4",
+      "layer": "L2",
+      "x": 3320,
+      "y": -60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "terrain-g7-0",
+      "asset": "ground-360",
+      "layer": "L2",
+      "x": 3780,
+      "y": 120,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "floater-a",
+      "asset": "floater-a-v4",
+      "layer": "L3",
+      "x": 2540,
+      "y": 0,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "floater-c",
+      "asset": "floater-a-v4",
+      "layer": "L3",
+      "x": 2840,
+      "y": 0,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "floater-d",
+      "asset": "floater-140",
+      "layer": "L3",
+      "x": 3050,
+      "y": 40,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "crate-1",
+      "asset": "crate-v4",
+      "layer": "L4",
+      "x": 450,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "crate-2",
+      "asset": "crate-v4",
+      "layer": "L4",
+      "x": 950,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "crate-3",
+      "asset": "crate-v4",
+      "layer": "L4",
+      "x": 1930,
+      "y": 220,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "crate-4",
+      "asset": "crate-v4",
+      "layer": "L4",
+      "x": 3380,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "stone-pillar",
+      "asset": "stone-pillar-n1",
+      "layer": "L4",
+      "x": 620,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "spring-1",
+      "asset": "spring-n2",
+      "layer": "L4",
+      "x": 1480,
+      "y": 40,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0,
+      "visualOffsetY": 20
+    },
+    {
+      "id": "spring-2",
+      "asset": "spring-n2",
+      "layer": "L4",
+      "x": 2370,
+      "y": 40,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0,
+      "visualOffsetY": 20
+    },
+    {
+      "id": "spring-3",
+      "asset": "spring-n2",
+      "layer": "L4",
+      "x": 3480,
+      "y": 40,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0,
+      "visualOffsetY": 20
+    },
+    {
+      "id": "finish-flag",
+      "asset": "finish-flag-n3-v2",
+      "layer": "L4",
+      "x": 3760,
+      "y": 240,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "star",
+      "asset": "star-n4",
+      "layer": "L4",
+      "x": 1670,
+      "y": 180,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "checkpoint-A",
+      "asset": "checkpoint-n5",
+      "layer": "L4",
+      "x": 1260,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "checkpoint-B",
+      "asset": "checkpoint-n5",
+      "layer": "L4",
+      "x": 2340,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "checkpoint-C",
+      "asset": "checkpoint-n5",
+      "layer": "L4",
+      "x": 3050,
+      "y": 160,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "mountain-far-1",
+      "asset": "mountain-far",
+      "layer": "L0",
+      "x": 300,
+      "y": 0,
+      "depth": -1500,
+      "rotZ": 0.0,
+      "scale": 0.5
+    },
+    {
+      "id": "mountain-far-2",
+      "asset": "mountain-far",
+      "layer": "L0",
+      "x": 1400,
+      "y": 0,
+      "depth": -1500,
+      "rotZ": 0.0,
+      "scale": 0.5
+    },
+    {
+      "id": "mountain-far-3",
+      "asset": "mountain-far",
+      "layer": "L0",
+      "x": 2500,
+      "y": 0,
+      "depth": -1500,
+      "rotZ": 0.0,
+      "scale": 0.5
+    },
+    {
+      "id": "mountain-far-4",
+      "asset": "mountain-far",
+      "layer": "L0",
+      "x": 3600,
+      "y": 0,
+      "depth": -1500,
+      "rotZ": 0.0,
+      "scale": 0.5
+    },
+    {
+      "id": "mountain-mid-1",
+      "asset": "mountain-mid",
+      "layer": "L0",
+      "x": 800,
+      "y": 0,
+      "depth": -1100,
+      "rotZ": 0.0,
+      "scale": 0.45
+    },
+    {
+      "id": "mountain-mid-2",
+      "asset": "mountain-mid",
+      "layer": "L0",
+      "x": 2000,
+      "y": 0,
+      "depth": -1100,
+      "rotZ": 0.0,
+      "scale": 0.45
+    },
+    {
+      "id": "mountain-mid-3",
+      "asset": "mountain-mid",
+      "layer": "L0",
+      "x": 3200,
+      "y": 0,
+      "depth": -1100,
+      "rotZ": 0.0,
+      "scale": 0.45
+    },
+    {
+      "id": "mountain-near-1",
+      "asset": "mountain-near",
+      "layer": "L1",
+      "x": 500,
+      "y": 0,
+      "depth": -730,
+      "rotZ": 0.0,
+      "scale": 0.4
+    },
+    {
+      "id": "mountain-near-2",
+      "asset": "mountain-near",
+      "layer": "L1",
+      "x": 1600,
+      "y": 0,
+      "depth": -730,
+      "rotZ": 0.0,
+      "scale": 0.4
+    },
+    {
+      "id": "mountain-near-3",
+      "asset": "mountain-near",
+      "layer": "L1",
+      "x": 2800,
+      "y": 0,
+      "depth": -730,
+      "rotZ": 0.0,
+      "scale": 0.4
+    },
+    {
+      "id": "mountain-near-4",
+      "asset": "mountain-near",
+      "layer": "L1",
+      "x": 3700,
+      "y": 0,
+      "depth": -730,
+      "rotZ": 0.0,
+      "scale": 0.4
+    },
+    {
+      "id": "cloud-1",
+      "asset": "cloud-small",
+      "layer": "L0",
+      "x": 500,
+      "y": 420,
+      "depth": -800,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "cloud-2",
+      "asset": "cloud-medium",
+      "layer": "L0",
+      "x": 1200,
+      "y": 380,
+      "depth": -900,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "cloud-3",
+      "asset": "cloud-large",
+      "layer": "L0",
+      "x": 1900,
+      "y": 520,
+      "depth": -1000,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "cloud-4",
+      "asset": "cloud-small",
+      "layer": "L0",
+      "x": 2600,
+      "y": 480,
+      "depth": -800,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "cloud-5",
+      "asset": "cloud-medium",
+      "layer": "L0",
+      "x": 3300,
+      "y": 450,
+      "depth": -900,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "cloud-6",
+      "asset": "cloud-large",
+      "layer": "L0",
+      "x": 3800,
+      "y": 400,
+      "depth": -1000,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "fartree-1",
+      "asset": "tree-round",
+      "layer": "L1",
+      "x": 400,
+      "y": 60,
+      "depth": -300,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "fartree-2",
+      "asset": "tree-pine",
+      "layer": "L1",
+      "x": 1200,
+      "y": 60,
+      "depth": -300,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "fartree-3",
+      "asset": "tree-round",
+      "layer": "L1",
+      "x": 1800,
+      "y": 60,
+      "depth": -300,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "fartree-4",
+      "asset": "tree-pine",
+      "layer": "L1",
+      "x": 2600,
+      "y": 0,
+      "depth": -300,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "fartree-5",
+      "asset": "tree-round",
+      "layer": "L1",
+      "x": 3000,
+      "y": 0,
+      "depth": -300,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-01",
+      "asset": "grass-tuft-a",
+      "layer": "L6",
+      "x": 250,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-02",
+      "asset": "grass-tuft-b",
+      "layer": "L6",
+      "x": 800,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-03",
+      "asset": "grass-tuft-a",
+      "layer": "L6",
+      "x": 1100,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-04",
+      "asset": "grass-tuft-b",
+      "layer": "L6",
+      "x": 1350,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-05",
+      "asset": "grass-tuft-a",
+      "layer": "L6",
+      "x": 1700,
+      "y": 100,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-06",
+      "asset": "grass-tuft-b",
+      "layer": "L6",
+      "x": 1800,
+      "y": 220,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-07",
+      "asset": "grass-tuft-a",
+      "layer": "L6",
+      "x": 2100,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-08",
+      "asset": "grass-tuft-b",
+      "layer": "L6",
+      "x": 2300,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-09",
+      "asset": "grass-tuft-a",
+      "layer": "L6",
+      "x": 3200,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-10",
+      "asset": "grass-tuft-b",
+      "layer": "L6",
+      "x": 3450,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-11",
+      "asset": "grass-tuft-a",
+      "layer": "L6",
+      "x": 3650,
+      "y": 240,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-12",
+      "asset": "grass-tuft-b",
+      "layer": "L6",
+      "x": 3850,
+      "y": 240,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-13",
+      "asset": "flower-daisy",
+      "layer": "L6",
+      "x": 300,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-14",
+      "asset": "flower-yellow",
+      "layer": "L6",
+      "x": 700,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-15",
+      "asset": "flower-daisy",
+      "layer": "L6",
+      "x": 1000,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-16",
+      "asset": "flower-yellow",
+      "layer": "L6",
+      "x": 1250,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-17",
+      "asset": "flower-daisy",
+      "layer": "L6",
+      "x": 1650,
+      "y": 100,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-18",
+      "asset": "flower-yellow",
+      "layer": "L6",
+      "x": 2050,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-19",
+      "asset": "flower-daisy",
+      "layer": "L6",
+      "x": 2250,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-20",
+      "asset": "flower-yellow",
+      "layer": "L6",
+      "x": 3150,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-21",
+      "asset": "flower-daisy",
+      "layer": "L6",
+      "x": 3300,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-22",
+      "asset": "flower-yellow",
+      "layer": "L6",
+      "x": 3700,
+      "y": 240,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-23",
+      "asset": "clover",
+      "layer": "L6",
+      "x": 200,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-24",
+      "asset": "clover",
+      "layer": "L6",
+      "x": 600,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-25",
+      "asset": "clover",
+      "layer": "L6",
+      "x": 900,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-26",
+      "asset": "clover",
+      "layer": "L6",
+      "x": 1500,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-27",
+      "asset": "clover",
+      "layer": "L6",
+      "x": 2200,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-28",
+      "asset": "clover",
+      "layer": "L6",
+      "x": 3400,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-29",
+      "asset": "mushroom-v2",
+      "layer": "L6",
+      "x": 550,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-30",
+      "asset": "mushroom-v2",
+      "layer": "L6",
+      "x": 1150,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-31",
+      "asset": "mushroom-v2",
+      "layer": "L6",
+      "x": 2150,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-32",
+      "asset": "mushroom-v2",
+      "layer": "L6",
+      "x": 3250,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-33",
+      "asset": "rock-a",
+      "layer": "L6",
+      "x": 350,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-34",
+      "asset": "rock-a",
+      "layer": "L6",
+      "x": 850,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-35",
+      "asset": "rock-a",
+      "layer": "L6",
+      "x": 1300,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-36",
+      "asset": "rock-a",
+      "layer": "L6",
+      "x": 3150,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-37",
+      "asset": "rock-b",
+      "layer": "L6",
+      "x": 1780,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-38",
+      "asset": "rock-b",
+      "layer": "L6",
+      "x": 2050,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-39",
+      "asset": "rock-b",
+      "layer": "L6",
+      "x": 3350,
+      "y": 60,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    },
+    {
+      "id": "decor-40",
+      "asset": "rock-b",
+      "layer": "L6",
+      "x": 3900,
+      "y": 240,
+      "depth": 0.0,
+      "rotZ": 0.0,
+      "scale": 1.0
+    }
+  ]
+}

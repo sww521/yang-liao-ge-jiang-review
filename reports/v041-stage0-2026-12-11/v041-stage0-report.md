@@ -1,0 +1,89 @@
+# v0.4.1 阶段 0 隔离实施报告（2026-12-11）
+
+- 授权：ChatGPT 已明确授权阶段 0，用户 2026-12-11 18:06 转达。
+- 范围：独立隔离目录复制 v0.4.0 扩展实施 8 项必修 + Mock + ZIP。
+  未改 v0.4.0 原件（SHA 前后一致，见 §4），未碰 Windows/正式工程，
+  未安装、未跑 Creator、未发 Release。**Mock 与静态检查不等于
+  Creator 实机验证。**
+
+## 1. 8 项修复逐项说明
+
+1. **子 UUID 回灌**：main.js L576 新增 `SUB_UUID_RE`；L660
+   `resolvePrefabSubUuid` 六项识别（唯一 gltf-scene、imported===true、
+   id 有效字符串、key===sub.id、sub.uuid===glbUuid+'@'+sub.id、
+   name===目标名+'.prefab'），失败关闭不回退主 UUID；
+   createOnePrefabInner 步骤 2.5（L994 起）识别后 L1015
+   createModelNode 改传子 UUID（原 v0.4.0 传主 UUID 的唯一调用点已改）。
+2. **格式门**：readAndValidateGlbMeta 子 UUID 校验改用 SUB_UUID_RE，
+   接受 `@<子id>` 后缀。
+3. **安全回灌**：scene.js L27 PREVIEW_SCENE_NAME、removeAssembly
+   独立场景名检查（L229 起）、removeNode 删除后复查（L145 起）；
+   main.js disassembleRun 先 ping 校验场景名（L1368 拒绝日志），
+   游戏场景拒绝且不调用 removeAssembly。
+4. **菜单⑨整改**：resetScope（L1483 起）进 withLock + projectGuard；
+   两段式确认（状态仅内存：范围+时间戳+清单快照；60 秒惰性失效
+   无定时器，第二次点击比时间戳；等待期不持锁；范围不一致不构成
+   确认；清单与快照不一致放弃删除）；逐批清除菜单 ⑩–⑭
+   （试跑/第 1–4 批，清上游连带下游标记一并失效删除并逐个 log）；
+   删除清单逐个 log，不含 last-run.json 与既有
+   assemble-last-run.json；误导注释已修正（锁注释与菜单注释）。
+   package.json 菜单扩为 14 项、版本 0.4.1。
+5. **B3**：recheckBatchPrefabs 增加上一批 Prefab 文件六项复核
+   （L436 拒绝日志），损坏拒绝下一批。
+6. **B6/E21**：consistencyGate（L713 起）三处状态对照判定 +
+   E21 契约格式日志 + 七组合处理建议；组合 4 刷新后仍查不到
+   fail-closed 停下保留文件禁止重建；组合 6 刷新前后记录三处
+   状态、仍不一致停下保留、恢复一致重跑六项校验核对标记、
+   禁止自动删除覆盖；组合 2 在创建流程同步记 E21；F1
+   .meta 结构不符只记 E6 无法判定、不记 E21。
+7. **B5**：组装结果写 last-run.json（tag=assemble，L1327），
+   整文件覆盖为最近一次操作记录，字段结构与 runList 一致
+   （tag/startedAt/finishedAt/results，失败带 error）；
+   不再写入 assemble-last-run.json。
+8. **layout**：三弹簧实例加 visualOffsetY=20（映射自布局 v2
+   visual_offset_logic_y）；assemblePreview 呈现 y=逻辑 y+偏移
+   （L498，呈现 60、逻辑 40 不动）；validateLayout 自检
+   （L305 起：88 实例/29 资产/六层/id 不重复，失败即停）。
+
+## 2. 测试统计（全部 Mock/静态，非 Creator 实机）
+
+| 套件 | 通过 | 失败 | 说明 |
+|---|---|---|---|
+| test-v041-mock.js（真实加载扩展副本+假 Editor/假工程） | 30 | 0 | 加载14方法、菜单⑨全套（单击不删/双击删下游/上游保留/两报告保留/逐个log/范围不一致/60秒惰性失效/安全门/运行锁）、子UUID传参、识别失败关闭、F1、组合4/2/6 fail-closed 不误删不覆盖、B3、B5、弹簧偏移、88摆放、布局自检、游戏场景拆除拒绝 |
+| test-b6-combos.js（提取判定函数直测） | 7 | 0 | 七组合逐项 |
+| test-resolve-v041.js（旧识别用例对 v0.4.1） | 43 | 0 | A1–A17 |
+| test-format-gate-v041.js（旧格式门对 v0.4.1） | 13 | 0 | B1–B8 |
+| 旧回归 run-regression-candidate.js（v0.1.3 基线） | 67 | 0 | 试验包菜单结构与正式扩展不同，原样对 v0.1.3 跑作基线 |
+| 旧加载 test-load-check.js（v0.1.3） | 4 | 0 | v0.4.1 加载由 test-v041-mock L1 覆盖（14 方法） |
+| node --check main.js/scene.js | 通过 | — | 语法检查 |
+
+原始输出在 tests/raw-*.txt。
+
+## 3. 构建与安全检查
+
+- ZIP：`ylgj-prefab-auto-v041-2026-12-11.zip`，30,728 B，
+  SHA-256 `e4e9feaba67ca90a188dbaa51cd7b1b602cb9cb63d0eb4b0de7818675f24c567`。
+  顶层 `ylgj-prefab-auto/` 恰好 4 文件（main.js 75,302 B/1567 行
+  SHA `c37e7548…`；scene.js 11,759 B/267 行 SHA `c1851b2c…`；
+  layout.json 16,528 B SHA `b624ad16…`；package.json 4,236 B
+  SHA `2bc950d4…`，版本 0.4.1）。解压回验 4 文件逐字一致；
+  不含 tests/夹具。
+- 静态检查：createModelNode 唯一调用点传子 UUID，无主 UUID 回退
+  路径；unlinkSync 仅 3 处（待确认记录 2 处 + resetScope 清单
+  1 处），删除清单不含两报告文件；交付物无完整 UUID、无个人
+  邮箱、无测试夹具。
+
+## 4. 原件未变核对
+
+v0.4.0 原件 SHA 前后一致：main.js `b440e32f…`、scene.js
+`921839f9…`、layout.json `55a75641…`、package.json `93a04e47…`。
+
+## 5. 未解决问题与未验证事项
+
+- 未在 Windows Creator 3.8.6 实机验证：扩展加载、14 菜单显示、
+  批量/组装/拆除/清除的编辑器真实行为、create-prefab 批量
+  生效性、88 实例组装、FPS/内存/包体/Draw Call 全部待实机。
+- 组合 4「关闭重开工程后再查」为人工步骤，扩展只能刷新+停下
+  提示，无法代操作重开工程。
+- 磁盘 Prefab uuid 取自 `.prefab.meta`，该结构假设待实机核对。
+- 阶段 0 完成不代表获准安装或进入阶段 1；等 ChatGPT 审核。

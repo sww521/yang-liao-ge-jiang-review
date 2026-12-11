@@ -1,0 +1,158 @@
+{
+  "author": "Muse",
+  "contributions": {
+    "menu": [
+      {
+        "label": "① 试跑全流程（ground-v4：Prefab＋摆 6 实例＋回退演练）",
+        "message": "trial-run",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "② 批量 Prefab 第 1 批（已有其余 7 个）",
+        "message": "batch-1-run",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "③ 批量 Prefab 第 2 批（机关道具 5 个）",
+        "message": "batch-2-run",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "④ 批量 Prefab 第 3 批（天空 6 个）",
+        "message": "batch-3-run",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑤ 批量 Prefab 第 4 批（装饰 10 个）",
+        "message": "batch-4-run",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑥ 组装预览场景（按 layout 摆全部已建 Prefab 实例）",
+        "message": "assemble-run",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑦ 拆除预览组装（回退）",
+        "message": "disassemble-run",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑧ 人工确认当前待确认批次",
+        "message": "confirm-batch",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑨ 清除全部试跑／批次标记（两段式确认）",
+        "message": "reset-all",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑩ 清除试跑标记（连带全部批次，两段式确认）",
+        "message": "reset-trial",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑪ 清除第 1 批标记（连带下游，两段式确认）",
+        "message": "reset-batch-1",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑫ 清除第 2 批标记（连带下游，两段式确认）",
+        "message": "reset-batch-2",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑬ 清除第 3 批标记（连带下游，两段式确认）",
+        "message": "reset-batch-3",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      },
+      {
+        "label": "⑭ 清除第 4 批标记（两段式确认）",
+        "message": "reset-batch-4",
+        "path": "i18n:menu.extension/YLGJ Prefab Auto"
+      }
+    ],
+    "messages": {
+      "assemble-run": {
+        "methods": [
+          "assembleRun"
+        ]
+      },
+      "batch-1-run": {
+        "methods": [
+          "batch1Run"
+        ]
+      },
+      "batch-2-run": {
+        "methods": [
+          "batch2Run"
+        ]
+      },
+      "batch-3-run": {
+        "methods": [
+          "batch3Run"
+        ]
+      },
+      "batch-4-run": {
+        "methods": [
+          "batch4Run"
+        ]
+      },
+      "confirm-batch": {
+        "methods": [
+          "confirmBatch"
+        ]
+      },
+      "disassemble-run": {
+        "methods": [
+          "disassembleRun"
+        ]
+      },
+      "reset-all": {
+        "methods": [
+          "resetAll"
+        ]
+      },
+      "trial-run": {
+        "methods": [
+          "trialRun"
+        ]
+      },
+      "reset-trial": {
+        "methods": [
+          "resetTrial"
+        ]
+      },
+      "reset-batch-1": {
+        "methods": [
+          "resetBatch1"
+        ]
+      },
+      "reset-batch-2": {
+        "methods": [
+          "resetBatch2"
+        ]
+      },
+      "reset-batch-3": {
+        "methods": [
+          "resetBatch3"
+        ]
+      },
+      "reset-batch-4": {
+        "methods": [
+          "resetBatch4"
+        ]
+      }
+    },
+    "scene": {
+      "script": "./scene.js"
+    }
+  },
+  "description": "《羊了个犟》第一关完整 3D 场景自动组装：29 个 GLB 转同名 Prefab，按 layout 数据在预览场景自动摆放 88 个实例（Creator 3.8.6，未在 Windows 实测）",
+  "editor": ">=3.8.0",
+  "main": "./main.js",
+  "name": "ylgj-prefab-auto",
+  "package_version": 2,
+  "version": "0.4.1"
+}
