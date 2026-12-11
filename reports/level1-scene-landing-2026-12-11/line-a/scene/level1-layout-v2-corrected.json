@@ -1,0 +1,2893 @@
+{
+ "meta": {
+  "title": "Level 1 full 3D scene — layout data, LINE A corrected v2 (visual-only)",
+  "date": "2026-12-11",
+  "level": "FIRST_LEVEL_V2 《第一次犟起来》",
+  "level_size_logic": {
+   "width": 3960,
+   "height": 640
+  },
+  "unit_scale": 60.71,
+  "mapping": "Blender X = logic x / 60.71; Blender Z = logic y / 60.71 (up); Blender Y = -depth / 60.71 (gameplay plane 0; background positive Y, away from the game camera which sits at -Y — this keeps image-right = +X, same as Cocos)",
+  "sources": [
+   "first-level.ts FIRST_LEVEL_V2 (read-only)",
+   "scene3d-layout.ts levelModelPlacements() (read-only)",
+   "level1-asset-inventory-2026-12-11.md App. A/B (measured)",
+   "assets-manifest.md §1 (measured)",
+   "level1-complete-3d-scene-plan-2026-12-10.md §4, App. A"
+  ],
+  "camera_game": {
+   "y_logic": 560,
+   "z_logic": 560,
+   "pitch_deg": 42,
+   "fov_deg": 50,
+   "aspect": "1280x720"
+  },
+  "notes": [
+   "Gaps [1980,2000], [2400,3120], [3520,3600] are by design (fall = respawn); the scene does NOT fill them.",
+   "Floater B is a greybox placeholder (scheme 4), not a model swap.",
+   "FX instances (blob-shadow / parabola / dust) are Blender preview stand-ins only.",
+   "Sheep V2.1 is a Blender visual stand-in only; the game still uses V2.0 and V2.1 is unapproved."
+  ],
+  "derived_from": {
+   "file": "hidden_files/level1-scene-production-2026-12-11/scene/level1-layout.json",
+   "sha256": "903bfec7ed678fd0f4c4b693ddbba211b302513f99596d3d40ca635c05391581",
+   "instances": 95
+  },
+  "line_a": "LINE A 2026-12-11: corrected layout. All 95 instances keep their v1 logic coordinates; level_tables copied verbatim. Only asset swaps (flag v2, mushroom v2), spring visual offsets and visual_only annotations change.",
+  "corrections": [
+   "flag: finish-flag-n3 -> finish-flag-n3-v2 (pure-red TRIANGLE, confirmed shape; pole/ball/red/origin unchanged; logic 3760,240 unchanged; tris 400 -> 376). ASSET CHANGE, visual-only.",
+   "mushroom x4: mushroom -> mushroom-v2 (cap red 215,60,50 -> orange-brown 180,120,60; geometry/stem/dots unchanged; logic unchanged; tris 184 unchanged). ASSET CHANGE, visual-only.",
+   "spring x3: visual_offset_logic_y +20 (presentation only). logic.y stays 40; blender z 0.6589 -> 0.9883 so the base disc sits on the ground top (60). Trigger/collision data UNCHANGED.",
+   "floater B/C: visual_only material-override annotations only (B underside darker band, C top edge highlight). NO coordinate change. The 20-unit geometric overlap itself is NOT fixed by any visual-only means; logic fixes are proposals only, unapproved.",
+   "G1 seam / sky 3D-vs-2D / sheep readability / far-mountain crop / lower empty sky: NO layout change this round; see diff report for the per-item treatment and the pending-decision proposals."
+  ]
+ },
+ "level_tables": {
+  "terrains": [
+   {
+    "id": "G1",
+    "x0": 0,
+    "x1": 1600,
+    "top": 60
+   },
+   {
+    "id": "G2",
+    "x0": 1600,
+    "x1": 1740,
+    "top": 100
+   },
+   {
+    "id": "G3",
+    "x0": 1740,
+    "x1": 1980,
+    "top": 220,
+    "thin": true
+   },
+   {
+    "id": "G4",
+    "x0": 1740,
+    "x1": 1980,
+    "top": 60
+   },
+   {
+    "id": "G5",
+    "x0": 2000,
+    "x1": 2400,
+    "top": 60
+   },
+   {
+    "id": "G6",
+    "x0": 3120,
+    "x1": 3520,
+    "top": 60
+   },
+   {
+    "id": "G7",
+    "x0": 3600,
+    "x1": 3960,
+    "top": 240
+   }
+  ],
+  "mechanisms": [
+   {
+    "kind": "crate",
+    "x": 450,
+    "y": 60,
+    "hp": 1
+   },
+   {
+    "kind": "stone",
+    "x": 620,
+    "y": 60
+   },
+   {
+    "kind": "crate",
+    "x": 950,
+    "y": 60,
+    "hp": 1
+   },
+   {
+    "kind": "spring",
+    "x": 1480,
+    "y": 40,
+    "angle": 80,
+    "power": 700
+   },
+   {
+    "kind": "crate",
+    "x": 1930,
+    "y": 220,
+    "hp": 1
+   },
+   {
+    "kind": "spring",
+    "x": 2370,
+    "y": 40,
+    "angle": 80,
+    "power": 700
+   },
+   {
+    "kind": "crate",
+    "x": 3380,
+    "y": 60,
+    "hp": 1
+   },
+   {
+    "kind": "spring",
+    "x": 3480,
+    "y": 40,
+    "angle": 75,
+    "power": 780
+   }
+  ],
+  "checkpoints": [
+   {
+    "id": "A",
+    "x": 1260,
+    "y": 60,
+    "groundId": "ground-1"
+   },
+   {
+    "id": "B",
+    "x": 2340,
+    "y": 60,
+    "groundId": "ground-2-far"
+   },
+   {
+    "id": "C",
+    "x": 3050,
+    "y": 160,
+    "groundId": "floater-D"
+   }
+  ],
+  "floaters": [
+   {
+    "id": "A",
+    "x": 2540,
+    "y": 120,
+    "width": 160,
+    "amp": 0,
+    "period": 3
+   },
+   {
+    "id": "B",
+    "x": 2840,
+    "y": 220,
+    "width": 160,
+    "amp": 80,
+    "period": 3
+   },
+   {
+    "id": "C",
+    "x": 2840,
+    "y": 120,
+    "width": 160,
+    "amp": 0,
+    "period": 3
+   },
+   {
+    "id": "D",
+    "x": 3050,
+    "y": 160,
+    "width": 140,
+    "amp": 0,
+    "period": 3
+   }
+  ],
+  "star": {
+   "x": 1670,
+   "y": 180,
+   "radius": 60
+  },
+  "flag": {
+   "x": 3760,
+   "y": 240,
+   "radius": 55
+  },
+  "start": {
+   "x": 120,
+   "y": 60
+  },
+  "gaps_by_design": [
+   [
+    1980,
+    2000
+   ],
+   [
+    2400,
+    3120
+   ],
+   [
+    3520,
+    3600
+   ]
+  ],
+  "zones": [
+   {
+    "id": 1,
+    "name": "起步草原",
+    "x0": 0,
+    "x1": 1600
+   },
+   {
+    "id": 2,
+    "name": "弹跳机关区",
+    "x0": 1600,
+    "x1": 2400
+   },
+   {
+    "id": 3,
+    "name": "浮岛跨越区",
+    "x0": 2400,
+    "x1": 3120
+   },
+   {
+    "id": 4,
+    "name": "终点挑战区",
+    "x0": 3120,
+    "x1": 3960
+   }
+  ]
+ },
+ "instances": [
+  {
+   "id": "terrain-g1-0",
+   "name": "G1_Terrain_0",
+   "asset": "ground-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-v4.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 200,
+    "y": -60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 3.2944,
+    "y": -0.0,
+    "z": -0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1980,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-v4 Prefab (to be created in Creator); terrain[0] part 0",
+   "note": ""
+  },
+  {
+   "id": "terrain-g1-1",
+   "name": "G1_Terrain_1",
+   "asset": "ground-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-v4.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 600,
+    "y": -60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 9.8831,
+    "y": -0.0,
+    "z": -0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1980,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-v4 Prefab (to be created in Creator); terrain[0] part 1",
+   "note": ""
+  },
+  {
+   "id": "terrain-g1-2",
+   "name": "G1_Terrain_2",
+   "asset": "ground-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-v4.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 1000,
+    "y": -60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 16.4718,
+    "y": -0.0,
+    "z": -0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1980,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-v4 Prefab (to be created in Creator); terrain[0] part 2",
+   "note": ""
+  },
+  {
+   "id": "terrain-g1-3",
+   "name": "G1_Terrain_3",
+   "asset": "ground-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-v4.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 1400,
+    "y": -60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 23.0605,
+    "y": -0.0,
+    "z": -0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1980,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-v4 Prefab (to be created in Creator); terrain[0] part 3",
+   "note": ""
+  },
+  {
+   "id": "terrain-g2-0",
+   "name": "G2_Terrain",
+   "asset": "ground-140",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-140.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 1670,
+    "y": -20,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 27.5078,
+    "y": -0.0,
+    "z": -0.3294
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 792,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-140 Prefab (to be created); terrain[1]",
+   "note": ""
+  },
+  {
+   "id": "terrain-g3-0",
+   "name": "G3_Terrain_Thin",
+   "asset": "ground-thin-240",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-thin-240.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 1860,
+    "y": 180,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 30.6375,
+    "y": -0.0,
+    "z": 2.9649
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1176,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-thin-240 Prefab (to be created); terrain[2] thin",
+   "note": ""
+  },
+  {
+   "id": "terrain-g4-0",
+   "name": "G4_Terrain",
+   "asset": "ground-240",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-240.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 1860,
+    "y": -60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 30.6375,
+    "y": -0.0,
+    "z": -0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1280,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-240 Prefab (to be created); terrain[3]",
+   "note": ""
+  },
+  {
+   "id": "terrain-g5-0",
+   "name": "G5_Terrain",
+   "asset": "ground-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-v4.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 2200,
+    "y": -60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 36.2379,
+    "y": -0.0,
+    "z": -0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1980,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-v4 Prefab (to be created); terrain[4]",
+   "note": ""
+  },
+  {
+   "id": "terrain-g6-0",
+   "name": "G6_Terrain",
+   "asset": "ground-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-v4.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 3320,
+    "y": -60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 54.6862,
+    "y": -0.0,
+    "z": -0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1980,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-v4 Prefab (to be created); terrain[5]",
+   "note": ""
+  },
+  {
+   "id": "terrain-g7-0",
+   "name": "G7_Terrain_FlagHill",
+   "asset": "ground-360",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/ground-360.glb",
+   "module": "1-terrain",
+   "layer": "L2",
+   "logic": {
+    "x": 3780,
+    "y": 120,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 62.2632,
+    "y": -0.0,
+    "z": 1.9766
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1784,
+   "meshes": 6,
+   "materials": 11,
+   "dc_estimate_materials": 11,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/ground-360 Prefab (to be created); terrain[6]",
+   "note": ""
+  },
+  {
+   "id": "floater-a",
+   "name": "Floater_A",
+   "asset": "floater-a-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/floater-a-v4.glb",
+   "module": "1-terrain",
+   "layer": "L3",
+   "logic": {
+    "x": 2540,
+    "y": 0,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 41.8382,
+    "y": -0.0,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1688,
+   "meshes": 7,
+   "materials": 10,
+   "dc_estimate_materials": 10,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/floater-a-v4 Prefab (to be created); floaters[0]",
+   "note": ""
+  },
+  {
+   "id": "floater-c",
+   "name": "Floater_C",
+   "asset": "floater-a-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/floater-a-v4.glb",
+   "module": "1-terrain",
+   "layer": "L3",
+   "logic": {
+    "x": 2840,
+    "y": 0,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 46.7798,
+    "y": -0.0,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1688,
+   "meshes": 7,
+   "materials": 10,
+   "dc_estimate_materials": 10,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/floater-a-v4 Prefab (to be created); floaters[2]",
+   "note": "LINE A v2 visual-only: top-edge highlight (material override, no coordinate change). C top 120 / B bottom 100 overlap UNCHANGED.",
+   "visual_only": {
+    "treatment": "C top edge: lighter rim highlight on the top grass edge (material override on floater-a-v4's grass material for this instance only, Cocos-side), so C's top reads as a landing surface under B.",
+    "limitation": "Highlight only; does not change C's collision top (120) or B's position."
+   }
+  },
+  {
+   "id": "floater-d",
+   "name": "Floater_D",
+   "asset": "floater-140",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/floater-140.glb",
+   "module": "1-terrain",
+   "layer": "L3",
+   "logic": {
+    "x": 3050,
+    "y": 40,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 50.2388,
+    "y": -0.0,
+    "z": 0.6589
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1570,
+   "meshes": 7,
+   "materials": 10,
+   "dc_estimate_materials": 10,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/floater-140 Prefab (to be created); floaters[3]",
+   "note": ""
+  },
+  {
+   "id": "floater-b-greybox",
+   "name": "Floater_B_Greybox",
+   "asset": null,
+   "source_glb": null,
+   "module": "1-terrain",
+   "layer": "L3",
+   "logic": {
+    "x": 2840,
+    "y": 100,
+    "depth": 0
+   },
+   "blender": {
+    "x": 46.7798,
+    "y": 0.0,
+    "z": 2.6355
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 12,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "greybox-placeholder: floater B stays greybox per plan §1.3 / scheme 4 (Bug1 undecided); procedural box 160x120x240 logic, centre y=160",
+   "cocos": "no Prefab; syncFloaters greybox node as today",
+   "note": "B sits directly above C (same x, 100 logic higher); LINE A v2 visual-only: darker underside band (material override, no coordinate change). 20-unit overlap UNCHANGED.",
+   "visual_only": {
+    "treatment": "B underside: darker material band on the bottom 20 logic (material override on the greybox / future B model, Cocos-side). Makes the B slab read as a separate slab sitting above C instead of a white box on C's top.",
+    "limitation": "Does NOT fix the occlusion: a sheep standing on C top (120..194) is still inside B's volume (100..220) while x overlaps. Only a logic change can fix that; all logic proposals are UNAPPROVED, see diff report §1."
+   }
+  },
+  {
+   "id": "crate-1",
+   "name": "Crate_1",
+   "asset": "crate-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/crate-v4.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 450,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 7.4123,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 632,
+   "meshes": 1,
+   "materials": 5,
+   "dc_estimate_materials": 5,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/crate-v4 Prefab (to be created); mechanisms crate #0",
+   "note": ""
+  },
+  {
+   "id": "crate-2",
+   "name": "Crate_2",
+   "asset": "crate-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/crate-v4.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 950,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 15.6482,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 632,
+   "meshes": 1,
+   "materials": 5,
+   "dc_estimate_materials": 5,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/crate-v4 Prefab (to be created); mechanisms crate #1",
+   "note": ""
+  },
+  {
+   "id": "crate-3",
+   "name": "Crate_3",
+   "asset": "crate-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/crate-v4.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 1930,
+    "y": 220,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 31.7905,
+    "y": -0.0,
+    "z": 3.6238
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 632,
+   "meshes": 1,
+   "materials": 5,
+   "dc_estimate_materials": 5,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/crate-v4 Prefab (to be created); mechanisms crate #2",
+   "note": ""
+  },
+  {
+   "id": "crate-4",
+   "name": "Crate_4",
+   "asset": "crate-v4",
+   "source_glb": "/home/hatch/workspace/cocos/yang-liao-ge-jiang-v2-sheep-test/assets/resources/level1/crate-v4.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 3380,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 55.6745,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 632,
+   "meshes": 1,
+   "materials": 5,
+   "dc_estimate_materials": 5,
+   "status": "existing: scene3d-layout.ts levelModelPlacements()",
+   "cocos": "level1/crate-v4 Prefab (to be created); mechanisms crate #3",
+   "note": ""
+  },
+  {
+   "id": "stone-pillar",
+   "name": "StonePillar_N1",
+   "asset": "stone-pillar-n1",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/01-pillar/stone-pillar-n1.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 620,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 10.2125,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 744,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/stone-pillar-n1 Prefab; mechanisms stone (620,60)",
+   "note": "GLB height 124.86 logic (measured) vs spec 120 — 4.86 over, chamfer"
+  },
+  {
+   "id": "spring-1",
+   "name": "Spring_S1",
+   "asset": "spring-n2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/03-spring/spring-n2.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 1480,
+    "y": 40,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 24.3782,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1316,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/spring-n2 Prefab, instanced x3; mechanisms spring #0",
+   "note": "LINE A v2 VISUAL-ONLY: model presentation raised 20 logic so the metal base disc sits on the ground top (60) instead of being buried 40..60; coil shows 80..116 (was 60..96). logic.y stays 40 — trigger / collision data UNCHANGED (see diff report §2).",
+   "visual_offset_logic_y": 20
+  },
+  {
+   "id": "spring-2",
+   "name": "Spring_S2",
+   "asset": "spring-n2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/03-spring/spring-n2.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 2370,
+    "y": 40,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 39.038,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1316,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/spring-n2 Prefab, instanced x3; mechanisms spring #1",
+   "note": "LINE A v2 VISUAL-ONLY: model presentation raised 20 logic so the metal base disc sits on the ground top (60) instead of being buried 40..60; coil shows 80..116 (was 60..96). logic.y stays 40 — trigger / collision data UNCHANGED (see diff report §2).",
+   "visual_offset_logic_y": 20
+  },
+  {
+   "id": "spring-3",
+   "name": "Spring_S3",
+   "asset": "spring-n2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/03-spring/spring-n2.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 3480,
+    "y": 40,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 57.3217,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 1316,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/spring-n2 Prefab, instanced x3; mechanisms spring #2",
+   "note": "LINE A v2 VISUAL-ONLY: model presentation raised 20 logic so the metal base disc sits on the ground top (60) instead of being buried 40..60; coil shows 80..116 (was 60..96). logic.y stays 40 — trigger / collision data UNCHANGED (see diff report §2).",
+   "visual_offset_logic_y": 20
+  },
+  {
+   "id": "finish-flag",
+   "name": "FinishFlag_N3",
+   "asset": "finish-flag-n3-v2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-landing-2026-12-11/line-a/assets/03-flag/finish-flag-n3-v2.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 3760,
+    "y": 240,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 61.9338,
+    "y": -0.0,
+    "z": 3.9532
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 376,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/finish-flag-n3-v2 Prefab; flag (3760,240)",
+   "note": "LINE A v2: pure-red TRIANGULAR pennant (hoist 40, fly 60, apex mid-height); pole 120 / ball / red 228,30,30 / origin unchanged from v1 rectangle. Visual-only asset change; logic 3760,240 unchanged."
+  },
+  {
+   "id": "star",
+   "name": "Star_N4",
+   "asset": "star-n4",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/01-star/star-n4.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 1670,
+    "y": 180,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 27.5078,
+    "y": -0.0,
+    "z": 2.9649
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 100,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/star-n4 Prefab; star (1670,180) centre-origin",
+   "note": "no rotation: the star's front face points to Blender -Y, which is the game-camera side"
+  },
+  {
+   "id": "checkpoint-A",
+   "name": "Checkpoint_A",
+   "asset": "checkpoint-n5",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/03-checkpoint/checkpoint-n5.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 1260,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 20.7544,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 73,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/checkpoint-n5 Prefab, instanced x3; checkpoints A",
+   "note": "NEW DESIGN (mint ground ring + small flag): no checkpoint shape exists in the 7 sample images — [design pending user/ChatGPT confirmation]"
+  },
+  {
+   "id": "checkpoint-B",
+   "name": "Checkpoint_B",
+   "asset": "checkpoint-n5",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/03-checkpoint/checkpoint-n5.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 2340,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 38.5439,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 73,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/checkpoint-n5 Prefab, instanced x3; checkpoints B",
+   "note": "NEW DESIGN (mint ground ring + small flag): no checkpoint shape exists in the 7 sample images — [design pending user/ChatGPT confirmation]"
+  },
+  {
+   "id": "checkpoint-C",
+   "name": "Checkpoint_C",
+   "asset": "checkpoint-n5",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/03-checkpoint/checkpoint-n5.glb",
+   "module": "3-props",
+   "layer": "L4",
+   "logic": {
+    "x": 3050,
+    "y": 160,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 50.2388,
+    "y": -0.0,
+    "z": 2.6355
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 73,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/checkpoint-n5 Prefab, instanced x3; checkpoints C",
+   "note": "NEW DESIGN (mint ground ring + small flag): no checkpoint shape exists in the 7 sample images — [design pending user/ChatGPT confirmation]"
+  },
+  {
+   "id": "sheep-spawn",
+   "name": "Sheep_Spawn_V21",
+   "asset": "sheep-v21",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/v21-prototype-2026-12-11/sheep-v21/fluffy-sheep-v2.1.glb",
+   "module": "5-sheep",
+   "layer": "L5",
+   "logic": {
+    "x": 120,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 1.9766,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 5932,
+   "meshes": 29,
+   "materials": 5,
+   "dc_estimate_materials": 5,
+   "status": "visual-stand-in only: fluffy-sheep V2.1 GLB placed at spawn (120,60) at true scale; V2.1 is NOT approved for the game and is NOT wired into any project here",
+   "cocos": "none: game still runs V2.0; V2.1 route A/B unapproved",
+   "note": "sheep faces +X (travel direction), as in-game; sample images show it 3/4 facing camera — artistic licence in samples, not copied"
+  },
+  {
+   "id": "mountain-far-1",
+   "name": "Mountain_Far_1",
+   "asset": "mountain-far",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-far.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 300,
+    "y": 0,
+    "depth": -1500
+   },
+   "blender": {
+    "x": 4.9415,
+    "y": 24.7076,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.5,
+   "tris": 36,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-far Prefab (3D background; see unresolved-3: plan §6.3 says 2D parallax, this build uses 3D per task brief)",
+   "note": ""
+  },
+  {
+   "id": "mountain-far-2",
+   "name": "Mountain_Far_2",
+   "asset": "mountain-far",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-far.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 1400,
+    "y": 0,
+    "depth": -1500
+   },
+   "blender": {
+    "x": 23.0605,
+    "y": 24.7076,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.5,
+   "tris": 36,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-far Prefab (3D background; see unresolved-3: plan §6.3 says 2D parallax, this build uses 3D per task brief)",
+   "note": ""
+  },
+  {
+   "id": "mountain-far-3",
+   "name": "Mountain_Far_3",
+   "asset": "mountain-far",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-far.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 2500,
+    "y": 0,
+    "depth": -1500
+   },
+   "blender": {
+    "x": 41.1794,
+    "y": 24.7076,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.5,
+   "tris": 36,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-far Prefab (3D background; see unresolved-3: plan §6.3 says 2D parallax, this build uses 3D per task brief)",
+   "note": ""
+  },
+  {
+   "id": "mountain-far-4",
+   "name": "Mountain_Far_4",
+   "asset": "mountain-far",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-far.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 3600,
+    "y": 0,
+    "depth": -1500
+   },
+   "blender": {
+    "x": 59.2983,
+    "y": 24.7076,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.5,
+   "tris": 36,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-far Prefab (3D background; see unresolved-3: plan §6.3 says 2D parallax, this build uses 3D per task brief)",
+   "note": ""
+  },
+  {
+   "id": "mountain-mid-1",
+   "name": "Mountain_Mid_1",
+   "asset": "mountain-mid",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-mid.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 800,
+    "y": 0,
+    "depth": -1100
+   },
+   "blender": {
+    "x": 13.1774,
+    "y": 18.1189,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.45,
+   "tris": 40,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-mid Prefab (3D background; see unresolved-3)",
+   "note": ""
+  },
+  {
+   "id": "mountain-mid-2",
+   "name": "Mountain_Mid_2",
+   "asset": "mountain-mid",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-mid.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 2000,
+    "y": 0,
+    "depth": -1100
+   },
+   "blender": {
+    "x": 32.9435,
+    "y": 18.1189,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.45,
+   "tris": 40,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-mid Prefab (3D background; see unresolved-3)",
+   "note": ""
+  },
+  {
+   "id": "mountain-mid-3",
+   "name": "Mountain_Mid_3",
+   "asset": "mountain-mid",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-mid.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 3200,
+    "y": 0,
+    "depth": -1100
+   },
+   "blender": {
+    "x": 52.7096,
+    "y": 18.1189,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.45,
+   "tris": 40,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-mid Prefab (3D background; see unresolved-3)",
+   "note": ""
+  },
+  {
+   "id": "mountain-near-1",
+   "name": "Mountain_Near_1",
+   "asset": "mountain-near",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-near.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 500,
+    "y": 0,
+    "depth": -730
+   },
+   "blender": {
+    "x": 8.2359,
+    "y": 12.0244,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.4,
+   "tris": 35,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-near Prefab (3D background; see unresolved-3)",
+   "note": ""
+  },
+  {
+   "id": "mountain-near-2",
+   "name": "Mountain_Near_2",
+   "asset": "mountain-near",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-near.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 1600,
+    "y": 0,
+    "depth": -730
+   },
+   "blender": {
+    "x": 26.3548,
+    "y": 12.0244,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.4,
+   "tris": 35,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-near Prefab (3D background; see unresolved-3)",
+   "note": ""
+  },
+  {
+   "id": "mountain-near-3",
+   "name": "Mountain_Near_3",
+   "asset": "mountain-near",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-near.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 2800,
+    "y": 0,
+    "depth": -730
+   },
+   "blender": {
+    "x": 46.1209,
+    "y": 12.0244,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.4,
+   "tris": 35,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-near Prefab (3D background; see unresolved-3)",
+   "note": ""
+  },
+  {
+   "id": "mountain-near-4",
+   "name": "Mountain_Near_4",
+   "asset": "mountain-near",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-near.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 3700,
+    "y": 0,
+    "depth": -730
+   },
+   "blender": {
+    "x": 60.9455,
+    "y": 12.0244,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 0.4,
+   "tris": 35,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mountain-near Prefab (3D background; see unresolved-3)",
+   "note": ""
+  },
+  {
+   "id": "cloud-1",
+   "name": "Cloud_1",
+   "asset": "cloud-small",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-small.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 500,
+    "y": 420,
+    "depth": -800
+   },
+   "blender": {
+    "x": 8.2359,
+    "y": 13.1774,
+    "z": 6.9181
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 400,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/cloud-small Prefab; drift is program behaviour, not in scene",
+   "note": ""
+  },
+  {
+   "id": "cloud-2",
+   "name": "Cloud_2",
+   "asset": "cloud-medium",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-medium.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 1200,
+    "y": 380,
+    "depth": -900
+   },
+   "blender": {
+    "x": 19.7661,
+    "y": 14.8246,
+    "z": 6.2593
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 560,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/cloud-medium Prefab; drift is program behaviour, not in scene",
+   "note": ""
+  },
+  {
+   "id": "cloud-3",
+   "name": "Cloud_3",
+   "asset": "cloud-large",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-large.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 1900,
+    "y": 520,
+    "depth": -1000
+   },
+   "blender": {
+    "x": 31.2963,
+    "y": 16.4718,
+    "z": 8.5653
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 720,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/cloud-large Prefab; drift is program behaviour, not in scene",
+   "note": ""
+  },
+  {
+   "id": "cloud-4",
+   "name": "Cloud_4",
+   "asset": "cloud-small",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-small.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 2600,
+    "y": 480,
+    "depth": -800
+   },
+   "blender": {
+    "x": 42.8266,
+    "y": 13.1774,
+    "z": 7.9064
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 400,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/cloud-small Prefab; drift is program behaviour, not in scene",
+   "note": ""
+  },
+  {
+   "id": "cloud-5",
+   "name": "Cloud_5",
+   "asset": "cloud-medium",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-medium.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 3300,
+    "y": 450,
+    "depth": -900
+   },
+   "blender": {
+    "x": 54.3568,
+    "y": 14.8246,
+    "z": 7.4123
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 560,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/cloud-medium Prefab; drift is program behaviour, not in scene",
+   "note": ""
+  },
+  {
+   "id": "cloud-6",
+   "name": "Cloud_6",
+   "asset": "cloud-large",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-large.glb",
+   "module": "2-sky",
+   "layer": "L0",
+   "logic": {
+    "x": 3800,
+    "y": 400,
+    "depth": -1000
+   },
+   "blender": {
+    "x": 62.5927,
+    "y": 16.4718,
+    "z": 6.5887
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 720,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/cloud-large Prefab; drift is program behaviour, not in scene",
+   "note": ""
+  },
+  {
+   "id": "fartree-1",
+   "name": "FarTree_1",
+   "asset": "tree-round",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/tree-round.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 400,
+    "y": 60,
+    "depth": -300
+   },
+   "blender": {
+    "x": 6.5887,
+    "y": 4.9415,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 84,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/tree-round Prefab; background layer, no collision",
+   "note": ""
+  },
+  {
+   "id": "fartree-2",
+   "name": "FarTree_2",
+   "asset": "tree-pine",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/tree-pine.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 1200,
+    "y": 60,
+    "depth": -300
+   },
+   "blender": {
+    "x": 19.7661,
+    "y": 4.9415,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 66,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/tree-pine Prefab; background layer, no collision",
+   "note": ""
+  },
+  {
+   "id": "fartree-3",
+   "name": "FarTree_3",
+   "asset": "tree-round",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/tree-round.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 1800,
+    "y": 60,
+    "depth": -300
+   },
+   "blender": {
+    "x": 29.6492,
+    "y": 4.9415,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 84,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/tree-round Prefab; background layer, no collision",
+   "note": ""
+  },
+  {
+   "id": "fartree-4",
+   "name": "FarTree_4",
+   "asset": "tree-pine",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/tree-pine.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 2600,
+    "y": 0,
+    "depth": -300
+   },
+   "blender": {
+    "x": 42.8266,
+    "y": 4.9415,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 66,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/tree-pine Prefab; background layer, no collision",
+   "note": ""
+  },
+  {
+   "id": "fartree-5",
+   "name": "FarTree_5",
+   "asset": "tree-round",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/tree-round.glb",
+   "module": "2-sky",
+   "layer": "L1",
+   "logic": {
+    "x": 3000,
+    "y": 0,
+    "depth": -300
+   },
+   "blender": {
+    "x": 49.4153,
+    "y": 4.9415,
+    "z": 0.0
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 84,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/tree-round Prefab; background layer, no collision",
+   "note": ""
+  },
+  {
+   "id": "decor-01",
+   "name": "Decor_01_grass-tuft-a",
+   "asset": "grass-tuft-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 250,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 4.1179,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-02",
+   "name": "Decor_02_grass-tuft-b",
+   "asset": "grass-tuft-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 800,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 13.1774,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 48,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-03",
+   "name": "Decor_03_grass-tuft-a",
+   "asset": "grass-tuft-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1100,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 18.1189,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-04",
+   "name": "Decor_04_grass-tuft-b",
+   "asset": "grass-tuft-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1350,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 22.2369,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 48,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-05",
+   "name": "Decor_05_grass-tuft-a",
+   "asset": "grass-tuft-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1700,
+    "y": 100,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 28.002,
+    "y": -0.0,
+    "z": 1.6472
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-06",
+   "name": "Decor_06_grass-tuft-b",
+   "asset": "grass-tuft-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1800,
+    "y": 220,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 29.6492,
+    "y": -0.0,
+    "z": 3.6238
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 48,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-07",
+   "name": "Decor_07_grass-tuft-a",
+   "asset": "grass-tuft-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 2100,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 34.5907,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-08",
+   "name": "Decor_08_grass-tuft-b",
+   "asset": "grass-tuft-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 2300,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 37.885,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 48,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-09",
+   "name": "Decor_09_grass-tuft-a",
+   "asset": "grass-tuft-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3200,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 52.7096,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-10",
+   "name": "Decor_10_grass-tuft-b",
+   "asset": "grass-tuft-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3450,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 56.8275,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 48,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-11",
+   "name": "Decor_11_grass-tuft-a",
+   "asset": "grass-tuft-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3650,
+    "y": 240,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 60.1219,
+    "y": -0.0,
+    "z": 3.9532
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-12",
+   "name": "Decor_12_grass-tuft-b",
+   "asset": "grass-tuft-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3850,
+    "y": 240,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 63.4162,
+    "y": -0.0,
+    "z": 3.9532
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 48,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/grass-tuft-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-13",
+   "name": "Decor_13_flower-daisy",
+   "asset": "flower-daisy",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-daisy.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 300,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 4.9415,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-daisy Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-14",
+   "name": "Decor_14_flower-yellow",
+   "asset": "flower-yellow",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-yellow.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 700,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 11.5302,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-yellow Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-15",
+   "name": "Decor_15_flower-daisy",
+   "asset": "flower-daisy",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-daisy.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1000,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 16.4718,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-daisy Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-16",
+   "name": "Decor_16_flower-yellow",
+   "asset": "flower-yellow",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-yellow.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1250,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 20.5897,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-yellow Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-17",
+   "name": "Decor_17_flower-daisy",
+   "asset": "flower-daisy",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-daisy.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1650,
+    "y": 100,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 27.1784,
+    "y": -0.0,
+    "z": 1.6472
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-daisy Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-18",
+   "name": "Decor_18_flower-yellow",
+   "asset": "flower-yellow",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-yellow.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 2050,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 33.7671,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-yellow Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-19",
+   "name": "Decor_19_flower-daisy",
+   "asset": "flower-daisy",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-daisy.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 2250,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 37.0614,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-daisy Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-20",
+   "name": "Decor_20_flower-yellow",
+   "asset": "flower-yellow",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-yellow.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3150,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 51.886,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-yellow Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-21",
+   "name": "Decor_21_flower-daisy",
+   "asset": "flower-daisy",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-daisy.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3300,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 54.3568,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-daisy Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-22",
+   "name": "Decor_22_flower-yellow",
+   "asset": "flower-yellow",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-yellow.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3700,
+    "y": 240,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 60.9455,
+    "y": -0.0,
+    "z": 3.9532
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 140,
+   "meshes": 1,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/flower-yellow Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-23",
+   "name": "Decor_23_clover",
+   "asset": "clover",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/clover.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 200,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 3.2944,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/clover Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-24",
+   "name": "Decor_24_clover",
+   "asset": "clover",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/clover.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 600,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 9.8831,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/clover Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-25",
+   "name": "Decor_25_clover",
+   "asset": "clover",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/clover.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 900,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 14.8246,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/clover Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-26",
+   "name": "Decor_26_clover",
+   "asset": "clover",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/clover.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1500,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 24.7076,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/clover Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-27",
+   "name": "Decor_27_clover",
+   "asset": "clover",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/clover.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 2200,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 36.2379,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/clover Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-28",
+   "name": "Decor_28_clover",
+   "asset": "clover",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/clover.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3400,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 56.004,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 80,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/clover Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-29",
+   "name": "Decor_29_mushroom",
+   "asset": "mushroom-v2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-landing-2026-12-11/line-a/assets/04-decor/mushroom-v2.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 550,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 9.0595,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 184,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mushroom-v2 Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": "LINE A v2: cap recoloured orange-brown 180,120,60 (was red 215,60,50) per user rule 'red only for springs and the finish flag'; geometry, cream stem and white dots unchanged. Visual-only asset change; logic unchanged."
+  },
+  {
+   "id": "decor-30",
+   "name": "Decor_30_mushroom",
+   "asset": "mushroom-v2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-landing-2026-12-11/line-a/assets/04-decor/mushroom-v2.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1150,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 18.9425,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 184,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mushroom-v2 Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": "LINE A v2: cap recoloured orange-brown 180,120,60 (was red 215,60,50) per user rule 'red only for springs and the finish flag'; geometry, cream stem and white dots unchanged. Visual-only asset change; logic unchanged."
+  },
+  {
+   "id": "decor-31",
+   "name": "Decor_31_mushroom",
+   "asset": "mushroom-v2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-landing-2026-12-11/line-a/assets/04-decor/mushroom-v2.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 2150,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 35.4143,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 184,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mushroom-v2 Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": "LINE A v2: cap recoloured orange-brown 180,120,60 (was red 215,60,50) per user rule 'red only for springs and the finish flag'; geometry, cream stem and white dots unchanged. Visual-only asset change; logic unchanged."
+  },
+  {
+   "id": "decor-32",
+   "name": "Decor_32_mushroom",
+   "asset": "mushroom-v2",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-landing-2026-12-11/line-a/assets/04-decor/mushroom-v2.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3250,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 53.5332,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 184,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/mushroom-v2 Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": "LINE A v2: cap recoloured orange-brown 180,120,60 (was red 215,60,50) per user rule 'red only for springs and the finish flag'; geometry, cream stem and white dots unchanged. Visual-only asset change; logic unchanged."
+  },
+  {
+   "id": "decor-33",
+   "name": "Decor_33_rock-a",
+   "asset": "rock-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 350,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 5.7651,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 20,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-34",
+   "name": "Decor_34_rock-a",
+   "asset": "rock-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 850,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 14.001,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 20,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-35",
+   "name": "Decor_35_rock-a",
+   "asset": "rock-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1300,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 21.4133,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 20,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-36",
+   "name": "Decor_36_rock-a",
+   "asset": "rock-a",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-a.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3150,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 51.886,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 20,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-a Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-37",
+   "name": "Decor_37_rock-b",
+   "asset": "rock-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 1780,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 29.3197,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 40,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-38",
+   "name": "Decor_38_rock-b",
+   "asset": "rock-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 2050,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 33.7671,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 40,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-39",
+   "name": "Decor_39_rock-b",
+   "asset": "rock-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3350,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 55.1804,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 40,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "decor-40",
+   "name": "Decor_40_rock-b",
+   "asset": "rock-b",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-b.glb",
+   "module": "4-decor",
+   "layer": "L6",
+   "logic": {
+    "x": 3900,
+    "y": 240,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 64.2398,
+    "y": -0.0,
+    "z": 3.9532
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 40,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "new: not in test project; data + steps only, no code written",
+   "cocos": "proposed level1/rock-b Prefab, instanced; no collision, must not block sheep/crate/floater/parabola",
+   "note": ""
+  },
+  {
+   "id": "fx-blob-shadow",
+   "name": "FX_BlobShadow_Sheep",
+   "asset": "blob-shadow",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/06-fx/blob-shadow-preview.glb",
+   "module": "6-fx",
+   "layer": "L7",
+   "logic": {
+    "x": 120,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 1.9766,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 32,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "preview-only: static GLB stand-in for the N7 runtime blob shadow; DO NOT import to Cocos",
+   "cocos": "none: N7 is a 256x256 radial-gradient PNG + program scaling (see assets/06-fx/README-cocos-integration.md)",
+   "note": "placed 0.02 u above ground top so it does not z-fight"
+  },
+  {
+   "id": "fx-parabola",
+   "name": "FX_Parabola_Sheep",
+   "asset": "parabola",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/06-fx/parabola-preview.glb",
+   "module": "6-fx",
+   "layer": "L7",
+   "logic": {
+    "x": 120,
+    "y": 60,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 1.9766,
+    "y": -0.0,
+    "z": 0.9883
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 368,
+   "meshes": 2,
+   "materials": 2,
+   "dc_estimate_materials": 2,
+   "status": "preview-only: static GLB stand-in for the N8 drag-time parabola; DO NOT import to Cocos",
+   "cocos": "none: N8 is program-drawn dotted arc + landing ring, shown only while dragging",
+   "note": "arc spans +318 logic x / +155 logic y from the sheep; static pose only, runtime behaviour unverified"
+  },
+  {
+   "id": "fx-dust-1",
+   "name": "FX_DustPuff_1",
+   "asset": "dust-puff",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/06-fx/dust-puff-preview.glb",
+   "module": "6-fx",
+   "layer": "L7",
+   "logic": {
+    "x": 40,
+    "y": 62,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 0.6589,
+    "y": -0.0,
+    "z": 1.0212
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 480,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "preview-only: static GLB stand-in for formal dust particles; DO NOT import to Cocos",
+   "cocos": "none: formal dust is a particle prefab (D-line life-feel sample is separate work, not this line)",
+   "note": "trailing puffs behind the sheep at spawn; static low-poly puffs only — the fading trail is particle behaviour and is NOT proven by a still image"
+  },
+  {
+   "id": "fx-dust-2",
+   "name": "FX_DustPuff_2",
+   "asset": "dust-puff",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/06-fx/dust-puff-preview.glb",
+   "module": "6-fx",
+   "layer": "L7",
+   "logic": {
+    "x": 70,
+    "y": 62,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 1.153,
+    "y": -0.0,
+    "z": 1.0212
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 480,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "preview-only: static GLB stand-in for formal dust particles; DO NOT import to Cocos",
+   "cocos": "none: formal dust is a particle prefab (D-line life-feel sample is separate work, not this line)",
+   "note": "trailing puffs behind the sheep at spawn; static low-poly puffs only — the fading trail is particle behaviour and is NOT proven by a still image"
+  },
+  {
+   "id": "fx-dust-3",
+   "name": "FX_DustPuff_3",
+   "asset": "dust-puff",
+   "source_glb": "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/level1-scene-production-2026-12-11/assets/06-fx/dust-puff-preview.glb",
+   "module": "6-fx",
+   "layer": "L7",
+   "logic": {
+    "x": 95,
+    "y": 62,
+    "depth": 0.0
+   },
+   "blender": {
+    "x": 1.5648,
+    "y": -0.0,
+    "z": 1.0212
+   },
+   "rotation_z_deg": 0.0,
+   "scale": 1.0,
+   "tris": 480,
+   "meshes": 1,
+   "materials": 1,
+   "dc_estimate_materials": 1,
+   "status": "preview-only: static GLB stand-in for formal dust particles; DO NOT import to Cocos",
+   "cocos": "none: formal dust is a particle prefab (D-line life-feel sample is separate work, not this line)",
+   "note": "trailing puffs behind the sheep at spawn; static low-poly puffs only — the fading trail is particle behaviour and is NOT proven by a still image"
+  }
+ ],
+ "visual_overrides": [
+  {
+   "id": "vo-bc-layering",
+   "scope": [
+    "floater-b-greybox",
+    "floater-c"
+   ],
+   "kind": "visual-only (material override, Cocos-side)",
+   "instruction": "B underside darker band (bottom 20 logic); C top edge lighter rim. No coordinate, scale or collision change."
+  },
+  {
+   "id": "vo-spring-base",
+   "scope": [
+    "spring-1",
+    "spring-2",
+    "spring-3"
+   ],
+   "kind": "visual-only (presentation offset, see visual_offset_logic_y)",
+   "instruction": "Render the spring-n2 model 20 logic above its logic y (40) so the base disc sits on ground top (60). Logic y stays 40 everywhere (trigger, level_tables, first-level.ts)."
+  },
+  {
+   "id": "vo-g1-seam-watch",
+   "scope": [
+    "terrain-g1-0",
+    "terrain-g1-1",
+    "terrain-g1-2",
+    "terrain-g1-3"
+   ],
+   "kind": "visual-only (watch item, NO change this round)",
+   "instruction": "No layout change. Windows目视定接缝是否明显; if visible, proposal P-G1 (single 1600-wide ground block, new asset) needs approval — NOT built, NOT applied."
+  },
+  {
+   "id": "vo-sky-pending",
+   "scope": "background L0/L1 (mountain-*/cloud-*)",
+   "kind": "visual-only (decision pending, NO change this round)",
+   "instruction": "3D mountains+clouds stay as built (v1 layout unchanged). Unified-scheme recommendation (keep 3D, 2D as fallback) is in the diff report §5 and is UNDECIDED — pending ChatGPT裁决."
+  },
+  {
+   "id": "vo-sheep-readability-pending",
+   "scope": [
+    "sheep-v21"
+   ],
+   "kind": "visual-only (decision pending, NO change this round)",
+   "instruction": "No camera change, no sheep scale change. Three options (zoom in / accept 'recognisable' / HUD assist) are in the diff report §6, UNDECIDED."
+  },
+  {
+   "id": "vo-mountain-crop-accept",
+   "scope": [
+    "mountain-near-*",
+    "mountain-mid-*",
+    "mountain-far-*"
+   ],
+   "kind": "visual-only (accept, NO change this round)",
+   "instruction": "Frame-top cropping of distant peaks accepted for now (reads as a distant range); backup proposal (scale 0.4/0.45/0.5 -> 0.32/0.36/0.4) is UNAPPROVED, see diff report §6."
+  },
+  {
+   "id": "vo-lower-sky-accept",
+   "scope": "camera framing",
+   "kind": "visual-only (accept, NO change this round)",
+   "instruction": "Lower ~45% empty sky accepted for now (real camera + 240-deep ground slab). Foreground-band proposal is UNAPPROVED, see diff report §6."
+  }
+ ]
+}

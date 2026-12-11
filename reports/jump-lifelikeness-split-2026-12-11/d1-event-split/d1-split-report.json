@@ -1,0 +1,131 @@
+{
+ "idle_loop": {
+  "src_frames": [
+   1,
+   12
+  ],
+  "local_frames": [
+   1,
+   12
+  ],
+  "frames": 12,
+  "seconds": 0.5,
+  "loop_attr": "loop",
+  "close_tail": null,
+  "fcurves": 14,
+  "total_keys": 38,
+  "wrap_max_delta": 0.0,
+  "wrap_worst": null
+ },
+ "charge_hold": {
+  "src_frames": [
+   13,
+   34
+  ],
+  "local_frames": [
+   1,
+   22
+  ],
+  "frames": 22,
+  "seconds": 0.917,
+  "loop_attr": "hold",
+  "close_tail": null,
+  "fcurves": 14,
+  "total_keys": 66,
+  "wrap_max_delta": 0.345891,
+  "wrap_worst": "pose.bones[\"Leg_FL\"].rotation_euler[0]"
+ },
+ "takeoff": {
+  "src_frames": [
+   35,
+   44
+  ],
+  "local_frames": [
+   1,
+   10
+  ],
+  "frames": 10,
+  "seconds": 0.417,
+  "loop_attr": "once",
+  "close_tail": null,
+  "fcurves": 14,
+  "total_keys": 42,
+  "wrap_max_delta": 0.493,
+  "wrap_worst": "pose.bones[\"Body\"].rotation_euler[0]"
+ },
+ "air_loop": {
+  "src_frames": [
+   45,
+   64
+  ],
+  "local_frames": [
+   1,
+   24
+  ],
+  "frames": 24,
+  "seconds": 1.0,
+  "loop_attr": "loop",
+  "close_tail": {
+   "tail_frames": 4,
+   "method": "start-frame values re-keyed at frame 24, FREE handles, linear return slope from last segment key"
+  },
+  "fcurves": 14,
+  "total_keys": 71,
+  "wrap_max_delta": 0.0,
+  "wrap_worst": null
+ },
+ "land_light": {
+  "src_frames": [
+   65,
+   80
+  ],
+  "local_frames": [
+   1,
+   16
+  ],
+  "frames": 16,
+  "seconds": 0.667,
+  "loop_attr": "once",
+  "close_tail": null,
+  "fcurves": 14,
+  "total_keys": 69,
+  "wrap_max_delta": 0.370313,
+  "wrap_worst": "pose.bones[\"Ear_L\"].rotation_euler[0]"
+ },
+ "link_jump": {
+  "src_frames": [
+   81,
+   94
+  ],
+  "local_frames": [
+   1,
+   14
+  ],
+  "frames": 14,
+  "seconds": 0.583,
+  "loop_attr": "once",
+  "close_tail": null,
+  "fcurves": 14,
+  "total_keys": 53,
+  "wrap_max_delta": 0.293253,
+  "wrap_worst": "pose.bones[\"Leg_FL\"].rotation_euler[0]"
+ },
+ "land_heavy": {
+  "src_frames": [
+   117,
+   134
+  ],
+  "local_frames": [
+   1,
+   18
+  ],
+  "frames": 18,
+  "seconds": 0.75,
+  "loop_attr": "once",
+  "close_tail": null,
+  "fcurves": 14,
+  "total_keys": 80,
+  "wrap_max_delta": 0.401206,
+  "wrap_worst": "pose.bones[\"Leg_FR\"].rotation_euler[0]"
+ }
+}

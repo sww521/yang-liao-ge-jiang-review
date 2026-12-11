@@ -1,0 +1,19 @@
+Blender 4.0.2 (hash 9be62e85b727 built 2023-12-05 08:48:50)
+Read blend: "/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/jump-lifelikeness-split-2026-12-11/d1-event-split/sheep-v21-jump-split.blend"
+Error: Engine 'BLENDER_EEVEE_NEXT' not available for scene 'Scene' (an add-on may need to be installed or enabled)
+idle_loop    .blend-space maxdiff=0.0000 at None
+   frames>0.5deg: [] count=0
+charge_hold  .blend-space maxdiff=0.0000 at (('pose.bones["Leg_FR"].rotation_euler', 0), 21, 33)
+   frames>0.5deg: [] count=0
+takeoff      .blend-space maxdiff=0.1064 at (('pose.bones["Ear_L"].rotation_euler', 2), 6, 40)
+   frames>0.5deg: [] count=0
+air_loop     .blend-space maxdiff=0.0000 at (('pose.bones["Leg_FL"].rotation_euler', 0), 2, 46)
+   frames>0.5deg: [] count=0
+land_light   .blend-space maxdiff=0.0000 at (('pose.bones["Ear_L"].rotation_euler', 0), 1, 65)
+   frames>0.5deg: [] count=0
+link_jump    .blend-space maxdiff=0.0825 at (('pose.bones["Ear_L"].rotation_euler', 2), 8, 88)
+   frames>0.5deg: [] count=0
+land_heavy   .blend-space maxdiff=0.0000 at (('pose.bones["Leg_FL"].rotation_euler', 0), 1, 117)
+   frames>0.5deg: [] count=0
+
+Blender quit

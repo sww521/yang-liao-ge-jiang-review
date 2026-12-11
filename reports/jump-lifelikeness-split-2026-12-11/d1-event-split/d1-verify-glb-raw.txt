@@ -1,0 +1,55 @@
+V2.1 nodes=40 meshes=29 verts=6057 tris=5932 skins=1 materials=5 anims=6
+   anim charge           channels=27 duration=1.000s
+   anim idle             channels=27 duration=2.000s
+   anim intro            channels=27 duration=1.500s
+   anim landing          channels=27 duration=0.750s
+   anim respawn_sheepish channels=27 duration=1.500s
+   anim sprint           channels=27 duration=1.000s
+SAMPLE nodes=40 meshes=29 verts=6057 tris=5932 skins=1 materials=5 anims=7
+   anim charge           channels=27 duration=1.000s
+   anim idle             channels=27 duration=2.000s
+   anim intro            channels=27 duration=1.500s
+   anim jump_sample      channels=27 duration=6.000s
+   anim landing          channels=27 duration=0.750s
+   anim respawn_sheepish channels=27 duration=1.500s
+   anim sprint           channels=27 duration=1.000s
+SPLIT nodes=40 meshes=29 verts=6057 tris=5932 skins=1 materials=5 anims=14
+   anim air_loop         channels=27 duration=1.000s
+   anim charge           channels=27 duration=1.000s
+   anim charge_hold      channels=27 duration=0.917s
+   anim idle             channels=27 duration=2.000s
+   anim idle_loop        channels=27 duration=0.500s
+   anim intro            channels=27 duration=1.500s
+   anim jump_sample      channels=27 duration=6.000s
+   anim land_heavy       channels=27 duration=0.750s
+   anim land_light       channels=27 duration=0.667s
+   anim landing          channels=27 duration=0.750s
+   anim link_jump        channels=27 duration=0.583s
+   anim respawn_sheepish channels=27 duration=1.500s
+   anim sprint           channels=27 duration=1.000s
+   anim takeoff          channels=27 duration=0.417s
+--- original 6 + jump_sample: SPLIT vs SAMPLE (max |delta| over all channels/samples) ---
+   charge           channels=27 maxdiff_abs=0 maxdiff_rot_deg=0.0469388
+   idle             channels=27 maxdiff_abs=0 maxdiff_rot_deg=0.0401615
+   intro            channels=27 maxdiff_abs=0 maxdiff_rot_deg=0.0463451
+   landing          channels=27 maxdiff_abs=0 maxdiff_rot_deg=0.0384917
+   respawn_sheepish channels=27 maxdiff_abs=0 maxdiff_rot_deg=0.0504965
+   sprint           channels=27 maxdiff_abs=0 maxdiff_rot_deg=0.0540051
+   jump_sample      channels=27 maxdiff_abs=0 maxdiff_rot_deg=0.0554372
+--- new clips vs jump_sample source segment (per-frame sampled values) ---
+   idle_loop channels=27
+      segment maxdiff=0.0360345 worst=('Ear_R', 'rotation', 11, 'deg')
+   charge_hold channels=27
+      segment maxdiff=0.0505836 worst=('Body', 'rotation', 6, 'deg')
+   takeoff channels=27
+      segment maxdiff=0.0931272 worst=('Ear_L', 'rotation', 6, 'deg')
+   air_loop channels=27
+      segment maxdiff=0.0515017 worst=('Leg_FL', 'rotation', 15, 'deg')
+      close-tail |last-first| max=0.0384056 deg/abs (frames 24->1)
+   land_light channels=27
+      segment maxdiff=0.051511 worst=('Leg_FL', 'rotation', 13, 'deg')
+   link_jump channels=27
+      segment maxdiff=0.0793223 worst=('Ear_L', 'rotation', 8, 'deg')
+   land_heavy channels=27
+      segment maxdiff=0.049502 worst=('Body', 'rotation', 11, 'deg')
+VERIFY_DONE

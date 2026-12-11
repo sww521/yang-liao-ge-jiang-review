@@ -1,0 +1,2102 @@
+{
+ "meta": {
+  "title": "《羊了个犟》第一关完整 3D 场景落地准备 · 线 C：全部资产与 Prefab 映射表",
+  "date": "2026-12-11",
+  "line": "line-c",
+  "status": "待 ChatGPT 审核；未推送、未发 Release",
+  "sources": [
+   "hidden_files/level1-scene-production-2026-12-11/assets-manifest.md（24 件新资产清单）",
+   "hidden_files/level1-scene-production-2026-12-11/scene/scene-report-2026-12-11.md（95 实例构成）",
+   "hidden_files/level1-scene-production-2026-12-11/00-inventory/level1-asset-inventory-2026-12-11.md（8 个已有 GLB 实测数据）",
+   "hidden_files/level1-scene-production-2026-12-11/scene/level1-layout.json（95 实例）",
+   "hidden_files/level1-scene-production-2026-12-11/scene/windows-package.md",
+   "测试工程 assets/scripts/core/scene3d-layout.ts（只读；任务书所写 assets/scripts/scene3d-layout.ts 路径不存在，实际在 core/ 子目录）",
+   "hidden_files/prefab-auto-v03-2026-12-11/README-windows.md（Prefab v0.3.0，仅覆盖 8 个已有 GLB）"
+  ],
+  "measurement_method": "每件 GLB 用 Python 直读 glTF JSON 块实测现算：大小=文件字节数；tris=各 primitive 索引数/3（TRIANGLES 模式）求和；网格/材质/内嵌贴图/动画/蒙皮均为 JSON 块计数；SHA-256=文件全文哈希。未抄汇报数字（核对结果见汇报文件）。",
+  "conventions": {
+   "prefab_path": "目标 Prefab 一律 assets/resources/level1/<资产名>.prefab（测试工程内）；GLB 文件本身不能按路径当 Prefab 加载（2026-12-08 已证实），须由 GLB 建独立 Prefab，与羊 sheep/fluffy-sheep-runtime 同一做法。",
+   "prefab_status": "本线交付时 0 个 Prefab 已创建（已有 8 + 新建 21 全部待建）；v0.3.0 扩展只覆盖 8 个已有 GLB，新建 21 件须扩展或手工创建（windows-package §3 手工回退流程），须另行批准。",
+   "dc": "DC 列为单实例按材质计的 Linux 估算（=材质数），不是实测；整关 DC 实测以 M1 为准。",
+   "package": "包体数字一律为 GLB 源文件体积，不是构建包体；构建包体增量以 M2 实测为准。",
+   "renders": "Blender 渲染图为效果示意，不是 Creator 实机画面。"
+  },
+  "excluded_from_table": "layout 实例 floater-b-greybox（浮岛 B，2840,220）：无 GLB，程序灰盒 160×120×240，仍由 syncFloaters 驱动，等 Bug1 结论；不建 Prefab、不列入本表行数，但计入 §口径核对。",
+  "sample_images": {
+   "basis": "7 张样板图是第一关完整 3D 场景的最终美术目标（用户 2026-12-11 11:43 再次强调）；本轮每一项交付都以它们为准绳，不得因工具限制降低品质，不得用背景图片冒充 3D 实景。7 张图为工程外 AI 生成的效果示意，非 Cocos 实机渲染、非 GLB 渲染。",
+   "files": {
+    "图1": "level1-stage2-visual-sample-2026-12-10-overview.png（整体关卡效果图，四区压缩排布的全关一览示意，不得当坐标依据）",
+    "图2": "level1-stage2-visual-sample-2026-12-10-sheep-scale.png（羊比例图；羊约为真实 2.2 倍，构图结论成立但羊大小未验证，不得按图做）",
+    "图3": "level1-stage2-visual-sample-2026-12-10-floater-bc.png（浮岛 B/C 图；B/C 上下分层：上亮下暗/边缘高亮）",
+    "图4": "level1-stage2-visual-sample-2026-12-10-thin-platform-star.png（薄高台与星星图；薄高台、木箱、星星、抛物线、弹簧）",
+    "图5": "level1-stage2-visual-sample-2026-12-10-finish.png（终点图；纯红旗、圆润草丘旗丘、弹簧、尘土拖尾）",
+    "图6": "level1-stage2-visual-sample-2026-12-10-camera-frame.png（真实单帧构图图；单帧只含一个局部区域，前后遮挡与纵深清楚、前景草叶虚化）",
+    "图7": "level1-stage2-visual-sample-2026-12-10-sheep-distance.png（羊三档距离图；近档脸可读、中档约为真实 2.7 倍、真实游戏距离档脸部可读性未证明）"
+   },
+   "status_values": [
+    "达到",
+    "部分达到",
+    "无样板依据",
+    "待核对",
+    "未证明（仅目标）"
+   ],
+   "note": "sample_status=“达到”仅指该件与样板图对应形态/配色一致；阶段二四项缺口（整体场景视觉验收、真实距离羊脸可读性、终点区与浮岛区真实单帧构图、图 6 羊的真实单帧比例）原样保留，不得写成已证明。尘土另以《羊羊大师》参考视频为对照标准。"
+  },
+  "revision": "2026-12-11 11:44 补写：七张样板图对照（逐张看过 7 张样板图后补写）；每行新增 sample_images / sample_status / sample_gap；C01 已定纯红三角旗（形态以图 1 为准）。"
+ },
+ "summary": {
+  "groups": {
+   "existing": {
+    "rows": 8,
+    "files_measured": 8,
+    "size_bytes_total": 6796528,
+    "tris_per_file_total": 10902,
+    "instances_count": 17,
+    "instances_total_tris": 24386,
+    "instances_total_dc_estimate": 160
+   },
+   "new": {
+    "rows": 26,
+    "files_measured": 26,
+    "size_bytes_total": 648712,
+    "tris_per_file_total": 6746,
+    "instances_count": 76,
+    "instances_total_tris": 15023,
+    "instances_total_dc_estimate": 115
+   },
+   "new_runtime_excluding_fx_preview": {
+    "rows": 23,
+    "files_measured": 23,
+    "size_bytes_total": 579776,
+    "tris_per_file_total": 5866,
+    "instances_count": 71,
+    "instances_total_tris": 13183,
+    "instances_total_dc_estimate": 109
+   },
+   "new_fx_preview_only": {
+    "rows": 3,
+    "files_measured": 3,
+    "size_bytes_total": 68936,
+    "tris_per_file_total": 880,
+    "instances_count": 5,
+    "instances_total_tris": 1840,
+    "instances_total_dc_estimate": 6
+   },
+   "pending_line_a": {
+    "rows": 0,
+    "files_measured": 0,
+    "size_bytes_total": 0,
+    "tris_per_file_total": 0,
+    "instances_count": 0,
+    "instances_total_tris": 0,
+    "instances_total_dc_estimate": 0
+   },
+   "sheep_v21_stand_in": {
+    "rows": 1,
+    "files_measured": 1,
+    "size_bytes_total": 427236,
+    "tris_per_file_total": 5932,
+    "instances_count": 1,
+    "instances_total_tris": 5932,
+    "instances_total_dc_estimate": 5
+   }
+  },
+  "measured_files_total": {
+   "rows": 35,
+   "files_measured": 35,
+   "size_bytes_total": 7872476,
+   "tris_per_file_total": 23580,
+   "instances_count": 94,
+   "instances_total_tris": 45341,
+   "instances_total_dc_estimate": 280
+  },
+  "layout_cross_check": {
+   "layout_instances_total": 95,
+   "layout_instances_tris_total": 45353,
+   "layout_dc_estimate_total": 281,
+   "note": "映射表实例 tris/DC 合计（含浮岛 B 灰盒 12 tris / DC 1）应与 layout 一致：本表 45,341 + 灰盒 12 = 45,353（布局 v1 口径）。C01/C02 为 B04/B20 同实例的替换版，不另计实例；按替换后计实例 tris 合计 45,317（45,341 − 400 − 736 + 376 + 736），+ 灰盒 12 = 45,329，与布局 v2 总 tris 45,329 一致（线 A 校验：45,353 → 45,329，差值恰 −24）；DC 合计不变，280 + 灰盒 1 = 281。"
+  },
+  "coordinator_reconciliation": {
+   "by": "coordinator",
+   "date": "2026-12-11",
+   "note": "C01/C02 由协调员按线 A 已交付的实测 GLB 补填（大小/SHA/tris/网格/材质均现算，非抄汇报）；C01/C02 为 B04/B20 同实例的替换版，不另计实例，替换后实例 tris 合计 45,317 + 灰盒 12 = 45,329，与布局 v2 一致；DC 合计不变。"
+  }
+ },
+ "rows": [
+  {
+   "id": "A01",
+   "group": "existing",
+   "asset": "ground-v4",
+   "glb_source_path": "test-project:assets/resources/level1/ground-v4.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/ground-v4.glb",
+   "size_bytes": 981984,
+   "sha256": "98c919e00cbd7d5ec3f33181f6c19783ba0dfbda7941af49b482c50730c5c725",
+   "tris_measured": 1980,
+   "meshes": 6,
+   "materials": 11,
+   "images_embedded": 3,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 11,
+   "instances_count": 6,
+   "instances_total_tris": 11880,
+   "instances_total_dc_estimate": 66,
+   "instance_ids": [
+    "terrain-g1-0",
+    "terrain-g1-1",
+    "terrain-g1-2",
+    "terrain-g1-3",
+    "terrain-g5-0",
+    "terrain-g6-0"
+   ],
+   "instance_logic_positions": [
+    [
+     200,
+     -60,
+     0.0
+    ],
+    [
+     600,
+     -60,
+     0.0
+    ],
+    [
+     1000,
+     -60,
+     0.0
+    ],
+    [
+     1400,
+     -60,
+     0.0
+    ],
+    [
+     2200,
+     -60,
+     0.0
+    ],
+    [
+     3320,
+     -60,
+     0.0
+    ]
+   ],
+   "module": "1-terrain",
+   "layer": "L2",
+   "layer_cn": "地形",
+   "prefab_target_path": "assets/resources/level1/ground-v4.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。地形 G1×4 + G5 + G6（terrain[0] part 0–3、[4]、[5]） 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图3",
+    "图4",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "三层结构（亮绿草顶+橙棕土层+灰岩底）与样品一致；差距：图1/图5 旗丘是圆润草丘，G7 本件为方正 360 宽地块；G1 四块平铺接缝在 Blender 帧可见细竖线，待 Windows 目视；真实坐标下拉远总览地面只剩薄带、下方约 45% 空天（固有几何，待决策）；图1 不得当坐标依据。"
+  },
+  {
+   "id": "A02",
+   "group": "existing",
+   "asset": "floater-a-v4",
+   "glb_source_path": "test-project:assets/resources/level1/floater-a-v4.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/floater-a-v4.glb",
+   "size_bytes": 947792,
+   "sha256": "0991a487b7b734137820cd5351d2816330ac1d4123e5068debfb44f1004a3c22",
+   "tris_measured": 1688,
+   "meshes": 7,
+   "materials": 10,
+   "images_embedded": 3,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 10,
+   "instances_count": 2,
+   "instances_total_tris": 3376,
+   "instances_total_dc_estimate": 20,
+   "instance_ids": [
+    "floater-a",
+    "floater-c"
+   ],
+   "instance_logic_positions": [
+    [
+     2540,
+     0,
+     0.0
+    ],
+    [
+     2840,
+     0,
+     0.0
+    ]
+   ],
+   "module": "1-terrain",
+   "layer": "L3",
+   "layer_cn": "浮岛",
+   "prefab_target_path": "assets/resources/level1/floater-a-v4.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。浮岛 A、C（floaters[0]、[2]）；浮岛 B 不用此件，仍灰盒 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图1",
+    "图3"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "草顶+土层+岩底三层、形态配色与样品一致；差距：图3 B/C 上下分层（上亮下暗/边缘高亮）未做（R6 保留）；浮岛 B 仍灰盒（等 Bug1）；B 底比 C 顶低 20 交叠，cam-floater 帧站在 C 顶的羊会被 B 体积盖住。"
+  },
+  {
+   "id": "A03",
+   "group": "existing",
+   "asset": "crate-v4",
+   "glb_source_path": "test-project:assets/resources/level1/crate-v4.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/crate-v4.glb",
+   "size_bytes": 197784,
+   "sha256": "de86068f217fffac54f9dc14a17c2d672a565c763d4814e3c29e06598b909602",
+   "tris_measured": 632,
+   "meshes": 1,
+   "materials": 5,
+   "images_embedded": 1,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 5,
+   "instances_count": 4,
+   "instances_total_tris": 2528,
+   "instances_total_dc_estimate": 20,
+   "instance_ids": [
+    "crate-1",
+    "crate-2",
+    "crate-3",
+    "crate-4"
+   ],
+   "instance_logic_positions": [
+    [
+     450,
+     60,
+     0.0
+    ],
+    [
+     950,
+     60,
+     0.0
+    ],
+    [
+     1930,
+     220,
+     0.0
+    ],
+    [
+     3380,
+     60,
+     0.0
+    ]
+   ],
+   "module": "3-props",
+   "layer": "L4",
+   "layer_cn": "机关",
+   "prefab_target_path": "assets/resources/level1/crate-v4.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。木箱 ×4（mechanisms crate） 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "暖棕+金属包角与样品一致；差距：UV 竹帘问题（每块板显示全部 7 排木纹）未定是否修。"
+  },
+  {
+   "id": "A04",
+   "group": "existing",
+   "asset": "floater-140",
+   "glb_source_path": "test-project:assets/resources/level1/floater-140.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/floater-140.glb",
+   "size_bytes": 940964,
+   "sha256": "1d03e006d8e33028a1240db0968b80bbc1c20979ca3bcb65bb113ecaf7c02556",
+   "tris_measured": 1570,
+   "meshes": 7,
+   "materials": 10,
+   "images_embedded": 3,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 10,
+   "instances_count": 1,
+   "instances_total_tris": 1570,
+   "instances_total_dc_estimate": 10,
+   "instance_ids": [
+    "floater-d"
+   ],
+   "instance_logic_positions": [
+    [
+     3050,
+     40,
+     0.0
+    ]
+   ],
+   "module": "1-terrain",
+   "layer": "L3",
+   "layer_cn": "浮岛",
+   "prefab_target_path": "assets/resources/level1/floater-140.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。浮岛 D（floaters[3]） 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图3"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "同 A02：三层结构与样品一致；差距：B/C 视觉分层未做（R6 保留）。"
+  },
+  {
+   "id": "A05",
+   "group": "existing",
+   "asset": "ground-140",
+   "glb_source_path": "test-project:assets/resources/level1/ground-140.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/ground-140.glb",
+   "size_bytes": 899488,
+   "sha256": "54761d08f1dabc104f1ae60928ec1ad878a57aa180b57c1c17d4308a058d93e6",
+   "tris_measured": 792,
+   "meshes": 6,
+   "materials": 11,
+   "images_embedded": 3,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 11,
+   "instances_count": 1,
+   "instances_total_tris": 792,
+   "instances_total_dc_estimate": 11,
+   "instance_ids": [
+    "terrain-g2-0"
+   ],
+   "instance_logic_positions": [
+    [
+     1670,
+     -20,
+     0.0
+    ]
+   ],
+   "module": "1-terrain",
+   "layer": "L2",
+   "layer_cn": "地形",
+   "prefab_target_path": "assets/resources/level1/ground-140.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。G2（terrain[1]） 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "三层结构与样品一致；差距：图4 薄高台下是实心岩体，本件 G3 与 G4 之间为 120 高的开放空洞（关卡数据如此）。"
+  },
+  {
+   "id": "A06",
+   "group": "existing",
+   "asset": "ground-240",
+   "glb_source_path": "test-project:assets/resources/level1/ground-240.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/ground-240.glb",
+   "size_bytes": 933512,
+   "sha256": "503722a2f6476049d88bac6d2308a14c9e207f6e0d778d8026c605546d2e196d",
+   "tris_measured": 1280,
+   "meshes": 6,
+   "materials": 11,
+   "images_embedded": 3,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 11,
+   "instances_count": 1,
+   "instances_total_tris": 1280,
+   "instances_total_dc_estimate": 11,
+   "instance_ids": [
+    "terrain-g4-0"
+   ],
+   "instance_logic_positions": [
+    [
+     1860,
+     -60,
+     0.0
+    ]
+   ],
+   "module": "1-terrain",
+   "layer": "L2",
+   "layer_cn": "地形",
+   "prefab_target_path": "assets/resources/level1/ground-240.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。G4（terrain[3]） 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图1"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "三层结构与样品一致；差距：同 A01（接缝、空天为整关共性问题）。"
+  },
+  {
+   "id": "A07",
+   "group": "existing",
+   "asset": "ground-360",
+   "glb_source_path": "test-project:assets/resources/level1/ground-360.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/ground-360.glb",
+   "size_bytes": 968736,
+   "sha256": "13e02b6a97cad0d35c9ccf82695cbae2778a884f3944f9136498541171e7402d",
+   "tris_measured": 1784,
+   "meshes": 6,
+   "materials": 11,
+   "images_embedded": 3,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 11,
+   "instances_count": 1,
+   "instances_total_tris": 1784,
+   "instances_total_dc_estimate": 11,
+   "instance_ids": [
+    "terrain-g7-0"
+   ],
+   "instance_logic_positions": [
+    [
+     3780,
+     120,
+     0.0
+    ]
+   ],
+   "module": "1-terrain",
+   "layer": "L2",
+   "layer_cn": "地形",
+   "prefab_target_path": "assets/resources/level1/ground-360.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。G7 旗丘（terrain[6]） 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图1",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "三层结构与样品一致；差距：图5 旗丘是圆润草丘，本件为方正 360 宽地块。"
+  },
+  {
+   "id": "A08",
+   "group": "existing",
+   "asset": "ground-thin-240",
+   "glb_source_path": "test-project:assets/resources/level1/ground-thin-240.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/ground-thin-240.glb",
+   "size_bytes": 926268,
+   "sha256": "53959f12fc9b55c95facf1d8b964251c33cc71c15e9aee5fe2fe854783c03c95",
+   "tris_measured": 1176,
+   "meshes": 6,
+   "materials": 11,
+   "images_embedded": 3,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 11,
+   "instances_count": 1,
+   "instances_total_tris": 1176,
+   "instances_total_dc_estimate": 11,
+   "instance_ids": [
+    "terrain-g3-0"
+   ],
+   "instance_logic_positions": [
+    [
+     1860,
+     180,
+     0.0
+    ]
+   ],
+   "module": "1-terrain",
+   "layer": "L2",
+   "layer_cn": "地形",
+   "prefab_target_path": "assets/resources/level1/ground-thin-240.prefab",
+   "load_method": "已接线：scene3d-layout.ts LEVEL1_MODEL_PATHS（resources.load('level1/<名>', Prefab)）+ LevelView.upgradeToModels 灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 保留灰盒（upgradeToModels 回退逻辑不变）",
+   "status": "existing-in-test-project",
+   "notes": "已在测试工程 assets/resources/level1/；Prefab 待建（0 个已建）。G3 薄高台（terrain[2] thin） 内嵌贴图 3 张（草/泥土/岩石，833,391 B）与另 6 件重复，去重未做。",
+   "sample_images": [
+    "图4"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "薄高台草顶+土层+岩底形态与图4 一致；差距：图4 高台下是实心岩体，本件下方为 120 高开放空洞；图4 星星有光晕星芒（见 B02）。"
+  },
+  {
+   "id": "B01",
+   "group": "new",
+   "asset": "stone-pillar-n1",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/01-pillar/stone-pillar-n1.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/stone-pillar-n1.glb",
+   "size_bytes": 215428,
+   "sha256": "7f5bd3f5c4aa30c26fffb35da90ec3d41466b5c774f476ac1dfb0fb3f4323164",
+   "tris_measured": 744,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 1,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 1,
+   "instances_total_tris": 744,
+   "instances_total_dc_estimate": 2,
+   "instance_ids": [
+    "stone-pillar"
+   ],
+   "instance_logic_positions": [
+    [
+     620,
+     60,
+     0.0
+    ]
+   ],
+   "module": "3-props",
+   "layer": "L4",
+   "layer_cn": "机关",
+   "prefab_target_path": "assets/resources/level1/stone-pillar-n1.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 该位置保留灰盒；删 GLB 即回退（windows-package §8）",
+   "status": "new-not-in-test-project",
+   "notes": "石柱 (620,60)，实测高 124.86（规格 120，倒角超 4.86，以实测为准）；内嵌岩石贴图 1 张 160,880 B（原型已有，不新增）",
+   "sample_images": [
+    "图1"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "苔藓灰岩形态与图1 一致；差距：Blender 帧里读起来像棕色树干（岩石贴图偏棕、刻面少），样品是灰岩+苔藓；实测高 124.86，规格 120，倒角超 4.86。"
+  },
+  {
+   "id": "B02",
+   "group": "new",
+   "asset": "star-n4",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/01-star/star-n4.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/star-n4.glb",
+   "size_bytes": 7068,
+   "sha256": "2ad1fd0b65b7bac25c3a913e4e3004e9f0ec947b09b58fba669d199dffb66b89",
+   "tris_measured": 100,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 1,
+   "instances_total_tris": 100,
+   "instances_total_dc_estimate": 1,
+   "instance_ids": [
+    "star"
+   ],
+   "instance_logic_positions": [
+    [
+     1670,
+     180,
+     0.0
+    ]
+   ],
+   "module": "3-props",
+   "layer": "L4",
+   "layer_cn": "机关",
+   "prefab_target_path": "assets/resources/level1/star-n4.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 该位置保留灰盒；删 GLB 即回退（windows-package §8）",
+   "status": "new-not-in-test-project",
+   "notes": "星星 (1670,180)，中心原点（非底面），按中心点对齐；金黄自发光，0 贴图",
+   "sample_images": [
+    "图1",
+    "图4",
+    "图6"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "金黄五角、纯色+自发光与样品一致；差距：样品星星有光晕星芒，本件自发光材质在 Cycles 下无辉光。"
+  },
+  {
+   "id": "B03",
+   "group": "new",
+   "asset": "spring-n2",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/03-spring/spring-n2.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/spring-n2.glb",
+   "size_bytes": 70348,
+   "sha256": "e0ad0cefb9a3c4e3885ec7aee31c8483fe26e26f61c50753066f1d73e2cb13df",
+   "tris_measured": 1316,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 3,
+   "instances_total_tris": 3948,
+   "instances_total_dc_estimate": 6,
+   "instance_ids": [
+    "spring-1",
+    "spring-2",
+    "spring-3"
+   ],
+   "instance_logic_positions": [
+    [
+     1480,
+     40,
+     0.0
+    ],
+    [
+     2370,
+     40,
+     0.0
+    ],
+    [
+     3480,
+     40,
+     0.0
+    ]
+   ],
+   "module": "3-props",
+   "layer": "L4",
+   "layer_cn": "机关",
+   "prefab_target_path": "assets/resources/level1/spring-n2.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 该位置保留灰盒；删 GLB 即回退（windows-package §8）",
+   "status": "new-not-in-test-project",
+   "notes": "弹簧 ×3 (1480/2370/3480, y=40)；底座 y=40 比地面顶 60 低 20，金属底座盘会被地面盖住、只露红线圈（与灰盒一致，抬高即改关卡数据，不得擅自）；压缩动画程序做节点 Y 缩放，不在模型内",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "红线圈 4.5 圈、圆灰金属底座+4 螺栓、无顶垫、开口顶圈，与图2/4/5/6 一致；差距：线圈截面 6 边，近看有棱角（样品线圈更圆润）；样品底座露在地面上，本件底座埋入地面 20、只露红线圈（数据 y=40，抬高即改关卡数据）；压缩动画是程序缩放，不在模型内；图1 高弹簧有木顶垫，按多数（无顶垫）做。"
+  },
+  {
+   "id": "B04",
+   "group": "new",
+   "asset": "finish-flag-n3",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/03-flag/finish-flag-n3.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/finish-flag-n3.glb",
+   "size_bytes": 23680,
+   "sha256": "88d421e7374b3610618130409ba7fdb8d9a4b57cf793e6d0b4df35e55e9b7f65",
+   "tris_measured": 400,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 1,
+   "instances_total_tris": 400,
+   "instances_total_dc_estimate": 2,
+   "instance_ids": [
+    "finish-flag"
+   ],
+   "instance_logic_positions": [
+    [
+     3760,
+     240,
+     0.0
+    ]
+   ],
+   "module": "3-props",
+   "layer": "L4",
+   "layer_cn": "机关",
+   "prefab_target_path": "assets/resources/level1/finish-flag-n3.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 该位置保留灰盒；删 GLB 即回退（windows-package §8）",
+   "status": "new-not-in-test-project",
+   "notes": "终点旗 v1 (3760,240)：纯红矩形飘旗（按样板图 5 做）；盘点记“纯红三角旗”与本件不一致；本轮已定改为纯红三角旗（C01，线 A 在制），三角旗形态以样板图 1 为准，不得恢复红白格旗；本行旧版数据保留",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "纯红、无红白格、木杆+球顶与样品一致；差距：图1 是三角旗、图5 是矩形旗，两图本身不一致，本件按图5 做矩形旗；本轮已定改为纯红三角旗（C01，线 A 在制）；波浪是静态弯曲，无飘动动画。"
+  },
+  {
+   "id": "B05",
+   "group": "new",
+   "asset": "checkpoint-n5",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/03-checkpoint/checkpoint-n5.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/checkpoint-n5.glb",
+   "size_bytes": 5192,
+   "sha256": "0919d869c1edd054a8c895e27d62b131fbbeafa8a24d4047237a58398166fbee",
+   "tris_measured": 73,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 3,
+   "instances_total_tris": 219,
+   "instances_total_dc_estimate": 6,
+   "instance_ids": [
+    "checkpoint-A",
+    "checkpoint-B",
+    "checkpoint-C"
+   ],
+   "instance_logic_positions": [
+    [
+     1260,
+     60,
+     0.0
+    ],
+    [
+     2340,
+     60,
+     0.0
+    ],
+    [
+     3050,
+     160,
+     0.0
+    ]
+   ],
+   "module": "3-props",
+   "layer": "L4",
+   "layer_cn": "机关",
+   "prefab_target_path": "assets/resources/level1/checkpoint-n5.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 该位置保留灰盒；删 GLB 即回退（windows-package §8）",
+   "status": "new-not-in-test-project",
+   "notes": "检查点 ×3 (1260,60)/(2340,60)/(3050,160)；淡薄荷地环 + 小旗为新设计，7 张样板图无依据，待用户/ChatGPT 确认后才接入",
+   "sample_images": [],
+   "sample_status": "无样板依据",
+   "sample_gap": "7 张样板图里没有检查点造型；淡薄荷地环+小旗为新设计，待用户/ChatGPT 确认后才接入。"
+  },
+  {
+   "id": "B06",
+   "group": "new",
+   "asset": "mountain-near",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-near.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/mountain-near.glb",
+   "size_bytes": 4008,
+   "sha256": "00287c837280765a61388d701caa53680cc66daeec9ff357c0685c20e57545ca",
+   "tris_measured": 35,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 4,
+   "instances_total_tris": 140,
+   "instances_total_dc_estimate": 8,
+   "instance_ids": [
+    "mountain-near-1",
+    "mountain-near-2",
+    "mountain-near-3",
+    "mountain-near-4"
+   ],
+   "instance_logic_positions": [
+    [
+     500,
+     0,
+     -730
+    ],
+    [
+     1600,
+     0,
+     -730
+    ],
+    [
+     2800,
+     0,
+     -730
+    ],
+    [
+     3700,
+     0,
+     -730
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L1",
+   "layer_cn": "背景·远景",
+   "prefab_target_path": "assets/resources/level1/mountain-near.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "远山近层 ×4，depth -730，scale 0.4；天空 3D 化与方案 §6.3（2D 视差）不一致，待定——如改回 2D，本组 11 个远山 + 6 个云实例作废",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "低饱和浅绿刻面金字塔、三层由近深到远淡、近层有雪顶，与样品一致；差距：远景纵深与遮挡须整关组装后看单帧才能定；山体只有 7–9 个面，轮廓比样品更简；雪顶是独立白锥，近看像白三角贴在峰顶；真实相机下远山在帧顶被切、基座在帧外（固有几何，待决策）。"
+  },
+  {
+   "id": "B07",
+   "group": "new",
+   "asset": "mountain-mid",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-mid.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/mountain-mid.glb",
+   "size_bytes": 4300,
+   "sha256": "dd5244cf46f971de166e1c67f6c32957ba86cfd7b45e143dd3bcf5900155ff29",
+   "tris_measured": 40,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 3,
+   "instances_total_tris": 120,
+   "instances_total_dc_estimate": 6,
+   "instance_ids": [
+    "mountain-mid-1",
+    "mountain-mid-2",
+    "mountain-mid-3"
+   ],
+   "instance_logic_positions": [
+    [
+     800,
+     0,
+     -1100
+    ],
+    [
+     2000,
+     0,
+     -1100
+    ],
+    [
+     3200,
+     0,
+     -1100
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L0",
+   "layer_cn": "背景·远景",
+   "prefab_target_path": "assets/resources/level1/mountain-mid.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "远山中层 ×3，depth -1100，scale 0.45；同 B06 待定",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "同 B06（中层，有雪顶）；差距：山体面数少、轮廓比样品更简；雪顶近看生硬；帧顶被切。"
+  },
+  {
+   "id": "B08",
+   "group": "new",
+   "asset": "mountain-far",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/02-sky/mountain-far.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/mountain-far.glb",
+   "size_bytes": 3044,
+   "sha256": "b54ed4e4db74b6b9782f7af465ede72a9a6fc75d6b6cd102389cf00471c0af61",
+   "tris_measured": 36,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 4,
+   "instances_total_tris": 144,
+   "instances_total_dc_estimate": 4,
+   "instance_ids": [
+    "mountain-far-1",
+    "mountain-far-2",
+    "mountain-far-3",
+    "mountain-far-4"
+   ],
+   "instance_logic_positions": [
+    [
+     300,
+     0,
+     -1500
+    ],
+    [
+     1400,
+     0,
+     -1500
+    ],
+    [
+     2500,
+     0,
+     -1500
+    ],
+    [
+     3600,
+     0,
+     -1500
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L0",
+   "layer_cn": "背景·远景",
+   "prefab_target_path": "assets/resources/level1/mountain-far.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "远山远层 ×4，depth -1500，scale 0.5，无雪顶；同 B06 待定",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "同 B06（远层，无雪顶）；差距：山体面数少、轮廓比样品更简；帧顶被切。"
+  },
+  {
+   "id": "B09",
+   "group": "new",
+   "asset": "cloud-small",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-small.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/cloud-small.glb",
+   "size_bytes": 32272,
+   "sha256": "eb45b06173fa8aa05d09bce2e5b1243758d27d9717b0a3bba641cfe92b57879d",
+   "tris_measured": 400,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 2,
+   "instances_total_tris": 800,
+   "instances_total_dc_estimate": 2,
+   "instance_ids": [
+    "cloud-1",
+    "cloud-4"
+   ],
+   "instance_logic_positions": [
+    [
+     500,
+     420,
+     -800
+    ],
+    [
+     2600,
+     480,
+     -800
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L0",
+   "layer_cn": "背景·天空",
+   "prefab_target_path": "assets/resources/level1/cloud-small.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "云（小）×2，depth -800，高 420–480；漂移由程序做，不在模型内",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "白色多球蓬松团、3D 几何、非贴图面片，与样品一致；差距：单球仍可见刻面（已从 20 面升到 80 面）；样品云更柔软，低多边形风格下到此为止；真实相机下云在帧顶被切。"
+  },
+  {
+   "id": "B10",
+   "group": "new",
+   "asset": "cloud-medium",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-medium.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/cloud-medium.glb",
+   "size_bytes": 44756,
+   "sha256": "0f9c09fc58c546e53b01d4bd3ee1f157dd710eb32180aeb8f42108fd396d42ed",
+   "tris_measured": 560,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 2,
+   "instances_total_tris": 1120,
+   "instances_total_dc_estimate": 2,
+   "instance_ids": [
+    "cloud-2",
+    "cloud-5"
+   ],
+   "instance_logic_positions": [
+    [
+     1200,
+     380,
+     -900
+    ],
+    [
+     3300,
+     450,
+     -900
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L0",
+   "layer_cn": "背景·天空",
+   "prefab_target_path": "assets/resources/level1/cloud-medium.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "云（中）×2，depth -900，高 380–450；漂移由程序做",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "同 B09（中号云）；差距：单球刻面、样品云更柔软、帧顶被切。"
+  },
+  {
+   "id": "B11",
+   "group": "new",
+   "asset": "cloud-large",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/02-sky/cloud-large.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/cloud-large.glb",
+   "size_bytes": 57232,
+   "sha256": "6aee408dc43acbf04ff7386dfdd2fcddcb3927b626231d371985567daf395c08",
+   "tris_measured": 720,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 2,
+   "instances_total_tris": 1440,
+   "instances_total_dc_estimate": 2,
+   "instance_ids": [
+    "cloud-3",
+    "cloud-6"
+   ],
+   "instance_logic_positions": [
+    [
+     1900,
+     520,
+     -1000
+    ],
+    [
+     3800,
+     400,
+     -1000
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L0",
+   "layer_cn": "背景·天空",
+   "prefab_target_path": "assets/resources/level1/cloud-large.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "云（大）×2，depth -1000，高 400–520；漂移由程序做",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "同 B09（大号云）；差距：单球刻面、样品云更柔软、帧顶被切。"
+  },
+  {
+   "id": "B12",
+   "group": "new",
+   "asset": "grass-tuft-a",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-a.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/grass-tuft-a.glb",
+   "size_bytes": 5528,
+   "sha256": "a535483dab21d07c5c25b4f3935c7e9357f3e6e68870a5369b1fce94ea7b9649",
+   "tris_measured": 80,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 6,
+   "instances_total_tris": 480,
+   "instances_total_dc_estimate": 6,
+   "instance_ids": [
+    "decor-01",
+    "decor-03",
+    "decor-05",
+    "decor-07",
+    "decor-09",
+    "decor-11"
+   ],
+   "instance_logic_positions": [
+    [
+     250,
+     60,
+     0.0
+    ],
+    [
+     1100,
+     60,
+     0.0
+    ],
+    [
+     1700,
+     100,
+     0.0
+    ],
+    [
+     2100,
+     60,
+     0.0
+    ],
+    [
+     3200,
+     60,
+     0.0
+    ],
+    [
+     3650,
+     240,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/grass-tuft-a.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "草丛 A ×6，全部在地面顶面；无碰撞，不挡玩法元素",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "亮绿草簇形态配色与样品一致；差距：Blender 帧里草丛是细尖刺状，样品是圆润草簇；图6 前景草叶虚化，本件无虚化。"
+  },
+  {
+   "id": "B13",
+   "group": "new",
+   "asset": "grass-tuft-b",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/grass-tuft-b.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/grass-tuft-b.glb",
+   "size_bytes": 3748,
+   "sha256": "34b2b56dd40df6105efd281d669ab932456fe1098604ae122cb9ac7e40cfda6d",
+   "tris_measured": 48,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 6,
+   "instances_total_tris": 288,
+   "instances_total_dc_estimate": 6,
+   "instance_ids": [
+    "decor-02",
+    "decor-04",
+    "decor-06",
+    "decor-08",
+    "decor-10",
+    "decor-12"
+   ],
+   "instance_logic_positions": [
+    [
+     800,
+     60,
+     0.0
+    ],
+    [
+     1350,
+     60,
+     0.0
+    ],
+    [
+     1800,
+     220,
+     0.0
+    ],
+    [
+     2300,
+     60,
+     0.0
+    ],
+    [
+     3450,
+     60,
+     0.0
+    ],
+    [
+     3850,
+     240,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/grass-tuft-b.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "草丛 B ×6；无碰撞",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "同 B12（深绿草簇）；差距：细尖刺状 vs 样品圆润草簇；无前景虚化。"
+  },
+  {
+   "id": "B14",
+   "group": "new",
+   "asset": "rock-a",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-a.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/rock-a.glb",
+   "size_bytes": 2632,
+   "sha256": "9cb90f6efe69a0644958b7d8be2e23d6dc711f6d6e782a4b5cac0d4c3c05abfa",
+   "tris_measured": 20,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 4,
+   "instances_total_tris": 80,
+   "instances_total_dc_estimate": 4,
+   "instance_ids": [
+    "decor-33",
+    "decor-34",
+    "decor-35",
+    "decor-36"
+   ],
+   "instance_logic_positions": [
+    [
+     350,
+     60,
+     0.0
+    ],
+    [
+     850,
+     60,
+     0.0
+    ],
+    [
+     1300,
+     60,
+     0.0
+    ],
+    [
+     3150,
+     60,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/rock-a.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "石块 A ×4；无碰撞",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "灰色刻面圆石与样品一致；差距：样品岩石带苔藓帽、更圆润，本件为纯灰刻面石。"
+  },
+  {
+   "id": "B15",
+   "group": "new",
+   "asset": "rock-b",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/rock-b.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/rock-b.glb",
+   "size_bytes": 4828,
+   "sha256": "b3ac214e5113d8d4ea1144c55c68ff2e099ebb0117a60c089561914be335cebd",
+   "tris_measured": 40,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 4,
+   "instances_total_tris": 160,
+   "instances_total_dc_estimate": 8,
+   "instance_ids": [
+    "decor-37",
+    "decor-38",
+    "decor-39",
+    "decor-40"
+   ],
+   "instance_logic_positions": [
+    [
+     1780,
+     60,
+     0.0
+    ],
+    [
+     2050,
+     60,
+     0.0
+    ],
+    [
+     3350,
+     60,
+     0.0
+    ],
+    [
+     3900,
+     240,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/rock-b.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "石块 B ×4；苔藓帽贴合感一般（生产清单已记），待定是否调整",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "灰+苔藓绿与样品方向一致；差距：苔藓帽像一块平盖，贴合感一般。"
+  },
+  {
+   "id": "B16",
+   "group": "new",
+   "asset": "tree-round",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/tree-round.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/tree-round.glb",
+   "size_bytes": 7756,
+   "sha256": "f1f3a267f6eaae9c183b71c5d5257f2de2df4e8605b3a9d444c992223fb5399c",
+   "tris_measured": 84,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 3,
+   "instances_total_tris": 252,
+   "instances_total_dc_estimate": 6,
+   "instance_ids": [
+    "fartree-1",
+    "fartree-3",
+    "fartree-5"
+   ],
+   "instance_logic_positions": [
+    [
+     400,
+     60,
+     -300
+    ],
+    [
+     1800,
+     60,
+     -300
+    ],
+    [
+     3000,
+     0,
+     -300
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L1",
+   "layer_cn": "背景·远景",
+   "prefab_target_path": "assets/resources/level1/tree-round.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "远景圆冠树 ×3，depth -300；无碰撞",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "棕干+浅绿冠圆顶树与样品一致；差距：样品树冠更圆润饱满，本件低多边形刻面。"
+  },
+  {
+   "id": "B17",
+   "group": "new",
+   "asset": "tree-pine",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/tree-pine.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/tree-pine.glb",
+   "size_bytes": 5416,
+   "sha256": "3a98dc94296c8f346f179b53e3a50f59121f97de6b923e19a34ddf2be4c4f13a",
+   "tris_measured": 66,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 2,
+   "instances_total_tris": 132,
+   "instances_total_dc_estimate": 4,
+   "instance_ids": [
+    "fartree-2",
+    "fartree-4"
+   ],
+   "instance_logic_positions": [
+    [
+     1200,
+     60,
+     -300
+    ],
+    [
+     2600,
+     0,
+     -300
+    ]
+   ],
+   "module": "2-sky",
+   "layer": "L1",
+   "layer_cn": "背景·远景",
+   "prefab_target_path": "assets/resources/level1/tree-pine.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞）",
+   "status": "new-not-in-test-project",
+   "notes": "远景松树 ×2，depth -300；无碰撞",
+   "sample_images": [
+    "图1",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "棕干+深绿三层锥松树与样品一致；差距：样品树冠更饱满，本件低多边形刻面。"
+  },
+  {
+   "id": "B18",
+   "group": "new",
+   "asset": "flower-daisy",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-daisy.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/flower-daisy.glb",
+   "size_bytes": 12800,
+   "sha256": "e702dd70decac863c84393fb86686f6ac01a1e8b16545fb56799d9b48f7e8871",
+   "tris_measured": 140,
+   "meshes": 1,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 5,
+   "instances_total_tris": 700,
+   "instances_total_dc_estimate": 10,
+   "instance_ids": [
+    "decor-13",
+    "decor-15",
+    "decor-17",
+    "decor-19",
+    "decor-21"
+   ],
+   "instance_logic_positions": [
+    [
+     300,
+     60,
+     0.0
+    ],
+    [
+     1000,
+     60,
+     0.0
+    ],
+    [
+     1650,
+     100,
+     0.0
+    ],
+    [
+     2250,
+     60,
+     0.0
+    ],
+    [
+     3300,
+     60,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/flower-daisy.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "雏菊 ×5；花高仅约 3.6 逻辑，游戏距离下几乎不可见（原样摆放，未放大）",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "白瓣+黄心与样品一致；差距：花无茎（贴地花头）；花高仅约 3.6 逻辑，游戏距离下几乎不可见（原样摆放，未放大）。"
+  },
+  {
+   "id": "B19",
+   "group": "new",
+   "asset": "flower-yellow",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/flower-yellow.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/flower-yellow.glb",
+   "size_bytes": 12808,
+   "sha256": "774c17c64bf6cb8be1ca12a04f4659c747a7a6d5030bfad9b9883193d924189f",
+   "tris_measured": 140,
+   "meshes": 1,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 5,
+   "instances_total_tris": 700,
+   "instances_total_dc_estimate": 10,
+   "instance_ids": [
+    "decor-14",
+    "decor-16",
+    "decor-18",
+    "decor-20",
+    "decor-22"
+   ],
+   "instance_logic_positions": [
+    [
+     700,
+     60,
+     0.0
+    ],
+    [
+     1250,
+     60,
+     0.0
+    ],
+    [
+     2050,
+     60,
+     0.0
+    ],
+    [
+     3150,
+     60,
+     0.0
+    ],
+    [
+     3700,
+     240,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/flower-yellow.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "黄花 ×5；同 B18",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "黄瓣+橙心与样品一致；差距：同 B18（无茎、游戏距离下几乎不可见）。"
+  },
+  {
+   "id": "B20",
+   "group": "new",
+   "asset": "mushroom",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/mushroom.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/mushroom.glb",
+   "size_bytes": 13308,
+   "sha256": "060f26c0b21a5ea85458027d2aa9c680bdef80fe6e35717bc890624db39b96e6",
+   "tris_measured": 184,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 4,
+   "instances_total_tris": 736,
+   "instances_total_dc_estimate": 8,
+   "instance_ids": [
+    "decor-29",
+    "decor-30",
+    "decor-31",
+    "decor-32"
+   ],
+   "instance_logic_positions": [
+    [
+     550,
+     60,
+     0.0
+    ],
+    [
+     1150,
+     60,
+     0.0
+    ],
+    [
+     2150,
+     60,
+     0.0
+    ],
+    [
+     3250,
+     60,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/mushroom.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "蘑菇 v1 ×4：红帽（按样品图 1/5），与用户“红色只给弹簧和终点旗”有张力，待用户定夺；线 A 新版蘑菇见 C02，本行旧版数据保留",
+   "sample_images": [
+    "图1",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "红帽+奶油茎/白点与样品图1/5 一致；差距/待定：红帽与用户“红色只给弹簧和终点旗”有张力，待用户定夺；线 A 新版改不抢主色（C02）。"
+  },
+  {
+   "id": "B21",
+   "group": "new",
+   "asset": "clover",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/04-decor/clover.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/clover.glb",
+   "size_bytes": 7348,
+   "sha256": "90c6c554fbbea7071c80fb06d24101086aef5267a3f70121b3aaf6367c324d69",
+   "tris_measured": 80,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 6,
+   "instances_total_tris": 480,
+   "instances_total_dc_estimate": 6,
+   "instance_ids": [
+    "decor-23",
+    "decor-24",
+    "decor-25",
+    "decor-26",
+    "decor-27",
+    "decor-28"
+   ],
+   "instance_logic_positions": [
+    [
+     200,
+     60,
+     0.0
+    ],
+    [
+     600,
+     60,
+     0.0
+    ],
+    [
+     900,
+     60,
+     0.0
+    ],
+    [
+     1500,
+     60,
+     0.0
+    ],
+    [
+     2200,
+     60,
+     0.0
+    ],
+    [
+     3400,
+     60,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/clover.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "三叶草 ×6；高仅约 1.8 逻辑，游戏距离下几乎不可见（原样摆放，未放大）",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图4",
+    "图5",
+    "图6"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "绿色三叶草与样品一致；差距：高仅约 1.8 逻辑，游戏距离下几乎不可见（原样摆放，未放大）。"
+  },
+  {
+   "id": "B22",
+   "group": "new",
+   "asset": "blob-shadow-preview",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/06-fx/blob-shadow-preview.glb",
+   "glb_target_path_in_test_project": null,
+   "size_bytes": 2056,
+   "sha256": "1e8d0c9c20270a3cfbdad434309eb3cd6ef2a848c307ee329b7f1c1157faf8c5",
+   "tris_measured": 32,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 1,
+   "instances_total_tris": 32,
+   "instances_total_dc_estimate": 1,
+   "instance_ids": [
+    "fx-blob-shadow"
+   ],
+   "instance_logic_positions": [
+    [
+     120,
+     60,
+     0.0
+    ]
+   ],
+   "module": "6-fx",
+   "layer": "L7",
+   "layer_cn": "效果·预览件",
+   "prefab_target_path": null,
+   "load_method": "不导入：仅 Blender 预览替身，无 Prefab、无加载代码",
+   "fallback": "不适用：不进游戏；运行时对应物（N7/N8/尘土粒子）另行接入，失败则该效果缺失、玩法不受影响",
+   "status": "new-preview-only",
+   "notes": "落点阴影静态预览件：严禁拷入工程、严禁建 Prefab；运行时 N7 为 256×256 径向渐变 PNG + 程序缩放/变淡（见 06-fx/README-cocos-integration.md）",
+   "sample_images": [
+    "图3",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "柔和深色椭圆、半透明，与图3 浮岛上羊的软影、图7 羊下软影一致；差距：运行时缩放/变淡是程序行为，静态图不能证明；本件为预览件，不进游戏。"
+  },
+  {
+   "id": "B23",
+   "group": "new",
+   "asset": "parabola-preview",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/06-fx/parabola-preview.glb",
+   "glb_target_path_in_test_project": null,
+   "size_bytes": 28360,
+   "sha256": "4924db5ba6ed5ed55f003122fce4cf8579980eac539639a8a87d21267c891857",
+   "tris_measured": 368,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 1,
+   "instances_total_tris": 368,
+   "instances_total_dc_estimate": 2,
+   "instance_ids": [
+    "fx-parabola"
+   ],
+   "instance_logic_positions": [
+    [
+     120,
+     60,
+     0.0
+    ]
+   ],
+   "module": "6-fx",
+   "layer": "L7",
+   "layer_cn": "效果·预览件",
+   "prefab_target_path": null,
+   "load_method": "不导入：仅 Blender 预览替身，无 Prefab、无加载代码",
+   "fallback": "不适用：不进游戏；运行时对应物（N7/N8/尘土粒子）另行接入，失败则该效果缺失、玩法不受影响",
+   "status": "new-preview-only",
+   "notes": "抛物线静态预览件：严禁拷入工程、严禁建 Prefab；运行时 N8 为程序画线（拖拽时显示，松手消失）",
+   "sample_images": [
+    "图2",
+    "图4"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "淡黄白虚线圆点弧+落点圈，与图2 一致；差距：图2 是淡黄圆点、图4 是白色圆点，两图颜色本来就不一致，须定一种；只在拖拽时显示，运行时行为未验证；本件为预览件，不进游戏。"
+  },
+  {
+   "id": "B24",
+   "group": "new",
+   "asset": "dust-puff-preview",
+   "glb_source_path": "hidden_files/level1-scene-production-2026-12-11/assets/06-fx/dust-puff-preview.glb",
+   "glb_target_path_in_test_project": null,
+   "size_bytes": 38520,
+   "sha256": "db17c121eeda0f96f3ab9dd7c2ce5030c06481edd49fdb7b7faefb8ff11eeb03",
+   "tris_measured": 480,
+   "meshes": 1,
+   "materials": 1,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 1,
+   "instances_count": 3,
+   "instances_total_tris": 1440,
+   "instances_total_dc_estimate": 3,
+   "instance_ids": [
+    "fx-dust-1",
+    "fx-dust-2",
+    "fx-dust-3"
+   ],
+   "instance_logic_positions": [
+    [
+     40,
+     62,
+     0.0
+    ],
+    [
+     70,
+     62,
+     0.0
+    ],
+    [
+     95,
+     62,
+     0.0
+    ]
+   ],
+   "module": "6-fx",
+   "layer": "L7",
+   "layer_cn": "效果·预览件",
+   "prefab_target_path": null,
+   "load_method": "不导入：仅 Blender 预览替身，无 Prefab、无加载代码",
+   "fallback": "不适用：不进游戏；运行时对应物（N7/N8/尘土粒子）另行接入，失败则该效果缺失、玩法不受影响",
+   "status": "new-preview-only",
+   "notes": "尘土单团静态预览件 ×3 实例：严禁拷入工程、严禁建 Prefab；正式尘土为运行时粒子（D 线样板另行推进），静态图不能证明拖尾渐隐",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "6 球重叠蓬松白团，单团形状与样品一致；差距：静态低多边形团 ≠ 样品的柔软体积尘；拖尾渐隐是粒子行为，静态图不能证明；未达到《羊羊大师》参考视频的柔软分层蓬松白云拖尾标准（用户原话“精致，而不是粗制滥造”）；本件为预览件，不进游戏。"
+  },
+  {
+   "id": "C01",
+   "group": "new",
+   "asset": "finish-flag-n3-v2",
+   "glb_source_path": "hidden_files/level1-scene-landing-2026-12-11/line-a/assets/03-flag/finish-flag-n3-v2.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/finish-flag-n3-v2.glb",
+   "size_bytes": 22956,
+   "sha256": "62026e074d53d1f0b84d35fdb466719722c2a825b99ad95d1661318680cfcd59",
+   "tris_measured": 376,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 1,
+   "instances_total_tris": 376,
+   "instances_total_dc_estimate": 2,
+   "instance_ids": [
+    "finish-flag"
+   ],
+   "instance_logic_positions": [
+    [
+     3760,
+     240,
+     0.0
+    ]
+   ],
+   "module": "3-props",
+   "layer": "L4",
+   "layer_cn": "机关",
+   "prefab_target_path": "assets/resources/level1/finish-flag-n3-v2.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "Prefab 缺失/加载失败 → 该位置保留灰盒；删 GLB 即回退（windows-package §8）",
+   "status": "new-not-in-test-project",
+   "notes": "终点旗新版：线 A 已交付纯红三角旗（旗首 40、飞长 60、尖在中部；杆/球顶/红 (228,30,30)/原点不变；旗面 192→168 tris）；协调员按实测 GLB 补填本行（大小/SHA/tris/网格/材质均现算）。拟替换 B04 的 1 个实例 (3760,240)。替换与拷入、建 Prefab 须 ChatGPT 审核 + 用户批准后实施。",
+   "sample_images": [
+    "图1",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "纯红三角旗：三角形态与图1一致、纯红与图1/图5一致、无红白格、木杆+球顶；差距：图5旗面是矩形飘旗，本件三角旗与图5形状不符（三角取自盘点定稿）；旗面静态，无飘动动画。"
+  },
+  {
+   "id": "C02",
+   "group": "new",
+   "asset": "mushroom-v2",
+   "glb_source_path": "hidden_files/level1-scene-landing-2026-12-11/line-a/assets/04-decor/mushroom-v2.glb",
+   "glb_target_path_in_test_project": "assets/resources/level1/mushroom-v2.glb",
+   "size_bytes": 13320,
+   "sha256": "9d4d7d0f7f8b8b08d860abdaac41c91559e5ee27c986cf1374532beb8ae3cf5b",
+   "tris_measured": 184,
+   "meshes": 2,
+   "materials": 2,
+   "images_embedded": 0,
+   "animations": 0,
+   "skins": 0,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 2,
+   "instances_count": 4,
+   "instances_total_tris": 736,
+   "instances_total_dc_estimate": 8,
+   "instance_ids": [
+    "decor-29",
+    "decor-30",
+    "decor-31",
+    "decor-32"
+   ],
+   "instance_logic_positions": [
+    [
+     550,
+     60,
+     0.0
+    ],
+    [
+     1150,
+     60,
+     0.0
+    ],
+    [
+     2150,
+     60,
+     0.0
+    ],
+    [
+     3250,
+     60,
+     0.0
+    ]
+   ],
+   "module": "4-decor",
+   "layer": "L6",
+   "layer_cn": "装饰",
+   "prefab_target_path": "assets/resources/level1/mushroom-v2.prefab",
+   "load_method": "待接线（须 ChatGPT 审核 + 用户批准后实施）：拷入 level1/ 建独立 Prefab，同 upgradeToModels 模式灰盒先建、模型异步替换",
+   "fallback": "加载失败 → 该实例省略，玩法不受影响（无碰撞、不挡视线）",
+   "status": "new-not-in-test-project",
+   "notes": "蘑菇新版：线 A 已交付橙棕帽 (180,120,60)，几何/茎/白点不变，tris 184 不变；协调员按实测 GLB 补填本行（大小/SHA/tris/网格/材质均现算）。拟替换 B20 的 4 个实例 (550/1150/2150/3250, y=60)。替换与拷入、建 Prefab 须 ChatGPT 审核 + 用户批准后实施。",
+   "sample_images": [
+    "图1",
+    "图5"
+   ],
+   "sample_status": "部分达到",
+   "sample_gap": "几何/剪影与样品图1/5一致；有意偏离：帽改橙棕 (180,120,60)，取代样品红帽，系按用户“红色只给弹簧和终点旗”改色；奶油茎/白点不变。"
+  },
+  {
+   "id": "D01",
+   "group": "sheep-v21",
+   "asset": "fluffy-sheep-v2.1",
+   "glb_source_path": "hidden_files/v21-prototype-2026-12-11/sheep-v21/fluffy-sheep-v2.1.glb",
+   "glb_target_path_in_test_project": null,
+   "size_bytes": 427236,
+   "sha256": "01fbb4ea8285692b08cd36f2b807d72aacb1180bddd4446e5ed759d69174738f",
+   "tris_measured": 5932,
+   "meshes": 29,
+   "materials": 5,
+   "images_embedded": 0,
+   "animations": 6,
+   "skins": 1,
+   "gltf_version": 2,
+   "dc_estimate_per_instance": 5,
+   "instances_count": 1,
+   "instances_total_tris": 5932,
+   "instances_total_dc_estimate": 5,
+   "instance_ids": [
+    "sheep-spawn"
+   ],
+   "instance_logic_positions": [
+    [
+     120,
+     60,
+     0.0
+    ]
+   ],
+   "module": "5-sheep",
+   "layer": "L5",
+   "layer_cn": "羊·视觉替身",
+   "prefab_target_path": null,
+   "load_method": "无：不拷入工程、不建 Prefab、不接加载代码；仅 Blender 视觉替身（出生点 120,60，静止姿态）",
+   "fallback": "不适用：游戏继续用 V2.0（415,784 B、5,872 tris，SHA 96e75c59…）；V2.1 未批准接入，不得替换 V2.0",
+   "status": "visual-stand-in-only",
+   "notes": "羊 V2.1 只作 Blender 视觉替身。6 个动画剪辑、1 个 skin；V2.1 路线 A/B 均未批准，游戏继续用 V2.0。实测 427,236 B、5,932 tris、29 网格/5 材质。",
+   "sample_images": [
+    "图1",
+    "图2",
+    "图3",
+    "图4",
+    "图5",
+    "图6",
+    "图7"
+   ],
+   "sample_status": "未证明（仅目标）",
+   "sample_gap": "目标外观（大眼微笑、成簇圆球卷毛、桃色脸盘、粉红耳内、小黑蹄）以 7 张图为准；差距：V2.1 脸盘×1.25/虹膜×1.40/眉毛约×2/嘴×1.50 后仍未达样品，游戏内实际用 V2.0（用户 2026-12-10 确认与参考图不一样）；真实距离下羊占屏高约 9%、虹膜仅 5.6 px，只能辨认“有脸有表情”，脸部可读性未证明；图6 羊约 2.2 倍、图7 中档约 2.7 倍，大小不得照抄；V2.1 未批准接入。"
+  }
+ ]
+}

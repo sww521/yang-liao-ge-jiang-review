@@ -1,0 +1,68 @@
+{
+  "triangles": 184,
+  "triangles_per_object": {
+    "Cap": 80,
+    "StemDots": 104
+  },
+  "bbox_min_blender": [
+    -0.2193,
+    -0.2306,
+    0.0
+  ],
+  "bbox_max_blender": [
+    0.2193,
+    0.2306,
+    0.4151
+  ],
+  "bbox_size_blender": [
+    0.4386,
+    0.4612,
+    0.4151
+  ],
+  "bbox_size_game": [
+    26.63,
+    28.0,
+    25.2
+  ],
+  "model": "Orange-brown-cap mushroom (N11 v2)",
+  "sample_authority": "fig.1/5 shape (red-cap white-dot mushroom in the samples); LINE A v2 recolours the cap orange-brown per the user rule 'red only for springs and the finish flag' — geometry, stem and dots unchanged.",
+  "scale_game_per_blender": 60.71,
+  "origin": "bottom centre (z=0 = ground)",
+  "dimensions_game": {
+    "height": "~25"
+  },
+  "materials": [
+    {
+      "name": "MushroomOrangeBrown",
+      "type": "solid PBR",
+      "rgb": [
+        180,
+        120,
+        60
+      ],
+      "roughness": 0.6,
+      "metallic": 0.0
+    },
+    {
+      "name": "MushroomCream",
+      "type": "solid PBR",
+      "rgb": [
+        245,
+        235,
+        215
+      ],
+      "roughness": 0.9,
+      "metallic": 0.0
+    }
+  ],
+  "textures": 0,
+  "texture_source": "none embedded — solid PBR (plan §6.3: organic decor prefers Blender geometry + solid PBR; v4 grass/dirt/rock textures are the terrain family and are NOT re-embedded here)",
+  "dedup": "0 embedded textures; nothing to dedup",
+  "draw_calls_estimate": 2,
+  "triangles_budget": 3000,
+  "blend": "assets/04-decor/mushroom-v2.blend",
+  "glb": "assets/04-decor/mushroom-v2.glb",
+  "blend_bytes": 898096,
+  "glb_bytes": 13320,
+  "glb_sha256": "9d4d7d0f7f8b8b08d860abdaac41c91559e5ee27c986cf1374532beb8ae3cf5b"
+}

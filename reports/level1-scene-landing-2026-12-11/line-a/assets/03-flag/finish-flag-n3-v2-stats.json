@@ -1,0 +1,72 @@
+{
+  "triangles": 376,
+  "triangles_per_object": {
+    "Pole": 208,
+    "Flag": 168
+  },
+  "bbox_min_blender": [
+    -0.0659,
+    -0.0659,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.0254,
+    0.0659,
+    2.0952
+  ],
+  "bbox_size_blender": [
+    1.0913,
+    0.1318,
+    2.0952
+  ],
+  "bbox_size_game": [
+    66.25,
+    8.0,
+    127.2
+  ],
+  "model": "Finish flag v2 (N3 v2) — LINE A revision",
+  "sample_authority": "inventory records PURE RED TRIANGULAR flag (fig.1/2/5 all pure red, wooden pole, ball finial). Line A changes ONLY the flag outline from the v1 rectangle (built per fig.5) to the confirmed triangle; pole, ball, red, origin and wave are unchanged. Red-white checkered flag NOT used.",
+  "revision": "line-a 2026-12-11: flag outline rectangle -> triangle; pole/ball/red/origin/wave unchanged from finish-flag-n3 (v1).",
+  "scale_game_per_blender": 60.71,
+  "origin": "bottom centre of pole (z=0 = ground)",
+  "dimensions_game": {
+    "pole_height": 120,
+    "flag": "triangle: hoist 40, fly 60, apex at mid-height"
+  },
+  "materials": [
+    {
+      "name": "FlagWood",
+      "type": "solid PBR",
+      "rgb": [
+        150,
+        105,
+        60
+      ],
+      "roughness": 0.8,
+      "metallic": 0.0
+    },
+    {
+      "name": "FlagRed",
+      "type": "solid PBR, double-sided",
+      "rgb": [
+        228,
+        30,
+        30
+      ],
+      "roughness": 0.6,
+      "metallic": 0.0
+    }
+  ],
+  "textures": 0,
+  "texture_source": "none embedded — solid PBR",
+  "dedup": "0 embedded textures; nothing to dedup",
+  "draw_calls_estimate": 2,
+  "draw_calls_budget": 3,
+  "triangles_budget": 3000,
+  "note": "wave is a static bent grid, no bones/animation; a runtime flutter (if wanted) is a program job, not a model job.",
+  "blend": "assets/03-flag/finish-flag-n3-v2.blend",
+  "glb": "assets/03-flag/finish-flag-n3-v2.glb",
+  "blend_bytes": 454820,
+  "glb_bytes": 22956,
+  "glb_sha256": "62026e074d53d1f0b84d35fdb466719722c2a825b99ad95d1661318680cfcd59"
+}

@@ -1,0 +1,30 @@
+{
+  "glb": "03-flag/finish-flag-n3-v2.glb",
+  "bytes": 22956,
+  "gltf_version": 2,
+  "generator": "Khronos glTF Blender I/O v4.0.44",
+  "extensionsUsed": [],
+  "extensionsRequired": [],
+  "nodes": 2,
+  "meshes": 2,
+  "triangles": 376,
+  "triangles_per_mesh": {
+    "FlagMesh": 168,
+    "PoleMesh": 208
+  },
+  "materials": [
+    "FlagRed",
+    "FlagWood"
+  ],
+  "images": [],
+  "skins": 0,
+  "animations": 0,
+  "bbox_gltf_yup": [
+    1.0913,
+    2.0952,
+    0.1318
+  ],
+  "stats_triangles": 376,
+  "tris_match_stats": true,
+  "stats_sha_match": true
+}
