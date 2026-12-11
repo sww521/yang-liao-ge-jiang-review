@@ -1,0 +1,27 @@
+{
+  "base": "ground-v4-candidate-v2",
+  "objects": [
+    "GroundRockBase",
+    "GroundDirtLayer",
+    "GroundGrassCushion",
+    "GroundDetailTuftsFlowersPebbles"
+  ],
+  "bbox_min": [
+    -3.2943499088287354,
+    -1.9766000509262085,
+    0.0
+  ],
+  "bbox_max": [
+    3.2943499088287354,
+    1.9766000509262085,
+    1.9663580656051636
+  ],
+  "dims": [
+    6.588699817657471,
+    3.953200101852417,
+    1.9663580656051636
+  ],
+  "tris": 14916,
+  "blend_bytes": 1789144,
+  "glb_bytes": 811160
+}

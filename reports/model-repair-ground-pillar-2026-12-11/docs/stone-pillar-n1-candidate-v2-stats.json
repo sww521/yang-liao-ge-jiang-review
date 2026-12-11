@@ -1,0 +1,26 @@
+{
+  "base": "stone-pillar-n1-candidate-v2",
+  "objects": [
+    "StonePillarBody",
+    "StonePillarMossTop",
+    "StonePillarDetailTuftsFlowersStones"
+  ],
+  "bbox_min": [
+    -0.4929499924182892,
+    -0.4943000078201294,
+    0.0
+  ],
+  "bbox_max": [
+    0.5024499893188477,
+    0.49540001153945923,
+    2.0566000938415527
+  ],
+  "dims": [
+    0.9953999817371368,
+    0.9897000193595886,
+    2.0566000938415527
+  ],
+  "tris": 4855,
+  "blend_bytes": 902564,
+  "glb_bytes": 238384
+}

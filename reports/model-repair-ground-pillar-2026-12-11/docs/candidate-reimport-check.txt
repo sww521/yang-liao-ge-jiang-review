@@ -1,0 +1,11 @@
+=== ground-v4-candidate-v2.glb ===
+TOTAL bbox_min (-3.2943, -1.9766, 0.0) bbox_max (3.2943, 1.9766, 1.9664) dims (6.5887, 3.9532, 1.9664) tris 14916
+MAT DetailVertexColor [('principled', (0.8, 0.8, 0.8, 1.0), 0.92)]
+MAT DirtStrata [('principled', (0.8, 0.8, 0.8, 1.0), 0.95), ('image', 'dirt-strata-512', (512, 512))]
+MAT GrassSoft [('principled', (0.8, 0.8, 0.8, 1.0), 0.96), ('image', 'grass-soft-1024', (1024, 1024))]
+MAT RockStrata [('principled', (0.8, 0.8, 0.8, 1.0), 0.97), ('image', 'rock-strata-512', (512, 512))]
+=== stone-pillar-n1-candidate-v2.glb ===
+TOTAL bbox_min (-0.4929, -0.4943, 0.0) bbox_max (0.5024, 0.4954, 2.0566) dims (0.9954, 0.9897, 2.0566) tris 4855
+MAT DetailVertexColor [('principled', (0.8, 0.8, 0.8, 1.0), 0.92)]
+MAT MossSoft [('principled', (0.8, 0.8, 0.8, 1.0), 0.97), ('image', 'moss-soft-512', (512, 512))]
+MAT PillarStone [('principled', (0.8, 0.8, 0.8, 1.0), 0.96), ('image', 'pillar-stone-512', (512, 512))]
