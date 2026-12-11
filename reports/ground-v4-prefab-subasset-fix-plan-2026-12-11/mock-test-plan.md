@@ -26,7 +26,7 @@
 
 | # | 用例 | subMetas 构造（与合法子项的差异） | 预期 |
 |---|---|---|---|
-| 1 | 当前真实 `.meta`：唯一 `f16a4` | 合法子项 + 若干 gltf-mesh / gltf-material 子项（importer 不同） | `ok:true`，`prefabSubUuid === GLB_UUID + '@f16a4'` |
+| 1 | 当前真实 `.meta`：唯一 `f16a4` | 合法子项 + 若干 gltf-mesh / gltf-material 子项（importer 不同） | `ok:true`，`prefabSubUuid === GLB_UUID + '@f16a4'`。**已执行**（2026-12-11，完整真实 `.meta` 夹具）：唯一命中 `f16a4`，见 format-gate-verification.md |
 | 2 | 没有 gltf-scene | 只有 gltf-mesh / gltf-material 子项 | `ok:false`，reason 含“有 0 个”与“不回退” |
 | 3 | 存在两个 gltf-scene | 合法子项 + 另一个 gltf-scene 子项（键/id `aaaa1`，其余自洽） | `ok:false`，reason 含“有 2 个” |
 | 4a | `imported === false` | 合法子项改 `imported:false` | `ok:false`，reason 含“imported 不是 true” |
@@ -55,7 +55,7 @@
 | F1 | `SUB_UUID_RE` 接受 `GLB_UUID + '@f16a4'` | 通过 |
 | F2 | `SUB_UUID_RE` 拒绝裸 `GLB_UUID`、拒绝 `'@f16a4'`、拒绝含非 hex 后缀 | 全部拒绝 |
 | F3 | `UUID_RE` 行为不变：接受裸主 uuid、拒绝带 `@` 后缀 | 与基线一致 |
-| F4 | `readAndValidateGlbMeta` 以真实结构 `.meta` 样本（含 `@f16a4` 子 uuid）运行 | `ok:true`，返回 subMetas / subKeys / subCount |
+| F4 | `readAndValidateGlbMeta` 以真实结构 `.meta` 样本（含 `@f16a4` 子 uuid）运行 | `ok:true`，返回 subMetas / subKeys / subCount。**已执行**（2026-12-11，完整真实 `.meta` 夹具 24 子项）：计划版 `ok:true, subCount=24`；原版误判无法判定，见 format-gate-verification.md |
 | F5 | 同上但子 uuid 改裸 UUID | `indeterminate:true` 失败关闭 |
 | R1 | 原有 67 项 Mock 断言全量回归（v0.1.2 安全修订测试集） | 全部通过，旧断言一字不改 |
 | R2 | Node 真实加载修改后 `main.js`，导出方法齐全（trialRun / disassembleRun / confirmTrial / resetAll） | 加载成功、4 方法齐全（防 v0.1.0 式未定义引用） |

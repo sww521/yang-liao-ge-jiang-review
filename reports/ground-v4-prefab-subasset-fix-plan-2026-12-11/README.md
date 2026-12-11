@@ -48,6 +48,9 @@
 | `mock-test-plan.md` | `resolvePrefabSubUuid()` Mock 测试用例与预期结果 |
 | `risk-and-rollback.md` | 独立修复包设计、风险、隔离与回退、失败不污染保证 |
 | `acceptance-checklist.md` | Windows Creator 3.8.6 实机验收清单 |
+| `format-gate-verification.md` | 格式门核验：SUB_UUID_RE 对完整 `.meta` 全部 24 子项兼容（2026-12-11 补充） |
+| `ground-v4.glb.meta.fixture.json` | 完整 `.meta` 原文夹具（内容逐值一致） |
+| `format-gate-test.js` | 格式门夹具测试脚本（Node 只读运行，ALL PASS） |
 
 ## 边界（本轮与实施轮通用）
 
