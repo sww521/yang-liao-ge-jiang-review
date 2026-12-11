@@ -1,0 +1,6032 @@
+[
+ {
+  "file": "../v21-prototype-2026-12-11/sheep-v21/fluffy-sheep-v2.1.glb",
+  "node_count": 40,
+  "node_names": [
+   "Ear_L",
+   "Ear_R",
+   "Head",
+   "Body",
+   "Leg_FL",
+   "Leg_FR",
+   "Leg_BL",
+   "Leg_BR",
+   "Root",
+   "Body",
+   "CurlsBody",
+   "CurlsHead",
+   "Ear_L",
+   "Ear_R",
+   "EarInner_L",
+   "EarInner_R",
+   "Eyebrow_L",
+   "Eyebrow_R",
+   "EyeHighlight_L",
+   "EyeHighlight_R",
+   "EyeIris_L",
+   "EyeIris_R",
+   "EyePupil_L",
+   "EyePupil_R",
+   "EyeSclera_L",
+   "EyeSclera_R",
+   "Face",
+   "Head",
+   "Hoof_0",
+   "Hoof_1",
+   "Hoof_2",
+   "Hoof_3",
+   "Leg_0",
+   "Leg_1",
+   "Leg_2",
+   "Leg_3",
+   "Mouth",
+   "Nose",
+   "SheepArmature",
+   "FluffySheep"
+  ],
+  "skins": 1,
+  "meshes": 29,
+  "morph_targets": 0,
+  "animations": [
+   {
+    "name": "charge",
+    "duration": 1.0,
+    "channel_count": 27,
+    "sample_points": 116,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 24
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       16.043,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 16.043,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -16.043,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.06,
+       0.06,
+       0.14
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       0.86
+      ],
+      "scale_max": [
+       1.06,
+       1.06,
+       1.0
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       8.594,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 8.594,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -8.594,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.518,
+       2.685,
+       12.95
+      ],
+      "rot_max_dev_deg": 10.326,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       42.32,
+       65.568,
+       103.009
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.518,
+       2.685,
+       12.95
+      ],
+      "rot_max_dev_deg": 10.326,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       42.32,
+       -65.568,
+       -103.009
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.974,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -159.946,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.974,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -159.946,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.054,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       159.946,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.054,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       159.946,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "idle",
+    "duration": 2.0,
+    "channel_count": 27,
+    "sample_points": 236,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 48
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.01,
+       0.01,
+       0.035
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.01,
+       1.01,
+       1.035
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 48,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       1.719,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 1.719,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 48,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       7.645,
+       2.127,
+       8.366
+      ],
+      "rot_max_dev_deg": 4.011,
+      "rot_euler_start_deg": [
+       28.122,
+       67.042,
+       96.891
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       67.042,
+       96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 48,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       7.645,
+       2.127,
+       8.366
+      ],
+      "rot_max_dev_deg": 4.011,
+      "rot_euler_start_deg": [
+       28.122,
+       -67.042,
+       -96.891
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       -67.042,
+       -96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "intro",
+    "duration": 1.5,
+    "channel_count": 27,
+    "sample_points": 176,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 36
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       57.296,
+       57.296,
+       57.296
+      ],
+      "rot_max_dev_deg": 76.361,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.53,
+       0.53,
+       0.53
+      ],
+      "scale_min": [
+       0.55,
+       0.55,
+       0.55
+      ],
+      "scale_max": [
+       1.08,
+       1.08,
+       1.08
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       17.189,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 17.189,
+      "rot_euler_start_deg": [
+       11.459,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       28.521,
+       5.038,
+       16.306
+      ],
+      "rot_max_dev_deg": 29.203,
+      "rot_euler_start_deg": [
+       56.643,
+       65.568,
+       103.009
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       67.042,
+       96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       28.521,
+       5.038,
+       16.306
+      ],
+      "rot_max_dev_deg": 29.203,
+      "rot_euler_start_deg": [
+       56.643,
+       -65.568,
+       -103.009
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       -67.042,
+       -96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "landing",
+    "duration": 0.75,
+    "channel_count": 27,
+    "sample_points": 86,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 18
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       8.594,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 8.594,
+      "rot_euler_start_deg": [
+       5.73,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.17,
+       0.14,
+       0.32
+      ],
+      "scale_min": [
+       0.95,
+       0.98,
+       0.74
+      ],
+      "scale_max": [
+       1.12,
+       1.12,
+       1.06
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       9.167,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 5.157,
+      "rot_euler_start_deg": [
+       2.865,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.873,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       162.811,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.873,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       162.811,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.519,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       -162.811,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.519,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       -162.811,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "respawn_sheepish",
+    "duration": 1.5,
+    "channel_count": 27,
+    "sample_points": 176,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 36
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       5.73,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 3.438,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.04,
+       0.04,
+       0.11
+      ],
+      "scale_min": [
+       0.98,
+       0.98,
+       0.92
+      ],
+      "scale_max": [
+       1.02,
+       1.02,
+       1.03
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       27.502,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 17.189,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -3.438,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       44.606,
+       8.266,
+       27.338
+      ],
+      "rot_max_dev_deg": 22.34,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       44.606,
+       8.266,
+       27.338
+      ],
+      "rot_max_dev_deg": 22.34,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "sprint",
+    "duration": 1.0,
+    "channel_count": 27,
+    "sample_points": 116,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 24
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       2.292,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 2.292,
+      "rot_euler_start_deg": [
+       9.167,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       9.167,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.02,
+       0.04,
+       0.02
+      ],
+      "scale_min": [
+       0.94,
+       1.06,
+       0.94
+      ],
+      "scale_max": [
+       0.96,
+       1.1,
+       0.96
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       1.146,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 1.146,
+      "rot_euler_start_deg": [
+       -5.73,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -5.73,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "file": "/home/hatch/workspace/films/yang-liao-ge-jiang/fluffy-sheep-v2/fluffy-sheep-v2.glb",
+  "node_count": 40,
+  "node_names": [
+   "Ear_L",
+   "Ear_R",
+   "Head",
+   "Body",
+   "Leg_FL",
+   "Leg_FR",
+   "Leg_BL",
+   "Leg_BR",
+   "Root",
+   "Body",
+   "CurlsBody",
+   "CurlsHead",
+   "Ear_L",
+   "Ear_R",
+   "EarInner_L",
+   "EarInner_R",
+   "Eyebrow_L",
+   "Eyebrow_R",
+   "EyeHighlight_L",
+   "EyeHighlight_R",
+   "EyeIris_L",
+   "EyeIris_R",
+   "EyePupil_L",
+   "EyePupil_R",
+   "EyeSclera_L",
+   "EyeSclera_R",
+   "Face",
+   "Head",
+   "Hoof_0",
+   "Hoof_1",
+   "Hoof_2",
+   "Hoof_3",
+   "Leg_0",
+   "Leg_1",
+   "Leg_2",
+   "Leg_3",
+   "Mouth",
+   "Nose",
+   "SheepArmature",
+   "FluffySheep"
+  ],
+  "skins": 1,
+  "meshes": 29,
+  "morph_targets": 0,
+  "animations": [
+   {
+    "name": "idle",
+    "duration": 2.0,
+    "channel_count": 27,
+    "sample_points": 236,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 48
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.01,
+       0.01,
+       0.035
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.01,
+       1.01,
+       1.035
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 48,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       1.719,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 1.719,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 48,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       7.645,
+       2.127,
+       8.366
+      ],
+      "rot_max_dev_deg": 4.011,
+      "rot_euler_start_deg": [
+       28.122,
+       67.042,
+       96.891
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       67.042,
+       96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 48,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       7.645,
+       2.127,
+       8.366
+      ],
+      "rot_max_dev_deg": 4.011,
+      "rot_euler_start_deg": [
+       28.122,
+       -67.042,
+       -96.891
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       -67.042,
+       -96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "charge",
+    "duration": 1.0,
+    "channel_count": 27,
+    "sample_points": 116,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 24
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       16.043,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 16.043,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -16.043,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.06,
+       0.06,
+       0.14
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       0.86
+      ],
+      "scale_max": [
+       1.06,
+       1.06,
+       1.0
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       8.594,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 8.594,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -8.594,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.518,
+       2.685,
+       12.95
+      ],
+      "rot_max_dev_deg": 10.326,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       42.32,
+       65.568,
+       103.009
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.518,
+       2.685,
+       12.95
+      ],
+      "rot_max_dev_deg": 10.326,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       42.32,
+       -65.568,
+       -103.009
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.974,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -159.946,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.974,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -159.946,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.054,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       159.946,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       20.054,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 20.054,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       159.946,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "sprint",
+    "duration": 1.0,
+    "channel_count": 27,
+    "sample_points": 116,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 24
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       2.292,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 2.292,
+      "rot_euler_start_deg": [
+       9.167,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       9.167,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.02,
+       0.04,
+       0.02
+      ],
+      "scale_min": [
+       0.94,
+       1.06,
+       0.94
+      ],
+      "scale_max": [
+       0.96,
+       1.1,
+       0.96
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       1.146,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 1.146,
+      "rot_euler_start_deg": [
+       -5.73,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -5.73,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       148.487,
+       0.0,
+       -0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 24,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.143,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 63.025,
+      "rot_euler_start_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -148.487,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "landing",
+    "duration": 0.75,
+    "channel_count": 27,
+    "sample_points": 86,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 18
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       8.594,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 8.594,
+      "rot_euler_start_deg": [
+       5.73,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.17,
+       0.14,
+       0.32
+      ],
+      "scale_min": [
+       0.95,
+       0.98,
+       0.74
+      ],
+      "scale_max": [
+       1.12,
+       1.12,
+       1.06
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       9.167,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 5.157,
+      "rot_euler_start_deg": [
+       2.865,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.873,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       162.811,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.873,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       162.811,
+       0.0,
+       -0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.519,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       -162.811,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 18,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       359.519,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 25.783,
+      "rot_euler_start_deg": [
+       -162.811,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "respawn_sheepish",
+    "duration": 1.5,
+    "channel_count": 27,
+    "sample_points": 176,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 36
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       5.73,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 3.438,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.04,
+       0.04,
+       0.11
+      ],
+      "scale_min": [
+       0.98,
+       0.98,
+       0.92
+      ],
+      "scale_max": [
+       1.02,
+       1.02,
+       1.03
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       27.502,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 17.189,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       -3.438,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       44.606,
+       8.266,
+       27.338
+      ],
+      "rot_max_dev_deg": 22.34,
+      "rot_euler_start_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       68.253,
+       90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       44.606,
+       8.266,
+       27.338
+      ],
+      "rot_max_dev_deg": 22.34,
+      "rot_euler_start_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "rot_euler_end_deg": [
+       21.801,
+       -68.253,
+       -90.058
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   {
+    "name": "intro",
+    "duration": 1.5,
+    "channel_count": 27,
+    "sample_points": 176,
+    "bones": {
+     "Root": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Body": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 36
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "LINEAR"
+      },
+      "rot_euler_range_deg": [
+       57.296,
+       57.296,
+       57.296
+      ],
+      "rot_max_dev_deg": 76.361,
+      "rot_euler_start_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.52,
+       0.0
+      ],
+      "scale_range": [
+       0.53,
+       0.53,
+       0.53
+      ],
+      "scale_min": [
+       0.55,
+       0.55,
+       0.55
+      ],
+      "scale_max": [
+       1.08,
+       1.08,
+       1.08
+      ]
+     },
+     "Head": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       17.189,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 17.189,
+      "rot_euler_start_deg": [
+       11.459,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.0,
+       0.36,
+       0.36
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_L": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       28.521,
+       5.038,
+       16.306
+      ],
+      "rot_max_dev_deg": 29.203,
+      "rot_euler_start_deg": [
+       56.643,
+       65.568,
+       103.009
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       67.042,
+       96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Ear_R": {
+      "channels": {
+       "translation": 2,
+       "rotation": 36,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "LINEAR",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       28.521,
+       5.038,
+       16.306
+      ],
+      "rot_max_dev_deg": 29.203,
+      "rot_euler_start_deg": [
+       56.643,
+       -65.568,
+       -103.009
+      ],
+      "rot_euler_end_deg": [
+       28.122,
+       -67.042,
+       -96.891
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.315,
+       0.05,
+       -0.06
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_FR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BL": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       -0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "Leg_BR": {
+      "channels": {
+       "translation": 2,
+       "rotation": 2,
+       "scale": 2
+      },
+      "interp": {
+       "translation": "STEP",
+       "rotation": "STEP",
+       "scale": "STEP"
+      },
+      "rot_euler_range_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_max_dev_deg": 0.0,
+      "rot_euler_start_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "rot_euler_end_deg": [
+       180.0,
+       0.0,
+       0.0
+      ],
+      "trans_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "trans_max_disp": 0.0,
+      "trans_start": [
+       0.27,
+       0.24,
+       -0.24
+      ],
+      "scale_range": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale_min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "scale_max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   }
+  ]
+ }
+]
