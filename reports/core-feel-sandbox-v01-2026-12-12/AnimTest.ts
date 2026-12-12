@@ -26,7 +26,7 @@ export class AnimTest extends Component {
     uiCam.priority = 10; uiCam.clearFlags = Camera.ClearFlag.DEPTH_ONLY;
     uiCam.orthoHeight = vs.height; uiCam.near = 1; uiCam.far = 2000;
     uiCamNode.setPosition(0,0,100); this.node.addChild(uiCamNode);
-    resources.load('sheep/fluffy-sheep-v2.1', Prefab, (err, prefab) => {
+    resources.load('sheep/fluffy-sheep-v2.1/fluffy-sheep-v2.1', Prefab, (err, prefab) => {
       if (err || !prefab) { console.error('[AnimTest] 模型加载失败', err); if (this.label) this.label.string = '模型加载失败看控制台'; return; }
       const sheep = instantiate(prefab); this.node.addChild(sheep);
       this.anim = sheep.getComponentInChildren(SkeletalAnimation);
