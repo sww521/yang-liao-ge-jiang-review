@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: FI-check持续0
+
+7.5 !== 0
+
+    at file:///tmp/fifull/run.mjs:5:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 7.5,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1
