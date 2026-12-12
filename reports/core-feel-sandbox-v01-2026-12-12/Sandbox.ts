@@ -39,11 +39,11 @@ export class Sandbox extends Component {
   start() {
     this.setupCamera();
     this.buildScene();
-    this.buildUI();
     input.on(Input.EventType.TOUCH_START, this.onDown, this);
     input.on(Input.EventType.TOUCH_MOVE, this.onMove, this);
     input.on(Input.EventType.TOUCH_END, this.onUp, this);
     input.on(Input.EventType.TOUCH_CANCEL, this.onCancel, this);
+    this.buildUI();
   }
 
   onDestroy() {
@@ -111,7 +111,7 @@ export class Sandbox extends Component {
     const canvasNode = new Node('Canvas');
     canvasNode.addComponent(Canvas);
     const visibleSize = view.getVisibleSize();
-    const canvasTransform = canvasNode.addComponent(UITransform);
+    const canvasTransform = canvasNode.getComponent(UITransform) ?? canvasNode.addComponent(UITransform);
     canvasTransform.setContentSize(visibleSize.width, visibleSize.height);
     this.node.addChild(canvasNode);
 
