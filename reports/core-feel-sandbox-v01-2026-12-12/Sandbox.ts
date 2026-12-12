@@ -1,10 +1,10 @@
 import { _decorator, Component, Node, MeshRenderer, primitives, Material, Color, Vec3, input, Input, EventTouch, Camera, Label, UITransform, Canvas } from 'cc';
-import { Sheep, GestureJudge, CFG, resistEffective, TouchTracker, collideStep, contactTop } from './core';
+import { Sheep, GestureJudge, CFG, resistEffective, TouchTracker, collideStep, contactTop, InputController } from './core';
 const { ccclass } = _decorator;
 interface Box { node:Node; x:number; z:number; hx:number; hz:number; movable:boolean; name:string }
 @ccclass('Sandbox')
 export class Sandbox extends Component {
-  sheep=new Sheep(); judge=new GestureJudge(); sheepNode:Node|null=null; headNode:Node|null=null;
+  ctrl=new InputController(); sheep=this.ctrl.sheep; judge=new GestureJudge(); sheepNode:Node|null=null; headNode:Node|null=null;
   boxes:Box[]=[]; mode:'single'|'dual'='single'; burstMode:'A'|'B'='A';
   tracker=new TouchTracker(); touchStart={x:0,y:0}; touchCur={x:0,y:0}; touching=false; holding=false; armed=false;
   debug:Label|null=null; burstBtn:Node|null=null; log:string[]=[];

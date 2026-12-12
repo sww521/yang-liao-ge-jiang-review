@@ -45,3 +45,33 @@ export function contactTop(s:Sheep,dir:Vec,boxes:{x:number,z:number,hx:number,hz
   for(const b of boxes){ const dx=b.x-s.pos.x,dz=b.z-s.pos.z;
     const touching=Math.abs(dx)<b.hx+0.75&&Math.abs(dz)<b.hz+0.75;
     if(touching&&dx*dir.x+dz*dir.z>0)return b } return null }
+// --- Stage4 supplement: integrated input controller (Sandbox delegates here) ---
+export class ContactSettler{ private active=new Set<string>();
+  trySettle(name:string,touching:boolean){ if(!touching){this.active.delete(name);return false}
+    if(this.active.has(name))return false; this.active.add(name); return true }
+  release(name:string){this.active.delete(name)} }
+export class InputController{ sheep=new Sheep(); judge=new GestureJudge(); tracker=new TouchTracker();
+  mode:'single'|'dual'='single'; burstMode:'A'|'B'='A'; holding=false; armed=false; settler=new ContactSettler();
+  private start={x:0,y:0}; private cur={x:0,y:0}; private leftId=-1; private rightId=-1; log:string[]=[];
+  dir(){const dx=this.cur.x-this.start.x,dy=this.cur.y-this.start.y,l=Math.hypot(dx,dy)||1;return{dir:{x:dx/l,z:-dy/l},dist:l}}
+  down(id:number,x:number,y:number,now:number){ this.tracker.down(id,x,y,640);
+    if(this.mode==='dual'){ if(x<640){this.leftId=id;this.start={x,y};this.cur={x,y}} else {this.rightId=id;this.judge.down(now)} return }
+    this.start={x,y};this.cur={x,y};this.judge.down(now) }
+  move(id:number,x:number,y:number){ this.tracker.move(id,x,y);
+    if(this.mode==='dual'&&id!==this.leftId)return; this.cur={x,y}; const{dist}=this.dir(); this.judge.move(dist);
+    this.armed=this.burstMode==='A'&&this.sheep.qi.value>=CFG.qiMax&&dist>CFG.pullMax; if(dist<=CFG.pullMax)this.armed=false }
+  up(id:number,now:number){ this.tracker.up(id);
+    if(this.mode==='dual'){ if(id===this.leftId){const{dir,dist}=this.dir(); if(this.armed)this.burst(dir); else this.sheep.pull(dir,Math.min(1,dist/CFG.pullMax)); this.leftId=-1}
+      else if(id===this.rightId){const g=this.judge.up(now); if(g==='top')this.sheep.top(this.dir().dir,now); this.holding=false; this.rightId=-1} return }
+    const g=this.judge.up(now); const{dir,dist}=this.dir();
+    if(g==='pull'){ if(this.armed)this.burst(dir); else this.sheep.pull(dir,Math.min(1,dist/CFG.pullMax)) }
+    else if(g==='top') this.sheep.top(dir,now); this.holding=false; this.armed=false }
+  cancel(id:number){ this.tracker.cancel(id); if(id===this.leftId)this.leftId=-1; if(id===this.rightId){this.rightId=-1;this.holding=false} }
+  tick(now:number){ if(this.judge.tick(now)==='hold')this.holding=true }
+  pressBurstButton(){ const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z);
+    const dir=sp>0.1?{x:this.sheep.vel.x/sp,z:this.sheep.vel.z/sp}:{x:1,z:0}; return this.burst(dir) }
+  burst(dir:Vec){ const ok=this.sheep.burst(dir,Date.now()); if(ok)this.log.push('burst'); return ok }
+  resistTick(field:string,force:Vec,dt:number){ const active=this.holding&&resistEffective(this.dir().dir,force);
+    const g=active?this.sheep.qi.resist(field,true,dt):0; this.sheep.step(dt,force,active); return g }
+  topContact(name:string,touching:boolean){ if(!this.settler.trySettle(name,touching))return 0; return this.sheep.qi.topHit(name) }
+}

@@ -1,0 +1,10 @@
+PASS resist direction integrated
+PASS field cap
+PASS contact once, recontact resettles
+PASS dual left pull right top
+PASS dual left pull right hold
+PASS single regression
+PASS A gesture burst + retract cancel
+PASS B button isolated + equivalence
+PASS high speed + no double displacement
+ALL PASS
