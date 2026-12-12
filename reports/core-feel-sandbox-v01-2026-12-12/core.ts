@@ -27,3 +27,22 @@ export class Sheep{ pos:Vec={x:0,z:0}; vel:Vec={x:0,z:0}; y=0; qi=new Qi(); burs
     this.pos.x=Math.max(-30,Math.min(30,this.pos.x)); this.pos.z=Math.max(-20,Math.min(20,this.pos.z)); }
   heightAt(x:number,z:number){ return x>10&&x<20? (x-10)*0.3 : 0 } // slope zone
 }
+// --- Stage3 fixes ---
+export function resistEffective(inputDir:Vec, force:Vec){ const fl=Math.hypot(force.x,force.z); if(fl===0)return false;
+  const il=Math.hypot(inputDir.x,inputDir.z); if(il===0)return false;
+  return (inputDir.x*force.x+inputDir.z*force.z)/(il*fl) < -0.5 } // facing against force
+export class TouchTracker{ touches=new Map<number,{x:number,y:number,sx:number,sy:number,side:string}>();
+  down(id:number,x:number,y:number,midX:number){ this.touches.set(id,{x,y,sx:x,sy:y,side:x<midX?'left':'right'}) }
+  move(id:number,x:number,y:number){ const t=this.touches.get(id); if(t){t.x=x;t.y=y} }
+  up(id:number){ const t=this.touches.get(id); this.touches.delete(id); return t }
+  cancel(id:number){ this.touches.delete(id) } }
+export function collideStep(s:Sheep,dt:number,boxes:{x:number,z:number,hx:number,hz:number,name:string}[]){
+  const steps=Math.max(1,Math.ceil(Math.hypot(s.vel.x,s.vel.z)*dt/0.3));
+  for(let i=0;i<steps;i++){ s.pos.x+=s.vel.x*dt/steps; s.pos.z+=s.vel.z*dt/steps;
+    for(const b of boxes){ const dx=s.pos.x-b.x,dz=s.pos.z-b.z,px=b.hx+0.7-Math.abs(dx),pz=b.hz+0.7-Math.abs(dz);
+      if(px>0&&pz>0){ if(px<pz){s.pos.x=b.x+Math.sign(dx||1)*(b.hx+0.7); if(Math.sign(s.vel.x)!==Math.sign(dx))s.vel.x=0}
+        else{s.pos.z=b.z+Math.sign(dz||1)*(b.hz+0.7); if(Math.sign(s.vel.z)!==Math.sign(dz))s.vel.z=0} } } } }
+export function contactTop(s:Sheep,dir:Vec,boxes:{x:number,z:number,hx:number,hz:number,name:string}[]){
+  for(const b of boxes){ const dx=b.x-s.pos.x,dz=b.z-s.pos.z;
+    const touching=Math.abs(dx)<b.hx+0.75&&Math.abs(dz)<b.hz+0.75;
+    if(touching&&dx*dir.x+dz*dir.z>0)return b } return null }

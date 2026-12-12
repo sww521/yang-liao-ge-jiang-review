@@ -1,5 +1,5 @@
 import { _decorator, Component, Node, MeshRenderer, primitives, Material, Color, Vec3, input, Input, EventTouch, Camera, Label, UITransform, Canvas } from 'cc';
-import { Sheep, GestureJudge, CFG } from './core';
+import { Sheep, GestureJudge, CFG, resistEffective, TouchTracker, collideStep, contactTop } from './core';
 const { ccclass } = _decorator;
 interface Box { node:Node; x:number; z:number; hx:number; hz:number; movable:boolean; name:string }
 @ccclass('Sandbox')
@@ -37,7 +37,7 @@ export class Sandbox extends Component {
     const len=Math.hypot(dx,dy)||1; return {dir:{x:dx/len,z:-dy/len},dist:len} }
   onDown(e:EventTouch){ const p=e.getLocation(); if(this.touching){ this.onCancel(); return } // second touch cancels
     this.touching=true; this.touchStart={x:p.x,y:p.y}; this.touchCur={x:p.x,y:p.y}; this.judge.down(Date.now());
-    if(this.burstMode==='B'&&p.x>900&&p.y<200){ const {dir}=this.dirFromTouch(); this.tryBurst({x:1,z:0}) } }
+    if(this.burstMode==='B'&&p.x>900&&p.y<200){ this.touching=false; const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z); const dir=sp>0.1?{x:this.sheep.vel.x/sp,z:this.sheep.vel.z/sp}:{x:1,z:0}; this.tryBurst(dir); return } }
   onMove(e:EventTouch){ const p=e.getLocation(); this.touchCur={x:p.x,y:p.y};
     const {dist}=this.dirFromTouch(); this.judge.move(dist);
     this.armed = this.burstMode==='A' && this.sheep.qi.value>=CFG.qiMax && dist>CFG.pullMax; // outer ring
@@ -61,8 +61,8 @@ export class Sandbox extends Component {
     const inWater=this.sheep.pos.x<-7&&this.sheep.pos.x>-23&&this.sheep.pos.z>5&&this.sheep.pos.z<15;
     const onSlope=this.sheep.pos.x>10&&this.sheep.pos.x<20;
     const force=inWater?{x:-7,z:0}:onSlope?{x:-4,z:0}:{x:0,z:0};
-    if(this.holding&&(inWater||onSlope)){ const g=this.sheep.qi.resist(inWater?'water':'slope',true,dt); if(g>0)this.log.push('resist qi+'+g.toFixed(2)) }
-    this.sheep.step(dt,force,this.holding); this.collide();
+    
+    const active=this.holding&&resistEffective(this.dirFromTouch().dir,force); if(active&&(inWater||onSlope)){const g=this.sheep.qi.resist(inWater?'water':'slope',true,dt); if(g>0)this.log.push('resist+'+g.toFixed(2))} this.sheep.step(dt,force,active); collideStep(this.sheep,dt,this.boxes.filter(b=>!b.name.startsWith('slope')));
     this.sheep.y=this.sheep.heightAt(this.sheep.pos.x,this.sheep.pos.z);
     this.sheepNode?.setPosition(this.sheep.pos.x,0.7+this.sheep.y,this.sheep.pos.z);
     const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z);
