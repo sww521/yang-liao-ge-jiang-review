@@ -1,0 +1,46 @@
+=== unzip -t ===
+Archive:  yang-liao-ge-jiang-v2-next-test.zip
+    testing: yang-liao-ge-jiang-v2-next-test/   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scripts/   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scripts/Sandbox.ts   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts.meta   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scripts/Sandbox.ts.meta   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scenes/   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scenes/main.scene   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scenes/main.scene.meta   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scripts.meta   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets/scenes.meta   OK
+    testing: yang-liao-ge-jiang-v2-next-test/tests/   OK
+    testing: yang-liao-ge-jiang-v2-next-test/tests/test-core.mjs   OK
+    testing: yang-liao-ge-jiang-v2-next-test/tests/run-tests.js   OK
+    testing: yang-liao-ge-jiang-v2-next-test/package.json   OK
+    testing: yang-liao-ge-jiang-v2-next-test/README.md   OK
+    testing: yang-liao-ge-jiang-v2-next-test/settings/   OK
+    testing: yang-liao-ge-jiang-v2-next-test/settings/project.json   OK
+    testing: yang-liao-ge-jiang-v2-next-test/assets.meta   OK
+    testing: yang-liao-ge-jiang-v2-next-test/project.json   OK
+No errors detected in compressed data of yang-liao-ge-jiang-v2-next-test.zip.
+=== zip size/sha256 ===
+-rw-rw---- 1 root nogroup 10473 Dec 12 12:51 yang-liao-ge-jiang-v2-next-test.zip
+8997edec70bb31dad8068fab7150a663908a6214c68ce65e6c48915b3a9ffb16  yang-liao-ge-jiang-v2-next-test.zip
+=== file list path size sha256 ===
+./yang-liao-ge-jiang-v2-next-test/README.md 663 6228cffabfca5ddcc5f598587bf7b7b129c3342d17411daf6a9c9032f9a74d96
+./yang-liao-ge-jiang-v2-next-test/assets.meta 170 b85cd4594db03b2758479c74d2eda69b42c08f083110d2b985faa632d1aa75d0
+./yang-liao-ge-jiang-v2-next-test/assets/scenes.meta 170 b47f7cd6cd03e86742a8f381fc2c843df78277b666fa0145658e67c4fc2f7478
+./yang-liao-ge-jiang-v2-next-test/assets/scenes/main.scene 539 4e79f34724e1507874a62e84cb284ffd6eb4c4c157eb09598e135e6705e470ac
+./yang-liao-ge-jiang-v2-next-test/assets/scenes/main.scene.meta 166 eed91b87b5b665de7053214a3b6bca84095072af7e84e1065bd52b69e980d51a
+./yang-liao-ge-jiang-v2-next-test/assets/scripts.meta 170 d37f75f4aed821ff9cd43d8c6ed771d2c1965d5e837fe287a429048f54af2727
+./yang-liao-ge-jiang-v2-next-test/assets/scripts/Sandbox.ts 7233 6dd54ff0f3ee47e3cd51b89ff954cbc1c66722f706d584cb8ff6561b4b505dfc
+./yang-liao-ge-jiang-v2-next-test/assets/scripts/Sandbox.ts.meta 171 55472b0dc35052851a842c5021bc90c9923e48efc616ec85c25e1122d3d5eeb4
+./yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts 4323 0f25e663d283147752c4cad03c5aceb730a671114415b1c4984f6b93a23f4c57
+./yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts.meta 171 c172f94e6db0dbb50ae7d8b10dfa574a59d1f5853565c030c69269e035e6b21d
+./yang-liao-ge-jiang-v2-next-test/package.json 112 29f3008bbb8c9f2c4b51f4c057f8afc96b7fe7f4dcc3a90c6d571f42f3111c52
+./yang-liao-ge-jiang-v2-next-test/project.json 95 2d9ac215f9bded51cbee50e75a74067c17f0887d7e854ca55762929b60294bb0
+./yang-liao-ge-jiang-v2-next-test/settings/project.json 61 e1de6d6f09bfcd4af661e44047949cf858a6861dbfd9bcf770f24ea7fcb68686
+./yang-liao-ge-jiang-v2-next-test/tests/run-tests.js 1545 439ef3b5f6239c08064ebce5dadbe5ad4f269f88f2006c25df4e2ac7db53ff84
+./yang-liao-ge-jiang-v2-next-test/tests/test-core.mjs 187 2d4aefc7d6c2785f0f959198dae0b5ef9e07d01304f5fa271fe4fbedc2fca4c2
+count:
+15
+15776	.
