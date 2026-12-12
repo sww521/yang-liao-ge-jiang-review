@@ -35,7 +35,7 @@ export class AnimTest extends Component {
         n.children.forEach(c => walk(c, path + '/' + n.name));
       };
       walk(sheep, '');
-      this.anim = sheep.getComponentInChildren(SkeletalAnimation);
+      this.anim = sheep.getComponent(SkeletalAnimation) ?? sheep.getComponentInChildren(SkeletalAnimation);
       if (!this.anim) { console.error('[AnimTest] 无SkeletalAnimation'); return; }
       const states = NAMES.map(n => `${n}:${this.anim!.getState(n) ? '有' : '无'}`).join(' ');
       console.log('[AnimTest] State枚举', states);
