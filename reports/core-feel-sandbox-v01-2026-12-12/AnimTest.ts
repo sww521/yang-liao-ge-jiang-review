@@ -7,6 +7,8 @@ export class AnimTest extends Component {
   private label: Label | null = null;
   private loop = true;
   private current = '';
+  private introEndHandler: (() => void) | null = null;
+  private clearIntroListener() { if (this.introEndHandler) { this.anim?.off(SkeletalAnimation.EventType.FINISHED, this.introEndHandler); this.introEndHandler = null; } }
   start() {
     const camNode = new Node('Camera'); camNode.setPosition(0, 3, 8); camNode.lookAt(new Vec3(0,1,0));
     const sc = camNode.addComponent(Camera); sc.visibility = Layers.Enum.DEFAULT; sc.priority = 0; this.node.addChild(camNode);
@@ -43,11 +45,11 @@ export class AnimTest extends Component {
     });
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
   }
-  onDestroy() { input.off(Input.EventType.KEY_DOWN, this.onKey, this); }
+  onDestroy() { this.clearIntroListener(); input.off(Input.EventType.KEY_DOWN, this.onKey, this); }
   private onKey(e: EventKeyboard) {
     const idx = [KeyCode.DIGIT_1,KeyCode.DIGIT_2,KeyCode.DIGIT_3,KeyCode.DIGIT_4,KeyCode.DIGIT_5,KeyCode.DIGIT_6].indexOf(e.keyCode);
     if (idx >= 0) this.play(NAMES[idx]);
-    else if (e.keyCode === KeyCode.SPACE) { this.anim?.stop(); this.show('已停止'); }
+    else if (e.keyCode === KeyCode.SPACE) { this.clearIntroListener(); this.anim?.stop(); this.show('已停止'); }
     else if (e.keyCode === KeyCode.KEY_L) { this.loop = !this.loop; this.show(`循环=${this.loop}`); if (this.current) this.play(this.current); }
   }
   private play(name: string) {
@@ -57,15 +59,16 @@ export class AnimTest extends Component {
     const isIntro = name === 'intro';
     st.wrapMode = (this.loop && !isIntro) ? AnimationClip.WrapMode.Loop : AnimationClip.WrapMode.Normal;
     this.anim.crossFade(name, 0.25); this.current = name;
+    this.clearIntroListener();
     if (isIntro) {
-      const onEnd = () => {
-        this.anim?.off(SkeletalAnimation.EventType.FINISHED, onEnd);
+      this.introEndHandler = () => {
+        this.clearIntroListener();
         if (this.current === 'intro') this.play('idle');
       };
-      this.anim.on(SkeletalAnimation.EventType.FINISHED, onEnd);
+      this.anim.on(SkeletalAnimation.EventType.FINISHED, this.introEndHandler);
     }
-    console.log('[AnimTest] 播放成功', name, '时长', st.duration, '循环', this.loop);
-    this.show(`播放 ${name} 时长${st.duration.toFixed(2)}s 循环=${this.loop}`);
+    console.log('[AnimTest] 播放成功', name, '时长', st.duration, '循环', this.loop && !isIntro);
+    this.show(`播放 ${name} 时长${st.duration.toFixed(2)}s 循环=${this.loop && !isIntro}`);
   }
   private show(s: string) { if (this.label) this.label.string = s + '\n按1-6播放 空格停止 L循环'; }
 }
