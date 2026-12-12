@@ -11,9 +11,7 @@ test('single pull/top/hold', () => {
   const h = new InputController(); h.down(1, 100, 100, 0); h.tick(400); assert(h.holding);
 });
 test('resist direction gates qi', () => {
-  const c = new InputController(); c.mode = 'dual'; c.down(2, 900, 100, 0); c.tick(400);
-  // Set an opposing intent through a prior left-hand pull.
-  c.down(1, 100, 100, 410); c.move(1, 300, 100); c.up(1, 450); c.tick(500);
+  const c = new InputController(); c.mode = 'dual'; c.down(2, 900, 100, 0); c.move(2, 1100, 100); c.tick(500);
   const gain = c.resistTick('water', { x: -7, z: 0 }, 0.5);
   assert(gain > 0);
   assert.equal(c.resistTick('water', { x: 7, z: 0 }, 0.5), 0);
@@ -31,8 +29,7 @@ test('field cap applies', () => {
 });
 test('field re-entry gain decays', () => {
   const c = new InputController(); c.mode = 'dual';
-  c.down(2, 900, 100, 0); c.tick(400);
-  c.down(1, 100, 100, 410); c.move(1, 300, 100); c.up(1, 450);
+  c.down(2, 900, 100, 0); c.move(2, 1100, 100); c.tick(500);
   const first = c.resistTick('water', { x: -7, z: 0 }, 0.5);
   c.resistTick(null, { x: 0, z: 0 }, 0.5);
   const second = c.resistTick('water', { x: -7, z: 0 }, 0.5);
@@ -122,3 +119,7 @@ test('dual left pull right in-place hold no qi',()=>{const c=new InputController
 test('dual right correct resist gains',()=>{const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.move(2,1100,100);c.tick(500);assert(c.resistTick('water',{x:-7,z:0},0.5)>0)});
 test('dual right wrong dir no qi',()=>{const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.move(2,700,100);c.tick(500);assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0)});
 console.log('REGRESSION PASS');
+
+test('right hold then left pull release no borrow',()=>{const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.tick(500);c.down(1,100,100,510);c.move(1,300,100);c.up(1,550);c.tick(600);assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0)});
+test('right hold then left cancel no borrow',()=>{const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.tick(500);c.down(1,100,100,510);c.move(1,300,100);c.cancel(1);c.tick(600);assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0)});
+console.log('LEFT-UP REGRESSION PASS');

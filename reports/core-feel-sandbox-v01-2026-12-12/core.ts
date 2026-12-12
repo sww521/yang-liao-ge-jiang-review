@@ -281,7 +281,7 @@ export class InputController {
     if (this.mode === 'dual' && id === this.leftId) {
       const gesture = this.leftJudge.up();
       const v = this.vector(this.leftStart, this.leftCur);
-      this.rememberDirection(v.direction);
+      this.lastDirection = v.direction; // left up must not grant resistance intent
       if (gesture === 'pull') {
         if (this.armed) this.burst(v.direction);
         else this.sheep.pull(v.direction, Math.min(1, v.distance / CFG.pullMax));
