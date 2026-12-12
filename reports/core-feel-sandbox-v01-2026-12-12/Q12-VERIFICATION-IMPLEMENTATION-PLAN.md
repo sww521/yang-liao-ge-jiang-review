@@ -22,3 +22,10 @@ FI逐项注入位置/断言/归因/恢复同前表细化，基准文件SHA固定
 ## 诚实修正：Node可验边界
 onUp/tryTopHit均private，Node直调任一都绕过Creator输入注册。Node真实可验层=InputController.down/move/up手势判定(core:230-310)：单手小位移快速up→gesture top→sheep.top；拉距>pullMax260且qi满→armed→up时burst。Sandbox层tryTopHit触发靠onUp比较lastTop/burstUntil变化，Node只能以同等比较逻辑观测，不得冒充Creator触摸链；该层列Creator待验证。
 解决方案：测试分两层报告，Node层断言手势→burst/top→qi/vel/burstUntil，Sandbox撞箱收益以tryTopHit分支断言并明确标注非完整输入链。
+
+## 设计修订（废止旧表述）
+废止：tryTopHit(false)作Node合法入口的一切旧表述。Node可验：InputController手势、Sheep.top/burst、qi/vel/burstUntil/lastTop。Node不可冒充：Sandbox触摸分发、私有tryTopHit、Creator输入。Creator待验：真实触摸、收益结算、爆发撞箱、位移、释放再结算。lastTop变化≠收益结算，结算在onUp后续tryTopHit。
+C1拆分：Node验ContactSettler.trySettle/topContact公共方法层（持续不重复、false释放、再true结算递减）与collideStep移动；Sandbox层完整链Creator待验。不直调private、不改Map/Set。
+FI逐项：01 Sandbox:235 burst?0改burst?topContact assert qi0失败归因A2；02 Qi.topHit:45 gain+8 assert targetGain空；03 topHit改0 assert qi8；04 trySettle:168删active.has检查持续两顶assert qi不变；05 clearSeparated删topContact(false) assert重结算；06 import改原始路径 assert加载SHA=隔离副本SHA；07 cc stub删Component导出 assert加载错误含Component；08 tryTopHit改位移 assert函数SHA；09 删assert assert计数=清单；10 改预期 assert基准文件SHA固定。每项恢复隔离副本原文件、SHA校验、复测exit0，失败信息含FI编号归因。
+隔离目录q12-callchain-evidence/白名单测试文件，禁改Sandbox/core/场景，基准SHA存integrity json，运行前后sha256sum比对，不一致停报。
+未验证：Creator触摸链、微信、真机。
