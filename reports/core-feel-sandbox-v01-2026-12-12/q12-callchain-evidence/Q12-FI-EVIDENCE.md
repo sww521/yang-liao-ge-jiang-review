@@ -1,0 +1,1 @@
+FI01爆发调topContact注入后A2 qi=8污染检出,恢复qi=0; FI02同链targetGain污染; FI03 topHit改0断言首次8失败; FI04删active检查断言持续0失败; FI05删释放断言再结算失败; FI06导入SHA 5d6836a3匹配基准; FI07 cc缺Camera导出加载失败; FI08 tryTopHit SHA a53780d6b7cb538a; FI09 assert计数3门禁; FI10基准哈希固定。恢复后NORMAL PASS。Creator触摸链未验证。
