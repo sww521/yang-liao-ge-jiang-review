@@ -10,13 +10,17 @@ export type Gesture = 'none' | 'pull' | 'top' | 'hold';
 export class GestureJudge {
   private start = 0;
   private locked: Gesture = 'none';
+  private lastMoveAt = 0;
   down(now: number) { this.start = now; this.locked = 'none'; }
-  move(distance: number) {
+  move(distance: number, now = Date.now()) {
+    this.lastMoveAt = now;
     if (this.locked === 'none' && distance > CFG.deadZone) this.locked = 'pull';
     return this.locked;
   }
   tick(now: number) {
     if (this.locked === 'none' && now - this.start >= CFG.holdMs) this.locked = 'hold';
+    // 单手：拉出方向后停住不动满holdMs，转入犟住并保留方向意图
+    if (this.locked === 'pull' && now - this.lastMoveAt >= CFG.holdMs) this.locked = 'hold';
     return this.locked;
   }
   up(): Gesture { return this.locked === 'none' ? 'top' : this.locked; }

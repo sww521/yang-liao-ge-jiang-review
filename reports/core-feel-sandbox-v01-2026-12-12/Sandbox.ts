@@ -116,7 +116,7 @@ export class Sandbox extends Component {
     this.node.addChild(canvasNode);
 
     const debugNode = new Node('debug');
-    debugNode.setPosition(0, visibleSize.height / 2 - 80, 0);
+    debugNode.setPosition(0, visibleSize.height / 2 - 80, 0); const dt2 = debugNode.addComponent(UITransform); dt2.setContentSize(900, 160); dt2.setAnchorPoint(0.5, 0.5);
     this.debug = debugNode.addComponent(Label);
     this.debug.fontSize = 40; this.debug.color = new Color(255, 0, 0, 255);
     canvasNode.addChild(debugNode);
