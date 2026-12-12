@@ -16,3 +16,6 @@ sb4.tryTopHit({x:1,z:0},true);
 console.log('after burst qi',sb4.sheep.qi.value,'box.x',sb4.boxes[0].x,'settler',JSON.stringify([...sb4.ctrl.settler.active||[]]));
 sb4.boxes[0].x=1.2; sb4.tryTopHit({x:1,z:0},false);
 console.log('after normal qi',sb4.sheep.qi.value,'settler',JSON.stringify([...sb4.ctrl.settler.active||[]]));
+let sb5=mk(); console.log('targetGain init',JSON.stringify([...sb5.sheep.qi.targetGain]));
+sb5.tryTopHit({x:1,z:0},true); console.log('after burst targetGain',JSON.stringify([...sb5.sheep.qi.targetGain]));
+sb5.boxes[0].x=1.2; sb5.tryTopHit({x:1,z:0},false); console.log('after normal targetGain',JSON.stringify([...sb5.sheep.qi.targetGain]),'qi',sb5.sheep.qi.value);

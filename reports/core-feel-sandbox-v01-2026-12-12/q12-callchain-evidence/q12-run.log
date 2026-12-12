@@ -5,4 +5,6 @@ C1 repositioned normal qi= 8 (expect 8)
 settler before []
 after burst qi 0 box.x 5.2 settler []
 after normal qi 8 settler ["crate"]
-exit=0
+targetGain init []
+after burst targetGain []
+after normal targetGain [["crate",1]] qi 8
