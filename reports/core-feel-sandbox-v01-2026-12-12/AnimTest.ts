@@ -9,7 +9,7 @@ export class AnimTest extends Component {
   private current = '';
   start() {
     const camNode = new Node('Camera'); camNode.setPosition(0, 3, 8); camNode.lookAt(new Vec3(0,1,0));
-    camNode.addComponent(Camera); this.node.addChild(camNode);
+    const sc = camNode.addComponent(Camera); sc.visibility = Layers.Enum.DEFAULT; sc.priority = 0; this.node.addChild(camNode);
     const canvasNode = new Node('Canvas'); canvasNode.addComponent(Canvas);
     const t = canvasNode.getComponent(UITransform); const vs = view.getVisibleSize();
     t?.setContentSize(vs.width, vs.height);
@@ -37,6 +37,7 @@ export class AnimTest extends Component {
     });
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
   }
+  onDestroy() { input.off(Input.EventType.KEY_DOWN, this.onKey, this); }
   private onKey(e: EventKeyboard) {
     const idx = [KeyCode.DIGIT_1,KeyCode.DIGIT_2,KeyCode.DIGIT_3,KeyCode.DIGIT_4,KeyCode.DIGIT_5,KeyCode.DIGIT_6].indexOf(e.keyCode);
     if (idx >= 0) this.play(NAMES[idx]);
