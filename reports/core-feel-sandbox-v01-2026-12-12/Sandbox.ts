@@ -6,7 +6,7 @@ interface Box { node:Node; x:number; z:number; hx:number; hz:number; movable:boo
 export class Sandbox extends Component {
   sheep=new Sheep(); judge=new GestureJudge(); sheepNode:Node|null=null; headNode:Node|null=null;
   boxes:Box[]=[]; mode:'single'|'dual'='single'; burstMode:'A'|'B'='A';
-  touchStart={x:0,y:0}; touchCur={x:0,y:0}; touching=false; holding=false; armed=false;
+  tracker=new TouchTracker(); touchStart={x:0,y:0}; touchCur={x:0,y:0}; touching=false; holding=false; armed=false;
   debug:Label|null=null; burstBtn:Node|null=null; log:string[]=[];
   start(){ this.setupCamera(); this.buildScene(); this.buildUI();
     input.on(Input.EventType.TOUCH_START,this.onDown,this); input.on(Input.EventType.TOUCH_MOVE,this.onMove,this);
@@ -35,22 +35,21 @@ export class Sandbox extends Component {
     const bl=this.burstBtn.addComponent(Label); bl.string='[爆发]'; bl.fontSize=36; canvas.addChild(this.burstBtn); }
   dirFromTouch(){ const dx=this.touchCur.x-this.touchStart.x, dy=this.touchCur.y-this.touchStart.y;
     const len=Math.hypot(dx,dy)||1; return {dir:{x:dx/len,z:-dy/len},dist:len} }
-  onDown(e:EventTouch){ const p=e.getLocation(); if(this.touching){ this.onCancel(); return } // second touch cancels
+  onDown(e:EventTouch){ const p=e.getLocation(); this.tracker.down(e.getID(),p.x,p.y,640); if(this.mode==='dual'){ if(p.x<640){this.touchStart={x:p.x,y:p.y};this.touchCur={x:p.x,y:p.y};this.touching=true} else this.judge.down(Date.now()); return } if(this.touching){ this.onCancel(); return }
     this.touching=true; this.touchStart={x:p.x,y:p.y}; this.touchCur={x:p.x,y:p.y}; this.judge.down(Date.now());
-    if(this.burstMode==='B'&&p.x>900&&p.y<200){ this.touching=false; const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z); const dir=sp>0.1?{x:this.sheep.vel.x/sp,z:this.sheep.vel.z/sp}:{x:1,z:0}; this.tryBurst(dir); return } }
+    if(this.burstMode==='B'&&this.burstBtn&&Math.abs(p.x-(640+this.burstBtn.position.x))<90&&Math.abs(p.y-(360+this.burstBtn.position.y))<60){ this.touching=false; const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z); const dir=sp>0.1?{x:this.sheep.vel.x/sp,z:this.sheep.vel.z/sp}:{x:1,z:0}; this.tryBurst(dir); return } }
   onMove(e:EventTouch){ const p=e.getLocation(); this.touchCur={x:p.x,y:p.y};
     const {dist}=this.dirFromTouch(); this.judge.move(dist);
     this.armed = this.burstMode==='A' && this.sheep.qi.value>=CFG.qiMax && dist>CFG.pullMax; // outer ring
     if(dist<=CFG.pullMax) this.armed=false; } // retract cancels arming
   onCancel(){ this.touching=false; this.holding=false; this.armed=false; this.judge.cancel(); this.log.push('cancel') }
-  onUp(e:EventTouch){ if(!this.touching)return; this.touching=false; const g=this.judge.up(Date.now());
+  onUp(e:EventTouch){ this.tracker.up(e.getID()); if(!this.touching)return; this.touching=false; const g=this.judge.up(Date.now());
     const {dir,dist}=this.dirFromTouch();
     if(g==='pull'){ if(this.armed) this.tryBurst(dir); else this.sheep.pull(dir,Math.min(1,dist/CFG.pullMax)) }
     else if(g==='top'){ if(this.sheep.top(dir,Date.now())) this.topHit(dir) }
     this.holding=false; this.armed=false; }
   tryBurst(dir:{x:number,z:number}){ if(this.sheep.burst(dir,Date.now())){ this.log.push('burst '+this.burstMode); this.topHit(dir,true) } }
-  topHit(dir:{x:number,z:number},burst=false){ for(const b of this.boxes){ const dx=b.x-this.sheep.pos.x,dz=b.z-this.sheep.pos.z;
-      if(Math.hypot(dx,dz)<2.2 && dx*dir.x+dz*dir.z>0){ if(b.movable){ b.x+=dir.x*(burst?4:1.5); b.z+=dir.z*(burst?4:1.5); b.node.setPosition(b.x,0.5,b.z);
+  topHit(dir:{x:number,z:number},burst=false){ const hit=contactTop(this.sheep,dir,this.boxes.filter(b=>b.node.active)); if(!hit)return; const b=this.boxes.find(x=>x.name===hit.name)!; { if(b.movable){ b.x+=dir.x*(burst?4:1.5); b.z+=dir.z*(burst?4:1.5); b.node.setPosition(b.x,0.5,b.z);
         const g=this.sheep.qi.topHit(b.name); this.log.push('topHit '+b.name+' qi+'+g.toFixed(1)) }
         else if(burst&&b.name==='reinforced'){ b.node.active=false; this.boxes.splice(this.boxes.indexOf(b),1); this.log.push('reinforced broken') } } } }
   collide(){ for(const b of this.boxes){ if(!b.node.active)continue; const dx=this.sheep.pos.x-b.x,dz=this.sheep.pos.z-b.z;
