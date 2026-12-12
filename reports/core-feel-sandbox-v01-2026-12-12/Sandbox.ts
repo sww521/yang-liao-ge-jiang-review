@@ -1,5 +1,5 @@
 import {
-  _decorator, Component, Node, MeshRenderer, primitives, Material, Color,
+  _decorator, Component, Node, MeshRenderer, primitives, utils, Material, Color,
   Vec3, input, Input, EventTouch, Camera, Label, Canvas, UITransform, view,
 } from 'cc';
 import {
@@ -78,7 +78,7 @@ export class Sandbox extends Component {
     node.setPosition(x, y, z);
     node.setScale(sx, sy, sz);
     const renderer = node.addComponent(MeshRenderer);
-    renderer.mesh = sphere ? primitives.sphere() : primitives.box();
+    renderer.mesh = utils.createMesh(sphere ? primitives.sphere() : primitives.box());
     renderer.material = this.mat(color);
     this.node.addChild(node);
     if (name !== 'ground' && name !== 'water') {
