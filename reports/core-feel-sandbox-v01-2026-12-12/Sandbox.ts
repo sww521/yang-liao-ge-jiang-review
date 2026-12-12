@@ -174,8 +174,8 @@ export class Sandbox extends Component {
     const visibleSize = view.getVisibleSize();
     const centerX = visibleSize.width / 2 + node.position.x;
     const centerY = visibleSize.height / 2 + node.position.y;
-    return Math.abs(point.x - centerX) <= transform.width / 2
-      && Math.abs(point.y - centerY) <= transform.height / 2;
+    return Math.abs(point.x - centerX) <= transform.width * 0.75
+      && Math.abs(point.y - centerY) <= transform.height * 0.75;
   }
 
   private onDown(event: EventTouch) {
