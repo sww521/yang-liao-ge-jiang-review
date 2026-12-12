@@ -220,7 +220,7 @@ export class InputController {
       this.singleStart = this.singleCur = { x, y };
       this.singleDownAt = now;
       this.singleJudge.down(now);
-      this.holding = false;
+      this.holding = false; this.hasDirectionIntent = false;
       return;
     }
     const side = x < midX ? 'left' : 'right';
@@ -232,7 +232,7 @@ export class InputController {
       this.rightId = id;
       this.rightStart = this.rightCur = { x, y };
       this.rightDownAt = now;
-      this.holding = false;
+      this.holding = false; this.hasDirectionIntent = false;
     }
   }
 
@@ -251,7 +251,7 @@ export class InputController {
       this.leftCur = { x, y };
       const v = this.vector(this.leftStart, this.leftCur);
       this.leftJudge.move(v.distance);
-      if (v.distance > CFG.deadZone) this.rememberDirection(v.direction);
+      if (v.distance > CFG.deadZone) this.lastDirection = v.direction; // left pull does not grant resistance intent
       this.armed = this.burstMode === 'A' && this.sheep.qi.value >= CFG.qiMax && v.distance > CFG.pullMax;
       if (v.distance <= CFG.pullMax) this.armed = false;
       return;
@@ -274,7 +274,7 @@ export class InputController {
         else this.sheep.pull(v.direction, Math.min(1, v.distance / CFG.pullMax));
       } else if (gesture === 'top') this.sheep.top(v.direction, now);
       this.singleId = null;
-      this.holding = false;
+      this.holding = false; this.hasDirectionIntent = false;
       this.armed = false;
       return;
     }
@@ -297,19 +297,19 @@ export class InputController {
         this.sheep.top(v.direction, now);
       }
       this.rightId = null;
-      this.holding = false;
+      this.holding = false; this.hasDirectionIntent = false;
     }
   }
 
   cancel(id: number) {
     this.tracker.cancel(id);
     if (id === this.singleId) {
-      this.singleId = null; this.singleJudge.cancel(); this.holding = false; this.armed = false;
+      this.singleId = null; this.singleJudge.cancel(); this.holding = false; this.hasDirectionIntent = false; this.armed = false;
     }
     if (id === this.leftId) {
       this.leftId = null; this.leftJudge.cancel(); this.armed = false;
     }
-    if (id === this.rightId) { this.rightId = null; this.holding = false; }
+    if (id === this.rightId) { this.rightId = null; this.holding = false; this.hasDirectionIntent = false; }
   }
 
   tick(now: number) {

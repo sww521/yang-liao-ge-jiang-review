@@ -1,0 +1,24 @@
+1 PASS single pull/top/hold
+2 PASS resist direction gates qi
+3 PASS waiting and wrong direction do not gain qi
+4 PASS field cap applies
+5 PASS field re-entry gain decays
+6 PASS same contact settles once; separation permits new contact
+7 PASS dual left pull and right tap are independent
+8 PASS dual right hold does not cancel left pull
+9 PASS second touch and cancellation are id-scoped
+10 PASS B button shares burst cost and effect
+11 PASS B button refuses when qi is not full
+12 PASS A retract cancels arming without spending
+13 PASS burst spends exactly once
+14 PASS step does not integrate position; collideStep does once
+15 PASS high speed sweep stops before obstacle
+16 PASS mode and burst mode are single authoritative controller state
+17 PASS dual touch split uses runtime viewport midpoint
+17/17 PASS
+18 PASS prev pull then in-place hold no qi
+19 PASS prev pull cancel then hold no qi
+20 PASS dual left pull right in-place hold no qi
+21 PASS dual right correct resist gains
+22 PASS dual right wrong dir no qi
+REGRESSION PASS
