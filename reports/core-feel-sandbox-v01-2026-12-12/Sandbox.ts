@@ -116,9 +116,9 @@ export class Sandbox extends Component {
     this.node.addChild(canvasNode);
 
     const debugNode = new Node('debug');
-    debugNode.setPosition(-visibleSize.width / 2 + 220, visibleSize.height / 2 - 60, 0);
+    debugNode.setPosition(0, visibleSize.height / 2 - 80, 0);
     this.debug = debugNode.addComponent(Label);
-    this.debug.fontSize = 28;
+    this.debug.fontSize = 40; this.debug.color = new Color(255, 0, 0, 255);
     canvasNode.addChild(debugNode);
 
     this.burstBtn = new Node('burst-button');
