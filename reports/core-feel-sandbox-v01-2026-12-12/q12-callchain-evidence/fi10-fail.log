@@ -1,0 +1,23 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: FI10门禁篡改 014742f7bba805d2550dbc8e0d604eaede3028444640f528a5133e062d948b69
++ actual - expected
+
++ '014742f7bba805d2550dbc8e0d604eaede3028444640f528a5133e062d948b69'
+- '1223aeddfaa5e37a18b4f39d59bb411c84b8e459c3fe395366001d3efef7801d'
+
+    at file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/core-feel-sandbox-v01-2026-12-12/q12-callchain-evidence/q12-fi10-verify.mjs:4:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '014742f7bba805d2550dbc8e0d604eaede3028444640f528a5133e062d948b69',
+  expected: '1223aeddfaa5e37a18b4f39d59bb411c84b8e459c3fe395366001d3efef7801d',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1
