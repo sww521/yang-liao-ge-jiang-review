@@ -1,70 +1,273 @@
-import { _decorator, Component, Node, MeshRenderer, primitives, Material, Color, Vec3, input, Input, EventTouch, Camera, Label, UITransform, Canvas } from 'cc';
-import { Sheep, GestureJudge, CFG, resistEffective, TouchTracker, collideStep, contactTop, InputController } from './core';
+import {
+  _decorator, Component, Node, MeshRenderer, primitives, Material, Color,
+  Vec3, input, Input, EventTouch, Camera, Label, Canvas, UITransform, view,
+} from 'cc';
+import {
+  Sheep, InputController, Vec, collideStep, contactTop,
+} from './core';
+
 const { ccclass } = _decorator;
-interface Box { node:Node; x:number; z:number; hx:number; hz:number; movable:boolean; name:string }
+interface Box {
+  node: Node; x: number; z: number; hx: number; hz: number;
+  movable: boolean; name: string;
+}
+
 @ccclass('Sandbox')
 export class Sandbox extends Component {
-  ctrl=new InputController(); sheep=this.ctrl.sheep; judge=new GestureJudge(); sheepNode:Node|null=null; headNode:Node|null=null;
-  boxes:Box[]=[]; mode:'single'|'dual'='single'; burstMode:'A'|'B'='A';
-  tracker=new TouchTracker(); touchStart={x:0,y:0}; touchCur={x:0,y:0}; touching=false; holding=false; armed=false;
-  debug:Label|null=null; burstBtn:Node|null=null; log:string[]=[];
-  start(){ this.setupCamera(); this.buildScene(); this.buildUI();
-    input.on(Input.EventType.TOUCH_START,this.onDown,this); input.on(Input.EventType.TOUCH_MOVE,this.onMove,this);
-    input.on(Input.EventType.TOUCH_END,this.onUp,this); input.on(Input.EventType.TOUCH_CANCEL,this.onCancel,this); }
-  setupCamera(){ const cam=new Node('Camera'); cam.setPosition(0,28,26); cam.lookAt(new Vec3(0,0,0));
-    const c=cam.addComponent(Camera); c.fov=50; this.node.addChild(cam); }
-  mat(c:Color){ const m=new Material(); m.initialize({effectName:'builtin-standard'}); m.setProperty('mainColor',c); return m }
-  box(n:string,x:number,y:number,z:number,sx:number,sy:number,sz:number,c:Color,movable=false,sphere=false){
-    const nd=new Node(n); nd.setPosition(x,y,z); nd.setScale(sx,sy,sz); const mr=nd.addComponent(MeshRenderer);
-    mr.mesh=sphere?primitives.sphere():primitives.box(); mr.material=this.mat(c); this.node.addChild(nd);
-    if(n!=='ground'&&n!=='water') this.boxes.push({node:nd,x,z,hx:sx/2,hz:sz/2,movable,name:n}); return nd }
-  buildScene(){ this.box('ground',0,-0.5,0,60,1,40,new Color(120,200,120));
-    // slope: stepped geometry matching heightAt (x 10..20 rising)
-    for(let i=0;i<5;i++) this.box('slope'+i,11+i*2,(i+1)*0.3-0.5,0,2,(i+1)*0.6,20,new Color(150,215,135));
-    this.box('water',-15,0.1,10,16,0.2,10,new Color(80,160,255));
-    this.box('crate',5,0.5,-5,1.4,1.4,1.4,new Color(180,130,70),true);
-    this.box('crate2',-2,0.5,-8,1.4,1.4,1.4,new Color(180,130,70),true);
-    this.box('fence',-5,0.7,0,0.4,1.4,8,new Color(200,170,100));
-    this.box('reinforced',22,1,-10,2.4,2.4,2.4,new Color(110,110,125));
-    this.sheepNode=this.box('sheep-body',0,0.7,0,1.6,1.3,1.2,new Color(255,250,240),false,true);
-    this.boxes.pop(); // sheep not obstacle
-    this.headNode=this.box('sheep-head',0.9,1.1,0,0.8,0.8,0.8,new Color(90,70,60),false,true); this.boxes.pop(); }
-  buildUI(){ const canvas=new Node('Canvas'); canvas.addComponent(Canvas); this.node.addChild(canvas);
-    const dn=new Node('debug'); dn.setPosition(-420,300,0); this.debug=dn.addComponent(Label); this.debug.fontSize=20; canvas.addChild(dn);
-    this.burstBtn=new Node('burst-button'); this.burstBtn.setPosition(480,-260,0);
-    const bl=this.burstBtn.addComponent(Label); bl.string='[爆发]'; bl.fontSize=36; canvas.addChild(this.burstBtn); }
-  dirFromTouch(){ const dx=this.touchCur.x-this.touchStart.x, dy=this.touchCur.y-this.touchStart.y;
-    const len=Math.hypot(dx,dy)||1; return {dir:{x:dx/len,z:-dy/len},dist:len} }
-  onDown(e:EventTouch){ const p=e.getLocation(); if(this.ctrl.burstMode==='B'&&this.burstBtn&&Math.abs(p.x-(640+this.burstBtn.position.x))<90&&Math.abs(p.y-(360+this.burstBtn.position.y))<60){ this.ctrl.pressBurstButton(); return } this.ctrl.down(e.getID(),p.x,p.y,Date.now()) }
-    this.touching=true; this.touchStart={x:p.x,y:p.y}; this.touchCur={x:p.x,y:p.y}; this.judge.down(Date.now());
-    if(this.burstMode==='B'&&this.burstBtn&&Math.abs(p.x-(640+this.burstBtn.position.x))<90&&Math.abs(p.y-(360+this.burstBtn.position.y))<60){ this.touching=false; const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z); const dir=sp>0.1?{x:this.sheep.vel.x/sp,z:this.sheep.vel.z/sp}:{x:1,z:0}; this.tryBurst(dir); return } }
-  onMove(e:EventTouch){ const p=e.getLocation(); this.ctrl.move(e.getID(),p.x,p.y) }
-    const {dist}=this.dirFromTouch(); this.judge.move(dist);
-    this.armed = this.burstMode==='A' && this.sheep.qi.value>=CFG.qiMax && dist>CFG.pullMax; // outer ring
-    if(dist<=CFG.pullMax) this.armed=false; } // retract cancels arming
-  onCancel(e:EventTouch){ this.ctrl.cancel(e.getID()) }
-  onUp(e:EventTouch){ this.ctrl.up(e.getID(),Date.now()) }
-    const {dir,dist}=this.dirFromTouch();
-    if(g==='pull'){ if(this.armed) this.tryBurst(dir); else this.sheep.pull(dir,Math.min(1,dist/CFG.pullMax)) }
-    else if(g==='top'){ if(this.sheep.top(dir,Date.now())) this.topHit(dir) }
-    this.holding=false; this.armed=false; }
-  tryBurst(dir:{x:number,z:number}){ if(this.sheep.burst(dir,Date.now())){ this.log.push('burst '+this.burstMode); this.topHit(dir,true) } }
-  topHit(dir:{x:number,z:number},burst=false){ const hit=contactTop(this.sheep,dir,this.boxes.filter(b=>b.node.active)); if(!hit)return; const b=this.boxes.find(x=>x.name===hit.name)!; { if(b.movable){ b.x+=dir.x*(burst?4:1.5); b.z+=dir.z*(burst?4:1.5); b.node.setPosition(b.x,0.5,b.z);
-        const g=this.sheep.qi.topHit(b.name); this.log.push('topHit '+b.name+' qi+'+g.toFixed(1)) }
-        else if(burst&&b.name==='reinforced'){ b.node.active=false; this.boxes.splice(this.boxes.indexOf(b),1); this.log.push('reinforced broken') } } } }
-  collide(){ for(const b of this.boxes){ if(!b.node.active)continue; const dx=this.sheep.pos.x-b.x,dz=this.sheep.pos.z-b.z;
-      const px=b.hx+0.7-Math.abs(dx), pz=b.hz+0.7-Math.abs(dz);
-      if(px>0&&pz>0){ if(px<pz)this.sheep.pos.x=b.x+Math.sign(dx||1)*(b.hx+0.7); else this.sheep.pos.z=b.z+Math.sign(dz||1)*(b.hz+0.7) } } }
-  update(dt:number){ const now=Date.now();
-    this.ctrl.tick(now); this.holding=this.ctrl.holding;
-    const inWater=this.sheep.pos.x<-7&&this.sheep.pos.x>-23&&this.sheep.pos.z>5&&this.sheep.pos.z<15;
-    const onSlope=this.sheep.pos.x>10&&this.sheep.pos.x<20;
-    const force=inWater?{x:-7,z:0}:onSlope?{x:-4,z:0}:{x:0,z:0};
-    
-    const active=this.holding&&resistEffective(this.dirFromTouch().dir,force); if(active&&(inWater||onSlope)){const g=this.sheep.qi.resist(inWater?'water':'slope',true,dt); if(g>0)this.log.push('resist+'+g.toFixed(2))} this.sheep.step(dt,force,active); collideStep(this.sheep,dt,this.boxes.filter(b=>!b.name.startsWith('slope')));
-    this.sheep.y=this.sheep.heightAt(this.sheep.pos.x,this.sheep.pos.z);
-    this.sheepNode?.setPosition(this.sheep.pos.x,0.7+this.sheep.y,this.sheep.pos.z);
-    const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z);
-    if(sp>0.1) this.headNode?.setPosition(this.sheep.pos.x+this.sheep.vel.x/sp*0.9,1.1+this.sheep.y,this.sheep.pos.z+this.sheep.vel.z/sp*0.9);
-    if(this.debug) this.debug.string=`mode=${this.mode} burst=${this.burstMode} qi=${this.sheep.qi.value.toFixed(0)} pos=(${this.sheep.pos.x.toFixed(1)},${this.sheep.pos.z.toFixed(1)}) vel=${sp.toFixed(1)} hold=${this.holding} armed=${this.armed} water=${inWater}`; }
+  readonly ctrl = new InputController();
+  get sheep(): Sheep { return this.ctrl.sheep; }
+  // Compatibility accessors keep one authoritative state; never shadow ctrl.mode/burstMode.
+  get mode(): 'single' | 'dual' { return this.ctrl.mode; }
+  set mode(value: 'single' | 'dual') { this.ctrl.mode = value; }
+  get burstMode(): 'A' | 'B' { return this.ctrl.burstMode; }
+  set burstMode(value: 'A' | 'B') { this.ctrl.burstMode = value; }
+
+  private sheepNode: Node | null = null;
+  private headNode: Node | null = null;
+  private boxes: Box[] = [];
+  private debug: Label | null = null;
+  private burstBtn: Node | null = null;
+  private burstBtnTransform: UITransform | null = null;
+  private modeBtn: Node | null = null;
+  private modeBtnTransform: UITransform | null = null;
+  private modeBtnLabel: Label | null = null;
+  private burstModeBtn: Node | null = null;
+  private burstModeBtnTransform: UITransform | null = null;
+  private burstModeBtnLabel: Label | null = null;
+  private log: string[] = [];
+
+  start() {
+    this.setupCamera();
+    this.buildScene();
+    this.buildUI();
+    input.on(Input.EventType.TOUCH_START, this.onDown, this);
+    input.on(Input.EventType.TOUCH_MOVE, this.onMove, this);
+    input.on(Input.EventType.TOUCH_END, this.onUp, this);
+    input.on(Input.EventType.TOUCH_CANCEL, this.onCancel, this);
+  }
+
+  onDestroy() {
+    input.off(Input.EventType.TOUCH_START, this.onDown, this);
+    input.off(Input.EventType.TOUCH_MOVE, this.onMove, this);
+    input.off(Input.EventType.TOUCH_END, this.onUp, this);
+    input.off(Input.EventType.TOUCH_CANCEL, this.onCancel, this);
+  }
+
+  private setupCamera() {
+    const cameraNode = new Node('Camera');
+    cameraNode.setPosition(0, 28, 26);
+    cameraNode.lookAt(new Vec3(0, 0, 0));
+    const camera = cameraNode.addComponent(Camera);
+    camera.fov = 50;
+    this.node.addChild(cameraNode);
+  }
+
+  private mat(color: Color) {
+    const material = new Material();
+    material.initialize({ effectName: 'builtin-standard' });
+    material.setProperty('mainColor', color);
+    return material;
+  }
+
+  private addBox(
+    name: string, x: number, y: number, z: number,
+    sx: number, sy: number, sz: number, color: Color,
+    movable = false, sphere = false,
+  ) {
+    const node = new Node(name);
+    node.setPosition(x, y, z);
+    node.setScale(sx, sy, sz);
+    const renderer = node.addComponent(MeshRenderer);
+    renderer.mesh = sphere ? primitives.sphere() : primitives.box();
+    renderer.material = this.mat(color);
+    this.node.addChild(node);
+    if (name !== 'ground' && name !== 'water') {
+      this.boxes.push({ node, x, z, hx: sx / 2, hz: sz / 2, movable, name });
+    }
+    return node;
+  }
+
+  private buildScene() {
+    this.addBox('ground', 0, -0.5, 0, 60, 1, 40, new Color(120, 200, 120));
+    // Deliberately retained graybox stepped slope. It is NOT a smooth ramp.
+    for (let i = 0; i < 5; i++) {
+      this.addBox(`slope${i}`, 11 + i * 2, (i + 1) * 0.3 - 0.5, 0,
+        2, (i + 1) * 0.6, 20, new Color(150, 215, 135));
+    }
+    this.addBox('water', -15, 0.1, 10, 16, 0.2, 10, new Color(80, 160, 255));
+    this.addBox('crate', 5, 0.5, -5, 1.4, 1.4, 1.4, new Color(180, 130, 70), true);
+    this.addBox('crate2', -2, 0.5, -8, 1.4, 1.4, 1.4, new Color(180, 130, 70), true);
+    this.addBox('fence', -5, 0.7, 0, 0.4, 1.4, 8, new Color(200, 170, 100));
+    this.addBox('reinforced', 22, 1, -10, 2.4, 2.4, 2.4, new Color(110, 110, 125));
+    this.sheepNode = this.addBox('sheep-body', 0, 0.7, 0, 1.6, 1.3, 1.2,
+      new Color(255, 250, 240), false, true);
+    this.boxes.pop();
+    this.headNode = this.addBox('sheep-head', 0.9, 1.1, 0, 0.8, 0.8, 0.8,
+      new Color(90, 70, 60), false, true);
+    this.boxes.pop();
+  }
+
+  private buildUI() {
+    const canvasNode = new Node('Canvas');
+    canvasNode.addComponent(Canvas);
+    const visibleSize = view.getVisibleSize();
+    const canvasTransform = canvasNode.addComponent(UITransform);
+    canvasTransform.setContentSize(visibleSize.width, visibleSize.height);
+    this.node.addChild(canvasNode);
+
+    const debugNode = new Node('debug');
+    debugNode.setPosition(-visibleSize.width / 2 + 220, visibleSize.height / 2 - 60, 0);
+    this.debug = debugNode.addComponent(Label);
+    this.debug.fontSize = 20;
+    canvasNode.addChild(debugNode);
+
+    this.burstBtn = new Node('burst-button');
+    this.burstBtn.setPosition(visibleSize.width / 2 - 160, -visibleSize.height / 2 + 80, 0);
+    this.burstBtnTransform = this.burstBtn.addComponent(UITransform);
+    this.burstBtnTransform.setContentSize(180, 100);
+    const buttonLabel = this.burstBtn.addComponent(Label);
+    buttonLabel.string = '[爆发]';
+    buttonLabel.fontSize = 36;
+    this.burstBtn.active = false; // Only shown when independent-button burst mode B is selected.
+    canvasNode.addChild(this.burstBtn);
+
+    this.modeBtn = new Node('mode-button');
+    this.modeBtn.setPosition(-visibleSize.width / 2 + 150, -visibleSize.height / 2 + 80, 0);
+    this.modeBtnTransform = this.modeBtn.addComponent(UITransform);
+    this.modeBtnTransform.setContentSize(220, 90);
+    this.modeBtnLabel = this.modeBtn.addComponent(Label);
+    this.modeBtnLabel.fontSize = 26;
+    this.modeBtnLabel.string = '[操作：单手]';
+    canvasNode.addChild(this.modeBtn);
+
+    this.burstModeBtn = new Node('burst-mode-button');
+    this.burstModeBtn.setPosition(visibleSize.width / 2 - 160, visibleSize.height / 2 - 70, 0);
+    this.burstModeBtnTransform = this.burstModeBtn.addComponent(UITransform);
+    this.burstModeBtnTransform.setContentSize(220, 90);
+    this.burstModeBtnLabel = this.burstModeBtn.addComponent(Label);
+    this.burstModeBtnLabel.fontSize = 26;
+    this.burstModeBtnLabel.string = '[爆发：A′]';
+    canvasNode.addChild(this.burstModeBtn);
+  }
+
+  /** Hit test in Cocos UI coordinates, using the live viewport and each UITransform size. */
+  private hitUiButton(node: Node | null, transform: UITransform | null, point: { x: number; y: number }) {
+    if (!node || !transform) return false;
+    const visibleSize = view.getVisibleSize();
+    const centerX = visibleSize.width / 2 + node.position.x;
+    const centerY = visibleSize.height / 2 + node.position.y;
+    return Math.abs(point.x - centerX) <= transform.width / 2
+      && Math.abs(point.y - centerY) <= transform.height / 2;
+  }
+
+  private onDown(event: EventTouch) {
+    const point = event.getUILocation();
+    // UI controls are consumed before the gameplay gesture controller sees this touch.
+    if (this.hitUiButton(this.modeBtn, this.modeBtnTransform, point)) {
+      if (this.ctrl.tracker.touches.size === 0) {
+        this.ctrl.mode = this.ctrl.mode === 'single' ? 'dual' : 'single';
+        if (this.modeBtnLabel) this.modeBtnLabel.string = this.ctrl.mode === 'single' ? '[操作：单手]' : '[操作：双手]';
+      } else this.log.push('mode switch blocked: active gameplay touch');
+      return;
+    }
+    if (this.hitUiButton(this.burstModeBtn, this.burstModeBtnTransform, point)) {
+      if (this.ctrl.tracker.touches.size === 0) {
+        this.ctrl.burstMode = this.ctrl.burstMode === 'A' ? 'B' : 'A';
+        if (this.burstModeBtnLabel) this.burstModeBtnLabel.string = this.ctrl.burstMode === 'A' ? '[爆发：A′]' : '[爆发：B]';
+        if (this.burstBtn) this.burstBtn.active = this.ctrl.burstMode === 'B';
+      } else this.log.push('burst mode switch blocked: active gameplay touch');
+      return;
+    }
+    if (this.ctrl.burstMode === 'B' && this.hitUiButton(this.burstBtn, this.burstBtnTransform, point)) {
+      const fired = this.ctrl.pressBurstButton();
+      if (fired) {
+        const speed = Math.hypot(this.sheep.vel.x, this.sheep.vel.z) || 1;
+        this.tryTopHit({ x: this.sheep.vel.x / speed, z: this.sheep.vel.z / speed }, true);
+      }
+      this.log.push(fired ? 'B button fired' : 'B button rejected: qi not full');
+      return;
+    }
+    this.ctrl.down(event.getID(), point.x, point.y, Date.now(), view.getVisibleSize().width / 2);
+  }
+
+  private onMove(event: EventTouch) {
+    const point = event.getUILocation();
+    this.ctrl.move(event.getID(), point.x, point.y);
+  }
+
+  private onUp(event: EventTouch) {
+    const previousTop = this.sheep.lastTop;
+    const previousBurst = this.sheep.burstUntil;
+    this.ctrl.up(event.getID(), Date.now());
+    const direction = this.ctrl.actionDirection;
+    if (this.sheep.burstUntil !== previousBurst) this.tryTopHit(direction, true);
+    else if (this.sheep.lastTop !== previousTop) this.tryTopHit(direction, false);
+  }
+
+  private onCancel(event: EventTouch) {
+    this.ctrl.cancel(event.getID());
+  }
+
+  private tryTopHit(direction: Vec, burst = false) {
+    const activeBoxes = this.boxes.filter(box => box.node.active);
+    const hit = contactTop(this.sheep, direction, activeBoxes);
+    if (!hit) return;
+    const box = this.boxes.find(item => item.name === hit.name);
+    if (!box) return;
+    const gain = this.ctrl.topContact(box.name, true);
+    if (gain > 0) this.log.push(`topHit ${box.name} qi+${gain.toFixed(1)}`);
+    if (box.movable) {
+      const impulse = burst ? 4 : 1.5;
+      box.x += direction.x * impulse;
+      box.z += direction.z * impulse;
+      box.node.setPosition(box.x, 0.5, box.z);
+    } else if (burst && box.name === 'reinforced') {
+      box.node.active = false;
+      this.boxes.splice(this.boxes.indexOf(box), 1);
+    }
+  }
+
+  private clearSeparatedContacts() {
+    for (const box of this.boxes) {
+      const dx = Math.abs(this.sheep.pos.x - box.x);
+      const dz = Math.abs(this.sheep.pos.z - box.z);
+      const touching = dx < box.hx + 0.75 && dz < box.hz + 0.75;
+      if (!touching) this.ctrl.topContact(box.name, false);
+    }
+  }
+
+  update(dt: number) {
+    const now = Date.now();
+    this.ctrl.tick(now);
+    const inWater = this.sheep.pos.x < -7 && this.sheep.pos.x > -23
+      && this.sheep.pos.z > 5 && this.sheep.pos.z < 15;
+    const onSlope = this.sheep.pos.x > 10 && this.sheep.pos.x < 20;
+    const force: Vec = inWater ? { x: -7, z: 0 }
+      : onSlope ? { x: -4, z: 0 } : { x: 0, z: 0 };
+
+    this.ctrl.resistTick(inWater ? 'water' : onSlope ? 'slope' : null, force, dt);
+    const resisting = this.ctrl.isResisting(force);
+    this.sheep.step(dt, force, resisting);
+    collideStep(this.sheep, dt, this.boxes
+      .filter(box => box.node.active && !box.name.startsWith('slope')));
+    this.clearSeparatedContacts();
+
+    this.sheep.y = this.sheep.heightAt(this.sheep.pos.x, this.sheep.pos.z);
+    this.sheepNode?.setPosition(this.sheep.pos.x, 0.7 + this.sheep.y, this.sheep.pos.z);
+    const speed = Math.hypot(this.sheep.vel.x, this.sheep.vel.z);
+    if (speed > 0.1) {
+      this.headNode?.setPosition(
+        this.sheep.pos.x + this.sheep.vel.x / speed * 0.9,
+        1.1 + this.sheep.y,
+        this.sheep.pos.z + this.sheep.vel.z / speed * 0.9,
+      );
+    }
+    if (this.debug) {
+      this.debug.string = `mode=${this.ctrl.mode} burst=${this.ctrl.burstMode}`
+        + ` qi=${this.sheep.qi.value.toFixed(0)}`
+        + ` pos=(${this.sheep.pos.x.toFixed(1)},${this.sheep.pos.z.toFixed(1)})`
+        + ` vel=${speed.toFixed(1)} hold=${this.ctrl.holding}`
+        + ` water=${inWater} log=${this.log.slice(-2).join('|')}`;
+    }
+  }
 }
