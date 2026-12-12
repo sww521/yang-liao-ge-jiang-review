@@ -1,0 +1,11 @@
+A2 burst gain qi= 0 box.x= 10.2
+C1 then normal qi= 0 box.x= 10.2
+B1 normal qi= 8 box.x= 2.7
+C1 repositioned normal qi= 8 (expect 8)
+settler before []
+after burst qi 0 box.x 10.2 settler []
+after normal qi 8 settler ["crate"]
+targetGain init []
+after burst targetGain []
+after normal targetGain [["crate",1]] qi 8
+FI02 targetGain []
