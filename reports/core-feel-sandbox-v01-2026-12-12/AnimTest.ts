@@ -54,8 +54,16 @@ export class AnimTest extends Component {
     if (!this.anim) return;
     const st = this.anim.getState(name);
     if (!st) { console.error('[AnimTest] State不存在', name); this.show(`失败 State不存在 ${name}`); return; }
-    st.wrapMode = this.loop ? AnimationClip.WrapMode.Loop : AnimationClip.WrapMode.Normal;
-    this.anim.play(name); this.current = name;
+    const isIntro = name === 'intro';
+    st.wrapMode = (this.loop && !isIntro) ? AnimationClip.WrapMode.Loop : AnimationClip.WrapMode.Normal;
+    this.anim.crossFade(name, 0.25); this.current = name;
+    if (isIntro) {
+      const onEnd = () => {
+        this.anim?.off(SkeletalAnimation.EventType.FINISHED, onEnd);
+        if (this.current === 'intro') this.play('idle');
+      };
+      this.anim.on(SkeletalAnimation.EventType.FINISHED, onEnd);
+    }
     console.log('[AnimTest] 播放成功', name, '时长', st.duration, '循环', this.loop);
     this.show(`播放 ${name} 时长${st.duration.toFixed(2)}s 循环=${this.loop}`);
   }
