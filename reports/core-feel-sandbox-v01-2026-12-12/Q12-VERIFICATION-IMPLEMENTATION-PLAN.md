@@ -4,3 +4,11 @@ A2：Sandbox.onUp入口（伪造EventTouch最小替身）→ctrl.up→Sheep.burs
 十项注入逐项表：注入点/断言/预期失败归因/恢复SHA/复测，独立运行非零退出，基准SHA固定防同步篡改。
 隔离路径q12-callchain-evidence/，业务源码零修改。风险Node≠Creator。顺序方案审→授权→实施→注入→复现。
 状态：方案已提交，等待独立复审和实施授权。
+
+## 可执行设计补充
+对象关系：Sandbox.ctrl=InputController，ctrl.sheep=Sheep，sheep.qi=Qi，ctrl.settler=ContactSettler；正式箱Sandbox:100 crate x=5 sx1.4 hx0.7。
+C1逐步：tryTopHit(false)建qi8/active/targetGain1→collideStep(vel=-6,dt=0.05) x3.6→3.3越1.45→clearSeparatedContacts释放→collideStep回3.6→tryTopHit(false) qi15.5 targetGain2；持续接触再顶qi不变。每步assert字段预期值。
+A2：onUp读event.getID()，替身仅提供getID/getUILocation（源码实际调用），真实对象Sandbox/ctrl/sheep；onUp→ctrl.up→burst→spendFull→burstUntil变化→tryTopHit(true)逐节点assert。Creator专属真实触摸/view列待验证。
+十项FI表：FI01 Sandbox235改调topContact assert qi0；FI02 Qi.topHit assert targetGain空；FI03 topHit改0 assert qi8；FI04 trySettle删active检查持续两顶assert不重复；FI05 clear不释放assert重结算；FI06 import路径+SHA assert；FI07 cc stub删导出加载失败归因；FI08 tryTopHit函数SHA assert；FI09 assert计数清单；FI10 独立基准文件SHA固定防同步改。每项恢复SHA校验复测exit0。
+隔离：q12-callchain-evidence/白名单，业务源码运行前后SHA比对，注入仅隔离副本，恢复不一致停报。
+验收分层Node/Creator/微信/真机分别报告。
