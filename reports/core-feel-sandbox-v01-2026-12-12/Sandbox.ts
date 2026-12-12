@@ -1,6 +1,6 @@
 import {
   _decorator, Component, Node, MeshRenderer, primitives, utils, Material, Color,
-  Vec3, input, Input, EventTouch, Camera, Label, Canvas, UITransform, view,
+  Vec3, input, Input, EventTouch, Camera, Label, Canvas, UITransform, view, Layers,
 } from 'cc';
 import {
   Sheep, InputController, Vec, collideStep, contactTop,
@@ -148,6 +148,10 @@ export class Sandbox extends Component {
     this.burstModeBtnLabel.fontSize = 26;
     this.burstModeBtnLabel.string = '[爆发：A′]';
     canvasNode.addChild(this.burstModeBtn);
+    // UI节点必须在UI_2D层，否则Canvas不渲染（此前整个UI不可见的根因）
+    const setLayer = (n: Node) => { n.layer = Layers.Enum.UI_2D; n.children.forEach(setLayer); };
+    setLayer(canvasNode);
+    console.log('[UI诊断] Canvas层级已设UI_2D', canvasNode.layer, 'debug active', debugNode.active);
   }
 
   /** Hit test in Cocos UI coordinates, using the live viewport and each UITransform size. */
