@@ -12,3 +12,8 @@
 证据索引: q12-fi09-real.mjs/fi09-pass.log qi15.5; q12-fi08-real.mjs/fi08-pass.log box.x5.2; fi01-full.log爆发污染。
 Creator覆盖: 爆发耗气/撞箱不返/位移/加固物直接观察+UI数值; 首次8持续0再7.5需UI数值+Console; 输入链真实鼠标拖拽。
 手册: 打开工程→左侧assets/scenes双击main.scene→确认Hierarchy有Sandbox/Canvas→点顶部▶→预览窗口见羊/箱/UI→鼠标按住拖动>260px松手爆发;小位移快速松手普通顶;异常截图+Console复制日志停。
+## 第三轮整改
+场景事实:本地沙盒assets/scenes/main.scene(526B)+main.scene.meta存在,anim-test.scene动画临时;仓库未提交场景文件,属本地工程存在未提交。
+手势事实 core:18移动>deadZone24锁定pull;core:22停留350ms hold;core:27未锁定松手=top普通顶撞;core:254满气拉距>260 armed爆发。普通顶=按下不移动或小位移<24快速松手;拉动=移动>24松手;爆发=满气拉>260松手。
+鼠标模拟触摸:源码只证TOUCH事件注册,Creator桌面鼠标触发待实测,未验证。
+FI08:fi08-run本地存在未进仓库,脚本仓库内不可独立复现,历史日志标记;FI09绝对路径依赖本地core.ts,仓库不可复现,executed清单非业务证明。
