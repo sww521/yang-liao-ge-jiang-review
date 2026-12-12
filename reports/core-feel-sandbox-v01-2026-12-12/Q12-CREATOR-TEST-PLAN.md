@@ -7,3 +7,8 @@
 工程 D:\桌面文件\定点修复版\yang-liao-ge-jiang-v2-next-test,Creator3.8.6打开,双击assets/scenes灰盒场景(非anim-test),点顶部▶预览。A拉满松手看犟气归零羊冲刺;B爆发撞箱气不返箱位移;C普通顶首次+8持续不涨脱离再顶+7.5;D普通顶加固物不破爆发破;E真实鼠标/触摸操作。异常:截图+Console日志,停操作不改工程,发回证据。
 ## 风险停止
 气返还/箱不移/输入无响应立即停保留截图日志。未知:加固物Creator表现、触摸链完整性。
+## 第二轮补充
+场景: assets/scenes/main.scene为灰盒,anim-test.scene为动画临时勿开。输入注册 Sandbox.ts:42-45 TOUCH_START/MOVE/END/CANCEL,onDown:181 onMove:211 onUp:216;Creator预览鼠标模拟触摸。拉动方向由起点到当前点向量,松手onUp判定爆发/顶撞,接触释放由collideStep移出接触界。
+证据索引: q12-fi09-real.mjs/fi09-pass.log qi15.5; q12-fi08-real.mjs/fi08-pass.log box.x5.2; fi01-full.log爆发污染。
+Creator覆盖: 爆发耗气/撞箱不返/位移/加固物直接观察+UI数值; 首次8持续0再7.5需UI数值+Console; 输入链真实鼠标拖拽。
+手册: 打开工程→左侧assets/scenes双击main.scene→确认Hierarchy有Sandbox/Canvas→点顶部▶→预览窗口见羊/箱/UI→鼠标按住拖动>260px松手爆发;小位移快速松手普通顶;异常截图+Console复制日志停。
