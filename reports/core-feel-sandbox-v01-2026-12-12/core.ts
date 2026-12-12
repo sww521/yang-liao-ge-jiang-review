@@ -213,7 +213,7 @@ export class InputController {
     }
   }
   get actionDirection(): Vec { return { ...this.lastDirection }; }
-  setMode(m:'single'|'dual'){ if(this.mode===m)return; this.mode=m; this.singleId=this.leftId=this.rightId=null; this.holding=false; this.armed=false; this.hasDirectionIntent=false; }
+  setMode(m:'single'|'dual'){ if(this.mode===m)return; this.mode=m; this.singleId=this.leftId=this.rightId=null; this.holding=false; this.armed=false; this.hasDirectionIntent=false; this.tracker.touches.clear(); this.currentResistanceField=null; this.singleJudge.cancel(); this.leftJudge.cancel(); }
 
   down(id: number, x: number, y: number, now: number, midX = this.midX) {
     this.tracker.down(id, x, y, midX);

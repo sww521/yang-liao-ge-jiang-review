@@ -18,7 +18,7 @@ export class Sandbox extends Component {
   get sheep(): Sheep { return this.ctrl.sheep; }
   // Compatibility accessors keep one authoritative state; never shadow ctrl.mode/burstMode.
   get mode(): 'single' | 'dual' { return this.ctrl.mode; }
-  set mode(value: 'single' | 'dual') { this.ctrl.mode = value; }
+  set mode(value: 'single' | 'dual') { this.ctrl.setMode(value); }
   get burstMode(): 'A' | 'B' { return this.ctrl.burstMode; }
   set burstMode(value: 'A' | 'B') { this.ctrl.burstMode = value; }
 
@@ -165,7 +165,7 @@ export class Sandbox extends Component {
     // UI controls are consumed before the gameplay gesture controller sees this touch.
     if (this.hitUiButton(this.modeBtn, this.modeBtnTransform, point)) {
       if (this.ctrl.tracker.touches.size === 0) {
-        this.ctrl.mode = this.ctrl.mode === 'single' ? 'dual' : 'single';
+        this.ctrl.setMode(this.ctrl.mode === 'single' ? 'dual' : 'single');
         if (this.modeBtnLabel) this.modeBtnLabel.string = this.ctrl.mode === 'single' ? '[操作：单手]' : '[操作：双手]';
       } else this.log.push('mode switch blocked: active gameplay touch');
       return;
