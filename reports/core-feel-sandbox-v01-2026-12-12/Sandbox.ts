@@ -59,6 +59,8 @@ export class Sandbox extends Component {
     cameraNode.lookAt(new Vec3(0, 0, 0));
     const camera = cameraNode.addComponent(Camera);
     camera.fov = 50;
+    camera.visibility = Layers.Enum.DEFAULT;
+    camera.priority = 0;
     this.node.addChild(cameraNode);
   }
 
