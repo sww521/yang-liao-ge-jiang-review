@@ -123,3 +123,9 @@ console.log('REGRESSION PASS');
 test('right hold then left pull release no borrow',()=>{const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.tick(500);c.down(1,100,100,510);c.move(1,300,100);c.up(1,550);c.tick(600);assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0)});
 test('right hold then left cancel no borrow',()=>{const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.tick(500);c.down(1,100,100,510);c.move(1,300,100);c.cancel(1);c.tick(600);assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0)});
 console.log('LEFT-UP REGRESSION PASS');
+// audit regression: order sequences
+test('right resist then left move/up/cancel keeps direction',()=>{for(const end of ['move','up','cancel']){const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.move(2,1100,100);c.tick(500);c.down(1,100,100,510);c.move(1,100,300);if(end==='up')c.up(1,550);if(end==='cancel')c.cancel(1);c.tick(600);assert(c.resistTick('water',{x:-7,z:0},0.5)>0,end)}});
+test('mode switch resets',()=>{const c=new InputController();c.down(1,100,100,0);c.move(1,300,100);c.tick(500);c.setMode('dual');assert.equal(c.holding,false);assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0);c.setMode('single');assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0)});
+test('repeat end safe',()=>{const c=new InputController();c.down(1,100,100,0);c.up(1,50);c.up(1,60);c.cancel(1);assert.equal(c.holding,false)});
+test('right re-press no inherit',()=>{const c=new InputController();c.mode='dual';c.down(2,900,100,0);c.move(2,1100,100);c.up(2,600);c.down(3,900,100,700);c.tick(1200);assert.equal(c.resistTick('water',{x:-7,z:0},0.5),0)});
+console.log('AUDIT REGRESSION PASS');

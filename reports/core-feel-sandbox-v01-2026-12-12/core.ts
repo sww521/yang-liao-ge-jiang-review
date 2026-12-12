@@ -193,6 +193,7 @@ export class InputController {
   private rightDownAt = 0;
   private lastDirection: Vec = { x: 1, z: 0 };
   private hasDirectionIntent = false;
+  private resistanceDirection: Vec = { x: 1, z: 0 }; // owned only by holding touch (single/right)
   private currentResistanceField: string | null = null;
   private fieldEntries = new Map<string, number>();
   private readonly midX = 640;
@@ -207,10 +208,12 @@ export class InputController {
   private rememberDirection(direction: Vec) {
     if (Math.hypot(direction.x, direction.z) > 0.001) {
       this.lastDirection = direction;
+      this.resistanceDirection = direction;
       this.hasDirectionIntent = true;
     }
   }
   get actionDirection(): Vec { return { ...this.lastDirection }; }
+  setMode(m:'single'|'dual'){ if(this.mode===m)return; this.mode=m; this.singleId=this.leftId=this.rightId=null; this.holding=false; this.armed=false; this.hasDirectionIntent=false; }
 
   down(id: number, x: number, y: number, now: number, midX = this.midX) {
     this.tracker.down(id, x, y, midX);
@@ -321,7 +324,7 @@ export class InputController {
   }
 
   isResisting(force: Vec) {
-    return this.holding && this.hasDirectionIntent && resistEffective(this.lastDirection, force);
+    return this.holding && this.hasDirectionIntent && resistEffective(this.resistanceDirection, force);
   }
   resistTick(field: string | null, force: Vec, dt: number) {
     if (field === null || Math.hypot(force.x, force.z) === 0) {
