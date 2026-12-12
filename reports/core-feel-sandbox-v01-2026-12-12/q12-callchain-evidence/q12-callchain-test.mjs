@@ -19,3 +19,11 @@ console.log('after normal qi',sb4.sheep.qi.value,'settler',JSON.stringify([...sb
 let sb5=mk(); console.log('targetGain init',JSON.stringify([...sb5.sheep.qi.targetGain]));
 sb5.tryTopHit({x:1,z:0},true); console.log('after burst targetGain',JSON.stringify([...sb5.sheep.qi.targetGain]));
 sb5.boxes[0].x=1.2; sb5.tryTopHit({x:1,z:0},false); console.log('after normal targetGain',JSON.stringify([...sb5.sheep.qi.targetGain]),'qi',sb5.sheep.qi.value);
+import assert from 'assert';
+let sbA=mk(); sbA.sheep.qi.value=100; sbA.sheep.qi.spendFull(); sbA.tryTopHit({x:1,z:0},true);
+assert.strictEqual(sbA.sheep.qi.value,0,'A2 burst qi');
+assert.strictEqual(sbA.boxes[0].x,5.2,'A2 displacement');
+assert.deepStrictEqual([...sbA.sheep.qi.targetGain],[],'A2 targetGain');
+let sbB=mk(); sbB.tryTopHit({x:1,z:0},false);
+assert.strictEqual(sbB.sheep.qi.value,8,'B1 qi'); assert.strictEqual(sbB.boxes[0].x,2.7,'B1 disp');
+console.log('ALL ASSERTIONS PASS');

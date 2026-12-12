@@ -1,3 +1,4 @@
+tryTopHit identical, sha 257ee920ae45cd95f33ff465353d00a5713ed5d0677256bfd041522e10298aa5
 A2 burst gain qi= 0 box.x= 5.2
 C1 then normal qi= 0 box.x= 5.2
 B1 normal qi= 8 box.x= 2.7
@@ -8,3 +9,5 @@ after normal qi 8 settler ["crate"]
 targetGain init []
 after burst targetGain []
 after normal targetGain [["crate",1]] qi 8
+ALL ASSERTIONS PASS
+
