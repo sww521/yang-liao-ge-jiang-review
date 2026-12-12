@@ -232,7 +232,7 @@ export class Sandbox extends Component {
     if (!hit) return;
     const box = this.boxes.find(item => item.name === hit.name);
     if (!box) return;
-    const gain = this.ctrl.topContact(box.name, true);
+    const gain = burst ? 0 : this.ctrl.topContact(box.name, true);
     if (gain > 0) this.log.push(`topHit ${box.name} qi+${gain.toFixed(1)}`);
     if (box.movable) {
       const impulse = burst ? 4 : 1.5;
