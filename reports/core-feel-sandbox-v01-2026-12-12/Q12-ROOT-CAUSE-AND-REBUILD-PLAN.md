@@ -98,3 +98,11 @@ node q12-independent-test.mjs：相对路径读基准源码、SHA256、隔离临
 证据清单脚本校验缺项即失败；方案未批禁止改代码（提交路径白名单）；冒充检测（grep手动spendFull/改坐标模式）；验收分级字段必填；局部通过不得标整体（状态枚举校验）。
 ## 实施顺序与回滚
 先架构脚本→正向断言→故障注入→干净复现→提交审核。回滚：删证据目录新增文件，业务源码不动。风险：Node隔离与Creator差异，Creator/微信/真机另行验收。
+
+## 最后一轮实质整改补充
+定位：A2手动spendFull在q12-callchain-test.mjs断言段；C1改坐标sb.boxes[0].x=1.2；空diff提交184f9ad5；绝对路径q12-build-test-fixture.mjs的/home/hatch；tryTopHit在Sandbox.ts:229，burst分支235行。
+A2可执行设计：new Sandbox+InputController，qi=100，sheep.burst(dir,now)真实调用，assert qi=0/burstUntil>now，再tryTopHit(true) assert位移/targetGain/settler。
+B1/C1同理逐步assert，clearSeparatedContacts真实释放。
+十项注入矩阵：注入点分别为Sandbox235行、Qi.topHit、ContactSettler.trySettle、import路径、cc stub、transform、assert清单、预期值；每项预期exit非零、恢复后exit0。
+机器门禁：调用图检查（burst调用存在且无手动spendFull）、断言计数清单、diff非空且含行号、SHA比对、路径相对检查、授权白名单；门禁自身用故障注入验证。
+阶段验收：方案审→实施→正向→注入→干净复现，每阶段进入/完成/失败/停止/回滚明确。Node≠Creator边界声明。
