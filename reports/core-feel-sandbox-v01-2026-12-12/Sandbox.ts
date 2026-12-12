@@ -151,6 +151,18 @@ export class Sandbox extends Component {
     // UI节点必须在UI_2D层，否则Canvas不渲染（此前整个UI不可见的根因）
     const setLayer = (n: Node) => { n.layer = Layers.Enum.UI_2D; n.children.forEach(setLayer); };
     setLayer(canvasNode);
+    // 独立UI正交相机渲染UI_2D层
+    const uiCamNode = new Node('UICamera');
+    const uiCam = uiCamNode.addComponent(Camera);
+    uiCam.projection = Camera.ProjectionType.ORTHO;
+    uiCam.visibility = Layers.Enum.UI_2D;
+    uiCam.priority = 10;
+    uiCam.clearFlags = Camera.ClearFlag.DEPTH_ONLY;
+    uiCam.orthoHeight = visibleSize.height / 2;
+    uiCamNode.setPosition(0, 0, 1000);
+    this.node.addChild(uiCamNode);
+    console.log('[UI诊断] UICamera visibility', uiCam.visibility, 'UI_2D', Layers.Enum.UI_2D,
+      'match', (uiCam.visibility & Layers.Enum.UI_2D) !== 0, 'priority', uiCam.priority);
     console.log('[UI诊断] Canvas层级已设UI_2D', canvasNode.layer, 'debug active', debugNode.active);
   }
 
