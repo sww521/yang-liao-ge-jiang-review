@@ -11,9 +11,10 @@ export class GestureJudge {
   private start = 0;
   private locked: Gesture = 'none';
   private lastMoveAt = 0;
+  private lastDistance = 0;
   down(now: number) { this.start = now; this.locked = 'none'; }
   move(distance: number, now = Date.now()) {
-    this.lastMoveAt = now;
+    if (Math.abs(distance - this.lastDistance) > 2) { this.lastMoveAt = now; this.lastDistance = distance; }
     if (this.locked === 'none' && distance > CFG.deadZone) this.locked = 'pull';
     return this.locked;
   }
