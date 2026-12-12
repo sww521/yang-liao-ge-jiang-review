@@ -118,7 +118,7 @@ export class Sandbox extends Component {
     const debugNode = new Node('debug');
     debugNode.setPosition(-visibleSize.width / 2 + 220, visibleSize.height / 2 - 60, 0);
     this.debug = debugNode.addComponent(Label);
-    this.debug.fontSize = 20;
+    this.debug.fontSize = 28;
     canvasNode.addChild(debugNode);
 
     this.burstBtn = new Node('burst-button');
@@ -263,8 +263,10 @@ export class Sandbox extends Component {
       );
     }
     if (this.debug) {
-      this.debug.string = `mode=${this.ctrl.mode} burst=${this.ctrl.burstMode}`
-        + ` qi=${this.sheep.qi.value.toFixed(0)}`
+      const qi = this.sheep.qi.value;
+      const bar = '█'.repeat(Math.round(qi / 5)) + '░'.repeat(20 - Math.round(qi / 5));
+      this.debug.string = `犟气：${qi.toFixed(0)}/100 [${bar}]${qi >= 100 ? ' 满气！' : ''}\n`
+        + `模式=${this.ctrl.mode === 'single' ? '单手' : '双手'} 爆发=${this.ctrl.burstMode} 犟住=${this.ctrl.holding ? '是' : '否'}`
         + ` pos=(${this.sheep.pos.x.toFixed(1)},${this.sheep.pos.z.toFixed(1)})`
         + ` vel=${speed.toFixed(1)} hold=${this.ctrl.holding}`
         + ` water=${inWater} log=${this.log.slice(-2).join('|')}`;
