@@ -117,7 +117,7 @@ export class Sandbox extends Component {
 
     const debugNode = new Node('debug');
     debugNode.setPosition(0, visibleSize.height / 2 - 80, 0); const dt2 = debugNode.addComponent(UITransform); dt2.setContentSize(900, 160); dt2.setAnchorPoint(0.5, 0.5);
-    this.debug = debugNode.addComponent(Label);
+    this.debug = debugNode.addComponent(Label); this.debug.useSystemFont = true;
     this.debug.fontSize = 40; this.debug.color = new Color(255, 0, 0, 255);
     canvasNode.addChild(debugNode);
 
@@ -125,7 +125,7 @@ export class Sandbox extends Component {
     this.burstBtn.setPosition(visibleSize.width / 2 - 160, -visibleSize.height / 2 + 80, 0);
     this.burstBtnTransform = this.burstBtn.addComponent(UITransform);
     this.burstBtnTransform.setContentSize(180, 100);
-    const buttonLabel = this.burstBtn.addComponent(Label);
+    const buttonLabel = this.burstBtn.addComponent(Label); buttonLabel.useSystemFont = true;
     buttonLabel.string = '[爆发]';
     buttonLabel.fontSize = 36;
     this.burstBtn.active = false; // Only shown when independent-button burst mode B is selected.
@@ -135,7 +135,7 @@ export class Sandbox extends Component {
     this.modeBtn.setPosition(-visibleSize.width / 2 + 150, -visibleSize.height / 2 + 80, 0);
     this.modeBtnTransform = this.modeBtn.addComponent(UITransform);
     this.modeBtnTransform.setContentSize(220, 90);
-    this.modeBtnLabel = this.modeBtn.addComponent(Label);
+    this.modeBtnLabel = this.modeBtn.addComponent(Label); this.modeBtnLabel.useSystemFont = true;
     this.modeBtnLabel.fontSize = 26;
     this.modeBtnLabel.string = '[操作：单手]';
     canvasNode.addChild(this.modeBtn);
@@ -144,7 +144,7 @@ export class Sandbox extends Component {
     this.burstModeBtn.setPosition(visibleSize.width / 2 - 160, visibleSize.height / 2 - 70, 0);
     this.burstModeBtnTransform = this.burstModeBtn.addComponent(UITransform);
     this.burstModeBtnTransform.setContentSize(220, 90);
-    this.burstModeBtnLabel = this.burstModeBtn.addComponent(Label);
+    this.burstModeBtnLabel = this.burstModeBtn.addComponent(Label); this.burstModeBtnLabel.useSystemFont = true;
     this.burstModeBtnLabel.fontSize = 26;
     this.burstModeBtnLabel.string = '[爆发：A′]';
     canvasNode.addChild(this.burstModeBtn);
