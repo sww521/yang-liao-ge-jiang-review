@@ -1,0 +1,10 @@
+PASS single pull/top/hold
+PASS dual independent
+PASS resist direction/wait/cap
+PASS resist reduces not shields
+PASS slope height monotonic
+PASS contact only + no double settle
+PASS high speed no tunnel + no jitter
+PASS A retract no consume + AB equivalence
+PASS no double displacement
+ALL PASS

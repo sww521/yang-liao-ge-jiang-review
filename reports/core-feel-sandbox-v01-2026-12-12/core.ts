@@ -20,11 +20,10 @@ export class Sheep{ pos:Vec={x:0,z:0}; vel:Vec={x:0,z:0}; y=0; qi=new Qi(); burs
   pull(dir:Vec,power:number){ const p=Math.min(1,power); this.vel.x+=dir.x*p*14; this.vel.z+=dir.z*p*14 }
   top(dir:Vec,now:number){ if(now-this.lastTop<CFG.topCooldownMs)return false; this.lastTop=now; this.vel.x+=dir.x*CFG.topImpulse; this.vel.z+=dir.z*CFG.topImpulse; return true }
   burst(dir:Vec,now:number){ if(!this.qi.spendFull())return false; this.vel.x=dir.x*CFG.burstImpulse; this.vel.z=dir.z*CFG.burstImpulse; this.burstUntil=now+CFG.burstMs; return true }
-  step(dt:number,force:Vec={x:0,z:0},holding=false){ if(!holding){this.vel.x+=force.x*dt;this.vel.z+=force.z*dt}
+  step(dt:number,force:Vec={x:0,z:0},holding=false){ const k=holding?0.2:1; this.vel.x+=force.x*k*dt;this.vel.z+=force.z*k*dt // resist reduces force 80%, not shield
     const f=Math.exp(-CFG.friction*dt); this.vel.x*=f; this.vel.z*=f;
     const sp=Math.hypot(this.vel.x,this.vel.z); if(sp>CFG.maxSpeed){this.vel.x*=CFG.maxSpeed/sp;this.vel.z*=CFG.maxSpeed/sp}
-    this.pos.x+=this.vel.x*dt; this.pos.z+=this.vel.z*dt;
-    this.pos.x=Math.max(-30,Math.min(30,this.pos.x)); this.pos.z=Math.max(-20,Math.min(20,this.pos.z)); }
+    this.pos.x=Math.max(-30,Math.min(30,this.pos.x)); this.pos.z=Math.max(-20,Math.min(20,this.pos.z)); } // position integrated only in collideStep (fix double displacement)
   heightAt(x:number,z:number){ return x>10&&x<20? (x-10)*0.3 : 0 } // slope zone
 }
 // --- Stage3 fixes ---

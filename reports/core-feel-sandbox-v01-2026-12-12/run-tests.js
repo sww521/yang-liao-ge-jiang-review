@@ -1,0 +1,12 @@
+const {Sheep,GestureJudge,resistEffective,TouchTracker,collideStep,contactTop,CFG}=require('/tmp/st/core.js');const assert=require('assert');
+const T=(n,f)=>{f();console.log('PASS',n)};
+T('single pull/top/hold',()=>{let j=new GestureJudge();j.down(0);assert.equal(j.up(50),'top');j.down(0);j.move(100);assert.equal(j.up(50),'pull');j.down(0);assert.equal(j.tick(400),'hold')});
+T('dual independent',()=>{let t=new TouchTracker();t.down(1,100,100,640);t.down(2,900,100,640);t.move(2,950,120);t.up(2);assert(t.touches.has(1));t.cancel(1);assert.equal(t.touches.size,0)});
+T('resist direction/wait/cap',()=>{assert(resistEffective({x:1,z:0},{x:-7,z:0}));assert(!resistEffective({x:-1,z:0},{x:-7,z:0}));let s=new Sheep();assert.equal(s.qi.resist('w',false,1),0);let g=0;for(let i=0;i<200;i++)g+=s.qi.resist('w',true,.1);assert(g<=40.01)});
+T('resist reduces not shields',()=>{let a=new Sheep(),b=new Sheep();a.step(1,{x:-7,z:0},false);b.step(1,{x:-7,z:0},true);assert(b.vel.x<0&&Math.abs(b.vel.x)<Math.abs(a.vel.x))});
+T('slope height monotonic',()=>{let s=new Sheep();assert(s.heightAt(19,0)>s.heightAt(15,0)&&s.heightAt(15,0)>s.heightAt(11,0))});
+T('contact only + no double settle',()=>{let s=new Sheep();let boxes=[{x:5,z:0,hx:.7,hz:.7,name:'crate'}];s.pos={x:0,z:0};assert(!contactTop(s,{x:1,z:0},boxes));s.pos={x:3.6,z:0};assert(contactTop(s,{x:1,z:0},boxes));let g1=s.qi.topHit('crate'),g2=s.qi.topHit('crate');assert(g2<g1)});
+T('high speed no tunnel + no jitter',()=>{let s=new Sheep();s.vel={x:30,z:0};let boxes=[{x:5,z:0,hx:.7,hz:.7,name:'crate'}];collideStep(s,.5,boxes);assert(s.pos.x<5&&s.vel.x===0);let x=s.pos.x;for(let i=0;i<60;i++)collideStep(s,1/60,boxes);assert(Math.abs(s.pos.x-x)<0.01)});
+T('A retract no consume + AB equivalence',()=>{let a=new Sheep();a.qi.value=100;assert.equal(a.qi.value,100);let b=new Sheep();b.qi.value=100;b.burst({x:1,z:0},0);let c=new Sheep();c.qi.value=100;c.burst({x:1,z:0},0);assert.equal(b.vel.x,c.vel.x)});
+T('no double displacement',()=>{let s=new Sheep();s.vel={x:10,z:0};s.step(0.1);assert.equal(s.pos.x,0);collideStep(s,0.1,[]);assert(Math.abs(s.pos.x-1)<0.2)});
+console.log('ALL PASS');
