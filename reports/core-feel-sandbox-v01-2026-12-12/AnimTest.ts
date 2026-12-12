@@ -57,9 +57,9 @@ export class AnimTest extends Component {
     const st = this.anim.getState(name);
     if (!st) { console.error('[AnimTest] State不存在', name); this.show(`失败 State不存在 ${name}`); return; }
     const isIntro = name === 'intro';
+    this.clearIntroListener();
     st.wrapMode = (this.loop && !isIntro) ? AnimationClip.WrapMode.Loop : AnimationClip.WrapMode.Normal;
     this.anim.crossFade(name, 0.25); this.current = name;
-    this.clearIntroListener();
     if (isIntro) {
       this.introEndHandler = () => {
         this.clearIntroListener();
