@@ -1,0 +1,17 @@
+1 PASS correct resist qi
+2 PASS wrong dir no qi
+3 PASS wait no qi
+4 PASS field cap reentry
+5 PASS contact once
+6 PASS recontact resettle
+7 PASS dual left pull right top
+8 PASS dual left pull right hold
+9 PASS second touch no break
+10 PASS single regression
+11 PASS A gesture burst
+12 PASS A retract cancel
+13 PASS B button trigger
+14 PASS B no misfire not full
+15 PASS AB equivalence
+16 PASS high speed + no double disp
+16/16 PASS

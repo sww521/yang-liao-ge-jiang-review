@@ -35,15 +35,15 @@ export class Sandbox extends Component {
     const bl=this.burstBtn.addComponent(Label); bl.string='[爆发]'; bl.fontSize=36; canvas.addChild(this.burstBtn); }
   dirFromTouch(){ const dx=this.touchCur.x-this.touchStart.x, dy=this.touchCur.y-this.touchStart.y;
     const len=Math.hypot(dx,dy)||1; return {dir:{x:dx/len,z:-dy/len},dist:len} }
-  onDown(e:EventTouch){ const p=e.getLocation(); this.tracker.down(e.getID(),p.x,p.y,640); if(this.mode==='dual'){ if(p.x<640){this.touchStart={x:p.x,y:p.y};this.touchCur={x:p.x,y:p.y};this.touching=true} else this.judge.down(Date.now()); return } if(this.touching){ this.onCancel(); return }
+  onDown(e:EventTouch){ const p=e.getLocation(); if(this.ctrl.burstMode==='B'&&this.burstBtn&&Math.abs(p.x-(640+this.burstBtn.position.x))<90&&Math.abs(p.y-(360+this.burstBtn.position.y))<60){ this.ctrl.pressBurstButton(); return } this.ctrl.down(e.getID(),p.x,p.y,Date.now()) }
     this.touching=true; this.touchStart={x:p.x,y:p.y}; this.touchCur={x:p.x,y:p.y}; this.judge.down(Date.now());
     if(this.burstMode==='B'&&this.burstBtn&&Math.abs(p.x-(640+this.burstBtn.position.x))<90&&Math.abs(p.y-(360+this.burstBtn.position.y))<60){ this.touching=false; const sp=Math.hypot(this.sheep.vel.x,this.sheep.vel.z); const dir=sp>0.1?{x:this.sheep.vel.x/sp,z:this.sheep.vel.z/sp}:{x:1,z:0}; this.tryBurst(dir); return } }
-  onMove(e:EventTouch){ const p=e.getLocation(); this.touchCur={x:p.x,y:p.y};
+  onMove(e:EventTouch){ const p=e.getLocation(); this.ctrl.move(e.getID(),p.x,p.y) }
     const {dist}=this.dirFromTouch(); this.judge.move(dist);
     this.armed = this.burstMode==='A' && this.sheep.qi.value>=CFG.qiMax && dist>CFG.pullMax; // outer ring
     if(dist<=CFG.pullMax) this.armed=false; } // retract cancels arming
-  onCancel(){ this.touching=false; this.holding=false; this.armed=false; this.judge.cancel(); this.log.push('cancel') }
-  onUp(e:EventTouch){ this.tracker.up(e.getID()); if(!this.touching)return; this.touching=false; const g=this.judge.up(Date.now());
+  onCancel(e:EventTouch){ this.ctrl.cancel(e.getID()) }
+  onUp(e:EventTouch){ this.ctrl.up(e.getID(),Date.now()) }
     const {dir,dist}=this.dirFromTouch();
     if(g==='pull'){ if(this.armed) this.tryBurst(dir); else this.sheep.pull(dir,Math.min(1,dist/CFG.pullMax)) }
     else if(g==='top'){ if(this.sheep.top(dir,Date.now())) this.topHit(dir) }
@@ -56,7 +56,7 @@ export class Sandbox extends Component {
       const px=b.hx+0.7-Math.abs(dx), pz=b.hz+0.7-Math.abs(dz);
       if(px>0&&pz>0){ if(px<pz)this.sheep.pos.x=b.x+Math.sign(dx||1)*(b.hx+0.7); else this.sheep.pos.z=b.z+Math.sign(dz||1)*(b.hz+0.7) } } }
   update(dt:number){ const now=Date.now();
-    if(this.touching && this.judge.tick(now)==='hold') this.holding=true;
+    this.ctrl.tick(now); this.holding=this.ctrl.holding;
     const inWater=this.sheep.pos.x<-7&&this.sheep.pos.x>-23&&this.sheep.pos.z>5&&this.sheep.pos.z<15;
     const onSlope=this.sheep.pos.x>10&&this.sheep.pos.x<20;
     const force=inWater?{x:-7,z:0}:onSlope?{x:-4,z:0}:{x:0,z:0};
