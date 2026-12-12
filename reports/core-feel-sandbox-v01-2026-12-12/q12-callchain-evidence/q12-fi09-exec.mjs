@@ -1,3 +1,4 @@
+// 历史废弃脚本,不是当前验收入口,不得用于FI-09通过判定
 import assert from 'assert';
 const executed=[];
 const check=(id,cond)=>{executed.push(id);assert.ok(cond,id);};
