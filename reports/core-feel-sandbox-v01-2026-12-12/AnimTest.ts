@@ -29,6 +29,12 @@ export class AnimTest extends Component {
     resources.load('sheep/fluffy-sheep-v2.1/fluffy-sheep-v2.1', Prefab, (err, prefab) => {
       if (err || !prefab) { console.error('[AnimTest] 模型加载失败', err); if (this.label) this.label.string = '模型加载失败看控制台'; return; }
       const sheep = instantiate(prefab); this.node.addChild(sheep);
+      const walk = (n: Node, path: string) => {
+        console.log('[AnimTest诊断]', path + '/' + n.name, 'active', n.active,
+          'components', n.components.map(c => c.constructor.name).join(','));
+        n.children.forEach(c => walk(c, path + '/' + n.name));
+      };
+      walk(sheep, '');
       this.anim = sheep.getComponentInChildren(SkeletalAnimation);
       if (!this.anim) { console.error('[AnimTest] 无SkeletalAnimation'); return; }
       const states = NAMES.map(n => `${n}:${this.anim!.getState(n) ? '有' : '无'}`).join(' ');
