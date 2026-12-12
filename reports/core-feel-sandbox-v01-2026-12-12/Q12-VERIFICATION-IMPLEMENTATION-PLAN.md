@@ -18,3 +18,7 @@ tryTopHit为private(Sandbox:229)，直接调用不是合法普通入口；合法
 EventTouch依赖：onUp仅event.getID()(219)；onDown/onMove另用getUILocation。替身只供getID，业务对象全真实。
 基准SHA Sandbox 257ee920ae45cd95f33ff465353d00a5713ed5d0677256bfd041522e10298aa5 core 5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e。
 FI逐项注入位置/断言/归因/恢复同前表细化，基准文件SHA固定。反例：直调private、替身绕过手势判定、冷却未过lastTop不变，检测法入口调用计数与lastTop前后断言。
+
+## 诚实修正：Node可验边界
+onUp/tryTopHit均private，Node直调任一都绕过Creator输入注册。Node真实可验层=InputController.down/move/up手势判定(core:230-310)：单手小位移快速up→gesture top→sheep.top；拉距>pullMax260且qi满→armed→up时burst。Sandbox层tryTopHit触发靠onUp比较lastTop/burstUntil变化，Node只能以同等比较逻辑观测，不得冒充Creator触摸链；该层列Creator待验证。
+解决方案：测试分两层报告，Node层断言手势→burst/top→qi/vel/burstUntil，Sandbox撞箱收益以tryTopHit分支断言并明确标注非完整输入链。
