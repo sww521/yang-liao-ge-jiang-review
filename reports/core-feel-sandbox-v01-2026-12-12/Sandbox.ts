@@ -158,8 +158,8 @@ export class Sandbox extends Component {
     uiCam.visibility = Layers.Enum.UI_2D;
     uiCam.priority = 10;
     uiCam.clearFlags = Camera.ClearFlag.DEPTH_ONLY;
-    uiCam.orthoHeight = visibleSize.height / 2;
-    uiCamNode.setPosition(0, 0, 1000);
+    uiCam.orthoHeight = visibleSize.height;
+    uiCam.near = 1; uiCam.far = 2000; uiCamNode.setPosition(0, 0, 100);
     this.node.addChild(uiCamNode);
     console.log('[UI诊断] UICamera visibility', uiCam.visibility, 'UI_2D', Layers.Enum.UI_2D,
       'match', (uiCam.visibility & Layers.Enum.UI_2D) !== 0, 'priority', uiCam.priority);
