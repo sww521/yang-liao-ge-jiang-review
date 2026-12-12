@@ -1,4 +1,4 @@
-import assert from 'assert';import {Sandbox} from './Sandbox.ts';
+import assert from 'assert';import {Sandbox} from './fi08-run/Sandbox.ts';
 const sb=new Sandbox();sb.log=[];
 sb.boxes=[{name:'crate',x:1.2,z:0,hx:0.6,hz:0.6,movable:true,node:{active:true,setPosition(){}}}];
 sb.sheep.pos={x:0,z:0};const before=sb.boxes[0].x;
