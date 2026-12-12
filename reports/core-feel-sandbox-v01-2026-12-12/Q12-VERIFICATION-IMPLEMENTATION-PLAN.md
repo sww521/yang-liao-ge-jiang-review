@@ -12,3 +12,9 @@ A2：onUp读event.getID()，替身仅提供getID/getUILocation（源码实际调
 十项FI表：FI01 Sandbox235改调topContact assert qi0；FI02 Qi.topHit assert targetGain空；FI03 topHit改0 assert qi8；FI04 trySettle删active检查持续两顶assert不重复；FI05 clear不释放assert重结算；FI06 import路径+SHA assert；FI07 cc stub删导出加载失败归因；FI08 tryTopHit函数SHA assert；FI09 assert计数清单；FI10 独立基准文件SHA固定防同步改。每项恢复SHA校验复测exit0。
 隔离：q12-callchain-evidence/白名单，业务源码运行前后SHA比对，注入仅隔离副本，恢复不一致停报。
 验收分层Node/Creator/微信/真机分别报告。
+
+## 可执行设计修正（源码核查）
+tryTopHit为private(Sandbox:229)，直接调用不是合法普通入口；合法入口onUp:217-222 lastTop变化后tryTopHit(false)，lastTop由Sheep.top(core:72,650ms冷却)更新。C1设计修正为经onUp/ctrl.up触发，禁止直调冒充。
+EventTouch依赖：onUp仅event.getID()(219)；onDown/onMove另用getUILocation。替身只供getID，业务对象全真实。
+基准SHA Sandbox 257ee920ae45cd95f33ff465353d00a5713ed5d0677256bfd041522e10298aa5 core 5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e。
+FI逐项注入位置/断言/归因/恢复同前表细化，基准文件SHA固定。反例：直调private、替身绕过手势判定、冷却未过lastTop不变，检测法入口调用计数与lastTop前后断言。
