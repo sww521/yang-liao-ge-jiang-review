@@ -10,3 +10,8 @@ Sandbox235 burst分支、Qi.topHit:45、trySettle:168、import路径、cc stub�
 onUp绕过、Date.now时序、cc掩盖node.active、只断言qi漏副作用、导入错文件；逐项排除法：经onUp入口/注入时钟/观测active/多副作用断言/导入路径SHA打印。
 ## 边界
 Node隔离≠Creator≠微信≠真机，分别验收。
+
+## 三项补充
+C1数值：正式crate sx=1.4→hx=0.7(Sandbox:87,100)，夹具hx=0.6仅测试构造不同。contactTop/clear界hx+0.75=1.45，collideStep界hx+0.7=1.4且位置修正推到界外。羊在箱左侧接触后向左真实移动（vel积分）离开1.45，clear释放active；再向右移入1.45内普通顶+8。碰撞修正只推到1.4不阻挡离开方向。
+A2分层：Node真实执行Sheep/Qi/InputController/Sandbox.tryTopHit；Creator依赖onUp/onDown触摸入口、view尺寸、Node组件。顺序onUp→ctrl.up→burstUntil变化→tryTopHit(true)；手动拼接不冒充。
+十项注入逐项：1 Sandbox235改调topContact断言qi=0失败；2 Qi.topHit加8断言targetGain空失败；3 topHit改0断言qi=8失败；4 trySettle删active检查断言不重复失败；5 clear不释放断言重结算失败；6 import路径断言SHA失败；7 cc stub删导出加载失败；8 transform改tryTopHit函数SHA比对失败；9 删assert计数清单失败；10 改预期值与基准预期表比对失败。每项恢复原文件后正常复测exit0。
