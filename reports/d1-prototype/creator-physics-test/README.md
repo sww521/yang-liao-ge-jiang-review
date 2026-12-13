@@ -1,0 +1,33 @@
+# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-13）
+
+独立工程，不依赖正式工程 / v1.1.4 / 旧沙盒，不含完整第一关与正式美术。
+当前状态：**全部 UNVERIFIED**。本机 Linux 无 Creator，未编译、未运行；
+Node 90 PASS 是逻辑测试，不等于 Creator/Bullet PASS。
+
+## 打开与运行（Windows，零编程基础）
+1. 打开 Cocos Creator 3.8.6 → 打开项目 → 选本文件夹 `creator-physics-test`
+   （含 `package.json` + `assets` 即可识别；编辑器生成的 library/temp/local 不要回传）。
+2. 菜单 项目 → 项目设置 → 功能裁剪 → 物理系统：确认选 **Bullet**，截图回传。
+   若不是 Bullet，本轮结果无效，先停下回传截图。
+3. 在 Assets 面板新建空场景（右键 → 新建 → Scene），双击打开。
+4. Hierarchy 里新建空节点，改名 `PhysicsTest`；把
+   `assets/scripts/PhysicsTestScene.ts` 拖到该节点上（DiagLog 会自动引用）。
+   控制台若有红色报错，整段复制回传，不要自己改代码。
+5. 点顶部 ▶ 预览。脚本自动依次跑 A→E 五项，左上角 Label 显示
+   PASS/FAIL/UNVERIFIED，控制台输出 `[D1PHYS]` 日志。
+6. 跑完（Label 显示 done 汇总）后回传：Creator 版本截图、Bullet 设置截图、
+   预览截图或录屏、控制台完整日志。缺哪项标哪项，不要补造。
+7. 手动观察（可选）：WASD 可手动驱动胶囊羊；这只是观察，不算验收证据。
+
+## 结构
+- `package.json` 工程标识（creator 3.8.6）
+- `assets/scripts/PhysicsTestScene.ts` 运行时建世界 + A–E 自动测试 + 诊断
+- `assets/scripts/DiagLog.ts` 诊断日志与判定（默认 UNVERIFIED）
+- `docs/API-COMPATIBILITY.md` API 核查报告
+- `docs/ACCEPTANCE.md` 五项验收标准
+- `evidence/` 回传证据放这里（当前为空，禁止预填结果）
+
+## 铁律
+- 羊只由 Dynamic RigidBody + setLinearVelocity 驱动；setPosition 仅测试夹具复位。
+- 脚本外力施力前判定、只施加一次；Bullet 已求解的冲量不重复施加。
+- sweepCapsule 不存在时自动降级为解析探针并标 UNVERIFIED，不冒充物理扫掠。
