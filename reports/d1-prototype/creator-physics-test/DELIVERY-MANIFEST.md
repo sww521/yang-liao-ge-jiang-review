@@ -1,2 +1,2 @@
-# 交付清单 D1-PROTOTYPE-18 基准 a35cd1b9
-完整工程：package.json(creator3.8.6)+assets/scripts三脚本+docs+tests+说明。无.scene/.meta（Creator首次打开自动生成，不手写伪造）。已知限制见 WINDOWS-OPEN-GUIDE。Creator/Bullet/Motor UNVERIFIED，Node90仅逻辑。
+# 交付清单 D1-PROTOTYPE-18 基准 3e50fb37（Review审查提交，非游戏源码Commit）
+完整工程：package.json(creator3.8.6)+assets/scripts三脚本(PhysicsTestScene/DiagLog/StatsCheck)+assets/scenes+docs+tests+README/WINDOWS-OPEN-GUIDE/说明。无.scene/.meta（Creator首次打开自动生成，不手写伪造；手动建空场景为最少操作，步骤见WINDOWS-OPEN-GUIDE第4步）。ZIP解压第一层为creator-physics-test文件夹，不含library/temp/local/缓存。已知限制：本包未在Windows Creator实测，Creator/Bullet/Motor UNVERIFIED，Node90仅逻辑测试不代表Creator实测。
