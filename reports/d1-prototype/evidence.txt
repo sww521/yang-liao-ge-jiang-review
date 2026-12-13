@@ -1,0 +1,23 @@
+PASS top gain 8 -> qi100
+PASS same episode 0
+PASS recover ends
+PASS burst consumes 100
+PASS J1 ledger reject
+PASS after separate burst hit 0 gain
+PASS first 8
+PASS cooldown blocks <650
+PASS second 7.5
+PASS no burst in Recover
+PASS brace enter
+PASS no jump in Brace
+PASS airborne
+PASS lands to Idle
+PASS sweep hit3 sorted
+PASS next step deferred, dedup t1
+PASS brace opposite effective
+PASS brace wrong dir false
+PASS fixed cap 4 + dropped
+PASS reset retains qi+cooldown
+PASS restart clears
+PASS inject fixture-only
+pass=22 fail=0
