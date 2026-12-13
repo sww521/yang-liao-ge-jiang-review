@@ -1,4 +1,4 @@
-# Creator 3.8.6 API 兼容性核查（D1-PROTOTYPE-13）
+# Creator 3.8.6 API 兼容性核查（D1-PROTOTYPE-14）
 
 证据分级：CONFIRMED=3.8 系官方文档明确；INFERRED=由文档推导未运行；
 UNVERIFIED=无充分依据；BLOCKED=本机无 Creator 无法运行；TESTED=真实运行（本轮为 0）。
@@ -14,7 +14,12 @@ UNVERIFIED=无充分依据；BLOCKED=本机无 Creator 无法运行；TESTED=真
 | BoxCollider | size / center | CONFIRMED | 官方 Collider 文档 |
 | sweepCapsule | **自 v3.8 起支持**；sweepCapsule(worldRay, radius, height, orientation, mask, maxDistance, queryTrigger) 返回全部命中，sweepCapsuleClosest 返回最近；命中返回 true；结果存 PhysicsSystem.instance.sweepCastResults / sweepCastClosestResult，下一次查询后旧结果可能失效，须立即拷贝 | CONFIRMED（3.8 文档） | 官方 Geometry Cast Detection 文档。注意：旧适配层写的 sweepTestResults 与三参调用是错的，本工程已按此签名写 |
 | PhysicsRayResult | 含 hitPoint / distance / collider / hitNormal；distance 是否等于胶囊中心行程未明 | CONFIRMED（字段）/ UNVERIFIED（distance 语义） | 脚本同时记录 raw distance 与投影 computedTravel 待实测核对 |
-| fixedTimeStep | PhysicsSystem.instance.fixedTimeStep 存在 | CONFIRMED（存在） | 官方文档示例；手动 step/emitEvents 时序 UNVERIFIED，本工程不手动步进，只用引擎默认步进 + update 观察 |
+| fixedTimeStep / maxSubSteps | 每步固定时长 / 每帧最大子步数；默认 1/60、1（配置文档） | CONFIRMED（3.8 API+配置文档） | 本工程设 1/60 与 4 并读回日志 |
+| autoSimulation | 是否自动模拟 | CONFIRMED（3.8 API） | 本工程设 false 改手动步进；设后是否立即生效 UNVERIFIED，日志读回 |
+| PhysicsSystem.update 时机 | 在所有组件 update 与 lateUpdate 之间调用 | CONFIRMED（3.8 API） | 故组件 update() 计数 ≠ 物理步数，旧版问题根源 |
+| step(fixedTimeStep, deltaTime, maxSubSteps) | 执行物理世界模拟步进 | CONFIRMED（签名存在）/ UNVERIFIED（内部累加与同步细节） | 本工程每模拟步调用 step(FIXED,FIXED,1) 求恰一步，待实测验证 |
+| syncSceneToPhysics / emitEvents / resetAccumulator | 同步场景变化到物理 / 触发 trigger 与 collision 事件 / 重置累加器 | CONFIRMED（存在）/ UNVERIFIED（与 step 的确切先后语义） | 本工程顺序 sync→step→emitEvents，事件带 seq+simStep 日志待实测核对 |
+| Kinematic 移动 | 通过 Transform（位置/旋转）控制运动，摩擦带动接触刚体 | CONFIRMED（官方 RigidBody 文档） | setPosition 增量≠已验证物理速度，实测位移单独记录 |
 | 碰撞事件 | Collider onCollisionEnter/Stay/Exit | INFERRED | 派发时机（步前/步后）UNVERIFIED，脚本记录 step 号与位置待实测 |
 | primitives.createBox/createCapsule | 运行时建网格 | INFERRED | 若 3.8.6 签名不同，编辑器会报错，回传日志后修正，不猜 |
 | Material builtin-standard / mainColor | 运行时材质 | INFERRED | 同上，报错回传 |
@@ -22,6 +27,7 @@ UNVERIFIED=无充分依据；BLOCKED=本机无 Creator 无法运行；TESTED=真
 
 ## 尚未确认（须 Windows Creator 验证）
 - Bullet 在本工程的实际启用状态、胶囊与地面/斜坡接触稳定性
+- 手动步进 step(FIXED,FIXED,1) 是否恰好一步、sync/emitEvents 顺序、事件派发时机
 - setLinearVelocity 电机在坡面/碰撞后的速度表现、是否抖动穿透
 - Kinematic 平台承载与事件顺序、求解前不可拦截的实际表现
 - sweepCapsule 在 Bullet 后端的结果完整性、排序、distance 语义

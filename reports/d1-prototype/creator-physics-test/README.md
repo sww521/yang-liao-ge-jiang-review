@@ -1,4 +1,4 @@
-# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-13）
+# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-14）
 
 独立工程，不依赖正式工程 / v1.1.4 / 旧沙盒，不含完整第一关与正式美术。
 当前状态：**全部 UNVERIFIED**。本机 Linux 无 Creator，未编译、未运行；
@@ -17,11 +17,11 @@ Node 90 PASS 是逻辑测试，不等于 Creator/Bullet PASS。
    PASS/FAIL/UNVERIFIED，控制台输出 `[D1PHYS]` 日志。
 6. 跑完（Label 显示 done 汇总）后回传：Creator 版本截图、Bullet 设置截图、
    预览截图或录屏、控制台完整日志。缺哪项标哪项，不要补造。
-7. 手动观察（可选）：WASD 可手动驱动胶囊羊；这只是观察，不算验收证据。
+7. 全程自动跑完 A→E（约 35 秒模拟时间）；不要中途操作，Label 显示 done 后再回传。
 
 ## 结构
 - `package.json` 工程标识（creator 3.8.6）
-- `assets/scripts/PhysicsTestScene.ts` 运行时建世界 + A–E 自动测试 + 诊断
+- `assets/scripts/PhysicsTestScene.ts` 运行时建世界 + 手动固定步进（autoSimulation 关、累加器、每步 sync→step→emitEvents）+ A–E 自动测试
 - `assets/scripts/DiagLog.ts` 诊断日志与判定（默认 UNVERIFIED）
 - `docs/API-COMPATIBILITY.md` API 核查报告
 - `docs/ACCEPTANCE.md` 五项验收标准
