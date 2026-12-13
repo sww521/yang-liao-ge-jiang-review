@@ -1,5 +1,7 @@
 # 羊了个犟 D1 隔离原型（D1-PROTOTYPE-06）
 
+> D1-PROTOTYPE-08 文档状态统一：当前阶段 D1 隔离原型开发阶段；当前技术设计版本 D1-PROTOTYPE-07；当前基准提交 `cc2d81a0e49b56ef78922e324d3dacae9caefe52`（Review 审查仓库提交，不是游戏源码 Commit）；历史版本/提交仅作历史记录。Node 90 PASS、0 FAIL 仅为 Node 逻辑测试记录；Creator 3.8.6、Bullet、Motor、真实羊角色运动均未验证。
+
 - 当前阶段：D1 隔离原型开发阶段。
 
 - 工程身份：全新独立目录 `~/workspace/yang-liao-ge-jiang-d1-prototype/`，未碰旧沙盒/正式工程/v1.1.4；审查副本同步于 review-repo `reports/d1-prototype/`（同结构，逐文件一致）。

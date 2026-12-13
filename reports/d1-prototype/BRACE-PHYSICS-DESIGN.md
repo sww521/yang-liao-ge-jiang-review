@@ -1,5 +1,7 @@
 # 犟住真实物理接入设计（D1-PROTOTYPE-07）
 
+> D1-PROTOTYPE-08 文档状态统一：当前阶段 D1 隔离原型开发阶段；当前技术设计版本 D1-PROTOTYPE-07；当前基准提交 `cc2d81a0e49b56ef78922e324d3dacae9caefe52`（Review 审查仓库提交，不是游戏源码 Commit）；历史版本/提交仅作历史记录。Node 90 PASS、0 FAIL 仅为 Node 逻辑测试记录；Creator 3.8.6、Bullet、Motor、真实羊角色运动均未验证。
+
 当前基准提交：`dc9c16792c17755d2c29c38db2b68a4c93e0ef41`（审查仓库提交，非游戏源码 commit）；`c05b7df4`、`2e660d03` 为历史记录。当前阶段：D1 隔离原型开发阶段。
 **Creator 3.8.6 尚未真实运行验证**；本文是接入设计与未来验证方案，不是 Creator 实测结果。
 

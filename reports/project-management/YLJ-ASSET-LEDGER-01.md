@@ -25,3 +25,11 @@ Node v24.22.1；命令 `node d1-test.mjs` → pass=90 fail=0 EXIT=0（Node逻辑
 |./d1-core.ts|15895|f05f5879f4ed562a8e70d4c06285f750b6d69d07904ab4879b70a78e94488010|
 |./d1-test.mjs|15240|4c87e9a6632b54b901e8d78f657fc4f8d0803542748edb748da2932256159d5d|
 |./evidence/node-test-evidence.txt|3059|1c480733e0042645187cfbf122b8fd258ca80409c5be8d128a410f530467a200|
+
+## D1-PROTOTYPE-08 更新（保留V1.0基准，不静默覆盖）
+- 当前基准提交 `cc2d81a0e49b56ef78922e324d3dacae9caefe52`（Review审查仓库提交，不是游戏源码Commit）；dc9c1679为历史。
+- 当前阶段 D1隔离原型开发阶段；技术设计版本 D1-PROTOTYPE-07。
+- YLJ-004 分别登记：A Muse原始工作目录 `~/workspace/yang-liao-ge-jiang-d1-prototype/`；B Review同步副本 `reports/d1-prototype/`。两处分别盘点见 `ASSET-INVENTORY-EVIDENCE-01.md`（路径/时间/目录树/大小/SHA256/Node版本/测试原始输出末行/退出码/逐文件一致性，分别独立计算）。
+- Node 90 PASS 0 FAIL 仅Node逻辑测试；Creator 3.8.6/Bullet/Motor/真实羊运动未验证。
+- 敌人A/B/C与Dynamic木箱方案保持候选待裁决，不宣布最终方案。
+- YLJ-001/002/003严格保护：未进入、未读取、未计算SHA；缺失字段待补充，需用户明确授权后盘点。
