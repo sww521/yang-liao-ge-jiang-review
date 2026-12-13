@@ -44,6 +44,7 @@ export class PhysicsTestScene extends Component {
   private label: Label | null = null;
   private simStep = 0; private phase = 'boot'; private phaseStep = 0;
   private accumulator = 0; private droppedTime = 0; private manualOk = false;
+  private abandonedTime = 0; // task 17-1: whole FIXED steps left unexecuted at done
   private eventSeq = 0;
   private brace = { active: false, joyX: 0, joyY: 0 };
   private burst = { active: false, dirX: 1, dirZ: 0, hit: new Set<string>(),
@@ -309,12 +310,34 @@ export class PhysicsTestScene extends Component {
     this.diag.log('C', `SCRIPT-IMPULSE (separate) ${b.id} mass=${b.mass}: one applyImpulse, sheep not in contact`);
   }
   private finish() {
-    this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} droppedTime=${this.droppedTime.toFixed(3)}s`);
+    // task 17-2: final count consistency check; never silently report OK.
+    const simTime = this.simStep * FIXED;
+    const problems: string[] = [];
+    if (this.stepCallCount !== this.simStep)
+      problems.push(`stepCallCount=${this.stepCallCount} != simStep=${this.simStep}`);
+    if (this.syncCallCount !== this.simStep)
+      problems.push(`syncCallCount=${this.syncCallCount} != simStep=${this.simStep}`);
+    if (this.emitCallCount !== this.simStep)
+      problems.push(`emitCallCount=${this.emitCallCount} != simStep=${this.simStep}`);
+    if (!(this.accumulator >= 0 && this.accumulator < FIXED))
+      problems.push(`accumulatorRemainder=${this.accumulator.toFixed(5)}s not in [0,FIXED=${FIXED.toFixed(5)})`);
+    if (this.simStep > 0 && !(this.lastSyncSeq < this.lastStepSeq && this.lastStepSeq < this.lastEmitSeq))
+      problems.push(`lastSeq order sync=${this.lastSyncSeq} step=${this.lastStepSeq} emit=${this.lastEmitSeq} not sync<step<emit`);
+    if (problems.length)
+      this.diag.log('DIAGNOSTIC WARNING', `final count inconsistency: ${problems.join('; ')} ` +
+        `simStep=${this.simStep} simTime=${simTime.toFixed(3)}s droppedTime=${this.droppedTime.toFixed(3)}s ` +
+        `abandonedTime=${this.abandonedTime.toFixed(3)}s accumulatorRemainder=${this.accumulator.toFixed(5)}s`);
+    else
+      this.diag.log('STEP-DIAG', `consistency OK: step/sync/emit calls == simStep=${this.simStep}, ` +
+        `simTime=${simTime.toFixed(3)}s, accumulatorRemainder < FIXED`);
+    this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} droppedTime=${this.droppedTime.toFixed(3)}s ` +
+      `abandonedTime=${this.abandonedTime.toFixed(3)}s`);
     this.diag.log('STEP-DIAG', `stepCalls=${this.stepCallCount} syncCalls=${this.syncCallCount} emitCalls=${this.emitCallCount} ` +
       `lastSeq sync=${this.lastSyncSeq} step=${this.lastStepSeq} emit=${this.lastEmitSeq} ` +
       `frames=${this.frameCount} substepHist[0..4]=${this.substepHist.join('/')} ` +
-      `simTime=${(this.simStep * FIXED).toFixed(3)}s truncatedDt=${this.truncatedTime.toFixed(3)}s ` +
-      `droppedTime=${this.droppedTime.toFixed(3)}s accumulatorRemainder=${this.accumulator.toFixed(5)}s ` +
+      `simTime=${simTime.toFixed(3)}s truncatedDt=${this.truncatedTime.toFixed(3)}s ` +
+      `droppedTime=${this.droppedTime.toFixed(3)}s abandonedTime=${this.abandonedTime.toFixed(3)}s ` +
+      `accumulatorRemainder=${this.accumulator.toFixed(5)}s ` +
       '(call order recorded; true event dispatch order UNVERIFIED until Creator run)');
     console.log(this.diag.exportText());
     if (this.label) this.label.string = `D1 physics: ${this.diag.summary()}\nCopy console log + screenshot for review.`;
@@ -342,6 +365,19 @@ export class PhysicsTestScene extends Component {
       this.droppedTime += this.accumulator;
       this.diag.log('STEP', `dropped ${this.accumulator.toFixed(4)}s beyond MAX_SUB=${MAX_SUB} (total dropped=${this.droppedTime.toFixed(3)}s)`);
       this.accumulator = 0;
+    }
+    if (this.phase === 'done' && this.accumulator >= FIXED) {
+      // task 17-1: test ended with whole FIXED steps unexecuted. Do NOT run
+      // extra physics to clean up; record them as abandoned (also counted in
+      // droppedTime) so accumulatorRemainder is only the sub-FIXED residue.
+      const abandonedSteps = Math.floor((this.accumulator + 1e-9) / FIXED);
+      const abandoned = abandonedSteps * FIXED;
+      this.abandonedTime += abandoned;
+      this.droppedTime += abandoned;
+      this.accumulator -= abandoned;
+      this.diag.log('STEP', `done: ${abandonedSteps} whole FIXED step(s) unexecuted at termination, ` +
+        `abandonedTime=${this.abandonedTime.toFixed(3)}s (included in droppedTime=${this.droppedTime.toFixed(3)}s), ` +
+        `accumulatorRemainder=${this.accumulator.toFixed(5)}s`);
     }
     if (this.finishPending) { // frame fully settled: stats now consistent
       this.finishPending = false; this.finish(); return;

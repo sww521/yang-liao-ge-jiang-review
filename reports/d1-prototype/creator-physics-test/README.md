@@ -1,4 +1,4 @@
-# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-16）
+# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-17）
 
 独立工程，不依赖正式工程 / v1.1.4 / 旧沙盒，不含完整第一关与正式美术。
 当前状态：**全部 UNVERIFIED**。本机 Linux 无 Creator，未编译、未运行；
@@ -32,7 +32,12 @@ Node 90 PASS 是逻辑测试，不等于 Creator/Bullet PASS。
 - 脚本外力施力前判定、只施加一次；Bullet 已求解的冲量不重复施加。
 - sweepCapsule 不存在时自动降级为解析探针并标 UNVERIFIED，不冒充物理扫掠。
 
-## D1-PROTOTYPE-16 修订
+## D1-PROTOTYPE-16 修订（历史）
 - D 平台最终判定同时检查 endRelX/endRelY/endRelZ（|endRelZ|≤1.35，与持续承载判定同口径），日志输出三向相对位置；80% 持续承载判定与平台速度不变。
 - finish() 延后到当前帧步进结算（累加器扣减、子步直方图、丢弃处理）之后执行，最终 accumulatorRemainder 为真实剩余时间；固定步逻辑、最大子步与丢弃策略不变。
 - Creator/Bullet/Motor 仍未真实运行验证，全部 UNVERIFIED。
+
+## D1-PROTOTYPE-17 修订（最终统计终止边界）
+- done 时若累加器仍含完整 FIXED 步长未执行，不额外跑物理步：整步部分记 abandonedTime 并计入 droppedTime，accumulatorRemainder 只剩不足一个 FIXED 的真实余量。
+- finish() 输出前做最终计数一致性检查（simStep 与 step/sync/emit 调用次数、simStep×FIXED、droppedTime、abandonedTime、accumulatorRemainder< FIXED、末次序号 sync<step<emit）；不一致输出 DIAGNOSTIC WARNING，不静默报正常。
+- A–E 测试与物理参数不变；Creator/Bullet/Motor 仍未真实运行验证，全部 UNVERIFIED。父提交 199fb6e1a62fda6a05853cc766d1d80fed0ab789（Review 审查提交，非游戏源码 Commit）。

@@ -1,4 +1,4 @@
-# 五项物理验证验收标准（D1-PROTOTYPE-16）
+# 五项物理验证验收标准（D1-PROTOTYPE-17）
 
 通则：PASS 必须有 Creator 真实运行日志 + 截图/录屏；脚本内判定只是
 候选口径，ChatGPT 独立审查后才算验收。数值多为候选，待标定。
@@ -7,7 +7,7 @@
 每渲染帧最多 4 子步，超出时间丢弃并记录 droppedTime（dt>0.25s 的截断
 部分同样计入 droppedTime 并单列 truncatedDt）。诊断记录 step/sync/emit
 调用次数与序号、累计模拟时间、每帧子步直方图、累加器余量；事件真实
-派发顺序未在 Creator 运行前标 UNVERIFIED。最终统计在当前帧步进结算完成后输出，accumulatorRemainder 为真实剩余时间（16 修订）。渲染帧率不决定
+派发顺序未在 Creator 运行前标 UNVERIFIED。最终统计在当前帧步进结算完成后输出，accumulatorRemainder 为真实剩余时间（16 修订）；done 时未执行的整 FIXED 步记 abandonedTime 并计入 droppedTime，余量只剩不足一个 FIXED（17 修订）。finish() 核对 simStep 与 step/sync/emit 调用次数一致性，不一致输出 DIAGNOSTIC WARNING。渲染帧率不决定
 测试步数；Burst 每模拟步扫掠结算一次。
 
 ## A 角色物理运动 + 坡面通过
