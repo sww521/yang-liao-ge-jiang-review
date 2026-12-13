@@ -3,7 +3,7 @@
 状态口径：VERIFIED / CODE-REVIEWED / NODE-TESTED / UNVERIFIED / BLOCKED。
 基准：Review Commit `20b7eb74`（ZIP 交付）；ZIP SHA256 `829334fe…c1f5`。
 本轮 Node 真实重跑：d1-test pass=90 fail=0 EXIT=0；stats-check pass=7 fail=0
-EXIT=0（VERIFIED，仅 Node 逻辑）。Creator/Bullet/Motor/微信/真机零实测。
+EXIT=0（NODE-TESTED，仅 Node 逻辑；未附完整原始终端输出，不写成独立核验完成）。Creator/Bullet/Motor/真实羊物理运动仍为 UNVERIFIED，微信/真机零实测。
 
 ## 测试矩阵
 | 项 | 内容 | 状态 | 证据/下一步 |
@@ -29,11 +29,11 @@ EXIT=0（VERIFIED，仅 Node 逻辑）。Creator/Bullet/Motor/微信/真机零�
    均为候选待标定；水流强度须联合调参。
 3. 多点触控冲突优先级（同时按跳跃/爆发/犟住）未裁决。
 4. Gemini 稿数值（爆发耗50、顶撞+25、冷却1.5s、犟住20%移速）与冻结规则
-   冲突，采纳与否待用户+ChatGPT 拍板，现按冻结规则执行。
+   冲突，统一标记为不采纳；冻结规则为已裁决口径，不再列为等待裁决。
 5. 旧适配层 sweepCapsule 错误签名（三参/sweepTestResults）待同步修正，
    修正时机与范围待下一轮任务书。
 6. Kinematic 浮台/木桥承载失败时的备选（升起转 Static）待 D 结果。
-7. 区域犟气封顶后期气源、全局冷却手感、胡萝卜刷新规则待灰盒盲测。
+7. 第一关犟气资源闭环未批准（初始值、有效目标清单、胡萝卜、犟住积气、耗尽恢复）BLOCKED/待产品裁决，见灰盒方案资源表；区域封顶后期气源、冷却手感待盲测。
 8. 正式羊模型/动画接入、生命感动作（用户原话：“羊蹦跳不自然，太呆板，
    不蹦跳的时候就站着不动，不跳不跑像个死物”）实施待授权。
 9. 仓库公开与泄露清理、改私密前置（ChatGPT 连接器授权）未决。

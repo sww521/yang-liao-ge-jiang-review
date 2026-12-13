@@ -12,7 +12,7 @@ NODE-TESTED=仅 Node 逻辑测试；UNVERIFIED=尚未真实验证；BLOCKED=环�
 本机 Linux 无 Creator 3.8.6（官方无 Linux 版），Creator/Bullet/Motor/真实羊运动
 全部 UNVERIFIED/BLOCKED，Node 结果不得冒充 Creator 实测。
 
-## 本轮真实重跑证据（VERIFIED，仅限 Node 逻辑）
+## 本轮 Node 重跑记录（NODE-TESTED，仅限 Node 逻辑；未附完整原始终端输出，不写成独立核验完成）
 - `node d1-test.mjs`：pass=90 fail=0，EXIT=0。
 - `node creator-physics-test/tests/stats-check-test.mjs`：pass=7 fail=0，EXIT=0
   （统计边界：正常余量/剩一整步/剩多整步/浮点边界/计数不一致 WARNING/
