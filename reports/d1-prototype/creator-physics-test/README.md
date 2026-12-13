@@ -1,4 +1,4 @@
-# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-17）
+# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-18）
 
 独立工程，不依赖正式工程 / v1.1.4 / 旧沙盒，不含完整第一关与正式美术。
 当前状态：**全部 UNVERIFIED**。本机 Linux 无 Creator，未编译、未运行；
@@ -37,7 +37,12 @@ Node 90 PASS 是逻辑测试，不等于 Creator/Bullet PASS。
 - finish() 延后到当前帧步进结算（累加器扣减、子步直方图、丢弃处理）之后执行，最终 accumulatorRemainder 为真实剩余时间；固定步逻辑、最大子步与丢弃策略不变。
 - Creator/Bullet/Motor 仍未真实运行验证，全部 UNVERIFIED。
 
-## D1-PROTOTYPE-17 修订（最终统计终止边界）
+## D1-PROTOTYPE-17 修订（历史，最终统计终止边界）
 - done 时若累加器仍含完整 FIXED 步长未执行，不额外跑物理步：整步部分记 abandonedTime 并计入 droppedTime，accumulatorRemainder 只剩不足一个 FIXED 的真实余量。
 - finish() 输出前做最终计数一致性检查（simStep 与 step/sync/emit 调用次数、simStep×FIXED、droppedTime、abandonedTime、accumulatorRemainder< FIXED、末次序号 sync<step<emit）；不一致输出 DIAGNOSTIC WARNING，不静默报正常。
 - A–E 测试与物理参数不变；Creator/Bullet/Motor 仍未真实运行验证，全部 UNVERIFIED。父提交 199fb6e1a62fda6a05853cc766d1d80fed0ab789（Review 审查提交，非游戏源码 Commit）。
+
+## D1-PROTOTYPE-18 修订（最终统计一致性收尾）
+- 新增纯逻辑 `assets/scripts/StatsCheck.ts`（无 cc 依赖）：`settleAbandoned` 处理浮点边界（累加器距 FIXED 不足 1e-9 视为整步、余量钳制非负且 <FIXED；真实不足 FIXED-1e-7 保留为余量），`checkFinalStats` 全项核对 finite/simTime=simStep×FIXED/step·sync·emit 计数/dropped>=abandoned>=0/abandoned 为整 FIXED 倍数/0<=remainder<FIXED/序号顺序；任一不成立输出 DIAGNOSTIC WARNING 并逐项列检查结果，全过才 consistency OK。abandonedTime 是 droppedTime 组成部分，不重复加算；未记录总输入时间，不宣称总时间守恒。
+- 六项边界验证 `tests/stats-check-test.mjs`（Node 隔离统计逻辑，非 Creator/Bullet 实测）：正常余量/剩一整步/剩多整步/浮点边界/计数不一致 WARNING/abandoned>dropped 与 NaN WARNING，本轮实跑 pass=7 fail=0 EXIT=0。
+- A–E 物理参数与顺序不变；Creator/Bullet/Motor 仍未真实运行验证，全部 UNVERIFIED。父提交 4c04d673523ac8ee6298fcc22959b1fc34baf8af（Review 审查提交，非游戏源码 Commit）。

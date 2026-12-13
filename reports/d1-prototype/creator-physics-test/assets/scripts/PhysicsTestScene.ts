@@ -1,4 +1,4 @@
-// D1-PROTOTYPE-15 Creator 3.8.6 isolated physics verification.
+// D1-PROTOTYPE-18 Creator 3.8.6 isolated physics verification.
 // UNVERIFIED: authored on Linux without Creator; never compiled/run here.
 // Attach this ONE component to an empty node in a new empty scene; it builds
 // everything at runtime (no hand-written .scene/.meta, no protected assets).
@@ -29,6 +29,7 @@ import { _decorator, Component, Node, Vec3, Quat, RigidBody, BoxCollider,
   UITransform, Camera, DirectionalLight, MeshRenderer, primitives, Material,
   Color } from 'cc';
 import { DiagLog } from './DiagLog';
+import { checkFinalStats, settleAbandoned, STATS_EPS } from './StatsCheck';
 const { ccclass } = _decorator;
 
 const FIXED = 1 / 60;
@@ -310,32 +311,31 @@ export class PhysicsTestScene extends Component {
     this.diag.log('C', `SCRIPT-IMPULSE (separate) ${b.id} mass=${b.mass}: one applyImpulse, sheep not in contact`);
   }
   private finish() {
-    // task 17-2: final count consistency check; never silently report OK.
-    const simTime = this.simStep * FIXED;
-    const problems: string[] = [];
-    if (this.stepCallCount !== this.simStep)
-      problems.push(`stepCallCount=${this.stepCallCount} != simStep=${this.simStep}`);
-    if (this.syncCallCount !== this.simStep)
-      problems.push(`syncCallCount=${this.syncCallCount} != simStep=${this.simStep}`);
-    if (this.emitCallCount !== this.simStep)
-      problems.push(`emitCallCount=${this.emitCallCount} != simStep=${this.simStep}`);
-    if (!(this.accumulator >= 0 && this.accumulator < FIXED))
-      problems.push(`accumulatorRemainder=${this.accumulator.toFixed(5)}s not in [0,FIXED=${FIXED.toFixed(5)})`);
-    if (this.simStep > 0 && !(this.lastSyncSeq < this.lastStepSeq && this.lastStepSeq < this.lastEmitSeq))
-      problems.push(`lastSeq order sync=${this.lastSyncSeq} step=${this.lastStepSeq} emit=${this.lastEmitSeq} not sync<step<emit`);
-    if (problems.length)
-      this.diag.log('DIAGNOSTIC WARNING', `final count inconsistency: ${problems.join('; ')} ` +
-        `simStep=${this.simStep} simTime=${simTime.toFixed(3)}s droppedTime=${this.droppedTime.toFixed(3)}s ` +
-        `abandonedTime=${this.abandonedTime.toFixed(3)}s accumulatorRemainder=${this.accumulator.toFixed(5)}s`);
+    // task 18: full final time/count consistency check (StatsCheck.ts);
+    // any failed relation -> DIAGNOSTIC WARNING, never silent OK.
+    const r = checkFinalStats({
+      simStep: this.simStep, fixed: FIXED,
+      stepCallCount: this.stepCallCount, syncCallCount: this.syncCallCount,
+      emitCallCount: this.emitCallCount, droppedTime: this.droppedTime,
+      abandonedTime: this.abandonedTime, accumulatorRemainder: this.accumulator,
+      lastSyncSeq: this.lastSyncSeq, lastStepSeq: this.lastStepSeq,
+      lastEmitSeq: this.lastEmitSeq,
+    });
+    const fields = `simStep=${this.simStep} FIXED=${FIXED} simTime=${r.simTime.toFixed(5)}s ` +
+      `stepCallCount=${this.stepCallCount} syncCallCount=${this.syncCallCount} emitCallCount=${this.emitCallCount} ` +
+      `droppedTime=${this.droppedTime.toFixed(5)}s abandonedTime=${this.abandonedTime.toFixed(5)}s ` +
+      `accumulatorRemainder=${this.accumulator.toFixed(8)}s`;
+    const checkLines = r.checks.map(c => `${c.ok ? 'OK' : 'FAIL'} ${c.name} (${c.detail})`).join('; ');
+    if (!r.ok)
+      this.diag.log('DIAGNOSTIC WARNING', `final stats inconsistency: ${r.problems.join('; ')} | ${fields} | checks: ${checkLines}`);
     else
-      this.diag.log('STEP-DIAG', `consistency OK: step/sync/emit calls == simStep=${this.simStep}, ` +
-        `simTime=${simTime.toFixed(3)}s, accumulatorRemainder < FIXED`);
+      this.diag.log('STEP-DIAG', `consistency OK | ${fields} | checks: ${checkLines}`);
     this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} droppedTime=${this.droppedTime.toFixed(3)}s ` +
       `abandonedTime=${this.abandonedTime.toFixed(3)}s`);
     this.diag.log('STEP-DIAG', `stepCalls=${this.stepCallCount} syncCalls=${this.syncCallCount} emitCalls=${this.emitCallCount} ` +
       `lastSeq sync=${this.lastSyncSeq} step=${this.lastStepSeq} emit=${this.lastEmitSeq} ` +
       `frames=${this.frameCount} substepHist[0..4]=${this.substepHist.join('/')} ` +
-      `simTime=${simTime.toFixed(3)}s truncatedDt=${this.truncatedTime.toFixed(3)}s ` +
+      `simTime=${r.simTime.toFixed(3)}s truncatedDt=${this.truncatedTime.toFixed(3)}s ` +
       `droppedTime=${this.droppedTime.toFixed(3)}s abandonedTime=${this.abandonedTime.toFixed(3)}s ` +
       `accumulatorRemainder=${this.accumulator.toFixed(5)}s ` +
       '(call order recorded; true event dispatch order UNVERIFIED until Creator run)');
@@ -366,15 +366,16 @@ export class PhysicsTestScene extends Component {
       this.diag.log('STEP', `dropped ${this.accumulator.toFixed(4)}s beyond MAX_SUB=${MAX_SUB} (total dropped=${this.droppedTime.toFixed(3)}s)`);
       this.accumulator = 0;
     }
-    if (this.phase === 'done' && this.accumulator >= FIXED) {
-      // task 17-1: test ended with whole FIXED steps unexecuted. Do NOT run
-      // extra physics to clean up; record them as abandoned (also counted in
-      // droppedTime) so accumulatorRemainder is only the sub-FIXED residue.
-      const abandonedSteps = Math.floor((this.accumulator + 1e-9) / FIXED);
-      const abandoned = abandonedSteps * FIXED;
-      this.abandonedTime += abandoned;
-      this.droppedTime += abandoned;
-      this.accumulator -= abandoned;
+    if (this.phase === 'done' && this.accumulator >= FIXED - STATS_EPS) {
+      // task 17-1/18: whole FIXED steps unexecuted at done (incl. float
+      // residue a hair below FIXED) become abandonedTime, a component of
+      // droppedTime (not double-counted); no extra physics runs; remainder
+      // is clamped >= 0 and < FIXED by settleAbandoned.
+      const settled = settleAbandoned(this.accumulator, FIXED);
+      const abandonedSteps = settled.abandonedSteps;
+      this.abandonedTime += settled.abandoned;
+      this.droppedTime += settled.abandoned;
+      this.accumulator = settled.remainder;
       this.diag.log('STEP', `done: ${abandonedSteps} whole FIXED step(s) unexecuted at termination, ` +
         `abandonedTime=${this.abandonedTime.toFixed(3)}s (included in droppedTime=${this.droppedTime.toFixed(3)}s), ` +
         `accumulatorRemainder=${this.accumulator.toFixed(5)}s`);
