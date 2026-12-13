@@ -1,6 +1,21 @@
-// D1 A-E Node evidence: imports the REAL sandbox core.ts directly (Node 24 type-stripping).
-// No sandbox source modified. Creator/WeChat/real-device NOT covered by this script.
-import * as core from '/home/hatch/workspace/yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts';
+// OLD-SANDBOX LOGIC REGRESSION PROBE (66 items) — NOT D1 new-system acceptance.
+// Imports the REAL sandbox core.ts directly (Node 24 type-stripping). No source modified.
+// Usage: CORE_TS_PATH=<path> [CORE_TS_SHA256=<expected>] node D1-NODE-TEST.mjs
+// Default path is relative to this script; SHA mismatch exits 2 before any assertion.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const corePath = process.env.CORE_TS_PATH || process.argv[2] ||
+  path.resolve(here, '../../../../../yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts');
+const expectedSha = process.env.CORE_TS_SHA256 ||
+  '5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e';
+const actualSha = createHash('sha256').update(readFileSync(corePath)).digest('hex');
+console.log(`CORE_TS_PATH=${corePath}`);
+console.log(`CORE_TS_SHA256 actual=${actualSha} expected=${expectedSha}`);
+if (actualSha !== expectedSha) { console.error('SHA MISMATCH: refusing to report pass'); process.exit(2); }
+const core = await import(pathToFileURL(corePath).href);
 const { CFG, Qi, Sheep, InputController, ContactSettler, resistEffective, collideStep } = core;
 
 let pass = 0, fail = 0; const gaps = [];
