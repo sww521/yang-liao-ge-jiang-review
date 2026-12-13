@@ -1,10 +1,13 @@
-# 五项物理验证验收标准（D1-PROTOTYPE-14）
+# 五项物理验证验收标准（D1-PROTOTYPE-15）
 
 通则：PASS 必须有 Creator 真实运行日志 + 截图/录屏；脚本内判定只是
 候选口径，ChatGPT 独立审查后才算验收。数值多为候选，待标定。
 全部测试以模拟步（1/60s）计数：手动步进 autoSimulation=false，累加器
 每满 1/60 执行一步 syncSceneToPhysics→step(FIXED,FIXED,1)→emitEvents，
-每渲染帧最多 4 子步，超出时间丢弃并记录 droppedTime。渲染帧率不决定
+每渲染帧最多 4 子步，超出时间丢弃并记录 droppedTime（dt>0.25s 的截断
+部分同样计入 droppedTime 并单列 truncatedDt）。诊断记录 step/sync/emit
+调用次数与序号、累计模拟时间、每帧子步直方图、累加器余量；事件真实
+派发顺序未在 Creator 运行前标 UNVERIFIED。渲染帧率不决定
 测试步数；Burst 每模拟步扫掠结算一次。
 
 ## A 角色物理运动 + 坡面通过
@@ -28,15 +31,21 @@
   enter/stay/exit 次数（驱动→退开→再接近，含脱离与重新接触记录）。
 - 脚本施力（独立轮）：羊远离木箱，单次 applyImpulse 6，
   实测木箱 Δv 与 6/mass 差 ≤ max(0.2, 期望×35%)，记录位移。
-- PASS 候选：两箱纯碰撞位移均 >0.1、enter≥1、脚本 Δv 均达标。
+- 接触回合里程碑逐箱记录 simStep：firstEnter → firstExit → secondEnter。
+- PASS 候选：两箱纯碰撞位移均 >0.1、完整有序接触回合成立、脚本 Δv
+  均达标。缺 exit 或第二次 enter → FAIL，不得仅凭第一次接触通过。
 - 失败：真实碰撞模式叠加脚本冲量、重复施力、穿地/飞出。
 
 ## D Kinematic 平台
 - 官方控制法：Transform 移动；每模拟步 setPosition 增量 = 1.2×FIXED，
   静置 30 步后移动 180 步。记录平台位置、每步实测位移与换算速度、
   羊位置/速度、事件顺序（seq+simStep）。
-- PASS 候选只要求平台实测位移 ≈3.6±0.25 且羊未穿落（y 带内）；
-  羊被带动量只记录观察，不预设一定带动，不声称求解前拦截。
+- 平台车道下方为坑（x -2..5.5、z -5..-3 无地面）：未被承载的羊掉入
+  坑中 y<0，消除地面落地假 PASS。记录羊-平台相对位置、平台接触
+  enter/stay/exit、移动期 onPlatform 步数占比、是否掉坑。
+- 分开判定：平台自身移动（位移≈3.6±0.25）≠ 羊被承载。PASS 候选须
+  平台移动成功 + 接触 enter≥1 + 移动期 ≥80% 步在平台有效区 + 结束仍在
+  平台上 + 未掉坑。不预设一定带动，不声称求解前拦截。
 
 ## E Burst 扫掠（deferred 持久队列）
 - 5 个静态薄目标簇集于一个爆发步行程内（中心 x=2.00..2.20），

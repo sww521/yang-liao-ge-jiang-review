@@ -1,4 +1,4 @@
-// D1-PROTOTYPE-14 Creator 3.8.6 isolated physics verification.
+// D1-PROTOTYPE-15 Creator 3.8.6 isolated physics verification.
 // UNVERIFIED: authored on Linux without Creator; never compiled/run here.
 // Attach this ONE component to an empty node in a new empty scene; it builds
 // everything at runtime (no hand-written .scene/.meta, no protected assets).
@@ -57,9 +57,19 @@ export class PhysicsTestScene extends Component {
   // C state
   private cIdx = 0; private cMode = 'collision'; private cBoxStart = new Vec3();
   private cCounts = { enter: 0, stay: 0, exit: 0 };
+  // C contact-round milestones (task 15-1): PASS requires the full ordered
+  // round firstEnter -> firstExit -> secondEnter, recorded by simStep.
+  private cRound = { firstEnterStep: -1, firstExitStep: -1, secondEnterStep: -1 };
   private cResults: any[] = []; private cScriptVelBefore = 0;
   // D state
   private dPlatformStartX = 0; private dPrevPlatformX = 0; private dMaxStepDelta = 0;
+  private dCounts = { enter: 0, stay: 0, exit: 0 };
+  private dOnPlatformSteps = 0; private dMoveSteps = 0; private dFell = false;
+  private dFirstEnterStep = -1;
+  // fixed-step diagnostics (task 15-3)
+  private stepCallCount = 0; private syncCallCount = 0; private emitCallCount = 0;
+  private callSeq = 0; private lastSyncSeq = 0; private lastStepSeq = 0; private lastEmitSeq = 0;
+  private frameCount = 0; private substepHist = [0,0,0,0,0]; private truncatedTime = 0;
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
@@ -125,7 +135,25 @@ export class PhysicsTestScene extends Component {
     // from the sheep side to avoid double-counting both colliders' events.
     if (this.phase === 'C-dynamic-box' && id === 'sheep-proxy') {
       const cur = this.boxes[this.cIdx]?.id;
-      if (other === cur) (this.cCounts as any)[kind]++;
+      if (other === cur) {
+        (this.cCounts as any)[kind]++;
+        const r = this.cRound;
+        if (kind === 'enter' && r.firstEnterStep < 0) {
+          r.firstEnterStep = this.simStep;
+          this.diag.log('C', `ROUND first-enter ${cur} simStep=${this.simStep}`);
+        } else if (kind === 'exit' && r.firstEnterStep >= 0 && r.firstExitStep < 0) {
+          r.firstExitStep = this.simStep;
+          this.diag.log('C', `ROUND first-exit ${cur} simStep=${this.simStep}`);
+        } else if (kind === 'enter' && r.firstExitStep >= 0 && r.secondEnterStep < 0) {
+          r.secondEnterStep = this.simStep;
+          this.diag.log('C', `ROUND second-enter ${cur} simStep=${this.simStep} (full round complete)`);
+        }
+      }
+    }
+    if (this.phase === 'D-kinematic-platform' && id === 'sheep-proxy' && other === 'kinematic-platform') {
+      (this.dCounts as any)[kind]++;
+      if (kind === 'enter' && this.dFirstEnterStep < 0) this.dFirstEnterStep = this.simStep;
+      this.diag.log('D', `platform-contact ${kind} simStep=${this.simStep} counts=${JSON.stringify(this.dCounts)}`);
     }
   }
   private buildWorld() {
@@ -134,7 +162,14 @@ export class PhysicsTestScene extends Component {
     cam.addComponent(Camera);
     const light = new Node('Light'); light.setRotationFromEuler(-50, -30, 0);
     this.node.addChild(light); light.addComponent(DirectionalLight);
-    this.cube('ground', new Vec3(0, -0.5, 0), new Vec3(44, 1, 22), [90, 160, 90], ERigidBodyType.STATIC);
+    // Ground split with a PIT under the D platform lane (task 15-2): no floor
+    // at x in (-2,5.5), z in (-5,-3), so a sheep that is NOT carried by the
+    // platform falls below y=0 and cannot false-PASS on a ground landing.
+    // Slope lane west of the pit keeps its floor for test A.
+    this.cube('ground-main', new Vec3(0, -0.5, 4), new Vec3(44, 1, 14), [90, 160, 90], ERigidBodyType.STATIC);
+    this.cube('ground-south', new Vec3(0, -0.5, -8), new Vec3(44, 1, 6), [90, 160, 90], ERigidBodyType.STATIC);
+    this.cube('ground-west-lane', new Vec3(-12, -0.5, -4), new Vec3(20, 1, 2), [90, 160, 90], ERigidBodyType.STATIC);
+    this.cube('ground-east-lane', new Vec3(14, -0.5, -4), new Vec3(17, 1, 2), [90, 160, 90], ERigidBodyType.STATIC);
     // slope lane z=-4: ramp rotated +20deg about Z, +x end is the crest.
     const slope = this.cube('slope', new Vec3(-8, 0.8, -4), new Vec3(6, 0.4, 4), [120, 180, 120], ERigidBodyType.STATIC);
     slope.node.setRotationFromEuler(0, 0, 20);
@@ -173,7 +208,7 @@ export class PhysicsTestScene extends Component {
     ln.setPosition(-520, 320, 0);
     this.label = ln.addComponent(Label); this.label.fontSize = 20;
     this.label.string = 'D1 physics test: UNVERIFIED (running...)';
-    this.diag.log('BUILD', 'world built: ground/slope(z=-4)/sheep-capsule/box2/box8(z=0)/sweepT1-5(static clustered,z=3)/kinematic-platform(z=-4)');
+    this.diag.log('BUILD', 'world built: ground-split+pit(x-2..5.5,z-5..-3)/slope(z=-4)/sheep-capsule/box2/box8(z=0)/sweepT1-5(static clustered,z=3)/kinematic-platform-over-pit(z=-4)');
   }
 
   // ---------- helpers ----------
@@ -220,6 +255,9 @@ export class PhysicsTestScene extends Component {
     if (p === 'D-kinematic-platform') {
       this.platform.setPosition(0, 0.4, -4);
       this.dPlatformStartX = 0; this.dPrevPlatformX = 0; this.dMaxStepDelta = 0;
+      this.dCounts = { enter: 0, stay: 0, exit: 0 };
+      this.dOnPlatformSteps = 0; this.dMoveSteps = 0; this.dFell = false;
+      this.dFirstEnterStep = -1;
       this.teleport(new Vec3(0, 1.4, -4));
     }
     if (p === 'E-burst-sweep') {
@@ -254,6 +292,7 @@ export class PhysicsTestScene extends Component {
     this.resetBox(b, new Vec3(this.cIdx === 0 ? 2 : 5, 0.45, 0));
     this.cBoxStart.set(b.node.worldPosition);
     this.cCounts = { enter: 0, stay: 0, exit: 0 };
+    this.cRound = { firstEnterStep: -1, firstExitStep: -1, secondEnterStep: -1 };
     this.teleport(new Vec3(b.node.worldPosition.x - 1.8, 1.0, 0));
     this.phaseStep = 0;
     this.diag.log('C', `PURE-COLLISION ${b.id} mass=${b.mass}: sheep drives into box, ` +
@@ -270,6 +309,12 @@ export class PhysicsTestScene extends Component {
   }
   private finish() {
     this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} droppedTime=${this.droppedTime.toFixed(3)}s`);
+    this.diag.log('STEP-DIAG', `stepCalls=${this.stepCallCount} syncCalls=${this.syncCallCount} emitCalls=${this.emitCallCount} ` +
+      `lastSeq sync=${this.lastSyncSeq} step=${this.lastStepSeq} emit=${this.lastEmitSeq} ` +
+      `frames=${this.frameCount} substepHist[0..4]=${this.substepHist.join('/')} ` +
+      `simTime=${(this.simStep * FIXED).toFixed(3)}s truncatedDt=${this.truncatedTime.toFixed(3)}s ` +
+      `droppedTime=${this.droppedTime.toFixed(3)}s accumulatorRemainder=${this.accumulator.toFixed(5)}s ` +
+      '(call order recorded; true event dispatch order UNVERIFIED until Creator run)');
     console.log(this.diag.exportText());
     if (this.label) this.label.string = `D1 physics: ${this.diag.summary()}\nCopy console log + screenshot for review.`;
   }
@@ -277,6 +322,12 @@ export class PhysicsTestScene extends Component {
   // ---------- fixed-step driver (render frame only feeds accumulator) ----------
   update(dt: number) {
     if (!this.manualOk || this.phase === 'done' || this.phase === 'boot') return;
+    this.frameCount++;
+    if (dt > 0.25) { // truncated part counts as dropped, never silently lost
+      this.truncatedTime += dt - 0.25;
+      this.droppedTime += dt - 0.25;
+      this.diag.log('STEP', `dt truncated ${dt.toFixed(4)}s -> 0.25s, excess ${(dt - 0.25).toFixed(4)}s added to droppedTime=${this.droppedTime.toFixed(3)}s`);
+    }
     this.accumulator += Math.min(dt, 0.25);
     let sub = 0;
     while (this.accumulator >= FIXED && sub < MAX_SUB) {
@@ -285,6 +336,7 @@ export class PhysicsTestScene extends Component {
       sub++;
       if (this.phase === 'done') { this.accumulator = 0; break; }
     }
+    this.substepHist[Math.min(sub, MAX_SUB)]++;
     if (this.accumulator >= FIXED) { // frame too slow: drop, never spiral
       this.droppedTime += this.accumulator;
       this.diag.log('STEP', `dropped ${this.accumulator.toFixed(4)}s beyond MAX_SUB=${MAX_SUB} (total dropped=${this.droppedTime.toFixed(3)}s)`);
@@ -298,8 +350,11 @@ export class PhysicsTestScene extends Component {
     this.simStep++; this.phaseStep++;
     this.phasePreStep();
     const ps: any = PhysicsSystem.instance;
+    this.lastSyncSeq = ++this.callSeq; this.syncCallCount++;
     ps.syncSceneToPhysics();
+    this.lastStepSeq = ++this.callSeq; this.stepCallCount++;
     ps.step(FIXED, FIXED, 1); // exactly one simulation step of FIXED seconds
+    this.lastEmitSeq = ++this.callSeq; this.emitCallCount++;
     ps.emitEvents();
     this.phasePostStep();
   }
@@ -360,7 +415,8 @@ export class PhysicsTestScene extends Component {
     const s = this.phaseStep;
     const p = this.sheep.worldPosition, v = this.vel();
     if (this.simStep % 60 === 0)
-      this.diag.log('STATE', `phase=${this.phase} simStep=${this.simStep} pos=${this.fmt(p)} vel=${this.fmt(v)} rbType=${this.sheepRb.type}`);
+      this.diag.log('STATE', `phase=${this.phase} simStep=${this.simStep} pos=${this.fmt(p)} vel=${this.fmt(v)} rbType=${this.sheepRb.type} ` +
+        `stepCalls=${this.stepCallCount} simTime=${(this.simStep * FIXED).toFixed(2)}s dropped=${this.droppedTime.toFixed(3)}s accRem=${this.accumulator.toFixed(5)}s`);
     switch (this.phase) {
       case 'A-motor': {
         if (s === 180) {
@@ -422,11 +478,16 @@ export class PhysicsTestScene extends Component {
         if (this.cMode === 'collision' && s === 300) {
           const disp = b.node.worldPosition.x - this.cBoxStart.x;
           const bv = this.velOf(b.rb);
+          const round = { ...this.cRound };
+          const roundComplete = round.firstEnterStep >= 0 &&
+            round.firstExitStep > round.firstEnterStep &&
+            round.secondEnterStep > round.firstExitStep;
           const rec = { id: b.id, mass: b.mass, disp, counts: { ...this.cCounts },
-            boxVel: this.fmt(bv), sheepVel: this.fmt(v) };
+            round, roundComplete, boxVel: this.fmt(bv), sheepVel: this.fmt(v) };
           this.cResults.push(rec);
           this.diag.log('C', `PURE-COLLISION result ${b.id} mass=${b.mass} boxDisp=${disp.toFixed(3)} ` +
-            `boxVel=${rec.boxVel} sheepVel=${rec.sheepVel} enter=${this.cCounts.enter} stay=${this.cCounts.stay} exit=${this.cCounts.exit}`);
+            `boxVel=${rec.boxVel} sheepVel=${rec.sheepVel} enter=${this.cCounts.enter} stay=${this.cCounts.stay} exit=${this.cCounts.exit} ` +
+            `round firstEnter=${round.firstEnterStep} firstExit=${round.firstExitStep} secondEnter=${round.secondEnterStep} complete=${roundComplete}`);
           this.setupCScript();
         } else if (this.cMode === 'script' && s === 31) {
           const bv = this.velOf(b.rb).x;
@@ -445,11 +506,12 @@ export class PhysicsTestScene extends Component {
           this.cIdx++;
           if (this.cIdx < 2) this.setupCCollision();
           else {
+            // Full ordered round required per box; first contact alone never PASSes.
             const ok = this.cResults.every((r: any) =>
-              r.disp > 0.1 && r.counts.enter >= 1 && r.scriptOk);
+              r.disp > 0.1 && r.roundComplete && r.scriptOk);
             this.diag.setVerdict('C-dynamic-box', ok ? 'PASS' : 'FAIL',
               this.cResults.map((r: any) =>
-                `${r.id}(m${r.mass}):collDisp=${r.disp.toFixed(3)},enter=${r.counts.enter},stay=${r.counts.stay},exit=${r.counts.exit},scriptDv=${r.scriptDv?.toFixed(3)}/exp${r.scriptExpectedDv?.toFixed(3)}`).join(' '));
+                `${r.id}(m${r.mass}):collDisp=${r.disp.toFixed(3)},round=${r.round.firstEnterStep}->${r.round.firstExitStep}->${r.round.secondEnterStep},complete=${r.roundComplete},enter=${r.counts.enter},stay=${r.counts.stay},exit=${r.counts.exit},scriptDv=${r.scriptDv?.toFixed(3)}/exp${r.scriptExpectedDv?.toFixed(3)}`).join(' '));
             this.setPhase('D-kinematic-platform');
           }
         }
@@ -460,18 +522,37 @@ export class PhysicsTestScene extends Component {
         const delta = pp.x - this.dPrevPlatformX;
         if (s > 30) this.dMaxStepDelta = Math.max(this.dMaxStepDelta, Math.abs(delta));
         this.dPrevPlatformX = pp.x;
+        // Relative geometry distinguishes carried-on-platform from pit fall:
+        // platform half extents (1.5,0.2,1.0); sheep centre on top ~= relY 0.85.
+        const relX = p.x - pp.x, relY = p.y - pp.y, relZ = p.z - pp.z;
+        const onPlatform = Math.abs(relX) <= 1.85 && Math.abs(relZ) <= 1.35 &&
+          relY > 0.5 && relY < 1.3;
+        if (s > 30 && s <= 210) { this.dMoveSteps++; if (onPlatform) this.dOnPlatformSteps++; }
+        if (p.y < 0) this.dFell = true; // below platform centre: into the pit
         if (s % 30 === 0)
           this.diag.log('D', `simStep=${this.simStep} platformPos=${this.fmt(pp)} platformStepDelta=${delta.toFixed(4)} ` +
-            `measuredPlatformVel=${(delta / FIXED).toFixed(3)} sheepPos=${this.fmt(p)} sheepVel=${this.fmt(v)} events=${this.eventSeq}`);
+            `measuredPlatformVel=${(delta / FIXED).toFixed(3)} sheepPos=${this.fmt(p)} sheepVel=${this.fmt(v)} ` +
+            `rel=(${relX.toFixed(3)},${relY.toFixed(3)},${relZ.toFixed(3)}) onPlatform=${onPlatform} ` +
+            `contactCounts=${JSON.stringify(this.dCounts)} fell=${this.dFell} events=${this.eventSeq}`);
         if (s === 270) {
           const platDisp = pp.x - this.dPlatformStartX;
           const carried = p.x - this.startPos.x;
-          const platOk = Math.abs(platDisp - 1.2 * 3) < 0.25;
-          const sheepOk = p.y > 0.3 && p.y < 2.2;
-          this.diag.setVerdict('D-kinematic-platform', platOk && sheepOk ? 'PASS' : 'FAIL',
-            `platformDisp=${platDisp.toFixed(3)}(expect~3.6) maxStepDelta=${this.dMaxStepDelta.toFixed(4)} ` +
+          const platMoved = Math.abs(platDisp - 1.2 * 3) < 0.25;
+          const contacted = this.dCounts.enter >= 1;
+          const sustained = this.dMoveSteps > 0 &&
+            this.dOnPlatformSteps >= this.dMoveSteps * 0.8;
+          const endRelX = p.x - pp.x, endRelY = p.y - pp.y;
+          const endOnPlatform = Math.abs(endRelX) <= 1.85 && endRelY > 0.5 && endRelY < 1.3;
+          const carriedOk = contacted && sustained && endOnPlatform && !this.dFell;
+          // Platform moving alone is NOT carrying success; pit below removes
+          // the old ground-landing false PASS. Carrying is measured, not assumed.
+          this.diag.setVerdict('D-kinematic-platform', platMoved && carriedOk ? 'PASS' : 'FAIL',
+            `platformMoved=${platMoved} platformDisp=${platDisp.toFixed(3)}(expect~3.6) maxStepDelta=${this.dMaxStepDelta.toFixed(4)} ` +
+            `contacted=${contacted} firstEnter=${this.dFirstEnterStep} counts=${JSON.stringify(this.dCounts)} ` +
+            `sustainedOnPlatform=${this.dOnPlatformSteps}/${this.dMoveSteps} endOnPlatform=${endOnPlatform} ` +
+            `endRel=(${endRelX.toFixed(3)},${endRelY.toFixed(3)}) fellIntoPit=${this.dFell} ` +
             `sheepCarriedDx=${carried.toFixed(3)} sheepY=${p.y.toFixed(3)} ` +
-            '(carrying amount is observation, not pre-assumed; no pre-solve intercept claimed)');
+            '(no pre-solve intercept claimed; carrying decided by measured data)');
           this.setPhase('E-burst-sweep');
         }
         break;
