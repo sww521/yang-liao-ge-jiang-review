@@ -70,6 +70,7 @@ export class PhysicsTestScene extends Component {
   private stepCallCount = 0; private syncCallCount = 0; private emitCallCount = 0;
   private callSeq = 0; private lastSyncSeq = 0; private lastStepSeq = 0; private lastEmitSeq = 0;
   private frameCount = 0; private substepHist = [0,0,0,0,0]; private truncatedTime = 0;
+  private finishPending = false; // task 16-2: finish() deferred until frame settlement
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
@@ -266,7 +267,7 @@ export class PhysicsTestScene extends Component {
         deferred: [], settledOrder: [], discoveredOrder: [],
         maxDiscoveredInStep: 0, deferredEver: false, stepsLeft: 60, source: 'none' };
     }
-    if (p === 'done') this.finish();
+    if (p === 'done') this.finishPending = true; // not finish(): accumulator not yet settled
   }
   private setupBraceCase() {
     const c = this.braceCases[this.braceIdx];
@@ -334,13 +335,16 @@ export class PhysicsTestScene extends Component {
       this.runSimStep();
       this.accumulator -= FIXED;
       sub++;
-      if (this.phase === 'done') { this.accumulator = 0; break; }
+      if (this.phase === 'done') break; // keep true remainder for final stats
     }
     this.substepHist[Math.min(sub, MAX_SUB)]++;
-    if (this.accumulator >= FIXED) { // frame too slow: drop, never spiral
+    if (this.phase !== 'done' && this.accumulator >= FIXED) { // frame too slow: drop, never spiral
       this.droppedTime += this.accumulator;
       this.diag.log('STEP', `dropped ${this.accumulator.toFixed(4)}s beyond MAX_SUB=${MAX_SUB} (total dropped=${this.droppedTime.toFixed(3)}s)`);
       this.accumulator = 0;
+    }
+    if (this.finishPending) { // frame fully settled: stats now consistent
+      this.finishPending = false; this.finish(); return;
     }
     if (this.label) this.label.string =
       `D1 physics [${this.phase}] simStep=${this.simStep}\n${this.diag.summary()}`;
@@ -541,8 +545,8 @@ export class PhysicsTestScene extends Component {
           const contacted = this.dCounts.enter >= 1;
           const sustained = this.dMoveSteps > 0 &&
             this.dOnPlatformSteps >= this.dMoveSteps * 0.8;
-          const endRelX = p.x - pp.x, endRelY = p.y - pp.y;
-          const endOnPlatform = Math.abs(endRelX) <= 1.85 && endRelY > 0.5 && endRelY < 1.3;
+          const endRelX = p.x - pp.x, endRelY = p.y - pp.y, endRelZ = p.z - pp.z;
+          const endOnPlatform = Math.abs(endRelX) <= 1.85 && endRelY > 0.5 && endRelY < 1.3 && Math.abs(endRelZ) <= 1.35; // Z within platform carrying range (half-depth 1.0 + capsule radius margin, same as sustained check)
           const carriedOk = contacted && sustained && endOnPlatform && !this.dFell;
           // Platform moving alone is NOT carrying success; pit below removes
           // the old ground-landing false PASS. Carrying is measured, not assumed.
@@ -550,7 +554,7 @@ export class PhysicsTestScene extends Component {
             `platformMoved=${platMoved} platformDisp=${platDisp.toFixed(3)}(expect~3.6) maxStepDelta=${this.dMaxStepDelta.toFixed(4)} ` +
             `contacted=${contacted} firstEnter=${this.dFirstEnterStep} counts=${JSON.stringify(this.dCounts)} ` +
             `sustainedOnPlatform=${this.dOnPlatformSteps}/${this.dMoveSteps} endOnPlatform=${endOnPlatform} ` +
-            `endRel=(${endRelX.toFixed(3)},${endRelY.toFixed(3)}) fellIntoPit=${this.dFell} ` +
+            `endRel=(${endRelX.toFixed(3)},${endRelY.toFixed(3)},${endRelZ.toFixed(3)}) fellIntoPit=${this.dFell} ` +
             `sheepCarriedDx=${carried.toFixed(3)} sheepY=${p.y.toFixed(3)} ` +
             '(no pre-solve intercept claimed; carrying decided by measured data)');
           this.setPhase('E-burst-sweep');

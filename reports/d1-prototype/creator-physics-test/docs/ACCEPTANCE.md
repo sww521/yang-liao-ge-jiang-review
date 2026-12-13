@@ -1,4 +1,4 @@
-# 五项物理验证验收标准（D1-PROTOTYPE-15）
+# 五项物理验证验收标准（D1-PROTOTYPE-16）
 
 通则：PASS 必须有 Creator 真实运行日志 + 截图/录屏；脚本内判定只是
 候选口径，ChatGPT 独立审查后才算验收。数值多为候选，待标定。
@@ -7,7 +7,7 @@
 每渲染帧最多 4 子步，超出时间丢弃并记录 droppedTime（dt>0.25s 的截断
 部分同样计入 droppedTime 并单列 truncatedDt）。诊断记录 step/sync/emit
 调用次数与序号、累计模拟时间、每帧子步直方图、累加器余量；事件真实
-派发顺序未在 Creator 运行前标 UNVERIFIED。渲染帧率不决定
+派发顺序未在 Creator 运行前标 UNVERIFIED。最终统计在当前帧步进结算完成后输出，accumulatorRemainder 为真实剩余时间（16 修订）。渲染帧率不决定
 测试步数；Burst 每模拟步扫掠结算一次。
 
 ## A 角色物理运动 + 坡面通过
@@ -45,7 +45,7 @@
   enter/stay/exit、移动期 onPlatform 步数占比、是否掉坑。
 - 分开判定：平台自身移动（位移≈3.6±0.25）≠ 羊被承载。PASS 候选须
   平台移动成功 + 接触 enter≥1 + 移动期 ≥80% 步在平台有效区 + 结束仍在
-  平台上 + 未掉坑。不预设一定带动，不声称求解前拦截。
+  平台上（endRelX/endRelY/endRelZ 三向均在有效承载范围，|endRelZ|≤1.35）+ 未掉坑。不预设一定带动，不声称求解前拦截。
 
 ## E Burst 扫掠（deferred 持久队列）
 - 5 个静态薄目标簇集于一个爆发步行程内（中心 x=2.00..2.20），

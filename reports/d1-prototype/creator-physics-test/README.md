@@ -1,4 +1,4 @@
-# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-15）
+# D1 Creator 3.8.6 隔离物理验证工程（D1-PROTOTYPE-16）
 
 独立工程，不依赖正式工程 / v1.1.4 / 旧沙盒，不含完整第一关与正式美术。
 当前状态：**全部 UNVERIFIED**。本机 Linux 无 Creator，未编译、未运行；
@@ -31,3 +31,8 @@ Node 90 PASS 是逻辑测试，不等于 Creator/Bullet PASS。
 - 羊只由 Dynamic RigidBody + setLinearVelocity 驱动；setPosition 仅测试夹具复位。
 - 脚本外力施力前判定、只施加一次；Bullet 已求解的冲量不重复施加。
 - sweepCapsule 不存在时自动降级为解析探针并标 UNVERIFIED，不冒充物理扫掠。
+
+## D1-PROTOTYPE-16 修订
+- D 平台最终判定同时检查 endRelX/endRelY/endRelZ（|endRelZ|≤1.35，与持续承载判定同口径），日志输出三向相对位置；80% 持续承载判定与平台速度不变。
+- finish() 延后到当前帧步进结算（累加器扣减、子步直方图、丢弃处理）之后执行，最终 accumulatorRemainder 为真实剩余时间；固定步逻辑、最大子步与丢弃策略不变。
+- Creator/Bullet/Motor 仍未真实运行验证，全部 UNVERIFIED。
