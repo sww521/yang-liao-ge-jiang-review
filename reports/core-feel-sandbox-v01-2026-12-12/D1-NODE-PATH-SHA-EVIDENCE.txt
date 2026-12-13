@@ -1,0 +1,200 @@
+==1 default relative path==
+CMD: node D1-NODE-TEST.mjs
+CORE_TS_PATH=/home/hatch/workspace/yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts
+CORE_TS_SHA256 actual=5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e expected=5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e
+== CFG frozen values ==
+PASS CFG.topCooldownMs actual=650 expected=650
+PASS CFG.friction actual=2.2 expected=2.2
+PASS CFG.maxSpeed actual=18 expected=18
+PASS CFG.qiMax actual=100 expected=100
+PASS CFG.fieldQiCap actual=40 expected=40
+PASS CFG.burstImpulse actual=16 expected=16
+PASS CFG.topImpulse actual=6 expected=6
+== Q12 contact edge / diminishing (InputController.topContact -> ContactSettler+Qi.topHit) ==
+PASS Q12 first contact edge gain actual=8 expected=8
+PASS Q12 sustained contact gain #2 actual=0 expected=0
+PASS Q12 sustained contact gain #3 actual=0 expected=0
+PASS Q12 separation returns actual=0 expected=0
+PASS Q12 re-contact after separation gain actual=7.5 expected=7.5
+PASS Q12 total qi 8+7.5 actual=15.5 expected=15.5
+INFO topHit sequence same target=8,7.5,7
+PASS topHit 3rd diminishing actual=7 expected=7
+== Burst: full-100 spend, no refund, unfull reject, repeat no double-spend ==
+PASS burst at qi=100 accepted actual=true expected=true
+PASS qi after burst (100-100, no refund) actual=0 expected=0
+PASS burst vel.x = burstImpulse actual=16 expected=16
+PASS burstUntil = now+600 actual=1600 expected=1600
+PASS qi still 0 after burst step (no refund path in core) actual=0 expected=0
+PASS repeat burst at qi=0 rejected actual=false expected=false
+PASS qi unchanged after repeat burst actual=0 expected=0
+PASS vel.x unchanged after repeat burst actual=15.423958628336246 expected=15.423958628336246
+PASS burst at qi=99 rejected actual=false expected=false
+PASS qi=99 not consumed on reject actual=99 expected=99
+PASS vel stays 0 on reject actual=0 expected=0
+PASS qi capped at 100 on add(150) actual=100 expected=100
+== 650ms global top cooldown (Sheep.top; no target param => per-sheep global) ==
+PASS top t=1000 accepted actual=true expected=true
+PASS vel.x after top = topImpulse actual=6 expected=6
+PASS top t=1649 (649ms later, opposite dir) rejected actual=false expected=false
+PASS vel.x unchanged in cooldown actual=6 expected=6
+PASS top t=1650 (exactly 650ms) accepted actual=true expected=true
+PASS vel.x after 2nd top actual=12 expected=12
+GAP-OBSERVED topContact-not-time-gated actual=7.5 note=core topContact has no now/cooldown check; Sandbox.ts onUp gates qi via lastTop change (static read, not Node-executed). D1 §2.2 unified 650ms gate for qi/box is caller-dependent, not enforced in core API.
+== resistEffective direction judgement ==
+PASS opposite input vs force (-7,0) input(+1,0) actual=true expected=true
+PASS same-direction input (-1,0) actual=false expected=false
+PASS no input direction (0,0) actual=false expected=false
+PASS no force (0,0) actual=false expected=false
+PASS perpendicular input (0,1) actual=false expected=false
+PASS boundary cos=-0.5 exactly (strict <-0.5) actual=false expected=false
+PASS cos=-0.6 actual=true expected=true
+== dt splitting consistency: Sheep.step+collideStep, v0=10, 1s, no force/boxes ==
+INFO fps=20 pos.x=3.8235792790876415 vel.x=1.1080315836233385
+INFO fps=30 pos.x=3.8954155165913376 vel.x=1.1080315836233396
+INFO fps=60 pos.x=3.968156910401067 vel.x=1.1080315836233423
+INFO fps=120 pos.x=4.004867164521233 vel.x=1.1080315836233325
+INFO analytic pos.x=4.041803825625755 vel.x=1.1080315836233388
+PASS |pos30-pos60| <= 0.10 (unique tol) actual=true expected=true
+INFO |pos30-pos60|=0.07274139380972944 |pos20-pos60|=0.1445776313134255 |pos60-pos120|=0.03671025412016604
+PASS |vel30-vel60| <= 1e-9 (exp friction exact) actual=true expected=true
+PASS pos converges upward to analytic as dt halves (30<60<120<analytic) actual=true expected=true
+GAP-OBSERVED no-fixed-step-accumulator-in-core actual=exports=CFG,ContactSettler,GestureJudge,InputController,Qi,Sheep,TouchTracker,collideStep,contactTop,resistEffective note=core has no accumulator/clamp; Sandbox.ts update(dt) passes raw frame dt (static read). dt-split pos differs (20fps vs 60fps above), so fixed-step policy is NOT proven by this test.
+== collideStep anti-tunnelling (substepped AABB pushout, sheep radius 0.7) ==
+INFO burst-speed dt=0.5 final pos.x=3.05 vel.x=0 boxLeftFaceMinusRadius=3.05
+PASS stopped at box face x=3.05 actual=3.05 expected=3.05 tol=1e-9
+PASS did not tunnel past box centre x=4 actual=true expected=true
+PASS vel.x zeroed on hit actual=0 expected=0
+INFO maxspeed dt=1/20 final pos.x=0.4 vel.x=0 face=0.3999999999999999
+PASS max-speed stopped at face x=0.4 actual=0.4 expected=0.4 tol=1e-9
+PASS max-speed vel.x zeroed actual=0 expected=0
+PASS dt=0 no movement actual=0 expected=0
+GAP-OBSERVED no-burst-sweep-function actual=collideStep=substep pushout only note=core has no swept-shape burst query / multi-target ordering / per-burst dedup; Sandbox tryTopHit checks contact only at release moment (static read). D1 §2.4 path sweep NOT proven.
+== Reset retains qi (LOGIC-LAYER SIMULATION ONLY: no reset fn in core) ==
+PASS core exports no reset/respawn function actual=0 expected=0
+PASS SIMULATED reset: qi retained 37.5 actual=37.5 expected=37.5
+PASS SIMULATED reset: vel cleared actual=0 expected=0
+GAP-OBSERVED reset-not-implemented-in-core actual=manual state edit note=above is logic-layer simulation of §2.6, not evidence of a source reset implementation.
+== fieldQiCap historical behaviour (per-field lifetime cap 40, 12/s) ==
+PASS resist water dt=10 gain capped 40 actual=40 expected=40
+PASS qi=40 after cap actual=40 expected=40
+PASS same field again gain 0 (lifetime cap) actual=0 expected=0
+PASS different field slope gain 40 (per-field, not global) actual=40 expected=40
+PASS qi=80 from two fields actual=80 expected=80
+PASS inactive resist gain 0 actual=0 expected=0
+PASS holding after 350ms (dual right) actual=true expected=true
+PASS isResisting opposite force actual=true expected=true
+PASS resistTick 1st entry dt=1 gain 12 actual=12 expected=12
+PASS resistTick re-entry dt=1 gain 6 (0.5 decay) actual=6 expected=6
+INFO fieldQiCap=40 is historical sandbox rule per D1 §2.7; not a long-term formal rule.
+== Extra core invariants ==
+PASS step clamps speed to maxSpeed 18 actual=18 expected=18 tol=1e-9
+PASS ContactSettler edge1 actual=true expected=true
+PASS ContactSettler sustained actual=false expected=false
+PASS ContactSettler other target independent actual=true expected=true
+PASS ContactSettler re-edge after separation actual=true expected=true
+SUMMARY pass=66 fail=0 gapsObserved=4 [topContact-not-time-gated; no-fixed-step-accumulator-in-core; no-burst-sweep-function; reset-not-implemented-in-core]
+NOT-VERIFIED Creator 3.8.6 / WeChat devtools / real device: no Creator on this machine; Node logic evidence only.
+EXIT=0
+==2 CORE_TS_PATH==
+CMD: CORE_TS_PATH=$HOME/workspace/yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts node D1-NODE-TEST.mjs
+CORE_TS_PATH=/home/hatch/workspace/yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts
+CORE_TS_SHA256 actual=5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e expected=5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e
+== CFG frozen values ==
+PASS CFG.topCooldownMs actual=650 expected=650
+PASS CFG.friction actual=2.2 expected=2.2
+PASS CFG.maxSpeed actual=18 expected=18
+PASS CFG.qiMax actual=100 expected=100
+PASS CFG.fieldQiCap actual=40 expected=40
+PASS CFG.burstImpulse actual=16 expected=16
+PASS CFG.topImpulse actual=6 expected=6
+== Q12 contact edge / diminishing (InputController.topContact -> ContactSettler+Qi.topHit) ==
+PASS Q12 first contact edge gain actual=8 expected=8
+PASS Q12 sustained contact gain #2 actual=0 expected=0
+PASS Q12 sustained contact gain #3 actual=0 expected=0
+PASS Q12 separation returns actual=0 expected=0
+PASS Q12 re-contact after separation gain actual=7.5 expected=7.5
+PASS Q12 total qi 8+7.5 actual=15.5 expected=15.5
+INFO topHit sequence same target=8,7.5,7
+PASS topHit 3rd diminishing actual=7 expected=7
+== Burst: full-100 spend, no refund, unfull reject, repeat no double-spend ==
+PASS burst at qi=100 accepted actual=true expected=true
+PASS qi after burst (100-100, no refund) actual=0 expected=0
+PASS burst vel.x = burstImpulse actual=16 expected=16
+PASS burstUntil = now+600 actual=1600 expected=1600
+PASS qi still 0 after burst step (no refund path in core) actual=0 expected=0
+PASS repeat burst at qi=0 rejected actual=false expected=false
+PASS qi unchanged after repeat burst actual=0 expected=0
+PASS vel.x unchanged after repeat burst actual=15.423958628336246 expected=15.423958628336246
+PASS burst at qi=99 rejected actual=false expected=false
+PASS qi=99 not consumed on reject actual=99 expected=99
+PASS vel stays 0 on reject actual=0 expected=0
+PASS qi capped at 100 on add(150) actual=100 expected=100
+== 650ms global top cooldown (Sheep.top; no target param => per-sheep global) ==
+PASS top t=1000 accepted actual=true expected=true
+PASS vel.x after top = topImpulse actual=6 expected=6
+PASS top t=1649 (649ms later, opposite dir) rejected actual=false expected=false
+PASS vel.x unchanged in cooldown actual=6 expected=6
+PASS top t=1650 (exactly 650ms) accepted actual=true expected=true
+PASS vel.x after 2nd top actual=12 expected=12
+GAP-OBSERVED topContact-not-time-gated actual=7.5 note=core topContact has no now/cooldown check; Sandbox.ts onUp gates qi via lastTop change (static read, not Node-executed). D1 §2.2 unified 650ms gate for qi/box is caller-dependent, not enforced in core API.
+== resistEffective direction judgement ==
+PASS opposite input vs force (-7,0) input(+1,0) actual=true expected=true
+PASS same-direction input (-1,0) actual=false expected=false
+PASS no input direction (0,0) actual=false expected=false
+PASS no force (0,0) actual=false expected=false
+PASS perpendicular input (0,1) actual=false expected=false
+PASS boundary cos=-0.5 exactly (strict <-0.5) actual=false expected=false
+PASS cos=-0.6 actual=true expected=true
+== dt splitting consistency: Sheep.step+collideStep, v0=10, 1s, no force/boxes ==
+INFO fps=20 pos.x=3.8235792790876415 vel.x=1.1080315836233385
+INFO fps=30 pos.x=3.8954155165913376 vel.x=1.1080315836233396
+INFO fps=60 pos.x=3.968156910401067 vel.x=1.1080315836233423
+INFO fps=120 pos.x=4.004867164521233 vel.x=1.1080315836233325
+INFO analytic pos.x=4.041803825625755 vel.x=1.1080315836233388
+PASS |pos30-pos60| <= 0.10 (unique tol) actual=true expected=true
+INFO |pos30-pos60|=0.07274139380972944 |pos20-pos60|=0.1445776313134255 |pos60-pos120|=0.03671025412016604
+PASS |vel30-vel60| <= 1e-9 (exp friction exact) actual=true expected=true
+PASS pos converges upward to analytic as dt halves (30<60<120<analytic) actual=true expected=true
+GAP-OBSERVED no-fixed-step-accumulator-in-core actual=exports=CFG,ContactSettler,GestureJudge,InputController,Qi,Sheep,TouchTracker,collideStep,contactTop,resistEffective note=core has no accumulator/clamp; Sandbox.ts update(dt) passes raw frame dt (static read). dt-split pos differs (20fps vs 60fps above), so fixed-step policy is NOT proven by this test.
+== collideStep anti-tunnelling (substepped AABB pushout, sheep radius 0.7) ==
+INFO burst-speed dt=0.5 final pos.x=3.05 vel.x=0 boxLeftFaceMinusRadius=3.05
+PASS stopped at box face x=3.05 actual=3.05 expected=3.05 tol=1e-9
+PASS did not tunnel past box centre x=4 actual=true expected=true
+PASS vel.x zeroed on hit actual=0 expected=0
+INFO maxspeed dt=1/20 final pos.x=0.4 vel.x=0 face=0.3999999999999999
+PASS max-speed stopped at face x=0.4 actual=0.4 expected=0.4 tol=1e-9
+PASS max-speed vel.x zeroed actual=0 expected=0
+PASS dt=0 no movement actual=0 expected=0
+GAP-OBSERVED no-burst-sweep-function actual=collideStep=substep pushout only note=core has no swept-shape burst query / multi-target ordering / per-burst dedup; Sandbox tryTopHit checks contact only at release moment (static read). D1 §2.4 path sweep NOT proven.
+== Reset retains qi (LOGIC-LAYER SIMULATION ONLY: no reset fn in core) ==
+PASS core exports no reset/respawn function actual=0 expected=0
+PASS SIMULATED reset: qi retained 37.5 actual=37.5 expected=37.5
+PASS SIMULATED reset: vel cleared actual=0 expected=0
+GAP-OBSERVED reset-not-implemented-in-core actual=manual state edit note=above is logic-layer simulation of §2.6, not evidence of a source reset implementation.
+== fieldQiCap historical behaviour (per-field lifetime cap 40, 12/s) ==
+PASS resist water dt=10 gain capped 40 actual=40 expected=40
+PASS qi=40 after cap actual=40 expected=40
+PASS same field again gain 0 (lifetime cap) actual=0 expected=0
+PASS different field slope gain 40 (per-field, not global) actual=40 expected=40
+PASS qi=80 from two fields actual=80 expected=80
+PASS inactive resist gain 0 actual=0 expected=0
+PASS holding after 350ms (dual right) actual=true expected=true
+PASS isResisting opposite force actual=true expected=true
+PASS resistTick 1st entry dt=1 gain 12 actual=12 expected=12
+PASS resistTick re-entry dt=1 gain 6 (0.5 decay) actual=6 expected=6
+INFO fieldQiCap=40 is historical sandbox rule per D1 §2.7; not a long-term formal rule.
+== Extra core invariants ==
+PASS step clamps speed to maxSpeed 18 actual=18 expected=18 tol=1e-9
+PASS ContactSettler edge1 actual=true expected=true
+PASS ContactSettler sustained actual=false expected=false
+PASS ContactSettler other target independent actual=true expected=true
+PASS ContactSettler re-edge after separation actual=true expected=true
+SUMMARY pass=66 fail=0 gapsObserved=4 [topContact-not-time-gated; no-fixed-step-accumulator-in-core; no-burst-sweep-function; reset-not-implemented-in-core]
+NOT-VERIFIED Creator 3.8.6 / WeChat devtools / real device: no Creator on this machine; Node logic evidence only.
+EXIT=0
+==3 SHA mismatch==
+CMD: CORE_TS_SHA256=0000 node D1-NODE-TEST.mjs
+CORE_TS_PATH=/home/hatch/workspace/yang-liao-ge-jiang-v2-next-test/assets/scripts/core.ts
+CORE_TS_SHA256 actual=5d6836a3c0daca8542155f8cdeaf44a496abe52b03aa45e07e643c9691cbfd0e expected=0000000000000000000000000000000000000000000000000000000000000000
+SHA MISMATCH: refusing to report pass
+EXIT=2
