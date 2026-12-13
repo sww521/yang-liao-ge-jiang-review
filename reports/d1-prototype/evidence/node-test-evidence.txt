@@ -1,0 +1,47 @@
+cwd=/tmp/tmp.olMOcYeIhi (clean copy of review-repo/reports/d1-prototype)
+v24.22.1
+$ node d1-test.mjs
+PASS top gain 8 -> qi100
+PASS same episode 0
+PASS recover ends
+PASS burst consumes 100
+PASS J1 ledger reject
+PASS after separate burst hit 0 gain
+PASS first 8
+PASS cooldown blocks <650
+PASS second 7.5
+PASS no burst in Recover
+PASS brace enter
+PASS no jump in Brace
+PASS airborne
+PASS lands to Idle
+PASS sweep hit3 sorted
+PASS next step deferred, dedup t1
+PASS brace opposite effective
+PASS brace wrong dir false
+PASS fixed cap 4 + dropped
+PASS reset retains qi+cooldown
+PASS restart clears
+PASS inject fixture-only
+PASS farm first 8
+PASS reset+immediate top blocked by retained cooldown
+PASS after cooldown gain 7.5 not 8 (Q12 retained)
+PASS reset clears vel/state/pos retains qi
+PASS target A 8
+PASS target B blocked same cooldown
+PASS no air burst, qi kept
+PASS no jump during Burst
+PASS burst 99 rejected no consume
+PASS brace before top
+PASS top in Brace -> Recover+rearm
+PASS held brace no auto re-enter after Recover
+PASS release+repress re-enters Brace
+PASS recover end held brace enters Brace
+PASS multitouch snapshot
+PASS edge consumed once
+PASS cancel only brace
+PASS blur clears all, no residual
+PASS ledger reject reported, 3 others settle
+PASS Q12 8/7.5/7
+pass=42 fail=0
+EXIT=0
