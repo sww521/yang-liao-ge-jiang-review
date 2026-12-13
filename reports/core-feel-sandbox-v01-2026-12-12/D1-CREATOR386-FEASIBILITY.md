@@ -4,7 +4,7 @@
 > **本报告未在 Creator 3.8.6 中实测任何一项**（本机无 Creator、无微信开发者工具、无真机证据）。
 > 文中“已确认”只表示“官方文档/API 页面明确写了”，不表示“在本项目 3.8.6 工程中跑通了”。
 > 只写文档，不实施、不改工程、不推送。产品规则以 `D1-TECH-DESIGN.md` 为准，本报告不改规则。
-> 提交状态（D1-REV-03）：上一版所在提交 `47ff7792` 已推送（审查文档仓库提交，非游戏源码 commit）；本 REV-03 修订为本地待批准推送，未推送前不得写成已推送。
+> 提交状态（D1-REV-04）：当前已推送审查文档提交 `92579afa0c5b1f3ded313f866104fc38af5a5fdc`（相对 47ff7792 ahead 1、behind 0，非游戏源码 commit；完整链 b0818b85→c282f179→db97aa2f→93d509b7→b0fa3a8f→20b61b47→47ff7792→92579afa）；本 REV-04 修订为本地待批准推送，未推送前不得写成已推送。
 
 ## 0. 结论先行
 
@@ -13,7 +13,7 @@
 | A | CharacterController vs 自写 Motor | 两条路文档层都成立；CharacterController 限定 Bullet/PhysX 两后端，D1 首选 Bullet、PhysX 为备选（不绝对排除，见第 2 章对比表） | 后端锁定 + 推 Dynamic 箱不自动 + 爆发截断控制权弱 |
 | B | 运动学主角推 Dynamic 木箱 | 可行，但必须自写冲量层；运动学体/角色控制器不会自动把箱子“推”出可控受力 | 挤压穿透、箱子休眠、冲量点扭矩、持续推挤与顶撞冲量叠加 |
 | C | 固定步手动步进 + 碰撞回调 | API 齐全：`autoSimulation`、`step()`、`resetAccumulator()`、`emitEvents()`、碰撞事件三件套 | `step()` 累加器语义与回调触发时机文档未写清，必须原型探针实测 |
-| D | 高速扫掠排序/去重/截断 | `sweepCapsule` 自 v3.8 起官方支持，结果含 `distance` 可自排序；去重与截断全靠自写账本 | 起点已重叠、结果对象复用、同一目标多碰撞体、排序不保证 |
+| D | 高速扫掠排序/去重/截断 | `sweepCapsule` 自 v3.8 起官方支持（3.8 手册），返回全部命中/true-false 语义 CONFIRMED；但 `distance` 是命中点到射线起点距离、≠胶囊中心行程，排序须自算行程（待探针标定）；去重与截断全靠自写账本 | 起点已重叠语义未明、结果对象复用失效、同一目标多碰撞体、distance 排序反转 |
 | E | 微信小游戏多点触摸/暂停/性能/包体 | 平台 API 齐全；包体主包 4M、总量 30M 为硬约束，Bullet 物理模块本身就吃掉主包可观份额 | 主包体积、wasm/js 模式选择、真机性能完全未测 |
 
 一句话：**D1 方案在 API 层面没有发现“做不到”的硬伤，但 A 的后端锁定与 C 的步进语义是两个必须在原型第一天就探明的未知数**；其余风险都属于“自写逻辑 + 实测标定”范畴，不是平台不支持。
@@ -38,6 +38,20 @@
 - 个别页面官方只检索到 4.0 / 3.7 / 3.4 版手册（如扫掠、CCD、物理事件、微信发布、物理引擎选型），引用时逐处标注版本；这些页面描述的功能（如 `sweepCapsule`）另有 3.8 API 页面佐证 API 存在，但细节行为以 3.8.6 原型实测为准，不得把 4.0 手册细节当 3.8.6 已确认事实。
 - 3.8 与 3.8.6 之间的小版本差异，官方文档未逐项区分，属**UNVERIFIED**，原型须记录实际版本号。
 
+
+### 1.1 官方依据版本标注表（D1-REV-04）
+
+| 依据 | 来源版本 | 可支撑结论 | 不可外推 |
+|---|---|---|---|
+| Bullet 约1.5MB / PhysX 约5MB / 性能定性对比 | Creator 3.4 手册物理引擎选型页 | 该版本官方模块量级与定性 | 3.8.6 微信构建实际体积/性能，须构建实测 |
+| 微信构建/分包/fallback wasm约1.2MB+js约0.7MB | Creator 3.7 手册微信发布页 | 该版本发布方式与量级 | 3.8.6 产物结构与体积 |
+| CharacterController 支持范围（Bullet/PhysX、自v3.8） | Creator 3.8 手册角色控制器页 + 3.8 API | 3.8 支持面 CONFIRMED | 3.8.6 具体行为/推箱/性能，待实测 |
+| sweepCapsule/sweepCapsuleClosest、true/false、结果失效、hitPoint/distance/collider/hitNormal | Creator 3.8 手册扫掠页 + 3.8 API PhysicsSystem 页 | API 语义 CONFIRMED（3.8 文档层） | distance=中心行程（不成立，见6.2.1）、3.8.6 实际返回，待探针 |
+| PhysicsSystem step/emitEvents/syncSceneToPhysics/autoSimulation/resetAccumulator | Creator 3.8 API 页 | API 存在与一句话语义 CONFIRMED | 调用顺序/累加器/回调时机 UNVERIFIED/BLOCKED |
+| CCD、物理事件细节 | 检索到 3.7/4.0 手册页（逐处标注） | 对应版本行为参考 | 不等同 3.8.6 行为 |
+
+3.4/3.7 文档只作相应版本官方依据；3.8.6 构建体积、性能、回调时序仍须实测（UNVERIFIED/BLOCKED 于原型授权）。
+
 ## 2. 全局前提：物理后端选择（A–D 共同地基）
 
 **CONFIRMED**：Creator 3D 物理后端有四个：`builtin`、`cannon.js`、`bullet (ammo.js)`、`PhysX`，默认 Bullet；在“项目设置 -> 功能裁剪 -> 3D -> 物理系统”切换。依据：物理引擎选型页（检索到 3.4 版手册，内容与 3.8 角色控制器页互相印证）<https://docs.cocos.com/creator/3.4/manual/en/physics/physics-engine.html>。
@@ -46,8 +60,8 @@
 
 | 后端 | 定位 | 理由（标签 / 数值性质） | 切换代价与启用/排除触发条件 |
 |---|---|---|---|
-| bullet (ammo.js) | **首选** | asm.js/wasm 版 Bullet，模块约 1.5MB `[官方文档值]`；CharacterController 支持 `CONFIRMED`；官方称小游戏平台性能最佳 `CONFIRMED（文档定性，无量化）` | 原型默认后端。切走代价：功能裁剪改选后 B/C/D/E 全部实测口径重跑（推箱、扫掠、步进、包体、真机帧率） |
-| PhysX | **备选（不绝对排除）** | 约 5MB `[官方文档值]`，官方称不适合有包体限制的小游戏平台 `CONFIRMED`；但 CharacterController 同样支持、功能完整 `CONFIRMED`。5MB 为模块量级口径，不等于 3.8.6 微信构建后主包实际占用，未构建实测前不能断言必然超限，也不能断言可入主包 `UNVERIFIED` | 启用门槛（全满足才可由备选转首选）：①微信构建实测主包 ≤4M `[官方限制]`（含分包/wasm 分包方案的真实产物数据）；②真机帧率与兼容实测不劣于 Bullet；③ChatGPT 裁决 + 用户批准。切换代价：物理材质摩擦语义差异（PhysX 缺动态摩擦系数、与静态摩擦一致，官方文档值）、CCD/CharacterController/扫掠行为差异须全量回归、包体与加载链重测。未过门槛前不进原型主线，但保留为 Bullet 受阻（性能/稳定性）时的备选路线，不得在文档中写成已排除 |
+| bullet (ammo.js) | **首选** | asm.js/wasm 版 Bullet，模块约 1.5MB `[官方文档值：3.4版选型页，非3.8.6构建实测]`；CharacterController 支持 `CONFIRMED`；官方称小游戏平台性能最佳 `CONFIRMED（文档定性，无量化）` | 原型默认后端。切走代价：功能裁剪改选后 B/C/D/E 全部实测口径重跑（推箱、扫掠、步进、包体、真机帧率） |
+| PhysX | **备选（不绝对排除）** | 约 5MB `[官方文档值：3.4版选型页，非3.8.6构建实测]`，官方称不适合有包体限制的小游戏平台（3.4版选型页定性）；但 CharacterController 同样支持、功能完整 `CONFIRMED`。5MB 为模块量级口径，不等于 3.8.6 微信构建后主包实际占用，未构建实测前不能断言必然超限，也不能断言可入主包 `UNVERIFIED` | 启用门槛（全满足才可由备选转首选）：①微信构建实测主包 ≤4M `[官方限制]`（含分包/wasm 分包方案的真实产物数据）；②真机帧率与兼容实测不劣于 Bullet；③ChatGPT 裁决 + 用户批准。切换代价：物理材质摩擦语义差异（PhysX 缺动态摩擦系数、与静态摩擦一致，官方文档值）、CCD/CharacterController/扫掠行为差异须全量回归、包体与加载链重测。未过门槛前不进原型主线，但保留为 Bullet 受阻（性能/稳定性）时的备选路线，不得在文档中写成已排除 |
 | cannon.js | 排除（D1 范围） | 模块约 141KB `[官方文档值]`；不支持胶囊碰撞体（须球+圆柱拼）；CCD 只支持 SphereCollider；CharacterController 不在支持列表 `CONFIRMED` | 排除理由是与 D1 胶囊主角 + A 项候选不匹配，非平台不可用。若未来放弃 CharacterController 且接受拼凑胶囊，须重新送审评估，代价为形状等价性与扫掠语义全重测 |
 | builtin | 排除（D1 范围） | 只有碰撞检测、无物理模拟；只有 trigger 类事件；不支持 RigidBody `CONFIRMED` | Dynamic 木箱受力（B）与碰撞事件（C）不成立，与 D1 核心玩法冲突；无切换路径，除非产品规则变更并重新裁决 |
 
@@ -230,7 +244,8 @@
 - 同族：`sweepSphere / sweepSphereClosest`、`sweepBox / sweepBoxClosest`、`raycast / raycastClosest`。
 - `height` 为胶囊两半球球心距；`orientation` 为朝向四元数，默认胶囊朝向为世界 Y 轴；`mask` 默认 `0xffffffff`；`maxDistance` 默认 10000000，官方提醒勿传 `Infinity` 或 `Number.MAX_VALUE`；`queryTrigger` 控制是否检测触发器。
 - `PhysicsRayResult` 字段：`collider`、`distance`（命中点到射线起点距离）、`hitPoint`（世界坐标）、`hitNormal`（世界坐标法线）。
-- 结果对象由系统复用，下一次扫掠会覆盖；手册提醒需要保留时先克隆/拷贝出来。
+- 命中一个或多个碰撞体返回 `true`、无命中 `false`（3.8 手册 CONFIRMED）。
+- 结果保存在 PhysicsSystem 中，下一次查询可能使原结果失效；需要保留时先克隆/拷贝出来（3.8 手册 CONFIRMED）。
 
 扫掠手册页检索到 4.0 版（明写“since v3.8”）：<https://docs.cocos.com/creator/4.0/manual/en/physics/physics-sweep.html>。
 
@@ -238,7 +253,7 @@
 
 **INFERRED / UNVERIFIED**：设计稿第九章口径（按命中距离升序、同距按 `targetId` 字典序、`(burstId, targetId)` 去重、单步至多结算 3 个、第 4 个在剩余行程内则位移截断在第 3 个命中点且剩余位移丢弃）在 API 层面全部可实现，理由：
 
-1. **排序**：`sweepCastResults` 每项有 `distance`，自排序即可；官方未承诺结果顺序（**UNVERIFIED**），不得依赖引擎顺序。
+1. **排序**：不得直接用 `distance` 排序——它是命中点到射线起点距离，横向错列时与胶囊中心行程序可反转（解析例见技术方案第九章）；排序键须自算中心行程（hitPoint 投影+半径/法线修正，公式待探针标定 UNVERIFIED）。官方未承诺结果顺序，不得依赖引擎顺序。
 2. **去重**：结果给的是 `collider`，须经碰撞体到目标的映射归一到 `targetId` 再查 `(burstId, targetId)` 集合；同一目标多碰撞体会产生多条结果，映射缺失即重复结算。
 3. **截断**：截断是自写位移决策，不依赖引擎；下一步从截断位置重新扫掠。爆发速度 16 m/s、步长 1/60 时单步位移约 0.267m，设计稿子步上限 0.15m 意味着爆发步拆 2 子步，每子步独立扫掠+排序+结算计数。
 4. **拷贝纪律**：排序/结算前先把 `distance/hitPoint/hitNormal/collider` 拷入自有数组，防止下一次扫掠覆盖。
@@ -247,10 +262,10 @@
 
 | 语义点 | 候选口径 | 标签 / 数值性质 |
 |---|---|---|
-| 全部 vs 最近 | `sweepCapsule(...)` 记录**所有**被检测到的结果到 `sweepCastResults`；`sweepCapsuleClosest(...)` 只记录**距离最近**一个到 `sweepCastClosestResult`；两者返回 boolean。爆发多目标结算必须用全部版（最近版无法支撑单步至多 3 个 + 第 4 个截断）；贴地/滑动单点判定可用最近版 | 全部/最近与结果容器 `CONFIRMED`（3.8 API 页）；boolean=false 表示无命中的读法 `INFERRED`，待探针 |
+| 全部 vs 最近 | `sweepCapsule(...)` 返回**全部**命中到 `sweepCastResults`；`sweepCapsuleClosest(...)` 只返回**最近**一个到 `sweepCastClosestResult`；命中≥1 返回 true、无命中 false。爆发多目标必须用全部版；贴地/滑动可用最近版 | `CONFIRMED`（3.8 手册扫掠页+3.8 API）；3.8.6 实际行为待探针 |
 | 参数 | `height` 为两半球球心距（主角总高 1.10m、半径 0.35m `[D1夹具-待标定]` → height=0.40m `[解析推导]`）；`mask` 默认 `0xffffffff`、须显式排除自身与地面层；`maxDistance` 默认 10000000、官方提醒勿传 Infinity/MAX_VALUE，D1 候选传本步拟位移长度以界定行程；`queryTrigger` 候选 false（触发器不参与爆发结算） | 参数语义 `CONFIRMED`；D1 传参选择 `INFERRED` |
 | 重复查询排除 | 结果对象由系统复用、下一次查询覆盖：每次查询后先拷贝 `collider/distance/hitPoint/hitNormal` 再发下一次查询。同一次查询内同一目标多碰撞体多条结果：按 `targetId` 归一、只保留最小 distance 一条参与排序计数。跨子步/跨固定步重复命中：`(burstId,targetId)` 去重集 + 接触回合账本双排除，已结算目标在计数（至多 3 个）前先剔除，不占名额；被账本拒绝的命中不写入去重集 | 复用覆盖 `CONFIRMED`（手册提醒）；归一/去重规则 `INFERRED`（设计口径），引擎是否对多碰撞体逐个出结果 `UNVERIFIED` |
-| 排序与同距 | 引擎结果顺序不承诺，D1 自排序：distance 升序；同距（候选容差 `1e-6m` `[D1夹具-待标定]` 内视为同距）按 `targetId` 字典序，保证可复现 | 顺序不承诺 `UNVERIFIED`；排序/同距规则 `INFERRED` |
+| distance 与排序 | `distance`=命中点到射线起点距离（3.8 文档 CONFIRMED），≠胶囊中心行程；横向错列解析例 A行程0.10/偏移0.30→distance≈0.316、B行程0.20/偏移0→0.20，distance序与行程序反转`[解析推导]`。排序键改自算行程：`(hitPoint-起点)·u`（u为扫掠单位方向）+半径/法线修正，修正公式待探针标定；同行程容差1e-6m内按targetId字典序。引擎顺序不依赖 | distance定义CONFIRMED；行程换算UNVERIFIED/BLOCKED；排序规则INFERRED |
 | 边界 | distance 恰等于本步行程、恰等于皮肤宽 0.02m `[D1夹具-待标定]`、起点已重叠（distance=0 或无结果）、`maxDistance` 含界/不含界、射线方向是否须归一：文档均未写。候选口径：distance ≤ 行程 + 1e-6m 计入本步、起点重叠按 distance=0 计入排序；全部待探针逐项实测后冻结，探针前不得写成引擎语义 | `UNVERIFIED` / 判定 `BLOCKED` 于原型探针；候选口径 `INFERRED` |
 
 
@@ -380,4 +395,4 @@ Cocos 官方（3.8 优先，版本不符处已标注）：
 
 - 本报告为文档核查结论，**A–E 全部未实测**；Creator 预览、微信开发者工具、真机证据均为零。
 - 下一步按第 8 章顺序进入隔离原型探针，探针结果回填本报告 UNVERIFIED 清单后，再做 A 项选型送审。
-- 提交状态：上一版 `47ff7792` 已推送；本 REV-03 修订本地待批准推送，未推送。标签现状：`TESTED` 项为 0，`BLOCKED` 项解除条件见第 8 章清单。
+- 提交状态：当前已推送 `92579afa0c5b1f3ded313f866104fc38af5a5fdc`（ahead 1/behind 0 相对47ff7792）；本 REV-04 修订本地待批准推送，未推送。标签现状：`TESTED` 项为 0，`BLOCKED` 项解除条件见第 8 章清单。七项修订摘要见技术方案文末 REV-04 注记；待裁决：Reset次数/冷却、rearm例外；Creator待验证：distance行程换算、步进时序、构建体积性能；BLOCKED：原型未获批。未改游戏工程。
