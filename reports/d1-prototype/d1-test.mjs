@@ -227,4 +227,4 @@ ok('reset Q12 retained gain7.5',rs5.contactTop('a')===7.5);
 rs5.restartLevel();
 ok('restart re-inits ledger/cooldown/qi/acc',rs5.qi===0&&rs5.cooldownRemainMs===0&&rs5.accumulatorMs===0&&rs5.contactTop('a')===8);
 
-console.log(`pass=${pass} fail=${fail} (04 total)`);process.exit(fail?1:0);
+console.log(`pass=${pass} fail=${fail} (06 total)`);process.exit(fail?1:0);

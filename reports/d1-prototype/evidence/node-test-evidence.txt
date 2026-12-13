@@ -1,7 +1,8 @@
-cwd=/home/hatch/workspace/yang-liao-ge-jiang-d1-prototype
-date=2026-12-13T12:50:17+00:00
+D1-PROTOTYPE-06 Node test evidence
+cwd: /home/hatch/workspace/yang-liao-ge-jiang-d1-prototype
+date: 2026-12-13T12:58:13+00:00
 v24.22.1
-command=node d1-test.mjs
+command: node d1-test.mjs
 PASS top gain 8 -> qi100
 PASS same episode 0
 PASS recover ends
@@ -92,5 +93,5 @@ PASS reset then immediate burst from origin
 PASS reset retains qi/Q12/cooldown, clears externalVel
 PASS reset Q12 retained gain7.5
 PASS restart re-inits ledger/cooldown/qi/acc
-pass=90 fail=0 (04 total)
+pass=90 fail=0 (06 total)
 EXIT=0
