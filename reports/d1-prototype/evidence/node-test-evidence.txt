@@ -1,6 +1,6 @@
-cwd=/tmp/tmp.olMOcYeIhi (clean copy of review-repo/reports/d1-prototype)
+cwd=/home/hatch/workspace/yang-liao-ge-jiang-d1-prototype
 v24.22.1
-$ node d1-test.mjs
+cmd=node d1-test.mjs
 PASS top gain 8 -> qi100
 PASS same episode 0
 PASS recover ends
@@ -43,5 +43,30 @@ PASS cancel only brace
 PASS blur clears all, no residual
 PASS ledger reject reported, 3 others settle
 PASS Q12 8/7.5/7
-pass=42 fail=0
+PASS Move->Idle velocity zero, pos frozen
+PASS Burst end -> Recover velocity zero
+PASS after Recover Idle, no residual move
+PASS Brace velocity zero
+PASS jump from Move keeps horiz in Airborne
+PASS landing velocity zero
+PASS Recover decays velocity
+PASS advance edge once, burst started once qi0
+PASS hit jump
+PASS hit burst
+PASS hit brace
+PASS hit joy inside
+PASS outside all = none (not joy)
+PASS joy edge inclusive, beyond none
+PASS first joy accepted
+PASS second joy rejected
+PASS rejected touch cannot steer
+PASS none control rejected
+PASS joy end does not clear brace
+PASS duplicate brace rejected, no re-edge
+PASS sweep 3 hit 2 deferred pending
+PASS truncation rollback to 3rd hit
+PASS next step deferred settle, t1 dedup, pending cleared
+PASS sweep outside Burst no settle
+PASS burst end discards deferred u4
+pass=67 fail=0 (03 total)
 EXIT=0

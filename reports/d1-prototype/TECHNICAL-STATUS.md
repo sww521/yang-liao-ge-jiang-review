@@ -1,4 +1,4 @@
-# D1 原型技术状态（D1-PROTOTYPE-02）
+# D1 原型技术状态（D1-PROTOTYPE-03）
 
 ## 环境确认（阶段 C 前置）
 - 本机（Linux VM）未安装 Cocos Creator 3.8.6，官方无 Linux 版编辑器；无法启动 Creator、建场景、挂组件、看运行日志，无真实 Bullet 运行环境。用户 Windows 环境未被本机操作过。
@@ -20,3 +20,8 @@
 
 ## 未完成
 - 最小可操作场景、真实物理验证（阶段 D/E）、性能与包体测量、正式美术与完整第一关（本轮不做）。
+
+## D1-PROTOTYPE-03
+- 已通过（Node B 级）：UI 命中（按钮优先/摇杆区域/none）、一控件一触点、cancel 隔离、失焦全清、各状态速度清理、advance 边沿只首步、扫掠延后 pending/截断回滚/下一步结算/去重/爆发结束丢弃/非 Burst 不结算。pass=67 fail=0 EXIT=0，中途真实失败 1 项（起跳水平速度）已修核心复跑全过。
+- 未验证：适配层未编译未运行；UITransform 锚点口径、sweepCapsule 签名/distance 语义、Bullet、真实多点触控、微信/真机全部 UNVERIFIED/BLOCKED（本机无 Creator）。
+- Windows 操作清单：WINDOWS-CHECKLIST.md。

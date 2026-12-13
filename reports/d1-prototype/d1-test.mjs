@@ -1,4 +1,4 @@
-import {D1Core,CFG,InputTracker} from './d1-core.ts';
+import {D1Core,CFG,InputTracker,hitTestControl} from './d1-core.ts';
 let pass=0,fail=0;const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
 const idle={joyX:0,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false};
 // Q12 + cooldown
@@ -99,4 +99,65 @@ for(let k=0;k<3;k++){gains.push(c18.contactTop('a'));c18.separate('a');
  for(let i=0;i<40;i++)c18.step(idle);}
 ok('Q12 8/7.5/7',gains.join()=='8,7.5,7');
 
-console.log(`pass=${pass} fail=${fail}`);process.exit(fail?1:0);
+// --- D1-PROTOTYPE-03 additions ---
+// Velocity cleanup per state
+let v1=new D1Core();v1.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+const px=v1.pos.x;v1.step(idle);
+ok('Move->Idle velocity zero, pos frozen',v1.state==='Idle'&&v1.vel.x===0&&v1.pos.x===px);
+let v2=new D1Core(true);v2.testInjectQi(100);v2.step({...idle,burstEdge:true});
+for(let i=0;i<36;i++)v2.step(idle);
+ok('Burst end -> Recover velocity zero',v2.state==='Recover'&&v2.vel.x===0&&v2.vel.z===0);
+for(let i=0;i<11;i++)v2.step(idle);
+const bx=v2.pos.x;v2.step(idle);
+ok('after Recover Idle, no residual move',v2.state==='Idle'&&v2.pos.x===bx);
+let v3=new D1Core();v3.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+v3.step({...idle,braceLevel:true});
+ok('Brace velocity zero',v3.state==='Brace'&&v3.vel.x===0);
+let v4=new D1Core();v4.step({joyX:1,joyY:0,jumpEdge:true,burstEdge:false,braceLevel:false});
+ok('jump from Move keeps horiz in Airborne',v4.state==='Airborne'&&v4.vel.x===6);
+for(let i=0;i<120&&v4.state!=='Idle';i++)v4.step(idle);
+ok('landing velocity zero',v4.state==='Idle'&&v4.vel.x===0&&v4.vel.y===0);
+// Recover decay from top contact
+let v5=new D1Core();v5.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+v5.contactTop('box');v5.step(idle);
+ok('Recover decays velocity',v5.state==='Recover'&&Math.abs(v5.vel.x-4.8)<1e-9);
+// advance: edge applies first step only (no retrigger in catch-up)
+let v6=new D1Core(true);v6.testInjectQi(100);
+let adv=v6.advance(4/60,{...idle,burstEdge:true});
+ok('advance edge once, burst started once qi0',adv.steps===4&&v6.qi===0&&v6.state==='Burst');
+// UI hit-test: buttons priority, joy only in area, none outside
+const rects={jump:{x:1100,y:150,w:120,h:120},burst:{x:950,y:120,w:120,h:120},
+ brace:{x:1100,y:320,w:120,h:120},joy:{x:180,y:180,w:240,h:240}};
+ok('hit jump',hitTestControl({x:1100,y:150},rects)==='jump');
+ok('hit burst',hitTestControl({x:950,y:120},rects)==='burst');
+ok('hit brace',hitTestControl({x:1100,y:320},rects)==='brace');
+ok('hit joy inside',hitTestControl({x:100,y:100},rects)==='joy');
+ok('outside all = none (not joy)',hitTestControl({x:640,y:360},rects)==='none');
+ok('joy edge inclusive, beyond none',hitTestControl({x:300,y:180},rects)==='joy'&&hitTestControl({x:301,y:180},rects)==='none');
+// InputTracker one owner per control
+let tr2=new InputTracker();
+ok('first joy accepted',tr2.touchStart(1,'joy')===true);
+ok('second joy rejected',tr2.touchStart(2,'joy')===false);
+tr2.touchMove(2,1,0);ok('rejected touch cannot steer',tr2.snapshot().joyX===0);
+ok('none control rejected',tr2.touchStart(3,'none')===false);
+tr2.touchStart(4,'brace');tr2.touchEnd(1);
+ok('joy end does not clear brace',tr2.snapshot().braceLevel===true);
+ok('duplicate brace rejected, no re-edge',tr2.touchStart(5,'brace')===false);
+// Sweep deferred pending + truncation rollback + next-step settle + dedup
+let s1=new D1Core(true);s1.testInjectQi(100);s1.step({...idle,burstEdge:true});
+const beforeX=s1.pos.x;
+let sr=s1.sweepStep([1,2,3,4,5].map(i=>({id:'t'+i,travel:i*0.05})));
+ok('sweep 3 hit 2 deferred pending',sr.hit.join()=='t1,t2,t3'&&s1.pendingSweepIds.join()=='t4,t5');
+ok('truncation rollback to 3rd hit',Math.abs(s1.pos.x-(beforeX-(16/60-0.15)))<1e-9);
+s1.step(idle);
+let sr2=s1.sweepStep([{id:'t4',travel:0.05},{id:'t5',travel:0.1},{id:'t1',travel:0.01}]);
+ok('next step deferred settle, t1 dedup, pending cleared',sr2.hit.join()=='t4,t5'&&s1.pendingSweepIds.length===0);
+// Sweep outside Burst settles nothing
+let sw2=new D1Core();let sr3=sw2.sweepStep([{id:'x',travel:0.1}]);
+ok('sweep outside Burst no settle',sr3.notBurst===true&&sr3.hit.length===0);
+// Burst end discards leftover deferred (logged, not settled)
+let sw3=new D1Core(true);sw3.testInjectQi(100);sw3.step({...idle,burstEdge:true});
+sw3.sweepStep([1,2,3,4].map(i=>({id:'u'+i,travel:i*0.05})));
+for(let i=0;i<40&&sw3.state==='Burst';i++)sw3.step(idle);
+ok('burst end discards deferred u4',sw3.lastBurstDeferredDiscarded.join()=='u4'&&sw3.pendingSweepIds.length===0);
+console.log(`pass=${pass} fail=${fail} (03 total)`);process.exit(fail?1:0);
