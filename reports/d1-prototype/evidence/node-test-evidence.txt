@@ -1,6 +1,7 @@
 cwd=/home/hatch/workspace/yang-liao-ge-jiang-d1-prototype
+date=2026-12-13T12:45:58+00:00
 v24.22.1
-cmd=node d1-test.mjs
+command=node d1-test.mjs
 PASS top gain 8 -> qi100
 PASS same episode 0
 PASS recover ends
@@ -68,5 +69,28 @@ PASS truncation rollback to 3rd hit
 PASS next step deferred settle, t1 dedup, pending cleared
 PASS sweep outside Burst no settle
 PASS burst end discards deferred u4
-pass=67 fail=0 (03 total)
+PASS brace correct dir effective scale0.2
+PASS brace wrong dir full impulse
+PASS brace perpendicular full impulse
+PASS brace no input full impulse
+PASS brace correct dir displacement << wrong
+PASS not Brace no resistance
+PASS force +x resisted, force -x not
+PASS step extImpulse resisted in Brace
+PASS air takeoff vx0
+PASS air correction works but limited (10 steps <2m/s, ground=6)
+PASS air no input preserves inertia vx6
+PASS air cannot instant-reverse
+PASS air speed capped
+PASS landing then ground Move full control
+PASS burst+reset clears state/pending/vel/pos
+PASS move+reset pos/vel zero
+PASS acc residual half step
+PASS reset clears accumulator
+PASS no stale time: half+reset+half still 0 steps
+PASS reset then immediate burst from origin
+PASS reset retains qi/Q12/cooldown, clears externalVel
+PASS reset Q12 retained gain7.5
+PASS restart re-inits ledger/cooldown/qi/acc
+pass=90 fail=0 (04 total)
 EXIT=0

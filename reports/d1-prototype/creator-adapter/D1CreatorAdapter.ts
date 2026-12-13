@@ -1,6 +1,6 @@
 // D1 Creator 3.8.6 adapter (UNVERIFIED: no Creator on this machine, never compiled/run here).
 // Pure logic stays in ../d1-core.ts; this layer only maps engine <-> core.
-// D1-PROTOTYPE-03 fixes: UI-space hit-testing with real UITransform sizes (no world/screen
+// D1-PROTOTYPE-04: brace resistance entry, Reset/restart prevPos sync. (03 fixes: UI-space hit-testing with real UITransform sizes (no world/screen
 // mixing, joystick only inside its own area, one owner touch per control), per-fixed-step
 // burst sweep with deferred re-query, logic-probe vs real-physics labelling.
 //
@@ -84,8 +84,27 @@ export class D1CreatorAdapter extends Component {
   private onBlur() { this.tracker.blur(); this.core.blur(); }
   private onFocus() { /* no residual input: tracker already cleared on hide */ }
 
-  reset() { this.tracker.blur(); this.core.reset(); this.syncSheep(); }
-  restartLevel() { this.tracker.blur(); this.core.restartLevel(); this.syncSheep(); }
+  // Reset/restart (04): clear input, core clears acc/sweep temporaries/velocity and
+  // retains qi/Q12/cooldown (restart re-inits ledger); sweep origin prevPos MUST sync
+  // to the post-reset safe position so no pre-reset position is ever swept from.
+  reset() {
+    this.tracker.blur(); this.core.reset();
+    this.prevPos = { ...this.core.pos }; this.syncSheep();
+  }
+  restartLevel() {
+    this.tracker.blur(); this.core.restartLevel();
+    this.prevPos = { ...this.core.pos }; this.syncSheep();
+  }
+  // [PHYSICS->LOGIC] Entry point for a real external impulse (e.g. Bullet contact /
+  // hazard push, UNVERIFIED in Creator): resistance scaling happens in core based on
+  // Brace state + current joystick direction; result logged, never faked as physics.
+  applyExternalImpulse(ix: number, iz: number) {
+    const snap = this.tracker.snapshot();
+    const r = this.core.applyExternalImpulse(ix, iz, snap.joyX, snap.joyY);
+    console.log('[D1][LOGIC] external impulse', ix, iz, 'braceEffective=', r.effective,
+      'scale=', r.scale, 'applied=', r.appliedX.toFixed(3), r.appliedZ.toFixed(3));
+    return r;
+  }
 
   update(dt: number) {
     // Fixed-step logic; physics stepping order vs PhysicsSystem.step/emitEvents

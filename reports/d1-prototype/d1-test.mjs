@@ -160,4 +160,71 @@ let sw3=new D1Core(true);sw3.testInjectQi(100);sw3.step({...idle,burstEdge:true}
 sw3.sweepStep([1,2,3,4].map(i=>({id:'u'+i,travel:i*0.05})));
 for(let i=0;i<40&&sw3.state==='Burst';i++)sw3.step(idle);
 ok('burst end discards deferred u4',sw3.lastBurstDeferredDiscarded.join()=='u4'&&sw3.pendingSweepIds.length===0);
-console.log(`pass=${pass} fail=${fail} (03 total)`);process.exit(fail?1:0);
+
+// --- D1-PROTOTYPE-04 additions ---
+// Brace resistance truly changes imparted velocity/displacement (logic simulation)
+function braceCase(joyX,joyY,forceX,forceZ){
+  const c=new D1Core();c.step({joyX,joyY,jumpEdge:false,burstEdge:false,braceLevel:true});
+  const r=c.applyExternalImpulse(forceX,forceZ,joyX,joyY);
+  const x0=c.pos.x,z0=c.pos.z;
+  for(let i=0;i<10;i++)c.step({joyX,joyY,jumpEdge:false,burstEdge:false,braceLevel:true});
+  return {c,r,dx:c.pos.x-x0,dz:c.pos.z-z0};
+}
+let bOk=braceCase(-1,0,5,0);   // joy opposite force: effective
+let bWrong=braceCase(1,0,5,0); // joy same direction as force
+let bPerp=braceCase(0,1,5,0);  // perpendicular
+let bNone=braceCase(0,0,5,0);  // no direction input
+ok('brace correct dir effective scale0.2',bOk.r.effective===true&&bOk.r.scale===0.2&&Math.abs(bOk.r.appliedX-1)<1e-9);
+ok('brace wrong dir full impulse',bWrong.r.effective===false&&bWrong.r.appliedX===5);
+ok('brace perpendicular full impulse',bPerp.r.effective===false&&bPerp.r.appliedX===5);
+ok('brace no input full impulse',bNone.r.effective===false&&bNone.r.appliedX===5);
+ok('brace correct dir displacement << wrong',bOk.dx>0&&bOk.dx<bWrong.dx*0.25&&Math.abs(bWrong.dx-bNone.dx)<1e-9);
+// Not bracing: even opposing joy takes full impulse
+let bMove=new D1Core();bMove.step({joyX:-1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+ok('not Brace no resistance',bMove.applyExternalImpulse(5,0,-1,0).effective===false);
+// Force direction changes: same joy, reversed force flips effectiveness
+let bFlip=new D1Core();bFlip.step({joyX:-1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:true});
+ok('force +x resisted, force -x not',bFlip.applyExternalImpulse(5,0,-1,0).effective===true&&bFlip.applyExternalImpulse(-5,0,-1,0).effective===false);
+// Via step input extImpulse (adapter path)
+let bStep=new D1Core();bStep.step({joyX:-1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:true,extImpulseX:5,extImpulseZ:0});
+ok('step extImpulse resisted in Brace',bStep.lastBraceResult.effective===true&&bStep.externalVel.x<1);
+// Limited air control
+let a1=new D1Core();a1.step({joyX:0,joyY:0,jumpEdge:true,burstEdge:false,braceLevel:false});
+ok('air takeoff vx0',a1.state==='Airborne'&&a1.vel.x===0);
+for(let i=0;i<10;i++)a1.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+ok('air correction works but limited (10 steps <2m/s, ground=6)',a1.vel.x>1&&a1.vel.x<2);
+let a2=new D1Core();a2.step({joyX:1,joyY:0,jumpEdge:true,burstEdge:false,braceLevel:false});
+for(let i=0;i<10;i++)a2.step(idle);
+ok('air no input preserves inertia vx6',a2.state==='Airborne'&&a2.vel.x===6);
+for(let i=0;i<10;i++)a2.step({joyX:-1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+ok('air cannot instant-reverse',a2.vel.x>4&&a2.vel.x<6);
+let a3=new D1Core();a3.step({joyX:0,joyY:0,jumpEdge:true,burstEdge:false,braceLevel:false});
+for(let i=0;i<50&&a3.state==='Airborne';i++)a3.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+ok('air speed capped',Math.hypot(a3.vel.x,a3.vel.z)<=6+1e-9);
+for(let i=0;i<120&&a3.state!=='Idle';i++)a3.step(idle);
+a3.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+ok('landing then ground Move full control',a3.state==='Move'&&a3.vel.x===6);
+// Reset/restart synchronization
+let rs1=new D1Core(true);rs1.testInjectQi(100);rs1.step({...idle,burstEdge:true});
+rs1.sweepStep([1,2,3,4].map(i=>({id:'u'+i,travel:i*0.05})));
+rs1.reset();
+ok('burst+reset clears state/pending/vel/pos',rs1.state==='Idle'&&rs1.pendingSweepIds.length===0&&rs1.vel.x===0&&rs1.pos.x===0);
+let rs2=new D1Core();rs2.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});rs2.reset();
+ok('move+reset pos/vel zero',rs2.pos.x===0&&rs2.vel.x===0&&rs2.state==='Idle');
+let rs3=new D1Core();let adv1=rs3.advance(1/120,idle);
+ok('acc residual half step',adv1.steps===0&&rs3.accumulatorMs>8);
+rs3.reset();ok('reset clears accumulator',rs3.accumulatorMs===0);
+let adv2=rs3.advance(1/120,idle);
+ok('no stale time: half+reset+half still 0 steps',adv2.steps===0);
+let rs4=new D1Core(true);rs4.testInjectQi(100);rs4.step({joyX:1,joyY:0,jumpEdge:false,burstEdge:false,braceLevel:false});
+rs4.reset();rs4.step({...idle,burstEdge:true});
+ok('reset then immediate burst from origin',rs4.state==='Burst'&&rs4.qi===0&&Math.abs(rs4.pos.x-16/60)<1e-9);
+let rs5=new D1Core(true);rs5.testInjectQi(50);rs5.contactTop('a');const cd5=rs5.cooldownRemainMs;
+rs5.applyExternalImpulse(5,0,0,0);rs5.reset();
+ok('reset retains qi/Q12/cooldown, clears externalVel',rs5.qi===58&&rs5.cooldownRemainMs===cd5&&rs5.externalVel.x===0);
+for(let i=0;i<40;i++)rs5.step(idle);
+ok('reset Q12 retained gain7.5',rs5.contactTop('a')===7.5);
+rs5.restartLevel();
+ok('restart re-inits ledger/cooldown/qi/acc',rs5.qi===0&&rs5.cooldownRemainMs===0&&rs5.accumulatorMs===0&&rs5.contactTop('a')===8);
+
+console.log(`pass=${pass} fail=${fail} (04 total)`);process.exit(fail?1:0);

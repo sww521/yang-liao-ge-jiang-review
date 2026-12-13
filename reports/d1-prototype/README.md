@@ -1,31 +1,31 @@
-# 羊了个犟 D1 隔离原型（D1-PROTOTYPE-03）
+# 羊了个犟 D1 隔离原型（D1-PROTOTYPE-04）
 
-- 工程身份：全新独立目录 `~/workspace/yang-liao-ge-jiang-d1-prototype/`，未碰旧沙盒/正式工程/v1.1.4；审查副本同步于 review-repo `reports/d1-prototype/`（同结构）。
-- 起始审查基准：`9f68f7dc0de798701ba5bdcd2299bc751131aea4`（审查仓库提交，非游戏源码 commit）；产品基准提交 `6b5be7c9`。
-- 目标引擎：Cocos Creator 3.8.6，物理后端 Bullet（首选，待 Creator 实测）。本机无 Creator（无 Linux 版），Creator 阶段环境阻塞，见 TECHNICAL-STATUS.md。
+- 工程身份：全新独立目录 `~/workspace/yang-liao-ge-jiang-d1-prototype/`，未碰旧沙盒/正式工程/v1.1.4；审查副本同步于 review-repo `reports/d1-prototype/`（同结构，逐文件一致）。
+- 当前基准提交：`b7f3050302e7a2e512de81db0313d1cd21fdc03d`（审查仓库提交，非游戏源码 commit）；起始审查基准 `9f68f7dc`，产品基准 `6b5be7c9` 均为历史记录。
+- 目标引擎：Cocos Creator 3.8.6，物理后端 Bullet（首选，待 Creator 实测）。**Creator 真实运行验收尚未完成**：本机无 Creator（无 Linux 版），见 TECHNICAL-STATUS.md。
 
 ## 目录结构（唯一正式位置）
-- `d1-core.ts`：纯逻辑核心（无 cc 导入），唯一正式存放位置。SHA256 `c6636d27f9120ddc9b458834f03ea394c869c5141638126f6c994bb3b94abbec`
+- `d1-core.ts`：纯逻辑核心（无 cc 导入），唯一正式存放位置。SHA256 `f05f5879f4ed562a8e70d4c06285f750b6d69d07904ab4879b70a78e94488010`
 - `d1-test.mjs`：逻辑测试，相对导入 `./d1-core.ts`，无绝对路径、不依赖未提交文件。
 - `creator-adapter/D1CreatorAdapter.ts`：Creator 适配层（未编译未运行，UNVERIFIED）。
-- `evidence/`：测试原始记录。`TECHNICAL-STATUS.md`：已完成/未完成/阻塞。
+- `evidence/`：测试原始记录。`TECHNICAL-STATUS.md`：已完成/未完成/阻塞。`WINDOWS-CHECKLIST.md`：Windows 最小操作清单。
 
 ## 复现测试（从本目录或审查副本目录执行）
 ```bash
 node --version   # 实测 v24.22.1
-node d1-test.mjs # 期望 pass=67 fail=0，退出码 0
+node d1-test.mjs # 期望 pass=90 fail=0，退出码 0（本轮 04 重新执行）
 ```
-原始终端记录：`evidence/node-test-evidence.txt`（含工作目录、Node 版本、命令、PASS/FAIL、退出码，干净副本目录复跑）。
+原始终端记录：`evidence/node-test-evidence.txt`（含工作目录、Node 版本、命令、执行时间、PASS/FAIL、退出码）。
+历史记录：02 轮 pass=42、03 轮 pass=67，均为当时结果，非当前状态。
 
 ## 已实现（逻辑层，Node 证据 B 级）
-左摇杆+右三按钮输入模型、InputTracker 多点触控/边沿单次消费/cancel 隔离/blur 全清、状态机 Idle/Move/Brace/Burst/Airborne/Landing/Recover、650ms 全局冷却统一门控、Q12 递减 8/7.5/7、接触回合账本（同回合一次、脱离重开、爆发 LEDGER_EPISODE 拒绝不占结算位）、爆发满 100 耗 100 不返气/扫掠排序去重单步最多 3 截断延后、犟住方向判定（阈值候选待裁决）/Brace 被顶撞重武装、禁空中爆发/Burst 中跳跃/二段跳/Recover 禁爆发、固定步 1/60 补算上限 4、Reset 保留犟气/Q12/冷却/关卡账本且清速度状态位置输入、重启关卡才初始化账本、测试注入仅夹具门禁。
+左摇杆+右三按钮、InputTracker 多点/边沿单次/cancel 隔离/blur 全清、状态机、650ms 全局冷却、Q12 8/7.5/7、接触回合账本、爆发耗 100 不返气/扫掠排序去重单步 3 截断延后、禁空中爆发/Burst 跳/二段跳/Recover 爆发、固定步 1/60 补算上限 4、测试注入仅夹具。
+
+## D1-PROTOTYPE-04 四项修复
+1. 犟住方向抵抗接入受力：`applyExternalImpulse(ix,iz,joyX,joyY)`（及 step 的 extImpulse 入口）——仅 Brace 状态且摇杆方向与外力反向（cos≤-0.5 候选阈值）时， 被赋予速度 externalVel 按 0.2 候选系数缩放并真实改变位移；错误/垂直/无输入/非 Brace 全额承受。适配层 `applyExternalImpulse` 为真实物理冲量入口（[PHYSICS] 未验证）。Node 为逻辑模拟，非 Creator 真实受力。
+2. 有限空中修正：Airborne 摇杆以 10 m/s² 候选加速度修正，水平速度上限 6 候选；无输入保留起跳惯性，不能瞬间反向；落地回地面 Move 全控制。无二段跳、无空中 Burst。
+3. Reset/restart 同步：core.reset 清 acc 累加器、externalVel、pending/账本临时扫掠、速度/状态/位置，保留犟气/Q12/650ms 冷却剩余；适配层 reset/restartLevel 将 prevPos 同步到复位后安全位置并清输入；restartLevel 重新初始化关卡账本/冷却/犟气。
+4. 报告统一：基准 b7f30503、当前 pass=90（本轮重跑），42/67 标历史。
 
 ## 未验证（不得当作已通过）
-Creator 3.8.6 运行/场景/截图录屏、Bullet 时序与 PhysicsSystem.step/emitEvents 顺序、Motor、Dynamic 木箱真实冲量、sweepCapsule 真实结果与 distance 排序语义、真实多点触控、微信构建包体、真机。须用户 Windows Creator 建最小场景（羊占位/地面/摇杆/三按钮/Dynamic 木箱/调试标签）挂适配层后实测；不手写 .scene/.meta。
-
-## D1-PROTOTYPE-03 适配层修复
-- 触控：UI 坐标命中（getUILocation + UITransform 真实尺寸/锚点），摇杆只在自身区域启动，空白处 'none' 忽略；三按钮独立归属，一控件一触点，重复触点拒绝；cancel 只清对应触点，失焦全清。
-- Burst 扫掠：每固定步扫一段（prevPos→pos），延后目标 pending 下一步重查，截断回滚到第 3 命中点，同目标去重，爆发结束丢弃延后并记录；travel 由 hitPoint 投影重算并与 raw distance 同日志待探针核对。sweepCapsule 本机无法验证，BLOCKED，探针见 WINDOWS-CHECKLIST.md 第 9 步。
-- 速度规则：Move=摇杆×6（候选）、Burst=方向×16 且结束清零、Recover 每步×0.8（候选）结束清零、Idle/Brace/Landing 水平清零、Airborne 保留起跳水平速度、落地清零、Reset 全清。动作结束不残留旧速度。
-- 分层标注：[LOGIC] 核心/距离接触探针、[SYNC] 节点位置同步、[PHYSICS] Collider/Bullet/sweepCapsule（未验证），不混称。
-- `WINDOWS-CHECKLIST.md`：用户 Windows 最小操作清单。Node 测试 pass=67 fail=0 EXIT=0。
+Creator 3.8.6 运行/场景/截图录屏、Bullet 时序、Motor、Dynamic 木箱真实冲量与真实外力抵抗、sweepCapsule、真实多点触控、微信包体、真机。须用户 Windows Creator 按 WINDOWS-CHECKLIST.md 实测；不手写 .scene/.meta。

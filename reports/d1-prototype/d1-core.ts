@@ -1,7 +1,8 @@
 // D1 isolated prototype core logic (Creator 3.8.6 target, Bullet backend planned)
 // Pure logic, no cc import: Node-testable. Creator adapter in creator-adapter/.
-// D1-PROTOTYPE-03: explicit per-state velocity rules, burst sweep deferred/truncation,
-// one-owner-per-control input, UI hit-test helper. All numeric feel values are
+// D1-PROTOTYPE-04: brace directional resistance wired into external-impulse calculation,
+// limited air control, Reset clears accumulator/sweep temporaries. (03: per-state velocity,
+// burst sweep deferred/truncation, one-owner input, UI hit-test.) Numeric feel values are
 // candidates pending Creator/feel calibration unless adjudicated (650ms, Q12, 100).
 export const CFG = {
   fixedDt: 1 / 60, maxSteps: 4, topCooldownMs: 650, qiMax: 100, burstCost: 100,
@@ -9,13 +10,20 @@ export const CFG = {
   moveSpeed: 6,          // candidate, pending calibration (old sandbox maxSpeed not adopted)
   recoverDecay: 0.8,     // candidate: horizontal velocity retained per Recover step
   sweepMaxPerStep: 3,    // adjudicated D1 rule: max 3 settled per fixed step, rest deferred
+  braceForceScale: 0.2,  // candidate: external impulse retained when brace direction effective
+  braceCosThreshold: -0.5, // candidate: cos(force,joy) <= this counts as resisting
+  airControlAccel: 10,   // candidate m/s^2: limited air correction, far below ground instant control
+  airMaxSpeed: 6,        // candidate: air correction cannot push horizontal speed past this
 };
 export type State = 'Idle' | 'Move' | 'Brace' | 'Burst' | 'Airborne' | 'Landing' | 'Recover';
-export interface Input { joyX: number; joyY: number; jumpEdge: boolean; burstEdge: boolean; braceLevel: boolean }
+export interface Input { joyX: number; joyY: number; jumpEdge: boolean; burstEdge: boolean; braceLevel: boolean;
+  extImpulseX?: number; extImpulseZ?: number } // external impulse (delta-v) arriving this step, if any
 
 export class D1Core {
   state: State = 'Idle'; qi = 0;
   pos = { x: 0, y: 0, z: 0 }; vel = { x: 0, y: 0, z: 0 }; facing = { x: 1, z: 0 };
+  externalVel = { x: 0, z: 0 }; // velocity imparted by external impulses (logic simulation)
+  lastBraceResult: { effective: boolean; scale: number; appliedX: number; appliedZ: number } | null = null;
   braceRearm = false;
   private nowMs = 0; private lastTopMs = -1e9;
   private q12 = new Map<string, number>();
@@ -35,12 +43,17 @@ export class D1Core {
     return { event: 'TEST_QI_INJECT', before, after: this.qi };
   }
   reset() {
-    this.pos = { x: 0, y: 0, z: 0 }; this.vel = { x: 0, y: 0, z: 0 }; this.state = 'Idle';
+    this.pos = { x: 0, y: 0, z: 0 }; this.vel = { x: 0, y: 0, z: 0 };
+    this.externalVel = { x: 0, z: 0 }; this.state = 'Idle'; this.facing = { x: 1, z: 0 };
     this.recoverLeft = 0; this.burstLeft = 0;
+    this.acc = 0; // no stale fixed-step time across reset
     this.episode.clear(); this.burstHit.clear(); this.pendingDeferred.clear();
-    this.braceRearm = false;
-    // adjudicated: qi, Q12 counts, cooldown remainder, level ledger retained
+    this.lastBurstDeferredDiscarded = []; this.lastBraceResult = null;
+    this.burstDir = { x: 1, z: 0 }; this.braceRearm = false;
+    // adjudicated retained: qi, Q12 counts, 650ms cooldown remainder, level ledger.
+    // Adapter must also sync its sweep origin (prevPos) to this pos; see adapter reset().
   }
+  get accumulatorMs() { return this.acc * 1000; }
   restartLevel() { this.reset(); this.qi = 0; this.q12.clear(); this.lastTopMs = -1e9; }
   get pendingSweepIds() { return [...this.pendingDeferred]; }
   get burstDirection() { return { ...this.burstDir }; }
@@ -108,7 +121,21 @@ export class D1Core {
   braceEffective(forceX: number, forceZ: number, joyX: number, joyY: number): boolean {
     const fm = Math.hypot(forceX, forceZ), jm = Math.hypot(joyX, joyY);
     if (fm === 0 || jm < 0.1) return false;
-    const cos = (forceX * joyX + forceZ * joyY) / (fm * jm); return cos <= -0.5; // candidate threshold
+    const cos = (forceX * joyX + forceZ * joyY) / (fm * jm); return cos <= CFG.braceCosThreshold;
+  }
+  // External impulse (delta-v, m/s) hitting the sheep. This is where Brace actually
+  // resists: only in Brace state AND with joystick direction opposing the force
+  // (braceEffective) is the imparted velocity scaled by CFG.braceForceScale; wrong /
+  // perpendicular / absent direction, or not bracing, takes the full impulse.
+  // Affects externalVel -> displacement in step(). [LOGIC simulation; real Bullet
+  // force application in Creator is UNVERIFIED and must feed impulses through here.]
+  applyExternalImpulse(ix: number, iz: number, joyX: number, joyY: number) {
+    const effective = this.state === 'Brace' && this.braceEffective(ix, iz, joyX, joyY);
+    const scale = effective ? CFG.braceForceScale : 1;
+    const appliedX = ix * scale, appliedZ = iz * scale;
+    this.externalVel.x += appliedX; this.externalVel.z += appliedZ;
+    this.lastBraceResult = { effective, scale, appliedX, appliedZ };
+    return this.lastBraceResult;
   }
   step(inp: Input) {
     if (!inp.braceLevel) this.braceRearm = false;
@@ -135,6 +162,8 @@ export class D1Core {
       else if (inp.braceLevel && !this.braceRearm) this.state = 'Brace';
       else this.state = Math.hypot(inp.joyX, inp.joyY) > 0.1 ? 'Move' : 'Idle';
     }
+    if (inp.extImpulseX || inp.extImpulseZ)
+      this.applyExternalImpulse(inp.extImpulseX ?? 0, inp.extImpulseZ ?? 0, inp.joyX, inp.joyY);
     // Per-state horizontal velocity (D1-PROTOTYPE-03): no state inherits stale velocity.
     switch (this.state) {
       case 'Move': {
@@ -150,13 +179,25 @@ export class D1Core {
         this.vel.x *= CFG.recoverDecay; this.vel.z *= CFG.recoverDecay;
         if (this.recoverLeft === 0) { this.vel.x = 0; this.vel.z = 0; }
         break;
-      case 'Airborne':
-        break; // preserve takeoff horizontal velocity; gravity below handles vertical
+      case 'Airborne': {
+        // Limited air correction (04): joystick accelerates at airControlAccel only,
+        // takeoff inertia otherwise preserved; cannot instant-reverse or exceed airMaxSpeed
+        // by correction. No double jump / air burst (handled above).
+        this.vel.x += inp.joyX * CFG.airControlAccel * CFG.fixedDt;
+        this.vel.z += inp.joyY * CFG.airControlAccel * CFG.fixedDt;
+        const sp = Math.hypot(this.vel.x, this.vel.z);
+        if (sp > CFG.airMaxSpeed) { this.vel.x *= CFG.airMaxSpeed / sp; this.vel.z *= CFG.airMaxSpeed / sp; }
+        break;
+      }
       default: // Idle / Brace / Landing: fully stopped horizontally
         this.vel.x = 0; this.vel.z = 0;
     }
     if (this.state === 'Airborne' || this.pos.y > 0) this.vel.y += CFG.gravity * CFG.fixedDt;
-    this.pos.x += this.vel.x * CFG.fixedDt; this.pos.z += this.vel.z * CFG.fixedDt;
+    this.pos.x += (this.vel.x + this.externalVel.x) * CFG.fixedDt;
+    this.pos.z += (this.vel.z + this.externalVel.z) * CFG.fixedDt;
+    this.externalVel.x *= CFG.recoverDecay; this.externalVel.z *= CFG.recoverDecay; // candidate ground friction
+    if (Math.abs(this.externalVel.x) < 1e-6) this.externalVel.x = 0;
+    if (Math.abs(this.externalVel.z) < 1e-6) this.externalVel.z = 0;
     this.pos.y = Math.max(0, this.pos.y + this.vel.y * CFG.fixedDt);
     if (this.pos.y === 0 && this.state === 'Airborne') { this.state = 'Landing'; this.vel.y = 0; this.vel.x = 0; this.vel.z = 0; }
     else if (this.state === 'Landing') this.state = 'Idle';
