@@ -1,10 +1,13 @@
-# D1 原型技术状态（D1-PROTOTYPE-06）
+# D1 原型技术状态（技术设计 D1-PROTOTYPE-07；文档修订 D1-PROTOTYPE-09）
 
-> D1-PROTOTYPE-08 文档状态统一：当前阶段 D1 隔离原型开发阶段；当前技术设计版本 D1-PROTOTYPE-07；当前基准提交 `cc2d81a0e49b56ef78922e324d3dacae9caefe52`（Review 审查仓库提交，不是游戏源码 Commit）；历史版本/提交仅作历史记录。Node 90 PASS、0 FAIL 仅为 Node 逻辑测试记录；Creator 3.8.6、Bullet、Motor、真实羊角色运动均未验证。
+## 当前状态（D1-PROTOTYPE-09 文档修订）
+- 当前阶段：D1 隔离原型开发阶段；当前技术设计版本：D1-PROTOTYPE-07。
+- 本轮修订父提交（当前已推送 Review 审查仓库提交）：`f839f3adcd2e17361fa733f6e3dd1dab8bb76dfc`，不是游戏源码 Commit；本轮修订完成后的新提交须推送后生成，本文不预写其 SHA。
+- 历史提交（仅历史记录，非当前状态）：`cc2d81a0e49b56ef78922e324d3dacae9caefe52`、`dc9c16792c17755d2c29c38db2b68a4c93e0ef41`、`c05b7df4`、`2e660d03`、`b7f30503`、`9f68f7dc`、产品基准 `6b5be7c9`。
+- Node 90 PASS、0 FAIL 仅为 Node 逻辑测试提交记录，不代表 Creator 验收；Creator 3.8.6、Bullet、Motor、真实羊角色运动均未验证。
 
-- 当前阶段：D1 隔离原型开发阶段。
 
-- 当前基准提交：`c05b7df4`（审查仓库提交，非游戏源码 commit）；`2e660d03`、`b7f30503` 为历史记录。
+
 - 当前测试：06 轮重新执行 `node d1-test.mjs`（Node.js v24.22.1）90 PASS、0 FAIL、EXIT=0，原始记录 `evidence/node-test-evidence.txt`；该结果为提交记录中的 Node 测试结果，不代表 Creator 验收。历史（已过时）：02 轮 pass=42、03 轮 pass=67。
 - **Creator 真实运行验收尚未完成。** 本机 Linux 未安装 Cocos Creator 3.8.6（官方无 Linux 版），无法启动/建场景/挂组件/看日志，无真实 Bullet 环境；用户 Windows 环境未被本机操作。Node 测试不代替 Creator 验收。
 
@@ -20,6 +23,6 @@
 ## 环境阻塞 / 需要什么
 用户 Windows Creator 3.8.6 按 WINDOWS-CHECKLIST.md 建隔离工程与最小场景、Bullet 后端、运行预览，回传控制台原始日志、截图/录屏、探针结果、包体数据。J1 夹具口径实施时统一重算，旧表不作实测。
 
-## D1-PROTOTYPE-06
-- 文档状态统一至基准 `c05b7df4`；evidence 旧标签 `04 total` 已修正，06 轮真实重跑 90 PASS/0 FAIL（Node.js v24.22.1）。Creator 3.8.6 尚未真实运行验证，Bullet 真实物理尚未验证。
+## 历史记录：D1-PROTOTYPE-06（当时状态，非当前状态）
+- 当时文档状态统一至当时基准 `c05b7df4`（历史）；evidence 旧标签 `04 total` 已修正，06 轮真实重跑 90 PASS/0 FAIL（Node.js v24.22.1）。Creator 3.8.6 尚未真实运行验证，Bullet 真实物理尚未验证。
 - 犟住四外力时序、四层边界、六验证矩阵见 `BRACE-PHYSICS-DESIGN.md`；`onCollisionEnter` 不是冲量前拦截点。
