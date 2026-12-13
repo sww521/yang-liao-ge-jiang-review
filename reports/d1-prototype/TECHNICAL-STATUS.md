@@ -1,9 +1,9 @@
-# D1 原型技术状态（技术设计 D1-PROTOTYPE-07；文档修订 D1-PROTOTYPE-10）
+# D1 原型技术状态（技术设计 D1-PROTOTYPE-07；文档修订 D1-PROTOTYPE-11）
 
-## 当前状态（D1-PROTOTYPE-10 文档修订）
+## 当前状态（D1-PROTOTYPE-11 文档修订；D1-PROTOTYPE-10 及更早为历史记录）
 - 当前阶段：D1 隔离原型开发阶段；当前技术设计版本：D1-PROTOTYPE-07。
-- 本轮修订父提交（当前已推送 Review 审查仓库提交）：`05079e6cb959c5fc7100dc33ff9f3e619059b4b3`，不是游戏源码 Commit；本轮修订完成后的新提交须推送后生成，本文不预写其 SHA。
-- 历史提交（仅历史记录，非当前状态）：`f839f3adcd2e17361fa733f6e3dd1dab8bb76dfc`、`cc2d81a0e49b56ef78922e324d3dacae9caefe52`、`dc9c16792c17755d2c29c38db2b68a4c93e0ef41`、`c05b7df4`、`2e660d03`、`b7f30503`、`9f68f7dc`、产品基准 `6b5be7c9`。
+- D1-PROTOTYPE-11 父提交：`f2b0be06812ef8f16bd6234011e01b3f85da0e45`（D1-PROTOTYPE-10 修订完成提交，Review 审查仓库提交，不是游戏源码 Commit）；11 修订完成提交 `e7c51b15ed12e74691df994d6105dc26e492d23f`。正式工程整合未批准。
+- 历史提交（仅历史记录，非当前状态）：`05079e6c`、`f839f3adcd2e17361fa733f6e3dd1dab8bb76dfc`、`cc2d81a0e49b56ef78922e324d3dacae9caefe52`、`dc9c16792c17755d2c29c38db2b68a4c93e0ef41`、`c05b7df4`、`2e660d03`、`b7f30503`、`9f68f7dc`、产品基准 `6b5be7c9`。
 - Node 90 PASS、0 FAIL 仅为 Node 逻辑测试提交记录，不代表 Creator 验收；Creator 3.8.6、Bullet、Motor、真实羊角色运动均未验证。
 
 
