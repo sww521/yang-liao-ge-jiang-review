@@ -12,7 +12,8 @@
 | C11 羊—地面 collision-enter | ≥1 | UNVERIFIED | - |
 | C11 木箱—地面 collision-enter | ≥1 | UNVERIFIED | - |
 | C11 羊—感应子节点 trigger-enter | ≥1 | UNVERIFIED | - |
-| C11 木箱位移 | <0.05（无实体推动） | UNVERIFIED | - |
+| C11 木箱位移 | 总位移≈受控+1.0m，偏差<0.05（无实体推动） | UNVERIFIED | - |
+| C11 父子同步探针 | 第30步父箱+1.0m；子位移≈1.0、syncDeviation≤0.02、偏移≤0.02、移动前trigger=0、移动后trigger≥1且羊x>-0.5、attachedRigidBody归属已记录 | UNVERIFIED | - |
 | C12 同节点实体/Trigger group/mask | 独立（4/5 与 8/2） | UNVERIFIED | - |
 | C12 羊—dual 实体 enter / trigger enter | 0 / ≥1（若独立） | UNVERIFIED | - |
 | 子节点替代结构 | 感应子节点随父同步、事件可靠 | UNVERIFIED | - |
@@ -24,6 +25,6 @@ Trigger 事件、刚体类型——脚本已全部输出 [C11C12] 前缀行。
 
 ## 严格判定（修订）
 C11：useCollisionMatrix 必须为 false（否则 BLOCKED）；四元素精确
-1/6、2/9、4/5、8/2 且物理现象全满足才 PASS，否则 FAIL。
+1/6、2/9、4/5、8/2、物理现象全满足且父子同步探针通过才 PASS，否则 FAIL。
 C12：实体精确 4/5、Trigger 精确 8/2 独立回读且物理现象全满足
 才 PASS，否则 FAIL。未在 Creator 实跑一律 UNVERIFIED。

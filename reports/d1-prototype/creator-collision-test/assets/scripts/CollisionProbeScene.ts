@@ -36,6 +36,9 @@ export class CollisionProbeScene extends Component {
   private counts: Record<string, number> = {};
   private boxStartX = 0; private dualStartX = 0;
   private c11: any = {}; private c12: any = {};
+  // C11 parent-box controlled-displacement sync probe (within same 300 steps)
+  private syncProbe: any = { done: false, moveStep: -1, trigAfterMove: 0,
+    sheepXAtTrigAfterMove: NaN };
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
@@ -123,6 +126,12 @@ export class CollisionProbeScene extends Component {
   private onEvent(kind: string, id: string, e: any) {
     const other = e?.otherCollider?.node?.name ?? '?';
     const key = `${this.phase}|${kind}|${id}<->${other}`;
+    if (this.phase === 'C11' && kind === 'trigger-enter' && this.syncProbe.done &&
+        ((id === 'sheep' && other === 'box-sense') || (id === 'box-sense' && other === 'sheep'))) {
+      this.syncProbe.trigAfterMove++;
+      if (!isFinite(this.syncProbe.sheepXAtTrigAfterMove))
+        this.syncProbe.sheepXAtTrigAfterMove = this.sheep.node.worldPosition.x;
+    }
     this.counts[key] = (this.counts[key] ?? 0) + 1;
     if (!kind.endsWith('stay') || this.counts[key] <= 2)
       this.diag.log('EVENT', `seq=${++this.eventSeq} simStep=${this.simStep} phase=${this.phase} ` +
@@ -203,6 +212,47 @@ export class CollisionProbeScene extends Component {
     this.diag.log('GM-READBACK', `${when} useCollisionMatrix=${ps?.useCollisionMatrix}`);
   }
 
+  private rbDesc(col: any): string {
+    const rb = col?.attachedRigidBody;
+    if (!rb) return 'attachedRigidBody=null';
+    return `attachedRigidBody(node=${rb.node?.name} nodeId=${rb.node?.uuid} ` +
+      `type=${ERigidBodyType[rb.type] ?? rb.type} isParentBox=${rb === this.box?.rb})`;
+  }
+  private fmtV(v: Vec3): string { return `(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)})`; }
+  // Controlled displacement: at C11 step 30 (sheep still ~2m away, no trigger
+  // yet) move parent Dynamic box +1.0m in x via node position + physics sync
+  // in the normal pre-step sequence; velocity zeroed so displacement is the
+  // controlled amount only. Child node transform following is NOT sufficient
+  // evidence: verdict also requires a trigger-enter at the NEW location
+  // (sheep x at first post-move trigger distinguishes new vs stale shape).
+  private controlledBoxMove() {
+    const bp0 = this.box.node.worldPosition.clone();
+    const cp0 = this.sense.node.worldPosition.clone();
+    const trigBefore = this.count('C11','trigger-enter','sheep','box-sense');
+    this.diag.log('SYNC-PROBE', `before simStep=${this.simStep} phaseStep=${this.phaseStep} ` +
+      `parent=${this.box.node.name}(nodeId=${this.box.node.uuid}) parentWorld=${this.fmtV(bp0)} ` +
+      `child=${this.sense.node.name}(nodeId=${this.sense.node.uuid}) childWorld=${this.fmtV(cp0)} ` +
+      `senseCollider ${this.rbDesc(this.sense.col)} boxCollider ${this.rbDesc(this.box.col)} ` +
+      `triggerEnterBeforeMove=${trigBefore}`);
+    this.box.node.setPosition(bp0.x + 1.0, bp0.y, bp0.z);
+    this.box.rb!.setLinearVelocity(new Vec3(0,0,0));
+    this.box.rb!.setAngularVelocity(new Vec3(0,0,0));
+    const bp1 = this.box.node.worldPosition.clone();
+    const cp1 = this.sense.node.worldPosition.clone();
+    this.syncProbe = { done: true, moveStep: this.simStep, trigAfterMove: 0,
+      sheepXAtTrigAfterMove: NaN, parentBefore: bp0, childBefore: cp0,
+      parentAfter: bp1, childAfter: cp1, trigBefore,
+      parentDeltaX: bp1.x - bp0.x, childDeltaX: cp1.x - cp0.x,
+      syncDeviation: Math.hypot((cp1.x-cp0.x)-(bp1.x-bp0.x),
+        (cp1.y-cp0.y)-(bp1.y-bp0.y), (cp1.z-cp0.z)-(bp1.z-bp0.z)),
+      childParentOffsetAfter: Math.hypot(cp1.x-bp1.x, cp1.y-bp1.y, cp1.z-bp1.z) };
+    this.diag.log('SYNC-PROBE', `after controlled +1.0x simStep=${this.simStep} ` +
+      `parentWorld=${this.fmtV(bp1)} childWorld=${this.fmtV(cp1)} ` +
+      `parentDeltaX=${this.syncProbe.parentDeltaX.toFixed(4)} childDeltaX=${this.syncProbe.childDeltaX.toFixed(4)} ` +
+      `syncDeviation=${this.syncProbe.syncDeviation.toFixed(4)} ` +
+      `childParentOffset=${this.syncProbe.childParentOffsetAfter.toFixed(4)} ` +
+      `senseCollider ${this.rbDesc(this.sense.col)}`);
+  }
   private teleportSheep(p: Vec3) {
     this.sheep.node.setPosition(p);
     this.sheep.rb!.setLinearVelocity(new Vec3(0,0,0));
@@ -230,6 +280,8 @@ export class CollisionProbeScene extends Component {
   private runSimStep() {
     const ps: any = PhysicsSystem.instance;
     // pre-step: drive sheep +x at 2 m/s (preserve vy), no Motor clamp (not in scope)
+    if (this.phase === 'C11' && this.phaseStep === 30 && !this.syncProbe.done)
+      this.controlledBoxMove();
     if (this.phase === 'C11' || this.phase === 'C12') {
       const v = new Vec3(); this.sheep.rb!.getLinearVelocity(v);
       this.sheep.rb!.setLinearVelocity(new Vec3(2, v.y, 0));
@@ -262,9 +314,19 @@ export class CollisionProbeScene extends Component {
     const matrixOff = ps?.useCollisionMatrix === false;
     const gmExact = this.exactGM(this.ground.col,1,6) && this.exactGM(this.sheep.col,2,9) &&
       this.exactGM(this.box.col,4,5) && this.exactGM(this.sense.col,8,2);
+    // Box displacement now includes the controlled +1.0m move; sheep-push
+    // evidence is deviation from that controlled amount.
+    const boxDispDeviation = Math.abs(boxDisp - 1.0);
+    const sp = this.syncProbe;
+    const bpEnd = this.box.node.worldPosition, cpEnd = this.sense.node.worldPosition;
+    const endOffset = Math.hypot(cpEnd.x-bpEnd.x, cpEnd.y-bpEnd.y, cpEnd.z-bpEnd.z);
+    const syncOk = sp.done && sp.trigBefore === 0 &&
+      Math.abs(sp.parentDeltaX - 1.0) <= 0.05 && Math.abs(sp.childDeltaX - 1.0) <= 0.05 &&
+      sp.syncDeviation <= 0.02 && sp.childParentOffsetAfter <= 0.02 && endOffset <= 0.02 &&
+      sp.trigAfterMove >= 1 && sp.sheepXAtTrigAfterMove > -0.5;
     const physical = sheepBox === 0 && sheepGround >= 1 && boxGround >= 1 && trig >= 1 &&
-      sheepX > 0.8 && boxDisp < 0.05;
-    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDisp, gmExact, matrixOff };
+      sheepX > 0.8 && boxDispDeviation < 0.05 && syncOk;
+    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDisp, boxDispDeviation, syncOk, gmExact, matrixOff };
     // Strict: PASS requires exact group/mask read-backs AND matrix off AND
     // physical phenomena. Matrix cannot be disabled => BLOCKED, never PASS.
     const verdict = !matrixOff ? 'BLOCKED' : (gmExact && physical ? 'PASS' : 'FAIL');
@@ -274,7 +336,13 @@ export class CollisionProbeScene extends Component {
       `box-entity(${this.gmStr(this.box.col)} expect 4/5) box-sense(${this.gmStr(this.sense.col)} expect 8/2) ` +
       `sheep-boxEntityEnter=${sheepBox}(expect0) sheep-groundEnter=${sheepGround}(expect>=1) ` +
       `box-groundEnter=${boxGround}(expect>=1) sheep-senseTriggerEnter=${trig}(expect>=1) ` +
-      `sheepEndX=${sheepX.toFixed(3)}(expect>0.8 pass-through) boxDispX=${boxDisp.toFixed(4)}(expect<0.05 no entity push)`);
+      `sheepEndX=${sheepX.toFixed(3)}(expect>0.8 pass-through) boxDispX=${boxDisp.toFixed(4)} ` +
+      `boxDispDeviationFromControlled1.0=${boxDispDeviation.toFixed(4)}(expect<0.05 no entity push) ` +
+      `syncOk=${syncOk} syncProbe(done=${sp.done} moveStep=${sp.moveStep} trigBeforeMove=${sp.trigBefore}(expect0) ` +
+      `parentDeltaX=${sp.parentDeltaX?.toFixed(4)} childDeltaX=${sp.childDeltaX?.toFixed(4)} ` +
+      `syncDeviation=${sp.syncDeviation?.toFixed(4)}(expect<=0.02) offsetAfter=${sp.childParentOffsetAfter?.toFixed(4)} endOffset=${endOffset.toFixed(4)}(expect<=0.02) ` +
+      `trigAfterMove=${sp.trigAfterMove}(expect>=1) sheepXAtTrigAfterMove=${sp.sheepXAtTrigAfterMove?.toFixed(3)}(expect>-0.5 new-location shape) ` +
+      `parentId=${this.box.node.uuid} childId=${this.sense.node.uuid} senseCollider ${this.rbDesc(this.sense.col)})`);
     this.readBackAll('after-C11');
   }
   private verdictC12() {
