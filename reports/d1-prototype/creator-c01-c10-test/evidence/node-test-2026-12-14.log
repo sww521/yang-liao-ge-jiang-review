@@ -1,0 +1,29 @@
+PASS C01 first settle gain8
+PASS C01 cooldown set 650
+PASS continuous contact no re-settle
+PASS global cooldown blocks other
+PASS re-enter <650 blocked
+PASS second settle 7.5 count2
+PASS settlement gap >=650 sim-ms
+PASS gain seq beyond 7.5 undecided
+PASS third settle refused undecided
+PASS qi capped 100
+PASS enter once
+PASS exit once
+PASS settle without contact refused
+PASS C05 not ready inside window
+PASS C05 lexicographic regardless of order
+PASS C05 delay = window steps
+PASS C05 unselected no ledger
+PASS C05 unselected continuous no补结
+PASS C05 unselected exit+re-enter can settle
+PASS C05 cooldown starts at settle time
+PASS C08 reset retains qi+count
+PASS C08 cooldown continuous decrement
+PASS C08 reset no immediate settle
+PASS C09 return keeps decay 7.5
+PASS C07 theoretical dv=J/m
+PASS C07 script vs physics delta separated
+PASS C10 expected enter/exit steps
+NODE-TESTED settlement-ledger pass=27 fail=0
+NOTE: Node logic only; C01-C10 remain UNVERIFIED until Creator/Bullet run.
