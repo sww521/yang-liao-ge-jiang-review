@@ -1,0 +1,210 @@
+2026-12-14 15:25:56 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-14 15:25:57 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-14 15:25:57 - log: Request namespace: device-list
+2026-12-14 15:26:00 - log: [RB] extension loaded v0.1.20 sha256=a9c665947288e4211f7193fd4a93f140bf994434bd945e3953aeaeaeabad180b path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-14 15:26:11 - log: [Scene] meshopt wasm decoder initialized
+2026-12-14 15:26:11 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-14 15:26:11 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-14 15:26:11 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-14 15:26:11 - log: [Scene] Cocos Creator v3.8.6
+2026-12-14 15:26:11 - log: [Scene] Using custom pipeline: Builtin
+2026-12-14 15:26:11 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-14 15:26:11 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-14 15:27:47 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-14 15:27:49 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-14 15:27:49 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-14 15:27:49 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-14 15:27:49 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-14 15:27:49 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-14 15:27:49 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-14 15:27:49 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-14 15:27:49 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.005s][ENV] PhysicsSystem exists=true resetConfiguration=function step=function sync=function emit=function manualOk=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.005s][ENV] Backend must be Bullet (Project Settings > Feature Cropping > Physics); builtin run is INVALID.
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.009s][GM] ground before(group=1 mask=1) intended(group=1 mask=6) readBack(group=1 mask=6) match=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.009s][BUILD] ground nodeId=6cHHq+pZdK2o3/t50UmEZE pos=(0,-0.5,0) size=(30,1,12) isTrigger=false rigidBody=STATIC parent=CollisionProbeScene
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.011s][GM] sheep before(group=1 mask=1) intended(group=2 mask=9) readBack(group=2 mask=9) match=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.011s][BUILD] sheep nodeId=dfxvwRcSdAw54/9bHZFteX capsule r=0.35 cylH=0.6 rigidBody=DYNAMIC
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.013s][GM] box-entity before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.013s][BUILD] box-entity nodeId=0b1ZCDk3FI/Luyz0nFQ2GI pos=(0,0.45,2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=CollisionProbeScene
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.014s][GM] box-sense before(group=1 mask=1) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.014s][BUILD] box-sense nodeId=98zeSueaJIPr6aa/SuRj5e pos=(0,0,0) size=(1.4,1.4,1.4) isTrigger=true rigidBody=none parent=box-entity
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.015s][GM] c12-box-entity before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.015s][BUILD] c12-box-entity nodeId=a927SgrURC8K35nDswhV2M pos=(0,0.45,-2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=CollisionProbeScene
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.015s][GM] c12-box-sense before(group=1 mask=1) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.015s][BUILD] c12-box-sense nodeId=12/t7kAkVOr6PpceN72YT4 pos=(0,0,0) size=(1.4,1.4,1.4) isTrigger=true rigidBody=none parent=c12-box-entity
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.017s][GM-READBACK] after-build ground group=1 mask=6 isTrigger=false
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.017s][GM-READBACK] after-build sheep group=2 mask=9 isTrigger=false
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.017s][GM-READBACK] after-build box-entity group=4 mask=5 isTrigger=false
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.017s][GM-READBACK] after-build box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.017s][GM-READBACK] after-build c12-box-entity group=4 mask=5 isTrigger=false
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.017s][GM-READBACK] after-build c12-box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.017s][PHASE] enter C11 at simStep=0
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.018s][TELEPORT] fixture reset sheep to (-3,1,2)
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.137s][EVENT] seq=1 simStep=8 phase=C11 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.137s][EVENT] seq=2 simStep=8 phase=C11 collision-enter c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.137s][EVENT] seq=3 simStep=8 phase=C11 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.137s][EVENT] seq=4 simStep=8 phase=C11 collision-enter box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.153s][EVENT] seq=5 simStep=9 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.153s][EVENT] seq=6 simStep=9 phase=C11 collision-stay c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.153s][EVENT] seq=7 simStep=9 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.153s][EVENT] seq=8 simStep=9 phase=C11 collision-stay box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.170s][EVENT] seq=9 simStep=10 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M) count=2
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.170s][EVENT] seq=10 simStep=10 phase=C11 collision-stay c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.170s][EVENT] seq=11 simStep=10 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) count=2
+2026-12-14 15:27:49 - log: [PreviewInEditor] [C11C12][0.170s][EVENT] seq=12 simStep=10 phase=C11 collision-stay box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.286s][EVENT] seq=37 simStep=17 phase=C11 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.286s][EVENT] seq=38 simStep=17 phase=C11 collision-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.304s][EVENT] seq=43 simStep=18 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.304s][EVENT] seq=44 simStep=18 phase=C11 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.322s][EVENT] seq=49 simStep=19 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.322s][EVENT] seq=50 simStep=19 phase=C11 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.510s][SYNC-PROBE] before simStep=30 phaseStep=30 parent=box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) parentWorld=(-0.000,0.400,2.000) child=box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) childWorld=(-0.000,0.400,2.000) senseCollider attachedRigidBody=null boxCollider attachedRigidBody(node=box-entity nodeId=0b1ZCDk3FI/Luyz0nFQ2GI type=DYNAMIC isParentBox=true) triggerEnterBeforeMove=0
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.510s][SYNC-PROBE] after controlled +1.0x simStep=30 parentWorld=(1.000,0.400,2.000) childWorld=(1.000,0.400,2.000) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000 childParentOffset=0.0000 senseCollider attachedRigidBody=null
+2026-12-14 15:27:50 - log: [PreviewInEditor] [C11C12][0.991s][STATE] phase=C11 simStep=60 sheep=(-1.317,0.643,2.000) box=(1.000,0.400,1.997) senseWorld=(1.000,0.400,1.997) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:51 - log: [PreviewInEditor] [C11C12][1.636s][EVENT] seq=523 simStep=98 phase=C11 trigger-enter box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:51 - log: [PreviewInEditor] [C11C12][1.636s][EVENT] seq=524 simStep=98 phase=C11 trigger-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=1
+2026-12-14 15:27:51 - log: [PreviewInEditor] [C11C12][1.654s][EVENT] seq=531 simStep=99 phase=C11 trigger-stay box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:51 - log: [PreviewInEditor] [C11C12][1.654s][EVENT] seq=532 simStep=99 phase=C11 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=1
+2026-12-14 15:27:51 - log: [PreviewInEditor] [C11C12][1.671s][EVENT] seq=539 simStep=100 phase=C11 trigger-stay box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+2026-12-14 15:27:51 - log: [PreviewInEditor] [C11C12][1.671s][EVENT] seq=540 simStep=100 phase=C11 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=2
+2026-12-14 15:27:51 - log: [PreviewInEditor] [C11C12][1.990s][STATE] phase=C11 simStep=120 sheep=(0.510,0.611,2.000) box=(1.003,0.400,1.991) senseWorld=(1.003,0.400,1.991) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:52 - log: [PreviewInEditor] [C11C12][2.951s][EVENT] seq=1013 simStep=176 phase=C11 trigger-exit box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:52 - log: [PreviewInEditor] [C11C12][2.951s][EVENT] seq=1014 simStep=176 phase=C11 trigger-exit sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=1
+2026-12-14 15:27:52 - log: [PreviewInEditor] [C11C12][2.985s][STATE] phase=C11 simStep=180 sheep=(2.369,0.542,2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:53 - log: [PreviewInEditor] [C11C12][3.988s][STATE] phase=C11 simStep=240 sheep=(4.227,0.444,2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.987s][STATE] phase=C11 simStep=300 sheep=(6.084,0.350,2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][VERDICT] C11-group-mask = PASS (gmExact=true ground(group=1 mask=6 expect 1/6) sheep(group=2 mask=9 expect 2/9) box-entity(group=4 mask=5 expect 4/5) box-sense(group=8 mask=2 expect 8/2) sheep-boxEntityEnter=0(expect0) sheep-groundEnter=2(expect>=1) box-groundEnter=2(expect>=1) sheep-senseTriggerEnter=2(expect>=1) sheepEndX=6.084(expect>0.8 pass-through) boxDeltaX=1.0047(signed, expect~+1.0) boxDispDeviationFromControlled1.0=0.0047(=|boxDeltaX-1.0| expect<0.05 no entity push) syncOk=true syncProbe(done=true moveStep=30 trigBeforeMove=0(expect0) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000(expect<=0.02) offsetAfter=0.0000 endOffset=0.0000(expect<=0.02) trigAfterMove=2(expect>=1) sheepXAtTrigAfterMove=-0.152(expect>-0.5 new-location shape) parentId=0b1ZCDk3FI/Luyz0nFQ2GI childId=98zeSueaJIPr6aa/SuRj5e senseCollider attachedRigidBody=null))
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][GM-READBACK] after-C11 ground group=1 mask=6 isTrigger=false
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][GM-READBACK] after-C11 sheep group=2 mask=9 isTrigger=false
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][GM-READBACK] after-C11 box-entity group=4 mask=5 isTrigger=false
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][GM-READBACK] after-C11 box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][GM-READBACK] after-C11 c12-box-entity group=4 mask=5 isTrigger=false
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][GM-READBACK] after-C11 c12-box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][PHASE] enter C12 at simStep=300
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][4.988s][TELEPORT] fixture reset sheep to (-3,1,-2)
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][5.004s][EVENT] seq=1261 simStep=300 phase=C12 collision-exit ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:54 - log: [PreviewInEditor] [C11C12][5.004s][EVENT] seq=1262 simStep=300 phase=C12 collision-exit sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.358s][EVENT] seq=1263 simStep=321 phase=C12 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.358s][EVENT] seq=1264 simStep=321 phase=C12 collision-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.375s][EVENT] seq=1265 simStep=322 phase=C12 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.376s][EVENT] seq=1266 simStep=322 phase=C12 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.392s][EVENT] seq=1267 simStep=323 phase=C12 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.392s][EVENT] seq=1268 simStep=323 phase=C12 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.919s][EVENT] seq=1331 simStep=355 phase=C12 trigger-enter c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.919s][EVENT] seq=1332 simStep=355 phase=C12 trigger-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.935s][EVENT] seq=1335 simStep=356 phase=C12 trigger-stay c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.936s][EVENT] seq=1336 simStep=356 phase=C12 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=1
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.952s][EVENT] seq=1339 simStep=357 phase=C12 trigger-stay c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.953s][EVENT] seq=1340 simStep=357 phase=C12 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=2
+2026-12-14 15:27:55 - log: [PreviewInEditor] [C11C12][5.987s][STATE] phase=C12 simStep=360 sheep=(-1.204,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:56 - log: [PreviewInEditor] [C11C12][6.985s][STATE] phase=C12 simStep=420 sheep=(0.654,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:57 - log: [PreviewInEditor] [C11C12][7.369s][EVENT] seq=1681 simStep=442 phase=C12 trigger-exit c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+2026-12-14 15:27:57 - log: [PreviewInEditor] [C11C12][7.369s][EVENT] seq=1682 simStep=442 phase=C12 trigger-exit sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=1
+2026-12-14 15:27:57 - log: [PreviewInEditor] [C11C12][8.001s][STATE] phase=C12 simStep=480 sheep=(2.513,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:58 - log: [PreviewInEditor] [C11C12][8.991s][STATE] phase=C12 simStep=540 sheep=(4.340,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.996s][STATE] phase=C12 simStep=600 sheep=(6.198,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.997s][VERDICT] C12-child-structure = PASS (structure=BoxEntity+BoxSenseChild gmExact=true entity(group=4 mask=5 expect 4/5) senseChild(group=8 mask=2 expect 8/2) sheep-entityEnter=0(expect0) groundContactOk=true(firstEnterC11=2(expect>=1) firstEnterStep=8 stayC11=246 stayC12=0(expect sum>=1) exitC11+C12=0(expect0) newEnterC12=0(informational,notRequired) restY samples=300(expect>=300) yMin=0.4000 yMax=0.4000(expect 0.400+-0.02) endVy=0.0000(expect|vy|<=0.1)) triggerEnter=2(expect>=1) sheepEndX=6.198(expect>0.8) boxDispX=0.0000(expect<0.05) endChildParentOffset=0.0000(expect<=0.02) parentId=a927SgrURC8K35nDswhV2M childId=12/t7kAkVOr6PpceN72YT4 senseCollider attachedRigidBody=null entityCollider attachedRigidBody(node=c12-box-entity nodeId=a927SgrURC8K35nDswhV2M type=DYNAMIC isParentBox=false))
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.997s][GM-READBACK] after-C12 ground group=1 mask=6 isTrigger=false
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.998s][GM-READBACK] after-C12 sheep group=2 mask=9 isTrigger=false
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.998s][GM-READBACK] after-C12 box-entity group=4 mask=5 isTrigger=false
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.998s][GM-READBACK] after-C12 box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.999s][GM-READBACK] after-C12 c12-box-entity group=4 mask=5 isTrigger=false
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.999s][GM-READBACK] after-C12 c12-box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 15:27:59 - log: [PreviewInEditor] [C11C12][9.999s][DONE] C11-group-mask:PASS C12-child-structure:PASS simSteps=600 events=1996
+2026-12-14 15:27:59 - log: [PreviewInEditor] === C11/C12 collision probe diagnostics ===
+summary: C11-group-mask:PASS C12-child-structure:PASS
+NOTE: UNVERIFIED = not yet measured in Creator. Node tests never count here.
+[C11C12][0.005s][ENV] PhysicsSystem exists=true resetConfiguration=function step=function sync=function emit=function manualOk=true
+[C11C12][0.005s][ENV] Backend must be Bullet (Project Settings > Feature Cropping > Physics); builtin run is INVALID.
+[C11C12][0.009s][GM] ground before(group=1 mask=1) intended(group=1 mask=6) readBack(group=1 mask=6) match=true
+[C11C12][0.009s][BUILD] ground nodeId=6cHHq+pZdK2o3/t50UmEZE pos=(0,-0.5,0) size=(30,1,12) isTrigger=false rigidBody=STATIC parent=CollisionProbeScene
+[C11C12][0.011s][GM] sheep before(group=1 mask=1) intended(group=2 mask=9) readBack(group=2 mask=9) match=true
+[C11C12][0.011s][BUILD] sheep nodeId=dfxvwRcSdAw54/9bHZFteX capsule r=0.35 cylH=0.6 rigidBody=DYNAMIC
+[C11C12][0.013s][GM] box-entity before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+[C11C12][0.013s][BUILD] box-entity nodeId=0b1ZCDk3FI/Luyz0nFQ2GI pos=(0,0.45,2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=CollisionProbeScene
+[C11C12][0.014s][GM] box-sense before(group=1 mask=1) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+[C11C12][0.014s][BUILD] box-sense nodeId=98zeSueaJIPr6aa/SuRj5e pos=(0,0,0) size=(1.4,1.4,1.4) isTrigger=true rigidBody=none parent=box-entity
+[C11C12][0.015s][GM] c12-box-entity before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+[C11C12][0.015s][BUILD] c12-box-entity nodeId=a927SgrURC8K35nDswhV2M pos=(0,0.45,-2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=CollisionProbeScene
+[C11C12][0.015s][GM] c12-box-sense before(group=1 mask=1) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+[C11C12][0.015s][BUILD] c12-box-sense nodeId=12/t7kAkVOr6PpceN72YT4 pos=(0,0,0) size=(1.4,1.4,1.4) isTrigger=true rigidBody=none parent=c12-box-entity
+[C11C12][0.017s][GM-READBACK] after-build ground group=1 mask=6 isTrigger=false
+[C11C12][0.017s][GM-READBACK] after-build sheep group=2 mask=9 isTrigger=false
+[C11C12][0.017s][GM-READBACK] after-build box-entity group=4 mask=5 isTrigger=false
+[C11C12][0.017s][GM-READBACK] after-build box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][0.017s][GM-READBACK] after-build c12-box-entity group=4 mask=5 isTrigger=false
+[C11C12][0.017s][GM-READBACK] after-build c12-box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][0.017s][PHASE] enter C11 at simStep=0
+[C11C12][0.018s][TELEPORT] fixture reset sheep to (-3,1,2)
+[C11C12][0.137s][EVENT] seq=1 simStep=8 phase=C11 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M) count=1
+[C11C12][0.137s][EVENT] seq=2 simStep=8 phase=C11 collision-enter c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][0.137s][EVENT] seq=3 simStep=8 phase=C11 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) count=1
+[C11C12][0.137s][EVENT] seq=4 simStep=8 phase=C11 collision-enter box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][0.153s][EVENT] seq=5 simStep=9 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M) count=1
+[C11C12][0.153s][EVENT] seq=6 simStep=9 phase=C11 collision-stay c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][0.153s][EVENT] seq=7 simStep=9 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) count=1
+[C11C12][0.153s][EVENT] seq=8 simStep=9 phase=C11 collision-stay box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][0.170s][EVENT] seq=9 simStep=10 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M) count=2
+[C11C12][0.170s][EVENT] seq=10 simStep=10 phase=C11 collision-stay c12-box-entity(nodeId=a927SgrURC8K35nDswhV2M)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+[C11C12][0.170s][EVENT] seq=11 simStep=10 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) count=2
+[C11C12][0.170s][EVENT] seq=12 simStep=10 phase=C11 collision-stay box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+[C11C12][0.286s][EVENT] seq=37 simStep=17 phase=C11 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][0.286s][EVENT] seq=38 simStep=17 phase=C11 collision-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][0.304s][EVENT] seq=43 simStep=18 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][0.304s][EVENT] seq=44 simStep=18 phase=C11 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][0.322s][EVENT] seq=49 simStep=19 phase=C11 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+[C11C12][0.322s][EVENT] seq=50 simStep=19 phase=C11 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+[C11C12][0.510s][SYNC-PROBE] before simStep=30 phaseStep=30 parent=box-entity(nodeId=0b1ZCDk3FI/Luyz0nFQ2GI) parentWorld=(-0.000,0.400,2.000) child=box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) childWorld=(-0.000,0.400,2.000) senseCollider attachedRigidBody=null boxCollider attachedRigidBody(node=box-entity nodeId=0b1ZCDk3FI/Luyz0nFQ2GI type=DYNAMIC isParentBox=true) triggerEnterBeforeMove=0
+[C11C12][0.510s][SYNC-PROBE] after controlled +1.0x simStep=30 parentWorld=(1.000,0.400,2.000) childWorld=(1.000,0.400,2.000) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000 childParentOffset=0.0000 senseCollider attachedRigidBody=null
+[C11C12][0.991s][STATE] phase=C11 simStep=60 sheep=(-1.317,0.643,2.000) box=(1.000,0.400,1.997) senseWorld=(1.000,0.400,1.997) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][1.636s][EVENT] seq=523 simStep=98 phase=C11 trigger-enter box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][1.636s][EVENT] seq=524 simStep=98 phase=C11 trigger-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=1
+[C11C12][1.654s][EVENT] seq=531 simStep=99 phase=C11 trigger-stay box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][1.654s][EVENT] seq=532 simStep=99 phase=C11 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=1
+[C11C12][1.671s][EVENT] seq=539 simStep=100 phase=C11 trigger-stay box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+[C11C12][1.671s][EVENT] seq=540 simStep=100 phase=C11 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=2
+[C11C12][1.990s][STATE] phase=C11 simStep=120 sheep=(0.510,0.611,2.000) box=(1.003,0.400,1.991) senseWorld=(1.003,0.400,1.991) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][2.951s][EVENT] seq=1013 simStep=176 phase=C11 trigger-exit box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][2.951s][EVENT] seq=1014 simStep=176 phase=C11 trigger-exit sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->box-sense(nodeId=98zeSueaJIPr6aa/SuRj5e) count=1
+[C11C12][2.985s][STATE] phase=C11 simStep=180 sheep=(2.369,0.542,2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][3.988s][STATE] phase=C11 simStep=240 sheep=(4.227,0.444,2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][4.987s][STATE] phase=C11 simStep=300 sheep=(6.084,0.350,2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][4.988s][VERDICT] C11-group-mask = PASS (gmExact=true ground(group=1 mask=6 expect 1/6) sheep(group=2 mask=9 expect 2/9) box-entity(group=4 mask=5 expect 4/5) box-sense(group=8 mask=2 expect 8/2) sheep-boxEntityEnter=0(expect0) sheep-groundEnter=2(expect>=1) box-groundEnter=2(expect>=1) sheep-senseTriggerEnter=2(expect>=1) sheepEndX=6.084(expect>0.8 pass-through) boxDeltaX=1.0047(signed, expect~+1.0) boxDispDeviationFromControlled1.0=0.0047(=|boxDeltaX-1.0| expect<0.05 no entity push) syncOk=true syncProbe(done=true moveStep=30 trigBeforeMove=0(expect0) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000(expect<=0.02) offsetAfter=0.0000 endOffset=0.0000(expect<=0.02) trigAfterMove=2(expect>=1) sheepXAtTrigAfterMove=-0.152(expect>-0.5 new-location shape) parentId=0b1ZCDk3FI/Luyz0nFQ2GI childId=98zeSueaJIPr6aa/SuRj5e senseCollider attachedRigidBody=null))
+[C11C12][4.988s][GM-READBACK] after-C11 ground group=1 mask=6 isTrigger=false
+[C11C12][4.988s][GM-READBACK] after-C11 sheep group=2 mask=9 isTrigger=false
+[C11C12][4.988s][GM-READBACK] after-C11 box-entity group=4 mask=5 isTrigger=false
+[C11C12][4.988s][GM-READBACK] after-C11 box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][4.988s][GM-READBACK] after-C11 c12-box-entity group=4 mask=5 isTrigger=false
+[C11C12][4.988s][GM-READBACK] after-C11 c12-box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][4.988s][PHASE] enter C12 at simStep=300
+[C11C12][4.988s][TELEPORT] fixture reset sheep to (-3,1,-2)
+[C11C12][5.004s][EVENT] seq=1261 simStep=300 phase=C12 collision-exit ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][5.004s][EVENT] seq=1262 simStep=300 phase=C12 collision-exit sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][5.358s][EVENT] seq=1263 simStep=321 phase=C12 collision-enter ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][5.358s][EVENT] seq=1264 simStep=321 phase=C12 collision-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][5.375s][EVENT] seq=1265 simStep=322 phase=C12 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][5.376s][EVENT] seq=1266 simStep=322 phase=C12 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=1
+[C11C12][5.392s][EVENT] seq=1267 simStep=323 phase=C12 collision-stay ground(nodeId=6cHHq+pZdK2o3/t50UmEZE)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+[C11C12][5.392s][EVENT] seq=1268 simStep=323 phase=C12 collision-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->ground(nodeId=6cHHq+pZdK2o3/t50UmEZE) count=2
+[C11C12][5.919s][EVENT] seq=1331 simStep=355 phase=C12 trigger-enter c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][5.919s][EVENT] seq=1332 simStep=355 phase=C12 trigger-enter sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=1
+[C11C12][5.935s][EVENT] seq=1335 simStep=356 phase=C12 trigger-stay c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][5.936s][EVENT] seq=1336 simStep=356 phase=C12 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=1
+[C11C12][5.952s][EVENT] seq=1339 simStep=357 phase=C12 trigger-stay c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=2
+[C11C12][5.953s][EVENT] seq=1340 simStep=357 phase=C12 trigger-stay sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=2
+[C11C12][5.987s][STATE] phase=C12 simStep=360 sheep=(-1.204,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][6.985s][STATE] phase=C12 simStep=420 sheep=(0.654,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][7.369s][EVENT] seq=1681 simStep=442 phase=C12 trigger-exit c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4)<->sheep(nodeId=dfxvwRcSdAw54/9bHZFteX) count=1
+[C11C12][7.369s][EVENT] seq=1682 simStep=442 phase=C12 trigger-exit sheep(nodeId=dfxvwRcSdAw54/9bHZFteX)<->c12-box-sense(nodeId=12/t7kAkVOr6PpceN72YT4) count=1
+[C11C12][8.001s][STATE] phase=C12 simStep=480 sheep=(2.513,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][8.991s][STATE] phase=C12 simStep=540 sheep=(4.340,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][9.996s][STATE] phase=C12 simStep=600 sheep=(6.198,0.350,-2.000) box=(1.005,0.400,1.988) senseWorld=(1.005,0.400,1.988) senseParentDelta=0.0000 c12Box=(-0.000,0.400,-2.000) c12SenseParentDelta=0.0000
+[C11C12][9.997s][VERDICT] C12-child-structure = PASS (structure=BoxEntity+BoxSenseChild gmExact=true entity(group=4 mask=5 expect 4/5) senseChild(group=8 mask=2 expect 8/2) sheep-entityEnter=0(expect0) groundContactOk=true(firstEnterC11=2(expect>=1) firstEnterStep=8 stayC11=246 stayC12=0(expect sum>=1) exitC11+C12=0(expect0) newEnterC12=0(informational,notRequired) restY samples=300(expect>=300) yMin=0.4000 yMax=0.4000(expect 0.400+-0.02) endVy=0.0000(expect|vy|<=0.1)) triggerEnter=2(expect>=1) sheepEndX=6.198(expect>0.8) boxDispX=0.0000(expect<0.05) endChildParentOffset=0.0000(expect<=0.02) parentId=a927SgrURC8K35nDswhV2M childId=12/t7kAkVOr6PpceN72YT4 senseCollider attachedRigidBody=null entityCollider attachedRigidBody(node=c12-box-entity nodeId=a927SgrURC8K35nDswhV2M type=DYNAMIC isParentBox=false))
+[C11C12][9.997s][GM-READBACK] after-C12 ground group=1 mask=6 isTrigger=false
+[C11C12][9.998s][GM-READBACK] after-C12 sheep group=2 mask=9 isTrigger=false
+[C11C12][9.998s][GM-READBACK] after-C12 box-entity group=4 mask=5 isTrigger=false
+[C11C12][9.998s][GM-READBACK] after-C12 box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][9.999s][GM-READBACK] after-C12 c12-box-entity group=4 mask=5 isTrigger=false
+[C11C12][9.999s][GM-READBACK] after-C12 c12-box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][9.999s][DONE] C11-group-mask:PASS C12-child-structure:PASS simSteps=600 events=1996
