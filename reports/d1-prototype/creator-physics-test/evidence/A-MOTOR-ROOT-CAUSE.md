@@ -51,7 +51,7 @@ BoxCollider 的 size 向量，绕过了 `size` 属性的 setter，物理形状�
 5. 平地/斜坡是否形成 Bullet 可碰撞表面：没有。碰撞体停留在默认
    1×1×1，未形成设计中的大面积地面与斜坡面。
 
-## 最小修复方案（待审查批准后实施，本轮未改）
+## 最小修复方案（第二轮历史方案，当时待审查批准后实施、本轮未改；第三轮已实施）
 
 - `cube()` 中改为属性赋值触发 setter：
   `col.size = new Vec3(size.x, size.y, size.z);`
@@ -66,8 +66,8 @@ BoxCollider 的 size 向量，绕过了 `size` 属性的 setter，物理形状�
 
 ## 未验证项
 
-- 上述根因是源码+日志+API 文档的交叉推断，未在 Creator 内打印
-  col.size/形状尺寸实测；修复重跑日志是最终证据。
+- （第二轮调查时证据状态）上述根因是源码+日志+API 文档的交叉推断，当时未在 Creator 内打印
+  col.size/形状尺寸实测；修复重跑日志是最终证据。第三轮已通过 Creator 日志回读 13 项 Collider 尺寸，全部 match=true。
 - （第二轮历史结论）Creator/Bullet/Motor 的 A 判定当时仍 FAIL 待修复复测；B–E 为第二轮实跑 PASS（D/E 尺寸前提有误，见上，须复测）。第三轮已修复并全量复测A—E通过。
 
 ## 第三轮修复验证（2026-12-14）
