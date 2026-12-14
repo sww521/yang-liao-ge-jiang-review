@@ -45,6 +45,7 @@ export class CollisionSettlementScene extends Component {
   private c01EnterStep = -1; private c01ExitStep = -1; private c01SettleStep = -1;
   private c01StayCount = 0; private c01OverlapSteps = 0;
   private c01OverlapBrokenStep = -1; private c01CooldownExpiryStep = -1;
+  private c01OverlapEstablishedStep = -1; // geometric overlap first true (stage 2)
   private c07Group = 0; private c07Rows: string[] = [];
   private sample: any = null; // three-point sampling in flight
 
@@ -229,6 +230,7 @@ export class CollisionSettlementScene extends Component {
     this.c01EnterStep = -1; this.c01ExitStep = -1; this.c01SettleStep = -1;
     this.c01StayCount = 0; this.c01OverlapSteps = 0;
     this.c01OverlapBrokenStep = -1; this.c01CooldownExpiryStep = -1;
+    this.c01OverlapEstablishedStep = -1;
     this.resetFixture(C01_BOX_MASS, 'box-light-1');
     this.diag.log('PHASE', `enter C01 simStep=${this.simStep} sheepSpeedCandidate=${C01_SHEEP_SPEED} impulseXCandidate=${C01_IMPULSE_X} clampGapCandidate=${CLAMP_GAP}`);
   }
@@ -303,16 +305,23 @@ export class CollisionSettlementScene extends Component {
         clampApplied = true; this.clampCount++;
         this.sheep.node.setPosition(limitX, spPre.y, spPre.z);
         driveVx = Math.max(-speed, Math.min(speed, boxVx));
-      } else if (spPre.x + speed * FIXED > limitX + boxVx * FIXED) {
-        // Predicted to cross the (moving) limit this step: cap velocity
-        // so sheep lands exactly on it. No forward teleport (that plus
-        // velocity integration would double-advance into penetration).
+      } else if (spPre.x + sv.x * FIXED + speed * FIXED >
+          limitX + boxVx * 2 * FIXED) {
+        // Measured 2026-12-14 (931bf86f): setLinearVelocity takes effect
+        // with one-step lag in Bullet integration (step80 driveVx=1.324
+        // yet sheep still moved 1.89*dt, intrusion 0.0294 > 0.02).
+        // Two-step lookahead: this step integrates at current sv.x, the
+        // velocity set now integrates next step. Cap driveVx so the
+        // position after BOTH steps lands on the (moving) limit.
+        // CLAMP_GAP stays 0.02, not relaxed.
         clampApplied = true; this.clampCount++;
         driveVx = Math.max(-speed, Math.min(speed,
-          (limitX - spPre.x) / FIXED + boxVx));
+          (limitX + boxVx * 2 * FIXED - (spPre.x + sv.x * FIXED)) / FIXED));
       }
     }
+    const velBeforeSet = sv.x;
     this.sheep.rb!.setLinearVelocity(new Vec3(driveVx, sv.y, 0));
+    const velAfterSetReadBack = this.vel(this.sheep.rb!).x;
     this.sheep.rb!.setAngularVelocity(new Vec3(0,0,0));
     ps.syncSceneToPhysics(); ps.step(FIXED, FIXED, 1); ps.emitEvents();
     this.simStep++; this.phaseStep++;
@@ -332,12 +341,23 @@ export class CollisionSettlementScene extends Component {
       // Independent geometric overlap sample (not Trigger-dependent):
       // sheep capsule x-interval vs sense box x-interval (half 0.7).
       const overlap = sheepX + 0.35 >= boxX - 0.7 && sheepX - 0.35 <= boxX + 0.7;
-      if (overlap) this.c01OverlapSteps++;
-      if (this.c01EnterStep >= 0 && this.c01CooldownExpiryStep >= 0 &&
+      if (overlap) { this.c01OverlapSteps++;
+        if (this.c01OverlapEstablishedStep < 0)
+          this.c01OverlapEstablishedStep = this.simStep; }
+      // Contact stages: (1) Trigger enter, (2) geometric overlap first
+      // established, (3) overlap sustained. Trigger range is wider than
+      // the geometric definition, so overlap is legitimately false for
+      // a few steps after enter (measured enter64, overlap true at 69);
+      // only a break AFTER establishment counts as broken.
+      if (this.c01OverlapEstablishedStep >= 0 &&
+          this.c01CooldownExpiryStep >= 0 &&
           this.simStep <= this.c01CooldownExpiryStep && !overlap &&
           this.c01OverlapBrokenStep < 0) this.c01OverlapBrokenStep = this.simStep;
+      const contactStage = this.c01EnterStep < 0 ? 'pre-enter'
+        : this.c01OverlapEstablishedStep < 0 ? 'trigger-entered-overlap-pending'
+        : overlap ? 'overlap-sustained' : 'overlap-broken';
       this.diag.log('STEP-C01',
-        `simStep=${this.simStep} phaseStep=${this.phaseStep} sheepX=${sheepX.toFixed(4)} sheepVx=${this.vel(this.sheep.rb!).x.toFixed(3)} driveVx=${driveVx.toFixed(3)} boxX=${boxX.toFixed(4)} boxVx=${this.vel(this.box.rb!).x.toFixed(3)} limitX=${limitX.toFixed(4)} clampApplied=${clampApplied} penPre=${penPre.toFixed(4)} scriptGeomIntrusion=${pen.toFixed(4)}(nodeCoords,scriptClamp) bulletPenetration=UNAVAILABLE overlap=${overlap} stayCount=${this.c01StayCount} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
+        `simStep=${this.simStep} phaseStep=${this.phaseStep} sheepX=${sheepX.toFixed(4)} sheepVx=${this.vel(this.sheep.rb!).x.toFixed(3)} driveVx=${driveVx.toFixed(3)} velBeforeSet=${velBeforeSet.toFixed(3)} velAfterSetReadBack=${velAfterSetReadBack.toFixed(3)} sheepXPre=${spPre.x.toFixed(4)} contactStage=${contactStage} overlapEstablishedStep=${this.c01OverlapEstablishedStep} boxX=${boxX.toFixed(4)} boxVx=${this.vel(this.box.rb!).x.toFixed(3)} limitX=${limitX.toFixed(4)} clampApplied=${clampApplied} penPre=${penPre.toFixed(4)} scriptGeomIntrusion=${pen.toFixed(4)}(nodeCoords,scriptClamp) bulletPenetration=UNAVAILABLE overlap=${overlap} stayCount=${this.c01StayCount} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
     }
     if (this.phaseStep % 60 === 0)
       this.diag.log('STATE', `phase=${this.phase} simStep=${this.simStep} simTimeMs=${(this.simStep * FIXED * 1000).toFixed(1)} sheep=${this.fmt(this.sheep.node.worldPosition)} sheepVel=${this.fmt(this.vel(this.sheep.rb!))} box=${this.fmt(this.box.node.worldPosition)} boxVel=${this.fmt(this.vel(this.box.rb!))} qi=${this.ledger.qi} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
@@ -355,6 +375,8 @@ export class CollisionSettlementScene extends Component {
     // Sustained contact: enter happened, no exit at/before cooldown
     // expiry, geometric overlap never broke through expiry, stay seen.
     const sustained = this.c01EnterStep >= 0 && this.c01SettleStep >= 0 &&
+      this.c01OverlapEstablishedStep >= 0 &&
+      this.c01OverlapEstablishedStep <= this.c01CooldownExpiryStep &&
       (this.c01ExitStep < 0 || this.c01ExitStep > this.c01CooldownExpiryStep) &&
       this.c01OverlapBrokenStep < 0 && this.c01StayCount > 0;
     // Script-clamp geometry standard retained, but it is NOT Bullet
@@ -369,7 +391,7 @@ export class CollisionSettlementScene extends Component {
       trigEnter >= 1 && sustained &&
       this.scriptGeomMaxIntrusion <= CLAMP_GAP;
     this.diag.setVerdict('C01', scriptOk ? 'UNVERIFIED' : 'FAIL',
-      `configOkBuild=${this.configOkBuild} configOkEnd=${configOkEnd} boxMassReadBack=${this.box.rb?.mass}(expect${C01_BOX_MASS}) impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} enterStep=${this.c01EnterStep} settleStep=${this.c01SettleStep} cooldownExpiryStep=${this.c01CooldownExpiryStep} exitStep=${this.c01ExitStep} stayCount=${this.c01StayCount} overlapSteps=${this.c01OverlapSteps} overlapBrokenStep=${this.c01OverlapBrokenStep} sustained=${sustained} scriptGeomMaxIntrusion=${this.scriptGeomMaxIntrusion.toFixed(4)}(nodeCoordsScriptClamp expect<=CLAMP_GAP=${CLAMP_GAP}) bulletPenetrationEvidence=UNAVAILABLE(no sheep-box Bullet contact by group/mask separation,no reliable contact-depth API) bulletPenetration=UNVERIFIED-not-PASS clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
+      `configOkBuild=${this.configOkBuild} configOkEnd=${configOkEnd} boxMassReadBack=${this.box.rb?.mass}(expect${C01_BOX_MASS}) impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} enterStep=${this.c01EnterStep} settleStep=${this.c01SettleStep} cooldownExpiryStep=${this.c01CooldownExpiryStep} exitStep=${this.c01ExitStep} stayCount=${this.c01StayCount} overlapSteps=${this.c01OverlapSteps} overlapEstablishedStep=${this.c01OverlapEstablishedStep} overlapBrokenStep=${this.c01OverlapBrokenStep} sustained=${sustained} scriptGeomMaxIntrusion=${this.scriptGeomMaxIntrusion.toFixed(4)}(nodeCoordsScriptClamp expect<=CLAMP_GAP=${CLAMP_GAP}) bulletPenetrationEvidence=UNAVAILABLE(no sheep-box Bullet contact by group/mask separation,no reliable contact-depth API) bulletPenetration=UNVERIFIED-not-PASS clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
     this.readBackAll('after-C01');
   }
   private verdictC07() {
