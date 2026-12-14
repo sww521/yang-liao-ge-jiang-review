@@ -17,13 +17,14 @@
 // exactly as in the C01 fixture (engine default), so friction/damping
 // values are identical between groups by construction.
 // Mount THIS component instead of CollisionSettlementScene to run A/B.
+import { makeRunId } from './DiagLog';
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color } from 'cc';
 const { ccclass } = _decorator;
 const FIXED = 1 / 60; const MAX_SUB = 4;
 const G = { GROUND: 1, SHEEP: 2 };
-const RUN_ID = 'C01-AB-2026-12-14-02';
+// Unique per preview start (was fixed C01-AB-2026-12-14-02).
 const VX0 = 0.0006;          // initial horizontal velocity, both groups
 const TARGET_VX = -0.001;    // target sequence: constant, both groups
 const EXP_STEPS = 60;        // experiment steps per group
@@ -37,6 +38,7 @@ const CONTACT_GAP_EPS = 0.002; // geometric contact tolerance (diagnostic)
 
 @ccclass('ABContactDiagnosticScene')
 export class ABContactDiagnosticScene extends Component {
+  private readonly runId = makeRunId('C01AB');
   private simStep = 0; private accumulator = 0; private manualOk = false;
   private droppedMs = 0;
   private label: Label | null = null;
@@ -57,11 +59,12 @@ export class ABContactDiagnosticScene extends Component {
   private stats: Record<string, any> = {};
 
   onLoad() {
+    this.log('RUN-BEGIN', `runId=${this.runId} saveAs=creator-run-${this.runId}.log note=copy-only-this-run; clear-console-before-preview`);
     const ps: any = PhysicsSystem.instance;
     this.manualOk = !!ps && typeof ps.step === 'function' &&
       typeof ps.syncSceneToPhysics === 'function' &&
       typeof ps.emitEvents === 'function';
-    this.log('AB-ENV', `runId=${RUN_ID} PhysicsSystem exists=${!!ps} ` +
+    this.log('AB-ENV', `runId=${this.runId} PhysicsSystem exists=${!!ps} ` +
       `step=${typeof ps?.step} sync=${typeof ps?.syncSceneToPhysics} ` +
       `emit=${typeof ps?.emitEvents} manualOk=${this.manualOk} ` +
       `backendMustBe=Bullet builtinRun=INVALID observeOnly=true ` +
@@ -70,7 +73,7 @@ export class ABContactDiagnosticScene extends Component {
       ps.autoSimulation = false;
       if (typeof ps.resetAccumulator === 'function') ps.resetAccumulator(0); }
     this.buildWorld();
-    this.log('AB-HEADER', `runId=${RUN_ID} vx0=${VX0} targetVx=${TARGET_VX} ` +
+    this.log('AB-HEADER', `runId=${this.runId} vx0=${VX0} targetVx=${TARGET_VX} ` +
       `expSteps=${EXP_STEPS} settleStepsA=${SETTLE_STEPS} fixedDt=${FIXED} ` +
       `aY=${A_Y} bY=${B_Y} gravityRetainedBothGroups=true ` +
       `singleVariable=ground-contact sheepMassReadBack=${this.sheepRb.mass} ` +
@@ -81,7 +84,7 @@ export class ABContactDiagnosticScene extends Component {
       `groundGroup=${this.groundCol.getGroup?.()} groundMask=${this.groundCol.getMask?.()} ` +
       `physicsMaterialSetByScript=none(engine-default-both-groups)`);
     if (!this.manualOk) {
-      this.log('AB-DONE', `runId=${RUN_ID} BLOCKED manual step APIs missing; ` +
+      this.log('AB-DONE', `runId=${this.runId} BLOCKED manual step APIs missing; ` +
         `A=UNVERIFIED B=UNVERIFIED`);
       this.flush(); return;
     }
@@ -89,13 +92,18 @@ export class ABContactDiagnosticScene extends Component {
   }
 
   private log(tag: string, msg: string) {
-    const line = `[C01AB][${tag}] ${msg}`;
+    const line = `[C01AB][runId=${this.runId}][${tag}] ${msg}`;
     this.lines.push(line); console.log(line);
   }
   private flush() {
-    console.log(['=== C01 A/B contact diagnostic ===',
-      `runId=${RUN_ID} NOTE: observation only; C01 not declared PASS here.`,
-      ...this.lines].join('\n'));
+    // Concise summary only; raw log = this run's RUN-BEGIN..RUN-END
+    // lines already in console (old flush re-dumped every line).
+    const key = this.lines.filter(l =>
+      /\[(AB-ENV|AB-HEADER|AB-GROUP-SUMMARY|AB-DONE)\]/.test(l));
+    console.log([`=== C01 A/B run summary runId=${this.runId} (concise; raw separate) ===`,
+      `saveRawAs=creator-run-${this.runId}.log NOTE: observation only; C01 not declared PASS here.`,
+      ...key,
+      `[C01AB][runId=${this.runId}][RUN-END]`].join('\n'));
   }
   private f6(n: number): string {
     return Number.isFinite(n) ? n.toFixed(6) : String(n);
@@ -219,7 +227,7 @@ export class ABContactDiagnosticScene extends Component {
       overwriteSuspects: 0 };
     this.phase = group === 'A' ? 'settleA' : 'expB';
     this.phaseStep = 0;
-    this.log('AB-SETUP', `runId=${RUN_ID} group=${group} simStep=${this.simStep} ` +
+    this.log('AB-SETUP', `runId=${this.runId} group=${group} simStep=${this.simStep} ` +
       `pos=${this.v6(this.pos())} gapY=${this.f6(this.gapY())} ` +
       `writeSeq=${this.writeSeq} note=${group === 'A'
         ? `settle-${SETTLE_STEPS}-steps-on-ground-before-experiment`
@@ -239,7 +247,7 @@ export class ABContactDiagnosticScene extends Component {
     this.phase = group === 'A' ? 'expA' : 'expB';
     this.phaseStep = 0;
     this.prevAfterEmitVel = null; this.prevAfterEmitPos = null;
-    this.log('AB-EXP-BEGIN', `runId=${RUN_ID} group=${group} simStep=${this.simStep} ` +
+    this.log('AB-EXP-BEGIN', `runId=${this.runId} group=${group} simStep=${this.simStep} ` +
       `writeSeqInit=${writeSeqInit} vx0=${VX0} vyPreserved=${this.f6(sv.y)} ` +
       `velReadBack=${this.v6(readBack)} pos=${this.v6(this.pos())} ` +
       `gapY=${this.f6(this.gapY())} targetVx=${TARGET_VX} expSteps=${EXP_STEPS}`);
@@ -272,7 +280,7 @@ export class ABContactDiagnosticScene extends Component {
       ps.syncSceneToPhysics(); ps.step(FIXED, FIXED, 1); ps.emitEvents();
       this.simStep++; this.phaseStep++;
       if (this.phaseStep % 30 === 0 || this.phaseStep >= SETTLE_STEPS)
-        this.log('AB-SETTLE', `runId=${RUN_ID} group=A diagStep=${diagStep} ` +
+        this.log('AB-SETTLE', `runId=${this.runId} group=A diagStep=${diagStep} ` +
           `settleStep=${this.phaseStep}/${SETTLE_STEPS} pos=${this.v6(this.pos())} ` +
           `vel=${this.v6(this.vel())} gapY=${this.f6(this.gapY())} ` +
           `contactEnter=${this.stepContactEnter} contactStay=${this.stepContactStay} ` +
@@ -336,7 +344,7 @@ export class ABContactDiagnosticScene extends Component {
     st.lastAfterStepVx = velAfterStepBeforeEmit.x;
     st.minGapY = Math.min(st.minGapY, gapYAfter);
     st.maxGapY = Math.max(st.maxGapY, gapYAfter);
-    this.log('AB-STEP', `runId=${RUN_ID} group=${group} diagStep=${diagStep} ` +
+    this.log('AB-STEP', `runId=${this.runId} group=${group} diagStep=${diagStep} ` +
       `simStep=${this.simStep} expStep=${expStep} ` +
       `posBeforeSet=${this.v6(posBeforeSet)} gapYBefore=${this.f6(gapYBefore)} ` +
       `${nextPreInfo} ` +
@@ -379,7 +387,7 @@ export class ABContactDiagnosticScene extends Component {
         : 'INVALID-A-contact-not-throughout')
       : (st.contactSteps === 0 ? 'VALID-no-contact-throughout'
         : 'INVALID-B-touched-ground-data-void');
-    this.log('AB-GROUP-SUMMARY', `runId=${RUN_ID} group=${group} ` +
+    this.log('AB-GROUP-SUMMARY', `runId=${this.runId} group=${group} ` +
       `validity=${validity} steps=${st.steps} contactSteps=${st.contactSteps} ` +
       `noContactSteps=${st.noContactSteps} ` +
       `meanImpliedMinusOldVx=${this.f6(st.sumImpliedMinusOld / n)} ` +
@@ -398,7 +406,7 @@ export class ABContactDiagnosticScene extends Component {
 
   private finish() {
     this.phase = 'done';
-    this.log('AB-DONE', `runId=${RUN_ID} simSteps=${this.simStep} ` +
+    this.log('AB-DONE', `runId=${this.runId} simSteps=${this.simStep} ` +
       `droppedMs=${this.droppedMs.toFixed(1)} ` +
       `interpretation=if-B-afterStep-approaches-target-and-A-does-not:ground-contact/friction-supported; ` +
       `if-neither-approaches:write/step-timing; ` +

@@ -40,7 +40,8 @@ const G = { GROUND: 1, SHEEP: 2, BOX: 4, SENSE: 8 };
 const C01_SHEEP_SPEED = 2, C01_BOX_MASS = 1, C01_IMPULSE_X = 1, CLAMP_GAP = 0.02;
 const CLAMP_INTERNAL_TARGET = 0.015;
 const C07_MASSES = [1, 4], C07_SPEEDS = [1, 2, 3]; // impulse Jx = 1.5*speed candidate
-const DIAG_RUN_ID = 'C01-DIAG-2026-12-14-01'; // fixed diagnostic run id
+// Diagnostic run id: unique per preview start, owned by DiagLog
+// (this.diag.runId); no fixed id, no cross-run log accumulation.
 interface Rec { node: Node; rb: RigidBody | null; col: any; id: string }
 
 @ccclass('CollisionSettlementScene')
@@ -254,7 +255,7 @@ export class CollisionSettlementScene extends Component {
   private diagPen(sheepX: number, boxX: number): number { return sheepX + 0.35 - (boxX - 0.4); }
   private diagBuf(tag: string, msg: string) { this.diagLines.push([tag, msg]); }
   private flushDiag() {
-    this.diag.log('DIAG-FLUSH', `runId=${DIAG_RUN_ID} bufferedLines=${this.diagLines.length} note=lines buffered during C01 to avoid per-step console cost; diagStep inside each line is event step, flush timestamp is not`);
+    this.diag.log('DIAG-FLUSH', `runId=${this.diag.runId} bufferedLines=${this.diagLines.length} note=lines buffered during C01 to avoid per-step console cost; diagStep inside each line is event step, flush timestamp is not`);
     for (const [tag, msg] of this.diagLines) this.diag.log(tag, msg);
     this.diagLines = [];
   }
@@ -263,7 +264,7 @@ export class CollisionSettlementScene extends Component {
   private diagRec(tag: string, event: string, diagStep: number,
       sp: Vec3, bp: Vec3, sv: Vec3, bv: Vec3, extra = '') {
     const limitX = this.diagLimitX(bp.x); const pen = this.diagPen(sp.x, bp.x);
-    this.diagBuf(tag, `runId=${DIAG_RUN_ID} diagStep=${diagStep} simStep=${this.simStep} event=${event} sheepPos=${this.v6(sp)} boxPos=${this.v6(bp)} sheepVel=${this.v6(sv)} boxVel=${this.v6(bv)} limitX=${this.f6(limitX)} distToLimit=${this.f6(limitX - sp.x)} scriptGeomIntrusion=${this.f6(pen)} ${extra}`);
+    this.diagBuf(tag, `runId=${this.diag.runId} diagStep=${diagStep} simStep=${this.simStep} event=${event} sheepPos=${this.v6(sp)} boxPos=${this.v6(bp)} sheepVel=${this.v6(sv)} boxVel=${this.v6(bv)} limitX=${this.f6(limitX)} distToLimit=${this.f6(limitX - sp.x)} scriptGeomIntrusion=${this.f6(pen)} ${extra}`);
   }
   private diagNow(tag: string, event: string, diagStep: number, extra = '') {
     this.diagRec(tag, event, diagStep, this.sheep.node.worldPosition,
@@ -301,7 +302,7 @@ export class CollisionSettlementScene extends Component {
     // Static writer audit (grep of assets/scripts, 2026-12-14): every code
     // path that can write sheep/box velocity or sheep position. DiagLog and
     // SettlementLedger write none. Actual writes during C01 are seq-logged.
-    this.diagBuf('DIAG-WRITERS', `runId=${DIAG_RUN_ID} diagStep=${this.simStep} simStep=${this.simStep} event=static-writer-audit sheepPos=${this.v6(this.sheep.node.worldPosition)} boxPos=${this.v6(this.box.node.worldPosition)} sheepVel=${this.v6(this.vel(this.sheep.rb!))} boxVel=${this.v6(this.vel(this.box.rb!))} limitX=${this.f6(this.diagLimitX(this.box.node.worldPosition.x))} distToLimit=${this.f6(this.diagLimitX(this.box.node.worldPosition.x) - this.sheep.node.worldPosition.x)} scriptGeomIntrusion=${this.f6(this.diagPen(this.sheep.node.worldPosition.x, this.box.node.worldPosition.x))} writers=[CollisionSettlementScene.resetFixture:box.setLinearVelocity+setAngularVelocity+sheep.setLinearVelocity+setAngularVelocity(before-phase-only) | CollisionSettlementScene.processPending:box.applyImpulse(pre-step) | CollisionSettlementScene.runSimStep:sheep.setPosition-clamp-pullback-only-when-past-limit + sheep.setLinearVelocity + sheep.setAngularVelocity(pre-step,that-order) | PhysicsSystem.step:Bullet-integration+ground-contact] otherScriptsWritingVelocity=none-found`);
+    this.diagBuf('DIAG-WRITERS', `runId=${this.diag.runId} diagStep=${this.simStep} simStep=${this.simStep} event=static-writer-audit sheepPos=${this.v6(this.sheep.node.worldPosition)} boxPos=${this.v6(this.box.node.worldPosition)} sheepVel=${this.v6(this.vel(this.sheep.rb!))} boxVel=${this.v6(this.vel(this.box.rb!))} limitX=${this.f6(this.diagLimitX(this.box.node.worldPosition.x))} distToLimit=${this.f6(this.diagLimitX(this.box.node.worldPosition.x) - this.sheep.node.worldPosition.x)} scriptGeomIntrusion=${this.f6(this.diagPen(this.sheep.node.worldPosition.x, this.box.node.worldPosition.x))} writers=[CollisionSettlementScene.resetFixture:box.setLinearVelocity+setAngularVelocity+sheep.setLinearVelocity+setAngularVelocity(before-phase-only) | CollisionSettlementScene.processPending:box.applyImpulse(pre-step) | CollisionSettlementScene.runSimStep:sheep.setPosition-clamp-pullback-only-when-past-limit + sheep.setLinearVelocity + sheep.setAngularVelocity(pre-step,that-order) | PhysicsSystem.step:Bullet-integration+ground-contact] otherScriptsWritingVelocity=none-found`);
     this.diag.log('PHASE', `enter C01 simStep=${this.simStep} sheepSpeedCandidate=${C01_SHEEP_SPEED} impulseXCandidate=${C01_IMPULSE_X} clampGapCandidate=${CLAMP_GAP} clampInternalTarget=${CLAMP_INTERNAL_TARGET}`);
   }
   private startC07Group() {
@@ -520,7 +521,7 @@ export class CollisionSettlementScene extends Component {
 
   private verdictC01() {
     this.flushDiag();
-    this.diag.log('DIAG-MAX', `runId=${DIAG_RUN_ID} event=c01-max-intrusion-summary maxPen=${this.f6(this.diagMaxPen)} clampGap=${CLAMP_GAP} clampInternalTarget=${CLAMP_INTERNAL_TARGET} firstExceedDiagStep=${this.diagFirstExceedStep} ${this.diagMaxInfo} note=scriptGeomIntrusion-not-bullet-penetration`);
+    this.diag.log('DIAG-MAX', `runId=${this.diag.runId} event=c01-max-intrusion-summary maxPen=${this.f6(this.diagMaxPen)} clampGap=${CLAMP_GAP} clampInternalTarget=${CLAMP_INTERNAL_TARGET} firstExceedDiagStep=${this.diagFirstExceedStep} ${this.diagMaxInfo} note=scriptGeomIntrusion-not-bullet-penetration`);
     const entityEnter = this.count('C01', 'collision-enter', 'sheep', 'box-entity');
     const trigEnter = this.count('C01', 'trigger-enter', 'sheep', 'box-sense');
     const configOkEnd = this.verifyConfig('after-C01');
@@ -558,7 +559,7 @@ export class CollisionSettlementScene extends Component {
     if (this.diagLines.length) this.flushDiag();
     this.phase = 'done';
     this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} events=${this.eventSeq} droppedMs=${this.droppedMs.toFixed(1)} truncatedMs=${this.truncatedMs.toFixed(1)} stage1Only=C01/C07 C02-C06/C08-C10=UNVERIFIED-not-implemented`);
-    console.log(this.diag.exportText());
+    console.log(this.diag.summaryText()); // concise only; raw = RUN-BEGIN..RUN-END lines above
     if (this.label) this.label.string = `C01-C10 stage1: ${this.diag.summary()}\nCopy console log + screenshot for review.`;
   }
 }

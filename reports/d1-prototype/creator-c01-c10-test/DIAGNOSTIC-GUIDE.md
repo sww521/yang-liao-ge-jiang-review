@@ -17,8 +17,10 @@ C01 仍 UNVERIFIED，C07 最高 DATA-ONLY。
    `CollisionSettlementScene` 拖到右侧属性面板下方空白处。
 4. 打开底部 Console，点顶部 ▶ 预览，什么都别点，自动跑
    C01（360 步）再跑 C07 六组，约 25 秒。
-5. Console 出现 `[DONE]` 后：截预览画面图；Console 全选复制，
-   粘贴存成 `.txt` 文件，截图+日志一起回传。红字报错原样截图，
+5. Console 出现 `[DONE]`/`[RUN-END]` 后：截预览画面图；只复制本次
+   `[RUN-BEGIN]`..`[RUN-END]`（每行带唯一 runId）存成
+   `creator-run-<runId>.log`，截图+日志一起回传。运行前先清空
+   Console；不要全选累积日志、不要多次运行拼一个文件。红字报错原样截图，
    不要改代码。
 
 ## 编号约定（重要）
@@ -96,8 +98,9 @@ sheep 2/9）、调用顺序（写线速度→写角速度→sync→step→emit�
    拖到右侧属性面板下方空白处。
 3. 打开底部 Console 并清空，点顶部 ▶ 预览，什么都别点。
    自动跑 A 沉降+实验、B 实验，共 240 步，约 5 秒。
-4. Console 出现 `[AB-DONE]` 后：截预览画面图；Console 全选
-   复制存成 `.txt`，截图+日志一起回传。红字报错原样截图，
+4. Console 出现 `[AB-DONE]`/`[RUN-END]` 后：截预览画面图；只复制
+   本次 `[RUN-BEGIN]`..`[RUN-END]` 存成 `creator-run-<runId>.log`
+   回传，不要全选累积日志。红字报错原样截图，
    不要改代码。
 
 ### 预期日志字段（格式示例，非实测）
