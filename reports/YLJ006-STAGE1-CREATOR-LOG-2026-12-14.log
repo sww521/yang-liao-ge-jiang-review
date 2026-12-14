@@ -1,0 +1,1534 @@
+2026-12-14 21:54:48 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-14 21:54:48 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-14 21:54:48 - log: Request namespace: device-list
+2026-12-14 21:54:52 - log: [RB] extension loaded v0.1.20 sha256=a9c665947288e4211f7193fd4a93f140bf994434bd945e3953aeaeaeabad180b path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-14 21:55:01 - warn: [Assets] Importer exec warning: {asset[D:\桌面文件\YLJ-006灰盒包\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than assetWarn: [Assets] Importer exec warning: {asset[D:\桌面文件\YLJ-006灰盒包\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than asset
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\asset-db\dist\worker\console.ccc:1:1510)
+    at ImportTask.importAsset (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:2160)
+    at ImportTask.exec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:742)
+    at ParallelQueue._generate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\asset-db.ccc:1:2706)
+2026-12-14 21:55:02 - log: [Scene] meshopt wasm decoder initialized
+2026-12-14 21:55:02 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-14 21:55:02 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-14 21:55:02 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-14 21:55:02 - log: [Scene] Cocos Creator v3.8.6
+2026-12-14 21:55:02 - log: [Scene] Using custom pipeline: Builtin
+2026-12-14 21:55:02 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-14 21:55:02 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-14 21:55:53 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-14 21:55:54 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-14 21:55:54 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-14 21:55:54 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-14 21:55:54 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-14 21:55:54 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-14 21:55:54 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-14 21:55:54 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-14 21:55:54 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][RUN-BEGIN] runId=YLJ006-20261214135555-0f96 stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt Main Camera
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt Ground pos=(0, -0.5, 0) size=(36, 1, 24) group=1
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 Ground group=1 mask=6 intended=(1,6)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt Step1 pos=(6, 0.25, -4) size=(4, 0.5, 4) group=1
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 Step1 group=1 mask=6 intended=(1,6)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt Step2 pos=(11, 0.75, -4) size=(4, 1.5, 4) group=1
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 Step2 group=1 mask=6 intended=(1,6)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt Platform pos=(11, 1.25, 3) size=(5, 0.5, 5) group=1
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 Platform group=1 mask=6 intended=(1,6)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt CrateA pos=(-5, 0.4, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 CrateA group=4 mask=3 intended=(4,3)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt CrateB pos=(-5, 1.2, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 CrateB group=4 mask=3 intended=(4,3)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt Pillar pos=(-10, 1.5, -6) size=(1, 3, 1) group=4
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 Pillar group=4 mask=3 intended=(4,3)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261214135555-0f96 adopt Sheep spawn=(0, 1.2, 4)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261214135555-0f96 Sheep group=2 mask=5 intended=(2,5)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][BUILD] runId=YLJ006-20261214135555-0f96 scene nodes adopted; sheep capsule r=0.35 cylH=0.6 mass=5
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][READY] runId=YLJ006-20261214135555-0f96 keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][GROUND] runId=YLJ006-20261214135555-0f96 mode=raycastClosest mask=GROUND|PROP
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(0, 0.825515866279602, 4)
+2026-12-14 21:55:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:55:57 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:55:59 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:01 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:03 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:05 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:07 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:09 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:11 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:13 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:15 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:17 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:19 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:21 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:23 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:25 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:27 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:30 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:32 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:34 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:36 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:38 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:40 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:42 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:44 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:46 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:48 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:50 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:52 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:56:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:56:53 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:56:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:56:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:56:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:56:54 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(-0.52,1.81,4.00) vel=(0.00,-2.37,0.00) grounded=false
+2026-12-14 21:56:54 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-0.5181977152824402, 0.8091180324554443, 3.999999761581421)
+2026-12-14 21:56:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:56:55 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:56:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:56:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:56:56 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-0.5186131596565247, 0.8090808391571045, 3.999999761581421)
+2026-12-14 21:56:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:56:56 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:56:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:56:56 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=jump-up pos=(-0.52,1.48,4.00) vel=(0.00,3.68,0.00) grounded=false
+2026-12-14 21:56:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:56:57 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-0.5190182328224182, 0.8013763427734375, 3.999999523162842)
+2026-12-14 21:56:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:56:58 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.52,0.65,4.00) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:57:00 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.52,0.65,4.00) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:57:02 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.52,0.65,4.00) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:57:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:04 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-4.60,0.63,4.00) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:57:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:06 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-4.60,0.63,4.58) vel=(0.00,-0.00,3.89) grounded=true
+2026-12-14 21:57:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:08 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-0.78,0.64,7.50) vel=(3.89,0.01,-0.00) grounded=true
+2026-12-14 21:57:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:10 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.45,0.64,7.50) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:57:12 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.45,0.64,7.50) vel=(-0.00,-0.00,0.00) grounded=true
+2026-12-14 21:57:15 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.45,0.64,7.50) vel=(-0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:57:15 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:57:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:57:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:57:16 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(0.4478699564933777, 0.7991249561309814, 7.496025085449219)
+2026-12-14 21:57:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:17 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.44,0.64,7.50) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:57:19 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.44,0.64,7.50) vel=(-0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:57:21 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.44,0.64,7.50) vel=(-0.00,-0.00,0.00) grounded=true
+2026-12-14 21:57:23 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.44,0.64,7.50) vel=(-0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:57:25 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.44,0.64,7.50) vel=(-0.00,-0.00,0.00) grounded=true
+2026-12-14 21:57:26 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:57:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:57:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:57:27 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(0.44,1.38,7.50) vel=(0.00,-3.66,0.00) grounded=false
+2026-12-14 21:57:27 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(0.442309707403183, 0.7965998649597168, 7.496025562286377)
+2026-12-14 21:57:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:29 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.44,0.63,7.50) vel=(-0.00,-0.00,0.00) grounded=true
+2026-12-14 21:57:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:31 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(0.44,0.64,4.71) vel=(-0.00,0.01,-3.89) grounded=true
+2026-12-14 21:57:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:33 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(4.58,0.65,1.93) vel=(3.89,-0.01,-0.00) grounded=true
+2026-12-14 21:57:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:35 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.08,0.62,1.93) vel=(0.00,-0.00,0.00) grounded=true
+2026-12-14 21:57:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:37 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(9.88,0.49,1.93) vel=(-0.00,-0.01,0.00) grounded=true
+2026-12-14 21:57:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:39 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(14.22,0.47,1.93) vel=(-0.00,-0.02,-0.00) grounded=true
+2026-12-14 21:57:41 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(14.21,0.43,1.93) vel=(-0.00,-0.02,0.00) grounded=true
+2026-12-14 21:57:43 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(14.21,0.38,1.94) vel=(-0.00,-0.02,-0.00) grounded=true
+2026-12-14 21:57:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:45 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(14.21,0.35,-1.11) vel=(0.00,-0.00,-3.89) grounded=true
+2026-12-14 21:57:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:47 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(14.21,0.35,-7.13) vel=(0.00,-0.03,-3.90) grounded=true
+2026-12-14 21:57:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:49 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(8.06,0.35,-7.58) vel=(0.00,0.00,3.89) grounded=true
+2026-12-14 21:57:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:51 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.10,0.35,-6.72) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:57:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:53 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(6.03,0.35,-7.44) vel=(-3.83,0.02,0.00) grounded=true
+2026-12-14 21:57:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:55 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(5.13,0.35,-7.31) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:57:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:57:57 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(5.12,0.35,-7.37) vel=(0.00,0.01,-0.00) grounded=true
+2026-12-14 21:57:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:57:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:00 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(4.67,0.35,-7.37) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:58:02 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(4.66,0.35,-7.37) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:58:04 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(4.66,0.35,-7.37) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:58:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:06 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(3.39,0.35,-5.37) vel=(0.00,-0.03,3.89) grounded=true
+2026-12-14 21:58:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:08 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(3.69,0.35,-4.27) vel=(-0.00,0.01,0.00) grounded=true
+2026-12-14 21:58:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:10 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(1.06,0.35,-4.27) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:58:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:12 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.56,0.35,-4.27) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:58:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:14 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:58:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:58:14 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=jump-up pos=(-0.56,1.61,-5.24) vel=(0.00,2.13,0.00) grounded=false
+2026-12-14 21:58:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:58:14 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-0.559177577495575, 0.8223502039909363, -5.238409519195557)
+2026-12-14 21:58:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:16 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-0.11,0.35,-5.24) vel=(3.89,0.00,0.00) grounded=true
+2026-12-14 21:58:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-0.62,0.35,-5.24) vel=(3.89,0.01,-0.00) grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:20 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-0.24,0.35,-8.54) vel=(-0.00,0.00,3.89) grounded=true
+2026-12-14 21:58:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-4.01) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:24 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:58:26 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:58:28 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:58:30 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:58:32 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:58:34 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,0.00) grounded=true
+2026-12-14 21:58:36 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,-0.00) grounded=true
+2026-12-14 21:58:38 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.24,0.35,-3.88) vel=(0.00,-0.00,0.00) grounded=true
+2026-12-14 21:58:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:40 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-2.89,0.35,-4.72) vel=(-3.88,-0.02,0.00) grounded=true
+2026-12-14 21:58:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:42 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-6.84,0.35,-6.40) vel=(-3.89,-0.00,0.00) grounded=true
+2026-12-14 21:58:43 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:43 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:45 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-9.15,0.35,-6.40) vel=(-0.00,-0.00,0.00) grounded=true
+2026-12-14 21:58:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:47 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-9.15,0.35,0.91) vel=(0.00,-0.03,-0.00) grounded=true
+2026-12-14 21:58:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:49 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-6.50,0.35,2.85) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 21:58:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-5.73,0.35,2.85) vel=(-0.27,0.01,-0.00) grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:53 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-3.10,0.35,1.11) vel=(3.89,-0.01,-0.00) grounded=true
+2026-12-14 21:58:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:55 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-0.44,0.35,-2.00) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:58:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:57 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:58:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:58:57 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=jump-up pos=(3.12,0.85,-3.94) vel=(0.00,4.55,0.00) grounded=false
+2026-12-14 21:58:57 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 21:58:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:58:58 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(4.050746440887451, 0.9625750184059143, -3.943483829498291)
+2026-12-14 21:58:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:58:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:58:58 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:58:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:58:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:58:59 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(4.62,2.15,-3.94) vel=(0.00,-1.72,0.00) grounded=false
+2026-12-14 21:58:59 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(5.083367347717285, 1.321887731552124, -3.943483829498291)
+2026-12-14 21:58:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:00 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:00 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:00 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:00 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:01 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.576273918151855, 0.7439512014389038, -3.943373203277588)
+2026-12-14 21:59:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:01 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.58,0.56,-3.94) vel=(0.00,-5.72,0.00) grounded=true
+2026-12-14 21:59:01 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:02 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 21:59:02 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.655096054077148, 0.81476229429245, -3.943606376647949)
+2026-12-14 21:59:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:02 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:03 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 21:59:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:03 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 21:59:03 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(8.65,1.64,-3.94) vel=(0.00,-1.59,0.00) grounded=false
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(9.130515098571777, 1.8719531297683716, -3.943732976913452)
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(10.42,1.85,-3.94) vel=(3.90,-0.03,0.00) grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:07 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.58,1.85,-2.78) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:59:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:09 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.07,1.85,-4.40) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:59:11 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,-0.00,0.00) grounded=true
+2026-12-14 21:59:13 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:59:15 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:59:17 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:59:19 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:59:21 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:59:23 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:59:25 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.06,1.85,-4.40) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 21:59:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:27 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(9.83,1.85,-3.17) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:59:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:30 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(10.28,1.85,-3.17) vel=(-3.91,-0.02,0.00) grounded=true
+2026-12-14 21:59:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:30 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(7.726559162139893, 1.3247292041778564, -3.1664507389068604)
+2026-12-14 21:59:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:31 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:32 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=jump-up pos=(6.59,1.74,-3.17) vel=(0.00,3.50,0.00) grounded=false
+2026-12-14 21:59:32 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 21:59:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:32 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(6.586650848388672, 1.322413682937622, -3.1663708686828613)
+2026-12-14 21:59:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:33 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:33 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 21:59:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(6.2540202140808105, 1.3125436305999756, -3.1663708686828613)
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(6.25,1.08,-3.17) vel=(0.00,-4.78,0.00) grounded=true
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(3.744536876678467, 0.8193108439445496, -3.1663708686828613)
+2026-12-14 21:59:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:35 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:36 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=jump-up pos=(2.07,1.53,-3.17) vel=(0.00,2.47,0.00) grounded=false
+2026-12-14 21:59:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:36 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(2.0651748180389404, 0.8223242163658142, -3.1663708686828613)
+2026-12-14 21:59:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:37 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:38 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(2.0651731491088867, 0.8241974711418152, -3.1669535636901855)
+2026-12-14 21:59:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:38 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(2.07,0.67,-3.17) vel=(0.00,-4.62,0.00) grounded=true
+2026-12-14 21:59:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:40 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-0.91,0.35,-3.17) vel=(-3.88,-0.02,-0.00) grounded=true
+2026-12-14 21:59:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:42 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-5.83,0.35,-3.17) vel=(-3.89,-0.02,0.00) grounded=true
+2026-12-14 21:59:43 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:43 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:44 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-9.20,0.35,0.85) vel=(0.00,-0.00,3.89) grounded=true
+2026-12-14 21:59:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-5.73,0.35,3.51) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:48 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-4.19,0.35,1.95) vel=(3.89,-0.01,-0.00) grounded=true
+2026-12-14 21:59:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:50 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(0.80,0.35,0.91) vel=(-0.00,0.00,-3.89) grounded=true
+2026-12-14 21:59:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:52 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(2.48,0.35,2.47) vel=(-0.00,-0.04,-0.00) grounded=true
+2026-12-14 21:59:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:54 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(9.14,0.35,2.47) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 21:59:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:56 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(12.77,0.35,2.47) vel=(3.89,-0.00,-0.00) grounded=true
+2026-12-14 21:59:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 21:59:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:58 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(13.80,0.35,2.47) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(13.827373504638672, 0.8241511583328247, 2.466899871826172)
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(13.858075141906738, 0.8208745121955872, 2.4668939113616943)
+2026-12-14 21:59:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:00 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(13.86,0.35,2.47) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:01 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:00:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:01 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:00:01 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:00:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(13.792243003845215, 0.8220696449279785, 2.46808123588562)
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(13.19,0.34,2.47) vel=(-3.91,0.13,-0.00) grounded=true
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:04 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(6.72,0.35,2.47) vel=(0.00,-0.01,0.00) grounded=true
+2026-12-14 22:00:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:06 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:00:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:06 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:00:06 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=jump-up pos=(6.72,1.35,-1.35) vel=(0.00,3.16,0.00) grounded=false
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(6.717845439910889, 0.8226863145828247, -1.3493831157684326)
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(6.7178449630737305, 0.38639479875564575, -1.351555347442627)
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(6.7179083824157715, 1.1761900186538696, -2.0256149768829346)
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(6.72,1.14,-2.16) vel=(0.00,0.01,-3.87) grounded=true
+2026-12-14 22:00:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:10 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(7.69,1.14,-3.06) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:00:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:11 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.66820240020752, 0.8293414115905762, -3.0614495277404785)
+2026-12-14 22:00:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.649173736572266, 0.8208407163619995, -3.0614871978759766)
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.657333374023438, 0.8282579183578491, -3.0614871978759766)
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.655448913574219, 0.7526955008506775, -3.061493158340454)
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.67,-3.06) vel=(-0.01,-1.12,-0.00) grounded=true
+2026-12-14 22:00:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:15 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:17 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:19 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:21 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:23 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:25 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:27 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:29 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(8.65,0.64,-3.06) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.31248950958252, 0.7149177193641663, -3.061492443084717)
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.236748695373535, 0.7915628552436829, -3.061492443084717)
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(7.987546443939209, 0.9469155073165894, -3.061492443084717)
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(7.784093856811523, 1.0059880018234253, -3.061492443084717)
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(7.64,0.95,-3.06) vel=(-0.02,-0.01,-0.00) grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.227063179016113, 0.8096038103103638, -3.0614922046661377)
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:35 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.38,0.43,-0.16) vel=(-0.02,-0.01,0.00) grounded=true
+2026-12-14 22:00:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:37 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(8.48,0.45,-7.03) vel=(-0.00,0.00,-3.89) grounded=true
+2026-12-14 22:00:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:39 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(4.92,0.39,-10.27) vel=(-3.89,-0.06,-0.00) grounded=true
+2026-12-14 22:00:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:41 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(4.21,0.35,-10.27) vel=(3.89,0.01,-0.00) grounded=true
+2026-12-14 22:00:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:43 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(5.50,0.35,-10.27) vel=(-3.77,-0.02,-0.00) grounded=true
+2026-12-14 22:00:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:45 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(2.92,0.35,-5.47) vel=(0.00,-0.00,3.89) grounded=true
+2026-12-14 22:00:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:47 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(4.40,0.35,-8.45) vel=(3.75,0.03,-0.00) grounded=true
+2026-12-14 22:00:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:49 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(4.86,0.35,-8.45) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:00:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:51 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(4.86,0.35,-7.74) vel=(0.00,0.00,3.77) grounded=true
+2026-12-14 22:00:52 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:00:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:52 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(4.859766006469727, 0.7983425855636597, -6.522776126861572)
+2026-12-14 22:00:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:53 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:00:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:53 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:00:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:53 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(4.87,1.72,-6.52) vel=(0.00,-1.22,0.00) grounded=false
+2026-12-14 22:00:53 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:00:54 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:00:54 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(4.871459484100342, 0.8215814828872681, -6.524935245513916)
+2026-12-14 22:00:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:54 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:00:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:00:55 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:00:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:00:55 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.74080753326416, 0.8221587538719177, -6.52937650680542)
+2026-12-14 22:00:55 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:55 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(9.46,0.33,-6.53) vel=(3.91,0.15,-0.00) grounded=true
+2026-12-14 22:00:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:56 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:57 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(4.03,0.35,-6.53) vel=(-3.89,0.00,-0.00) grounded=true
+2026-12-14 22:00:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:00:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:00:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:00 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:00 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(1.76,0.35,-6.53) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:01:00 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:00 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:01 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:01:01 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(4.22247838973999, 1.3252627849578857, -4.010593891143799)
+2026-12-14 22:01:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:02 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(4.22,1.09,-4.01) vel=(0.00,-3.19,0.00) grounded=true
+2026-12-14 22:01:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:03 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=jump-up pos=(8.12,2.24,-4.01) vel=(0.00,1.28,0.00) grounded=false
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(9.049854278564453, 1.8210961818695068, -4.010585308074951)
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:06 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.53,1.85,-4.01) vel=(3.85,0.01,0.00) grounded=true
+2026-12-14 22:01:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.91,1.85,-4.34) vel=(-0.02,0.00,0.00) grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:01:10 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(8.53,1.72,-4.01) vel=(-0.16,-0.37,-0.00) grounded=false
+2026-12-14 22:01:11 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.470114707946777, 0.8225612640380859, -4.010950565338135)
+2026-12-14 22:01:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(8.73,0.62,-4.01) vel=(1.25,-0.20,-0.00) grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:14 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.66,0.36,-4.01) vel=(-0.19,0.00,0.00) grounded=true
+2026-12-14 22:01:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:15 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(8.71,0.95,-4.99) vel=(-0.00,-0.56,-0.00) grounded=false
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.724932670593262, 0.8285645246505737, -4.988604545593262)
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.712678909301758, 0.7996388673782349, -4.98856258392334)
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:18 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.66,0.52,-4.98) vel=(-0.28,-0.18,0.00) grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.69703483581543, 0.4922384023666382, -4.9825921058654785)
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.669415473937988, 0.7556115984916687, -4.9822211265563965)
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:20 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.72,0.74,-4.98) vel=(1.26,-0.14,0.00) grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.704079627990723, 0.5692577362060547, -4.981691837310791)
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.71,0.41,-4.98) vel=(1.25,-0.34,0.00) grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:24 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(8.65,0.35,-5.56) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:01:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:26 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(8.65,0.35,-1.42) vel=(0.00,0.00,3.89) grounded=true
+2026-12-14 22:01:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:28 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(11.30,0.35,1.82) vel=(3.89,-0.00,0.00) grounded=true
+2026-12-14 22:01:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:30 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(12.27,0.35,1.82) vel=(-3.89,-0.00,-0.00) grounded=true
+2026-12-14 22:01:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:32 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(7.68,0.35,1.82) vel=(-3.90,-0.03,0.00) grounded=true
+2026-12-14 22:01:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:34 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:01:34 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(6.00,1.78,1.82) vel=(0.00,-0.73,0.00) grounded=false
+2026-12-14 22:01:35 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(5.996221542358398, 0.82233065366745, 1.8207511901855469)
+2026-12-14 22:01:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:35 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:01:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(8.582987785339355, 1.880557894706726, 1.820726990699768)
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(9.03,1.85,1.82) vel=(-0.00,0.01,0.00) grounded=true
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:38 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.96) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:01:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:40 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(11.10,1.85,2.73) vel=(0.00,0.03,3.83) grounded=true
+2026-12-14 22:01:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:42 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.57) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:01:44 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.57) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:01:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:01:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:01:47 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 22:01:49 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 22:01:51 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:01:53 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:01:55 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:01:57 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 22:01:59 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:02:01 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:02:03 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 22:02:05 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,3.63) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:02:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:07 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.62,1.85,4.15) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:02:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:09 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.75,1.85,4.54) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:02:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:10 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.49,1.85,4.54) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:12 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.10,1.85,2.99) vel=(-0.00,0.01,-0.00) grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:13 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:14 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:15 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.45,1.85,4.09) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:02:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:15 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:16 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(12.40,1.85,3.96) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:17 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:18 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(12.40,1.85,1.50) vel=(0.00,0.00,0.00) grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:19 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:20 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(10.07,1.85,2.21) vel=(-0.00,0.01,0.00) grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:21 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:22 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:23 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:23 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.07,1.85,4.41) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:02:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:24 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.07,1.85,2.14) vel=(-0.00,0.01,-0.00) grounded=true
+2026-12-14 22:02:25 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:26 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:27 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(11.69,1.85,3.24) vel=(0.00,0.02,0.00) grounded=true
+2026-12-14 22:02:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:28 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:29 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(9.94,1.85,3.44) vel=(0.00,-0.02,-0.00) grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:30 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:31 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(9.94,1.85,4.02) vel=(0.00,-0.02,-0.00) grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:32 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:33 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.98,1.85,1.88) vel=(0.00,0.01,-0.00) grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:34 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:35 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:02:36 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(6.653073310852051, 0.7561607956886292, 1.8842090368270874)
+2026-12-14 22:02:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:36 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(6.32,0.34,1.88) vel=(-3.99,-5.31,0.00) grounded=true
+2026-12-14 22:02:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:36 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:37 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:38 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(2.22,0.35,2.27) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:02:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:38 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:39 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(1.12,0.35,2.27) vel=(3.91,-0.02,0.00) grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:41 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(0.47,0.35,4.28) vel=(-0.00,0.03,0.00) grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:42 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:43 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:43 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:43 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-4.54,0.35,4.04) vel=(0.33,0.03,0.03) grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-4.338444232940674, 0.3614054024219513, 3.980005979537964)
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-4.177783489227295, 0.3895170986652374, 3.874072790145874)
+2026-12-14 22:02:44 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:45 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:02:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:45 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:02:45 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-4.074582099914551, 0.7991387844085693, 3.7379162311553955)
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-4.08,0.41,3.74) vel=(-0.03,0.15,0.05) grounded=true
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:02:46 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:47 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-3.9852476119995117, 0.7877132892608643, 2.2186567783355713)
+2026-12-14 22:02:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:47 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:02:47 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=fall pos=(-4.01,1.36,0.43) vel=(0.00,-3.02,0.00) grounded=false
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-4.014240741729736, 0.7853902578353882, 0.3615390658378601)
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:48 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:49 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:02:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:49 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:49 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:49 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:02:50 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-4.043709754943848, 0.8224236369132996, -0.16436195373535156)
+2026-12-14 22:02:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:50 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-4.04,0.51,-0.16) vel=(0.00,-4.94,0.00) grounded=true
+2026-12-14 22:02:50 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:02:50 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:51 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:51 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:02:51 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:02:51 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-4.043118476867676, 0.8243371844291687, -0.16436158120632172)
+2026-12-14 22:02:51 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:52 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(-4.05,0.35,-0.16) vel=(-0.02,-0.02,0.00) grounded=true
+2026-12-14 22:02:52 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:53 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:02:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:02:53 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:02:54 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(-5.557351589202881, 0.8214299082756042, -1.7868950366973877)
+2026-12-14 22:02:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:54 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-6.19,0.35,-2.35) vel=(0.00,-0.02,-3.91) grounded=true
+2026-12-14 22:02:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:54 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:56 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-8.88,0.35,-7.51) vel=(-0.00,0.00,-3.87) grounded=true
+2026-12-14 22:02:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:57 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:02:58 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-7.52,0.35,-5.45) vel=(3.77,0.00,-0.00) grounded=true
+2026-12-14 22:02:58 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:02:59 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:00 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(-1.63,0.35,-5.45) vel=(3.89,0.00,-0.00) grounded=true
+2026-12-14 22:03:01 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:03:01 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:03:02 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:03:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:03:02 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:03:02 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(4.8380045890808105, 1.3216171264648438, -5.445220470428467)
+2026-12-14 22:03:02 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:02 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(4.84,0.89,-5.45) vel=(0.00,-4.14,0.00) grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:03 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(6.32,0.85,-4.02) vel=(0.00,0.00,-0.00) grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:04 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 vy=5.6 grounded=true
+2026-12-14 22:03:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(9.008578300476074, 2.147456169128418, -4.019186496734619)
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=jump-up grounded=false
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(9.195365905761719, 1.9037294387817383, -4.019186496734619)
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(9.51,1.88,-4.02) vel=(-0.02,-0.01,0.00) grounded=true
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:06 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:07 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=fall grounded=false
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][JUMP] runId=YLJ006-20261214135555-0f96 rejected: not grounded
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261214135555-0f96 pos=(10.330733299255371, 0.7929185032844543, -0.4835914373397827)
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(10.46,0.47,-0.48) vel=(3.99,-5.08,0.00) grounded=true
+2026-12-14 22:03:08 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:09 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=move grounded=true
+2026-12-14 22:03:10 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=move pos=(10.62,0.35,5.93) vel=(0.00,-0.01,3.90) grounded=true
+2026-12-14 22:03:11 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261214135555-0f96 state=idle grounded=true
+2026-12-14 22:03:12 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:03:14 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,-0.00,-0.00) grounded=true
+2026-12-14 22:03:17 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:03:19 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:03:21 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,-0.00,0.00) grounded=true
+2026-12-14 22:03:23 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:03:25 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:03:27 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:03:29 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,-0.00,-0.00) grounded=true
+2026-12-14 22:03:31 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,0.00) grounded=true
+2026-12-14 22:03:33 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:03:35 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:03:37 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.62,0.35,6.83) vel=(-0.00,0.00,-0.00) grounded=true
+2026-12-14 22:03:39 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261214135555-0f96 state=idle pos=(10.61,0.35,6.83) vel=(-0.00,-0.00,0.00) grounded=true
