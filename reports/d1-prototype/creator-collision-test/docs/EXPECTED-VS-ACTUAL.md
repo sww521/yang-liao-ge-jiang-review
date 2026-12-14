@@ -1,12 +1,17 @@
-# C11/C12 预期 vs 实际对照表（实际待 Creator 实跑填写）
+# C11/C12 预期 vs 实际对照表（本修订版实际待审查后实跑填写）
 
 组规划（探针专用）：GROUND=1、SHEEP=2、BOX=4、SENSE=8。
 预期掩码：ground=6、sheep=9、box=5、sense=2。
 检测规则：(GroupA & MaskB) && (GroupB & MaskA)。
 
-| 项 | 预期 | 实际（实跑后填） | 判定 |
+历史（2026-12-14 上一轮实跑，原始日志在 Review 仓库 evidence/）：
+C11 行为项全过但旧判定门（已移除 API）汇总 BLOCKED，不改写为 PASS；
+C12 同节点双 Collider 共享 group/mask 判 FAIL，该结构正式淘汰。
+本修订版删除已移除 API 读取/赋值/判定门，C12 改实体节点+Trigger
+子节点分离结构；须审查后重跑取得新日志。当前全部 UNVERIFIED。
+
+| 项 | 预期 | 实际（重跑后填） | 判定 |
 |---|---|---|---|
-| useCollisionMatrix 状态 | 记录实际值；尝试关后回读 | UNVERIFIED | - |
 | 各元素 getGroup/getMask 回读 | 与预期一致 match=true | UNVERIFIED | - |
 | C11 羊—木箱实体 collision-enter | 0，羊穿过木箱 sheepEndX>0.8 | UNVERIFIED | - |
 | C11 羊—地面 collision-enter | ≥1 | UNVERIFIED | - |
@@ -14,17 +19,15 @@
 | C11 羊—感应子节点 trigger-enter | ≥1 | UNVERIFIED | - |
 | C11 木箱位移 | 总位移≈受控+1.0m，偏差<0.05（无实体推动） | UNVERIFIED | - |
 | C11 父子同步探针 | 第30步父箱+1.0m；子位移≈1.0、syncDeviation≤0.02、偏移≤0.02、移动前trigger=0、移动后trigger≥1且羊x>-0.5、attachedRigidBody归属已记录 | UNVERIFIED | - |
-| C12 同节点实体/Trigger group/mask | 独立（4/5 与 8/2） | UNVERIFIED | - |
-| C12 羊—dual 实体 enter / trigger enter | 0 / ≥1（若独立） | UNVERIFIED | - |
-| 子节点替代结构 | 感应子节点随父同步、事件可靠 | UNVERIFIED | - |
+| C12 实体/子节点 group/mask | c12-box-entity=4/5、c12-box-sense(child)=8/2 精确回读 | UNVERIFIED | - |
+| C12 羊—实体 enter / 木箱—地面 / trigger enter | 0 / ≥1 / ≥1，羊穿过 x>0.8 | UNVERIFIED | - |
+| C12 木箱位移 / 子-父偏移 | <0.05 / ≤0.02，attachedRigidBody归属已记录 | UNVERIFIED | - |
 
-说明：C12 若同节点共享 group/mask，则 C12 判 FAIL（同节点结构不可行），
-替代方案为实体节点+Trigger 子节点分离（C11 结构），不扩大修改范围。
-日志须含 simStep、事件序号、节点 ID、group/mask、useCollisionMatrix、
-Trigger 事件、刚体类型——脚本已全部输出 [C11C12] 前缀行。
+日志须含 simStep、事件序号、节点 ID、group/mask、Trigger 事件、
+刚体类型——脚本已全部输出 [C11C12] 前缀行。
 
-## 严格判定（修订）
-C11：useCollisionMatrix 必须为 false（否则 BLOCKED）；四元素精确
-1/6、2/9、4/5、8/2、物理现象全满足且父子同步探针通过才 PASS，否则 FAIL。
-C12：实体精确 4/5、Trigger 精确 8/2 独立回读且物理现象全满足
+## 严格判定（本修订版）
+C11：四元素精确 1/6、2/9、4/5、8/2、物理现象全满足且父子同步探针
+通过才 PASS，否则 FAIL。
+C12：实体节点+Trigger 子节点结构，精确 4/5 与 8/2、物理现象全满足
 才 PASS，否则 FAIL。未在 Creator 实跑一律 UNVERIFIED。

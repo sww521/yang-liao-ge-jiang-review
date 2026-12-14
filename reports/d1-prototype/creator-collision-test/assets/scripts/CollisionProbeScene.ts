@@ -1,6 +1,7 @@
 // C11/C12 minimal probe for scheme C' (collision separation + script push).
-// ONLY C11 (group/mask four pairs) and C12 (same-node dual collider grain +
-// child-node alternative). No C01-C10/C13-C18, no Motor clamp, no gameplay.
+// ONLY C11 (group/mask four pairs) and C12 (adopted BoxEntity + BoxSense
+// Trigger child-node structure; same-node dual Collider was measured FAIL
+// 2026-12-14 and is eliminated, not retried). No C01-C10/C13-C18, no Motor.
 // Attach this ONE component to an empty node in a new empty scene; everything
 // is built at runtime (no hand-written .scene/.meta). Manual fixed step same
 // skeleton as the verified A-E package: pre-step -> syncSceneToPhysics ->
@@ -12,9 +13,10 @@
 // Intended masks: ground:SHEEP|BOX  sheep:GROUND|SENSE (NOT box entity)
 //   box:GROUND|BOX (NOT sheep)  sense(trigger child):SHEEP
 // Detection rule (official): (GroupA & MaskB) && (GroupB & MaskA).
-// useCollisionMatrix defaults true and then setMask may be invalid, so the
-// probe records its actual state, tries to disable it BEFORE building
-// bodies, logs read-backs, and also probes setCollisionGroup existence.
+// Creator 3.8.6 removed the old collision-matrix APIs (measured undefined
+// 2026-12-14); verdicts use only supported Group/Mask read-backs plus real
+// collision/Trigger events. Previous round C11 BLOCKED stays historical:
+// this revision must be re-run for a new verdict, never rewritten to PASS.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color } from 'cc';
@@ -32,9 +34,9 @@ export class CollisionProbeScene extends Component {
   private label: Label | null = null;
   private sheep!: Rec; private ground!: Rec;
   private box!: Rec; private sense!: Rec;          // C11 child-node structure
-  private dual!: Rec; private dualTrigCol: any = null; // C12 same-node dual
+  private c12Box!: Rec; private c12Sense!: Rec; // C12 entity + trigger child
   private counts: Record<string, number> = {};
-  private boxStartX = 0; private dualStartX = 0;
+  private boxStartX = 0; private c12StartX = 0;
   private c11: any = {}; private c12: any = {};
   // C11 parent-box controlled-displacement sync probe (within same 300 steps)
   private syncProbe: any = { done: false, moveStep: -1, trigAfterMove: 0,
@@ -44,15 +46,11 @@ export class CollisionProbeScene extends Component {
     const ps: any = PhysicsSystem.instance;
     this.manualOk = !!ps && typeof ps.step === 'function' &&
       typeof ps.syncSceneToPhysics === 'function' && typeof ps.emitEvents === 'function';
-    this.diag.log('ENV', `PhysicsSystem exists=${!!ps} useCollisionMatrix=${ps?.useCollisionMatrix} ` +
-      `collisionMatrix=${JSON.stringify(ps?.collisionMatrix ?? null)} ` +
-      `setCollisionGroup=${typeof ps?.setCollisionGroup} resetConfiguration=${typeof ps?.resetConfiguration} ` +
+    this.diag.log('ENV', `PhysicsSystem exists=${!!ps} ` +
+      `resetConfiguration=${typeof ps?.resetConfiguration} ` +
       `step=${typeof ps?.step} sync=${typeof ps?.syncSceneToPhysics} emit=${typeof ps?.emitEvents} manualOk=${this.manualOk}`);
     this.diag.log('ENV', 'Backend must be Bullet (Project Settings > Feature Cropping > Physics); builtin run is INVALID.');
     if (ps) {
-      // Try to disable collision matrix BEFORE bodies exist so setMask works.
-      try { ps.useCollisionMatrix = false; } catch (e) { this.diag.log('ENV', `set useCollisionMatrix=false threw ${e}`); }
-      this.diag.log('ENV', `useCollisionMatrix after attempt=${ps.useCollisionMatrix}`);
       ps.fixedTimeStep = FIXED; ps.maxSubSteps = MAX_SUB; ps.autoSimulation = false;
       if (typeof ps.resetAccumulator === 'function') ps.resetAccumulator(0);
     }
@@ -189,27 +187,23 @@ export class CollisionProbeScene extends Component {
       new Vec3(0.8,0.8,0.8), [200,150,80], ERigidBodyType.DYNAMIC, G.BOX, G.GROUND|G.BOX);
     this.sense = this.makeBox('box-sense', this.box.node, new Vec3(0,0,0),
       new Vec3(1.4,1.4,1.4), [255,255,0], null, G.SENSE, G.SHEEP, true);
-    // C12: same node dual collider (entity + trigger), lane z=-2
-    this.dual = this.makeBox('dual-box', this.node, new Vec3(0,0.45,-2),
+    // C12: adopted structure, lane z=-2: BoxEntity node (Dynamic) +
+    // BoxSense Trigger CHILD node (no RigidBody), mirroring C11.
+    this.c12Box = this.makeBox('c12-box-entity', this.node, new Vec3(0,0.45,-2),
       new Vec3(0.8,0.8,0.8), [160,110,60], ERigidBodyType.DYNAMIC, G.BOX, G.GROUND|G.BOX);
-    const trig = this.dual.node.addComponent(BoxCollider);
-    trig.size = new Vec3(1.4,1.4,1.4); trig.isTrigger = true;
-    this.dualTrigCol = trig;
-    this.setGM(trig, G.SENSE, G.SHEEP, 'dual-box-trigger(same-node)');
-    this.watch(trig, 'dual-box-trigger');
+    this.c12Sense = this.makeBox('c12-box-sense', this.c12Box.node, new Vec3(0,0,0),
+      new Vec3(1.4,1.4,1.4), [255,255,0], null, G.SENSE, G.SHEEP, true);
     const canvas = new Node('Canvas'); this.node.addChild(canvas); canvas.addComponent(Canvas);
     const ln = new Node('StatusLabel'); canvas.addChild(ln); ln.setPosition(-520, 320, 0);
     this.label = ln.addComponent(Label); this.label.fontSize = 20;
     this.label.string = 'C11/C12 probe: UNVERIFIED (running...)';
   }
   private readBackAll(when: string) {
-    const ps: any = PhysicsSystem.instance;
     const rows: [string, any][] = [['ground',this.ground.col],['sheep',this.sheep.col],
       ['box-entity',this.box.col],['box-sense(child)',this.sense.col],
-      ['dual-box-entity',this.dual.col],['dual-box-trigger(same-node)',this.dualTrigCol]];
+      ['c12-box-entity',this.c12Box.col],['c12-box-sense(child)',this.c12Sense.col]];
     rows.forEach(([id, col]) => this.diag.log('GM-READBACK',
       `${when} ${id} group=${col?.getGroup?.()} mask=${col?.getMask?.()} isTrigger=${col?.isTrigger}`));
-    this.diag.log('GM-READBACK', `${when} useCollisionMatrix=${ps?.useCollisionMatrix}`);
   }
 
   private rbDesc(col: any): string {
@@ -265,7 +259,7 @@ export class CollisionProbeScene extends Component {
     this.phase = p; this.phaseStep = 0;
     this.diag.log('PHASE', `enter ${p} at simStep=${this.simStep}`);
     if (p === 'C11') { this.boxStartX = this.box.node.worldPosition.x; this.teleportSheep(new Vec3(-3,1.0,2)); }
-    if (p === 'C12') { this.dualStartX = this.dual.node.worldPosition.x; this.teleportSheep(new Vec3(-3,1.0,-2)); }
+    if (p === 'C12') { this.c12StartX = this.c12Box.node.worldPosition.x; this.teleportSheep(new Vec3(-3,1.0,-2)); }
   }
   update(dt: number) {
     if (!this.manualOk || this.phase === 'done' || this.phase === 'boot') return;
@@ -294,7 +288,7 @@ export class CollisionProbeScene extends Component {
       const sep = this.sense.node.worldPosition;
       this.diag.log('STATE', `phase=${this.phase} simStep=${this.simStep} sheep=(${sp.x.toFixed(3)},${sp.y.toFixed(3)},${sp.z.toFixed(3)}) ` +
         `box=(${bp.x.toFixed(3)},${bp.y.toFixed(3)},${bp.z.toFixed(3)}) senseWorld=(${sep.x.toFixed(3)},${sep.y.toFixed(3)},${sep.z.toFixed(3)}) ` +
-        `senseParentDelta=${Math.hypot(sep.x-bp.x,sep.y-bp.y,sep.z-bp.z).toFixed(4)} dual=(${this.dual.node.worldPosition.x.toFixed(3)},${this.dual.node.worldPosition.y.toFixed(3)},${this.dual.node.worldPosition.z.toFixed(3)})`);
+        `senseParentDelta=${Math.hypot(sep.x-bp.x,sep.y-bp.y,sep.z-bp.z).toFixed(4)} c12Box=(${this.c12Box.node.worldPosition.x.toFixed(3)},${this.c12Box.node.worldPosition.y.toFixed(3)},${this.c12Box.node.worldPosition.z.toFixed(3)}) c12SenseParentDelta=${Math.hypot(this.c12Sense.node.worldPosition.x-this.c12Box.node.worldPosition.x,this.c12Sense.node.worldPosition.y-this.c12Box.node.worldPosition.y,this.c12Sense.node.worldPosition.z-this.c12Box.node.worldPosition.z).toFixed(4)}`);
     }
     if (this.phase === 'C11' && this.phaseStep >= 300) { this.verdictC11(); this.setPhase('C12'); }
     else if (this.phase === 'C12' && this.phaseStep >= 300) { this.verdictC12(); this.finish(); }
@@ -310,8 +304,6 @@ export class CollisionProbeScene extends Component {
     const trig = this.count('C11','trigger-enter','sheep','box-sense');
     const sheepX = this.sheep.node.worldPosition.x;
     const boxDisp = Math.abs(this.box.node.worldPosition.x - this.boxStartX);
-    const ps: any = PhysicsSystem.instance;
-    const matrixOff = ps?.useCollisionMatrix === false;
     const gmExact = this.exactGM(this.ground.col,1,6) && this.exactGM(this.sheep.col,2,9) &&
       this.exactGM(this.box.col,4,5) && this.exactGM(this.sense.col,8,2);
     // Box displacement now includes the controlled +1.0m move; sheep-push
@@ -326,12 +318,12 @@ export class CollisionProbeScene extends Component {
       sp.trigAfterMove >= 1 && sp.sheepXAtTrigAfterMove > -0.5;
     const physical = sheepBox === 0 && sheepGround >= 1 && boxGround >= 1 && trig >= 1 &&
       sheepX > 0.8 && boxDispDeviation < 0.05 && syncOk;
-    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDisp, boxDispDeviation, syncOk, gmExact, matrixOff };
-    // Strict: PASS requires exact group/mask read-backs AND matrix off AND
-    // physical phenomena. Matrix cannot be disabled => BLOCKED, never PASS.
-    const verdict = !matrixOff ? 'BLOCKED' : (gmExact && physical ? 'PASS' : 'FAIL');
+    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDisp, boxDispDeviation, syncOk, gmExact };
+    // Strict: PASS requires exact supported Group/Mask read-backs AND all
+    // physical phenomena (incl. parent-child sync). No removed-API gate.
+    const verdict = gmExact && physical ? 'PASS' : 'FAIL';
     this.diag.setVerdict('C11-group-mask', verdict,
-      `useCollisionMatrix=${ps?.useCollisionMatrix}(expect false) gmExact=${gmExact} ` +
+      `gmExact=${gmExact} ` +
       `ground(${this.gmStr(this.ground.col)} expect 1/6) sheep(${this.gmStr(this.sheep.col)} expect 2/9) ` +
       `box-entity(${this.gmStr(this.box.col)} expect 4/5) box-sense(${this.gmStr(this.sense.col)} expect 8/2) ` +
       `sheep-boxEntityEnter=${sheepBox}(expect0) sheep-groundEnter=${sheepGround}(expect>=1) ` +
@@ -346,23 +338,27 @@ export class CollisionProbeScene extends Component {
     this.readBackAll('after-C11');
   }
   private verdictC12() {
-    const entG = this.dual.col.getGroup?.(), entM = this.dual.col.getMask?.();
-    const trgG = this.dualTrigCol.getGroup?.(), trgM = this.dualTrigCol.getMask?.();
-    const independent = entG === 4 && entM === 5 && trgG === 8 && trgM === 2;
-    const sheepDual = this.count('C12','collision-enter','sheep','dual-box');
-    const trig = this.count('C12','trigger-enter','sheep','dual-box-trigger');
+    // Adopted structure only: entity node + Trigger child node. Same-node
+    // dual Collider is eliminated (measured shared group/mask, FAIL).
+    const gmExact = this.exactGM(this.c12Box.col,4,5) && this.exactGM(this.c12Sense.col,8,2);
+    const sheepBox = this.count('C12','collision-enter','sheep','c12-box-entity');
+    const boxGround = this.count('C12','collision-enter','c12-box-entity','ground');
+    const trig = this.count('C12','trigger-enter','sheep','c12-box-sense');
     const sheepX = this.sheep.node.worldPosition.x;
-    const dualDisp = Math.abs(this.dual.node.worldPosition.x - this.dualStartX);
-    // C12 PASS = question answered with evidence either way is NOT pass:
-    // PASS only if same-node dual works independently as intended. If shared
-    // group/mask, verdict FAIL for same-node structure and child-node
-    // alternative (C11 sense child) evidence is reported alongside.
-    const passed = independent && sheepDual === 0 && trig >= 1 && sheepX > 0.8 && dualDisp < 0.05;
-    this.c12 = { entG, entM, trgG, trgM, independent, sheepDual, trig, sheepX, dualDisp };
-    this.diag.setVerdict('C12-dual-collider', passed ? 'PASS' : 'FAIL',
-      `sameNodeExactIndependent=${independent} entity(group=${entG} mask=${entM} expect 4/5) trigger(group=${trgG} mask=${trgM} expect 8/2) ` +
-      `sheep-dualEntityEnter=${sheepDual}(expect0 if independent) triggerEnter=${trig} sheepEndX=${sheepX.toFixed(3)} dualDispX=${dualDisp.toFixed(4)} ` +
-      `childAlternative=C11 sense child triggerEnter=${this.c11.trig} (see C11 verdict)`);
+    const boxDisp = Math.abs(this.c12Box.node.worldPosition.x - this.c12StartX);
+    const bp = this.c12Box.node.worldPosition, cp = this.c12Sense.node.worldPosition;
+    const endOffset = Math.hypot(cp.x-bp.x, cp.y-bp.y, cp.z-bp.z);
+    const passed = gmExact && sheepBox === 0 && boxGround >= 1 && trig >= 1 &&
+      sheepX > 0.8 && boxDisp < 0.05 && endOffset <= 0.02;
+    this.c12 = { gmExact, sheepBox, boxGround, trig, sheepX, boxDisp, endOffset };
+    this.diag.setVerdict('C12-child-structure', passed ? 'PASS' : 'FAIL',
+      `structure=BoxEntity+BoxSenseChild gmExact=${gmExact} ` +
+      `entity(${this.gmStr(this.c12Box.col)} expect 4/5) senseChild(${this.gmStr(this.c12Sense.col)} expect 8/2) ` +
+      `sheep-entityEnter=${sheepBox}(expect0) box-groundEnter=${boxGround}(expect>=1) ` +
+      `triggerEnter=${trig}(expect>=1) sheepEndX=${sheepX.toFixed(3)}(expect>0.8) ` +
+      `boxDispX=${boxDisp.toFixed(4)}(expect<0.05) endChildParentOffset=${endOffset.toFixed(4)}(expect<=0.02) ` +
+      `parentId=${this.c12Box.node.uuid} childId=${this.c12Sense.node.uuid} ` +
+      `senseCollider ${this.rbDesc(this.c12Sense.col)} entityCollider ${this.rbDesc(this.c12Box.col)}`);
     this.readBackAll('after-C12');
   }
   private finish() {

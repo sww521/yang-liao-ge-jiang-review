@@ -11,7 +11,7 @@ export class DiagLog {
     this.verdicts.set(id, v); this.log('VERDICT', `${id} = ${v} (${reason})`);
   }
   verdict(id: string): Verdict { return this.verdicts.get(id) ?? 'UNVERIFIED'; }
-  summary(): string { return ['C11-group-mask','C12-dual-collider'].map(id=>`${id}:${this.verdict(id)}`).join(' '); }
+  summary(): string { return ['C11-group-mask','C12-child-structure'].map(id=>`${id}:${this.verdict(id)}`).join(' '); }
   exportText(): string {
     return ['=== C11/C12 collision probe diagnostics ===', `summary: ${this.summary()}`,
       'NOTE: UNVERIFIED = not yet measured in Creator. Node tests never count here.',
