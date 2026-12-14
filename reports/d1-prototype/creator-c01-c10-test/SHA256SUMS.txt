@@ -1,12 +1,13 @@
-031a5b023cab6b251f5abcaa96be5d6c07dc73ffeb9c9c18ebc2858755458f0f  ./README.md
-b7d014232b6f00ecd05ea3d24f2e7bb1ca1a4207fb5df7b9aa1d2e9223b53520  ./WINDOWS-OPEN-GUIDE.md
+f7ca8e2daf334882ab98206a30f9db4f7e31f02fc5449e82bfd8d79d192357a4  ./README.md
+f86060efca652222c87c7d7023d73a1febf18c5c65427eb7ae80ae439fe9e0bc  ./WINDOWS-OPEN-GUIDE.md
+a2eea9c9c485c2b2ee93253fb66fc38a68860bacb54d8092103e444f8a4d7cb4  ./DIAGNOSTIC-GUIDE.md
 afc4c2bce0db182c8ef1a2ca033d0c0ad48807e0a62094a476cda7a441100b1b  ./assets/scenes/README.md
-4da582359555eca2130d78204e30c565516b6905de10a400d413142ccf1ff9b3  ./assets/scripts/CollisionSettlementScene.ts
+4b57774294cec585466faf2cf01213b1eaf028b2ddd3da6a7a64030e72c70028  ./assets/scripts/CollisionSettlementScene.ts
 7bb81e3decf5454b24c88361e06f7271e724404c91d0ec1ed1ce2220556abb76  ./assets/scripts/DiagLog.ts
 c2faec15bdf95d92bf87ac77c273ebd3d04a2abc77a2c8a790f18e47af8ed4d2  ./assets/scripts/SettlementLedger.ts
 536c329afa30b99e664d4520eb7cb4f2f371b13de624279275b025d22a84ec11  ./docs/EXPECTED-VS-ACTUAL.md
 f2d91bad5d78a66b5e12bf6105d9c8a3edf2262e8cb3b6cdf41c91e9dddc36c1  ./evidence/README.md
-0981c25d9c19db5dca9486bcb36e4bc640f242581bc8360282ee159c96d63158  ./evidence/node-test-2026-12-14.log
+d9df8e78ba33704d9e357118c63f4aaba57a3c2bfa383ccfd5fff5064d38bb95  ./evidence/node-test-2026-12-14.log
 8729dc3ce89d8016cb45498871f5578c6f828782ccc182923a8989320d7941d3  ./package.json
 a6b38d017dff2ba6b7c08f37c2f504a83374c7d0987152efcced79172bf164f3  ./settings/README.md
 fb8a9754e5774bd9eaab939cb7d6c4df427df5319623198d07064e3ecfb88909  ./tests/settlement-ledger-test.mjs

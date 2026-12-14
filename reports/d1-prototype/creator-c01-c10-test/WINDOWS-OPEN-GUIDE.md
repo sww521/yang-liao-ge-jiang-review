@@ -16,3 +16,6 @@
 9. 等 Console 出现 [C01C10] DONE 行后，截预览画面图，
    并把 Console 全部日志复制保存成文件，一起回传。
 10. 红字报错原样截图回传，不要自己改代码。
+11. 诊断版：日志里应能搜到 DIAG-HEADER、DIAG-VEL-TIMING、
+    DIAG-MAX、DONE 四类行；搜不到说明开的不是诊断版包。
+    Console 全选复制存 .txt 回传，不要只截一屏。

@@ -10,6 +10,11 @@
 // Groups reuse C11/C12 measured values: ground1 sheep2 box4 sense8,
 // masks 6/9/5/2. BoxEntity(Dynamic)+BoxSense(Trigger child, no RigidBody).
 // APIs removed in 3.8.6 (measured undefined in C11/C12) are never touched.
+// DIAGNOSTIC BUILD (2026-12-14): observation only. Added DIAG-* buffered
+// read-only sampling (velocity timing chain, writers, trigger/overlap,
+// max-intrusion step). No physics parameter, clamp algorithm, grouping,
+// impulse or verdict logic changed. scriptGeomIntrusion is Node-coordinate
+// geometry under script clamp, NOT Bullet penetration.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color } from 'cc';
@@ -24,6 +29,7 @@ const G = { GROUND: 1, SHEEP: 2, BOX: 4, SENSE: 8 };
 // physically impossible to verify. Still fixture candidates, not product.
 const C01_SHEEP_SPEED = 2, C01_BOX_MASS = 1, C01_IMPULSE_X = 1, CLAMP_GAP = 0.02;
 const C07_MASSES = [1, 4], C07_SPEEDS = [1, 2, 3]; // impulse Jx = 1.5*speed candidate
+const DIAG_RUN_ID = 'C01-DIAG-2026-12-14-01'; // fixed diagnostic run id
 interface Rec { node: Node; rb: RigidBody | null; col: any; id: string }
 
 @ccclass('CollisionSettlementScene')
@@ -48,6 +54,14 @@ export class CollisionSettlementScene extends Component {
   private c01OverlapEstablishedStep = -1; // geometric overlap first true (stage 2)
   private c07Group = 0; private c07Rows: string[] = [];
   private sample: any = null; // three-point sampling in flight
+  // --- diagnostic-only state (read-only sampling, buffered to avoid
+  // per-step console cost; flushed at C01 verdict) ---
+  private diagLines: [string, string][] = [];
+  private diagWriteSeq = 0; private diagPending: any = null;
+  private diagPrevOverlap: boolean | null = null;
+  private diagFirstStayLogged = false;
+  private diagMaxPen = -Infinity; private diagMaxInfo = '';
+  private diagFirstExceedStep = -1;
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
@@ -96,6 +110,19 @@ export class CollisionSettlementScene extends Component {
     const other = e?.otherCollider?.node?.name ?? '?';
     const key = `${this.phase}|${kind}|${id}<->${other}`;
     this.counts[key] = (this.counts[key] ?? 0) + 1;
+    // Diagnostic: trigger/collision events with coordinates. Events fire
+    // inside emitEvents() BEFORE simStep++ in runSimStep, so raw simStep
+    // here equals the executing diagStep; step-end STEP-C01 logs diagStep+1.
+    if (this.phase === 'C01' && id === 'sheep' &&
+        (other === 'box-sense' || other === 'box-entity')) {
+      const sp = this.sheep.node.worldPosition, bp = this.box.node.worldPosition;
+      const overlapNow = sp.x + 0.35 >= bp.x - 0.7 && sp.x - 0.35 <= bp.x + 0.7;
+      if (kind !== 'trigger-stay' || !this.diagFirstStayLogged) {
+        if (kind === 'trigger-stay') this.diagFirstStayLogged = true;
+        this.diagNow('DIAG-TRIGGER', kind, this.simStep,
+          `pair=${id}<->${other} overlapNow=${overlapNow} stayCountBeforeThisEvent=${this.c01StayCount} enterStep=${this.c01EnterStep} overlapEstablishedStep=${this.c01OverlapEstablishedStep} note=trigger-enter-is-not-geometric-overlap`);
+      }
+    }
     if (kind === 'trigger-stay') { // counted every step, logged sampled
       if (this.phase === 'C01' && id === 'sheep' && other === 'box-sense') this.c01StayCount++;
       if (this.simStep % 60 !== 0) return;
@@ -209,6 +236,29 @@ export class CollisionSettlementScene extends Component {
   private vel(rb: RigidBody): Vec3 { const v = new Vec3(); rb.getLinearVelocity(v); return v; }
   private fmt(v: Vec3): string { return `(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)})`; }
   private awake(rb: RigidBody | null): string { return String((rb as any)?.isAwake ?? 'unknown'); }
+  // --- diagnostic helpers: read-only, never write physics state ---
+  private f6(n: number): string { return Number.isFinite(n) ? n.toFixed(6) : String(n); }
+  private v6(v: Vec3): string { return `(${this.f6(v.x)},${this.f6(v.y)},${this.f6(v.z)})`; }
+  private diagLimitX(boxX: number): number { return boxX - 0.4 - 0.35 + CLAMP_GAP; }
+  private diagPen(sheepX: number, boxX: number): number { return sheepX + 0.35 - (boxX - 0.4); }
+  private diagBuf(tag: string, msg: string) { this.diagLines.push([tag, msg]); }
+  private flushDiag() {
+    this.diag.log('DIAG-FLUSH', `runId=${DIAG_RUN_ID} bufferedLines=${this.diagLines.length} note=lines buffered during C01 to avoid per-step console cost; diagStep inside each line is event step, flush timestamp is not`);
+    for (const [tag, msg] of this.diagLines) this.diag.log(tag, msg);
+    this.diagLines = [];
+  }
+  // One structured diagnostic record: runId/step/event/positions/velocities/
+  // limit/intrusion always present, same physics-step numbering throughout.
+  private diagRec(tag: string, event: string, diagStep: number,
+      sp: Vec3, bp: Vec3, sv: Vec3, bv: Vec3, extra = '') {
+    const limitX = this.diagLimitX(bp.x); const pen = this.diagPen(sp.x, bp.x);
+    this.diagBuf(tag, `runId=${DIAG_RUN_ID} diagStep=${diagStep} simStep=${this.simStep} event=${event} sheepPos=${this.v6(sp)} boxPos=${this.v6(bp)} sheepVel=${this.v6(sv)} boxVel=${this.v6(bv)} limitX=${this.f6(limitX)} distToLimit=${this.f6(limitX - sp.x)} scriptGeomIntrusion=${this.f6(pen)} ${extra}`);
+  }
+  private diagNow(tag: string, event: string, diagStep: number, extra = '') {
+    this.diagRec(tag, event, diagStep, this.sheep.node.worldPosition,
+      this.box.node.worldPosition, this.vel(this.sheep.rb!),
+      this.vel(this.box.rb!), extra);
+  }
 
   private resetFixture(mass: number, targetId: string) {
     this.targetId = targetId; this.ledger = new SettlementLedger();
@@ -231,7 +281,16 @@ export class CollisionSettlementScene extends Component {
     this.c01StayCount = 0; this.c01OverlapSteps = 0;
     this.c01OverlapBrokenStep = -1; this.c01CooldownExpiryStep = -1;
     this.c01OverlapEstablishedStep = -1;
+    this.diagLines = []; this.diagWriteSeq = 0; this.diagPending = null;
+    this.diagPrevOverlap = null; this.diagFirstStayLogged = false;
+    this.diagMaxPen = -Infinity; this.diagMaxInfo = ''; this.diagFirstExceedStep = -1;
     this.resetFixture(C01_BOX_MASS, 'box-light-1');
+    this.diagNow('DIAG-HEADER', 'c01-diagnostic-start', this.simStep,
+      `observeOnly=true clampGap=${CLAMP_GAP} fixedDt=${FIXED} sheepSpeed=${C01_SHEEP_SPEED} impulseX=${C01_IMPULSE_X} boxMass=${C01_BOX_MASS} bulletPenetration=UNAVAILABLE`);
+    // Static writer audit (grep of assets/scripts, 2026-12-14): every code
+    // path that can write sheep/box velocity or sheep position. DiagLog and
+    // SettlementLedger write none. Actual writes during C01 are seq-logged.
+    this.diagBuf('DIAG-WRITERS', `runId=${DIAG_RUN_ID} diagStep=${this.simStep} simStep=${this.simStep} event=static-writer-audit sheepPos=${this.v6(this.sheep.node.worldPosition)} boxPos=${this.v6(this.box.node.worldPosition)} sheepVel=${this.v6(this.vel(this.sheep.rb!))} boxVel=${this.v6(this.vel(this.box.rb!))} limitX=${this.f6(this.diagLimitX(this.box.node.worldPosition.x))} distToLimit=${this.f6(this.diagLimitX(this.box.node.worldPosition.x) - this.sheep.node.worldPosition.x)} scriptGeomIntrusion=${this.f6(this.diagPen(this.sheep.node.worldPosition.x, this.box.node.worldPosition.x))} writers=[CollisionSettlementScene.resetFixture:box.setLinearVelocity+setAngularVelocity+sheep.setLinearVelocity+setAngularVelocity(before-phase-only) | CollisionSettlementScene.processPending:box.applyImpulse(pre-step) | CollisionSettlementScene.runSimStep:sheep.setPosition-clamp-pullback-only-when-past-limit + sheep.setLinearVelocity + sheep.setAngularVelocity(pre-step,that-order) | PhysicsSystem.step:Bullet-integration+ground-contact] otherScriptsWritingVelocity=none-found`);
     this.diag.log('PHASE', `enter C01 simStep=${this.simStep} sheepSpeedCandidate=${C01_SHEEP_SPEED} impulseXCandidate=${C01_IMPULSE_X} clampGapCandidate=${CLAMP_GAP}`);
   }
   private startC07Group() {
@@ -267,7 +326,11 @@ export class CollisionSettlementScene extends Component {
     if (!rec.ok) return;
     const j = new Vec3(impulseX, 0, 0);
     const awakeBefore = this.awake(this.box.rb); // sampled BEFORE applyImpulse
+    if (this.phase === 'C01') this.diagNow('DIAG-WRITE', 'box-applyImpulse-before', this.simStep,
+      `writeSeq=${++this.diagWriteSeq} source=CollisionSettlementScene.processPending J=${this.v6(j)}`);
     this.box.rb!.applyImpulse(j);
+    if (this.phase === 'C01') this.diagNow('DIAG-WRITE', 'box-applyImpulse-after', this.simStep,
+      `writeSeq=${this.diagWriteSeq} source=CollisionSettlementScene.processPending`);
     this.impulseCount++; this.settleGain = rec.gain;
     if (this.phase === 'C01') { this.c01SettleStep = this.simStep;
       this.c01CooldownExpiryStep = this.simStep + Math.round(650 / (FIXED * 1000)); }
@@ -284,6 +347,17 @@ export class CollisionSettlementScene extends Component {
 
   private runSimStep() {
     const ps: any = PhysicsSystem.instance;
+    const diagStep = this.simStep; // executing physics step; simStep++ after emitEvents
+    // Diagnostic: state at start of this step, before ANY write this step,
+    // vs after-emit state of previous step -> detects between-step overwrites.
+    let diagNextPreInfo = 'nextPre=first-step';
+    if (this.phase === 'C01' && this.diagPending) {
+      const q = this.diagPending; this.diagPending = null;
+      const cv = this.vel(this.sheep.rb!), cp = this.sheep.node.worldPosition;
+      const dvx = cv.x - q.afterEmitVel.x, dvy = cv.y - q.afterEmitVel.y;
+      const dpx = cp.x - q.afterEmitPos.x, dpy = cp.y - q.afterEmitPos.y;
+      diagNextPreInfo = `nextPreVel=${this.v6(cv)} nextPrePos=${this.v6(cp)} velDiffVsPrevAfterEmit=(${this.f6(dvx)},${this.f6(dvy)}) posDiffVsPrevAfterEmit=(${this.f6(dpx)},${this.f6(dpy)}) overwriteSuspect=${Math.abs(dvx) > 1e-4 || Math.abs(dpx) > 1e-4}`;
+    }
     const speed = this.phase === 'C01' ? C01_SHEEP_SPEED
       : C07_SPEEDS[this.c07Group % C07_SPEEDS.length];
     const impulseX = this.phase === 'C01' ? C01_IMPULSE_X : 1.5 * speed;
@@ -296,14 +370,20 @@ export class CollisionSettlementScene extends Component {
     // the step integrates both bodies together without re-penetration.
     const sv = this.vel(this.sheep.rb!);
     let driveVx = speed; let clampApplied = false; let limitX = NaN;
+    let clampBranch = 'none'; // diagnostic label only
     const spPre = this.sheep.node.worldPosition;
+    const diagSpEntry = new Vec3(spPre.x, spPre.y, spPre.z); // before any clamp teleport
     const penPre = spPre.x + 0.35 - (this.box.node.worldPosition.x - 0.4);
     if (this.phase === 'C01') {
       limitX = this.box.node.worldPosition.x - 0.4 - 0.35 + CLAMP_GAP;
       const boxVx = this.vel(this.box.rb!).x;
       if (spPre.x > limitX + 1e-4) { // already past: pull back, follow box
-        clampApplied = true; this.clampCount++;
+        clampApplied = true; this.clampCount++; clampBranch = 'past-limit-pullback';
+        if (this.phase === 'C01') this.diagNow('DIAG-WRITE', 'sheep-setPosition-clamp-before', diagStep,
+          `writeSeq=${++this.diagWriteSeq} source=CollisionSettlementScene.runSimStep targetX=${this.f6(limitX)}`);
         this.sheep.node.setPosition(limitX, spPre.y, spPre.z);
+        if (this.phase === 'C01') this.diagNow('DIAG-WRITE', 'sheep-setPosition-clamp-after', diagStep,
+          `writeSeq=${this.diagWriteSeq} source=CollisionSettlementScene.runSimStep`);
         driveVx = Math.max(-speed, Math.min(speed, boxVx));
       } else if (spPre.x + sv.x * FIXED + speed * FIXED >
           limitX + boxVx * 2 * FIXED) {
@@ -314,16 +394,37 @@ export class CollisionSettlementScene extends Component {
         // velocity set now integrates next step. Cap driveVx so the
         // position after BOTH steps lands on the (moving) limit.
         // CLAMP_GAP stays 0.02, not relaxed.
-        clampApplied = true; this.clampCount++;
+        clampApplied = true; this.clampCount++; clampBranch = 'two-step-lookahead-cap';
         driveVx = Math.max(-speed, Math.min(speed,
           (limitX + boxVx * 2 * FIXED - (spPre.x + sv.x * FIXED)) / FIXED));
       }
     }
     const velBeforeSet = sv.x;
-    this.sheep.rb!.setLinearVelocity(new Vec3(driveVx, sv.y, 0));
+    // Diagnostic captures (copies; worldPosition refs may mutate in place).
+    const diagSpPre = new Vec3(spPre.x, spPre.y, spPre.z);
+    const diagBpPre = new Vec3(this.box.node.worldPosition.x,
+      this.box.node.worldPosition.y, this.box.node.worldPosition.z);
+    const diagBoxVelPre = this.vel(this.box.rb!);
+    const diagTarget = new Vec3(driveVx, sv.y, 0);
+    const diagWriteSeqLinear = this.phase === 'C01' ? ++this.diagWriteSeq : -1;
+    this.sheep.rb!.setLinearVelocity(diagTarget);
     const velAfterSetReadBack = this.vel(this.sheep.rb!).x;
+    const diagVelImmediate = this.vel(this.sheep.rb!);
+    const diagWriteSeqAngular = this.phase === 'C01' ? ++this.diagWriteSeq : -1;
     this.sheep.rb!.setAngularVelocity(new Vec3(0,0,0));
-    ps.syncSceneToPhysics(); ps.step(FIXED, FIXED, 1); ps.emitEvents();
+    const diagVelAfterAngular = this.vel(this.sheep.rb!);
+    ps.syncSceneToPhysics();
+    const diagVelBeforeStep = this.vel(this.sheep.rb!); // after sync, before step
+    const diagPosBeforeStep = new Vec3(this.sheep.node.worldPosition.x,
+      this.sheep.node.worldPosition.y, this.sheep.node.worldPosition.z);
+    ps.step(FIXED, FIXED, 1);
+    const diagVelAfterStep = this.vel(this.sheep.rb!); // after step, before emit
+    const diagPosAfterStep = new Vec3(this.sheep.node.worldPosition.x,
+      this.sheep.node.worldPosition.y, this.sheep.node.worldPosition.z);
+    ps.emitEvents();
+    const diagVelAfterEmit = this.vel(this.sheep.rb!);
+    const diagPosAfterEmit = new Vec3(this.sheep.node.worldPosition.x,
+      this.sheep.node.worldPosition.y, this.sheep.node.worldPosition.z);
     this.simStep++; this.phaseStep++;
     if (this.sample && this.sample.simStep === this.simStep - 1) {
       const nextEnd = this.vel(this.box.rb!);
@@ -356,6 +457,43 @@ export class CollisionSettlementScene extends Component {
       const contactStage = this.c01EnterStep < 0 ? 'pre-enter'
         : this.c01OverlapEstablishedStep < 0 ? 'trigger-entered-overlap-pending'
         : overlap ? 'overlap-sustained' : 'overlap-broken';
+      // Diagnostic per-step records (buffered). Predictions use pre-step
+      // box velocity; actuals are post-step Node coordinates.
+      {
+        const bpPost = this.box.node.worldPosition;
+        const bvPost = this.vel(this.box.rb!);
+        const dxSheep = diagPosAfterEmit.x - diagSpPre.x;
+        const dxBox = bpPost.x - diagBpPre.x;
+        const predPenOldVel = this.diagPen(diagSpPre.x + sv.x * FIXED,
+          diagBpPre.x + diagBoxVelPre.x * FIXED);
+        const predPenTargetVel = this.diagPen(diagSpPre.x + driveVx * FIXED,
+          diagBpPre.x + diagBoxVelPre.x * FIXED);
+        const extra = `clampBranch=${clampBranch} clampApplied=${clampApplied} penPre=${this.f6(penPre)} predPenIfOldVel=${this.f6(predPenOldVel)} predPenIfTargetVel=${this.f6(predPenTargetVel)} actualPen=${this.f6(pen)} overlap=${overlap} contactStage=${contactStage} stayCount=${this.c01StayCount} enterStep=${this.c01EnterStep} overlapEstablishedStep=${this.c01OverlapEstablishedStep} overlapBrokenStep=${this.c01OverlapBrokenStep} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`;
+        this.diagRec('DIAG-VEL-TIMING', 'velocity-timing-chain+step-end', diagStep,
+          this.sheep.node.worldPosition, bpPost, diagVelAfterEmit, bvPost,
+          `source=CollisionSettlementScene.runSimStep writeSeqLinear=${diagWriteSeqLinear} writeSeqAngular=${diagWriteSeqAngular} sheepPosEntry=${this.v6(diagSpEntry)} sheepPosPrePostClamp=${this.v6(diagSpPre)} clampTeleportDx=${this.f6(diagSpPre.x - diagSpEntry.x)} ${diagNextPreInfo} boxPosPre=${this.v6(diagBpPre)} boxVelPre=${this.v6(diagBoxVelPre)} velBeforeSet=${this.v6(sv)} targetVel=${this.v6(diagTarget)} velImmediateReadBack=${this.v6(diagVelImmediate)} velAfterAngularSet=${this.v6(diagVelAfterAngular)} velBeforeStepAfterSync=${this.v6(diagVelBeforeStep)} posBeforeStepAfterSync=${this.v6(diagPosBeforeStep)} velAfterStepBeforeEmit=${this.v6(diagVelAfterStep)} posAfterStepBeforeEmit=${this.v6(diagPosAfterStep)} velAfterEmit=${this.v6(diagVelAfterEmit)} dxSheepPostClamp=${this.f6(dxSheep)} dxSheepTotalFromEntry=${this.f6(diagPosAfterEmit.x - diagSpEntry.x)} impliedVx=${this.f6(dxSheep / FIXED)} dxBox=${this.f6(dxBox)} impliedBoxVx=${this.f6(dxBox / FIXED)} dxMinusTargetDt=${this.f6(dxSheep - driveVx * FIXED)} dxMinusOldVelDt=${this.f6(dxSheep - sv.x * FIXED)} dxMinusBeforeStepVelDt=${this.f6(dxSheep - diagVelBeforeStep.x * FIXED)} ${extra}`);
+        if (this.diagPrevOverlap !== null && overlap !== this.diagPrevOverlap)
+          this.diagRec('DIAG-OVERLAP', overlap ? 'geometric-overlap-established-or-reestablished' : 'geometric-overlap-broken',
+            diagStep, this.sheep.node.worldPosition, bpPost, diagVelAfterEmit, bvPost, extra);
+        else if (this.diagPrevOverlap === null && overlap)
+          this.diagRec('DIAG-OVERLAP', 'geometric-overlap-first-true', diagStep,
+            this.sheep.node.worldPosition, bpPost, diagVelAfterEmit, bvPost, extra);
+        this.diagPrevOverlap = overlap;
+        if (pen > this.diagMaxPen) {
+          this.diagMaxPen = pen;
+          this.diagMaxInfo = `diagStep=${diagStep} simStep=${this.simStep} pen=${this.f6(pen)} clampBranch=${clampBranch} velBeforeSetX=${this.f6(sv.x)} targetVx=${this.f6(driveVx)} velImmediateX=${this.f6(diagVelImmediate.x)} velBeforeStepX=${this.f6(diagVelBeforeStep.x)} impliedVx=${this.f6(dxSheep / FIXED)} dxSheep=${this.f6(dxSheep)} dxBox=${this.f6(dxBox)} boxVelPreX=${this.f6(diagBoxVelPre.x)} predPenIfOldVel=${this.f6(predPenOldVel)} predPenIfTargetVel=${this.f6(predPenTargetVel)}`;
+          if (pen > 0) this.diagRec('DIAG-MAX-NEW', 'new-max-intrusion', diagStep,
+            this.sheep.node.worldPosition, bpPost, diagVelAfterEmit, bvPost, this.diagMaxInfo);
+        }
+        if (pen > CLAMP_GAP && this.diagFirstExceedStep < 0) {
+          this.diagFirstExceedStep = diagStep;
+          this.diagRec('DIAG-EXCEED', 'first-exceed-clamp-gap', diagStep,
+            this.sheep.node.worldPosition, bpPost, diagVelAfterEmit, bvPost,
+            `clampGap=${CLAMP_GAP} ${this.diagMaxInfo}`);
+        }
+        this.diagPending = { diagStep, afterEmitVel: diagVelAfterEmit,
+          afterEmitPos: diagPosAfterEmit };
+      }
       this.diag.log('STEP-C01',
         `simStep=${this.simStep} phaseStep=${this.phaseStep} sheepX=${sheepX.toFixed(4)} sheepVx=${this.vel(this.sheep.rb!).x.toFixed(3)} driveVx=${driveVx.toFixed(3)} velBeforeSet=${velBeforeSet.toFixed(3)} velAfterSetReadBack=${velAfterSetReadBack.toFixed(3)} sheepXPre=${spPre.x.toFixed(4)} contactStage=${contactStage} overlapEstablishedStep=${this.c01OverlapEstablishedStep} boxX=${boxX.toFixed(4)} boxVx=${this.vel(this.box.rb!).x.toFixed(3)} limitX=${limitX.toFixed(4)} clampApplied=${clampApplied} penPre=${penPre.toFixed(4)} scriptGeomIntrusion=${pen.toFixed(4)}(nodeCoords,scriptClamp) bulletPenetration=UNAVAILABLE overlap=${overlap} stayCount=${this.c01StayCount} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
     }
@@ -369,6 +507,8 @@ export class CollisionSettlementScene extends Component {
   }
 
   private verdictC01() {
+    this.flushDiag();
+    this.diag.log('DIAG-MAX', `runId=${DIAG_RUN_ID} event=c01-max-intrusion-summary maxPen=${this.f6(this.diagMaxPen)} clampGap=${CLAMP_GAP} firstExceedDiagStep=${this.diagFirstExceedStep} ${this.diagMaxInfo} note=scriptGeomIntrusion-not-bullet-penetration`);
     const entityEnter = this.count('C01', 'collision-enter', 'sheep', 'box-entity');
     const trigEnter = this.count('C01', 'trigger-enter', 'sheep', 'box-sense');
     const configOkEnd = this.verifyConfig('after-C01');
@@ -403,6 +543,7 @@ export class CollisionSettlementScene extends Component {
     this.readBackAll('after-C07');
   }
   private finish() {
+    if (this.diagLines.length) this.flushDiag();
     this.phase = 'done';
     this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} events=${this.eventSeq} droppedMs=${this.droppedMs.toFixed(1)} truncatedMs=${this.truncatedMs.toFixed(1)} stage1Only=C01/C07 C02-C06/C08-C10=UNVERIFIED-not-implemented`);
     console.log(this.diag.exportText());

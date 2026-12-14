@@ -65,3 +65,13 @@
 - awakeBefore在applyImpulse前采样。
 - C01质量boxMassExpected进配置门槛/PASS。
 - Node pass=47 fail=0（NODE-TESTED）；Creator未实测UNVERIFIED，C07 DATA-ONLY。
+
+## C01 诊断版（2026-12-14，只观察不修复）
+- 新增 DIAG-* 缓冲只读日志（runId=C01-DIAG-2026-12-14-01）：速度
+  设置前/目标/即时回读/同步后步前/步后/emit 后/下一步步前全链、
+  实际位移反推 impliedVx、写入者清单与 writeSeq、Trigger 与几何
+  重叠同编号对照、最大侵入步 DIAG-MAX。物理参数/限位算法/分组/
+  冲量/判定均未改；CLAMP_GAP=0.02 不放宽，scriptGeomIntrusion
+  不是 Bullet 穿透，C01 仍 UNVERIFIED、C07 最高 DATA-ONLY。
+- 操作与判读见 DIAGNOSTIC-GUIDE.md。Creator/Bullet 未实测，
+  须用户 Windows 运行后回传 Console 全日志+截图。
