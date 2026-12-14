@@ -16,7 +16,7 @@
 |对象|旧版误标|本版正确|依据|
 |---|---|---|---|
 |D1 A-E|E2|E3|Creator3.8.6+Bullet第三轮全PASS，1890步，日志evidence/creator-run-2026-12-14-fixed.log|
-|C11/C12|E2|E3|Creator+Bullet实测PASS，Commit 56649689，冻结|
+|C11/C12|E2|E3|Creator+Bullet实测PASS，Commit 566496898265e73d114ffe251487cb5ec9acb6d5，冻结|
 |C01-C10|E1|E2|Node 47PASS/0FAIL（未独立复跑）；Creator未实测，整体UNVERIFIED|
 |v1.1.4|E2部分（笼统）|逐项：模型显示证据不足待验证（见§七降级）/动画未播放UNVERIFIED/性能UNVERIFIED/B级6PASS·14UNVERIFIED|纲领06§3-4|
 |正式工程YLJ-001|E0|未知/未验证|保护零访问，不得推断|
@@ -26,7 +26,7 @@
 ### 1. 羊模型及动画
 - 设计：高品质毛绒3D、斜俯视、生命感（用户原话：蹦跳不自然太呆板站着不动像死物，须精致）。
 - 工程：YLJ-002 v1.1.4测试工程，GLB可导入，Prefab路径sheep/fluffy-sheep-runtime，缩放候选60.71；纲领06§3。
-- 已实现：模型能显示。未实现：动画未播放，日志动画State不存在（idle/charge/sprint/landing/respawn_sheepish/intro .animation）；.cconb内部裸名vs meta展示名、intro clip引用null待查。
+- 历史记录曾报告模型显示，但当前映射审查未找到对应原始Creator截图或日志，显示证据待验证，不得写成已实现并确认显示。未实现：动画未播放，日志动画State不存在（idle/charge/sprint/landing/respawn_sheepish/intro .animation）；.cconb内部裸名vs meta展示名、intro clip引用null待查。
 - 证据：显示证据不足待验证，动画UNVERIFIED。复用：模型资源可复用；改造：SkeletalAnimation挂载/clips/state映射须Creator实测打印clips/_nameToState；重开发：生命感动画层（蓄力/空中/耳尾/落地/待机）未开发。
 - 验收：Creator日志打印运行时clips与state，idle/sprint/charge/landing实际播放截图+日志，E3。
 
@@ -39,7 +39,7 @@
 
 ### 3. 木箱、顶撞、冲量、碰撞
 - 设计：普通顶撞自动触发、脚本唯一主动推动C′候选、重箱压P1、不可推入死角。
-- 工程：creator-collision-test（C11/C12 E3冻结）、creator-c01-c10-test（SettlementLedger.ts/CollisionSettlementScene.ts，Commit fbe2fdf3/e6b08293，E2）、creator-physics-test C组推箱E3隔离。
+- 工程：creator-collision-test（C11/C12 E3冻结）、creator-c01-c10-test（reports/d1-prototype/creator-c01-c10-test/assets/scripts/SettlementLedger.ts、reports/d1-prototype/creator-c01-c10-test/assets/scripts/CollisionSettlementScene.ts，Commit fbe2fdf37e9ac5854b29840dfacda6d84c2d3772/e6b08293a5a60823cd167a98b3f792a3b6ac0663，E2）、creator-physics-test C组推箱E3隔离。
 - 已实现：Group/Mask分离(1/2/4/8)、BoxEntity+BoxSense子节点Trigger、父子同步偏差0、账本冷却逻辑Node47PASS。缺：C01持续接触/C07冲量Creator实测、C′整体、正式场景。
 - 复用：分离结构冻结复用；改造：C01穿透阈值恢复0.02、C07 awakeBefore施力前、C01质量进PASS三项退回；重开发：正式顶撞手感。
 - 验收：三项修复→E1/E2审查→批准Creator实测日志E3。
@@ -84,7 +84,7 @@
 |D1 YLJ-004|固定步、Motor、sweep、Kinematic承载|隔离夹具数值|无（隔离不等于正式）|正式场景|
 |C01-C10|账本、仲裁候选、三点采样|夹具候选参数|三项退回未修|Creator实测|
 |C11/C12|分离结构冻结|—|无|正式场景整合|
-|v1.1.4 YLJ-002|羊模型显示、场景节点|B级报告|动画未播放|性能/真机|
+|v1.1.4 YLJ-002|历史报告曾称羊模型显示（原始截图/日志未找到，待验证）、场景节点|B级报告|动画未播放|性能/真机|
 |正式YLJ-001|未知|—|未知|保护零访问，全部未知|
 
 ## 四、历史方案冲突表（四类区分，不自行选择）
@@ -118,13 +118,13 @@
 |---|---|---|---|---|---|
 |羊动画|未找到实现文件（YLJ-002保护，未访问）；报告 reports/蓬松羊动画State全部不存在-专项只读排查-2026-12-08.md|未记录完整SHA|同左|仅诊断|诊断可复用，动画未实现|
 |移动输入|reports/d1-prototype/creator-physics-test/assets/scripts/PhysicsTestScene.ts；reports/d1-prototype/d1-core.ts|47635e978e0d8866fa1bbaba4f57d2aa31e4dd2d（收尾）|creator-physics-test/evidence/creator-run-2026-12-14-fixed.log|隔离Motor/固定步|思路复用，非正式移动|
-|木箱碰撞|reports/d1-prototype/creator-collision-test/assets/scripts/CollisionProbeScene.ts；creator-c01-c10-test/assets/scripts/SettlementLedger.ts、CollisionSettlementScene.ts|C11/C12日志56649689（短）；C01-C10 fbe2fdf3/e6b08293（短）|creator-collision-test/evidence/creator-run-2026-12-14-c11c12-final.log；creator-c01-c10-test/evidence/node-test-2026-12-14.log|分离结构E3；账本E2|分离冻结复用；账本待实测|
+|木箱碰撞|reports/d1-prototype/creator-collision-test/assets/scripts/CollisionProbeScene.ts；reports/d1-prototype/creator-c01-c10-test/assets/scripts/SettlementLedger.ts、reports/d1-prototype/creator-c01-c10-test/assets/scripts/CollisionSettlementScene.ts|C11/C12日志566496898265e73d114ffe251487cb5ec9acb6d5；C01-C10源码fbe2fdf37e9ac5854b29840dfacda6d84c2d3772/ZIP e6b08293a5a60823cd167a98b3f792a3b6ac0663|creator-collision-test/evidence/creator-run-2026-12-14-c11c12-final.log；creator-c01-c10-test/evidence/node-test-2026-12-14.log|分离结构E3；账本E2|分离冻结复用；账本待实测|
 |P0/P1/P2|未找到实现文件|—|reports/design-bible-v1.1/02_第一关完整玩法设计.md|仅设计E0|重开发|
 |弹簧|未找到实现文件|—|同上|仅设计E0|重开发|
 |水闸W0-W3|未找到实现文件|—|reports/d1-prototype/FIRST-LEVEL-SLUICE-DUAL-ROUTE-STATE.md|状态设计E0|重开发|
 |浮台浮木|未找到实现文件（Kinematic承载在PhysicsTestScene.ts D组）|同D1|fixed.log|隔离承载E3|思路参考|
 |大鹅G0-G4|未找到实现文件|—|纲领02|仅设计E0|重开发|
-|检查点Reset|creator-c01-c10-test/assets/scripts/SettlementLedger.ts（账本逻辑）|fbe2fdf3（短）|node-test日志|E2逻辑|改造，正式未实现|
+|检查点Reset|reports/d1-prototype/creator-c01-c10-test/assets/scripts/SettlementLedger.ts（账本逻辑）|fbe2fdf37e9ac5854b29840dfacda6d84c2d3772|node-test日志|E2逻辑|改造，正式未实现|
 |犟气Q12|同SettlementLedger.ts|同上|同上|8/7.5/650ms逻辑E2|数值未冻结部分不得硬编码|
 |第一关|未找到可玩实现文件|—|reports/d1-prototype/FIRST-LEVEL-PRODUCT-BLUEPRINT-V1.md|蓝图E0|重开发灰盒|
 完整SHA未记录处明确标注，不以短SHA冒充完整。
