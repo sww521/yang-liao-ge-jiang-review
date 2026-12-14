@@ -18,16 +18,16 @@
 |D1 A-E|E2|E3|Creator3.8.6+Bullet第三轮全PASS，1890步，日志evidence/creator-run-2026-12-14-fixed.log|
 |C11/C12|E2|E3|Creator+Bullet实测PASS，Commit 56649689，冻结|
 |C01-C10|E1|E2|Node 47PASS/0FAIL（未独立复跑）；Creator未实测，整体UNVERIFIED|
-|v1.1.4|E2部分（笼统）|逐项：模型显示E3(测试场景)/动画未播放UNVERIFIED/性能UNVERIFIED/B级6PASS·14UNVERIFIED|纲领06§3-4|
+|v1.1.4|E2部分（笼统）|逐项：模型显示证据不足待验证（见§七降级）/动画未播放UNVERIFIED/性能UNVERIFIED/B级6PASS·14UNVERIFIED|纲领06§3-4|
 |正式工程YLJ-001|E0|未知/未验证|保护零访问，不得推断|
-|旧沙盒YLJ-003|E1/E2历史|历史E2/E3(滑行Creator预览)仅参考|不作当前系统证据|
+|旧沙盒YLJ-003|E1/E2历史|历史行为记录待验证（原始日志未保存，见§七）|不作当前系统证据|
 
 ## 二、工程路径与模块映射表（11模块深度）
 ### 1. 羊模型及动画
 - 设计：高品质毛绒3D、斜俯视、生命感（用户原话：蹦跳不自然太呆板站着不动像死物，须精致）。
 - 工程：YLJ-002 v1.1.4测试工程，GLB可导入，Prefab路径sheep/fluffy-sheep-runtime，缩放候选60.71；纲领06§3。
 - 已实现：模型能显示。未实现：动画未播放，日志动画State不存在（idle/charge/sprint/landing/respawn_sheepish/intro .animation）；.cconb内部裸名vs meta展示名、intro clip引用null待查。
-- 证据：显示E3(测试场景)，动画UNVERIFIED。复用：模型资源可复用；改造：SkeletalAnimation挂载/clips/state映射须Creator实测打印clips/_nameToState；重开发：生命感动画层（蓄力/空中/耳尾/落地/待机）未开发。
+- 证据：显示证据不足待验证，动画UNVERIFIED。复用：模型资源可复用；改造：SkeletalAnimation挂载/clips/state映射须Creator实测打印clips/_nameToState；重开发：生命感动画层（蓄力/空中/耳尾/落地/待机）未开发。
 - 验收：Creator日志打印运行时clips与state，idle/sprint/charge/landing实际播放截图+日志，E3。
 
 ### 2. 主角移动、输入、跳跃、相机
@@ -90,7 +90,7 @@
 ## 四、历史方案冲突表（四类区分，不自行选择）
 |事项|A已裁决|B未冻结|C历史参考|D待ChatGPT裁决|
 |---|---|---|---|---|
-|Reset犟气/Q12/冷却|防刷、永久进度不丢|保留策略TBD-007|旧摘要曾写保留|须经济模拟后裁决|
+|Reset犟气/Q12/冷却|防刷、永久进度不丢|保留策略TBD-007|旧摘要曾写保留|待ChatGPT裁决（经济模拟非既定前置，见§七）|
 |爆发消耗|机械路线保底、不死档|消耗/清零TBD-003|历史100清零草案|完整资源模拟裁决|
 |单关时长|5-15分钟用户确认|首关具体目标|旧首关5-8/6.5-8|真实玩家测量定|
 |发射物理vs斜俯视|斜俯视3D冒险方向|最终映射TBD-011|3960宽发射评星|映射表审查裁决|
@@ -111,3 +111,36 @@
 ## 六、自查与声明
 自查：证据等级已恢复正式定义并逐项重标；11模块均含设计/路径/Commit/已实现/证据/缺失/复用改造重开发/验收；历史映射与冲突四类齐全；依赖并行明确；未夸大完成度，未知写未知，未实测写UNVERIFIED。
 明确声明：本次没有修改任何代码、资源和受保护工程（YLJ-001/002/003、D1、C11/C12均未动），只修订映射文档并移至独立目录，旧版保留历史。完成后暂停等待ChatGPT审查，不自行开始下一阶段。
+
+## 七、第三轮修订（Commit 34f8313d审查退回）
+### 精确路径映射（仓库 sww521/yang-liao-ge-jiang-review，main）
+|模块|工程目录/具体文件|Commit|报告/日志|实际功能|复用边界|
+|---|---|---|---|---|---|
+|羊动画|未找到实现文件（YLJ-002保护，未访问）；报告 reports/蓬松羊动画State全部不存在-专项只读排查-2026-12-08.md|未记录完整SHA|同左|仅诊断|诊断可复用，动画未实现|
+|移动输入|reports/d1-prototype/creator-physics-test/assets/scripts/PhysicsTestScene.ts；reports/d1-prototype/d1-core.ts|47635e978e0d8866fa1bbaba4f57d2aa31e4dd2d（收尾）|creator-physics-test/evidence/creator-run-2026-12-14-fixed.log|隔离Motor/固定步|思路复用，非正式移动|
+|木箱碰撞|reports/d1-prototype/creator-collision-test/assets/scripts/CollisionProbeScene.ts；creator-c01-c10-test/assets/scripts/SettlementLedger.ts、CollisionSettlementScene.ts|C11/C12日志56649689（短）；C01-C10 fbe2fdf3/e6b08293（短）|creator-collision-test/evidence/creator-run-2026-12-14-c11c12-final.log；creator-c01-c10-test/evidence/node-test-2026-12-14.log|分离结构E3；账本E2|分离冻结复用；账本待实测|
+|P0/P1/P2|未找到实现文件|—|reports/design-bible-v1.1/02_第一关完整玩法设计.md|仅设计E0|重开发|
+|弹簧|未找到实现文件|—|同上|仅设计E0|重开发|
+|水闸W0-W3|未找到实现文件|—|reports/d1-prototype/FIRST-LEVEL-SLUICE-DUAL-ROUTE-STATE.md|状态设计E0|重开发|
+|浮台浮木|未找到实现文件（Kinematic承载在PhysicsTestScene.ts D组）|同D1|fixed.log|隔离承载E3|思路参考|
+|大鹅G0-G4|未找到实现文件|—|纲领02|仅设计E0|重开发|
+|检查点Reset|creator-c01-c10-test/assets/scripts/SettlementLedger.ts（账本逻辑）|fbe2fdf3（短）|node-test日志|E2逻辑|改造，正式未实现|
+|犟气Q12|同SettlementLedger.ts|同上|同上|8/7.5/650ms逻辑E2|数值未冻结部分不得硬编码|
+|第一关|未找到可玩实现文件|—|reports/d1-prototype/FIRST-LEVEL-PRODUCT-BLUEPRINT-V1.md|蓝图E0|重开发灰盒|
+完整SHA未记录处明确标注，不以短SHA冒充完整。
+
+### 证据复核降级
+- v1.1.4模型显示：纲领06断言“已能显示”，但仓库内未找到对应Creator原始日志/截图路径（检测报告v1.1.4为工具报告，E6b/E6c/C/D未验证）。降为证据不足/待验证（E1报告级），不再标E3。
+- YLJ-003旧沙盒：reports/core-feel-sandbox-v01-2026-12-12/Q12-CREATOR-RESULT.md记Creator预览行为（START/END通过、MOVE间接、原始日志未保存）。证据不完整，降为待验证（历史行为记录），不标完整E3；Node部分E2。
+- D1 A-E、C11/C12有原始日志，E3成立（隔离范围）。
+
+### Reset原始裁决核对（TBD-007）
+- 历史正式表述：FIRST-LEVEL-PRODUCT-BLUEPRINT-V1.md:208“保留犟气/Q12/冷却剩余，这是已经冻结的规则”；D1-TECHNICAL-READINESS-REVIEW.md:93同口径NODE-TESTED。
+- 冲突：纲领V1.1 01§3/02:86/08 TBD-007称保留策略未冻结、须重新核对原始裁决。
+- 结论：存在历史“冻结保留”表述与V1.1“未冻结”冲突；何者为最终裁决待ChatGPT裁决，本表不自行选择。“经济模拟”不是已确立的既定前置条件，仅为待裁决时可能需要的分析手段，删除此前“待ChatGPT裁决（经济模拟非既定前置，见§七）”的既定表述。未冻结：保留/清零/部分保留、补给、死档恢复。
+
+### 并行边界
+- 羊动画诊断：仅YLJ-002测试工程（须授权访问），与C01-C10隔离并行，不得触碰YLJ-001/003/004。
+- C01-C10修复：仅creator-c01-c10-test独立工程；先修三项退回（穿透0.02m、awakeBefore施力前、C01质量进PASS）→提交修订包→ChatGPT静态审查→新授权才Creator实测。
+### 自查修正
+上一版“自查完成/11模块均含路径Commit”与实际不符（路径不精确、v1.1.4/YLJ-003证据拔高），本轮已纠正；未补齐完整SHA处已明示。声明：只改本文档，未改代码/资源/受保护工程。
