@@ -2,7 +2,8 @@
 
 基线实测 Commit `51f90f3069ede8bf0ad1f3f03d5d47410df41fcc`，媒体 Commit `db17dc69d8f1f28aefc67b62eecc8734b3dd4dd8`。
 修复内容见包内 evidence/FIX-ROLL-AND-PLATFORM.md（angularFactor 冻结 X/Z、Platform 实心台座）。
-新 ZIP：21920 字节，SHA256 `6388b6b4667eee5b881a2a5c1a3a655f0d373aae1cd5d54fb8828e2fb7eb9bc8`，18 文件条目（含顶层文件夹内 12 文件）。
+本轮补 RUN-END（GreyboxMain.onDestroy 输出与 RUN-BEGIN 同一 runId 的 [YLJ006][RUN-END]，指南已补停预览后复制日志）后重新打包；刚体旋转约束与平台几何未改。
+新 ZIP：21993 字节，SHA256 `21858a9974de225da65b3588a8efc8dd51c9c77bf789b2532d5e5e1019fd0545`，18 条目（含顶层文件夹内 12 文件）。解压核对含 angularFactor=(0,1,0)、实心平台（solidPedestal top=1.5 bottom=0.0）与 RUN-END。
 E1 静态自查：场景 JSON 22 对象校验通过；tsc 仅 cc 模块缺失类预期报错（TS2307×1/TS2339×8，无语法错误）；解压后 SHA256SUMS 11 文件全 OK EXIT=0，与工程目录 diff 干净。
 E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回归。以下为历史交付记录。
 

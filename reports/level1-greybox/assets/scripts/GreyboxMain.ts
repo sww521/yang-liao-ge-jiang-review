@@ -67,6 +67,7 @@ export class GreyboxMain extends Component {
     this.log('READY', 'keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump');
   }
   onDestroy() {
+    this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped');
     input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
     input.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
