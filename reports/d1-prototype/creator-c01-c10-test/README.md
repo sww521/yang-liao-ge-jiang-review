@@ -56,3 +56,9 @@
 
 操作见 WINDOWS-OPEN-GUIDE.md（审查批准实跑后才用），
 预期对照见 docs/EXPECTED-VS-ACTUAL.md。
+
+## 三项退回修复（2026-12-14）
+- 穿透恢复 maxPenetration<=CLAMP_GAP(0.02)，删容差放宽。
+- awakeBefore在applyImpulse前采样。
+- C01质量boxMassExpected进配置门槛/PASS。
+- Node pass=47 fail=0（NODE-TESTED）；Creator未实测UNVERIFIED，C07 DATA-ONLY。

@@ -23,7 +23,6 @@ const G = { GROUND: 1, SHEEP: 2, BOX: 4, SENSE: 8 };
 // box outran the sheep and continuous contact to cooldown expiry was
 // physically impossible to verify. Still fixture candidates, not product.
 const C01_SHEEP_SPEED = 2, C01_BOX_MASS = 1, C01_IMPULSE_X = 1, CLAMP_GAP = 0.02;
-const PEN_TOLERANCE_CANDIDATE = 0.01; // post-step penetration slack,待标定
 const C07_MASSES = [1, 4], C07_SPEEDS = [1, 2, 3]; // impulse Jx = 1.5*speed candidate
 interface Rec { node: Node; rb: RigidBody | null; col: any; id: string }
 
@@ -188,6 +187,7 @@ export class CollisionSettlementScene extends Component {
       ['boxSize.8', sizeOk(this.box.col, 0.8, 0.8, 0.8)],
       ['boxNotTrigger', this.box.col.isTrigger === false],
       ['boxDynamic', this.box.rb?.type === ERigidBodyType.DYNAMIC],
+      ['boxMassExpected', Math.abs((this.box.rb?.mass ?? NaN) - C01_BOX_MASS) < 1e-6],
       ['boxAttachedIsOwnRb', this.box.col.attachedRigidBody === this.box.rb],
       ['senseGM8/2', gmOk(this.sense.col, 8, 2)],
       ['senseSize1.4', sizeOk(this.sense.col, 1.4, 1.4, 1.4)],
@@ -263,6 +263,7 @@ export class CollisionSettlementScene extends Component {
     this.diag.log('SETTLE-CHECK', `phase=${this.phase} targetId=${p.targetId} enterStep=${p.enterStep} simStep=${this.simStep} simTimeMs=${simTimeMs.toFixed(1)} ok=${rec.ok} reason=${rec.reason} qiBefore=${rec.qiBefore} qiAfter=${rec.qiAfter} gain=${rec.gain} count=${rec.countBefore}->${rec.countAfter} cooldownRemainingBeforeMs=${rec.cooldownRemainingBeforeMs.toFixed(1)} sheepVel=${this.fmt(this.vel(this.sheep.rb!))} boxVelBefore=${this.fmt(before)} boxAwakeBefore=${this.awake(this.box.rb)}`);
     if (!rec.ok) return;
     const j = new Vec3(impulseX, 0, 0);
+    const awakeBefore = this.awake(this.box.rb); // sampled BEFORE applyImpulse
     this.box.rb!.applyImpulse(j);
     this.impulseCount++; this.settleGain = rec.gain;
     if (this.phase === 'C01') { this.c01SettleStep = this.simStep;
@@ -274,7 +275,7 @@ export class CollisionSettlementScene extends Component {
       : C07_MASSES[Math.floor(this.c07Group / C07_SPEEDS.length)];
     this.sample = { phase: this.phase, targetId: p.targetId, simStep: this.simStep,
       j, mass: this.box.rb!.mass, massCandidate, before, immediate, theo,
-      awakeBefore: this.awake(this.box.rb), sheepVel: this.vel(this.sheep.rb!) };
+      awakeBefore, sheepVel: this.vel(this.sheep.rb!) };
     this.diag.log('IMPULSE', `phase=${this.phase} targetId=${p.targetId} simStep=${this.simStep} J=${this.fmt(j)} massCandidate=${massCandidate} massReadBack=${this.box.rb!.mass} theoreticalDv=(${theo.x.toFixed(3)},${theo.y.toFixed(3)},${theo.z.toFixed(3)}) velBefore=${this.fmt(before)} velImmediate=${this.fmt(immediate)} boxAwakeAfter=${this.awake(this.box.rb)} cooldownSetMs=${this.cooldownSetMs.toFixed(1)}`);
   }
 
@@ -359,9 +360,9 @@ export class CollisionSettlementScene extends Component {
       this.impulseCount === 1 && this.settleGain === 8 &&
       Math.abs(this.cooldownSetMs - 650) < 1 && entityEnter === 0 &&
       trigEnter >= 1 && sustained &&
-      this.maxPenetration <= CLAMP_GAP + PEN_TOLERANCE_CANDIDATE;
+      this.maxPenetration <= CLAMP_GAP;
     this.diag.setVerdict('C01', passed ? 'PASS' : 'FAIL',
-      `configOkBuild=${this.configOkBuild} configOkEnd=${configOkEnd} impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} enterStep=${this.c01EnterStep} settleStep=${this.c01SettleStep} cooldownExpiryStep=${this.c01CooldownExpiryStep} exitStep=${this.c01ExitStep} stayCount=${this.c01StayCount} overlapSteps=${this.c01OverlapSteps} overlapBrokenStep=${this.c01OverlapBrokenStep} sustained=${sustained} maxPenetration=${this.maxPenetration.toFixed(4)}(expect<=gap${CLAMP_GAP}+tol${PEN_TOLERANCE_CANDIDATE}) clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
+      `configOkBuild=${this.configOkBuild} configOkEnd=${configOkEnd} boxMassReadBack=${this.box.rb?.mass}(expect${C01_BOX_MASS}) impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} enterStep=${this.c01EnterStep} settleStep=${this.c01SettleStep} cooldownExpiryStep=${this.c01CooldownExpiryStep} exitStep=${this.c01ExitStep} stayCount=${this.c01StayCount} overlapSteps=${this.c01OverlapSteps} overlapBrokenStep=${this.c01OverlapBrokenStep} sustained=${sustained} maxPenetration=${this.maxPenetration.toFixed(4)}(expect<=CLAMP_GAP=${CLAMP_GAP}) clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
     this.readBackAll('after-C01');
   }
   private verdictC07() {
