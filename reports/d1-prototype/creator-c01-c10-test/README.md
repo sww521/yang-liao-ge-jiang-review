@@ -75,3 +75,12 @@
   不是 Bullet 穿透，C01 仍 UNVERIFIED、C07 最高 DATA-ONLY。
 - 操作与判读见 DIAGNOSTIC-GUIDE.md。Creator/Bullet 未实测，
   须用户 Windows 运行后回传 Console 全日志+截图。
+
+## C01 A/B 地面接触对照诊断（2026-12-14，只观察）
+- 新增 `assets/scripts/ABContactDiagnosticScene.ts`
+  （runId=C01-AB-2026-12-14-01）：A 组地面接触、B 组悬空无接触
+  （触地作废），同初速 +0.0006、同 target -0.001×60 步、同
+  FIXED/质量/分组/调用顺序，逐步记录五点速度链、impliedVx、
+  dxSheep、接触状态、writeSeq。原 C01/C07 脚本与判定未改，
+  CLAMP_GAP=0.02 不变，不宣布 C01 通过。运行见
+  DIAGNOSTIC-GUIDE.md A/B 节；Creator/Bullet 未实测 UNVERIFIED。

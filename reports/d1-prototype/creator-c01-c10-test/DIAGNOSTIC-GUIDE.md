@@ -73,3 +73,46 @@ C01 仍 UNVERIFIED，C07 最高 DATA-ONLY。
   不验证 Bullet 时序）。
 - 已 Creator 运行：否（须用户 Windows 执行）。
 - 已 Bullet 实测：否（同上；本指南不声称已实测）。
+
+## A/B 地面接触对照诊断（2026-12-14，runId=C01-AB-2026-12-14-01）
+
+只观察，不修复限位，不宣布 C01 通过。单变量=地面接触：
+A 组羊静置地面（先沉降 120 步，再实验 60 步）；B 组羊悬空
+（保留重力，实验 60 步内若触地该组数据作废，日志标
+INVALID-B-touched-ground-data-void）。两组相同：初速
+vx0=+0.0006 m/s、每步 targetVx=-0.001 m/s、FIXED=1/60、羊
+胶囊/质量 5/angularDamping 0.9、地面、分组掩码（ground 1/6、
+sheep 2/9）、调用顺序（写线速度→写角速度→sync→step→emit）。
+未设物理材质（与 C01 夹具同为引擎默认），摩擦/阻尼数值两组
+一致。本场景无箱子（与接触问题无关），掩码保持 C01 原值。
+
+### 运行步骤（与上相同，只换挂载脚本）
+
+1. 解压新 ZIP 到新文件夹，Creator 3.8.6 打开该文件夹，
+   确认物理后端 Bullet（不要打开正式工程）。
+2. Assets 右键 scenes → 新建 → Scene，双击打开；层级面板右键
+   创建空节点改名 `ABRoot`；选中它，把
+   `ABContactDiagnosticScene`（不是 CollisionSettlementScene）
+   拖到右侧属性面板下方空白处。
+3. 打开底部 Console 并清空，点顶部 ▶ 预览，什么都别点。
+   自动跑 A 沉降+实验、B 实验，共 240 步，约 5 秒。
+4. Console 出现 `[AB-DONE]` 后：截预览画面图；Console 全选
+   复制存成 `.txt`，截图+日志一起回传。红字报错原样截图，
+   不要改代码。
+
+### 预期日志字段（格式示例，非实测）
+
+```
+[C01AB][AB-HEADER] runId=C01-AB-2026-12-14-01 vx0=0.0006 targetVx=-0.001 expSteps=60 ... sheepMassReadBack=5 ...
+[C01AB][AB-STEP] runId=... group=A diagStep=... expStep=0 velBeforeSet=(0.000600,...) targetVx=-0.001000 velImmediateReadBack=... velBeforeStepAfterSync=... velAfterStepBeforeEmit=... dxSheep=... impliedVx=... impliedMinusOldVx=... impliedMinusTargetVx=... gapYAfter=... contact=true contactEnter=... contactStay=... writeSeqLinear=... overwriteSuspect=false ...
+[C01AB][AB-GROUP-SUMMARY] group=A validity=VALID-contact-throughout meanImpliedMinusOldVx=... meanAfterStepMinusTargetVx=...
+[C01AB][AB-GROUP-SUMMARY] group=B validity=VALID-no-contact-throughout ...
+[C01AB][AB-DONE] ... c01Verdict=NOT-DECLARED-HERE observationOnly=true
+```
+
+判读：B 组步后速度被拉向 target 而 A 组不被拉 → 支持地面
+接触/摩擦假设；两组都不被拉 → 指向写入/步进时序；两组
+impliedVx 都等于设置前旧速度 → 位置积分使用写前速度，
+与摩擦无关。回读值≠实际积分速度，以 impliedVx 为准。
+证据状态：已静态检查/Node 测试见准备报告；Creator/Bullet
+未实测，须用户 Windows 运行回传。
