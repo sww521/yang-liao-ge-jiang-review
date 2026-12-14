@@ -1,3 +1,10 @@
+# YLJ-006 包外交付报告（最新：目录树修正版）
+
+修正 evidence/PACKAGE-DELIVERY-CHECK.md 目录树遗漏：补列 evidence/FIX-B-A-ANGULAR-FACTOR.md 与 evidence/FIX-ROLL-AND-PLATFORM.md，与 ZIP 内实际 13 文件一致。SHA256SUMS.txt 覆盖除自身外全部 12 文件。未改 GreyboxMain.ts、场景、物理参数及其他游戏逻辑，未触碰 YLJ-001/002/003 与 C11/C12，未实施 A-3/C-A/D-2。
+新 ZIP：23693 字节，SHA256 `aebb6f787e43852a84bf43d49167652e2c1d271a32dc7d32c8ad8f50e56e89b7`，19 条目（含顶层文件夹内 13 文件）。
+E1 静态自查：打包前与全新解压后 SHA256SUMS 12 文件全 OK EXIT=0，解压目录与工程 diff 干净，包内含 angularFactor=(0,0,0)、rotation=visualOnly、实心平台、RUN-END。E2 无；E3 B-A 版 Creator 实测 UNVERIFIED。以下为历史交付记录。
+
+---
 # YLJ-006 包外交付报告（最新：B-A angularFactor 全冻结版）
 
 修复第一步 B-A：GreyboxMain.ts L179 angularFactor (0,1,0)→(0,0,0)，朝向由 visual 独占；BUILD 日志 rotation=visualOnly；指南回归①同步。未改 A 视觉/C squash/D 日志/场景/平台/碰撞/跳跃移动参数，未触碰 YLJ-001/002/003 与 C11/C12，未进 A-3/C-A。详见包内 evidence/FIX-B-A-ANGULAR-FACTOR.md。
