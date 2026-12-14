@@ -45,10 +45,13 @@
 
 ## 判定口径（实跑后才生效）
 
-- C01 PASS：配置门槛全过（构建后+判定前）+恰一次冲量、收益 8、
-  冷却置 650ms、羊—箱实体 collision-enter=0、trigger enter≥1、
-  持续接触（冷却到期前无 exit、几何重叠不中断、Stay>0）、
-  maxPenetration <= CLAMP_GAP (0.02m)。否则 FAIL；未实跑 UNVERIFIED。
+- C01：脚本限位几何标准保留 scriptGeomMaxIntrusion <= CLAMP_GAP
+  (0.02m)，但该值由 Node 坐标+脚本 Motor 限位算得，只证明脚本
+  限位行为，**不是 Bullet 实际穿透证据**（羊—箱分组分离无 Bullet
+  接触流形，Creator 3.8.6 无可靠接触深度 API）。脚本判据（配置
+  门槛、恰一次冲量、收益8、冷却650ms、实体enter=0、trigger≥1、
+  持续接触、几何标准）任一不满足 FAIL；全满足也只能标
+  **UNVERIFIED**（Bullet 穿透项未验证），不得判 PASS。
 - C07：6 组三点采样齐全且质量回读一致标 DATA-ONLY 只报偏差；
   缺组/质量不符 UNVERIFIED。容差未批准不得 PASS。
 - 通用日志含 simStep/simTimeMs/seq/targetId/冷却剩余/羊速/
@@ -58,7 +61,7 @@
 预期对照见 docs/EXPECTED-VS-ACTUAL.md。
 
 ## 三项退回修复（2026-12-14）
-- 穿透恢复 maxPenetration<=CLAMP_GAP(0.02)，删容差放宽。
+- 穿透几何标准 scriptGeomMaxIntrusion<=CLAMP_GAP(0.02)，删容差放宽；脚本几何与Bullet穿透证据区分，后者UNAVAILABLE标UNVERIFIED不判PASS。
 - awakeBefore在applyImpulse前采样。
 - C01质量boxMassExpected进配置门槛/PASS。
 - Node pass=47 fail=0（NODE-TESTED）；Creator未实测UNVERIFIED，C07 DATA-ONLY。
