@@ -1,6 +1,6 @@
 # YLJ-006 ZIP 交付一致性修正——包外交付报告
 
-基准 Commit：23e8e71180be1fa6ce7f0b02d8614c6b4eb15af8（文本与包外报告提交）
+基准 Commit：62663f24cfa611b306d8224d969d53c1f705f4df（上一轮包外报告提交）
 核验对象最终 ZIP Commit：a773d9596ab5eda10e33d57a6f586aa644cb0c31（reports/yang-liao-ge-jiang-level1-greybox.zip 替换提交）
 
 ## 版本错位说明（本轮修正）
@@ -36,3 +36,11 @@
 
 - 仅修改 YLJ-006 交付文件与报告（evidence/PACKAGE-DELIVERY-CHECK.md、SHA256SUMS.txt、重新打包 ZIP、本包外报告）。
 - 未修改 YLJ-001/002/003、冻结 C11/C12、正式工程；未开始第二阶段；未改游戏运行逻辑。
+
+## 最终 SHA256 独立复核（2026-12-14，本轮）
+
+- 核验对象：reports/yang-liao-ge-jiang-level1-greybox.zip，ZIP 所在提交 a773d9596ab5eda10e33d57a6f586aa644cb0c31；main 分支同一文件一并复核。
+- 方法：本地文件直接 sha256sum；仓库文件经 GitHub API get_file_contents（ref=a773d959 与 ref=main 各一次）取回二进制、Base64 解码后计算 SHA256。Git Blob SHA 为 227f3c13e63e640489ff24753f7877600709c6bc，与 ZIP 文件 SHA256 不同，未混用。
+- 结果：本地 ZIP、仓库 a773d959 ZIP、仓库 main ZIP 三者逐字节相同（cmp IDENTICAL、差异字节 0），均为 19445 字节、17 条目，SHA256 均为 69dcb5c69a77e219b2db0ecd13243b0cb07c78d7299047566422d75d7d0401a8。
+- 审查方给出的 c50f61c19da8c5406c8f6cd106d08a1ccc9dbe05a0d1ebdc403e1632aadcfa55 在本地文件与仓库二进制上均未能复现；字节数 19445 与条目数 17 与实测一致。最终交付值以本节实算为准：69dcb5c69a77e219b2db0ecd13243b0cb07c78d7299047566422d75d7d0401a8。
+- 本轮仅修改本包外报告，未重新打包，未修改游戏代码与工程范围；Creator 实测状态不变（E3 无、UNVERIFIED）。
