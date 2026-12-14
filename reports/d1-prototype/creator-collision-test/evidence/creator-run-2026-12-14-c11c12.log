@@ -1,0 +1,354 @@
+2026-12-14 10:43:33 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-14 10:43:33 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-14 10:43:34 - log: Request namespace: device-list
+2026-12-14 10:43:37 - log: [RB] extension loaded v0.1.20 sha256=a9c665947288e4211f7193fd4a93f140bf994434bd945e3953aeaeaeabad180b path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-14 10:43:47 - log: [Scene] meshopt wasm decoder initialized
+2026-12-14 10:43:47 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-14 10:43:47 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-14 10:43:47 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-14 10:43:48 - log: [Scene] Cocos Creator v3.8.6
+2026-12-14 10:43:48 - log: [Scene] Using custom pipeline: Builtin
+2026-12-14 10:43:48 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-14 10:43:48 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-14 10:46:43 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-14 10:47:00 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-14 10:47:00 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-14 10:47:00 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-14 10:47:00 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-14 10:47:00 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-14 10:47:00 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-14 10:47:00 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-14 10:47:00 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-14 10:47:58 - warn: [PreviewInEditor] IPC message has been lost.Error: [PreviewInEditor] IPC message has been lost.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at IpcRenderer.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\webview.ccc:1:1495)
+    at IpcRenderer.emit (node:events:519:28)
+    at Object.onMessage (node:electron/js2c/renderer_init:2:8837)
+2026-12-14 10:47:58 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-14 10:48:02 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-14 10:48:02 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-14 10:48:02 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-14 10:48:02 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-14 10:48:02 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-14 10:48:02 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-14 10:48:02 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-14 10:48:02 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-14 10:48:03 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.onLoad (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:113:108)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:50963:132)
+    at OneOffInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at OneOffInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48991:16)
+    at NodeActivator.activateNode (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:51014:27)
+    at Scene._activate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:58797:44)
+    at Director.runSceneImmediate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19222:17)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scene\utils.ccc:1:1367
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:109875:17)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:117467:9)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151169:9)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:03 - error: [PreviewInEditor] 'PhysicsSystem.prototype.setCollisionGroup' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.setCollisionGroup' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.onLoad (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:113:328)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:50963:132)
+    at OneOffInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at OneOffInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48991:16)
+    at NodeActivator.activateNode (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:51014:27)
+    at Scene._activate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:58797:44)
+    at Director.runSceneImmediate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19222:17)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scene\utils.ccc:1:1367
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:109875:17)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:117467:9)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151169:9)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.042s][ENV] PhysicsSystem exists=true useCollisionMatrix=undefined collisionMatrix={"_1":1,"updateArray":[],"_2":0,"_4":0,"_8":0,"_16":0,"_32":0,"_64":0,"_128":0,"_256":0,"_512":0,"_1024":0,"_2048":0,"_4096":0,"_8192":0,"_16384":0,"_32768":0,"_65536":0,"_131072":0,"_262144":0,"_524288":0,"_1048576":0,"_2097152":0,"_4194304":0,"_8388608":0,"_16777216":0,"_33554432":0,"_67108864":0,"_134217728":0,"_268435456":0,"_536870912":0,"_1073741824":0,"_-2147483648":0} setCollisionGroup=undefined resetConfiguration=function step=function sync=function emit=function manualOk=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.042s][ENV] Backend must be Bullet (Project Settings > Feature Cropping > Physics); builtin run is INVALID.
+2026-12-14 10:48:03 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.set (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151983:15)
+    at CollisionProbeScene.onLoad (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:119:37)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:50963:132)
+    at OneOffInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at OneOffInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48991:16)
+    at NodeActivator.activateNode (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:51014:27)
+    at Scene._activate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:58797:44)
+    at Director.runSceneImmediate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19222:17)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scene\utils.ccc:1:1367
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:109875:17)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:117467:9)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151169:9)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:03 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.onLoad (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:124:73)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:50963:132)
+    at OneOffInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at OneOffInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48991:16)
+    at NodeActivator.activateNode (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:51014:27)
+    at Scene._activate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:58797:44)
+    at Director.runSceneImmediate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19222:17)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scene\utils.ccc:1:1367
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:109875:17)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:117467:9)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151169:9)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.042s][ENV] useCollisionMatrix after attempt=undefined
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.046s][GM] ground before(group=1 mask=1) intended(group=1 mask=6) readBack(group=1 mask=6) match=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.046s][BUILD] ground nodeId=430hLrB1JOMayZKNa0qaaS pos=(0,-0.5,0) size=(30,1,12) isTrigger=false rigidBody=STATIC parent=ProbeRoot
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.048s][GM] sheep before(group=1 mask=1) intended(group=2 mask=9) readBack(group=2 mask=9) match=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.048s][BUILD] sheep nodeId=84X5YOv4RJQ5rK3KzZ4QA5 capsule r=0.35 cylH=0.6 rigidBody=DYNAMIC
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.049s][GM] box-entity before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.049s][BUILD] box-entity nodeId=9aJJarA3VFQIaL3T5NDq6x pos=(0,0.45,2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=ProbeRoot
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.050s][GM] box-sense before(group=1 mask=1) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.050s][BUILD] box-sense nodeId=68NsbNCqFMoo0ObC5pO62+ pos=(0,0,0) size=(1.4,1.4,1.4) isTrigger=true rigidBody=none parent=box-entity
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.051s][GM] dual-box before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.051s][BUILD] dual-box nodeId=00UY2eGZtGtpivImH/LgC0 pos=(0,0.45,-2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=ProbeRoot
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.051s][GM] dual-box-trigger(same-node) before(group=4 mask=5) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][GM-READBACK] after-build ground group=1 mask=6 isTrigger=false
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][GM-READBACK] after-build sheep group=2 mask=9 isTrigger=false
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][GM-READBACK] after-build box-entity group=4 mask=5 isTrigger=false
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][GM-READBACK] after-build box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][GM-READBACK] after-build dual-box-entity group=8 mask=2 isTrigger=false
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][GM-READBACK] after-build dual-box-trigger(same-node) group=8 mask=2 isTrigger=true
+2026-12-14 10:48:03 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.readBackAll (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:397:95)
+    at CollisionProbeScene.onLoad (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:132:16)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:50963:132)
+    at OneOffInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at OneOffInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48991:16)
+    at NodeActivator.activateNode (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:51014:27)
+    at Scene._activate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:58797:44)
+    at Director.runSceneImmediate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19222:17)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scene\utils.ccc:1:1367
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:109875:17)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:117467:9)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151169:9)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][GM-READBACK] after-build useCollisionMatrix=undefined
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.053s][PHASE] enter C11 at simStep=0
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.054s][TELEPORT] fixture reset sheep to (-3,1,2)
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.172s][EVENT] seq=1 simStep=7 phase=C11 collision-enter ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.172s][EVENT] seq=2 simStep=7 phase=C11 collision-enter box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.188s][EVENT] seq=3 simStep=8 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.188s][EVENT] seq=4 simStep=8 phase=C11 collision-stay box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.205s][EVENT] seq=5 simStep=9 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) count=2
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.205s][EVENT] seq=6 simStep=9 phase=C11 collision-stay box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=2
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.324s][EVENT] seq=19 simStep=16 phase=C11 collision-enter sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.324s][EVENT] seq=20 simStep=16 phase=C11 collision-enter ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.325s][EVENT] seq=23 simStep=17 phase=C11 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.325s][EVENT] seq=24 simStep=17 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.341s][EVENT] seq=27 simStep=18 phase=C11 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=2
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.342s][EVENT] seq=28 simStep=18 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=2
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.545s][SYNC-PROBE] before simStep=30 phaseStep=30 parent=box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) parentWorld=(-0.000,0.400,2.000) child=box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) childWorld=(-0.000,0.400,2.000) senseCollider attachedRigidBody=null boxCollider attachedRigidBody(node=box-entity nodeId=9aJJarA3VFQIaL3T5NDq6x type=DYNAMIC isParentBox=true) triggerEnterBeforeMove=0
+2026-12-14 10:48:03 - log: [PreviewInEditor] [C11C12][0.545s][SYNC-PROBE] after controlled +1.0x simStep=30 parentWorld=(1.000,0.400,2.000) childWorld=(1.000,0.400,2.000) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000 childParentOffset=0.0000 senseCollider attachedRigidBody=null
+2026-12-14 10:48:04 - log: [PreviewInEditor] [C11C12][1.035s][STATE] phase=C11 simStep=60 sheep=(-1.243,0.645,2.000) box=(1.000,0.400,1.997) senseWorld=(1.000,0.400,1.997) senseParentDelta=0.0000 dual=(0.000,-4.241,-2.000)
+2026-12-14 10:48:05 - log: [PreviewInEditor] [C11C12][1.646s][EVENT] seq=339 simStep=96 phase=C11 trigger-enter box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:05 - log: [PreviewInEditor] [C11C12][1.646s][EVENT] seq=340 simStep=96 phase=C11 trigger-enter sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=1
+2026-12-14 10:48:05 - log: [PreviewInEditor] [C11C12][1.663s][EVENT] seq=345 simStep=97 phase=C11 trigger-stay box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:05 - log: [PreviewInEditor] [C11C12][1.663s][EVENT] seq=346 simStep=97 phase=C11 trigger-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=1
+2026-12-14 10:48:05 - log: [PreviewInEditor] [C11C12][1.680s][EVENT] seq=351 simStep=98 phase=C11 trigger-stay box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=2
+2026-12-14 10:48:05 - log: [PreviewInEditor] [C11C12][1.680s][EVENT] seq=352 simStep=98 phase=C11 trigger-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=2
+2026-12-14 10:48:05 - log: [PreviewInEditor] [C11C12][2.036s][STATE] phase=C11 simStep=120 sheep=(0.584,0.617,2.000) box=(1.003,0.400,1.991) senseWorld=(1.003,0.400,1.991) senseParentDelta=0.0000 dual=(0.000,-17.636,-2.000)
+2026-12-14 10:48:06 - log: [PreviewInEditor] [C11C12][2.955s][EVENT] seq=765 simStep=174 phase=C11 trigger-exit box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:06 - log: [PreviewInEditor] [C11C12][2.955s][EVENT] seq=766 simStep=174 phase=C11 trigger-exit sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=1
+2026-12-14 10:48:06 - log: [PreviewInEditor] [C11C12][3.038s][STATE] phase=C11 simStep=180 sheep=(2.443,0.552,2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-39.212,-2.000)
+2026-12-14 10:48:07 - log: [PreviewInEditor] [C11C12][4.027s][STATE] phase=C11 simStep=240 sheep=(4.270,0.458,2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-67.427,-2.000)
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.028s][STATE] phase=C11 simStep=300 sheep=(6.128,0.354,2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-102.601,-2.000)
+2026-12-14 10:48:08 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.verdictC11 (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:538:55)
+    at CollisionProbeScene.runSimStep (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:512:18)
+    at CollisionProbeScene.update (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:477:18)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49057:29)
+    at ReusableInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at ReusableInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49035:16)
+    at ComponentScheduler.updatePhase (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49248:30)
+    at Director.tick (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19509:35)
+    at Game._updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:20564:22)
+    at updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:78359:20)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:08 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.verdictC11 (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:564:106)
+    at CollisionProbeScene.runSimStep (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:512:18)
+    at CollisionProbeScene.update (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:477:18)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49057:29)
+    at ReusableInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at ReusableInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49035:16)
+    at ComponentScheduler.updatePhase (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49248:30)
+    at Director.tick (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19509:35)
+    at Game._updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:20564:22)
+    at updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:78359:20)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.032s][VERDICT] C11-group-mask = BLOCKED (useCollisionMatrix=undefined(expect false) gmExact=true ground(group=1 mask=6 expect 1/6) sheep(group=2 mask=9 expect 2/9) box-entity(group=4 mask=5 expect 4/5) box-sense(group=8 mask=2 expect 8/2) sheep-boxEntityEnter=0(expect0) sheep-groundEnter=2(expect>=1) box-groundEnter=2(expect>=1) sheep-senseTriggerEnter=2(expect>=1) sheepEndX=6.128(expect>0.8 pass-through) boxDispX=1.0042 boxDispDeviationFromControlled1.0=0.0042(expect<0.05 no entity push) syncOk=true syncProbe(done=true moveStep=30 trigBeforeMove=0(expect0) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000(expect<=0.02) offsetAfter=0.0000 endOffset=0.0000(expect<=0.02) trigAfterMove=2(expect>=1) sheepXAtTrigAfterMove=-0.141(expect>-0.5 new-location shape) parentId=9aJJarA3VFQIaL3T5NDq6x childId=68NsbNCqFMoo0ObC5pO62+ senseCollider attachedRigidBody=null))
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.032s][GM-READBACK] after-C11 ground group=1 mask=6 isTrigger=false
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.032s][GM-READBACK] after-C11 sheep group=2 mask=9 isTrigger=false
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.032s][GM-READBACK] after-C11 box-entity group=4 mask=5 isTrigger=false
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.033s][GM-READBACK] after-C11 box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.033s][GM-READBACK] after-C11 dual-box-entity group=8 mask=2 isTrigger=false
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.033s][GM-READBACK] after-C11 dual-box-trigger(same-node) group=8 mask=2 isTrigger=true
+2026-12-14 10:48:08 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.readBackAll (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:397:95)
+    at CollisionProbeScene.verdictC11 (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:565:16)
+    at CollisionProbeScene.runSimStep (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:512:18)
+    at CollisionProbeScene.update (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:477:18)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49057:29)
+    at ReusableInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at ReusableInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49035:16)
+    at ComponentScheduler.updatePhase (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49248:30)
+    at Director.tick (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19509:35)
+    at Game._updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:20564:22)
+    at updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:78359:20)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.034s][GM-READBACK] after-C11 useCollisionMatrix=undefined
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.034s][PHASE] enter C12 at simStep=300
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.034s][TELEPORT] fixture reset sheep to (-3,1,-2)
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.045s][EVENT] seq=1017 simStep=300 phase=C12 collision-exit sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.045s][EVENT] seq=1018 simStep=300 phase=C12 collision-exit ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.399s][EVENT] seq=1019 simStep=321 phase=C12 collision-enter sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.399s][EVENT] seq=1020 simStep=321 phase=C12 collision-enter ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.416s][EVENT] seq=1021 simStep=322 phase=C12 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.416s][EVENT] seq=1022 simStep=322 phase=C12 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.433s][EVENT] seq=1023 simStep=323 phase=C12 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=2
+2026-12-14 10:48:08 - log: [PreviewInEditor] [C11C12][5.433s][EVENT] seq=1024 simStep=323 phase=C12 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=2
+2026-12-14 10:48:09 - log: [PreviewInEditor] [C11C12][6.027s][STATE] phase=C12 simStep=360 sheep=(-1.167,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-142.934,-2.000)
+2026-12-14 10:48:10 - log: [PreviewInEditor] [C11C12][7.032s][STATE] phase=C12 simStep=420 sheep=(0.692,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-189.177,-2.000)
+2026-12-14 10:48:11 - log: [PreviewInEditor] [C11C12][8.025s][STATE] phase=C12 simStep=480 sheep=(2.519,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-239.279,-2.000)
+2026-12-14 10:48:12 - log: [PreviewInEditor] [C11C12][9.028s][STATE] phase=C12 simStep=540 sheep=(4.377,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-294.478,-2.000)
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.027s][STATE] phase=C12 simStep=600 sheep=(6.235,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-353.490,-2.000)
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.029s][VERDICT] C12-dual-collider = FAIL (sameNodeExactIndependent=false entity(group=8 mask=2 expect 4/5) trigger(group=8 mask=2 expect 8/2) sheep-dualEntityEnter=0(expect0 if independent) triggerEnter=0 sheepEndX=6.235 dualDispX=0.0000 childAlternative=C11 sense child triggerEnter=2 (see C11 verdict))
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.029s][GM-READBACK] after-C12 ground group=1 mask=6 isTrigger=false
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.029s][GM-READBACK] after-C12 sheep group=2 mask=9 isTrigger=false
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.029s][GM-READBACK] after-C12 box-entity group=4 mask=5 isTrigger=false
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.030s][GM-READBACK] after-C12 box-sense(child) group=8 mask=2 isTrigger=true
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.030s][GM-READBACK] after-C12 dual-box-entity group=8 mask=2 isTrigger=false
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.030s][GM-READBACK] after-C12 dual-box-trigger(same-node) group=8 mask=2 isTrigger=true
+2026-12-14 10:48:13 - error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. Error: [PreviewInEditor] 'PhysicsSystem.prototype.useCollisionMatrix' has been removed. 
+    at console.error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at error (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146879:12)
+    at removePropertyLog (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151964:11)
+    at PhysicsSystem.get (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:151980:22)
+    at CollisionProbeScene.readBackAll (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:397:95)
+    at CollisionProbeScene.verdictC12 (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:597:16)
+    at CollisionProbeScene.runSimStep (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:515:18)
+    at CollisionProbeScene.update (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%8E%A2%E9%92%88%E5%8C%85/creator-collision-test/temp/programming/packer-driver/targets/editor/chunks/7b/7b2f0263976383f177bcec0fa4bc30d2552fa105.js:477:18)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49057:29)
+    at ReusableInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at ReusableInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49035:16)
+    at ComponentScheduler.updatePhase (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49248:30)
+    at Director.tick (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19509:35)
+    at Game._updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:20564:22)
+    at updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:78359:20)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.032s][GM-READBACK] after-C12 useCollisionMatrix=undefined
+2026-12-14 10:48:13 - log: [PreviewInEditor] [C11C12][10.032s][DONE] C11-group-mask:BLOCKED C12-dual-collider:FAIL simSteps=600 events=1576
+2026-12-14 10:48:13 - log: [PreviewInEditor] === C11/C12 collision probe diagnostics ===
+summary: C11-group-mask:BLOCKED C12-dual-collider:FAIL
+NOTE: UNVERIFIED = not yet measured in Creator. Node tests never count here.
+[C11C12][0.042s][ENV] PhysicsSystem exists=true useCollisionMatrix=undefined collisionMatrix={"_1":1,"updateArray":[],"_2":0,"_4":0,"_8":0,"_16":0,"_32":0,"_64":0,"_128":0,"_256":0,"_512":0,"_1024":0,"_2048":0,"_4096":0,"_8192":0,"_16384":0,"_32768":0,"_65536":0,"_131072":0,"_262144":0,"_524288":0,"_1048576":0,"_2097152":0,"_4194304":0,"_8388608":0,"_16777216":0,"_33554432":0,"_67108864":0,"_134217728":0,"_268435456":0,"_536870912":0,"_1073741824":0,"_-2147483648":0} setCollisionGroup=undefined resetConfiguration=function step=function sync=function emit=function manualOk=true
+[C11C12][0.042s][ENV] Backend must be Bullet (Project Settings > Feature Cropping > Physics); builtin run is INVALID.
+[C11C12][0.042s][ENV] useCollisionMatrix after attempt=undefined
+[C11C12][0.046s][GM] ground before(group=1 mask=1) intended(group=1 mask=6) readBack(group=1 mask=6) match=true
+[C11C12][0.046s][BUILD] ground nodeId=430hLrB1JOMayZKNa0qaaS pos=(0,-0.5,0) size=(30,1,12) isTrigger=false rigidBody=STATIC parent=ProbeRoot
+[C11C12][0.048s][GM] sheep before(group=1 mask=1) intended(group=2 mask=9) readBack(group=2 mask=9) match=true
+[C11C12][0.048s][BUILD] sheep nodeId=84X5YOv4RJQ5rK3KzZ4QA5 capsule r=0.35 cylH=0.6 rigidBody=DYNAMIC
+[C11C12][0.049s][GM] box-entity before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+[C11C12][0.049s][BUILD] box-entity nodeId=9aJJarA3VFQIaL3T5NDq6x pos=(0,0.45,2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=ProbeRoot
+[C11C12][0.050s][GM] box-sense before(group=1 mask=1) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+[C11C12][0.050s][BUILD] box-sense nodeId=68NsbNCqFMoo0ObC5pO62+ pos=(0,0,0) size=(1.4,1.4,1.4) isTrigger=true rigidBody=none parent=box-entity
+[C11C12][0.051s][GM] dual-box before(group=1 mask=1) intended(group=4 mask=5) readBack(group=4 mask=5) match=true
+[C11C12][0.051s][BUILD] dual-box nodeId=00UY2eGZtGtpivImH/LgC0 pos=(0,0.45,-2) size=(0.8,0.8,0.8) isTrigger=false rigidBody=DYNAMIC parent=ProbeRoot
+[C11C12][0.051s][GM] dual-box-trigger(same-node) before(group=4 mask=5) intended(group=8 mask=2) readBack(group=8 mask=2) match=true
+[C11C12][0.053s][GM-READBACK] after-build ground group=1 mask=6 isTrigger=false
+[C11C12][0.053s][GM-READBACK] after-build sheep group=2 mask=9 isTrigger=false
+[C11C12][0.053s][GM-READBACK] after-build box-entity group=4 mask=5 isTrigger=false
+[C11C12][0.053s][GM-READBACK] after-build box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][0.053s][GM-READBACK] after-build dual-box-entity group=8 mask=2 isTrigger=false
+[C11C12][0.053s][GM-READBACK] after-build dual-box-trigger(same-node) group=8 mask=2 isTrigger=true
+[C11C12][0.053s][GM-READBACK] after-build useCollisionMatrix=undefined
+[C11C12][0.053s][PHASE] enter C11 at simStep=0
+[C11C12][0.054s][TELEPORT] fixture reset sheep to (-3,1,2)
+[C11C12][0.172s][EVENT] seq=1 simStep=7 phase=C11 collision-enter ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) count=1
+[C11C12][0.172s][EVENT] seq=2 simStep=7 phase=C11 collision-enter box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+[C11C12][0.188s][EVENT] seq=3 simStep=8 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) count=1
+[C11C12][0.188s][EVENT] seq=4 simStep=8 phase=C11 collision-stay box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+[C11C12][0.205s][EVENT] seq=5 simStep=9 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) count=2
+[C11C12][0.205s][EVENT] seq=6 simStep=9 phase=C11 collision-stay box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=2
+[C11C12][0.324s][EVENT] seq=19 simStep=16 phase=C11 collision-enter sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+[C11C12][0.324s][EVENT] seq=20 simStep=16 phase=C11 collision-enter ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][0.325s][EVENT] seq=23 simStep=17 phase=C11 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+[C11C12][0.325s][EVENT] seq=24 simStep=17 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][0.341s][EVENT] seq=27 simStep=18 phase=C11 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=2
+[C11C12][0.342s][EVENT] seq=28 simStep=18 phase=C11 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=2
+[C11C12][0.545s][SYNC-PROBE] before simStep=30 phaseStep=30 parent=box-entity(nodeId=9aJJarA3VFQIaL3T5NDq6x) parentWorld=(-0.000,0.400,2.000) child=box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) childWorld=(-0.000,0.400,2.000) senseCollider attachedRigidBody=null boxCollider attachedRigidBody(node=box-entity nodeId=9aJJarA3VFQIaL3T5NDq6x type=DYNAMIC isParentBox=true) triggerEnterBeforeMove=0
+[C11C12][0.545s][SYNC-PROBE] after controlled +1.0x simStep=30 parentWorld=(1.000,0.400,2.000) childWorld=(1.000,0.400,2.000) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000 childParentOffset=0.0000 senseCollider attachedRigidBody=null
+[C11C12][1.035s][STATE] phase=C11 simStep=60 sheep=(-1.243,0.645,2.000) box=(1.000,0.400,1.997) senseWorld=(1.000,0.400,1.997) senseParentDelta=0.0000 dual=(0.000,-4.241,-2.000)
+[C11C12][1.646s][EVENT] seq=339 simStep=96 phase=C11 trigger-enter box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][1.646s][EVENT] seq=340 simStep=96 phase=C11 trigger-enter sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=1
+[C11C12][1.663s][EVENT] seq=345 simStep=97 phase=C11 trigger-stay box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][1.663s][EVENT] seq=346 simStep=97 phase=C11 trigger-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=1
+[C11C12][1.680s][EVENT] seq=351 simStep=98 phase=C11 trigger-stay box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=2
+[C11C12][1.680s][EVENT] seq=352 simStep=98 phase=C11 trigger-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=2
+[C11C12][2.036s][STATE] phase=C11 simStep=120 sheep=(0.584,0.617,2.000) box=(1.003,0.400,1.991) senseWorld=(1.003,0.400,1.991) senseParentDelta=0.0000 dual=(0.000,-17.636,-2.000)
+[C11C12][2.955s][EVENT] seq=765 simStep=174 phase=C11 trigger-exit box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][2.955s][EVENT] seq=766 simStep=174 phase=C11 trigger-exit sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->box-sense(nodeId=68NsbNCqFMoo0ObC5pO62+) count=1
+[C11C12][3.038s][STATE] phase=C11 simStep=180 sheep=(2.443,0.552,2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-39.212,-2.000)
+[C11C12][4.027s][STATE] phase=C11 simStep=240 sheep=(4.270,0.458,2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-67.427,-2.000)
+[C11C12][5.028s][STATE] phase=C11 simStep=300 sheep=(6.128,0.354,2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-102.601,-2.000)
+[C11C12][5.032s][VERDICT] C11-group-mask = BLOCKED (useCollisionMatrix=undefined(expect false) gmExact=true ground(group=1 mask=6 expect 1/6) sheep(group=2 mask=9 expect 2/9) box-entity(group=4 mask=5 expect 4/5) box-sense(group=8 mask=2 expect 8/2) sheep-boxEntityEnter=0(expect0) sheep-groundEnter=2(expect>=1) box-groundEnter=2(expect>=1) sheep-senseTriggerEnter=2(expect>=1) sheepEndX=6.128(expect>0.8 pass-through) boxDispX=1.0042 boxDispDeviationFromControlled1.0=0.0042(expect<0.05 no entity push) syncOk=true syncProbe(done=true moveStep=30 trigBeforeMove=0(expect0) parentDeltaX=1.0000 childDeltaX=1.0000 syncDeviation=0.0000(expect<=0.02) offsetAfter=0.0000 endOffset=0.0000(expect<=0.02) trigAfterMove=2(expect>=1) sheepXAtTrigAfterMove=-0.141(expect>-0.5 new-location shape) parentId=9aJJarA3VFQIaL3T5NDq6x childId=68NsbNCqFMoo0ObC5pO62+ senseCollider attachedRigidBody=null))
+[C11C12][5.032s][GM-READBACK] after-C11 ground group=1 mask=6 isTrigger=false
+[C11C12][5.032s][GM-READBACK] after-C11 sheep group=2 mask=9 isTrigger=false
+[C11C12][5.032s][GM-READBACK] after-C11 box-entity group=4 mask=5 isTrigger=false
+[C11C12][5.033s][GM-READBACK] after-C11 box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][5.033s][GM-READBACK] after-C11 dual-box-entity group=8 mask=2 isTrigger=false
+[C11C12][5.033s][GM-READBACK] after-C11 dual-box-trigger(same-node) group=8 mask=2 isTrigger=true
+[C11C12][5.034s][GM-READBACK] after-C11 useCollisionMatrix=undefined
+[C11C12][5.034s][PHASE] enter C12 at simStep=300
+[C11C12][5.034s][TELEPORT] fixture reset sheep to (-3,1,-2)
+[C11C12][5.045s][EVENT] seq=1017 simStep=300 phase=C12 collision-exit sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+[C11C12][5.045s][EVENT] seq=1018 simStep=300 phase=C12 collision-exit ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][5.399s][EVENT] seq=1019 simStep=321 phase=C12 collision-enter sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+[C11C12][5.399s][EVENT] seq=1020 simStep=321 phase=C12 collision-enter ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][5.416s][EVENT] seq=1021 simStep=322 phase=C12 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=1
+[C11C12][5.416s][EVENT] seq=1022 simStep=322 phase=C12 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=1
+[C11C12][5.433s][EVENT] seq=1023 simStep=323 phase=C12 collision-stay sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5)<->ground(nodeId=430hLrB1JOMayZKNa0qaaS) count=2
+[C11C12][5.433s][EVENT] seq=1024 simStep=323 phase=C12 collision-stay ground(nodeId=430hLrB1JOMayZKNa0qaaS)<->sheep(nodeId=84X5YOv4RJQ5rK3KzZ4QA5) count=2
+[C11C12][6.027s][STATE] phase=C12 simStep=360 sheep=(-1.167,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-142.934,-2.000)
+[C11C12][7.032s][STATE] phase=C12 simStep=420 sheep=(0.692,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-189.177,-2.000)
+[C11C12][8.025s][STATE] phase=C12 simStep=480 sheep=(2.519,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-239.279,-2.000)
+[C11C12][9.028s][STATE] phase=C12 simStep=540 sheep=(4.377,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-294.478,-2.000)
+[C11C12][10.027s][STATE] phase=C12 simStep=600 sheep=(6.235,0.364,-2.000) box=(1.004,0.400,1.988) senseWorld=(1.004,0.400,1.988) senseParentDelta=0.0000 dual=(0.000,-353.490,-2.000)
+[C11C12][10.029s][VERDICT] C12-dual-collider = FAIL (sameNodeExactIndependent=false entity(group=8 mask=2 expect 4/5) trigger(group=8 mask=2 expect 8/2) sheep-dualEntityEnter=0(expect0 if independent) triggerEnter=0 sheepEndX=6.235 dualDispX=0.0000 childAlternative=C11 sense child triggerEnter=2 (see C11 verdict))
+[C11C12][10.029s][GM-READBACK] after-C12 ground group=1 mask=6 isTrigger=false
+[C11C12][10.029s][GM-READBACK] after-C12 sheep group=2 mask=9 isTrigger=false
+[C11C12][10.029s][GM-READBACK] after-C12 box-entity group=4 mask=5 isTrigger=false
+[C11C12][10.030s][GM-READBACK] after-C12 box-sense(child) group=8 mask=2 isTrigger=true
+[C11C12][10.030s][GM-READBACK] after-C12 dual-box-entity group=8 mask=2 isTrigger=false
+[C11C12][10.030s][GM-READBACK] after-C12 dual-box-trigger(same-node) group=8 mask=2 isTrigger=true
+[C11C12][10.032s][GM-READBACK] after-C12 useCollisionMatrix=undefined
+[C11C12][10.032s][DONE] C11-group-mask:BLOCKED C12-dual-collider:FAIL simSteps=600 events=1576
