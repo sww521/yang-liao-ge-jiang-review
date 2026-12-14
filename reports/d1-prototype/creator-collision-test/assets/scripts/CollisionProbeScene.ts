@@ -303,12 +303,12 @@ export class CollisionProbeScene extends Component {
     const boxGround = this.count('C11','collision-enter','box-entity','ground');
     const trig = this.count('C11','trigger-enter','sheep','box-sense');
     const sheepX = this.sheep.node.worldPosition.x;
-    const boxDisp = Math.abs(this.box.node.worldPosition.x - this.boxStartX);
+    const boxDeltaX = this.box.node.worldPosition.x - this.boxStartX; // signed: wrong-direction move must not pass
     const gmExact = this.exactGM(this.ground.col,1,6) && this.exactGM(this.sheep.col,2,9) &&
       this.exactGM(this.box.col,4,5) && this.exactGM(this.sense.col,8,2);
-    // Box displacement now includes the controlled +1.0m move; sheep-push
-    // evidence is deviation from that controlled amount.
-    const boxDispDeviation = Math.abs(boxDisp - 1.0);
+    // Box displacement includes controlled +1.0m; signed deviation required:
+    // Math.abs(boxDeltaX - 1.0) < 0.05 (a -1.0m move gives 2.0, FAIL).
+    const boxDispDeviation = Math.abs(boxDeltaX - 1.0);
     const sp = this.syncProbe;
     const bpEnd = this.box.node.worldPosition, cpEnd = this.sense.node.worldPosition;
     const endOffset = Math.hypot(cpEnd.x-bpEnd.x, cpEnd.y-bpEnd.y, cpEnd.z-bpEnd.z);
@@ -318,7 +318,7 @@ export class CollisionProbeScene extends Component {
       sp.trigAfterMove >= 1 && sp.sheepXAtTrigAfterMove > -0.5;
     const physical = sheepBox === 0 && sheepGround >= 1 && boxGround >= 1 && trig >= 1 &&
       sheepX > 0.8 && boxDispDeviation < 0.05 && syncOk;
-    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDisp, boxDispDeviation, syncOk, gmExact };
+    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDeltaX, boxDispDeviation, syncOk, gmExact };
     // Strict: PASS requires exact supported Group/Mask read-backs AND all
     // physical phenomena (incl. parent-child sync). No removed-API gate.
     const verdict = gmExact && physical ? 'PASS' : 'FAIL';
@@ -328,8 +328,8 @@ export class CollisionProbeScene extends Component {
       `box-entity(${this.gmStr(this.box.col)} expect 4/5) box-sense(${this.gmStr(this.sense.col)} expect 8/2) ` +
       `sheep-boxEntityEnter=${sheepBox}(expect0) sheep-groundEnter=${sheepGround}(expect>=1) ` +
       `box-groundEnter=${boxGround}(expect>=1) sheep-senseTriggerEnter=${trig}(expect>=1) ` +
-      `sheepEndX=${sheepX.toFixed(3)}(expect>0.8 pass-through) boxDispX=${boxDisp.toFixed(4)} ` +
-      `boxDispDeviationFromControlled1.0=${boxDispDeviation.toFixed(4)}(expect<0.05 no entity push) ` +
+      `sheepEndX=${sheepX.toFixed(3)}(expect>0.8 pass-through) boxDeltaX=${boxDeltaX.toFixed(4)}(signed, expect~+1.0) ` +
+      `boxDispDeviationFromControlled1.0=${boxDispDeviation.toFixed(4)}(=|boxDeltaX-1.0| expect<0.05 no entity push) ` +
       `syncOk=${syncOk} syncProbe(done=${sp.done} moveStep=${sp.moveStep} trigBeforeMove=${sp.trigBefore}(expect0) ` +
       `parentDeltaX=${sp.parentDeltaX?.toFixed(4)} childDeltaX=${sp.childDeltaX?.toFixed(4)} ` +
       `syncDeviation=${sp.syncDeviation?.toFixed(4)}(expect<=0.02) offsetAfter=${sp.childParentOffsetAfter?.toFixed(4)} endOffset=${endOffset.toFixed(4)}(expect<=0.02) ` +

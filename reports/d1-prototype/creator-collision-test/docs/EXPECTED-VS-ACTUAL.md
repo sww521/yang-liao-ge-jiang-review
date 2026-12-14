@@ -17,7 +17,7 @@ C12 同节点双 Collider 共享 group/mask 判 FAIL，该结构正式淘汰。
 | C11 羊—地面 collision-enter | ≥1 | UNVERIFIED | - |
 | C11 木箱—地面 collision-enter | ≥1 | UNVERIFIED | - |
 | C11 羊—感应子节点 trigger-enter | ≥1 | UNVERIFIED | - |
-| C11 木箱位移 | 总位移≈受控+1.0m，偏差<0.05（无实体推动） | UNVERIFIED | - |
+| C11 木箱位移 | 有符号 boxDeltaX=finalX-boxStartX，\|boxDeltaX-1.0\|<0.05（反向-1.0m判FAIL，日志记有符号值） | UNVERIFIED | - |
 | C11 父子同步探针 | 第30步父箱+1.0m；子位移≈1.0、syncDeviation≤0.02、偏移≤0.02、移动前trigger=0、移动后trigger≥1且羊x>-0.5、attachedRigidBody归属已记录 | UNVERIFIED | - |
 | C12 实体/子节点 group/mask | c12-box-entity=4/5、c12-box-sense(child)=8/2 精确回读 | UNVERIFIED | - |
 | C12 羊—实体 enter / 木箱—地面 / trigger enter | 0 / ≥1 / ≥1，羊穿过 x>0.8 | UNVERIFIED | - |

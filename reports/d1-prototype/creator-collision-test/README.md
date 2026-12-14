@@ -28,8 +28,8 @@ setCollisionGroup，本修订删除对其读取/赋值与判定门。
 
 C11 PASS 必须同时满足：精确回读 ground=1/6、sheep=2/9、
 box-entity=4/5、box-sense(child)=8/2；羊-木箱实体无 collision-enter、
-羊-地面≥1、木箱-地面≥1、Trigger≥1、羊穿过（x>0.8）、木箱总位移与
-受控位移 +1.0m 的偏差<0.05（无实体推动）、父子同步探针通过（见下）。
+羊-地面≥1、木箱-地面≥1、Trigger≥1、羊穿过（x>0.8）、木箱有符号位移 boxDeltaX=finalX-boxStartX 满足 |boxDeltaX-1.0|<0.05
+（受控 +1.0m、无实体推动；反向 -1.0m 偏差2.0判FAIL，日志记有符号boxDeltaX）、父子同步探针通过（见下）。
 任一不满足 → FAIL；未实跑 → UNVERIFIED。（手动步进 API 缺失时
 日志标 BLOCKED 且全部 UNVERIFIED，不判 PASS。）
 
