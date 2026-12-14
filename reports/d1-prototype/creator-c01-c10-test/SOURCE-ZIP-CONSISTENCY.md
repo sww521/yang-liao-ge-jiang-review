@@ -1,4 +1,5 @@
-# 源码与ZIP一致性（第一阶段）
-- ZIP creator-c01-c10-test.zip 21154字节 SHA256 bc7727264319c00300934ab014b4b8839af02fb109acf44c5be4be57cf71b110
-- 解压后与本目录逐文件 diff 一致（本说明文件不在ZIP内，预期）。
-- 状态 UNVERIFIED，未实跑 Creator；Node 仅 NODE-TESTED。
+# 源码与ZIP一致性（第一阶段六项修订，2026-12-14）
+- ZIP creator-c01-c10-test.zip 26337字节 SHA256 ff454357a32b5d9d569962e31dc9e6cab78e38b240c98906e4a522320898e169
+- 解压后与本目录逐文件 diff 一致（本说明文件不在ZIP内，预期）；解压后 sha256sum -c 12文件全OK。
+- 修订：Motor预测钳制、C01冲量候选3→1持续接触+Stay/几何重叠、配置门槛参与PASS、truncatedMs/droppedMs分开、Node C05边界47项、C07质量回读。
+- 状态 C01/C07 UNVERIFIED（C07最高DATA-ONLY），未实跑 Creator；Node仅NODE-TESTED。待ChatGPT复审，不要求用户运行。

@@ -32,6 +32,7 @@ export class SettlementLedger {
   private cooldownUntilSimMs = -Infinity;
   private episodes = new Map<string, Episode>();
   private candidates: { targetId: string; enterStep: number }[] = [];
+  private nextCandidates: { targetId: string; enterStep: number }[] = [];
   private windowStartStep = -1;
   settlements: SettleRecord[] = [];
 
@@ -61,6 +62,7 @@ export class SettlementLedger {
     if (!e.inContact) return false;
     e.inContact = false; e.episodeConsumed = false;
     this.candidates = this.candidates.filter(c => c.targetId !== id);
+    this.nextCandidates = this.nextCandidates.filter(c => c.targetId !== id);
     return true;
   }
 
@@ -87,10 +89,19 @@ export class SettlementLedger {
 
   // --- C05 candidate arbitration (awaiting validation, not product rule) ---
   collectCandidate(id: string, enterStep: number): void {
+    // Window = [start, start+WINDOW): an enter at/after window close does
+    // NOT join the current set; it queues for the next window (promoted
+    // after arbitration, ready at its own enterStep+WINDOW).
     if (this.candidates.length === 0) this.windowStartStep = enterStep;
-    if (!this.candidates.some(c => c.targetId === id))
-      this.candidates.push({ targetId: id, enterStep });
+    if (enterStep < this.windowStartStep + C05_WINDOW_STEPS_CANDIDATE) {
+      if (!this.candidates.some(c => c.targetId === id))
+        this.candidates.push({ targetId: id, enterStep });
+    } else if (!this.nextCandidates.some(c => c.targetId === id)) {
+      this.nextCandidates.push({ targetId: id, enterStep });
+    }
   }
+  windowStart(): number { return this.windowStartStep; }
+  nextCandidateIds(): string[] { return this.nextCandidates.map(c => c.targetId); }
   arbitrationReadyStep(): number {
     return this.windowStartStep < 0 ? -1 : this.windowStartStep + C05_WINDOW_STEPS_CANDIDATE;
   }
@@ -102,14 +113,22 @@ export class SettlementLedger {
     const sorted = [...this.candidates].sort((a, b) =>
       a.targetId < b.targetId ? -1 : a.targetId > b.targetId ? 1 : 0);
     const delaySteps = simStep - this.windowStartStep;
-    this.candidates = []; const start = this.windowStartStep; this.windowStartStep = -1;
-    void start;
+    this.candidates = []; this.windowStartStep = -1;
+    // Promote queued post-window enters as the next window.
+    if (this.nextCandidates.length > 0) {
+      this.candidates = this.nextCandidates; this.nextCandidates = [];
+      this.windowStartStep = Math.min(...this.candidates.map(c => c.enterStep));
+    }
     // Unselected: no impulse, no ledger, no queue; episode consumed so
     // continuous contact cannot补结 - must exit and re-enter.
     const unselected = sorted.slice(1).map(c => c.targetId);
     for (const id of unselected) this.ep(id).episodeConsumed = true;
     const selected = sorted[0].targetId;
     const record = this.trySettle(selected, simStep, simTimeMs);
+    // Arbitration during global cooldown settles nobody and must not
+    //补结 after expiry on continuous contact (C03口径): the selected
+    // episode is consumed too; exit+re-enter required. No new cooldown.
+    if (!record.ok) this.ep(selected).episodeConsumed = true;
     return { record, selected, delaySteps, unselected };
   }
 
@@ -117,14 +136,32 @@ export class SettlementLedger {
   // contact episodes (sheep teleported away). Cooldown keeps decrementing by
   // simulation time because it is stored as an absolute sim-time deadline.
   reset(): void {
-    this.candidates = []; this.windowStartStep = -1;
+    this.candidates = []; this.nextCandidates = []; this.windowStartStep = -1;
     for (const e of this.episodes.values()) { e.inContact = false; e.episodeConsumed = false; }
   }
   // Box return (C09): retain count/cooldown/qi; only contact episode clears.
   boxReturn(id: string): void {
     const e = this.ep(id); e.inContact = false; e.episodeConsumed = false;
     this.candidates = this.candidates.filter(c => c.targetId !== id);
+    this.nextCandidates = this.nextCandidates.filter(c => c.targetId !== id);
   }
+}
+
+// --- Fixed-step accumulator accounting ---
+// dt above the 0.25s cap is TRUNCATED time; accumulator left over after
+// MAX_SUB substeps is DROPPED time. They are different losses and must be
+// recorded separately (never merged into one droppedMs).
+export function planFixedSteps(accumulatorSec: number, dtSec: number,
+    fixedSec: number, maxSub: number):
+    { steps: number; remainderSec: number; truncatedMs: number; droppedMs: number } {
+  const capSec = 0.25;
+  const truncatedMs = Math.max(0, dtSec - capSec) * 1000;
+  let acc = accumulatorSec + Math.min(dtSec, capSec);
+  let steps = 0;
+  while (acc >= fixedSec && steps < maxSub) { acc -= fixedSec; steps++; }
+  let droppedMs = 0;
+  if (acc >= fixedSec) { droppedMs = acc * 1000; acc = 0; }
+  return { steps, remainderSec: acc, truncatedMs, droppedMs };
 }
 
 // --- C07 impulse math (three-point sampling) ---

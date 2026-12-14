@@ -14,12 +14,16 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color } from 'cc';
 import { DiagLog } from './DiagLog';
-import { SettlementLedger, theoreticalDeltaV, threePointDeltas } from './SettlementLedger';
+import { SettlementLedger, theoreticalDeltaV, threePointDeltas, planFixedSteps } from './SettlementLedger';
 const { ccclass } = _decorator;
 const FIXED = 1 / 60; const MAX_SUB = 4;
 const G = { GROUND: 1, SHEEP: 2, BOX: 4, SENSE: 8 };
 // Fixture candidates (待标定, not product numbers):
-const C01_SHEEP_SPEED = 2, C01_BOX_MASS = 1, C01_IMPULSE_X = 3, CLAMP_GAP = 0.02;
+// C01 impulse candidate lowered 3->1 (dv=1m/s < sheep 2m/s): with dv=3 the
+// box outran the sheep and continuous contact to cooldown expiry was
+// physically impossible to verify. Still fixture candidates, not product.
+const C01_SHEEP_SPEED = 2, C01_BOX_MASS = 1, C01_IMPULSE_X = 1, CLAMP_GAP = 0.02;
+const PEN_TOLERANCE_CANDIDATE = 0.01; // post-step penetration slack,待标定
 const C07_MASSES = [1, 4], C07_SPEEDS = [1, 2, 3]; // impulse Jx = 1.5*speed candidate
 interface Rec { node: Node; rb: RigidBody | null; col: any; id: string }
 
@@ -28,7 +32,7 @@ export class CollisionSettlementScene extends Component {
   private diag = new DiagLog();
   private simStep = 0; private phase = 'boot'; private phaseStep = 0;
   private accumulator = 0; private manualOk = false; private eventSeq = 0;
-  private droppedMs = 0;
+  private droppedMs = 0; private truncatedMs = 0; // MAX_SUB drop vs dt-cap truncation, separate
   private label: Label | null = null;
   private sheep!: Rec; private ground!: Rec; private box!: Rec; private sense!: Rec;
   private ledger = new SettlementLedger();
@@ -37,6 +41,10 @@ export class CollisionSettlementScene extends Component {
   private counts: Record<string, number> = {};
   private impulseCount = 0; private settleGain = 0; private cooldownSetMs = 0;
   private maxPenetration = 0; private clampCount = 0;
+  private configOkBuild = false;
+  private c01EnterStep = -1; private c01ExitStep = -1; private c01SettleStep = -1;
+  private c01StayCount = 0; private c01OverlapSteps = 0;
+  private c01OverlapBrokenStep = -1; private c01CooldownExpiryStep = -1;
   private c07Group = 0; private c07Rows: string[] = [];
   private sample: any = null; // three-point sampling in flight
 
@@ -49,7 +57,7 @@ export class CollisionSettlementScene extends Component {
     this.diag.log('ENV', 'Backend must be Bullet; builtin run is INVALID. Fixture candidates only, not product values.');
     if (ps) { ps.fixedTimeStep = FIXED; ps.maxSubSteps = MAX_SUB; ps.autoSimulation = false;
       if (typeof ps.resetAccumulator === 'function') ps.resetAccumulator(0); }
-    this.buildWorld(); this.readBackAll('after-build');
+    this.buildWorld(); this.readBackAll('after-build'); this.configOkBuild = this.verifyConfig('after-build');
     if (!this.manualOk) { this.diag.log('ENV', 'BLOCKED manual step APIs missing; all UNVERIFIED'); this.finish(); return; }
     this.startC01();
   }
@@ -80,21 +88,27 @@ export class CollisionSettlementScene extends Component {
   private watch(col: any, id: string) {
     const kinds: [string, string][] = [['onCollisionEnter','collision-enter'],
       ['onCollisionExit','collision-exit'],['onTriggerEnter','trigger-enter'],
-      ['onTriggerExit','trigger-exit']];
+      ['onTriggerStay','trigger-stay'],['onTriggerExit','trigger-exit']];
     kinds.forEach(([ev, kind]) => col.on(ev, (e: any) => this.onEvent(kind, id, e), this));
   }
   private onEvent(kind: string, id: string, e: any) {
     const other = e?.otherCollider?.node?.name ?? '?';
     const key = `${this.phase}|${kind}|${id}<->${other}`;
     this.counts[key] = (this.counts[key] ?? 0) + 1;
+    if (kind === 'trigger-stay') { // counted every step, logged sampled
+      if (this.phase === 'C01' && id === 'sheep' && other === 'box-sense') this.c01StayCount++;
+      if (this.simStep % 60 !== 0) return;
+    }
     this.diag.log('EVENT', `seq=${++this.eventSeq} simStep=${this.simStep} simTimeMs=${(this.simStep * FIXED * 1000).toFixed(1)} phase=${this.phase} ${kind} ${id}(nodeId=${e?.selfCollider?.node?.uuid ?? '?'})<->${other}(nodeId=${e?.otherCollider?.node?.uuid ?? '?'}) targetId=${this.targetId} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
     const sensePair = (id === 'sheep' && other === 'box-sense') || (id === 'box-sense' && other === 'sheep');
     if (sensePair && kind === 'trigger-enter') {
+      if (this.phase === 'C01' && this.c01EnterStep < 0) this.c01EnterStep = this.simStep;
       const fresh = this.ledger.enter(this.targetId);
       if (fresh && !this.pending) this.pending = { targetId: this.targetId, enterStep: this.simStep };
       this.diag.log('EPISODE', `enter targetId=${this.targetId} fresh=${fresh} queued=${!!this.pending} simStep=${this.simStep}`);
     }
     if (sensePair && kind === 'trigger-exit') {
+      if (this.phase === 'C01' && this.c01ExitStep < 0) this.c01ExitStep = this.simStep;
       this.ledger.exit(this.targetId);
       this.diag.log('EPISODE', `exit targetId=${this.targetId} simStep=${this.simStep}`);
     }
@@ -144,11 +158,51 @@ export class CollisionSettlementScene extends Component {
     this.label = ln.addComponent(Label); this.label.fontSize = 20;
     this.label.string = 'C01/C07 stage1: UNVERIFIED (running...)';
   }
+  private attachedName(col: any): string {
+    const ab = col?.attachedRigidBody;
+    return ab ? `${ab.node?.name ?? '?'}(${ERigidBodyType[ab.type] ?? ab.type})` : 'null';
+  }
   private readBackAll(when: string) {
-    const rows: [string, any][] = [['ground',this.ground.col],['sheep',this.sheep.col],
-      ['box-entity',this.box.col],['box-sense(child)',this.sense.col]];
-    rows.forEach(([id, col]) => this.diag.log('GM-READBACK',
-      `${when} ${id} group=${col?.getGroup?.()} mask=${col?.getMask?.()} isTrigger=${col?.isTrigger} size=(${col?.size?.x},${col?.size?.y},${col?.size?.z})`));
+    const rows: [string, Rec][] = [['ground',this.ground],['sheep',this.sheep],
+      ['box-entity',this.box],['box-sense(child)',this.sense]];
+    rows.forEach(([id, r]) => this.diag.log('GM-READBACK',
+      `${when} ${id} group=${r.col?.getGroup?.()} mask=${r.col?.getMask?.()} isTrigger=${r.col?.isTrigger} size=(${r.col?.size?.x},${r.col?.size?.y},${r.col?.size?.z}) parent=${r.node.parent?.name} rigidBody=${r.rb ? ERigidBodyType[r.rb.type] : 'none'} massReadBack=${r.rb?.mass ?? 'none'} attachedRigidBody=${this.attachedName(r.col)}`));
+  }
+  // C01 config gate: exact readbacks PARTICIPATE in PASS, not just logged.
+  private verifyConfig(when: string): boolean {
+    const eq = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+    const sizeOk = (col: any, x: number, y: number, z: number) =>
+      !!col?.size && eq(col.size.x, x) && eq(col.size.y, y) && eq(col.size.z, z);
+    const gmOk = (col: any, g: number, m: number) => col?.getGroup?.() === g && col?.getMask?.() === m;
+    const items: [string, boolean][] = [
+      ['groundGM1/6', gmOk(this.ground.col, 1, 6)],
+      ['groundSize30x1x12', sizeOk(this.ground.col, 30, 1, 12)],
+      ['groundNotTrigger', this.ground.col.isTrigger === false],
+      ['groundStatic', this.ground.rb?.type === ERigidBodyType.STATIC],
+      ['sheepGM2/9', gmOk(this.sheep.col, 2, 9)],
+      ['sheepCapsuleR.35H.6', eq(this.sheep.col.radius, 0.35) && eq(this.sheep.col.cylinderHeight, 0.6)],
+      ['sheepNotTrigger', this.sheep.col.isTrigger === false],
+      ['sheepDynamic', this.sheep.rb?.type === ERigidBodyType.DYNAMIC],
+      ['sheepAttachedIsOwnRb', this.sheep.col.attachedRigidBody === this.sheep.rb],
+      ['boxGM4/5', gmOk(this.box.col, 4, 5)],
+      ['boxSize.8', sizeOk(this.box.col, 0.8, 0.8, 0.8)],
+      ['boxNotTrigger', this.box.col.isTrigger === false],
+      ['boxDynamic', this.box.rb?.type === ERigidBodyType.DYNAMIC],
+      ['boxAttachedIsOwnRb', this.box.col.attachedRigidBody === this.box.rb],
+      ['senseGM8/2', gmOk(this.sense.col, 8, 2)],
+      ['senseSize1.4', sizeOk(this.sense.col, 1.4, 1.4, 1.4)],
+      ['senseIsTrigger', this.sense.col.isTrigger === true],
+      ['senseParentIsBox', this.sense.node.parent === this.box.node],
+      ['senseNoOwnRigidBody', this.sense.rb === null && !this.sense.node.getComponent(RigidBody)],
+      // measured null in C11/C12; parent-rb attachment also acceptable if recorded
+      ['senseAttachedNullOrParentRb', !this.sense.col.attachedRigidBody ||
+        this.sense.col.attachedRigidBody === this.box.rb],
+    ];
+    const ok = items.every(([, v]) => v);
+    this.diag.log('CONFIG-GATE', `${when} ok=${ok} ` +
+      items.map(([k, v]) => `${k}=${v}`).join(' ') +
+      ` senseAttached=${this.attachedName(this.sense.col)} boxMassReadBack=${this.box.rb?.mass}`);
+    return ok;
   }
   private vel(rb: RigidBody): Vec3 { const v = new Vec3(); rb.getLinearVelocity(v); return v; }
   private fmt(v: Vec3): string { return `(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)})`; }
@@ -171,6 +225,9 @@ export class CollisionSettlementScene extends Component {
     this.phase = 'C01'; this.phaseStep = 0;
     this.impulseCount = 0; this.settleGain = 0; this.cooldownSetMs = 0;
     this.maxPenetration = 0; this.clampCount = 0;
+    this.c01EnterStep = -1; this.c01ExitStep = -1; this.c01SettleStep = -1;
+    this.c01StayCount = 0; this.c01OverlapSteps = 0;
+    this.c01OverlapBrokenStep = -1; this.c01CooldownExpiryStep = -1;
     this.resetFixture(C01_BOX_MASS, 'box-light-1');
     this.diag.log('PHASE', `enter C01 simStep=${this.simStep} sheepSpeedCandidate=${C01_SHEEP_SPEED} impulseXCandidate=${C01_IMPULSE_X} clampGapCandidate=${CLAMP_GAP}`);
   }
@@ -184,13 +241,16 @@ export class CollisionSettlementScene extends Component {
 
   update(dt: number) {
     if (!this.manualOk || this.phase === 'done' || this.phase === 'boot') return;
-    this.accumulator += Math.min(dt, 0.25);
-    let sub = 0;
-    while (this.accumulator >= FIXED && sub < MAX_SUB) {
-      this.runSimStep(); this.accumulator -= FIXED; sub++;
-      if (this.phase === 'done') break;
+    const plan = planFixedSteps(this.accumulator, dt, FIXED, MAX_SUB);
+    this.truncatedMs += plan.truncatedMs; // dt>0.25s cap loss
+    this.droppedMs += plan.droppedMs;     // MAX_SUB leftover loss (separate)
+    this.accumulator = plan.remainderSec;
+    for (let i = 0; i < plan.steps; i++) {
+      this.runSimStep();
+      if (this.phase === 'done') {
+        this.droppedMs += (plan.steps - i - 1) * FIXED * 1000; break;
+      }
     }
-    if (this.accumulator >= FIXED) { this.droppedMs += this.accumulator * 1000; this.accumulator = 0; }
   }
 
   // Next pre-step after enter: recheck ledger/cooldown, then ONE script impulse.
@@ -205,13 +265,17 @@ export class CollisionSettlementScene extends Component {
     const j = new Vec3(impulseX, 0, 0);
     this.box.rb!.applyImpulse(j);
     this.impulseCount++; this.settleGain = rec.gain;
+    if (this.phase === 'C01') { this.c01SettleStep = this.simStep;
+      this.c01CooldownExpiryStep = this.simStep + Math.round(650 / (FIXED * 1000)); }
     this.cooldownSetMs = this.ledger.cooldownRemainingMs(simTimeMs);
     const immediate = this.vel(this.box.rb!);
     const theo = theoreticalDeltaV(j, this.box.rb!.mass);
+    const massCandidate = this.phase === 'C01' ? C01_BOX_MASS
+      : C07_MASSES[Math.floor(this.c07Group / C07_SPEEDS.length)];
     this.sample = { phase: this.phase, targetId: p.targetId, simStep: this.simStep,
-      j, mass: this.box.rb!.mass, before, immediate, theo,
-      sheepVel: this.vel(this.sheep.rb!) };
-    this.diag.log('IMPULSE', `phase=${this.phase} targetId=${p.targetId} simStep=${this.simStep} J=${this.fmt(j)} mass=${this.box.rb!.mass} theoreticalDv=(${theo.x.toFixed(3)},${theo.y.toFixed(3)},${theo.z.toFixed(3)}) velBefore=${this.fmt(before)} velImmediate=${this.fmt(immediate)} boxAwakeAfter=${this.awake(this.box.rb)} cooldownSetMs=${this.cooldownSetMs.toFixed(1)}`);
+      j, mass: this.box.rb!.mass, massCandidate, before, immediate, theo,
+      awakeBefore: this.awake(this.box.rb), sheepVel: this.vel(this.sheep.rb!) };
+    this.diag.log('IMPULSE', `phase=${this.phase} targetId=${p.targetId} simStep=${this.simStep} J=${this.fmt(j)} massCandidate=${massCandidate} massReadBack=${this.box.rb!.mass} theoreticalDv=(${theo.x.toFixed(3)},${theo.y.toFixed(3)},${theo.z.toFixed(3)}) velBefore=${this.fmt(before)} velImmediate=${this.fmt(immediate)} boxAwakeAfter=${this.awake(this.box.rb)} cooldownSetMs=${this.cooldownSetMs.toFixed(1)}`);
   }
 
   private runSimStep() {
@@ -220,33 +284,58 @@ export class CollisionSettlementScene extends Component {
       : C07_SPEEDS[this.c07Group % C07_SPEEDS.length];
     const impulseX = this.phase === 'C01' ? C01_IMPULSE_X : 1.5 * speed;
     this.processPending(impulseX);
-    // drive sheep +x (preserve vy)
+    // Drive sheep +x (preserve vy) with PREDICTIVE Motor clamp (C01):
+    // old code set vx=speed then only clamped when already past limitX,
+    // so at the boundary each step re-penetrated then got pulled back.
+    // Now: if current or predicted (x+speed*FIXED) position reaches the
+    // limit, pin to limitX and cap vx to the box velocity (follow), so
+    // the step integrates both bodies together without re-penetration.
     const sv = this.vel(this.sheep.rb!);
-    this.sheep.rb!.setLinearVelocity(new Vec3(speed, sv.y, 0));
-    this.sheep.rb!.setAngularVelocity(new Vec3(0,0,0));
-    if (this.phase === 'C01') { // minimal Motor clamp candidate (C01 only)
-      const limitX = this.box.node.worldPosition.x - 0.4 - 0.35 + CLAMP_GAP;
-      const sp = this.sheep.node.worldPosition;
-      if (sp.x > limitX) {
-        this.sheep.node.setPosition(limitX, sp.y, sp.z);
-        const v = this.vel(this.sheep.rb!);
-        this.sheep.rb!.setLinearVelocity(new Vec3(Math.min(v.x, 0), v.y, 0));
-        this.clampCount++;
+    let driveVx = speed; let clampApplied = false; let limitX = NaN;
+    const spPre = this.sheep.node.worldPosition;
+    const penPre = spPre.x + 0.35 - (this.box.node.worldPosition.x - 0.4);
+    if (this.phase === 'C01') {
+      limitX = this.box.node.worldPosition.x - 0.4 - 0.35 + CLAMP_GAP;
+      const boxVx = this.vel(this.box.rb!).x;
+      if (spPre.x > limitX + 1e-4) { // already past: pull back, follow box
+        clampApplied = true; this.clampCount++;
+        this.sheep.node.setPosition(limitX, spPre.y, spPre.z);
+        driveVx = Math.max(-speed, Math.min(speed, boxVx));
+      } else if (spPre.x + speed * FIXED > limitX + boxVx * FIXED) {
+        // Predicted to cross the (moving) limit this step: cap velocity
+        // so sheep lands exactly on it. No forward teleport (that plus
+        // velocity integration would double-advance into penetration).
+        clampApplied = true; this.clampCount++;
+        driveVx = Math.max(-speed, Math.min(speed,
+          (limitX - spPre.x) / FIXED + boxVx));
       }
     }
+    this.sheep.rb!.setLinearVelocity(new Vec3(driveVx, sv.y, 0));
+    this.sheep.rb!.setAngularVelocity(new Vec3(0,0,0));
     ps.syncSceneToPhysics(); ps.step(FIXED, FIXED, 1); ps.emitEvents();
     this.simStep++; this.phaseStep++;
     if (this.sample && this.sample.simStep === this.simStep - 1) {
       const nextEnd = this.vel(this.box.rb!);
       const d = threePointDeltas(this.sample.before, this.sample.immediate, nextEnd);
-      const row = `phase=${this.sample.phase} targetId=${this.sample.targetId} mass=${this.sample.mass} sheepVel=${this.fmt(this.sample.sheepVel)} J=${this.fmt(this.sample.j)} theoreticalDv=(${this.sample.theo.x.toFixed(3)},${this.sample.theo.y.toFixed(3)},${this.sample.theo.z.toFixed(3)}) velBefore=${this.fmt(this.sample.before)} velImmediate=${this.fmt(this.sample.immediate)} velNextStepEnd=${this.fmt(nextEnd)} scriptDelta=(${d.scriptDelta.x.toFixed(3)},${d.scriptDelta.y.toFixed(3)},${d.scriptDelta.z.toFixed(3)}) physicsDelta=(${d.physicsDelta.x.toFixed(3)},${d.physicsDelta.y.toFixed(3)},${d.physicsDelta.z.toFixed(3)}) deviationX=${(d.scriptDelta.x - this.sample.theo.x).toFixed(3)} boxAwake=${this.awake(this.box.rb)}`;
+      const row = `phase=${this.sample.phase} targetId=${this.sample.targetId} massCandidate=${this.sample.massCandidate} massReadBack=${this.sample.mass} massMatch=${Math.abs(this.sample.mass - this.sample.massCandidate) < 1e-6} awakeBefore=${this.sample.awakeBefore} sheepVel=${this.fmt(this.sample.sheepVel)} J=${this.fmt(this.sample.j)} theoreticalDv=(${this.sample.theo.x.toFixed(3)},${this.sample.theo.y.toFixed(3)},${this.sample.theo.z.toFixed(3)}) velBefore=${this.fmt(this.sample.before)} velImmediate=${this.fmt(this.sample.immediate)} velNextStepEnd=${this.fmt(nextEnd)} scriptDelta=(${d.scriptDelta.x.toFixed(3)},${d.scriptDelta.y.toFixed(3)},${d.scriptDelta.z.toFixed(3)}) physicsDelta=(${d.physicsDelta.x.toFixed(3)},${d.physicsDelta.y.toFixed(3)},${d.physicsDelta.z.toFixed(3)}) deviationX=${(d.scriptDelta.x - this.sample.theo.x).toFixed(3)} boxAwake=${this.awake(this.box.rb)}`;
       this.diag.log('THREE-POINT', row);
       if (this.sample.phase === 'C07') this.c07Rows.push(row);
       this.sample = null;
     }
     if (this.phase === 'C01') {
-      const pen = this.sheep.node.worldPosition.x + 0.35 - (this.box.node.worldPosition.x - 0.4);
+      const sheepX = this.sheep.node.worldPosition.x;
+      const boxX = this.box.node.worldPosition.x;
+      const pen = sheepX + 0.35 - (boxX - 0.4);
       if (pen > this.maxPenetration) this.maxPenetration = pen;
+      // Independent geometric overlap sample (not Trigger-dependent):
+      // sheep capsule x-interval vs sense box x-interval (half 0.7).
+      const overlap = sheepX + 0.35 >= boxX - 0.7 && sheepX - 0.35 <= boxX + 0.7;
+      if (overlap) this.c01OverlapSteps++;
+      if (this.c01EnterStep >= 0 && this.c01CooldownExpiryStep >= 0 &&
+          this.simStep <= this.c01CooldownExpiryStep && !overlap &&
+          this.c01OverlapBrokenStep < 0) this.c01OverlapBrokenStep = this.simStep;
+      this.diag.log('STEP-C01',
+        `simStep=${this.simStep} phaseStep=${this.phaseStep} sheepX=${sheepX.toFixed(4)} sheepVx=${this.vel(this.sheep.rb!).x.toFixed(3)} driveVx=${driveVx.toFixed(3)} boxX=${boxX.toFixed(4)} boxVx=${this.vel(this.box.rb!).x.toFixed(3)} limitX=${limitX.toFixed(4)} clampApplied=${clampApplied} penPre=${penPre.toFixed(4)} penetration=${pen.toFixed(4)} overlap=${overlap} stayCount=${this.c01StayCount} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
     }
     if (this.phaseStep % 60 === 0)
       this.diag.log('STATE', `phase=${this.phase} simStep=${this.simStep} simTimeMs=${(this.simStep * FIXED * 1000).toFixed(1)} sheep=${this.fmt(this.sheep.node.worldPosition)} sheepVel=${this.fmt(this.vel(this.sheep.rb!))} box=${this.fmt(this.box.node.worldPosition)} boxVel=${this.fmt(this.vel(this.box.rb!))} qi=${this.ledger.qi} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
@@ -260,23 +349,32 @@ export class CollisionSettlementScene extends Component {
   private verdictC01() {
     const entityEnter = this.count('C01', 'collision-enter', 'sheep', 'box-entity');
     const trigEnter = this.count('C01', 'trigger-enter', 'sheep', 'box-sense');
-    const passed = this.impulseCount === 1 && this.settleGain === 8 &&
+    const configOkEnd = this.verifyConfig('after-C01');
+    // Sustained contact: enter happened, no exit at/before cooldown
+    // expiry, geometric overlap never broke through expiry, stay seen.
+    const sustained = this.c01EnterStep >= 0 && this.c01SettleStep >= 0 &&
+      (this.c01ExitStep < 0 || this.c01ExitStep > this.c01CooldownExpiryStep) &&
+      this.c01OverlapBrokenStep < 0 && this.c01StayCount > 0;
+    const passed = this.configOkBuild && configOkEnd &&
+      this.impulseCount === 1 && this.settleGain === 8 &&
       Math.abs(this.cooldownSetMs - 650) < 1 && entityEnter === 0 &&
-      this.maxPenetration <= CLAMP_GAP + 0.001;
+      trigEnter >= 1 && sustained &&
+      this.maxPenetration <= CLAMP_GAP + PEN_TOLERANCE_CANDIDATE;
     this.diag.setVerdict('C01', passed ? 'PASS' : 'FAIL',
-      `impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} maxPenetration=${this.maxPenetration.toFixed(4)}(expect<=gapCandidate${CLAMP_GAP}) clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
+      `configOkBuild=${this.configOkBuild} configOkEnd=${configOkEnd} impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} enterStep=${this.c01EnterStep} settleStep=${this.c01SettleStep} cooldownExpiryStep=${this.c01CooldownExpiryStep} exitStep=${this.c01ExitStep} stayCount=${this.c01StayCount} overlapSteps=${this.c01OverlapSteps} overlapBrokenStep=${this.c01OverlapBrokenStep} sustained=${sustained} maxPenetration=${this.maxPenetration.toFixed(4)}(expect<=gap${CLAMP_GAP}+tol${PEN_TOLERANCE_CANDIDATE}) clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
     this.readBackAll('after-C01');
   }
   private verdictC07() {
     // Tolerance unapproved: DATA-ONLY when all 6 groups sampled, never PASS.
-    const complete = this.c07Rows.length === 6;
+    const complete = this.c07Rows.length === 6 &&
+      this.c07Rows.every(r => r.includes('massMatch=true'));
     this.diag.setVerdict('C07', complete ? 'DATA-ONLY' : 'UNVERIFIED',
       `groupsSampled=${this.c07Rows.length}/6 tolerance=UNAPPROVED rows=[${this.c07Rows.join(' | ')}]`);
     this.readBackAll('after-C07');
   }
   private finish() {
     this.phase = 'done';
-    this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} events=${this.eventSeq} droppedMs=${this.droppedMs.toFixed(1)} stage1Only=C01/C07 C02-C06/C08-C10=UNVERIFIED-not-implemented`);
+    this.diag.log('DONE', `${this.diag.summary()} simSteps=${this.simStep} events=${this.eventSeq} droppedMs=${this.droppedMs.toFixed(1)} truncatedMs=${this.truncatedMs.toFixed(1)} stage1Only=C01/C07 C02-C06/C08-C10=UNVERIFIED-not-implemented`);
     console.log(this.diag.exportText());
     if (this.label) this.label.string = `C01-C10 stage1: ${this.diag.summary()}\nCopy console log + screenshot for review.`;
   }

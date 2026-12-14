@@ -2,8 +2,8 @@
 
 | 项 | 预期 | 实际 | 判定 |
 |---|---|---|---|
-| Node 纯逻辑 | 27 项全过 | pass=27 fail=0 EXIT=0（evidence/node-test-2026-12-14.log） | NODE-TESTED |
-| C01 首次接触轻箱 | 一次冲量/收益8/冷却650/实体碰撞0/不穿透 | 未实跑 | UNVERIFIED |
+| Node 纯逻辑 | 47 项全过 | pass=47 fail=0 EXIT=0（evidence/node-test-2026-12-14.log） | NODE-TESTED |
+| C01 首次接触轻箱 | 配置门槛+一次冲量/收益8/冷却650/实体碰撞0/持续接触至冷却到期/不穿透 | 未实跑（六项修订后） | UNVERIFIED |
 | C02 冷却持续接触+基线 | 见方案 | 未实施 | UNVERIFIED |
 | C03 冷却接触重箱 | 见方案 | 未实施 | UNVERIFIED |
 | C04 脱离再接触 | 见方案 | 未实施 | UNVERIFIED |

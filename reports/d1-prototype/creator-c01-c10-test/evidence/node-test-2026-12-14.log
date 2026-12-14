@@ -1,3 +1,7 @@
+(node:4411) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/yang-liao-ge-jiang-d1-prototype/creator-c01-c10-test/assets/scripts/SettlementLedger.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/yang-liao-ge-jiang-d1-prototype/creator-c01-c10-test/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
 PASS C01 first settle gain8
 PASS C01 cooldown set 650
 PASS continuous contact no re-settle
@@ -25,5 +29,25 @@ PASS C09 return keeps decay 7.5
 PASS C07 theoretical dv=J/m
 PASS C07 script vs physics delta separated
 PASS C10 expected enter/exit steps
-NODE-TESTED settlement-ledger pass=27 fail=0
+PASS C05 adjacent-step both in window
+PASS C05 adjacent arbitrate at 101 too early
+PASS C05 adjacent-step lexicographic wins
+PASS C05 close-step enter queued next window
+PASS C05 close-step not in first arbitration
+PASS C05 next window promoted start=102
+PASS C05 next window not ready at 103
+PASS C05 next window blocked by cooldown
+PASS C05 late arbitration delay=5 settle-time cooldown
+PASS C05 cooldown-overlap settles nobody
+PASS C05 cooldown-overlap no new cooldown
+PASS C05 cooldown-overlap no补结 after expiry
+PASS C05 cooldown-overlap exit+re-enter settles
+PASS C05 arbitrate at cooldown expiry settles
+PASS C05 exit removes queued candidate
+PASS dt>0.25 truncated 250ms
+PASS dt cap then MAX_SUB drops remainder
+PASS normal dt one step no loss
+PASS MAX_SUB drop without truncation
+PASS accumulator remainder kept
+NODE-TESTED settlement-ledger pass=47 fail=0
 NOTE: Node logic only; C01-C10 remain UNVERIFIED until Creator/Bullet run.
