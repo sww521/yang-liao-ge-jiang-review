@@ -1,5 +1,5 @@
 // C11/C12 probe diagnostics. Starts UNVERIFIED; only Creator measured data flips.
-export type Verdict = 'PASS' | 'FAIL' | 'UNVERIFIED';
+export type Verdict = 'PASS' | 'FAIL' | 'BLOCKED' | 'UNVERIFIED';
 export class DiagLog {
   private lines: string[] = []; private verdicts = new Map<string, Verdict>();
   private t0 = Date.now();

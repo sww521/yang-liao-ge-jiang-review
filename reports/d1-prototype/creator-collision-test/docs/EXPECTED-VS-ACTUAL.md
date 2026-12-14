@@ -21,3 +21,9 @@
 替代方案为实体节点+Trigger 子节点分离（C11 结构），不扩大修改范围。
 日志须含 simStep、事件序号、节点 ID、group/mask、useCollisionMatrix、
 Trigger 事件、刚体类型——脚本已全部输出 [C11C12] 前缀行。
+
+## 严格判定（修订）
+C11：useCollisionMatrix 必须为 false（否则 BLOCKED）；四元素精确
+1/6、2/9、4/5、8/2 且物理现象全满足才 PASS，否则 FAIL。
+C12：实体精确 4/5、Trigger 精确 8/2 独立回读且物理现象全满足
+才 PASS，否则 FAIL。未在 Creator 实跑一律 UNVERIFIED。

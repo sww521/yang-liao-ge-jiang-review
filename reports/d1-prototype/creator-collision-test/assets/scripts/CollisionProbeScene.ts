@@ -247,6 +247,10 @@ export class CollisionProbeScene extends Component {
     if (this.phase === 'C11' && this.phaseStep >= 300) { this.verdictC11(); this.setPhase('C12'); }
     else if (this.phase === 'C12' && this.phaseStep >= 300) { this.verdictC12(); this.finish(); }
   }
+  private exactGM(col: any, g: number, m: number): boolean {
+    return col?.getGroup?.() === g && col?.getMask?.() === m;
+  }
+  private gmStr(col: any): string { return `group=${col?.getGroup?.()} mask=${col?.getMask?.()}`; }
   private verdictC11() {
     const sheepBox = this.count('C11','collision-enter','sheep','box-entity');
     const sheepGround = this.count('C11','collision-enter','sheep','ground');
@@ -254,10 +258,20 @@ export class CollisionProbeScene extends Component {
     const trig = this.count('C11','trigger-enter','sheep','box-sense');
     const sheepX = this.sheep.node.worldPosition.x;
     const boxDisp = Math.abs(this.box.node.worldPosition.x - this.boxStartX);
-    const passed = sheepBox === 0 && sheepGround >= 1 && boxGround >= 1 && trig >= 1 &&
+    const ps: any = PhysicsSystem.instance;
+    const matrixOff = ps?.useCollisionMatrix === false;
+    const gmExact = this.exactGM(this.ground.col,1,6) && this.exactGM(this.sheep.col,2,9) &&
+      this.exactGM(this.box.col,4,5) && this.exactGM(this.sense.col,8,2);
+    const physical = sheepBox === 0 && sheepGround >= 1 && boxGround >= 1 && trig >= 1 &&
       sheepX > 0.8 && boxDisp < 0.05;
-    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDisp };
-    this.diag.setVerdict('C11-group-mask', passed ? 'PASS' : 'FAIL',
+    this.c11 = { sheepBox, sheepGround, boxGround, trig, sheepX, boxDisp, gmExact, matrixOff };
+    // Strict: PASS requires exact group/mask read-backs AND matrix off AND
+    // physical phenomena. Matrix cannot be disabled => BLOCKED, never PASS.
+    const verdict = !matrixOff ? 'BLOCKED' : (gmExact && physical ? 'PASS' : 'FAIL');
+    this.diag.setVerdict('C11-group-mask', verdict,
+      `useCollisionMatrix=${ps?.useCollisionMatrix}(expect false) gmExact=${gmExact} ` +
+      `ground(${this.gmStr(this.ground.col)} expect 1/6) sheep(${this.gmStr(this.sheep.col)} expect 2/9) ` +
+      `box-entity(${this.gmStr(this.box.col)} expect 4/5) box-sense(${this.gmStr(this.sense.col)} expect 8/2) ` +
       `sheep-boxEntityEnter=${sheepBox}(expect0) sheep-groundEnter=${sheepGround}(expect>=1) ` +
       `box-groundEnter=${boxGround}(expect>=1) sheep-senseTriggerEnter=${trig}(expect>=1) ` +
       `sheepEndX=${sheepX.toFixed(3)}(expect>0.8 pass-through) boxDispX=${boxDisp.toFixed(4)}(expect<0.05 no entity push)`);
@@ -266,7 +280,7 @@ export class CollisionProbeScene extends Component {
   private verdictC12() {
     const entG = this.dual.col.getGroup?.(), entM = this.dual.col.getMask?.();
     const trgG = this.dualTrigCol.getGroup?.(), trgM = this.dualTrigCol.getMask?.();
-    const independent = entG === G.BOX && trgG === G.SENSE && entM !== trgM;
+    const independent = entG === 4 && entM === 5 && trgG === 8 && trgM === 2;
     const sheepDual = this.count('C12','collision-enter','sheep','dual-box');
     const trig = this.count('C12','trigger-enter','sheep','dual-box-trigger');
     const sheepX = this.sheep.node.worldPosition.x;
@@ -278,7 +292,7 @@ export class CollisionProbeScene extends Component {
     const passed = independent && sheepDual === 0 && trig >= 1 && sheepX > 0.8 && dualDisp < 0.05;
     this.c12 = { entG, entM, trgG, trgM, independent, sheepDual, trig, sheepX, dualDisp };
     this.diag.setVerdict('C12-dual-collider', passed ? 'PASS' : 'FAIL',
-      `sameNodeIndependent=${independent} entity(group=${entG} mask=${entM}) trigger(group=${trgG} mask=${trgM}) ` +
+      `sameNodeExactIndependent=${independent} entity(group=${entG} mask=${entM} expect 4/5) trigger(group=${trgG} mask=${trgM} expect 8/2) ` +
       `sheep-dualEntityEnter=${sheepDual}(expect0 if independent) triggerEnter=${trig} sheepEndX=${sheepX.toFixed(3)} dualDispX=${dualDisp.toFixed(4)} ` +
       `childAlternative=C11 sense child triggerEnter=${this.c11.trig} (see C11 verdict)`);
     this.readBackAll('after-C12');

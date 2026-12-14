@@ -13,3 +13,16 @@
 完整 Console 日志（含 [C11C12] 行）+ 截图后才有 PASS/FAIL。
 Node 检查不代替 Creator 实测。操作见 WINDOWS-OPEN-GUIDE.md，
 预期对照见 docs/EXPECTED-VS-ACTUAL.md。
+
+## 严格判定条件（ChatGPT 第一轮审查修订）
+
+C11 PASS 必须同时满足：useCollisionMatrix=false；精确回读
+ground=1/6、sheep=2/9、box-entity=4/5、box-sense(child)=8/2；
+羊-木箱实体无 collision-enter、羊-地面≥1、木箱-地面≥1、
+Trigger≥1、羊穿过（x>0.8）、木箱位移<0.05。
+useCollisionMatrix 无法关闭 → BLOCKED（不得 PASS）；
+其余任一不满足 → FAIL；未实跑 → UNVERIFIED。
+
+C12 PASS 必须同时满足：同节点实体精确 4/5、Trigger 精确 8/2
+（独立回读）、羊-实体无碰撞、Trigger≥1、羊穿过、木箱位移<0.05。
+任一不满足 → FAIL；未实跑 → UNVERIFIED。
