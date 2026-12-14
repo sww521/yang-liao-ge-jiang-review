@@ -1,6 +1,6 @@
 # A-motor 根因调查报告（2026-12-14 Windows Creator 3.8.6 实跑）
 
-状态：只调查，未修改任何代码。等待审查后再修复。
+状态（第二轮调查时历史状态）：只调查，未修改任何代码。等待审查后再修复。（第三轮已修复并全量复测通过，见文末。）
 证据：`creator-run-2026-12-14.log`（Bullet 已切换，A FAIL / B、C、D、E PASS，固定步统计一致）。
 
 ## 结论（最可能根因，高置信）
@@ -68,8 +68,7 @@ BoxCollider 的 size 向量，绕过了 `size` 属性的 setter，物理形状�
 
 - 上述根因是源码+日志+API 文档的交叉推断，未在 Creator 内打印
   col.size/形状尺寸实测；修复重跑日志是最终证据。
-- Creator/Bullet/Motor 的 A 判定仍 FAIL 待修复复测；B–E 为本轮实跑
-  PASS（D/E 尺寸前提有误，见上，须复测）。
+- （第二轮历史结论）Creator/Bullet/Motor 的 A 判定当时仍 FAIL 待修复复测；B–E 为第二轮实跑 PASS（D/E 尺寸前提有误，见上，须复测）。第三轮已修复并全量复测A—E通过。
 
 ## 第三轮修复验证（2026-12-14）
 - 原因：BoxCollider.size 通过 Vec3.set 原地修改，未触发 setter，物理形状停留默认1×1×1（第二轮A FAIL历史保留）。
