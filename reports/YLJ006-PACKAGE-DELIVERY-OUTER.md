@@ -1,3 +1,11 @@
+# YLJ-006 包外交付报告（最新：B-A angularFactor 全冻结版）
+
+修复第一步 B-A：GreyboxMain.ts L179 angularFactor (0,1,0)→(0,0,0)，朝向由 visual 独占；BUILD 日志 rotation=visualOnly；指南回归①同步。未改 A 视觉/C squash/D 日志/场景/平台/碰撞/跳跃移动参数，未触碰 YLJ-001/002/003 与 C11/C12，未进 A-3/C-A。详见包内 evidence/FIX-B-A-ANGULAR-FACTOR.md。
+源码 SHA256 修改前 e8469e6018456ced6dc9a195cb9b5d7217d0db6abaf05a62e341b3030a3c248a → 修改后 1ab35bd4d41f9c14114dd154d1c9b5de5400c6ad2d5ce9a67e52a9015673393d。
+新 ZIP：23603 字节，SHA256 `2c8ddf1ff6aa010e3c8192a665ab24d699472d181dfb84d79b8c0970801fa949`，19 条目（含顶层文件夹内 13 文件）。解压核对含 angularFactor=(0,0,0)、rotation=visualOnly、实心平台、RUN-END。
+E1 静态自查：打包前与解压后 SHA256SUMS 12 文件全 OK EXIT=0，解压目录与工程 diff 干净，场景 JSON 22 对象。E2 无；E3 B-A 版 Creator 实测 UNVERIFIED，待用户 Windows 3 轮回归。以下为历史交付记录。
+
+---
 # YLJ-006 包外交付报告（最新：翻滚/平台修复版）
 
 基线实测 Commit `51f90f3069ede8bf0ad1f3f03d5d47410df41fcc`，媒体 Commit `db17dc69d8f1f28aefc67b62eecc8734b3dd4dd8`。

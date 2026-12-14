@@ -172,10 +172,11 @@ export class GreyboxMain extends Component {
     this.sheepRb = this.sheep.addComponent(RigidBody);
     this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = 5;
     this.sheepRb.useGravity = true; this.sheepRb.angularDamping = 0.99;
-    // Freeze pitch/roll at the physics level: angularFactor 0 on X/Z
-    // fixes rotation about those axes (Bullet), Y stays free for turning.
-    // Clearing angular velocity alone cannot undo accumulated tilt.
-    this.sheepRb.angularFactor = new Vec3(0, 1, 0);
+    // B-A: freeze ALL rigidbody rotation at the physics level
+    // (angularFactor 0 on X/Y/Z). Capsule is Y-symmetric, so facing is
+    // owned solely by the visual child node; contact torque can no
+    // longer twist the body away from the move direction.
+    this.sheepRb.angularFactor = new Vec3(0, 0, 0);
     (this.sheepRb as any).allowSleep = false;
     this.setGM(cap, SHEEP, GROUND | PROP, 'Sheep');
     this.visual = new Node('sheep-visual'); this.sheep.addChild(this.visual);
@@ -198,7 +199,7 @@ export class GreyboxMain extends Component {
     const sp = this.sheep.worldPosition;
     this.cam.setWorldPosition(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
     this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
-    this.log('BUILD', `scene nodes adopted; sheep capsule r=${CAP_R} cylH=${CAP_H} totalH=${CAP_H + 2 * CAP_R} mass=5 angularFactor=${this.sheepRb.angularFactor} platform=solidPedestal top=1.5 bottom=0.0`);
+    this.log('BUILD', `scene nodes adopted; sheep capsule r=${CAP_R} cylH=${CAP_H} totalH=${CAP_H + 2 * CAP_R} mass=5 angularFactor=${this.sheepRb.angularFactor} platform=solidPedestal top=1.5 bottom=0.0 rotation=visualOnly`);
   }
 
   // Grounded = downward ray from capsule centre hits GROUND/PROP with an
@@ -239,8 +240,8 @@ export class GreyboxMain extends Component {
     else if (this.jumpQueued) this.log('JUMP', 'rejected: not grounded');
     this.jumpQueued = false;
     this.sheepRb.setLinearVelocity(new Vec3(dir.x * MOVE_SPEED, vy, dir.z * MOVE_SPEED));
-    // No per-frame angular-velocity zeroing: angularFactor (0,1,0) above
-    // is the constraint; zeroing here would also kill legitimate Y turn.
+    // No per-frame angular-velocity zeroing or Transform reset:
+    // angularFactor (0,0,0) above is the physics-level constraint.
     // Facing: visual head is at -Z; yaw so -Z aligns with move direction.
     if (dir.lengthSqr() > 0) {
       const target = Math.atan2(-dir.x, -dir.z) * 180 / Math.PI;

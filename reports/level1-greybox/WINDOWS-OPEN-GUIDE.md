@@ -12,7 +12,8 @@
    羊应能在地面/台阶/平台上站立，贴墙时按空格不应起跳，相机跟随。
    Console 应出现 [YLJ006][RUN-BEGIN]、SCENE adopt、STATE/JUMP/LAND 日志。
 8. 修复回归（跑 3 轮，每轮停预览→清 Console→再点 ▶）：
-   ①连续移动转向，羊保持直立不翻滚；②地面/Step1/Step2/Platform 顶站立；
+   ①连续前/后/左/右/斜向移动，羊头始终朝移动方向、不歪身不翻滚
+   （日志 euler x/y/z 应恒为 0，BUILD 应含 angularFactor=(0, 0, 0) rotation=visualOnly）；②地面/Step1/Step2/Platform 顶站立；
    ③地面和平台上跳跃落地；④空中、贴墙按空格不能二段跳；
    ⑤往绿色大平台侧面走，应被挡住，不能钻到下面、不能翻倒卡死；⑥顶木箱。
    每轮先点顶部 ■ 停止预览（Console 应出现与本轮 RUN-BEGIN 同一 runId 的
