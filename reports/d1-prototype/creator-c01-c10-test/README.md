@@ -84,3 +84,17 @@
   dxSheep、接触状态、writeSeq。原 C01/C07 脚本与判定未改，
   CLAMP_GAP=0.02 不变，不宣布 C01 通过。运行见
   DIAGNOSTIC-GUIDE.md A/B 节；Creator/Bullet 未实测 UNVERIFIED。
+
+## C01 内部目标修复（2026-12-14，待 Creator 复测）
+- 依据：诊断实测 maxIntrusion=0.020107（限位瞄准 0.02 时 creep
+  超出 0.000107）；A/B run-02 实锤地面接触吞小负速度指令、
+  位置按写前速度积分。修复只改控制限位瞄准点：
+  `CLAMP_INTERNAL_TARGET=0.015m`（`limitX` 与诊断 `diagLimitX`
+  同步），两步前瞻/越限拉回逻辑不变。
+- 判定标准不变：`scriptGeomMaxIntrusion <= CLAMP_GAP (0.02m)`，
+  不放宽、不删失败条件；脚本判据全满足仍只标 UNVERIFIED
+  （Bullet 穿透 UNAVAILABLE），C07 最高 DATA-ONLY。
+- 物理参数/分组/冲量/质量/冷却未改。Node 仅 NODE-TESTED；
+  Creator/Bullet 须用户 Windows 复测（SettlementRoot 挂
+  CollisionSettlementScene，约25秒，日志应含
+  `clampInternalTarget=0.015` 与 `internalTargetFix=true`）。

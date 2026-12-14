@@ -10,10 +10,13 @@
 // Groups reuse C11/C12 measured values: ground1 sheep2 box4 sense8,
 // masks 6/9/5/2. BoxEntity(Dynamic)+BoxSense(Trigger child, no RigidBody).
 // APIs removed in 3.8.6 (measured undefined in C11/C12) are never touched.
-// DIAGNOSTIC BUILD (2026-12-14): observation only. Added DIAG-* buffered
-// read-only sampling (velocity timing chain, writers, trigger/overlap,
-// max-intrusion step). No physics parameter, clamp algorithm, grouping,
-// impulse or verdict logic changed. scriptGeomIntrusion is Node-coordinate
+// DIAGNOSTIC BUILD (2026-12-14): DIAG-* buffered read-only sampling
+// (velocity timing chain, writers, trigger/overlap, max-intrusion step).
+// INTERNAL-TARGET FIX (2026-12-14, after A/B ground-contact run -02):
+// control limit aims at CLAMP_INTERNAL_TARGET=0.015m; verdict standard
+// stays scriptGeomMaxIntrusion <= CLAMP_GAP=0.02m (not relaxed, no
+// failure condition removed). No physics parameter, grouping, impulse
+// or verdict logic changed. scriptGeomIntrusion is Node-coordinate
 // geometry under script clamp, NOT Bullet penetration.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
@@ -24,10 +27,18 @@ const { ccclass } = _decorator;
 const FIXED = 1 / 60; const MAX_SUB = 4;
 const G = { GROUND: 1, SHEEP: 2, BOX: 4, SENSE: 8 };
 // Fixture candidates (待标定, not product numbers):
-// C01 impulse candidate lowered 3->1 (dv=1m/s < sheep 2m/s): with dv=3 the
-// box outran the sheep and continuous contact to cooldown expiry was
-// physically impossible to verify. Still fixture candidates, not product.
+// C01 impulse candidate =1 (dv=1m/s < sheep 2m/s): with dv=3 the box
+// would outrun the sheep and continuous contact to cooldown expiry
+// would be physically impossible to verify. Fixture candidates only.
+// CLAMP_GAP=0.02 is the frozen verdict standard. The control limit
+// aims 5mm inside it (CLAMP_INTERNAL_TARGET=0.015): Creator/Bullet
+// diag run e9de6b4d measured max intrusion 0.020107 (creep past a
+// limit aimed exactly at 0.02; position integrates at pre-write
+// velocity and ground contact swallows small negative commands,
+// A/B run -02). Margin 0.005 >> measured exceedance 0.000107.
+// Internal target only tightens control; it never relaxes verdict.
 const C01_SHEEP_SPEED = 2, C01_BOX_MASS = 1, C01_IMPULSE_X = 1, CLAMP_GAP = 0.02;
+const CLAMP_INTERNAL_TARGET = 0.015;
 const C07_MASSES = [1, 4], C07_SPEEDS = [1, 2, 3]; // impulse Jx = 1.5*speed candidate
 const DIAG_RUN_ID = 'C01-DIAG-2026-12-14-01'; // fixed diagnostic run id
 interface Rec { node: Node; rb: RigidBody | null; col: any; id: string }
@@ -239,7 +250,7 @@ export class CollisionSettlementScene extends Component {
   // --- diagnostic helpers: read-only, never write physics state ---
   private f6(n: number): string { return Number.isFinite(n) ? n.toFixed(6) : String(n); }
   private v6(v: Vec3): string { return `(${this.f6(v.x)},${this.f6(v.y)},${this.f6(v.z)})`; }
-  private diagLimitX(boxX: number): number { return boxX - 0.4 - 0.35 + CLAMP_GAP; }
+  private diagLimitX(boxX: number): number { return boxX - 0.4 - 0.35 + CLAMP_INTERNAL_TARGET; } // control limit (internal target), not verdict gap
   private diagPen(sheepX: number, boxX: number): number { return sheepX + 0.35 - (boxX - 0.4); }
   private diagBuf(tag: string, msg: string) { this.diagLines.push([tag, msg]); }
   private flushDiag() {
@@ -286,12 +297,12 @@ export class CollisionSettlementScene extends Component {
     this.diagMaxPen = -Infinity; this.diagMaxInfo = ''; this.diagFirstExceedStep = -1;
     this.resetFixture(C01_BOX_MASS, 'box-light-1');
     this.diagNow('DIAG-HEADER', 'c01-diagnostic-start', this.simStep,
-      `observeOnly=true clampGap=${CLAMP_GAP} fixedDt=${FIXED} sheepSpeed=${C01_SHEEP_SPEED} impulseX=${C01_IMPULSE_X} boxMass=${C01_BOX_MASS} bulletPenetration=UNAVAILABLE`);
+      `observeOnly=false internalTargetFix=true clampGap=${CLAMP_GAP} clampInternalTarget=${CLAMP_INTERNAL_TARGET} fixedDt=${FIXED} sheepSpeed=${C01_SHEEP_SPEED} impulseX=${C01_IMPULSE_X} boxMass=${C01_BOX_MASS} bulletPenetration=UNAVAILABLE`);
     // Static writer audit (grep of assets/scripts, 2026-12-14): every code
     // path that can write sheep/box velocity or sheep position. DiagLog and
     // SettlementLedger write none. Actual writes during C01 are seq-logged.
     this.diagBuf('DIAG-WRITERS', `runId=${DIAG_RUN_ID} diagStep=${this.simStep} simStep=${this.simStep} event=static-writer-audit sheepPos=${this.v6(this.sheep.node.worldPosition)} boxPos=${this.v6(this.box.node.worldPosition)} sheepVel=${this.v6(this.vel(this.sheep.rb!))} boxVel=${this.v6(this.vel(this.box.rb!))} limitX=${this.f6(this.diagLimitX(this.box.node.worldPosition.x))} distToLimit=${this.f6(this.diagLimitX(this.box.node.worldPosition.x) - this.sheep.node.worldPosition.x)} scriptGeomIntrusion=${this.f6(this.diagPen(this.sheep.node.worldPosition.x, this.box.node.worldPosition.x))} writers=[CollisionSettlementScene.resetFixture:box.setLinearVelocity+setAngularVelocity+sheep.setLinearVelocity+setAngularVelocity(before-phase-only) | CollisionSettlementScene.processPending:box.applyImpulse(pre-step) | CollisionSettlementScene.runSimStep:sheep.setPosition-clamp-pullback-only-when-past-limit + sheep.setLinearVelocity + sheep.setAngularVelocity(pre-step,that-order) | PhysicsSystem.step:Bullet-integration+ground-contact] otherScriptsWritingVelocity=none-found`);
-    this.diag.log('PHASE', `enter C01 simStep=${this.simStep} sheepSpeedCandidate=${C01_SHEEP_SPEED} impulseXCandidate=${C01_IMPULSE_X} clampGapCandidate=${CLAMP_GAP}`);
+    this.diag.log('PHASE', `enter C01 simStep=${this.simStep} sheepSpeedCandidate=${C01_SHEEP_SPEED} impulseXCandidate=${C01_IMPULSE_X} clampGapCandidate=${CLAMP_GAP} clampInternalTarget=${CLAMP_INTERNAL_TARGET}`);
   }
   private startC07Group() {
     const mass = C07_MASSES[Math.floor(this.c07Group / C07_SPEEDS.length)];
@@ -375,7 +386,7 @@ export class CollisionSettlementScene extends Component {
     const diagSpEntry = new Vec3(spPre.x, spPre.y, spPre.z); // before any clamp teleport
     const penPre = spPre.x + 0.35 - (this.box.node.worldPosition.x - 0.4);
     if (this.phase === 'C01') {
-      limitX = this.box.node.worldPosition.x - 0.4 - 0.35 + CLAMP_GAP;
+      limitX = this.box.node.worldPosition.x - 0.4 - 0.35 + CLAMP_INTERNAL_TARGET; // aim inside frozen gap
       const boxVx = this.vel(this.box.rb!).x;
       if (spPre.x > limitX + 1e-4) { // already past: pull back, follow box
         clampApplied = true; this.clampCount++; clampBranch = 'past-limit-pullback';
@@ -393,7 +404,8 @@ export class CollisionSettlementScene extends Component {
         // Two-step lookahead: this step integrates at current sv.x, the
         // velocity set now integrates next step. Cap driveVx so the
         // position after BOTH steps lands on the (moving) limit.
-        // CLAMP_GAP stays 0.02, not relaxed.
+        // Limit aims at internal target 0.015; CLAMP_GAP verdict
+        // standard stays 0.02, not relaxed.
         clampApplied = true; this.clampCount++; clampBranch = 'two-step-lookahead-cap';
         driveVx = Math.max(-speed, Math.min(speed,
           (limitX + boxVx * 2 * FIXED - (spPre.x + sv.x * FIXED)) / FIXED));
@@ -495,7 +507,7 @@ export class CollisionSettlementScene extends Component {
           afterEmitPos: diagPosAfterEmit };
       }
       this.diag.log('STEP-C01',
-        `simStep=${this.simStep} phaseStep=${this.phaseStep} sheepX=${sheepX.toFixed(4)} sheepVx=${this.vel(this.sheep.rb!).x.toFixed(3)} driveVx=${driveVx.toFixed(3)} velBeforeSet=${velBeforeSet.toFixed(3)} velAfterSetReadBack=${velAfterSetReadBack.toFixed(3)} sheepXPre=${spPre.x.toFixed(4)} contactStage=${contactStage} overlapEstablishedStep=${this.c01OverlapEstablishedStep} boxX=${boxX.toFixed(4)} boxVx=${this.vel(this.box.rb!).x.toFixed(3)} limitX=${limitX.toFixed(4)} clampApplied=${clampApplied} penPre=${penPre.toFixed(4)} scriptGeomIntrusion=${pen.toFixed(4)}(nodeCoords,scriptClamp) bulletPenetration=UNAVAILABLE overlap=${overlap} stayCount=${this.c01StayCount} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
+        `simStep=${this.simStep} phaseStep=${this.phaseStep} clampInternalTarget=${CLAMP_INTERNAL_TARGET} clampGap=${CLAMP_GAP} sheepX=${sheepX.toFixed(4)} sheepVx=${this.vel(this.sheep.rb!).x.toFixed(3)} driveVx=${driveVx.toFixed(3)} velBeforeSet=${velBeforeSet.toFixed(3)} velAfterSetReadBack=${velAfterSetReadBack.toFixed(3)} sheepXPre=${spPre.x.toFixed(4)} contactStage=${contactStage} overlapEstablishedStep=${this.c01OverlapEstablishedStep} boxX=${boxX.toFixed(4)} boxVx=${this.vel(this.box.rb!).x.toFixed(3)} limitX=${limitX.toFixed(4)} clampApplied=${clampApplied} penPre=${penPre.toFixed(4)} scriptGeomIntrusion=${pen.toFixed(4)}(nodeCoords,scriptClamp) bulletPenetration=UNAVAILABLE overlap=${overlap} stayCount=${this.c01StayCount} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
     }
     if (this.phaseStep % 60 === 0)
       this.diag.log('STATE', `phase=${this.phase} simStep=${this.simStep} simTimeMs=${(this.simStep * FIXED * 1000).toFixed(1)} sheep=${this.fmt(this.sheep.node.worldPosition)} sheepVel=${this.fmt(this.vel(this.sheep.rb!))} box=${this.fmt(this.box.node.worldPosition)} boxVel=${this.fmt(this.vel(this.box.rb!))} qi=${this.ledger.qi} cooldownRemainingMs=${this.ledger.cooldownRemainingMs(this.simStep * FIXED * 1000).toFixed(1)}`);
@@ -508,7 +520,7 @@ export class CollisionSettlementScene extends Component {
 
   private verdictC01() {
     this.flushDiag();
-    this.diag.log('DIAG-MAX', `runId=${DIAG_RUN_ID} event=c01-max-intrusion-summary maxPen=${this.f6(this.diagMaxPen)} clampGap=${CLAMP_GAP} firstExceedDiagStep=${this.diagFirstExceedStep} ${this.diagMaxInfo} note=scriptGeomIntrusion-not-bullet-penetration`);
+    this.diag.log('DIAG-MAX', `runId=${DIAG_RUN_ID} event=c01-max-intrusion-summary maxPen=${this.f6(this.diagMaxPen)} clampGap=${CLAMP_GAP} clampInternalTarget=${CLAMP_INTERNAL_TARGET} firstExceedDiagStep=${this.diagFirstExceedStep} ${this.diagMaxInfo} note=scriptGeomIntrusion-not-bullet-penetration`);
     const entityEnter = this.count('C01', 'collision-enter', 'sheep', 'box-entity');
     const trigEnter = this.count('C01', 'trigger-enter', 'sheep', 'box-sense');
     const configOkEnd = this.verifyConfig('after-C01');
@@ -531,7 +543,7 @@ export class CollisionSettlementScene extends Component {
       trigEnter >= 1 && sustained &&
       this.scriptGeomMaxIntrusion <= CLAMP_GAP;
     this.diag.setVerdict('C01', scriptOk ? 'UNVERIFIED' : 'FAIL',
-      `configOkBuild=${this.configOkBuild} configOkEnd=${configOkEnd} boxMassReadBack=${this.box.rb?.mass}(expect${C01_BOX_MASS}) impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} enterStep=${this.c01EnterStep} settleStep=${this.c01SettleStep} cooldownExpiryStep=${this.c01CooldownExpiryStep} exitStep=${this.c01ExitStep} stayCount=${this.c01StayCount} overlapSteps=${this.c01OverlapSteps} overlapEstablishedStep=${this.c01OverlapEstablishedStep} overlapBrokenStep=${this.c01OverlapBrokenStep} sustained=${sustained} scriptGeomMaxIntrusion=${this.scriptGeomMaxIntrusion.toFixed(4)}(nodeCoordsScriptClamp expect<=CLAMP_GAP=${CLAMP_GAP}) bulletPenetrationEvidence=UNAVAILABLE(no sheep-box Bullet contact by group/mask separation,no reliable contact-depth API) bulletPenetration=UNVERIFIED-not-PASS clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
+      `configOkBuild=${this.configOkBuild} configOkEnd=${configOkEnd} boxMassReadBack=${this.box.rb?.mass}(expect${C01_BOX_MASS}) impulseCount=${this.impulseCount}(expect1) gain=${this.settleGain}(expect8) cooldownSetMs=${this.cooldownSetMs.toFixed(1)}(expect650) sheepBoxEntityEnter=${entityEnter}(expect0) triggerEnter=${trigEnter} enterStep=${this.c01EnterStep} settleStep=${this.c01SettleStep} cooldownExpiryStep=${this.c01CooldownExpiryStep} exitStep=${this.c01ExitStep} stayCount=${this.c01StayCount} overlapSteps=${this.c01OverlapSteps} overlapEstablishedStep=${this.c01OverlapEstablishedStep} overlapBrokenStep=${this.c01OverlapBrokenStep} sustained=${sustained} scriptGeomMaxIntrusion=${this.scriptGeomMaxIntrusion.toFixed(4)}(nodeCoordsScriptClamp expect<=CLAMP_GAP=${CLAMP_GAP} clampInternalTarget=${CLAMP_INTERNAL_TARGET}) bulletPenetrationEvidence=UNAVAILABLE(no sheep-box Bullet contact by group/mask separation,no reliable contact-depth API) bulletPenetration=UNVERIFIED-not-PASS clampCount=${this.clampCount} qi=${this.ledger.qi} boxEnd=${this.fmt(this.box.node.worldPosition)}`);
     this.readBackAll('after-C01');
   }
   private verdictC07() {

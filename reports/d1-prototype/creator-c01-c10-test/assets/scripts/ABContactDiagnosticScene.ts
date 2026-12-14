@@ -23,13 +23,14 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 const { ccclass } = _decorator;
 const FIXED = 1 / 60; const MAX_SUB = 4;
 const G = { GROUND: 1, SHEEP: 2 };
-const RUN_ID = 'C01-AB-2026-12-14-01';
+const RUN_ID = 'C01-AB-2026-12-14-02';
 const VX0 = 0.0006;          // initial horizontal velocity, both groups
 const TARGET_VX = -0.001;    // target sequence: constant, both groups
 const EXP_STEPS = 60;        // experiment steps per group
 const SETTLE_STEPS = 120;    // group A pre-settle on ground (not experiment)
 const SHEEP_HALF_H = 0.65;   // capsule r=0.35 + cylH/2=0.3
-const A_Y = SHEEP_HALF_H;    // resting: bottom at ground top y=0
+const A_Y = 1.0;             // same spawn height as C01 fixture; settles onto ground
+                             // (exact-touch spawn y=0.65 gave NaN vel/pos in run -01)
 const B_Y = 6.65;            // suspended: bottom 6.0 above ground; 60 steps
                              // of gravity fall ~4.9m, still no contact
 const CONTACT_GAP_EPS = 0.002; // geometric contact tolerance (diagnostic)
@@ -170,6 +171,10 @@ export class ABContactDiagnosticScene extends Component {
     const srb = sn.addComponent(RigidBody);
     srb.type = ERigidBodyType.DYNAMIC; srb.mass = 5;
     srb.useGravity = true; srb.angularDamping = 0.9;
+    // Run -01: body slept (awake=false, pos frozen, A vel=NaN) at tiny
+    // velocities, so no integration happened. Disable sleep both groups
+    // (identical, diagnostic only; no mass/friction/damping change).
+    (srb as any).allowSleep = false;
     this.setGM(cap, G.SHEEP, 9, 'sheep');
     this.sheepNode = sn; this.sheepRb = srb; this.sheepCol = cap;
     // Contact event counters (read-only observation).
@@ -263,6 +268,7 @@ export class ABContactDiagnosticScene extends Component {
       // Settle only: no horizontal velocity writes. Angular zeroing kept
       // so the capsule stays upright, same as experiment steps.
       this.sheepRb.setAngularVelocity(new Vec3(0, 0, 0));
+      (this.sheepRb as any).wakeUp?.();
       ps.syncSceneToPhysics(); ps.step(FIXED, FIXED, 1); ps.emitEvents();
       this.simStep++; this.phaseStep++;
       if (this.phaseStep % 30 === 0 || this.phaseStep >= SETTLE_STEPS)
@@ -298,6 +304,7 @@ export class ABContactDiagnosticScene extends Component {
     const writeSeqAngular = ++this.writeSeq;
     this.sheepRb.setAngularVelocity(new Vec3(0, 0, 0));
     const velAfterAngularSet = this.vel();
+    (this.sheepRb as any).wakeUp?.();
     ps.syncSceneToPhysics();
     const velBeforeStepAfterSync = this.vel();
     const posBeforeStepAfterSync = this.pos();
@@ -314,10 +321,13 @@ export class ABContactDiagnosticScene extends Component {
     const impliedVx = dxSheep / FIXED;
     const gapYAfter = this.gapY();
     const contactEvent = this.stepContactEnter + this.stepContactStay > 0;
-    const contactGeom = gapYAfter <= CONTACT_GAP_EPS;
+    const finiteState = Number.isFinite(gapYAfter) &&
+      Number.isFinite(posAfterEmit.x) && Number.isFinite(velAfterStepBeforeEmit.x);
+    const contactGeom = finiteState && gapYAfter <= CONTACT_GAP_EPS;
     const contact = contactEvent || contactGeom;
     const st = this.stats[group];
     st.steps++;
+    if (!finiteState) st.nanSteps = (st.nanSteps ?? 0) + 1;
     if (contact) st.contactSteps++; else st.noContactSteps++;
     st.sumImpliedMinusOld += impliedVx - velBeforeSet.x;
     st.sumImpliedMinusTarget += impliedVx - TARGET_VX;
@@ -345,7 +355,7 @@ export class ABContactDiagnosticScene extends Component {
       `impliedMinusOldVx=${this.f6(impliedVx - velBeforeSet.x)} ` +
       `impliedMinusTargetVx=${this.f6(impliedVx - TARGET_VX)} ` +
       `afterStepMinusTargetVx=${this.f6(velAfterStepBeforeEmit.x - TARGET_VX)} ` +
-      `gapYAfter=${this.f6(gapYAfter)} contact=${contact} ` +
+      `gapYAfter=${this.f6(gapYAfter)} finiteState=${finiteState} contact=${contact} ` +
       `contactEvent=${contactEvent} contactGeom=${contactGeom} ` +
       `contactEnter=${this.stepContactEnter} contactStay=${this.stepContactStay} ` +
       `contactExit=${this.stepContactExit} ` +
@@ -363,7 +373,8 @@ export class ABContactDiagnosticScene extends Component {
   private summarizeGroup(group: 'A' | 'B') {
     const st = this.stats[group];
     const n = Math.max(1, st.steps);
-    const validity = group === 'A'
+    const validity = (st.nanSteps ?? 0) > 0 ? 'INVALID-NaN-state-data-void'
+      : group === 'A'
       ? (st.contactSteps === st.steps ? 'VALID-contact-throughout'
         : 'INVALID-A-contact-not-throughout')
       : (st.contactSteps === 0 ? 'VALID-no-contact-throughout'
@@ -377,7 +388,7 @@ export class ABContactDiagnosticScene extends Component {
       `firstAfterStepVx=${this.f6(st.firstAfterStepVx)} ` +
       `lastAfterStepVx=${this.f6(st.lastAfterStepVx)} ` +
       `minGapY=${this.f6(st.minGapY)} maxGapY=${this.f6(st.maxGapY)} ` +
-      `overwriteSuspects=${st.overwriteSuspects} ` +
+      `overwriteSuspects=${st.overwriteSuspects} nanSteps=${st.nanSteps ?? 0} ` +
       `totalContactEnter=${this.totalContactEnter} ` +
       `totalContactStay=${this.totalContactStay} ` +
       `totalContactExit=${this.totalContactExit} ` +

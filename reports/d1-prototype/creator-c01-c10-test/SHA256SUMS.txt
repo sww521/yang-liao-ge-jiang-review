@@ -1,9 +1,9 @@
-102ee6c79082af69d92080f7d0c2e3c1b3bec54f6e75bc301451ca895303506b  ./README.md
-f86060efca652222c87c7d7023d73a1febf18c5c65427eb7ae80ae439fe9e0bc  ./WINDOWS-OPEN-GUIDE.md
+a8436f5533e93024fff2d787c84502884d607fc58ec26d58c8c6105c9fd01347  ./README.md
+1c9bdda99ac37d09465c65b574cd87de3f038fc20791b4446f3e0fe0fd84ae2a  ./WINDOWS-OPEN-GUIDE.md
 b455e31874e5de7ec635a06e8ad1249e39607f3b7eafe3e088ab16c29de4523f  ./DIAGNOSTIC-GUIDE.md
 8729dc3ce89d8016cb45498871f5578c6f828782ccc182923a8989320d7941d3  ./package.json
-4b57774294cec585466faf2cf01213b1eaf028b2ddd3da6a7a64030e72c70028  ./assets/scripts/CollisionSettlementScene.ts
-745d39f30408a9c2e5c6c17bd82f5d72786686797d01883bcb39710286b668b3  ./assets/scripts/ABContactDiagnosticScene.ts
+893ffedfcc15ac3ccbf4b306156876ffea61119986c4e979762e3862a7d13d5d  ./assets/scripts/CollisionSettlementScene.ts
+5cb6a9612e700fafa73559183b5881b308b59ec957e9ffa3ac9a60afffb1698c  ./assets/scripts/ABContactDiagnosticScene.ts
 7bb81e3decf5454b24c88361e06f7271e724404c91d0ec1ed1ce2220556abb76  ./assets/scripts/DiagLog.ts
 c2faec15bdf95d92bf87ac77c273ebd3d04a2abc77a2c8a790f18e47af8ed4d2  ./assets/scripts/SettlementLedger.ts
 afc4c2bce0db182c8ef1a2ca033d0c0ad48807e0a62094a476cda7a441100b1b  ./assets/scenes/README.md
@@ -11,4 +11,4 @@ afc4c2bce0db182c8ef1a2ca033d0c0ad48807e0a62094a476cda7a441100b1b  ./assets/scene
 a6b38d017dff2ba6b7c08f37c2f504a83374c7d0987152efcced79172bf164f3  ./settings/README.md
 fb8a9754e5774bd9eaab939cb7d6c4df427df5319623198d07064e3ecfb88909  ./tests/settlement-ledger-test.mjs
 f2d91bad5d78a66b5e12bf6105d9c8a3edf2262e8cb3b6cdf41c91e9dddc36c1  ./evidence/README.md
-d3458474aeeadeb9d277a62b3c43fb1b5c573d2ae3528b4941ae422ff5f183e8  ./evidence/node-test-2026-12-14.log
+ff4d8f5152e55e3f1768d26769c10373dc3848f54c6f293dfca02d550fb93f2c  ./evidence/node-test-2026-12-14.log
