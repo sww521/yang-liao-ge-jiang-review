@@ -1,0 +1,69 @@
+# YLJ-006 第一阶段完整工程打包与交付核验
+
+基准 Commit：f3f860d67df106bb99334bc77b77d1a48f455ad7
+验证等级：E1 静态审查（源码/场景/配置/引用/打包完整性）。
+E2：无（本工程无 Node 自动化套件）。E3：无——Creator 3.8.6 打开/导入/预览/运行均未验证，全部 UNVERIFIED，未编造截图或日志。
+
+## ZIP 交付
+
+- 文件：yang-liao-ge-jiang-level1-greybox.zip（顶层文件夹同名，解压即工程目录）
+- ZIP 的 SHA256 与字节数记录在包外交付报告中（包内文件无法自含自身校验值）。
+- Review 仓库位置：reports/yang-liao-ge-jiang-level1-greybox.zip，工程副本 reports/level1-greybox/，两者与本地原件 cmp/diff 一致（核验时 IDENTICAL）。
+
+## ZIP 内部目录树
+
+```
+yang-liao-ge-jiang-level1-greybox/
+├── package.json                  # creator.version 3.8.6，工程入口
+├── README.md
+├── WINDOWS-OPEN-GUIDE.md         # 零基础打开步骤
+├── SHA256SUMS.txt                # 工程文件校验清单（不含自身）
+├── assets/
+│   ├── scenes/
+│   │   ├── Level1RingIsland.scene        # 正式主场景（22 对象）
+│   │   └── Level1RingIsland.scene.meta   # imported=false
+│   └── scripts/
+│       ├── GreyboxMain.ts
+│       └── GreyboxMain.ts.meta           # imported=false
+├── evidence/
+│   ├── STAGE1-REPORT.md
+│   └── PACKAGE-DELIVERY-CHECK.md # 本文件
+└── settings/
+    └── README.md
+```
+
+## 引用一致性核验（E1）
+
+- GreyboxMain.ts.meta uuid = 1280f160-5797-83c2-4e00-e572178f3196；
+  按 Cocos UUID 压缩规则计算得 1280fFgV5eDwk4A5XIXjzGW，
+  与 Level1RingIsland.scene 中 GreyboxRoot 脚本组件 __type__ 逐字一致。
+- 场景节点：Main Light、Main Camera、GreyboxRoot（Ground/Step1/Step2/Platform/CrateA/CrateB/Pillar/Sheep）。
+- 两个 .meta 均 imported=false，Creator 导入时强制编译/导入，不跳过。
+- package.json 标 creator.version=3.8.6。
+
+## 打包前后完整性核对
+
+- 打包前：工程目录内 sha256sum -c SHA256SUMS.txt 全部 OK，EXIT=0。
+- 打包后：全新目录解压 ZIP，sha256sum -c SHA256SUMS.txt 全部 OK，EXIT=0。
+- 清单每个文件真实存在于 ZIP 内，校验值正确。
+- 解压后直接选工程目录用 Creator 3.8.6 打开；不要求用户建场景、挂脚本或补文件（见 WINDOWS-OPEN-GUIDE.md）。
+
+## Creator 3.8.6 实际验证情况
+
+- 打开工程：UNVERIFIED。导入：UNVERIFIED。预览运行：UNVERIFIED。
+- 移动/跳跃/落地/相机：UNVERIFIED（E3 须用户 Windows 实测）。
+- 正式羊模型/骨骼/AnimationClip/SkeletalAnimation：缺失，未伪造动画通过；盒体程序化反馈不等于骨骼动画。
+
+## 用户最少操作（E3 取证）
+
+1. 解压 ZIP，Creator 3.8.6 打开工程文件夹，等导入完成。
+2. 项目设置确认物理后端 Bullet。
+3. 双击 assets/scenes/Level1RingIsland 打开主场景，清空 Console，点 ▶ 预览。
+4. WASD/方向键移动、空格跳跃；截图预览画面，复制 Console 全部日志存 txt，一起回传。有红字原样截图，不自行改代码。
+
+## 已完成 / 未完成 / 风险
+
+- 已完成（E1）：完整独立工程 ZIP、正式主场景文件、脚本 UUID 引用一致、校验清单核对、打开指南。
+- 未完成：E3 全部、正式羊模型与骨骼动画、第二阶段全部系统（未授权未做）。
+- 风险：场景文件未经 Creator 实际打开验证，脚本组件引用靠 UUID 压缩规则生成；导入报错须截图回传后修正。移动速度/跳跃高度为候选值未冻结。犟气/Q12/Reset 未冻结。
+- 边界：未修改 YLJ-001/002/003，未修改冻结 C11/C12，未合入正式工程，未从旧工程复制冻结资源。
