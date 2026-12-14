@@ -165,7 +165,15 @@ export class PhysicsTestScene extends Component {
     const mr = n.addComponent(MeshRenderer);
     mr.mesh = this.boxMesh(size.x, size.y, size.z);
     mr.setMaterial(this.mat(...color), 0);
-    const col = n.addComponent(BoxCollider); col.size.set(size.x, size.y, size.z);
+    const col = n.addComponent(BoxCollider);
+    // Assign a NEW Vec3 so the size setter runs updateSize(); col.size.set()
+    // mutates in place, bypasses the setter and leaves the Bullet shape at
+    // the default 1x1x1 (root cause of A-motor FAIL, 2026-12-14 run).
+    col.size = new Vec3(size.x, size.y, size.z);
+    const rbSize = col.size;
+    this.diag.log('BUILD', `collider ${name} designSize=(${size.x},${size.y},${size.z}) ` +
+      `readBackSize=(${rbSize.x},${rbSize.y},${rbSize.z}) ` +
+      `match=${rbSize.x === size.x && rbSize.y === size.y && rbSize.z === size.z}`);
     const rb = n.addComponent(RigidBody); rb.type = type; rb.mass = mass;
     rb.useGravity = type === ERigidBodyType.DYNAMIC;
     this.watchContacts(n, name);

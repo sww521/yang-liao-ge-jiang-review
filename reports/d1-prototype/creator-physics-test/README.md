@@ -49,3 +49,5 @@ Node 90 PASS 是逻辑测试，不等于 Creator/Bullet PASS。
 
 
 > 2026-12-14 修复包：已修复 Windows Creator 3.8.6 首次实跑的 mesh 创建 TypeError，重新下载本 ZIP 覆盖后按原步骤运行即可，无需改代码。
+
+> 2026-12-14 第二轮修复（A-motor）：BoxCollider 尺寸改 `col.size = new Vec3(...)` 触发 setter（旧 `col.size.set()` 绕过 setter，Bullet 形状停留默认 1×1×1，羊穿地面下坠）。BUILD 日志逐个回读 ground/slope/box2/box8/kinematic-platform/sweepT1–T5 的 designSize/readBackSize/match。A–E 标准不变；上一轮 B/C/D/E PASS 是在错误碰撞尺寸下取得，须全量重跑复核，不得沿用。

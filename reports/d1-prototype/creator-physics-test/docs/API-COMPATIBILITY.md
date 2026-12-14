@@ -46,3 +46,8 @@ UNVERIFIED=无充分依据；BLOCKED=本机无 Creator 无法运行；TESTED=真
 - 唯一启动错误：旧 box/capsule primitive 调用不存在（TypeError）。已改为官方 3.8 路径 `utils.MeshUtils.createMesh(IGeometry)`，Box/Capsule 几何数据在脚本内显式构建（positions/normals/uvs/indices/minPos/maxPos），运行时回退 `utils.createMesh` 并在 ENV 日志打印两者 typeof，缺失时 BLOCKED 不静默。
 - 全面复查其余 cc API：Material.initialize({effectName:'builtin-standard'})/setProperty('mainColor')、MeshRenderer.setMaterial、Box/CapsuleCollider、RigidBody applyImpulse/get/setLinearVelocity、collider onCollisionEnter/Stay/Exit、geometry.Ray、sweepCapsule/sweepCastResults、Camera/DirectionalLight/Label 均为 3.8 官方 API；Canvas 不再重复手动添加 UITransform（Canvas 自动添加）。
 - A-E 测试内容、阈值、统计、日志未删减。Node 测试仅逻辑，Creator/Bullet 判定仍以 Windows 实跑日志为准。
+
+## 2026-12-14 第二轮实跑 A-motor 修复
+- 实跑：Bullet 切换成功，A FAIL（羊 y 持续下坠至 -50），B/C/D/E PASS，固定步统计一致。
+- 根因：`col.size.set(...)` 原地修改 Vec3 绕过 BoxCollider.size setter，未执行 updateSize()，全部 Box 形状为默认 1×1×1。修复为 `col.size = new Vec3(size.x,size.y,size.z)`，BUILD 日志回读每个 collider 尺寸并标 match。
+- D 平台与 E 薄目标上一轮 PASS 在错误尺寸下取得，修复后必须全量重跑重新验证。
