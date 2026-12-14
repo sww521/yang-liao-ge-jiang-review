@@ -1,3 +1,12 @@
+# YLJ-006 包外交付报告（最新：翻滚/平台修复版）
+
+基线实测 Commit `51f90f3069ede8bf0ad1f3f03d5d47410df41fcc`，媒体 Commit `db17dc69d8f1f28aefc67b62eecc8734b3dd4dd8`。
+修复内容见包内 evidence/FIX-ROLL-AND-PLATFORM.md（angularFactor 冻结 X/Z、Platform 实心台座）。
+新 ZIP：21920 字节，SHA256 `6388b6b4667eee5b881a2a5c1a3a655f0d373aae1cd5d54fb8828e2fb7eb9bc8`，18 文件条目（含顶层文件夹内 12 文件）。
+E1 静态自查：场景 JSON 22 对象校验通过；tsc 仅 cc 模块缺失类预期报错（TS2307×1/TS2339×8，无语法错误）；解压后 SHA256SUMS 11 文件全 OK EXIT=0，与工程目录 diff 干净。
+E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回归。以下为历史交付记录。
+
+---
 # YLJ-006 ZIP 交付一致性修正——包外交付报告
 
 基准 Commit：62663f24cfa611b306d8224d969d53c1f705f4df（上一轮包外报告提交）

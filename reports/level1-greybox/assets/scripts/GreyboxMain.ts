@@ -30,7 +30,7 @@ const LAYOUT: [string, Vec3, Vec3, [number, number, number], number][] = [
   ['Ground',   new Vec3(0, -0.5, 0),   new Vec3(36, 1, 24),    [96, 168, 92],   GROUND],
   ['Step1',    new Vec3(6, 0.25, -4),  new Vec3(4, 0.5, 4),    [120, 180, 104], GROUND],
   ['Step2',    new Vec3(11, 0.75, -4), new Vec3(4, 1.5, 4),    [132, 190, 112], GROUND],
-  ['Platform', new Vec3(11, 1.25, 3),  new Vec3(5, 0.5, 5),    [140, 198, 118], GROUND],
+  ['Platform', new Vec3(11, 0.75, 3),  new Vec3(5, 1.5, 5),    [140, 198, 118], GROUND], // solid pedestal top=1.5 bottom=0.0
   ['CrateA',   new Vec3(-5, 0.4, 3),   new Vec3(0.8, 0.8, 0.8),[200, 150, 80],  PROP],
   ['CrateB',   new Vec3(-5, 1.2, 3),   new Vec3(0.8, 0.8, 0.8),[190, 140, 72],  PROP],
   ['Pillar',   new Vec3(-10, 1.5, -6), new Vec3(1, 3, 1),      [170, 170, 178], PROP],
@@ -171,6 +171,10 @@ export class GreyboxMain extends Component {
     this.sheepRb = this.sheep.addComponent(RigidBody);
     this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = 5;
     this.sheepRb.useGravity = true; this.sheepRb.angularDamping = 0.99;
+    // Freeze pitch/roll at the physics level: angularFactor 0 on X/Z
+    // fixes rotation about those axes (Bullet), Y stays free for turning.
+    // Clearing angular velocity alone cannot undo accumulated tilt.
+    this.sheepRb.angularFactor = new Vec3(0, 1, 0);
     (this.sheepRb as any).allowSleep = false;
     this.setGM(cap, SHEEP, GROUND | PROP, 'Sheep');
     this.visual = new Node('sheep-visual'); this.sheep.addChild(this.visual);
@@ -193,7 +197,7 @@ export class GreyboxMain extends Component {
     const sp = this.sheep.worldPosition;
     this.cam.setWorldPosition(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
     this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
-    this.log('BUILD', 'scene nodes adopted; sheep capsule r=0.35 cylH=0.6 mass=5');
+    this.log('BUILD', `scene nodes adopted; sheep capsule r=${CAP_R} cylH=${CAP_H} totalH=${CAP_H + 2 * CAP_R} mass=5 angularFactor=${this.sheepRb.angularFactor} platform=solidPedestal top=1.5 bottom=0.0`);
   }
 
   // Grounded = downward ray from capsule centre hits GROUND/PROP with an
@@ -234,7 +238,8 @@ export class GreyboxMain extends Component {
     else if (this.jumpQueued) this.log('JUMP', 'rejected: not grounded');
     this.jumpQueued = false;
     this.sheepRb.setLinearVelocity(new Vec3(dir.x * MOVE_SPEED, vy, dir.z * MOVE_SPEED));
-    this.sheepRb.setAngularVelocity(new Vec3(0, 0, 0));
+    // No per-frame angular-velocity zeroing: angularFactor (0,1,0) above
+    // is the constraint; zeroing here would also kill legitimate Y turn.
     // Facing: visual head is at -Z; yaw so -Z aligns with move direction.
     if (dir.lengthSqr() > 0) {
       const target = Math.atan2(-dir.x, -dir.z) * 180 / Math.PI;
@@ -250,7 +255,7 @@ export class GreyboxMain extends Component {
         this.landSquash = 1; this.log('LAND', `pos=${this.sheep.worldPosition}`);
       }
       this.state = next; this.stateTime = 0;
-      this.log('STATE', `state=${next} grounded=${grounded}`);
+      this.log('STATE', `state=${next} grounded=${grounded} euler=(${this.sheep.eulerAngles.x.toFixed(1)},${this.sheep.eulerAngles.y.toFixed(1)},${this.sheep.eulerAngles.z.toFixed(1)})`);
     }
     this.wasGrounded = grounded;
     this.stateTime += dt;
@@ -270,7 +275,7 @@ export class GreyboxMain extends Component {
       cur.y + (desired.y - cur.y) * k, cur.z + (desired.z - cur.z) * k);
     this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
     if (++this.logTick % 120 === 0)
-      this.log('TICK', `state=${this.state} pos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) vel=(${vel.x.toFixed(2)},${vel.y.toFixed(2)},${vel.z.toFixed(2)}) grounded=${grounded}`);
+      this.log('TICK', `state=${this.state} pos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) vel=(${vel.x.toFixed(2)},${vel.y.toFixed(2)},${vel.z.toFixed(2)}) grounded=${grounded} euler=(${this.sheep.eulerAngles.x.toFixed(1)},${this.sheep.eulerAngles.y.toFixed(1)},${this.sheep.eulerAngles.z.toFixed(1)})`);
     this.label.string = `YLJ-006 greybox  state=${this.state}  WASD move / Space jump`;
   }
 }
