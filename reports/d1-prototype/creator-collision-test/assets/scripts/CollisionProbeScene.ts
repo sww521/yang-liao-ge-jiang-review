@@ -36,6 +36,15 @@ export class CollisionProbeScene extends Component {
   private box!: Rec; private sense!: Rec;          // C11 child-node structure
   private c12Box!: Rec; private c12Sense!: Rec; // C12 entity + trigger child
   private counts: Record<string, number> = {};
+  // C12 ground-contact evidence (c12 box is built at t=0, so its FIRST
+  // ground enter happens during C11; requiring a second enter in C12 is a
+  // verdict defect measured 2026-12-14 rerun: C11 PASS, C12 FAIL with
+  // box-groundEnter(C12)=0 while resting at y=0.400). Distinguish:
+  // first-enter (C11) / sustained contact (stay, no exit) / new enter
+  // after phase switch (informational only, NOT required) / resting-height
+  // samples across all C12 steps (unconstrained box would fall under gravity).
+  private c12GroundFirstEnterStep = -1;
+  private c12YMin = Infinity; private c12YMax = -Infinity; private c12YSamples = 0;
   private boxStartX = 0; private c12StartX = 0;
   private c11: any = {}; private c12: any = {};
   // C11 parent-box controlled-displacement sync probe (within same 300 steps)
@@ -130,6 +139,10 @@ export class CollisionProbeScene extends Component {
       if (!isFinite(this.syncProbe.sheepXAtTrigAfterMove))
         this.syncProbe.sheepXAtTrigAfterMove = this.sheep.node.worldPosition.x;
     }
+    if (kind === 'collision-enter' && this.c12GroundFirstEnterStep < 0 &&
+        ((id === 'c12-box-entity' && other === 'ground') ||
+         (id === 'ground' && other === 'c12-box-entity')))
+      this.c12GroundFirstEnterStep = this.simStep;
     this.counts[key] = (this.counts[key] ?? 0) + 1;
     if (!kind.endsWith('stay') || this.counts[key] <= 2)
       this.diag.log('EVENT', `seq=${++this.eventSeq} simStep=${this.simStep} phase=${this.phase} ` +
@@ -283,6 +296,12 @@ export class CollisionProbeScene extends Component {
     }
     ps.syncSceneToPhysics(); ps.step(FIXED, FIXED, 1); ps.emitEvents();
     this.simStep++; this.phaseStep++;
+    if (this.phase === 'C12') { // resting-height sample every C12 step
+      const y = this.c12Box.node.worldPosition.y;
+      if (y < this.c12YMin) this.c12YMin = y;
+      if (y > this.c12YMax) this.c12YMax = y;
+      this.c12YSamples++;
+    }
     if (this.phaseStep % 60 === 0) {
       const sp = this.sheep.node.worldPosition, bp = this.box.node.worldPosition;
       const sep = this.sense.node.worldPosition;
@@ -342,19 +361,46 @@ export class CollisionProbeScene extends Component {
     // dual Collider is eliminated (measured shared group/mask, FAIL).
     const gmExact = this.exactGM(this.c12Box.col,4,5) && this.exactGM(this.c12Sense.col,8,2);
     const sheepBox = this.count('C12','collision-enter','sheep','c12-box-entity');
-    const boxGround = this.count('C12','collision-enter','c12-box-entity','ground');
+    // Ground contact, three distinct things (counts are bidirectional
+    // callbacks, so one contact typically counts 2):
+    // 1) FIRST enter: c12 box exists from t=0, first ground enter is in C11.
+    // 2) SUSTAINED contact: stay events (C11 and/or C12; a sleeping resting
+    //    body may stop emitting stay, so stay alone is not the proof) and
+    //    ZERO ground exit across C11+C12 (exit would mean contact was lost).
+    // 3) NEW enter after phase switch: recorded only, NOT required -- a box
+    //    already resting on the ground must not need a second enter.
+    // Plus position proof: every C12 step sampled, box centre must stay at
+    // resting contact height y=0.400 (ground top y=0 + box half 0.4) within
+    // 0.02 for all 300 steps; without ground constraint gravity would drop
+    // it far below. End vertical velocity must also be ~0.
+    const firstEnterC11 = this.count('C11','collision-enter','c12-box-entity','ground');
+    const newEnterC12 = this.count('C12','collision-enter','c12-box-entity','ground');
+    const stayC11 = this.count('C11','collision-stay','c12-box-entity','ground');
+    const stayC12 = this.count('C12','collision-stay','c12-box-entity','ground');
+    const exitTotal = this.count('C11','collision-exit','c12-box-entity','ground') +
+      this.count('C12','collision-exit','c12-box-entity','ground');
+    const vel = new Vec3(); this.c12Box.rb?.getLinearVelocity(vel);
+    const restYOk = this.c12YSamples >= 300 &&
+      Math.abs(this.c12YMin - 0.4) <= 0.02 && Math.abs(this.c12YMax - 0.4) <= 0.02;
+    const groundContactOk = firstEnterC11 >= 1 && this.c12GroundFirstEnterStep >= 0 &&
+      (stayC11 + stayC12) >= 1 && exitTotal === 0 && restYOk && Math.abs(vel.y) <= 0.1;
     const trig = this.count('C12','trigger-enter','sheep','c12-box-sense');
     const sheepX = this.sheep.node.worldPosition.x;
     const boxDisp = Math.abs(this.c12Box.node.worldPosition.x - this.c12StartX);
     const bp = this.c12Box.node.worldPosition, cp = this.c12Sense.node.worldPosition;
     const endOffset = Math.hypot(cp.x-bp.x, cp.y-bp.y, cp.z-bp.z);
-    const passed = gmExact && sheepBox === 0 && boxGround >= 1 && trig >= 1 &&
+    const passed = gmExact && sheepBox === 0 && groundContactOk && trig >= 1 &&
       sheepX > 0.8 && boxDisp < 0.05 && endOffset <= 0.02;
-    this.c12 = { gmExact, sheepBox, boxGround, trig, sheepX, boxDisp, endOffset };
+    this.c12 = { gmExact, sheepBox, firstEnterC11, newEnterC12, stayC11, stayC12,
+      exitTotal, groundContactOk, trig, sheepX, boxDisp, endOffset };
     this.diag.setVerdict('C12-child-structure', passed ? 'PASS' : 'FAIL',
       `structure=BoxEntity+BoxSenseChild gmExact=${gmExact} ` +
       `entity(${this.gmStr(this.c12Box.col)} expect 4/5) senseChild(${this.gmStr(this.c12Sense.col)} expect 8/2) ` +
-      `sheep-entityEnter=${sheepBox}(expect0) box-groundEnter=${boxGround}(expect>=1) ` +
+      `sheep-entityEnter=${sheepBox}(expect0) ` +
+      `groundContactOk=${groundContactOk}(firstEnterC11=${firstEnterC11}(expect>=1) firstEnterStep=${this.c12GroundFirstEnterStep} ` +
+      `stayC11=${stayC11} stayC12=${stayC12}(expect sum>=1) exitC11+C12=${exitTotal}(expect0) ` +
+      `newEnterC12=${newEnterC12}(informational,notRequired) ` +
+      `restY samples=${this.c12YSamples}(expect>=300) yMin=${this.c12YMin.toFixed(4)} yMax=${this.c12YMax.toFixed(4)}(expect 0.400+-0.02) endVy=${vel.y.toFixed(4)}(expect|vy|<=0.1)) ` +
       `triggerEnter=${trig}(expect>=1) sheepEndX=${sheepX.toFixed(3)}(expect>0.8) ` +
       `boxDispX=${boxDisp.toFixed(4)}(expect<0.05) endChildParentOffset=${endOffset.toFixed(4)}(expect<=0.02) ` +
       `parentId=${this.c12Box.node.uuid} childId=${this.c12Sense.node.uuid} ` +

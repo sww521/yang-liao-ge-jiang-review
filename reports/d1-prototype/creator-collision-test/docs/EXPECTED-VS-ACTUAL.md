@@ -20,7 +20,8 @@ C12 同节点双 Collider 共享 group/mask 判 FAIL，该结构正式淘汰。
 | C11 木箱位移 | 有符号 boxDeltaX=finalX-boxStartX，\|boxDeltaX-1.0\|<0.05（反向-1.0m判FAIL，日志记有符号值） | UNVERIFIED | - |
 | C11 父子同步探针 | 第30步父箱+1.0m；子位移≈1.0、syncDeviation≤0.02、偏移≤0.02、移动前trigger=0、移动后trigger≥1且羊x>-0.5、attachedRigidBody归属已记录 | UNVERIFIED | - |
 | C12 实体/子节点 group/mask | c12-box-entity=4/5、c12-box-sense(child)=8/2 精确回读 | UNVERIFIED | - |
-| C12 羊—实体 enter / 木箱—地面 / trigger enter | 0 / ≥1 / ≥1，羊穿过 x>0.8 | UNVERIFIED | - |
+| C12 羊—实体 enter / trigger enter | 0 / ≥1，羊穿过 x>0.8 | UNVERIFIED | - |
+| C12 木箱—地面接触 | 首次enter在C11≥1（记firstEnterStep）；C11+C12 stay合计≥1且exit=0；C12新enter仅记录不要求；C12全300步y全程0.400±0.02且结束\|vy\|≤0.1 | UNVERIFIED | - |
 | C12 木箱位移 / 子-父偏移 | <0.05 / ≤0.02，attachedRigidBody归属已记录 | UNVERIFIED | - |
 
 日志须含 simStep、事件序号、节点 ID、group/mask、Trigger 事件、
@@ -30,4 +31,7 @@ C12 同节点双 Collider 共享 group/mask 判 FAIL，该结构正式淘汰。
 C11：四元素精确 1/6、2/9、4/5、8/2、物理现象全满足且父子同步探针
 通过才 PASS，否则 FAIL。
 C12：实体节点+Trigger 子节点结构，精确 4/5 与 8/2、物理现象全满足
-才 PASS，否则 FAIL。未在 Creator 实跑一律 UNVERIFIED。
+才 PASS，否则 FAIL。地面接触按首次enter（C11）/持续stay+无exit/
+C12新enter仅记录/全程静止高度采样四证据判定（旧判定只数C12 enter
+已于2026-12-14复测证实为判定缺陷，C11 PASS、C12误判FAIL，原始日志
+保留不改写）。未在 Creator 实跑一律 UNVERIFIED。

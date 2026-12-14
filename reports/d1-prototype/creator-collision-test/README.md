@@ -34,9 +34,23 @@ box-entity=4/5、box-sense(child)=8/2；羊-木箱实体无 collision-enter、
 日志标 BLOCKED 且全部 UNVERIFIED，不判 PASS。）
 
 C12 PASS 必须同时满足：c12-box-entity 精确 4/5、c12-box-sense(child)
-精确 8/2；羊-实体无 collision-enter、木箱-地面≥1、Trigger≥1、
-羊穿过（x>0.8）、木箱位移<0.05、结束时子-父偏移≤0.02，
+精确 8/2；羊-实体无 collision-enter、地面接触验证通过（见下）、
+Trigger≥1、羊穿过（x>0.8）、木箱位移<0.05、结束时子-父偏移≤0.02，
 并记录 attachedRigidBody 归属。任一不满足 → FAIL；未实跑 → UNVERIFIED。
+
+C12 地面接触验证（2026-12-14 复测后修正判定缺陷，不删验证）：
+c12 木箱在测试开始即生成，首次触地 enter 发生在 C11 阶段
+（复测日志 simStep=7），进入 C12 时仍静止接触、不会必然再有新 enter；
+旧判定只统计 phase=C12 的 enter，导致 C12 误判 FAIL（C11 同轮 PASS，
+原始日志保留在 Review 仓库 evidence/，不改写）。新判定区分三件事：
+①首次接触：C11 阶段 c12-box-entity—ground enter≥1 并记录 firstEnterStep；
+②持续接触：C11+C12 stay 合计≥1（静止睡眠刚体可能停发 stay，故不单独
+作证）且 C11+C12 ground exit=0（exit 即失去接触）；
+③阶段切换后新 enter：仅记录 newEnterC12，不作 PASS 必要条件。
+另加位置实证：C12 全 300 步逐步采样木箱中心 y，须全程在静止接触
+高度 0.400±0.02 内（地面顶 y=0+箱半高 0.4；无地面约束时重力会使其
+远低于此），且结束时 |vy|≤0.1。四者齐备 groundContactOk 才为真。
+本修订版尚未实跑，状态 UNVERIFIED，须 ChatGPT 审查后重跑取得新日志。
 
 ## C11 父木箱受控位移同步探针（保留已实测通过逻辑）
 
