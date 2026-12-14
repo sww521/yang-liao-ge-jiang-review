@@ -1,13 +1,14 @@
 # YLJ-006 第一阶段完整工程打包与交付核验
 
-基准 Commit：f3f860d67df106bb99334bc77b77d1a48f455ad7
+基准 Commit：220e2051431ecaf39769b0e3bdd17ae7b6363e88（ZIP 一致性修正轮）
 验证等级：E1 静态审查（源码/场景/配置/引用/打包完整性）。
 E2：无（本工程无 Node 自动化套件）。E3：无——Creator 3.8.6 打开/导入/预览/运行均未验证，全部 UNVERIFIED，未编造截图或日志。
 
 ## ZIP 交付
 
 - 文件：yang-liao-ge-jiang-level1-greybox.zip（顶层文件夹同名，解压即工程目录）
-- ZIP 的 SHA256 与字节数记录在包外交付报告中（包内文件无法自含自身校验值）。
+- 本文件确实位于 ZIP 内（evidence/PACKAGE-DELIVERY-CHECK.md），且列入 SHA256SUMS.txt。
+- ZIP 的 SHA256、字节数与文件数量记录在包外交付报告 reports/YLJ006-PACKAGE-DELIVERY-OUTER.md 中直接写明（包内文件无法自含自身校验值）。
 - Review 仓库位置：reports/yang-liao-ge-jiang-level1-greybox.zip，工程副本 reports/level1-greybox/，两者与本地原件 cmp/diff 一致（核验时 IDENTICAL）。
 
 ## ZIP 内部目录树
