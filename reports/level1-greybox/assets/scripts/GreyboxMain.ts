@@ -1,21 +1,40 @@
-// YLJ-006 Level1 ring-island greybox, stage 1.
-// Sheep horizontal move + jump + ground collision + follow camera.
-// World is built at runtime (no hand-written .scene/.meta).
-// Greybox placeholder sheep = box body + head + ears, procedural
-// squash/bob feedback only. NO skeletal model/animation assets exist
-// in this project yet; nothing here claims skeletal animation works.
-// Status: UNVERIFIED until run in Creator 3.8.6 + Bullet by the user.
+// YLJ-006 Level1 ring-island greybox, stage 1 (revision: formal scene).
+// Formal scene: assets/scenes/Level1RingIsland.scene contains GreyboxRoot
+// with Ground/Step1/Step2/Platform/CrateA/CrateB/Pillar/Sheep nodes
+// (position + scale=size authored in the scene file). This script adopts
+// those scene nodes and attaches mesh/collider/rigidbody components at
+// runtime; it does NOT invent a replacement layout. If a node is missing
+// (temporary test scene), it creates it from the same table as fallback.
+// Sheep placeholder = box body + head + ears, procedural squash/bob only.
+// NO skeletal model / AnimationClip / SkeletalAnimation assets exist in
+// this project; nothing here claims skeletal animation works.
+// Status: UNVERIFIED (E1 static only) until run in Creator 3.8.6 + Bullet.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
-  EventKeyboard, KeyCode, EventTouch } from 'cc';
+  EventKeyboard, KeyCode, EventTouch, view, geometry } from 'cc';
 const { ccclass } = _decorator;
 
 // Fixture candidates for stage-1 feel check, NOT frozen product values.
 const MOVE_SPEED = 4.0;      // m/s horizontal
 const JUMP_VY = 5.6;         // m/s initial vertical velocity
+const MAX_FALL = -18;        // m/s terminal fall clamp
 const GROUND = 1, SHEEP = 2, PROP = 4;
 const CAM_OFFSET = new Vec3(0, 13, 11); // oblique top-down follow
+const CAP_R = 0.35, CAP_H = 0.6;        // sheep capsule radius/cylinder
+const GROUND_RAY = CAP_H / 2 + CAP_R + 0.18; // centre -> just below feet
+
+// Scene-authored layout table: name, fallback pos, size, colour, group.
+// In the formal scene, pos/size come from the scene nodes themselves.
+const LAYOUT: [string, Vec3, Vec3, [number, number, number], number][] = [
+  ['Ground',   new Vec3(0, -0.5, 0),   new Vec3(36, 1, 24),    [96, 168, 92],   GROUND],
+  ['Step1',    new Vec3(6, 0.25, -4),  new Vec3(4, 0.5, 4),    [120, 180, 104], GROUND],
+  ['Step2',    new Vec3(11, 0.75, -4), new Vec3(4, 1.5, 4),    [132, 190, 112], GROUND],
+  ['Platform', new Vec3(11, 1.25, 3),  new Vec3(5, 0.5, 5),    [140, 198, 118], GROUND],
+  ['CrateA',   new Vec3(-5, 0.4, 3),   new Vec3(0.8, 0.8, 0.8),[200, 150, 80],  PROP],
+  ['CrateB',   new Vec3(-5, 1.2, 3),   new Vec3(0.8, 0.8, 0.8),[190, 140, 72],  PROP],
+  ['Pillar',   new Vec3(-10, 1.5, -6), new Vec3(1, 3, 1),      [170, 170, 178], PROP],
+];
 
 @ccclass('GreyboxMain')
 export class GreyboxMain extends Component {
@@ -24,10 +43,11 @@ export class GreyboxMain extends Component {
   private sheep!: Node; private sheepRb!: RigidBody; private visual!: Node;
   private cam!: Node; private label!: Label;
   private keys = new Set<number>();
-  private touchDir = new Vec3(); private touchJump = false;
-  private groundedContacts = 0; private state = 'idle';
-  private stateTime = 0; private landSquash = 0; private wasGrounded = false;
-  private facing = 0; private logTick = 0;
+  private touchDir = new Vec3(); private touchStartT = 0; private touchStartP = new Vec3();
+  private jumpQueued = false;
+  private state = 'idle'; private stateTime = 0; private landSquash = 0;
+  private wasGrounded = false; private facing = 0; private logTick = 0;
+  private rayOk: boolean | null = null;
 
   private log(tag: string, msg: string) {
     console.log(`[YLJ006][${tag}] runId=${this.runId} ${msg}`);
@@ -35,32 +55,51 @@ export class GreyboxMain extends Component {
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
-    this.log('RUN-BEGIN', 'stage=1 sheep-move-jump-camera backendMustBe=Bullet builtinRun=INVALID');
+    this.log('RUN-BEGIN', 'stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID');
     if (ps) { ps.autoSimulation = true; ps.fixedTimeStep = 1 / 60; ps.maxSubSteps = 4; }
     this.buildWorld();
     input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.on(Input.EventType.KEY_UP, this.onKeyUp, this);
-    input.on(Input.EventType.TOUCH_START, this.onTouch, this);
-    input.on(Input.EventType.TOUCH_MOVE, this.onTouch, this);
+    input.on(Input.EventType.TOUCH_START, this.onTouchStart, this);
+    input.on(Input.EventType.TOUCH_MOVE, this.onTouchMove, this);
     input.on(Input.EventType.TOUCH_END, this.onTouchEnd, this);
-    input.on(Input.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
-    this.log('READY', 'keys=WASD/arrows move, Space jump; touch=left/right half steer, quick tap jump');
+    input.on(Input.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
+    this.log('READY', 'keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump');
   }
   onDestroy() {
     input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
-    input.off(Input.EventType.TOUCH_START, this.onTouch, this);
-    input.off(Input.EventType.TOUCH_MOVE, this.onTouch, this);
+    input.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
+    input.off(Input.EventType.TOUCH_MOVE, this.onTouchMove, this);
     input.off(Input.EventType.TOUCH_END, this.onTouchEnd, this);
-    input.off(Input.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
+    input.off(Input.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
   }
-  private onKeyDown(e: EventKeyboard) { this.keys.add(e.keyCode); }
+  private onKeyDown(e: EventKeyboard) {
+    if (e.keyCode === KeyCode.SPACE && !this.keys.has(KeyCode.SPACE)) this.jumpQueued = true;
+    this.keys.add(e.keyCode);
+  }
   private onKeyUp(e: EventKeyboard) { this.keys.delete(e.keyCode); }
-  private onTouch(e: EventTouch) {
-    const p = e.getLocation(); const w = 1280; // design width reference
+  private steerFromTouch(e: EventTouch) {
+    // Use the real visible width, never a hard-coded design width.
+    const w = view.getVisibleSize().width || 1280;
+    const p = e.getLocation();
     this.touchDir.set(p.x < w / 2 ? -1 : 1, 0, 0);
   }
-  private onTouchEnd() { this.touchDir.set(0, 0, 0); this.touchJump = true; }
+  private onTouchStart(e: EventTouch) {
+    const p = e.getLocation();
+    this.touchStartT = performance.now(); this.touchStartP.set(p.x, p.y, 0);
+    this.steerFromTouch(e);
+  }
+  private onTouchMove(e: EventTouch) { this.steerFromTouch(e); }
+  private onTouchEnd(e: EventTouch) {
+    const p = e.getLocation();
+    const dtMs = performance.now() - this.touchStartT;
+    const moved = Math.hypot(p.x - this.touchStartP.x, p.y - this.touchStartP.y);
+    // Only a quick, near-stationary tap jumps; releasing a steer hold does not.
+    if (dtMs < 250 && moved < 24) this.jumpQueued = true;
+    this.touchDir.set(0, 0, 0);
+  }
+  private onTouchCancel() { this.touchDir.set(0, 0, 0); }
 
   private mat(r: number, g: number, b: number): Material {
     const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
@@ -84,45 +123,56 @@ export class GreyboxMain extends Component {
     try { col.setGroup(group); col.setMask(mask); } catch (e) { this.log('GM', `${id} setGM threw ${e}`); }
     this.log('GM', `${id} group=${col.getGroup?.()} mask=${col.getMask?.()} intended=(${group},${mask})`);
   }
-  private makeStatic(id: string, pos: Vec3, size: Vec3, color: [number,number,number]) {
-    const n = new Node(id); n.setPosition(pos); this.node.addChild(n);
+  // Adopt the scene-authored node when present (its scale encodes size);
+  // otherwise create it from the layout table (temporary test scene only).
+  private adoptStatic(id: string, pos: Vec3, size: Vec3,
+      color: [number, number, number], group: number) {
+    let n = this.node.getChildByName(id);
+    let sz = size;
+    if (n) {
+      const s = n.scale;
+      if (s.x > 0 && s.y > 0 && s.z > 0) sz = new Vec3(s.x, s.y, s.z);
+      n.setScale(1, 1, 1);
+      this.log('SCENE', `adopt ${id} pos=${n.position} size=${sz} group=${group}`);
+    } else {
+      n = new Node(id); n.setPosition(pos); this.node.addChild(n);
+      this.log('SCENE', `fallback-create ${id} (not in scene file)`);
+    }
     const mr = n.addComponent(MeshRenderer);
-    mr.mesh = this.boxMesh(size.x, size.y, size.z); mr.setMaterial(this.mat(...color), 0);
+    mr.mesh = this.boxMesh(sz.x, sz.y, sz.z); mr.setMaterial(this.mat(...color), 0);
     const col = n.addComponent(BoxCollider);
-    col.size = new Vec3(size.x, size.y, size.z); // setter, never size.set()
+    col.size = new Vec3(sz.x, sz.y, sz.z); // setter, never size.set()
     const rb = n.addComponent(RigidBody); rb.type = ERigidBodyType.STATIC; rb.useGravity = false;
-    this.setGM(col, GROUND, SHEEP | PROP, id);
+    // GROUND collides with sheep+props; PROP collides with sheep+ground.
+    this.setGM(col, group, group === GROUND ? SHEEP | PROP : SHEEP | GROUND, id);
     return n;
   }
   private buildWorld() {
-    this.cam = new Node('Camera'); this.node.addChild(this.cam);
-    this.cam.addComponent(Camera);
-    const light = new Node('Light'); light.setRotationFromEuler(-50, -30, 0);
-    this.node.addChild(light); light.addComponent(DirectionalLight);
-    // Greybox island: main ground + stepped platforms + a few props.
-    this.makeStatic('ground', new Vec3(0, -0.5, 0), new Vec3(36, 1, 24), [96, 168, 92]);
-    this.makeStatic('step1', new Vec3(6, 0.25, -4), new Vec3(4, 0.5, 4), [120, 180, 104]);
-    this.makeStatic('step2', new Vec3(11, 0.75, -4), new Vec3(4, 1.5, 4), [132, 190, 112]);
-    this.makeStatic('platform', new Vec3(11, 1.25, 3), new Vec3(5, 0.5, 5), [140, 198, 118]);
-    this.makeStatic('crate-a', new Vec3(-5, 0.4, 3), new Vec3(0.8, 0.8, 0.8), [200, 150, 80]);
-    this.makeStatic('crate-b', new Vec3(-5, 1.2, 3), new Vec3(0.8, 0.8, 0.8), [190, 140, 72]);
-    this.makeStatic('pillar', new Vec3(-10, 1.5, -6), new Vec3(1, 3, 1), [170, 170, 178]);
-    // Sheep: capsule physics root + procedural visual child.
-    this.sheep = new Node('sheep'); this.sheep.setPosition(0, 1.2, 4); this.node.addChild(this.sheep);
+    // Reuse the formal scene's Main Camera / Main Light when present.
+    const scene = this.node.parent;
+    const sceneCam = scene?.getChildByName('Main Camera');
+    if (sceneCam) { this.cam = sceneCam; this.log('SCENE', 'adopt Main Camera'); }
+    else {
+      this.cam = new Node('Camera'); this.node.addChild(this.cam);
+      this.cam.addComponent(Camera);
+    }
+    if (!scene?.getChildByName('Main Light')) {
+      const light = new Node('Light'); light.setRotationFromEuler(-50, -30, 0);
+      this.node.addChild(light); light.addComponent(DirectionalLight);
+    }
+    for (const [id, pos, size, color, group] of LAYOUT)
+      this.adoptStatic(id, pos, size, color, group);
+    // Sheep: adopt scene node (spawn transform) or create at default spawn.
+    const sceneSheep = this.node.getChildByName('Sheep');
+    if (sceneSheep) { this.sheep = sceneSheep; this.log('SCENE', `adopt Sheep spawn=${this.sheep.position}`); }
+    else { this.sheep = new Node('Sheep'); this.sheep.setPosition(0, 1.2, 4); this.node.addChild(this.sheep); }
     const cap = this.sheep.addComponent(CapsuleCollider);
-    cap.radius = 0.35; cap.cylinderHeight = 0.6;
+    cap.radius = CAP_R; cap.cylinderHeight = CAP_H;
     this.sheepRb = this.sheep.addComponent(RigidBody);
     this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = 5;
     this.sheepRb.useGravity = true; this.sheepRb.angularDamping = 0.99;
     (this.sheepRb as any).allowSleep = false;
-    this.setGM(cap, SHEEP, GROUND | PROP, 'sheep');
-    cap.on('onCollisionEnter', (e: any) => {
-      if (e?.otherCollider?.node?.name !== 'sheep') this.groundedContacts++;
-    }, this);
-    cap.on('onCollisionExit', (e: any) => {
-      if (e?.otherCollider?.node?.name !== 'sheep')
-        this.groundedContacts = Math.max(0, this.groundedContacts - 1);
-    }, this);
+    this.setGM(cap, SHEEP, GROUND | PROP, 'Sheep');
     this.visual = new Node('sheep-visual'); this.sheep.addChild(this.visual);
     const body = new Node('body'); body.setPosition(0, 0.05, 0); this.visual.addChild(body);
     const bmr = body.addComponent(MeshRenderer);
@@ -139,7 +189,28 @@ export class GreyboxMain extends Component {
     const ln = new Node('StatusLabel'); canvas.addChild(ln); ln.setPosition(-430, 320, 0);
     this.label = ln.addComponent(Label); this.label.fontSize = 22;
     this.label.string = 'YLJ-006 greybox stage1: WASD/arrows move, Space jump';
-    this.log('BUILD', 'ground+steps+platform+crates+pillar+sheep(capsule r=0.35 cylH=0.6 mass=5)');
+    // Snap camera to follow position immediately (no opening swoop).
+    const sp = this.sheep.worldPosition;
+    this.cam.setWorldPosition(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
+    this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
+    this.log('BUILD', 'scene nodes adopted; sheep capsule r=0.35 cylH=0.6 mass=5');
+  }
+
+  // Grounded = downward ray from capsule centre hits GROUND/PROP with an
+  // upward-facing normal. Wall contact can never satisfy this.
+  private checkGrounded(): boolean {
+    const ps: any = PhysicsSystem.instance;
+    const p = this.sheep.worldPosition;
+    if (ps && typeof ps.raycastClosest === 'function') {
+      const ray = new geometry.Ray(p.x, p.y, p.z, 0, -1, 0);
+      const hit = ps.raycastClosest(ray, GROUND | PROP, GROUND_RAY, false);
+      if (this.rayOk === null) { this.rayOk = true; this.log('GROUND', 'mode=raycastClosest mask=GROUND|PROP'); }
+      if (!hit) return false;
+      const n = ps.raycastClosestResult?.hitNormal;
+      return !n || n.y > 0.6; // upward support only; steep/wall normals rejected
+    }
+    if (this.rayOk === null) { this.rayOk = false; this.log('GROUND', 'BLOCKED raycastClosest unavailable; grounded=false (no wall-contact fallback)'); }
+    return false;
   }
 
   private inputDir(): Vec3 {
@@ -156,17 +227,17 @@ export class GreyboxMain extends Component {
   update(dt: number) {
     if (!this.sheepRb) return;
     const vel = new Vec3(); this.sheepRb.getLinearVelocity(vel);
-    const grounded = this.groundedContacts > 0 && vel.y <= 0.6;
+    const grounded = this.checkGrounded() && vel.y <= 0.6;
     const dir = this.inputDir();
-    const wantJump = this.keys.has(KeyCode.SPACE) || this.touchJump;
-    this.touchJump = false;
-    let vy = vel.y;
-    if (wantJump && grounded) { vy = JUMP_VY; this.log('JUMP', `vy=${vy}`); }
+    let vy = Math.max(vel.y, MAX_FALL);
+    if (this.jumpQueued && grounded) { vy = JUMP_VY; this.log('JUMP', `vy=${vy} grounded=true`); }
+    else if (this.jumpQueued) this.log('JUMP', 'rejected: not grounded');
+    this.jumpQueued = false;
     this.sheepRb.setLinearVelocity(new Vec3(dir.x * MOVE_SPEED, vy, dir.z * MOVE_SPEED));
     this.sheepRb.setAngularVelocity(new Vec3(0, 0, 0));
-    // Facing + procedural feedback (placeholder, not skeletal animation).
+    // Facing: visual head is at -Z; yaw so -Z aligns with move direction.
     if (dir.lengthSqr() > 0) {
-      const target = Math.atan2(dir.x, dir.z) * 180 / Math.PI + 180;
+      const target = Math.atan2(-dir.x, -dir.z) * 180 / Math.PI;
       let diff = ((target - this.facing + 540) % 360) - 180;
       this.facing += diff * Math.min(1, dt * 12);
     }
@@ -175,11 +246,11 @@ export class GreyboxMain extends Component {
     const next = !grounded ? (vel.y > 0.5 ? 'jump-up' : 'fall')
       : moving ? 'move' : 'idle';
     if (next !== this.state) {
-      if (next === 'idle' || next === 'move') {
-        if (!this.wasGrounded) { this.landSquash = 1; this.log('LAND', `pos=${this.sheep.worldPosition}`); }
+      if ((next === 'idle' || next === 'move') && !this.wasGrounded) {
+        this.landSquash = 1; this.log('LAND', `pos=${this.sheep.worldPosition}`);
       }
       this.state = next; this.stateTime = 0;
-      this.log('STATE', `state=${next} grounded=${grounded} contacts=${this.groundedContacts}`);
+      this.log('STATE', `state=${next} grounded=${grounded}`);
     }
     this.wasGrounded = grounded;
     this.stateTime += dt;
@@ -190,11 +261,11 @@ export class GreyboxMain extends Component {
     const squash = 1 - this.landSquash * 0.25;
     this.visual.setPosition(0, bob, 0);
     this.visual.setScale(Math.min(1.25, 1 / Math.sqrt(squash)), stretch * squash, 1);
-    // Follow camera (oblique top-down), smoothed.
+    // Follow camera: frame-rate independent exponential smoothing.
     const sp = this.sheep.worldPosition;
     const desired = new Vec3(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
     const cur = this.cam.worldPosition;
-    const k = Math.min(1, dt * 5);
+    const k = 1 - Math.exp(-dt * 5);
     this.cam.setWorldPosition(cur.x + (desired.x - cur.x) * k,
       cur.y + (desired.y - cur.y) * k, cur.z + (desired.z - cur.z) * k);
     this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));

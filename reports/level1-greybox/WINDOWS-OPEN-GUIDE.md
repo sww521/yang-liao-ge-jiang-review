@@ -2,13 +2,14 @@
 
 1. 解压 yang-liao-ge-jiang-level1-greybox.zip，得到同名文件夹。
 2. 打开 Cocos Creator 3.8.6，点「打开项目/导入」，选这个文件夹，等导入完成。
-3. 左侧资源管理器应看到 assets/scripts/GreyboxMain。
+3. 左侧资源管理器应看到 assets/scenes/Level1RingIsland 和 assets/scripts/GreyboxMain。
 4. 项目设置里确认物理后端是 Bullet（不是 builtin）。
-5. 资源管理器右键 assets → 新建 → Scene，命名 Level1RingIsland，双击打开。
-6. 左侧层级管理器右键 → 创建空节点，改名 GreyboxRoot。
-7. 选中 GreyboxRoot，把 GreyboxMain 拖到右侧属性面板下方空白处松手。
-8. 打开底部 Console，清空；点顶部 ▶ 预览。
-9. 用 WASD/方向键移动羊，空格跳跃；羊应能在地面/台阶/平台上站立，
-   相机跟随。Console 应出现 [YLJ006][RUN-BEGIN] 与 STATE/JUMP/LAND 日志。
-10. 截图预览画面 + 复制 Console 全部日志存成 txt，一起回传。
+5. 双击 Level1RingIsland 打开正式主场景。左侧层级应看到
+   Main Light、Main Camera、GreyboxRoot（下面有 Ground、Step1、Step2、
+   Platform、CrateA、CrateB、Pillar、Sheep）。不用自己建场景、不用挂脚本。
+6. 打开底部 Console，清空；点顶部 ▶ 预览。
+7. 用 WASD/方向键移动羊，空格跳跃（按住空格不会连跳，松开再按才再跳）；
+   羊应能在地面/台阶/平台上站立，贴墙时按空格不应起跳，相机跟随。
+   Console 应出现 [YLJ006][RUN-BEGIN]、SCENE adopt、STATE/JUMP/LAND 日志。
+8. 截图预览画面 + 复制 Console 全部日志存成 txt，一起回传。
 有红字报错原样截图回传，不要自己改代码。
