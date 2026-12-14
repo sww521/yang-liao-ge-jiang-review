@@ -48,7 +48,7 @@
 - C01 PASS：配置门槛全过（构建后+判定前）+恰一次冲量、收益 8、
   冷却置 650ms、羊—箱实体 collision-enter=0、trigger enter≥1、
   持续接触（冷却到期前无 exit、几何重叠不中断、Stay>0）、
-  最大穿透 ≤ 间隙候选+容差候选 0.01。否则 FAIL；未实跑 UNVERIFIED。
+  maxPenetration <= CLAMP_GAP (0.02m)。否则 FAIL；未实跑 UNVERIFIED。
 - C07：6 组三点采样齐全且质量回读一致标 DATA-ONLY 只报偏差；
   缺组/质量不符 UNVERIFIED。容差未批准不得 PASS。
 - 通用日志含 simStep/simTimeMs/seq/targetId/冷却剩余/羊速/
