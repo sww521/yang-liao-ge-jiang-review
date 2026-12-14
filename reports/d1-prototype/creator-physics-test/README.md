@@ -46,3 +46,6 @@ Node 90 PASS 是逻辑测试，不等于 Creator/Bullet PASS。
 - 新增纯逻辑 `assets/scripts/StatsCheck.ts`（无 cc 依赖）：`settleAbandoned` 处理浮点边界（累加器距 FIXED 不足 1e-9 视为整步、余量钳制非负且 <FIXED；真实不足 FIXED-1e-7 保留为余量），`checkFinalStats` 全项核对 finite/simTime=simStep×FIXED/step·sync·emit 计数/dropped>=abandoned>=0/abandoned 为整 FIXED 倍数/0<=remainder<FIXED/序号顺序；任一不成立输出 DIAGNOSTIC WARNING 并逐项列检查结果，全过才 consistency OK。abandonedTime 是 droppedTime 组成部分，不重复加算；未记录总输入时间，不宣称总时间守恒。
 - 六项边界验证 `tests/stats-check-test.mjs`（Node 隔离统计逻辑，非 Creator/Bullet 实测）：正常余量/剩一整步/剩多整步/浮点边界/计数不一致 WARNING/abandoned>dropped 与 NaN WARNING，本轮实跑 pass=7 fail=0 EXIT=0。
 - A–E 物理参数与顺序不变；Creator/Bullet/Motor 仍未真实运行验证，全部 UNVERIFIED。父提交 4c04d673523ac8ee6298fcc22959b1fc34baf8af（Review 审查提交，非游戏源码 Commit）。
+
+
+> 2026-12-14 修复包：已修复 Windows Creator 3.8.6 首次实跑的 mesh 创建 TypeError，重新下载本 ZIP 覆盖后按原步骤运行即可，无需改代码。

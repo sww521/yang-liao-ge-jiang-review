@@ -26,7 +26,7 @@
 // never to drive the sheep.
 import { _decorator, Component, Node, Vec3, Quat, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, geometry, Label, Canvas,
-  UITransform, Camera, DirectionalLight, MeshRenderer, primitives, Material,
+  UITransform, Camera, DirectionalLight, MeshRenderer, utils, Material,
   Color } from 'cc';
 import { DiagLog } from './DiagLog';
 import { checkFinalStats, settleAbandoned, STATS_EPS } from './StatsCheck';
@@ -82,7 +82,7 @@ export class PhysicsTestScene extends Component {
       `maxSubSteps=${ps?.maxSubSteps} autoSimulation(before)=${ps?.autoSimulation} ` +
       `step=${typeof ps?.step} syncSceneToPhysics=${typeof ps?.syncSceneToPhysics} ` +
       `emitEvents=${typeof ps?.emitEvents} sweepCapsule=${typeof ps?.sweepCapsule} ` +
-      `sweepCastResults=${Array.isArray(ps?.sweepCastResults)} manualStepOk=${this.manualOk}`);
+      `sweepCastResults=${Array.isArray(ps?.sweepCastResults)} manualStepOk=${this.manualOk} meshUtilsCreateMesh=${typeof (utils as any)?.MeshUtils?.createMesh} utilsCreateMesh=${typeof (utils as any)?.createMesh}`);
     this.diag.log('ENV', 'Backend must be Bullet (Project Settings > Feature Cropping > Physics). ' +
       'If backend is builtin/cannon this run is INVALID for Bullet verdicts.');
     if (ps) {
@@ -109,11 +109,61 @@ export class PhysicsTestScene extends Component {
     m.setProperty('mainColor', new Color(r, g, b, 255));
     return m;
   }
+  // Creator 3.8.6 mesh creation (fix 2026-12-14): the old box-primitive /
+  // capsule-primitive calls do NOT exist (real Windows run TypeError).
+  // Official 3.8 path: utils.MeshUtils.createMesh(IGeometry) -> Mesh.
+  // Geometry built explicitly here; missing API logged BLOCKED, not silent.
+  private meshFrom(geo: any, label: string): any {
+    const u: any = utils as any;
+    const fn = u?.MeshUtils?.createMesh ?? u?.createMesh;
+    if (typeof fn !== 'function') {
+      this.diag.log('ENV', `BLOCKED mesh API missing for ${label}`);
+      return null;
+    }
+    return fn.call(u?.MeshUtils ?? u, geo);
+  }
+  private boxMesh(sx: number, sy: number, sz: number): any {
+    const x = sx / 2, y = sy / 2, z = sz / 2;
+    const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+    const faces: [number[][], number[]][] = [
+      [[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],[0,0,1]],
+      [[[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]],[0,0,-1]],
+      [[[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]],[1,0,0]],
+      [[[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]],[-1,0,0]],
+      [[[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],[0,1,0]],
+      [[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]],[0,-1,0]]];
+    faces.forEach(([verts, n], f) => {
+      verts.forEach(v => { pos.push(v[0], v[1], v[2]); nor.push(n[0], n[1], n[2]); });
+      uv.push(0,0, 1,0, 1,1, 0,1);
+      const b = f * 4; idx.push(b, b+1, b+2, b, b+2, b+3);
+    });
+    return this.meshFrom({ positions: pos, normals: nor, uvs: uv, indices: idx,
+      minPos: { x: -x, y: -y, z: -z }, maxPos: { x, y, z } }, 'box');
+  }
+  private capsuleMesh(radius: number, cylH: number): any {
+    const seg = 16, rings = 8;
+    const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+    const prof: [number, number, number, number][] = [];
+    for (let i = 0; i <= rings; i++) { const a = -Math.PI/2 + Math.PI*i/rings;
+      prof.push([radius*Math.cos(a), -cylH/2 + radius*Math.sin(a), Math.cos(a), Math.sin(a)]); }
+    for (let i = 1; i <= rings; i++) { const a = Math.PI*i/rings;
+      prof.push([radius*Math.sin(a), cylH/2 + radius*Math.cos(a), Math.sin(a), Math.cos(a)]); }
+    prof.forEach(([r, y, nr, ny], j) => {
+      for (let i = 0; i <= seg; i++) { const t = 2*Math.PI*i/seg, c = Math.cos(t), sn = Math.sin(t);
+        pos.push(r*c, y, r*sn); nor.push(nr*c, ny, nr*sn); uv.push(i/seg, j/(prof.length-1)); }
+    });
+    for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < seg; i++) {
+      const a = j*(seg+1)+i, b = a+seg+1; idx.push(a, b, a+1, b, b+1, a+1);
+    }
+    const h = cylH/2 + radius;
+    return this.meshFrom({ positions: pos, normals: nor, uvs: uv, indices: idx,
+      minPos: { x: -radius, y: -h, z: -radius }, maxPos: { x: radius, y: h, z: radius } }, 'capsule');
+  }
   private cube(name: string, pos: Vec3, size: Vec3, color: [number, number, number],
     type: ERigidBodyType, mass = 1): BoxRec {
     const n = new Node(name); n.setPosition(pos); this.node.addChild(n);
     const mr = n.addComponent(MeshRenderer);
-    mr.mesh = primitives.createBox(size.x, size.y, size.z) as any;
+    mr.mesh = this.boxMesh(size.x, size.y, size.z);
     mr.setMaterial(this.mat(...color), 0);
     const col = n.addComponent(BoxCollider); col.size.set(size.x, size.y, size.z);
     const rb = n.addComponent(RigidBody); rb.type = type; rb.mass = mass;
@@ -180,7 +230,7 @@ export class PhysicsTestScene extends Component {
     this.sheep = new Node('sheep-proxy'); this.sheep.setPosition(-6, 1.2, -2);
     this.node.addChild(this.sheep);
     const mr = this.sheep.addComponent(MeshRenderer);
-    mr.mesh = primitives.createCapsule(0.35, 0.6) as any;
+    mr.mesh = this.capsuleMesh(0.35, 0.6);
     mr.setMaterial(this.mat(255, 240, 220), 0);
     const cap = this.sheep.addComponent(CapsuleCollider);
     cap.radius = 0.35; cap.cylinderHeight = 0.6;
@@ -206,7 +256,7 @@ export class PhysicsTestScene extends Component {
       [90, 120, 220], ERigidBodyType.KINEMATIC, 1);
     this.platform = plat.node; this.platformRb = plat.rb;
     const canvas = new Node('Canvas'); this.node.addChild(canvas);
-    canvas.addComponent(Canvas); canvas.addComponent(UITransform);
+    canvas.addComponent(Canvas); // Canvas auto-adds UITransform in 3.8
     const ln = new Node('StatusLabel'); canvas.addChild(ln);
     ln.setPosition(-520, 320, 0);
     this.label = ln.addComponent(Label); this.label.fontSize = 20;
