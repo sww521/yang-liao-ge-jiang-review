@@ -1,6 +1,12 @@
 # YLJ-006 ZIP 交付一致性修正——包外交付报告
 
-基准 Commit：220e2051431ecaf39769b0e3bdd17ae7b6363e88
+基准 Commit：23e8e71180be1fa6ce7f0b02d8614c6b4eb15af8（文本与包外报告提交）
+核验对象最终 ZIP Commit：a773d9596ab5eda10e33d57a6f586aa644cb0c31（reports/yang-liao-ge-jiang-level1-greybox.zip 替换提交）
+
+## 版本错位说明（本轮修正）
+
+- 文本提交 23e8e711 先于 ZIP 上传提交 a773d959 完成；审查方在两者之间读取仓库时，ZIP 仍为上一版（SHA256 a88dfa11a0e204791cba9b732fc7893e3402344e517328750699292b638c3c10、19366 字节、17 条目），与本报告新值不一致，系提交时序错位，非 ZIP 内容错误。
+- 本报告数值以最终 ZIP Commit a773d959 的文件为唯一核验对象重新计算：SHA256 69dcb5c69a77e219b2db0ecd13243b0cb07c78d7299047566422d75d7d0401a8、19445 字节、17 条目。此为 ZIP 文件 SHA256，非 Git Blob SHA。
 
 ## ZIP 实际值（直接写明）
 
@@ -22,6 +28,7 @@
 
 - 打包前：工程目录内 sha256sum -c SHA256SUMS.txt，10 文件全部 OK，EXIT=0。
 - 打包后：全新目录解压 ZIP，sha256sum -c SHA256SUMS.txt，10 文件全部 OK，EXIT=0。
+- 本轮复核（2026-12-14）：Review 副本 ZIP 与本地 ZIP cmp IDENTICAL，SHA256/字节数与上表一致；解压后 evidence/PACKAGE-DELIVERY-CHECK.md 存在，SHA256SUMS.txt 10 文件逐文件校验全部 OK EXIT=0；ZIP 解压目录与工程目录 diff 干净，工程目录与 Review 副本 reports/level1-greybox/ diff 干净。
 - 本地目录核验不冒充 Creator 3.8.6 实测：打开/导入/预览/运行仍全部 UNVERIFIED（E3 无），E2 无。
 - 正式羊模型/骨骼动画仍缺失，未伪造通过。
 
