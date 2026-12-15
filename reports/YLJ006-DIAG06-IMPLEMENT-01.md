@@ -1,11 +1,10 @@
 # YLJ006-DIAG06-IMPLEMENT-01 实施报告
 
-方案 Commit bd42d14e。本次真实最终 Commit a34f810e 为本轮基线
-（第三轮静态审查修复，未推送、未实测，RUN-END 继续 UNVERIFIED，
-暂停等重新审查；新 Commit 待批准推送后产生）。
+方案 Commit bd42d14e。当前最终 Commit 22d91398，状态：已推送、
+未 Creator 实测、RUN-END 继续 UNVERIFIED，暂停等 ChatGPT 独立复审。
 原始基线 GreyboxMain.ts SHA256 50282f4100611e1fdeca2ed76a4181a4c7e06980b84375004f6acd41ea94a675
-当前 GreyboxMain.ts SHA256 a8e245929d492b01a4a21b7615210962a496b6fb2f6352cfab582cde39361c6b
-当前 ZIP 39542 字节 SHA256 89ad301f65b47f5abb1f8cf81f695f09c96a03f54f08dee7e8aa99d37335c27d（23 条目，顶层文件夹）
+当前最终 GreyboxMain.ts SHA256 a8e245929d492b01a4a21b7615210962a496b6fb2f6352cfab582cde39361c6b
+当前最终 ZIP 39748 字节 SHA256 636d86f98f81c483c11f401a977ca59a49cea6e60f7c9959fec7d89fcdb1b18e（23 条目，顶层文件夹）
 
 ## 修改清单
 - assets/scripts/GreyboxMain.ts：移除旧 STORAGE-PROBE 与方案B
@@ -110,3 +109,15 @@ ZIP 解压复核 SHA256SUMS 16/16 OK，解压目录与工程 diff IDENTICAL。
 未改 YLJ-001/002/003、C11/C12、D1、正式工程、探针05、场景/Prefab/
 模型/材质/物理参数/玩法逻辑；未清 localStorage；未 Creator 实测，
 RUN-END 继续 UNVERIFIED。暂停等 ChatGPT 独立复审，不自行安排实测。
+
+## 第四轮静态审查修复（当前最终 Commit 22d91398，已推送，未 Creator 实测）
+本轮只修交付元数据：报告顶部当前最终 Commit 改为 22d91398（已推送、
+未 Creator 实测、RUN-END 继续 UNVERIFIED）；当前 GreyboxMain.ts
+SHA256 a8e245929d492b01a4a21b7615210962a496b6fb2f6352cfab582cde39361c6b
+按实际文件重算；当前 ZIP 39748 字节、SHA256
+636d86f98f81c483c11f401a977ca59a49cea6e60f7c9959fec7d89fcdb1b18e 按实际
+文件重算；SHA256SUMS 内外重生成 16 文件全 OK，清单哈希对应 ZIP 内
+实际文件；ZIP 解压复核 SHA256SUMS 16/16 OK，解压目录与交付工程
+diff IDENTICAL。历史轮次哈希（23b0bd06…、08195c09…等）仅为历史版本
+记录，不是当前哈希。本轮没有修改诊断代码和游戏逻辑，未改双槽索引、
+物理参数、正式工程、探针05，未启动 Creator，未清理 localStorage。

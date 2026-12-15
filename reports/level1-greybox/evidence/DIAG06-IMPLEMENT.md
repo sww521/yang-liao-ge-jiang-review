@@ -51,3 +51,11 @@ RUN-END 继续 UNVERIFIED。
 valid+read_error/corrupt+corrupt 故障注入，断言双槽逐字节不变、
 INDEX-NOT-APPENDED、无 INDEX-WRITE，ALL PASS exit=0；
 旧 test-diag06.js exit=0；未 Creator 实测，RUN-END 继续 UNVERIFIED。
+
+## 第四轮静态审查修复（当前最终 Commit 22d91398，已推送，未 Creator 实测）
+本轮只修交付元数据，未修改双槽索引、诊断逻辑、物理参数、玩法逻辑。
+实施报告顶部已写当前最终 Commit 22d91398、已推送、未 Creator 实测、
+RUN-END 继续 UNVERIFIED；GreyboxMain.ts SHA256、ZIP 字节/SHA256 按
+当前实际文件重算（数值见实施报告顶部）；SHA256SUMS 内外重生成，
+清单哈希对应 ZIP 内实际文件；ZIP 解压后全部文件与交付工程逐一一致。
+历史轮次哈希仅为历史版本记录，不是当前哈希。
