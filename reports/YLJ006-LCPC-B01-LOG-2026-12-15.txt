@@ -1,0 +1,136 @@
+2026-12-15 20:30:28 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-15 20:30:28 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-15 20:30:29 - log: Request namespace: device-list
+2026-12-15 20:30:32 - log: [RB] extension loaded v0.1.20 sha256=a9c665947288e4211f7193fd4a93f140bf994434bd945e3953aeaeaeabad180b path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-15 20:30:42 - warn: [Assets] Importer exec warning: {asset[D:\桌面文件\对照包\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than assetWarn: [Assets] Importer exec warning: {asset[D:\桌面文件\对照包\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than asset
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\asset-db\dist\worker\console.ccc:1:1510)
+    at ImportTask.importAsset (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:2160)
+    at ImportTask.exec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:742)
+    at ParallelQueue._generate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\asset-db.ccc:1:2706)
+2026-12-15 20:30:42 - warn: [Assets] Importer exec warning: {asset[D:\桌面文件\对照包\yang-liao-ge-jiang-level1-greybox\assets\scenes\LifecycleProbe.scene](7c684fc9-8dc1-4fee-bd29-5e9350843f4d)}: The importer version is lower than assetWarn: [Assets] Importer exec warning: {asset[D:\桌面文件\对照包\yang-liao-ge-jiang-level1-greybox\assets\scenes\LifecycleProbe.scene](7c684fc9-8dc1-4fee-bd29-5e9350843f4d)}: The importer version is lower than asset
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\asset-db\dist\worker\console.ccc:1:1510)
+    at ImportTask.importAsset (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:2160)
+    at ImportTask.exec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:742)
+    at ParallelQueue._generate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\asset-db.ccc:1:2706)
+2026-12-15 20:30:43 - log: [Scene] meshopt wasm decoder initialized
+2026-12-15 20:30:43 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-15 20:30:43 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-15 20:30:43 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-15 20:30:43 - log: [Scene] Cocos Creator v3.8.6
+2026-12-15 20:30:43 - log: [Scene] Using custom pipeline: Builtin
+2026-12-15 20:30:43 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 20:30:43 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 20:30:59 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-15 20:31:34 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-15 20:31:34 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-15 20:31:34 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-15 20:31:34 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-15 20:31:34 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-15 20:31:34 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-15 20:31:34 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 20:31:34 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 20:31:35 - log: [PreviewInEditor] [LCPC] READY press=1:testA-disable press=2:testB-destroy note=click-game-view-first
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] RUNID_CHECK runId=YLJ006-LCPC-20261215203152-f7c6 checkedKeys=7 conflict=false
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] TEST_BEGIN test=A runId=YLJ006-LCPC-20261215203152-f7c6
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] WRITE event=START runId=YLJ006-LCPC-20261215203152-f7c6 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"START","at":"2026-12-15T12:31:52.229Z","tMs":0,"seq":1,"startedAt":"2026-12-15T12:31:52.229Z"}
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] INJECT_OK runId=YLJ006-LCPC-20261215203152-f7c6 armed=true
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=A callback=onLoad runId=YLJ006-LCPC-20261215203152-f7c6 contextReady=true armed=true seq=2 tMs=1
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=A callback=onEnable runId=YLJ006-LCPC-20261215203152-f7c6 contextReady=true armed=true seq=3 tMs=1
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] WRITE event=TARGET_ENABLE runId=YLJ006-LCPC-20261215203152-f7c6 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"TARGET_ENABLE","at":"2026-12-15T12:31:52.230Z","tMs":1,"seq":4,"callback":"onEnable","enteredAt":"2026-12-15T12:31:52.230Z"}
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] BASELINE test=A onLoad=true onEnable=true enabled=true nodeValid=true compValid=true active=true ok=true
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] CONTROL_DISABLE_BEGIN enabledBefore=true
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=A callback=onDisable runId=YLJ006-LCPC-20261215203152-f7c6 contextReady=true armed=true seq=5 tMs=518
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] SEGMENT name=DISABLE runId=YLJ006-LCPC-20261215203152-f7c6 enteredAt=2026-12-15T12:31:52.748Z writeState=write_ok_readback_ok error=
+2026-12-15 20:31:52 - log: [PreviewInEditor] [LCPC] WRITE event=DISABLE_RESULT runId=YLJ006-LCPC-20261215203152-f7c6 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"DISABLE_RESULT","at":"2026-12-15T12:31:52.748Z","tMs":519,"seq":7,"callback":"onDisable","enteredAt":"2026-12-15T12:31:52.748Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] CONTROL_DISABLE_DONE enabledAfter=false nodeValid=true compValid=true active=true
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203152-f7c6 event=START key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203152-f7c6_START readError= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"START","at":"2026-12-15T12:31:52.229Z","tMs":0,"seq":1,"startedAt":"2026-12-15T12:31:52.229Z"}
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203152-f7c6 event=TARGET_ENABLE key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203152-f7c6_TARGET_ENABLE readError= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"TARGET_ENABLE","at":"2026-12-15T12:31:52.230Z","tMs":1,"seq":4,"callback":"onEnable","enteredAt":"2026-12-15T12:31:52.230Z"}
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203152-f7c6 event=DISABLE_ATTEMPT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203152-f7c6_DISABLE_ATTEMPT readError= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"DISABLE_ATTEMPT","callback":"onDisable","at":"2026-12-15T12:31:52.748Z","enteredAt":"2026-12-15T12:31:52.748Z","tMs":519,"seq":6,"writeAttempted":true}
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203152-f7c6 event=DISABLE_RESULT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203152-f7c6_DISABLE_RESULT readError= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"DISABLE_RESULT","at":"2026-12-15T12:31:52.748Z","tMs":519,"seq":7,"callback":"onDisable","enteredAt":"2026-12-15T12:31:52.748Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203152-f7c6 event=DESTROY_ATTEMPT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203152-f7c6_DESTROY_ATTEMPT readError= raw=null
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203152-f7c6 event=DESTROY_RESULT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203152-f7c6_DESTROY_RESULT readError= raw=null
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] READBACK-JUDGE {"runId":"YLJ006-LCPC-20261215203152-f7c6","test":"A","actionConfirmed":true,"startStatus":"present","targetEnableStatus":"present","disable":"write_ok_readback_ok","destroy":"no_attempt_evidence","order":"unavailable","contaminated":false,"flags":{"onLoad":true,"onEnable":true,"onDisable":true,"onDestroy":false},"note":"no_attempt_evidence=未观测到回调入口及存储尝试证据"}
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] WRITE event=READBACK runId=YLJ006-LCPC-20261215203152-f7c6 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203152-f7c6","testId":"A","event":"READBACK","at":"2026-12-15T12:31:53.253Z","tMs":1024,"seq":8,"judge":{"runId":"YLJ006-LCPC-20261215203152-f7c6","test":"A","actionConfirmed":true,"startStatus":"present","targetEnableStatus":"present","disable":"write_ok_readback_ok","destroy":"no_attempt_evidence","order":"unavailable","contaminated":false,"flags":{"onLoad":true,"onEnable":true,"onDisable":true,"onDestroy":false},"note":"no_attempt_evidence=未观测到回调入口及存储尝试证据"}}
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] TEST_COMPLETE test=A runId=YLJ006-LCPC-20261215203152-f7c6
+2026-12-15 20:31:53 - log: [PreviewInEditor] [LCPC] DISARMED armed=false
+2026-12-15 20:33:02 - warn: [PreviewInEditor] IPC message has been lost.Error: [PreviewInEditor] IPC message has been lost.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at IpcRenderer.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\webview.ccc:1:1495)
+    at IpcRenderer.emit (node:events:519:28)
+    at Object.onMessage (node:electron/js2c/renderer_init:2:8837)
+2026-12-15 20:33:02 - warn: [PreviewInEditor] IPC message has been lost.Error: [PreviewInEditor] IPC message has been lost.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at IpcRenderer.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\webview.ccc:1:1495)
+    at IpcRenderer.emit (node:events:519:28)
+    at Object.onMessage (node:electron/js2c/renderer_init:2:8837)
+2026-12-15 20:33:02 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-15 20:34:05 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-15 20:34:05 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-15 20:34:05 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-15 20:34:05 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-15 20:34:05 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-15 20:34:05 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-15 20:34:05 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 20:34:05 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 20:34:06 - log: [PreviewInEditor] [LCPC] READY press=1:testA-disable press=2:testB-destroy note=click-game-view-first
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] RUNID_CHECK runId=YLJ006-LCPC-20261215203412-9708 checkedKeys=7 conflict=false
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] TEST_BEGIN test=A runId=YLJ006-LCPC-20261215203412-9708
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] WRITE event=START runId=YLJ006-LCPC-20261215203412-9708 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"START","at":"2026-12-15T12:34:12.006Z","tMs":0,"seq":1,"startedAt":"2026-12-15T12:34:12.006Z"}
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] INJECT_OK runId=YLJ006-LCPC-20261215203412-9708 armed=true
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=A callback=onLoad runId=YLJ006-LCPC-20261215203412-9708 contextReady=true armed=true seq=2 tMs=1
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=A callback=onEnable runId=YLJ006-LCPC-20261215203412-9708 contextReady=true armed=true seq=3 tMs=1
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] WRITE event=TARGET_ENABLE runId=YLJ006-LCPC-20261215203412-9708 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"TARGET_ENABLE","at":"2026-12-15T12:34:12.007Z","tMs":1,"seq":4,"callback":"onEnable","enteredAt":"2026-12-15T12:34:12.007Z"}
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] BASELINE test=A onLoad=true onEnable=true enabled=true nodeValid=true compValid=true active=true ok=true
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] CONTROL_DISABLE_BEGIN enabledBefore=true
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=A callback=onDisable runId=YLJ006-LCPC-20261215203412-9708 contextReady=true armed=true seq=5 tMs=514
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] SEGMENT name=DISABLE runId=YLJ006-LCPC-20261215203412-9708 enteredAt=2026-12-15T12:34:12.521Z writeState=write_ok_readback_ok error=
+2026-12-15 20:34:12 - log: [PreviewInEditor] [LCPC] WRITE event=DISABLE_RESULT runId=YLJ006-LCPC-20261215203412-9708 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"DISABLE_RESULT","at":"2026-12-15T12:34:12.521Z","tMs":515,"seq":7,"callback":"onDisable","enteredAt":"2026-12-15T12:34:12.521Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] CONTROL_DISABLE_DONE enabledAfter=false nodeValid=true compValid=true active=true
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203412-9708 event=START key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203412-9708_START readError= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"START","at":"2026-12-15T12:34:12.006Z","tMs":0,"seq":1,"startedAt":"2026-12-15T12:34:12.006Z"}
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203412-9708 event=TARGET_ENABLE key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203412-9708_TARGET_ENABLE readError= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"TARGET_ENABLE","at":"2026-12-15T12:34:12.007Z","tMs":1,"seq":4,"callback":"onEnable","enteredAt":"2026-12-15T12:34:12.007Z"}
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203412-9708 event=DISABLE_ATTEMPT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203412-9708_DISABLE_ATTEMPT readError= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"DISABLE_ATTEMPT","callback":"onDisable","at":"2026-12-15T12:34:12.521Z","enteredAt":"2026-12-15T12:34:12.521Z","tMs":515,"seq":6,"writeAttempted":true}
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203412-9708 event=DISABLE_RESULT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203412-9708_DISABLE_RESULT readError= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"DISABLE_RESULT","at":"2026-12-15T12:34:12.521Z","tMs":515,"seq":7,"callback":"onDisable","enteredAt":"2026-12-15T12:34:12.521Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203412-9708 event=DESTROY_ATTEMPT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203412-9708_DESTROY_ATTEMPT readError= raw=null
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203412-9708 event=DESTROY_RESULT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203412-9708_DESTROY_RESULT readError= raw=null
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] READBACK-JUDGE {"runId":"YLJ006-LCPC-20261215203412-9708","test":"A","actionConfirmed":true,"startStatus":"present","targetEnableStatus":"present","disable":"write_ok_readback_ok","destroy":"no_attempt_evidence","order":"unavailable","contaminated":false,"flags":{"onLoad":true,"onEnable":true,"onDisable":true,"onDestroy":false},"note":"no_attempt_evidence=未观测到回调入口及存储尝试证据"}
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] WRITE event=READBACK runId=YLJ006-LCPC-20261215203412-9708 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203412-9708","testId":"A","event":"READBACK","at":"2026-12-15T12:34:13.037Z","tMs":1031,"seq":8,"judge":{"runId":"YLJ006-LCPC-20261215203412-9708","test":"A","actionConfirmed":true,"startStatus":"present","targetEnableStatus":"present","disable":"write_ok_readback_ok","destroy":"no_attempt_evidence","order":"unavailable","contaminated":false,"flags":{"onLoad":true,"onEnable":true,"onDisable":true,"onDestroy":false},"note":"no_attempt_evidence=未观测到回调入口及存储尝试证据"}}
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] TEST_COMPLETE test=A runId=YLJ006-LCPC-20261215203412-9708
+2026-12-15 20:34:13 - log: [PreviewInEditor] [LCPC] DISARMED armed=false
+2026-12-15 20:35:16 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-15 20:35:30 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-15 20:35:30 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-15 20:35:30 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-15 20:35:30 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-15 20:35:31 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-15 20:35:31 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-15 20:35:31 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 20:35:31 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 20:35:31 - log: [PreviewInEditor] [LCPC] READY press=1:testA-disable press=2:testB-destroy note=click-game-view-first
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] RUNID_CHECK runId=YLJ006-LCPC-20261215203535-ea42 checkedKeys=7 conflict=false
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] TEST_BEGIN test=B runId=YLJ006-LCPC-20261215203535-ea42
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] WRITE event=START runId=YLJ006-LCPC-20261215203535-ea42 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"START","at":"2026-12-15T12:35:35.305Z","tMs":1,"seq":1,"startedAt":"2026-12-15T12:35:35.305Z"}
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] INJECT_OK runId=YLJ006-LCPC-20261215203535-ea42 armed=true
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=B callback=onLoad runId=YLJ006-LCPC-20261215203535-ea42 contextReady=true armed=true seq=2 tMs=4
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=B callback=onEnable runId=YLJ006-LCPC-20261215203535-ea42 contextReady=true armed=true seq=3 tMs=4
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] WRITE event=TARGET_ENABLE runId=YLJ006-LCPC-20261215203535-ea42 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"TARGET_ENABLE","at":"2026-12-15T12:35:35.308Z","tMs":4,"seq":4,"callback":"onEnable","enteredAt":"2026-12-15T12:35:35.308Z"}
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] BASELINE test=B onLoad=true onEnable=true enabled=true nodeValid=true compValid=true active=true ok=true
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] CONTROL_DESTROY_BEGIN nodeValidBefore=true enabledBefore=true
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=B callback=onDisable runId=YLJ006-LCPC-20261215203535-ea42 contextReady=true armed=true seq=5 tMs=517
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] SEGMENT name=DISABLE runId=YLJ006-LCPC-20261215203535-ea42 enteredAt=2026-12-15T12:35:35.821Z writeState=write_ok_readback_ok error=
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] WRITE event=DISABLE_RESULT runId=YLJ006-LCPC-20261215203535-ea42 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"DISABLE_RESULT","at":"2026-12-15T12:35:35.821Z","tMs":517,"seq":7,"callback":"onDisable","enteredAt":"2026-12-15T12:35:35.821Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] CALLBACK_ENTER test=B callback=onDestroy runId=YLJ006-LCPC-20261215203535-ea42 contextReady=true armed=true seq=8 tMs=533
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] SEGMENT name=DESTROY runId=YLJ006-LCPC-20261215203535-ea42 enteredAt=2026-12-15T12:35:35.837Z writeState=write_ok_readback_ok error=
+2026-12-15 20:35:35 - log: [PreviewInEditor] [LCPC] WRITE event=DESTROY_RESULT runId=YLJ006-LCPC-20261215203535-ea42 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"DESTROY_RESULT","at":"2026-12-15T12:35:35.837Z","tMs":533,"seq":10,"callback":"onDestroy","enteredAt":"2026-12-15T12:35:35.837Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] CONTROL_DESTROY_DONE nodeValidAfter=false compValid=false enabledAfter=unavailable_destroyed
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203535-ea42 event=START key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203535-ea42_START readError= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"START","at":"2026-12-15T12:35:35.305Z","tMs":1,"seq":1,"startedAt":"2026-12-15T12:35:35.305Z"}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203535-ea42 event=TARGET_ENABLE key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203535-ea42_TARGET_ENABLE readError= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"TARGET_ENABLE","at":"2026-12-15T12:35:35.308Z","tMs":4,"seq":4,"callback":"onEnable","enteredAt":"2026-12-15T12:35:35.308Z"}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203535-ea42 event=DISABLE_ATTEMPT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203535-ea42_DISABLE_ATTEMPT readError= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"DISABLE_ATTEMPT","callback":"onDisable","at":"2026-12-15T12:35:35.821Z","enteredAt":"2026-12-15T12:35:35.821Z","tMs":517,"seq":6,"writeAttempted":true}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203535-ea42 event=DISABLE_RESULT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203535-ea42_DISABLE_RESULT readError= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"DISABLE_RESULT","at":"2026-12-15T12:35:35.821Z","tMs":517,"seq":7,"callback":"onDisable","enteredAt":"2026-12-15T12:35:35.821Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203535-ea42 event=DESTROY_ATTEMPT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203535-ea42_DESTROY_ATTEMPT readError= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"DESTROY_ATTEMPT","callback":"onDestroy","at":"2026-12-15T12:35:35.837Z","enteredAt":"2026-12-15T12:35:35.837Z","tMs":533,"seq":9,"writeAttempted":true}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] READBACK-RAW runId=YLJ006-LCPC-20261215203535-ea42 event=DESTROY_RESULT key=YLJ006_LCPC_RUN_YLJ006-LCPC-20261215203535-ea42_DESTROY_RESULT readError= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"DESTROY_RESULT","at":"2026-12-15T12:35:35.837Z","tMs":533,"seq":10,"callback":"onDestroy","enteredAt":"2026-12-15T12:35:35.837Z","writeState":"write_ok_readback_ok","error":""}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] READBACK-JUDGE {"runId":"YLJ006-LCPC-20261215203535-ea42","test":"B","actionConfirmed":true,"startStatus":"present","targetEnableStatus":"present","disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","order":"disable<destroy","contaminated":false,"flags":{"onLoad":true,"onEnable":true,"onDisable":true,"onDestroy":true},"note":"no_attempt_evidence=未观测到回调入口及存储尝试证据"}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] WRITE event=READBACK runId=YLJ006-LCPC-20261215203535-ea42 ok=true error= raw={"runId":"YLJ006-LCPC-20261215203535-ea42","testId":"B","event":"READBACK","at":"2026-12-15T12:35:36.336Z","tMs":1032,"seq":11,"judge":{"runId":"YLJ006-LCPC-20261215203535-ea42","test":"B","actionConfirmed":true,"startStatus":"present","targetEnableStatus":"present","disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","order":"disable<destroy","contaminated":false,"flags":{"onLoad":true,"onEnable":true,"onDisable":true,"onDestroy":true},"note":"no_attempt_evidence=未观测到回调入口及存储尝试证据"}}
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] TEST_COMPLETE test=B runId=YLJ006-LCPC-20261215203535-ea42
+2026-12-15 20:35:36 - log: [PreviewInEditor] [LCPC] DISARMED armed=false
