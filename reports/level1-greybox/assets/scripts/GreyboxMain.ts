@@ -48,7 +48,6 @@ export class GreyboxMain extends Component {
   private state = 'idle'; private stateTime = 0; private landSquash = 0;
   private wasGrounded = false; private facing = 0; private logTick = 0;
   private rayOk: boolean | null = null;
-  private runEndLogged = false;
 
   private log(tag: string, msg: string) {
     console.log(`[YLJ006][${tag}] runId=${this.runId} ${msg}`);
@@ -56,12 +55,7 @@ export class GreyboxMain extends Component {
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
-    // YLJ006-RUN-END-PROBE-02B: read the previous preview round's
-    // RUN-END record BEFORE this round's RUN-BEGIN, then clean it up
-    // so it can never be mistaken for this round's end record.
-    this.runEndProbeRead();
-    this.log('RUN-BEGIN', 'stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID');
-    this.storageProbe();
+    this.diagStart(); // readback previous rounds, RUN-BEGIN, START, index
     if (ps) { ps.autoSimulation = true; ps.fixedTimeStep = 1 / 60; ps.maxSubSteps = 4; }
     this.buildWorld();
     input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
@@ -72,91 +66,186 @@ export class GreyboxMain extends Component {
     input.on(Input.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
     this.log('READY', 'keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump');
   }
-  // YLJ006-LOCALSTORAGE-PROBE-01: isolated diagnostic only. Uses the
-  // Cocos Creator 3.8.6 sys.localStorage interface (not assumed browser
-  // localStorage) with a dedicated key. Reads the previous preview
-  // round's value first, then writes this round's unique probe id
-  // (= runId). Every storage access is exception-isolated so a storage
-  // failure cannot affect game logic, input unbinding, or lifecycle.
-  // Does NOT touch emitRunEnd / RUN-BEGIN / runId / RUN-END logic.
-  private storageProbe() {
-    const key = 'YLJ006_STORAGE_PROBE';
-    const probeId = this.runId;
-    try {
-      const raw = sys.localStorage.getItem(key);
-      if (raw === null || raw === undefined || raw === '')
-        console.log(`[STORAGE-PROBE] READ_EMPTY probeId=${probeId} key=${key} raw=${raw}`);
-      else
-        console.log(`[STORAGE-PROBE] READ_SUCCESS probeId=${probeId} key=${key} raw=${raw}`);
-    } catch (e) {
-      console.log(`[STORAGE-PROBE] READ_FAILED probeId=${probeId} key=${key} raw=null error=${e}`);
-    }
-    try {
-      sys.localStorage.setItem(key, probeId);
-      console.log(`[STORAGE-PROBE] WRITE_SUCCESS probeId=${probeId} key=${key} raw=${probeId}`);
-    } catch (e) {
-      console.log(`[STORAGE-PROBE] WRITE_FAILED probeId=${probeId} key=${key} raw=${probeId} error=${e}`);
-    }
+  // ===== YLJ006-DIAG06-IMPLEMENT-01 (scheme bd42d14e) =====
+  // Independent event keys, each written once; no cleanup during
+  // diagnosis. onDisable/onDestroy recorded separately, never deduped.
+  // Same-round readback success does NOT prove cross-environment
+  // persistence. M0 (key M) only proves the record chain in normal
+  // running state, not that lifecycle callbacks run at preview stop.
+  private diagSeq = 0;
+  private diagDone = new Set<string>();
+  private diagKey(event: string, runId = this.runId) {
+    return `YLJ006_DIAG06_RUN_${runId}_${event}`;
   }
-  // YLJ006-RUN-END-PROBE-02B (scheme B diagnostic, NOT a claimed fix):
-  // sys.localStorage cross-round persistence was proven by
-  // YLJ006-LOCALSTORAGE-PROBE-01 (E3). emitRunEnd synchronously writes
-  // this round's end record inside the lifecycle callback itself (no
-  // timer / deferred / async), so the next preview round can tell
-  // whether onDisable/onDestroy actually ran even if the RUN-END
-  // console line was lost with the PreviewInEditor log channel.
-  // First callback wins: a later callback never overwrites the first
-  // reason. All storage access is exception-isolated.
-  private runEndProbeRead() {
-    const key = 'YLJ006_RUN_END_RECORD';
+  private diagChecksum(gen: number, runIds: string[]): string {
+    let s = `DIAG06IDX1|gen=${gen}|n=${runIds.length}`;
+    for (const id of runIds) s += `|${id.length}:${id}`; // ASCII runId
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i) & 0xff;
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  }
+  private diagReadIndexSlot(slot: number): any {
+    const key = `YLJ006_DIAG06_INDEX_${slot}`;
     let raw: string | null = null;
+    try { raw = sys.localStorage.getItem(key); }
+    catch (e) { return { slot, key, raw, valid: false, error: String(e) }; }
+    if (raw === null || raw === undefined || raw === '')
+      return { slot, key, raw, valid: false, empty: true };
     try {
-      raw = sys.localStorage.getItem(key);
-    } catch (e) {
-      console.log(`[RUN-END-PROBE] READ_FAILED runId=${this.runId} key=${key} raw=null error=${e}`);
-      return;
-    }
-    if (raw === null || raw === undefined || raw === '') {
-      console.log(`[RUN-END-PROBE] READ_EMPTY runId=${this.runId} key=${key} raw=${raw}`);
-      return;
-    }
-    let prevRunId = '', prevReason = '', valid = false;
-    try {
-      const rec = JSON.parse(raw);
-      prevRunId = String(rec?.runId ?? ''); prevReason = String(rec?.reason ?? '');
-      valid = rec?.marker === 'YLJ006_RUN_END_RECORD_V1' && prevRunId !== ''
-        && (prevReason === 'onDisable' || prevReason === 'onDestroy');
-    } catch (e) { valid = false; }
-    // Clean up after reading (valid or not) so a stale record is never
-    // mistaken for a later round's end record.
-    let cleaned = false;
-    try { sys.localStorage.removeItem(key); cleaned = true; } catch (e) { cleaned = false; }
-    if (valid)
-      console.log(`[RUN-END-PROBE] READ_SUCCESS runId=${this.runId} prevRunId=${prevRunId} prevReason=${prevReason} key=${key} cleaned=${cleaned} raw=${raw}`);
-    else
-      console.log(`[RUN-END-PROBE] READ_FAILED runId=${this.runId} key=${key} cleaned=${cleaned} raw=${raw} error=invalid-record`);
+      const v = JSON.parse(raw);
+      const ok = Number.isInteger(v?.gen) && v.gen >= 0
+        && Array.isArray(v?.runIds)
+        && v.runIds.every((x: any) => typeof x === 'string' && /^[\x21-\x7e]+$/.test(x))
+        && v?.checksum === this.diagChecksum(v.gen, v.runIds);
+      return { slot, key, raw, valid: ok, gen: v?.gen, runIds: v?.runIds,
+        error: ok ? '' : 'field-or-checksum-invalid' };
+    } catch (e) { return { slot, key, raw, valid: false, error: String(e) }; }
   }
-  private emitRunEnd(reason: string) {
-    console.log(`[RUN-END-PROBE] CALLBACK_ENTER runId=${this.runId} reason=${reason}`);
-    if (this.runEndLogged) {
-      console.log(`[RUN-END-PROBE] CALLBACK_SKIP_DUPLICATE runId=${this.runId} reason=${reason}`);
+  // Returns {state:'ok'|'empty'|'conflict'|'unusable', gen, runIds, slots}
+  private diagReadIndex(): any {
+    const slots = [this.diagReadIndexSlot(0), this.diagReadIndexSlot(1)];
+    const valid = slots.filter(s => s.valid);
+    if (valid.length === 2 && valid[0].gen === valid[1].gen
+        && JSON.stringify(valid[0].runIds) !== JSON.stringify(valid[1].runIds))
+      return { state: 'conflict', gen: valid[0].gen, runIds: [], slots };
+    if (valid.length > 0) {
+      const best = valid.reduce((a, b) => (b.gen > a.gen ? b : a));
+      return { state: 'ok', gen: best.gen, runIds: best.runIds.slice(), slots };
+    }
+    const anyRaw = slots.some(s => s.raw !== null && s.raw !== undefined && s.raw !== '');
+    return { state: anyRaw ? 'unusable' : 'empty', gen: -1, runIds: [], slots };
+  }
+  private diagWriteRaw(key: string, raw: string): string {
+    try { sys.localStorage.setItem(key, raw); return ''; }
+    catch (e) { return String(e); }
+  }
+  private diagWriteEvent(event: string, fields: any): string {
+    const rec = { runId: this.runId, event, at: new Date().toISOString(),
+      seq: ++this.diagSeq, ...fields };
+    const raw = JSON.stringify(rec);
+    const err = this.diagWriteRaw(this.diagKey(event), raw);
+    console.log(`[DIAG06] WRITE event=${event} runId=${this.runId} ok=${err === ''} error=${err} raw=${raw}`);
+    return err;
+  }
+  // One diagnostic segment: ATTEMPT first, immediate readback of the
+  // ATTEMPT record, then RESULT with one of the five writeStates
+  // (no_attempt_evidence is the next-round observation when neither
+  // key exists; it is never written as a claim).
+  private diagSegment(name: 'MANUAL' | 'DISABLE' | 'DESTROY') {
+    if (this.diagDone.has(name)) {
+      console.log(`[DIAG06] SEGMENT-SKIP-DUPLICATE name=${name} runId=${this.runId} note=event-keys-written-once`);
       return;
     }
-    this.runEndLogged = true;
-    const key = 'YLJ006_RUN_END_RECORD';
-    const record = JSON.stringify({ marker: 'YLJ006_RUN_END_RECORD_V1',
-      runId: this.runId, reason, endedAt: new Date().toISOString() });
+    this.diagDone.add(name);
+    const enteredAt = new Date().toISOString();
+    const attemptRaw = JSON.stringify({ runId: this.runId,
+      event: `${name}_ATTEMPT`, at: enteredAt, enteredAt,
+      seq: ++this.diagSeq, writeAttempted: true });
+    const attemptKey = this.diagKey(`${name}_ATTEMPT`);
+    let state = ''; let error = '';
     try {
-      sys.localStorage.setItem(key, record);
-      console.log(`[RUN-END-PROBE] WRITE_SUCCESS runId=${this.runId} reason=${reason} key=${key} raw=${record}`);
+      sys.localStorage.setItem(attemptKey, attemptRaw);
+      let back: string | null = null;
+      try { back = sys.localStorage.getItem(attemptKey); }
+      catch (e) { error = String(e); }
+      state = back === attemptRaw ? 'write_ok_readback_ok'
+        : 'write_ok_readback_mismatch';
+      if (state !== 'write_ok_readback_ok' && !error)
+        error = `readback=${back}`;
     } catch (e) {
-      console.log(`[RUN-END-PROBE] WRITE_FAILED runId=${this.runId} reason=${reason} key=${key} raw=${record} error=${e}`);
+      state = 'write_error_persisted'; error = String(e);
     }
-    this.log('RUN-END', `stage=1 formalScene=Level1RingIsland previewStopped reason=${reason}`);
+    console.log(`[DIAG06] SEGMENT name=${name} runId=${this.runId} enteredAt=${enteredAt} writeState=${state} error=${error}`);
+    // If this RESULT write itself fails, next round observes
+    // attempted_unknown; never claim a persisted failure we did not save.
+    this.diagWriteEvent(`${name}_RESULT`,
+      { enteredAt, writeState: state, error });
   }
-  onDisable() { this.emitRunEnd('onDisable'); }
+  private diagDeriveState(attempt: any, result: any): string {
+    if (!attempt && !result) return 'no_attempt_evidence';
+    if (attempt && !result) return 'attempted_unknown';
+    if (result && typeof result.writeState === 'string') return result.writeState;
+    return 'attempted_unknown';
+  }
+  private diagReadback(index: any) {
+    for (const s of index.slots)
+      console.log(`[DIAG06] READBACK-INDEX slot=${s.slot} valid=${s.valid} empty=${!!s.empty} error=${s.error ?? ''} raw=${s.raw}`);
+    console.log(`[DIAG06] READBACK-INDEX-STATE state=${index.state} gen=${index.gen} runIds=${JSON.stringify(index.runIds)}`);
+    const events = ['START', 'MANUAL_ATTEMPT', 'MANUAL_RESULT',
+      'DISABLE_ATTEMPT', 'DISABLE_RESULT', 'DESTROY_ATTEMPT',
+      'DESTROY_RESULT', 'READBACK'];
+    const summary: any[] = [];
+    for (const runId of index.runIds) {
+      if (runId === this.runId) continue;
+      const parsed: any = {};
+      for (const ev of events) {
+        const key = this.diagKey(ev, runId);
+        let raw: string | null = null; let readError = '';
+        try { raw = sys.localStorage.getItem(key); }
+        catch (e) { readError = String(e); }
+        // Raw output first, judgement after.
+        console.log(`[DIAG06] READBACK-RAW runId=${runId} event=${ev} key=${key} readError=${readError} raw=${raw}`);
+        if (raw) {
+          try {
+            const v = JSON.parse(raw);
+            if (v?.runId === runId && v?.event === ev) parsed[ev] = v;
+            else console.log(`[DIAG06] READBACK-CORRUPT runId=${runId} event=${ev} reason=key-mismatch raw=${raw}`);
+          } catch (e) {
+            console.log(`[DIAG06] READBACK-CORRUPT runId=${runId} event=${ev} reason=parse-failed error=${e} raw=${raw}`);
+          }
+        }
+      }
+      const row = { runId, startPresent: !!parsed.START,
+        manual: this.diagDeriveState(parsed.MANUAL_ATTEMPT, parsed.MANUAL_RESULT),
+        disable: this.diagDeriveState(parsed.DISABLE_ATTEMPT, parsed.DISABLE_RESULT),
+        destroy: this.diagDeriveState(parsed.DESTROY_ATTEMPT, parsed.DESTROY_RESULT) };
+      summary.push(row);
+      console.log(`[DIAG06] READBACK-JUDGE ${JSON.stringify(row)}`);
+      if (!row.startPresent)
+        console.log(`[DIAG06] READBACK-RECORD-MISSING runId=${runId} note=index-has-runId-but-START-missing`);
+    }
+    return summary;
+  }
+  private diagStart() {
+    // runId uniqueness against the index; regenerate suffix on clash.
+    let index = this.diagReadIndex();
+    let guard = 0;
+    while (index.runIds.includes(this.runId) && guard++ < 20) {
+      const old = this.runId;
+      this.runId = old.slice(0, -4)
+        + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+      console.log(`[DIAG06] RUNID-COLLISION old=${old} new=${this.runId}`);
+    }
+    const summary = this.diagReadback(index);
+    this.log('RUN-BEGIN', 'stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID diag06=1 manualKey=M');
+    // START event first, index append second (orphan, never dangling).
+    this.diagWriteEvent('START', { startedAt: new Date().toISOString() });
+    if (index.state === 'conflict') {
+      console.log(`[DIAG06] INDEX-CONFLICT runId=${this.runId} note=not-appending-operator-runId-record-required`);
+    } else {
+      const runIds = [...index.runIds, this.runId].slice(-20);
+      const gen = index.gen + 1;
+      const slot = gen % 2;
+      const raw = JSON.stringify({ gen, runIds,
+        checksum: this.diagChecksum(gen, runIds) });
+      const err = this.diagWriteRaw(`YLJ006_DIAG06_INDEX_${slot}`, raw);
+      console.log(`[DIAG06] INDEX-WRITE slot=${slot} gen=${gen} ok=${err === ''} error=${err} raw=${raw}`);
+    }
+    this.diagWriteEvent('READBACK',
+      { indexState: index.state, previous: summary });
+  }
+  onDisable() {
+    console.log(`[DIAG06] CALLBACK_ENTER runId=${this.runId} reason=onDisable`);
+    this.diagSegment('DISABLE');
+    this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped reason=onDisable');
+  }
   onDestroy() {
-    this.emitRunEnd('onDestroy');
+    console.log(`[DIAG06] CALLBACK_ENTER runId=${this.runId} reason=onDestroy`);
+    this.diagSegment('DESTROY');
+    this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped reason=onDestroy');
     input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
     input.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
@@ -166,6 +255,10 @@ export class GreyboxMain extends Component {
   }
   private onKeyDown(e: EventKeyboard) {
     if (e.keyCode === KeyCode.SPACE && !this.keys.has(KeyCode.SPACE)) this.jumpQueued = true;
+    if (e.keyCode === KeyCode.KEY_M && !this.keys.has(KeyCode.KEY_M)) {
+      console.log(`[DIAG06] MANUAL-TRIGGER runId=${this.runId} note=M0-only-proves-normal-state-record-chain`);
+      this.diagSegment('MANUAL');
+    }
     this.keys.add(e.keyCode);
   }
   private onKeyUp(e: EventKeyboard) { this.keys.delete(e.keyCode); }
