@@ -100,3 +100,9 @@ E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回�
 - E2：node test-lcpc.js mock 逻辑测试 ALL PASS exit=0；E2 不等于 Creator 实测，E3（Creator 导入/预览/A/B 各 2 轮）仍未验证，RUN-END 继续 UNVERIFIED。
 - 本次 ZIP：50697 字节，SHA256 7a7d639af0e67cb4e5e10fc4ee3b06f8ceb53ecff7922a23ab891d04c1440f4d，31 条目（顶层文件夹），Git Blob SHA 4d3b0d9e1558f4bf335fd4aef544e3e4653db557。
 - 解压复核：SHA256SUMS 24/24 全部通过，解压目录与交付工程 diff IDENTICAL。
+
+## 2026-12-15 DIAG07 阶段二版（YLJ006-DIAG07-IMPLEMENT-01，未推送）
+- 仅新增 StopPathProbeTarget/Controller 两脚本、StopPathProbe 场景、evidence/DIAG07-IMPLEMENT.md、DIAG07-TEST-GUIDE.md，SHA256SUMS 重生成 32 文件；未改 GreyboxMain/现有场景/Prefab/模型/物理/玩法。
+- E2：node test-diag07.js ALL PASS exit=0；E2 不等于 Creator 实测，E3 未验证，RUN-END 继续 UNVERIFIED。
+- 本次 ZIP：67627 字节，SHA256 6a62df4153c13ab5da043bfec7dc45183acd47a555de73fdbdddbf93e64c5b20，39 条目（顶层文件夹），Git Blob SHA 37ce37666ba3972d6564295fff8e850ab0c52cdc。
+- 解压复核：SHA256SUMS 32/32 全部通过，解压目录与交付工程 diff IDENTICAL。
