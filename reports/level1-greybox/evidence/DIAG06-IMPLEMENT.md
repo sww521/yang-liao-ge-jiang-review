@@ -8,7 +8,7 @@ DISABLE_ATTEMPT/DISABLE_RESULT/DESTROY_ATTEMPT/DESTROY_RESULT/READBACK 独立键
 下一轮先原样输出 READBACK-RAW 再判定，不清理。回退：恢复基线 GreyboxMain.ts。
 未实测，RUN-END 继续 UNVERIFIED。
 
-## 静态审查修复轮（基线 Commit d617f42，未实测）
+## 静态审查修复轮（基线 Commit d617f42，已推至 d3fb891a，未实测）
 1. 异常隔离：onLoad 中 diagStart 独立 try/catch，不阻断物理/建世界/输入注册；
    onDisable/onDestroy 诊断独立 try/catch，onDestroy 输入解绑在 finally 保证执行；
    M 键先记按键状态再触发诊断且独立 try/catch。B-A/物理/玩法未改。
@@ -21,4 +21,17 @@ DISABLE_ATTEMPT/DISABLE_RESULT/DESTROY_ATTEMPT/DESTROY_RESULT/READBACK 独立键
 3. 指南清理：删除旧存储探针/旧方案 B 步骤，第8步 RUN-END 改为 0/1/2 条
    原样保留不判通过，统一 DIAG06 M0-M4 为第9步。
 验证：node 故障注入断言（隔离/分类/不覆盖/读回判定）exit=0；未 Creator 实测，
+RUN-END 继续 UNVERIFIED。
+
+## 第二轮静态审查修复（基线 Commit d3fb891a，未实测）
+1. 即时读回异常分类：diagSegment 中 ATTEMPT setItem 成功后 getItem
+   抛异常，状态改为独立无法判定 write_ok_readback_unavailable，
+   不归入 write_ok_readback_mismatch、不伪装五态任一种，error 保留
+   原始读取异常（read_error:<异常>）；下一轮 diagDeriveState 原样
+   识别该状态。内容真不一致仍 mismatch，读回一致仍 ok。
+2. 交付元数据统一：实施报告顶部 GreyboxMain.ts SHA256、ZIP 字节/
+   SHA256 与当前实际交付文件一致，删除过期“未推送”顶部描述；
+   报告、本文、SHA256SUMS、ZIP 互核一致。
+验证：node test-diag06-fix.js 新增 readback-unavailable 故障注入组
+ALL PASS exit=0；旧 test-diag06.js exit=0；未 Creator 实测，
 RUN-END 继续 UNVERIFIED。

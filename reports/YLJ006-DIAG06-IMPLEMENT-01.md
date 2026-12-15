@@ -1,9 +1,10 @@
 # YLJ006-DIAG06-IMPLEMENT-01 实施报告
 
-方案 Commit bd42d14e。未推送、未实测，RUN-END 继续 UNVERIFIED。
-基线 GreyboxMain.ts SHA256 50282f4100611e1fdeca2ed76a4181a4c7e06980b84375004f6acd41ea94a675
-新 GreyboxMain.ts SHA256 f30a84735bda972e274fc4e0ce896645e0ee3a22529b8e866f10dc02e804b893
-ZIP 36690 字节 SHA256 4ea4f0ed3d3e169bb0e2a69f00777b865f064c229d5ae86635cb20558f9cb6c6（23 条目，顶层文件夹）
+方案 Commit bd42d14e。当前交付基线 Commit d3fb891a（第二轮静态审查
+修复轮，未实测，RUN-END 继续 UNVERIFIED，暂停等重新审查）。
+原始基线 GreyboxMain.ts SHA256 50282f4100611e1fdeca2ed76a4181a4c7e06980b84375004f6acd41ea94a675
+当前 GreyboxMain.ts SHA256 43a75f21084c0c46c7c382d857bdeaab54ec95d4251d7b9cfb3c27d8eaca9494
+当前 ZIP 38933 字节 SHA256 40ec9e20ad3be843c7faa835dcb87287b98b4d89fbc5d1f8bc2a97712c4c5908（23 条目，顶层文件夹）
 
 ## 修改清单
 - assets/scripts/GreyboxMain.ts：移除旧 STORAGE-PROBE 与方案B
@@ -45,7 +46,7 @@ localStorage 不影响游戏，清理须另行授权。
 未改 YLJ-001/002/003、C11/C12、D1、正式工程；未生成扩展；
 探针05未动。交付后暂停，等 ChatGPT 审查代码再由用户实测 M0-M4。
 
-## 静态审查修复轮（基线 d617f42，未推送未实测）
+## 静态审查修复轮（基线 d617f42，已推至 d3fb891a，未实测）
 审查结论暂不通过三项已修复，仅 YLJ-006 灰盒：
 1. 异常隔离：onLoad diagStart 独立 try/catch 不阻断初始化；
    onDisable/onDestroy 诊断独立 try/catch，onDestroy 解绑 finally 保证；
@@ -62,5 +63,23 @@ ZIP 38359 字节 SHA256 08195c09da7417728b160948b6d460151a2b57f325b9c04addb8675b
 测试：node test-diag06-fix.js 故障注入断言 10 组 ALL PASS exit=0
 （转译语法、槽/索引分类、不覆盖、读回判定、onLoad/生命周期/M键隔离、正常往返）；
 旧 test-diag06.js exit=0；SHA256SUMS 16 文件全 OK，解压复核全 OK。
+未改正式工程/探针05/场景/Prefab/模型/材质/物理；未清 localStorage；
+未 Creator 实测，RUN-END 继续 UNVERIFIED。暂停等重新审查。
+
+## 第二轮静态审查修复（基线 d3fb891a，未实测）
+1. 即时读回异常分类：diagSegment 中 ATTEMPT setItem 成功后 getItem
+   抛异常，状态改为独立无法判定 write_ok_readback_unavailable，
+   不归入 write_ok_readback_mismatch、不伪装五态任一种，error 保留
+   原始读取异常（read_error:<异常>），SEGMENT 日志同步；下一轮
+   diagDeriveState 原样识别该状态。内容真不一致仍 mismatch，
+   读回一致仍 ok。
+2. 交付元数据统一：本报告顶部 GreyboxMain.ts SHA256、ZIP 字节/
+   SHA256 已更新为当前实际交付文件（见顶部），删除过期顶部描述；
+   本报告、evidence/DIAG06-IMPLEMENT.md、SHA256SUMS（16 文件全 OK）、
+   实际 ZIP 互核一致。
+测试：node test-diag06-fix.js 新增 readback-unavailable 故障注入组
+（读回抛错=unavailable 且保留异常、下一轮识别、真不一致=mismatch、
+一致=ok）ALL PASS exit=0；旧 test-diag06.js exit=0；
+SHA256SUMS 16 文件全 OK，ZIP 解压复核全 OK。
 未改正式工程/探针05/场景/Prefab/模型/材质/物理；未清 localStorage；
 未 Creator 实测，RUN-END 继续 UNVERIFIED。暂停等重新审查。

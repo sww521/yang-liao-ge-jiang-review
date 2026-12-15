@@ -158,9 +158,13 @@ export class GreyboxMain extends Component {
     return err;
   }
   // One diagnostic segment: ATTEMPT first, immediate readback of the
-  // ATTEMPT record, then RESULT with one of the five writeStates
-  // (no_attempt_evidence is the next-round observation when neither
-  // key exists; it is never written as a claim).
+  // ATTEMPT record, then RESULT. writeState is one of the five
+  // scheme states, except an immediate-readback getItem exception,
+  // which is the separate undetermined state
+  // write_ok_readback_unavailable (readback result unknown; NOT a
+  // content mismatch and not disguised as any of the five).
+  // no_attempt_evidence is the next-round observation when neither
+  // key exists; it is never written as a claim.
   private diagSegment(name: 'MANUAL' | 'DISABLE' | 'DESTROY') {
     if (this.diagDone.has(name)) {
       console.log(`[DIAG06] SEGMENT-SKIP-DUPLICATE name=${name} runId=${this.runId} note=event-keys-written-once`);
@@ -175,13 +179,20 @@ export class GreyboxMain extends Component {
     let state = ''; let error = '';
     try {
       sys.localStorage.setItem(attemptKey, attemptRaw);
-      let back: string | null = null;
+      let back: string | null = null; let readError = '';
       try { back = sys.localStorage.getItem(attemptKey); }
-      catch (e) { error = `read_error:${e}`; }
-      state = back === attemptRaw ? 'write_ok_readback_ok'
-        : 'write_ok_readback_mismatch';
-      if (state !== 'write_ok_readback_ok' && !error)
+      catch (e) { readError = String(e); }
+      if (readError) {
+        // setItem succeeded but readback is unknown: undetermined,
+        // never write_ok_readback_mismatch. Keep the raw exception.
+        state = 'write_ok_readback_unavailable';
+        error = `read_error:${readError}`;
+      } else if (back === attemptRaw) {
+        state = 'write_ok_readback_ok';
+      } else {
+        state = 'write_ok_readback_mismatch';
         error = `readback=${back}`;
+      }
     } catch (e) {
       state = 'write_error_persisted'; error = String(e);
     }
@@ -196,7 +207,10 @@ export class GreyboxMain extends Component {
   // null/undefined) counts as absence. Any read_error/corrupt in
   // the pair makes the round undetermined: reported as such, never
   // disguised as one of the five writeStates (in particular a read
-  // failure is never no_attempt_evidence).
+  // failure is never no_attempt_evidence). A persisted RESULT
+  // writeState is returned as-is, including the undetermined
+  // write_ok_readback_unavailable from an immediate-readback
+  // getItem exception, so next-round judgement recognises it.
   private diagDeriveState(attempt: any, result: any): string {
     if (attempt.status === 'read_error' || attempt.status === 'corrupt'
         || result.status === 'read_error' || result.status === 'corrupt')
