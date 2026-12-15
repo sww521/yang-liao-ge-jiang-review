@@ -2,7 +2,7 @@
 
 基准 Commit：220e2051431ecaf39769b0e3bdd17ae7b6363e88（ZIP 一致性修正轮）
 验证等级：E1 静态审查（源码/场景/配置/引用/打包完整性）。
-E2：无（本工程无 Node 自动化套件）。E3：无——Creator 3.8.6 打开/导入/预览/运行均未验证，全部 UNVERIFIED，未编造截图或日志。
+E2：LCPC mock 逻辑测试已完成（node test-lcpc.js ALL PASS exit=0）；E2 不等于 Creator 实测。E3：LCPC 场景 Creator 3.8.6 导入/预览/A/B 实测仍未验证，UNVERIFIED，未编造截图或日志。
 
 ## ZIP 交付
 

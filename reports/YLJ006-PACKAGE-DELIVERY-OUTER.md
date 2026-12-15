@@ -94,3 +94,9 @@ E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回�
 - 新 ZIP：33926 字节，SHA256 2ac6f8eb5fbfdbf47938c0db984a16eb19d97a4699dfba933d9dd44eece97ccb，22 条目（16 文件+6 目录，顶层文件夹）。
 - E1 自查：打包前与全新解压后 SHA256SUMS 15 文件全 OK EXIT=0，解压与工程 diff 干净，场景 JSON 22 对象，七种 [RUN-END-PROBE] 日志齐全，angularFactor=(0,0,0)/rotation=visualOnly/实心平台/input.off 六条均在。Review 副本 diff/cmp IDENTICAL。
 - E3：本版未实测 UNVERIFIED，RUN-END 继续 UNVERIFIED；待 ChatGPT 静态审查后用户 Creator 两轮验证，不宣称修复完成。
+
+## 2026-12-15 LCPC 版（YLJ006-LCPC-IMPLEMENT-01，Commit 11bff99）
+- LCPC 核心代码静态审查通过；本轮仅修订交付文档（实施报告状态、PACKAGE-DELIVERY-CHECK E2/E3 表述、本包外记录），未修改任何 TypeScript、场景、Prefab、模型、物理参数或玩法代码。
+- E2：node test-lcpc.js mock 逻辑测试 ALL PASS exit=0；E2 不等于 Creator 实测，E3（Creator 导入/预览/A/B 各 2 轮）仍未验证，RUN-END 继续 UNVERIFIED。
+- 本次 ZIP：50697 字节，SHA256 7a7d639af0e67cb4e5e10fc4ee3b06f8ceb53ecff7922a23ab891d04c1440f4d，31 条目（顶层文件夹），Git Blob SHA 4d3b0d9e1558f4bf335fd4aef544e3e4653db557。
+- 解压复核：SHA256SUMS 24/24 全部通过，解压目录与交付工程 diff IDENTICAL。
