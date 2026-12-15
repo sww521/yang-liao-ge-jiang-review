@@ -81,3 +81,9 @@ E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回�
 - 经 GitHub API get_file_contents 按 ref=925fb66478b2a48838d28f1ddcbccaa59b38d117 取回 reports/yang-liao-ge-jiang-level1-greybox.zip 二进制，独立计算：25551 字节，SHA256 416a247bf8a3719846192f6aaf03ac08c6ba628dd8856c4bc0ec1ee99c59b703，与本地 ZIP 及本报告声明完全一致；Git Blob SHA 33450ae897c9853d83e54e64a0853ca820688fdc。
 - 审查方所报 25977 字节 / 5430dc26… 未能在该 Commit 复现，疑为读取时序或缓存差异；以 API 按完整 Commit 取回的二进制为准。
 - 全新目录解压：20 条目（14 文件+6 目录），SHA256SUMS.txt 13 项全 OK EXIT=0，解压目录与工程目录 diff 干净。未改工程，未宣称 Creator 实测通过。
+
+## 2026-12-15 存储探针版（YLJ006-LOCALSTORAGE-PROBE-01，未推送）
+- 仅 GreyboxMain.ts 新增独立诊断段 storageProbe()（sys.localStorage、独立键 YLJ006_STORAGE_PROBE、先读后写、异常隔离）+ evidence/STORAGE-PROBE.md + 指南两轮步骤 + 目录树补列；未接入 emitRunEnd，未改 B-A/场景/物理/RUN-BEGIN/RUN-END。
+- 新 ZIP：28745 字节，SHA256 f2731695612937559dedb12546be60fd3743cf2c291b3a05805415ef1e5fcd04，21 条目（15 文件+6 目录，顶层文件夹）。GreyboxMain.ts SHA256 5da62d9dca5b9bdcf39a74082723a1f29cdbcc1032a57e1371a26c6565d165b3。
+- E1 自查：打包前与全新解压后 SHA256SUMS 14 文件全 OK EXIT=0，解压与工程 diff 干净，场景 JSON 22 对象，包内含五种 [STORAGE-PROBE] 日志与 angularFactor=(0,0,0)/rotation=visualOnly/实心平台。Review 副本 diff/cmp IDENTICAL。
+- E3：探针版未实测 UNVERIFIED，待用户 Creator 两轮验证；不宣称存储可用或 RUN-END 通过。

@@ -12,7 +12,7 @@
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
-  EventKeyboard, KeyCode, EventTouch, view, geometry } from 'cc';
+  EventKeyboard, KeyCode, EventTouch, view, geometry, sys } from 'cc';
 const { ccclass } = _decorator;
 
 // Fixture candidates for stage-1 feel check, NOT frozen product values.
@@ -57,6 +57,7 @@ export class GreyboxMain extends Component {
   onLoad() {
     const ps: any = PhysicsSystem.instance;
     this.log('RUN-BEGIN', 'stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID');
+    this.storageProbe();
     if (ps) { ps.autoSimulation = true; ps.fixedTimeStep = 1 / 60; ps.maxSubSteps = 4; }
     this.buildWorld();
     input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
@@ -66,6 +67,32 @@ export class GreyboxMain extends Component {
     input.on(Input.EventType.TOUCH_END, this.onTouchEnd, this);
     input.on(Input.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
     this.log('READY', 'keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump');
+  }
+  // YLJ006-LOCALSTORAGE-PROBE-01: isolated diagnostic only. Uses the
+  // Cocos Creator 3.8.6 sys.localStorage interface (not assumed browser
+  // localStorage) with a dedicated key. Reads the previous preview
+  // round's value first, then writes this round's unique probe id
+  // (= runId). Every storage access is exception-isolated so a storage
+  // failure cannot affect game logic, input unbinding, or lifecycle.
+  // Does NOT touch emitRunEnd / RUN-BEGIN / runId / RUN-END logic.
+  private storageProbe() {
+    const key = 'YLJ006_STORAGE_PROBE';
+    const probeId = this.runId;
+    try {
+      const raw = sys.localStorage.getItem(key);
+      if (raw === null || raw === undefined || raw === '')
+        console.log(`[STORAGE-PROBE] READ_EMPTY probeId=${probeId} key=${key} raw=${raw}`);
+      else
+        console.log(`[STORAGE-PROBE] READ_SUCCESS probeId=${probeId} key=${key} raw=${raw}`);
+    } catch (e) {
+      console.log(`[STORAGE-PROBE] READ_FAILED probeId=${probeId} key=${key} raw=null error=${e}`);
+    }
+    try {
+      sys.localStorage.setItem(key, probeId);
+      console.log(`[STORAGE-PROBE] WRITE_SUCCESS probeId=${probeId} key=${key} raw=${probeId}`);
+    } catch (e) {
+      console.log(`[STORAGE-PROBE] WRITE_FAILED probeId=${probeId} key=${key} raw=${probeId} error=${e}`);
+    }
   }
   private emitRunEnd(reason: string) {
     if (this.runEndLogged) return;

@@ -21,3 +21,9 @@
    再截图 Console 尾部 + 复制 Console 全部日志存 txt
    （文件名带轮次），一起回传。
 有红字报错原样截图回传，不要自己改代码。
+9. 存储探针两轮测试（本版新增，只看日志）：第一轮点 ▶ 后 Console 应出现
+   [STORAGE-PROBE] READ_EMPTY 或 READ_SUCCESS，随后 WRITE_SUCCESS 并带
+   probeId 编号，记下该编号；点 ■ 停止，复制日志存 txt。
+   第二轮清 Console 再点 ▶：若出现 READ_SUCCESS 且 raw=第一轮编号，
+   说明跨轮存储可用；READ_EMPTY/READ_FAILED/WRITE_FAILED 原样保留。
+   点 ■ 停止，复制第二轮日志，两轮一起回传。
