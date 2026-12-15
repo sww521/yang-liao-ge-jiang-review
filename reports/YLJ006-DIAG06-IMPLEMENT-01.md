@@ -44,3 +44,23 @@ localStorage 不影响游戏，清理须另行授权。
 ## 边界
 未改 YLJ-001/002/003、C11/C12、D1、正式工程；未生成扩展；
 探针05未动。交付后暂停，等 ChatGPT 审查代码再由用户实测 M0-M4。
+
+## 静态审查修复轮（基线 d617f42，未推送未实测）
+审查结论暂不通过三项已修复，仅 YLJ-006 灰盒：
+1. 异常隔离：onLoad diagStart 独立 try/catch 不阻断初始化；
+   onDisable/onDestroy 诊断独立 try/catch，onDestroy 解绑 finally 保证；
+   M 键先记状态、诊断独立 try/catch。B-A/物理/玩法未改。
+2. 读取分类：槽 status valid/empty/read_error/corrupt（空串=corrupt，
+   仅 null/undefined=empty）；索引新增 read_error 状态不冒充 empty；
+   conflict/read_error/unusable 不追加不覆盖旧索引；
+   事件读回 present/missing/read_error/corrupt，读取不完整判
+   undetermined_read_incomplete，不伪装五态/no_attempt_evidence。
+3. 指南：删旧存储探针与旧方案 B 步骤；第8步 RUN-END 0/1/2 条
+   原样保留不判通过；DIAG06 M0-M4 统一为第9步。
+新 GreyboxMain.ts SHA256 23b0bd066061d4cf44ae366f173029ec8ccac966785bdb5a23b2a518dd2bc563
+ZIP 38359 字节 SHA256 08195c09da7417728b160948b6d460151a2b57f325b9c04addb8675b4225bc06（23 条目）
+测试：node test-diag06-fix.js 故障注入断言 10 组 ALL PASS exit=0
+（转译语法、槽/索引分类、不覆盖、读回判定、onLoad/生命周期/M键隔离、正常往返）；
+旧 test-diag06.js exit=0；SHA256SUMS 16 文件全 OK，解压复核全 OK。
+未改正式工程/探针05/场景/Prefab/模型/材质/物理；未清 localStorage；
+未 Creator 实测，RUN-END 继续 UNVERIFIED。暂停等重新审查。

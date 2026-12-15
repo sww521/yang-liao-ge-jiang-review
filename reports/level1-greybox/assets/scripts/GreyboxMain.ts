@@ -55,7 +55,9 @@ export class GreyboxMain extends Component {
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
-    this.diagStart(); // readback previous rounds, RUN-BEGIN, START, index
+    // Diagnostic failure must never block game initialisation.
+    try { this.diagStart(); } // readback previous rounds, RUN-BEGIN, START, index
+    catch (e) { console.log(`[DIAG06] DIAG-ERROR where=onLoad runId=${this.runId} error=${e}`); }
     if (ps) { ps.autoSimulation = true; ps.fixedTimeStep = 1 / 60; ps.maxSubSteps = 4; }
     this.buildWorld();
     input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
@@ -87,36 +89,61 @@ export class GreyboxMain extends Component {
     }
     return h.toString(16).padStart(8, '0');
   }
+  // Slot status is one of: 'valid' | 'empty' (key truly absent:
+  // getItem returned null/undefined) | 'read_error' (getItem threw;
+  // content unknown, may still hold evidence) | 'corrupt' (a value
+  // exists but is empty-string / unparseable / field-or-checksum
+  // invalid). These must never be conflated.
   private diagReadIndexSlot(slot: number): any {
     const key = `YLJ006_DIAG06_INDEX_${slot}`;
     let raw: string | null = null;
     try { raw = sys.localStorage.getItem(key); }
-    catch (e) { return { slot, key, raw, valid: false, error: String(e) }; }
-    if (raw === null || raw === undefined || raw === '')
-      return { slot, key, raw, valid: false, empty: true };
+    catch (e) { return { slot, key, raw: null, status: 'read_error',
+      valid: false, empty: false, error: String(e) }; }
+    if (raw === null || raw === undefined)
+      return { slot, key, raw: null, status: 'empty',
+        valid: false, empty: true, error: '' };
+    if (raw === '')
+      return { slot, key, raw, status: 'corrupt', valid: false,
+        empty: false, error: 'empty-string-value' };
     try {
       const v = JSON.parse(raw);
       const ok = Number.isInteger(v?.gen) && v.gen >= 0
         && Array.isArray(v?.runIds)
         && v.runIds.every((x: any) => typeof x === 'string' && /^[\x21-\x7e]+$/.test(x))
         && v?.checksum === this.diagChecksum(v.gen, v.runIds);
-      return { slot, key, raw, valid: ok, gen: v?.gen, runIds: v?.runIds,
+      return { slot, key, raw, status: ok ? 'valid' : 'corrupt',
+        valid: ok, empty: false, gen: v?.gen, runIds: v?.runIds,
         error: ok ? '' : 'field-or-checksum-invalid' };
-    } catch (e) { return { slot, key, raw, valid: false, error: String(e) }; }
+    } catch (e) { return { slot, key, raw, status: 'corrupt',
+      valid: false, empty: false, error: String(e) }; }
   }
-  // Returns {state:'ok'|'empty'|'conflict'|'unusable', gen, runIds, slots}
+  // Returns {state, gen, runIds, slots}; state is one of:
+  // 'ok' (a valid slot and no read_error slot), 'empty' (both slots
+  // truly absent), 'conflict' (both valid, same gen, different
+  // content), 'read_error' (a slot could not be read, so the true
+  // newest index is unknown), 'unusable' (no valid slot and at
+  // least one corrupt slot). A read_error is NEVER reported as
+  // empty, and no state other than 'ok'/'empty' may append to or
+  // overwrite the index: the unreadable/corrupt/conflicting slots
+  // may still hold forensic evidence.
   private diagReadIndex(): any {
     const slots = [this.diagReadIndexSlot(0), this.diagReadIndexSlot(1)];
-    const valid = slots.filter(s => s.valid);
+    const valid = slots.filter(x => x.status === 'valid');
     if (valid.length === 2 && valid[0].gen === valid[1].gen
         && JSON.stringify(valid[0].runIds) !== JSON.stringify(valid[1].runIds))
       return { state: 'conflict', gen: valid[0].gen, runIds: [], slots };
+    if (slots.some(x => x.status === 'read_error'))
+      return { state: 'read_error',
+        gen: valid.length ? Math.max(...valid.map(x => x.gen)) : -1,
+        runIds: [], slots };
     if (valid.length > 0) {
       const best = valid.reduce((a, b) => (b.gen > a.gen ? b : a));
       return { state: 'ok', gen: best.gen, runIds: best.runIds.slice(), slots };
     }
-    const anyRaw = slots.some(s => s.raw !== null && s.raw !== undefined && s.raw !== '');
-    return { state: anyRaw ? 'unusable' : 'empty', gen: -1, runIds: [], slots };
+    if (slots.every(x => x.status === 'empty'))
+      return { state: 'empty', gen: -1, runIds: [], slots };
+    return { state: 'unusable', gen: -1, runIds: [], slots };
   }
   private diagWriteRaw(key: string, raw: string): string {
     try { sys.localStorage.setItem(key, raw); return ''; }
@@ -150,7 +177,7 @@ export class GreyboxMain extends Component {
       sys.localStorage.setItem(attemptKey, attemptRaw);
       let back: string | null = null;
       try { back = sys.localStorage.getItem(attemptKey); }
-      catch (e) { error = String(e); }
+      catch (e) { error = `read_error:${e}`; }
       state = back === attemptRaw ? 'write_ok_readback_ok'
         : 'write_ok_readback_mismatch';
       if (state !== 'write_ok_readback_ok' && !error)
@@ -164,23 +191,38 @@ export class GreyboxMain extends Component {
     this.diagWriteEvent(`${name}_RESULT`,
       { enteredAt, writeState: state, error });
   }
+  // attempt/result are {status:'present'|'missing'|'read_error'|
+  // 'corrupt', value?}. Only a truly missing key (getItem returned
+  // null/undefined) counts as absence. Any read_error/corrupt in
+  // the pair makes the round undetermined: reported as such, never
+  // disguised as one of the five writeStates (in particular a read
+  // failure is never no_attempt_evidence).
   private diagDeriveState(attempt: any, result: any): string {
-    if (!attempt && !result) return 'no_attempt_evidence';
-    if (attempt && !result) return 'attempted_unknown';
-    if (result && typeof result.writeState === 'string') return result.writeState;
-    return 'attempted_unknown';
+    if (attempt.status === 'read_error' || attempt.status === 'corrupt'
+        || result.status === 'read_error' || result.status === 'corrupt')
+      return 'undetermined_read_incomplete';
+    if (attempt.status === 'missing' && result.status === 'missing')
+      return 'no_attempt_evidence';
+    if (attempt.status === 'present' && result.status === 'missing')
+      return 'attempted_unknown';
+    if (result.status === 'present'
+        && typeof result.value?.writeState === 'string')
+      return result.value.writeState;
+    return 'undetermined_read_incomplete';
   }
   private diagReadback(index: any) {
     for (const s of index.slots)
-      console.log(`[DIAG06] READBACK-INDEX slot=${s.slot} valid=${s.valid} empty=${!!s.empty} error=${s.error ?? ''} raw=${s.raw}`);
+      console.log(`[DIAG06] READBACK-INDEX slot=${s.slot} status=${s.status} valid=${s.valid} empty=${!!s.empty} error=${s.error ?? ''} raw=${s.raw}`);
     console.log(`[DIAG06] READBACK-INDEX-STATE state=${index.state} gen=${index.gen} runIds=${JSON.stringify(index.runIds)}`);
+    if (index.state !== 'ok' && index.state !== 'empty')
+      console.log(`[DIAG06] READBACK-UNDETERMINED indexState=${index.state} note=previous-rounds-cannot-be-enumerated-from-index-operator-runId-record-required-index-not-overwritten`);
     const events = ['START', 'MANUAL_ATTEMPT', 'MANUAL_RESULT',
       'DISABLE_ATTEMPT', 'DISABLE_RESULT', 'DESTROY_ATTEMPT',
       'DESTROY_RESULT', 'READBACK'];
     const summary: any[] = [];
     for (const runId of index.runIds) {
       if (runId === this.runId) continue;
-      const parsed: any = {};
+      const rec: any = {};
       for (const ev of events) {
         const key = this.diagKey(ev, runId);
         let raw: string | null = null; let readError = '';
@@ -188,24 +230,45 @@ export class GreyboxMain extends Component {
         catch (e) { readError = String(e); }
         // Raw output first, judgement after.
         console.log(`[DIAG06] READBACK-RAW runId=${runId} event=${ev} key=${key} readError=${readError} raw=${raw}`);
-        if (raw) {
+        if (readError) {
+          rec[ev] = { status: 'read_error', error: readError };
+          console.log(`[DIAG06] READBACK-READ-ERROR runId=${runId} event=${ev} error=${readError} note=content-unknown-not-absence`);
+        } else if (raw === null || raw === undefined) {
+          rec[ev] = { status: 'missing' };
+        } else if (raw === '') {
+          rec[ev] = { status: 'corrupt', error: 'empty-string-value' };
+          console.log(`[DIAG06] READBACK-CORRUPT runId=${runId} event=${ev} reason=empty-string-value raw=${raw}`);
+        } else {
           try {
             const v = JSON.parse(raw);
-            if (v?.runId === runId && v?.event === ev) parsed[ev] = v;
-            else console.log(`[DIAG06] READBACK-CORRUPT runId=${runId} event=${ev} reason=key-mismatch raw=${raw}`);
+            if (v?.runId === runId && v?.event === ev)
+              rec[ev] = { status: 'present', value: v };
+            else {
+              rec[ev] = { status: 'corrupt', error: 'key-mismatch' };
+              console.log(`[DIAG06] READBACK-CORRUPT runId=${runId} event=${ev} reason=key-mismatch raw=${raw}`);
+            }
           } catch (e) {
+            rec[ev] = { status: 'corrupt', error: String(e) };
             console.log(`[DIAG06] READBACK-CORRUPT runId=${runId} event=${ev} reason=parse-failed error=${e} raw=${raw}`);
           }
         }
       }
-      const row = { runId, startPresent: !!parsed.START,
-        manual: this.diagDeriveState(parsed.MANUAL_ATTEMPT, parsed.MANUAL_RESULT),
-        disable: this.diagDeriveState(parsed.DISABLE_ATTEMPT, parsed.DISABLE_RESULT),
-        destroy: this.diagDeriveState(parsed.DESTROY_ATTEMPT, parsed.DESTROY_RESULT) };
+      const row = { runId, startStatus: rec.START.status,
+        manual: this.diagDeriveState(rec.MANUAL_ATTEMPT, rec.MANUAL_RESULT),
+        manualAttempt: rec.MANUAL_ATTEMPT.status,
+        manualResult: rec.MANUAL_RESULT.status,
+        disable: this.diagDeriveState(rec.DISABLE_ATTEMPT, rec.DISABLE_RESULT),
+        disableAttempt: rec.DISABLE_ATTEMPT.status,
+        disableResult: rec.DISABLE_RESULT.status,
+        destroy: this.diagDeriveState(rec.DESTROY_ATTEMPT, rec.DESTROY_RESULT),
+        destroyAttempt: rec.DESTROY_ATTEMPT.status,
+        destroyResult: rec.DESTROY_RESULT.status };
       summary.push(row);
       console.log(`[DIAG06] READBACK-JUDGE ${JSON.stringify(row)}`);
-      if (!row.startPresent)
-        console.log(`[DIAG06] READBACK-RECORD-MISSING runId=${runId} note=index-has-runId-but-START-missing`);
+      if (row.startStatus === 'missing')
+        console.log(`[DIAG06] READBACK-RECORD-MISSING runId=${runId} note=index-has-runId-but-START-truly-absent`);
+      else if (row.startStatus !== 'present')
+        console.log(`[DIAG06] READBACK-UNDETERMINED runId=${runId} startStatus=${row.startStatus} note=START-content-unknown-not-absence`);
     }
     return summary;
   }
@@ -223,8 +286,11 @@ export class GreyboxMain extends Component {
     this.log('RUN-BEGIN', 'stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID diag06=1 manualKey=M');
     // START event first, index append second (orphan, never dangling).
     this.diagWriteEvent('START', { startedAt: new Date().toISOString() });
-    if (index.state === 'conflict') {
-      console.log(`[DIAG06] INDEX-CONFLICT runId=${this.runId} note=not-appending-operator-runId-record-required`);
+    if (index.state !== 'ok' && index.state !== 'empty') {
+      // conflict / read_error / unusable: never overwrite slots that
+      // may still hold evidence; this round stays an orphan record
+      // recoverable only via the operator's runId note.
+      console.log(`[DIAG06] INDEX-NOT-APPENDED state=${index.state} runId=${this.runId} note=index-not-overwritten-operator-runId-record-required`);
     } else {
       const runIds = [...index.runIds, this.runId].slice(-20);
       const gen = index.gen + 1;
@@ -238,28 +304,49 @@ export class GreyboxMain extends Component {
       { indexState: index.state, previous: summary });
   }
   onDisable() {
-    console.log(`[DIAG06] CALLBACK_ENTER runId=${this.runId} reason=onDisable`);
-    this.diagSegment('DISABLE');
-    this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped reason=onDisable');
+    try {
+      console.log(`[DIAG06] CALLBACK_ENTER runId=${this.runId} reason=onDisable`);
+      this.diagSegment('DISABLE');
+    } catch (e) {
+      console.log(`[DIAG06] DIAG-ERROR where=onDisable runId=${this.runId} error=${e}`);
+    }
+    try {
+      this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped reason=onDisable');
+    } catch (e) { /* diagnostic logging must not break lifecycle */ }
   }
   onDestroy() {
-    console.log(`[DIAG06] CALLBACK_ENTER runId=${this.runId} reason=onDestroy`);
-    this.diagSegment('DESTROY');
-    this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped reason=onDestroy');
-    input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
-    input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
-    input.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
-    input.off(Input.EventType.TOUCH_MOVE, this.onTouchMove, this);
-    input.off(Input.EventType.TOUCH_END, this.onTouchEnd, this);
-    input.off(Input.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
+    try {
+      try {
+        console.log(`[DIAG06] CALLBACK_ENTER runId=${this.runId} reason=onDestroy`);
+        this.diagSegment('DESTROY');
+      } catch (e) {
+        console.log(`[DIAG06] DIAG-ERROR where=onDestroy runId=${this.runId} error=${e}`);
+      }
+      try {
+        this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped reason=onDestroy');
+      } catch (e) { /* diagnostic logging must not break lifecycle */ }
+    } finally {
+      // Input unbinding is guaranteed even if diagnostics throw.
+      input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
+      input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
+      input.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
+      input.off(Input.EventType.TOUCH_MOVE, this.onTouchMove, this);
+      input.off(Input.EventType.TOUCH_END, this.onTouchEnd, this);
+      input.off(Input.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
+    }
   }
   private onKeyDown(e: EventKeyboard) {
     if (e.keyCode === KeyCode.SPACE && !this.keys.has(KeyCode.SPACE)) this.jumpQueued = true;
-    if (e.keyCode === KeyCode.KEY_M && !this.keys.has(KeyCode.KEY_M)) {
-      console.log(`[DIAG06] MANUAL-TRIGGER runId=${this.runId} note=M0-only-proves-normal-state-record-chain`);
-      this.diagSegment('MANUAL');
+    const manualTrigger = e.keyCode === KeyCode.KEY_M && !this.keys.has(KeyCode.KEY_M);
+    this.keys.add(e.keyCode); // normal input state first, always
+    if (manualTrigger) {
+      try {
+        console.log(`[DIAG06] MANUAL-TRIGGER runId=${this.runId} note=M0-only-proves-normal-state-record-chain`);
+        this.diagSegment('MANUAL');
+      } catch (e) {
+        console.log(`[DIAG06] DIAG-ERROR where=onKeyDown-M runId=${this.runId} error=${e}`);
+      }
     }
-    this.keys.add(e.keyCode);
   }
   private onKeyUp(e: EventKeyboard) { this.keys.delete(e.keyCode); }
   private steerFromTouch(e: EventTouch) {
