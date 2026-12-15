@@ -1,12 +1,13 @@
 # YLJ006-DIAG07-STOP-PATH-PLAN-01 Preview 停止路径专项调查方案
 
-状态：阶段二修订版（任务 YLJ006-DIAG07-STOP-PATH-PLAN-REVISION-02），
+状态：阶段二修订版（任务 YLJ006-DIAG07-STOP-PATH-PLAN-REVISION-03），
 待 ChatGPT 独立审查。仅修订方案文档，未实施、未修改任何
-TS/JS/场景/Prefab/模型/材质/物理/玩法文件，未执行 Creator 实测。
-推送 Commit 以仓库 HEAD 为准，本文不自记，避免状态行随提交过期。
-RUN-END 继续 UNVERIFIED。
+TS/JS/场景/Prefab/模型/材质/物理/玩法文件，未执行 Creator 实测，
+未清理 localStorage。推送 Commit 以仓库 HEAD 为准，本文不自记，
+避免状态行随提交过期。RUN-END 继续 UNVERIFIED。
 
-基线：Commit `a0022d7e`（DIAG07 阶段一报告+Console 日志+探针日志）。
+基线：Commit `0ef0bee8`（REVISION-02 方案）；阶段一结果
+Commit `a0022d7e`。
 工程：YLJ-006 独立灰盒（ZIP 50697 字节，
 SHA256 `7a7d639af0e67cb4e5e10fc4ee3b06f8ceb53ecff7922a23ab891d04c1440f4d`）。
 环境：用户 Windows + Cocos Creator 3.8.6 PreviewInEditor。
@@ -165,43 +166,200 @@ Level1RingIsland 场景、Prefab、模型、材质、物理、玩法；
   节点→addComponent→全量注入共享上下文 ctx→挂层级→
   最后激活；首次 onLoad/onEnable 入口标记须带
   contextReady 自检。
-- 三个对象共享同一 ctx 对象引用（runId、armed、seq
-  分配器等），但各自的心跳、生命周期记录完全独立
-  （独立键、独立 try/catch、独立判定）。
+- 三个对象共享同一 ctx 对象引用（runId、armed 等），
+  但各自的心跳、生命周期记录完全独立（独立键、独立
+  try/catch、独立判定）。ctx 不设共享 seq 分配器，
+  序号体系见 5.3.1。
 - 武装前 ctx.armed=false、ctx.runId 为空；心跳与
   生命周期存储记录只在 armed=true 后进行，入口标记
   无条件输出并带 armed 字段，窗口外标记明确排除。
+
+### 5.3.1 序号体系（无全局序号，三类独立序号）
+
+不设全局事件序号、不设共享 `ctx.seq`：跨对象先后不靠
+序号比较，避免把各自计数误读为全局时间顺序。跨对象
+先后只以 epochMs/ISO 时间为辅助，且不预设顺序。
+
+| 序号 | 作用域 | 初始值与递增 | 用途 |
+|---|---|---|---|
+| `hbSeq` | 每对象独立 | 武装后首跳 HB_FIRST 为 0；其后每次心跳尝试（无论成败）先递增再记录，即 1、2、3… | 核对该对象心跳连续性与缺口；不得跨对象比较 |
+| `lcSeq` | 每对象独立 | 初始 0；该对象每次进入 onDisable/onDestroy 入口先递增再记录，即首个回调为 1、第二个为 2 | 核对同一对象自身 disable/destroy 先后；不得跨对象比较 |
+| 探针 `seq` | 链 E 扩展 session 内 | 探针05既有规则 | 只用于链 E 内部事件顺序与轮次圈定，不与游戏侧序号比较 |
+
+字段命名强制带前缀（`hbSeq`/`lcSeq`），记录与 Console
+标记中禁止出现无前缀的裸 `seq`（链 E 原始日志除外）。
+同一对象内部顺序以 `lcSeq` 为主、enteredAt 为辅；
+若两者矛盾，如实报告矛盾，不选一掩盖。
 
 ### 5.4 武装、唯一性与存储保护
 
 操作键（Preview 运行中，先点击画面聚焦）：
 
-- 按 `4`：读回上一正式轮（按 DIAG07 索引取最新 runId，
-  原样输出全部事件键与心跳键 RAW，再逐对象逐事件判定，
-  写 READBACK 记录）。不武装、不产生本轮正式证据。
-- 按 `3`：武装本轮正式测试。生成唯一 runId 后，先检查
-  本轮全部预定事件键（见 5.6 清单，共 20 键）的严格
-  存在性：`sys.localStorage.getItem(key) !== null` 即
-  判定已占用，空字符串亦视为冲突；任一键已存在或读取
-  异常（无法确认唯一性）即重新生成 runId，10 次超限
-  中止本轮并输出中止标记。检查通过后写 START、ARM，
-  最后一步置 ctx.armed=true（武装后不解除，直至停止；
-  任何对象的生命周期回调都不得把 armed 设为 false）。
+- 按 `4`：读回上一正式轮（规则见 5.4.3）。不武装、
+  不产生本轮正式证据。
+- 按 `3`：武装本轮正式测试（唯一性检查见 5.4.1，
+  严格顺序见 5.4.2）。
 - 重复按键防护：已武装后按 `3` 忽略并输出标记；
   已读回后重复按 `4` 忽略。R1 只按 `4`，绝不按 `3`。
 
-独立索引：`YLJ006_DIAG07_INDEX_0` / `YLJ006_DIAG07_INDEX_1`
-双槽 + checksum，语义沿用 DIAG06（独立键，不触碰
-DIAG06 索引）：
+#### 5.4.1 runId 唯一性检查（事件键 + 索引历史）
 
-- 安全追加仅当索引判定为 `ok` 或双槽真空 `empty`；
-  `conflict` / `corrupt` / `read_error` 时停止追加、
-  不覆盖旧索引、保护旧证据，本轮中止并报告。
-- 武装成功后才把 runId 追加进索引；追加失败须在
-  Console 明示，该轮证据靠操作表 runId 关联，
-  不得假定索引已登记。
-- 索引容量与上限在实施时明示；达上限先报告，
-  不清理、不覆盖。
+生成 runId 后、任何写入之前，必须同时通过两组检查，
+任一不通过即重新生成 runId 并从头重查全部两组检查；
+重试上限 10 次，超限立即中止本轮（不武装、不写
+START/ARM、不追加索引），输出中止标记：
+
+1. 事件键检查：本轮全部预定事件键（见 5.6 清单，
+   共 20 键）逐键严格存在性检查，
+   `sys.localStorage.getItem(key) !== null` 即判定
+   已占用，空字符串亦视为冲突；读取异常按无法确认
+   唯一性处理（重新生成），不得解释为键不存在。
+2. 索引历史检查：先按 5.4.4 读取并判定 DIAG07 双槽
+   索引状态：
+   - `ok`：新 runId 不得与索引全部历史 runIds 中
+     任一相同，冲突即重新生成；
+   - `empty`（双槽真空）：无历史 runId，允许继续
+     事件键检查；
+   - `corrupt` / `conflict` / `read_error`（含单槽
+     损坏的 degraded 情形，见 5.4.4）：不得当成空
+     索引，不得武装；本轮在写入前中止，原样输出
+     两槽原始内容与状态，保护旧证据，不覆盖、不修复。
+   - 容量检查：索引 entries 已达上限 20 条时不得
+     武装（见 5.4.4），写入前中止并报告，不清理、
+     不截断、不覆盖。S1 开始前须确认剩余容量 ≥2
+     （S1、S2 各一条），不足则整阶段不启动。
+
+#### 5.4.2 START、索引追加、ARM、armed 严格顺序
+
+为消除「ARM 须含索引追加结果、但 ARM 先于追加」的
+矛盾，固定顺序如下，每步写入的字段在该步执行时必须
+真实可知；一次写入键写后不补写、不改写：
+
+1. 唯一性检查（5.4.1）全部通过。此步不写任何键。
+2. 写 START（写一次）：只含此时已知字段——runId、
+   检查结果（20 键全空、索引状态 ok/empty、索引
+   gen 与历史条数、剩余容量）、计划追加槽位、
+   witnessIds、时间戳。写后立即读回逐字比对。
+   START 写入或读回失败：跳到第 4 步写 ARM 记录
+   中止结果（indexAppend=not_attempted），不追加
+   索引，`ctx.armed` 保持 false，本轮中止。
+3. 索引追加：按 5.4.4 把 gen+1 的新索引整段写入
+   目标槽（单次 setItem），写后立即读回该槽，
+   重算 checksum 并核对新 runId 已在 entries 中。
+   追加写入、读回或校验任一失败：不重试覆盖、
+   不改写另一槽，跳到第 4 步写 ARM 记录失败结果，
+   `ctx.armed` 保持 false，本轮中止。注意此时索引
+   可能已含本 runId（写入成功但读回失败等情形），
+   该条目只代表「曾尝试登记」，正式轮次资格以
+   ARM 记录为准（见下）。
+4. 写 ARM（写一次）：含此时全部已知结果——START
+   结果、索引追加实际结果（成功时含槽位、genAfter、
+   读回校验结果；失败/未尝试时含原因）、
+   outcome 字段（`armed` 或 `aborted` 及 abortReason）、
+   时间戳。写后立即读回比对。
+5. 仅当 START 成功、索引追加成功且读回校验通过、
+   ARM（outcome=armed）写入且读回比对通过，四者
+   全部满足时，最后一步才置 `ctx.armed=true`，
+   输出 ARMED 标记（含 runId 供操作者抄录）。
+   武装后不解除直至停止；任何对象的生命周期回调
+   都不得把 armed 设为 false。
+
+中止轮次处理：
+
+- outcome=aborted 的轮次、ARM 缺失或读回不匹配的
+  轮次，一律不是正常正式轮次：会话标记 aborted，
+  排除 S1/S2 判定，不得报告成正式轮；操作者正常
+  停止该 Preview 后重跑（新 runId），中止记录保留
+  不清理。
+- ARM 本身写入/读回失败（第 4 步失败）：`ctx.armed`
+  保持 false，本轮中止；Console 输出 ARM_WRITE_FAILED
+  标记含 runId 与失败环节。后续读回见到索引含该
+  runId 但 ARM 缺失/异常时，按中止轮次处理（5.4.3），
+  不得假定已登记为正式轮。
+- 未成功登记索引的轮次（追加失败）不得报告成正常
+  正式轮次，即使 START/ARM 记录存在。
+
+#### 5.4.3 按 `4` 读回与索引异常规则
+
+- 索引 `ok`：从最新条目向前找最近一个 ARM
+  outcome=armed 的 runId 作为上一正式轮（逐个读
+  ARM 核对；途中 ARM 读取异常即停止查找并报告，
+  不跳过猜测）。原样输出该轮全部事件键与心跳键
+  RAW，再逐对象逐事件判定，写 READBACK 记录。
+  被跳过的 aborted 条目逐条列明。
+- 索引 `empty`：明确输出「无可读取的上一轮」，
+  不写 READBACK，不猜测。
+- 索引 `corrupt` / `conflict` / `read_error`：
+  输出两个槽的原始内容、各自状态与错误，不猜测
+  最新 runId，不擅自选取某槽为正确索引，不写
+  READBACK。操作者记录的 runId 可辅助直查事件键
+  RAW，但必须标记 `operator-supplied`，不得声称
+  索引验证成功，其判定降级并在报告中明示。
+- READBACK 键（`..._READBACK_<targetRunId>`）写入前
+  严格存在性检查：已存在（空字符串亦然）则输出
+  已有内容并停止重复写，不覆盖已有证据；读取异常
+  按无法确认处理，不写入、不判定为记录缺失。
+- 读回中任一事件键读取异常记 read_error，内容未知，
+  不等于记录缺失，该项判定为无法判定。
+
+#### 5.4.4 DIAG07 双槽索引规范（独立键）
+
+键：`YLJ006_DIAG07_INDEX_0` / `YLJ006_DIAG07_INDEX_1`，
+不使用、不覆盖 DIAG06 索引。结构（单槽单个 JSON）：
+
+```json
+{"schema":"diag07-index-v1","gen":1,
+ "entries":[{"runId":"YLJ006-DIAG07-...","appendedAtEpochMs":0}],
+ "checksum":"0123abcd"}
+```
+
+- checksum：规范串为
+  `DIAG07IDX1|gen=<gen 十进制>|n=<entries 个数>`，
+  后依次拼接每个
+  `|<runId 字符数>:<runId>@<appendedAtEpochMs 十进制>`，
+  entries 按存储顺序、不排序不去重；对规范串 UTF-8
+  字节做 FNV-1a 32 位（offset basis 2166136261、
+  prime 16777619，逐字节 xor 后乘 prime 取模 2^32），
+  存 8 位小写十六进制。读回按同一规范重算逐字比对。
+  简单校验和只检测部分意外损坏，有碰撞，不提供
+  密码学完整性保证。
+- gen：非负整数；双槽真空时逻辑 gen=0、entries=[]；
+  每次成功追加 gen 恰好 +1。gen 不得回退或跳号；
+  读回发现 gen 与 entries 长度不一致（gen 应等于
+  历史追加总次数）按 corrupt 处理。
+- 单槽状态：`empty`（getItem 返回 null）、`valid`
+  （解析成功、字段合法、checksum 一致）、`corrupt`
+  （存在但解析失败/字段非法/checksum 不一致，含空
+  字符串）、`read_error`（getItem 抛异常）。
+- 双槽判定与选择：
+  - 两槽 empty → `empty`；
+  - 一槽 valid、另一槽 empty → `ok`，valid 槽为
+    当前索引；
+  - 两槽 valid 且 gen 相同、entries 逐项一致 →
+    `ok`（同一索引）；gen 相同但 entries 不一致 →
+    `conflict`，两槽都不作权威、不任意选择；
+  - 两槽 valid 且 gen 不同：仅当低 gen 的 entries
+    是高 gen entries 的逐项前缀时 `ok` 并取高 gen
+    槽；否则 `conflict`；
+  - 任一槽 corrupt 或 read_error（另一槽即使 valid）
+    → 整体 `corrupt`/`read_error`（degraded）：可
+    原样输出 valid 槽内容供人工参考，但不得据此
+    武装、不得追加（追加目标正是损坏槽，写入会
+    销毁原始证据），保护两槽原样。
+- 安全追加条件（全部满足）：整体状态 `ok` 或
+  `empty`；entries 未达上限；新 runId 通过 5.4.1
+  全部检查。追加目标槽：`empty` 时写槽 0；`ok`
+  时写非当前索引槽，整段单次 setItem，不原地改写
+  当前有效槽。设计预期是更新中断最多损坏新槽、
+  旧槽仍有效，但依赖 setItem 单键写入行为，本机
+  Creator 3.8.6 故障原子性未验证，不得写成已证实。
+- 容量：entries 上限 20 条，不截断旧条目（保护
+  历史证据与 runId 冲突检查完整性）。达上限后
+  不得再武装新轮次；处理方式（换新前缀/另行授权
+  清理）留待裁决，本方案不清理 localStorage。
+- 任一槽损坏时：原样输出并报告，不参与判定、
+  不在读回时修复覆盖、不删除；孤立记录靠操作者
+  runId 记录直查事件键找回。
 
 存储状态细分：写入失败、读回异常、内容不匹配分别记录
 （沿用五态 `no_attempt_evidence / attempted_unknown /
@@ -222,8 +380,9 @@ write_ok_readback_mismatch` 及独立状态
   `YLJ006_DIAG07_<runId>_HB_<witnessId>`；另有每对象
   写一次的 `..._HB_FIRST_<witnessId>`（武装后首跳，
   在 20 键预定清单内一并检查存在性，见 5.6）。
-- 每条心跳记录至少包含：runId、witnessId、seq（本对象
-  独立递增）、epochMs、ISO 时间、写入结果、立即读回
+- 每条心跳记录至少包含：runId、witnessId、hbSeq
+  （本对象独立递增，见 5.3.1）、epochMs、ISO 时间、
+  写入结果、立即读回
   结果。自引用处理：先写基础记录→立即读回比对→把
   writeResult/readbackResult 写入同键最终记录→再读回
   校验最终记录；最终记录的校验结果输出 Console 心跳
@@ -231,7 +390,28 @@ write_ok_readback_mismatch` 及独立状态
   只影响本对象本条心跳，独立 try/catch，不阻断其他
   对象；异常状态如实写入下一条心跳与 Console。
 - 心跳 Console 标记可节流（如每条一行 `[DIAG07-HB]`），
-  含 witnessId、seq、epochMs、write/readback 状态。
+  含 witnessId、hbSeq、epochMs、write/readback 状态。
+- 心跳负载（设计预期，E2 须断言，见 5.10）：每对象
+  约 500ms 一条，即约 2 条/秒；每条心跳固定 4 次
+  存储调用（基础记录 setItem+getItem、最终记录
+  setItem+getItem，即 2 次 setItem + 2 次 getItem）。
+  每对象约 4 次 setItem/秒 + 4 次 getItem/秒；
+  三对象合计约 12 次 setItem/秒 + 12 次 getItem/秒，
+  共约 24 次存储调用/秒。连续运行 10 秒预期每对象
+  约 20 条、三对象约 60 条心跳，合计约 120 次
+  setItem + 120 次 getItem = 240 次存储调用
+  （HB_FIRST 每对象另加一次性 4 次调用）。实际条数
+  受帧率与 update 累计粒度影响，只作量级预期，
+  不作精确断言对象；E2 以 mock 时钟推进断言调用
+  次数公式。Node mock 只证明诊断逻辑与调用量公式，
+  不证明 Creator 运行态性能。
+- 心跳失败隔离：基础写入失败、读回异常、最终记录
+  校验失败分别记录状态（不合并、不归 missing），
+  本条失败不重试覆盖、不阻断本对象下一条（hbSeq
+  照常递增，prevFinal 携带上条结果），更不阻断
+  其他两个对象（各自 update、独立 try/catch）。
+  心跳写入成功只证明该对象当时能执行诊断代码与
+  存储操作，不等同于生命周期回调成功。
 - 心跳判定只呈现：各对象最后成功心跳时间、与链 E
   preview-stop 的时间差、心跳写入/读回状态。心跳接近 E
   只说明该对象在停止事件附近仍有诊断执行证据；心跳在
@@ -245,12 +425,12 @@ write_ok_readback_mismatch` 及独立状态
 
 | 键 | 写入者 | 次数 | 内容要点 |
 |---|---|---|---|
-| `YLJ006_DIAG07_INDEX_0/1` | 控制器 | 武装时追加 | 双槽索引：runIds、gen、checksum |
-| `..._<runId>_START` | 控制器 | 写一次 | runId、armedAt ISO/epochMs、witnessIds |
-| `..._<runId>_ARM` | 控制器 | 写一次 | 17 键检查结果、索引追加结果 |
-| `..._<runId>_HB_FIRST_<witnessId>` ×3 | 各对象 | 写一次 | 首跳 seq=0、epochMs、ISO、写/读回结果 |
-| `..._<runId>_HB_<witnessId>` ×3 | 各对象 | 约500ms覆写自身键 | seq、epochMs、ISO、writeResult、readbackResult、prevFinal |
-| `..._<runId>_LC_<witnessId>_<DISABLE\|DESTROY>_ATTEMPT` ×6 | 各对象 | 写一次 | enteredAt ISO/epochMs、seq、armed、contextReady |
+| `YLJ006_DIAG07_INDEX_0/1` | 控制器 | 武装时追加 | 双槽索引（5.4.4）：schema、gen、entries、checksum |
+| `..._<runId>_START` | 控制器 | 写一次 | runId、唯一性检查结果、索引状态/gen/剩余容量、计划追加槽位、witnessIds、时间戳 |
+| `..._<runId>_ARM` | 控制器 | 写一次 | START 结果、索引追加实际结果、outcome（armed/aborted+原因）、时间戳（顺序见 5.4.2） |
+| `..._<runId>_HB_FIRST_<witnessId>` ×3 | 各对象 | 写一次 | 首跳 hbSeq=0、epochMs、ISO、写/读回结果 |
+| `..._<runId>_HB_<witnessId>` ×3 | 各对象 | 约500ms覆写自身键 | hbSeq、epochMs、ISO、writeResult、readbackResult、prevFinal |
+| `..._<runId>_LC_<witnessId>_<DISABLE\|DESTROY>_ATTEMPT` ×6 | 各对象 | 写一次 | enteredAt ISO/epochMs、lcSeq、armed、contextReady |
 | `..._<runId>_LC_<witnessId>_<DISABLE\|DESTROY>_RESULT` ×6 | 各对象 | 写一次 | writeState、读回比对结果 |
 | `..._READBACK_<targetRunId>` | 读回会话控制器 | 写一次 | readerSessionTag、逐对象逐事件判定、读回时间 |
 
@@ -263,9 +443,10 @@ READBACK 键在读回前单独做严格存在性检查，已存在则
 输出已有内容并停止重复写，不覆盖。
 
 数据结构通则：JSON 字符串；含 schema 字段（如
-`diag07-v1`）、runId、witnessId（适用时）、seq、
-epochMs、ISO 时间；判定字段与原始内容分离，RAW
-原样输出不改写。
+`diag07-v1`）、runId、witnessId（适用时）、带前缀
+序号（hbSeq/lcSeq，见 5.3.1，禁止裸 seq）、epochMs、
+ISO 时间；判定字段与原始内容分离，RAW 原样输出
+不改写。
 
 ### 5.7 生命周期记录独立化
 
@@ -273,9 +454,10 @@ epochMs、ISO 时间；判定字段与原始内容分离，RAW
   独立 ATTEMPT/RESULT 键（5.6）。
 - 每次回调第一行输出唯一 Console 入口标记，先于任何
   存储操作，至少包含：runId、witnessId、reason
-  （disable/destroy）、armed、contextReady、时间戳。
-  形如 `[DIAG07] CALLBACK_ENTER runId=... witnessId=...
-  reason=... armed=... contextReady=... tMs=...`。
+  （disable/destroy）、lcSeq、armed、contextReady、
+  时间戳。形如 `[DIAG07] CALLBACK_ENTER runId=...
+  witnessId=... reason=... lcSeq=... armed=...
+  contextReady=... tMs=...`。
 - 随后该对象独立执行 ATTEMPT→立即读回→RESULT，
   全程独立 try/catch；任何一个对象或事件的记录异常
   不得阻断其他对象继续记录。
@@ -284,8 +466,9 @@ epochMs、ISO 时间；判定字段与原始内容分离，RAW
   （含心跳、ctx、索引）；armed 只由控制器武装时置
   true，本阶段不设解除武装动作。
 - 三个对象之间的回调先后顺序不作预设；只核对每个对象
-  自身的事件顺序（如自身 disable 与 destroy 的 seq/
-  enteredAt 先后），不合并成整体结果。
+  自身的事件顺序（如自身 disable 与 destroy 的 lcSeq/
+  enteredAt 先后），不合并成整体结果；跨对象不以
+  lcSeq 比较先后。
 
 ### 5.8 事件与心跳流程（每对象相同，互不依赖）
 
@@ -293,8 +476,9 @@ epochMs、ISO 时间；判定字段与原始内容分离，RAW
 场景启动 → 控制器创建 Witness-A/B（注入 ctx, armed=false）
         → 三对象 onLoad/onEnable 入口标记（armed=false, 排除判定）
 S2/R1: 按 4 → 读回上一轮 RAW+逐项判定 → 写 READBACK 记录
-S1/S2: 按 3 → 生成 runId → 20 键严格存在性检查
-        → 写 START/ARM → 索引追加 → ctx.armed=true（最后一步）
+S1/S2: 按 3 → 生成 runId → 20 键 + 索引历史唯一性检查
+        → 写 START → 索引追加 → 写 ARM(outcome)
+        → 四者全成功才 ctx.armed=true（最后一步，5.4.2）
         → 各对象 update 累计 ~500ms → 写自身 HB 键
           （基础写→读回→最终写→读回校验，异常独立隔离）
         → 运行 ≥10 秒（心跳 ≥约 15 条/对象）→ 记录墙钟
@@ -319,6 +503,9 @@ S1/S2/R1 结果出来后重新裁决。
    probe-log.jsonl 末尾有本次记录；记录 session 与末尾 seq。
 3. 选择 `StopPathProbe` 场景；Console 不清除（累积导出）；
    不清 localStorage；不按 M/1/2 等无关键。
+   索引剩余容量由武装检查把关（5.4.1）：S1 武装时
+   若报容量不足或索引异常，立即停止整阶段并回传，
+   不继续、不清理。
 
 S1（正式轮 1）：
 
@@ -350,11 +537,34 @@ R1（READBACK-ONLY，非正式轮次）：
 - 独立场景及脚本静态检查（文件白名单、键清单计数、
   入口标记先于存储、armed 不被回调清除的静态断言）。
 - runId 唯一性测试（20 键任一存在/空字符串/读取异常
-  均重新生成，超限中止）。
+  均重新生成；与索引全部历史 runIds 冲突重新生成；
+  索引 empty 放行、corrupt/conflict/read_error 写入前
+  中止；每次重新生成后两组检查全量重查；超限中止
+  且无任何键被写入）。
+- 武装顺序与中止路径测试（START→索引追加→ARM→
+  armed 顺序断言；ARM 字段只含写入时已知结果；
+  START 失败不追加索引、追加失败 armed 保持 false、
+  ARM 失败本轮中止且后续读回按 aborted 处理；
+  outcome=aborted 不计正式轮）。
+- 双槽索引规范测试（checksum 已知向量、gen 递增、
+  单槽/双槽全部状态组合判定、gen 不同前缀规则、
+  同 gen 内容不一致 conflict、单槽 corrupt 时禁止
+  追加且不覆盖损坏槽、容量 20 达上限中止不截断）。
+- 序号隔离测试（无共享 ctx.seq、无裸 seq 字段；
+  三对象 hbSeq/lcSeq 各自独立递增；同对象 lcSeq
+  顺序可核对；跨对象不以序号排序）。
+- 读回异常规则测试（索引 empty 明示无上一轮；
+  corrupt/conflict/read_error 输出两槽 RAW 不猜测
+  最新 runId；operator-supplied 标记；READBACK 键
+  已存在不覆盖；aborted 条目跳过并列明）。
 - localStorage 读写与立即读回故障注入（写失败、读回
   异常、内容不匹配分别记录，不归类为 missing）。
-- 心跳独立性测试（三对象独立键、独立 seq、单对象
-  异常不影响其他对象、约 500ms 节流不每帧写）。
+- 心跳独立性与负载测试（三对象独立键、独立 hbSeq、
+  单对象异常不影响其他对象、约 500ms 节流不每帧写；
+  mock 时钟推进 10 秒断言调用量公式：每条 2 次
+  setItem+2 次 getItem、三对象合计约 24 次/秒、
+  10 秒约 240 次；基础写失败/读回异常/最终校验
+  失败分别记录且不阻断其他对象下一条）。
 - 多见证对象事件键隔离测试（6 组 LC 键互不覆盖）。
 - 回调异常隔离测试（某对象回调内抛错，其他对象仍记录）。
 - 索引损坏与读取异常保护测试（corrupt/conflict/
@@ -393,7 +603,7 @@ Console 无异常）只记录现象并列保留解释。心跳不单独
 - 本表只对正式轮次 S1/S2 逐轮逐对象适用。R1 及其
   cleanup 停止事件不进入本表，不得补强或否定 S1/S2；
   R1 仅提供 S2 的 G 链读回内容。
-- 每条 E/C/G/HB 记录先按 runId、session、seq 范围
+- 每条 E/C/G/HB 记录先按 runId、session、探针 seq 范围
   归入 S1、S2 或 R1；归属不明单独列出，不默认计入。
 - READBACK 读取异常（read_error/corrupt/undetermined）：
   内容未知，不等于记录缺失，该项判定降级为无法判定。
@@ -426,9 +636,11 @@ Console 无异常）只记录现象并列保留解释。心跳不单独
 - 前置检查（工程确认、探针启用、场景选择、索引状态）
   任一失败：立即停止，回传截图/日志，不继续测试。
 - 武装失败（runId 冲突超限、索引 corrupt/conflict/
-  read_error、START/ARM 写入失败）：本轮中止，
+  read_error、容量达上限、START/索引追加/ARM 任一
+  失败）：按 5.4.2 本轮中止、armed 保持 false，
   不停止 Preview 冒充正式轮；记录中止原因后由
-  操作者正常停止，该会话标记 aborted 排除判定。
+  操作者正常停止，该会话标记 aborted 排除判定，
+  中止记录保留不清理。
 - 心跳某对象持续异常：记录现象；若武装后 3 秒内任一
   对象无成功心跳，本轮作废重跑（先查因，不事后补记）。
 - 误按无关键、误选场景、Console 被清、探针未运行：
@@ -441,8 +653,11 @@ Console 无异常）只记录现象并列保留解释。心跳不单独
   有效；探针不广播、不拦截，卸载即回滚（先复制日志）。
 - 阶段二仅新增文件，删除新增文件并恢复 SHA256SUMS
   即回滚；DIAG07 存储键残留不影响游戏，清理须另行授权。
-- 心跳约 500ms×3 对象写 localStorage，量级小；
-  不每帧写，不用定时器，无残留调度风险。
+- 心跳负载约 24 次存储调用/秒（12 setItem +
+  12 getItem，见 5.5 计算），10 秒约 240 次；
+  不每帧写，不用定时器，无残留调度风险。Creator
+  运行态性能影响未验证，实测时如观察到明显卡顿
+  如实记录，不事后改口径。
 - Console 累积导出含历史轮次，报告须按 runId 分段，
   不把历史记录冒充本轮。
 
@@ -462,23 +677,50 @@ Console 无异常）只记录现象并列保留解释。心跳不单独
 
 ## 十、本次修订说明
 
-相对上一版（Commit `38b49c74` 方案 + 阶段一结果
-`a0022d7e`）的修改：
+相对上一版（Commit `0ef0bee8`，REVISION-02）的修改
+（任务 YLJ006-DIAG07-STOP-PATH-PLAN-REVISION-03，
+只改本文件）：
 
-- 状态与基线更新；第一节补阶段一完成结果与 DIAG06
-  索引接近上限的约束；第四节改为阶段一留档。
-- 第五节整体重写为阶段二修订设计：5.1 收紧独立场景
-  结论边界；5.2 文件白名单；5.3 三见证对象；
-  5.4 武装/唯一性/独立索引保护；5.5 三对象独立心跳
-  （update 累计约 500ms、独立键、异常隔离）；
-  5.6 键名与数据结构表；5.7 生命周期记录独立化
-  （入口标记字段、armed 不得被回调清除、顺序不预设）；
-  5.8 流程图；5.9 轮次缩小为 S1/S2/R1（删除暂停后
-  停止与关闭 Creator）；5.10 实施前置验证清单。
-- 第六节判定表改为逐对象判定并独立呈现心跳；
-  第七节结论边界同步收紧；第八节补失败处理与停止
-  条件；第九节验收标准同步。
+四项必修问题逐项对应位置：
+
+1. runId 唯一性检查补索引历史冲突：5.4.1（20 键 +
+   索引全部历史 runIds 双组检查、empty 放行、
+   corrupt/conflict/read_error 写入前中止、重生成后
+   全量重查、10 次超限中止且无写入、容量预检）。
+2. START/索引追加/ARM/armed 严格顺序：5.4.2
+   （START→索引追加→ARM(outcome)→四者全成功才
+   armed=true；ARM 只写当时已知字段、一次写入不
+   补写；各步失败的中止与 aborted 排除规则；
+   未成功登记索引不算正式轮）。
+3. 序号体系：新增 5.3.1（取消共享 ctx.seq 与全局
+   序号；hbSeq/lcSeq 每对象独立、初始值与递增规则、
+   禁止裸 seq、跨对象不以序号比较）；5.5/5.6/5.7
+   字段同步改名。
+4. 索引异常时只读回归属：5.4.3（ok 时向前找最近
+   outcome=armed 轮次、empty 明示无上一轮、
+   corrupt/conflict/read_error 输出两槽 RAW 不猜测、
+   operator-supplied 标记、READBACK 键冲突不覆盖、
+   读取异常不判缺失）。
+
+补充规范：
+
+- 双槽索引完整规范见 5.4.4（JSON 结构、FNV-1a
+  checksum 规范串、gen 递增、单槽/双槽状态判定、
+  前缀选择规则、安全追加条件、容量 20 达上限处理、
+  损坏槽证据保护）；5.6 索引行同步。
+- 心跳负载计算见 5.5（每对象约 2 条/秒、每条
+  2 setItem+2 getItem、三对象约 24 次调用/秒、
+  10 秒约 240 次、失败隔离、心跳成功不等同回调
+  成功）；第八节风险同步。
+- E2 新增验证见 5.10（唯一性双组检查、武装顺序与
+  中止路径、双槽索引规范、序号隔离、读回异常规则、
+  心跳负载与异常隔离断言）；Node mock 只证明诊断
+  逻辑，不证明 Creator 引擎生命周期与运行态性能。
+- 5.8 流程图、5.9 前置、第六节归属表述同步上述
+  修订；其余结论边界、轮次与判定口径不变。
 
 未修改任何 TS/JS/场景/Prefab/模型/材质/物理/玩法文件，
-未执行 Creator 实测。提交后暂停，等待 ChatGPT 独立
-审查。未经审查通过与另行授权，不实施阶段二代码。
+未实施阶段二代码，未执行 Creator 实测，未清理
+localStorage。提交后暂停，等待 ChatGPT 独立审查。
+未经审查通过与另行明确授权，不实施阶段二代码。
+RUN-END 继续 UNVERIFIED。
