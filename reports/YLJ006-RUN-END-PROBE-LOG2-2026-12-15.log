@@ -1,0 +1,143 @@
+2026-12-15 10:56:40 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-15 10:56:40 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-15 10:56:41 - log: Request namespace: device-list
+2026-12-15 10:56:47 - log: [RB] extension loaded v0.1.20 sha256=a9c665947288e4211f7193fd4a93f140bf994434bd945e3953aeaeaeabad180b path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-15 10:56:57 - warn: [Assets] Importer exec warning: {asset[D:\桌面文件\方案B包\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than assetWarn: [Assets] Importer exec warning: {asset[D:\桌面文件\方案B包\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than asset
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\asset-db\dist\worker\console.ccc:1:1510)
+    at ImportTask.importAsset (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:2160)
+    at ImportTask.exec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:742)
+    at ParallelQueue._generate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\asset-db.ccc:1:2706)
+2026-12-15 10:56:58 - log: [Scene] meshopt wasm decoder initialized
+2026-12-15 10:56:58 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-15 10:56:58 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-15 10:56:58 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-15 10:56:58 - log: [Scene] Cocos Creator v3.8.6
+2026-12-15 10:56:58 - log: [Scene] Using custom pipeline: Builtin
+2026-12-15 10:56:58 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 10:56:58 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 10:57:25 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-15 10:57:26 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-15 10:57:26 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-15 10:57:26 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-15 10:57:26 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-15 10:57:26 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-15 10:57:26 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-15 10:57:26 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 10:57:26 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 10:57:27 - log: [PreviewInEditor] [RUN-END-PROBE] READ_EMPTY runId=YLJ006-20261215025727-3f11 key=YLJ006_RUN_END_RECORD raw=null
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][RUN-BEGIN] runId=YLJ006-20261215025727-3f11 stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID
+2026-12-15 10:57:27 - log: [PreviewInEditor] [STORAGE-PROBE] READ_SUCCESS probeId=YLJ006-20261215025727-3f11 key=YLJ006_STORAGE_PROBE raw=YLJ006-20261215024344-4667
+2026-12-15 10:57:27 - log: [PreviewInEditor] [STORAGE-PROBE] WRITE_SUCCESS probeId=YLJ006-20261215025727-3f11 key=YLJ006_STORAGE_PROBE raw=YLJ006-20261215025727-3f11
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt Main Camera
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt Ground pos=(0, -0.5, 0) size=(36, 1, 24) group=1
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 Ground group=1 mask=6 intended=(1,6)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt Step1 pos=(6, 0.25, -4) size=(4, 0.5, 4) group=1
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 Step1 group=1 mask=6 intended=(1,6)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt Step2 pos=(11, 0.75, -4) size=(4, 1.5, 4) group=1
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 Step2 group=1 mask=6 intended=(1,6)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt Platform pos=(11, 0.75, 3) size=(5, 1.5, 5) group=1
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 Platform group=1 mask=6 intended=(1,6)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt CrateA pos=(-5, 0.4, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 CrateA group=4 mask=3 intended=(4,3)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt CrateB pos=(-5, 1.2, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 CrateB group=4 mask=3 intended=(4,3)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt Pillar pos=(-10, 1.5, -6) size=(1, 3, 1) group=4
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 Pillar group=4 mask=3 intended=(4,3)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025727-3f11 adopt Sheep spawn=(0, 1.2, 4)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025727-3f11 Sheep group=2 mask=5 intended=(2,5)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][BUILD] runId=YLJ006-20261215025727-3f11 scene nodes adopted; sheep capsule r=0.35 cylH=0.6 totalH=1.2999999999999998 mass=5 angularFactor=(0, 0, 0) platform=solidPedestal top=1.5 bottom=0.0 rotation=visualOnly
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][READY] runId=YLJ006-20261215025727-3f11 keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][GROUND] runId=YLJ006-20261215025727-3f11 mode=raycastClosest mask=GROUND|PROP
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261215025727-3f11 state=fall grounded=false euler=(0.0,0.0,0.0)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261215025727-3f11 pos=(0, 0.825515866279602, 4)
+2026-12-15 10:57:27 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261215025727-3f11 state=idle grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:29 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:31 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:33 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:35 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:37 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:39 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:41 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:43 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:45 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:47 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:49 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:51 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:53 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:55 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:57 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:57:59 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:01 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:03 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:05 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:07 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:10 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:12 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:14 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:16 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:18 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025727-3f11 state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:58:20 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-15 10:59:39 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-15 10:59:39 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-15 10:59:39 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-15 10:59:39 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-15 10:59:39 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-15 10:59:39 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-15 10:59:39 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 10:59:39 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 10:59:40 - log: [PreviewInEditor] [RUN-END-PROBE] READ_EMPTY runId=YLJ006-20261215025940-f81f key=YLJ006_RUN_END_RECORD raw=null
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][RUN-BEGIN] runId=YLJ006-20261215025940-f81f stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID
+2026-12-15 10:59:40 - log: [PreviewInEditor] [STORAGE-PROBE] READ_SUCCESS probeId=YLJ006-20261215025940-f81f key=YLJ006_STORAGE_PROBE raw=YLJ006-20261215025727-3f11
+2026-12-15 10:59:40 - log: [PreviewInEditor] [STORAGE-PROBE] WRITE_SUCCESS probeId=YLJ006-20261215025940-f81f key=YLJ006_STORAGE_PROBE raw=YLJ006-20261215025940-f81f
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt Main Camera
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt Ground pos=(0, -0.5, 0) size=(36, 1, 24) group=1
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f Ground group=1 mask=6 intended=(1,6)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt Step1 pos=(6, 0.25, -4) size=(4, 0.5, 4) group=1
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f Step1 group=1 mask=6 intended=(1,6)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt Step2 pos=(11, 0.75, -4) size=(4, 1.5, 4) group=1
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f Step2 group=1 mask=6 intended=(1,6)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt Platform pos=(11, 0.75, 3) size=(5, 1.5, 5) group=1
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f Platform group=1 mask=6 intended=(1,6)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt CrateA pos=(-5, 0.4, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f CrateA group=4 mask=3 intended=(4,3)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt CrateB pos=(-5, 1.2, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f CrateB group=4 mask=3 intended=(4,3)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt Pillar pos=(-10, 1.5, -6) size=(1, 3, 1) group=4
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f Pillar group=4 mask=3 intended=(4,3)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215025940-f81f adopt Sheep spawn=(0, 1.2, 4)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215025940-f81f Sheep group=2 mask=5 intended=(2,5)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][BUILD] runId=YLJ006-20261215025940-f81f scene nodes adopted; sheep capsule r=0.35 cylH=0.6 totalH=1.2999999999999998 mass=5 angularFactor=(0, 0, 0) platform=solidPedestal top=1.5 bottom=0.0 rotation=visualOnly
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][READY] runId=YLJ006-20261215025940-f81f keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][GROUND] runId=YLJ006-20261215025940-f81f mode=raycastClosest mask=GROUND|PROP
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261215025940-f81f state=fall grounded=false euler=(0.0,0.0,0.0)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261215025940-f81f pos=(0, 0.825515866279602, 4)
+2026-12-15 10:59:40 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261215025940-f81f state=idle grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:42 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:44 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:46 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:48 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:50 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:52 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:54 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:56 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:59:58 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:00 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:02 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:04 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:06 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:08 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:10 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:12 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:15 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:17 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:19 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:21 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:23 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:25 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215025940-f81f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 11:00:27 - warn: [PreviewInEditor] IPC message has been lost.Error: [PreviewInEditor] IPC message has been lost.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at IpcRenderer.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\webview.ccc:1:1495)
+    at IpcRenderer.emit (node:events:519:28)
+    at Object.onMessage (node:electron/js2c/renderer_init:2:8837)
+2026-12-15 11:00:27 - info: [PreviewInEditor] 预览环境初始化完毕
