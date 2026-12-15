@@ -349,4 +349,35 @@ for (const f of ['StopPathProbeTarget.ts', 'StopPathProbeController.ts']) {
   assert(!/setInterval|setTimeout/.test(src), f + ' no timers');
 }
 console.log('PASS derive states + static assertions');
+// 13. capacity precheck boundary (DELIVERY-REVISION-02):
+// remaining=1 before S1 blocks pair start (read-only, no
+// writes); remaining=2 allows S1; after S1 remaining=1 and
+// S2 still arms into the last slot.
+{
+  let st = makeStorage();
+  st.map.set('YLJ006_DIAG07_INDEX_0',
+    idxRaw(19, Array.from({ length: 19 }, (_, i) => ent('H' + i, i))));
+  let s = newSession(st);
+  let pre = s.ctrl.capacityPrecheck();
+  assert.deepStrictEqual(
+    [pre.history, pre.capacity, pre.remaining, pre.canStartPair],
+    [19, 20, 1, false], 'remaining=1 blocks S1 pair start');
+  assert.strictEqual(st.setCalls, 0, 'precheck is read-only');
+  st = makeStorage();
+  st.map.set('YLJ006_DIAG07_INDEX_0',
+    idxRaw(18, Array.from({ length: 18 }, (_, i) => ent('H' + i, i))));
+  s = newSession(st);
+  pre = s.ctrl.capacityPrecheck();
+  assert.deepStrictEqual([pre.remaining, pre.canStartPair], [2, true]);
+  s.press(51); // S1
+  assert.strictEqual(s.ctrl.ctx.armed, true, 'S1 arms');
+  s = newSession(st);
+  pre = s.ctrl.capacityPrecheck();
+  assert.deepStrictEqual([pre.history, pre.remaining], [19, 1]);
+  s.press(51); // S2 uses last slot, not blocked by precheck
+  assert.strictEqual(s.ctrl.ctx.armed, true, 'S2 arms with remaining=1');
+  const idx = T.diag07ReadIndex(st).judge;
+  assert.strictEqual(idx.entries.length, 20);
+  console.log('PASS capacity precheck boundary S1/S2');
+}
 console.log('ALL PASS');

@@ -2,7 +2,7 @@
 
 基准 Commit：220e2051431ecaf39769b0e3bdd17ae7b6363e88（ZIP 一致性修正轮）
 验证等级：E1 静态审查（源码/场景/配置/引用/打包完整性）。
-E2：LCPC mock（node test-lcpc.js ALL PASS exit=0）与 DIAG07 mock（node evidence/test-diag07.js ALL PASS exit=0，日志 evidence/DIAG07-E2-TEST-LOG.txt，15 组断言）均已完成；E2 不等于 Creator 实测。E3：DIAG07 S1/S2/R1 Creator 实测未验证，UNVERIFIED。
+E2：LCPC mock（node test-lcpc.js ALL PASS exit=0）与 DIAG07 mock（node evidence/test-diag07.js ALL PASS exit=0，日志 evidence/DIAG07-E2-TEST-LOG.txt，16 组断言）均已完成；E2 不等于 Creator 实测。E3：DIAG07 S1/S2/R1 Creator 实测未验证，UNVERIFIED。
 
 ## ZIP 交付
 
@@ -44,7 +44,7 @@ yang-liao-ge-jiang-level1-greybox/
 │   ├── DIAG06-IMPLEMENT.md       # DIAG06 诊断实施说明
 │   ├── LCPC-IMPLEMENT.md         # LCPC 正向对照实施说明
 │   ├── DIAG07-IMPLEMENT.md       # DIAG07 阶段二实施说明
-│   ├── test-diag07.js            # DIAG07 E2 mock 测试源文件（15 组断言）
+│   ├── test-diag07.js            # DIAG07 E2 mock 测试源文件（16 组断言）
 │   ├── DIAG07-E2-TEST-LOG.txt    # 上述测试实际运行日志（ALL PASS exit=0）
 │   └── PACKAGE-DELIVERY-CHECK.md # 本文件
 └── settings/

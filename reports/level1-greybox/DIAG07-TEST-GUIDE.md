@@ -22,7 +22,13 @@
 
 4. 点顶部 ▶ 启动预览。Console 应出现 `[DIAG07] READY` 和
    三个对象的 load/enable 入口标记（armed=false）。没有就停。
-5. 鼠标点一下游戏画面（聚焦），按键盘 `3`。Console 出现
+5. 鼠标点一下游戏画面（聚焦），**先按键盘 `4` 做索引
+   容量预检**（只读，不武装）：Console 出现
+   `[DIAG07] INDEX_CAPACITY history=.. capacity=20 remaining=.. canStartS1S2Pair=..`。
+   S1、S2 需要两个新索引位置，`remaining` 必须 ≥2 且
+   `canStartS1S2Pair=true` 才能开始 S1；不足立即停下
+   回传，不要按 `3` 试、不要清 localStorage。预检通过后
+   再按键盘 `3`。Console 出现
    `[DIAG07] ARMED runId=...` 即武装成功，记下 runId 和
    现在几点几分。出现 ARM_ABORT 就停下回传，不要再按。
 6. 等至少 10 秒，确认 Console 里 `[DIAG07-HB]` 三个
@@ -34,7 +40,10 @@
 
 ## S2（正式轮 2，会话内先读回 S1）
 
-7. 再点 ▶，点画面，先按 `4`（读回 S1）。Console 出现
+7. 再点 ▶，点画面，先按 `4`（容量显示 + 读回 S1）。
+   此时 `remaining=1` 是正常的（S1 用掉一个），S2 正好
+   使用最后一个位置，不要因此停下；只有 S1 开始前
+   `remaining<2` 才禁止开始。Console 出现
    READBACK-RAW 和 READBACK-JUDGE 后，再按 `3` 武装 S2，
    记下 S2 的 runId 和时间。出现 aborted 字样就停下回传。
 8. 同 S1：等至少 10 秒看心跳，记时间，正常停止，等 3 秒。
@@ -55,6 +64,7 @@
 ## 停止条件（任一出现立即停并回传）
 
 - 场景下拉没有 StopPathProbe；扩展管理器里没有探针；
+- S1 前按 4 预检 `remaining<2` 或 `canStartS1S2Pair=false`；
 - 按 3 后没有 ARMED 或出现 ARM_ABORT；
 - 武装后 3 秒内某个 witnessId 没有心跳；
 - 按错键、选错场景、Console 被清除。

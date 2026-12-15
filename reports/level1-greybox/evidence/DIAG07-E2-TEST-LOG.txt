@@ -1,250 +1,253 @@
-$ node test-diag07.js
+$ node evidence/test-diag07.js
 PASS transpile both scripts
 PASS 20 predetermined keys + FNV-1a vectors
 PASS double-slot judgement matrix
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195855 iso=2026-12-15T13:26:35.855Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195856 iso=2026-12-15T13:26:35.856Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195856 iso=2026-12-15T13:26:35.856Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195856 iso=2026-12-15T13:26:35.856Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195856 iso=2026-12-15T13:26:35.856Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567584 iso=2026-12-15T13:32:47.584Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567586 iso=2026-12-15T13:32:47.586Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567586 iso=2026-12-15T13:32:47.586Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567586 iso=2026-12-15T13:32:47.586Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567586 iso=2026-12-15T13:32:47.586Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
 [DIAG07] ARM_ABORT reason=index-conflict detail=gen-not-continuous-or-prefix gen0=1 gen1=3 slot0Raw={"schema":"diag07-index-v1","gen":1,"entries":[{"runId":"A","appendedAtEpochMs":1}],"checksum":"db4aeca4"} slot1Raw={"schema":"diag07-index-v1","gen":3,"entries":[{"runId":"A","appendedAtEpochMs":1},{"runId":"B","appendedAtEpochMs":2},{"runId":"C","appendedAtEpochMs":3}],"checksum":"5c8c0f94"}
 PASS gen1/gen3 conflict arm abort, slots unchanged
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195857 iso=2026-12-15T13:26:35.857Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195857 iso=2026-12-15T13:26:35.857Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195857 iso=2026-12-15T13:26:35.857Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195857 iso=2026-12-15T13:26:35.857Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195857 iso=2026-12-15T13:26:35.857Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-651d checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-651d ok=true stage=done error=
-[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215132635-651d slot=1 genAfter=2 status=ok verify=ok
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-651d outcome=armed ok=true stage=done error=
-[DIAG07] ARMED runId=YLJ006-DIAG07-20261215132635-651d armed=true note=run>=10s-then-normal-stop
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-4416 checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-4416 ok=true stage=done error=
-[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215132635-4416 slot=1 genAfter=2 status=failed verify=not_attempted
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-4416 outcome=aborted ok=true stage=done error=
-[DIAG07] ARM_ABORT runId=YLJ006-DIAG07-20261215132635-4416 armed=false note=aborted-round-excluded-from-judgement
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567587 iso=2026-12-15T13:32:47.587Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567587 iso=2026-12-15T13:32:47.587Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567587 iso=2026-12-15T13:32:47.587Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567587 iso=2026-12-15T13:32:47.587Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567587 iso=2026-12-15T13:32:47.587Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-5b5f checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-5b5f ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-5b5f slot=1 genAfter=2 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-5b5f outcome=armed ok=true stage=done error=
+[DIAG07] ARMED runId=YLJ006-DIAG07-20261215133247-5b5f armed=true note=run>=10s-then-normal-stop
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-c82e checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-c82e ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-c82e slot=1 genAfter=2 status=failed verify=not_attempted
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-c82e outcome=aborted ok=true stage=done error=
+[DIAG07] ARM_ABORT runId=YLJ006-DIAG07-20261215133247-c82e armed=false note=aborted-round-excluded-from-judgement
 PASS same-gen deterministic slot choice + failure protection
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195858 iso=2026-12-15T13:26:35.858Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195859 iso=2026-12-15T13:26:35.859Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195859 iso=2026-12-15T13:26:35.859Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-2319 checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
-[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215132635-2319 slot=0 genAfter=1 status=ok verify=ok
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-2319 outcome=armed ok=true stage=done error=
-[DIAG07] ARMED runId=YLJ006-DIAG07-20261215132635-2319 armed=true note=run>=10s-then-normal-stop
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=0 first=true epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=1 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=0 first=true epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=1 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=0 first=true epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=1 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=2 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=2 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=2 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=3 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=3 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=3 first=false epochMs=1797341195859 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=4 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=4 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=4 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=5 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=5 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=5 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=6 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=6 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=6 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=7 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=7 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=7 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=8 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=8 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=8 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=9 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=9 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=9 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=10 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=10 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=10 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=11 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=11 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=11 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=12 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=12 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=12 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=13 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=13 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=13 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=14 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=14 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=14 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=15 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=15 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=15 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=16 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=16 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=16 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=17 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=17 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=17 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=18 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=18 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=18 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=19 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=19 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=19 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=20 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=20 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-2319 hbSeq=20 first=false epochMs=1797341195860 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567588 iso=2026-12-15T13:32:47.588Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-9593 checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-9593 slot=0 genAfter=1 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-9593 outcome=armed ok=true stage=done error=
+[DIAG07] ARMED runId=YLJ006-DIAG07-20261215133247-9593 armed=true note=run>=10s-then-normal-stop
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=0 first=true epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=1 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=0 first=true epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=1 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=0 first=true epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=1 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=2 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=2 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=2 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=3 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=3 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=3 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=4 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=4 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=4 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=5 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=5 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=5 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=6 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=6 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=6 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=7 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=7 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=7 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=8 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=8 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=8 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=9 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=9 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=9 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=10 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=10 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=10 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=11 first=false epochMs=1797341567589 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=11 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=11 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=12 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=12 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=12 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=13 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=13 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=13 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=14 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=14 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=14 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=15 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=15 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=15 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=16 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=16 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=16 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=17 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=17 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=17 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=18 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=18 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=18 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=19 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=19 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=19 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=20 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=20 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-9593 hbSeq=20 first=false epochMs=1797341567590 write=ok readback=ok finalWrite=ok finalReadback=ok
 PASS heartbeat load 240 regular + 12 HB_FIRST = 252 calls
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-2319 witnessId=witness-b reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] LC-SEGMENT witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215132635-2319 lcSeq=1 enteredAt=2026-12-15T13:26:35.861Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-2319 witnessId=witness-b reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] LC-SEGMENT witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215132635-2319 lcSeq=2 enteredAt=2026-12-15T13:26:35.861Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-2319 witnessId=controller reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] LC-SEGMENT witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215132635-2319 lcSeq=1 enteredAt=2026-12-15T13:26:35.861Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-2319 witnessId=controller reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] LC-SEGMENT witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215132635-2319 lcSeq=2 enteredAt=2026-12-15T13:26:35.861Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-2319 witnessId=witness-a reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] LC-SEGMENT witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215132635-2319 lcSeq=1 enteredAt=2026-12-15T13:26:35.861Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-2319 witnessId=witness-a reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] LC-SEGMENT witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215132635-2319 lcSeq=2 enteredAt=2026-12-15T13:26:35.861Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-9593 witnessId=witness-b reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567590 iso=2026-12-15T13:32:47.590Z
+[DIAG07] LC-SEGMENT witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215133247-9593 lcSeq=1 enteredAt=2026-12-15T13:32:47.590Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-9593 witnessId=witness-b reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567590 iso=2026-12-15T13:32:47.590Z
+[DIAG07] LC-SEGMENT witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215133247-9593 lcSeq=2 enteredAt=2026-12-15T13:32:47.590Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-9593 witnessId=controller reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567590 iso=2026-12-15T13:32:47.590Z
+[DIAG07] LC-SEGMENT witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215133247-9593 lcSeq=1 enteredAt=2026-12-15T13:32:47.591Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-9593 witnessId=controller reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] LC-SEGMENT witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215133247-9593 lcSeq=2 enteredAt=2026-12-15T13:32:47.591Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-9593 witnessId=witness-a reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] LC-SEGMENT witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215133247-9593 lcSeq=1 enteredAt=2026-12-15T13:32:47.591Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-9593 witnessId=witness-a reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] LC-SEGMENT witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215133247-9593 lcSeq=2 enteredAt=2026-12-15T13:32:47.591Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
 PASS S1 lifecycle segments x6, lcSeq per witness
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195861 iso=2026-12-15T13:26:35.861Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195862 iso=2026-12-15T13:26:35.862Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215132635-2319 status=present outcome=armed
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=START key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_START status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","event":"START","witnessIds":["controller","witness-a","witness-b"],"uniqueness":{"checkedKeys":20,"indexStatus":"empty","indexGen":0,"historyCount":0,"remainingCapacity":20,"plannedAppendSlot":0},"epochMs":1797341195859,"iso":"2026-12-15T13:26:35.859Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=ARM key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_ARM status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","event":"ARM","start":{"ok":true,"stage":"done","error":""},"indexAppend":{"status":"ok","slot":0,"genAfter":1,"writeStage":"done","writeError":"","verify":"ok"},"outcome":"armed","abortReason":"","epochMs":1797341195859,"iso":"2026-12-15T13:26:35.859Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=HB_FIRST_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_HB_FIRST_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"controller","hbSeq":0,"epochMs":1797341195859,"iso":"2026-12-15T13:26:35.859Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=HB_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_HB_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"controller","hbSeq":20,"epochMs":1797341195860,"iso":"2026-12-15T13:26:35.860Z","prevFinal":{"hbSeq":19,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=HB_FIRST_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_HB_FIRST_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-a","hbSeq":0,"epochMs":1797341195859,"iso":"2026-12-15T13:26:35.859Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=HB_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_HB_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-a","hbSeq":20,"epochMs":1797341195860,"iso":"2026-12-15T13:26:35.860Z","prevFinal":{"hbSeq":19,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=HB_FIRST_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_HB_FIRST_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-b","hbSeq":0,"epochMs":1797341195859,"iso":"2026-12-15T13:26:35.859Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=HB_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_HB_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-b","hbSeq":20,"epochMs":1797341195860,"iso":"2026-12-15T13:26:35.860Z","prevFinal":{"hbSeq":19,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_controller_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_controller_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"controller","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_controller_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_controller_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"controller","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195861,"iso":"2026-12-15T13:26:35.861Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_controller_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_controller_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"controller","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_controller_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_controller_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"controller","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195861,"iso":"2026-12-15T13:26:35.861Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-a_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-a_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-a","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-a_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-a_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-a","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195861,"iso":"2026-12-15T13:26:35.861Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-a_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-a_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-a","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-a_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-a_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-a","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195861,"iso":"2026-12-15T13:26:35.861Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-b_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-b_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-b","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-b_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-b_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-b","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195861,"iso":"2026-12-15T13:26:35.861Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-b_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-b_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-b","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-2319 suffix=LC_witness-b_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-2319_LC_witness-b_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-2319","witnessId":"witness-b","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:26:35.861Z","enteredAtEpochMs":1797341195861,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195861,"iso":"2026-12-15T13:26:35.861Z"}
-[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215132635-2319","source":"index","readerSessionTag":"reader-20261215132635-5d63","skippedAborted":[],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":20,"hbLastEpochMs":1797341195860,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":20,"hbLastEpochMs":1797341195860,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":20,"hbLastEpochMs":1797341195860,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341195863,"iso":"2026-12-15T13:26:35.863Z"}
-[DIAG07] READBACK-WRITE target=YLJ006-DIAG07-20261215132635-2319 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567591 iso=2026-12-15T13:32:47.591Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=1 capacity=20 remaining=19 canStartS1S2Pair=true indexStatus=ok note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
+[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215133247-9593 status=present outcome=armed
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=START key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_START status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","event":"START","witnessIds":["controller","witness-a","witness-b"],"uniqueness":{"checkedKeys":20,"indexStatus":"empty","indexGen":0,"historyCount":0,"remainingCapacity":20,"plannedAppendSlot":0},"epochMs":1797341567588,"iso":"2026-12-15T13:32:47.588Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=ARM key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_ARM status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","event":"ARM","start":{"ok":true,"stage":"done","error":""},"indexAppend":{"status":"ok","slot":0,"genAfter":1,"writeStage":"done","writeError":"","verify":"ok"},"outcome":"armed","abortReason":"","epochMs":1797341567588,"iso":"2026-12-15T13:32:47.588Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=HB_FIRST_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_HB_FIRST_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"controller","hbSeq":0,"epochMs":1797341567589,"iso":"2026-12-15T13:32:47.589Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=HB_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_HB_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"controller","hbSeq":20,"epochMs":1797341567590,"iso":"2026-12-15T13:32:47.590Z","prevFinal":{"hbSeq":19,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=HB_FIRST_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_HB_FIRST_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-a","hbSeq":0,"epochMs":1797341567589,"iso":"2026-12-15T13:32:47.589Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=HB_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_HB_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-a","hbSeq":20,"epochMs":1797341567590,"iso":"2026-12-15T13:32:47.590Z","prevFinal":{"hbSeq":19,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=HB_FIRST_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_HB_FIRST_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-b","hbSeq":0,"epochMs":1797341567589,"iso":"2026-12-15T13:32:47.589Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=HB_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_HB_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-b","hbSeq":20,"epochMs":1797341567590,"iso":"2026-12-15T13:32:47.590Z","prevFinal":{"hbSeq":19,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_controller_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_controller_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"controller","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_controller_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_controller_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"controller","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567591,"iso":"2026-12-15T13:32:47.591Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_controller_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_controller_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"controller","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_controller_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_controller_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"controller","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567591,"iso":"2026-12-15T13:32:47.591Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-a_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-a_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-a","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-a_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-a_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-a","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567591,"iso":"2026-12-15T13:32:47.591Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-a_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-a_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-a","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-a_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-a_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-a","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:32:47.591Z","enteredAtEpochMs":1797341567591,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567591,"iso":"2026-12-15T13:32:47.591Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-b_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-b_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-b","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.590Z","enteredAtEpochMs":1797341567590}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-b_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-b_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-b","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:32:47.590Z","enteredAtEpochMs":1797341567590,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567590,"iso":"2026-12-15T13:32:47.590Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-b_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-b_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-b","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.590Z","enteredAtEpochMs":1797341567590}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-9593 suffix=LC_witness-b_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-9593_LC_witness-b_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-9593","witnessId":"witness-b","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:32:47.590Z","enteredAtEpochMs":1797341567590,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567590,"iso":"2026-12-15T13:32:47.590Z"}
+[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215133247-9593","source":"index","readerSessionTag":"reader-20261215133247-236e","skippedAborted":[],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":20,"hbLastEpochMs":1797341567590,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":20,"hbLastEpochMs":1797341567590,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":20,"hbLastEpochMs":1797341567590,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341567592,"iso":"2026-12-15T13:32:47.592Z"}
+[DIAG07] READBACK-WRITE target=YLJ006-DIAG07-20261215133247-9593 ok=true stage=done error=
 [DIAG07] KEY_IGNORED key=4 reason=readback-already-done
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-b8e4 checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215132635-b8e4 slot=1 genAfter=2 status=ok verify=ok
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-b8e4 outcome=armed ok=true stage=done error=
-[DIAG07] ARMED runId=YLJ006-DIAG07-20261215132635-b8e4 armed=true note=run>=10s-then-normal-stop
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=0 first=true epochMs=1797341195863 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=1 first=false epochMs=1797341195863 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=0 first=true epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=1 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=0 first=true epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=1 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=2 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=2 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=2 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=3 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=3 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=3 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=4 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=4 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-b8e4 hbSeq=4 first=false epochMs=1797341195864 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-b8e4 witnessId=controller reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] LC-SEGMENT witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215132635-b8e4 lcSeq=1 enteredAt=2026-12-15T13:26:35.864Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-b8e4 witnessId=controller reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] LC-SEGMENT witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215132635-b8e4 lcSeq=2 enteredAt=2026-12-15T13:26:35.864Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-b8e4 witnessId=witness-a reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] LC-SEGMENT witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215132635-b8e4 lcSeq=1 enteredAt=2026-12-15T13:26:35.864Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-b8e4 witnessId=witness-a reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] LC-SEGMENT witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215132635-b8e4 lcSeq=2 enteredAt=2026-12-15T13:26:35.864Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-b8e4 witnessId=witness-b reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] LC-SEGMENT witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215132635-b8e4 lcSeq=1 enteredAt=2026-12-15T13:26:35.864Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-b8e4 witnessId=witness-b reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] LC-SEGMENT witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215132635-b8e4 lcSeq=2 enteredAt=2026-12-15T13:26:35.864Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195864 iso=2026-12-15T13:26:35.864Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215132635-b8e4 status=present outcome=armed
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=START key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_START status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","event":"START","witnessIds":["controller","witness-a","witness-b"],"uniqueness":{"checkedKeys":20,"indexStatus":"ok","indexGen":1,"historyCount":1,"remainingCapacity":19,"plannedAppendSlot":1},"epochMs":1797341195863,"iso":"2026-12-15T13:26:35.863Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=ARM key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_ARM status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","event":"ARM","start":{"ok":true,"stage":"done","error":""},"indexAppend":{"status":"ok","slot":1,"genAfter":2,"writeStage":"done","writeError":"","verify":"ok"},"outcome":"armed","abortReason":"","epochMs":1797341195863,"iso":"2026-12-15T13:26:35.863Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=HB_FIRST_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_HB_FIRST_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"controller","hbSeq":0,"epochMs":1797341195863,"iso":"2026-12-15T13:26:35.863Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=HB_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_HB_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"controller","hbSeq":4,"epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z","prevFinal":{"hbSeq":3,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=HB_FIRST_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_HB_FIRST_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-a","hbSeq":0,"epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=HB_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_HB_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-a","hbSeq":4,"epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z","prevFinal":{"hbSeq":3,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=HB_FIRST_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_HB_FIRST_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-b","hbSeq":0,"epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=HB_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_HB_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-b","hbSeq":4,"epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z","prevFinal":{"hbSeq":3,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_controller_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_controller_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"controller","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_controller_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_controller_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"controller","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_controller_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_controller_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"controller","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_controller_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_controller_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"controller","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-a_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-a_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-a","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-a_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-a_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-a","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-a_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-a_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-a","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-a_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-a_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-a","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-b_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-b_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-b","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-b_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-b_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-b","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-b_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-b_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-b","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-b8e4 suffix=LC_witness-b_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-b8e4_LC_witness-b_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-b8e4","witnessId":"witness-b","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:26:35.864Z","enteredAtEpochMs":1797341195864,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341195864,"iso":"2026-12-15T13:26:35.864Z"}
-[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215132635-b8e4","source":"index","readerSessionTag":"reader-20261215132635-b4d8","skippedAborted":[],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341195864,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341195864,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341195864,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341195865,"iso":"2026-12-15T13:26:35.865Z"}
-[DIAG07] READBACK-WRITE target=YLJ006-DIAG07-20261215132635-b8e4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=disable lcSeq=1 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=destroy lcSeq=2 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=disable lcSeq=1 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=destroy lcSeq=2 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=disable lcSeq=1 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=destroy lcSeq=2 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215132635-b8e4 status=present outcome=armed
-[DIAG07] READBACK exists target=YLJ006-DIAG07-20261215132635-b8e4 raw={"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215132635-b8e4","source":"index","readerSessionTag":"reader-20261215132635-b4d8","skippedAborted":[],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341195864,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341195864,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341195864,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341195865,"iso":"2026-12-15T13:26:35.865Z"} note=not-overwriting
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-e73a checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-e73a slot=1 genAfter=2 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-e73a outcome=armed ok=true stage=done error=
+[DIAG07] ARMED runId=YLJ006-DIAG07-20261215133247-e73a armed=true note=run>=10s-then-normal-stop
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=0 first=true epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=1 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=0 first=true epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=1 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=0 first=true epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=1 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=2 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=2 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=2 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=3 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=3 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=3 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=4 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=4 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-e73a hbSeq=4 first=false epochMs=1797341567593 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-e73a witnessId=controller reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567593 iso=2026-12-15T13:32:47.593Z
+[DIAG07] LC-SEGMENT witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215133247-e73a lcSeq=1 enteredAt=2026-12-15T13:32:47.593Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-e73a witnessId=controller reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567593 iso=2026-12-15T13:32:47.593Z
+[DIAG07] LC-SEGMENT witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215133247-e73a lcSeq=2 enteredAt=2026-12-15T13:32:47.593Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-e73a witnessId=witness-a reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567593 iso=2026-12-15T13:32:47.593Z
+[DIAG07] LC-SEGMENT witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215133247-e73a lcSeq=1 enteredAt=2026-12-15T13:32:47.593Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-e73a witnessId=witness-a reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567593 iso=2026-12-15T13:32:47.593Z
+[DIAG07] LC-SEGMENT witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215133247-e73a lcSeq=2 enteredAt=2026-12-15T13:32:47.593Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-e73a witnessId=witness-b reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567593 iso=2026-12-15T13:32:47.593Z
+[DIAG07] LC-SEGMENT witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215133247-e73a lcSeq=1 enteredAt=2026-12-15T13:32:47.593Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-e73a witnessId=witness-b reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567593 iso=2026-12-15T13:32:47.593Z
+[DIAG07] LC-SEGMENT witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215133247-e73a lcSeq=2 enteredAt=2026-12-15T13:32:47.594Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567594 iso=2026-12-15T13:32:47.594Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567594 iso=2026-12-15T13:32:47.594Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567594 iso=2026-12-15T13:32:47.594Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567594 iso=2026-12-15T13:32:47.594Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567594 iso=2026-12-15T13:32:47.594Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=2 capacity=20 remaining=18 canStartS1S2Pair=true indexStatus=ok note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
+[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215133247-e73a status=present outcome=armed
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=START key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_START status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","event":"START","witnessIds":["controller","witness-a","witness-b"],"uniqueness":{"checkedKeys":20,"indexStatus":"ok","indexGen":1,"historyCount":1,"remainingCapacity":19,"plannedAppendSlot":1},"epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=ARM key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_ARM status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","event":"ARM","start":{"ok":true,"stage":"done","error":""},"indexAppend":{"status":"ok","slot":1,"genAfter":2,"writeStage":"done","writeError":"","verify":"ok"},"outcome":"armed","abortReason":"","epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=HB_FIRST_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_HB_FIRST_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"controller","hbSeq":0,"epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=HB_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_HB_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"controller","hbSeq":4,"epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z","prevFinal":{"hbSeq":3,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=HB_FIRST_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_HB_FIRST_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-a","hbSeq":0,"epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=HB_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_HB_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-a","hbSeq":4,"epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z","prevFinal":{"hbSeq":3,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=HB_FIRST_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_HB_FIRST_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-b","hbSeq":0,"epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=HB_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_HB_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-b","hbSeq":4,"epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z","prevFinal":{"hbSeq":3,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_controller_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_controller_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"controller","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_controller_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_controller_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"controller","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_controller_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_controller_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"controller","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_controller_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_controller_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"controller","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-a_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-a_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-a","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-a_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-a_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-a","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-a_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-a_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-a","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-a_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-a_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-a","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-b_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-b_DISABLE_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-b","event":"DISABLE_ATTEMPT","reason":"disable","lcSeq":1,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-b_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-b_DISABLE_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-b","event":"DISABLE_RESULT","reason":"disable","lcSeq":1,"enteredAt":"2026-12-15T13:32:47.593Z","enteredAtEpochMs":1797341567593,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567593,"iso":"2026-12-15T13:32:47.593Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-b_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-b_DESTROY_ATTEMPT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-b","event":"DESTROY_ATTEMPT","reason":"destroy","lcSeq":2,"armed":true,"contextReady":true,"enteredAt":"2026-12-15T13:32:47.594Z","enteredAtEpochMs":1797341567594}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-e73a suffix=LC_witness-b_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-e73a_LC_witness-b_DESTROY_RESULT status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-e73a","witnessId":"witness-b","event":"DESTROY_RESULT","reason":"destroy","lcSeq":2,"enteredAt":"2026-12-15T13:32:47.594Z","enteredAtEpochMs":1797341567594,"writeState":"write_ok_readback_ok","error":"","epochMs":1797341567594,"iso":"2026-12-15T13:32:47.594Z"}
+[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215133247-e73a","source":"index","readerSessionTag":"reader-20261215133247-47d6","skippedAborted":[],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341567593,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341567593,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341567593,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341567594,"iso":"2026-12-15T13:32:47.594Z"}
+[DIAG07] READBACK-WRITE target=YLJ006-DIAG07-20261215133247-e73a ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=disable lcSeq=1 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=destroy lcSeq=2 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=disable lcSeq=1 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=destroy lcSeq=2 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=disable lcSeq=1 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=destroy lcSeq=2 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=2 capacity=20 remaining=18 canStartS1S2Pair=true indexStatus=ok note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
+[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215133247-e73a status=present outcome=armed
+[DIAG07] READBACK exists target=YLJ006-DIAG07-20261215133247-e73a raw={"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215133247-e73a","source":"index","readerSessionTag":"reader-20261215133247-47d6","skippedAborted":[],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341567593,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341567593,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"write_ok_readback_ok","destroy":"write_ok_readback_ok","disableLcSeq":1,"destroyLcSeq":2,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":4,"hbLastEpochMs":1797341567593,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341567594,"iso":"2026-12-15T13:32:47.594Z"} note=not-overwriting
 PASS S1/S2/R1 flow, R1 readback-only, no overwrite
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195865 iso=2026-12-15T13:26:35.865Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567595 iso=2026-12-15T13:32:47.595Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
 [DIAG07] RUNID_CHECK runId=HIST1 conflict=index-history
 [DIAG07] RUNID_CHECK runId=TAKEN key=YLJ006_DIAG07_TAKEN_START exists=true conflict=true
 [DIAG07] RUNID_CHECK runId=FRESH-OK checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
@@ -252,12 +255,12 @@ PASS S1/S2/R1 flow, R1 readback-only, no overwrite
 [DIAG07] INDEX_APPEND runId=FRESH-OK slot=1 genAfter=2 status=ok verify=ok
 [DIAG07] ARM_WRITE runId=FRESH-OK outcome=armed ok=true stage=done error=
 [DIAG07] ARMED runId=FRESH-OK armed=true note=run>=10s-then-normal-stop
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
 [DIAG07] RUNID_CHECK runId=TAKEN key=YLJ006_DIAG07_TAKEN_START exists=true conflict=true
 [DIAG07] RUNID_CHECK runId=TAKEN key=YLJ006_DIAG07_TAKEN_START exists=true conflict=true
 [DIAG07] RUNID_CHECK runId=TAKEN key=YLJ006_DIAG07_TAKEN_START exists=true conflict=true
@@ -269,12 +272,12 @@ PASS S1/S2/R1 flow, R1 readback-only, no overwrite
 [DIAG07] RUNID_CHECK runId=TAKEN key=YLJ006_DIAG07_TAKEN_START exists=true conflict=true
 [DIAG07] RUNID_CHECK runId=TAKEN key=YLJ006_DIAG07_TAKEN_START exists=true conflict=true
 [DIAG07] ARM_ABORT reason=runid-conflict-retry-limit
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195866 iso=2026-12-15T13:26:35.866Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567596 iso=2026-12-15T13:32:47.596Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
 [DIAG07] RUNID_CHECK runId=CAND0 key=YLJ006_DIAG07_CAND0_HB_FIRST_controller readError=Error: mock-get-fail conflict=unknown
 [DIAG07] RUNID_CHECK runId=CAND1 key=YLJ006_DIAG07_CAND1_HB_FIRST_controller readError=Error: mock-get-fail conflict=unknown
 [DIAG07] RUNID_CHECK runId=CAND2 key=YLJ006_DIAG07_CAND2_HB_FIRST_controller readError=Error: mock-get-fail conflict=unknown
@@ -287,98 +290,101 @@ PASS S1/S2/R1 flow, R1 readback-only, no overwrite
 [DIAG07] RUNID_CHECK runId=CAND9 key=YLJ006_DIAG07_CAND9_HB_FIRST_controller readError=Error: mock-get-fail conflict=unknown
 [DIAG07] ARM_ABORT reason=runid-conflict-retry-limit
 PASS runId uniqueness: history/empty-string/read-error/retry
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-1ce5 checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-1ce5 ok=false stage=write error=Error: mock-set-fail
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-1ce5 outcome=aborted ok=true stage=done error=
-[DIAG07] ARM_ABORT runId=YLJ006-DIAG07-20261215132635-1ce5 armed=false note=aborted-round-excluded-from-judgement
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-5b7d checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-5b7d ok=false stage=write error=Error: mock-set-fail
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-5b7d outcome=aborted ok=true stage=done error=
+[DIAG07] ARM_ABORT runId=YLJ006-DIAG07-20261215133247-5b7d armed=false note=aborted-round-excluded-from-judgement
 PASS START failure abort order
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-062e checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-062e ok=true stage=done error=
-[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215132635-062e slot=0 genAfter=1 status=ok verify=ok
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-062e outcome=armed ok=true stage=done error=
-[DIAG07] ARMED runId=YLJ006-DIAG07-20261215132635-062e armed=true note=run>=10s-then-normal-stop
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-062e hbSeq=0 first=true epochMs=1797341195867 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-062e hbSeq=1 first=false epochMs=1797341195867 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-062e hbSeq=0 first=true epochMs=1797341195867 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-062e hbSeq=1 first=false epochMs=1797341195867 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-062e hbSeq=0 first=true epochMs=1797341195867 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-062e hbSeq=1 first=false epochMs=1797341195867 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195867 iso=2026-12-15T13:26:35.867Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-f4b8 checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-f4b8 ok=true stage=done error=
-[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215132635-f4b8 slot=1 genAfter=2 status=ok verify=ok
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-f4b8 outcome=armed ok=false stage=write error=Error: mock-set-fail
-[DIAG07] ARM_WRITE_FAILED runId=YLJ006-DIAG07-20261215132635-f4b8 stage=write error=Error: mock-set-fail
-[DIAG07] ARM_ABORT runId=YLJ006-DIAG07-20261215132635-f4b8 armed=false note=aborted-round-excluded-from-judgement
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195868 iso=2026-12-15T13:26:35.868Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215132635-f4b8 status=missing outcome=
-[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215132635-062e status=present outcome=armed
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=START key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_START status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","event":"START","witnessIds":["controller","witness-a","witness-b"],"uniqueness":{"checkedKeys":20,"indexStatus":"empty","indexGen":0,"historyCount":0,"remainingCapacity":20,"plannedAppendSlot":0},"epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=ARM key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_ARM status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","event":"ARM","start":{"ok":true,"stage":"done","error":""},"indexAppend":{"status":"ok","slot":0,"genAfter":1,"writeStage":"done","writeError":"","verify":"ok"},"outcome":"armed","abortReason":"","epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=HB_FIRST_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_HB_FIRST_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","witnessId":"controller","hbSeq":0,"epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=HB_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_HB_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","witnessId":"controller","hbSeq":1,"epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z","prevFinal":{"hbSeq":0,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=HB_FIRST_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_HB_FIRST_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","witnessId":"witness-a","hbSeq":0,"epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=HB_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_HB_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","witnessId":"witness-a","hbSeq":1,"epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z","prevFinal":{"hbSeq":0,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=HB_FIRST_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_HB_FIRST_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","witnessId":"witness-b","hbSeq":0,"epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=HB_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_HB_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215132635-062e","witnessId":"witness-b","hbSeq":1,"epochMs":1797341195867,"iso":"2026-12-15T13:26:35.867Z","prevFinal":{"hbSeq":0,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_controller_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_controller_DISABLE_ATTEMPT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_controller_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_controller_DISABLE_RESULT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_controller_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_controller_DESTROY_ATTEMPT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_controller_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_controller_DESTROY_RESULT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-a_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-a_DISABLE_ATTEMPT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-a_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-a_DISABLE_RESULT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-a_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-a_DESTROY_ATTEMPT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-a_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-a_DESTROY_RESULT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-b_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-b_DISABLE_ATTEMPT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-b_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-b_DISABLE_RESULT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-b_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-b_DESTROY_ATTEMPT status=missing raw=null
-[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215132635-062e suffix=LC_witness-b_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215132635-062e_LC_witness-b_DESTROY_RESULT status=missing raw=null
-[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215132635-062e","source":"index","readerSessionTag":"reader-20261215132635-bce5","skippedAborted":[{"runId":"YLJ006-DIAG07-20261215132635-f4b8","armStatus":"missing","outcome":"missing-or-corrupt"}],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":1,"hbLastEpochMs":1797341195867,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":1,"hbLastEpochMs":1797341195867,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":1,"hbLastEpochMs":1797341195867,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341195869,"iso":"2026-12-15T13:26:35.869Z"}
-[DIAG07] READBACK-WRITE target=YLJ006-DIAG07-20261215132635-062e ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567597 iso=2026-12-15T13:32:47.597Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-4029 checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-4029 ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-4029 slot=0 genAfter=1 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-4029 outcome=armed ok=true stage=done error=
+[DIAG07] ARMED runId=YLJ006-DIAG07-20261215133247-4029 armed=true note=run>=10s-then-normal-stop
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-4029 hbSeq=0 first=true epochMs=1797341567597 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-4029 hbSeq=1 first=false epochMs=1797341567598 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-4029 hbSeq=0 first=true epochMs=1797341567598 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-4029 hbSeq=1 first=false epochMs=1797341567598 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-4029 hbSeq=0 first=true epochMs=1797341567598 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-4029 hbSeq=1 first=false epochMs=1797341567598 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-fbde checkedKeys=20 indexStatus=ok indexGen=1 history=1 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-fbde ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-fbde slot=1 genAfter=2 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-fbde outcome=armed ok=false stage=write error=Error: mock-set-fail
+[DIAG07] ARM_WRITE_FAILED runId=YLJ006-DIAG07-20261215133247-fbde stage=write error=Error: mock-set-fail
+[DIAG07] ARM_ABORT runId=YLJ006-DIAG07-20261215133247-fbde armed=false note=aborted-round-excluded-from-judgement
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567598 iso=2026-12-15T13:32:47.598Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=2 capacity=20 remaining=18 canStartS1S2Pair=true indexStatus=ok note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
+[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215133247-fbde status=missing outcome=
+[DIAG07] READBACK-ARM-CHECK runId=YLJ006-DIAG07-20261215133247-4029 status=present outcome=armed
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=START key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_START status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","event":"START","witnessIds":["controller","witness-a","witness-b"],"uniqueness":{"checkedKeys":20,"indexStatus":"empty","indexGen":0,"historyCount":0,"remainingCapacity":20,"plannedAppendSlot":0},"epochMs":1797341567597,"iso":"2026-12-15T13:32:47.597Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=ARM key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_ARM status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","event":"ARM","start":{"ok":true,"stage":"done","error":""},"indexAppend":{"status":"ok","slot":0,"genAfter":1,"writeStage":"done","writeError":"","verify":"ok"},"outcome":"armed","abortReason":"","epochMs":1797341567597,"iso":"2026-12-15T13:32:47.597Z"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=HB_FIRST_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_HB_FIRST_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","witnessId":"controller","hbSeq":0,"epochMs":1797341567597,"iso":"2026-12-15T13:32:47.597Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=HB_controller key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_HB_controller status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","witnessId":"controller","hbSeq":1,"epochMs":1797341567598,"iso":"2026-12-15T13:32:47.598Z","prevFinal":{"hbSeq":0,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=HB_FIRST_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_HB_FIRST_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","witnessId":"witness-a","hbSeq":0,"epochMs":1797341567598,"iso":"2026-12-15T13:32:47.598Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=HB_witness-a key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_HB_witness-a status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","witnessId":"witness-a","hbSeq":1,"epochMs":1797341567598,"iso":"2026-12-15T13:32:47.598Z","prevFinal":{"hbSeq":0,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=HB_FIRST_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_HB_FIRST_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","witnessId":"witness-b","hbSeq":0,"epochMs":1797341567598,"iso":"2026-12-15T13:32:47.598Z","prevFinal":null,"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=HB_witness-b key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_HB_witness-b status=present raw={"schema":"diag07-v1","runId":"YLJ006-DIAG07-20261215133247-4029","witnessId":"witness-b","hbSeq":1,"epochMs":1797341567598,"iso":"2026-12-15T13:32:47.598Z","prevFinal":{"hbSeq":0,"finalWrite":"ok","finalReadback":"ok"},"writeResult":"ok","readbackResult":"ok"}
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_controller_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_controller_DISABLE_ATTEMPT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_controller_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_controller_DISABLE_RESULT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_controller_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_controller_DESTROY_ATTEMPT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_controller_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_controller_DESTROY_RESULT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-a_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-a_DISABLE_ATTEMPT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-a_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-a_DISABLE_RESULT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-a_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-a_DESTROY_ATTEMPT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-a_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-a_DESTROY_RESULT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-b_DISABLE_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-b_DISABLE_ATTEMPT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-b_DISABLE_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-b_DISABLE_RESULT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-b_DESTROY_ATTEMPT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-b_DESTROY_ATTEMPT status=missing raw=null
+[DIAG07] READBACK-RAW target=YLJ006-DIAG07-20261215133247-4029 suffix=LC_witness-b_DESTROY_RESULT key=YLJ006_DIAG07_YLJ006-DIAG07-20261215133247-4029_LC_witness-b_DESTROY_RESULT status=missing raw=null
+[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"YLJ006-DIAG07-20261215133247-4029","source":"index","readerSessionTag":"reader-20261215133247-d28a","skippedAborted":[{"runId":"YLJ006-DIAG07-20261215133247-fbde","armStatus":"missing","outcome":"missing-or-corrupt"}],"startStatus":"present","armStatus":"present","armOutcome":"armed","witnesses":{"controller":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":1,"hbLastEpochMs":1797341567598,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-a":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":1,"hbLastEpochMs":1797341567598,"hbWriteResult":"ok","hbReadbackResult":"ok"},"witness-b":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"present","hbStatus":"present","hbLastHbSeq":1,"hbLastEpochMs":1797341567598,"hbWriteResult":"ok","hbReadbackResult":"ok"}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341567599,"iso":"2026-12-15T13:32:47.599Z"}
+[DIAG07] READBACK-WRITE target=YLJ006-DIAG07-20261215133247-4029 ok=true stage=done error=
 PASS ARM failure + aborted skip in readback
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
 [DIAG07] ARM_ABORT reason=index-capacity entries=20 capacity=20
 PASS capacity limit abort
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=0 capacity=20 remaining=20 canStartS1S2Pair=true indexStatus=empty note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
 [DIAG07] READBACK none reason=index-empty note=no-previous-round
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195869 iso=2026-12-15T13:26:35.869Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567599 iso=2026-12-15T13:32:47.599Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=0 capacity=20 remaining=20 canStartS1S2Pair=false indexStatus=corrupt note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
 [DIAG07] READBACK aborted reason=index-corrupt detail=slot0=corrupt:SyntaxError: Unexpected token 'g', "garbage{" is not valid JSON slot1=empty: slot0State=corrupt slot0Raw=garbage{ slot1State=empty slot1Raw=null note=not-guessing-latest-runId
 [DIAG07] READBACK operator-supplied runId=NOPE note=index-not-verified
 [DIAG07] READBACK-RAW target=NOPE suffix=START key=YLJ006_DIAG07_NOPE_START status=missing raw=null
@@ -401,48 +407,81 @@ PASS capacity limit abort
 [DIAG07] READBACK-RAW target=NOPE suffix=LC_witness-b_DISABLE_RESULT key=YLJ006_DIAG07_NOPE_LC_witness-b_DISABLE_RESULT status=missing raw=null
 [DIAG07] READBACK-RAW target=NOPE suffix=LC_witness-b_DESTROY_ATTEMPT key=YLJ006_DIAG07_NOPE_LC_witness-b_DESTROY_ATTEMPT status=missing raw=null
 [DIAG07] READBACK-RAW target=NOPE suffix=LC_witness-b_DESTROY_RESULT key=YLJ006_DIAG07_NOPE_LC_witness-b_DESTROY_RESULT status=missing raw=null
-[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"NOPE","source":"operator-supplied","readerSessionTag":"reader-20261215132635-30bb","skippedAborted":[],"startStatus":"missing","armStatus":"missing","armOutcome":null,"witnesses":{"controller":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"missing","hbStatus":"missing","hbLastHbSeq":null,"hbLastEpochMs":null,"hbWriteResult":null,"hbReadbackResult":null},"witness-a":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"missing","hbStatus":"missing","hbLastHbSeq":null,"hbLastEpochMs":null,"hbWriteResult":null,"hbReadbackResult":null},"witness-b":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"missing","hbStatus":"missing","hbLastHbSeq":null,"hbLastEpochMs":null,"hbWriteResult":null,"hbReadbackResult":null}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341195870,"iso":"2026-12-15T13:26:35.870Z"}
+[DIAG07] READBACK-JUDGE {"schema":"diag07-v1","targetRunId":"NOPE","source":"operator-supplied","readerSessionTag":"reader-20261215133247-700b","skippedAborted":[],"startStatus":"missing","armStatus":"missing","armOutcome":null,"witnesses":{"controller":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"missing","hbStatus":"missing","hbLastHbSeq":null,"hbLastEpochMs":null,"hbWriteResult":null,"hbReadbackResult":null},"witness-a":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"missing","hbStatus":"missing","hbLastHbSeq":null,"hbLastEpochMs":null,"hbWriteResult":null,"hbReadbackResult":null},"witness-b":{"disable":"no_attempt_evidence","destroy":"no_attempt_evidence","disableLcSeq":null,"destroyLcSeq":null,"hbFirstStatus":"missing","hbStatus":"missing","hbLastHbSeq":null,"hbLastEpochMs":null,"hbWriteResult":null,"hbReadbackResult":null}},"note":"no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER","epochMs":1797341567600,"iso":"2026-12-15T13:32:47.600Z"}
 [DIAG07] READBACK-WRITE target=NOPE ok=true stage=done error=
 PASS readback empty/corrupt/operator-supplied
-[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195870 iso=2026-12-15T13:26:35.870Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195870 iso=2026-12-15T13:26:35.870Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195870 iso=2026-12-15T13:26:35.870Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341195870 iso=2026-12-15T13:26:35.870Z
-[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341195870 iso=2026-12-15T13:26:35.870Z
-[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only
-[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215132635-d7d4 checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
-[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215132635-d7d4 ok=true stage=done error=
-[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215132635-d7d4 slot=0 genAfter=1 status=ok verify=ok
-[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215132635-d7d4 outcome=armed ok=true stage=done error=
-[DIAG07] ARMED runId=YLJ006-DIAG07-20261215132635-d7d4 armed=true note=run>=10s-then-normal-stop
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=0 first=true epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=1 first=false epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=0 first=true epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=1 first=false epochMs=1797341195870 write=write_error:Error: mock-set-fail readback=mismatch:null finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=0 first=true epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=1 first=false epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=2 first=false epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=2 first=false epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215132635-d7d4 hbSeq=2 first=false epochMs=1797341195870 write=ok readback=ok finalWrite=ok finalReadback=ok
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-d7d4 witnessId=controller reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195870 iso=2026-12-15T13:26:35.870Z
-[DIAG07] LC-SEGMENT witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215132635-d7d4 lcSeq=1 enteredAt=2026-12-15T13:26:35.870Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215132635-d7d4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-d7d4 witnessId=controller reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195870 iso=2026-12-15T13:26:35.870Z
-[DIAG07] LC-SEGMENT witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215132635-d7d4 lcSeq=2 enteredAt=2026-12-15T13:26:35.871Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215132635-d7d4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-d7d4 witnessId=witness-a reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195871 iso=2026-12-15T13:26:35.871Z
-[DIAG07] LC-SEGMENT witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215132635-d7d4 lcSeq=1 enteredAt=2026-12-15T13:26:35.871Z writeState=write_error_persisted error=Error: mock-set-fail
-[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215132635-d7d4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-d7d4 witnessId=witness-a reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195871 iso=2026-12-15T13:26:35.871Z
-[DIAG07] LC-SEGMENT witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215132635-d7d4 lcSeq=2 enteredAt=2026-12-15T13:26:35.871Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215132635-d7d4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-d7d4 witnessId=witness-b reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341195871 iso=2026-12-15T13:26:35.871Z
-[DIAG07] LC-SEGMENT witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215132635-d7d4 lcSeq=1 enteredAt=2026-12-15T13:26:35.871Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215132635-d7d4 ok=true stage=done error=
-[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215132635-d7d4 witnessId=witness-b reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341195871 iso=2026-12-15T13:26:35.871Z
-[DIAG07] LC-SEGMENT witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215132635-d7d4 lcSeq=2 enteredAt=2026-12-15T13:26:35.871Z writeState=write_ok_readback_ok error=
-[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215132635-d7d4 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-2397 checkedKeys=20 indexStatus=empty indexGen=0 history=0 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-2397 ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-2397 slot=0 genAfter=1 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-2397 outcome=armed ok=true stage=done error=
+[DIAG07] ARMED runId=YLJ006-DIAG07-20261215133247-2397 armed=true note=run>=10s-then-normal-stop
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=0 first=true epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=1 first=false epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=0 first=true epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=1 first=false epochMs=1797341567600 write=write_error:Error: mock-set-fail readback=mismatch:null finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=0 first=true epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=1 first=false epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=controller runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=2 first=false epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-a runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=2 first=false epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07-HB] witnessId=witness-b runId=YLJ006-DIAG07-20261215133247-2397 hbSeq=2 first=false epochMs=1797341567600 write=ok readback=ok finalWrite=ok finalReadback=ok
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-2397 witnessId=controller reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] LC-SEGMENT witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215133247-2397 lcSeq=1 enteredAt=2026-12-15T13:32:47.600Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=controller event=DISABLE runId=YLJ006-DIAG07-20261215133247-2397 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-2397 witnessId=controller reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] LC-SEGMENT witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215133247-2397 lcSeq=2 enteredAt=2026-12-15T13:32:47.600Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=controller event=DESTROY runId=YLJ006-DIAG07-20261215133247-2397 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-2397 witnessId=witness-a reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567600 iso=2026-12-15T13:32:47.600Z
+[DIAG07] LC-SEGMENT witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215133247-2397 lcSeq=1 enteredAt=2026-12-15T13:32:47.601Z writeState=write_error_persisted error=Error: mock-set-fail
+[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DISABLE runId=YLJ006-DIAG07-20261215133247-2397 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-2397 witnessId=witness-a reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567601 iso=2026-12-15T13:32:47.601Z
+[DIAG07] LC-SEGMENT witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215133247-2397 lcSeq=2 enteredAt=2026-12-15T13:32:47.601Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-a event=DESTROY runId=YLJ006-DIAG07-20261215133247-2397 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-2397 witnessId=witness-b reason=disable lcSeq=1 armed=true contextReady=true epochMs=1797341567601 iso=2026-12-15T13:32:47.601Z
+[DIAG07] LC-SEGMENT witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215133247-2397 lcSeq=1 enteredAt=2026-12-15T13:32:47.601Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DISABLE runId=YLJ006-DIAG07-20261215133247-2397 ok=true stage=done error=
+[DIAG07] CALLBACK_ENTER runId=YLJ006-DIAG07-20261215133247-2397 witnessId=witness-b reason=destroy lcSeq=2 armed=true contextReady=true epochMs=1797341567601 iso=2026-12-15T13:32:47.601Z
+[DIAG07] LC-SEGMENT witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215133247-2397 lcSeq=2 enteredAt=2026-12-15T13:32:47.601Z writeState=write_ok_readback_ok error=
+[DIAG07] LC-RESULT-WRITE witnessId=witness-b event=DESTROY runId=YLJ006-DIAG07-20261215133247-2397 ok=true stage=done error=
 PASS per-witness fault isolation
 PASS derive states + static assertions
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=19 capacity=20 remaining=1 canStartS1S2Pair=false indexStatus=ok note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=18 capacity=20 remaining=2 canStartS1S2Pair=true indexStatus=ok note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-7c9a checkedKeys=20 indexStatus=ok indexGen=18 history=18 conflict=false
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-7c9a ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-7c9a slot=1 genAfter=19 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-7c9a outcome=armed ok=true stage=done error=
+[DIAG07] ARMED runId=YLJ006-DIAG07-20261215133247-7c9a armed=true note=run>=10s-then-normal-stop
+[DIAG07] CALLBACK_ENTER runId=none witnessId=controller reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-a reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=load lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] CALLBACK_ENTER runId=none witnessId=witness-b reason=enable lcSeq=0 armed=false contextReady=true epochMs=1797341567602 iso=2026-12-15T13:32:47.602Z
+[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only
+[DIAG07] INDEX_CAPACITY history=19 capacity=20 remaining=1 canStartS1S2Pair=false indexStatus=ok note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot
+[DIAG07] RUNID_CHECK runId=YLJ006-DIAG07-20261215133247-5a29 checkedKeys=20 indexStatus=ok indexGen=19 history=19 conflict=false
+[DIAG07] CAPACITY_WARN runId=YLJ006-DIAG07-20261215133247-5a29 remaining=1 note=S1-needs-remaining>=2
+[DIAG07] START_WRITE runId=YLJ006-DIAG07-20261215133247-5a29 ok=true stage=done error=
+[DIAG07] INDEX_APPEND runId=YLJ006-DIAG07-20261215133247-5a29 slot=0 genAfter=20 status=ok verify=ok
+[DIAG07] ARM_WRITE runId=YLJ006-DIAG07-20261215133247-5a29 outcome=armed ok=true stage=done error=
+[DIAG07] ARMED runId=YLJ006-DIAG07-20261215133247-5a29 armed=true note=run>=10s-then-normal-stop
+PASS capacity precheck boundary S1/S2
 ALL PASS
 exit=0

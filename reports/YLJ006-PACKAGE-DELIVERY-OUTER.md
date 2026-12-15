@@ -111,3 +111,8 @@ E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回�
 - 补交 evidence/test-diag07.js 完整源文件与 evidence/DIAG07-E2-TEST-LOG.txt 实际运行日志（node test-diag07.js，15 组 PASS，ALL PASS，exit=0）；指南增加 Probe05 有效性检查（安装启用、probe:load、probe-log.jsonl 写入、S1/S2 每轮 scene:preview-stop）；READBACK-JUDGE 说明改为存储缺失不等于未观测到 CALLBACK_ENTER，须结合 Console 判断。
 - 本次 ZIP：78991 字节，SHA256 817e6e23e514c4776032afdf4e51a39f39ce0f55d72140f179627edb18501d8b，41 条目（顶层文件夹），Git Blob SHA 787bfe58712bf38192443aa3d0021dc9f66a2679。本修订推送后的最终 Commit 以仓库 HEAD 为准。
 - 解压复核：SHA256SUMS 34/34 全部通过，解压目录与交付工程 diff IDENTICAL。E3 未实测，RUN-END 继续 UNVERIFIED。
+
+## 2026-12-15 DIAG07 交付修订版02（DELIVERY-REVISION-02，基线 Commit 2f524074）
+- 修正实施报告最终 Commit 与 StopPathProbeController.ts SHA256（7b0a6e17…，与 SHA256SUMS 一致），删除过期白名单说明，如实列明修订修改文件；增加只读索引容量预检（按 4 输出 INDEX_CAPACITY history/capacity/remaining/canStartS1S2Pair，S1 前 remaining≥2 才可开始，S2 remaining=1 使用最后位置），指南同步，E2 增容量边界断言至 16 组 ALL PASS exit=0。
+- 本次 ZIP：80395 字节，SHA256 7ce887dc076cb70caf2278d246e0228638dd96f72f11f201d5b1dd85ac62d0e6，41 条目（顶层文件夹），Git Blob SHA d3ec370b4b4aa8601f1a7eb5c9fa0f3cd0110187。本修订推送后的最终 Commit 以仓库 HEAD 为准。
+- 解压复核：SHA256SUMS 34/34 全部通过，解压目录与交付工程 diff IDENTICAL。E3 未实测，RUN-END 继续 UNVERIFIED。

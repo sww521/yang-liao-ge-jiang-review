@@ -44,7 +44,7 @@ export class StopPathProbeController extends StopPathProbeTarget {
       node.active = true;
     }
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    console.log('[DIAG07] READY press=4:readback-previous press=3:arm-formal-round note=click-game-view-first R1=press4-only');
+    console.log('[DIAG07] READY press=4:capacity-check+readback-previous press=3:arm-formal-round note=click-game-view-first S1-press4-first-check-remaining>=2 R1=press4-only');
   }
 
   onDestroy() {
@@ -205,8 +205,27 @@ export class StopPathProbeController extends StopPathProbeTarget {
     return true;
   }
 
+  // Read-only capacity precheck: S1+S2 need two new index
+  // slots. Press 4 before S1; remaining<2 means do NOT start
+  // S1. After S1, remaining=1 is expected and S2 may use the
+  // last slot (arm() only blocks at full capacity).
+  capacityPrecheck(): { history: number; capacity: number;
+      remaining: number; canStartPair: boolean;
+      indexStatus: string } {
+    const storage = this.storageFactory();
+    const judge = diag07ReadIndex(storage).judge;
+    const history = judge.entries.length;
+    const remaining = DIAG07_INDEX_CAPACITY - history;
+    const canStartPair = (judge.status === 'ok'
+      || judge.status === 'empty') && remaining >= 2;
+    console.log(`[DIAG07] INDEX_CAPACITY history=${history} capacity=${DIAG07_INDEX_CAPACITY} remaining=${remaining} canStartS1S2Pair=${canStartPair} indexStatus=${judge.status} note=remaining<2-do-not-start-S1-after-S1-remaining1-S2-may-use-last-slot`);
+    return { history, capacity: DIAG07_INDEX_CAPACITY,
+      remaining, canStartPair, indexStatus: judge.status };
+  }
+
   // ---------- readback (plan 5.4.3) ----------
   readbackPrevious(): boolean {
+    this.capacityPrecheck();
     const storage = this.storageFactory();
     const idx = diag07ReadIndex(storage);
     const judge = idx.judge;
