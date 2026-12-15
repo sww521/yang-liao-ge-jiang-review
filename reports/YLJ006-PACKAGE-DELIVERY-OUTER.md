@@ -76,3 +76,8 @@ E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回�
 - 结果：本地 ZIP、仓库 a773d959 ZIP、仓库 main ZIP 三者逐字节相同（cmp IDENTICAL、差异字节 0），均为 19445 字节、17 条目，SHA256 均为 69dcb5c69a77e219b2db0ecd13243b0cb07c78d7299047566422d75d7d0401a8。
 - 审查方给出的 c50f61c19da8c5406c8f6cd106d08a1ccc9dbe05a0d1ebdc403e1632aadcfa55 在本地文件与仓库二进制上均未能复现；字节数 19445 与条目数 17 与实测一致。最终交付值以本节实算为准：69dcb5c69a77e219b2db0ecd13243b0cb07c78d7299047566422d75d7d0401a8。
 - 本轮仅修改本包外报告，未重新打包，未修改游戏代码与工程范围；Creator 实测状态不变（E3 无、UNVERIFIED）。
+
+## 2026-12-15 ZIP 一致性复核（Commit 925fb664）
+- 经 GitHub API get_file_contents 按 ref=925fb66478b2a48838d28f1ddcbccaa59b38d117 取回 reports/yang-liao-ge-jiang-level1-greybox.zip 二进制，独立计算：25551 字节，SHA256 416a247bf8a3719846192f6aaf03ac08c6ba628dd8856c4bc0ec1ee99c59b703，与本地 ZIP 及本报告声明完全一致；Git Blob SHA 33450ae897c9853d83e54e64a0853ca820688fdc。
+- 审查方所报 25977 字节 / 5430dc26… 未能在该 Commit 复现，疑为读取时序或缓存差异；以 API 按完整 Commit 取回的二进制为准。
+- 全新目录解压：20 条目（14 文件+6 目录），SHA256SUMS.txt 13 项全 OK EXIT=0，解压目录与工程目录 diff 干净。未改工程，未宣称 Creator 实测通过。
