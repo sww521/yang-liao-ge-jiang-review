@@ -18,6 +18,7 @@ yang-liao-ge-jiang-level1-greybox/
 ├── package.json                  # creator.version 3.8.6，工程入口
 ├── README.md
 ├── WINDOWS-OPEN-GUIDE.md         # 零基础打开步骤
+├── LCPC-TEST-GUIDE.md            # LCPC 正向对照测试指南
 ├── SHA256SUMS.txt                # 工程文件校验清单（不含自身）
 ├── assets/
 │   ├── scenes/
@@ -25,7 +26,9 @@ yang-liao-ge-jiang-level1-greybox/
 │   │   └── Level1RingIsland.scene.meta   # imported=false
 │   └── scripts/
 │       ├── GreyboxMain.ts
-│       └── GreyboxMain.ts.meta           # imported=false
+│       ├── GreyboxMain.ts.meta           # imported=false
+│       ├── LifecycleProbeTarget.ts(+.meta)
+│       └── LifecycleProbeController.ts(+.meta)
 ├── evidence/
 │   ├── STAGE1-REPORT.md
 │   ├── FIX-ROLL-AND-PLATFORM.md  # 翻滚/实心平台修复报告
@@ -34,6 +37,7 @@ yang-liao-ge-jiang-level1-greybox/
 │   ├── STORAGE-PROBE.md          # 跨预览轮次存储探针报告
 │   ├── RUN-END-PROBE-02B.md      # RUN-END 方案 B 诊断报告（含完整 diff）
 │   ├── DIAG06-IMPLEMENT.md       # DIAG06 诊断实施说明
+│   ├── LCPC-IMPLEMENT.md         # LCPC 正向对照实施说明
 │   └── PACKAGE-DELIVERY-CHECK.md # 本文件
 └── settings/
     └── README.md
