@@ -1,6 +1,6 @@
 # YLJ006-DIAG07-IMPLEMENT-01 阶段二实施报告
 
-状态：已实施，已推送（最终 Commit `2f524074`），核心代码静态审查通过；交付修订 DELIVERY-REVISION-01 已补 E2 测试源文件与实际运行日志、指南 Probe05 检查与 READBACK-JUDGE 口径；DELIVERY-REVISION-02 修正本报告状态与哈希、增加索引容量预检。未 Creator 实测，等待 ChatGPT 独立审查；未经另行批准不进入实测。本修订推送后的最终 Commit 以仓库 HEAD 为准。
+状态：已实施，已推送（最终 Commit `6ab38875`），核心代码静态审查通过；交付修订 DELIVERY-REVISION-01 已补 E2 测试源文件与实际运行日志、指南 Probe05 检查与 READBACK-JUDGE 口径；DELIVERY-REVISION-02 增加索引容量预检；DELIVERY-FINAL-01（基线 `6ab38875`）仅修正交付元数据：本报告最终 Commit、Controller SHA256 复算、容量预检口径与 OUTER 最新记录，未改任何代码/场景/工程文件。未 Creator 实测，等待 ChatGPT 独立审查；未经另行批准不进入实测。本修订推送后的最终 Commit 以仓库 HEAD 为准。
 RUN-END 继续 UNVERIFIED。
 
 基线 Commit：`33687bda`。依据方案
@@ -16,7 +16,7 @@ RUN-END 继续 UNVERIFIED。
   uuid `0f3743aa-ba0d-4902-9e91-63b8688b7790`，压缩形
   `0f374Oqug1JAp6RY7hoi3eQ` 与场景组件 `__type__` 一致，
   压缩算法以 GreyboxMain/LCPC 已知对验证；
-  SHA256 `7b0a6e178aa714f22831b8ed28dc982eca57ee5d7059d4be323c4efa01f4a8ea`（与 SHA256SUMS.txt 一致））
+  SHA256 `7b0a6e178aa714f22831b8ed28dc982eca57ee5d7059d4be323c4efa01f4a8ea`（DELIVERY-FINAL-01 重新计算，与 SHA256SUMS.txt 一致，旧值经复算确实相同））
 - `assets/scenes/StopPathProbe.scene`（+meta，11 对象，
   SHA256 `8cedf9a52aceea8611c673ce986932e3eff3faabff9c9dcc0adbd550eaa1793d`）
 - `evidence/DIAG07-IMPLEMENT.md`、`DIAG07-TEST-GUIDE.md`
@@ -41,7 +41,9 @@ canStartS1S2Pair）、evidence/test-diag07.js（容量边界
 断言）、DIAG07-TEST-GUIDE.md（S1 前按 `4` 预检
 remaining≥2、S2 remaining=1 正常使用最后位置）、
 PACKAGE-DELIVERY-CHECK/DIAG07-IMPLEMENT（16 组）、
-E2 日志、SHA256SUMS、本报告与 OUTER。
+E2 日志、SHA256SUMS、本报告与 OUTER；DELIVERY-FINAL-01
+仅修改本报告与 OUTER 两份包外元数据文档，未修改工程内
+任何文件（ZIP 内容未再变化，见交付包节复核值）。
 
 ## 实现要点（对照方案第五节）
 
@@ -67,6 +69,12 @@ E2 日志、SHA256SUMS、本报告与 OUTER。
   存在并标记（按键流程不绑定，属辅助路径）。
 - S1/S2 正式轮 + R1 只读回流程见 DIAG07-TEST-GUIDE.md；
   R1/cleanup 不纳入判定。
+- 容量预检口径：S1 前按 `4` 只读预检，remaining<2 必须
+  停止、不得按 `3` 武装；S1 后 remaining=1 为正常状态，
+  S2 读回 S1 后可使用最后位置，R1 只读回不武装。容量
+  预检属于操作前置门槛；当前 arm() 在 remaining=1 时仍
+  允许武装，代码内部未强制区分 S1 与 S2，不得把预检
+  返回 false 描述成 arm() 自动阻止 S1。
 
 ## E2 验证
 
