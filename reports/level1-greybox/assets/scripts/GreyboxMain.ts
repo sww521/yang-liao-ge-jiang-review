@@ -48,6 +48,7 @@ export class GreyboxMain extends Component {
   private state = 'idle'; private stateTime = 0; private landSquash = 0;
   private wasGrounded = false; private facing = 0; private logTick = 0;
   private rayOk: boolean | null = null;
+  private runEndLogged = false;
 
   private log(tag: string, msg: string) {
     console.log(`[YLJ006][${tag}] runId=${this.runId} ${msg}`);
@@ -66,8 +67,14 @@ export class GreyboxMain extends Component {
     input.on(Input.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
     this.log('READY', 'keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump');
   }
+  private emitRunEnd(reason: string) {
+    if (this.runEndLogged) return;
+    this.runEndLogged = true;
+    this.log('RUN-END', `stage=1 formalScene=Level1RingIsland previewStopped reason=${reason}`);
+  }
+  onDisable() { this.emitRunEnd('onDisable'); }
   onDestroy() {
-    this.log('RUN-END', 'stage=1 formalScene=Level1RingIsland previewStopped');
+    this.emitRunEnd('onDestroy');
     input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
     input.off(Input.EventType.TOUCH_START, this.onTouchStart, this);

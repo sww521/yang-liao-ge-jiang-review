@@ -1,3 +1,10 @@
+# YLJ-006 包外交付报告（最新：RUN-END 修复版）
+
+基线 Commit 7be9a7538fcbcda0319dcef8ab8155ae19e600be，调查报告 cf8d22096d11edfb4b1a309fea1b847262ef5cf1。修复见包内 evidence/FIX-RUN-END.md：新增 runEndLogged 防重标志与 emitRunEnd(reason)，onDisable/onDestroy 共用，每 runId 至多一条 RUN-END 带 reason；input.off 解绑保留。未改 angularFactor=(0,0,0)、visualOnly、实心平台、场景、碰撞体、移动/跳跃/物理、squash，未触碰 YLJ-001/002/003 与 C11/C12，未进 A-3/C-A。
+新 ZIP：25551 字节，SHA256 `416a247bf8a3719846192f6aaf03ac08c6ba628dd8856c4bc0ec1ee99c59b703`，20 条目（顶层文件夹内 14 文件 + 6 目录）。
+E1 静态自查：打包前与全新解压后 SHA256SUMS 13 文件全 OK EXIT=0，解压目录与工程 diff 干净，场景 JSON 22 对象，包内含 emitRunEnd/onDisable/onDestroy、angularFactor=(0,0,0)、rotation=visualOnly、实心平台。E2 无；E3 修复版 Creator 实测 UNVERIFIED，待用户验证 RUN-END 恰好一条。以下为历史交付记录。
+
+---
 # YLJ-006 包外交付报告（最新：目录树修正版）
 
 修正 evidence/PACKAGE-DELIVERY-CHECK.md 目录树遗漏：补列 evidence/FIX-B-A-ANGULAR-FACTOR.md 与 evidence/FIX-ROLL-AND-PLATFORM.md，与 ZIP 内实际 13 文件一致。SHA256SUMS.txt 覆盖除自身外全部 12 文件。未改 GreyboxMain.ts、场景、物理参数及其他游戏逻辑，未触碰 YLJ-001/002/003 与 C11/C12，未实施 A-3/C-A/D-2。

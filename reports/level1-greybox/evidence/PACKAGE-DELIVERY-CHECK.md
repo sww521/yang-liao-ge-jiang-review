@@ -30,6 +30,7 @@ yang-liao-ge-jiang-level1-greybox/
 │   ├── STAGE1-REPORT.md
 │   ├── FIX-ROLL-AND-PLATFORM.md  # 翻滚/实心平台修复报告
 │   ├── FIX-B-A-ANGULAR-FACTOR.md # B-A angularFactor 全冻结修复报告
+│   ├── FIX-RUN-END.md            # RUN-END 生命周期修复报告
 │   └── PACKAGE-DELIVERY-CHECK.md # 本文件
 └── settings/
     └── README.md
