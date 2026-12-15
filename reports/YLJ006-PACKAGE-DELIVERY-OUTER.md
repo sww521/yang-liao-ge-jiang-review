@@ -106,3 +106,8 @@ E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回�
 - E2：node test-diag07.js ALL PASS exit=0；E2 不等于 Creator 实测，E3 未验证，RUN-END 继续 UNVERIFIED。
 - 本次 ZIP：67627 字节，SHA256 6a62df4153c13ab5da043bfec7dc45183acd47a555de73fdbdddbf93e64c5b20，39 条目（顶层文件夹），Git Blob SHA 37ce37666ba3972d6564295fff8e850ab0c52cdc。
 - 解压复核：SHA256SUMS 32/32 全部通过，解压目录与交付工程 diff IDENTICAL。
+
+## 2026-12-15 DIAG07 交付修订版（DELIVERY-REVISION-01，基线 Commit 567b0482）
+- 补交 evidence/test-diag07.js 完整源文件与 evidence/DIAG07-E2-TEST-LOG.txt 实际运行日志（node test-diag07.js，15 组 PASS，ALL PASS，exit=0）；指南增加 Probe05 有效性检查（安装启用、probe:load、probe-log.jsonl 写入、S1/S2 每轮 scene:preview-stop）；READBACK-JUDGE 说明改为存储缺失不等于未观测到 CALLBACK_ENTER，须结合 Console 判断。
+- 本次 ZIP：78991 字节，SHA256 817e6e23e514c4776032afdf4e51a39f39ce0f55d72140f179627edb18501d8b，41 条目（顶层文件夹），Git Blob SHA 787bfe58712bf38192443aa3d0021dc9f66a2679。本修订推送后的最终 Commit 以仓库 HEAD 为准。
+- 解压复核：SHA256SUMS 34/34 全部通过，解压目录与交付工程 diff IDENTICAL。E3 未实测，RUN-END 继续 UNVERIFIED。

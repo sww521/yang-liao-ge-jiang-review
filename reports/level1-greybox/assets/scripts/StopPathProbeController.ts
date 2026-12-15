@@ -303,7 +303,7 @@ export class StopPathProbeController extends StopPathProbeTarget {
       startStatus: rec.START.status, armStatus: rec.ARM.status,
       armOutcome: rec.ARM.value?.outcome ?? null,
       witnesses,
-      note: 'no_attempt_evidence=未观测到回调入口及存储尝试证据',
+      note: 'no_attempt_evidence 仅表示存储中未观测到 ATTEMPT/RESULT 记录；回调入口是否出现须结合对应 Console 日志判断，不得仅凭存储缺失断言未观测到 CALLBACK_ENTER',
       epochMs: Date.now(), iso: new Date().toISOString() };
     console.log(`[DIAG07] READBACK-JUDGE ${JSON.stringify(judgement)}`);
     const wr = diag07WriteAndVerify(storage, rbKey,

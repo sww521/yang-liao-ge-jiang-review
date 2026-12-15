@@ -2,7 +2,7 @@
 
 基准 Commit：220e2051431ecaf39769b0e3bdd17ae7b6363e88（ZIP 一致性修正轮）
 验证等级：E1 静态审查（源码/场景/配置/引用/打包完整性）。
-E2：LCPC mock 逻辑测试已完成（node test-lcpc.js ALL PASS exit=0）；E2 不等于 Creator 实测。E3：LCPC 场景 Creator 3.8.6 导入/预览/A/B 实测仍未验证，UNVERIFIED，未编造截图或日志。
+E2：LCPC mock（node test-lcpc.js ALL PASS exit=0）与 DIAG07 mock（node evidence/test-diag07.js ALL PASS exit=0，日志 evidence/DIAG07-E2-TEST-LOG.txt，15 组断言）均已完成；E2 不等于 Creator 实测。E3：DIAG07 S1/S2/R1 Creator 实测未验证，UNVERIFIED。
 
 ## ZIP 交付
 
@@ -19,16 +19,21 @@ yang-liao-ge-jiang-level1-greybox/
 ├── README.md
 ├── WINDOWS-OPEN-GUIDE.md         # 零基础打开步骤
 ├── LCPC-TEST-GUIDE.md            # LCPC 正向对照测试指南
+├── DIAG07-TEST-GUIDE.md          # DIAG07 停止路径见证测试指南（含 Probe05 有效性检查）
 ├── SHA256SUMS.txt                # 工程文件校验清单（不含自身）
 ├── assets/
 │   ├── scenes/
 │   │   ├── Level1RingIsland.scene        # 正式主场景（22 对象）
-│   │   └── Level1RingIsland.scene.meta   # imported=false
+│   │   ├── Level1RingIsland.scene.meta   # imported=false
+│   │   ├── LifecycleProbe.scene(+.meta)   # LCPC 独立场景
+│   │   └── StopPathProbe.scene(+.meta)    # DIAG07 独立见证场景
 │   └── scripts/
 │       ├── GreyboxMain.ts
 │       ├── GreyboxMain.ts.meta           # imported=false
 │       ├── LifecycleProbeTarget.ts(+.meta)
-│       └── LifecycleProbeController.ts(+.meta)
+│       ├── LifecycleProbeController.ts(+.meta)
+│       ├── StopPathProbeTarget.ts(+.meta)
+│       └── StopPathProbeController.ts(+.meta)
 ├── evidence/
 │   ├── STAGE1-REPORT.md
 │   ├── FIX-ROLL-AND-PLATFORM.md  # 翻滚/实心平台修复报告
@@ -38,6 +43,9 @@ yang-liao-ge-jiang-level1-greybox/
 │   ├── RUN-END-PROBE-02B.md      # RUN-END 方案 B 诊断报告（含完整 diff）
 │   ├── DIAG06-IMPLEMENT.md       # DIAG06 诊断实施说明
 │   ├── LCPC-IMPLEMENT.md         # LCPC 正向对照实施说明
+│   ├── DIAG07-IMPLEMENT.md       # DIAG07 阶段二实施说明
+│   ├── test-diag07.js            # DIAG07 E2 mock 测试源文件（15 组断言）
+│   ├── DIAG07-E2-TEST-LOG.txt    # 上述测试实际运行日志（ALL PASS exit=0）
 │   └── PACKAGE-DELIVERY-CHECK.md # 本文件
 └── settings/
     └── README.md
