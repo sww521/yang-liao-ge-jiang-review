@@ -35,3 +35,19 @@ RUN-END 继续 UNVERIFIED。
 验证：node test-diag06-fix.js 新增 readback-unavailable 故障注入组
 ALL PASS exit=0；旧 test-diag06.js exit=0；未 Creator 实测，
 RUN-END 继续 UNVERIFIED。
+
+## 第三轮静态审查修复（基线最终 Commit a34f810e，未实测）
+1. 双槽索引损坏槽保护：diagReadIndex 任一槽 corrupt 即判 state=corrupt
+   不可追加（valid+corrupt 不再判 ok，旧 unusable 状态并入 corrupt）；
+   安全追加条件仅 state=ok（valid+valid/empty）或 empty（双槽真不存在）；
+   conflict/corrupt/read_error 一律不追加、不覆盖、不清理、不重写任一槽，
+   两槽 raw/status/error 原样保留并在 READBACK-INDEX 输出；corrupt 时
+   有效槽 runIds 仅供读回枚举与 runId 查重，不作追加依据。
+2. 交付元数据统一：实施报告顶部基线改为 a34f810e，GreyboxMain.ts
+   SHA256、ZIP 字节/SHA256 按本次实际文件重算，SHA256SUMS 内外重生成；
+   报告、本文、SHA256SUMS、ZIP 互核一致（数值见实施报告顶部，
+   本文在 ZIP 内不自引 ZIP 哈希）。
+验证：node test-diag06-fix.js 新增 valid+corrupt/corrupt+empty/
+valid+read_error/corrupt+corrupt 故障注入，断言双槽逐字节不变、
+INDEX-NOT-APPENDED、无 INDEX-WRITE，ALL PASS exit=0；
+旧 test-diag06.js exit=0；未 Creator 实测，RUN-END 继续 UNVERIFIED。

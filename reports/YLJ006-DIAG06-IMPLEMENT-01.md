@@ -1,10 +1,11 @@
 # YLJ006-DIAG06-IMPLEMENT-01 实施报告
 
-方案 Commit bd42d14e。当前交付基线 Commit d3fb891a（第二轮静态审查
-修复轮，未实测，RUN-END 继续 UNVERIFIED，暂停等重新审查）。
+方案 Commit bd42d14e。本次真实最终 Commit a34f810e 为本轮基线
+（第三轮静态审查修复，未推送、未实测，RUN-END 继续 UNVERIFIED，
+暂停等重新审查；新 Commit 待批准推送后产生）。
 原始基线 GreyboxMain.ts SHA256 50282f4100611e1fdeca2ed76a4181a4c7e06980b84375004f6acd41ea94a675
-当前 GreyboxMain.ts SHA256 43a75f21084c0c46c7c382d857bdeaab54ec95d4251d7b9cfb3c27d8eaca9494
-当前 ZIP 38933 字节 SHA256 40ec9e20ad3be843c7faa835dcb87287b98b4d89fbc5d1f8bc2a97712c4c5908（23 条目，顶层文件夹）
+当前 GreyboxMain.ts SHA256 a8e245929d492b01a4a21b7615210962a496b6fb2f6352cfab582cde39361c6b
+当前 ZIP 39542 字节 SHA256 89ad301f65b47f5abb1f8cf81f695f09c96a03f54f08dee7e8aa99d37335c27d（23 条目，顶层文件夹）
 
 ## 修改清单
 - assets/scripts/GreyboxMain.ts：移除旧 STORAGE-PROBE 与方案B
@@ -83,3 +84,29 @@ ZIP 38359 字节 SHA256 08195c09da7417728b160948b6d460151a2b57f325b9c04addb8675b
 SHA256SUMS 16 文件全 OK，ZIP 解压复核全 OK。
 未改正式工程/探针05/场景/Prefab/模型/材质/物理；未清 localStorage；
 未 Creator 实测，RUN-END 继续 UNVERIFIED。暂停等重新审查。
+
+## 第三轮静态审查修复（基线最终 Commit a34f810e，未实测）
+1. 双槽索引损坏槽覆盖修复：diagReadIndex 任一槽 corrupt 即判
+   state=corrupt 不可追加（valid+corrupt 不再判 ok；旧 unusable
+   并入 corrupt）；安全追加条件仅 state=ok（valid+valid/empty）或
+   empty（双槽真不存在），diagStart 以 appendable 显式判定；
+   conflict/corrupt/read_error 一律不追加、不覆盖、不清理、不重写
+   任一槽，两槽 raw/status/error 原样保留并在 READBACK-INDEX 输出；
+   corrupt 时有效槽 runIds 仅供读回枚举与 runId 查重。代码注释与
+   evidence 状态说明同步更新。
+2. 交付元数据彻底统一：本报告顶部基线改为 a34f810e（d3fb891a 仅
+   保留为历史轮次记录，不再作当前基线）；当前 GreyboxMain.ts
+   SHA256、ZIP 字节/SHA256 按本次实际文件重算（见顶部，未复制
+   上一版哈希）；SHA256SUMS 内外重生成（16 文件），清单哈希对应
+   ZIP 内实际文件；报告、evidence/DIAG06-IMPLEMENT.md、SHA256SUMS、
+   ZIP 互核一致。
+测试：node test-diag06-fix.js 新增故障注入组 valid+corrupt（valid
+gen2 槽0、corrupt 槽1，朴素追加 gen3%2 将覆盖槽1）、corrupt+empty、
+valid+read_error、corrupt+corrupt、conflict，断言 diagStart 后双槽
+逐字节不变、START 孤立记录写入、INDEX-NOT-APPENDED、无 INDEX-WRITE、
+corrupt raw/status 日志保留，11 组 ALL PASS exit=0；
+旧 test-diag06.js exit=0；SHA256SUMS 16 文件全 OK；
+ZIP 解压复核 SHA256SUMS 16/16 OK，解压目录与工程 diff IDENTICAL。
+未改 YLJ-001/002/003、C11/C12、D1、正式工程、探针05、场景/Prefab/
+模型/材质/物理参数/玩法逻辑；未清 localStorage；未 Creator 实测，
+RUN-END 继续 UNVERIFIED。暂停等 ChatGPT 独立复审，不自行安排实测。

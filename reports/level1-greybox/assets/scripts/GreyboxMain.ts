@@ -119,31 +119,37 @@ export class GreyboxMain extends Component {
       valid: false, empty: false, error: String(e) }; }
   }
   // Returns {state, gen, runIds, slots}; state is one of:
-  // 'ok' (a valid slot and no read_error slot), 'empty' (both slots
-  // truly absent), 'conflict' (both valid, same gen, different
-  // content), 'read_error' (a slot could not be read, so the true
-  // newest index is unknown), 'unusable' (no valid slot and at
-  // least one corrupt slot). A read_error is NEVER reported as
-  // empty, and no state other than 'ok'/'empty' may append to or
-  // overwrite the index: the unreadable/corrupt/conflicting slots
-  // may still hold forensic evidence.
+  // 'ok' (at least one valid slot and the other slot valid or
+  // truly empty), 'empty' (both slots truly absent), 'conflict'
+  // (both valid, same gen, different content), 'corrupt' (ANY slot
+  // corrupt, even beside a valid slot), 'read_error' (a slot could
+  // not be read, so the true newest index is unknown). A
+  // read_error is NEVER reported as empty. Safe-append condition:
+  // ONLY 'ok'/'empty' may append; every other state is
+  // non-appendable, because appending writes slot gen%2 and could
+  // overwrite a corrupt/unreadable/conflicting slot that may still
+  // hold forensic evidence. Corrupt slots are never overwritten,
+  // cleaned or rewritten; both slots' raw/status/error are kept in
+  // `slots` for the readback log. In 'corrupt' state runIds/gen
+  // still expose the best valid slot (if any) for readback
+  // enumeration and runId collision checks only, never for append.
   private diagReadIndex(): any {
     const slots = [this.diagReadIndexSlot(0), this.diagReadIndexSlot(1)];
     const valid = slots.filter(x => x.status === 'valid');
+    const best = valid.length
+      ? valid.reduce((a, b) => (b.gen > a.gen ? b : a)) : null;
     if (valid.length === 2 && valid[0].gen === valid[1].gen
         && JSON.stringify(valid[0].runIds) !== JSON.stringify(valid[1].runIds))
       return { state: 'conflict', gen: valid[0].gen, runIds: [], slots };
+    if (slots.some(x => x.status === 'corrupt'))
+      return { state: 'corrupt', gen: best ? best.gen : -1,
+        runIds: best ? best.runIds.slice() : [], slots };
     if (slots.some(x => x.status === 'read_error'))
       return { state: 'read_error',
-        gen: valid.length ? Math.max(...valid.map(x => x.gen)) : -1,
-        runIds: [], slots };
-    if (valid.length > 0) {
-      const best = valid.reduce((a, b) => (b.gen > a.gen ? b : a));
+        gen: best ? best.gen : -1, runIds: [], slots };
+    if (best)
       return { state: 'ok', gen: best.gen, runIds: best.runIds.slice(), slots };
-    }
-    if (slots.every(x => x.status === 'empty'))
-      return { state: 'empty', gen: -1, runIds: [], slots };
-    return { state: 'unusable', gen: -1, runIds: [], slots };
+    return { state: 'empty', gen: -1, runIds: [], slots };
   }
   private diagWriteRaw(key: string, raw: string): string {
     try { sys.localStorage.setItem(key, raw); return ''; }
@@ -229,7 +235,7 @@ export class GreyboxMain extends Component {
       console.log(`[DIAG06] READBACK-INDEX slot=${s.slot} status=${s.status} valid=${s.valid} empty=${!!s.empty} error=${s.error ?? ''} raw=${s.raw}`);
     console.log(`[DIAG06] READBACK-INDEX-STATE state=${index.state} gen=${index.gen} runIds=${JSON.stringify(index.runIds)}`);
     if (index.state !== 'ok' && index.state !== 'empty')
-      console.log(`[DIAG06] READBACK-UNDETERMINED indexState=${index.state} note=previous-rounds-cannot-be-enumerated-from-index-operator-runId-record-required-index-not-overwritten`);
+      console.log(`[DIAG06] READBACK-UNDETERMINED indexState=${index.state} note=index-may-be-incomplete-valid-slot-runIds-enumerated-if-any-operator-runId-record-required-index-not-overwritten`);
     const events = ['START', 'MANUAL_ATTEMPT', 'MANUAL_RESULT',
       'DISABLE_ATTEMPT', 'DISABLE_RESULT', 'DESTROY_ATTEMPT',
       'DESTROY_RESULT', 'READBACK'];
@@ -300,9 +306,11 @@ export class GreyboxMain extends Component {
     this.log('RUN-BEGIN', 'stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID diag06=1 manualKey=M');
     // START event first, index append second (orphan, never dangling).
     this.diagWriteEvent('START', { startedAt: new Date().toISOString() });
-    if (index.state !== 'ok' && index.state !== 'empty') {
-      // conflict / read_error / unusable: never overwrite slots that
-      // may still hold evidence; this round stays an orphan record
+    const appendable = index.state === 'ok' || index.state === 'empty';
+    if (!appendable) {
+      // conflict / corrupt / read_error: never overwrite, clean or
+      // rewrite slots that may still hold evidence (append would
+      // write slot gen%2); this round stays an orphan record
       // recoverable only via the operator's runId note.
       console.log(`[DIAG06] INDEX-NOT-APPENDED state=${index.state} runId=${this.runId} note=index-not-overwritten-operator-runId-record-required`);
     } else {
