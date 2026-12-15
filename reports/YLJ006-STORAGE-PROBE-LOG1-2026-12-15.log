@@ -1,0 +1,56 @@
+2026-12-15 10:37:33 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-15 10:37:33 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-15 10:37:33 - log: Request namespace: device-list
+2026-12-15 10:37:36 - log: [RB] extension loaded v0.1.20 sha256=a9c665947288e4211f7193fd4a93f140bf994434bd945e3953aeaeaeabad180b path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-15 10:37:46 - warn: [Assets] Importer exec warning: {asset[D:\桌面文件\探针包(3)\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than assetWarn: [Assets] Importer exec warning: {asset[D:\桌面文件\探针包(3)\yang-liao-ge-jiang-level1-greybox\assets\scenes\Level1RingIsland.scene](2a3da60d-3d12-bb74-09b9-083ee1a96f46)}: The importer version is lower than asset
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\asset-db\dist\worker\console.ccc:1:1510)
+    at ImportTask.importAsset (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:2160)
+    at ImportTask.exec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\task.ccc:1:742)
+    at ParallelQueue._generate (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\asset-db\libs\asset-db.ccc:1:2706)
+2026-12-15 10:37:47 - log: [Scene] meshopt wasm decoder initialized
+2026-12-15 10:37:47 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-15 10:37:47 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-15 10:37:47 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-15 10:37:47 - log: [Scene] Cocos Creator v3.8.6
+2026-12-15 10:37:47 - log: [Scene] Using custom pipeline: Builtin
+2026-12-15 10:37:47 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 10:37:47 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 10:37:58 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-15 10:38:04 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-15 10:38:04 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-15 10:38:04 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-15 10:38:04 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-15 10:38:04 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-15 10:38:04 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-15 10:38:04 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-15 10:38:04 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][RUN-BEGIN] runId=YLJ006-20261215023805-314f stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID
+2026-12-15 10:38:05 - log: [PreviewInEditor] [STORAGE-PROBE] READ_EMPTY probeId=YLJ006-20261215023805-314f key=YLJ006_STORAGE_PROBE raw=null
+2026-12-15 10:38:05 - log: [PreviewInEditor] [STORAGE-PROBE] WRITE_SUCCESS probeId=YLJ006-20261215023805-314f key=YLJ006_STORAGE_PROBE raw=YLJ006-20261215023805-314f
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt Main Camera
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt Ground pos=(0, -0.5, 0) size=(36, 1, 24) group=1
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f Ground group=1 mask=6 intended=(1,6)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt Step1 pos=(6, 0.25, -4) size=(4, 0.5, 4) group=1
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f Step1 group=1 mask=6 intended=(1,6)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt Step2 pos=(11, 0.75, -4) size=(4, 1.5, 4) group=1
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f Step2 group=1 mask=6 intended=(1,6)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt Platform pos=(11, 0.75, 3) size=(5, 1.5, 5) group=1
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f Platform group=1 mask=6 intended=(1,6)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt CrateA pos=(-5, 0.4, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f CrateA group=4 mask=3 intended=(4,3)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt CrateB pos=(-5, 1.2, 3) size=(0.8, 0.8, 0.8) group=4
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f CrateB group=4 mask=3 intended=(4,3)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt Pillar pos=(-10, 1.5, -6) size=(1, 3, 1) group=4
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f Pillar group=4 mask=3 intended=(4,3)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][SCENE] runId=YLJ006-20261215023805-314f adopt Sheep spawn=(0, 1.2, 4)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GM] runId=YLJ006-20261215023805-314f Sheep group=2 mask=5 intended=(2,5)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][BUILD] runId=YLJ006-20261215023805-314f scene nodes adopted; sheep capsule r=0.35 cylH=0.6 totalH=1.2999999999999998 mass=5 angularFactor=(0, 0, 0) platform=solidPedestal top=1.5 bottom=0.0 rotation=visualOnly
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][READY] runId=YLJ006-20261215023805-314f keys=WASD/arrows move, Space jump (edge-triggered); touch=hold half to steer, quick tap jump
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][GROUND] runId=YLJ006-20261215023805-314f mode=raycastClosest mask=GROUND|PROP
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261215023805-314f state=fall grounded=false euler=(0.0,0.0,0.0)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][LAND] runId=YLJ006-20261215023805-314f pos=(0, 0.825515866279602, 4)
+2026-12-15 10:38:05 - log: [PreviewInEditor] [YLJ006][STATE] runId=YLJ006-20261215023805-314f state=idle grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:38:07 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215023805-314f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:38:09 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215023805-314f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
+2026-12-15 10:38:11 - log: [PreviewInEditor] [YLJ006][TICK] runId=YLJ006-20261215023805-314f state=idle pos=(0.00,0.65,4.00) vel=(0.00,0.00,-0.00) grounded=true euler=(0.0,0.0,0.0)
