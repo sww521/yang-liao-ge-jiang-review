@@ -32,6 +32,7 @@ yang-liao-ge-jiang-level1-greybox/
 │   ├── FIX-B-A-ANGULAR-FACTOR.md # B-A angularFactor 全冻结修复报告
 │   ├── FIX-RUN-END.md            # RUN-END 生命周期修复报告
 │   ├── STORAGE-PROBE.md          # 跨预览轮次存储探针报告
+│   ├── RUN-END-PROBE-02B.md      # RUN-END 方案 B 诊断报告（含完整 diff）
 │   └── PACKAGE-DELIVERY-CHECK.md # 本文件
 └── settings/
     └── README.md

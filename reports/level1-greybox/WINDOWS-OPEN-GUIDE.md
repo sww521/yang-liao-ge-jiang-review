@@ -27,3 +27,11 @@
    第二轮清 Console 再点 ▶：若出现 READ_SUCCESS 且 raw=第一轮编号，
    说明跨轮存储可用；READ_EMPTY/READ_FAILED/WRITE_FAILED 原样保留。
    点 ■ 停止，复制第二轮日志，两轮一起回传。
+10. RUN-END 方案 B 两轮测试（本版新增，只看日志）：第一轮点 ▶，
+   Console 最前面应出现 [RUN-END-PROBE] READ_EMPTY 或 READ_SUCCESS，
+   随后 RUN-BEGIN，记下本轮 runId；移动/跳跃/顶木箱后点 ■ 停止，
+   复制日志存 txt。第二轮不清工程数据，清 Console 再点 ▶：看最前面
+   [RUN-END-PROBE] READ 行，若 READ_SUCCESS 且 prevRunId=第一轮
+   runId、prevReason 为 onDisable 或 onDestroy，说明第一轮停止时
+   该回调执行到了；READ_EMPTY/READ_FAILED/WRITE_FAILED 原样保留。
+   点 ■ 停止，复制第二轮日志，两轮一起回传，不改代码。

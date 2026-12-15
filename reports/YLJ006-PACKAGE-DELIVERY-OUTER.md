@@ -87,3 +87,10 @@ E3 Creator 实测：修复版未实测 UNVERIFIED，待用户 Windows 3 轮回�
 - 新 ZIP：28745 字节，SHA256 f2731695612937559dedb12546be60fd3743cf2c291b3a05805415ef1e5fcd04，21 条目（15 文件+6 目录，顶层文件夹）。GreyboxMain.ts SHA256 5da62d9dca5b9bdcf39a74082723a1f29cdbcc1032a57e1371a26c6565d165b3。
 - E1 自查：打包前与全新解压后 SHA256SUMS 14 文件全 OK EXIT=0，解压与工程 diff 干净，场景 JSON 22 对象，包内含五种 [STORAGE-PROBE] 日志与 angularFactor=(0,0,0)/rotation=visualOnly/实心平台。Review 副本 diff/cmp IDENTICAL。
 - E3：探针版未实测 UNVERIFIED，待用户 Creator 两轮验证；不宣称存储可用或 RUN-END 通过。
+
+## 2026-12-15 RUN-END 方案 B 版（YLJ006-RUN-END-PROBE-02B，未推送）
+- 仅 GreyboxMain.ts 诊断段：emitRunEnd 内同步写独立键 YLJ006_RUN_END_RECORD（JSON：marker/runId/reason/endedAt，第一次回调优先不覆盖，CALLBACK_ENTER/SKIP_DUPLICATE/WRITE_SUCCESS/WRITE_FAILED），onLoad 先读上一轮记录并清理（READ_SUCCESS/EMPTY/FAILED，cleaned 如实报告）再 RUN-BEGIN；异常隔离，保留原 RUN-END 输出与存储探针。新增 evidence/RUN-END-PROBE-02B.md（含完整 diff）+ 指南第 10 步两轮测试 + 目录树补列。未改 B-A/场景/物理/RUN-BEGIN/runId/六条 input.off，未触碰 YLJ-001/002/003、C11、C12、D1。
+- GreyboxMain.ts SHA256 修改前 5da62d9dca5b9bdcf39a74082723a1f29cdbcc1032a57e1371a26c6565d165b3 → 修改后 50282f4100611e1fdeca2ed76a4181a4c7e06980b84375004f6acd41ea94a675。
+- 新 ZIP：33926 字节，SHA256 2ac6f8eb5fbfdbf47938c0db984a16eb19d97a4699dfba933d9dd44eece97ccb，22 条目（16 文件+6 目录，顶层文件夹）。
+- E1 自查：打包前与全新解压后 SHA256SUMS 15 文件全 OK EXIT=0，解压与工程 diff 干净，场景 JSON 22 对象，七种 [RUN-END-PROBE] 日志齐全，angularFactor=(0,0,0)/rotation=visualOnly/实心平台/input.off 六条均在。Review 副本 diff/cmp IDENTICAL。
+- E3：本版未实测 UNVERIFIED，RUN-END 继续 UNVERIFIED；待 ChatGPT 静态审查后用户 Creator 两轮验证，不宣称修复完成。

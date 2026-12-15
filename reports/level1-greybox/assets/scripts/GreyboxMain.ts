@@ -56,6 +56,10 @@ export class GreyboxMain extends Component {
 
   onLoad() {
     const ps: any = PhysicsSystem.instance;
+    // YLJ006-RUN-END-PROBE-02B: read the previous preview round's
+    // RUN-END record BEFORE this round's RUN-BEGIN, then clean it up
+    // so it can never be mistaken for this round's end record.
+    this.runEndProbeRead();
     this.log('RUN-BEGIN', 'stage=1 formalScene=Level1RingIsland backendMustBe=Bullet builtinRun=INVALID');
     this.storageProbe();
     if (ps) { ps.autoSimulation = true; ps.fixedTimeStep = 1 / 60; ps.maxSubSteps = 4; }
@@ -94,9 +98,60 @@ export class GreyboxMain extends Component {
       console.log(`[STORAGE-PROBE] WRITE_FAILED probeId=${probeId} key=${key} raw=${probeId} error=${e}`);
     }
   }
+  // YLJ006-RUN-END-PROBE-02B (scheme B diagnostic, NOT a claimed fix):
+  // sys.localStorage cross-round persistence was proven by
+  // YLJ006-LOCALSTORAGE-PROBE-01 (E3). emitRunEnd synchronously writes
+  // this round's end record inside the lifecycle callback itself (no
+  // timer / deferred / async), so the next preview round can tell
+  // whether onDisable/onDestroy actually ran even if the RUN-END
+  // console line was lost with the PreviewInEditor log channel.
+  // First callback wins: a later callback never overwrites the first
+  // reason. All storage access is exception-isolated.
+  private runEndProbeRead() {
+    const key = 'YLJ006_RUN_END_RECORD';
+    let raw: string | null = null;
+    try {
+      raw = sys.localStorage.getItem(key);
+    } catch (e) {
+      console.log(`[RUN-END-PROBE] READ_FAILED runId=${this.runId} key=${key} raw=null error=${e}`);
+      return;
+    }
+    if (raw === null || raw === undefined || raw === '') {
+      console.log(`[RUN-END-PROBE] READ_EMPTY runId=${this.runId} key=${key} raw=${raw}`);
+      return;
+    }
+    let prevRunId = '', prevReason = '', valid = false;
+    try {
+      const rec = JSON.parse(raw);
+      prevRunId = String(rec?.runId ?? ''); prevReason = String(rec?.reason ?? '');
+      valid = rec?.marker === 'YLJ006_RUN_END_RECORD_V1' && prevRunId !== ''
+        && (prevReason === 'onDisable' || prevReason === 'onDestroy');
+    } catch (e) { valid = false; }
+    // Clean up after reading (valid or not) so a stale record is never
+    // mistaken for a later round's end record.
+    let cleaned = false;
+    try { sys.localStorage.removeItem(key); cleaned = true; } catch (e) { cleaned = false; }
+    if (valid)
+      console.log(`[RUN-END-PROBE] READ_SUCCESS runId=${this.runId} prevRunId=${prevRunId} prevReason=${prevReason} key=${key} cleaned=${cleaned} raw=${raw}`);
+    else
+      console.log(`[RUN-END-PROBE] READ_FAILED runId=${this.runId} key=${key} cleaned=${cleaned} raw=${raw} error=invalid-record`);
+  }
   private emitRunEnd(reason: string) {
-    if (this.runEndLogged) return;
+    console.log(`[RUN-END-PROBE] CALLBACK_ENTER runId=${this.runId} reason=${reason}`);
+    if (this.runEndLogged) {
+      console.log(`[RUN-END-PROBE] CALLBACK_SKIP_DUPLICATE runId=${this.runId} reason=${reason}`);
+      return;
+    }
     this.runEndLogged = true;
+    const key = 'YLJ006_RUN_END_RECORD';
+    const record = JSON.stringify({ marker: 'YLJ006_RUN_END_RECORD_V1',
+      runId: this.runId, reason, endedAt: new Date().toISOString() });
+    try {
+      sys.localStorage.setItem(key, record);
+      console.log(`[RUN-END-PROBE] WRITE_SUCCESS runId=${this.runId} reason=${reason} key=${key} raw=${record}`);
+    } catch (e) {
+      console.log(`[RUN-END-PROBE] WRITE_FAILED runId=${this.runId} reason=${reason} key=${key} raw=${record} error=${e}`);
+    }
     this.log('RUN-END', `stage=1 formalScene=Level1RingIsland previewStopped reason=${reason}`);
   }
   onDisable() { this.emitRunEnd('onDisable'); }
