@@ -1,6 +1,6 @@
 # YLJ006-DIAG07-IMPLEMENT-01 阶段二实施报告
 
-状态：已实施，已推送（最终 Commit `6ab38875`），核心代码静态审查通过；交付修订 DELIVERY-REVISION-01 已补 E2 测试源文件与实际运行日志、指南 Probe05 检查与 READBACK-JUDGE 口径；DELIVERY-REVISION-02 增加索引容量预检；DELIVERY-FINAL-01（基线 `6ab38875`）仅修正交付元数据：本报告最终 Commit、Controller SHA256 复算、容量预检口径与 OUTER 最新记录，未改任何代码/场景/工程文件。未 Creator 实测，等待 ChatGPT 独立审查；未经另行批准不进入实测。本修订推送后的最终 Commit 以仓库 HEAD 为准。
+状态：已实施，已推送。DIAG07 当前代码及交付包对应的 Commit：`1f8e6400`（METADATA-FINAL-02，基准 Commit `1f8e6400`），核心代码静态审查通过；交付修订 DELIVERY-REVISION-01 已补 E2 测试源文件与实际运行日志、指南 Probe05 检查与 READBACK-JUDGE 口径；DELIVERY-REVISION-02 增加索引容量预检；DELIVERY-FINAL-01（基线 `6ab38875`）仅修正交付元数据：本报告最终 Commit、Controller SHA256 复算、容量预检口径与 OUTER 最新记录，未改任何代码/场景/工程文件。未 Creator 实测，等待 ChatGPT 独立审查；未经另行批准不进入实测。本次修改属于包外报告的元数据修订，不改变代码及 ZIP 内容；本次文档修订完成后产生的新 Commit，只作为本次报告修订记录，不得与代码交付基线混淆。
 RUN-END 继续 UNVERIFIED。
 
 基线 Commit：`33687bda`。依据方案
@@ -109,3 +109,14 @@ GreyboxMain 一定进入回调。回滚：删除新增文件、恢复
 SHA256SUMS 重打包；DIAG07 键残留清理须另行授权。
 实测停止条件见指南（前置失败、ARM_ABORT、心跳缺失、
 误操作任一出现即停）。
+
+
+## METADATA-FINAL-02（基准 Commit `1f8e6400`）
+
+- DIAG07 当前代码及交付包对应的 Commit：`1f8e6400`。本次修改属于包外报告的元数据修订，不改变代码及 ZIP 内容；本次文档修订完成后产生的新 Commit，只作为本次报告修订记录，不得与代码交付基线混淆。
+- ZIP 保留不变：80395 字节，SHA256 `7ce887dc076cb70caf2278d246e0228638dd96f72f11f201d5b1dd85ac62d0e6`，41 条目，Git Blob SHA `d3ec370b4b4aa8601f1a7eb5c9fa0f3cd0110187`。未重新打包。
+- StopPathProbeController.ts SHA256 保留：`7b0a6e178aa714f22831b8ed28dc982eca57ee5d7059d4be323c4efa01f4a8ea`。
+- 容量预检：S1 开始前必须通过只读预检，确认至少剩余两个索引位置；S1 完成后剩余一个位置，S2 可以使用最后一个位置；当前 `arm()` 在 remaining=1 时仍允许武装；容量预检是操作前置门槛，不得宣称代码内部已强制阻止 S1。
+- E2 测试结果为 16 组 ALL PASS、exit=0；E2 不等于 Creator 实测。
+- E3 Creator 3.8.6 实测尚未执行，RUN-END 仍为 UNVERIFIED。
+- 本轮只修改两份包外报告（本报告与 YLJ006-PACKAGE-DELIVERY-OUTER.md）；代码、SHA256SUMS、ZIP 均未改变；未执行 Creator 测试。
