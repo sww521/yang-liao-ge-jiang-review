@@ -9,8 +9,8 @@
   解压后与仓库镜像 `reports/level1-greybox/` diff IDENTICAL 后才改。
 - 开始前已读仓库根 `AGENTS.md`、11 号纲领（§3.1/§7.2/§7.3/§10.A，
   不转冻结参数）、B1 最终方案全文。其他 AI 辅助：已按用户批准
-  调用 Gemini 创意/审查提醒（结果见文末说明），不作审批依据，
-  未扩大授权范围。
+  调用 Gemini 创意/审查提醒，不作审批依据、未据此改授权范围；
+  实施严格按最终方案，趣味目标落在 idle 生命感与 landing 回应。
 
 ## 交付物
 - B1 测试包 `reports/yang-liao-ge-jiang-STAGE-B1.zip`：
