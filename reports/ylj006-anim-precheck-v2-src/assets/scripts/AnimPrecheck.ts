@@ -35,11 +35,12 @@ export function runAnimPrecheck(inst: Node){
   setTimeout(()=>{ console.log(`[ANIM-PRECHECK] IDLE-CHECK isPlaying=${states.idle.isPlaying} time=${states.idle.time}`);
     anim.play('landing');
     console.log('[ANIM-PRECHECK] PLAY landing once=true expect=landing-squash-then-stop');
-    const iv=setInterval(()=>{ if(!states.landing.isPlaying){clearInterval(iv);
+    let landingTimeout: ReturnType<typeof setTimeout>;
+    const iv=setInterval(()=>{ if(!states.landing.isPlaying){clearInterval(iv);clearTimeout(landingTimeout);
       anim.play('idle');
       console.log('[ANIM-PRECHECK] LANDING-DONE returned=idle');
       setTimeout(()=>console.log(`[ANIM-PRECHECK] RESULT idlePlaying=${states.idle.isPlaying} landingPlaying=${states.landing.isPlaying} candidate=PASS-pending-human-visual`),1500);
     }},200);
-    setTimeout(()=>{clearInterval(iv);console.log('[ANIM-PRECHECK] LANDING-TIMEOUT check-manually');},15000);
+    landingTimeout=setTimeout(()=>{clearInterval(iv);console.log('[ANIM-PRECHECK] LANDING-TIMEOUT check-manually');},15000);
   },5000);
 }
