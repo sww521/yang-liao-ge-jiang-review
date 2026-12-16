@@ -73,11 +73,26 @@ PASS snapshot-fail-missing-joint
 [STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
 [STAGE-B1] FALLBACK level=2 reason=snapshot-fail
 PASS snapshot-fail-bad-trs
-[STAGE-B1] SNAPSHOT-ERROR error=Error: zero-scale node=Body
+[STAGE-B1] SNAPSHOT-ERROR error=Error: degenerate-scale node=Body
 [STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
 [STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
 [STAGE-B1] FALLBACK level=2 reason=snapshot-fail
 PASS snapshot-fail-zero-scale
+[STAGE-B1] SNAPSHOT-ERROR error=Error: degenerate-scale node=Body
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
+[STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
+[STAGE-B1] FALLBACK level=2 reason=snapshot-fail
+PASS snapshot-fail-tiny-scale
+[STAGE-B1] SNAPSHOT-ERROR error=Error: bad-quaternion node=Body norm=2
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
+[STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
+[STAGE-B1] FALLBACK level=2 reason=snapshot-fail
+PASS snapshot-fail-bad-quaternion
+[STAGE-B1] SNAPSHOT-ERROR error=Error: invalid-TRS node=Body
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
+[STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
+[STAGE-B1] FALLBACK level=2 reason=snapshot-fail
+PASS snapshot-fail-inf-trs
 [STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
 [STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
 [STAGE-B1] CLIPS idle=true landing=false others=not-played-B1
@@ -96,5 +111,5 @@ PASS idle-clip-missing-no-play
 [STAGE-B1] INIT found=false foundAt=not-found snapshotBones=10 snapshotValid=true
 [STAGE-B1] FALLBACK level=2 reason=no-SkeletalAnimation pose=snapshot
 PASS no-component-level2
-RESULT pass=22 fail=0
+RESULT pass=25 fail=0
 exit_code=0

@@ -99,10 +99,11 @@ export class SheepAnimController extends Component {
         sc?.x, sc?.y, sc?.z];
       if (!n.name || !vals.every(v => Number.isFinite(v)))
         throw new Error(`invalid-TRS node=${n.name}`);
-      if (sc.x === 0 || sc.y === 0 || sc.z === 0)
-        throw new Error(`zero-scale node=${n.name}`);
+      if (Math.abs(sc.x) <= 1e-4 || Math.abs(sc.y) <= 1e-4
+          || Math.abs(sc.z) <= 1e-4)
+        throw new Error(`degenerate-scale node=${n.name}`);
       const qn = Math.sqrt(r.x * r.x + r.y * r.y + r.z * r.z + r.w * r.w);
-      if (!(qn > 0.5 && qn < 1.5))
+      if (!(qn > 0.99 && qn < 1.01))
         throw new Error(`bad-quaternion node=${n.name} norm=${qn}`);
       seen.set(n.name, (seen.get(n.name) || 0) + 1);
       out.push({ node: n, pos: p.clone(), rot: r.clone(), scale: sc.clone() });

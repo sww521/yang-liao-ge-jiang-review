@@ -60,6 +60,9 @@ function buildTree(opts={}) {
       if(n!==opts.dropJoint) root.addChild(new Node(n));
     if (opts.badTRS) body.position=new Vec3(NaN,0,0);
     if (opts.zeroScale) body.scale=new Vec3(0,1,1);
+    if (opts.tinyScale) body.scale=new Vec3(1e-6,1,1);
+    if (opts.badQuat) body.rotation=new Quat(0,0,0,2);
+    if (opts.infTRS) body.position=new Vec3(Infinity,0,0);
   }
   const states = { idle:{duration:2,isPlaying:false,time:0},
     landing:{duration:0.767,isPlaying:false,time:0} };
@@ -126,7 +129,8 @@ function fresh(opts) { logs.length=0; const t=buildTree(opts);
 // 6 snapshot failures: no armature / missing joint / bad TRS / zero scale
 for (const [name,opts] of [['no-armature',{noArmature:true}],
     ['missing-joint',{dropJoint:'Leg_BR'}],['bad-trs',{badTRS:true}],
-    ['zero-scale',{zeroScale:true}]]) {
+    ['zero-scale',{zeroScale:true}],['tiny-scale',{tinyScale:true}],
+    ['bad-quaternion',{badQuat:true}],['inf-trs',{infTRS:true}]]) {
   const {inst,anim,c}=fresh(opts); c.init(inst);
   ok('snapshot-fail-'+name, anim.played.length===0 && anim.enabled===false &&
     logs.some(l=>l.includes('SNAPSHOT-FAIL'))); }

@@ -14,8 +14,8 @@
 
 ## 交付物
 - B1 测试包 `reports/yang-liao-ge-jiang-STAGE-B1.zip`：
-  208470 字节，SHA256
-  `551fe2af3db518c306f1f33bad78f9c5073eb6e920d9fb01d3665a8a23a16a9b`，
+  208568 字节，SHA256
+  `1d2b724727470bfd8d1491bd696742a94a92b85be65cf408b37cdb27ae3370de`，
   顶层文件夹 `yang-liao-ge-jiang-STAGE-B1/`，43 文件；
   包内 SHA256SUMS 覆盖 42 文件，全新解压校验全 OK。
 - 零基础指南 `reports/YLJ006-STAGE-B1-GUIDE.md`（包内
@@ -27,11 +27,11 @@
 ## 相对阶段 A 基线文件差异（逐文件实算，仅 9 项）
 | 文件 | 动作 |
 |---|---|
-| `assets/scripts/SheepAnimController.ts` | 新增 13080 字节，SHA256 `7487f6f8…` |
+| `assets/scripts/SheepAnimController.ts` | 新增 13134 字节，SHA256 `71a0365e…` |
 | `assets/scripts/SheepAnimController.ts.meta` | 新增，imported=false，uuid ffab7326-2cc5-48a1-8241-33e28d4af101 |
 | `assets/scripts/GreyboxMain.ts` | 最小改（见下），36459 字节，SHA256 `af6babe6…` |
 | `evidence/STAGE-B1-GUIDE.md` | 新增指南 |
-| `evidence/test-stage-b1.js` | 新增 B1 专用 E2 测试，8221 字节，SHA256 `0085e62b…` |
+| `evidence/test-stage-b1.js` | 新增 B1 专用 E2 测试，8487 字节，SHA256 `16a88610…` |
 | `DIAG07-TEST-GUIDE.md` / `LCPC-TEST-GUIDE.md` | 仅加【历史材料】横幅，已结案不要执行 |
 | `README.md` | 追加 B1 状态段 |
 | `SHA256SUMS.txt` | 更新 |
@@ -84,12 +84,12 @@ animationControl=b1-idle-landing；⑦ LAND 记录点加 notifyLanded；
   加载包内真实 SheepAnimController.ts（Node stripTypeScriptTypes
   去类型 + cc 桩），新鲜解压后实跑
   `node evidence/test-stage-b1.js`（node v24.22.1），
-  **22/22 PASS、exit=0**，完整原始日志
+  **25/25 PASS、exit=0**，完整原始日志
   `reports/YLJ006-STAGE-B1-E2-TEST-LOG.txt`。覆盖：快照先于首播、
   骨骼 10/关节 9/非骨骼排除 30、idle 循环、总开关关快照恢复+
   标定未动+再开、未武装 skip/武装单次/消耗不重播/播完回 idle、
   起跳打断、landing 异常四步顺序+清理/恢复双回调+squash 不叠加+
-  重试禁用、快照失败四种（无骨架/缺关节/TRS 非有限/零缩放）、
+  重试禁用、快照失败七种（无骨架/缺关节/NaN/Infinity/零缩放/微缩放/坏四元数）、
   landing/idle Clip 缺失一级回退、无组件二级回退。
   未用 DIAG07 旧测试替代。
 - 静态 grep：控制器无物理/相机写入代码；四非 B1 动画名零引用。
@@ -113,7 +113,7 @@ animationControl=b1-idle-landing；⑦ LAND 记录点加 notifyLanded；
    (Body>Head>Ear_L/Ear_R, Leg_FL/FR/BL/BR)，GLB skin joints 9 个。
    captureSnapshot 改为按名定位 SheepArmature 子树（10 节点），
    校验 9 预期关节各恰 1 个、逐节点 TRS 有限、scale 非零、
-   四元数模长 0.5–1.5；网格/非骨骼 30 节点排除，实例标定节点
+   四元数模长 0.99–1.01、scale 分量绝对值 >1e-4；网格/非骨骼 30 节点排除，实例标定节点
    不入快照。任一失败抛错→SNAPSHOT-FAIL 退阶段 A。日志：
    `SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9
    nonBoneExcluded=30 names=... beforeAnyPlay=true`。
@@ -123,6 +123,19 @@ animationControl=b1-idle-landing；⑦ LAND 记录点加 notifyLanded；
    不写物理根/碰撞体/标定）→写回骨骼快照并切回 idle→
    onLandingFailedResumeSquash 回调才 landSquash=1 恢复程序化
    squash。清理/恢复两阶段明确分离。
-3. E2 证据：见上，脚本+真实日志齐备，22/22、exit=0。
+3. E2 证据：见上，脚本+真实日志齐备，25/25、exit=0。
 历史材料：DIAG07/LCPC 指南已加横幅，README/指南已标注已结案
 不要执行，避免与 B1 七项 E3 混淆。
+
+技能与反方审查（code-quality-gate / code-review-and-quality /
+cocos-creator-mobile-game / game-visuals / physics-tuning）：
+验收逐项映射三项退修→对应断言；状态生命周期查 armed/mode/
+masterOn/landingOk 设置与清理路径；未手改 scene/prefab/meta；
+物理参数零改动（physics-tuning 只核对不调参）；视觉只验
+idle 生命感/landing 回应不叠加，幅度留 E3 录屏判定。
+Gemini（gemini-3.8-flash）反方意见处置：采纳数值边界收紧
+（scale epsilon、四元数模长）并补三断言；stop 后写回快照/
+切 idle 接管现有代码已满足；Tween 一项不适用（全工程无 tween，
+squash 为标量 landSquash，grep 实证）；SheepArmature 为容器
+非关节已在日志 joints=9 与 bones=10 分开标注，快照含其 TRS
+只为完整恢复骨架子树，不冒充关节数。
