@@ -31,3 +31,13 @@ Muse（及任何执行 Agent）不能只负责“把交代的任务完成”。�
 - 第一关产品设计决策记录：`reports/design-bible-v1.1/12_第一关产品设计决策记录YLJ-FL-PD-001.md`（YLJ-FL-PD-001 V1.0，用户确认基线；A—E 研究与后续设计须遵守，不构成工程实施授权）。
 - 仓库总说明：根目录 `README.md`。
 - 本文件只建立文档索引和必读规则，不授权修改游戏代码、场景、Prefab、模型、物理参数和玩法实现；具体实施仍须按既有授权与审查流程另行批准。
+
+## 设计—研发统一交接机制 V1.0（2026-12-16 用户下达，长期记住）
+
+每次《羊了个犟》任务开始前，必须检查并阅读：①本文件；②11 号纲领；③`reports/FIRST-LEVEL-PRODUCT-V1/FIRST-LEVEL-PRODUCT-V1.0.md`；④`reports/FIRST-LEVEL-PRODUCT-V1/FIRST-LEVEL-DECISIONS-AND-CONSTRAINTS.md`；⑤`reports/FIRST-LEVEL-PRODUCT-V1/FIRST-LEVEL-PENDING-DECISIONS.md`；⑥`reports/FIRST-LEVEL-DETAILED-DESIGN/` 详细设计规格（01～10）及变更记录。文件缺失、版本冲突或无法读取必须报告，不得自行假定。
+
+- 状态严格区分：`FROZEN` 正式冻结 / `APPROVED` 已批准可实施 / `PROPOSED` 提案不得直接实施 / `OPEN` 待裁决。不得把讨论提案擅自转为正式规则。
+- 研发前置检查六项：规格是否存在、与总方案 V1.0 是否一致、与冻结决策是否冲突、关键依赖是否未决、修改/禁止范围是否明确、验收条件是否可执行。不满足先交问题清单，不得自行补全关键设计大规模制作。
+- 冻结规则变更六步：原规则、修改原因、玩法/美术/程序/动画/性能/包体影响、替代方案、用户明确批准、更新规格与变更记录。未经批准不得覆盖。
+- 研发交付须说明：对应规格版本、修改文件及范围、是否偏离设计、静态/自动化测试、Creator 实测、未验证项、已知风险、可审查 Commit 及交付包。文档/静态/E2 通过不等同 Creator E3 通过，证据不跨级。
+- 机制全文与模块索引：`reports/FIRST-LEVEL-DETAILED-DESIGN/README.md`。本机制不授权改正式代码/场景/资源/物理/动画/工程结构，不得将 PROPOSED 直接转正式实现。
