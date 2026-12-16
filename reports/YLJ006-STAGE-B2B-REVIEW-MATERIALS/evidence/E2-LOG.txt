@@ -1,0 +1,18 @@
+PASS scene is B2bProbe
+PASS scene has camera+light+ground+probe node
+PASS scene has no game controller/physics
+PASS script meta imported=false
+PASS probe log prefix
+PASS sequence idle->sprint->idle->charge->hold->idle
+PASS sprint Loop >=5 cycles counted
+PASS charge Normal + FINISHED + pin pause
+PASS crossFade back to idle
+PASS world position logged
+PASS no physics/input/gameplay imports
+PASS GLB hash matches stage-A baseline
+PASS Prefab hash matches baseline
+PASS Creator 3.8.6
+PASS GLB has sprint+charge clips
+PASS sprint 27 channels
+PASS charge 27 channels
+RESULT 17/17 PASS
