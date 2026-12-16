@@ -14,12 +14,13 @@
 // writes physics root/RigidBody/Collider/camera/calibration.
 // Master switch test key V (default ON); OFF restores Stage A.
 // Status: UNVERIFIED (E1 static only) until run in Creator 3.8.6 + Bullet.
-import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
+import { _decorator, Component, Node, Vec3, Quat, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
   EventKeyboard, KeyCode, EventTouch, view, geometry, sys, resources,
   Prefab, instantiate } from 'cc';
-import { SheepAnimController, B2aProcedural } from './SheepAnimController';
+import { SheepAnimController, B2aProcedural, captureVisualBase,
+  composeVisualRotation, visualBaseRestore, VisualBase } from './SheepAnimController';
 const { ccclass } = _decorator;
 
 // Fixture candidates for stage-1 feel check, NOT frozen product values.
@@ -63,7 +64,8 @@ export class GreyboxMain extends Component {
   private sheepModel: Node | null = null;
   private animCtrl: SheepAnimController | null = null;
   private b2a = new B2aProcedural(); private prevSpeed = 0; private prevFacing = 0;
-  private visualBase = { x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1 };
+  private visualBase: VisualBase = captureVisualBase(
+    { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0, w: 1 }, { x: 1, y: 1, z: 1 });
   private cam!: Node; private label!: Label;
   private keys = new Set<number>();
   private touchDir = new Vec3(); private touchStartT = 0; private touchStartP = new Vec3();
@@ -503,8 +505,9 @@ export class GreyboxMain extends Component {
     (this.sheepRb as any).allowSleep = false;
     this.setGM(cap, SHEEP, GROUND | PROP, 'Sheep');
     this.visual = new Node('sheep-visual'); this.sheep.addChild(this.visual);
-    { const bp = this.visual.position, bs = this.visual.scale;
-      this.visualBase = { x: bp.x, y: bp.y, z: bp.z, sx: bs.x, sy: bs.y, sz: bs.z }; }
+    // Capture ORIGINAL sheep-visual baseline incl. rotation quat.
+    this.visualBase = captureVisualBase(this.visual.position,
+      this.visual.rotation, this.visual.scale);
     // Box placeholder kept whole under one node so Stage A can hide it
     // on model-load success and restore it instantly as fallback.
     this.boxPlaceholder = new Node('box-placeholder');
@@ -630,7 +633,6 @@ export class GreyboxMain extends Component {
       let diff = ((target - this.facing + 540) % 360) - 180;
       this.facing += diff * Math.min(1, dt * 12);
     }
-    this.visual.setRotationFromEuler(0, this.facing, 0);
     const moving = dir.lengthSqr() > 0;
     const next = !grounded ? (vel.y > 0.5 ? 'jump-up' : 'fall')
       : moving ? 'move' : 'idle';
@@ -662,14 +664,31 @@ export class GreyboxMain extends Component {
     const accel = dt > 0 ? (hSpeed - this.prevSpeed) / dt : 0;
     const turnRate = dt > 0 ? (((this.facing - this.prevFacing + 540) % 360) - 180) / dt : 0;
     this.prevSpeed = hSpeed; this.prevFacing = this.facing;
-    const b2 = this.b2a.step({ state: this.state, speed: hSpeed, accel,
-      turnRate, landing: !!this.animCtrl?.isLandingPlaying(), dt });
-    const useB2 = this.b2a.enabled && !this.animCtrl?.isLandingPlaying();
-    this.visual.setRotationFromEuler(useB2 ? b2.pitch : 0, this.facing, useB2 ? b2.roll : 0);
-    this.visual.setPosition(this.visualBase.x,
-      this.visualBase.y + (useB2 && this.state === 'move' ? b2.bob : bob), this.visualBase.z);
-    this.visual.setScale(this.visualBase.sx * Math.min(1.25, 1 / Math.sqrt(squash)),
-      this.visualBase.sy * stretch * squash, this.visualBase.sz);
+    // B2a apply: writes ONLY sheep-visual, baseline-relative.
+    // Rotation order: qBase * qYaw(facing) * qPitch * qRoll.
+    // B2a off/landing: pitch=roll=0 (B1 facing on baseline).
+    try {
+      const b2 = this.b2a.step({ state: this.state, speed: hSpeed, accel,
+        turnRate, landing: !!this.animCtrl?.isLandingPlaying(), dt });
+      const useB2 = this.b2a.enabled && !this.animCtrl?.isLandingPlaying();
+      const q = composeVisualRotation(this.visualBase.rot, this.facing,
+        useB2 ? b2.pitch : 0, useB2 ? b2.roll : 0);
+      this.visual.setRotation(new Quat(q.x, q.y, q.z, q.w));
+      this.visual.setPosition(this.visualBase.pos.x,
+        this.visualBase.pos.y + (useB2 && this.state === 'move' ? b2.bob : bob),
+        this.visualBase.pos.z);
+      this.visual.setScale(
+        this.visualBase.scale.x * Math.min(1.25, 1 / Math.sqrt(squash)),
+        this.visualBase.scale.y * stretch * squash, this.visualBase.scale.z);
+    } catch (e) {
+      // Exception: disable B2a, restore exact original baseline.
+      this.b2a.enabled = false; this.b2a.reset();
+      const r = visualBaseRestore(this.visualBase);
+      this.visual.setPosition(r.pos.x, r.pos.y, r.pos.z);
+      this.visual.setRotation(new Quat(r.rot.x, r.rot.y, r.rot.z, r.rot.w));
+      this.visual.setScale(r.scale.x, r.scale.y, r.scale.z);
+      console.log(`[STAGE-B2A] ERROR fallback=baseline-restored error=${e}`);
+    }
     // Follow camera: frame-rate independent exponential smoothing.
     const sp = this.sheep.worldPosition;
     const desired = new Vec3(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);

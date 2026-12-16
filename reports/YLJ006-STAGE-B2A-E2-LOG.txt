@@ -1,3 +1,4 @@
+$ node evidence/test-stage-b2a.js
 PASS 1 zero speed bob=0
 PASS 2 speed ramp bob continuous
 PASS 3 start pitch enters
@@ -20,13 +21,32 @@ PASS 12 B1 idle plays
 [STAGE-B1] LANDING-ARMED by=jump-up
 [STAGE-B1] PLAY landing once=true duration=0.767
 PASS 12 B1 landing plays
-PASS 13 solver writes no physics (pure values)
+PASS 13a B2a apply writes only sheep-visual
+PASS 13b solver has no physics/node writes
+PASS 13c visual rotation composed from baseline, no Euler overwrite
 PASS 14 NaN inputs safe zero-ish
 PASS 15 ear forced off unverified
-RESULT 19/19 PASS
-(node:17986) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+PASS 16 baseline capture/restore exact, copies independent
+PASS 16 bad baseline quaternion rejected
+PASS 17 zero procedural = exact baseline rotation
+PASS 17 baseline yaw90 + facing90 = yaw180
+PASS 17 pitch-then-roll order value
+PASS 18 stop/restart bob no height jump
+PASS 18 jump/land/landing-end bob no jump
+PASS 18 repeat stop/start x5 bob continuous
+PASS 19 jump keyframe: roll decays toward 0, pitch toward air pose
+PASS 19 landing keyframe yields to B1 (pitch/bob decaying, no snap)
+PASS 19 landing-end resume first frame no bob/pitch jump
+PASS 20 startStop off: no start pitch, bob/roll still work
+PASS 20 startStop off: jump pitch still works
+PASS 21 abnormal input/state leaves no residue
+PASS 22 total-off same frame exact zero
+RESULT 36/36 PASS
+(node:2176) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 exit=0
+
+$ node evidence/test-stage-b1.js
 [STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
 [STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
 [STAGE-B1] CLIPS idle=true landing=true others=not-played-B1
@@ -137,4 +157,4 @@ PASS idle-clip-missing-no-play
 [STAGE-B1] FALLBACK level=2 reason=no-SkeletalAnimation pose=snapshot
 PASS no-component-level2
 RESULT pass=25 fail=0
-b1-exit=0
+exit=0

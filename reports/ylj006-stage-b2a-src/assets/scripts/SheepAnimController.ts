@@ -294,12 +294,57 @@ export class SheepAnimController extends Component {
 // Ear micro-motion: DISABLED pending Creator sampling-order proof.
 export interface B2aInput { state: string; speed: number; accel: number;
   turnRate: number; landing: boolean; dt: number; }
+export interface QuatLike { x: number; y: number; z: number; w: number; }
+export interface VisualBase { pos: { x: number; y: number; z: number };
+  rot: QuatLike; scale: { x: number; y: number; z: number }; }
+// Capture the sheep-visual ORIGINAL baseline (position, rotation
+// quaternion, scale) at runtime. Never assume identity rotation.
+export function captureVisualBase(pos: any, rot: any, scale: any): VisualBase {
+  const vals = [pos?.x, pos?.y, pos?.z, rot?.x, rot?.y, rot?.z, rot?.w,
+    scale?.x, scale?.y, scale?.z];
+  if (!vals.every((v: any) => Number.isFinite(v)))
+    throw new Error('visual-base-invalid-TRS');
+  const n = Math.hypot(rot.x, rot.y, rot.z, rot.w);
+  if (!(n > 0.99 && n < 1.01)) throw new Error('visual-base-bad-quaternion');
+  return { pos: { x: pos.x, y: pos.y, z: pos.z },
+    rot: { x: rot.x / n, y: rot.y / n, z: rot.z / n, w: rot.w / n },
+    scale: { x: scale.x, y: scale.y, z: scale.z } };
+}
+// Exact baseline restore values (copies; mutating them is safe).
+export function visualBaseRestore(b: VisualBase): VisualBase {
+  return { pos: { ...b.pos }, rot: { ...b.rot }, scale: { ...b.scale } };
+}
+function axisQuat(ax: number, ay: number, az: number, deg: number): QuatLike {
+  const h = (Number.isFinite(deg) ? deg : 0) * Math.PI / 360;
+  const s = Math.sin(h);
+  return { x: ax * s, y: ay * s, z: az * s, w: Math.cos(h) };
+}
+function qmul(a: QuatLike, b: QuatLike): QuatLike {
+  return { x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z };
+}
+// Composition order (documented, single writer):
+//   q = qBase * qYaw(facing) * qPitch * qRoll
+// i.e. procedural yaw/pitch/roll are applied in the baseline frame,
+// pitch before roll. B2a off => pitch=roll=0 => qBase*qYaw (B1 facing
+// behaviour, baseline preserved). Exact baseline = facing=pitch=roll=0.
+export function composeVisualRotation(base: QuatLike, facingDeg: number,
+    pitchDeg: number, rollDeg: number): QuatLike {
+  const q = qmul(qmul(qmul(base, axisQuat(0, 1, 0, facingDeg)),
+    axisQuat(1, 0, 0, pitchDeg)), axisQuat(0, 0, 1, rollDeg));
+  const n = Math.hypot(q.x, q.y, q.z, q.w) || 1;
+  return { x: q.x / n, y: q.y / n, z: q.z / n, w: q.w / n };
+}
 export class B2aProcedural {
   enabled = true; bobOn = true; startStopOn = true; rollOn = true;
   jumpOn = true; earOn = false; // ear forced off, unverified order
   private phase = 0; private pitch = 0; private roll = 0; private bob = 0;
+  private bobEnv = 0; private prevState = 'idle'; private prevLanding = false;
   setEar(on: boolean) { this.earOn = false; return false; }
-  reset() { this.phase = 0; this.pitch = 0; this.roll = 0; this.bob = 0; }
+  reset() { this.phase = 0; this.pitch = 0; this.roll = 0; this.bob = 0;
+    this.bobEnv = 0; this.prevState = 'idle'; this.prevLanding = false; }
   private damp(cur: number, target: number, dt: number, rate: number) {
     const k = 1 - Math.exp(-rate * Math.min(Math.max(dt, 0), 0.05));
     let v = cur + (target - cur) * k;
@@ -312,24 +357,33 @@ export class B2aProcedural {
     const speed = Number.isFinite(inp.speed) ? Math.max(0, inp.speed) : 0;
     const accel = Number.isFinite(inp.accel) ? inp.accel : 0;
     const turn = Number.isFinite(inp.turnRate) ? inp.turnRate : 0;
+    const state = typeof inp.state === 'string' ? inp.state : 'idle';
+    // Bob continuity: entering move from idle/air/landing restarts
+    // phase at a zero crossing; an amplitude envelope ramps bob in
+    // and out, so stop/restart/jump/land never jump in height.
+    if (state === 'move' && this.prevState !== 'move') this.phase = 0;
+    if (inp.landing && !this.prevLanding) this.phase = 0;
+    this.prevState = state; this.prevLanding = !!inp.landing;
     if (!this.enabled || inp.landing) {
       this.pitch = this.damp(this.pitch, 0, dt, 18);
       this.roll = this.damp(this.roll, 0, dt, 18);
+      this.bobEnv = this.damp(this.bobEnv, 0, dt, 18);
       this.bob = this.damp(this.bob, 0, dt, 18);
       if (!this.enabled) this.reset();
       return { bob: this.bob, pitch: this.pitch, roll: this.roll, ear: 0 };
     }
-    const grounded = inp.state === 'move' || inp.state === 'idle';
-    // bob: amplitude/frequency scale with real horizontal speed
-    if (this.bobOn && inp.state === 'move' && speed > 0.05) {
+    const grounded = state === 'move' || state === 'idle';
+    const bobActive = this.bobOn && state === 'move' && speed > 0.05;
+    this.bobEnv = this.damp(this.bobEnv, bobActive ? 1 : 0, dt, 10);
+    if (bobActive) {
       this.phase += dt * (6 + speed * 1.6);
       const amp = Math.min(0.09, 0.03 + speed * 0.015);
-      this.bob = Math.abs(Math.sin(this.phase)) * amp;
+      this.bob = this.bobEnv * Math.abs(Math.sin(this.phase)) * amp;
     } else this.bob = this.damp(this.bob, 0, dt, 14);
     // pitch: air pose wins over start/stop (single writer)
     let pitchT = 0;
-    if (this.jumpOn && inp.state === 'jump-up') pitchT = -7;
-    else if (this.jumpOn && inp.state === 'fall') pitchT = 9;
+    if (this.jumpOn && state === 'jump-up') pitchT = -7;
+    else if (this.jumpOn && state === 'fall') pitchT = 9;
     else if (this.startStopOn && grounded)
       pitchT = Math.max(-8, Math.min(8, accel * 0.9));
     this.pitch = this.damp(this.pitch, pitchT, dt, grounded ? 10 : 8);

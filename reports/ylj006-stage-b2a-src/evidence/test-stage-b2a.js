@@ -21,10 +21,11 @@ src=src.replace(/import[\s\S]*?from 'cc';/,'const {_decorator,Component,Node,Vec
 globalThis.__cc=cc;
 src=src.replace(/@ccclass\('SheepAnimController'\)/,'')
  .replace('export class SheepAnimController','class SheepAnimController')
- .replace('export class B2aProcedural','class B2aProcedural');
-src=stripTypeScriptTypes(src)+'\nmodule.exports={SheepAnimController,B2aProcedural};';
+ .replace('export class B2aProcedural','class B2aProcedural')
+ .replace(/export (function|interface) /g,'$1 ');
+src=stripTypeScriptTypes(src)+'\nmodule.exports={SheepAnimController,B2aProcedural,captureVisualBase,composeVisualRotation,visualBaseRestore};';
 const m={exports:{}};new Function('module','exports','require',src)(m,m.exports,require);
-const {SheepAnimController,B2aProcedural}=m.exports;
+const {SheepAnimController,B2aProcedural,captureVisualBase,composeVisualRotation,visualBaseRestore}=m.exports;
 const run=(b,inp,n=60)=>{let r;for(let i=0;i<n;i++)r=b.step(inp);return r;};
 let b=new B2aProcedural();
 ok('1 zero speed bob=0',run(b,{state:'idle',speed:0,accel:0,turnRate:0,landing:false,dt:1/60}).bob===0);
@@ -71,11 +72,90 @@ const{inst,anim}=sheep();const ctrl=new SheepAnimController();ctrl.init(inst);
 ok('12 B1 idle plays',anim.played.includes('idle'));
 ctrl.notifyState('jump-up');ctrl.notifyLanded();
 ok('12 B1 landing plays',anim.played.includes('landing'));
-ok('13 solver writes no physics (pure values)',!('sheep' in b)&&Number.isFinite(off.pitch));
+// 13 physics isolation: static check on real sources (not a dummy object)
+const grey=fs.readFileSync(path.join(__dirname,'../assets/scripts/GreyboxMain.ts'),'utf8');
+const ctrlSrc=fs.readFileSync(path.join(__dirname,'../assets/scripts/SheepAnimController.ts'),'utf8');
+const applyBlock=grey.slice(grey.indexOf('// B2a apply:'),grey.indexOf('// Follow camera'));
+ok('13a B2a apply writes only sheep-visual',applyBlock.includes('this.visual.setRotation')
+ &&applyBlock.includes('this.visual.setPosition')&&applyBlock.includes('this.visual.setScale')
+ &&!/sheepRb|RigidBody|Collider|setLinearVelocity|this\.sheep\.|this\.cam\./.test(applyBlock));
+const solverSrc=ctrlSrc.slice(ctrlSrc.indexOf('export class B2aProcedural'));
+ok('13b solver has no physics/node writes',!/RigidBody|Collider|setPosition|setRotation|setScale|linearVelocity/.test(solverSrc));
+ok('13c visual rotation composed from baseline, no Euler overwrite',
+ grey.includes('composeVisualRotation(this.visualBase.rot')
+ &&!/this\.visual\.setRotationFromEuler/.test(grey)
+ &&grey.includes('captureVisualBase(this.visual.position'));
 b=new B2aProcedural();
 const nan=b.step({state:'move',speed:NaN,accel:NaN,turnRate:NaN,landing:false,dt:NaN});
 ok('14 NaN inputs safe zero-ish',Number.isFinite(nan.bob)&&Number.isFinite(nan.pitch)&&Number.isFinite(nan.roll));
 b=new B2aProcedural();
 ok('15 ear forced off unverified',b.setEar(true)===false&&b.earOn===false&&
  b.step({state:'move',speed:4,accel:0,turnRate:0,landing:false,dt:1/60}).ear===0);
+
+// --- Revision keyframe tests (state-transition frames, not just finals) ---
+const F=(state,o={})=>({state,speed:4,accel:0,turnRate:0,landing:false,dt:1/60,...o});
+// 16 baseline pos/rot/scale capture + exact restore, non-identity rotation
+const base=captureVisualBase({x:1,y:2,z:3},{x:0,y:Math.SQRT1_2,z:0,w:Math.SQRT1_2},{x:2,y:3,z:4});
+const rst=visualBaseRestore(base);rst.pos.x=99;rst.rot.w=0;
+ok('16 baseline capture/restore exact, copies independent',
+ base.pos.x===1&&base.scale.z===4&&Math.abs(base.rot.y-Math.SQRT1_2)<1e-9
+ &&visualBaseRestore(base).pos.x===1);
+let threw=false;try{captureVisualBase({x:0,y:0,z:0},{x:0,y:0,z:0,w:2},{x:1,y:1,z:1});}catch(e){threw=true;}
+ok('16 bad baseline quaternion rejected',threw);
+// 17 composition order qBase*qYaw*qPitch*qRoll
+const q0=composeVisualRotation(base.rot,0,0,0);
+ok('17 zero procedural = exact baseline rotation',
+ Math.abs(q0.y-base.rot.y)<1e-9&&Math.abs(q0.w-base.rot.w)<1e-9);
+const qYaw=composeVisualRotation(base.rot,90,0,0); // yaw90*yaw90=yaw180
+ok('17 baseline yaw90 + facing90 = yaw180',Math.abs(Math.abs(qYaw.y)-1)<1e-9&&Math.abs(qYaw.w)<1e-9);
+const qPR=composeVisualRotation({x:0,y:0,z:0,w:1},0,90,90);
+ok('17 pitch-then-roll order value',Math.abs(qPR.x-0.5)<1e-9&&Math.abs(qPR.y+0.5)<1e-9
+ &&Math.abs(qPR.z-0.5)<1e-9&&Math.abs(qPR.w-0.5)<1e-9);
+// 18 bob continuity: stop->restart, jump, land, landing-end keyframes
+function bobJumps(seq){const bb=new B2aProcedural();let prev=null,mx=0;
+ for(const inp of seq){const r=bb.step(inp);if(prev!==null)mx=Math.max(mx,Math.abs(r.bob-prev));prev=r.bob;}
+ return mx;}
+const moveN=n=>Array.from({length:n},()=>F('move'));
+ok('18 stop/restart bob no height jump',bobJumps([...moveN(47),
+ ...Array.from({length:30},()=>F('idle',{speed:0})),...moveN(60)])<0.02);
+ok('18 jump/land/landing-end bob no jump',bobJumps([...moveN(41),
+ ...Array.from({length:20},()=>F('jump-up')),...Array.from({length:20},()=>F('fall')),
+ ...Array.from({length:46},()=>F('idle',{speed:0,landing:true})),...moveN(60)])<0.02);
+ok('18 repeat stop/start x5 bob continuous',bobJumps(Array.from({length:5},
+ ()=>[...moveN(37),...Array.from({length:25},()=>F('idle',{speed:0}))]).flat())<0.02);
+// 19 keyframes: jump frame ground roll/pitch yield; landing frame yield; resume
+b=new B2aProcedural();run(b,F('move',{accel:10,turnRate:180}),120);
+const gBefore=b.step(F('move',{accel:10,turnRate:180}));
+const jFrame=b.step(F('jump-up'));
+ok('19 jump keyframe: roll decays toward 0, pitch toward air pose',
+ gBefore.roll>5&&jFrame.roll<gBefore.roll&&jFrame.pitch<gBefore.pitch);
+b=new B2aProcedural();run(b,F('fall'),120);
+const fallPitch=b.step(F('fall')).pitch;
+const landFrame=b.step(F('idle',{speed:0,landing:true}));
+ok('19 landing keyframe yields to B1 (pitch/bob decaying, no snap)',
+ fallPitch>5&&landFrame.pitch<fallPitch&&landFrame.pitch>0);
+run(b,F('idle',{speed:0,landing:true}),120);
+const resume1=b.step(F('move',{accel:5}));
+ok('19 landing-end resume first frame no bob/pitch jump',
+ resume1.bob<0.02&&Math.abs(resume1.pitch)<1);
+// 20 startStop single switch
+b=new B2aProcedural();b.startStopOn=false;
+const ss=run(b,F('move',{accel:20,turnRate:180}),120);
+ok('20 startStop off: no start pitch, bob/roll still work',
+ Math.abs(ss.pitch)<0.01&&ss.roll>5&&ss.bob>=0);
+const ssAir=run(b,F('jump-up'),120);
+ok('20 startStop off: jump pitch still works',ssAir.pitch<-2);
+// 21 abnormal inputs/states: no residue after recovery
+b=new B2aProcedural();run(b,F('move',{accel:10,turnRate:180}),60);
+b.step({state:'bogus',speed:Infinity,accel:-Infinity,turnRate:NaN,landing:false,dt:-1});
+b.step({state:undefined,speed:undefined,accel:undefined,turnRate:undefined,landing:undefined,dt:undefined});
+const rec=run(b,F('idle',{speed:0}),300);
+ok('21 abnormal input/state leaves no residue',
+ Math.abs(rec.pitch)<0.01&&Math.abs(rec.roll)<0.01&&rec.bob<0.01
+ &&Number.isFinite(rec.pitch+rec.roll+rec.bob));
+// 22 B2a total off keyframe = exact zero same frame (B1 restore)
+b=new B2aProcedural();run(b,F('move',{accel:10,turnRate:180}),120);
+b.enabled=false;const offFrame=b.step(F('move',{accel:10,turnRate:180}));
+ok('22 total-off same frame exact zero',offFrame.bob===0&&offFrame.pitch===0&&offFrame.roll===0);
+
 console.log(`RESULT ${pass}/${pass+fail} PASS`);

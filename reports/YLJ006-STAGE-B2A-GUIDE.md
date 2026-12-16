@@ -1,4 +1,25 @@
-# B2a Creator guide (only after review approval)
-Import folder, open Level1RingIsland, editor preview.
-Idle 5s; WASD start/stop/turn; jump and fall; land; press B off/on; V off/on.
-Send full Console log. Do not open LifecycleProbe/StopPathProbe.
+# B2a Creator 3.8.6 零基础实测指南（仅审查批准后执行）
+
+## 准备
+1. 解压 `yang-liao-ge-jiang-STAGE-B2A.zip`，得到顶层文件夹 `yang-liao-ge-jiang-STAGE-B2A`。
+2. 打开 Cocos Dashboard（不要直接双击 Creator.exe），点「导入」选这个文件夹。
+3. 打开项目后，在资源管理器里双击 `assets/scenes/Level1RingIsland.scene`。
+   不要打开 LifecycleProbe / StopPathProbe 场景。
+4. 点编辑器上方 ▶（编辑器预览，不要选浏览器预览）。先点一下预览画面让键盘生效。
+5. 如需录屏：Win+G 或 OBS，只录预览画面即可；日志为主。
+
+## 逐项操作（每项停 2 秒再做下一项）
+1. 待机：什么都不按，看 10 秒（呼吸应可见、幅度轻）。
+2. 起步/急停：按住 W 走 3 秒，松开急停；再按 S 走回，松开。
+3. 转向：依次按住 W、D、S、A 各走 2 秒，看转弯侧倾、朝向跟随。
+4. 跳跃：按空格起跳，看上升/下落姿态；落地看 landing，播完回待机。
+5. 连跳打断：落地动画中立刻再按空格，应立即起跳不卡。
+6. 台阶/高台：走上 Step1、Step2、Platform 站稳，贴高台四面各停 2 秒。
+7. B 键：按 B 关 B2a，走几步跳一次（应恢复 B1 表现）；再按 B 开。
+8. V 键：按 V 关动画（静态羊），走几步；再按 V 开（恢复呼吸）。
+9. 点 ■ 停止预览。
+
+## 交回材料
+- Console 完整日志：点 Console 面板里 Error 旁边的按钮打开完整日志，全选复制存成 txt 发回。
+- 录屏（如有）放「羊测试」文件夹并告知文件名。
+- 说明哪一步有异常（穿墙/卡住/翻滚/姿态残留/输入迟滞），没有就写无异常。

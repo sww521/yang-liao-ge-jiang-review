@@ -1,25 +1,33 @@
-diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/GreyboxMain.ts assets/scripts/GreyboxMain.ts
---- ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/GreyboxMain.ts	2026-12-16 11:55:06.000000000 +0000
-+++ assets/scripts/GreyboxMain.ts	2026-12-16 13:21:21.770295218 +0000
-@@ -19,7 +19,7 @@
+=== assets/scripts/GreyboxMain.ts (B1 579f16cf -> B2a revision) ===
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/ylj006-stage-b1-src/assets/scripts/GreyboxMain.ts	2026-12-16 11:55:33.089726055 +0000
++++ /tmp/b2a/yang-liao-ge-jiang-STAGE-B2A/assets/scripts/GreyboxMain.ts	2026-12-16 13:30:59.650802576 +0000
+@@ -14,12 +14,13 @@
+ // writes physics root/RigidBody/Collider/camera/calibration.
+ // Master switch test key V (default ON); OFF restores Stage A.
+ // Status: UNVERIFIED (E1 static only) until run in Creator 3.8.6 + Bullet.
+-import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
++import { _decorator, Component, Node, Vec3, Quat, RigidBody, BoxCollider,
+   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
    DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
    EventKeyboard, KeyCode, EventTouch, view, geometry, sys, resources,
    Prefab, instantiate } from 'cc';
 -import { SheepAnimController } from './SheepAnimController';
-+import { SheepAnimController, B2aProcedural } from './SheepAnimController';
++import { SheepAnimController, B2aProcedural, captureVisualBase,
++  composeVisualRotation, visualBaseRestore, VisualBase } from './SheepAnimController';
  const { ccclass } = _decorator;
  
  // Fixture candidates for stage-1 feel check, NOT frozen product values.
-@@ -62,6 +62,8 @@
+@@ -62,6 +63,9 @@
    private boxPlaceholder: Node | null = null;
    private sheepModel: Node | null = null;
    private animCtrl: SheepAnimController | null = null;
 +  private b2a = new B2aProcedural(); private prevSpeed = 0; private prevFacing = 0;
-+  private visualBase = { x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1 };
++  private visualBase: VisualBase = captureVisualBase(
++    { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0, w: 1 }, { x: 1, y: 1, z: 1 });
    private cam!: Node; private label!: Label;
    private keys = new Set<number>();
    private touchDir = new Vec3(); private touchStartT = 0; private touchStartP = new Vec3();
-@@ -386,6 +388,10 @@
+@@ -386,6 +390,10 @@
        if (this.animCtrl) this.animCtrl.setMasterSwitch(!this.animCtrl.isMasterSwitchOn());
        else console.log('[STAGE-B1] MASTER-SWITCH ignored reason=no-controller-model-fallback');
      }
@@ -30,16 +38,25 @@ diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/GreyboxMain.ts assets
      this.keys.add(e.keyCode); // normal input state first, always
      if (manualTrigger) {
        try {
-@@ -497,6 +503,8 @@
+@@ -497,6 +505,9 @@
      (this.sheepRb as any).allowSleep = false;
      this.setGM(cap, SHEEP, GROUND | PROP, 'Sheep');
      this.visual = new Node('sheep-visual'); this.sheep.addChild(this.visual);
-+    { const bp = this.visual.position, bs = this.visual.scale;
-+      this.visualBase = { x: bp.x, y: bp.y, z: bp.z, sx: bs.x, sy: bs.y, sz: bs.z }; }
++    // Capture ORIGINAL sheep-visual baseline incl. rotation quat.
++    this.visualBase = captureVisualBase(this.visual.position,
++      this.visual.rotation, this.visual.scale);
      // Box placeholder kept whole under one node so Stage A can hide it
      // on model-load success and restore it instantly as fallback.
      this.boxPlaceholder = new Node('box-placeholder');
-@@ -650,8 +658,18 @@
+@@ -622,7 +633,6 @@
+       let diff = ((target - this.facing + 540) % 360) - 180;
+       this.facing += diff * Math.min(1, dt * 12);
+     }
+-    this.visual.setRotationFromEuler(0, this.facing, 0);
+     const moving = dir.lengthSqr() > 0;
+     const next = !grounded ? (vel.y > 0.5 ? 'jump-up' : 'fall')
+       : moving ? 'move' : 'idle';
+@@ -650,8 +660,35 @@
      const stretch = this.state === 'jump-up' ? 1.12 : this.state === 'fall' ? 0.96 : 1;
      const squash = this.animCtrl?.suppressSquash() ? 1
        : 1 - this.landSquash * 0.25;
@@ -49,18 +66,35 @@ diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/GreyboxMain.ts assets
 +    const accel = dt > 0 ? (hSpeed - this.prevSpeed) / dt : 0;
 +    const turnRate = dt > 0 ? (((this.facing - this.prevFacing + 540) % 360) - 180) / dt : 0;
 +    this.prevSpeed = hSpeed; this.prevFacing = this.facing;
-+    const b2 = this.b2a.step({ state: this.state, speed: hSpeed, accel,
-+      turnRate, landing: !!this.animCtrl?.isLandingPlaying(), dt });
-+    const useB2 = this.b2a.enabled && !this.animCtrl?.isLandingPlaying();
-+    this.visual.setRotationFromEuler(useB2 ? b2.pitch : 0, this.facing, useB2 ? b2.roll : 0);
-+    this.visual.setPosition(this.visualBase.x,
-+      this.visualBase.y + (useB2 && this.state === 'move' ? b2.bob : bob), this.visualBase.z);
-+    this.visual.setScale(this.visualBase.sx * Math.min(1.25, 1 / Math.sqrt(squash)),
-+      this.visualBase.sy * stretch * squash, this.visualBase.sz);
++    // B2a apply: writes ONLY sheep-visual, baseline-relative.
++    // Rotation order: qBase * qYaw(facing) * qPitch * qRoll.
++    // B2a off/landing: pitch=roll=0 (B1 facing on baseline).
++    try {
++      const b2 = this.b2a.step({ state: this.state, speed: hSpeed, accel,
++        turnRate, landing: !!this.animCtrl?.isLandingPlaying(), dt });
++      const useB2 = this.b2a.enabled && !this.animCtrl?.isLandingPlaying();
++      const q = composeVisualRotation(this.visualBase.rot, this.facing,
++        useB2 ? b2.pitch : 0, useB2 ? b2.roll : 0);
++      this.visual.setRotation(new Quat(q.x, q.y, q.z, q.w));
++      this.visual.setPosition(this.visualBase.pos.x,
++        this.visualBase.pos.y + (useB2 && this.state === 'move' ? b2.bob : bob),
++        this.visualBase.pos.z);
++      this.visual.setScale(
++        this.visualBase.scale.x * Math.min(1.25, 1 / Math.sqrt(squash)),
++        this.visualBase.scale.y * stretch * squash, this.visualBase.scale.z);
++    } catch (e) {
++      // Exception: disable B2a, restore exact original baseline.
++      this.b2a.enabled = false; this.b2a.reset();
++      const r = visualBaseRestore(this.visualBase);
++      this.visual.setPosition(r.pos.x, r.pos.y, r.pos.z);
++      this.visual.setRotation(new Quat(r.rot.x, r.rot.y, r.rot.z, r.rot.w));
++      this.visual.setScale(r.scale.x, r.scale.y, r.scale.z);
++      console.log(`[STAGE-B2A] ERROR fallback=baseline-restored error=${e}`);
++    }
      // Follow camera: frame-rate independent exponential smoothing.
      const sp = this.sheep.worldPosition;
      const desired = new Vec3(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
-@@ -662,6 +680,6 @@
+@@ -662,6 +699,6 @@
      this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
      if (++this.logTick % 120 === 0)
        this.log('TICK', `state=${this.state} pos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) vel=(${vel.x.toFixed(2)},${vel.y.toFixed(2)},${vel.z.toFixed(2)}) grounded=${grounded} euler=(${this.sheep.eulerAngles.x.toFixed(1)},${this.sheep.eulerAngles.y.toFixed(1)},${this.sheep.eulerAngles.z.toFixed(1)})`);
@@ -68,10 +102,11 @@ diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/GreyboxMain.ts assets
 +    this.label.string = `YLJ-006 greybox  state=${this.state}  WASD move / Space jump / V anim / B B2a`;
    }
  }
-diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/SheepAnimController.ts assets/scripts/SheepAnimController.ts
---- ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/SheepAnimController.ts	2026-12-16 11:56:36.000000000 +0000
-+++ assets/scripts/SheepAnimController.ts	2026-12-16 13:21:17.725276287 +0000
-@@ -287,3 +287,57 @@
+
+=== assets/scripts/SheepAnimController.ts (B1 579f16cf -> B2a revision) ===
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/ylj006-stage-b1-src/assets/scripts/SheepAnimController.ts	2026-12-16 11:56:42.324762062 +0000
++++ /tmp/b2a/yang-liao-ge-jiang-STAGE-B2A/assets/scripts/SheepAnimController.ts	2026-12-16 13:30:59.650530147 +0000
+@@ -287,3 +287,111 @@
    }
    isLandingPlaying(): boolean { return this.mode === 'landing'; }
  }
@@ -82,12 +117,57 @@ diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/SheepAnimController.t
 +// Ear micro-motion: DISABLED pending Creator sampling-order proof.
 +export interface B2aInput { state: string; speed: number; accel: number;
 +  turnRate: number; landing: boolean; dt: number; }
++export interface QuatLike { x: number; y: number; z: number; w: number; }
++export interface VisualBase { pos: { x: number; y: number; z: number };
++  rot: QuatLike; scale: { x: number; y: number; z: number }; }
++// Capture the sheep-visual ORIGINAL baseline (position, rotation
++// quaternion, scale) at runtime. Never assume identity rotation.
++export function captureVisualBase(pos: any, rot: any, scale: any): VisualBase {
++  const vals = [pos?.x, pos?.y, pos?.z, rot?.x, rot?.y, rot?.z, rot?.w,
++    scale?.x, scale?.y, scale?.z];
++  if (!vals.every((v: any) => Number.isFinite(v)))
++    throw new Error('visual-base-invalid-TRS');
++  const n = Math.hypot(rot.x, rot.y, rot.z, rot.w);
++  if (!(n > 0.99 && n < 1.01)) throw new Error('visual-base-bad-quaternion');
++  return { pos: { x: pos.x, y: pos.y, z: pos.z },
++    rot: { x: rot.x / n, y: rot.y / n, z: rot.z / n, w: rot.w / n },
++    scale: { x: scale.x, y: scale.y, z: scale.z } };
++}
++// Exact baseline restore values (copies; mutating them is safe).
++export function visualBaseRestore(b: VisualBase): VisualBase {
++  return { pos: { ...b.pos }, rot: { ...b.rot }, scale: { ...b.scale } };
++}
++function axisQuat(ax: number, ay: number, az: number, deg: number): QuatLike {
++  const h = (Number.isFinite(deg) ? deg : 0) * Math.PI / 360;
++  const s = Math.sin(h);
++  return { x: ax * s, y: ay * s, z: az * s, w: Math.cos(h) };
++}
++function qmul(a: QuatLike, b: QuatLike): QuatLike {
++  return { x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
++    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
++    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
++    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z };
++}
++// Composition order (documented, single writer):
++//   q = qBase * qYaw(facing) * qPitch * qRoll
++// i.e. procedural yaw/pitch/roll are applied in the baseline frame,
++// pitch before roll. B2a off => pitch=roll=0 => qBase*qYaw (B1 facing
++// behaviour, baseline preserved). Exact baseline = facing=pitch=roll=0.
++export function composeVisualRotation(base: QuatLike, facingDeg: number,
++    pitchDeg: number, rollDeg: number): QuatLike {
++  const q = qmul(qmul(qmul(base, axisQuat(0, 1, 0, facingDeg)),
++    axisQuat(1, 0, 0, pitchDeg)), axisQuat(0, 0, 1, rollDeg));
++  const n = Math.hypot(q.x, q.y, q.z, q.w) || 1;
++  return { x: q.x / n, y: q.y / n, z: q.z / n, w: q.w / n };
++}
 +export class B2aProcedural {
 +  enabled = true; bobOn = true; startStopOn = true; rollOn = true;
 +  jumpOn = true; earOn = false; // ear forced off, unverified order
 +  private phase = 0; private pitch = 0; private roll = 0; private bob = 0;
++  private bobEnv = 0; private prevState = 'idle'; private prevLanding = false;
 +  setEar(on: boolean) { this.earOn = false; return false; }
-+  reset() { this.phase = 0; this.pitch = 0; this.roll = 0; this.bob = 0; }
++  reset() { this.phase = 0; this.pitch = 0; this.roll = 0; this.bob = 0;
++    this.bobEnv = 0; this.prevState = 'idle'; this.prevLanding = false; }
 +  private damp(cur: number, target: number, dt: number, rate: number) {
 +    const k = 1 - Math.exp(-rate * Math.min(Math.max(dt, 0), 0.05));
 +    let v = cur + (target - cur) * k;
@@ -100,24 +180,33 @@ diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/SheepAnimController.t
 +    const speed = Number.isFinite(inp.speed) ? Math.max(0, inp.speed) : 0;
 +    const accel = Number.isFinite(inp.accel) ? inp.accel : 0;
 +    const turn = Number.isFinite(inp.turnRate) ? inp.turnRate : 0;
++    const state = typeof inp.state === 'string' ? inp.state : 'idle';
++    // Bob continuity: entering move from idle/air/landing restarts
++    // phase at a zero crossing; an amplitude envelope ramps bob in
++    // and out, so stop/restart/jump/land never jump in height.
++    if (state === 'move' && this.prevState !== 'move') this.phase = 0;
++    if (inp.landing && !this.prevLanding) this.phase = 0;
++    this.prevState = state; this.prevLanding = !!inp.landing;
 +    if (!this.enabled || inp.landing) {
 +      this.pitch = this.damp(this.pitch, 0, dt, 18);
 +      this.roll = this.damp(this.roll, 0, dt, 18);
++      this.bobEnv = this.damp(this.bobEnv, 0, dt, 18);
 +      this.bob = this.damp(this.bob, 0, dt, 18);
 +      if (!this.enabled) this.reset();
 +      return { bob: this.bob, pitch: this.pitch, roll: this.roll, ear: 0 };
 +    }
-+    const grounded = inp.state === 'move' || inp.state === 'idle';
-+    // bob: amplitude/frequency scale with real horizontal speed
-+    if (this.bobOn && inp.state === 'move' && speed > 0.05) {
++    const grounded = state === 'move' || state === 'idle';
++    const bobActive = this.bobOn && state === 'move' && speed > 0.05;
++    this.bobEnv = this.damp(this.bobEnv, bobActive ? 1 : 0, dt, 10);
++    if (bobActive) {
 +      this.phase += dt * (6 + speed * 1.6);
 +      const amp = Math.min(0.09, 0.03 + speed * 0.015);
-+      this.bob = Math.abs(Math.sin(this.phase)) * amp;
++      this.bob = this.bobEnv * Math.abs(Math.sin(this.phase)) * amp;
 +    } else this.bob = this.damp(this.bob, 0, dt, 14);
 +    // pitch: air pose wins over start/stop (single writer)
 +    let pitchT = 0;
-+    if (this.jumpOn && inp.state === 'jump-up') pitchT = -7;
-+    else if (this.jumpOn && inp.state === 'fall') pitchT = 9;
++    if (this.jumpOn && state === 'jump-up') pitchT = -7;
++    else if (this.jumpOn && state === 'fall') pitchT = 9;
 +    else if (this.startStopOn && grounded)
 +      pitchT = Math.max(-8, Math.min(8, accel * 0.9));
 +    this.pitch = this.damp(this.pitch, pitchT, dt, grounded ? 10 : 8);
