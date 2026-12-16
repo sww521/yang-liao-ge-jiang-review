@@ -1,0 +1,91 @@
+# YLJ-006 阶段A 羊模型静态接入实施报告
+
+- 基线 Commit：`161996bd01d3957b7b332b939e33cdaafeb8d85d`
+- 状态：已实施并打包（E1 静态核对）；Creator 3.8.6 实测 UNVERIFIED，
+  待用户实测回传后判定。未上传/未推送，待批准。
+- RUN-END 继续 UNVERIFIED；本阶段无动画控制，不进入阶段B。
+
+## 实施内容（方案A）
+
+层级：`Sheep（物理根）→ sheep-visual → fluffy-sheep-runtime（Prefab实例）→ FluffySheep`。
+
+1. 三件资源原样迁入 `assets/resources/sheep/`，SHA256 实算与授权基准逐一一致：
+   - `fluffy-sheep-v2.glb` 415784 字节
+     `96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d`
+   - `fluffy-sheep-v2.glb.meta` 21748 字节（原始配对，主 UUID
+     `c80d0a86-e394-4b33-8186-497ce73575ae`，42 subMetas）
+     `535f3d43facfee03f51e4c19c1030531672852f65b139f46ed96f847da6cd35e`
+   - `fluffy-sheep-runtime.prefab` 89768 字节（内容未改）
+     `dfe9b7bb365e71a61537636a97c0cef4482c61256a413d933589add19572c844`
+   - Prefab [169] SkeletalAnimation 六槽实读非空：
+     idle `@1f586`（亦 _defaultClip）、charge `@3d705`、sprint `@74d9e`、
+     landing `@f9b45`、respawn_sheepish `@a272c`、intro `@c11c5`，
+     均指向 GLB 主 UUID；playOnLoad=false。
+   - Prefab 自身 .meta 缺失（已知）：未伪造 UUID，由 Creator 首次导入
+     生成，用户实测时发回该 .meta 记录 UUID（当前 UNVERIFIED）。
+2. `GreyboxMain.ts` 最小修改（新 SHA256
+   `59155e94606fb35f922f698ee2141608906dbcaf3d5908f23c54c7104c108afe`，
+   原 `a8e24592…`）：运行时 `resources.load('sheep/fluffy-sheep-runtime', Prefab)`
+   实例化挂到 sheep-visual；盒体占位整组收进 `box-placeholder` 节点，
+   模型加载成功才隐藏，失败自动保持盒体且不阻断物理；
+   日志 `[STAGE-A] MODEL-MOUNTED / MODEL-LOAD-FAILED`。
+   标定依据（GLB 实算）：原生尺寸约 1.20×1.20×1.27m、脚底本地 y=0、
+   头朝 +Z → scale=1、y=-0.65（脚底对齐胶囊底）、yaw=180（头转 -Z
+   朝向约定）。历史 60.71 未照抄，最终以 Creator 画面标定。
+3. 新增 `evidence/STAGE-A-SHEEP-STATIC.md`（实施说明+零基础实测指南）；
+   更新 README、evidence/PACKAGE-DELIVERY-CHECK.md、SHA256SUMS.txt（38 文件）。
+
+## 未改（保护清单核对）
+
+- 物理根/胶囊（r=0.35、cylH=0.6、总高1.3、mass=5）、
+  angularFactor=(0,0,0)、移动 4.0/跳跃 vy=5.6/grounded/相机参数：未改。
+- 场景文件未改（Level1RingIsland.scene SHA256 `1ee4f331…` 与基线一致）。
+- 无 SheepAnimController、无动画播放/状态查询调用、状态机未改。
+- DIAG06/DIAG07/LCPC 脚本与证据未改；正式工程与 C11/C12 未碰。
+
+## 验收 A1–A6 状态
+
+- A1 资源完整性：E1 通过（三件 SHA256、六槽、defaultClip、playOnLoad
+  实读）；Prefab.meta 生成 UUID 待 Creator 导入（UNVERIFIED）。
+- A2 节点层级：代码结构符合 `Sheep→sheep-visual→fluffy-sheep-runtime→FluffySheep`，
+  Prefab 内无刚体/碰撞体（实读对象类型）；运行时层级待 E3。
+- A3 静态显示：UNVERIFIED（朝向/脚底/体型/材质待用户截图视频）。
+- A4 盒体回退：代码路径具备（加载失败自动回退；`USE_SHEEP_MODEL=false`
+  开关回退），实际演练待 E3，未演练前不宣称通过。
+- A5 物理回归：代码未改物理参数（E1）；WASD/跳跃/平台/相机待 E3。
+- A6 Console：待 E3（以 `[STAGE-A] MODEL-MOUNTED` 且无新增红字为据）。
+
+## 交付包
+
+- ZIP：`yang-liao-ge-jiang-level1-greybox.zip`，196639 字节，
+  SHA256 `d2df329e2ce00552fb81902dabca601d40b7363de34cd349a59163167d3c2f00`，
+  47 条目（含目录），带顶层文件夹。
+- 全新解压 `sha256sum -c SHA256SUMS.txt` 38/38 OK，解压目录与工程
+  diff IDENTICAL；Review 副本 `reports/level1-greybox/` 与
+  `reports/yang-liao-ge-jiang-level1-greybox.zip` cmp/diff IDENTICAL。
+- 回滚：删除 `assets/resources/sheep/` 并还原 GreyboxMain.ts
+  （a8e24592…）即回盒体版；或仅把 `USE_SHEEP_MODEL` 置 false。
+
+待批准上传 ZIP + 推送报告，随后用户 Creator 实测 A3–A6；
+未经审查与新授权不进入阶段B。
+
+## Creator 实测结果（2026-12-16，E3 编辑器预览）
+
+- 环境：用户 Windows Creator 3.8.6，经 Dashboard 打开
+  `Level1RingIsland`，编辑器预览运行。
+- Prefab.meta 已由 Creator 生成：UUID
+  `4dc9bf7e-6559-400c-a008-222e7ddae0ac`（228 字节）。
+- A3 静态显示：通过。毛绒羊正常显示，蹄贴地、不悬空不穿地；
+  Console `[STAGE-A] MODEL-MOUNTED ... fluffyFound=true scale=1 y=-0.65`。
+- A4 盒体回退：未演练（未改 `USE_SHEEP_MODEL`），不宣称通过。
+- A5 物理回归：部分通过。移动、跳跃、落地、grounded、相机跟随
+  正常，euler 全 (0,0,0)、不躺倒；台阶/平台站立、贴墙一圈未测。
+- A6 Console：通过。预览全程 Error 0，仅导入时 3 条 Warning，
+  无 MODEL-LOAD-FAILED。
+- 浏览器预览（localhost:7456）灰屏无画面，判定以编辑器预览为准，
+  浏览器预览问题未深究，如实标注。
+- 证据截图存 VM `~/workspace/tools/windows-mcp/stagea/`
+  （29-editor-preview.png、29b-sheep-zoom.png、31-move-w2.png、
+  33-console-bottom.png）。
+
+待 ChatGPT 审查；未经审查与新授权不进入阶段B。
