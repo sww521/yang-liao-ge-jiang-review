@@ -48,7 +48,7 @@
 2. bound 步态视觉：前后腿反相是否读作「蹦着跑」而非抽搐；Body 拉长与腿摆动相位是否协调。
 3. 腿四元数符号翻转段插值是否平滑（无瞬间翻腿）。
 4. 与 idle 互切（idle→sprint→idle）：切换瞬间姿态跳变幅度；切回后呼吸恢复、无残留。
-5. 静止原地播放时滑步感的定性记录（原地跑必然滑，只记录步频/步幅观感，为未来速率随速缩放留依据，不在本阶段调参）。
+5. **滑步验收边界（修订）**：原地播放只能验证 bound 步态结构、腿部动作自然度、循环接缝、腿部插值异常、身体压缩与腿部协调；**不得写成真实移动滑步验收结论**。真实速度与步频同步（速率随速、防滑步）留未来独立接入阶段实测。
 
 ### Charge（回答：能不能播、蓄势读不读得懂、末帧怎么收）
 1. 单次播放（Normal，不 Loop）：压缩过程是否单调可读——低头、压身、耳后摆是否形成「犟着蓄势」的性格表达（对照 11 号 §3.1 预备姿态、§7.2 动作人格）。
@@ -56,20 +56,29 @@
 3. 前腿符号翻转插值是否平滑。
 4. 明确记录：Charge 无释放段、无循环段——若未来玩法需要「持续蓄力保持」或「释放冲出」，现有 Clip 不够，须新资源报批，不得靠 Loop 硬凑。
 
-## 3. 隔离播放技术方案（待授权后实施，本轮不做）
+## 3. 隔离播放技术方案：独立测试场景（修订固定，待授权后实施，本轮不做）
 
-必要性：Creator 内实际播放是唯一能关闭「姿态/插值/切换」待验证项的手段，静态轨道分析替代不了（证据分级：本方案 E1，隔离播放为 E3 隔离范围）。
+**取消**修改 `GreyboxMain.ts` 挂载钩子方案。固定采用独立测试场景，与正式游戏场景完全分离：
 
-最小文件范围（仿预验证 V3 探针模式，已有成功先例）：
-- 新增 1 个独立探针脚本（如 `AnimProbeB2b.ts`，meta imported=false）+ GreyboxMain 挂载钩子最小改动（或独立空场景二选一，实施前报批）；探针只做：模型挂载后按序 `play('sprint')` Loop 5 秒 → 切 idle 2 秒 → `play('charge')` 单次 → 末帧保持 2 秒 → 切 idle，逐段打 `[B2B-PROBE]` 日志（State 存在、isPlaying、time、切换时刻）。
-- 不写正式 SheepAnimController、不改 B1/B2a 任何逻辑、不接输入/速度/玩法事件；探针包为独立 ZIP，验证完即弃，不进正式工程。
-- 风险：探针与 B1 控制器同时抢 SkeletalAnimation——隔离包内须禁用 B1 骨骼控制（总开关关或探针独占并在日志声明），B2a 程序化层同时关闭，避免双重起伏污染观察；物理/移动不参与（羊站立原地播），相机固定近距离对准羊（吸取 B1/B2a 录屏羊体仅约 24 像素、幅度无法确认的教训：本轮录屏须近景，羊体占画面宽度 ≥1/4）。
+- 场景结构：`B2bProbe.scene`（新建）→ Main Camera（独立相机，固定近景，羊体占画面宽 ≥1/4）+ Directional Light（独立灯光）+ 地面参考平面（仅视觉参照，无碰撞）+ `fluffy-sheep-runtime` Prefab 实例（直接加载现有 Prefab，标定不变）+ 探针节点（只挂 `AnimProbeB2b.ts`）。
+- **不挂载** GreyboxMain、SheepAnimController 或任何正式游戏控制器；不接输入/移动/物理/玩法事件；无 RigidBody/Collider 参与（羊原地站立播放）。
+- 探针只做按序播放与日志：idle 2s → sprint Loop 5s → idle 2s → charge Normal 单次 → 末帧保持 2s（§3.1）→ 切回 idle，逐段打 `[B2B-PROBE]`（State 存在、wrapMode、isPlaying/isPaused、time/duration、切换时刻、羊世界坐标）。
+- 最小文件范围（实施时报批）：新增 `assets/scenes/B2bProbe.scene(+meta)`、`assets/scripts/AnimProbeB2b.ts(+meta imported=false)`、指南/README；资源依赖仅现有 `assets/resources/sheep/` 三件（GLB+meta、Prefab）原样复用，零改动。独立 ZIP，验证完即弃，不进正式工程。
+- 因场景内无 B1/B2a 控制器，天然无抢占 SkeletalAnimation、无 bob 双重起伏污染；回滚=删隔离包，B1 `579f16cf…`/B2a `f50d993c…` 基线不受影响。
+
+### 3.1 Charge 末帧保持（Creator 3.8.6 API 依据，不改 GLB）
+
+依据 Cocos Creator 3.x 官方动画文档（AnimationState / Controlling Animation with Scripts）：`AnimationClip.WrapMode.Normal` = 播到末尾后停止、repeatCount=1；`AnimationState` 提供 `play()/pause()/resume()/stop()` 与只读 `isPlaying/isPaused`、可读写累计 `time`、只读进度 `current∈[0,duration]`；改 `wrapMode` 会重置累计时间；`SkeletalAnimation` 提供 `getState(name)`、`play(name)`、`crossFade(name,duration)`，完成事件为 `Animation.EventType.FINISHED`（回调参数含 state）。
+
+- Normal 结束行为（待 E3 实测确认，不预设）：State 停止推进，`isPlaying` 转 false 并发 FINISHED；骨骼姿态停留在最后采样帧还是被引擎复位，官方文档未保证——**这正是本轮要实测的点**，不得假设。
+- 末帧保持实现（探针内，优先序）：①播放前 `state.wrapMode=AnimationClip.WrapMode.Normal`（在 play 前设，避免中途改重置 time）；②监听 FINISHED 且 state.name='charge' 后，立即 `state.time=state.duration; state.pause();` 把进度钉在末帧并暂停采样，日志记录 time/current/isPaused；③保持 2s 录屏观察是否稳定无抖动/无复位。
+- 切回 idle 防残留：先 `crossFade('idle',0.2)`（候选时长，记录实际）或直接 `play('idle')` 二选一实测对比跳变；切换后确认 charge State 已 stop/权重归零、idle 呼吸恢复、骨骼无压缩残留（对照播放前 idle 姿态）。crossFade 期间两 State 短暂混合属预期，混合结束后不得残留。
+- 无法稳定保持时安全停止：若 FINISHED 后姿态自动复位、pause 钉帧抖动或 time 回绕，立即 `stop()` 全部动画、切回 idle Loop，日志记录失败形态（复位/抖动/回绕）与时刻，单项判不通过/无法确认；不改 GLB 补帧、不靠 Loop 硬凑、不影响 sprint 项继续。
 
 ## 4. 如何避免影响 B1/B2a
 
-- 隔离包与 B1/B2a 冻结包物理分离，代码零回流；验证结论只写报告。
-- 探针不修改 SheepAnimController/GreyboxMain 既有行为（钩子仅在隔离包内存在）；回滚=删隔离包，B1 `579f16cf…`/B2a `f50d993c…` 基线包原样可用。
-- 播放前后各采一次骨骼姿态对照（切回 idle 后呼吸周期与快照恢复是否正常），证明无残留污染——仅作隔离包内自检，不改 B1 快照逻辑。
+- 独立场景物理隔离：不加载 Level1RingIsland、不挂正式控制器，B1/B2a 代码零接触、零回流；验证结论只写报告。
+- 播放前后各采一次 idle 姿态对照（呼吸周期、骨骼无残留），仅隔离场景内自检。
 
 ## 5. Root Motion 验证方法
 
@@ -97,7 +106,7 @@
 | 项目 | 触发 | 画面标准 | 证据 | 失败处置 |
 |---|---|---|---|---|
 | sprint Loop | 探针自动 | ≥5 圈无突跳/漂移/穿地 | 近景录屏+坐标日志 | 记录，不接入 |
-| sprint 步态可读 | 同上 | bound 蹦跑可读、非抽搐 | 录屏逐段判定 | 记录，待资源裁决 |
+| sprint 步态可读 | 同上 | bound 结构/腿自然/接缝/插值/身腿协调（**不验真实移动滑步**） | 录屏逐段判定 | 记录，待资源裁决 |
 | idle↔sprint 互切 | 探针自动 | 跳变可接受、回 idle 无残留 | 录屏+日志时刻 | 记录 crossFade 候选（另行报批） |
 | charge 单次 | 探针自动 | 压缩蓄势单调可读、有性格 | 近景录屏 | 记录，不接入 |
 | charge 末帧保持/切回 | 探针自动 | 保持稳定、切回跳变已量化 | 录屏+日志 | 记录保持/释放资源缺口 |
@@ -112,4 +121,10 @@
 
 ## 11. 下一步（等审查与授权）
 
-ChatGPT 审查本方案 → 若批准，单独授权制作隔离探针包（§3 最小范围）→ 用户 Creator 近景实测 → 报告对照 §9 矩阵逐项判定 → 停，等玩法裁决。不自宣 B2b 通过，不进入接入。
+ChatGPT 审查本方案 → 若批准，单独授权制作独立场景隔离探针包（§3 最小范围）→ 用户 Creator 近景实测 → 报告对照 §9 矩阵逐项判定 → 停，等玩法裁决。不自宣 B2b 通过，不进入接入。
+
+## 12. 本次修订记录（针对 311a8329…）
+
+- 修改内容：①隔离方案固定独立测试场景，取消 GreyboxMain 钩子；②补 Charge 末帧保持 Creator 3.8.6 API 方案（§3.1）；③修正 Sprint 滑步验收边界（§2、§9）。Gemini 辅助反方审查（用户当次批准），意见处置随交付说明。
+- 未修改工程文件：本轮仅改本文档；未写探针代码、未建/改场景，未改 GreyboxMain.ts、SheepAnimController.ts、B1/B2a、GLB/Prefab/Meta、YLJ-001。
+- Sprint 本轮不能验证真实移动滑步；Charge 末帧保持为待 E3 实测项，文档未保证引擎行为。
