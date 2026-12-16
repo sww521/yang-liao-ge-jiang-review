@@ -552,7 +552,15 @@ export class GreyboxMain extends Component {
           // init() runs before any play(). Failure never blocks physics.
           try {
             this.animCtrl = inst.addComponent(SheepAnimController);
-            this.animCtrl.onLandingFailedResumeSquash = () => { this.landSquash = 1; };
+            this.animCtrl.onLandingFailureCleanup = () => {
+              this.landSquash = 0;
+              this.visual.setScale(1, 1, 1);
+              console.log('[STAGE-B1] SQUASH-CLEANUP landSquash=0 visualScale=(1,1,1)');
+            };
+            this.animCtrl.onLandingFailedResumeSquash = () => {
+              this.landSquash = 1;
+              console.log('[STAGE-B1] SQUASH-RESUME landSquash=1');
+            };
             this.animCtrl.init(inst);
           } catch (e) {
             console.log(`[STAGE-B1] FALLBACK level=2 reason=controller-create-exception error=${e}`);

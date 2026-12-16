@@ -1,0 +1,100 @@
+command: node evidence/test-stage-b1.js
+node: v24.22.1
+cwd: yang-liao-ge-jiang-STAGE-B1 (fresh unzip of delivered ZIP)
+---
+[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
+[STAGE-B1] CLIPS idle=true landing=true others=not-played-B1
+[STAGE-B1] PLAY idle loop=true reason=init
+PASS snapshot-before-first-play
+PASS snapshot-bones-10-joints-9-nonbone-30
+PASS idle-loop-playing
+[STAGE-B1] MASTER-SWITCH on=false
+[STAGE-B1] POSE-RESTORE via=snapshot reason=master-off bones=10
+PASS master-off-snapshot-restore
+PASS master-off-calibration-untouched
+[STAGE-B1] MASTER-SWITCH on=true
+[STAGE-B1] PLAY idle loop=true reason=master-on
+PASS master-on-idle-resumes
+[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
+[STAGE-B1] CLIPS idle=true landing=true others=not-played-B1
+[STAGE-B1] PLAY idle loop=true reason=init
+[STAGE-B1] LANDING-SKIP reason=not-armed
+PASS unarmed-landing-skipped
+[STAGE-B1] LANDING-ARMED by=jump-up
+[STAGE-B1] PLAY landing once=true duration=0.767
+PASS armed-landing-plays-once
+[STAGE-B1] LANDING-SKIP reason=not-armed
+PASS consumed-not-replayed
+[STAGE-B1] LANDING-DONE returned=idle
+[STAGE-B1] PLAY idle loop=true reason=landing-done
+PASS landing-done-returns-idle
+[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
+[STAGE-B1] CLIPS idle=true landing=true others=not-played-B1
+[STAGE-B1] PLAY idle loop=true reason=init
+[STAGE-B1] LANDING-ARMED by=jump-up
+[STAGE-B1] PLAY landing once=true duration=0.767
+[STAGE-B1] LANDING-ARMED by=jump-up
+[STAGE-B1] LANDING-INTERRUPTED by=jump
+[STAGE-B1] PLAY idle loop=true reason=landing-interrupted
+PASS rejump-interrupts-to-idle
+[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
+[STAGE-B1] CLIPS idle=true landing=true others=not-played-B1
+[STAGE-B1] PLAY idle loop=true reason=init
+[STAGE-B1] LANDING-ARMED by=jump-up
+[STAGE-B1] LANDING-FAILURE step=1-stop retryDisabled=true
+[STAGE-B1] LANDING-FAILURE step=2-procedural-cleanup
+[STAGE-B1] POSE-RESTORE via=snapshot reason=landing-exception bones=10
+[STAGE-B1] PLAY idle loop=true reason=landing-exception-recovered
+[STAGE-B1] LANDING-FAILURE step=3-pose-restored
+[STAGE-B1] FALLBACK level=1 clip=landing reason=play-exception error=Error: play-fail-landing
+[STAGE-B1] LANDING-FAILURE step=4-squash-resumed
+PASS failure-order-1234
+PASS failure-squash-cleared-then-resumed
+PASS failure-pose-restored-idle
+[STAGE-B1] LANDING-ARMED by=jump-up
+[STAGE-B1] LANDING-SKIP reason=landing-unavailable armedConsumed=true
+PASS failure-landing-retry-disabled
+[STAGE-B1] SNAPSHOT-ERROR error=Error: armature-not-found name=SheepArmature
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
+[STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
+[STAGE-B1] FALLBACK level=2 reason=snapshot-fail
+PASS snapshot-fail-no-armature
+[STAGE-B1] SNAPSHOT-ERROR error=Error: joint-check name=Leg_BR count=0
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
+[STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
+[STAGE-B1] FALLBACK level=2 reason=snapshot-fail
+PASS snapshot-fail-missing-joint
+[STAGE-B1] SNAPSHOT-ERROR error=Error: invalid-TRS node=Body
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
+[STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
+[STAGE-B1] FALLBACK level=2 reason=snapshot-fail
+PASS snapshot-fail-bad-trs
+[STAGE-B1] SNAPSHOT-ERROR error=Error: zero-scale node=Body
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=0 snapshotValid=false
+[STAGE-B1] SNAPSHOT-FAIL fallback=stageA boneAnimation=disabled
+[STAGE-B1] FALLBACK level=2 reason=snapshot-fail
+PASS snapshot-fail-zero-scale
+[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
+[STAGE-B1] CLIPS idle=true landing=false others=not-played-B1
+[STAGE-B1] FALLBACK level=1 clip=landing reason=state-missing
+[STAGE-B1] PLAY idle loop=true reason=init
+[STAGE-B1] LANDING-ARMED by=jump-up
+[STAGE-B1] LANDING-SKIP reason=landing-unavailable armedConsumed=true
+PASS landing-clip-missing-level1
+[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
+[STAGE-B1] INIT found=true foundAt=root-self snapshotBones=10 snapshotValid=true
+[STAGE-B1] CLIPS idle=false landing=true others=not-played-B1
+[STAGE-B1] FALLBACK level=1 clip=idle reason=state-missing
+[STAGE-B1] POSE-RESTORE via=snapshot reason=idle-missing-init bones=10
+PASS idle-clip-missing-no-play
+[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=SheepArmature,Root,Body,Head,Ear_L,Ear_R,Leg_FL,Leg_FR,Leg_BL,Leg_BR beforeAnyPlay=true
+[STAGE-B1] INIT found=false foundAt=not-found snapshotBones=10 snapshotValid=true
+[STAGE-B1] FALLBACK level=2 reason=no-SkeletalAnimation pose=snapshot
+PASS no-component-level2
+RESULT pass=22 fail=0
+exit_code=0

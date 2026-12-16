@@ -1,4 +1,4 @@
-# YLJ-006 阶段 B1 编码交付报告（待 ChatGPT 审查，未宣称验收通过）
+# YLJ-006 阶段 B1 编码交付报告（退修版，待 ChatGPT 复审，未宣称验收通过）
 
 ## 依据与授权
 - 最终方案 Commit `dca9589f7e24e460732cd9d8f67df1ee9397bd3f`，
@@ -14,26 +14,28 @@
 
 ## 交付物
 - B1 测试包 `reports/yang-liao-ge-jiang-STAGE-B1.zip`：
-  203802 字节，SHA256
-  `289fd15b22f6dd86cf39c51b526eaddf4b40189ab24e3e1977014cce8d2137d4`，
-  顶层文件夹 `yang-liao-ge-jiang-STAGE-B1/`，42 文件；
-  包内 SHA256SUMS 覆盖 41 文件，全新解压校验全 OK。
+  208470 字节，SHA256
+  `551fe2af3db518c306f1f33bad78f9c5073eb6e920d9fb01d3665a8a23a16a9b`，
+  顶层文件夹 `yang-liao-ge-jiang-STAGE-B1/`，43 文件；
+  包内 SHA256SUMS 覆盖 42 文件，全新解压校验全 OK。
 - 零基础指南 `reports/YLJ006-STAGE-B1-GUIDE.md`（包内
   `evidence/STAGE-B1-GUIDE.md` 同内容）：七项 E3 操作、预期日志、
   失败判定；明确选 Level1RingIsland、编辑器预览、避开 DIAG 场景。
 - 源码抽取 `reports/ylj006-stage-b1-src/`（控制器+GreyboxMain
   全文，与 ZIP 内逐字节一致），供 ZIP 二进制无法直读时审查。
 
-## 相对阶段 A 基线文件差异（逐文件实算，仅 6 项）
+## 相对阶段 A 基线文件差异（逐文件实算，仅 9 项）
 | 文件 | 动作 |
 |---|---|
-| `assets/scripts/SheepAnimController.ts` | 新增 10654 字节，SHA256 `b029afb4…` |
+| `assets/scripts/SheepAnimController.ts` | 新增 13080 字节，SHA256 `7487f6f8…` |
 | `assets/scripts/SheepAnimController.ts.meta` | 新增，imported=false，uuid ffab7326-2cc5-48a1-8241-33e28d4af101 |
-| `assets/scripts/GreyboxMain.ts` | 最小改（见下），36121 字节，SHA256 `39c3ac4c…` |
+| `assets/scripts/GreyboxMain.ts` | 最小改（见下），36459 字节，SHA256 `af6babe6…` |
 | `evidence/STAGE-B1-GUIDE.md` | 新增指南 |
+| `evidence/test-stage-b1.js` | 新增 B1 专用 E2 测试，8221 字节，SHA256 `0085e62b…` |
+| `DIAG07-TEST-GUIDE.md` / `LCPC-TEST-GUIDE.md` | 仅加【历史材料】横幅，已结案不要执行 |
 | `README.md` | 追加 B1 状态段 |
 | `SHA256SUMS.txt` | 更新 |
-其余 36 文件逐字节未变，含场景、Prefab、GLB、GLB.meta、全部
+其余 34 文件逐字节未变，含场景、Prefab、GLB、GLB.meta、全部
 Meta、物理参数、相机、布局。未改 YLJ-001、C11/C12。
 
 GreyboxMain 改动逐项：① 头注释更新；② import 控制器；
@@ -77,12 +79,21 @@ animationControl=b1-idle-landing；⑦ LAND 记录点加 notifyLanded；
   失败 Clip 本次运行不重试。
 
 ## E2 自动化/静态检查（非 Creator 实测，不冒充 E3）
-- 真实控制器代码 + cc 桩 Node 逻辑测试 7/7 PASS、exit=0：
-  init 播 idle+总开关关快照恢复+再开；未武装 skip/武装单次/
-  消耗不重播/播完回 idle；起跳打断；landing 异常恢复+回调+
-  消耗；快照失败禁用；landing 缺失一级回退；无组件二级回退。
+- B1 专用脚本 `evidence/test-stage-b1.js`（包内+仓库
+  `reports/ylj006-stage-b1-src/evidence/`，与 ZIP 内逐字节一致）：
+  加载包内真实 SheepAnimController.ts（Node stripTypeScriptTypes
+  去类型 + cc 桩），新鲜解压后实跑
+  `node evidence/test-stage-b1.js`（node v24.22.1），
+  **22/22 PASS、exit=0**，完整原始日志
+  `reports/YLJ006-STAGE-B1-E2-TEST-LOG.txt`。覆盖：快照先于首播、
+  骨骼 10/关节 9/非骨骼排除 30、idle 循环、总开关关快照恢复+
+  标定未动+再开、未武装 skip/武装单次/消耗不重播/播完回 idle、
+  起跳打断、landing 异常四步顺序+清理/恢复双回调+squash 不叠加+
+  重试禁用、快照失败四种（无骨架/缺关节/TRS 非有限/零缩放）、
+  landing/idle Clip 缺失一级回退、无组件二级回退。
+  未用 DIAG07 旧测试替代。
 - 静态 grep：控制器无物理/相机写入代码；四非 B1 动画名零引用。
-- 包校验：全新解压 SHA256SUMS 41/41 OK；与基线 diff 仅上表 6 项。
+- 包校验：全新解压 SHA256SUMS 42/42 OK；与基线 diff 仅上表 9 项。
 
 ## 体验目标（对照 11 号与授权要求）
 羊站着时呼吸活着、落地身体有清楚回应、移动跳跃仍听玩家指挥
@@ -92,3 +103,26 @@ animationControl=b1-idle-landing；⑦ LAND 记录点加 notifyLanded；
 ## 下一步
 交 ChatGPT 独立审查代码差异、快照恢复、动画物理解耦与包基线；
 审查通过后再由用户 Creator 3.8.6 七项 E3 实测。不自宣 B1 通过。
+
+## 退修三项落实（初审 ee539ba3 退修，2026-12-16）
+开始前已重读仓库根 AGENTS.md 与 11 号纲领。Gemini 已按用户要求
+辅助独立审查（意见不作审批依据）。未开 DIAG06/07/LCPC/RUN-END
+新诊断，未改 GLB/Prefab/场景/物理，未扩 B1 范围。
+1. 快照有效性：只读核实 Prefab/GLB 实际骨架——FluffySheep 下
+   29 个 SkinnedMeshRenderer 网格节点 + SheepArmature>Root>
+   (Body>Head>Ear_L/Ear_R, Leg_FL/FR/BL/BR)，GLB skin joints 9 个。
+   captureSnapshot 改为按名定位 SheepArmature 子树（10 节点），
+   校验 9 预期关节各恰 1 个、逐节点 TRS 有限、scale 非零、
+   四元数模长 0.5–1.5；网格/非骨骼 30 节点排除，实例标定节点
+   不入快照。任一失败抛错→SNAPSHOT-FAIL 退阶段 A。日志：
+   `SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9
+   nonBoneExcluded=30 names=... beforeAnyPlay=true`。
+2. §16.2 异常顺序：landingFailure 四步日志 step=1..4——停异常+
+   landingOk=false 禁用本次重试→onLandingFailureCleanup 回调
+   （GreyboxMain: landSquash=0、visual.setScale(1,1,1) 清残留缩放，
+   不写物理根/碰撞体/标定）→写回骨骼快照并切回 idle→
+   onLandingFailedResumeSquash 回调才 landSquash=1 恢复程序化
+   squash。清理/恢复两阶段明确分离。
+3. E2 证据：见上，脚本+真实日志齐备，22/22、exit=0。
+历史材料：DIAG07/LCPC 指南已加横幅，README/指南已标注已结案
+不要执行，避免与 B1 七项 E3 混淆。

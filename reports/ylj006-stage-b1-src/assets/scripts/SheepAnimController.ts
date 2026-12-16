@@ -29,8 +29,11 @@ export class SheepAnimController extends Component {
   private prevState = 'idle';
   private landingElapsed = 0;
   private landingDuration = 0;
-  // Set by GreyboxMain: called on landing-clip failure AFTER pose
-  // restore, so procedural squash can resume with no bone residue.
+  // Landing-failure recovery callbacks (plan 16.2, two phases):
+  // cleanup runs BEFORE pose restore (GreyboxMain zeroes its
+  // procedural squash state and resets visual residual scale);
+  // resume runs only AFTER pose restore, re-arming squash.
+  onLandingFailureCleanup: (() => void) | null = null;
   onLandingFailedResumeSquash: (() => void) | null = null;
 
   private log(msg: string) { console.log(`[STAGE-B1] ${msg}`); }
@@ -47,7 +50,7 @@ export class SheepAnimController extends Component {
       // Snapshot BEFORE any play(); lookup above does not play.
       try { this.captureSnapshot(inst); }
       catch (e) { this.log(`SNAPSHOT-ERROR error=${e}`); this.snapshotValid = false; }
-      this.log(`INIT found=${!!this.anim} foundAt=${where} snapshotBones=${this.snapshot.length}`);
+      this.log(`INIT found=${!!this.anim} foundAt=${where} snapshotBones=${this.snapshot.length} snapshotValid=${this.snapshotValid}`);
       if (!this.snapshotValid) { this.snapshotFail(); return; }
       if (!this.anim) { this.level2('no-SkeletalAnimation'); return; }
       this.idleOk = this.hasState('idle');
@@ -67,22 +70,54 @@ export class SheepAnimController extends Component {
     try { return !!this.anim!.getState(name); } catch (e) { return false; }
   }
 
+  // Snapshot ONLY the real skeleton: the SheepArmature subtree.
+  // Prefab/GLB structure (verified read-only): FluffySheep has 29
+  // SkinnedMeshRenderer mesh nodes plus SheepArmature>Root>
+  // (Body>Head>Ear_L/Ear_R, Leg_FL/FR/BL/BR); GLB skin joints = the
+  // 9 nodes Root/Body/Head/Ear_L/Ear_R/Leg_FL/Leg_FR/Leg_BL/Leg_BR.
+  // Mesh nodes are NOT bones and are excluded; the instance
+  // calibration node (inst itself) is never snapshotted/restored.
   private captureSnapshot(inst: Node) {
-    const out: BoneSnap[] = [];
-    const walk = (n: Node) => {
+    const EXPECTED = ['Root', 'Body', 'Head', 'Ear_L', 'Ear_R',
+      'Leg_FL', 'Leg_FR', 'Leg_BL', 'Leg_BR'];
+    let armature: Node | null = null;
+    let descendants = 0;
+    const find = (n: Node) => {
       for (const c of n.children) {
-        const p = c.position, r = c.rotation, s = c.scale;
-        const vals = [p.x, p.y, p.z, r.x, r.y, r.z, r.w, s.x, s.y, s.z];
-        if (!vals.every(v => Number.isFinite(v)))
-          throw new Error(`non-finite-TRS node=${c.name}`);
-        out.push({ node: c, pos: p.clone(), rot: r.clone(), scale: s.clone() });
-        walk(c);
+        descendants++;
+        if (c.name === 'SheepArmature' && !armature) armature = c;
+        find(c);
       }
     };
-    walk(inst); // descendants only: instance calibration node excluded
+    find(inst);
+    if (!armature) throw new Error('armature-not-found name=SheepArmature');
+    const out: BoneSnap[] = [];
+    const seen = new Map<string, number>();
+    const walk = (n: Node) => {
+      const p = n.position, r = n.rotation, sc = n.scale;
+      const vals = [p?.x, p?.y, p?.z, r?.x, r?.y, r?.z, r?.w,
+        sc?.x, sc?.y, sc?.z];
+      if (!n.name || !vals.every(v => Number.isFinite(v)))
+        throw new Error(`invalid-TRS node=${n.name}`);
+      if (sc.x === 0 || sc.y === 0 || sc.z === 0)
+        throw new Error(`zero-scale node=${n.name}`);
+      const qn = Math.sqrt(r.x * r.x + r.y * r.y + r.z * r.z + r.w * r.w);
+      if (!(qn > 0.5 && qn < 1.5))
+        throw new Error(`bad-quaternion node=${n.name} norm=${qn}`);
+      seen.set(n.name, (seen.get(n.name) || 0) + 1);
+      out.push({ node: n, pos: p.clone(), rot: r.clone(), scale: sc.clone() });
+      for (const c of n.children) walk(c);
+    };
+    walk(armature);
+    for (const name of EXPECTED) {
+      if (seen.get(name) !== 1)
+        throw new Error(`joint-check name=${name} count=${seen.get(name) || 0}`);
+    }
     this.snapshot = out;
-    this.snapshotValid = out.length > 0;
-    this.log(`SNAPSHOT captured=${this.snapshotValid} bones=${out.length} beforeAnyPlay=true`);
+    this.snapshotValid = out.length === EXPECTED.length + 1;
+    if (!this.snapshotValid)
+      throw new Error(`bone-count bones=${out.length} expected=${EXPECTED.length + 1}`);
+    this.log(`SNAPSHOT captured=true armature=SheepArmature bones=${out.length} joints=${EXPECTED.length} nonBoneExcluded=${descendants - out.length} names=${out.map(b => b.node.name).join(',')} beforeAnyPlay=true`);
   }
 
   private snapshotFail() {
@@ -176,18 +211,27 @@ export class SheepAnimController extends Component {
     }
   }
 
-  // Plan 16.2 order: stop anomaly -> (GreyboxMain clears squash via
-  // callback after pose restore) -> snapshot/idle pose -> resume squash.
+  // Plan 16.2 strict order: (1) stop anomaly + disable landing
+  // retry for this run; (2) GreyboxMain cleanup callback zeroes
+  // procedural squash state and resets visual residual scale;
+  // (3) restore bone snapshot / verified idle pose; (4) only then
+  // resume procedural squash via the resume callback. No landing
+  // mid-frame may remain under procedural squash.
   private landingFailure(e: any) {
-    this.landingOk = false; this.mode = 'none';
+    this.landingOk = false; this.mode = 'none'; // retry disabled
     try { (this.anim as any)?.stop?.(); } catch (err) { /* ignore */ }
+    this.log('LANDING-FAILURE step=1-stop retryDisabled=true');
+    try { this.onLandingFailureCleanup?.(); } catch (err) { /* ignore */ }
+    this.log('LANDING-FAILURE step=2-procedural-cleanup');
     if (this.snapshotValid) {
       this.restoreSnapshot('landing-exception');
       if (this.idleOk && this.masterOn) this.playIdle('landing-exception-recovered');
     } else if (this.idleOk) this.playIdle('landing-exception');
     else this.level2('landing-exception-no-pose-source');
+    this.log('LANDING-FAILURE step=3-pose-restored');
     this.log(`FALLBACK level=1 clip=landing reason=play-exception error=${e}`);
     try { this.onLandingFailedResumeSquash?.(); } catch (err) { /* ignore */ }
+    this.log('LANDING-FAILURE step=4-squash-resumed');
   }
 
   update(dt: number) {

@@ -28,7 +28,7 @@ B1 只做 idle 待机 + landing 落地骨骼动画。先经 ChatGPT 审查本包
 
 ## 预期关键日志
 - `[STAGE-A] MODEL-MOUNTED ... animationControl=b1-idle-landing`
-- `[STAGE-B1] SNAPSHOT captured=true bones=... beforeAnyPlay=true`
+- `[STAGE-B1] SNAPSHOT captured=true armature=SheepArmature bones=10 joints=9 nonBoneExcluded=30 names=... beforeAnyPlay=true`
 - `[STAGE-B1] INIT found=true foundAt=root-self ...`
 - `[STAGE-B1] PLAY idle loop=true reason=init`
 - 跳跃：`LANDING-ARMED` → 落地 `PLAY landing once=true` →
@@ -41,3 +41,5 @@ B1 只做 idle 待机 + landing 落地骨骼动画。先经 ChatGPT 审查本包
 羊僵硬无生命感/抖动/脚底滑动穿地；landing 连播/卡住/无反馈/
 锁操作/起跳不让位；朝向反转；贴墙穿透；关动画后姿态扭曲或
 残留挤压；新增红字。
+
+注：包内 DIAG07/LCPC 指南为已结案历史材料，B1 验收不要执行。
