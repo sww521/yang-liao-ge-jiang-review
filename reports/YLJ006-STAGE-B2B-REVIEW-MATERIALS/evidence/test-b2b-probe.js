@@ -42,5 +42,17 @@ for (const n of ['sprint', 'charge']) {
   const a = gltf.animations.find(x => x.name === n);
   ok(`${n} 27 channels`, a.channels.length === 27);
 }
+
+// --- Calibration checks (B2 plan 12.1: scale=1, y=-0.65, yaw=180) ---
+ok('calibration y=-0.65 not overridden', ts.includes('inst.setPosition(0, -0.65, 0)') && !ts.includes('inst.setPosition(0, 0, 0)'));
+ok('calibration scale=1', ts.includes('inst.setScale(1, 1, 1)'));
+ok('calibration yaw=180', ts.includes('inst.setRotationFromEuler(0, 180, 0)'));
+ok('no extra calibration writes on inst',
+  (ts.match(/inst\.set(Position|Scale|RotationFromEuler)\(/g) || []).length === 3);
+const sceneJson = JSON.parse(scene);
+const ground = sceneJson.find(o => o && o._name === 'GroundReference');
+ok('ground top aligns feet y=-0.65 (node -0.7 + half 0.05)',
+  !!ground && Math.abs(ground._lpos.y + 0.05 - (-0.65)) < 1e-9 && ts.includes('const x = 3, y = 0.05, z = 3'));
+
 console.log(`RESULT ${pass}/${pass + fail} PASS`);
 process.exit(fail ? 1 : 0);

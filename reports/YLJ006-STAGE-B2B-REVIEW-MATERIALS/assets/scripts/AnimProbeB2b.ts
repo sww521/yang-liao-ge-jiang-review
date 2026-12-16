@@ -50,8 +50,10 @@ export class AnimProbeB2b extends Component {
 
   private mount(prefab: Prefab) {
     const inst = instantiate(prefab);
-    inst.setPosition(0, 0, 0);           // feet at local y=0 on ground top y=0
-    inst.setRotationFromEuler(0, 180, 0); // stage-A yaw calibration, scale 1
+    // Stage-A model calibration (B2 plan 12.1): scale=1, y=-0.65, yaw=180.
+    // Do not override to suit the ground; ground top is aligned to feet y=-0.65.
+    inst.setPosition(0, -0.65, 0);
+    inst.setRotationFromEuler(0, 180, 0);
     inst.setScale(1, 1, 1);
     this.node.parent?.addChild(inst);
     this.sheep = inst;

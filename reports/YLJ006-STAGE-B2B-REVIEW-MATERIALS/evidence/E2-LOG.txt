@@ -15,4 +15,9 @@ PASS Creator 3.8.6
 PASS GLB has sprint+charge clips
 PASS sprint 27 channels
 PASS charge 27 channels
-RESULT 17/17 PASS
+PASS calibration y=-0.65 not overridden
+PASS calibration scale=1
+PASS calibration yaw=180
+PASS no extra calibration writes on inst
+PASS ground top aligns feet y=-0.65 (node -0.7 + half 0.05)
+RESULT 22/22 PASS

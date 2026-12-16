@@ -1,0 +1,106 @@
+=== assets/scripts/AnimProbeB2b.ts ===
+--- reports/YLJ006-STAGE-B2B-REVIEW-MATERIALS/assets/scripts/AnimProbeB2b.ts	2026-12-16 14:41:53.783630390 +0000
++++ /tmp/b2b-fix/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1/assets/scripts/AnimProbeB2b.ts	2026-12-16 14:56:23.143843278 +0000
+@@ -50,8 +50,10 @@
+ 
+   private mount(prefab: Prefab) {
+     const inst = instantiate(prefab);
+-    inst.setPosition(0, 0, 0);           // feet at local y=0 on ground top y=0
+-    inst.setRotationFromEuler(0, 180, 0); // stage-A yaw calibration, scale 1
++    // Stage-A model calibration (B2 plan 12.1): scale=1, y=-0.65, yaw=180.
++    // Do not override to suit the ground; ground top is aligned to feet y=-0.65.
++    inst.setPosition(0, -0.65, 0);
++    inst.setRotationFromEuler(0, 180, 0);
+     inst.setScale(1, 1, 1);
+     this.node.parent?.addChild(inst);
+     this.sheep = inst;
+=== assets/scenes/B2bProbe.scene ===
+--- reports/YLJ006-STAGE-B2B-REVIEW-MATERIALS/assets/scenes/B2bProbe.scene	2026-12-16 14:41:53.784191913 +0000
++++ /tmp/b2b-fix/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1/assets/scenes/B2bProbe.scene	2026-12-16 14:56:23.144905974 +0000
+@@ -267,7 +267,7 @@
+     "_lpos": {
+       "__type__": "cc.Vec3",
+       "x": 0,
+-      "y": -0.05,
++      "y": -0.7,
+       "z": 0
+     },
+     "_lrot": {
+=== evidence/test-b2b-probe.js ===
+--- reports/YLJ006-STAGE-B2B-REVIEW-MATERIALS/evidence/test-b2b-probe.js	2026-12-16 14:41:53.784562439 +0000
++++ /tmp/b2b-fix/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1/evidence/test-b2b-probe.js	2026-12-16 14:56:23.145033355 +0000
+@@ -42,5 +42,17 @@
+   const a = gltf.animations.find(x => x.name === n);
+   ok(`${n} 27 channels`, a.channels.length === 27);
+ }
++
++// --- Calibration checks (B2 plan 12.1: scale=1, y=-0.65, yaw=180) ---
++ok('calibration y=-0.65 not overridden', ts.includes('inst.setPosition(0, -0.65, 0)') && !ts.includes('inst.setPosition(0, 0, 0)'));
++ok('calibration scale=1', ts.includes('inst.setScale(1, 1, 1)'));
++ok('calibration yaw=180', ts.includes('inst.setRotationFromEuler(0, 180, 0)'));
++ok('no extra calibration writes on inst',
++  (ts.match(/inst\.set(Position|Scale|RotationFromEuler)\(/g) || []).length === 3);
++const sceneJson = JSON.parse(scene);
++const ground = sceneJson.find(o => o && o._name === 'GroundReference');
++ok('ground top aligns feet y=-0.65 (node -0.7 + half 0.05)',
++  !!ground && Math.abs(ground._lpos.y + 0.05 - (-0.65)) < 1e-9 && ts.includes('const x = 3, y = 0.05, z = 3'));
++
+ console.log(`RESULT ${pass}/${pass + fail} PASS`);
+ process.exit(fail ? 1 : 0);
+=== evidence/E2-LOG.txt ===
+--- reports/YLJ006-STAGE-B2B-REVIEW-MATERIALS/evidence/E2-LOG.txt	2026-12-16 14:41:53.784865654 +0000
++++ /tmp/b2b-fix/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1/evidence/E2-LOG.txt	2026-12-16 14:56:23.440346948 +0000
+@@ -15,4 +15,9 @@
+ PASS GLB has sprint+charge clips
+ PASS sprint 27 channels
+ PASS charge 27 channels
+-RESULT 17/17 PASS
++PASS calibration y=-0.65 not overridden
++PASS calibration scale=1
++PASS calibration yaw=180
++PASS no extra calibration writes on inst
++PASS ground top aligns feet y=-0.65 (node -0.7 + half 0.05)
++RESULT 22/22 PASS
+=== README.md ===
+--- reports/YLJ006-STAGE-B2B-REVIEW-MATERIALS/README.md	2026-12-16 14:41:53.785002941 +0000
++++ /tmp/b2b-fix/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1/README.md	2026-12-16 14:56:23.145104121 +0000
+@@ -4,5 +4,5 @@
+ idle 2s → sprint Loop ≥5 圈 → idle 2s → charge Normal 单次 → 末帧保持 2s → crossFade 回 idle。
+ 不接入玩法、不改 B1/B2a/GLB/Prefab/Meta。原地播放不验证真实移动滑步。
+ 
+-状态：E2 静态检查见 evidence/；Creator 3.8.6 实测（E3）尚未进行，不得宣称通过。
++状态：R1 标定修订（scale=1/y=-0.65/yaw=180，地面顶面对齐脚底）；E2 静态检查见 evidence/；Creator 3.8.6 实测（E3）尚未进行，不得宣称通过。
+ 操作见 B2B-PROBE-GUIDE.md。
+=== B2B-PROBE-GUIDE.md ===
+--- reports/YLJ006-STAGE-B2B-REVIEW-MATERIALS/B2B-PROBE-GUIDE.md	2026-12-16 14:41:53.785129981 +0000
++++ /tmp/b2b-fix/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1/B2B-PROBE-GUIDE.md	2026-12-16 14:56:31.451005926 +0000
+@@ -1,6 +1,6 @@
+ # B2b 探针零基础操作指南（等审查批准后再测）
+ 
+-1. 解压 ZIP，得到顶层文件夹 `yang-liao-ge-jiang-STAGE-B2B-PROBE`。
++1. 解压 ZIP，得到顶层文件夹 `yang-liao-ge-jiang-STAGE-B2B-PROBE-R1`。
+ 2. 打开 Cocos Dashboard → 导入 → 选这个文件夹 → 用 Creator 3.8.6 打开。
+ 3. 左下 Assets 里双击 `assets/scenes/B2bProbe.scene`。
+ 4. 点上方 ▶ 运行，选「编辑器预览」（不要选浏览器预览）。
+=== SHA256SUMS.txt ===
+--- reports/YLJ006-STAGE-B2B-REVIEW-MATERIALS/SHA256SUMS.txt	2026-12-16 14:41:53.785281459 +0000
++++ /tmp/b2b-fix/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1/SHA256SUMS.txt	2026-12-16 14:56:31.499852340 +0000
+@@ -1,12 +1,12 @@
+-6a05c333a11c70ddae2131852b0414e75ac778b66e73e5f663b5e766ed924c17  B2B-PROBE-GUIDE.md
+-b3f0b1a3011f455b99ba168146a6de71dee2d48fc47cda607291fd0bbbc9b450  README.md
++f103508914c39864cf246105c7fc978dc2f7a1b998e8681a3ca9fc17c291b024  B2B-PROBE-GUIDE.md
++8e2f1fd0aa9ad58bb6dde45e1448076c990c2cfbd238b1f46b5affeb37e8f801  README.md
+ dfe9b7bb365e71a61537636a97c0cef4482c61256a413d933589add19572c844  assets/resources/sheep/fluffy-sheep-runtime.prefab
+ 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d  assets/resources/sheep/fluffy-sheep-v2.glb
+ 535f3d43facfee03f51e4c19c1030531672852f65b139f46ed96f847da6cd35e  assets/resources/sheep/fluffy-sheep-v2.glb.meta
+-ec1c08cf913bee5b85da33b8feb0aa6ddd755752c5a0f65f7169fad438457635  assets/scenes/B2bProbe.scene
++c1dffaf7ededfa78313530bf94eabcb01c24bceefe9dad9d994ff2245b33caca  assets/scenes/B2bProbe.scene
+ 717ad4d841dc262286f6a76c468456d2ba55422162084fd96c36b34b6e585e3f  assets/scenes/B2bProbe.scene.meta
+-282930abbe40fceb2e8913c4c2f664d0da079949f28f311ff7e41933bb183c7e  assets/scripts/AnimProbeB2b.ts
++be5cbc87b7cb193db7e94a784fcf3feb273799f4a1056f075802c626fc79f9b6  assets/scripts/AnimProbeB2b.ts
+ fa588e62b76779bee5ed1c40fb32fafbef559234552c3a842aee20c8bcc5cdf0  assets/scripts/AnimProbeB2b.ts.meta
+-476120f2c8768cc96bfc0f8e63878ca02b267b51a08c8b26f26fb986ce81e4af  evidence/E2-LOG.txt
+-7045ed28c8b752dc1aff3f4f312d6b30000330d43d4cb0bc252f3821c506a363  evidence/test-b2b-probe.js
++cc765e799599921125a50fb71de5e4e6a740863e028f9dab4ce035f809065eaf  evidence/E2-LOG.txt
++b9aa9a84bfe5789071f4d10173422c6f9ca6af9ab041bc08531b30966c99bb96  evidence/test-b2b-probe.js
+ 9f21fa453e925dab3d6738c1fdd2699c476935be36f3d97a5cec1e559246c33a  package.json

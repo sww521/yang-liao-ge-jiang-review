@@ -52,3 +52,6 @@
 ## 异常或无法核验事项
 
 - 无。展开文件全部与 ZIP 内原文件逐字节一致，内部 SHA256SUMS 全部校验通过。
+
+## R1 标定修订展开说明
+本目录源码/场景/E2/README/指南/SHA256SUMS 已同步为 R1 ZIP（`reports/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1.zip`，124730 字节，SHA256 `14be7bee49798acb4c666bfcfbde1dd076958b52576106df755dc27b200bf61b`）内对应文件，逐字节一致；上文原 ZIP 清单为历史记录，原 ZIP 保留不覆盖。修订详见 `reports/YLJ006-STAGE-B2B-CALIBRATION-FIX.md`。

@@ -19,3 +19,6 @@ idle Loop 2s → sprint Loop 计满 5 圈（time 回绕计数，8s 超时兜底�
 ## 未修改 / 未验证
 - 未改 GreyboxMain.ts、SheepAnimController.ts、B1/B2a、GLB/Prefab/Meta、正式场景/物理、YLJ-001；未接入 Sprint/Charge 玩法。
 - Creator 3.8.6 实际播放（E3）**尚未进行**：sprint 姿态/接缝、charge 末帧保持形态、切换残留、坐标零位移均待实测，不宣称通过。等 ChatGPT 审查本包后另行授权实测。
+
+## R1 标定修订（2026-12-16，审查 e0b124b3 后）
+恢复标定 scale=1/y=-0.65/yaw=180，地面顶面下移对齐脚底 -0.65；E2 22/22（旧17+新增标定5）。修订 ZIP `reports/yang-liao-ge-jiang-STAGE-B2B-PROBE-R1.zip` 124730 字节 SHA256 `14be7bee49798acb4c666bfcfbde1dd076958b52576106df755dc27b200bf61b`，原 ZIP 保留。详见 `reports/YLJ006-STAGE-B2B-CALIBRATION-FIX.md` 与完整 Diff。E3 仍未进行。

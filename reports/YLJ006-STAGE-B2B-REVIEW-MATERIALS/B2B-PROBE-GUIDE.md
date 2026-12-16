@@ -1,6 +1,6 @@
 # B2b 探针零基础操作指南（等审查批准后再测）
 
-1. 解压 ZIP，得到顶层文件夹 `yang-liao-ge-jiang-STAGE-B2B-PROBE`。
+1. 解压 ZIP，得到顶层文件夹 `yang-liao-ge-jiang-STAGE-B2B-PROBE-R1`。
 2. 打开 Cocos Dashboard → 导入 → 选这个文件夹 → 用 Creator 3.8.6 打开。
 3. 左下 Assets 里双击 `assets/scenes/B2bProbe.scene`。
 4. 点上方 ▶ 运行，选「编辑器预览」（不要选浏览器预览）。
