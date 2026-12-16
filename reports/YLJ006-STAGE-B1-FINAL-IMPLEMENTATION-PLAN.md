@@ -214,3 +214,16 @@ Creator 3.8.6 实测为 E3，自动化/Node 只作 E2 逻辑证据，不能代�
 方案类 Commit（如阶段 B 方案 `5d76817e…`、本方案）只是文档，不是工程基线、不是回滚实物。
 
 本次修订变更清单：仅修改本方案文档 `reports/YLJ006-STAGE-B1-FINAL-IMPLEMENTATION-PLAN.md`（补 §14 四项并同步 §0/§5/§7/§10.2 对应表述），保留原有 B1 范围、三级回退、七项 E3 验收与全部工程保护边界。**本次仍然没有修改任何工程代码**，未改场景/Prefab/GLB/Meta/物理参数，未调用其他 AI。完成后等待 ChatGPT 最终审查，不得自行开始 B1 编码。
+
+## §15 最终修订：强制快照、Root Motion实测、Landing消耗
+### 静态姿态强制快照
+- 挂载成功后、任何动画播放之前（playOnLoad=false且控制器未play时）遍历模型内部全部骨骼节点，保存local position/rotation/scale快照；不受Prefab默认动画影响，采集后才允许首播idle。
+- 总开关关/二级回退/控制器异常：stop后用快照写回全部骨骼节点恢复阶段A静态姿态；只写模型内部骨骼，绝不写物理根/RigidBody/Collider/标定节点/相机。
+- landing起跳打断切回idle Loop不停中间帧；单Clip失败对应表现回退（idle失败关骨骼用快照+程序化，landing失败用程序化squash）。
+- 不再以idle第0帧等价阶段A静态姿态。
+### Root Motion（GLB只读实测，详见轨道报告）
+- 层级 FluffySheep>SheepArmature>Root>Body/四腿，Root为骨骼根，SheepArmature/FluffySheep无动画轨道。
+- idle/landing的Root translation全程(0,0,0)、rotation恒等、scale(1,1,1)；全部translation轨道恒定（landing仅浮点微差<6e-8m）。
+- 结论：无根骨骼位移，不产生视觉相对胶囊漂移；Body scale/rotation为内部挤压。物理根唯一运动来源，E3仍验站立不漂移/脚底贴地。
+### Landing消耗补充
+- 有效landed被控制器接收即消耗landingArmed，即使Clip缺失/异常/禁用也不再触发；不改物理/Grounded。
