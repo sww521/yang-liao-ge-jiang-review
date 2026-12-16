@@ -1,0 +1,131 @@
+diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/GreyboxMain.ts assets/scripts/GreyboxMain.ts
+--- ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/GreyboxMain.ts	2026-12-16 11:55:06.000000000 +0000
++++ assets/scripts/GreyboxMain.ts	2026-12-16 13:21:21.770295218 +0000
+@@ -19,7 +19,7 @@
+   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
+   EventKeyboard, KeyCode, EventTouch, view, geometry, sys, resources,
+   Prefab, instantiate } from 'cc';
+-import { SheepAnimController } from './SheepAnimController';
++import { SheepAnimController, B2aProcedural } from './SheepAnimController';
+ const { ccclass } = _decorator;
+ 
+ // Fixture candidates for stage-1 feel check, NOT frozen product values.
+@@ -62,6 +62,8 @@
+   private boxPlaceholder: Node | null = null;
+   private sheepModel: Node | null = null;
+   private animCtrl: SheepAnimController | null = null;
++  private b2a = new B2aProcedural(); private prevSpeed = 0; private prevFacing = 0;
++  private visualBase = { x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1 };
+   private cam!: Node; private label!: Label;
+   private keys = new Set<number>();
+   private touchDir = new Vec3(); private touchStartT = 0; private touchStartP = new Vec3();
+@@ -386,6 +388,10 @@
+       if (this.animCtrl) this.animCtrl.setMasterSwitch(!this.animCtrl.isMasterSwitchOn());
+       else console.log('[STAGE-B1] MASTER-SWITCH ignored reason=no-controller-model-fallback');
+     }
++    if (e.keyCode === KeyCode.KEY_B && !this.keys.has(KeyCode.KEY_B)) {
++      this.b2a.enabled = !this.b2a.enabled; if (!this.b2a.enabled) this.b2a.reset();
++      console.log(`[STAGE-B2A] SWITCH enabled=${this.b2a.enabled} ear=off-unverified`);
++    }
+     this.keys.add(e.keyCode); // normal input state first, always
+     if (manualTrigger) {
+       try {
+@@ -497,6 +503,8 @@
+     (this.sheepRb as any).allowSleep = false;
+     this.setGM(cap, SHEEP, GROUND | PROP, 'Sheep');
+     this.visual = new Node('sheep-visual'); this.sheep.addChild(this.visual);
++    { const bp = this.visual.position, bs = this.visual.scale;
++      this.visualBase = { x: bp.x, y: bp.y, z: bp.z, sx: bs.x, sy: bs.y, sz: bs.z }; }
+     // Box placeholder kept whole under one node so Stage A can hide it
+     // on model-load success and restore it instantly as fallback.
+     this.boxPlaceholder = new Node('box-placeholder');
+@@ -650,8 +658,18 @@
+     const stretch = this.state === 'jump-up' ? 1.12 : this.state === 'fall' ? 0.96 : 1;
+     const squash = this.animCtrl?.suppressSquash() ? 1
+       : 1 - this.landSquash * 0.25;
+-    this.visual.setPosition(0, bob, 0);
+-    this.visual.setScale(Math.min(1.25, 1 / Math.sqrt(squash)), stretch * squash, 1);
++    const hSpeed = Math.hypot(vel.x, vel.z);
++    const accel = dt > 0 ? (hSpeed - this.prevSpeed) / dt : 0;
++    const turnRate = dt > 0 ? (((this.facing - this.prevFacing + 540) % 360) - 180) / dt : 0;
++    this.prevSpeed = hSpeed; this.prevFacing = this.facing;
++    const b2 = this.b2a.step({ state: this.state, speed: hSpeed, accel,
++      turnRate, landing: !!this.animCtrl?.isLandingPlaying(), dt });
++    const useB2 = this.b2a.enabled && !this.animCtrl?.isLandingPlaying();
++    this.visual.setRotationFromEuler(useB2 ? b2.pitch : 0, this.facing, useB2 ? b2.roll : 0);
++    this.visual.setPosition(this.visualBase.x,
++      this.visualBase.y + (useB2 && this.state === 'move' ? b2.bob : bob), this.visualBase.z);
++    this.visual.setScale(this.visualBase.sx * Math.min(1.25, 1 / Math.sqrt(squash)),
++      this.visualBase.sy * stretch * squash, this.visualBase.sz);
+     // Follow camera: frame-rate independent exponential smoothing.
+     const sp = this.sheep.worldPosition;
+     const desired = new Vec3(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
+@@ -662,6 +680,6 @@
+     this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
+     if (++this.logTick % 120 === 0)
+       this.log('TICK', `state=${this.state} pos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) vel=(${vel.x.toFixed(2)},${vel.y.toFixed(2)},${vel.z.toFixed(2)}) grounded=${grounded} euler=(${this.sheep.eulerAngles.x.toFixed(1)},${this.sheep.eulerAngles.y.toFixed(1)},${this.sheep.eulerAngles.z.toFixed(1)})`);
+-    this.label.string = `YLJ-006 greybox  state=${this.state}  WASD move / Space jump / V anim on-off`;
++    this.label.string = `YLJ-006 greybox  state=${this.state}  WASD move / Space jump / V anim / B B2a`;
+   }
+ }
+diff -ru ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/SheepAnimController.ts assets/scripts/SheepAnimController.ts
+--- ../pkg/yang-liao-ge-jiang-STAGE-B1/assets/scripts/SheepAnimController.ts	2026-12-16 11:56:36.000000000 +0000
++++ assets/scripts/SheepAnimController.ts	2026-12-16 13:21:17.725276287 +0000
+@@ -287,3 +287,57 @@
+   }
+   isLandingPlaying(): boolean { return this.mode === 'landing'; }
+ }
++
++// ===== Stage B2a procedural presentation (plan 7107bed2) =====
++// Pure solver: absolute values from baseline each frame, no
++// accumulation, single writer per channel, landing yields to B1.
++// Ear micro-motion: DISABLED pending Creator sampling-order proof.
++export interface B2aInput { state: string; speed: number; accel: number;
++  turnRate: number; landing: boolean; dt: number; }
++export class B2aProcedural {
++  enabled = true; bobOn = true; startStopOn = true; rollOn = true;
++  jumpOn = true; earOn = false; // ear forced off, unverified order
++  private phase = 0; private pitch = 0; private roll = 0; private bob = 0;
++  setEar(on: boolean) { this.earOn = false; return false; }
++  reset() { this.phase = 0; this.pitch = 0; this.roll = 0; this.bob = 0; }
++  private damp(cur: number, target: number, dt: number, rate: number) {
++    const k = 1 - Math.exp(-rate * Math.min(Math.max(dt, 0), 0.05));
++    let v = cur + (target - cur) * k;
++    if (!Number.isFinite(v)) v = 0;
++    if (Math.abs(v) < 1e-4 && Math.abs(target) < 1e-4) v = 0;
++    return v;
++  }
++  step(inp: B2aInput) {
++    const dt = Number.isFinite(inp.dt) ? Math.min(Math.max(inp.dt, 0), 0.05) : 0;
++    const speed = Number.isFinite(inp.speed) ? Math.max(0, inp.speed) : 0;
++    const accel = Number.isFinite(inp.accel) ? inp.accel : 0;
++    const turn = Number.isFinite(inp.turnRate) ? inp.turnRate : 0;
++    if (!this.enabled || inp.landing) {
++      this.pitch = this.damp(this.pitch, 0, dt, 18);
++      this.roll = this.damp(this.roll, 0, dt, 18);
++      this.bob = this.damp(this.bob, 0, dt, 18);
++      if (!this.enabled) this.reset();
++      return { bob: this.bob, pitch: this.pitch, roll: this.roll, ear: 0 };
++    }
++    const grounded = inp.state === 'move' || inp.state === 'idle';
++    // bob: amplitude/frequency scale with real horizontal speed
++    if (this.bobOn && inp.state === 'move' && speed > 0.05) {
++      this.phase += dt * (6 + speed * 1.6);
++      const amp = Math.min(0.09, 0.03 + speed * 0.015);
++      this.bob = Math.abs(Math.sin(this.phase)) * amp;
++    } else this.bob = this.damp(this.bob, 0, dt, 14);
++    // pitch: air pose wins over start/stop (single writer)
++    let pitchT = 0;
++    if (this.jumpOn && inp.state === 'jump-up') pitchT = -7;
++    else if (this.jumpOn && inp.state === 'fall') pitchT = 9;
++    else if (this.startStopOn && grounded)
++      pitchT = Math.max(-8, Math.min(8, accel * 0.9));
++    this.pitch = this.damp(this.pitch, pitchT, dt, grounded ? 10 : 8);
++    this.pitch = Math.max(-12, Math.min(12, this.pitch));
++    // roll: continuous turning bank, clamped, no accumulation
++    const rollT = this.rollOn && grounded
++      ? Math.max(-10, Math.min(10, turn * 0.06)) : 0;
++    this.roll = this.damp(this.roll, rollT, dt, 10);
++    return { bob: this.bob, pitch: this.pitch, roll: this.roll, ear: 0 };
++  }
++}
