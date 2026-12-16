@@ -81,5 +81,6 @@
 - `decisions/`：FROZEN/APPROVED/PROPOSED/OPEN 四分（OPEN 共 24 项）
 - `audit/`：一致性/依赖冲突/失败死档/性能包体/完整交叉审查 5 份
 - `research/`：Cocos 物理机关/动画角色/相机渲染/微信包体加载/目标设备性能/S1 美术样板技术准备 6 份（技术预研不冒充实测）
-- 历史索引稿与 archive/ 旧版 03/05 保留不删，引用须写全名；现行规格以第二节表格为准（R1 已统一）。
+- 历史索引稿与 archive/ 旧版 03/05 为 HISTORICAL 追溯资料（本轮不删除旧文件；其去留按清理流程另行裁决，不再以“必须保留”条款作为现行规则依据），引用须写全名并标 HISTORICAL；现行规格以第二节表格为准（R1 已统一）。
+- 第五阶段整合（2026-12-17）：03/04/07/08/09 末尾整合附录承接独有有效内容（逐项标来源与状态，整合不改变原状态）；后续关卡储备见 `../FUTURE-LEVEL-DESIGN-RESERVE/`（FUTURE-RESERVE）；整合总表与映射见 `../DESIGN-CLEANUP-INTEGRATION/`。状态标签另含 `RESEARCH` 研究证据、`HISTORICAL` 历史记录、`FUTURE-RESERVE` 后续关卡储备。
 - 边界：未改 YLJ-001/C11C12/B1B2a/物理/正式资源；B2b 静态审查通过、E3 未开始须用户授权；Charge/Sprint 未授权正式接入；S1 样板通过前不批量制作。

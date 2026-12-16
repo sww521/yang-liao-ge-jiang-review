@@ -5,6 +5,7 @@
 - **Agent 必读规则**：根目录 `AGENTS.md`——任何新聊天、新任务开始《羊了个犟》工作前先读。
 - **11 号长期必读研究文件**：`reports/design-bible-v1.1/11_爆款机制与玩家喜爱因素深度研究补充纲领.md`（归档 Commit `97d0028d82e92ac6e2efb26e751fa0f424b3b1d9`）——产品设计、玩法设计、第一关设计、动作手感与玩家体验研究的重要依据；是研究补充纲领，不是玩法冻结文件或工程实施授权。执行要求见 `AGENTS.md`。
 - **设计总纲索引**：`reports/design-bible-v1.1/README.md`。
+- **唯一现行设计入口（2026-12-17 第五阶段）**：`reports/FIRST-LEVEL-DETAILED-DESIGN/00-第一关详细设计总索引.md`。第一关产品总方案 V1.0 见 `reports/FIRST-LEVEL-PRODUCT-V1/FIRST-LEVEL-PRODUCT-V1.0.md`（整合结项不等于全部细节冻结）；FL-01～FL-04 为冻结决策（12 号记录）；11 号纲领为长期研究依据（RESEARCH）；PROPOSED/OPEN 不得直接实施；后续关卡储备见 `reports/FUTURE-LEVEL-DESIGN-RESERVE/`，整合记录见 `reports/DESIGN-CLEANUP-INTEGRATION/`。本 README 下文历史记录（P1/v7/v8 等）为 HISTORICAL 追溯，不再作为现行设计依据，与现行入口冲突时以现行入口为准。
 
 ## 这是什么项目
 

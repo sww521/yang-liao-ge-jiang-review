@@ -41,3 +41,13 @@ Muse（及任何执行 Agent）不能只负责“把交代的任务完成”。�
 - 冻结规则变更六步：原规则、修改原因、玩法/美术/程序/动画/性能/包体影响、替代方案、用户明确批准、更新规格与变更记录。未经批准不得覆盖。
 - 研发交付须说明：对应规格版本、修改文件及范围、是否偏离设计、静态/自动化测试、Creator 实测、未验证项、已知风险、可审查 Commit 及交付包。文档/静态/E2 通过不等同 Creator E3 通过，证据不跨级。
 - 机制全文与模块索引：`reports/FIRST-LEVEL-DETAILED-DESIGN/README.md`。本机制不授权改正式代码/场景/资源/物理/动画/工程结构，不得将 PROPOSED 直接转正式实现。
+
+## 唯一现行设计入口（第五阶段整合，2026-12-17）
+
+- 唯一现行设计入口：`reports/FIRST-LEVEL-DETAILED-DESIGN/00-第一关详细设计总索引.md`（详细设计 R2）。第一关研发依据只认此入口指向的现行正文 01～10 与 decisions/ 状态清单。
+- 第一关产品总方案 V1.0：`reports/FIRST-LEVEL-PRODUCT-V1/FIRST-LEVEL-PRODUCT-V1.0.md`（整合结项 `ed5f104f6f47d248fce1da1ce24c49ccc6d608af`；整合结项不等于全部细节冻结）。
+- 冻结决策：FL-01～FL-04（12 号记录 `reports/design-bible-v1.1/12_第一关产品设计决策记录YLJ-FL-PD-001.md`）。FL-05 既有体验基线、FL-06 S1 生产审批门槛、FL-07 B1/B2a 执行约束，不得误写为新增产品冻结。
+- 11 号纲领为长期研究依据（RESEARCH），不覆盖第一关正式决策，不构成授权。长期设计纲要为 `reports/design-bible-v1.1/`（00～08 与 12 号），与现行第一关设计冲突时以 FL-01～FL-04、总方案 V1.0、详细设计 R2 为准并报告。
+- 状态标签：`FROZEN`/`APPROVED`/`PROPOSED`/`OPEN`/`RESEARCH`/`HISTORICAL`/`FUTURE-RESERVE`。PROPOSED/OPEN 不得直接实施；内容被整合进现行文件不改变其原状态。
+- 后续关卡储备：`reports/FUTURE-LEVEL-DESIGN-RESERVE/`（FUTURE-RESERVE，非第一关规则、非制作批准）。内容整合记录：`reports/DESIGN-CLEANUP-INTEGRATION/`。
+- 历史研究/旧方案文件（HISTORICAL/RESEARCH）不再与现行设计并列为规则来源；引用须写全路径并标状态。本节不授权删除旧文件或修改工程。
