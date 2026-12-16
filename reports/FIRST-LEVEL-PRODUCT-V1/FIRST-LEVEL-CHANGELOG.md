@@ -9,3 +9,5 @@
 
 ## 第五阶段入口注记（2026-12-17）
 上文“保留为历史文件不删除”为当时记录（HISTORICAL）；现行口径：旧文件去留按设计清理流程裁决，本轮不删除。唯一现行设计入口为 `../FIRST-LEVEL-DETAILED-DESIGN/00-第一关详细设计总索引.md`；总方案 V1.0 地位不变（整合结项不等于全部细节冻结）。
+
+- 第六阶段清理登记（2026-12-17）：原 `FIRST-LEVEL-FROZEN-DECISIONS.md` 已按清理裁决删除，Git 历史可追溯；上文“保留为历史文件不删除/本轮不删除”为当时记录，已被本次裁决取代。现行清单为 `FIRST-LEVEL-DECISIONS-AND-CONSTRAINTS.md`。
