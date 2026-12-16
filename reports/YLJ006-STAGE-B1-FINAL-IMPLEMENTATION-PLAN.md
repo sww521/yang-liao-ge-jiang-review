@@ -10,7 +10,7 @@
 - 动画播放预验证 V3 最终结果：E3 报告 `reports/YLJ006-STAGE-B-ANIM-PRECHECK-V3-E3-REPORT.md` 与完整日志 `reports/YLJ006-STAGE-B-ANIM-PRECHECK-V3-LOG-2026-12-16.txt`（194381 字节）。**采用已通过的 V3 日志证据，不重复动画 State 识别和预验证。**
 - 当前镜像工程 `reports/level1-greybox/assets/scripts/GreyboxMain.ts` 状态机与程序化表现段（只读核对，未修改）。
 
-唯一工程基线：阶段 A 最终验收 Commit `4419d1049d4bdd14a03737cbf956e40f956d9e68`。方案 Commit 不是工程代码基线。
+基线区分（见 §14.4）：阶段 A 工程代码/测试包基线 `b6038a671795844e23e3a78ee618b7bd655b2716`；后续验收证据 Commit `4419d1049d4bdd14a03737cbf956e40f956d9e68`；实际回滚 ZIP 为 `reports/yang-liao-ge-jiang-level1-greybox.zip`（197496 字节，SHA256 `5616c63ac7453fca99be70e2cb90efaa430dc8d936923f0780a923b0d1987c4c`）。三者不得混为一个概念，方案 Commit 更不是工程代码基线。
 
 本次未调用其他 AI。
 
@@ -58,7 +58,7 @@ B1 的职责划分据此逐项落位（§4、§5），不凭印象改数值；bo
 
 ## 5. landing 骨骼动画：接管落地反馈，避免与 squash 重复
 
-- 触发点：复用现有状态机 LAND 记录点——由 jump-up/fall 转入地面状态（idle 或 move）且 grounded 的那一帧，GreyboxMain 向控制器发一次只读 landed 通知。触发条件不新增判定、不改 grounded 逻辑；每次真实落地只触发一次，grounded 边缘抖动是否重复触发由日志记录、E3 判定（§10 风险）。
+- 触发点：复用现有状态机 LAND 记录点——由 jump-up/fall 转入地面状态（idle 或 move）且 grounded 的那一帧，GreyboxMain 向控制器发一次只读 landed 通知。触发条件不新增物理判定、不改 grounded 逻辑；动画事件层单次保护见 §14.3，一次空中过程最多触发一次。
 - 播放：landing 单次播放（WrapMode Normal，时长约 0.767s，已实测），播完自动回到 idle Loop。完成判定在控制器 update 内轮询 AnimationState（isPlaying/time 与 duration），**不使用 setTimeout**（吸取预验证定时器误报教训，杜绝孤儿定时器）；如需超时保护，用控制器内累计计时且在正常完成时清零，不产生误报日志。
 - 接管与防重复：动画开且 landing 可用时，**程序化 landing squash 关闭**（应用处 squash 因子取 1，visual 缩放只剩 stretch 分量），由骨骼 landing 独占落地身体反馈，防双重挤压。landSquash 的既有计时逻辑不删，只在应用处门控，保证总开关关闭/回退时原样恢复。
 - landing 播放期间移动：移动输入立即生效、不锁操作（已裁决）；玩家继续移动时 landing 正常播完回 idle。期间 move bob 暂停（取 0），避免整体起伏与骨骼挤压叠加；播完恢复 bob。朝向继续由 visual yaw 跟随移动方向，动画不写朝向。
@@ -78,7 +78,7 @@ B1 的职责划分据此逐项落位（§4、§5），不凭印象改数值；bo
 - 查找：先 `getComponent(SkeletalAnimation)` 查根节点自身，未找到再 `getComponentInChildren` 回退（与 V3 探针一致）；记录 foundAt、enabled、Clip 名称到日志。
 - 只读接口：GreyboxMain 向控制器提供只读状态快照（state、grounded、stateTime）与 landed 通知；控制器据此决定播 idle 还是 landing。状态判定仍只在 GreyboxMain，控制器不复制、不改判定。
 - **绝不写入**：控制器代码中不得出现对物理根节点（Sheep）transform、RigidBody（速度/力/质量/angularFactor）、Collider、相机节点的任何写入；不得修改模型实例的 scale/y/yaw 标定；不得修改 sheep-visual 的 bob/stretch/squash/朝向（那仍归 GreyboxMain 程序化表现）。代码审查逐行核对此清单，出现任一写入即不通过。
-- Root motion：位移唯一来源是物理根；动画根运动禁用或忽略，不叠加位移。验收以贴墙四面、台阶站立、位置日志核对无双倍移动/穿墙。
+- Root motion：见 §14.2，位移唯一来源是物理根，动画根运动禁用或忽略且须实测验证，不叠加位移。
 - 异常隔离：控制器初始化与每次 play 调用包 try/catch；异常只禁用动画并告警，绝不向 GreyboxMain update 抛错、绝不阻断移动/跳跃。
 - 日志：统一 `[STAGE-B1]` 前缀，记录初始化结果、idle/landing 播放与完成、打断、回退等级、总开关状态；日志只作判定证据，不冒充视觉结论。
 
@@ -119,7 +119,7 @@ B1 的职责划分据此逐项落位（§4、§5），不凭印象改数值；bo
 - Root motion 位移叠加→双倍移动/穿墙：禁用/忽略根运动，贴墙与台阶回归核对。
 - idle+bob 重复摆动、脚底滑动感：idle bob 关闭、move bob 只做整体起伏，验收第 1/3 项目测+录屏判定，冲突只调视觉。
 - landing 与 squash 双重挤压：squash 应用处门控关闭，总开关可对照。
-- grounded 边缘反复触发 landing：触发复用现有 LAND 点，日志记录每次触发，异常即停报告，不擅自加冷却数值。
+- grounded 边缘反复触发 landing：§14.3 动画事件层单次保护（武装/消耗），不改物理判定、不擅自加冷却数值。
 - landing 期间 bob 叠加：期间 bob 暂停（§5）。
 - 状态切换跳变（idle↔landing 无过渡）：先直接切换实测，跳变明显再报批 crossFade 候选参数。
 - 脚底悬空/穿地：标定不变，idle/landing 逐个查脚底，异常停下不靠改标定掩盖。
@@ -166,3 +166,51 @@ Creator 3.8.6 实测为 E3，自动化/Node 只作 E2 逻辑证据，不能代�
 目标让羊活起来不抢操作；B1 只做 idle+landing；预验证已关闭 State 风险；改动限新增控制器+GreyboxMain 最小门控；物理唯一位移源、控制器只读状态绝不写物理；程序化与骨骼职责逐项分开、重复表现关闭；landing 不锁操作、起跳即让位；总开关默认开、关后完整回阶段 A；三级回退且不阻断移动；七项 E3 独立验收、失败即停；11 号对照且不冻结参数。
 
 变更清单：仅新增本方案文件 `reports/YLJ006-STAGE-B1-FINAL-IMPLEMENTATION-PLAN.md`，未改任何代码/场景/Prefab/GLB/Meta/物理参数，未调用其他 AI。本次没有 B1 编码授权，提交后等待 ChatGPT 审查。
+
+
+## 14. ChatGPT 审查四项修订（本次只改方案文档）
+
+### 14.1 静态姿态恢复（不假定 stop 自动复位）
+
+问题：Creator 3.8.6 中 `AnimationState.stop()` / 组件 `stop()` 只停止播放，骨骼可能停在当前帧姿态，**不能假定自动回到默认（bind/初始）姿态**。以下五种情况都必须显式恢复正确默认骨骼姿态：SkeletalAnimation 停止、landing 中途被起跳打断、动画总开关关闭、一级回退（单 Clip 禁用）、二级回退（控制器摘除/禁用）。
+
+实际处理方法（实施时按此顺序，全部只动视觉层）：
+
+1. **首选：切回 idle 并让 idle 接管姿态**。landing 打断、单 Clip 回退中 landing 失败时，不停在 landing 帧，直接 `play('idle')` Loop，姿态由 idle 曲线在下一帧完整驱动——这是姿态最确定的路径，不依赖 stop 语义。
+2. **总开关关闭 / 二级回退（须回到阶段 A 静态模型）**：先 `play('idle')` 并把 idle State 的 `time` 设为 0、采样一帧（`state.sample()` 或等价方式以 3.8.6 API 实测为准），再 `stop()`，使骨骼停在 idle 第 0 帧的确定姿态；不得直接在 landing/idle 任意帧 stop 后宣称已恢复。若实测 `sample()` 不可用或姿态仍偏，备选为记录挂载时各骨骼节点初始 local transform 快照，关闭/回退时逐骨骼写回快照（只写模型内部骨骼节点，不写物理根/RigidBody/Collider/标定节点）；快照法须在实施报告中声明实际采用哪一种，不许两种都不做只靠 stop。
+3. **一级回退 idle 失败**：idle 不可用时无法用 idle 接管，按第 2 条快照写回（或 landing 播完后停在经验证的确定帧），同时恢复程序化 idle bob；姿态未恢复前不得宣称回退完成。
+4. 任何恢复路径都不得改模型实例 scale/y/yaw 标定与 sheep-visual 程序化表现的归属；恢复只作用于骨骼姿态本身。
+
+验证方式（E3，验收第 1/2/6 项内逐项核对）：① 总开关开→关→开各录一段：关后羊姿态与阶段 A 静态截图同角度对照，头/耳/腿/尾无扭曲、无停在挤压帧；② landing 播放中途起跳打断，空中姿态正常、无残留挤压；③ 一级/二级回退用测试手段触发后同样对照静态姿态。日志记录每次恢复路径（`[STAGE-B1] POSE-RESTORE via=idle-play|idle-frame0|snapshot reason=...` 候选格式）。任一情况姿态残留/扭曲即验收失败，停下报告，不靠改标定掩盖。
+
+### 14.2 Root Motion 禁用/忽略与验证标准
+
+现状与方法：当前 GLB（fluffy-sheep-v2）经 Prefab 以 SkeletalAnimation 播放，B1 不改 GLB/Prefab/Meta。Creator 3.8.6 中 SkeletalAnimation 的根运动由组件的根骨骼/动画曲线驱动模型内部节点；B1 明确：① 不启用任何把动画位移写到物理根的通道——控制器代码禁止读取动画位移再写 Sheep 根节点（§7 只读清单）；② 若组件存在 root motion 相关开关/根骨骼设置，实施时只读核查其当前值并记录，默认保持关闭/不绑定到物理根，如需改 Prefab 内部才能关闭则停下单独报批，不擅自改；③ 模型实例节点（fluffy-sheep-runtime）的 local position/scale/rotation 标定在播放全程由既有逻辑独占，动画不得改写，控制器每帧不写、也不纠正（纠正即写入，同样禁止）。
+
+验证标准（全部满足才算 Root Motion 已忽略）：① 站立播 idle 10 秒，物理根 pos 日志静止、视觉根不漂移、脚底不悬空/穿地；② landing 播放全程 pos 只随物理变化，无额外前冲/回退；③ 四方向移动速度与阶段 A 一致（同距离耗时对照），无双倍移动；④ 贴 Platform 四面一圈无穿墙、台阶/Platform 站立不滑移；⑤ euler 全 `(0,0,0)`。任一出现视觉漂移、脚底悬空/穿地或位移叠加，即失败停下，不以改物理参数补偿。
+
+### 14.3 Landing 单次保护（只在动画事件层）
+
+规则：一次空中过程最多触发一次 landing；必须经历真实 jump-up/fall 后才允许触发；Grounded 短暂抖动（贴地弹跳、台阶边缘、贴墙）不能重复播放。只在动画事件层做保护，**不修改既有物理判定、grounded 逻辑与状态机**。
+
+机制（控制器内武装/消耗标志，不加时间冷却数值）：
+
+- 武装：控制器观察到只读状态进入 jump-up 或 fall（真实空中过程开始）时置 `landingArmed=true`。
+- 触发：收到 landed 通知且 `landingArmed=true` 时才播放 landing，并立即消耗 `landingArmed=false`；`landingArmed=false` 时的 landed 通知一律忽略并记日志（`[STAGE-B1] LANDING-SKIP reason=not-armed` 候选格式）。
+- 重新武装：只能由下一次真实 jump-up/fall 重新置 true；地面状态内 grounded 如何抖动都不武装。
+- landing 被起跳打断后，该次空中过程重新武装，下一次真实落地可再触发一次（与 §6 一致）。
+- 出生/初始站立不武装，不会误播 landing。
+
+验证（验收第 2 项）：单次跳跃落地只播一次；连续小跳每次各播一次；贴墙/台阶边缘蹭地不连播；日志中每次 PLAY landing 前必有对应空中状态记录，SKIP 有记录可核对。
+
+### 14.4 基线区分（三个概念，不得混用）
+
+| 概念 | 标识 | 含义 |
+|---|---|---|
+| 阶段 A 工程代码/测试包基线 | Commit `b6038a671795844e23e3a78ee618b7bd655b2716` | B1 实施的唯一代码出发点；与基线 Diff 以此为准 |
+| 后续验收证据 Commit | `4419d1049d4bdd14a03737cbf956e40f956d9e68` | A4/A5 贴墙补测报告+日志+录屏的证据落地与阶段 A 正式验收依据；不是代码基线，B1 不从它取代码 |
+| 实际回滚 ZIP | `reports/yang-liao-ge-jiang-level1-greybox.zip`，197496 字节，SHA256 `5616c63ac7453fca99be70e2cb90efaa430dc8d936923f0780a923b0d1987c4c` | 验收失败时直接回用的阶段 A 工程包实物；回滚以该 ZIP 字节/SHA 核对为准 |
+
+方案类 Commit（如阶段 B 方案 `5d76817e…`、本方案）只是文档，不是工程基线、不是回滚实物。
+
+本次修订变更清单：仅修改本方案文档 `reports/YLJ006-STAGE-B1-FINAL-IMPLEMENTATION-PLAN.md`（补 §14 四项并同步 §0/§5/§7/§10.2 对应表述），保留原有 B1 范围、三级回退、七项 E3 验收与全部工程保护边界。**本次仍然没有修改任何工程代码**，未改场景/Prefab/GLB/Meta/物理参数，未调用其他 AI。完成后等待 ChatGPT 最终审查，不得自行开始 B1 编码。
