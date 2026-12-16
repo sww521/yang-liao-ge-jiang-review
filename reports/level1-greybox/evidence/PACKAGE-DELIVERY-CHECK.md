@@ -2,7 +2,7 @@
 
 基准 Commit：220e2051431ecaf39769b0e3bdd17ae7b6363e88（ZIP 一致性修正轮）
 验证等级：E1 静态审查（源码/场景/配置/引用/打包完整性）。
-E2：LCPC mock（node test-lcpc.js ALL PASS exit=0）与 DIAG07 mock（node evidence/test-diag07.js ALL PASS exit=0，日志 evidence/DIAG07-E2-TEST-LOG.txt，16 组断言）均已完成；E2 不等于 Creator 实测。E3：DIAG07 S1/S2/R1 已实测（见审查仓库报告）；阶段A 羊静态接入 Creator 实测 UNVERIFIED。
+E2：LCPC mock（node test-lcpc.js ALL PASS exit=0）与 DIAG07 mock（node evidence/test-diag07.js ALL PASS exit=0，日志 evidence/DIAG07-E2-TEST-LOG.txt，16 组断言）均已完成；E2 不等于 Creator 实测。E3：DIAG07 S1/S2/R1 已实测（见审查仓库报告）；阶段A 羊静态接入已于 2026-12-16 完成 Creator 3.8.6 编辑器预览 E3 实测——A3 通过、A4 未演练、A5 部分通过、A6 通过（详见下文与审查仓库阶段A报告）。
 
 ## ZIP 交付
 
@@ -73,9 +73,17 @@ yang-liao-ge-jiang-level1-greybox/
 
 ## Creator 3.8.6 实际验证情况
 
-- 打开工程：UNVERIFIED。导入：UNVERIFIED。预览运行：UNVERIFIED。
-- 移动/跳跃/落地/相机：UNVERIFIED（E3 须用户 Windows 实测）。
-- 阶段A 羊模型已静态接入（E1），Creator 显示/脚底/朝向/物理回归 UNVERIFIED；无动画控制，未伪造动画通过。
+- 打开工程/导入/编辑器预览运行：2026-12-16 已在用户 Windows
+  Creator 3.8.6 经 Dashboard 打开 Level1RingIsland 实测（E3）。
+- 移动/跳跃/落地/grounded/相机跟随：E3 实测正常，euler 全
+  (0,0,0)、不躺倒；台阶/平台站立、贴墙一圈未测。
+- 阶段A 羊模型静态接入 E3 结果：A3 静态显示通过（毛绒羊正常
+  显示、蹄贴地、Console MODEL-MOUNTED fluffyFound=true）；
+  A4 盒体回退未演练，不宣称通过；A5 物理回归部分通过（见上）；
+  A6 Console 通过（Error 0、无 MODEL-LOAD-FAILED，仅导入时
+  3 条 Warning）。无动画控制，未伪造动画通过。
+- 浏览器预览（localhost:7456）灰屏未深究，判定以编辑器预览为准。
+- RUN-END 继续 UNVERIFIED。
 
 ## 用户最少操作（E3 取证）
 
@@ -86,7 +94,7 @@ yang-liao-ge-jiang-level1-greybox/
 
 ## 已完成 / 未完成 / 风险
 
-- 已完成（E1）：完整独立工程 ZIP、正式主场景文件、脚本 UUID 引用一致、校验清单核对、打开指南。
-- 未完成：E3 全部、正式羊模型与骨骼动画、第二阶段全部系统（未授权未做）。
-- 风险：场景文件未经 Creator 实际打开验证，脚本组件引用靠 UUID 压缩规则生成；导入报错须截图回传后修正。移动速度/跳跃高度为候选值未冻结。犟气/Q12/Reset 未冻结。
+- 已完成：完整独立工程 ZIP、正式主场景文件、脚本 UUID 引用一致、校验清单核对、打开指南（E1）；阶段A 静态显示与 Console E3 通过、物理回归 E3 部分通过（2026-12-16）。
+- 未完成：A4 盒体回退演练、A5 台阶/平台站立与贴墙一圈、骨骼动画播放与状态切换（阶段B，未授权未做）、第二阶段全部系统（未授权未做）、RUN-END 验收。
+- 风险：移动速度/跳跃高度为候选值未冻结。犟气/Q12/Reset 未冻结。浏览器预览灰屏原因未查明。
 - 边界：未修改 YLJ-001/002/003，未修改冻结 C11/C12，未合入正式工程，未从旧工程复制冻结资源。

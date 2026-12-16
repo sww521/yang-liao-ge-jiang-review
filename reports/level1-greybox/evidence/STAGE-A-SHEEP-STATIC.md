@@ -1,8 +1,13 @@
 # 阶段A 羊模型静态接入——实施说明与 Creator 实测指南
 
-状态：已实施（E1 静态核对），Creator 3.8.6 实测 UNVERIFIED。
+状态（2026-12-16 更新）：已实施并完成 Creator 3.8.6 编辑器预览
+E3 实测——A3 静态显示通过、A4 盒体回退未演练（不宣称通过）、
+A5 物理回归部分通过（移动/跳跃/落地/相机正常；台阶/平台站立、
+贴墙一圈未测）、A6 Console 通过（Error 0、无 MODEL-LOAD-FAILED）。
 本阶段只接静态模型：无动画控制代码，Prefab 内 SkeletalAnimation
 保持 playOnLoad=false，不播放任何动画。RUN-END 继续 UNVERIFIED。
+浏览器预览（localhost:7456）灰屏未深究，判定以编辑器预览为准。
+下方实测步骤为 2026-12-16 实测所依据的指南原文，保留备查。
 
 ## 实施内容
 
@@ -16,8 +21,10 @@
     `dfe9b7bb365e71a61537636a97c0cef4482c61256a413d933589add19572c844`
   - Prefab 六槽引用非空（idle/charge/sprint/landing/
     respawn_sheepish/intro），_defaultClip=idle，playOnLoad=false。
-  - Prefab 自身 .meta 缺失为已知情况：Creator 首次导入自动生成，
-    不得手写伪造；生成后把该 .meta 文件发回记录 UUID。
+  - Prefab 自身 .meta 在交付包内缺失（已知，未手写伪造）；
+    2026-12-16 Creator 首次导入已自动生成，UUID
+    `4dc9bf7e-6559-400c-a008-222e7ddae0ac`（228 字节）；
+    该生成文件不在交付 ZIP/镜像内。
 - GreyboxMain 最小修改：运行时 `resources.load('sheep/fluffy-sheep-runtime')`
   实例化到 `Sheep → sheep-visual → fluffy-sheep-runtime → FluffySheep`；
   模型原生尺寸约 1.20×1.20×1.27m、脚底在本地 y=0、头朝 +Z，

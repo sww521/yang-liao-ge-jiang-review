@@ -3,9 +3,11 @@
 - 基线 Commit：`161996bd01d3957b7b332b939e33cdaafeb8d85d`
 - 状态（2026-12-16 修正）：阶段A已实施、打包并推送；Creator 3.8.6
   编辑器预览 E3 实测已完成（A3 通过、A4 未演练、A5 部分通过、
-  A6 通过，详见文末实测结果）。上一版最终 Commit
-  `287529c9460f9e8bf223521a89c6ff1e52489767` 已交 ChatGPT 初步审查；
-  本次按审查反馈只修复交付文档与仓库镜像一致性，不改工程内容。
+  A6 通过，详见文末实测结果）。`287529c9…` 初步审查后已同步
+  镜像至 `c9820e84d16a3e89b7612c275be829d2f9e75ad6`；ChatGPT
+  复审确认主要镜像问题已修复，本次最后一轮纯交付修正只更新
+  三份旧状态文档并重打 ZIP，不改任何游戏代码/物理/场景/玩法/
+  动画控制/诊断脚本，不启动阶段B。
 - RUN-END 继续 UNVERIFIED；本阶段无动画控制，不进入阶段B。
 
 ## 实施内容（方案A）
@@ -63,9 +65,12 @@
 
 ## 交付包
 
-- ZIP：`yang-liao-ge-jiang-level1-greybox.zip`，196639 字节，
-  SHA256 `d2df329e2ce00552fb81902dabca601d40b7363de34cd349a59163167d3c2f00`，
-  47 条目（含目录），带顶层文件夹。
+- ZIP（2026-12-16 最后一轮重打）：`yang-liao-ge-jiang-level1-greybox.zip`，
+  197496 字节，
+  SHA256 `5616c63ac7453fca99be70e2cb90efaa430dc8d936923f0780a923b0d1987c4c`，
+  47 条目（含目录），带顶层文件夹。旧 ZIP（196639 字节，
+  d2df329e…）已被此版取代，下文镜像修正节中的旧 ZIP 数字为
+  当时历史记录，以本节与文末最后一轮修正节为准。
 - 回滚：删除 `assets/resources/sheep/` 并还原 GreyboxMain.ts
   （a8e24592…）即回盒体版；或仅把 `USE_SHEEP_MODEL` 置 false。
 
@@ -146,3 +151,38 @@
 - 证据截图只存 VM（清单与 SHA256 见上节），未随 GitHub 交付。
 
 待 ChatGPT 审查；未经审查与新授权不进入阶段B。
+
+## 最后一轮纯交付修正（2026-12-16，按 ChatGPT 复审 c9820e84 反馈）
+
+只修三份旧状态文档，未改任何游戏代码、物理参数、场景、玩法、
+动画控制、诊断脚本，未启动阶段B。三份文档均更新为真实
+Creator E3 结果（A3 通过、A4 未演练、A5 部分通过、A6 通过；
+三份中仅 RUN-END 仍标 UNVERIFIED）：
+
+- `reports/level1-greybox/README.md` SHA256
+  `1ea135e76ec7e66fa482aa57bdb6d166f03a884d17214892d6c5248038e871f2`
+- `evidence/STAGE-A-SHEEP-STATIC.md` SHA256
+  `b5e908f2c42732a7c6abf6598c6e5dcba1ba2bedbeef1c83ac2b69e1ce653d6f`
+- `evidence/PACKAGE-DELIVERY-CHECK.md` SHA256
+  `b482f43c1efde55f251a0b8fbf9b6f2c6f8b4cd3e68e964a8dc8852c42eb7050`
+- 随之更新 `SHA256SUMS.txt`（38 行，覆盖除自身外全部文件）SHA256
+  `24560595d686726ae2eaab4abc9060502ba4ec61daa92e55e629f19583b3b55a`
+
+最终 ZIP：`reports/yang-liao-ge-jiang-level1-greybox.zip`，
+197496 字节，47 条目（含目录、带顶层文件夹），SHA256
+`5616c63ac7453fca99be70e2cb90efaa430dc8d936923f0780a923b0d1987c4c`。
+二进制 ZIP 须经浏览器网页上传覆盖仓库同名文件；在该上传落地并
+取回核对字节/SHA256 一致之前，不宣称 GitHub 侧 ZIP 已更新，
+最终 HEAD 以 ZIP 上传后的 Commit 为准。
+
+三方核对真实校验（2026-12-16 本地实算，退出码均为 0）：
+- 工程目录内 `sha256sum -c SHA256SUMS.txt`：38/38 OK。
+- ZIP 全新解压后 `sha256sum -c SHA256SUMS.txt`：38/38 OK；
+  解压目录文件总数 39（含 SHA256SUMS.txt 本身）。
+- `diff -r` 工程目录 vs ZIP 解压目录：无差异（IDENTICAL）。
+- `diff -r` 本地 Review 镜像 `reports/level1-greybox/` vs
+  ZIP 解压目录：无差异（IDENTICAL）；工程 vs 本地镜像亦无差异。
+- `cmp` 本地 ZIP vs Review 副本 ZIP：逐字节相同（197496 字节，
+  SHA256 5616c63a…）。
+- GreyboxMain.ts 未改，SHA256 仍
+  `59155e94606fb35f922f698ee2141608906dbcaf3d5908f23c54c7104c108afe`。
