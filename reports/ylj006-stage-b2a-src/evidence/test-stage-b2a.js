@@ -85,6 +85,15 @@ ok('13c visual rotation composed from baseline, no Euler overwrite',
  grey.includes('composeVisualRotation(this.visualBase.rot')
  &&!/this\.visual\.setRotationFromEuler/.test(grey)
  &&grey.includes('captureVisualBase(this.visual.position'));
+const cleanupBlock=grey.slice(grey.indexOf('onLandingFailureCleanup'),
+ grey.indexOf('onLandingFailedResumeSquash'));
+ok('13d landing-failure cleanup restores baseline scale, no unit scale',
+ cleanupBlock.includes('this.visual.setScale(this.visualBase.scale.x')
+ &&cleanupBlock.includes('this.visualBase.scale.y')
+ &&cleanupBlock.includes('this.visualBase.scale.z')
+ &&!/setScale\(1, 1, 1\)/.test(cleanupBlock)
+ &&cleanupBlock.indexOf('this.landSquash = 0')
+   <cleanupBlock.indexOf('this.visual.setScale'));
 b=new B2aProcedural();
 const nan=b.step({state:'move',speed:NaN,accel:NaN,turnRate:NaN,landing:false,dt:NaN});
 ok('14 NaN inputs safe zero-ish',Number.isFinite(nan.bob)&&Number.isFinite(nan.pitch)&&Number.isFinite(nan.roll));

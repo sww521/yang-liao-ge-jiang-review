@@ -24,6 +24,7 @@ PASS 12 B1 landing plays
 PASS 13a B2a apply writes only sheep-visual
 PASS 13b solver has no physics/node writes
 PASS 13c visual rotation composed from baseline, no Euler overwrite
+PASS 13d landing-failure cleanup restores baseline scale, no unit scale
 PASS 14 NaN inputs safe zero-ish
 PASS 15 ear forced off unverified
 PASS 16 baseline capture/restore exact, copies independent
@@ -41,8 +42,8 @@ PASS 20 startStop off: no start pitch, bob/roll still work
 PASS 20 startStop off: jump pitch still works
 PASS 21 abnormal input/state leaves no residue
 PASS 22 total-off same frame exact zero
-RESULT 36/36 PASS
-(node:2176) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+RESULT 37/37 PASS
+(node:3008) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 exit=0
 
@@ -158,3 +159,4 @@ PASS idle-clip-missing-no-play
 PASS no-component-level2
 RESULT pass=25 fail=0
 exit=0
+

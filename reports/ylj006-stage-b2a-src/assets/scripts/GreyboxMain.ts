@@ -565,8 +565,9 @@ export class GreyboxMain extends Component {
             this.animCtrl = inst.addComponent(SheepAnimController);
             this.animCtrl.onLandingFailureCleanup = () => {
               this.landSquash = 0;
-              this.visual.setScale(1, 1, 1);
-              console.log('[STAGE-B1] SQUASH-CLEANUP landSquash=0 visualScale=(1,1,1)');
+              this.visual.setScale(this.visualBase.scale.x,
+                this.visualBase.scale.y, this.visualBase.scale.z);
+              console.log(`[STAGE-B1] SQUASH-CLEANUP landSquash=0 visualScale=(${this.visualBase.scale.x},${this.visualBase.scale.y},${this.visualBase.scale.z})`);
             };
             this.animCtrl.onLandingFailedResumeSquash = () => {
               this.landSquash = 1;

@@ -1,6 +1,6 @@
-=== assets/scripts/GreyboxMain.ts (B1 579f16cf -> B2a revision) ===
+=== GreyboxMain.ts vs B1 baseline 579f16cf ===
 --- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/ylj006-stage-b1-src/assets/scripts/GreyboxMain.ts	2026-12-16 11:55:33.089726055 +0000
-+++ /tmp/b2a/yang-liao-ge-jiang-STAGE-B2A/assets/scripts/GreyboxMain.ts	2026-12-16 13:30:59.650802576 +0000
++++ /tmp/b2a-fix/yang-liao-ge-jiang-STAGE-B2A/assets/scripts/GreyboxMain.ts	2026-12-16 13:39:30.500858569 +0000
 @@ -14,12 +14,13 @@
  // writes physics root/RigidBody/Collider/camera/calibration.
  // Master switch test key V (default ON); OFF restores Stage A.
@@ -48,7 +48,19 @@
      // Box placeholder kept whole under one node so Stage A can hide it
      // on model-load success and restore it instantly as fallback.
      this.boxPlaceholder = new Node('box-placeholder');
-@@ -622,7 +633,6 @@
+@@ -554,8 +565,9 @@
+             this.animCtrl = inst.addComponent(SheepAnimController);
+             this.animCtrl.onLandingFailureCleanup = () => {
+               this.landSquash = 0;
+-              this.visual.setScale(1, 1, 1);
+-              console.log('[STAGE-B1] SQUASH-CLEANUP landSquash=0 visualScale=(1,1,1)');
++              this.visual.setScale(this.visualBase.scale.x,
++                this.visualBase.scale.y, this.visualBase.scale.z);
++              console.log(`[STAGE-B1] SQUASH-CLEANUP landSquash=0 visualScale=(${this.visualBase.scale.x},${this.visualBase.scale.y},${this.visualBase.scale.z})`);
+             };
+             this.animCtrl.onLandingFailedResumeSquash = () => {
+               this.landSquash = 1;
+@@ -622,7 +634,6 @@
        let diff = ((target - this.facing + 540) % 360) - 180;
        this.facing += diff * Math.min(1, dt * 12);
      }
@@ -56,7 +68,7 @@
      const moving = dir.lengthSqr() > 0;
      const next = !grounded ? (vel.y > 0.5 ? 'jump-up' : 'fall')
        : moving ? 'move' : 'idle';
-@@ -650,8 +660,35 @@
+@@ -650,8 +661,35 @@
      const stretch = this.state === 'jump-up' ? 1.12 : this.state === 'fall' ? 0.96 : 1;
      const squash = this.animCtrl?.suppressSquash() ? 1
        : 1 - this.landSquash * 0.25;
@@ -94,7 +106,7 @@
      // Follow camera: frame-rate independent exponential smoothing.
      const sp = this.sheep.worldPosition;
      const desired = new Vec3(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
-@@ -662,6 +699,6 @@
+@@ -662,6 +700,6 @@
      this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
      if (++this.logTick % 120 === 0)
        this.log('TICK', `state=${this.state} pos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) vel=(${vel.x.toFixed(2)},${vel.y.toFixed(2)},${vel.z.toFixed(2)}) grounded=${grounded} euler=(${this.sheep.eulerAngles.x.toFixed(1)},${this.sheep.eulerAngles.y.toFixed(1)},${this.sheep.eulerAngles.z.toFixed(1)})`);
@@ -103,9 +115,9 @@
    }
  }
 
-=== assets/scripts/SheepAnimController.ts (B1 579f16cf -> B2a revision) ===
+=== SheepAnimController.ts vs B1 baseline 579f16cf ===
 --- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/ylj006-stage-b1-src/assets/scripts/SheepAnimController.ts	2026-12-16 11:56:42.324762062 +0000
-+++ /tmp/b2a/yang-liao-ge-jiang-STAGE-B2A/assets/scripts/SheepAnimController.ts	2026-12-16 13:30:59.650530147 +0000
++++ /tmp/b2a-fix/yang-liao-ge-jiang-STAGE-B2A/assets/scripts/SheepAnimController.ts	2026-12-16 13:39:30.500441954 +0000
 @@ -287,3 +287,111 @@
    }
    isLandingPlaying(): boolean { return this.mode === 'landing'; }
@@ -218,3 +230,4 @@
 +    return { bob: this.bob, pitch: this.pitch, roll: this.roll, ear: 0 };
 +  }
 +}
+
