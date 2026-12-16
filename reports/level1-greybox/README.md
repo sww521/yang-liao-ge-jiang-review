@@ -14,8 +14,10 @@ Ground/Step1/Step2/Platform/CrateA/CrateB/Pillar/Sheep 节点
 未经 Creator 3.8.6 实际打开验证（E1 静态级）；首次打开如有导入
 报错，原样截图回传，不要自己改。状态 UNVERIFIED——未经用户
 Windows Creator 3.8.6 + Bullet 实测前，不得宣称实测通过。
-羊为盒体占位+程序化挤压/起伏反馈，工程内尚无骨骼模型/
-AnimationClip/SkeletalAnimation 资源，动画诊断见 evidence/。
+阶段A：已验收毛绒羊模型静态接入 sheep-visual（资源在
+assets/resources/sheep/，运行时加载，盒体占位保留回退）；
+无动画控制代码，SkeletalAnimation 保持 playOnLoad=false，
+静态显示与物理回归待 Creator 实测，见 evidence/STAGE-A-SHEEP-STATIC.md。
 
 边界：不修改 YLJ-001/002/003、C11/C12；不合入正式工程；
 本阶段不做水闸/浮台/浮木/大鹅/晨钟/救援/回程，

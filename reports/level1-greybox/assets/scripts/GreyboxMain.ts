@@ -5,14 +5,17 @@
 // those scene nodes and attaches mesh/collider/rigidbody components at
 // runtime; it does NOT invent a replacement layout. If a node is missing
 // (temporary test scene), it creates it from the same table as fallback.
-// Sheep placeholder = box body + head + ears, procedural squash/bob only.
-// NO skeletal model / AnimationClip / SkeletalAnimation assets exist in
-// this project; nothing here claims skeletal animation works.
+// Stage A (YLJ006 sheep static integration): the verified fluffy-sheep
+// Prefab is loaded at runtime under sheep-visual as a purely visual
+// instance. NO animation control code exists here; the Prefab's SkeletalAnimation stays
+// playOnLoad=false. The box placeholder is kept as fallback and only
+// hidden after the model loads successfully.
 // Status: UNVERIFIED (E1 static only) until run in Creator 3.8.6 + Bullet.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas, Camera,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
-  EventKeyboard, KeyCode, EventTouch, view, geometry, sys } from 'cc';
+  EventKeyboard, KeyCode, EventTouch, view, geometry, sys, resources,
+  Prefab, instantiate } from 'cc';
 const { ccclass } = _decorator;
 
 // Fixture candidates for stage-1 feel check, NOT frozen product values.
@@ -23,6 +26,17 @@ const GROUND = 1, SHEEP = 2, PROP = 4;
 const CAM_OFFSET = new Vec3(0, 13, 11); // oblique top-down follow
 const CAP_R = 0.35, CAP_H = 0.6;        // sheep capsule radius/cylinder
 const GROUND_RAY = CAP_H / 2 + CAP_R + 0.18; // centre -> just below feet
+// Stage A static sheep model. Rollback switch: set false to keep the
+// box placeholder and skip model loading entirely (physics untouched).
+const USE_SHEEP_MODEL = true;
+const SHEEP_MODEL_PATH = 'sheep/fluffy-sheep-runtime';
+// GLB native size ~1.20 x 1.20 x 1.27 m, feet at local y=0, head
+// toward +Z. Capsule total height 1.3, bottom at centre-0.65, and the
+// visual facing convention is head toward -Z, hence scale 1, y=-0.65,
+// yaw 180. Historical 60.71 was NOT copied; Creator E3 calibrates.
+const SHEEP_MODEL_SCALE = 1;
+const SHEEP_MODEL_Y = -(CAP_H / 2 + CAP_R); // feet at capsule bottom
+const SHEEP_MODEL_YAW = 180;
 
 // Scene-authored layout table: name, fallback pos, size, colour, group.
 // In the formal scene, pos/size come from the scene nodes themselves.
@@ -41,6 +55,8 @@ export class GreyboxMain extends Component {
   private runId = 'YLJ006-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
     + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
   private sheep!: Node; private sheepRb!: RigidBody; private visual!: Node;
+  private boxPlaceholder: Node | null = null;
+  private sheepModel: Node | null = null;
   private cam!: Node; private label!: Label;
   private keys = new Set<number>();
   private touchDir = new Vec3(); private touchStartT = 0; private touchStartP = new Vec3();
@@ -471,14 +487,18 @@ export class GreyboxMain extends Component {
     (this.sheepRb as any).allowSleep = false;
     this.setGM(cap, SHEEP, GROUND | PROP, 'Sheep');
     this.visual = new Node('sheep-visual'); this.sheep.addChild(this.visual);
-    const body = new Node('body'); body.setPosition(0, 0.05, 0); this.visual.addChild(body);
+    // Box placeholder kept whole under one node so Stage A can hide it
+    // on model-load success and restore it instantly as fallback.
+    this.boxPlaceholder = new Node('box-placeholder');
+    this.visual.addChild(this.boxPlaceholder);
+    const body = new Node('body'); body.setPosition(0, 0.05, 0); this.boxPlaceholder.addChild(body);
     const bmr = body.addComponent(MeshRenderer);
     bmr.mesh = this.boxMesh(0.72, 0.62, 0.95); bmr.setMaterial(this.mat(250, 244, 230), 0);
-    const head = new Node('head'); head.setPosition(0, 0.32, -0.58); this.visual.addChild(head);
+    const head = new Node('head'); head.setPosition(0, 0.32, -0.58); this.boxPlaceholder.addChild(head);
     const hmr = head.addComponent(MeshRenderer);
     hmr.mesh = this.boxMesh(0.42, 0.42, 0.42); hmr.setMaterial(this.mat(70, 60, 58), 0);
     for (const sx of [-1, 1]) {
-      const ear = new Node('ear'); ear.setPosition(0.3 * sx, 0.48, -0.5); this.visual.addChild(ear);
+      const ear = new Node('ear'); ear.setPosition(0.3 * sx, 0.48, -0.5); this.boxPlaceholder.addChild(ear);
       const emr = ear.addComponent(MeshRenderer);
       emr.mesh = this.boxMesh(0.22, 0.1, 0.16); emr.setMaterial(this.mat(70, 60, 58), 0);
     }
@@ -491,6 +511,41 @@ export class GreyboxMain extends Component {
     this.cam.setWorldPosition(sp.x + CAM_OFFSET.x, sp.y + CAM_OFFSET.y, sp.z + CAM_OFFSET.z);
     this.cam.lookAt(new Vec3(sp.x, sp.y + 0.5, sp.z));
     this.log('BUILD', `scene nodes adopted; sheep capsule r=${CAP_R} cylH=${CAP_H} totalH=${CAP_H + 2 * CAP_R} mass=5 angularFactor=${this.sheepRb.angularFactor} platform=solidPedestal top=1.5 bottom=0.0 rotation=visualOnly`);
+    this.loadSheepModel();
+  }
+
+  // Stage A: static visual mount only. Failure at any step keeps the
+  // box placeholder visible and never blocks movement/physics.
+  private loadSheepModel() {
+    if (!USE_SHEEP_MODEL) {
+      console.log('[STAGE-A] MODEL-SKIPPED reason=USE_SHEEP_MODEL-false fallback=box-placeholder');
+      return;
+    }
+    try {
+      resources.load(SHEEP_MODEL_PATH, Prefab, (err, prefab) => {
+        if (err || !prefab) {
+          console.log(`[STAGE-A] MODEL-LOAD-FAILED path=${SHEEP_MODEL_PATH} error=${err} fallback=box-placeholder-visible`);
+          return;
+        }
+        try {
+          const inst = instantiate(prefab);
+          inst.name = 'fluffy-sheep-runtime';
+          inst.setPosition(0, SHEEP_MODEL_Y, 0);
+          inst.setRotationFromEuler(0, SHEEP_MODEL_YAW, 0);
+          inst.setScale(SHEEP_MODEL_SCALE, SHEEP_MODEL_SCALE, SHEEP_MODEL_SCALE);
+          this.visual.addChild(inst);
+          this.sheepModel = inst;
+          if (this.boxPlaceholder) this.boxPlaceholder.active = false;
+          const fluffy = inst.getChildByName('FluffySheep');
+          console.log(`[STAGE-A] MODEL-MOUNTED hierarchy=Sheep>sheep-visual>fluffy-sheep-runtime>FluffySheep fluffyFound=${!!fluffy} scale=${SHEEP_MODEL_SCALE} y=${SHEEP_MODEL_Y} yaw=${SHEEP_MODEL_YAW} boxPlaceholderHidden=true animationControl=none`);
+        } catch (e) {
+          console.log(`[STAGE-A] MODEL-MOUNT-FAILED error=${e} fallback=box-placeholder-visible`);
+          if (this.boxPlaceholder) this.boxPlaceholder.active = true;
+        }
+      });
+    } catch (e) {
+      console.log(`[STAGE-A] MODEL-LOAD-THREW error=${e} fallback=box-placeholder-visible`);
+    }
   }
 
   // Grounded = downward ray from capsule centre hits GROUND/PROP with an
