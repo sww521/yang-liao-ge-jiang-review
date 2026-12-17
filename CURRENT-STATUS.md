@@ -8,7 +8,7 @@
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 本次进度更新前最新 HEAD：`c0de4cb6eaca22f01f3c158ccdf07f53fe184b63`（夹具 R1.1 ZIP 覆盖上传，65578 字节，SHA256 `230a08bd09acb66bd4af30becda41228bb665e5c93270659d589703cf822db6a`；文本段 `ead9d867092270364e8cda188285a6cf57e0b9a2` + 进度段 `7ff26141f4d9d4b2685a1a305bb6054f608450ec` 为中间 Commit，勿单独转交）
-- 当前停点：**用户已授权独立运动验证夹具 Creator E3 实测（YLJ-MOTION-VALIDATION-003，基线 `dac94f1dbe22971cb3da3121f5e0969833da96c6`）。E3 实测包已备好：`reports/yang-liao-ge-jiang-MOTION-E3-TEST-PACK.zip`（78399 字节，SHA256 `537abe5581cf5d79aac8cee5cc9bf082cb615df705b02b40bac9492c0c3fdbb5`，顶层文件夹内含零基础指南 md/txt + 与 R1.1 展开目录逐字节一致的 YLJ-MOTION-FIXTURE 工程 + SHA256SUMS 49/49 OK），指南另存 `reports/MOTION-E3-GUIDE.md`。打法：A/B/C 分三遍跑（每遍 58 轮约 7 分钟估计）、每遍重启预览、M 核对 runs saved=58、B 整批导出、完整日志文件回传。用户已于 2026-12-17 晚完成三遍实测并回传日志，结果 BLOCKED：174 轮位移全为 0，手动步进/刚体变换同步链未驱动节点位移，属夹具阻塞缺陷，本轮不能比较或选 A/B/C，报告 `reports/YLJ-MOTION-E3/`。探针方案 YLJ-MOTION-PROBE-001 已制定（`reports/YLJ-MOTION-PROBE-PLAN/` 7 文件，含 3.8.6 引擎源码核查：手动 step 只转发 physicsWorld.step、不含 sync/emit；Gemini 复核），等 ChatGPT 复审；编码与实测须用户另行授权，修复属未来 VALIDATION-004。B2b 探针 E3 不在本授权内，仍未授权未执行。**
+- 当前停点：**用户已授权独立运动验证夹具 Creator E3 实测（YLJ-MOTION-VALIDATION-003，基线 `dac94f1dbe22971cb3da3121f5e0969833da96c6`）。E3 实测包已备好：`reports/yang-liao-ge-jiang-MOTION-E3-TEST-PACK.zip`（78399 字节，SHA256 `537abe5581cf5d79aac8cee5cc9bf082cb615df705b02b40bac9492c0c3fdbb5`，顶层文件夹内含零基础指南 md/txt + 与 R1.1 展开目录逐字节一致的 YLJ-MOTION-FIXTURE 工程 + SHA256SUMS 49/49 OK），指南另存 `reports/MOTION-E3-GUIDE.md`。打法：A/B/C 分三遍跑（每遍 58 轮约 7 分钟估计）、每遍重启预览、M 核对 runs saved=58、B 整批导出、完整日志文件回传。用户已于 2026-12-17 晚完成三遍实测并回传日志，结果 BLOCKED：174 轮位移全为 0，手动步进/刚体变换同步链未驱动节点位移，属夹具阻塞缺陷，本轮不能比较或选 A/B/C，报告 `reports/YLJ-MOTION-E3/`。探针方案 YLJ-MOTION-PROBE-001 原方案审查版本 `ffb782d8af8a4ef3eee0da51e31daae7b9d39d45`；R1 七项修订 YLJ-MOTION-PROBE-001-R1 已完成（参数映射/MANUAL 分组/F-G 独立/参数表/冲量理论/T0T1T2/十五层排查），当前是物理诊断方案 R1 复审阶段，等 ChatGPT 独立复审。未编码、未启动 Creator E3，编码与实测须用户另行授权，修复属未来 VALIDATION-004。B2b 探针 E3 未授权、未开始、未通过。历史 174 轮 BLOCKED 记录保留。**
 
 ## 一句话现状
 
@@ -71,13 +71,15 @@
 | 夹具 E3 实测包与零基础指南（YLJ-MOTION-VALIDATION-003，用户已授权 E3；包 78399 字节 SHA256 `537abe55…`，工程与 R1.1 一致，Gemini 复核指南；等用户实测回传，B2b 未授权） | `c3608b319856b0a72c3fddbdba521d6d6c67728c` |
 
 | 夹具 E3 首轮实测 YLJ-MOTION-VALIDATION-003（用户 Creator 3.8.6 三遍各 58 轮全部 END，但 174 轮位移全 0，判定 BLOCKED 夹具阻塞缺陷；不能选架构，报告 `reports/YLJ-MOTION-E3/`，Gemini 复核） | `8a05bb1d5919a9fa7519388b94f006a4a267ef44` |
+| 物理诊断探针方案 YLJ-MOTION-PROBE-001（P1–P4 四格、3.8.6 源码核查；只方案未编码未实测） | `ffb782d8af8a4ef3eee0da51e31daae7b9d39d45` |
+| 探针方案 R1 七项修订 YLJ-MOTION-PROBE-001-R1（只改方案文档与进度，未编码未实测，B2b 未授权） | 本次提交（见仓库最新 Commit） |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步：等 ChatGPT 复审探针方案 YLJ-MOTION-PROBE-001（本次提交）；复审通过且用户另行授权后才探针编码与实测，修复夹具后 A/B/C 三遍全部重测，旧数据保留不混比。B2b 探针 Creator E3 仍须用户另行明确授权，不得自行启动。其后才谈运动架构决策与第一个正式研发工作包。
+- 下一步（当前最重要待办）：等 ChatGPT 复审探针方案 R1 YLJ-MOTION-PROBE-001-R1（本次提交，原方案 `ffb782d8…`）；复审通过且用户另行授权后才探针编码与实测，修复夹具后 A/B/C 三遍全部重测，旧数据保留不混比。B2b 探针 Creator E3 仍须用户另行明确授权，不得自行启动。其后才谈运动架构决策与第一个正式研发工作包。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 ## 维护规则

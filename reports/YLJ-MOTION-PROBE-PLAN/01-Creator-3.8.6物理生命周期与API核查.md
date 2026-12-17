@@ -1,23 +1,25 @@
-# 01 · Creator 3.8.6 物理生命周期与 API 核查
+# 01 · Creator 3.8.6 物理生命周期与 API 核查（R1）
 
-证据分级：A 官方文档 / B 3.8.6 引擎源码（cocos-engine tag v3.8.6）/ C 本项目源码事实 / D 待实测假设。
+证据标签：[Creator 3.8.6源码事实]（cocos-engine tag v3.8.6）/ [官方API事实] / [项目源码事实] / [研究解释] / [待Creator验证] / [待验证假设]。其他版本行为不作 3.8.6 事实。
 
-## 已核实（B，`cocos/physics/framework/physics-system.ts`）
+## 源码依据索引
+| 事实 | 文件 | 函数/位置 |
+|---|---|---|
+| 默认 autoSimulation=true、fixedTimeStep=1/60、maxSubSteps=1、gravity=(0,-10,0)；setter 只写标志 | `cocos/physics/framework/physics-system.ts` | PhysicsSystem 字段与 autoSimulation setter |
+| 自动模拟顺序 syncSceneToPhysics→step→emitEvents→syncAfterEvents，外围 BEFORE/AFTER_PHYSICS、accumulator、固定步长/最大子步控制 | 同上 | `postUpdate(deltaTime)` |
+| 公开 step 只转发 physicsWorld.step，不含 sync/emit | 同上 | `step(fixedTimeStep, deltaTime?, maxSubSteps?)` |
+| Bullet 参数映射（R1-01） | `cocos/physics/bullet/bullet-world.ts` | `step(deltaTime, timeSinceLastCalled?, maxSubStep=0)` |
+| syncAfterEvents 仅条件式再调 syncSceneToPhysics，非 Bullet→Node 回写 | 同上 | `syncAfterEvents()` |
+| 夹具调用顺序与参数 | 项目 `FixtureMain.ts` | onLoad / 每步 step→recordRow |
 
-- `PhysicsSystem.instance` 单例；`_autoSimulation=true`、`_fixedTimeStep=1/60`、`_maxSubSteps=1`、`_gravity=(0,-10,0)` 为默认值；`autoSimulation` setter 只写标志位，无其他副作用。
-- 自动模拟在 `postUpdate(deltaTime)`：`autoSimulation=true` 时累加器循环，每子步依次 `physicsWorld.syncSceneToPhysics()` → `physicsWorld.step(fixedTimeStep)` → `emitEvents()` → `syncAfterEvents()`，并 emit BEFORE/AFTER_PHYSICS。`autoSimulation=false` 时 postUpdate 什么都不做（enable=false 时仅 syncSceneToPhysics）。
-- 公开 `PhysicsSystem.step(fixedTimeStep, deltaTime?, maxSubSteps?)` **只转发** `physicsWorld.step(...)`，不做 syncSceneToPhysics、不 emitEvents、不 syncAfterEvents。手动步进 ≠ 完整物理帧，这是源码事实，不是推测。
-- `syncSceneToPhysics()`、`emitEvents()` 均为公开方法；`syncAfterEvents` 未在 PhysicsSystem 层公开（仅 physicsWorld 内部），且 Bullet 实现（`bullet-world.ts`）中它只是条件式再调 syncSceneToPhysics，**不是** Bullet→Node 回写。节点回写路径（motion state 回调等）在 TS 层未见，属 D，须探针实测，不得凭 Gemini 或其他版本说法认定。
-- Bullet `world.step(deltaTime, timeSinceLastCalled?, maxSubStep=0)`：未传 timeSinceLastCalled 时取 deltaTime；调用 `bt.DynamicsWorld_stepSimulation(world, timeSinceLastCalled, maxSubStep, deltaTime)`。夹具 `ps.step(1/60)` 即 stepSimulation(1/60, 0, 1/60)；maxSubSteps=0 在 Bullet 语义下是否执行单步积分，TS 源码不能证明，属 D，探针须验证（P2/P4 与带参调用对照，见 02）。
-- 官方文档（A，3.4 手册 physics 页，版本差异须注意）：所有组件 lateUpdate 后引擎把物理节点同步到物理世界、驱动模拟、再把结果同步回场景节点。与 B 的 postUpdate 顺序一致。
+## R1-01 参数映射（纠正）
+[Creator 3.8.6源码事实] `PhysicsSystem.step(fixedTimeStep, deltaTime?, maxSubSteps?)` 转发 `physicsWorld.step()`；Bullet `step(deltaTime, timeSinceLastCalled?, maxSubStep=0)` 实际调用 `bt.DynamicsWorld_stepSimulation(world, timeSinceLastCalled, maxSubStep, deltaTime)`，未传 timeSinceLastCalled 时默认等于 deltaTime。
+夹具 `ps.step(1/60)`：deltaTime=1/60、timeSinceLastCalled=1/60、maxSubStep=0（实际默认值），底层为 **`stepSimulation(world, 1/60, 0, 1/60)`**，第二/第三参数不得写反。适用范围：3.8.6 Bullet 后端此重载路径；其他后端/版本不自动适用。
+[待验证假设] maxSubStep=0 是否造成零位移未证实，不得仅凭映射认定根因；须 MANUAL-3 带参对照实测（02）。Bullet 内部是否积分、内部位置、节点回写阶段均为[待Creator验证]。
 
-## 本项目事实（C，FixtureMain.ts）
+## 自动管线与同步
+[Creator 3.8.6源码事实] postUpdate 自动顺序见上表；autoSimulation=false 时 postUpdate 不执行该管线（enable=false 时仅 syncSceneToPhysics）。syncSceneToPhysics、emitEvents 为公开方法；syncAfterEvents 未在 PhysicsSystem 层公开，且非回写。节点回写路径 TS 层未见，[待Creator验证]，不得凭其他 AI/版本说法认定。
+[官方API事实] 3.4 手册称 lateUpdate 后同步到物理世界、模拟、同步回场景（版本差异注意），与 postUpdate 顺序方向一致，不替代 3.8.6 源码。
 
-- onLoad：`autoSimulation=false`、`fixedTimeStep=1/60`、`maxSubSteps=8`（手动 step 未传 maxSubSteps，此设置对手动调用不生效，源码可证）。
-- 每物理步：架构写速度/力 → `ps.step(FIXED.fixedTimeStep)` → 立即 `recordRow()` 读 `char.worldPosition`。无 syncSceneToPhysics、无 emitEvents、无 postUpdate 后读取。
-- 角色运行时创建 CapsuleCollider+RigidBody（DYNAMIC、mass=5、angularFactor=0、allowSleep=false）。
-- E3 实测：速度被写入且变化（B 的 |vy| 累积约 5269.5），节点位置 174 轮不变；ApiProbe 证实 step 为 function、autoSimulation=false、fixedTimeStep≈1/60。
-
-## 待实测（D）
-
-stepSimulation(maxSubSteps=0) 是否真积分；Bullet 内部位置是否变化；节点回写发生在哪个阶段；运行时刚体注册时机；`getLinearVelocity()` 读到的是组件缓存还是 Bullet 状态（速度变化不能证明积分发生）。
+## 项目事实
+[项目源码事实] FixtureMain onLoad：autoSimulation=false、fixedTimeStep=1/60、maxSubSteps=8（手动未传参，此设置对手动不生效）；每步写速度/力→ps.step(1/60)→立即 recordRow 读 char.worldPosition，无 sync/emit、无 T2 读取；角色运行时 CapsuleCollider+RigidBody（DYNAMIC、mass=5、angularFactor=0、allowSleep=false）。E3：速度写入且变化、节点 174 轮不变。速度变化不能证明积分发生（getLinearVelocity 读缓存或 Bullet 状态[待Creator验证]）。
