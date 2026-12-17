@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R2.1 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
@@ -36,7 +36,15 @@ export class ProbeMain extends Component {
   private aborted = false;
   private lifecycle: RunLifecycle | null = null;
   private apiEvidence: ApiEvidence = { attempted: false, succeeded: false, error: null };
-  private contactPreVelY: number | null = null;
+  private latestRecordedPreContactVelY: number | null = null;
+  private preContactSampleFrame: number | null = null;
+  private preContactSamplePhase: string | null = null;
+  private preContactSampleSeq: number | null = null;
+  private contactEventFrame: number | null = null;
+  private contactEventSeq: number | null = null;
+  private lastSampleMeta: { velY: number; frame: number; phase: string;
+    seq: number } | null = null; private sampleSeq = 0;
+  private initSequence: string[] = [];
   private contactEventVelY: number | null = null;
   private firstContactEventIndex: number | null = null;
   private firstContactCallbackIndex: number | null = null;
@@ -87,7 +95,13 @@ export class ProbeMain extends Component {
       if (this.firstContactEventIndex == null) {
         // R2-04: event velocity is NOT pre-contact velocity.
         this.contactEventVelY = this.readVel().y;
-        this.contactPreVelY = this.lastSampleVelY;
+        // R2.1-03 latest recorded sample, not exact pre-step velocity.
+        this.latestRecordedPreContactVelY = this.lastSampleMeta?.velY ?? null;
+        this.preContactSampleFrame = this.lastSampleMeta?.frame ?? null;
+        this.preContactSamplePhase = this.lastSampleMeta?.phase ?? null;
+        this.preContactSampleSeq = this.lastSampleMeta?.seq ?? null;
+        this.contactEventFrame = this.renderFrame;
+        this.contactEventSeq = this.contactEvents;
         this.firstContactEventIndex = this.contactEvents;
         this.firstContactCallbackIndex = this.afterCount;
       } });
@@ -125,7 +139,11 @@ export class ProbeMain extends Component {
       console.log('[PROBE] DONE press B export'); return; }
     this.job = job; this.stepIdx = 0; this.manualCalls = 0;
     this.contactEvents = 0; this.frameMs = []; this.pendingT2 = null;
-    this.contactPreVelY = null; this.contactEventVelY = null;
+    this.latestRecordedPreContactVelY = null; this.contactEventVelY = null;
+    this.preContactSampleFrame = null; this.preContactSamplePhase = null;
+    this.preContactSampleSeq = null; this.contactEventFrame = null;
+    this.contactEventSeq = null; this.lastSampleMeta = null;
+    this.initSequence = [];
     this.firstContactEventIndex = null; this.firstContactCallbackIndex = null;
     this.lastSampleVelY = null;
     this.velSamplesY = []; this.manualCallParams = [];
@@ -151,19 +169,38 @@ export class ProbeMain extends Component {
         this.job = null; this.nextRun(); return; }
       this.rb = this.body.getComponent(RigidBody);
     } else {
-      this.body = new Node('RuntimeBody'); this.node.parent?.addChild(this.body);
-      this.rb = this.attachBody(this.body, true);
+      // R2.1-01: offline node, transform first, components next, scene
+      // attach then activate last (registration timing itself UNVERIFIED).
+      this.body = new Node('RuntimeBody');
+      this.initSequence = ['create-node'];
+      this.body.setPosition(job.initialPos.x, job.initialPos.y, job.initialPos.z);
+      this.initSequence.push('set-position');
+      this.body.setRotationFromEuler(0, 0, 0); this.initSequence.push('set-rotation');
+      this.body.setScale(1, 1, 1); this.initSequence.push('set-scale');
+      this.rb = this.attachBody(this.body, false);
+      this.initSequence.push('add-collider', 'add-rigidbody');
+      this.node.parent?.addChild(this.body); this.initSequence.push('add-to-scene');
     }
-    this.body.setPosition(job.initialPos.x, job.initialPos.y, job.initialPos.z);
-    this.body.active = true;
+    if (job.creation.startsWith('preset')) {
+      this.initSequence = ['create-node', 'set-position', 'set-rotation',
+        'set-scale', 'add-collider', 'add-rigidbody', 'add-to-scene'];
+      this.body.setPosition(job.initialPos.x, job.initialPos.y, job.initialPos.z);
+      this.body.setRotationFromEuler(0, 0, 0); this.body.setScale(1, 1, 1);
+    }
+    this.body.active = true; this.initSequence.push('activate');
+    this.timing.initSequence = this.initSequence;
+    this.timing.finalTransform = { pos: snap(this.body.worldPosition),
+      scale: snap(this.body.worldScale) };
     if (job.ground) {
-      this.ground = new Node('ProbeGround'); this.node.parent?.addChild(this.ground);
+      this.ground = new Node('ProbeGround');
       this.ground.setPosition(0, -0.5, 0);
+      this.ground.setRotationFromEuler(0, 0, 0); this.ground.setScale(1, 1, 1);
       const gc = this.ground.addComponent(BoxCollider);
       gc.size = new Vec3(20, 1, 20);
       try { gc.setGroup(GROUP_GROUND); gc.setMask(GROUP_BODY); } catch (e) { /* recorded */ }
       const grb = this.ground.addComponent(RigidBody);
       grb.type = ERigidBodyType.STATIC; grb.useGravity = false;
+      this.node.parent?.addChild(this.ground); this.ground.active = true;
     }
     this.runStartPos = snap(job.initialPos);
     this.velBefore = this.readVel();
@@ -219,6 +256,14 @@ export class ProbeMain extends Component {
       linearFactor: vec(read(() => rb?.linearFactor)),
       angularFactor: vec(read(() => rb?.angularFactor)),
       useGravity: read(() => rb?.useGravity),
+      impulse: this.job?.impulse ?? null,
+      initialRotation: vec(read(() => this.body?.eulerAngles)),
+      initialScale: vec(read(() => this.body?.scale)),
+      colliderCenter: vec(read(() => col?.center)),
+      initSequence: this.initSequence,
+      parentTransform: this.body?.parent ? { pos: snap(this.body.parent.worldPosition),
+        scale: snap(this.body.parent.worldScale) } : 'UNVERIFIED',
+      fieldSources: 'public API read at BEGIN; unreadable=UNVERIFIED',
       manualCallParams: 'recorded per step in SAMPLE/END',
       timing: this.timing, creation: this.job?.creation,
       bulletInternalPos: 'UNVERIFIED', registrationState: 'UNVERIFIED' };
@@ -234,6 +279,8 @@ export class ProbeMain extends Component {
       this.timing.firstSampleAtFrame = this.renderFrame;
     this.velSamplesY.push(this.readVel().y);
     this.lastSampleVelY = this.readVel().y;
+    this.lastSampleMeta = { velY: this.lastSampleVelY,
+      frame: this.renderFrame, phase, seq: ++this.sampleSeq };
     this.rows.push(JSON.stringify({ kind: 'SAMPLE', runKey: this.job.runKey,
       cell: this.job.cell, mode: this.job.mode, exp: this.job.exp,
       lifecyclePhase: phase, renderFrame: this.renderFrame,
@@ -289,7 +336,12 @@ export class ProbeMain extends Component {
       ? vy[vy.length - 1] < vy[Math.floor(vy.length / 2)] - 0.5 : null;
     const obs = { complete, startPos: this.runStartPos, endPos, velEnd,
       velTrendOk, contactEvents: this.contactEvents,
-      contactPreVelY: this.contactPreVelY,
+      latestRecordedPreContactVelY: this.latestRecordedPreContactVelY,
+      preContactSampleFrame: this.preContactSampleFrame,
+      preContactSamplePhase: this.preContactSamplePhase,
+      preContactSampleSeq: this.preContactSampleSeq,
+      contactEventFrame: this.contactEventFrame,
+      contactEventSeq: this.contactEventSeq,
       contactEventVelY: this.contactEventVelY,
       contactPostVelY: velEnd.y, contactEndY: endPos.y };
     const verdict = judgeRunV2(this.job.exp, obs);
@@ -299,11 +351,18 @@ export class ProbeMain extends Component {
     this.rows.push(JSON.stringify({ kind: complete ? 'END' : 'ABORTED',
       runKey: this.job.runKey, verdict, displacement, endPos,
       contactEvents: this.contactEvents,
-      contactPreVelY: this.contactPreVelY,
+      latestRecordedPreContactVelY: this.latestRecordedPreContactVelY,
+      preContactSampleFrame: this.preContactSampleFrame,
+      preContactSamplePhase: this.preContactSamplePhase,
+      preContactSampleSeq: this.preContactSampleSeq,
+      contactEventFrame: this.contactEventFrame,
+      contactEventSeq: this.contactEventSeq,
       contactEventVelY: this.contactEventVelY, contactPostVelY: velEnd.y,
       firstContactEventIndex: this.firstContactEventIndex,
       firstContactCallbackIndex: this.firstContactCallbackIndex,
-      firstContactStep: 'UNVERIFIED', velEnd, velTrendOk,
+      firstContactStep: 'UNVERIFIED',
+      preContactEvidence: 'latest-recorded-sample; exact pre-step UNVERIFIED',
+      velEnd, velTrendOk,
       afterPhysicsCallbacks: this.lifecycle?.afterPhysicsCallbacks,
       confirmedFixedSteps: this.lifecycle?.confirmedFixedSteps,
       elapsedMs: this.lifecycle?.elapsedMs,

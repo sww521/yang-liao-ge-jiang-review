@@ -1,6 +1,6 @@
-# YLJ-MOTION-PROBE-002-R2 独立物理诊断探针（六项修订+E2）
+# YLJ-MOTION-PROBE-002-R2.1 独立物理诊断探针（五项修订+E2）
 
-基线：探针首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`，方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。R1 复审未通过；R2 六项修订见 `reports/04-R2六项修订说明.md`：AUTO 回调≠固定步数（confirmedFixedSteps UNVERIFIED、名义时长结束）、完整矩阵严格校验、paramKey 全参数、G 接触前/时/后分开、静态检查负例。E2 24/24、静态 20/20。
+基线：探针首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`，方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。R1 复审未通过；R2 六项修订（`e1cf0609f40cc6e1c96d6bc312a16c06272b0b5c`，审查基线 `980752689d9ad9001603d4ad2e4118c3ac4da06e`）后 R2.1 五项修订见 `reports/05-R2.1五项修订说明.md`：运行时离线初始化顺序、paramKey 补 physicsEngine/impulse/初始旋转缩放/colliderCenter、G 最新记录样本证据边界（过期>1帧 UNVERIFIED）、AUTO 子步逻辑模拟器（LOGIC-SIMULATION-ONLY）。E2 27/27、静态 24/24。
 授权：仅独立探针编码+E2。不含 Creator E3、微信、真机、夹具修复、正式工程修改、A/B/C 选型。
 
 ## 结构

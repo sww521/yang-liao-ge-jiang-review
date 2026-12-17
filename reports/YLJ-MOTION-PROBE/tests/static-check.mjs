@@ -28,10 +28,21 @@ const checks = [
  ['R2 strict matrix', s => s.includes('field-mismatch') && s.includes('buildMatrix(repeats)'), core, 'hasAuto'],
  ['R2 collider from current body', s => s.includes('this.body?.getComponent(BoxCollider)') && !s.includes('this.collider'), main, 'this.collider'],
  ['R2 paramKeyOf used', s => s.includes('paramKeyOf(job.exp, params)'), main, 'JSON.stringify([job.exp])'],
- ['R2 G pre/event/post', s => s.includes('contactPreVelY') && s.includes('contactEventVelY') && s.includes("firstContactStep: 'UNVERIFIED'"), main, 'contactVelY'],
+ ['R2 G pre/event/post', s => s.includes('latestRecordedPreContactVelY') && s.includes('contactEventVelY') && s.includes("firstContactStep: 'UNVERIFIED'"), main, 'contactVelY'],
  ['R1 judge/evidence/contrast', s => s.includes('judgeRunV2') && s.includes('evidenceOfV2') && s.includes('contrastSummary'), main, 'judgeRun'],
  ['param fields', s => ['colliderSize','colliderGroup','colliderMask','friction','restitution','initialAngularVel','maxSubSteps','gravityGlobal','sleepThreshold','manualCallParams','timing'].every(k=>s.includes(k)), main, 'colliderSize'],
  ['api success only A', s => s.includes('A-evidence=false') && core.includes('api.attempted && api.succeeded'), main, 'apiLog='],
+ ['R2.1 runtime offline init order', s => { const i=k=>s.indexOf(k);
+   return i("new Node('RuntimeBody')") < i('attachBody(this.body, false)')
+     && i('attachBody(this.body, false)') < i('addChild(this.body)')
+     && !s.includes('attachBody(this.body, true)'); }, main,
+   "attachBody(this.body, true) addChild(this.body) new Node('RuntimeBody')"],
+ ['R2.1 param fields', s => ['physicsEngine','impulse','initialRotation',
+   'initialScale','colliderCenter'].every(k=>s.includes(k)), main+core, 'mass'],
+ ['R2.1 G sample meta', s => ['preContactSampleFrame','preContactSamplePhase',
+   'contactEventFrame','exact pre-step UNVERIFIED'].every(k=>s.includes(k)), main, 'latestRecordedPreContactVelY'],
+ ['R2.1 substep sim labelled', s => s.includes('LOGIC-SIMULATION-ONLY')
+   && s.includes('simulateAutoFrames'), core, 'void sub'],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)

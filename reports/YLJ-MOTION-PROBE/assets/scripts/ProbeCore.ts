@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2 pure logic (no 'cc' import, E2-testable).
+// YLJ-MOTION-PROBE-002-R2.1 pure logic (no 'cc' import, E2-testable).
 // Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
 // upgrade into each other. Thresholds below are pre-registered (R1-02),
 // not to be loosened after seeing results.
@@ -71,7 +71,16 @@ export interface RunObservation {
   // R2-04: pre = nearest confirmed sample before first contact event,
   // event = velocity read inside onCollisionEnter (NOT pre-contact),
   // post = velocity after contact (end sample).
-  contactPreVelY?: number | null; contactEventVelY?: number | null;
+  // R2.1-03: latest recorded sample before contact event, NOT exact
+  // pre-contact physics-step velocity. Gap>1 render frame or missing
+  // phase/frame => evidence incomplete => UNVERIFIED.
+  latestRecordedPreContactVelY?: number | null;
+  preContactSampleFrame?: number | null;
+  preContactSamplePhase?: string | null;
+  preContactSampleSeq?: number | null;
+  contactEventFrame?: number | null;
+  contactEventSeq?: number | null;
+  contactEventVelY?: number | null;
   contactPostVelY?: number | null;
   contactEndY?: number | null;
 }
@@ -100,7 +109,11 @@ export function judgeRunV2(exp: ExpId, o: RunObservation): Verdict {
         && Math.abs(o.velEnd.y - T.fVelY) <= T.fVelTol && o.velTrendOk
         ? 'PASS' : 'FAIL';
     case 'G': {
-      const pre = o.contactPreVelY ?? null;
+      const pre = o.latestRecordedPreContactVelY ?? null;
+      const gap = (o.contactEventFrame != null && o.preContactSampleFrame != null)
+        ? o.contactEventFrame - o.preContactSampleFrame : null;
+      if (pre != null && (gap == null || gap < 0 || gap > 1
+        || !o.preContactSamplePhase)) return 'UNVERIFIED';
       const post = o.contactPostVelY ?? o.velEnd?.y ?? null;
       if (!finiteVec(o.velEnd) || o.contactEvents == null
         || pre == null || !Number.isFinite(pre)
@@ -160,12 +173,20 @@ export interface RunSummary { runKey: string; cell: CellId; mode: ModeId;
 // (autoSimulation, manualCallParams, timing, creation) excluded so AUTO vs
 // MANUAL and preset vs runtime remain comparable; everything else included,
 // UNVERIFIED values included literally so unreadable != silently equal.
-export const PARAM_KEY_FIELDS = ['exp','type','mass','rbEnabled',
+export const PARAM_KEY_FIELDS = ['exp','physicsEngine','impulse',
+  'initialRotation','initialScale','colliderCenter','type','mass','rbEnabled',
   'linearDamping','angularDamping','linearFactor','angularFactor',
   'useGravity','allowSleep','sleepThreshold','colliderType','colliderSize',
   'colliderEnabled','colliderGroup','colliderMask','friction','restitution',
   'initialPos','initialVel','initialAngularVel','gravityGlobal','gravityY',
   'fixedTimeStep','maxSubSteps'] as const;
+// Field classification (R2.1-02): PARAM_KEY_FIELDS = cross-cell common
+// conditions; MODE_DIFF = intentional mode differences excluded from key;
+// DIAGNOSTIC_ONLY = recorded, not judged.
+export const MODE_DIFF_FIELDS = ['autoSimulation','manualCallParams',
+  'creation','timing'] as const;
+export const DIAGNOSTIC_ONLY_FIELDS = ['nodeActive','bulletInternalPos',
+  'registrationState','initSequence','parentTransform'] as const;
 export function paramKeyOf(exp: ExpId, params: Record<string, unknown>): string {
   const o: Record<string, unknown> = { exp };
   for (const k of PARAM_KEY_FIELDS) if (k !== 'exp')
@@ -281,4 +302,35 @@ export function fpsStats(frameMs: number[]): { renderFrameRate: number | 'UNVERI
   if (!frameMs.length) return { renderFrameRate: 'UNVERIFIED' };
   const total = frameMs.reduce((a, b) => a + b, 0);
   return { renderFrameRate: total > 0 ? frameMs.length / (total / 1000) : 'UNVERIFIED' };
+}
+
+// R2.1-01 init order validation (pure logic): transform must be set before
+// component add / scene attach / activation (physics registration point
+// itself is UNVERIFIED until E3; this only checks our call order).
+export function validateInitSequence(events: string[]): boolean {
+  const idx = (e: string) => events.indexOf(e);
+  const need = ['create-node','set-position','set-rotation','set-scale',
+    'add-collider','add-rigidbody','add-to-scene','activate'];
+  if (need.some(e => idx(e) < 0)) return false;
+  return idx('create-node') < idx('set-position')
+    && idx('set-scale') < idx('add-collider')
+    && idx('set-position') < idx('add-rigidbody')
+    && idx('add-rigidbody') < idx('add-to-scene')
+    && idx('add-to-scene') < idx('activate');
+}
+// R2.1-04 AUTO substep LOGIC simulator: input substeps/frame are simulated
+// truth for counting-relationship tests only, NOT Creator/Bullet evidence.
+// One AFTER_PHYSICS callback per render frame regardless of 0/1/many
+// substeps; confirmedFixedSteps stays UNVERIFIED (no public read API).
+export function simulateAutoFrames(substepsPerFrame: number[]): {
+  renderFrames: number; afterPhysicsCallbacks: number;
+  simulatedTrueSubsteps: number;
+  confirmedFixedSteps: 'UNVERIFIED'; callbacksEqualSubsteps: boolean;
+  evidence: 'LOGIC-SIMULATION-ONLY' } {
+  const frames = substepsPerFrame.length;
+  const total = substepsPerFrame.reduce((a, b) => a + b, 0);
+  return { renderFrames: frames, afterPhysicsCallbacks: frames,
+    simulatedTrueSubsteps: total, confirmedFixedSteps: 'UNVERIFIED',
+    callbacksEqualSubsteps: frames === total,
+    evidence: 'LOGIC-SIMULATION-ONLY' };
 }

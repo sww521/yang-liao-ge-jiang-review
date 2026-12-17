@@ -1,5 +1,6 @@
-cmd: node tests/static-check.mjs
-node: v24.22.1
+$ node --version
+v24.22.1
+$ node tests/static-check.mjs
 PASS core no cc import (+negative fails)
 PASS no private physics handles (+negative fails)
 PASS no unverified APIs (+negative fails)
@@ -19,6 +20,10 @@ PASS R2 G pre/event/post (+negative fails)
 PASS R1 judge/evidence/contrast (+negative fails)
 PASS param fields (+negative fails)
 PASS api success only A (+negative fails)
+PASS R2.1 runtime offline init order (+negative fails)
+PASS R2.1 param fields (+negative fails)
+PASS R2.1 G sample meta (+negative fails)
+PASS R2.1 substep sim labelled (+negative fails)
 PASS README exists (+negative fails)
-STATIC 20/20 PASS
+STATIC 24/24 PASS
 exit=0

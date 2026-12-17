@@ -1,5 +1,6 @@
-cmd: node --import ./tests/register-hook.mjs tests/test-probe.mjs
-node: v24.22.1
+$ node --version
+v24.22.1
+$ node --import ./tests/register-hook.mjs tests/test-probe.mjs
 PASS matrix 120 runs
 PASS P1 15 AUTO preset
 PASS P2 45 manual variants
@@ -12,7 +13,7 @@ PASS judge PASS/FAIL/UNVERIFIED
 PASS A/B never imply C
 PASS snap scalar copy
 PASS contrast full matrix supported, partial UNVERIFIED
-PASS AUTO 0/1/many substeps: callbacks counted, steps UNVERIFIED
+PASS AUTO 0/1/many substeps distinct, callbacks!=steps, UNVERIFIED
 PASS AUTO ends on nominal duration + callback + T2, stale ignored
 PASS AUTO/MANUAL alternating, manual confirmed steps
 PASS HVEL correct +X PASS, wrong direction same distance FAIL
@@ -24,5 +25,8 @@ PASS matrix counterexamples all incomplete
 PASS paramKey detects friction/enabled/angularFactor/sleep, ignores mode fields
 PASS API exception: A false; success no vel change: A true B false
 PASS velocity changed but node unmoved: C/D not pass
-E2 24/24 PASS
+PASS G stale/missing-phase sample UNVERIFIED, event vel not substitute
+PASS paramKey R2.1 fields detected
+PASS init sequence order validated
+E2 27/27 PASS
 exit=0

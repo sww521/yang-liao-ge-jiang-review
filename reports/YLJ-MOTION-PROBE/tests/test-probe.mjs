@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames }
   from '../assets/scripts/ProbeCore.ts';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const m = buildMatrix(3);
@@ -38,11 +38,20 @@ t('contrast full matrix supported, partial UNVERIFIED', () => {
   assert.equal(contrastSummary(fullSummaries().filter(x=>x.cell==='P1')).completeMatrix,false);
   assert.equal(contrastC(fullSummaries().filter(x=>x.mode!=='AUTO'))['MANUAL-1'],'UNVERIFIED'); });
 // ---- R2-01 AUTO callbacks != fixed steps ----
-t('AUTO 0/1/many substeps: callbacks counted, steps UNVERIFIED', () => {
-  for (const sub of [0,1,5]) { const l=new RunLifecycle('a','AUTO',60);
-    l.onRenderFrame(1000); assert.equal(l.onAfterPhysics('a'),true);
-    assert.equal(l.afterPhysicsCallbacks,1);
-    assert.equal(l.confirmedFixedSteps,'UNVERIFIED'); void sub; } });
+t('AUTO 0/1/many substeps distinct, callbacks!=steps, UNVERIFIED', () => {
+  const z=simulateAutoFrames([0]), o=simulateAutoFrames([1]),
+    many=simulateAutoFrames([5]), mixed=simulateAutoFrames([0,1,5,2]);
+  assert.equal(z.simulatedTrueSubsteps,0); assert.equal(o.simulatedTrueSubsteps,1);
+  assert.equal(many.simulatedTrueSubsteps,5);
+  assert.equal(mixed.renderFrames,4); assert.equal(mixed.afterPhysicsCallbacks,4);
+  assert.equal(mixed.simulatedTrueSubsteps,8);
+  for(const r of [z,o,many,mixed]) {
+    assert.equal(r.confirmedFixedSteps,'UNVERIFIED');
+    assert.equal(r.evidence,'LOGIC-SIMULATION-ONLY'); }
+  assert.equal(many.callbacksEqualSubsteps,false);
+  assert.equal(z.callbacksEqualSubsteps,false);
+  const l=new RunLifecycle('a','AUTO',60); l.onRenderFrame(1000);
+  l.onAfterPhysics('a'); assert.equal(l.confirmedFixedSteps,'UNVERIFIED'); });
 t('AUTO ends on nominal duration + callback + T2, stale ignored', () => {
   const l=new RunLifecycle('P1-AUTO-F-r1','AUTO',60);
   for(let i=0;i<59;i++){l.onRenderFrame(1000/60);l.onAfterPhysics('P1-AUTO-F-r1');}
@@ -77,13 +86,13 @@ t('F -Y PASS, +Y same distance FAIL, no trend UNVERIFIED', () => {
   assert.equal(judgeRunV2('F', obs(0,5,0,10,{velEnd:{x:0,y:10,z:0},velTrendOk:false})), 'FAIL');
   assert.equal(judgeRunV2('F', obs(0,5,0,0,{velEnd:{x:0,y:-10,z:0}})), 'UNVERIFIED'); });
 t('G needs contact evidence and rest height', () => {
-  const good = obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,contactPreVelY:-5,contactEventVelY:-0.2,contactPostVelY:0});
+  const good = obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1',preContactSampleSeq:9,contactEventFrame:11,contactEventSeq:1,contactEventVelY:-0.2,contactPostVelY:0});
   assert.equal(judgeRunV2('G', good), 'PASS');
   assert.equal(judgeRunV2('G', {...good, contactEvents:0}), 'FAIL');
-  assert.equal(judgeRunV2('G', {...good, contactPreVelY:null}), 'UNVERIFIED');
-  assert.equal(judgeRunV2('G', {...good, contactPreVelY:-0.2, contactEventVelY:-5}), 'FAIL'); // event vel not pre
-  assert.equal(judgeRunV2('G', obs(0,2,0,0.9,{velEnd:{x:0,y:0,z:0},contactEvents:1,contactPreVelY:-5,contactPostVelY:-4})), 'FAIL');
-  assert.equal(judgeRunV2('G', obs(0,2,0,0.3,{velEnd:{x:0,y:-4,z:0},contactEvents:1,contactPreVelY:-5,contactPostVelY:-4})), 'FAIL'); });
+  assert.equal(judgeRunV2('G', {...good, latestRecordedPreContactVelY:null}), 'UNVERIFIED');
+  assert.equal(judgeRunV2('G', {...good, latestRecordedPreContactVelY:-0.2, contactEventVelY:-5}), 'FAIL'); // event vel not pre
+  assert.equal(judgeRunV2('G', obs(0,2,0,0.9,{velEnd:{x:0,y:0,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1',contactEventFrame:11,contactPostVelY:-4})), 'FAIL');
+  assert.equal(judgeRunV2('G', obs(0,2,0,0.3,{velEnd:{x:0,y:-4,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1',contactEventFrame:11,contactPostVelY:-4})), 'FAIL'); });
 t('IMPULSE +X and dv, STATIC drift', () => {
   assert.equal(judgeRunV2('IMPULSE', obs(0,2,9,2,{velEnd:{x:3,y:0,z:0}})), 'PASS');
   assert.equal(judgeRunV2('IMPULSE', obs(0,2,9,2,{velEnd:{x:0,y:0,z:0}})), 'FAIL');
@@ -127,4 +136,32 @@ t('velocity changed but node unmoved: C/D not pass', () => {
   assert.equal(e.B_velocityChanged, true);
   assert.equal(e.C_effectiveIntegration, 'UNVERIFIED');
   assert.equal(e.D_nodeMovedAsExpected, false); });
+t('G stale/missing-phase sample UNVERIFIED, event vel not substitute', () => {
+  const good = obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,
+    latestRecordedPreContactVelY:-5,preContactSampleFrame:10,
+    preContactSamplePhase:'T1',contactEventFrame:11,contactPostVelY:0});
+  assert.equal(judgeRunV2('G',good),'PASS');
+  assert.equal(judgeRunV2('G',{...good,contactEventFrame:14}),'UNVERIFIED');
+  assert.equal(judgeRunV2('G',{...good,preContactSamplePhase:null}),'UNVERIFIED');
+  assert.equal(judgeRunV2('G',{...good,preContactSampleFrame:null}),'UNVERIFIED');
+  assert.equal(judgeRunV2('G',{...good,latestRecordedPreContactVelY:null,
+    contactEventVelY:-5}),'UNVERIFIED'); });
+t('paramKey R2.1 fields detected', () => {
+  const base={mass:5,physicsEngine:'bullet',impulse:{x:15,y:0,z:0},
+    initialRotation:{x:0,y:0,z:0},initialScale:{x:1,y:1,z:1},
+    colliderCenter:{x:0,y:0,z:0}};
+  const k=paramKeyOf('IMPULSE',base);
+  for(const ch of [{physicsEngine:'cannon'},{impulse:{x:14,y:0,z:0}},
+    {initialRotation:{x:0,y:90,z:0}},{initialScale:{x:2,y:1,z:1}},
+    {colliderCenter:{x:0,y:0.1,z:0}}])
+    assert.notEqual(paramKeyOf('IMPULSE',{...base,...ch}),k);
+  assert.equal(paramKeyOf('IMPULSE',{...base,creation:'runtime-created'}),k); });
+t('init sequence order validated', () => {
+  const ok=['create-node','set-position','set-rotation','set-scale',
+    'add-collider','add-rigidbody','add-to-scene','activate'];
+  assert.equal(validateInitSequence(ok),true);
+  assert.equal(validateInitSequence(['create-node','add-to-scene',
+    'add-collider','add-rigidbody','set-position','set-rotation',
+    'set-scale','activate']),false);
+  assert.equal(validateInitSequence(ok.slice(0,5)),false); });
 console.log(`E2 ${n}/${n} PASS`);
