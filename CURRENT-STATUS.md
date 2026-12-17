@@ -7,7 +7,7 @@
 - 更新日期：2026-12-17
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 当前停点：**主角运动模型只读调查 YLJ-MOTION-RESEARCH-001 已完成（`reports/MOTION-ARCHITECTURE-RESEARCH/`），等待 ChatGPT 独立复审；未经复审与用户授权，不启动编码实施、不启动 B2b Creator E3。**
+- 当前停点：**运动架构研究报告 R1 两处修订（YLJ-MOTION-RESEARCH-001-R1）已完成，等待 ChatGPT 独立复审；未经复审与用户授权，不启动编码实施、不启动 B2b Creator E3，研发授权状态不变。**
 
 ## 一句话现状
 
@@ -58,7 +58,8 @@
 | 研发就绪审查 YLJ-IRR-001（6 份报告） | `6a9eae029fe69f769fe90f6035c950a877da0057` |
 | IRR 最小修订（B2a E2 37/37，复审通过） | `c92f92b74fc047f4335330c7226cc5d3a727de90` |
 | CURRENT-STATUS 进度文件建立 | `1196f80adb6f0038cc168f4fd7b301cb6d955b96` |
-| 运动模型只读调查 YLJ-MOTION-RESEARCH-001 | 本次提交（见仓库最新 Commit） |
+| 运动模型只读调查 YLJ-MOTION-RESEARCH-001 | `92f1b664bea3e241815282661e4434352d532df4` |
+| 运动报告 R1 两处修订（顶撞箱体三段区分、候选比较证据等级校准） | 本次提交（见仓库最新 Commit） |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
