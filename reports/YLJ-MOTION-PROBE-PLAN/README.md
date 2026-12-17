@@ -1,6 +1,6 @@
-# YLJ-MOTION-PROBE-001 物理步进与节点同步最小诊断探针方案（R1 修订）
+# YLJ-MOTION-PROBE-001 物理步进与节点同步最小诊断探针方案（R1.2 修订）
 
-状态：方案（E0），R1 修订完成，待 ChatGPT 独立复审。未编码、未建工程、未启动 Creator、未实测。本方案不构成编码或实测授权，不选 A/B/C、不定正式参数。
+状态：方案（E0），R1 已完成（`a872636f05ec18f12f50b50b4d882310a0af6ef3`），R1.2 三项最小修订完成，待 ChatGPT 独立复审。探针尚未编码，Creator E3 尚未开始。未编码、未建工程、未启动 Creator、未实测。本方案不构成编码或实测授权，不选 A/B/C、不定正式参数。
 
 基线：原方案审查版本 `ffb782d8af8a4ef3eee0da51e31daae7b9d39d45`；夹具代码 `dac94f1dbe22971cb3da3121f5e0969833da96c6`；首轮 E3 BLOCKED `8a05bb1d5919a9fa7519388b94f006a4a267ef44`（174 轮位移全 0，原始结果保留不覆盖不删除、不与修复后数据合并）。
 
@@ -22,3 +22,10 @@
 协作：Gemini 当次点名复核（结果见交付报告记录）；意见只作辅助，不作批准依据，未核实 API 不写入为事实。
 
 Gemini 本轮实际调用 gemini-3.8-flash 复核：采纳采样须存标量/clone 防 Vec3 引用同值、参数表补 linearFactor/睡眠阈值/useGravity、冲量施加点与唤醒标待核验；其 Bullet C++ maxSubSteps=0 语义与 syncAfterEvents 回写说法未核 3.8.6 绑定源码，不写入为事实，仍[待验证假设]。
+
+## R1.2 修订说明
+- R1.2-01 CURRENT-STATUS 同步：E3 BLOCKED 174 轮零位移、探针未编码、Creator E3 未开始、B2b 未授权未开始、YLJ-006/YLJ-001 未获本任务修改授权、等 ChatGPT 复审。
+- R1.2-02 第十层证据标准：A 调用 API / B 速度属性变化 / C Bullet 有效积分 / D 节点位置变化严格区分，缺证据 UNVERIFIED（05）。
+- R1.2-03 内部句柄权限边界：优先公开 API，私有字段不默认可访问，第五层世界/后端可用性与第七层刚体注册参与分工（03/05）。
+
+Gemini 本轮实际调用 gemini-3.8-flash 复核：采纳 C 前置核验（DYNAMIC/睡眠/覆盖排查）、F 纯重力正对照、raycast 黑盒替代观察候选（签名待核验）；其私有字段名、isAwake 语义、epsilon 数值未核实，不写入为事实。
