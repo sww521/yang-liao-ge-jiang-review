@@ -1,7 +1,7 @@
 # 隔离运动验证夹具方案（YLJ-MOTION-VALIDATION-PLAN-001）
 
 - 性质：**只制定验证方案**（E0 设计）。不编码、不建 Creator 场景、不启动 Creator/B2b E3、不确定最终运动架构、不确定正式运动参数。
-- 基线：`105facf1e57249eae6cf8b75c5967cd98fbef284`（运动架构研究报告 R1 修订版）；依据 `reports/MOTION-ARCHITECTURE-RESEARCH/` 01—04、根 `AGENTS.md`、`CURRENT-STATUS.md`、第一关产品总方案 V1.0、详细设计 R2 与 decisions 状态清单。
+- 基线：`105facf1e57249eae6cf8b75c5967cd98fbef284`（运动架构研究报告 R1 修订版）；方案初版 `d066550d5f9fd6077ad9a73c97c10cf7bc95d0e3`，R1 修订（YLJ-MOTION-VALIDATION-PLAN-001-R1）六项精确化：外力唯一写入权、physicsStep 计量、爆发单次触发、Kinematic 平台条件、指标测量方法、进度 SHA；依据 `reports/MOTION-ARCHITECTURE-RESEARCH/` 01—04、根 `AGENTS.md`、`CURRENT-STATUS.md`、第一关产品总方案 V1.0、详细设计 R2 与 decisions 状态清单。
 - 目的：用可控、可重复、可对照的隔离测试，比较候选运动架构 A/B/C 在第一关未来玩法需求下的实际表现，为后续架构决策提供 E3 证据。本方案本身不产生任何实测结论。
 
 ## 三个候选（公平对照，不预设胜负）
