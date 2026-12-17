@@ -8,7 +8,7 @@
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 本次进度更新前最新 HEAD：`c0de4cb6eaca22f01f3c158ccdf07f53fe184b63`（夹具 R1.1 ZIP 覆盖上传，65578 字节，SHA256 `230a08bd09acb66bd4af30becda41228bb665e5c93270659d589703cf822db6a`；文本段 `ead9d867092270364e8cda188285a6cf57e0b9a2` + 进度段 `7ff26141f4d9d4b2685a1a305bb6054f608450ec` 为中间 Commit，勿单独转交）
-- 当前停点：**夹具 R1.1 已修复 R1-05 fpsStats 时间桶缺陷（完整秒由覆盖时长判定、不完整尾秒单独记 partialSecondFrames、空秒记 0、秒边界吸附；E2 62/62、静态 15/15 为 Muse 报告结果，说明见 reports/YLJ-MOTION-FIXTURE/reports/05-R1.1-fpsStats时间桶修订说明.md），展开源码与 ZIP 已一致交付，等待 ChatGPT 独立复审；Creator E3 与 B2b E3 均未授权未执行，物理全部 UNVERIFIED。**
+- 当前停点：**用户已授权独立运动验证夹具 Creator E3 实测（YLJ-MOTION-VALIDATION-003，基线 `dac94f1dbe22971cb3da3121f5e0969833da96c6`）。E3 实测包已备好：`reports/yang-liao-ge-jiang-MOTION-E3-TEST-PACK.zip`（78399 字节，SHA256 `537abe5581cf5d79aac8cee5cc9bf082cb615df705b02b40bac9492c0c3fdbb5`，顶层文件夹内含零基础指南 md/txt + 与 R1.1 展开目录逐字节一致的 YLJ-MOTION-FIXTURE 工程 + SHA256SUMS 49/49 OK），指南另存 `reports/MOTION-E3-GUIDE.md`。打法：A/B/C 分三遍跑（每遍 58 轮约 7 分钟估计）、每遍重启预览、M 核对 runs saved=58、B 整批导出、完整日志文件回传。等用户在 Windows Creator 3.8.6 实测回传三份日志；物理仍全部 UNVERIFIED。B2b 探针 E3 不在本授权内，仍未授权未执行。**
 
 ## 一句话现状
 
@@ -68,13 +68,14 @@
 | 夹具 R1 六项修复 YLJ-MOTION-VALIDATION-002-R1（启动门/wall45/竖直平台与 vy/C 转换日志/T10 FPS 统计/整批保存与指标，E2 53/53、静态 15/15；未启动 Creator/B2b E3） | `5547e999a04ef45abefc6a965e2b12f697bd4880` |
 | 夹具 R1 审查材料补交 YLJ-MOTION-VALIDATION-002-R1-DELIVERY（ZIP 原样展开 47 文件 IDENTICAL、六项对应表、ZIP SHA 独立记录；未重新编码未重跑测试，Creator E3 未授权未执行） | `b23dee5b0d4b8abc5a23fef1cd730d6cc11dc5e8` |
 | 夹具 R1.1 最小修订 YLJ-MOTION-VALIDATION-002-R1.1（只修 R1-05 fpsStats 时间桶：完整秒按覆盖时长、尾秒 partial 单独记、空秒 0、边界吸附；新增 9 项测试，E2 62/62、静态 15/15；ZIP 65578 字节 SHA256 `230a08bd…`；未启动 Creator/B2b E3） | `c0de4cb6eaca22f01f3c158ccdf07f53fe184b63`（最终 HEAD，含 ZIP 上传；文本段 `ead9d867…` 为中间 Commit） |
+| 夹具 E3 实测包与零基础指南（YLJ-MOTION-VALIDATION-003，用户已授权 E3；包 78399 字节 SHA256 `537abe55…`，工程与 R1.1 一致，Gemini 复核指南；等用户实测回传，B2b 未授权） | 本次提交（ZIP 二进制段上传后为最终 HEAD） |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步：先等 ChatGPT 复审夹具 R1.1（`c0de4cb6…`）；复审通过后，夹具 Creator E3 实测与 B2b 探针 Creator E3 均仍须用户另行明确授权，不得自行启动。其后才谈运动架构决策与第一个正式研发工作包。
+- 下一步：用户按 `reports/MOTION-E3-GUIDE.md` 跑夹具 E3 三遍并回传 E3-A/B/C 日志；阿九据原始数据写 `reports/YLJ-MOTION-E3/` 报告交 ChatGPT 复审，不预设 A/B/C 胜负。B2b 探针 Creator E3 仍须用户另行明确授权，不得自行启动。其后才谈运动架构决策与第一个正式研发工作包。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 ## 维护规则
