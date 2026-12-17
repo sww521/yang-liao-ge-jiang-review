@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R1 pure logic (no 'cc' import, E2-testable).
+// YLJ-MOTION-PROBE-002-R2 pure logic (no 'cc' import, E2-testable).
 // Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
 // upgrade into each other. Thresholds below are pre-registered (R1-02),
 // not to be loosened after seeing results.
@@ -68,6 +68,11 @@ export interface RunObservation {
   complete: boolean; startPos: Vec; endPos: Vec;
   velEnd?: Vec | null; velTrendOk?: boolean | null;
   contactEvents?: number; contactVelY?: number | null;
+  // R2-04: pre = nearest confirmed sample before first contact event,
+  // event = velocity read inside onCollisionEnter (NOT pre-contact),
+  // post = velocity after contact (end sample).
+  contactPreVelY?: number | null; contactEventVelY?: number | null;
+  contactPostVelY?: number | null;
   contactEndY?: number | null;
 }
 const finiteVec = (v?: Vec | null): v is Vec =>
@@ -95,13 +100,16 @@ export function judgeRunV2(exp: ExpId, o: RunObservation): Verdict {
         && Math.abs(o.velEnd.y - T.fVelY) <= T.fVelTol && o.velTrendOk
         ? 'PASS' : 'FAIL';
     case 'G': {
+      const pre = o.contactPreVelY ?? null;
+      const post = o.contactPostVelY ?? o.velEnd?.y ?? null;
       if (!finiteVec(o.velEnd) || o.contactEvents == null
-        || o.contactVelY == null || !Number.isFinite(o.contactVelY))
-        return 'UNVERIFIED';
+        || pre == null || !Number.isFinite(pre)
+        || post == null || !Number.isFinite(post))
+        return 'UNVERIFIED'; // missing pre-contact evidence: never PASS
       if (o.contactEvents < 1) return 'FAIL'; // no contact evidence
       return Math.abs(o.endPos.y - T.gEndY) <= T.gEndYTol
-        && Math.abs(o.velEnd.y) <= T.gFinalVelYMax
-        && o.contactVelY <= T.gContactVelYMax
+        && Math.abs(post) <= T.gFinalVelYMax
+        && pre <= T.gContactVelYMax
         && Math.abs(dx) <= T.crossAxisMax && Math.abs(dz) <= T.crossAxisMax
         ? 'PASS' : 'FAIL';
     }
@@ -145,8 +153,25 @@ export function evidenceOf(apiCalled: boolean, velBefore: Vec, velAfter: Vec,
     D_nodeMovedAsExpected: judgeRun(exp, displacement, complete) === 'PASS' && exp !== 'STATIC' };
 }
 export interface RunSummary { runKey: string; cell: CellId; mode: ModeId;
-  exp: ExpId; verdict: Verdict; displacement: number; contactEvents: number;
+  exp: ExpId; repeat?: number; creation?: RunDef['creation'];
+  verdict: Verdict; displacement: number; contactEvents: number;
   paramKey?: string }
+// R2-03 paramKey from ALL key physical params. Mode-intrinsic fields
+// (autoSimulation, manualCallParams, timing, creation) excluded so AUTO vs
+// MANUAL and preset vs runtime remain comparable; everything else included,
+// UNVERIFIED values included literally so unreadable != silently equal.
+export const PARAM_KEY_FIELDS = ['exp','type','mass','rbEnabled',
+  'linearDamping','angularDamping','linearFactor','angularFactor',
+  'useGravity','allowSleep','sleepThreshold','colliderType','colliderSize',
+  'colliderEnabled','colliderGroup','colliderMask','friction','restitution',
+  'initialPos','initialVel','initialAngularVel','gravityGlobal','gravityY',
+  'fixedTimeStep','maxSubSteps'] as const;
+export function paramKeyOf(exp: ExpId, params: Record<string, unknown>): string {
+  const o: Record<string, unknown> = { exp };
+  for (const k of PARAM_KEY_FIELDS) if (k !== 'exp')
+    o[k] = params[k] === undefined ? 'UNVERIFIED' : params[k];
+  return JSON.stringify(o);
+}
 // R1-04 scheme A: full matrix for contrast; single-cell = local only.
 export interface ContrastResult { scope: 'full-matrix' | 'local-only';
   completeMatrix: boolean; missing: string[]; duplicates: string[];
@@ -156,30 +181,35 @@ const CONTRAST_EXPS: ExpId[] = ['F', 'G', 'HVEL', 'IMPULSE'];
 const MODES: ModeId[] = ['AUTO', 'MANUAL-1', 'MANUAL-2', 'MANUAL-3'];
 export function contrastSummary(summaries: RunSummary[],
     repeats = 3): ContrastResult {
+  // R2-02 strict full matrix: exact expected set P1-P4 x modes x 5 exps x
+  // r1..rN, runKey/fields consistent, no dup/missing/impersonation.
+  const expectedRuns = buildMatrix(repeats);
+  const expByKey = new Map(expectedRuns.map(r => [r.runKey, r]));
   const seen = new Map<string, number>();
-  for (const s of summaries) seen.set(s.runKey, (seen.get(s.runKey) ?? 0) + 1);
+  for (const x of summaries) seen.set(x.runKey, (seen.get(x.runKey) ?? 0) + 1);
   const duplicates = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
-  const missing: string[] = [], paramMismatch: string[] = [];
-  for (const mode of MODES) for (const exp of CONTRAST_EXPS) {
-    const s = summaries.filter(x => x.mode === mode && x.exp === exp);
-    if (s.length < repeats) missing.push(`${mode}/${exp}:${s.length}/${repeats}`);
-    const keys = new Set(s.map(x => x.paramKey).filter(Boolean));
-    if (keys.size > 1) paramMismatch.push(`${mode}/${exp}`);
+  const missing: string[] = [], invalid: string[] = [];
+  for (const r of expectedRuns) if (!seen.has(r.runKey)) missing.push(r.runKey);
+  for (const x of summaries) {
+    const r = expByKey.get(x.runKey);
+    if (!r) { invalid.push(`${x.runKey}:unknown-runKey`); continue; }
+    if (x.cell !== r.cell || x.mode !== r.mode || x.exp !== r.exp
+      || x.repeat !== r.repeat || x.creation !== r.creation)
+      invalid.push(`${x.runKey}:field-mismatch`);
+    if (!x.paramKey) invalid.push(`${x.runKey}:paramKey-missing`);
   }
-  // Cross-mode param consistency per experiment (same conditions to compare).
-  for (const exp of CONTRAST_EXPS) {
+  const paramMismatch: string[] = [...invalid];
+  for (const exp of ['STATIC','HVEL','F','G','IMPULSE'] as ExpId[]) {
     const keys = new Set(summaries.filter(x => x.exp === exp)
       .map(x => x.paramKey).filter(Boolean));
-    if (keys.size > 1 && !paramMismatch.includes(`cross-mode/${exp}`))
-      paramMismatch.push(`cross-mode/${exp}`);
+    if (keys.size > 1) paramMismatch.push(`cross-mode/${exp}`);
   }
-  const hasAuto = summaries.some(x => x.mode === 'AUTO');
-  const completeMatrix = hasAuto && missing.length === 0
-    && duplicates.length === 0 && paramMismatch.length === 0;
+  const completeMatrix = missing.length === 0 && duplicates.length === 0
+    && paramMismatch.length === 0 && summaries.length === expectedRuns.length;
   const out: Record<string, string> = {};
   const passAll = (mode: ModeId, exp: ExpId) => {
-    const s = summaries.filter(x => x.mode === mode && x.exp === exp);
-    return s.length >= repeats && s.every(x => x.verdict === 'PASS');
+    const x = summaries.filter(y => y.mode === mode && y.exp === exp);
+    return x.length >= repeats && x.every(y => y.verdict === 'PASS');
   };
   for (const mode of MODES) {
     out[mode] = completeMatrix && CONTRAST_EXPS.every(e =>
@@ -189,7 +219,7 @@ export function contrastSummary(summaries: RunSummary[],
   return { scope: completeMatrix ? 'full-matrix' : 'local-only',
     completeMatrix, missing, duplicates, paramMismatch, contrastC: out,
     note: completeMatrix ? 'full matrix, contrast valid'
-      : 'local only: no AUTO baseline / incomplete / duplicate / param mismatch; contrast UNVERIFIED' };
+      : 'local only: incomplete/duplicate/invalid/param mismatch; contrast UNVERIFIED' };
 }
 export function contrastC(summaries: RunSummary[]): Record<string, string> {
   return contrastSummary(summaries).contrastC;
@@ -198,39 +228,53 @@ export function contrastC(summaries: RunSummary[]): Record<string, string> {
 // AFTER_PHYSICS bound to the active runKey; render frames never count as
 // physics steps. Finish requires target steps + T2 sampled after last T1.
 export class RunLifecycle {
-  physicsSteps = 0; renderFrames = 0; manualCalls = 0;
-  order: string[] = []; private t2AfterLastT1 = false;
-  private finished = false;
+  // R2-01: AFTER_PHYSICS fires once per render frame after 0/1/many fixed
+  // substeps (3.8.6 postUpdate). Callback count != fixed steps. No public
+  // API reads substep count, so AUTO confirmedFixedSteps stays UNVERIFIED.
+  // AUTO duration ends on accumulated render dt >= target nominal duration
+  // plus a subsequent AFTER_PHYSICS + T2 (observable alternative, labelled).
+  afterPhysicsCallbacks = 0; renderFrames = 0; manualCalls = 0;
+  elapsedMs = 0; order: string[] = [];
+  private t2AfterLastT1 = false; private finished = false;
+  private afterCrossing = false;
   runKey: string; mode: ModeId; targetSteps: number;
   constructor(runKey: string, mode: ModeId, targetSteps: number) {
     this.runKey = runKey; this.mode = mode; this.targetSteps = targetSteps; }
-  onRenderFrame(): void { this.renderFrames++; }
+  get physicsSteps(): number {
+    // MANUAL: confirmed manual step() calls. AUTO: callbacks (NOT steps);
+    // kept name for legacy rows, use confirmedFixedSteps for evidence.
+    return this.mode === 'AUTO' ? this.afterPhysicsCallbacks : this.manualCalls; }
+  get confirmedFixedSteps(): number | 'UNVERIFIED' {
+    return this.mode === 'AUTO' ? 'UNVERIFIED' : this.manualCalls; }
+  get nominalDurationMs(): number { return this.targetSteps * FIXED.fixedTimeStep * 1000; }
+  onRenderFrame(dtMs = 0): void {
+    this.renderFrames++; if (dtMs > 0) this.elapsedMs += dtMs; }
   record(phase: 'T0' | 'T1' | 'T2'): void {
     this.order.push(phase);
     if (phase === 'T1') this.t2AfterLastT1 = false;
-    if (phase === 'T2' && this.physicsSteps >= this.targetSteps)
-      this.t2AfterLastT1 = true;
+    if (phase === 'T2' && this.targetReached) this.t2AfterLastT1 = true;
   }
-  // Returns true if this event belongs to the active run and was counted.
   onAfterPhysics(runKey: string): boolean {
-    if (this.finished || runKey !== this.runKey || this.mode !== 'AUTO'
-      || this.physicsSteps >= this.targetSteps)
+    if (this.finished || runKey !== this.runKey || this.mode !== 'AUTO')
       return false;
-    this.physicsSteps++; this.record('T1'); return true;
+    this.afterPhysicsCallbacks++; this.record('T1');
+    if (this.elapsedMs >= this.nominalDurationMs - 0.001) this.afterCrossing = true;
+    return true;
   }
   onManualStep(): boolean {
     if (this.finished || this.mode === 'AUTO'
-      || this.physicsSteps >= this.targetSteps) return false;
-    this.manualCalls++; this.physicsSteps++; this.record('T1'); return true;
+      || this.manualCalls >= this.targetSteps) return false;
+    this.manualCalls++; this.record('T1'); return true;
   }
-  get targetReached(): boolean { return this.physicsSteps >= this.targetSteps; }
+  get targetReached(): boolean {
+    return this.mode === 'AUTO'
+      ? this.afterCrossing && this.elapsedMs >= this.nominalDurationMs - 0.001
+      : this.manualCalls >= this.targetSteps; }
   canFinish(): boolean {
-    return !this.finished && this.targetReached && this.t2AfterLastT1;
-  }
+    return !this.finished && this.targetReached && this.t2AfterLastT1; }
   finish(): boolean {
     if (!this.canFinish()) return false;
-    this.finished = true; this.order.push('END'); return true;
-  }
+    this.finished = true; this.order.push('END'); return true; }
   get isFinished(): boolean { return this.finished; }
 }
 export function fpsStats(frameMs: number[]): { renderFrameRate: number | 'UNVERIFIED' } {

@@ -1,18 +1,24 @@
-PASS core no cc import
-PASS no private physics handles
-PASS no unverified APIs used
-PASS no formal project refs
-PASS standby gate
-PASS manual variants
-PASS T0 T1 T2 sampling
-PASS scalar snapshot sampling
-PASS scene parses, 60 preset, no StaticLightSettings
-PASS metas imported=false
-PASS package creator 3.8.6
-PASS files exist
-PASS R1 lifecycle AUTO via AFTER_PHYSICS only
-PASS R1 judge/evidence/contrast v2 used
-PASS R1 param snapshot fields
-PASS R1 api success only sets A
-STATIC 16/16 PASS
+cmd: node tests/static-check.mjs
+node: v24.22.1
+PASS core no cc import (+negative fails)
+PASS no private physics handles (+negative fails)
+PASS no unverified APIs (+negative fails)
+PASS no formal refs (+negative fails)
+PASS standby gate (+negative fails)
+PASS manual variants (+negative fails)
+PASS T0 T1 T2 (+negative fails)
+PASS scalar snapshot (+negative fails)
+PASS scene 60 preset no StaticLight (+negative fails)
+PASS metas imported=false (+negative fails)
+PASS creator 3.8.6 (+negative fails)
+PASS R2 callbacks not steps (+negative fails)
+PASS R2 strict matrix (+negative fails)
+PASS R2 collider from current body (+negative fails)
+PASS R2 paramKeyOf used (+negative fails)
+PASS R2 G pre/event/post (+negative fails)
+PASS R1 judge/evidence/contrast (+negative fails)
+PASS param fields (+negative fails)
+PASS api success only A (+negative fails)
+PASS README exists (+negative fails)
+STATIC 20/20 PASS
 exit=0

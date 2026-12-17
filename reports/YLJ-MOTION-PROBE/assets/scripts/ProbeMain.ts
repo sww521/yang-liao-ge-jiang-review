@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R1 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R2 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
@@ -14,7 +14,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf } from './ProbeCore';
 import type { RunDef, RunSummary, CellId, ApiEvidence } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
@@ -35,9 +35,12 @@ export class ProbeMain extends Component {
   private pendingT2: any = null; private runStartPos: any = null;
   private aborted = false;
   private lifecycle: RunLifecycle | null = null;
-  private collider: BoxCollider | null = null;
   private apiEvidence: ApiEvidence = { attempted: false, succeeded: false, error: null };
-  private contactVelY: number | null = null; private firstContactStep: number | null = null;
+  private contactPreVelY: number | null = null;
+  private contactEventVelY: number | null = null;
+  private firstContactEventIndex: number | null = null;
+  private firstContactCallbackIndex: number | null = null;
+  private lastSampleVelY: number | null = null;
   private velSamplesY: number[] = []; private manualCallParams: any[] = [];
   private timing: any = {}; private paramKey = '';
 
@@ -78,10 +81,16 @@ export class ProbeMain extends Component {
     rb.linearDamping = FIXED.linearDamping; rb.angularDamping = FIXED.angularDamping;
     rb.angularFactor = new Vec3(0, 0, 0); rb.useGravity = true;
     try { (rb as any).allowSleep = false; } catch (e) { /* UNVERIFIED */ }
-    this.collider = col;
-    col.on('onCollisionEnter', () => { this.contactEvents++;
-      if (this.contactVelY == null) { this.contactVelY = this.readVel().y;
-        this.firstContactStep = this.stepIdx; } });
+    col.on('onCollisionEnter', () => {
+      if (this.body !== n || !this.job) return; // only active run body
+      this.contactEvents++;
+      if (this.firstContactEventIndex == null) {
+        // R2-04: event velocity is NOT pre-contact velocity.
+        this.contactEventVelY = this.readVel().y;
+        this.contactPreVelY = this.lastSampleVelY;
+        this.firstContactEventIndex = this.contactEvents;
+        this.firstContactCallbackIndex = this.afterCount;
+      } });
     n.active = active;
     return rb;
   }
@@ -116,7 +125,9 @@ export class ProbeMain extends Component {
       console.log('[PROBE] DONE press B export'); return; }
     this.job = job; this.stepIdx = 0; this.manualCalls = 0;
     this.contactEvents = 0; this.frameMs = []; this.pendingT2 = null;
-    this.contactVelY = null; this.firstContactStep = null;
+    this.contactPreVelY = null; this.contactEventVelY = null;
+    this.firstContactEventIndex = null; this.firstContactCallbackIndex = null;
+    this.lastSampleVelY = null;
     this.velSamplesY = []; this.manualCallParams = [];
     this.lifecycle = new RunLifecycle(job.runKey, job.mode, job.durationSteps);
     this.timing = { runKey: job.runKey, creation: job.creation,
@@ -135,7 +146,8 @@ export class ProbeMain extends Component {
       this.body = this.presetPool.shift() ?? null;
       if (!this.body) { console.log(`[PROBE] BLOCKED ${job.runKey} preset pool exhausted`);
         this.summaries.push({ runKey: job.runKey, cell: job.cell, mode: job.mode,
-          exp: job.exp, verdict: 'BLOCKED', displacement: 0, contactEvents: 0 });
+          exp: job.exp, repeat: job.repeat, creation: job.creation,
+          verdict: 'BLOCKED', displacement: 0, contactEvents: 0 });
         this.job = null; this.nextRun(); return; }
       this.rb = this.body.getComponent(RigidBody);
     } else {
@@ -173,15 +185,14 @@ export class ProbeMain extends Component {
       () => (this.rb as any).applyImpulse(new Vec3(job.impulse!.x, job.impulse!.y, job.impulse!.z)),
       'J=m*dv=15 theory only');
     const params = this.paramSnapshot();
-    this.paramKey = JSON.stringify([job.exp, params.mass, params.linearDamping,
-      params.angularDamping, params.colliderSize, params.colliderGroup,
-      params.colliderMask, params.gravityY, params.fixedTimeStep]);
+    this.paramKey = paramKeyOf(job.exp, params);
     this.rows.push(JSON.stringify({ kind: 'BEGIN', ...job,
       params, paramKey: this.paramKey, api: this.apiLog,
       creatorVersion: '3.8.6-target', renderFrame: this.renderFrame }));
   }
   private paramSnapshot(): any {
-    const ps = this.ps(); const rb: any = this.rb; const col: any = this.collider;
+    const ps = this.ps(); const rb: any = this.rb;
+    const col: any = this.body?.getComponent(BoxCollider); // R2-03 current body only
     const read = (fn: () => any) => { try { const v = fn();
       return v === undefined ? 'UNVERIFIED' : v; } catch (e) { return 'UNVERIFIED'; } };
     const vec = (v: any) => v && Number.isFinite(v.x) ? snap(v) : 'UNVERIFIED';
@@ -222,10 +233,13 @@ export class ProbeMain extends Component {
     if (this.timing.firstSampleAtFrame == null)
       this.timing.firstSampleAtFrame = this.renderFrame;
     this.velSamplesY.push(this.readVel().y);
+    this.lastSampleVelY = this.readVel().y;
     this.rows.push(JSON.stringify({ kind: 'SAMPLE', runKey: this.job.runKey,
       cell: this.job.cell, mode: this.job.mode, exp: this.job.exp,
       lifecyclePhase: phase, renderFrame: this.renderFrame,
       manualStepCallIndex: this.manualCalls, stepIdx: this.stepIdx,
+      afterPhysicsCallbacks: this.lifecycle?.afterPhysicsCallbacks,
+      confirmedFixedSteps: this.lifecycle?.confirmedFixedSteps,
       pos: snap(this.body.worldPosition), vel: this.readVel(),
       contactEvents: this.contactEvents,
       beforePhysicsCount: this.beforeCount, afterPhysicsCount: this.afterCount }));
@@ -234,7 +248,7 @@ export class ProbeMain extends Component {
     this.renderFrame++;
     if (this.phase !== 'running' || !this.job || !this.body || !this.lifecycle) return;
     this.frameMs.push(dt * 1000);
-    this.lifecycle.onRenderFrame(); // render frames never advance AUTO physics
+    this.lifecycle.onRenderFrame(dt * 1000); // dt accumulates nominal duration; callbacks != steps
     // T2 after last T1, then finish: last physics result is recorded first.
     if (this.pendingT2 && this.lifecycle.targetReached) {
       this.sample('T2-next-update'); this.lifecycle.record('T2');
@@ -275,16 +289,24 @@ export class ProbeMain extends Component {
       ? vy[vy.length - 1] < vy[Math.floor(vy.length / 2)] - 0.5 : null;
     const obs = { complete, startPos: this.runStartPos, endPos, velEnd,
       velTrendOk, contactEvents: this.contactEvents,
-      contactVelY: this.contactVelY, contactEndY: endPos.y };
+      contactPreVelY: this.contactPreVelY,
+      contactEventVelY: this.contactEventVelY,
+      contactPostVelY: velEnd.y, contactEndY: endPos.y };
     const verdict = judgeRunV2(this.job.exp, obs);
     const ev = evidenceOfV2(this.apiEvidence, this.velBefore, velEnd,
       this.job.exp, obs);
     const totalMs = this.frameMs.reduce((a, b) => a + b, 0);
     this.rows.push(JSON.stringify({ kind: complete ? 'END' : 'ABORTED',
       runKey: this.job.runKey, verdict, displacement, endPos,
-      contactEvents: this.contactEvents, contactVelY: this.contactVelY,
-      firstContactStep: this.firstContactStep, velEnd, velTrendOk,
-      physicsSteps: this.lifecycle?.physicsSteps,
+      contactEvents: this.contactEvents,
+      contactPreVelY: this.contactPreVelY,
+      contactEventVelY: this.contactEventVelY, contactPostVelY: velEnd.y,
+      firstContactEventIndex: this.firstContactEventIndex,
+      firstContactCallbackIndex: this.firstContactCallbackIndex,
+      firstContactStep: 'UNVERIFIED', velEnd, velTrendOk,
+      afterPhysicsCallbacks: this.lifecycle?.afterPhysicsCallbacks,
+      confirmedFixedSteps: this.lifecycle?.confirmedFixedSteps,
+      elapsedMs: this.lifecycle?.elapsedMs,
       renderFrames: this.lifecycle?.renderFrames,
       manualCallParams: this.manualCallParams, timing: this.timing,
       lifecycleOrderTail: this.lifecycle?.order.slice(-6), evidence: ev,
@@ -293,7 +315,8 @@ export class ProbeMain extends Component {
       renderFrameRate: totalMs > 0 ? this.frameMs.length / (totalMs / 1000) : 'UNVERIFIED',
       effectivePhysicsStepHz: 'UNVERIFIED' }));
     this.summaries.push({ runKey: this.job.runKey, cell: this.job.cell,
-      mode: this.job.mode, exp: this.job.exp, verdict, displacement,
+      mode: this.job.mode, exp: this.job.exp, repeat: this.job.repeat,
+      creation: this.job.creation, verdict, displacement,
       contactEvents: this.contactEvents, paramKey: this.paramKey });
     console.log(`[PROBE] ${complete ? 'END' : 'ABORTED'} ${this.job.runKey} ` +
       `verdict=${verdict} displacement=${displacement.toFixed(4)} contacts=${this.contactEvents}`);

@@ -1,6 +1,6 @@
-# YLJ-MOTION-PROBE-002-R1 独立物理诊断探针（五项修订+E2）
+# YLJ-MOTION-PROBE-002-R2 独立物理诊断探针（六项修订+E2）
 
-基线：探针首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`，方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。R1 五项修订见 `reports/03-R1五项修订说明.md`：AUTO 按 AFTER_PHYSICS 推进、judgeRunV2 方向判定、参数快照补齐、单格 local-only 不出对照、API 异常 A 不成立。E2 24/24、静态 16/16。
+基线：探针首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`，方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。R1 复审未通过；R2 六项修订见 `reports/04-R2六项修订说明.md`：AUTO 回调≠固定步数（confirmedFixedSteps UNVERIFIED、名义时长结束）、完整矩阵严格校验、paramKey 全参数、G 接触前/时/后分开、静态检查负例。E2 24/24、静态 20/20。
 授权：仅独立探针编码+E2。不含 Creator E3、微信、真机、夹具修复、正式工程修改、A/B/C 选型。
 
 ## 结构
