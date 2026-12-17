@@ -1,3 +1,4 @@
+node --import ./tests/register-hook.mjs tests/test-fixture.mjs  (Node v24.22.1)
 PASS A analog normalized to full speed (greybox behaviour)
 PASS A preserves vy
 PASS A zero input overwrites horizontal, clamps fall
@@ -34,6 +35,22 @@ PASS T3 box explicit DYNAMIC + mass
 PASS ExternalForceSource never writes rigidbody
 PASS core has no cc import (Node-testable, no engine coupling)
 PASS no formal-project references in core
+PASS R1 wall45 normal is 45deg unit
+PASS R1 wall45 face point on plane
+PASS R1 wall45 penetration 0.35-0.1
+PASS R1 wall45 segment crossing
+PASS R1 T4 wall45 variant yaw=45, base retained
+PASS R1 T7 vertical platform variant
+PASS R1 B continuous vy accel
+PASS R1 B impulse vy applied
+PASS R1 C impulse vy consumed once
+PASS R1 C continuous vy accel*dt
+PASS R1 C transitions full fields
+PASS R1 recorder TRANSITION + ABORTED not END
+PASS R1 fps per-second mean/min + substep hist
+PASS R1 store quota explicit, memory kept, batch has both
+PASS R1 metrics unverified when no data
+PASS R1 start gate: standby + Enter + abort, no auto-start
+PASS R1 runtime uses shared Geometry wall functions
 
-E2 RESULT: 36 PASS, 0 FAIL
-exit=0 node=v24.22.1
+E2 RESULT: 53 PASS, 0 FAIL

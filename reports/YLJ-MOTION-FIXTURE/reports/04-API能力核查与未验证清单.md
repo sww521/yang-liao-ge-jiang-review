@@ -20,3 +20,5 @@
    沿用既有教训；本机无 Creator，未导入验证）。
 4. HUD/相机观察效果、队列总时长、localStorage 容量。
 5. A/B/C 胜负与正式参数：本任务不判定、不确定。
+
+R1 未验证追加：45°斜墙 Bullet 接触、竖直 Kinematic 平台承载、localStorage 容量、game.frameRate 实际效果、手动步进等价性——全部 UNVERIFIED，E3 核实。

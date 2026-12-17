@@ -8,8 +8,12 @@ export interface StepRow {
   grounded: boolean; contacts: string;
   boxPos: string; boxVel: string; boxType: string; boxMass: number;
   platformPos: string; platformVel: string;
+  relToPlatform: string; penetrationMm: number;
 }
-export interface FrameMap { renderFrame: number; steps: number[]; actualFps: number }
+export interface FrameMap { renderFrame: number; steps: number[]; actualFps: number;
+  dtMs: number; substeps: number; targetFps?: number }
+export interface TransitionRow { physicsStep: number; renderFrame: number;
+  from: string; to: string; reason: string }
 
 const fmt = (n: number): string => Number.isFinite(n) ? n.toFixed(4) : 'NaN';
 export const v3s = (v: { x: number; y: number; z: number }): string =>
@@ -21,6 +25,8 @@ export class Recorder {
   readonly rows: StepRow[] = [];
   readonly events: string[] = [];
   readonly frameMaps: FrameMap[] = [];
+  readonly transitions: TransitionRow[] = [];
+  status: 'RUNNING' | 'END' | 'ABORTED' = 'RUNNING';
   private ended = false;
   constructor(runId: string, header: Record<string, unknown>) {
     this.runId = runId; this.header = header;
@@ -29,16 +35,25 @@ export class Recorder {
   event(line: string): void { this.events.push(line); }
   row(r: StepRow): void { this.rows.push(r); }
   frame(m: FrameMap): void { this.frameMaps.push(m); }
-  end(summary: string): void {
-    if (this.ended) return; this.ended = true;
-    this.events.push(`END runId=${this.runId} rows=${this.rows.length} ${summary}`);
+  transition(r: TransitionRow): void {
+    this.transitions.push(r);
+    this.events.push(`TRANSITION step=${r.physicsStep} renderFrame=${r.renderFrame} ${r.from}->${r.to} reason=${r.reason}`);
+  }
+  end(summary: string): void { this.finish('END', summary); }
+  // Abort is NOT a normal END (R1-01): data saved, terminal marker ABORTED.
+  abort(summary: string): void { this.finish('ABORTED', summary); }
+  private finish(kind: 'END' | 'ABORTED', summary: string): void {
+    if (this.ended) return; this.ended = true; this.status = kind;
+    this.events.push(`${kind} runId=${this.runId} rows=${this.rows.length} ${summary}`);
   }
   toJSONL(): string {
     const lines = [JSON.stringify({ type: 'BEGIN', runId: this.runId, ...this.header })];
     for (const e of this.events.slice(1, -1)) lines.push(JSON.stringify({ type: 'EVENT', line: e }));
     for (const f of this.frameMaps) lines.push(JSON.stringify({ type: 'FRAME', ...f }));
+    for (const tr of this.transitions) lines.push(JSON.stringify({ type: 'TRANSITION', ...tr }));
     for (const r of this.rows) lines.push(JSON.stringify({ type: 'STEP', ...r }));
-    lines.push(JSON.stringify({ type: 'END', runId: this.runId, rows: this.rows.length }));
+    lines.push(JSON.stringify({ type: this.status === 'ABORTED' ? 'ABORTED' : 'END',
+      runId: this.runId, rows: this.rows.length, status: this.status }));
     return lines.join('\n');
   }
   toCSV(): string {

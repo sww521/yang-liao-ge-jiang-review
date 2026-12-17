@@ -40,6 +40,11 @@ export class MotionB {
     const tz = input.burstDir.z / l * input.burstSpeed;
     return { x: vel.x + (tx - vel.x), y: vel.y, z: vel.z + (tz - vel.z) };
   }
+  // Vertical continuous force (R1-03): accel sum; caller applies
+  // mass*accel as Y force. Impulse vy already added in onImpulse.
+  continuousVyAccel(continuous: ForceEvent[]): number {
+    let a = 0; for (const ev of continuous) a += ev.vy; return a;
+  }
   jumpVy(vel: Vec3Like, grounded: boolean, input: InputSignal): number {
     let vy = Math.max(vel.y, FIXED.maxFall);
     if (input.jump && grounded) vy = FIXED.jumpVy;

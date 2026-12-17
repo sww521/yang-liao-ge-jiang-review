@@ -44,5 +44,15 @@ ok('UNVERIFIED markers present for API capabilities',
 ok('braces balanced in every ts file', tsFiles.every(f => {
   const t = read(f); return (t.match(/{/g) || []).length === (t.match(/}/g) || []).length;
 }));
+
+ok('R1 start gate standby/Enter/abort in FixtureMain',
+  /STANDBY/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /KeyCode\.ENTER/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /recorder\.abort/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ok('R1 wall45 + platformY variants defined',
+  /wall45/.test(read('assets/scripts/fixture/TestDefinitions.ts'))
+  && /platformY-vertical/.test(read('assets/scripts/fixture/TestDefinitions.ts')));
+ok('manual stepping equivalence UNVERIFIED documented',
+  /UNVERIFIED/.test(read('assets/scripts/fixture/FixtureMain.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

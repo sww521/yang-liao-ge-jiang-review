@@ -1,0 +1,101 @@
+// Metrics + FPS statistics + run storage (R1-05/R1-06). Pure logic, no cc.
+// Anything not reliably computable from recorded rows is UNVERIFIED,
+// never pseudo-precise.
+export interface FrameSample { renderFrame: number; dtMs: number; steps: number[]; targetFps?: number }
+export interface FpsStats {
+  frames: number; totalSteps: number; durationSec: number;
+  perSecondMeanFps: number[]; minSecondMeanFps: number | 'UNVERIFIED';
+  overallMeanFps: number | 'UNVERIFIED';
+  actualPhysicsStepHz: number | 'UNVERIFIED';
+  substepHistogram: Record<string, number>;
+  targetFps: number | null; targetVsActualDelta: number | 'UNVERIFIED';
+}
+export function fpsStats(frames: FrameSample[]): FpsStats {
+  const hist: Record<string, number> = {};
+  let totalSteps = 0, totalMs = 0;
+  const buckets = new Map<number, number>();
+  let clockMs = 0;
+  for (const f of frames) {
+    totalSteps += f.steps.length; totalMs += f.dtMs;
+    hist[String(f.steps.length)] = (hist[String(f.steps.length)] ?? 0) + 1;
+    const sec = Math.floor(clockMs / 1000);
+    buckets.set(sec, (buckets.get(sec) ?? 0) + 1);
+    clockMs += f.dtMs;
+  }
+  const perSecond = [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
+  // Last partial second is not a full-second mean; drop it if >1 bucket.
+  const full = perSecond.length > 1 ? perSecond.slice(0, -1) : perSecond;
+  const dur = totalMs / 1000;
+  const mean = dur > 0 ? frames.length / dur : 0;
+  const target = frames.find(f => f.targetFps)?.targetFps ?? null;
+  return {
+    frames: frames.length, totalSteps, durationSec: dur,
+    perSecondMeanFps: full,
+    minSecondMeanFps: full.length ? Math.min(...full) : 'UNVERIFIED',
+    overallMeanFps: dur > 0 ? mean : 'UNVERIFIED',
+    actualPhysicsStepHz: dur > 0 ? totalSteps / dur : 'UNVERIFIED',
+    substepHistogram: hist, targetFps: target,
+    targetVsActualDelta: target !== null && dur > 0 ? mean - target : 'UNVERIFIED',
+  };
+}
+export interface MetricRow {
+  physicsStep: number; pos: string; vel: string; state: string;
+  boxPos: string; platformPos: string; penetrationMm?: number;
+}
+const parse3 = (s: string): number[] => s ? s.split(',').map(Number) : [];
+export function summarizeRun(rows: MetricRow[], frames: FrameSample[],
+                             status: string): Record<string, unknown> {
+  const unverified: string[] = [];
+  if (!rows.length) unverified.push('no STEP rows recorded');
+  const first = rows.length ? parse3(rows[0].pos) : [];
+  const last = rows.length ? parse3(rows[rows.length - 1].pos) : [];
+  let maxSpeed = 0, maxPen = 0, stateChanges = 0;
+  let boxFirst: number[] = [], boxLast: number[] = [];
+  rows.forEach((r, i) => {
+    const v = parse3(r.vel);
+    if (v.length === 3) maxSpeed = Math.max(maxSpeed, Math.hypot(v[0], v[2]));
+    if (typeof r.penetrationMm === 'number') maxPen = Math.max(maxPen, r.penetrationMm);
+    if (i > 0 && r.state !== rows[i - 1].state) stateChanges++;
+    const b = parse3(r.boxPos);
+    if (b.length === 3) { if (!boxFirst.length) boxFirst = b; boxLast = b; }
+  });
+  if (!boxFirst.length) unverified.push('box displacement: no box rows');
+  if (!frames.length) unverified.push('fps stats: no FRAME rows');
+  unverified.push('engine contact penetration depth: UNVERIFIED (geometric method only)');
+  unverified.push('kinematic platform carrying behaviour: UNVERIFIED until E3');
+  return {
+    status, rows: rows.length,
+    displacementXZ: first.length && last.length
+      ? Math.hypot(last[0] - first[0], last[2] - first[2]) : 'UNVERIFIED',
+    finalPos: last.length ? last : 'UNVERIFIED',
+    maxHorizontalSpeed: rows.length ? maxSpeed : 'UNVERIFIED',
+    maxPenetrationMmGeometric: rows.length ? maxPen : 'UNVERIFIED',
+    stateChanges,
+    boxDisplacementXZ: boxFirst.length
+      ? Math.hypot(boxLast[0] - boxFirst[0], boxLast[2] - boxFirst[2]) : 'UNVERIFIED',
+    fps: fpsStats(frames), unverified,
+  };
+}
+// Per-run storage with explicit quota handling (R1-06): every run kept in
+// memory; persistence failure is recorded and surfaced, never silent.
+export interface StorageAdapter { set(key: string, value: string): void }
+export class RunStore {
+  readonly runs = new Map<string, string>();
+  readonly persistErrors: string[] = [];
+  private adapter: StorageAdapter | null;
+  constructor(adapter: StorageAdapter | null) { this.adapter = adapter; }
+  save(runId: string, jsonl: string): { persisted: boolean; error?: string } {
+    this.runs.set(runId, jsonl);
+    if (!this.adapter) { const e = 'no storage adapter'; this.persistErrors.push(`${runId}: ${e}`); return { persisted: false, error: e }; }
+    try { this.adapter.set(`fixture:${runId}`, jsonl); return { persisted: true }; }
+    catch (err) {
+      const e = `localStorage persist failed (quota?): ${String(err)}; run kept in memory, export batch before closing`;
+      this.persistErrors.push(`${runId}: ${e}`);
+      return { persisted: false, error: e };
+    }
+  }
+  exportBatch(): string {
+    return [...this.runs.entries()]
+      .map(([id, body]) => `===== RUN ${id} =====\n${body}`).join('\n');
+  }
+}

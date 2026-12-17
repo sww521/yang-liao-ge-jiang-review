@@ -1,3 +1,4 @@
+node tests/static-check.mjs  (Node v24.22.1)
 PASS all scripts have .meta imported=false 
 PASS script uuids unique 
 PASS scene parses, named MotionFixture 
@@ -10,6 +11,8 @@ PASS only FixtureMain/TestBox/Platform touch cc physics writes
 PASS manual stepping + autoSimulation off declared 
 PASS UNVERIFIED markers present for API capabilities 
 PASS braces balanced in every ts file 
+PASS R1 start gate standby/Enter/abort in FixtureMain 
+PASS R1 wall45 + platformY variants defined 
+PASS manual stepping equivalence UNVERIFIED documented 
 
-STATIC RESULT: 12 PASS, 0 FAIL
-exit=0
+STATIC RESULT: 15 PASS, 0 FAIL

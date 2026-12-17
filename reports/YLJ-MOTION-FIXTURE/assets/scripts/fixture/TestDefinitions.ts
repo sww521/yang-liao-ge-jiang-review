@@ -25,6 +25,10 @@ const imp = (id: string, atSec: number, x: number, z: number, dv: number): Force
   ({ id, kind: 'impulse', dir: { x, z }, dv, vy: 0, atStep: S(atSec), durationSteps: 1 });
 const cont = (id: string, atSec: number, durSec: number, x: number, z: number, accel: number): ForceEvent =>
   ({ id, kind: 'continuous', dir: { x, z }, dv: accel, vy: 0, atStep: S(atSec), durationSteps: S(durSec) });
+const impVy = (id: string, atSec: number, vy: number): ForceEvent =>
+  ({ id, kind: 'impulse', dir: { x: 0, z: 0 }, dv: 0, vy, atStep: S(atSec), durationSteps: 1 });
+const contVy = (id: string, atSec: number, durSec: number, accelY: number): ForceEvent =>
+  ({ id, kind: 'continuous', dir: { x: 0, z: 0 }, dv: 0, vy: accelY, atStep: S(atSec), durationSteps: S(durSec) });
 
 export const TESTS: TestDef[] = [
   { id: 'T1', name: '基础移动', purpose: '起步/持续/停止/反向/斜向/模拟量响应',
@@ -116,3 +120,31 @@ export const testById = (id: string): TestDef => {
   if (!t) throw new Error(`unknown test ${id}`);
   return t;
 };
+
+// Variants (R1): single source used by FixtureMain queue AND E2 tests.
+export interface VariantDef { label: string; mutate?: (t: TestDef) => TestDef }
+export function variantDefs(test: TestDef): VariantDef[] {
+  const variants: VariantDef[] = [{ label: 'base' }];
+  if (test.id === 'T3') {
+    variants.push({ label: 'box-STATIC', mutate: t => ({ ...t,
+      setup: { ...t.setup, box: { ...t.setup.box!, mode: 'STATIC' as const } } }) });
+    variants.push({ label: 'box-mass2', mutate: t => ({ ...t,
+      setup: { ...t.setup, box: { ...t.setup.box!, mass: 2 } } }) });
+    variants.push({ label: 'box-mass10', mutate: t => ({ ...t,
+      setup: { ...t.setup, box: { ...t.setup.box!, mass: 10 } } }) });
+  }
+  if (test.id === 'T4') variants.push({ label: 'wall45', mutate: t => ({ ...t,
+    setup: { ...t.setup, wall: { ...t.setup.wall!, yawDeg: 45 } } }) });
+  if (test.id === 'T5') variants.push({ label: 'burst12', mutate: t => ({ ...t,
+    input: { ...t.input, triggers: t.input.triggers.map(tr =>
+      tr.kind === 'burst' ? { ...tr, burstSpeed: 12 } : tr) } }) });
+  if (test.id === 'T7') variants.push({ label: 'platformY-vertical', mutate: t => ({ ...t,
+    setup: { ...t.setup, charPos: { x: 0, y: 1.2, z: 0 },
+      platform: { axis: 'y' as const, distance: 2, vmax: 0.8, accel: 0.8, dwellSec: 1 } },
+    forces: [impVy('vy-impulse-on-platform', 12, 3), contVy('vy-continuous', 12.5, 0.5, 6)],
+    metrics: [...t.metrics, '角色vy', '平台高度/速度', '相对平台位移', '承载结果(UNVERIFIED)'] }) });
+  if (test.id === 'T10') for (const fps of [30, 120])
+    variants.push({ label: `fps${fps}`, mutate: t => ({ ...t,
+      setup: { ...t.setup, targetFps: fps } }) });
+  return variants;
+}

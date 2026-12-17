@@ -8,8 +8,9 @@ import { FixtureInput } from '../assets/scripts/input/FixtureInput.ts';
 import { ExternalForceSource } from '../assets/scripts/forces/ExternalForceSource.ts';
 import { Recorder, impulseSurvivalSteps } from '../assets/scripts/recorder/Recorder.ts';
 import { PlatformProfile } from '../assets/scripts/platform/PlatformProfile.ts';
-import { penetrationDepth, segmentCrossesWall } from '../assets/scripts/core/Geometry.ts';
-import { TESTS } from '../assets/scripts/fixture/TestDefinitions.ts';
+import { penetrationDepth, segmentCrossesWall, wallPlaneFromYaw } from '../assets/scripts/core/Geometry.ts';
+import { fpsStats, summarizeRun, RunStore } from '../assets/scripts/core/Metrics.ts';
+import { TESTS, variantDefs } from '../assets/scripts/fixture/TestDefinitions.ts';
 import { FIXED, idleInput } from '../assets/scripts/core/types.ts';
 import { readFileSync } from 'node:fs';
 
@@ -100,8 +101,8 @@ const inp = (x, z, extra = {}) => ({ ...idleInput(), move: { x, z }, ...extra })
     { id: 'i', kind: 'impulse', dir: { x: 0, z: 1 }, dv: 2, vy: 0, atStep: 10, durationSteps: 1 }]);
   ok('force due/active windows', src.dueAt(10).length === 2 && src.activeAt(69).length === 1 && src.activeAt(70).length === 0);
   const rec = new Recorder('run-test', { arch: 'A', test: 'T2' });
-  rec.row({ physicsStep: 1, renderFrame: 1, wallMs: 16, pos: '0,0.7,0', vel: '4,0,0', input: '1,0', state: 'GroundMove', grounded: true, contacts: '', boxPos: '', boxVel: '', boxType: 'NONE', boxMass: 0, platformPos: '', platformVel: '' });
-  rec.frame({ renderFrame: 1, steps: [1], actualFps: 60 });
+  rec.row({ physicsStep: 1, renderFrame: 1, wallMs: 16, pos: '0,0.7,0', vel: '4,0,0', input: '1,0', state: 'GroundMove', grounded: true, contacts: '', boxPos: '', boxVel: '', boxType: 'NONE', boxMass: 0, platformPos: '', platformVel: '', relToPlatform: '', penetrationMm: 0 });
+  rec.frame({ renderFrame: 1, steps: [1], actualFps: 60, dtMs: 16.7, substeps: 1 });
   rec.end('done');
   ok('recorder JSONL BEGIN/STEP/END', rec.toJSONL().includes('"BEGIN"') && rec.toJSONL().includes('"STEP"') && rec.toJSONL().includes('"END"'));
   ok('recorder CSV header+row', rec.toCSV().split('\n').length === 2);
@@ -141,5 +142,76 @@ const inp = (x, z, extra = {}) => ({ ...idleInput(), move: { x, z }, ...extra })
   ok('core has no cc import (Node-testable, no engine coupling)', !/from 'cc'/.test(allCore));
   ok('no formal-project references in core', !/GreyboxMain\.ts['"]|SheepAnimController|YLJ-001|fluffy/.test(allCore.replace(/\/\/.*$/gm, '')));
 }
+
+// --- R1 fixes ---
+{
+  // R1-02 45deg wall: plane normal rotated, penetration via point-plane
+  const wall45 = wallPlaneFromYaw({ x: 0.5, z: 0 }, { x: 1, z: 12 }, 45);
+  ok('R1 wall45 normal is 45deg unit', Math.abs(Math.hypot(wall45.nx, wall45.nz) - 1) < 1e-9
+    && Math.abs(wall45.nx - Math.SQRT1_2) < 1e-9 && Math.abs(wall45.nz + Math.SQRT1_2) < 1e-9);
+  const face = { x: 0.5 - Math.SQRT1_2 * 0.5, z: Math.SQRT1_2 * 0.5 };
+  ok('R1 wall45 face point on plane', Math.abs(wall45.nx * face.x + wall45.nz * face.z - wall45.d) < 1e-9);
+  const inside = { x: face.x - wall45.nx * 0.1, z: face.z - wall45.nz * 0.1 };
+  ok('R1 wall45 penetration 0.35-0.1', Math.abs(penetrationDepth(inside, 0.35, wall45) - 0.25) < 1e-9);
+  ok('R1 wall45 segment crossing', segmentCrossesWall(
+    { x: face.x - wall45.nx, z: face.z - wall45.nz },
+    { x: face.x + wall45.nx, z: face.z + wall45.nz }, wall45) === true);
+  const t4 = variantDefs(TESTS[3]).find(v => v.label === 'wall45');
+  ok('R1 T4 wall45 variant yaw=45, base retained', !!t4 && t4.mutate(TESTS[3]).setup.wall.yawDeg === 45
+    && TESTS[3].setup.wall.yawDeg === 0);
+  // R1-03 vertical platform + vy handling B/C, same events
+  const t7v = variantDefs(TESTS[6]).find(v => v.label === 'platformY-vertical');
+  const t7 = t7v.mutate(TESTS[6]);
+  ok('R1 T7 vertical platform variant', t7.setup.platform.axis === 'y'
+    && t7.forces.some(e => e.vy === 3) && t7.forces.some(e => e.kind === 'continuous' && e.vy === 6));
+  const b = new MotionB();
+  ok('R1 B continuous vy accel', b.continuousVyAccel(t7.forces.filter(e => e.kind === 'continuous')) === 6);
+  ok('R1 B impulse vy applied', b.onImpulse(t7.forces[0], { x: 0, y: 1, z: 0 }).y === 4);
+  const c = new MotionC();
+  c.onImpulse(t7.forces[0], 10, 7);
+  const vy1 = c.stepVy({ x: 0, y: 1, z: 0 }, false, inp(0, 0), [], dt);
+  const vy2 = c.stepVy({ x: 0, y: 1, z: 0 }, false, inp(0, 0), [], dt);
+  ok('R1 C impulse vy consumed once', vy1 === 4 && vy2 === 1, `${vy1}/${vy2}`);
+  ok('R1 C continuous vy accel*dt', Math.abs(
+    c.stepVy({ x: 0, y: 0, z: 0 }, false, inp(0, 0), t7.forces.filter(e => e.kind === 'continuous'), dt) - 0.1) < 1e-9);
+  // R1-04 transitions carry step+renderFrame+from/to/reason, recorder keeps them
+  c.onImpulse({ id: 'big', kind: 'impulse', dir: { x: 1, z: 0 }, dv: 6, vy: 0, atStep: 11, durationSteps: 1 }, 11, 8);
+  ok('R1 C transitions full fields', c.transitions.length > 0
+    && c.transitions.every(tr => 'step' in tr && 'renderFrame' in tr && tr.from && tr.to && tr.reason));
+  const rec2 = new Recorder('run-abort', { arch: 'C', test: 'T9' });
+  rec2.transition({ physicsStep: 10, renderFrame: 7, from: 'GroundMove', to: 'External', reason: 'impulse x' });
+  rec2.abort('user abort');
+  const jl = rec2.toJSONL();
+  ok('R1 recorder TRANSITION + ABORTED not END', jl.includes('"TRANSITION"') && jl.includes('"ABORTED"')
+    && !jl.includes('"type":"END"') && rec2.status === 'ABORTED');
+  // R1-05 fps stats: per-second mean/min, substeps, target delta
+  const frames = [];
+  for (let i = 0; i < 90; i++) frames.push({ renderFrame: i, dtMs: 1000 / 30, steps: [i * 2, i * 2 + 1], targetFps: 30 });
+  const fs = fpsStats(frames);
+  ok('R1 fps per-second mean/min + substep hist', fs.perSecondMeanFps[0] === 30
+    && fs.minSecondMeanFps === 30 && fs.substepHistogram['2'] === 90
+    && Math.abs(fs.actualPhysicsStepHz - 60) < 1 && Math.abs(fs.targetVsActualDelta) < 1,
+    JSON.stringify(fs));
+  // R1-06 run store quota + batch + metrics UNVERIFIED
+  const store = new RunStore({ set: () => { throw new Error('QuotaExceeded'); } });
+  const saved = store.save('r1', '{"type":"BEGIN"}\n{"type":"ABORTED"}');
+  store.save('r2', '{"type":"BEGIN"}\n{"type":"END"}');
+  ok('R1 store quota explicit, memory kept, batch has both', saved.persisted === false
+    && store.persistErrors.length === 2 && store.exportBatch().includes('RUN r1')
+    && store.exportBatch().includes('RUN r2'));
+  const m = summarizeRun([], [], 'ABORTED');
+  ok('R1 metrics unverified when no data', m.displacementXZ === 'UNVERIFIED' && m.unverified.length >= 2);
+  // R1-01 start gate static: onLoad standby, Enter starts, X aborts
+  const read = p => { try { return readFileSync(new URL(p, import.meta.url), 'utf8'); } catch { return ''; } };
+  const main = read('../assets/scripts/fixture/FixtureMain.ts');
+  ok('R1 start gate: standby + Enter + abort, no auto-start',
+    /phase = 'standby'/.test(main) && /KeyCode\.ENTER/.test(main)
+    && /abortQueue/.test(main) && !/auto-start/.test(main)
+    && !/this\.buildQueue\(\['A', 'B', 'C'\]\);\s*\n\s*console/.test(main));
+  ok('R1 runtime uses shared Geometry wall functions',
+    /wallPlaneFromYaw/.test(main) && /penetrationDepth\(pos/.test(main)
+    && /segmentCrossesWall\(this\.prevPos/.test(main));
+}
+
 console.log(`\nE2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

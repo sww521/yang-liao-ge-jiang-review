@@ -33,3 +33,10 @@ PhysicsSystem.step(1/60) N 次，physicsStep/renderFrame/N 精确记录；
   braceClamp=0.85、externalThreshold=1.5、recoverSteps=18。
 - 空中爆发信号拒绝并计数（门控观察，非正式规则）；Brace 取消与
   输入方向相反的外力分量 85%。C 不预设胜出。
+
+## R1 补充
+- B 竖直：冲量 vy 直接加、持续 vy 以 mass*accel 施 Y 力（continuousVyAccel）。
+- C 竖直：pendingVy 冲量一次消费 + 持续 vy*dt（stepVy）；状态转换含
+  physicsStep/renderFrame/from/to/reason 并写入 Recorder TRANSITION 行，
+  transitions 数组保留。
+- 启动门/暂停/中止见 README；A 行为未改。

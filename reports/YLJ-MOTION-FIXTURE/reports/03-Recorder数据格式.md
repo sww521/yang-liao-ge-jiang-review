@@ -15,3 +15,9 @@
 E3 时 Console 打印 + localStorage `fixture:<runId>`，按 E 重打上一轮。
 冲量存活按方案 03 定义（偏离输入目标 >0.2m/s 的连续物理步数）离线计算，
 辅助函数 impulseSurvivalSteps 已含 E2 测试。
+
+R1：FRAME 增 dtMs/substeps/targetFps；STEP 增 relToPlatform/penetrationMm；
+TRANSITION 行（C 状态转换五要素）；终端 END 或 ABORTED（中止不伪装 END）。
+每轮独立保存（RunStore 内存全保留+localStorage，容量失败显式告警不静默丢），
+B 整批导出；指标 summarizeRun（位移/峰值速度/几何穿透/箱位移/FPS 每秒均值
+与最低/实际步频/子步分布），不可靠项标 UNVERIFIED。game.frameRate UNVERIFIED。

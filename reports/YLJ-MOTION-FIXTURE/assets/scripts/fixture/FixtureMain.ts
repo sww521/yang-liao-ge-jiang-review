@@ -10,9 +10,10 @@
 // until Creator E3. MotionA overwrites once per render frame BEFORE the
 // substeps of that frame, exactly like greybox update() ordering intent.
 //
-// Controls (E3, after separate authorization): auto-runs queue A->B->C,
-// T1-T10 with variants and repeats. Keys: 1/2/3 select arch only,
-// 0 all archs, Space pause/resume, E export last run JSONL to console.
+// E3 START GATE (R1-01): scene load = standby, NOTHING auto-runs.
+// Keys: 1/2/3 select arch, 0 all, Enter START queue, Space pause/resume,
+// X abort (saves data, marks ABORTED, never fake END), E export last run,
+// B export whole batch, M metrics summary. HUD shows arch + standby state.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Camera, DirectionalLight,
   MeshRenderer, utils, Material, Color, input, Input, EventKeyboard,
@@ -23,7 +24,9 @@ import { MotionC } from '../motion/MotionC';
 import { FixtureInput } from '../input/FixtureInput';
 import { ExternalForceSource } from '../forces/ExternalForceSource';
 import { Recorder, v3s } from '../recorder/Recorder';
-import { TESTS, TestDef } from './TestDefinitions';
+import { TESTS, TestDef, variantDefs } from './TestDefinitions';
+import { wallPlaneFromYaw, penetrationDepth, segmentCrossesWall } from '../core/Geometry';
+import { RunStore, summarizeRun } from '../core/Metrics';
 import { TestBox } from '../box/TestBox';
 import { KinematicPlatform } from '../platform/KinematicPlatform';
 import { FixtureHUD } from '../ui/FixtureHUD';
@@ -49,7 +52,11 @@ export class FixtureMain extends Component {
   private forceSource: ExternalForceSource | null = null;
   private recorder: Recorder | null = null;
   private step = 0; private renderFrame = 0; private accumulator = 0;
-  private paused = false; private contacts = new Set<string>();
+  private phase: 'standby' | 'running' | 'paused' | 'done' = 'standby';
+  private selectedArchs: ArchId[] = ['A', 'B', 'C'];
+  private store = new RunStore({ set: (k, v) => sys.localStorage.setItem(k, v) });
+  private transitionCursor = 0;
+  private contacts = new Set<string>();
   private fpsEma = 60; private lastExport = '';
   private wallPlane: { nx: number; nz: number; d: number } | null = null;
   private maxPenetrationMm = 0; private tunnelEvents = 0;
@@ -66,9 +73,11 @@ export class FixtureMain extends Component {
     this.buildScene();
     for (const line of runApiProbe(this.charRb)) console.log(line);
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    this.buildQueue(['A', 'B', 'C']);
-    console.log(`[FIXTURE] queue=${this.queue.length} runs; auto-start. ` +
-      'UNVERIFIED until Creator E3. Keys 1/2/3 arch, 0 all, Space pause, E export.');
+    this.queue = []; this.job = null; this.phase = 'standby';
+    this.hud.show(this.standbyText());
+    console.log('[FIXTURE] STANDBY: no tests auto-run. Press Enter to start ' +
+      'explicitly (E3 authorization required). Keys 1/2/3/0 select arch, ' +
+      'Space pause/resume, X abort, E last export, B batch export, M metrics.');
   }
 
   private mat(r: number, g: number, b: number): Material {
@@ -163,40 +172,75 @@ export class FixtureMain extends Component {
     this.hud = new FixtureHUD(this.node);
   }
 
+  private standbyText(): string {
+    return `YLJ-MOTION-FIXTURE STANDBY arch=${this.selectedArchs.join('/')} ` +
+      '待运行: press Enter to START (E3授权后), 1/2/3/0 select arch';
+  }
   private buildQueue(archs: ArchId[]): void {
     this.queue = [];
-    for (const arch of archs) for (const test of TESTS) {
-      const variants: { label: string; mutate?: (t: TestDef) => TestDef }[] =
-        [{ label: 'base' }];
-      if (test.id === 'T3') {
-        variants.push({ label: 'box-STATIC', mutate: t => ({ ...t,
-          setup: { ...t.setup, box: { ...t.setup.box!, mode: 'STATIC' as const } } }) });
-        variants.push({ label: 'box-mass2', mutate: t => ({ ...t,
-          setup: { ...t.setup, box: { ...t.setup.box!, mass: 2 } } }) });
-        variants.push({ label: 'box-mass10', mutate: t => ({ ...t,
-          setup: { ...t.setup, box: { ...t.setup.box!, mass: 10 } } }) });
-      }
-      if (test.id === 'T5') variants.push({ label: 'burst12', mutate: t => ({ ...t,
-        input: { ...t.input, triggers: t.input.triggers.map(tr =>
-          tr.kind === 'burst' ? { ...tr, burstSpeed: 12 } : tr) } }) });
-      if (test.id === 'T10') for (const fps of [30, 120])
-        variants.push({ label: `fps${fps}`, mutate: t => ({ ...t,
-          setup: { ...t.setup, targetFps: fps } }) });
-      for (const v of variants) for (let r = 1; r <= test.repeats; r++)
+    for (const arch of archs) for (const test of TESTS)
+      for (const v of variantDefs(test)) for (let r = 1; r <= test.repeats; r++)
         this.queue.push({ arch, test, variant: v.label, repeat: r, mutate: v.mutate });
-    }
     this.job = null;
   }
-  private onKey(e: EventKeyboard): void {
-    if (e.keyCode === KeyCode.DIGIT_1) this.buildQueue(['A']);
-    else if (e.keyCode === KeyCode.DIGIT_2) this.buildQueue(['B']);
-    else if (e.keyCode === KeyCode.DIGIT_3) this.buildQueue(['C']);
-    else if (e.keyCode === KeyCode.DIGIT_0) this.buildQueue(['A', 'B', 'C']);
-    else if (e.keyCode === KeyCode.SPACE) this.paused = !this.paused;
-    else if (e.keyCode === KeyCode.KEY_E) {
-      console.log('[FIXTURE-EXPORT] last run JSONL follows');
-      console.log(this.lastExport);
+  private startQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    this.buildQueue(this.selectedArchs);
+    this.phase = 'running';
+    console.log(`[FIXTURE] START explicit queue=${this.queue.length} runs arch=${this.selectedArchs.join('/')}`);
+  }
+  private abortQueue(): void {
+    if (this.job && this.recorder) {
+      this.drainTransitions();
+      const summary = `abortedAtStep=${this.step} maxPenetrationMm=${this.maxPenetrationMm.toFixed(1)} tunnelEvents=${this.tunnelEvents}`;
+      this.recorder.abort(summary);
+      this.saveRun();
+      console.log(`[FIXTURE] ABORTED ${this.recorder.runId} ${summary}`);
     }
+    this.queue = []; this.job = null; this.recorder = null; this.phase = 'standby';
+    try { (game as any).frameRate = 60; } catch (e) { /* probe */ }
+    this.hud.show(this.standbyText());
+  }
+  private saveRun(): void {
+    if (!this.recorder) return;
+    const jsonl = this.recorder.toJSONL();
+    this.lastExport = jsonl;
+    const r = this.store.save(this.recorder.runId, jsonl);
+    if (!r.persisted) console.log(`[FIXTURE] STORAGE-WARNING ${r.error}`);
+    const m = summarizeRun(this.recorder.rows, this.recorder.frameMaps, this.recorder.status);
+    console.log(`[FIXTURE] METRICS ${this.recorder.runId} ${JSON.stringify(m)}`);
+  }
+  private drainTransitions(): void {
+    if (!this.recorder) return;
+    const all = this.motionC.transitions;
+    for (; this.transitionCursor < all.length; this.transitionCursor++) {
+      const tr = all[this.transitionCursor];
+      this.recorder.transition({ physicsStep: tr.step, renderFrame: tr.renderFrame,
+        from: tr.from, to: tr.to, reason: tr.reason });
+    }
+  }
+  private onKey(e: EventKeyboard): void {
+    if (e.keyCode === KeyCode.DIGIT_1) this.selectedArchs = ['A'];
+    else if (e.keyCode === KeyCode.DIGIT_2) this.selectedArchs = ['B'];
+    else if (e.keyCode === KeyCode.DIGIT_3) this.selectedArchs = ['C'];
+    else if (e.keyCode === KeyCode.DIGIT_0) this.selectedArchs = ['A', 'B', 'C'];
+    else if (e.keyCode === KeyCode.ENTER) this.startQueue();
+    else if (e.keyCode === KeyCode.SPACE) {
+      if (this.phase === 'running') { this.phase = 'paused'; console.log('[FIXTURE] PAUSED'); }
+      else if (this.phase === 'paused') { this.phase = 'running'; console.log('[FIXTURE] RESUMED'); }
+    }
+    else if (e.keyCode === KeyCode.KEY_X) this.abortQueue();
+    else if (e.keyCode === KeyCode.KEY_E) {
+      console.log('[FIXTURE-EXPORT] last run JSONL follows'); console.log(this.lastExport);
+    }
+    else if (e.keyCode === KeyCode.KEY_B) {
+      console.log(`[FIXTURE-EXPORT-BATCH] runs=${this.store.runs.size} persistErrors=${this.store.persistErrors.length}`);
+      console.log(this.store.exportBatch());
+    }
+    else if (e.keyCode === KeyCode.KEY_M) {
+      console.log(`[FIXTURE] runs saved=${this.store.runs.size} persistErrors=${JSON.stringify(this.store.persistErrors)}`);
+    }
+    if (this.phase === 'standby' || this.phase === 'done') this.hud.show(this.standbyText());
   }
 
   private startJob(job: RunJob): void {
@@ -204,7 +248,7 @@ export class FixtureMain extends Component {
     this.job = { ...job, test };
     this.step = 0; this.accumulator = 0; this.contacts.clear();
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
-    this.motionA.reset(); this.motionB.reset(); this.motionC.reset();
+    this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
     this.forceSource = new ExternalForceSource(test.forces);
     const s = test.setup;
@@ -213,8 +257,14 @@ export class FixtureMain extends Component {
     this.charRb.setLinearVelocity(new Vec3(0, 0, 0));
     this.charRb.setAngularVelocity(new Vec3(0, 0, 0));
     this.wallNode.active = !!s.wall;
-    this.wallPlane = s.wall
-      ? { nx: 1, nz: 0, d: s.wall.pos.x - s.wall.size.x / 2 } : null;
+    if (s.wall) {
+      // Collider node transform and geometric plane share yawDeg (R1-02).
+      this.wallNode.setPosition(s.wall.pos.x, 1.5, s.wall.pos.z);
+      this.wallNode.setRotationFromEuler(0, s.wall.yawDeg, 0);
+      const col = this.wallNode.getComponent(BoxCollider);
+      if (col) col.size = new Vec3(s.wall.size.x, 3, s.wall.size.z);
+      this.wallPlane = wallPlaneFromYaw(s.wall.pos, s.wall.size, s.wall.yawDeg);
+    } else this.wallPlane = null;
     this.stepNode.active = !!s.stepBlock;
     if (s.box) { this.box.show(); this.box.configure(s.box.mode, s.box.mass,
       new Vec3(s.box.pos.x, s.box.pos.y, s.box.pos.z)); }
@@ -236,12 +286,11 @@ export class FixtureMain extends Component {
   }
   private finishJob(): void {
     if (!this.job || !this.recorder) return;
+    this.drainTransitions();
     const summary = `maxPenetrationMm=${this.maxPenetrationMm.toFixed(1)} ` +
       `tunnelEvents=${this.tunnelEvents} finalPos=${v3s(this.char.worldPosition)}`;
     this.recorder.end(summary);
-    this.lastExport = this.recorder.toJSONL();
-    try { sys.localStorage.setItem(`fixture:${this.recorder.runId}`, this.lastExport); }
-    catch (e) { console.log(`[FIXTURE] localStorage export failed: ${e}`); }
+    this.saveRun();
     console.log(`[FIXTURE] END ${this.recorder.runId} ${summary} rows=${this.recorder.rows.length}`);
     this.job = null; this.recorder = null;
     try { (game as any).frameRate = 60; } catch (e) { /* probe */ }
@@ -262,12 +311,13 @@ export class FixtureMain extends Component {
   private vel(): Vec3 { const v = new Vec3(); this.charRb.getLinearVelocity(v); return v; }
 
   update(dt: number): void {
-    if (this.paused) return;
+    if (this.phase === 'standby' || this.phase === 'done') { this.hud.show(this.standbyText()); return; }
+    if (this.phase === 'paused') { this.hud.show(`PAUSED arch=${this.job?.arch ?? '-'} test=${this.job?.test.id ?? '-'} Space resume, X abort`); return; }
     this.renderFrame++;
     if (dt > 0) this.fpsEma = this.fpsEma * 0.95 + (1 / dt) * 0.05;
     if (!this.job) {
       const next = this.queue.shift();
-      if (!next) { this.hud.show('YLJ-MOTION-FIXTURE queue done. Press E export, 1/2/3/0 rerun.'); return; }
+      if (!next) { this.phase = 'done'; this.hud.show('YLJ-MOTION-FIXTURE queue done. E last, B batch, Enter rerun.'); return; }
       this.startJob(next);
     }
     const job = this.job!;
@@ -289,8 +339,9 @@ export class FixtureMain extends Component {
       this.physicsStepOnce();
       this.step++;
     }
-    this.recorder?.frame({ renderFrame: this.renderFrame,
-      steps: stepsThisFrame, actualFps: Math.round(this.fpsEma * 10) / 10 });
+    this.recorder?.frame({ renderFrame: this.renderFrame, steps: stepsThisFrame,
+      actualFps: Math.round(this.fpsEma * 10) / 10, dtMs: dt * 1000,
+      substeps: stepsThisFrame.length, targetFps: job.test.setup.targetFps });
     const v = this.vel();
     this.hud.show(`arch=${arch} test=${job.test.id} ${job.variant} r${job.repeat} ` +
       `step=${this.step}/${job.test.durationSteps} frame=${this.renderFrame} ` +
@@ -312,7 +363,7 @@ export class FixtureMain extends Component {
         this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z)); }
       else if (arch === 'B') { const v = this.motionB.onBurst(input, before);
         this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z)); }
-      else { const accepted = this.motionC.onBurst(input, grounded, this.step);
+      else { const accepted = this.motionC.onBurst(input, grounded, this.step, this.renderFrame);
         this.recorder?.event(`C-BURST step=${this.step} accepted=${accepted} grounded=${grounded}`); }
       this.recorder?.event(`BURST step=${this.step} renderFrame=${this.renderFrame} ` +
         `arch=${arch} speed档位=${input.burstSpeed} velBefore=${v3s(before)} velAfter=${v3s(this.vel())}`);
@@ -324,7 +375,7 @@ export class FixtureMain extends Component {
         this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z)); }
       else if (arch === 'B') { const v = this.motionB.onImpulse(ev, before);
         this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z)); }
-      else this.motionC.onImpulse(ev, this.step);
+      else this.motionC.onImpulse(ev, this.step, this.renderFrame);
       this.forceSource!.record({ event: ev, firedAtStep: this.step,
         firedAtRenderFrame: this.renderFrame, handledBy: arch,
         velBefore: v3s(before), velAfter: v3s(this.vel()) });
@@ -339,31 +390,33 @@ export class FixtureMain extends Component {
       }
     } else if (arch === 'B') {
       const f = this.motionB.stepForce(input, this.vel(), grounded, continuous);
-      this.charRb.applyForce(new Vec3(f.x, 0, f.z));
+      const fy = this.motionB.continuousVyAccel(continuous) * FIXED.mass;
+      this.charRb.applyForce(new Vec3(f.x, fy, f.z));
       const vy = this.motionB.jumpVy(this.vel(), grounded, input);
       if (input.jump && grounded) {
         const v = this.vel(); this.charRb.setLinearVelocity(new Vec3(v.x, vy, v.z));
       }
     } else {
       const cmd = this.motionC.step(input, grounded, continuous,
-        FIXED.fixedTimeStep, this.step);
-      const vy = this.motionC.jumpVy(this.vel(), grounded, input);
+        FIXED.fixedTimeStep, this.step, this.renderFrame);
+      const vy = this.motionC.stepVy(this.vel(), grounded, input, continuous, FIXED.fixedTimeStep);
       this.charRb.setLinearVelocity(new Vec3(cmd.x, vy, cmd.z));
     }
     if (job.test.setup.platform)
       this.platform.driveAt(this.step * FIXED.fixedTimeStep);
     const ps: any = PhysicsSystem.instance;
     ps?.step(FIXED.fixedTimeStep);
+    this.drainTransitions();
     this.recordRow(input, grounded);
   }
 
   private recordRow(input: InputSignal, grounded: boolean): void {
     const pos = this.char.worldPosition;
+    let penMm = 0;
     if (this.wallPlane) {
-      const dist = this.wallPlane.d - pos.x;
-      const pen = Math.max(0, FIXED.capsuleRadius - dist) * 1000;
-      if (pen > this.maxPenetrationMm) this.maxPenetrationMm = pen;
-      if (this.prevPos && (this.prevPos.x - this.wallPlane.d) * (pos.x - this.wallPlane.d) < 0)
+      penMm = penetrationDepth(pos, FIXED.capsuleRadius, this.wallPlane) * 1000;
+      if (penMm > this.maxPenetrationMm) this.maxPenetrationMm = penMm;
+      if (this.prevPos && segmentCrossesWall(this.prevPos, pos, this.wallPlane))
         this.tunnelEvents++;
     }
     this.prevPos = pos.clone();
@@ -383,6 +436,11 @@ export class FixtureMain extends Component {
       boxMass: this.box.node.active ? this.box.mass : 0,
       platformPos: this.platform.node.active ? v3s(this.platform.node.worldPosition) : '',
       platformVel: this.platform.node.active ? v3s(platVel) : '',
+      relToPlatform: this.platform.node.active ? v3s(new Vec3(
+        pos.x - this.platform.node.worldPosition.x,
+        pos.y - this.platform.node.worldPosition.y,
+        pos.z - this.platform.node.worldPosition.z)) : '',
+      penetrationMm: penMm,
     });
   }
 }

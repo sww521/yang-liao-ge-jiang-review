@@ -19,3 +19,17 @@ export function segmentCrossesWall(
   const sb = wall.nx * b.x + wall.nz * b.z - wall.d;
   return (sa < 0 && sb > 0) || (sa > 0 && sb < 0);
 }
+
+// Wall plane from the SAME yaw transform applied to the wall node/collider
+// (R1-02): local +x is the inward normal, local -x face is the free-side
+// surface. Rotation about +Y (right-handed): x'=cos*x+sin*z, z'=-sin*x+cos*z.
+// Runtime (FixtureMain) and E2 tests must both use this function.
+export function wallPlaneFromYaw(
+  pos: { x: number; z: number }, size: { x: number; z: number },
+  yawDeg: number): WallPlane {
+  const r = yawDeg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  const nx = c, nz = -s;                       // rotated local +x
+  const fx = pos.x - c * size.x / 2;           // rotated local (-size.x/2, 0)
+  const fz = pos.z + s * size.x / 2;
+  return { nx, nz, d: nx * fx + nz * fz };
+}

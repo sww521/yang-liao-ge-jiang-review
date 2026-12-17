@@ -33,3 +33,16 @@
 未访问/修改 YLJ-001，未修改 YLJ-006/B1/B2a/正式场景/Prefab/模型/动画；
 未启动 Creator，未启动 B2b E3；未升级 OPEN/PROPOSED；夹具数值非正式参数。
 完成后停止，等 ChatGPT 独立复审；E3 须用户另行明确授权。
+
+## R1 修订（YLJ-MOTION-VALIDATION-002-R1，基线 870a30efef890171fbf8d53bd020508d564dc8a5）
+六项：①E3 启动授权门（待机/Enter 启动/Space 暂停恢复/X 中止 ABORTED）；
+②T4 wall45（yaw 共用变换、Geometry 法线穿透+线段隧道，运行时与 E2 同函数）；
+③T7 platformY-vertical（竖直平台+竖直冲量/持续力，B/C 明确 vy，承载 UNVERIFIED）；
+④C 转换日志五要素入 Recorder；⑤T10 FPS 每秒均值/最低/实际步频/子步分布；
+⑥每轮独立保存+整批导出+容量显式告警+指标汇总（不可靠 UNVERIFIED）。
+E2 53/53、静态 15/15（原 36 项全保留）；ZIP 61413 字节 SHA256
+`e5152d0fb2e2ba2456d1001733cde12303a094787ab4ca7073963b94ba8840ec`，62 条目，
+全新解压 SHA256SUMS 全 OK、E2/静态复跑通过。Gemini（用户当次点名，
+gemini-3.6-flash，3.8 不可用降级）复核六项坑点，采纳中止不写 END、
+共用变换、EMA 不替代、容量不静默吞等要点；未编造 API。
+未启动 Creator/B2b E3，未改 YLJ-001/YLJ-006/B1/B2a，物理全部 UNVERIFIED。

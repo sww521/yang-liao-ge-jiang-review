@@ -8,7 +8,7 @@
 import { C_PARAMS, FIXED, approach, len2 } from '../core/types';
 import type { CParams, ForceEvent, InputSignal, MotionState, Vec2, Vec3Like } from '../core/types';
 
-export interface StateTransition { step: number; from: MotionState; to: MotionState; reason: string }
+export interface StateTransition { step: number; renderFrame: number; from: MotionState; to: MotionState; reason: string }
 
 export class MotionC {
   readonly id = 'C';
@@ -20,30 +20,32 @@ export class MotionC {
   private extVel: Vec2 = { x: 0, z: 0 };
   private burstVel: Vec2 = { x: 0, z: 0 };
   private recoverLeft = 0;
+  private pendingVy = 0; // vertical impulse delta-v, consumed once (R1-03)
   constructor(params: CParams = C_PARAMS) { this.p = params; }
   params(): CParams { return { ...this.p }; }
 
-  private setState(step: number, to: MotionState, reason: string): void {
+  private setState(step: number, to: MotionState, reason: string, renderFrame = 0): void {
     if (to === this.state) return;
-    this.transitions.push({ step, from: this.state, to, reason });
+    this.transitions.push({ step, renderFrame, from: this.state, to, reason });
     this.state = to;
   }
-  onImpulse(ev: ForceEvent, step: number): void {
+  onImpulse(ev: ForceEvent, step: number, renderFrame = 0): void {
     this.extVel.x += ev.dir.x * ev.dv; this.extVel.z += ev.dir.z * ev.dv;
+    this.pendingVy += ev.vy; // vertical component explicitly handled (R1-03)
     if (len2(this.extVel) > this.p.externalThreshold && this.state !== 'Burst')
-      this.setState(step, 'External', `impulse ${ev.id}`);
+      this.setState(step, 'External', `impulse ${ev.id}`, renderFrame);
   }
-  onBurst(input: InputSignal, grounded: boolean, step: number): boolean {
+  onBurst(input: InputSignal, grounded: boolean, step: number, renderFrame = 0): boolean {
     if (!grounded) { this.airBurstRejected++; return false; }
     const l = len2(input.burstDir) || 1;
     this.burstVel = { x: input.burstDir.x / l * input.burstSpeed, z: input.burstDir.z / l * input.burstSpeed };
-    this.setState(step, 'Burst', 'burst trigger');
+    this.setState(step, 'Burst', 'burst trigger', renderFrame);
     return true;
   }
   // One physics step. Returns commanded velocity (y handled by caller
   // for gravity/jump, identical rule for all architectures).
   step(input: InputSignal, grounded: boolean, continuous: ForceEvent[],
-       dt: number, step: number): Vec2 {
+       dt: number, step: number, renderFrame = 0): Vec2 {
     for (const ev of continuous) {
       this.extVel.x += ev.dir.x * ev.dv * dt;
       this.extVel.z += ev.dir.z * ev.dv * dt;
@@ -65,24 +67,24 @@ export class MotionC {
         this.extVel.x += this.burstVel.x; this.extVel.z += this.burstVel.z;
         this.burstVel = { x: 0, z: 0 };
         this.recoverLeft = this.p.recoverSteps;
-        this.setState(step, 'Recover', 'burst decayed to target speed');
+        this.setState(step, 'Recover', 'burst decayed to target speed', renderFrame);
       }
     } else {
       this.extVel = decay(this.extVel, this.p.extDecayPerSec
         * (this.state === 'Recover' ? 1.8 : 1));
     }
     if (this.state === 'Recover' && --this.recoverLeft <= 0)
-      this.setState(step, grounded ? 'GroundMove' : 'Air', 'recover done');
+      this.setState(step, grounded ? 'GroundMove' : 'Air', 'recover done', renderFrame);
     if (this.state === 'External' && len2(this.extVel) <= this.p.externalThreshold)
-      this.setState(step, grounded ? 'GroundMove' : 'Air', 'external decayed');
+      this.setState(step, grounded ? 'GroundMove' : 'Air', 'external decayed', renderFrame);
     // Brace outranks External (priority Burst > Brace > External):
     // holding brace while pushed must engage resistance immediately.
     if (input.brace && grounded && this.state !== 'Burst' && this.state !== 'Recover')
-      this.setState(step, 'Brace', 'brace held');
+      this.setState(step, 'Brace', 'brace held', renderFrame);
     else if (this.state !== 'Burst' && this.state !== 'Recover' && this.state !== 'External') {
-      if (input.brace && grounded) this.setState(step, 'Brace', 'brace held');
-      else if (!grounded) this.setState(step, 'Air', 'airborne');
-      else this.setState(step, 'GroundMove', 'grounded');
+      if (input.brace && grounded) this.setState(step, 'Brace', 'brace held', renderFrame);
+      else if (!grounded) this.setState(step, 'Air', 'airborne', renderFrame);
+      else this.setState(step, 'GroundMove', 'grounded', renderFrame);
     }
 
     let cmd: Vec2;
@@ -105,6 +107,15 @@ export class MotionC {
     }
     return cmd;
   }
+  // Vertical channel (R1-03): pending impulse vy consumed once plus
+  // continuous vy accel*dt; gravity itself stays with the rigidbody.
+  stepVy(vel: Vec3Like, grounded: boolean, input: InputSignal,
+         continuous: ForceEvent[], dt: number): number {
+    let vy = this.jumpVy(vel, grounded, input) + this.pendingVy;
+    this.pendingVy = 0;
+    for (const ev of continuous) vy += ev.vy * dt;
+    return Math.max(vy, FIXED.maxFall);
+  }
   jumpVy(vel: Vec3Like, grounded: boolean, input: InputSignal): number {
     let vy = Math.max(vel.y, FIXED.maxFall);
     if (input.jump && grounded) vy = FIXED.jumpVy;
@@ -113,6 +124,6 @@ export class MotionC {
   reset(): void {
     this.state = 'GroundMove'; this.transitions.length = 0;
     this.inputVel = { x: 0, z: 0 }; this.extVel = { x: 0, z: 0 };
-    this.burstVel = { x: 0, z: 0 }; this.recoverLeft = 0; this.airBurstRejected = 0;
+    this.burstVel = { x: 0, z: 0 }; this.recoverLeft = 0; this.airBurstRejected = 0; this.pendingVy = 0;
   }
 }
