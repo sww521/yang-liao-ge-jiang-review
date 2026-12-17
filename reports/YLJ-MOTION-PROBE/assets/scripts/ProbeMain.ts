@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R1 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
@@ -13,9 +13,9 @@
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, sys } from 'cc';
-import { buildMatrix, judgeRun, evidenceOf, contrastC, snap, dist,
-  FIXED } from './ProbeCore';
-import type { RunDef, RunSummary, CellId } from './ProbeCore';
+import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
+  RunLifecycle, FIXED } from './ProbeCore';
+import type { RunDef, RunSummary, CellId, ApiEvidence } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
 
@@ -34,6 +34,12 @@ export class ProbeMain extends Component {
   private frameMs: number[] = []; private beforeCount = 0; private afterCount = 0;
   private pendingT2: any = null; private runStartPos: any = null;
   private aborted = false;
+  private lifecycle: RunLifecycle | null = null;
+  private collider: BoxCollider | null = null;
+  private apiEvidence: ApiEvidence = { attempted: false, succeeded: false, error: null };
+  private contactVelY: number | null = null; private firstContactStep: number | null = null;
+  private velSamplesY: number[] = []; private manualCallParams: any[] = [];
+  private timing: any = {}; private paramKey = '';
 
   onLoad(): void {
     // Preset pool: scene nodes PresetBody0..N created in scene file.
@@ -46,7 +52,16 @@ export class ProbeMain extends Component {
       director.on('BEFORE_PHYSICS' as any, () => { this.beforeCount++; }, this);
       director.on('AFTER_PHYSICS' as any, () => {
         this.afterCount++;
-        if (this.job?.mode === 'AUTO') this.sample('T1-after-physics');
+        // R1-01: AUTO advances only here, bound to active runKey; stale
+        // events from a finished/previous run are ignored by lifecycle.
+        if (this.job?.mode === 'AUTO' && this.lifecycle
+          && this.lifecycle.onAfterPhysics(this.job.runKey)) {
+          this.stepIdx = this.lifecycle.physicsSteps;
+          if (this.timing.firstSimAtFrame == null)
+            this.timing.firstSimAtFrame = this.renderFrame;
+          this.sample('T1-after-physics');
+          if (this.lifecycle.targetReached) this.pendingT2 = true;
+        }
       }, this);
     } catch (e) { console.log('[PROBE] BEFORE/AFTER subscribe failed UNVERIFIED ' + e); }
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
@@ -63,7 +78,10 @@ export class ProbeMain extends Component {
     rb.linearDamping = FIXED.linearDamping; rb.angularDamping = FIXED.angularDamping;
     rb.angularFactor = new Vec3(0, 0, 0); rb.useGravity = true;
     try { (rb as any).allowSleep = false; } catch (e) { /* UNVERIFIED */ }
-    col.on('onCollisionEnter', () => { this.contactEvents++; });
+    this.collider = col;
+    col.on('onCollisionEnter', () => { this.contactEvents++;
+      if (this.contactVelY == null) { this.contactVelY = this.readVel().y;
+        this.firstContactStep = this.stepIdx; } });
     n.active = active;
     return rb;
   }
@@ -98,6 +116,14 @@ export class ProbeMain extends Component {
       console.log('[PROBE] DONE press B export'); return; }
     this.job = job; this.stepIdx = 0; this.manualCalls = 0;
     this.contactEvents = 0; this.frameMs = []; this.pendingT2 = null;
+    this.contactVelY = null; this.firstContactStep = null;
+    this.velSamplesY = []; this.manualCallParams = [];
+    this.lifecycle = new RunLifecycle(job.runKey, job.mode, job.durationSteps);
+    this.timing = { runKey: job.runKey, creation: job.creation,
+      componentCreatedAtFrame: job.creation.startsWith('preset')
+        ? 'onLoad(preset-node)' : this.renderFrame,
+      enabledAtFrame: this.renderFrame, firstSampleAtFrame: null,
+      firstSimAtFrame: null };
     const ps = this.ps();
     if (ps) {
       ps.autoSimulation = job.mode === 'AUTO';
@@ -130,38 +156,60 @@ export class ProbeMain extends Component {
     this.runStartPos = snap(job.initialPos);
     this.velBefore = this.readVel();
     this.apiLog = null;
-    if (this.rb && job.initialVel) {
+    this.apiEvidence = { attempted: false, succeeded: false, error: null };
+    const callApi = (api: string, params: any, fn: () => void, note?: string) => {
       const before = this.readVel();
-      this.rb.setLinearVelocity(new Vec3(job.initialVel.x, job.initialVel.y, job.initialVel.z));
-      this.apiLog = { api: 'setLinearVelocity', params: job.initialVel,
+      this.apiEvidence = { attempted: true, succeeded: false, error: null };
+      try { fn(); this.apiEvidence.succeeded = true; }
+      catch (e) { this.apiEvidence.error = String(e);
+        console.log(`[PROBE] ${api} FAILED A-evidence=false ` + e); }
+      this.apiLog = { api, params, note, attempted: true,
+        succeeded: this.apiEvidence.succeeded, error: this.apiEvidence.error,
         velBefore: before, velAfter: this.readVel(), atStep: 0 };
-    }
-    if (this.rb && job.impulse) {
-      const before = this.readVel();
-      try { (this.rb as any).applyImpulse(new Vec3(job.impulse.x, job.impulse.y, job.impulse.z)); }
-      catch (e) { console.log('[PROBE] applyImpulse failed UNVERIFIED ' + e); }
-      this.apiLog = { api: 'applyImpulse', params: job.impulse,
-        note: 'J=m*dv=15 theory only', velBefore: before,
-        velAfter: this.readVel(), atStep: 0 };
-    }
+    };
+    if (this.rb && job.initialVel) callApi('setLinearVelocity', job.initialVel,
+      () => this.rb!.setLinearVelocity(new Vec3(job.initialVel!.x, job.initialVel!.y, job.initialVel!.z)));
+    if (this.rb && job.impulse) callApi('applyImpulse', job.impulse,
+      () => (this.rb as any).applyImpulse(new Vec3(job.impulse!.x, job.impulse!.y, job.impulse!.z)),
+      'J=m*dv=15 theory only');
+    const params = this.paramSnapshot();
+    this.paramKey = JSON.stringify([job.exp, params.mass, params.linearDamping,
+      params.angularDamping, params.colliderSize, params.colliderGroup,
+      params.colliderMask, params.gravityY, params.fixedTimeStep]);
     this.rows.push(JSON.stringify({ kind: 'BEGIN', ...job,
-      params: this.paramSnapshot(), api: this.apiLog,
+      params, paramKey: this.paramKey, api: this.apiLog,
       creatorVersion: '3.8.6-target', renderFrame: this.renderFrame }));
   }
   private paramSnapshot(): any {
-    const ps = this.ps(); const rb: any = this.rb;
+    const ps = this.ps(); const rb: any = this.rb; const col: any = this.collider;
     const read = (fn: () => any) => { try { const v = fn();
       return v === undefined ? 'UNVERIFIED' : v; } catch (e) { return 'UNVERIFIED'; } };
+    const vec = (v: any) => v && Number.isFinite(v.x) ? snap(v) : 'UNVERIFIED';
     return { mass: read(() => rb?.mass), linearDamping: read(() => rb?.linearDamping),
       angularDamping: read(() => rb?.angularDamping), type: read(() => rb?.type),
       rbEnabled: read(() => rb?.enabled), nodeActive: this.body?.activeInHierarchy,
+      colliderType: read(() => col?.constructor?.name),
+      colliderSize: vec(read(() => col?.size)),
+      colliderEnabled: read(() => col?.enabled),
+      colliderGroup: read(() => col?.getGroup ? col.getGroup() : col?.group),
+      colliderMask: read(() => col?.getMask ? col.getMask() : col?.mask),
+      friction: read(() => col?.friction), restitution: read(() => col?.restitution),
+      initialPos: this.job ? snap(this.job.initialPos) : 'UNVERIFIED',
+      initialVel: this.job?.initialVel ?? null,
+      initialAngularVel: vec(read(() => { const v = new Vec3();
+        rb?.getAngularVelocity?.(v); return v; })),
       autoSimulation: read(() => ps?.autoSimulation),
       physicsEngine: read(() => ps?.physicsEngine),
       fixedTimeStep: read(() => ps?.fixedTimeStep),
+      maxSubSteps: read(() => ps?.maxSubSteps),
+      gravityGlobal: vec(read(() => ps?.gravity)),
       gravityY: this.job?.gravityY, allowSleep: read(() => rb?.allowSleep),
-      linearFactor: read(() => rb?.linearFactor ? snap(rb.linearFactor) : 'UNVERIFIED'),
-      angularFactor: read(() => rb?.angularFactor ? snap(rb.angularFactor) : 'UNVERIFIED'),
+      sleepThreshold: 'UNVERIFIED',
+      linearFactor: vec(read(() => rb?.linearFactor)),
+      angularFactor: vec(read(() => rb?.angularFactor)),
       useGravity: read(() => rb?.useGravity),
+      manualCallParams: 'recorded per step in SAMPLE/END',
+      timing: this.timing, creation: this.job?.creation,
       bulletInternalPos: 'UNVERIFIED', registrationState: 'UNVERIFIED' };
   }
   private readVel(): { x: number; y: number; z: number } {
@@ -171,6 +219,9 @@ export class ProbeMain extends Component {
   }
   private sample(phase: string): void {
     if (!this.job || !this.body) return;
+    if (this.timing.firstSampleAtFrame == null)
+      this.timing.firstSampleAtFrame = this.renderFrame;
+    this.velSamplesY.push(this.readVel().y);
     this.rows.push(JSON.stringify({ kind: 'SAMPLE', runKey: this.job.runKey,
       cell: this.job.cell, mode: this.job.mode, exp: this.job.exp,
       lifecyclePhase: phase, renderFrame: this.renderFrame,
@@ -181,47 +232,69 @@ export class ProbeMain extends Component {
   }
   update(dt: number): void {
     this.renderFrame++;
-    if (this.phase !== 'running' || !this.job || !this.body) return;
+    if (this.phase !== 'running' || !this.job || !this.body || !this.lifecycle) return;
     this.frameMs.push(dt * 1000);
-    if (this.pendingT2) { this.sample('T2-next-update'); this.pendingT2 = null; }
-    this.sample('T0-before-step');
-    if (this.job.mode !== 'AUTO') {
-      const ps = this.ps();
-      if (ps?.autoSimulation !== false)
-        console.log('[PROBE] WARNING mode pollution autoSimulation!=false');
-      if (this.job.mode === 'MANUAL-2' || this.job.mode === 'MANUAL-3') {
-        try { ps.syncSceneToPhysics(); } catch (e) { console.log('[PROBE] syncSceneToPhysics UNVERIFIED ' + e); }
-      }
-      if (this.job.mode === 'MANUAL-3') ps.step(FIXED.fixedTimeStep, FIXED.fixedTimeStep, 1);
-      else ps.step(FIXED.fixedTimeStep);
-      this.manualCalls++;
-      if (this.job.mode === 'MANUAL-2' || this.job.mode === 'MANUAL-3') {
-        try { ps.emitEvents(); } catch (e) { console.log('[PROBE] emitEvents UNVERIFIED ' + e); }
-      }
-      this.sample('T1-immediately-after-step');
+    this.lifecycle.onRenderFrame(); // render frames never advance AUTO physics
+    // T2 after last T1, then finish: last physics result is recorded first.
+    if (this.pendingT2 && this.lifecycle.targetReached) {
+      this.sample('T2-next-update'); this.lifecycle.record('T2');
+      this.pendingT2 = false;
+      if (this.lifecycle.finish()) { this.finishRun(true); return; }
+    } else if (this.pendingT2) {
+      this.sample('T2-next-update'); this.lifecycle.record('T2');
+      this.pendingT2 = false;
     }
+    this.sample('T0-before-step'); this.lifecycle.record('T0');
+    if (this.job.mode === 'AUTO') return; // physics via AFTER_PHYSICS only
+    const ps = this.ps();
+    if (ps?.autoSimulation !== false)
+      console.log('[PROBE] WARNING mode pollution autoSimulation!=false');
+    if (this.job.mode === 'MANUAL-2' || this.job.mode === 'MANUAL-3') {
+      try { ps.syncSceneToPhysics(); } catch (e) { console.log('[PROBE] syncSceneToPhysics UNVERIFIED ' + e); }
+    }
+    const args = this.job.mode === 'MANUAL-3'
+      ? [FIXED.fixedTimeStep, FIXED.fixedTimeStep, 1] : [FIXED.fixedTimeStep];
+    ps.step(...args); this.manualCallParams.push(args);
+    this.manualCalls++; this.lifecycle.onManualStep();
+    this.stepIdx = this.lifecycle.physicsSteps;
+    if (this.timing.firstSimAtFrame == null)
+      this.timing.firstSimAtFrame = this.renderFrame;
+    if (this.job.mode === 'MANUAL-2' || this.job.mode === 'MANUAL-3') {
+      try { ps.emitEvents(); } catch (e) { console.log('[PROBE] emitEvents UNVERIFIED ' + e); }
+    }
+    this.sample('T1-immediately-after-step');
     this.pendingT2 = true;
-    this.stepIdx++;
-    if (this.stepIdx >= this.job.durationSteps) this.finishRun(true);
   }
   private finishRun(complete: boolean): void {
     if (!this.job || !this.body) return;
     const endPos = snap(this.body.worldPosition);
     const displacement = dist(this.runStartPos, endPos);
-    const verdict = complete ? judgeRun(this.job.exp, displacement, true) : 'UNVERIFIED';
-    const ev = evidenceOf(!!this.apiLog, this.velBefore, this.readVel(),
-      this.job.exp, displacement, complete);
+    const velEnd = this.readVel();
+    const vy = this.velSamplesY;
+    const velTrendOk = vy.length >= 4
+      ? vy[vy.length - 1] < vy[Math.floor(vy.length / 2)] - 0.5 : null;
+    const obs = { complete, startPos: this.runStartPos, endPos, velEnd,
+      velTrendOk, contactEvents: this.contactEvents,
+      contactVelY: this.contactVelY, contactEndY: endPos.y };
+    const verdict = judgeRunV2(this.job.exp, obs);
+    const ev = evidenceOfV2(this.apiEvidence, this.velBefore, velEnd,
+      this.job.exp, obs);
     const totalMs = this.frameMs.reduce((a, b) => a + b, 0);
     this.rows.push(JSON.stringify({ kind: complete ? 'END' : 'ABORTED',
       runKey: this.job.runKey, verdict, displacement, endPos,
-      contactEvents: this.contactEvents, evidence: ev,
+      contactEvents: this.contactEvents, contactVelY: this.contactVelY,
+      firstContactStep: this.firstContactStep, velEnd, velTrendOk,
+      physicsSteps: this.lifecycle?.physicsSteps,
+      renderFrames: this.lifecycle?.renderFrames,
+      manualCallParams: this.manualCallParams, timing: this.timing,
+      lifecycleOrderTail: this.lifecycle?.order.slice(-6), evidence: ev,
       manualStepCallHz: totalMs > 0 && this.manualCalls ?
         this.manualCalls / (totalMs / 1000) : 'UNVERIFIED',
       renderFrameRate: totalMs > 0 ? this.frameMs.length / (totalMs / 1000) : 'UNVERIFIED',
       effectivePhysicsStepHz: 'UNVERIFIED' }));
     this.summaries.push({ runKey: this.job.runKey, cell: this.job.cell,
       mode: this.job.mode, exp: this.job.exp, verdict, displacement,
-      contactEvents: this.contactEvents });
+      contactEvents: this.contactEvents, paramKey: this.paramKey });
     console.log(`[PROBE] ${complete ? 'END' : 'ABORTED'} ${this.job.runKey} ` +
       `verdict=${verdict} displacement=${displacement.toFixed(4)} contacts=${this.contactEvents}`);
     this.body.destroy(); this.body = null; this.rb = null;
@@ -230,9 +303,12 @@ export class ProbeMain extends Component {
     if (!this.aborted && this.phase === 'running') this.nextRun();
   }
   private summary(): void {
+    const c = contrastSummary(this.summaries);
     console.log('[PROBE] SUMMARY ' + JSON.stringify({
-      runs: this.summaries.length, contrastC: contrastC(this.summaries),
-      summaries: this.summaries }));
+      runs: this.summaries.length, selectedCells: this.selected,
+      scope: c.scope, completeMatrix: c.completeMatrix, missing: c.missing,
+      duplicates: c.duplicates, paramMismatch: c.paramMismatch,
+      contrastC: c.contrastC, note: c.note, summaries: this.summaries }));
   }
   private exportBatch(): void {
     const jsonl = this.rows.join('\n');

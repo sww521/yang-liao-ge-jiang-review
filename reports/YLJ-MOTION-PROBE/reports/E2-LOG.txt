@@ -10,4 +10,21 @@ PASS judge PASS/FAIL/UNVERIFIED
 PASS A/B never imply C
 PASS snap scalar copy
 PASS contrast C needs AUTO+F/G/H/I all pass
-E2 12/12 PASS
+PASS AUTO render frames do not advance physics
+PASS AUTO two runs boundary, stale event ignored
+PASS AUTO/MANUAL alternating
+PASS HVEL correct +X PASS, wrong direction same distance FAIL
+PASS HVEL displacement ok but velocity mismatch FAIL, missing vel UNVERIFIED
+PASS F -Y PASS, +Y same distance FAIL, no trend UNVERIFIED
+PASS G needs contact evidence and rest height
+PASS IMPULSE +X and dv, STATIC drift
+PASS single-cell local only, contrast UNVERIFIED
+PASS duplicate and param mismatch block contrast
+PASS API exception: A false; success no vel change: A true B false
+PASS velocity changed but node unmoved: C/D not pass
+E2 24/24 PASS
+(node:6180) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-MOTION-PROBE/assets/scripts/ProbeCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-MOTION-PROBE/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit=0

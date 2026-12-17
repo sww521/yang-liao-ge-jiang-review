@@ -1,6 +1,7 @@
-// YLJ-MOTION-PROBE-002 pure logic (no 'cc' import, E2-testable in Node).
-// Plan baseline R1.2 3cf68d9876151c7f78608dad01e6be920a1997b6.
-// Evidence grades A/B/C/D are never upgraded into each other here.
+// YLJ-MOTION-PROBE-002-R1 pure logic (no 'cc' import, E2-testable).
+// Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
+// upgrade into each other. Thresholds below are pre-registered (R1-02),
+// not to be loosened after seeing results.
 export type CellId = 'P1' | 'P2' | 'P3' | 'P4';
 export type ModeId = 'AUTO' | 'MANUAL-1' | 'MANUAL-2' | 'MANUAL-3';
 export type ExpId = 'STATIC' | 'HVEL' | 'F' | 'G' | 'IMPULSE';
@@ -12,12 +13,12 @@ export const dist = (a: Vec, b: Vec): number =>
 export interface RunDef {
   runKey: string; cell: CellId; mode: ModeId; exp: ExpId; repeat: number;
   creation: 'preset-node-onload-components' | 'runtime-created';
-  gravityY: number; durationSteps: number; // at fixedTimeStep=1/60
+  gravityY: number; durationSteps: number;
   initialPos: Vec; initialVel: Vec | null; impulse: Vec | null;
   ground: boolean;
 }
 export const FIXED = { fixedTimeStep: 1 / 60, mass: 5, linearDamping: 0,
-  angularDamping: 0, gravityFallY: -10, hvel: 4, impulseJ: 15, // J=m*dv=5*3 theory only
+  angularDamping: 0, gravityFallY: -10, hvel: 4, impulseJ: 15,
   bodySize: 0.6, groundTopY: 0 };
 const EXPS: { exp: ExpId; steps: number; gravityY: number; pos: Vec;
   vel: Vec | null; impulse: Vec | null; ground: boolean }[] = [
@@ -44,7 +45,6 @@ export function buildMatrix(repeats = 3): RunDef[] {
       impulse: e.impulse ? snap(e.impulse) : null, ground: e.ground });
   return out;
 }
-// Expected displacement magnitude (theory, pre-registered, plan 03).
 export function expected(exp: ExpId): { disp: number; tolRatio: number } {
   switch (exp) {
     case 'STATIC': return { disp: 0, tolRatio: 0 };
@@ -54,7 +54,67 @@ export function expected(exp: ExpId): { disp: number; tolRatio: number } {
     case 'IMPULSE': return { disp: 9, tolRatio: 0.10 };
   }
 }
+// R1-02 pre-registered thresholds.
+export const THRESHOLDS = {
+  staticDriftMax: 0.001, crossAxisMax: 0.1,
+  hvelDx: 12, hvelTol: 0.6, hvelVelX: 4, hvelVelTol: 0.4,
+  fDy: -5, fTol: 0.5, fVelY: -10, fVelTol: 1.5,
+  gEndY: FIXED.groundTopY + FIXED.bodySize / 2, gEndYTol: 0.06,
+  gFinalVelYMax: 0.5, gContactVelYMax: -1,
+  impulseDx: 9, impulseTol: 0.9, impulseVelX: 3, impulseVelTol: 0.45,
+};
 export type Verdict = 'PASS' | 'FAIL' | 'BLOCKED' | 'UNVERIFIED';
+export interface RunObservation {
+  complete: boolean; startPos: Vec; endPos: Vec;
+  velEnd?: Vec | null; velTrendOk?: boolean | null;
+  contactEvents?: number; contactVelY?: number | null;
+  contactEndY?: number | null;
+}
+const finiteVec = (v?: Vec | null): v is Vec =>
+  !!v && [v.x, v.y, v.z].every(Number.isFinite);
+// Direction+constraint judgement; equal distance in wrong direction FAILs.
+// Missing key evidence => UNVERIFIED, never PASS by displacement alone.
+export function judgeRunV2(exp: ExpId, o: RunObservation): Verdict {
+  if (!o.complete || !finiteVec(o.startPos) || !finiteVec(o.endPos))
+    return 'UNVERIFIED';
+  const dx = o.endPos.x - o.startPos.x, dy = o.endPos.y - o.startPos.y,
+    dz = o.endPos.z - o.startPos.z, T = THRESHOLDS;
+  const cross = Math.max(Math.abs(dz), exp === 'F' || exp === 'G'
+    ? Math.abs(dx) : Math.abs(dy));
+  switch (exp) {
+    case 'STATIC':
+      return dist(o.startPos, o.endPos) < T.staticDriftMax ? 'PASS' : 'FAIL';
+    case 'HVEL':
+      if (!finiteVec(o.velEnd)) return 'UNVERIFIED';
+      return Math.abs(dx - T.hvelDx) <= T.hvelTol && cross <= T.crossAxisMax
+        && Math.abs(o.velEnd.x - T.hvelVelX) <= T.hvelVelTol
+        && Math.abs(o.velEnd.y) <= T.hvelVelTol ? 'PASS' : 'FAIL';
+    case 'F':
+      if (!finiteVec(o.velEnd) || o.velTrendOk == null) return 'UNVERIFIED';
+      return Math.abs(dy - T.fDy) <= T.fTol && cross <= T.crossAxisMax
+        && Math.abs(o.velEnd.y - T.fVelY) <= T.fVelTol && o.velTrendOk
+        ? 'PASS' : 'FAIL';
+    case 'G': {
+      if (!finiteVec(o.velEnd) || o.contactEvents == null
+        || o.contactVelY == null || !Number.isFinite(o.contactVelY))
+        return 'UNVERIFIED';
+      if (o.contactEvents < 1) return 'FAIL'; // no contact evidence
+      return Math.abs(o.endPos.y - T.gEndY) <= T.gEndYTol
+        && Math.abs(o.velEnd.y) <= T.gFinalVelYMax
+        && o.contactVelY <= T.gContactVelYMax
+        && Math.abs(dx) <= T.crossAxisMax && Math.abs(dz) <= T.crossAxisMax
+        ? 'PASS' : 'FAIL';
+    }
+    case 'IMPULSE':
+      if (!finiteVec(o.velEnd)) return 'UNVERIFIED';
+      return Math.abs(dx - T.impulseDx) <= T.impulseTol
+        && cross <= T.crossAxisMax
+        && Math.abs(o.velEnd.x - T.impulseVelX) <= T.impulseVelTol
+        ? 'PASS' : 'FAIL';
+  }
+}
+// Legacy displacement-only judge kept only so old data stays readable;
+// new runs must use judgeRunV2. It cannot produce PASS for G/F direction.
 export function judgeRun(exp: ExpId, displacement: number,
     complete: boolean): Verdict {
   if (!complete || !Number.isFinite(displacement)) return 'UNVERIFIED';
@@ -62,34 +122,116 @@ export function judgeRun(exp: ExpId, displacement: number,
   if (exp === 'STATIC') return displacement < 0.001 ? 'PASS' : 'FAIL';
   return Math.abs(displacement - e.disp) <= e.disp * e.tolRatio ? 'PASS' : 'FAIL';
 }
-export interface Evidence { A_apiCalled: boolean; B_velocityChanged: boolean;
+// R1-05: attempt / success / exception are distinct; A only on success.
+export interface ApiEvidence { attempted: boolean; succeeded: boolean;
+  error: string | null }
+export interface Evidence { A_apiCalled: boolean; A_attempted: boolean;
+  A_error: string | null; B_velocityChanged: boolean;
   C_effectiveIntegration: 'UNVERIFIED' | 'SUPPORTED-BY-CONTRAST';
   D_nodeMovedAsExpected: boolean }
-// A/B never imply C; D needs measured displacement; C only via contrast
-// summary below, never from a single run.
+export function evidenceOfV2(api: ApiEvidence, velBefore: Vec, velAfter: Vec,
+    exp: ExpId, obs: RunObservation): Evidence {
+  return { A_apiCalled: api.attempted && api.succeeded && !api.error,
+    A_attempted: api.attempted, A_error: api.error,
+    B_velocityChanged: dist(velBefore, velAfter) > 0.01,
+    C_effectiveIntegration: 'UNVERIFIED',
+    D_nodeMovedAsExpected: judgeRunV2(exp, obs) === 'PASS' && exp !== 'STATIC' };
+}
 export function evidenceOf(apiCalled: boolean, velBefore: Vec, velAfter: Vec,
     exp: ExpId, displacement: number, complete: boolean): Evidence {
-  return { A_apiCalled: apiCalled,
+  return { A_apiCalled: apiCalled, A_attempted: apiCalled, A_error: null,
     B_velocityChanged: dist(velBefore, velAfter) > 0.01,
     C_effectiveIntegration: 'UNVERIFIED',
     D_nodeMovedAsExpected: judgeRun(exp, displacement, complete) === 'PASS' && exp !== 'STATIC' };
 }
 export interface RunSummary { runKey: string; cell: CellId; mode: ModeId;
-  exp: ExpId; verdict: Verdict; displacement: number; contactEvents: number }
-// Conservative contrast: C supported for a mode only if AUTO baseline and
-// that mode both PASS F and G (independent) and HVEL/IMPULSE, all repeats.
-export function contrastC(summaries: RunSummary[]): Record<string, string> {
+  exp: ExpId; verdict: Verdict; displacement: number; contactEvents: number;
+  paramKey?: string }
+// R1-04 scheme A: full matrix for contrast; single-cell = local only.
+export interface ContrastResult { scope: 'full-matrix' | 'local-only';
+  completeMatrix: boolean; missing: string[]; duplicates: string[];
+  paramMismatch: string[]; contrastC: Record<string, string>;
+  note: string }
+const CONTRAST_EXPS: ExpId[] = ['F', 'G', 'HVEL', 'IMPULSE'];
+const MODES: ModeId[] = ['AUTO', 'MANUAL-1', 'MANUAL-2', 'MANUAL-3'];
+export function contrastSummary(summaries: RunSummary[],
+    repeats = 3): ContrastResult {
+  const seen = new Map<string, number>();
+  for (const s of summaries) seen.set(s.runKey, (seen.get(s.runKey) ?? 0) + 1);
+  const duplicates = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
+  const missing: string[] = [], paramMismatch: string[] = [];
+  for (const mode of MODES) for (const exp of CONTRAST_EXPS) {
+    const s = summaries.filter(x => x.mode === mode && x.exp === exp);
+    if (s.length < repeats) missing.push(`${mode}/${exp}:${s.length}/${repeats}`);
+    const keys = new Set(s.map(x => x.paramKey).filter(Boolean));
+    if (keys.size > 1) paramMismatch.push(`${mode}/${exp}`);
+  }
+  // Cross-mode param consistency per experiment (same conditions to compare).
+  for (const exp of CONTRAST_EXPS) {
+    const keys = new Set(summaries.filter(x => x.exp === exp)
+      .map(x => x.paramKey).filter(Boolean));
+    if (keys.size > 1 && !paramMismatch.includes(`cross-mode/${exp}`))
+      paramMismatch.push(`cross-mode/${exp}`);
+  }
+  const hasAuto = summaries.some(x => x.mode === 'AUTO');
+  const completeMatrix = hasAuto && missing.length === 0
+    && duplicates.length === 0 && paramMismatch.length === 0;
+  const out: Record<string, string> = {};
   const passAll = (mode: ModeId, exp: ExpId) => {
     const s = summaries.filter(x => x.mode === mode && x.exp === exp);
-    return s.length > 0 && s.every(x => x.verdict === 'PASS');
+    return s.length >= repeats && s.every(x => x.verdict === 'PASS');
   };
-  const out: Record<string, string> = {};
-  for (const mode of ['AUTO', 'MANUAL-1', 'MANUAL-2', 'MANUAL-3'] as ModeId[]) {
-    const ok = (['F', 'G', 'HVEL', 'IMPULSE'] as ExpId[])
-      .every(e => passAll(mode, e) && passAll('AUTO', e));
-    out[mode] = ok ? 'SUPPORTED-BY-CONTRAST' : 'UNVERIFIED';
+  for (const mode of MODES) {
+    out[mode] = completeMatrix && CONTRAST_EXPS.every(e =>
+      passAll(mode, e) && passAll('AUTO', e))
+      ? 'SUPPORTED-BY-CONTRAST' : 'UNVERIFIED';
   }
-  return out;
+  return { scope: completeMatrix ? 'full-matrix' : 'local-only',
+    completeMatrix, missing, duplicates, paramMismatch, contrastC: out,
+    note: completeMatrix ? 'full matrix, contrast valid'
+      : 'local only: no AUTO baseline / incomplete / duplicate / param mismatch; contrast UNVERIFIED' };
+}
+export function contrastC(summaries: RunSummary[]): Record<string, string> {
+  return contrastSummary(summaries).contrastC;
+}
+// R1-01 lifecycle state machine (pure, E2-testable). AUTO advances only on
+// AFTER_PHYSICS bound to the active runKey; render frames never count as
+// physics steps. Finish requires target steps + T2 sampled after last T1.
+export class RunLifecycle {
+  physicsSteps = 0; renderFrames = 0; manualCalls = 0;
+  order: string[] = []; private t2AfterLastT1 = false;
+  private finished = false;
+  runKey: string; mode: ModeId; targetSteps: number;
+  constructor(runKey: string, mode: ModeId, targetSteps: number) {
+    this.runKey = runKey; this.mode = mode; this.targetSteps = targetSteps; }
+  onRenderFrame(): void { this.renderFrames++; }
+  record(phase: 'T0' | 'T1' | 'T2'): void {
+    this.order.push(phase);
+    if (phase === 'T1') this.t2AfterLastT1 = false;
+    if (phase === 'T2' && this.physicsSteps >= this.targetSteps)
+      this.t2AfterLastT1 = true;
+  }
+  // Returns true if this event belongs to the active run and was counted.
+  onAfterPhysics(runKey: string): boolean {
+    if (this.finished || runKey !== this.runKey || this.mode !== 'AUTO'
+      || this.physicsSteps >= this.targetSteps)
+      return false;
+    this.physicsSteps++; this.record('T1'); return true;
+  }
+  onManualStep(): boolean {
+    if (this.finished || this.mode === 'AUTO'
+      || this.physicsSteps >= this.targetSteps) return false;
+    this.manualCalls++; this.physicsSteps++; this.record('T1'); return true;
+  }
+  get targetReached(): boolean { return this.physicsSteps >= this.targetSteps; }
+  canFinish(): boolean {
+    return !this.finished && this.targetReached && this.t2AfterLastT1;
+  }
+  finish(): boolean {
+    if (!this.canFinish()) return false;
+    this.finished = true; this.order.push('END'); return true;
+  }
+  get isFinished(): boolean { return this.finished; }
 }
 export function fpsStats(frameMs: number[]): { renderFrameRate: number | 'UNVERIFIED' } {
   if (!frameMs.length) return { renderFrameRate: 'UNVERIFIED' };

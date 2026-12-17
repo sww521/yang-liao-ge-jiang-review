@@ -1,6 +1,6 @@
-# YLJ-MOTION-PROBE-002 独立物理诊断探针（编码+E2）
+# YLJ-MOTION-PROBE-002-R1 独立物理诊断探针（五项修订+E2）
 
-基线：探针方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。
+基线：探针首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`，方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。R1 五项修订见 `reports/03-R1五项修订说明.md`：AUTO 按 AFTER_PHYSICS 推进、judgeRunV2 方向判定、参数快照补齐、单格 local-only 不出对照、API 异常 A 不成立。E2 24/24、静态 16/16。
 授权：仅独立探针编码+E2。不含 Creator E3、微信、真机、夹具修复、正式工程修改、A/B/C 选型。
 
 ## 结构
@@ -22,4 +22,4 @@ P1 预置+自动 15、P2 预置+手动三变体 45、P3 运行时+自动 15、P4
 - 本交付为 E2，Creator E3 未开始，物理行为全部 UNVERIFIED。
 
 ## E3 操作（须另行授权后）
-Dashboard 导入本文件夹 → 双击 MotionProbe.scene → 编辑器预览 → 点画面 → 1/2/3/4 选格（或 0 全部）→ Enter → 等 DONE → M 汇总 → B 导出 → 存完整日志回传。建议分格跑、每格重启预览。
+Dashboard 导入本文件夹 → 双击 MotionProbe.scene → 编辑器预览 → 点画面 → 1/2/3/4 选格（或 0 全部）→ Enter → 等 DONE → M 汇总 → B 导出 → 存完整日志回传。分格跑只得局部结果（contrast UNVERIFIED）；完整对照须选 0 一次跑满 P1–P4。
