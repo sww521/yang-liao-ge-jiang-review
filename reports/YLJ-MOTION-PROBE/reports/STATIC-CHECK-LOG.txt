@@ -23,11 +23,12 @@ PASS R2.1 param fields (+negative fails)
 PASS R2.1 G sample meta (+negative fails)
 PASS R2.1 substep sim labelled (+negative fails)
 PASS R2.1.1 truthful preset events (+negative fails)
-PASS R2.1.1 planned/actual pos (+negative fails)
+PASS R2.1.3 local/world pos spaces (+negative fails)
+PASS R2.1.3 matrix sync evidence (+negative fails)
 PASS R2.1.1 G phase enum+shared seq (+negative fails)
 PASS R2.1.2 gate wired (+negative fails)
 PASS R2.1.2 pos source enum+afterPhysics (+negative fails)
 PASS R2.1.2 init ts/seq strict (+negative fails)
 PASS README exists (+negative fails)
-STATIC 30/30 PASS
+STATIC 31/31 PASS
 exit=0 node=v24.22.1

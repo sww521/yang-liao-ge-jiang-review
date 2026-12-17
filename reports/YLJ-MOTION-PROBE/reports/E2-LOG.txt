@@ -28,12 +28,14 @@ PASS paramKey R2.1 fields detected
 PASS init sequence order validated
 PASS R2.1.1 preset/runtime truthful init PASS, cross-mode FAIL
 PASS R2.1.1 init negatives all not PASS
-PASS R2.1.1 planned vs actual position evidence
+PASS R2.1.3 planned vs actual local/world evidence
 PASS R2.1.1 G seq/phase strict negatives
 PASS R2.1.1 paramKey uses actual pos, ignores seq-like fields
 PASS R2.1.2 gateVerdict matrix
 PASS R2.1.2 contrast rejects invalid/missing-evidence runs
-PASS R2.1.2 position source/finite/seq/phase negatives
+PASS R2.1.3 position source/finite/seq/phase negatives
+PASS R2.1.3 coordinate transform parent translate/rotate/scale
+PASS R2.1.3 world matrix validity negatives never PASS
 PASS R2.1.2 init timestamp/seq strict negatives
-E2 36/36 PASS
+E2 38/38 PASS
 exit=0 node=v24.22.1

@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, PRE_CONTACT_PHASES, gateVerdict, isValidRun }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun }
   from '../assets/scripts/ProbeCore.ts';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const m = buildMatrix(3);
@@ -185,16 +185,32 @@ t('R2.1.1 init negatives all not PASS',()=>{
     evs(runtimeOk).map((e,i)=>i===3?{...e,timestampMs:1}:e),
     evs([...runtimeOk,'physics-registered'])];
   for(const c of cases) assert.notEqual(validateInitEvents(c,'runtime-created').verdict,'PASS');});
-t('R2.1.1 planned vs actual position evidence',()=>{
+const IDQ={x:0,y:0,z:0,w:1};
+const chainOf=(pos={x:0,y:0,z:0},rot=IDQ,scale={x:1,y:1,z:1})=>[{position:pos,rotation:rot,scale}];
+const lcOk={created:true,componentsAdded:true,attachedToScene:true,active:true,activeInHierarchy:true,syncCount:3,transformSync:'after-manual-step'};
+const mkReads=(planned,end={x:5,y:2,z:0},worldPlanned=null)=>{
+  const wp=worldPlanned??planned; let seq=0;
+  const rd=(v,phase,space,lc=null)=>({value:v,seq:++seq,phase,space,
+    isWorld:space==='world',source:space==='world'?'node.worldPosition':'node.position',
+    timestampMs:1000+seq,lifecycle:lc});
+  return {localBefore:rd(planned,'before-activation','local'),
+    worldBefore:rd(wp,'before-activation','world'),
+    localAfter:rd(planned,'after-activation','local'),
+    worldAfter:rd(wp,'after-activation','world'),
+    worldAfterPhysics:rd(end,'after-physics-end','world',lcOk)};};
+t('R2.1.3 planned vs actual local/world evidence',()=>{
   const planned={x:0,y:2,z:0};
-  const rd=(v,phase,seq=1,isWorld=true)=>({value:v,source:'node.worldPosition',seq,phase,isWorld});
-  const ap=rd({x:5,y:2,z:0},'after-physics-end',3);
-  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),rd(planned,'after-activation',2),ap).verdict,'PASS');
-  assert.equal(validatePositionEvidence(planned,rd({x:9,y:2,z:0},'before-activation'),rd(planned,'after-activation',2),ap).verdict,'FAIL');
-  assert.equal(validatePositionEvidence(planned,null,rd(planned,'after-activation',2),ap).verdict,'UNVERIFIED');
-  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),null,ap).verdict,'UNVERIFIED');
-  assert.equal(validatePositionEvidence(planned,rd(planned,'???'),rd(planned,'after-activation',2),ap).verdict,'UNVERIFIED');
-  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation',1,false),rd(planned,'after-activation',2),ap).verdict,'UNVERIFIED');});
+  assert.equal(validatePositionEvidence(planned,chainOf(),mkReads(planned)).verdict,'PASS');
+  const bad=mkReads(planned); bad.localBefore={...bad.localBefore,value:{x:9,y:2,z:0}};
+  assert.equal(validatePositionEvidence(planned,chainOf(),bad).verdict,'FAIL');
+  const miss=mkReads(planned); miss.localBefore=null;
+  assert.equal(validatePositionEvidence(planned,chainOf(),miss).verdict,'UNVERIFIED');
+  const miss2=mkReads(planned); miss2.localAfter=null;
+  assert.equal(validatePositionEvidence(planned,chainOf(),miss2).verdict,'UNVERIFIED');
+  const ph=mkReads(planned); ph.localBefore={...ph.localBefore,phase:'???'};
+  assert.equal(validatePositionEvidence(planned,chainOf(),ph).verdict,'UNVERIFIED');
+  const sp=mkReads(planned); sp.localBefore={...sp.localBefore,space:'world',isWorld:true};
+  assert.equal(validatePositionEvidence(planned,chainOf(),sp).verdict,'UNVERIFIED');});
 t('R2.1.1 G seq/phase strict negatives',()=>{
   const good=obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,
     latestRecordedPreContactVelY:-5,preContactSampleFrame:10,
@@ -210,11 +226,14 @@ t('R2.1.1 G seq/phase strict negatives',()=>{
     assert.equal(judgeRunV2('G',{...good,...ch}),'UNVERIFIED',JSON.stringify(ch));
   assert.ok(PRE_CONTACT_PHASES.includes('T1-after-physics'));});
 t('R2.1.1 paramKey uses actual pos, ignores seq-like fields',()=>{
-  const base={plannedInitialPos:{x:0,y:2,z:0},
-    actualWorldPosBeforeActivation:{x:0,y:2,z:0},
-    actualWorldPosAfterActivation:{x:0,y:2,z:0}};
+  const base={plannedLocalPosition:{x:0,y:2,z:0},
+    actualLocalPositionBeforeActivation:{x:0,y:2,z:0},
+    actualLocalPositionAfterActivation:{x:0,y:2,z:0},
+    plannedWorldPosition:{x:0,y:2,z:0},parentTransformChain:[]};
   const k=paramKeyOf('G',base);
-  assert.notEqual(paramKeyOf('G',{...base,actualWorldPosAfterActivation:{x:1,y:2,z:0}}),k);
+  assert.notEqual(paramKeyOf('G',{...base,actualLocalPositionAfterActivation:{x:1,y:2,z:0}}),k);
+  assert.notEqual(paramKeyOf('G',{...base,plannedWorldPosition:{x:1,y:2,z:0}}),k);
+  assert.notEqual(paramKeyOf('G',{...base,parentTransformChain:[{position:{x:1,y:0,z:0}}]}),k);
   assert.equal(paramKeyOf('G',{...base,positionEvidence:{seq:99}}),k);});
 
 // ---- R2.1.2 gate / position / init strict ----
@@ -240,33 +259,80 @@ t('R2.1.2 contrast rejects invalid/missing-evidence runs',()=>{
     assert.equal(c.scope,'local-only');
     assert.equal(c.contrastC['MANUAL-1'],'UNVERIFIED');}
   assert.equal(contrastSummary(full).completeMatrix,true);});
-t('R2.1.2 position source/finite/seq/phase negatives',()=>{
+t('R2.1.3 position source/finite/seq/phase negatives',()=>{
   const planned={x:0,y:2,z:0};
-  const rd=(v,phase,seq=1,extra={})=>({value:v,source:'node.worldPosition',seq,phase,isWorld:true,...extra});
-  const B=()=>rd(planned,'before-activation',1), A=()=>rd(planned,'after-activation',2),
-    P=()=>rd({x:5,y:2,z:0},'after-physics-end',3);
-  assert.equal(validatePositionEvidence(planned,B(),A(),P()).verdict,'PASS');
-  const cases=[
-    [ {...B(),source:undefined},A(),P()],[ {...B(),source:'planned'},A(),P()],
-    [ {...B(),source:'node.position'},A(),P()],
-    [ rd({x:0,y:2},'before-activation',1),A(),P()],
-    [ rd({x:NaN,y:2,z:0},'before-activation',1),A(),P()],
-    [ rd({x:Infinity,y:2,z:0},'before-activation',1),A(),P()],
-    [ B(),rd(planned,'after-activation',1),P()],
-    [ B(),A(),rd({x:5,y:2,z:0},'after-physics-end',2)],
-    [ rd(planned,'after-activation',1),A(),P()],
-    [ B(),A(),rd({x:5,y:2,z:0},'after-activation',3)],
-    [ B(),A(),null],[ B(),A(),undefined],
-    [ {...B(),isWorld:false},A(),P()],
-    [ rd(planned,'before-activation',1),rd({x:1,y:2,z:0},'after-activation',2),P()],
-    [ B(),rd(planned,'after-activation',5),P()],
-    [ {...P(),source:'planned'} && B(),A(),{...P(),source:'planned'}]];
-  for(const [b,a,p] of cases)
-    assert.notEqual(validatePositionEvidence(planned,b,a,p).verdict,'PASS',
-      JSON.stringify([b,a,p]));
-  // after-physics moved far from planned is expected, not a mismatch
-  assert.equal(validatePositionEvidence(planned,B(),A(),
-    rd({x:99,y:2,z:0},'after-physics-end',3)).verdict,'PASS');});
+  assert.equal(validatePositionEvidence(planned,chainOf(),mkReads(planned)).verdict,'PASS');
+  const muts=[
+    r=>r.localBefore.source=undefined, r=>r.localBefore.source='planned',
+    r=>r.localBefore.source='node.worldPosition',
+    r=>r.worldBefore.source='node.position',
+    r=>r.localBefore.value={x:0,y:2},
+    r=>r.localBefore.value={x:NaN,y:2,z:0},
+    r=>r.localBefore.value={x:Infinity,y:2,z:0},
+    r=>r.localBefore.value={x:'0',y:2,z:0},
+    r=>r.localAfter.seq=r.worldBefore.seq,
+    r=>r.worldAfterPhysics.seq=1,
+    r=>r.localBefore.phase='after-activation',
+    r=>r.worldAfterPhysics.phase='after-activation',
+    r=>r.worldAfterPhysics=null, r=>r.worldBefore=null,
+    r=>r.worldBefore.isWorld=false, r=>r.worldBefore.space='local',
+    r=>r.localAfter.value={x:1,y:2,z:0},
+    r=>r.localAfter.seq=99, r=>r.worldAfterPhysics.source='planned',
+    r=>r.worldAfterPhysics.timestampMs=undefined,
+    r=>r.worldAfterPhysics.timestampMs=1];
+  for(const m of muts){const r=mkReads(planned); m(r);
+    assert.notEqual(validatePositionEvidence(planned,chainOf(),r).verdict,'PASS');}
+  assert.equal(validatePositionEvidence(planned,chainOf(),
+    mkReads(planned,{x:99,y:2,z:0})).verdict,'PASS');});
+t('R2.1.3 coordinate transform parent translate/rotate/scale',()=>{
+  const planned={x:1,y:0,z:0};
+  assert.deepEqual(plannedWorldPosition(planned,chainOf({x:10,y:0,z:0})),{x:11,y:0,z:0});
+  const rotZ90={x:0,y:0,z:Math.SQRT1_2,w:Math.SQRT1_2};
+  const w=plannedWorldPosition(planned,chainOf({x:0,y:0,z:0},rotZ90));
+  assert.ok(Math.abs(w.x)<1e-9&&Math.abs(w.y-1)<1e-9);
+  assert.deepEqual(plannedWorldPosition(planned,chainOf({x:0,y:0,z:0},IDQ,{x:2,y:3,z:4})),{x:2,y:0,z:0});
+  const nested=[{position:{x:1,y:0,z:0},rotation:IDQ,scale:{x:1,y:1,z:1}},
+                {position:{x:10,y:0,z:0},rotation:IDQ,scale:{x:2,y:1,z:1}}];
+  assert.deepEqual(plannedWorldPosition({x:0,y:0,z:0},nested),{x:12,y:0,z:0});
+  assert.deepEqual(plannedWorldPosition(planned,[]),planned);
+  assert.equal(plannedWorldPosition(planned,null),null);
+  assert.equal(plannedWorldPosition(planned,undefined),null);
+  assert.equal(plannedWorldPosition(planned,chainOf({x:NaN,y:0,z:0})),null);
+  assert.equal(plannedWorldPosition(planned,chainOf({x:0,y:0,z:0},{x:0,y:0,z:0,w:0})),null);
+  const a=validatePositionEvidence(planned,chainOf(),mkReads(planned));
+  const b=validatePositionEvidence(planned,chainOf({x:10,y:0,z:0}),
+    mkReads(planned,{x:15,y:0,z:0},{x:11,y:0,z:0}));
+  assert.equal(a.verdict,'PASS'); assert.equal(b.verdict,'PASS');
+  assert.notDeepEqual(a.plannedWorldPosition,b.plannedWorldPosition);});
+t('R2.1.3 world matrix validity negatives never PASS',()=>{
+  const planned={x:0,y:2,z:0};
+  const muts=[
+    r=>r.worldAfterPhysics.lifecycle=null,
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,attachedToScene:false},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,active:false},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,transformSync:null},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,transformSync:'active'},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,transformSync:'addComponent'},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,created:false},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,componentsAdded:false},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,activeInHierarchy:false},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,syncCount:0},
+    r=>r.worldAfterPhysics.lifecycle={...lcOk,syncCount:null},
+    r=>{r.worldAfterPhysics.lifecycle={...lcOk,transformSync:null};
+         r.worldAfterPhysics.value={...planned};}];
+  for(const m of muts){const r=mkReads(planned); m(r);
+    const v=validatePositionEvidence(planned,chainOf(),r);
+    assert.notEqual(v.verdict,'PASS'); assert.equal(v.worldMatrixValidity,'UNVERIFIED');}
+  // shear: non-uniform parent scale + rotated child chain => UNVERIFIED
+  const shearChain=[{position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0.3826834323650898,w:0.9238795325112867},scale:{x:1,y:1,z:1}},
+    {position:{x:0,y:0,z:0},rotation:IDQ,scale:{x:2,y:1,z:1}}];
+  const sv=validatePositionEvidence(planned,shearChain,mkReads(planned));
+  assert.equal(sv.verdict,'UNVERIFIED'); assert.ok(sv.reasons.includes('transform-shear'));
+  assert.equal(plannedWorldPosition(planned,chainOf({x:0,y:0,z:0},IDQ,{x:0,y:1,z:1})),null);
+  assert.equal(gateVerdict('PASS','PASS','UNVERIFIED'),'UNVERIFIED');
+  const full=fullSummaries();
+  const c=contrastSummary(full.map((x,i)=>i===0?{...x,positionVerdict:'UNVERIFIED'}:x));
+  assert.equal(c.completeMatrix,false); assert.equal(c.contrastC['MANUAL-1'],'UNVERIFIED');});
 t('R2.1.2 init timestamp/seq strict negatives',()=>{
   const base=evs(runtimeOk);
   assert.equal(validateInitEvents(base,'runtime-created').verdict,'PASS');

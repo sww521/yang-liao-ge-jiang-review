@@ -1,6 +1,6 @@
-# YLJ-MOTION-PROBE-002-R2.1.2 独立物理诊断探针（有效性门槛+E2）
+# YLJ-MOTION-PROBE-002-R2.1.3 独立物理诊断探针（坐标空间+世界矩阵证据+E2）
 
-基线：探针首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`，方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。R1 复审未通过；R2 六项修订（`e1cf0609f40cc6e1c96d6bc312a16c06272b0b5c`，审查基线 `980752689d9ad9001603d4ad2e4118c3ac4da06e`）后 R2.1 五项修订（`bd9a9551ac16c58af1e1160de0b9f3a9dcb7dff9`）后 R2.1.1 六项修订（`9663fae16ca1c37faded4ba4efa0a88033a778b3`）后 R2.1.2 五项修订见 `reports/07-R2.1.2五项修订说明.md`：init/位置证据接入 finishRun 与 contrastSummary 有效性门槛、位置 source/有限/seq/物理后校验、init timestamp/seq 严格校验。E2 36/36、静态 30/30。Creator E3 NOT STARTED，等待 ChatGPT 独立复审。
+基线：探针首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`，方案 R1.2 `3cf68d9876151c7f78608dad01e6be920a1997b6`；夹具 `dac94f1d…`、首轮 E3 BLOCKED `8a05bb1d…` 保留不覆盖。R1 复审未通过；R2 六项修订（`e1cf0609f40cc6e1c96d6bc312a16c06272b0b5c`，审查基线 `980752689d9ad9001603d4ad2e4118c3ac4da06e`）后 R2.1 五项修订（`bd9a9551ac16c58af1e1160de0b9f3a9dcb7dff9`）后 R2.1.1 六项修订（`9663fae16ca1c37faded4ba4efa0a88033a778b3`）后 R2.1.2 五项修订（`a6ad7fc8be7574f7118bf3c5824154412b2448c7`）后 R2.1.3 三项修订见 `reports/08-R2.1.3三项修订说明.md`：local/world 坐标空间拆分、祖先链 TRS 矩阵复合 plannedWorld、世界矩阵 sync 证据门槛。E2 38/38、静态 31/31。Creator E3 NOT STARTED，等待 ChatGPT 独立复审。
 授权：仅独立探针编码+E2。不含 Creator E3、微信、真机、夹具修复、正式工程修改、A/B/C 选型。
 
 ## 结构

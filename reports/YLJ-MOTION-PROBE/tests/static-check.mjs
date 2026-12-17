@@ -46,10 +46,15 @@ const checks = [
  ['R2.1.1 truthful preset events', s => s.includes('preset-node-loaded')
    && s.includes('onload-add-collider') && s.includes('validateInitEvents')
    && !s.includes("initSequence = ['create-node'"), main, "initSequence = ['create-node'"],
- ['R2.1.1 planned/actual pos', s => ['plannedInitialPos',
-   'actualWorldPosBeforeActivation','actualWorldPosAfterActivation',
-   'actualWorldPosAfterPhysics','physicsRegistration'].every(k=>s.includes(k)),
-   main+core, 'initialPos'],
+ ['R2.1.3 local/world pos spaces', s => ['plannedLocalPosition',
+   'actualLocalPositionBeforeActivation','plannedWorldPosition',
+   'parentTransformChain','worldMatrixValidity','node.position',
+   'plannedWorldPosition(job.initialPos, this.parentChain)'].every(k=>s.includes(k)),
+   main+core, 'plannedInitialPos'],
+ ['R2.1.3 matrix sync evidence', s => s.includes('SYNC_STAGES')
+   && s.includes('after-physics-callback') && s.includes('after-manual-step')
+   && s.includes('world-sync-evidence-missing')
+   && !s.includes('dist(planned, r.value)'), main+core, 'active=true PASS'],
  ['R2.1.1 G phase enum+shared seq', s => s.includes('PRE_CONTACT_PHASES')
    && s.includes('contactEventSeq = ++this.sampleSeq'), main+core, 'contactEventSeq = this.contactEvents'],
  ['R2.1.2 gate wired', s => s.includes('gateVerdict(rawVerdict')

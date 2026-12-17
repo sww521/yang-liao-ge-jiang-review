@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1.2 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R2.1.3 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
@@ -14,8 +14,8 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, gateVerdict } from './ProbeCore';
-import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, gateVerdict, plannedWorldPosition } from './ProbeCore';
+import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead, LocalTRS, PositionReads } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
 
@@ -48,6 +48,9 @@ export class ProbeMain extends Component {
   private presetEvents = new Map<Node, InitEvent[]>();
   private posBefore: PosRead | null = null;
   private posAfter: PosRead | null = null;
+  private localBefore: PosRead | null = null;
+  private localAfter: PosRead | null = null;
+  private parentChain: LocalTRS[] | null = null;
   private contactEventVelY: number | null = null;
   private firstContactEventIndex: number | null = null;
   private firstContactCallbackIndex: number | null = null;
@@ -153,6 +156,7 @@ export class ProbeMain extends Component {
     this.preContactSampleSeq = null; this.contactEventFrame = null;
     this.contactEventSeq = null; this.lastSampleMeta = null;
     this.initEvents = []; this.posBefore = null; this.posAfter = null;
+    this.localBefore = null; this.localAfter = null; this.parentChain = null;
     this.firstContactEventIndex = null; this.firstContactCallbackIndex = null;
     this.lastSampleVelY = null;
     this.velSamplesY = []; this.manualCallParams = [];
@@ -203,25 +207,46 @@ export class ProbeMain extends Component {
       this.body.setRotationFromEuler(0, 0, 0); rec('set-rotation');
       this.body.setScale(1, 1, 1); rec('set-scale');
     }
-    // R2.1.1-03 actual world pos readback before/after activation.
-    // Note: inactive/off-tree world matrix may be stale (UNVERIFIED at E3);
-    // value recorded as read, never replaced by planned value.
-    this.posBefore = { value: snap(this.body.worldPosition),
-      source: 'node.worldPosition', seq: ++this.sampleSeq,
-      phase: 'before-activation', isWorld: true };
+    // R2.1.3-01/02: setPosition wrote LOCAL planned pos. Record local
+    // readback (node.position) separately from world readback
+    // (node.worldPosition); never compare across spaces. Ancestor chain
+    // local TRS recorded for planned-world conversion. Activation-time
+    // world reads are diagnostics only (matrix may be stale, UNVERIFIED).
+    this.parentChain = [];
+    for (let a = this.body.parent; a; a = a.parent)
+      this.parentChain.push({ position: snap(a.position),
+        rotation: { x: a.rotation.x, y: a.rotation.y, z: a.rotation.z, w: a.rotation.w },
+        scale: snap(a.scale) });
+    const lc = (active: boolean, sync: string | null) => ({
+      created: true, componentsAdded: true,
+      attachedToScene: !!this.body?.parent, active,
+      activeInHierarchy: !!this.body?.activeInHierarchy,
+      syncCount: null, transformSync: sync });
+    const readPos = (space: 'local' | 'world', phase: string,
+        active: boolean): PosRead => ({ value: snap(space === 'world'
+          ? this.body!.worldPosition : this.body!.position),
+        source: space === 'world' ? 'node.worldPosition' : 'node.position',
+        seq: ++this.sampleSeq, phase, isWorld: space === 'world', space,
+        timestampMs: Date.now(), lifecycle: lc(active, null) });
+    this.localBefore = readPos('local', 'before-activation', false);
+    this.posBefore = readPos('world', 'before-activation', false);
     this.body.active = true;
     this.initEvents.push({ seq: this.initEvents.length, event: 'activate',
       timestampMs: Date.now() });
-    this.posAfter = { value: snap(this.body.worldPosition),
-      source: 'node.worldPosition', seq: ++this.sampleSeq,
-      phase: 'after-activation', isWorld: true };
+    this.localAfter = readPos('local', 'after-activation', true);
+    this.posAfter = readPos('world', 'after-activation', true);
     this.timing.initEvents = this.initEvents;
     this.timing.initValidation = validateInitEvents(this.initEvents, job.creation);
     this.timing.physicsRegistration = 'UNVERIFIED';
-    // Preliminary only: after-physics read does not exist yet, so this
-    // cannot PASS; final position evidence is recomputed in finishRun.
+    this.timing.plannedLocalPosition = snap(job.initialPos);
+    this.timing.plannedWorldPosition =
+      plannedWorldPosition(job.initialPos, this.parentChain);
+    this.timing.parentTransformChain = this.parentChain;
+    // Preliminary only: after-physics read does not exist yet, cannot PASS.
     this.timing.positionEvidencePreliminary = validatePositionEvidence(
-      job.initialPos, this.posBefore, this.posAfter, null);
+      job.initialPos, this.parentChain, { localBefore: this.localBefore,
+        localAfter: this.localAfter, worldBefore: this.posBefore,
+        worldAfter: this.posAfter, worldAfterPhysics: null });
     this.timing.finalTransform = { pos: snap(this.body.worldPosition),
       scale: snap(this.body.worldScale) };
     if (job.ground) {
@@ -235,7 +260,7 @@ export class ProbeMain extends Component {
       grb.type = ERigidBodyType.STATIC; grb.useGravity = false;
       this.node.parent?.addChild(this.ground); this.ground.active = true;
     }
-    this.runStartPos = this.posAfter?.value ?? snap(job.initialPos);
+    this.runStartPos = this.timing.plannedWorldPosition ?? this.posAfter?.value ?? snap(job.initialPos);
     this.velBefore = this.readVel();
     this.apiLog = null;
     this.apiEvidence = { attempted: false, succeeded: false, error: null };
@@ -275,10 +300,19 @@ export class ProbeMain extends Component {
       colliderGroup: read(() => col?.getGroup ? col.getGroup() : col?.group),
       colliderMask: read(() => col?.getMask ? col.getMask() : col?.mask),
       friction: read(() => col?.friction), restitution: read(() => col?.restitution),
-      plannedInitialPos: this.job ? snap(this.job.initialPos) : 'UNVERIFIED',
+      plannedLocalPosition: this.job ? snap(this.job.initialPos) : 'UNVERIFIED',
+      actualLocalPositionBeforeActivation: this.localBefore?.value ?? 'UNVERIFIED',
+      actualLocalPositionAfterActivation: this.localAfter?.value ?? 'UNVERIFIED',
+      plannedWorldPosition: this.job
+        ? plannedWorldPosition(this.job.initialPos, this.parentChain) ?? 'UNVERIFIED'
+        : 'UNVERIFIED',
+      parentTransformChain: this.parentChain ?? 'UNVERIFIED',
       actualWorldPosBeforeActivation: this.posBefore?.value ?? 'UNVERIFIED',
       actualWorldPosAfterActivation: this.posAfter?.value ?? 'UNVERIFIED',
-      positionEvidence: { before: this.posBefore, after: this.posAfter },
+      worldMatrixValidity: 'UNVERIFIED-at-activation',
+      positionEvidence: { localBefore: this.localBefore,
+        localAfter: this.localAfter, worldBefore: this.posBefore,
+        worldAfter: this.posAfter },
       initEvents: this.initEvents, physicsRegistration: 'UNVERIFIED',
       initialVel: this.job?.initialVel ?? null,
       initialAngularVel: vec(read(() => { const v = new Vec3();
@@ -297,8 +331,7 @@ export class ProbeMain extends Component {
       initialRotation: vec(read(() => this.body?.eulerAngles)),
       initialScale: vec(read(() => this.body?.scale)),
       colliderCenter: vec(read(() => col?.center)),
-      parentTransform: this.body?.parent ? { pos: snap(this.body.parent.worldPosition),
-        scale: snap(this.body.parent.worldScale) } : 'UNVERIFIED',
+      parentTransform: this.parentChain ?? 'UNVERIFIED',
       fieldSources: 'public API read at BEGIN; unreadable=UNVERIFIED',
       manualCallParams: 'recorded per step in SAMPLE/END',
       timing: this.timing, creation: this.job?.creation,
@@ -383,12 +416,27 @@ export class ProbeMain extends Component {
     const rawVerdict = judgeRunV2(this.job.exp, obs);
     // R2.1.2-01/02 final gate: init + full position evidence (incl.
     // after-physics read) decide whether raw PASS is a valid result.
+    // R2.1.3-02 sync evidence: AUTO read follows AFTER_PHYSICS callbacks,
+    // MANUAL follows manual step() calls; neither is active=true alone.
+    // Whether that truly syncs the matrix is E3-UNVERIFIED, recorded here.
+    const syncStage = this.job.mode === 'AUTO'
+      ? (this.afterCount > 0 ? 'after-physics-callback' : null)
+      : (this.manualCalls > 0 ? 'after-manual-step' : null);
     const posAfterPhysics: PosRead = { value: endPos,
       source: 'node.worldPosition', seq: ++this.sampleSeq,
-      phase: 'after-physics-end', isWorld: true };
+      phase: 'after-physics-end', isWorld: true, space: 'world',
+      timestampMs: Date.now(),
+      lifecycle: { created: true, componentsAdded: true,
+        attachedToScene: !!this.body.parent, active: this.body.active,
+        activeInHierarchy: this.body.activeInHierarchy,
+        syncCount: this.job.mode === 'AUTO' ? this.afterCount : this.manualCalls,
+        transformSync: syncStage } };
     const initValidation = validateInitEvents(this.initEvents, this.job.creation);
     const positionEvidence = validatePositionEvidence(
-      this.job.initialPos, this.posBefore, this.posAfter, posAfterPhysics);
+      this.job.initialPos, this.parentChain, {
+        localBefore: this.localBefore, localAfter: this.localAfter,
+        worldBefore: this.posBefore, worldAfter: this.posAfter,
+        worldAfterPhysics: posAfterPhysics });
     const verdict = gateVerdict(rawVerdict, initValidation.verdict,
       positionEvidence.verdict);
     const ev = evidenceOfV2(this.apiEvidence, this.velBefore, velEnd,

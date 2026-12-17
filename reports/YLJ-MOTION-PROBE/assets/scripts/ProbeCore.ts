@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1.2 pure logic (no 'cc' import, E2-testable).
+// YLJ-MOTION-PROBE-002-R2.1.3 pure logic (no 'cc' import, E2-testable).
 // Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
 // upgrade into each other. Thresholds below are pre-registered (R1-02),
 // not to be loosened after seeing results.
@@ -203,7 +203,7 @@ export const PARAM_KEY_FIELDS = ['exp','physicsEngine','impulse',
   'linearDamping','angularDamping','linearFactor','angularFactor',
   'useGravity','allowSleep','sleepThreshold','colliderType','colliderSize',
   'colliderEnabled','colliderGroup','colliderMask','friction','restitution',
-  'plannedInitialPos','actualWorldPosBeforeActivation','actualWorldPosAfterActivation','initialVel','initialAngularVel','gravityGlobal','gravityY',
+  'plannedLocalPosition','actualLocalPositionBeforeActivation','actualLocalPositionAfterActivation','plannedWorldPosition','parentTransformChain','initialVel','initialAngularVel','gravityGlobal','gravityY',
   'fixedTimeStep','maxSubSteps'] as const;
 // Field classification (R2.1-02): PARAM_KEY_FIELDS = cross-cell common
 // conditions; MODE_DIFF = intentional mode differences excluded from key;
@@ -211,7 +211,7 @@ export const PARAM_KEY_FIELDS = ['exp','physicsEngine','impulse',
 export const MODE_DIFF_FIELDS = ['autoSimulation','manualCallParams',
   'creation','timing'] as const;
 export const DIAGNOSTIC_ONLY_FIELDS = ['nodeActive','bulletInternalPos',
-  'registrationState','initSequence','parentTransform'] as const;
+  'registrationState','initSequence','worldMatrixValidity'] as const;
 export function paramKeyOf(exp: ExpId, params: Record<string, unknown>): string {
   const o: Record<string, unknown> = { exp };
   for (const k of PARAM_KEY_FIELDS) if (k !== 'exp')
@@ -395,49 +395,166 @@ export function validateInitSequence(events: string[]): boolean {
     ({ seq: i, event, timestampMs: i })),
     'runtime-created').verdict === 'PASS';
 }
-// R2.1.1-03 planned vs actual position readback evidence.
+// R2.1.3-01/02 coordinate-space + world-matrix-validity evidence.
+// setPosition() writes LOCAL position; worldPosition reads WORLD. They
+// must never be compared directly. Planned world = ancestor-chain local
+// TRS matrices composed (parent...root) applied to planned local.
+// Activation-time world reads may use a stale matrix (inactive/off-tree):
+// recorded as diagnostics with matrixValidity UNVERIFIED, never compared.
+// Only an after-physics world read carrying sync-stage evidence may
+// support PASS; active=true alone or numeric equality alone cannot.
+export interface Quat { x: number; y: number; z: number; w: number }
+export interface LocalTRS { position: Vec; rotation: Quat; scale: Vec }
+export type Mat4 = number[]; // column-major 4x4
+export function trsMatrix(t: LocalTRS): Mat4 | null {
+  const { position: p, rotation: q, scale: s } = t ?? ({} as LocalTRS);
+  if (!finiteVec(p) || !finiteVec(s) || s.x===0 || s.y===0 || s.z===0 || !q
+    || ![q.x, q.y, q.z, q.w].every(Number.isFinite)) return null;
+  const n = Math.hypot(q.x, q.y, q.z, q.w);
+  if (!(n > 0) || Math.abs(n - 1) > 0.01) return null;
+  const { x, y, z, w } = { x: q.x / n, y: q.y / n, z: q.z / n, w: q.w / n };
+  const r = [
+    1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+    2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+    2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+  // column-major, scale applied first: M = T * R * S
+  return [r[0] * s.x, r[3] * s.x, r[6] * s.x, 0,
+          r[1] * s.y, r[4] * s.y, r[7] * s.y, 0,
+          r[2] * s.z, r[5] * s.z, r[8] * s.z, 0,
+          p.x, p.y, p.z, 1];
+}
+export function matMul(a: Mat4, b: Mat4): Mat4 {
+  const o = new Array(16).fill(0);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k];
+  return o;
+}
+export function matPoint(m: Mat4, v: Vec): Vec {
+  return { x: m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12],
+           y: m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13],
+           z: m[2] * v.x + m[6] * v.y + m[10] * v.z + m[14] };
+}
+// chain[0] = immediate parent ... last = root ancestor. Empty chain means
+// node is scene root: local == world, still recorded explicitly.
+export function plannedWorldPosition(plannedLocal: Vec,
+    chain: LocalTRS[] | null | undefined): Vec | null {
+  if (!finiteVec(plannedLocal) || !Array.isArray(chain)) return null;
+  let m: Mat4 = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const t = trsMatrix(chain[i]); if (!t) return null;
+    m = matMul(m, t);
+  }
+  const w = matPoint(m, plannedLocal);
+  return finiteVec(w) ? w : null;
+}
+export interface LifecycleState { created: boolean; componentsAdded: boolean;
+  attachedToScene: boolean; active: boolean;
+  activeInHierarchy?: boolean; syncCount?: number | null;
+  transformSync: string | null }
 export interface PosRead { value: Vec | null; source: string;
-  seq: number | null; phase: string | null; isWorld: boolean }
+  seq: number | null; phase: string | null; isWorld: boolean;
+  space?: 'local' | 'world'; timestampMs?: number | null;
+  lifecycle?: LifecycleState | null }
 export const POS_PHASES = ['before-activation','after-activation',
   'after-physics-end'] as const;
-export const POS_SOURCES = ['node.worldPosition'] as const;
-export function validatePositionEvidence(planned: Vec,
-    before: PosRead | null, after: PosRead | null,
-    afterPhysics?: PosRead | null,
-    tol = 0.001): { verdict: Verdict; reasons: string[] } {
+export const POS_SOURCES = ['node.worldPosition', 'node.position'] as const;
+export const SYNC_STAGES = ['after-physics-callback',
+  'after-manual-step', 'next-update-after-physics'] as const;
+export interface PositionReads {
+  localBefore: PosRead | null; localAfter: PosRead | null;
+  worldBefore: PosRead | null; worldAfter: PosRead | null;
+  worldAfterPhysics: PosRead | null }
+export function validatePositionEvidence(plannedLocal: Vec,
+    parentChain: LocalTRS[] | null | undefined, reads: PositionReads,
+    tol = 0.001): { verdict: Verdict; reasons: string[];
+      plannedWorldPosition: Vec | null; worldMatrixValidity: Verdict } {
   const reasons: string[] = [];
-  if (!finiteVec(planned)) reasons.push('planned-nonfinite');
-  const check = (r: PosRead | null | undefined, phase: string,
-      comparePlanned: boolean) => {
-    if (!r) { reasons.push(`missing:${phase}`); return; }
+  if (!finiteVec(plannedLocal)) reasons.push('planned-local-nonfinite');
+  const plannedWorld = plannedWorldPosition(plannedLocal, parentChain);
+  if (!plannedWorld) reasons.push('parent-transform-missing-or-invalid');
+  // Gemini R2.1.3: non-uniform scale + rotation in ancestor chain creates
+  // shear, which TRS nodes/physics cannot represent; flag UNVERIFIED
+  // instead of misjudging engine shear loss as a sync bug.
+  if (plannedWorld && Array.isArray(parentChain) && parentChain.length) {
+    let m: Mat4 = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+    for (let i = parentChain.length - 1; i >= 0; i--)
+      m = matMul(m, trsMatrix(parentChain[i]) as Mat4);
+    const col = (c: number) => [m[c*4], m[c*4+1], m[c*4+2]];
+    const dot = (a: number[], b: number[]) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const norm = (a: number[]) => Math.hypot(a[0], a[1], a[2]);
+    const [cx, cy, cz] = [col(0), col(1), col(2)];
+    const cos = (a: number[], b: number[]) =>
+      Math.abs(dot(a, b)) / (norm(a) * norm(b) || 1);
+    if (cos(cx, cy) > 1e-6 || cos(cx, cz) > 1e-6 || cos(cy, cz) > 1e-6)
+      reasons.push('transform-shear');
+  }
+  const check = (r: PosRead | null, phase: string, space: 'local' | 'world',
+      comparePlannedLocal: boolean) => {
+    if (!r) { reasons.push(`missing:${space}-${phase}`); return; }
     if (!r.value || typeof r.value !== 'object')
-      reasons.push(`missing-value:${phase}`);
+      reasons.push(`missing-value:${space}-${phase}`);
     else if (![r.value.x, r.value.y, r.value.z].every(
         v => typeof v === 'number' && Number.isFinite(v)))
-      reasons.push(`nonfinite:${phase}`);
-    if (!(POS_SOURCES as readonly string[]).includes(r.source))
-      reasons.push(`source-invalid:${phase}`);
-    if (r.phase !== phase) reasons.push(`phase-mismatch:${phase}`);
-    if (!r.isWorld) reasons.push(`not-world:${phase}`);
+      reasons.push(`nonfinite:${space}-${phase}`);
+    const wantSource = space === 'world' ? 'node.worldPosition' : 'node.position';
+    if (r.source !== wantSource) reasons.push(`source-space-mismatch:${space}-${phase}`);
+    if (r.space !== space || r.isWorld !== (space === 'world'))
+      reasons.push(`space-mismatch:${space}-${phase}`);
+    if (r.phase !== phase) reasons.push(`phase-mismatch:${space}-${phase}`);
     if (!Number.isInteger(r.seq) || (r.seq as number) < 0)
-      reasons.push(`seq-invalid:${phase}`);
-    // planned equality only for activation reads; after-physics position
-    // is expected to have moved and must NOT be compared to planned.
-    if (comparePlanned && finiteVec(planned) && finiteVec(r.value)
-      && dist(planned, r.value) > tol)
-      reasons.push(`planned-actual-mismatch:${phase}`);
+      reasons.push(`seq-invalid:${space}-${phase}`);
+    if (typeof r.timestampMs !== 'number' || !Number.isFinite(r.timestampMs))
+      reasons.push(`timestamp-invalid:${space}-${phase}`);
+    // local vs local only; world reads are NEVER compared to planned local
+    if (comparePlannedLocal && finiteVec(plannedLocal) && finiteVec(r.value)
+      && dist(plannedLocal, r.value) > tol)
+      reasons.push(`planned-actual-local-mismatch:${phase}`);
   };
-  check(before, 'before-activation', true);
-  check(after, 'after-activation', true);
-  check(afterPhysics, 'after-physics-end', false);
-  const seqs = [before?.seq, after?.seq, afterPhysics?.seq];
+  check(reads?.localBefore, 'before-activation', 'local', true);
+  check(reads?.localAfter, 'after-activation', 'local', true);
+  check(reads?.worldBefore, 'before-activation', 'world', false);
+  check(reads?.worldAfter, 'after-activation', 'world', false);
+  check(reads?.worldAfterPhysics, 'after-physics-end', 'world', false);
+  // world-matrix validity: only after-physics read with real sync-stage
+  // evidence + attached + active lifecycle can be verified. Activation
+  // reads stay UNVERIFIED diagnostics regardless of numeric equality.
+  const ap = reads?.worldAfterPhysics, lc = ap?.lifecycle;
+  let worldMatrixValidity: Verdict = 'UNVERIFIED';
+  if (!lc) reasons.push('world-lifecycle-missing');
+  else {
+    if (!lc.created || !lc.componentsAdded) reasons.push('world-lifecycle-incomplete');
+    if (!lc.attachedToScene) reasons.push('world-not-attached');
+    if (!lc.active) reasons.push('world-not-active');
+    if (lc.activeInHierarchy !== true) reasons.push('world-not-active-in-hierarchy');
+    if (!Number.isInteger(lc.syncCount) || (lc.syncCount as number) < 1)
+      reasons.push('world-sync-count-missing');
+    if (!lc.transformSync
+      || !(SYNC_STAGES as readonly string[]).includes(lc.transformSync))
+      reasons.push('world-sync-evidence-missing');
+    else if (lc.created && lc.componentsAdded && lc.attachedToScene && lc.active
+      && lc.activeInHierarchy === true && Number.isInteger(lc.syncCount)
+      && (lc.syncCount as number) >= 1 && !reasons.includes('transform-shear'))
+      worldMatrixValidity = 'PASS';
+  }
+  const seqs = [reads?.localBefore?.seq, reads?.localAfter?.seq,
+    reads?.worldBefore?.seq, reads?.worldAfter?.seq, ap?.seq];
   if (seqs.every(v => Number.isInteger(v))
-    && !((seqs[0] as number) < (seqs[1] as number)
-      && (seqs[1] as number) < (seqs[2] as number)))
+    && !((seqs[0] as number) < (seqs[2] as number)
+      && (seqs[2] as number) < (seqs[1] as number)
+      && (seqs[1] as number) < (seqs[3] as number)
+      && (seqs[3] as number) < (seqs[4] as number)))
     reasons.push('seq-not-increasing');
+  const ts = [reads?.localBefore?.timestampMs, reads?.worldBefore?.timestampMs,
+    reads?.localAfter?.timestampMs, reads?.worldAfter?.timestampMs,
+    ap?.timestampMs];
+  if (ts.every(v => typeof v === 'number' && Number.isFinite(v))
+    && ts.some((v, i) => i > 0 && (v as number) < (ts[i - 1] as number)))
+    reasons.push('timestamp-backwards');
   const hard = reasons.some(r => r.startsWith('planned-actual'));
-  return { verdict: !reasons.length ? 'PASS' : hard ? 'FAIL' : 'UNVERIFIED',
-    reasons: [...new Set(reasons)] };
+  return { verdict: !reasons.length && worldMatrixValidity === 'PASS'
+      ? 'PASS' : hard ? 'FAIL' : 'UNVERIFIED',
+    reasons: [...new Set(reasons)], plannedWorldPosition: plannedWorld,
+    worldMatrixValidity };
 }
 // R2.1-04 AUTO substep LOGIC simulator: input substeps/frame are simulated
 // truth for counting-relationship tests only, NOT Creator/Bullet evidence.
