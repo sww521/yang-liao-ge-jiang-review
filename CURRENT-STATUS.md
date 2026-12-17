@@ -7,7 +7,7 @@
 - 更新日期：2026-12-17
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 当前停点：**夹具 R1 六项修复已完成（启动授权门、T4 wall45、T7 竖直平台与 vy、C 转换日志、T10 FPS 统计、整批保存与指标汇总；E2 53/53、静态 15/15，ZIP 61413 字节），等待 ChatGPT 独立复审；Creator E3 与 B2b E3 均未授权未执行，物理全部 UNVERIFIED。**
+- 当前停点：**夹具 R1 审查材料已补交展开（完整工程原样展开于 reports/YLJ-MOTION-FIXTURE/，与 R1 ZIP 逐文件 IDENTICAL，六项对应说明见 reports/MOTION-FIXTURE-R1-REVIEW-MATERIALS.md；E2 53/53、静态 15/15 为 Muse 报告结果），等待 ChatGPT 独立复审；Creator E3 与 B2b E3 均未授权未执行，物理全部 UNVERIFIED。**
 
 ## 一句话现状
 
@@ -64,7 +64,8 @@
 | 隔离运动验证夹具方案 R1 修订 YLJ-MOTION-VALIDATION-PLAN-001-R1（六项精确化；只改方案文档，未编码未实测，授权状态不变） | `58f8c021c338bc2e7106da681315a4de5c35a798` |
 | 隔离运动验证夹具方案 R1.1 最小修订 YLJ-MOTION-VALIDATION-PLAN-001-R1.1（A 冲量计量口径纠正、进度完整 SHA；只改方案文档，未编码未实测，授权状态不变） | `72468c73f1708a6d2f90a3b7c0789c081747bfd7` |
 | 独立运动验证夹具编码 YLJ-MOTION-VALIDATION-002（A/B/C+T1–T10+Recorder，E2 36/36、静态 12/12；未启动 Creator/B2b E3，物理 UNVERIFIED） | `870a30efef890171fbf8d53bd020508d564dc8a5` |
-| 夹具 R1 六项修复 YLJ-MOTION-VALIDATION-002-R1（启动门/wall45/竖直平台与 vy/C 转换日志/T10 FPS 统计/整批保存与指标，E2 53/53、静态 15/15；未启动 Creator/B2b E3） | 本次 R1 提交（见仓库最新 Commit） |
+| 夹具 R1 六项修复 YLJ-MOTION-VALIDATION-002-R1（启动门/wall45/竖直平台与 vy/C 转换日志/T10 FPS 统计/整批保存与指标，E2 53/53、静态 15/15；未启动 Creator/B2b E3） | `5547e999a04ef45abefc6a965e2b12f697bd4880` |
+| 夹具 R1 审查材料补交 YLJ-MOTION-VALIDATION-002-R1-DELIVERY（ZIP 原样展开 47 文件 IDENTICAL、六项对应表、ZIP SHA 独立记录；未重新编码未重跑测试，Creator E3 未授权未执行） | 本次补交提交（见仓库最新 Commit） |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
