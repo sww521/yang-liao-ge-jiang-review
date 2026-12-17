@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1.3 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R2.1.4 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
@@ -50,6 +50,7 @@ export class ProbeMain extends Component {
   private posAfter: PosRead | null = null;
   private localBefore: PosRead | null = null;
   private localAfter: PosRead | null = null;
+  private worldPrePhysics: PosRead | null = null;
   private parentChain: LocalTRS[] | null = null;
   private contactEventVelY: number | null = null;
   private firstContactEventIndex: number | null = null;
@@ -156,7 +157,7 @@ export class ProbeMain extends Component {
     this.preContactSampleSeq = null; this.contactEventFrame = null;
     this.contactEventSeq = null; this.lastSampleMeta = null;
     this.initEvents = []; this.posBefore = null; this.posAfter = null;
-    this.localBefore = null; this.localAfter = null; this.parentChain = null;
+    this.localBefore = null; this.localAfter = null; this.worldPrePhysics = null; this.parentChain = null;
     this.firstContactEventIndex = null; this.firstContactCallbackIndex = null;
     this.lastSampleVelY = null;
     this.velSamplesY = []; this.manualCallParams = [];
@@ -217,17 +218,20 @@ export class ProbeMain extends Component {
       this.parentChain.push({ position: snap(a.position),
         rotation: { x: a.rotation.x, y: a.rotation.y, z: a.rotation.z, w: a.rotation.w },
         scale: snap(a.scale) });
-    const lc = (active: boolean, sync: string | null) => ({
+    const lc = (active: boolean) => ({
       created: true, componentsAdded: true,
       attachedToScene: !!this.body?.parent, active,
       activeInHierarchy: !!this.body?.activeInHierarchy,
-      syncCount: null, transformSync: sync });
+      // R2.1.4-02 counts are diagnostics, never sync evidence; no public
+      // API proves matrix sync, so syncEvidence stays null (UNVERIFIED).
+      afterPhysicsCallbacks: this.afterCount,
+      manualStepCalls: this.manualCalls, syncEvidence: null });
     const readPos = (space: 'local' | 'world', phase: string,
         active: boolean): PosRead => ({ value: snap(space === 'world'
           ? this.body!.worldPosition : this.body!.position),
         source: space === 'world' ? 'node.worldPosition' : 'node.position',
         seq: ++this.sampleSeq, phase, isWorld: space === 'world', space,
-        timestampMs: Date.now(), lifecycle: lc(active, null) });
+        timestampMs: Date.now(), lifecycle: lc(active) });
     this.localBefore = readPos('local', 'before-activation', false);
     this.posBefore = readPos('world', 'before-activation', false);
     this.body.active = true;
@@ -246,7 +250,8 @@ export class ProbeMain extends Component {
     this.timing.positionEvidencePreliminary = validatePositionEvidence(
       job.initialPos, this.parentChain, { localBefore: this.localBefore,
         localAfter: this.localAfter, worldBefore: this.posBefore,
-        worldAfter: this.posAfter, worldAfterPhysics: null });
+        worldAfter: this.posAfter, worldPrePhysics: null,
+        worldAfterPhysics: null });
     this.timing.finalTransform = { pos: snap(this.body.worldPosition),
       scale: snap(this.body.worldScale) };
     if (job.ground) {
@@ -309,7 +314,7 @@ export class ProbeMain extends Component {
       parentTransformChain: this.parentChain ?? 'UNVERIFIED',
       actualWorldPosBeforeActivation: this.posBefore?.value ?? 'UNVERIFIED',
       actualWorldPosAfterActivation: this.posAfter?.value ?? 'UNVERIFIED',
-      worldMatrixValidity: 'UNVERIFIED-at-activation',
+      worldMatrixValidity: 'UNVERIFIED-no-public-sync-evidence', syncEvidence: null,
       positionEvidence: { localBefore: this.localBefore,
         localAfter: this.localAfter, worldBefore: this.posBefore,
         worldAfter: this.posAfter },
@@ -375,6 +380,19 @@ export class ProbeMain extends Component {
       this.pendingT2 = false;
     }
     this.sample('T0-before-step'); this.lifecycle.record('T0');
+    if (!this.worldPrePhysics) {
+      // R2.1.4-01 initial world readback just before first physics step
+      // (AUTO: this update precedes postUpdate physics this frame).
+      this.worldPrePhysics = { value: snap(this.body.worldPosition),
+        source: 'node.worldPosition', seq: ++this.sampleSeq,
+        phase: 'pre-physics', isWorld: true, space: 'world',
+        timestampMs: Date.now(),
+        lifecycle: { created: true, componentsAdded: true,
+          attachedToScene: !!this.body.parent, active: this.body.active,
+          activeInHierarchy: this.body.activeInHierarchy,
+          afterPhysicsCallbacks: this.afterCount,
+          manualStepCalls: this.manualCalls, syncEvidence: null } };
+    }
     if (this.job.mode === 'AUTO') return; // physics via AFTER_PHYSICS only
     const ps = this.ps();
     if (ps?.autoSimulation !== false)
@@ -416,12 +434,10 @@ export class ProbeMain extends Component {
     const rawVerdict = judgeRunV2(this.job.exp, obs);
     // R2.1.2-01/02 final gate: init + full position evidence (incl.
     // after-physics read) decide whether raw PASS is a valid result.
-    // R2.1.3-02 sync evidence: AUTO read follows AFTER_PHYSICS callbacks,
-    // MANUAL follows manual step() calls; neither is active=true alone.
-    // Whether that truly syncs the matrix is E3-UNVERIFIED, recorded here.
-    const syncStage = this.job.mode === 'AUTO'
-      ? (this.afterCount > 0 ? 'after-physics-callback' : null)
-      : (this.manualCalls > 0 ? 'after-manual-step' : null);
+    // R2.1.4-02: afterCount/manualCalls are recorded as diagnostics
+    // only; they do NOT prove world-matrix sync. No verified public
+    // sync source exists, so syncEvidence=null and position verdict
+    // stays UNVERIFIED (honest), gate cannot produce valid PASS.
     const posAfterPhysics: PosRead = { value: endPos,
       source: 'node.worldPosition', seq: ++this.sampleSeq,
       phase: 'after-physics-end', isWorld: true, space: 'world',
@@ -429,8 +445,8 @@ export class ProbeMain extends Component {
       lifecycle: { created: true, componentsAdded: true,
         attachedToScene: !!this.body.parent, active: this.body.active,
         activeInHierarchy: this.body.activeInHierarchy,
-        syncCount: this.job.mode === 'AUTO' ? this.afterCount : this.manualCalls,
-        transformSync: syncStage } };
+        afterPhysicsCallbacks: this.afterCount,
+        manualStepCalls: this.manualCalls, syncEvidence: null } };
     const initValidation = validateInitEvents(this.initEvents, this.job.creation);
     const positionEvidence = validatePositionEvidence(
       this.job.initialPos, this.parentChain, {

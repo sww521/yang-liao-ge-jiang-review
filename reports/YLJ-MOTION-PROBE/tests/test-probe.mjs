@@ -187,7 +187,9 @@ t('R2.1.1 init negatives all not PASS',()=>{
   for(const c of cases) assert.notEqual(validateInitEvents(c,'runtime-created').verdict,'PASS');});
 const IDQ={x:0,y:0,z:0,w:1};
 const chainOf=(pos={x:0,y:0,z:0},rot=IDQ,scale={x:1,y:1,z:1})=>[{position:pos,rotation:rot,scale}];
-const lcOk={created:true,componentsAdded:true,attachedToScene:true,active:true,activeInHierarchy:true,syncCount:3,transformSync:'after-manual-step'};
+// test-mock sync evidence ONLY (production never constructs it)
+const syncOk={kind:'verified-transform-sync',source:'test-mock-only',seq:0,timestampMs:999};
+const lcOk={created:true,componentsAdded:true,attachedToScene:true,active:true,activeInHierarchy:true,afterPhysicsCallbacks:0,manualStepCalls:0,syncEvidence:syncOk};
 const mkReads=(planned,end={x:5,y:2,z:0},worldPlanned=null)=>{
   const wp=worldPlanned??planned; let seq=0;
   const rd=(v,phase,space,lc=null)=>({value:v,seq:++seq,phase,space,
@@ -197,6 +199,7 @@ const mkReads=(planned,end={x:5,y:2,z:0},worldPlanned=null)=>{
     worldBefore:rd(wp,'before-activation','world'),
     localAfter:rd(planned,'after-activation','local'),
     worldAfter:rd(wp,'after-activation','world'),
+    worldPrePhysics:rd(wp,'pre-physics','world',lcOk),
     worldAfterPhysics:rd(end,'after-physics-end','world',lcOk)};};
 t('R2.1.3 planned vs actual local/world evidence',()=>{
   const planned={x:0,y:2,z:0};
@@ -307,19 +310,17 @@ t('R2.1.3 coordinate transform parent translate/rotate/scale',()=>{
 t('R2.1.3 world matrix validity negatives never PASS',()=>{
   const planned={x:0,y:2,z:0};
   const muts=[
-    r=>r.worldAfterPhysics.lifecycle=null,
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,attachedToScene:false},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,active:false},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,transformSync:null},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,transformSync:'active'},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,transformSync:'addComponent'},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,created:false},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,componentsAdded:false},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,activeInHierarchy:false},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,syncCount:0},
-    r=>r.worldAfterPhysics.lifecycle={...lcOk,syncCount:null},
-    r=>{r.worldAfterPhysics.lifecycle={...lcOk,transformSync:null};
-         r.worldAfterPhysics.value={...planned};}];
+    r=>r.worldPrePhysics.lifecycle=null,
+    r=>r.worldPrePhysics.lifecycle={...lcOk,attachedToScene:false},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,active:false},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null,afterPhysicsCallbacks:99},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null,manualStepCalls:99},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,created:false},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,componentsAdded:false},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,activeInHierarchy:false},
+    r=>{r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null};
+         r.worldPrePhysics.value={...planned};}];
   for(const m of muts){const r=mkReads(planned); m(r);
     const v=validatePositionEvidence(planned,chainOf(),r);
     assert.notEqual(v.verdict,'PASS'); assert.equal(v.worldMatrixValidity,'UNVERIFIED');}
@@ -349,5 +350,62 @@ t('R2.1.2 init timestamp/seq strict negatives',()=>{
       JSON.stringify(c));
   assert.notEqual(validateInitEvents(evs(presetOk),'runtime-created').verdict,'PASS');
   assert.notEqual(validateInitEvents(evs(runtimeOk),'preset-node-onload-components').verdict,'PASS');});
+
+// ---- R2.1.4 world comparison + sync-evidence gate ----
+t('R2.1.4 plannedWorld vs actualWorld: translate/rotate/scale/nested',()=>{
+  const planned={x:1,y:0,z:0};
+  assert.equal(validatePositionEvidence(planned,chainOf({x:10,y:0,z:0}),
+    mkReads(planned,{x:15,y:0,z:0},{x:11,y:0,z:0})).verdict,'PASS');
+  const rotZ90={x:0,y:0,z:Math.SQRT1_2,w:Math.SQRT1_2};
+  assert.equal(validatePositionEvidence(planned,chainOf({x:0,y:0,z:0},rotZ90),
+    mkReads(planned,{x:0,y:5,z:0},{x:0,y:1,z:0})).verdict,'PASS');
+  assert.equal(validatePositionEvidence(planned,chainOf({x:0,y:0,z:0},IDQ,{x:2,y:3,z:4}),
+    mkReads(planned,{x:9,y:0,z:0},{x:2,y:0,z:0})).verdict,'PASS');
+  const nested=[{position:{x:1,y:0,z:0},rotation:IDQ,scale:{x:1,y:1,z:1}},
+                {position:{x:10,y:0,z:0},rotation:IDQ,scale:{x:2,y:1,z:1}}];
+  assert.equal(validatePositionEvidence({x:0,y:0,z:0},nested,
+    mkReads({x:0,y:0,z:0},{x:12,y:3,z:0},{x:12,y:0,z:0})).verdict,'PASS');});
+t('R2.1.4 local correct world wrong FAIL (verified sync), no-sync UNVERIFIED',()=>{
+  const planned={x:0,y:2,z:0};
+  const wrong=mkReads(planned,{x:5,y:2,z:0},{x:99,y:2,z:0});
+  const v=validatePositionEvidence(planned,chainOf(),wrong);
+  assert.equal(v.verdict,'FAIL');
+  assert.ok(v.reasons.includes('planned-actual-world-mismatch'));
+  assert.equal(v.worldDelta.x,99);
+  const noSync=mkReads(planned,{x:5,y:2,z:0},{x:99,y:2,z:0});
+  noSync.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null,afterPhysicsCallbacks:99,manualStepCalls:99};
+  const v2=validatePositionEvidence(planned,chainOf(),noSync);
+  assert.equal(v2.verdict,'UNVERIFIED');
+  assert.ok(v2.reasons.includes('world-mismatch-sync-unverified'));
+  // numeric equality + counts/active alone still UNVERIFIED
+  const eq=mkReads(planned);
+  eq.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null,afterPhysicsCallbacks:99};
+  assert.equal(validatePositionEvidence(planned,chainOf(),eq).verdict,'UNVERIFIED');
+  eq.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null,manualStepCalls:99};
+  assert.equal(validatePositionEvidence(planned,chainOf(),eq).verdict,'UNVERIFIED');});
+t('R2.1.4 world read negatives never PASS',()=>{
+  const planned={x:0,y:2,z:0};
+  const muts=[
+    r=>r.worldPrePhysics=null,
+    r=>r.worldPrePhysics.source='node.position',
+    r=>r.worldPrePhysics.space='local',
+    r=>r.worldPrePhysics.value={x:NaN,y:2,z:0},
+    r=>r.worldPrePhysics.value={x:Infinity,y:2,z:0},
+    r=>r.worldPrePhysics.value={x:'0',y:2,z:0},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{...syncOk,kind:'callback'}},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{...syncOk,source:'after-physics-callback'}},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{...syncOk,source:'after-manual-step'}},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{...syncOk,seq:99}},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{...syncOk,timestampMs:99999}},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{...syncOk,seq:-1}},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{...syncOk,timestampMs:NaN}},
+    r=>r.worldPrePhysics.lifecycle={...lcOk,syncEvidence:{}}];
+  for(const m of muts){const r=mkReads(planned); m(r);
+    assert.notEqual(validatePositionEvidence(planned,chainOf(),r).verdict,'PASS');}
+  assert.equal(validatePositionEvidence(planned,null,mkReads(planned)).verdict,'UNVERIFIED');
+  // gate/contrast: UNVERIFIED position cannot valid-PASS or complete matrix
+  assert.equal(gateVerdict('PASS','PASS','UNVERIFIED'),'UNVERIFIED');
+  const c=contrastSummary(fullSummaries().map((x,i)=>i===0?{...x,positionVerdict:'UNVERIFIED'}:x));
+  assert.equal(c.completeMatrix,false); assert.equal(c.contrastC['MANUAL-1'],'UNVERIFIED');});
 
 console.log(`E2 ${n}/${n} PASS`);

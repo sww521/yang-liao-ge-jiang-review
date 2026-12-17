@@ -51,10 +51,13 @@ const checks = [
    'parentTransformChain','worldMatrixValidity','node.position',
    'plannedWorldPosition(job.initialPos, this.parentChain)'].every(k=>s.includes(k)),
    main+core, 'plannedInitialPos'],
- ['R2.1.3 matrix sync evidence', s => s.includes('SYNC_STAGES')
-   && s.includes('after-physics-callback') && s.includes('after-manual-step')
-   && s.includes('world-sync-evidence-missing')
-   && !s.includes('dist(planned, r.value)'), main+core, 'active=true PASS'],
+ ['R2.1.4 world compared + counts not sync evidence', s =>
+   s.includes('planned-actual-world-mismatch')
+   && s.includes('test-mock-only') && s.includes('syncEvidence: null')
+   && s.includes('worldPrePhysics')
+   && !s.includes('syncCount') && !s.includes('transformSync')
+   && !s.includes('SYNC_STAGES'), main+core,
+   'syncCount: this.afterCount transformSync: syncStage'],
  ['R2.1.1 G phase enum+shared seq', s => s.includes('PRE_CONTACT_PHASES')
    && s.includes('contactEventSeq = ++this.sampleSeq'), main+core, 'contactEventSeq = this.contactEvents'],
  ['R2.1.2 gate wired', s => s.includes('gateVerdict(rawVerdict')

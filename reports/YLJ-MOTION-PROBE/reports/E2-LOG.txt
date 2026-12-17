@@ -37,5 +37,8 @@ PASS R2.1.3 position source/finite/seq/phase negatives
 PASS R2.1.3 coordinate transform parent translate/rotate/scale
 PASS R2.1.3 world matrix validity negatives never PASS
 PASS R2.1.2 init timestamp/seq strict negatives
-E2 38/38 PASS
+PASS R2.1.4 plannedWorld vs actualWorld: translate/rotate/scale/nested
+PASS R2.1.4 local correct world wrong FAIL (verified sync), no-sync UNVERIFIED
+PASS R2.1.4 world read negatives never PASS
+E2 41/41 PASS
 exit=0 node=v24.22.1

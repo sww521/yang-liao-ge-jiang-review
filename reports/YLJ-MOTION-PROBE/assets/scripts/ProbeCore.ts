@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1.3 pure logic (no 'cc' import, E2-testable).
+// YLJ-MOTION-PROBE-002-R2.1.4 pure logic (no 'cc' import, E2-testable).
 // Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
 // upgrade into each other. Thresholds below are pre-registered (R1-02),
 // not to be loosened after seeing results.
@@ -401,8 +401,9 @@ export function validateInitSequence(events: string[]): boolean {
 // TRS matrices composed (parent...root) applied to planned local.
 // Activation-time world reads may use a stale matrix (inactive/off-tree):
 // recorded as diagnostics with matrixValidity UNVERIFIED, never compared.
-// Only an after-physics world read carrying sync-stage evidence may
-// support PASS; active=true alone or numeric equality alone cannot.
+// R2.1.4: planned world is compared to the pre-physics actual world
+// readback, but only verified sync evidence (none in production) can
+// support PASS; counts/active/numeric equality alone cannot.
 export interface Quat { x: number; y: number; z: number; w: number }
 export interface LocalTRS { position: Vec; rotation: Quat; scale: Vec }
 export type Mat4 = number[]; // column-major 4x4
@@ -449,25 +450,40 @@ export function plannedWorldPosition(plannedLocal: Vec,
 }
 export interface LifecycleState { created: boolean; componentsAdded: boolean;
   attachedToScene: boolean; active: boolean;
-  activeInHierarchy?: boolean; syncCount?: number | null;
-  transformSync: string | null }
+  activeInHierarchy?: boolean;
+  // R2.1.4-02 diagnostic counts ONLY: AFTER_PHYSICS callbacks and manual
+  // step() calls are event records, never world-matrix sync evidence.
+  afterPhysicsCallbacks?: number | null;
+  manualStepCalls?: number | null;
+  syncEvidence?: SyncEvidence | null }
+// R2.1.4-02: the ONLY sync-evidence shape the validator accepts.
+// @experimental-unsupported-in-3.8.6: no verified public API/event in
+// Creator 3.8.6 proves node world-matrix sync completion, so ProbeMain
+// NEVER constructs this (always null); source 'test-mock-only' exists so
+// E2 can prove the comparison logic. Production runs therefore stay
+// UNVERIFIED until a real sync source is E3-verified and added here.
+export interface SyncEvidence { kind: 'verified-transform-sync';
+  source: 'test-mock-only'; seq: number; timestampMs: number }
+export const SYNC_EVIDENCE_SOURCES = ['test-mock-only'] as const;
 export interface PosRead { value: Vec | null; source: string;
   seq: number | null; phase: string | null; isWorld: boolean;
   space?: 'local' | 'world'; timestampMs?: number | null;
   lifecycle?: LifecycleState | null }
 export const POS_PHASES = ['before-activation','after-activation',
-  'after-physics-end'] as const;
+  'pre-physics','after-physics-end'] as const;
 export const POS_SOURCES = ['node.worldPosition', 'node.position'] as const;
-export const SYNC_STAGES = ['after-physics-callback',
-  'after-manual-step', 'next-update-after-physics'] as const;
 export interface PositionReads {
   localBefore: PosRead | null; localAfter: PosRead | null;
   worldBefore: PosRead | null; worldAfter: PosRead | null;
+  // R2.1.4-01 initial world readback: captured just before first physics
+  // step; this (not the motion end point) is compared to plannedWorld.
+  worldPrePhysics: PosRead | null;
   worldAfterPhysics: PosRead | null }
 export function validatePositionEvidence(plannedLocal: Vec,
     parentChain: LocalTRS[] | null | undefined, reads: PositionReads,
     tol = 0.001): { verdict: Verdict; reasons: string[];
-      plannedWorldPosition: Vec | null; worldMatrixValidity: Verdict } {
+      plannedWorldPosition: Vec | null; worldMatrixValidity: Verdict;
+      worldDelta: Vec | null } {
   const reasons: string[] = [];
   if (!finiteVec(plannedLocal)) reasons.push('planned-local-nonfinite');
   const plannedWorld = plannedWorldPosition(plannedLocal, parentChain);
@@ -514,39 +530,68 @@ export function validatePositionEvidence(plannedLocal: Vec,
   check(reads?.localAfter, 'after-activation', 'local', true);
   check(reads?.worldBefore, 'before-activation', 'world', false);
   check(reads?.worldAfter, 'after-activation', 'world', false);
+  check(reads?.worldPrePhysics, 'pre-physics', 'world', false);
   check(reads?.worldAfterPhysics, 'after-physics-end', 'world', false);
-  // world-matrix validity: only after-physics read with real sync-stage
-  // evidence + attached + active lifecycle can be verified. Activation
-  // reads stay UNVERIFIED diagnostics regardless of numeric equality.
-  const ap = reads?.worldAfterPhysics, lc = ap?.lifecycle;
-  let worldMatrixValidity: Verdict = 'UNVERIFIED';
+  // R2.1.4-02 world-matrix validity: ONLY a structurally valid
+  // SyncEvidence (see type note; production never produces one) plus a
+  // complete attached/active lifecycle verifies the matrix. Callback
+  // counts, step() counts, active flags, addComponent/addChild and
+  // numeric equality are NOT sync evidence.
+  const pre = reads?.worldPrePhysics, lc = pre?.lifecycle;
+  const se = lc?.syncEvidence ?? null;
+  let syncOk = false;
   if (!lc) reasons.push('world-lifecycle-missing');
   else {
     if (!lc.created || !lc.componentsAdded) reasons.push('world-lifecycle-incomplete');
     if (!lc.attachedToScene) reasons.push('world-not-attached');
     if (!lc.active) reasons.push('world-not-active');
     if (lc.activeInHierarchy !== true) reasons.push('world-not-active-in-hierarchy');
-    if (!Number.isInteger(lc.syncCount) || (lc.syncCount as number) < 1)
-      reasons.push('world-sync-count-missing');
-    if (!lc.transformSync
-      || !(SYNC_STAGES as readonly string[]).includes(lc.transformSync))
-      reasons.push('world-sync-evidence-missing');
-    else if (lc.created && lc.componentsAdded && lc.attachedToScene && lc.active
-      && lc.activeInHierarchy === true && Number.isInteger(lc.syncCount)
-      && (lc.syncCount as number) >= 1 && !reasons.includes('transform-shear'))
-      worldMatrixValidity = 'PASS';
+    if (!se) reasons.push('world-sync-evidence-missing');
+    else {
+      if (se.kind !== 'verified-transform-sync')
+        reasons.push('world-sync-kind-invalid');
+      if (!(SYNC_EVIDENCE_SOURCES as readonly string[]).includes(se.source))
+        reasons.push('world-sync-source-unverified');
+      if (!Number.isInteger(se.seq) || se.seq < 0)
+        reasons.push('world-sync-seq-invalid');
+      if (typeof se.timestampMs !== 'number' || !Number.isFinite(se.timestampMs))
+        reasons.push('world-sync-timestamp-invalid');
+      // sync must precede the read it vouches for (Gemini R2.1.4)
+      if (Number.isInteger(se.seq) && Number.isInteger(pre?.seq)
+        && se.seq > (pre?.seq as number))
+        reasons.push('world-sync-after-read');
+      if (typeof se.timestampMs === 'number' && Number.isFinite(se.timestampMs)
+        && typeof pre?.timestampMs === 'number'
+        && Number.isFinite(pre.timestampMs)
+        && se.timestampMs > pre.timestampMs)
+        reasons.push('world-sync-timestamp-after-read');
+      syncOk = !reasons.some(r => r.startsWith('world-'))
+        && !reasons.includes('transform-shear');
+    }
   }
-  const seqs = [reads?.localBefore?.seq, reads?.localAfter?.seq,
-    reads?.worldBefore?.seq, reads?.worldAfter?.seq, ap?.seq];
+  const worldMatrixValidity: Verdict = syncOk ? 'PASS' : 'UNVERIFIED';
+  // R2.1.4-01 planned WORLD vs actual WORLD (pre-physics readback),
+  // per-axis tolerance. With verified sync a mismatch is FAIL; without
+  // it the readback may be stale, so mismatch is UNVERIFIED, never PASS.
+  let worldDelta: Vec | null = null;
+  if (plannedWorld && finiteVec(pre?.value)) {
+    worldDelta = { x: pre.value.x - plannedWorld.x,
+      y: pre.value.y - plannedWorld.y, z: pre.value.z - plannedWorld.z };
+    const within = [worldDelta.x, worldDelta.y, worldDelta.z]
+      .every(v => Number.isFinite(v) && Math.abs(v) <= tol);
+    if (!within) reasons.push(syncOk
+      ? 'planned-actual-world-mismatch'
+      : 'world-mismatch-sync-unverified');
+  }
+  const seqs = [reads?.localBefore?.seq, reads?.worldBefore?.seq,
+    reads?.localAfter?.seq, reads?.worldAfter?.seq, pre?.seq,
+    reads?.worldAfterPhysics?.seq];
   if (seqs.every(v => Number.isInteger(v))
-    && !((seqs[0] as number) < (seqs[2] as number)
-      && (seqs[2] as number) < (seqs[1] as number)
-      && (seqs[1] as number) < (seqs[3] as number)
-      && (seqs[3] as number) < (seqs[4] as number)))
+    && !seqs.every((v, i) => i === 0 || (v as number) > (seqs[i - 1] as number)))
     reasons.push('seq-not-increasing');
   const ts = [reads?.localBefore?.timestampMs, reads?.worldBefore?.timestampMs,
     reads?.localAfter?.timestampMs, reads?.worldAfter?.timestampMs,
-    ap?.timestampMs];
+    pre?.timestampMs, reads?.worldAfterPhysics?.timestampMs];
   if (ts.every(v => typeof v === 'number' && Number.isFinite(v))
     && ts.some((v, i) => i > 0 && (v as number) < (ts[i - 1] as number)))
     reasons.push('timestamp-backwards');
@@ -554,7 +599,7 @@ export function validatePositionEvidence(plannedLocal: Vec,
   return { verdict: !reasons.length && worldMatrixValidity === 'PASS'
       ? 'PASS' : hard ? 'FAIL' : 'UNVERIFIED',
     reasons: [...new Set(reasons)], plannedWorldPosition: plannedWorld,
-    worldMatrixValidity };
+    worldMatrixValidity, worldDelta };
 }
 // R2.1-04 AUTO substep LOGIC simulator: input substeps/frame are simulated
 // truth for counting-relationship tests only, NOT Creator/Bullet evidence.
