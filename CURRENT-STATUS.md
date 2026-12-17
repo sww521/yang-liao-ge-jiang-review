@@ -8,7 +8,7 @@
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新 HEAD（本次进度刷新前）：`3cf68d9876151c7f78608dad01e6be920a1997b6`（探针方案 R1.2 三项最小修订）；R1 为 `a872636f05ec18f12f50b50b4d882310a0af6ef3`。本次进度刷新提交即为新最新 HEAD，完整 SHA 见仓库最新 Commit 与交付报告（文件内无法自引用自身 SHA）。夹具 R1.1 ZIP 基线 `c0de4cb6eaca22f01f3c158ccdf07f53fe184b63` 保留。
-- 当前停点：**用户已授权独立运动验证夹具 Creator E3 实测（YLJ-MOTION-VALIDATION-003，基线 `dac94f1dbe22971cb3da3121f5e0969833da96c6`）。E3 实测包已备好：`reports/yang-liao-ge-jiang-MOTION-E3-TEST-PACK.zip`（78399 字节，SHA256 `537abe5581cf5d79aac8cee5cc9bf082cb615df705b02b40bac9492c0c3fdbb5`，顶层文件夹内含零基础指南 md/txt + 与 R1.1 展开目录逐字节一致的 YLJ-MOTION-FIXTURE 工程 + SHA256SUMS 49/49 OK），指南另存 `reports/MOTION-E3-GUIDE.md`。打法：A/B/C 分三遍跑（每遍 58 轮约 7 分钟估计）、每遍重启预览、M 核对 runs saved=58、B 整批导出、完整日志文件回传。用户已于 2026-12-17 晚完成三遍实测并回传日志，结果 BLOCKED：174 轮位移全为 0，手动步进/刚体变换同步链未驱动节点位移，属夹具阻塞缺陷，本轮不能比较或选 A/B/C，报告 `reports/YLJ-MOTION-E3/`。探针方案 YLJ-MOTION-PROBE-001 原方案审查版本 `ffb782d8af8a4ef3eee0da51e31daae7b9d39d45`；R1 七项修订 YLJ-MOTION-PROBE-001-R1 已完成（参数映射/MANUAL 分组/F-G 独立/参数表/冲量理论/T0T1T2/十五层排查），YLJ-MOTION-VALIDATION-003 首轮 E3：BLOCKED，174 轮零位移；YLJ-MOTION-PROBE-001：R1 文档方案已完成，R1.2 最小修订已完成，探针尚未编码，Creator E3 尚未开始，当前等待 ChatGPT 独立复审（不等于准许编码或实测），编码与实测须用户另行授权，修复属未来 VALIDATION-004。B2b E3 仍未获授权、未开始（不是唯一待执行事项）。YLJ-006 与 YLJ-001 未获本任务修改授权。历史 174 轮 BLOCKED 记录保留。**
+- 当前停点：**用户已授权独立运动验证夹具 Creator E3 实测（YLJ-MOTION-VALIDATION-003，基线 `dac94f1dbe22971cb3da3121f5e0969833da96c6`）。E3 实测包已备好：`reports/yang-liao-ge-jiang-MOTION-E3-TEST-PACK.zip`（78399 字节，SHA256 `537abe5581cf5d79aac8cee5cc9bf082cb615df705b02b40bac9492c0c3fdbb5`，顶层文件夹内含零基础指南 md/txt + 与 R1.1 展开目录逐字节一致的 YLJ-MOTION-FIXTURE 工程 + SHA256SUMS 49/49 OK），指南另存 `reports/MOTION-E3-GUIDE.md`。打法：A/B/C 分三遍跑（每遍 58 轮约 7 分钟估计）、每遍重启预览、M 核对 runs saved=58、B 整批导出、完整日志文件回传。用户已于 2026-12-17 晚完成三遍实测并回传日志，结果 BLOCKED：174 轮位移全为 0，手动步进/刚体变换同步链未驱动节点位移，属夹具阻塞缺陷，本轮不能比较或选 A/B/C，报告 `reports/YLJ-MOTION-E3/`。探针方案 YLJ-MOTION-PROBE-001 原方案审查版本 `ffb782d8af8a4ef3eee0da51e31daae7b9d39d45`；R1 七项修订 YLJ-MOTION-PROBE-001-R1 已完成（参数映射/MANUAL 分组/F-G 独立/参数表/冲量理论/T0T1T2/十五层排查），YLJ-MOTION-VALIDATION-003 首轮 E3：BLOCKED，174 轮零位移；YLJ-MOTION-PROBE-001：R1 文档方案已完成，R1.2 最小修订已完成，探针方案 R1.2 已复审后经用户授权 YLJ-MOTION-PROBE-002 独立探针编码+E2 已完成（120轮矩阵、E2 12/12、静态12/12，`reports/YLJ-MOTION-PROBE/`），Creator E3 尚未开始须另行授权，当前等待 ChatGPT 独立复审编码交付，修复属未来 VALIDATION-004。B2b E3 仍未获授权、未开始（不是唯一待执行事项）。YLJ-006 与 YLJ-001 未获本任务修改授权。历史 174 轮 BLOCKED 记录保留。**
 
 ## 一句话现状
 
@@ -74,14 +74,15 @@
 | 物理诊断探针方案 YLJ-MOTION-PROBE-001（P1–P4 四格、3.8.6 源码核查；只方案未编码未实测） | `ffb782d8af8a4ef3eee0da51e31daae7b9d39d45` |
 | 探针方案 R1 七项修订 YLJ-MOTION-PROBE-001-R1（只改方案文档与进度，未编码未实测，B2b 未授权） | `a872636f05ec18f12f50b50b4d882310a0af6ef3` |
 | 探针方案 R1.2 三项最小修订 YLJ-MOTION-PROBE-001-R1.2（进度同步/第十层 A-B-C-D 证据标准/内部句柄权限边界；只改 03、05、README、CURRENT-STATUS，未编码未实测） | `3cf68d9876151c7f78608dad01e6be920a1997b6` |
-| CURRENT-STATUS 进度刷新（登记 R1.2 最终 HEAD，停点不变：等 ChatGPT 复审探针方案 R1.2，探针未编码、Creator E3 未开始、B2b 未授权） | 本次提交（见仓库最新 Commit） |
+| CURRENT-STATUS 进度刷新（登记 R1.2 最终 HEAD） | `f56e37c2bf9fc2a5cb5a2f254b00e00beae71067` |
+| 独立物理诊断探针编码 YLJ-MOTION-PROBE-002（P1–P4/AUTO-MANUAL-1/2/3/F-G/A-B-C-D，E2 12/12、静态12/12；未启动 Creator/B2b E3，物理 UNVERIFIED） | 本次提交（见仓库最新 Commit） |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等待 ChatGPT 独立复审探针方案 R1.2 YLJ-MOTION-PROBE-001-R1.2（原方案 `ffb782d8…`、R1 `a872636f…`）；复审通过且用户另行授权后才探针编码与 Creator E3 实测，修复夹具后 A/B/C 三遍全部重测，旧数据保留不混比。B2b E3 仍未获授权、未开始，不得自行启动。其后才谈运动架构决策与第一个正式研发工作包。
+- 下一步（当前最重要待办）：等待 ChatGPT 独立复审探针编码 YLJ-MOTION-PROBE-002；复审通过且用户另行授权后才 Creator E3 实测，修复夹具后 A/B/C 三遍全部重测，旧数据保留不混比。B2b E3 仍未获授权、未开始，不得自行启动。其后才谈运动架构决策与第一个正式研发工作包。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 ## 维护规则

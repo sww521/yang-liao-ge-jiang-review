@@ -1,0 +1,13 @@
+PASS core no cc import
+PASS no private physics handles
+PASS no unverified APIs used
+PASS no formal project refs
+PASS standby gate
+PASS manual variants
+PASS T0 T1 T2 sampling
+PASS scalar snapshot sampling
+PASS scene parses, 60 preset, no StaticLightSettings
+PASS metas imported=false
+PASS package creator 3.8.6
+PASS files exist
+STATIC 12/12 PASS

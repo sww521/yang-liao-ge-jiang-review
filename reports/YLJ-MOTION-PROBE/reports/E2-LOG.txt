@@ -1,0 +1,13 @@
+PASS matrix 120 runs
+PASS P1 15 AUTO preset
+PASS P2 45 manual variants
+PASS P3 15 P4 45
+PASS preset runs 60 = pool
+PASS F no ground G ground
+PASS impulse theory J=15
+PASS expected values
+PASS judge PASS/FAIL/UNVERIFIED
+PASS A/B never imply C
+PASS snap scalar copy
+PASS contrast C needs AUTO+F/G/H/I all pass
+E2 12/12 PASS
