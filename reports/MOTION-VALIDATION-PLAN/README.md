@@ -1,12 +1,12 @@
 # 隔离运动验证夹具方案（YLJ-MOTION-VALIDATION-PLAN-001）
 
 - 性质：**只制定验证方案**（E0 设计）。不编码、不建 Creator 场景、不启动 Creator/B2b E3、不确定最终运动架构、不确定正式运动参数。
-- 基线：`105facf1e57249eae6cf8b75c5967cd98fbef284`（运动架构研究报告 R1 修订版）；方案初版 `d066550d5f9fd6077ad9a73c97c10cf7bc95d0e3`，R1 修订（YLJ-MOTION-VALIDATION-PLAN-001-R1）六项精确化：外力唯一写入权、physicsStep 计量、爆发单次触发、Kinematic 平台条件、指标测量方法、进度 SHA；依据 `reports/MOTION-ARCHITECTURE-RESEARCH/` 01—04、根 `AGENTS.md`、`CURRENT-STATUS.md`、第一关产品总方案 V1.0、详细设计 R2 与 decisions 状态清单。
+- 基线：`105facf1e57249eae6cf8b75c5967cd98fbef284`（运动架构研究报告 R1 修订版）；方案初版 `d066550d5f9fd6077ad9a73c97c10cf7bc95d0e3`，R1 修订 `58f8c021c338bc2e7106da681315a4de5c35a798` 六项精确化：外力唯一写入权、physicsStep 计量、爆发单次触发、Kinematic 平台条件、指标测量方法、进度 SHA；R1.1 修订（YLJ-MOTION-VALIDATION-PLAN-001-R1.1）两项：A 冲量存活计量口径纠正（每渲染帧覆写≠冲量最多存活一个物理步，存活步数由实测决定）、进度完整 SHA；依据 `reports/MOTION-ARCHITECTURE-RESEARCH/` 01—04、根 `AGENTS.md`、`CURRENT-STATUS.md`、第一关产品总方案 V1.0、详细设计 R2 与 decisions 状态清单。
 - 目的：用可控、可重复、可对照的隔离测试，比较候选运动架构 A/B/C 在第一关未来玩法需求下的实际表现，为后续架构决策提供 E3 证据。本方案本身不产生任何实测结论。
 
 ## 三个候选（公平对照，不预设胜负）
 
-- **A 直接速度控制**：现状基准。每帧 `setLinearVelocity(dir*4.0, vy, dir*4.0)` 覆写水平速度（GreyboxMain.update 第 628 行）。
+- **A 直接速度控制**：现状基准。在 `update()` 中**每个渲染帧** `setLinearVelocity(dir*4.0, vy, dir*4.0)` 覆写水平速度（GreyboxMain.update 第 628 行）。注意：每渲染帧覆写不等于冲量最多存活一个物理步——一个渲染帧内可有 0/1/多个物理子步，冲量被物理模拟观察到的次数取决于渲染帧与物理步的执行时序，A 的冲量存活物理步数由实际测量决定，不预设固定上限（R1.1 修订一，详见 01/02/03 号）。
 - **B 输入加速度＋阻尼**：输入以加速度趋近目标速度，外部冲量自然叠加衰减；允许增加状态规则与外力通道（研究报告 R1 已承认 B 可能满足部分需求，须给公平验证机会）。
 - **C 运动状态机＋外部冲量统一仲裁**：单一运动所有者按状态（GroundMove/Air/Burst/Brace/Recover/External）合成输入速度与外部冲量。C 是首选研究方向，**不得预设 C 一定胜出**，不得声称 C 是唯一可行方案。
 
