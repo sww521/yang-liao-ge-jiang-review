@@ -1,0 +1,48 @@
+// Static checks (E1): structure, isolation, discipline. Not Creator proof.
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+let pass = 0, fail = 0;
+const ok = (n, c, e = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${c ? '' : e}`); };
+const root = new URL('..', import.meta.url).pathname;
+const read = p => readFileSync(join(root, p), 'utf8');
+const walk = d => readdirSync(join(root, d), { withFileTypes: true })
+  .flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
+const tsFiles = walk('assets/scripts').filter(f => f.endsWith('.ts'));
+ok('all scripts have .meta imported=false', tsFiles.every(f =>
+  existsSync(join(root, f + '.meta')) && JSON.parse(read(f + '.meta')).imported === false));
+const uuids = tsFiles.map(f => JSON.parse(read(f + '.meta')).uuid);
+ok('script uuids unique', new Set(uuids).size === uuids.length);
+const scene = JSON.parse(read('assets/scenes/MotionFixture.scene'));
+ok('scene parses, named MotionFixture', scene[0]._name === 'MotionFixture');
+const mainMeta = JSON.parse(read('assets/scripts/fixture/FixtureMain.ts.meta'));
+const keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const compress = u => { const h = u.replace(/-/g, ''); let o = h.slice(0, 5);
+  for (let i = 5; i < h.length; i += 3) { const v = parseInt(h.slice(i, i + 3), 16);
+    o += keys[v >> 6] + keys[v & 63]; } return o; };
+ok('scene mounts FixtureMain by compressed uuid',
+  scene.some(o => o.__type__ === compress(mainMeta.uuid)));
+const pkg = JSON.parse(read('package.json'));
+ok('package.json Creator 3.8.6', pkg.creator.version === '3.8.6');
+const all = tsFiles.map(read).join('\n');
+const code = all.replace(/\/\/.*$/gm, '');
+ok('no YLJ-001/YLJ-006/formal asset references in code',
+  !/fluffy|SheepAnimController|resources\.load|Level1RingIsland/.test(code));
+ok('ExternalForceSource holds no rigidbody writes',
+  !/setLinearVelocity|applyImpulse|applyForce/.test(
+    read('assets/scripts/forces/ExternalForceSource.ts').replace(/\/\/.*$/gm, '')));
+ok('MotionA overwrites per render frame, no retention channel',
+  /onRenderFrame/.test(read('assets/scripts/motion/MotionA.ts'))
+  && !/extVel|decay/.test(read('assets/scripts/motion/MotionA.ts')));
+ok('only FixtureMain/TestBox/Platform touch cc physics writes',
+  tsFiles.filter(f => /\.setLinearVelocity\(|\.applyForce\(/.test(read(f).replace(/\/\/.*$/gm, '')))
+    .every(f => /FixtureMain|TestBox|KinematicPlatform/.test(f)));
+ok('manual stepping + autoSimulation off declared',
+  /autoSimulation = false/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /ps\?\.step\(/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ok('UNVERIFIED markers present for API capabilities',
+  (read('assets/scripts/fixture/ApiProbe.ts').match(/UNVERIFIED/g) || []).length >= 3);
+ok('braces balanced in every ts file', tsFiles.every(f => {
+  const t = read(f); return (t.match(/{/g) || []).length === (t.match(/}/g) || []).length;
+}));
+console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
+process.exit(fail ? 1 : 0);

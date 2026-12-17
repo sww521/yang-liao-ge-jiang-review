@@ -7,7 +7,7 @@
 - 更新日期：2026-12-17
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 当前停点：**隔离运动验证夹具方案 R1.1 最小修订（YLJ-MOTION-VALIDATION-PLAN-001-R1.1，修订基线 `58f8c021c338bc2e7106da681315a4de5c35a798`）已完成两项修订（A 冲量存活计量口径纠正：每渲染帧覆写≠冲量最多存活一个物理步、存活步数实测决定；本文件 R1 记录完整 SHA），初版方案 `d066550d5f9fd6077ad9a73c97c10cf7bc95d0e3` 与 R1 修订版 `58f8c021c338bc2e7106da681315a4de5c35a798` 已明确区分，等待 ChatGPT 最终复审；尚未执行：夹具编码、Creator 实测、架构决策；当前授权状态不变——方案不含编码/实测/正式运动架构实施授权，未经复审与用户另行授权不编码、不启动 B2b Creator E3。**
+- 当前停点：**独立运动验证夹具编码（YLJ-MOTION-VALIDATION-002，依据方案 R1.1 `72468c73f1708a6d2f90a3b7c0789c081747bfd7`）已完成：独立工程 `reports/YLJ-MOTION-FIXTURE/`（A/B/C 三架构、脚本化输入、外力事件唯一所有者、Recorder 逐物理步、T1–T10+变体、STATIC/DYNAMIC 箱、Kinematic 平台），E2 36/36、静态 12/12，ZIP 53243 字节 SHA256 `d52cdd38a9e3946fc7319d51598f6f8b26da151c7f2745678151fadba447ec0c`；Creator E3 未授权未执行，物理行为全部 UNVERIFIED，不判定胜负；等待 ChatGPT 独立复审，E3 与 B2b E3 均须用户另行明确授权。**
 
 ## 一句话现状
 
@@ -62,7 +62,8 @@
 | 运动报告 R1 两处修订（顶撞箱体三段区分、候选比较证据等级校准） | `105facf1e57249eae6cf8b75c5967cd98fbef284` |
 | 隔离运动验证夹具方案 YLJ-MOTION-VALIDATION-PLAN-001（A/B/C 对照、十组测试、量化指标、防调参偏差；只方案未编码未实测） | `d066550d5f9fd6077ad9a73c97c10cf7bc95d0e3` |
 | 隔离运动验证夹具方案 R1 修订 YLJ-MOTION-VALIDATION-PLAN-001-R1（六项精确化；只改方案文档，未编码未实测，授权状态不变） | `58f8c021c338bc2e7106da681315a4de5c35a798` |
-| 隔离运动验证夹具方案 R1.1 最小修订 YLJ-MOTION-VALIDATION-PLAN-001-R1.1（A 冲量计量口径纠正、进度完整 SHA；只改方案文档，未编码未实测，授权状态不变） | 本次 R1.1 修订提交（见仓库最新 Commit） |
+| 隔离运动验证夹具方案 R1.1 最小修订 YLJ-MOTION-VALIDATION-PLAN-001-R1.1（A 冲量计量口径纠正、进度完整 SHA；只改方案文档，未编码未实测，授权状态不变） | `72468c73f1708a6d2f90a3b7c0789c081747bfd7` |
+| 独立运动验证夹具编码 YLJ-MOTION-VALIDATION-002（A/B/C+T1–T10+Recorder，E2 36/36、静态 12/12；未启动 Creator/B2b E3，物理 UNVERIFIED） | 本次编码提交（见仓库最新 Commit） |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 

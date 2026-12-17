@@ -1,0 +1,39 @@
+PASS A analog normalized to full speed (greybox behaviour)
+PASS A preserves vy
+PASS A zero input overwrites horizontal, clamps fall
+PASS A jump vy
+PASS A impulse erased by next render-frame overwrite
+PASS B reaches ~target speed in 2s
+PASS B impulse kept with mask
+PASS B impulse decays over many steps, not 1
+PASS B no hard zero on stop
+PASS C ground move reaches target
+PASS C air burst rejected (gating observation)
+PASS C ground burst accepted
+PASS C burst peak above target then recovers
+PASS C returns to GroundMove
+PASS C large impulse enters External
+PASS C brace reduces opposing ext push
+PASS input segment+single burst trigger
+PASS input validate clean
+PASS input validate catches bad segment
+PASS force due/active windows
+PASS recorder JSONL BEGIN/STEP/END
+PASS recorder CSV header+row
+PASS platform starts at 0
+PASS platform mid-leg moving
+PASS platform dwell at far end
+PASS platform returns to 0
+PASS penetration geometric
+PASS segment crossing tunnelling
+PASS T1-T10 all defined
+PASS every test repeats>=3, metrics+criteria present
+PASS every test input validates
+PASS T5 burst single trigger, 1.5s window in metrics
+PASS T3 box explicit DYNAMIC + mass
+PASS ExternalForceSource never writes rigidbody
+PASS core has no cc import (Node-testable, no engine coupling)
+PASS no formal-project references in core
+
+E2 RESULT: 36 PASS, 0 FAIL
+exit=0 node=v24.22.1

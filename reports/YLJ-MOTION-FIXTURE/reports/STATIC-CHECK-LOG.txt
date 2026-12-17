@@ -1,0 +1,15 @@
+PASS all scripts have .meta imported=false 
+PASS script uuids unique 
+PASS scene parses, named MotionFixture 
+PASS scene mounts FixtureMain by compressed uuid 
+PASS package.json Creator 3.8.6 
+PASS no YLJ-001/YLJ-006/formal asset references in code 
+PASS ExternalForceSource holds no rigidbody writes 
+PASS MotionA overwrites per render frame, no retention channel 
+PASS only FixtureMain/TestBox/Platform touch cc physics writes 
+PASS manual stepping + autoSimulation off declared 
+PASS UNVERIFIED markers present for API capabilities 
+PASS braces balanced in every ts file 
+
+STATIC RESULT: 12 PASS, 0 FAIL
+exit=0
