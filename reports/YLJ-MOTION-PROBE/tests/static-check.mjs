@@ -60,7 +60,7 @@ const checks = [
    'syncCount: this.afterCount transformSync: syncStage'],
  ['R2.1.1 G phase enum+shared seq', s => s.includes('PRE_CONTACT_PHASES')
    && s.includes('contactEventSeq = ++this.sampleSeq'), main+core, 'contactEventSeq = this.contactEvents'],
- ['R2.1.2 gate wired', s => s.includes('gateVerdict(rawVerdict')
+ ['R2.1.2 gate wired', s => s.includes('finalRunGate(') && core.includes('gateVerdict(raw, initVerdict, positionEvidence.verdict)')
    && s.includes('init-not-pass') && s.includes('position-not-pass')
    && s.includes('isValidRun'), main+core, 'verdict = judgeRunV2'],
  ['R2.1.2 pos source enum+afterPhysics', s => s.includes('POS_SOURCES')
@@ -68,6 +68,16 @@ const checks = [
    main+core, 'initialPos'],
  ['R2.1.2 init ts/seq strict', s => s.includes('timestamp-missing-or-nonfinite')
    && s.includes('seq-not-consecutive'), core, 'timestamp-invalid'],
+ ['R2.1.5 finishRun wires worldPrePhysics', s => {
+   const i=s.indexOf('private finishRun'); if(i<0) return false;
+   const block=s.slice(i, s.indexOf('private summary', i)>0?s.indexOf('private summary', i):undefined);
+   const norm=block.replace(/\s+/g,' ');
+   return norm.includes('finalRunGate(')
+     && norm.includes('worldPrePhysics: this.worldPrePhysics')
+     && !norm.includes('worldPrePhysics: null')
+     && !norm.includes('worldPrePhysics: this.posAfter')
+     && !norm.includes('worldPrePhysics: this.posBefore'); }, main,
+   'worldPrePhysics: this.worldPrePhysics private finishRun(){ finalRunGate( } private summary(){}'],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)

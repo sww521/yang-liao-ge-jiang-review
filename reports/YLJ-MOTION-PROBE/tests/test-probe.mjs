@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate }
   from '../assets/scripts/ProbeCore.ts';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const m = buildMatrix(3);
@@ -407,5 +407,41 @@ t('R2.1.4 world read negatives never PASS',()=>{
   assert.equal(gateVerdict('PASS','PASS','UNVERIFIED'),'UNVERIFIED');
   const c=contrastSummary(fullSummaries().map((x,i)=>i===0?{...x,positionVerdict:'UNVERIFIED'}:x));
   assert.equal(c.completeMatrix,false); assert.equal(c.contrastC['MANUAL-1'],'UNVERIFIED');});
+
+// ---- R2.1.5 finishRun final-path integration (mock sync only) ----
+t('R2.1.5 finalRunGate worldPrePhysics PASS/FAIL/missing/no-sync/counts',()=>{
+  const planned={x:0,y:2,z:0};
+  const run=(reads)=>finalRunGate('PASS','PASS',planned,chainOf(),reads);
+  assert.equal(run(mkReads(planned)).verdict,'PASS');
+  assert.equal(run(mkReads(planned)).positionEvidence.verdict,'PASS');
+  const wrong=mkReads(planned,{x:5,y:2,z:0},{x:99,y:2,z:0});
+  assert.equal(run(wrong).verdict,'FAIL');
+  assert.equal(run(wrong).positionEvidence.verdict,'FAIL');
+  const miss=mkReads(planned); miss.worldPrePhysics=null;
+  assert.equal(run(miss).verdict,'UNVERIFIED');
+  const noSync=mkReads(planned);
+  noSync.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null};
+  assert.equal(run(noSync).verdict,'UNVERIFIED');
+  const auto=mkReads(planned);
+  auto.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null,afterPhysicsCallbacks:99};
+  assert.equal(run(auto).verdict,'UNVERIFIED');
+  const man=mkReads(planned);
+  man.worldPrePhysics.lifecycle={...lcOk,syncEvidence:null,manualStepCalls:99};
+  assert.equal(run(man).verdict,'UNVERIFIED');});
+t('R2.1.5 two runs: second missing sample does not reuse first',()=>{
+  const planned={x:0,y:2,z:0};
+  // mirrors ProbeMain lifecycle: worldPrePhysics reset to null in nextRun
+  let worldPrePhysics=mkReads(planned).worldPrePhysics;
+  const reads1={...mkReads(planned),worldPrePhysics};
+  assert.equal(finalRunGate('PASS','PASS',planned,chainOf(),reads1).verdict,'PASS');
+  worldPrePhysics=null; // nextRun reset, second run captures nothing
+  const reads2={...mkReads(planned),worldPrePhysics};
+  const r2=finalRunGate('PASS','PASS',planned,chainOf(),reads2);
+  assert.equal(r2.verdict,'UNVERIFIED');
+  assert.ok(r2.positionEvidence.reasons.includes('missing:world-pre-physics'));
+  const c=contrastSummary(fullSummaries().map((x,i)=>i===0?
+    {...x,verdict:r2.verdict,positionVerdict:r2.positionEvidence.verdict}:x));
+  assert.equal(c.completeMatrix,false);
+  assert.equal(c.contrastC['MANUAL-1'],'UNVERIFIED');});
 
 console.log(`E2 ${n}/${n} PASS`);

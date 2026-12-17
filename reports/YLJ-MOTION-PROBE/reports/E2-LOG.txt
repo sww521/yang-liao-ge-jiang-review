@@ -1,3 +1,5 @@
+$ node --version
+v24.22.1
 $ node --import ./tests/register-hook.mjs tests/test-probe.mjs
 PASS matrix 120 runs
 PASS P1 15 AUTO preset
@@ -40,5 +42,7 @@ PASS R2.1.2 init timestamp/seq strict negatives
 PASS R2.1.4 plannedWorld vs actualWorld: translate/rotate/scale/nested
 PASS R2.1.4 local correct world wrong FAIL (verified sync), no-sync UNVERIFIED
 PASS R2.1.4 world read negatives never PASS
-E2 41/41 PASS
-exit=0 node=v24.22.1
+PASS R2.1.5 finalRunGate worldPrePhysics PASS/FAIL/missing/no-sync/counts
+PASS R2.1.5 two runs: second missing sample does not reuse first
+E2 43/43 PASS
+exit=0

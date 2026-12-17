@@ -14,7 +14,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, gateVerdict, plannedWorldPosition } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition } from './ProbeCore';
 import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead, LocalTRS, PositionReads } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
@@ -448,13 +448,15 @@ export class ProbeMain extends Component {
         afterPhysicsCallbacks: this.afterCount,
         manualStepCalls: this.manualCalls, syncEvidence: null } };
     const initValidation = validateInitEvents(this.initEvents, this.job.creation);
-    const positionEvidence = validatePositionEvidence(
-      this.job.initialPos, this.parentChain, {
+    // R2.1.5-01: this run's real worldPrePhysics readback enters final
+    // validation (reset to null in nextRun; missing stays UNVERIFIED).
+    const { verdict, positionEvidence } = finalRunGate(
+      rawVerdict, initValidation.verdict, this.job.initialPos,
+      this.parentChain, {
         localBefore: this.localBefore, localAfter: this.localAfter,
         worldBefore: this.posBefore, worldAfter: this.posAfter,
+        worldPrePhysics: this.worldPrePhysics,
         worldAfterPhysics: posAfterPhysics });
-    const verdict = gateVerdict(rawVerdict, initValidation.verdict,
-      positionEvidence.verdict);
     const ev = evidenceOfV2(this.apiEvidence, this.velBefore, velEnd,
       this.job.exp, obs);
     const totalMs = this.frameMs.reduce((a, b) => a + b, 0);

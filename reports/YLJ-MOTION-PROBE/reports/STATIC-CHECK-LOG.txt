@@ -1,3 +1,5 @@
+$ node --version
+v24.22.1
 $ node tests/static-check.mjs
 PASS core no cc import (+negative fails)
 PASS no private physics handles (+negative fails)
@@ -29,6 +31,7 @@ PASS R2.1.1 G phase enum+shared seq (+negative fails)
 PASS R2.1.2 gate wired (+negative fails)
 PASS R2.1.2 pos source enum+afterPhysics (+negative fails)
 PASS R2.1.2 init ts/seq strict (+negative fails)
+PASS R2.1.5 finishRun wires worldPrePhysics (+negative fails)
 PASS README exists (+negative fails)
-STATIC 31/31 PASS
-exit=0 node=v24.22.1
+STATIC 32/32 PASS
+exit=0

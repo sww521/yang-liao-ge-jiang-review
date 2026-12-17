@@ -601,6 +601,17 @@ export function validatePositionEvidence(plannedLocal: Vec,
     reasons: [...new Set(reasons)], plannedWorldPosition: plannedWorld,
     worldMatrixValidity, worldDelta };
 }
+// R2.1.5 final-run gate: the exact composition ProbeMain.finishRun uses.
+// worldPrePhysics MUST be the run's real pre-physics readback (or null);
+// missing stays missing -> UNVERIFIED, never backfilled from planned.
+export function finalRunGate(raw: Verdict, initVerdict: Verdict,
+    plannedLocal: Vec, parentChain: LocalTRS[] | null | undefined,
+    reads: PositionReads): { verdict: Verdict;
+      positionEvidence: ReturnType<typeof validatePositionEvidence> } {
+  const positionEvidence = validatePositionEvidence(plannedLocal, parentChain, reads);
+  return { verdict: gateVerdict(raw, initVerdict, positionEvidence.verdict),
+    positionEvidence };
+}
 // R2.1-04 AUTO substep LOGIC simulator: input substeps/frame are simulated
 // truth for counting-relationship tests only, NOT Creator/Bullet evidence.
 // One AFTER_PHYSICS callback per render frame regardless of 0/1/many
