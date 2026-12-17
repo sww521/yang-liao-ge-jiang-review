@@ -32,3 +32,11 @@ node tests/static-check.mjs
 - T4 新增 wall45 变体（直墙保留）；T7 新增 platformY-vertical 变体。
 - 手动步进：autoSimulation=false + PhysicsSystem.step(1/60)，与自动模拟
   等价性 UNVERIFIED。E2 53/53、静态 15/15；Creator 未启动。
+
+## R1.1 修订（YLJ-MOTION-VALIDATION-002-R1.1，基线 b23dee5b）
+- 只修 R1-05：`fpsStats()` 不再无条件丢弃最后一桶，完整秒由覆盖时长
+  判定（`completeSeconds`），不完整尾秒单独记 `partialSecondFrames`，
+  空秒记 0，秒边界吸附防浮点误桶。说明见
+  `reports/05-R1.1-fpsStats时间桶修订说明.md`。
+- E2 62/62（原 53 回归 + 新增 9）、静态 15/15；Creator 未启动，
+  物理行为仍 UNVERIFIED。

@@ -192,6 +192,47 @@ const inp = (x, z, extra = {}) => ({ ...idleInput(), move: { x, z }, ...extra })
     && fs.minSecondMeanFps === 30 && fs.substepHistogram['2'] === 90
     && Math.abs(fs.actualPhysicsStepHz - 60) < 1 && Math.abs(fs.targetVsActualDelta) < 1,
     JSON.stringify(fs));
+  // R1.1 fpsStats time buckets: completeness by covered duration, not
+  // bucket position (old code dropped the last bucket unconditionally).
+  const mk = (n, dtMs) => Array.from({ length: n },
+    (_, i) => ({ renderFrame: i, dtMs, steps: [i] }));
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const s1 = fpsStats(mk(30, 1000 / 30));
+  ok('R1.1 fps 1s complete = 1 bucket', s1.completeSeconds === 1
+    && eq(s1.perSecondMeanFps, [30]) && s1.partialSecondFrames === 0, JSON.stringify(s1));
+  const s2 = fpsStats(mk(60, 1000 / 30));
+  ok('R1.1 fps 2s complete = 2 buckets', s2.completeSeconds === 2
+    && eq(s2.perSecondMeanFps, [30, 30]) && s2.partialSecondFrames === 0, JSON.stringify(s2));
+  ok('R1.1 fps 3s complete = 3 buckets (last not dropped)', fs.completeSeconds === 3
+    && eq(fs.perSecondMeanFps, [30, 30, 30]) && fs.partialSecondFrames === 0,
+    JSON.stringify(fs));
+  const s25 = fpsStats(mk(75, 1000 / 30));
+  ok('R1.1 fps 2.5s = 2 complete + partial kept separate', s25.completeSeconds === 2
+    && eq(s25.perSecondMeanFps, [30, 30]) && s25.partialSecondFrames === 15
+    && s25.minSecondMeanFps === 30, JSON.stringify(s25));
+  const sLow = fpsStats([...mk(40, 50), ...mk(10, 100)]);
+  ok('R1.1 fps min taken from last complete second', eq(sLow.perSecondMeanFps, [20, 20, 10])
+    && sLow.minSecondMeanFps === 10, JSON.stringify(sLow));
+  const sVar = fpsStats([...mk(10, 100), ...mk(50, 20), ...mk(25, 20)]);
+  ok('R1.1 fps variable rate by actual frames/duration', sVar.completeSeconds === 2
+    && eq(sVar.perSecondMeanFps, [10, 50]) && sVar.partialSecondFrames === 25,
+    JSON.stringify(sVar));
+  const sB1 = fpsStats(mk(4, 250)), sB2 = fpsStats(mk(8, 250)), sB3 = fpsStats(mk(5, 250));
+  ok('R1.1 fps second boundary: no double count, no漏 count',
+    eq(sB1.perSecondMeanFps, [4]) && sB1.partialSecondFrames === 0
+    && eq(sB2.perSecondMeanFps, [4, 4]) && sB2.partialSecondFrames === 0
+    && eq(sB3.perSecondMeanFps, [4]) && sB3.partialSecondFrames === 1,
+    JSON.stringify([sB1, sB2, sB3]));
+  const sHalf = fpsStats(mk(10, 50)), sEmpty = fpsStats([]);
+  ok('R1.1 fps <1s and empty: no complete bucket, min UNVERIFIED',
+    sHalf.completeSeconds === 0 && eq(sHalf.perSecondMeanFps, [])
+    && sHalf.partialSecondFrames === 10 && sHalf.minSecondMeanFps === 'UNVERIFIED'
+    && sEmpty.completeSeconds === 0 && sEmpty.minSecondMeanFps === 'UNVERIFIED',
+    JSON.stringify([sHalf, sEmpty]));
+  const sGap = fpsStats(mk(1, 2500));
+  ok('R1.1 fps long-frame gap second counts as 0, not skipped',
+    sGap.completeSeconds === 2 && eq(sGap.perSecondMeanFps, [1, 0])
+    && sGap.minSecondMeanFps === 0, JSON.stringify(sGap));
   // R1-06 run store quota + batch + metrics UNVERIFIED
   const store = new RunStore({ set: () => { throw new Error('QuotaExceeded'); } });
   const saved = store.save('r1', '{"type":"BEGIN"}\n{"type":"ABORTED"}');

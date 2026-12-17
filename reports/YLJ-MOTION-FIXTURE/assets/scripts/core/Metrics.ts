@@ -4,6 +4,11 @@
 export interface FrameSample { renderFrame: number; dtMs: number; steps: number[]; targetFps?: number }
 export interface FpsStats {
   frames: number; totalSteps: number; durationSec: number;
+  // R1.1: completeSeconds = whole seconds fully covered by total duration;
+  // perSecondMeanFps holds exactly those buckets (frame starts per second,
+  // zero-filled for seconds with no frame start). The trailing incomplete
+  // second is kept separately as observation data, never mixed in.
+  completeSeconds: number; partialSecondFrames: number;
   perSecondMeanFps: number[]; minSecondMeanFps: number | 'UNVERIFIED';
   overallMeanFps: number | 'UNVERIFIED';
   actualPhysicsStepHz: number | 'UNVERIFIED';
@@ -14,22 +19,38 @@ export function fpsStats(frames: FrameSample[]): FpsStats {
   const hist: Record<string, number> = {};
   let totalSteps = 0, totalMs = 0;
   const buckets = new Map<number, number>();
+  // Snap a frame-start clock within EPS of a second boundary onto the
+  // boundary, so float accumulation (e.g. 90 x 1000/30ms) cannot mis-bucket
+  // a boundary frame into the previous second. Same EPS decides how many
+  // whole seconds the total duration covers, keeping the two consistent.
+  const EPS_MS = 0.001;
+  const snap = (ms: number) => {
+    const r = Math.round(ms / 1000) * 1000;
+    return Math.abs(ms - r) <= EPS_MS ? r : ms;
+  };
   let clockMs = 0;
   for (const f of frames) {
     totalSteps += f.steps.length; totalMs += f.dtMs;
     hist[String(f.steps.length)] = (hist[String(f.steps.length)] ?? 0) + 1;
-    const sec = Math.floor(clockMs / 1000);
+    // A frame belongs to the second in which it starts; a frame starting
+    // exactly on a boundary belongs to the new second, counted once.
+    const sec = Math.floor(snap(clockMs) / 1000);
     buckets.set(sec, (buckets.get(sec) ?? 0) + 1);
     clockMs += f.dtMs;
   }
-  const perSecond = [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
-  // Last partial second is not a full-second mean; drop it if >1 bucket.
-  const full = perSecond.length > 1 ? perSecond.slice(0, -1) : perSecond;
+  // R1.1 fix: completeness is decided by covered duration, not bucket
+  // position. Exactly N whole seconds => N complete buckets, including
+  // the last one; a trailing partial second is observation data only.
+  const completeSeconds = Math.floor(snap(totalMs) / 1000);
+  const full: number[] = [];
+  for (let s = 0; s < completeSeconds; s++) full.push(buckets.get(s) ?? 0);
+  const partialSecondFrames = buckets.get(completeSeconds) ?? 0;
   const dur = totalMs / 1000;
   const mean = dur > 0 ? frames.length / dur : 0;
   const target = frames.find(f => f.targetFps)?.targetFps ?? null;
   return {
     frames: frames.length, totalSteps, durationSec: dur,
+    completeSeconds, partialSecondFrames,
     perSecondMeanFps: full,
     minSecondMeanFps: full.length ? Math.min(...full) : 'UNVERIFIED',
     overallMeanFps: dur > 0 ? mean : 'UNVERIFIED',

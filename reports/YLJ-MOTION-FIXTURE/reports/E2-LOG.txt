@@ -48,9 +48,19 @@ PASS R1 C continuous vy accel*dt
 PASS R1 C transitions full fields
 PASS R1 recorder TRANSITION + ABORTED not END
 PASS R1 fps per-second mean/min + substep hist
+PASS R1.1 fps 1s complete = 1 bucket
+PASS R1.1 fps 2s complete = 2 buckets
+PASS R1.1 fps 3s complete = 3 buckets (last not dropped)
+PASS R1.1 fps 2.5s = 2 complete + partial kept separate
+PASS R1.1 fps min taken from last complete second
+PASS R1.1 fps variable rate by actual frames/duration
+PASS R1.1 fps second boundary: no double count, no漏 count
+PASS R1.1 fps <1s and empty: no complete bucket, min UNVERIFIED
+PASS R1.1 fps long-frame gap second counts as 0, not skipped
 PASS R1 store quota explicit, memory kept, batch has both
 PASS R1 metrics unverified when no data
 PASS R1 start gate: standby + Enter + abort, no auto-start
 PASS R1 runtime uses shared Geometry wall functions
 
-E2 RESULT: 53 PASS, 0 FAIL
+E2 RESULT: 62 PASS, 0 FAIL
+EXIT=0
