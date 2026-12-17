@@ -31,7 +31,10 @@ PASS R2.1.1 G phase enum+shared seq (+negative fails)
 PASS R2.1.2 gate wired (+negative fails)
 PASS R2.1.2 pos source enum+afterPhysics (+negative fails)
 PASS R2.1.2 init ts/seq strict (+negative fails)
-PASS R2.1.5 finishRun wires worldPrePhysics (+negative fails)
+PASS R2.1.5/R2.1.6 finishRun wires worldPrePhysics into finalRunGate (+negative fails)
+PASS R2.1.6 nextRun resets worldPrePhysics (cross-run) (+negative fails)
+PASS R2.1.6 cc mock + exact decorator strip labelled test-only (+negative fails)
+PASS R2.1.6 E2 executes real ProbeMain.finishRun A-H (+negative fails)
 PASS README exists (+negative fails)
-STATIC 32/32 PASS
+STATIC 35/35 PASS
 exit=0

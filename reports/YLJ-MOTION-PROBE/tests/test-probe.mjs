@@ -1,6 +1,11 @@
 import assert from 'node:assert';
 import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate }
   from '../assets/scripts/ProbeCore.ts';
+// R2.1.6: real ProbeMain method bodies execute in Node via cc mock +
+// decorator-line strip (tests/ts-resolve-hook.mjs). Logic wiring only,
+// NOT Creator/Bullet/matrix-sync evidence.
+import { ProbeMain } from '../assets/scripts/ProbeMain.ts';
+import { Node as MockNode, RigidBody as MockRigidBody } from './cc-mock.mjs';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const m = buildMatrix(3);
 t('matrix 120 runs', () => assert.equal(m.length, 120));
@@ -443,5 +448,124 @@ t('R2.1.5 two runs: second missing sample does not reuse first',()=>{
     {...x,verdict:r2.verdict,positionVerdict:r2.positionEvidence.verdict}:x));
   assert.equal(c.completeMatrix,false);
   assert.equal(c.contrastC['MANUAL-1'],'UNVERIFIED');});
+
+// ---- R2.1.6 real ProbeMain.finishRun() final path (A-H) ----
+// Fields are injected as the run state nextRun/update would have built;
+// finishRun itself is the production method, not a reimplementation.
+// Mock sync evidence is test-mock-only (production stays null).
+const makeFinishMain = (mutate, mode = 'MANUAL-1') => {
+  const planned = { x: 0, y: 2, z: 0 };
+  const pm = new ProbeMain();
+  const root = new MockNode('SceneRoot');
+  pm.node = new MockNode('ProbeRoot'); root.addChild(pm.node);
+  const body = new MockNode('RuntimeBody'); root.addChild(body);
+  body.setPosition(planned.x, planned.y, planned.z);
+  pm.body = body; pm.rb = new MockRigidBody();
+  pm.job = { runKey: `P4-${mode}-STATIC-r1`, cell: 'P4', mode,
+    exp: 'STATIC', repeat: 1, creation: 'runtime-created', gravityY: 0,
+    durationSteps: 30, initialPos: { ...planned }, initialVel: null,
+    impulse: null, ground: false };
+  pm.phase = 'standby'; pm.aborted = false;
+  pm.runStartPos = { ...planned }; pm.parentChain = chainOf();
+  const reads = mkReads(planned);
+  pm.localBefore = reads.localBefore; pm.localAfter = reads.localAfter;
+  pm.posBefore = reads.worldBefore; pm.posAfter = reads.worldAfter;
+  pm.worldPrePhysics = reads.worldPrePhysics;
+  pm.initEvents = evs(runtimeOk); pm.sampleSeq = 5;
+  pm.lifecycle = new RunLifecycle(pm.job.runKey, mode, 30);
+  pm.timing = {}; pm.rows = []; pm.summaries = []; pm.frameMs = [];
+  pm.velSamplesY = []; pm.manualCallParams = []; pm.paramKey = 'test';
+  pm.apiEvidence = { attempted: false, succeeded: false, error: null };
+  pm.velBefore = { x: 0, y: 0, z: 0 };
+  if (mutate) mutate(pm, reads, planned);
+  pm.finishRun(true);
+  assert.equal(pm.summaries.length, 1);
+  const row = JSON.parse(pm.rows[pm.rows.length - 1]);
+  return { pm, summary: pm.summaries[0], row };
+};
+t('R2.1.6-A finishRun world consistent + mock sync PASS', () => {
+  const { summary, row } = makeFinishMain();
+  assert.equal(summary.rawVerdict, 'PASS');
+  assert.equal(summary.initVerdict, 'PASS');
+  assert.equal(summary.positionVerdict, 'PASS');
+  assert.equal(summary.verdict, 'PASS');
+  assert.deepEqual(row.positionEvidence.worldDelta, { x: 0, y: 0, z: 0 }); });
+t('R2.1.6-B finishRun world inconsistent + mock sync FAIL (sentinel consumed)', () => {
+  const { summary, row } = makeFinishMain((pm, reads, planned) => {
+    pm.worldPrePhysics = mkReads(planned, planned, { x: 99, y: 2, z: 0 })
+      .worldPrePhysics; });
+  assert.equal(summary.positionVerdict, 'FAIL');
+  assert.equal(summary.verdict, 'FAIL');
+  assert.equal(row.positionEvidence.worldDelta.x, 99);
+  assert.ok(row.positionEvidence.reasons
+    .includes('planned-actual-world-mismatch')); });
+t('R2.1.6-C finishRun worldPrePhysics missing UNVERIFIED', () => {
+  const { summary, row } = makeFinishMain(pm => { pm.worldPrePhysics = null; });
+  assert.equal(summary.rawVerdict, 'PASS');
+  assert.equal(summary.positionVerdict, 'UNVERIFIED');
+  assert.equal(summary.verdict, 'UNVERIFIED');
+  assert.ok(row.positionEvidence.reasons.includes('missing:world-pre-physics')); });
+t('R2.1.6-D finishRun equal values but no sync evidence UNVERIFIED', () => {
+  const { summary } = makeFinishMain(pm => {
+    pm.worldPrePhysics.lifecycle = { ...lcOk, syncEvidence: null }; });
+  assert.equal(summary.positionVerdict, 'UNVERIFIED');
+  assert.equal(summary.verdict, 'UNVERIFIED'); });
+t('R2.1.6-E finishRun AUTO callback count cannot replace sync', () => {
+  const { summary } = makeFinishMain(pm => {
+    pm.afterCount = 999;
+    pm.worldPrePhysics.lifecycle = { ...lcOk, syncEvidence: null,
+      afterPhysicsCallbacks: 999 }; }, 'AUTO');
+  assert.equal(summary.positionVerdict, 'UNVERIFIED');
+  assert.equal(summary.verdict, 'UNVERIFIED'); });
+t('R2.1.6-F finishRun MANUAL step count cannot replace sync', () => {
+  const { summary } = makeFinishMain(pm => {
+    pm.manualCalls = 999;
+    pm.worldPrePhysics.lifecycle = { ...lcOk, syncEvidence: null,
+      manualStepCalls: 999 }; }, 'MANUAL-1');
+  assert.equal(summary.positionVerdict, 'UNVERIFIED');
+  assert.equal(summary.verdict, 'UNVERIFIED'); });
+t('R2.1.6-G real nextRun/update capture, cross-run reset, no reuse', () => {
+  const pm = new ProbeMain();
+  const root = new MockNode('SceneRoot');
+  pm.node = new MockNode('ProbeRoot'); root.addChild(pm.node);
+  const jobs = buildMatrix(3).filter(r => r.cell === 'P4'
+    && r.mode === 'MANUAL-1' && r.exp === 'STATIC' && r.repeat <= 2);
+  assert.equal(jobs.length, 2);
+  pm.queue = [...jobs]; pm.summaries = []; pm.rows = [];
+  pm.phase = 'running'; pm.aborted = false;
+  pm.nextRun();
+  assert.equal(pm.job.runKey, jobs[0].runKey);
+  assert.equal(pm.worldPrePhysics, null);
+  pm.update(1 / 60); // production capture point: pre-physics readback
+  assert.ok(pm.worldPrePhysics);
+  assert.deepEqual(pm.worldPrePhysics.value, jobs[0].initialPos);
+  assert.equal(pm.worldPrePhysics.lifecycle.syncEvidence, null);
+  // Explicit test-mock sync only, to prove the PASS wiring; production
+  // capture above had syncEvidence=null and would stay UNVERIFIED.
+  pm.worldPrePhysics.lifecycle.syncEvidence =
+    { kind: 'verified-transform-sync', source: 'test-mock-only',
+      seq: 0, timestampMs: 0 };
+  pm.finishRun(true); // auto-advances to run 2 via real nextRun()
+  assert.equal(pm.summaries[0].verdict, 'PASS');
+  assert.equal(pm.summaries[0].positionVerdict, 'PASS');
+  assert.equal(pm.job.runKey, jobs[1].runKey);
+  assert.equal(pm.worldPrePhysics, null); // reset, run 1 data not reused
+  pm.finishRun(true); // run 2 captured nothing -> UNVERIFIED
+  assert.equal(pm.summaries.length, 2);
+  assert.equal(pm.summaries[1].positionVerdict, 'UNVERIFIED');
+  assert.equal(pm.summaries[1].verdict, 'UNVERIFIED'); });
+t('R2.1.6-H contrastSummary rejects finishRun FAIL/UNVERIFIED runs', () => {
+  const bad = makeFinishMain((pm, reads, planned) => {
+    pm.worldPrePhysics = mkReads(planned, planned, { x: 99, y: 2, z: 0 })
+      .worldPrePhysics; }).summary;
+  const unver = makeFinishMain(pm => { pm.worldPrePhysics = null; }).summary;
+  for (const s of [bad, unver]) {
+    assert.equal(isValidRun(s), false);
+    const c = contrastSummary(fullSummaries()
+      .map((x, i) => i === 0 ? { ...x, verdict: s.verdict,
+        positionVerdict: s.positionVerdict } : x));
+    assert.equal(c.completeMatrix, false);
+    assert.equal(c.scope, 'local-only');
+    assert.equal(c.contrastC['MANUAL-1'], 'UNVERIFIED'); } });
 
 console.log(`E2 ${n}/${n} PASS`);

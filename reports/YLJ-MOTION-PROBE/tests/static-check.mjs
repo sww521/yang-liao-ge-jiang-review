@@ -68,16 +68,40 @@ const checks = [
    main+core, 'initialPos'],
  ['R2.1.2 init ts/seq strict', s => s.includes('timestamp-missing-or-nonfinite')
    && s.includes('seq-not-consecutive'), core, 'timestamp-invalid'],
- ['R2.1.5 finishRun wires worldPrePhysics', s => {
+ ['R2.1.5/R2.1.6 finishRun wires worldPrePhysics into finalRunGate', s => {
    const i=s.indexOf('private finishRun'); if(i<0) return false;
    const block=s.slice(i, s.indexOf('private summary', i)>0?s.indexOf('private summary', i):undefined);
    const norm=block.replace(/\s+/g,' ');
-   return norm.includes('finalRunGate(')
-     && norm.includes('worldPrePhysics: this.worldPrePhysics')
+   const gate=norm.indexOf('finalRunGate(');
+   const field=norm.indexOf('worldPrePhysics: this.worldPrePhysics');
+   return gate>=0 && field>gate
      && !norm.includes('worldPrePhysics: null')
      && !norm.includes('worldPrePhysics: this.posAfter')
      && !norm.includes('worldPrePhysics: this.posBefore'); }, main,
-   'worldPrePhysics: this.worldPrePhysics private finishRun(){ finalRunGate( } private summary(){}'],
+   main.replace('worldPrePhysics: this.worldPrePhysics',
+     'worldPrePhysics: null')],
+ ['R2.1.6 nextRun resets worldPrePhysics (cross-run)', s => {
+   const i=s.indexOf('private nextRun'); if(i<0) return false;
+   const j=s.indexOf('private paramSnapshot', i);
+   const block=s.slice(i, j>0?j:undefined).replace(/\s+/g,' ');
+   return block.includes('this.worldPrePhysics = null'); }, main,
+   main.replace('this.worldPrePhysics = null', 'this.worldPrePhysics = this.worldPrePhysics')],
+ ['R2.1.6 cc mock + exact decorator strip labelled test-only', s =>
+   s.includes("specifier === 'cc'") && s.includes('cc-mock.mjs')
+   && s.includes("@ccclass\\('ProbeMain'\\)")
+   && s.includes('stripTypeScriptTypes')
+   && s.includes('NOT Creator/Bullet')
+   && s.includes('cc-mock-test-only'),
+   read('tests/ts-resolve-hook.mjs') + read('tests/cc-mock.mjs'),
+   'cc mock without labels'],
+ ['R2.1.6 E2 executes real ProbeMain.finishRun A-H', s =>
+   s.includes("from '../assets/scripts/ProbeMain.ts'")
+   && s.includes('pm.finishRun(true)') && s.includes('pm.nextRun()')
+   && s.includes('pm.update(1 / 60)')
+   && ['R2.1.6-A','R2.1.6-B','R2.1.6-C','R2.1.6-D','R2.1.6-E',
+     'R2.1.6-F','R2.1.6-G','R2.1.6-H'].every(k=>s.includes(k)),
+   read('tests/test-probe.mjs'),
+   read('tests/test-probe.mjs').replaceAll('pm.finishRun(true)', 'finalRunGate()')],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)
