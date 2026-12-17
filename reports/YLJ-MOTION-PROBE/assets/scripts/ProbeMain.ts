@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1.1 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R2.1.2 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
@@ -14,7 +14,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, gateVerdict } from './ProbeCore';
 import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
@@ -174,7 +174,8 @@ export class ProbeMain extends Component {
       if (!this.body) { console.log(`[PROBE] BLOCKED ${job.runKey} preset pool exhausted`);
         this.summaries.push({ runKey: job.runKey, cell: job.cell, mode: job.mode,
           exp: job.exp, repeat: job.repeat, creation: job.creation,
-          verdict: 'BLOCKED', displacement: 0, contactEvents: 0 });
+          verdict: 'BLOCKED', rawVerdict: 'BLOCKED', initVerdict: 'UNVERIFIED',
+          positionVerdict: 'UNVERIFIED', displacement: 0, contactEvents: 0 });
         this.job = null; this.nextRun(); return; }
       this.rb = this.body.getComponent(RigidBody);
     } else {
@@ -217,8 +218,10 @@ export class ProbeMain extends Component {
     this.timing.initEvents = this.initEvents;
     this.timing.initValidation = validateInitEvents(this.initEvents, job.creation);
     this.timing.physicsRegistration = 'UNVERIFIED';
-    this.timing.positionEvidence = validatePositionEvidence(
-      job.initialPos, this.posBefore, this.posAfter);
+    // Preliminary only: after-physics read does not exist yet, so this
+    // cannot PASS; final position evidence is recomputed in finishRun.
+    this.timing.positionEvidencePreliminary = validatePositionEvidence(
+      job.initialPos, this.posBefore, this.posAfter, null);
     this.timing.finalTransform = { pos: snap(this.body.worldPosition),
       scale: snap(this.body.worldScale) };
     if (job.ground) {
@@ -377,7 +380,17 @@ export class ProbeMain extends Component {
       contactEventSeq: this.contactEventSeq,
       contactEventVelY: this.contactEventVelY,
       contactPostVelY: velEnd.y, contactEndY: endPos.y };
-    const verdict = judgeRunV2(this.job.exp, obs);
+    const rawVerdict = judgeRunV2(this.job.exp, obs);
+    // R2.1.2-01/02 final gate: init + full position evidence (incl.
+    // after-physics read) decide whether raw PASS is a valid result.
+    const posAfterPhysics: PosRead = { value: endPos,
+      source: 'node.worldPosition', seq: ++this.sampleSeq,
+      phase: 'after-physics-end', isWorld: true };
+    const initValidation = validateInitEvents(this.initEvents, this.job.creation);
+    const positionEvidence = validatePositionEvidence(
+      this.job.initialPos, this.posBefore, this.posAfter, posAfterPhysics);
+    const verdict = gateVerdict(rawVerdict, initValidation.verdict,
+      positionEvidence.verdict);
     const ev = evidenceOfV2(this.apiEvidence, this.velBefore, velEnd,
       this.job.exp, obs);
     const totalMs = this.frameMs.reduce((a, b) => a + b, 0);
@@ -394,9 +407,8 @@ export class ProbeMain extends Component {
       firstContactEventIndex: this.firstContactEventIndex,
       firstContactCallbackIndex: this.firstContactCallbackIndex,
       firstContactStep: 'UNVERIFIED',
-      actualWorldPosAfterPhysics: { value: endPos,
-        source: 'node.worldPosition', seq: ++this.sampleSeq,
-        phase: 'after-physics-end', isWorld: true },
+      actualWorldPosAfterPhysics: posAfterPhysics,
+      rawVerdict, initValidation, positionEvidence,
       initEvents: this.initEvents, physicsRegistration: 'UNVERIFIED',
       preContactEvidence: 'latest-recorded-sample; exact pre-step UNVERIFIED',
       velEnd, velTrendOk,
@@ -412,10 +424,12 @@ export class ProbeMain extends Component {
       effectivePhysicsStepHz: 'UNVERIFIED' }));
     this.summaries.push({ runKey: this.job.runKey, cell: this.job.cell,
       mode: this.job.mode, exp: this.job.exp, repeat: this.job.repeat,
-      creation: this.job.creation, verdict, displacement,
+      creation: this.job.creation, verdict, rawVerdict,
+      initVerdict: initValidation.verdict,
+      positionVerdict: positionEvidence.verdict, displacement,
       contactEvents: this.contactEvents, paramKey: this.paramKey });
     console.log(`[PROBE] ${complete ? 'END' : 'ABORTED'} ${this.job.runKey} ` +
-      `verdict=${verdict} displacement=${displacement.toFixed(4)} contacts=${this.contactEvents}`);
+      `verdict=${verdict} raw=${rawVerdict} init=${initValidation.verdict} pos=${positionEvidence.verdict} displacement=${displacement.toFixed(4)} contacts=${this.contactEvents}`);
     this.body.destroy(); this.body = null; this.rb = null;
     if (this.ground) { this.ground.destroy(); this.ground = null; }
     this.job = null;

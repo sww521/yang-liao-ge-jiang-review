@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, PRE_CONTACT_PHASES }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, PRE_CONTACT_PHASES, gateVerdict, isValidRun }
   from '../assets/scripts/ProbeCore.ts';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const m = buildMatrix(3);
@@ -30,7 +30,7 @@ t('snap scalar copy', () => { const v = {x:1,y:2,z:3}; const s = snap(v);
   v.x = 99; assert.equal(s.x, 1); });
 const fullSummaries = (verdict='PASS') => buildMatrix(3).map(r => ({
   runKey:r.runKey, cell:r.cell, mode:r.mode, exp:r.exp, repeat:r.repeat,
-  creation:r.creation, verdict, displacement:1, contactEvents:1,
+  creation:r.creation, verdict, rawVerdict:verdict, initVerdict:'PASS', positionVerdict:'PASS', displacement:1, contactEvents:1,
   paramKey:paramKeyOf(r.exp,{mass:5}) }));
 t('contrast full matrix supported, partial UNVERIFIED', () => {
   assert.equal(contrastSummary(fullSummaries()).completeMatrix, true);
@@ -188,12 +188,13 @@ t('R2.1.1 init negatives all not PASS',()=>{
 t('R2.1.1 planned vs actual position evidence',()=>{
   const planned={x:0,y:2,z:0};
   const rd=(v,phase,seq=1,isWorld=true)=>({value:v,source:'node.worldPosition',seq,phase,isWorld});
-  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),rd(planned,'after-activation',2)).verdict,'PASS');
-  assert.equal(validatePositionEvidence(planned,rd({x:9,y:2,z:0},'before-activation'),rd(planned,'after-activation',2)).verdict,'FAIL');
-  assert.equal(validatePositionEvidence(planned,null,rd(planned,'after-activation',2)).verdict,'UNVERIFIED');
-  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),null).verdict,'UNVERIFIED');
-  assert.equal(validatePositionEvidence(planned,rd(planned,'???'),rd(planned,'after-activation',2)).verdict,'UNVERIFIED');
-  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation',1,false),rd(planned,'after-activation',2)).verdict,'UNVERIFIED');});
+  const ap=rd({x:5,y:2,z:0},'after-physics-end',3);
+  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),rd(planned,'after-activation',2),ap).verdict,'PASS');
+  assert.equal(validatePositionEvidence(planned,rd({x:9,y:2,z:0},'before-activation'),rd(planned,'after-activation',2),ap).verdict,'FAIL');
+  assert.equal(validatePositionEvidence(planned,null,rd(planned,'after-activation',2),ap).verdict,'UNVERIFIED');
+  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),null,ap).verdict,'UNVERIFIED');
+  assert.equal(validatePositionEvidence(planned,rd(planned,'???'),rd(planned,'after-activation',2),ap).verdict,'UNVERIFIED');
+  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation',1,false),rd(planned,'after-activation',2),ap).verdict,'UNVERIFIED');});
 t('R2.1.1 G seq/phase strict negatives',()=>{
   const good=obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,
     latestRecordedPreContactVelY:-5,preContactSampleFrame:10,
@@ -215,4 +216,72 @@ t('R2.1.1 paramKey uses actual pos, ignores seq-like fields',()=>{
   const k=paramKeyOf('G',base);
   assert.notEqual(paramKeyOf('G',{...base,actualWorldPosAfterActivation:{x:1,y:2,z:0}}),k);
   assert.equal(paramKeyOf('G',{...base,positionEvidence:{seq:99}}),k);});
+
+// ---- R2.1.2 gate / position / init strict ----
+t('R2.1.2 gateVerdict matrix',()=>{
+  assert.equal(gateVerdict('PASS','PASS','PASS'),'PASS');
+  assert.equal(gateVerdict('PASS','FAIL','PASS'),'FAIL');
+  assert.equal(gateVerdict('PASS','PASS','FAIL'),'FAIL');
+  assert.equal(gateVerdict('PASS','UNVERIFIED','PASS'),'UNVERIFIED');
+  assert.equal(gateVerdict('PASS','PASS','UNVERIFIED'),'UNVERIFIED');
+  assert.equal(gateVerdict('PASS',null,null),'UNVERIFIED');
+  assert.equal(gateVerdict('PASS'),'UNVERIFIED');
+  assert.equal(gateVerdict('FAIL','PASS','PASS'),'FAIL');
+  assert.equal(gateVerdict('UNVERIFIED','PASS','PASS'),'UNVERIFIED');
+  assert.equal(isValidRun({initVerdict:'PASS',positionVerdict:'PASS'}),true);
+  assert.equal(isValidRun({initVerdict:'PASS'}),false);});
+t('R2.1.2 contrast rejects invalid/missing-evidence runs',()=>{
+  const full=fullSummaries();
+  for(const ch of [{initVerdict:'FAIL'},{initVerdict:'UNVERIFIED'},
+    {positionVerdict:'FAIL'},{positionVerdict:'UNVERIFIED'},
+    {initVerdict:undefined},{positionVerdict:undefined}]){
+    const c=contrastSummary(full.map((x,i)=>i===0?{...x,...ch}:x));
+    assert.equal(c.completeMatrix,false,JSON.stringify(ch));
+    assert.equal(c.scope,'local-only');
+    assert.equal(c.contrastC['MANUAL-1'],'UNVERIFIED');}
+  assert.equal(contrastSummary(full).completeMatrix,true);});
+t('R2.1.2 position source/finite/seq/phase negatives',()=>{
+  const planned={x:0,y:2,z:0};
+  const rd=(v,phase,seq=1,extra={})=>({value:v,source:'node.worldPosition',seq,phase,isWorld:true,...extra});
+  const B=()=>rd(planned,'before-activation',1), A=()=>rd(planned,'after-activation',2),
+    P=()=>rd({x:5,y:2,z:0},'after-physics-end',3);
+  assert.equal(validatePositionEvidence(planned,B(),A(),P()).verdict,'PASS');
+  const cases=[
+    [ {...B(),source:undefined},A(),P()],[ {...B(),source:'planned'},A(),P()],
+    [ {...B(),source:'node.position'},A(),P()],
+    [ rd({x:0,y:2},'before-activation',1),A(),P()],
+    [ rd({x:NaN,y:2,z:0},'before-activation',1),A(),P()],
+    [ rd({x:Infinity,y:2,z:0},'before-activation',1),A(),P()],
+    [ B(),rd(planned,'after-activation',1),P()],
+    [ B(),A(),rd({x:5,y:2,z:0},'after-physics-end',2)],
+    [ rd(planned,'after-activation',1),A(),P()],
+    [ B(),A(),rd({x:5,y:2,z:0},'after-activation',3)],
+    [ B(),A(),null],[ B(),A(),undefined],
+    [ {...B(),isWorld:false},A(),P()],
+    [ rd(planned,'before-activation',1),rd({x:1,y:2,z:0},'after-activation',2),P()],
+    [ B(),rd(planned,'after-activation',5),P()],
+    [ {...P(),source:'planned'} && B(),A(),{...P(),source:'planned'}]];
+  for(const [b,a,p] of cases)
+    assert.notEqual(validatePositionEvidence(planned,b,a,p).verdict,'PASS',
+      JSON.stringify([b,a,p]));
+  // after-physics moved far from planned is expected, not a mismatch
+  assert.equal(validatePositionEvidence(planned,B(),A(),
+    rd({x:99,y:2,z:0},'after-physics-end',3)).verdict,'PASS');});
+t('R2.1.2 init timestamp/seq strict negatives',()=>{
+  const base=evs(runtimeOk);
+  assert.equal(validateInitEvents(base,'runtime-created').verdict,'PASS');
+  const mut=(i,ch)=>base.map((e,j)=>j===i?{...e,...ch}:e);
+  const cases=[mut(2,{timestampMs:undefined}),mut(2,{timestampMs:'1002'}),
+    mut(2,{timestampMs:NaN}),mut(2,{timestampMs:Infinity}),
+    mut(3,{timestampMs:1}),mut(2,{seq:undefined}),mut(2,{seq:1}),
+    mut(2,{seq:0}),mut(2,{seq:5}),mut(2,{seq:2.5}),
+    mut(2,{event:'bogus-event'}),base.slice(0,7),
+    [...base,{seq:8,event:'activate',timestampMs:2000}],
+    evs([...runtimeOk.slice(0,7),'physics-registered'])];
+  for(const c of cases)
+    assert.notEqual(validateInitEvents(c,'runtime-created').verdict,'PASS',
+      JSON.stringify(c));
+  assert.notEqual(validateInitEvents(evs(presetOk),'runtime-created').verdict,'PASS');
+  assert.notEqual(validateInitEvents(evs(runtimeOk),'preset-node-onload-components').verdict,'PASS');});
+
 console.log(`E2 ${n}/${n} PASS`);

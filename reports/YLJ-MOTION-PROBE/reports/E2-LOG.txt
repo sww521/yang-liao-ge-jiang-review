@@ -31,5 +31,9 @@ PASS R2.1.1 init negatives all not PASS
 PASS R2.1.1 planned vs actual position evidence
 PASS R2.1.1 G seq/phase strict negatives
 PASS R2.1.1 paramKey uses actual pos, ignores seq-like fields
-E2 32/32 PASS
-exit=0 node v24.22.1
+PASS R2.1.2 gateVerdict matrix
+PASS R2.1.2 contrast rejects invalid/missing-evidence runs
+PASS R2.1.2 position source/finite/seq/phase negatives
+PASS R2.1.2 init timestamp/seq strict negatives
+E2 36/36 PASS
+exit=0 node=v24.22.1

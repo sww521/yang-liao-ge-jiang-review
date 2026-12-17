@@ -25,6 +25,9 @@ PASS R2.1 substep sim labelled (+negative fails)
 PASS R2.1.1 truthful preset events (+negative fails)
 PASS R2.1.1 planned/actual pos (+negative fails)
 PASS R2.1.1 G phase enum+shared seq (+negative fails)
+PASS R2.1.2 gate wired (+negative fails)
+PASS R2.1.2 pos source enum+afterPhysics (+negative fails)
+PASS R2.1.2 init ts/seq strict (+negative fails)
 PASS README exists (+negative fails)
-STATIC 27/27 PASS
-exit=0 node v24.22.1
+STATIC 30/30 PASS
+exit=0 node=v24.22.1

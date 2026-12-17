@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1.1 pure logic (no 'cc' import, E2-testable).
+// YLJ-MOTION-PROBE-002-R2.1.2 pure logic (no 'cc' import, E2-testable).
 // Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
 // upgrade into each other. Thresholds below are pre-registered (R1-02),
 // not to be loosened after seeing results.
@@ -179,7 +179,21 @@ export function evidenceOf(apiCalled: boolean, velBefore: Vec, velAfter: Vec,
 export interface RunSummary { runKey: string; cell: CellId; mode: ModeId;
   exp: ExpId; repeat?: number; creation?: RunDef['creation'];
   verdict: Verdict; displacement: number; contactEvents: number;
-  paramKey?: string }
+  paramKey?: string;
+  // R2.1.2-01 validity gate inputs; missing != PASS (old rows invalid).
+  rawVerdict?: Verdict; initVerdict?: Verdict; positionVerdict?: Verdict }
+// R2.1.2-01: init/position evidence gate the final verdict. Raw PASS with
+// FAIL evidence => FAIL; with UNVERIFIED/BLOCKED/missing => UNVERIFIED.
+// Raw non-PASS is never upgraded. Data existing != experiment valid.
+export function gateVerdict(raw: Verdict, init?: Verdict | null,
+    pos?: Verdict | null): Verdict {
+  if (raw !== 'PASS') return raw;
+  if (init === 'FAIL' || pos === 'FAIL') return 'FAIL';
+  if (init !== 'PASS' || pos !== 'PASS') return 'UNVERIFIED';
+  return 'PASS';
+}
+export const isValidRun = (x: RunSummary): boolean =>
+  x.initVerdict === 'PASS' && x.positionVerdict === 'PASS';
 // R2-03 paramKey from ALL key physical params. Mode-intrinsic fields
 // (autoSimulation, manualCallParams, timing, creation) excluded so AUTO vs
 // MANUAL and preset vs runtime remain comparable; everything else included,
@@ -229,6 +243,9 @@ export function contrastSummary(summaries: RunSummary[],
       || x.repeat !== r.repeat || x.creation !== r.creation)
       invalid.push(`${x.runKey}:field-mismatch`);
     if (!x.paramKey) invalid.push(`${x.runKey}:paramKey-missing`);
+    if (x.initVerdict !== 'PASS') invalid.push(`${x.runKey}:init-not-pass`);
+    if (x.positionVerdict !== 'PASS')
+      invalid.push(`${x.runKey}:position-not-pass`);
   }
   const paramMismatch: string[] = [...invalid];
   for (const exp of ['STATIC','HVEL','F','G','IMPULSE'] as ExpId[]) {
@@ -241,7 +258,7 @@ export function contrastSummary(summaries: RunSummary[],
   const out: Record<string, string> = {};
   const passAll = (mode: ModeId, exp: ExpId) => {
     const x = summaries.filter(y => y.mode === mode && y.exp === exp);
-    return x.length >= repeats && x.every(y => y.verdict === 'PASS');
+    return x.length >= repeats && x.every(y => y.verdict === 'PASS' && isValidRun(y));
   };
   for (const mode of MODES) {
     out[mode] = completeMatrix && CONTRAST_EXPS.every(e =>
@@ -341,11 +358,21 @@ export function validateInitEvents(events: InitEvent[],
     if (names.filter(x => x === e).length > 1) reasons.push(`duplicate:${e}`);
     if (!expected.includes(e)) reasons.push(`unexpected:${e}`);
   }
-  for (let i = 1; i < events.length; i++) {
-    if (!(events[i].seq > events[i - 1].seq)) reasons.push('seq-not-monotonic');
-    const a = events[i - 1].timestampMs, b = events[i].timestampMs;
-    if (a != null && b != null && (!Number.isFinite(a) || !Number.isFinite(b)
-      || b < a)) reasons.push('timestamp-invalid-or-backwards');
+  // R2.1.2-03: seq must be consecutive integers (no missing/dup/backwards/
+  // jump); timestampMs required, finite number, non-decreasing.
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i];
+    if (!Number.isInteger(e.seq) || (e.seq as number) < 0)
+      reasons.push('seq-invalid');
+    else if (i > 0 && e.seq !== events[i - 1].seq + 1)
+      reasons.push('seq-not-consecutive');
+    if (typeof e.timestampMs !== 'number' || !Number.isFinite(e.timestampMs))
+      reasons.push('timestamp-missing-or-nonfinite');
+    else if (i > 0 && typeof events[i - 1].timestampMs === 'number'
+      && Number.isFinite(events[i - 1].timestampMs)
+      && (e.timestampMs as number) < (events[i - 1].timestampMs as number))
+      reasons.push('timestamp-backwards');
+    if (typeof e.event !== 'string' || !e.event) reasons.push('event-invalid');
   }
   const idx = (e: string) => names.indexOf(e);
   if (!reasons.length) {
@@ -364,7 +391,8 @@ export function validateInitEvents(events: InitEvent[],
 // Legacy string-order helper kept for old rows; authoritative check is
 // validateInitEvents on real recorded events.
 export function validateInitSequence(events: string[]): boolean {
-  return validateInitEvents(events.map((event, i) => ({ seq: i, event })),
+  return validateInitEvents(events.map((event, i) =>
+    ({ seq: i, event, timestampMs: i })),
     'runtime-created').verdict === 'PASS';
 }
 // R2.1.1-03 planned vs actual position readback evidence.
@@ -372,21 +400,44 @@ export interface PosRead { value: Vec | null; source: string;
   seq: number | null; phase: string | null; isWorld: boolean }
 export const POS_PHASES = ['before-activation','after-activation',
   'after-physics-end'] as const;
+export const POS_SOURCES = ['node.worldPosition'] as const;
 export function validatePositionEvidence(planned: Vec,
     before: PosRead | null, after: PosRead | null,
+    afterPhysics?: PosRead | null,
     tol = 0.001): { verdict: Verdict; reasons: string[] } {
   const reasons: string[] = [];
-  const check = (r: PosRead | null, phase: string) => {
-    if (!r || !finiteVec(r.value)) { reasons.push(`missing:${phase}`); return; }
+  if (!finiteVec(planned)) reasons.push('planned-nonfinite');
+  const check = (r: PosRead | null | undefined, phase: string,
+      comparePlanned: boolean) => {
+    if (!r) { reasons.push(`missing:${phase}`); return; }
+    if (!r.value || typeof r.value !== 'object')
+      reasons.push(`missing-value:${phase}`);
+    else if (![r.value.x, r.value.y, r.value.z].every(
+        v => typeof v === 'number' && Number.isFinite(v)))
+      reasons.push(`nonfinite:${phase}`);
+    if (!(POS_SOURCES as readonly string[]).includes(r.source))
+      reasons.push(`source-invalid:${phase}`);
     if (r.phase !== phase) reasons.push(`phase-mismatch:${phase}`);
     if (!r.isWorld) reasons.push(`not-world:${phase}`);
-    if (!Number.isInteger(r.seq)) reasons.push(`seq-missing:${phase}`);
-    if (dist(planned, r.value) > tol) reasons.push(`planned-actual-mismatch:${phase}`);
+    if (!Number.isInteger(r.seq) || (r.seq as number) < 0)
+      reasons.push(`seq-invalid:${phase}`);
+    // planned equality only for activation reads; after-physics position
+    // is expected to have moved and must NOT be compared to planned.
+    if (comparePlanned && finiteVec(planned) && finiteVec(r.value)
+      && dist(planned, r.value) > tol)
+      reasons.push(`planned-actual-mismatch:${phase}`);
   };
-  check(before, 'before-activation'); check(after, 'after-activation');
+  check(before, 'before-activation', true);
+  check(after, 'after-activation', true);
+  check(afterPhysics, 'after-physics-end', false);
+  const seqs = [before?.seq, after?.seq, afterPhysics?.seq];
+  if (seqs.every(v => Number.isInteger(v))
+    && !((seqs[0] as number) < (seqs[1] as number)
+      && (seqs[1] as number) < (seqs[2] as number)))
+    reasons.push('seq-not-increasing');
   const hard = reasons.some(r => r.startsWith('planned-actual'));
   return { verdict: !reasons.length ? 'PASS' : hard ? 'FAIL' : 'UNVERIFIED',
-    reasons };
+    reasons: [...new Set(reasons)] };
 }
 // R2.1-04 AUTO substep LOGIC simulator: input substeps/frame are simulated
 // truth for counting-relationship tests only, NOT Creator/Bullet evidence.

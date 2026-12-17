@@ -52,6 +52,14 @@ const checks = [
    main+core, 'initialPos'],
  ['R2.1.1 G phase enum+shared seq', s => s.includes('PRE_CONTACT_PHASES')
    && s.includes('contactEventSeq = ++this.sampleSeq'), main+core, 'contactEventSeq = this.contactEvents'],
+ ['R2.1.2 gate wired', s => s.includes('gateVerdict(rawVerdict')
+   && s.includes('init-not-pass') && s.includes('position-not-pass')
+   && s.includes('isValidRun'), main+core, 'verdict = judgeRunV2'],
+ ['R2.1.2 pos source enum+afterPhysics', s => s.includes('POS_SOURCES')
+   && s.includes('after-physics-end') && s.includes('seq-not-increasing'),
+   main+core, 'initialPos'],
+ ['R2.1.2 init ts/seq strict', s => s.includes('timestamp-missing-or-nonfinite')
+   && s.includes('seq-not-consecutive'), core, 'timestamp-invalid'],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)
