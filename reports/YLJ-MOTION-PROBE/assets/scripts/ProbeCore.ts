@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1 pure logic (no 'cc' import, E2-testable).
+// YLJ-MOTION-PROBE-002-R2.1.1 pure logic (no 'cc' import, E2-testable).
 // Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
 // upgrade into each other. Thresholds below are pre-registered (R1-02),
 // not to be loosened after seeing results.
@@ -64,6 +64,9 @@ export const THRESHOLDS = {
   impulseDx: 9, impulseTol: 0.9, impulseVelX: 3, impulseVelTol: 0.45,
 };
 export type Verdict = 'PASS' | 'FAIL' | 'BLOCKED' | 'UNVERIFIED';
+// R2.1.1-04 allowed pre-contact sample phases (exact enum, no free text).
+export const PRE_CONTACT_PHASES = ['T0-before-step',
+  'T1-immediately-after-step','T1-after-physics','T2-next-update'] as const;
 export interface RunObservation {
   complete: boolean; startPos: Vec; endPos: Vec;
   velEnd?: Vec | null; velTrendOk?: boolean | null;
@@ -112,8 +115,16 @@ export function judgeRunV2(exp: ExpId, o: RunObservation): Verdict {
       const pre = o.latestRecordedPreContactVelY ?? null;
       const gap = (o.contactEventFrame != null && o.preContactSampleFrame != null)
         ? o.contactEventFrame - o.preContactSampleFrame : null;
+      // R2.1.1-04 seq/phase strict: seqs share ONE counter in ProbeMain,
+      // sample must precede contact event; phase must be in enum.
+      const seqOk = Number.isInteger(o.preContactSampleSeq)
+        && (o.preContactSampleSeq as number) >= 0
+        && Number.isInteger(o.contactEventSeq)
+        && (o.contactEventSeq as number) > (o.preContactSampleSeq as number);
+      const phaseOk = !!o.preContactSamplePhase
+        && (PRE_CONTACT_PHASES as readonly string[]).includes(o.preContactSamplePhase);
       if (pre != null && (gap == null || gap < 0 || gap > 1
-        || !o.preContactSamplePhase)) return 'UNVERIFIED';
+        || !phaseOk || !seqOk)) return 'UNVERIFIED';
       const post = o.contactPostVelY ?? o.velEnd?.y ?? null;
       if (!finiteVec(o.velEnd) || o.contactEvents == null
         || pre == null || !Number.isFinite(pre)
@@ -178,7 +189,7 @@ export const PARAM_KEY_FIELDS = ['exp','physicsEngine','impulse',
   'linearDamping','angularDamping','linearFactor','angularFactor',
   'useGravity','allowSleep','sleepThreshold','colliderType','colliderSize',
   'colliderEnabled','colliderGroup','colliderMask','friction','restitution',
-  'initialPos','initialVel','initialAngularVel','gravityGlobal','gravityY',
+  'plannedInitialPos','actualWorldPosBeforeActivation','actualWorldPosAfterActivation','initialVel','initialAngularVel','gravityGlobal','gravityY',
   'fixedTimeStep','maxSubSteps'] as const;
 // Field classification (R2.1-02): PARAM_KEY_FIELDS = cross-cell common
 // conditions; MODE_DIFF = intentional mode differences excluded from key;
@@ -304,19 +315,78 @@ export function fpsStats(frameMs: number[]): { renderFrameRate: number | 'UNVERI
   return { renderFrameRate: total > 0 ? frameMs.length / (total / 1000) : 'UNVERIFIED' };
 }
 
-// R2.1-01 init order validation (pure logic): transform must be set before
-// component add / scene attach / activation (physics registration point
-// itself is UNVERIFIED until E3; this only checks our call order).
+// R2.1.1-01/02 real init event validation. Events are recorded as they
+// actually happen (ProbeMain), never reordered. Preset truth: node loaded
+// from scene, onLoad adds Collider then RigidBody, transform set later,
+// then activate. Runtime truth: create, transform, components, attach,
+// activate. Component add != physics registration; registration moment
+// has no public evidence => must stay 'UNVERIFIED', claiming a
+// 'physics-registered' event fails validation.
+export interface InitEvent { seq: number; event: string;
+  timestampMs?: number | null }
+export const PRESET_INIT_EVENTS = ['preset-node-loaded','onload-add-collider',
+  'onload-add-rigidbody','set-position','set-rotation','set-scale',
+  'activate'] as const;
+export const RUNTIME_INIT_EVENTS = ['create-node','set-position',
+  'set-rotation','set-scale','add-collider','add-rigidbody',
+  'add-to-scene','activate'] as const;
+export function validateInitEvents(events: InitEvent[],
+    creation: RunDef['creation']): { verdict: Verdict; reasons: string[] } {
+  const reasons: string[] = [];
+  const expected: readonly string[] = creation.startsWith('preset')
+    ? PRESET_INIT_EVENTS : RUNTIME_INIT_EVENTS;
+  const names = events.map(e => e.event);
+  for (const e of expected) if (!names.includes(e)) reasons.push(`missing:${e}`);
+  for (const e of names) {
+    if (names.filter(x => x === e).length > 1) reasons.push(`duplicate:${e}`);
+    if (!expected.includes(e)) reasons.push(`unexpected:${e}`);
+  }
+  for (let i = 1; i < events.length; i++) {
+    if (!(events[i].seq > events[i - 1].seq)) reasons.push('seq-not-monotonic');
+    const a = events[i - 1].timestampMs, b = events[i].timestampMs;
+    if (a != null && b != null && (!Number.isFinite(a) || !Number.isFinite(b)
+      || b < a)) reasons.push('timestamp-invalid-or-backwards');
+  }
+  const idx = (e: string) => names.indexOf(e);
+  if (!reasons.length) {
+    // exact order for the creation mode; cross-mode order fails here
+    if (names.join('|') !== expected.join('|')) reasons.push('order-mismatch');
+    if (creation.startsWith('preset')) {
+      if (!(idx('onload-add-collider') < idx('set-position')))
+        reasons.push('preset-transform-before-components-untruthful');
+    } else if (!(idx('set-scale') < idx('add-collider')
+      && idx('add-rigidbody') < idx('add-to-scene')))
+      reasons.push('runtime-transform-not-before-components');
+  }
+  return { verdict: reasons.length ? 'UNVERIFIED' : 'PASS',
+    reasons: [...new Set(reasons)] };
+}
+// Legacy string-order helper kept for old rows; authoritative check is
+// validateInitEvents on real recorded events.
 export function validateInitSequence(events: string[]): boolean {
-  const idx = (e: string) => events.indexOf(e);
-  const need = ['create-node','set-position','set-rotation','set-scale',
-    'add-collider','add-rigidbody','add-to-scene','activate'];
-  if (need.some(e => idx(e) < 0)) return false;
-  return idx('create-node') < idx('set-position')
-    && idx('set-scale') < idx('add-collider')
-    && idx('set-position') < idx('add-rigidbody')
-    && idx('add-rigidbody') < idx('add-to-scene')
-    && idx('add-to-scene') < idx('activate');
+  return validateInitEvents(events.map((event, i) => ({ seq: i, event })),
+    'runtime-created').verdict === 'PASS';
+}
+// R2.1.1-03 planned vs actual position readback evidence.
+export interface PosRead { value: Vec | null; source: string;
+  seq: number | null; phase: string | null; isWorld: boolean }
+export const POS_PHASES = ['before-activation','after-activation',
+  'after-physics-end'] as const;
+export function validatePositionEvidence(planned: Vec,
+    before: PosRead | null, after: PosRead | null,
+    tol = 0.001): { verdict: Verdict; reasons: string[] } {
+  const reasons: string[] = [];
+  const check = (r: PosRead | null, phase: string) => {
+    if (!r || !finiteVec(r.value)) { reasons.push(`missing:${phase}`); return; }
+    if (r.phase !== phase) reasons.push(`phase-mismatch:${phase}`);
+    if (!r.isWorld) reasons.push(`not-world:${phase}`);
+    if (!Number.isInteger(r.seq)) reasons.push(`seq-missing:${phase}`);
+    if (dist(planned, r.value) > tol) reasons.push(`planned-actual-mismatch:${phase}`);
+  };
+  check(before, 'before-activation'); check(after, 'after-activation');
+  const hard = reasons.some(r => r.startsWith('planned-actual'));
+  return { verdict: !reasons.length ? 'PASS' : hard ? 'FAIL' : 'UNVERIFIED',
+    reasons };
 }
 // R2.1-04 AUTO substep LOGIC simulator: input substeps/frame are simulated
 // truth for counting-relationship tests only, NOT Creator/Bullet evidence.

@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, PRE_CONTACT_PHASES }
   from '../assets/scripts/ProbeCore.ts';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const m = buildMatrix(3);
@@ -86,13 +86,13 @@ t('F -Y PASS, +Y same distance FAIL, no trend UNVERIFIED', () => {
   assert.equal(judgeRunV2('F', obs(0,5,0,10,{velEnd:{x:0,y:10,z:0},velTrendOk:false})), 'FAIL');
   assert.equal(judgeRunV2('F', obs(0,5,0,0,{velEnd:{x:0,y:-10,z:0}})), 'UNVERIFIED'); });
 t('G needs contact evidence and rest height', () => {
-  const good = obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1',preContactSampleSeq:9,contactEventFrame:11,contactEventSeq:1,contactEventVelY:-0.2,contactPostVelY:0});
+  const good = obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1-immediately-after-step',preContactSampleSeq:9,contactEventFrame:11,contactEventSeq:10,contactEventVelY:-0.2,contactPostVelY:0});
   assert.equal(judgeRunV2('G', good), 'PASS');
   assert.equal(judgeRunV2('G', {...good, contactEvents:0}), 'FAIL');
   assert.equal(judgeRunV2('G', {...good, latestRecordedPreContactVelY:null}), 'UNVERIFIED');
   assert.equal(judgeRunV2('G', {...good, latestRecordedPreContactVelY:-0.2, contactEventVelY:-5}), 'FAIL'); // event vel not pre
-  assert.equal(judgeRunV2('G', obs(0,2,0,0.9,{velEnd:{x:0,y:0,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1',contactEventFrame:11,contactPostVelY:-4})), 'FAIL');
-  assert.equal(judgeRunV2('G', obs(0,2,0,0.3,{velEnd:{x:0,y:-4,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1',contactEventFrame:11,contactPostVelY:-4})), 'FAIL'); });
+  assert.equal(judgeRunV2('G', obs(0,2,0,0.9,{velEnd:{x:0,y:0,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1-immediately-after-step',preContactSampleSeq:9,contactEventFrame:11,contactEventSeq:10,contactPostVelY:-4})), 'FAIL');
+  assert.equal(judgeRunV2('G', obs(0,2,0,0.3,{velEnd:{x:0,y:-4,z:0},contactEvents:1,latestRecordedPreContactVelY:-5,preContactSampleFrame:10,preContactSamplePhase:'T1-immediately-after-step',preContactSampleSeq:9,contactEventFrame:11,contactEventSeq:10,contactPostVelY:-4})), 'FAIL'); });
 t('IMPULSE +X and dv, STATIC drift', () => {
   assert.equal(judgeRunV2('IMPULSE', obs(0,2,9,2,{velEnd:{x:3,y:0,z:0}})), 'PASS');
   assert.equal(judgeRunV2('IMPULSE', obs(0,2,9,2,{velEnd:{x:0,y:0,z:0}})), 'FAIL');
@@ -139,7 +139,7 @@ t('velocity changed but node unmoved: C/D not pass', () => {
 t('G stale/missing-phase sample UNVERIFIED, event vel not substitute', () => {
   const good = obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,
     latestRecordedPreContactVelY:-5,preContactSampleFrame:10,
-    preContactSamplePhase:'T1',contactEventFrame:11,contactPostVelY:0});
+    preContactSamplePhase:'T1-immediately-after-step',preContactSampleSeq:9,contactEventFrame:11,contactEventSeq:10,contactPostVelY:0});
   assert.equal(judgeRunV2('G',good),'PASS');
   assert.equal(judgeRunV2('G',{...good,contactEventFrame:14}),'UNVERIFIED');
   assert.equal(judgeRunV2('G',{...good,preContactSamplePhase:null}),'UNVERIFIED');
@@ -164,4 +164,55 @@ t('init sequence order validated', () => {
     'add-collider','add-rigidbody','set-position','set-rotation',
     'set-scale','activate']),false);
   assert.equal(validateInitSequence(ok.slice(0,5)),false); });
+
+// ---- R2.1.1 init events / position / G seq-phase ----
+const evs = names => names.map((event,i)=>({seq:i,event,timestampMs:1000+i}));
+const presetOk=['preset-node-loaded','onload-add-collider','onload-add-rigidbody','set-position','set-rotation','set-scale','activate'];
+const runtimeOk=['create-node','set-position','set-rotation','set-scale','add-collider','add-rigidbody','add-to-scene','activate'];
+t('R2.1.1 preset/runtime truthful init PASS, cross-mode FAIL',()=>{
+  assert.equal(validateInitEvents(evs(presetOk),'preset-node-onload-components').verdict,'PASS');
+  assert.equal(validateInitEvents(evs(runtimeOk),'runtime-created').verdict,'PASS');
+  assert.notEqual(validateInitEvents(evs(runtimeOk),'preset-node-onload-components').verdict,'PASS');
+  assert.notEqual(validateInitEvents(evs(presetOk),'runtime-created').verdict,'PASS');});
+t('R2.1.1 init negatives all not PASS',()=>{
+  const cases=[
+    evs(['create-node','add-collider','set-position','set-rotation','set-scale','add-rigidbody','add-to-scene','activate']),
+    evs(['create-node','set-position','add-rigidbody','set-rotation','set-scale','add-collider','add-to-scene','activate']),
+    evs(runtimeOk.filter(e=>e!=='set-scale')),
+    evs([...runtimeOk.slice(0,5),'add-collider',...runtimeOk.slice(5)]),
+    evs(runtimeOk.filter(e=>e!=='add-rigidbody')),
+    evs(runtimeOk).map((e,i)=>i===3?{...e,seq:1}:e),
+    evs(runtimeOk).map((e,i)=>i===3?{...e,timestampMs:1}:e),
+    evs([...runtimeOk,'physics-registered'])];
+  for(const c of cases) assert.notEqual(validateInitEvents(c,'runtime-created').verdict,'PASS');});
+t('R2.1.1 planned vs actual position evidence',()=>{
+  const planned={x:0,y:2,z:0};
+  const rd=(v,phase,seq=1,isWorld=true)=>({value:v,source:'node.worldPosition',seq,phase,isWorld});
+  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),rd(planned,'after-activation',2)).verdict,'PASS');
+  assert.equal(validatePositionEvidence(planned,rd({x:9,y:2,z:0},'before-activation'),rd(planned,'after-activation',2)).verdict,'FAIL');
+  assert.equal(validatePositionEvidence(planned,null,rd(planned,'after-activation',2)).verdict,'UNVERIFIED');
+  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation'),null).verdict,'UNVERIFIED');
+  assert.equal(validatePositionEvidence(planned,rd(planned,'???'),rd(planned,'after-activation',2)).verdict,'UNVERIFIED');
+  assert.equal(validatePositionEvidence(planned,rd(planned,'before-activation',1,false),rd(planned,'after-activation',2)).verdict,'UNVERIFIED');});
+t('R2.1.1 G seq/phase strict negatives',()=>{
+  const good=obs(0,2,0,0.3,{velEnd:{x:0,y:0,z:0},contactEvents:1,
+    latestRecordedPreContactVelY:-5,preContactSampleFrame:10,
+    preContactSamplePhase:'T1-immediately-after-step',preContactSampleSeq:9,
+    contactEventFrame:11,contactEventSeq:10,contactPostVelY:0});
+  assert.equal(judgeRunV2('G',good),'PASS');
+  for(const ch of [{preContactSampleSeq:null},{preContactSampleSeq:-1},
+    {preContactSampleSeq:1.5},{preContactSamplePhase:''},
+    {preContactSamplePhase:'T1'},{preContactSamplePhase:'whatever'},
+    {preContactSampleSeq:10},{preContactSampleSeq:11},
+    {contactEventFrame:15},{latestRecordedPreContactVelY:null},
+    {contactEvents:null}])
+    assert.equal(judgeRunV2('G',{...good,...ch}),'UNVERIFIED',JSON.stringify(ch));
+  assert.ok(PRE_CONTACT_PHASES.includes('T1-after-physics'));});
+t('R2.1.1 paramKey uses actual pos, ignores seq-like fields',()=>{
+  const base={plannedInitialPos:{x:0,y:2,z:0},
+    actualWorldPosBeforeActivation:{x:0,y:2,z:0},
+    actualWorldPosAfterActivation:{x:0,y:2,z:0}};
+  const k=paramKeyOf('G',base);
+  assert.notEqual(paramKeyOf('G',{...base,actualWorldPosAfterActivation:{x:1,y:2,z:0}}),k);
+  assert.equal(paramKeyOf('G',{...base,positionEvidence:{seq:99}}),k);});
 console.log(`E2 ${n}/${n} PASS`);

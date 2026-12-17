@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R2.1.1 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
@@ -14,8 +14,8 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf } from './ProbeCore';
-import type { RunDef, RunSummary, CellId, ApiEvidence } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence } from './ProbeCore';
+import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
 
@@ -44,7 +44,10 @@ export class ProbeMain extends Component {
   private contactEventSeq: number | null = null;
   private lastSampleMeta: { velY: number; frame: number; phase: string;
     seq: number } | null = null; private sampleSeq = 0;
-  private initSequence: string[] = [];
+  private initEvents: InitEvent[] = []; private initSeq = 0;
+  private presetEvents = new Map<Node, InitEvent[]>();
+  private posBefore: PosRead | null = null;
+  private posAfter: PosRead | null = null;
   private contactEventVelY: number | null = null;
   private firstContactEventIndex: number | null = null;
   private firstContactCallbackIndex: number | null = null;
@@ -56,7 +59,13 @@ export class ProbeMain extends Component {
     // Preset pool: scene nodes PresetBody0..N created in scene file.
     for (const child of [...(this.node.parent?.children ?? [])]) {
       if (child.name.startsWith('PresetBody')) {
-        this.attachBody(child, false); this.presetPool.push(child);
+        // R2.1.1-01 record real preset lifecycle as it happens
+        const ev: InitEvent[] = [];
+        const rec = (event: string) => ev.push({ seq: ev.length, event,
+          timestampMs: Date.now() });
+        rec('preset-node-loaded');
+        this.attachBody(child, false, rec); this.presetPool.push(child);
+        this.presetEvents.set(child, ev);
       }
     }
     try {
@@ -80,11 +89,11 @@ export class ProbeMain extends Component {
       'nothing auto-runs. 1/2/3/4 select P1..P4, 0 all, Enter START ' +
       '(E3 authorization required), X abort, B export, M summary.');
   }
-  private attachBody(n: Node, active: boolean): RigidBody {
-    const col = n.addComponent(BoxCollider);
+  private attachBody(n: Node, active: boolean, rec?: (e: string) => void): RigidBody {
+    const col = n.addComponent(BoxCollider); rec?.(rec && this.presetEvents !== undefined && n.name.startsWith('PresetBody') ? 'onload-add-collider' : 'add-collider');
     col.size = new Vec3(FIXED.bodySize, FIXED.bodySize, FIXED.bodySize);
     try { col.setGroup(GROUP_BODY); col.setMask(GROUP_GROUND | GROUP_BODY); } catch (e) { /* recorded */ }
-    const rb = n.addComponent(RigidBody);
+    const rb = n.addComponent(RigidBody); rec?.(n.name.startsWith('PresetBody') ? 'onload-add-rigidbody' : 'add-rigidbody');
     rb.type = ERigidBodyType.DYNAMIC; rb.mass = FIXED.mass;
     rb.linearDamping = FIXED.linearDamping; rb.angularDamping = FIXED.angularDamping;
     rb.angularFactor = new Vec3(0, 0, 0); rb.useGravity = true;
@@ -101,7 +110,7 @@ export class ProbeMain extends Component {
         this.preContactSamplePhase = this.lastSampleMeta?.phase ?? null;
         this.preContactSampleSeq = this.lastSampleMeta?.seq ?? null;
         this.contactEventFrame = this.renderFrame;
-        this.contactEventSeq = this.contactEvents;
+        this.contactEventSeq = ++this.sampleSeq; // R2.1.1-04 same counter as samples
         this.firstContactEventIndex = this.contactEvents;
         this.firstContactCallbackIndex = this.afterCount;
       } });
@@ -143,7 +152,7 @@ export class ProbeMain extends Component {
     this.preContactSampleFrame = null; this.preContactSamplePhase = null;
     this.preContactSampleSeq = null; this.contactEventFrame = null;
     this.contactEventSeq = null; this.lastSampleMeta = null;
-    this.initSequence = [];
+    this.initEvents = []; this.posBefore = null; this.posAfter = null;
     this.firstContactEventIndex = null; this.firstContactCallbackIndex = null;
     this.lastSampleVelY = null;
     this.velSamplesY = []; this.manualCallParams = [];
@@ -172,23 +181,44 @@ export class ProbeMain extends Component {
       // R2.1-01: offline node, transform first, components next, scene
       // attach then activate last (registration timing itself UNVERIFIED).
       this.body = new Node('RuntimeBody');
-      this.initSequence = ['create-node'];
+      const rec = (event: string) => this.initEvents.push(
+        { seq: this.initEvents.length, event, timestampMs: Date.now() });
+      rec('create-node');
       this.body.setPosition(job.initialPos.x, job.initialPos.y, job.initialPos.z);
-      this.initSequence.push('set-position');
-      this.body.setRotationFromEuler(0, 0, 0); this.initSequence.push('set-rotation');
-      this.body.setScale(1, 1, 1); this.initSequence.push('set-scale');
-      this.rb = this.attachBody(this.body, false);
-      this.initSequence.push('add-collider', 'add-rigidbody');
-      this.node.parent?.addChild(this.body); this.initSequence.push('add-to-scene');
+      rec('set-position');
+      this.body.setRotationFromEuler(0, 0, 0); rec('set-rotation');
+      this.body.setScale(1, 1, 1); rec('set-scale');
+      this.rb = this.attachBody(this.body, false, rec);
+      this.node.parent?.addChild(this.body); rec('add-to-scene');
     }
     if (job.creation.startsWith('preset')) {
-      this.initSequence = ['create-node', 'set-position', 'set-rotation',
-        'set-scale', 'add-collider', 'add-rigidbody', 'add-to-scene'];
+      // R2.1.1-01 truthful: components were added in onLoad BEFORE this
+      // transform; recorded events come from onLoad, not rewritten here.
+      this.initEvents = [...(this.presetEvents.get(this.body) ?? [])];
+      const rec = (event: string) => this.initEvents.push(
+        { seq: this.initEvents.length, event, timestampMs: Date.now() });
       this.body.setPosition(job.initialPos.x, job.initialPos.y, job.initialPos.z);
-      this.body.setRotationFromEuler(0, 0, 0); this.body.setScale(1, 1, 1);
+      rec('set-position');
+      this.body.setRotationFromEuler(0, 0, 0); rec('set-rotation');
+      this.body.setScale(1, 1, 1); rec('set-scale');
     }
-    this.body.active = true; this.initSequence.push('activate');
-    this.timing.initSequence = this.initSequence;
+    // R2.1.1-03 actual world pos readback before/after activation.
+    // Note: inactive/off-tree world matrix may be stale (UNVERIFIED at E3);
+    // value recorded as read, never replaced by planned value.
+    this.posBefore = { value: snap(this.body.worldPosition),
+      source: 'node.worldPosition', seq: ++this.sampleSeq,
+      phase: 'before-activation', isWorld: true };
+    this.body.active = true;
+    this.initEvents.push({ seq: this.initEvents.length, event: 'activate',
+      timestampMs: Date.now() });
+    this.posAfter = { value: snap(this.body.worldPosition),
+      source: 'node.worldPosition', seq: ++this.sampleSeq,
+      phase: 'after-activation', isWorld: true };
+    this.timing.initEvents = this.initEvents;
+    this.timing.initValidation = validateInitEvents(this.initEvents, job.creation);
+    this.timing.physicsRegistration = 'UNVERIFIED';
+    this.timing.positionEvidence = validatePositionEvidence(
+      job.initialPos, this.posBefore, this.posAfter);
     this.timing.finalTransform = { pos: snap(this.body.worldPosition),
       scale: snap(this.body.worldScale) };
     if (job.ground) {
@@ -202,7 +232,7 @@ export class ProbeMain extends Component {
       grb.type = ERigidBodyType.STATIC; grb.useGravity = false;
       this.node.parent?.addChild(this.ground); this.ground.active = true;
     }
-    this.runStartPos = snap(job.initialPos);
+    this.runStartPos = this.posAfter?.value ?? snap(job.initialPos);
     this.velBefore = this.readVel();
     this.apiLog = null;
     this.apiEvidence = { attempted: false, succeeded: false, error: null };
@@ -242,7 +272,11 @@ export class ProbeMain extends Component {
       colliderGroup: read(() => col?.getGroup ? col.getGroup() : col?.group),
       colliderMask: read(() => col?.getMask ? col.getMask() : col?.mask),
       friction: read(() => col?.friction), restitution: read(() => col?.restitution),
-      initialPos: this.job ? snap(this.job.initialPos) : 'UNVERIFIED',
+      plannedInitialPos: this.job ? snap(this.job.initialPos) : 'UNVERIFIED',
+      actualWorldPosBeforeActivation: this.posBefore?.value ?? 'UNVERIFIED',
+      actualWorldPosAfterActivation: this.posAfter?.value ?? 'UNVERIFIED',
+      positionEvidence: { before: this.posBefore, after: this.posAfter },
+      initEvents: this.initEvents, physicsRegistration: 'UNVERIFIED',
       initialVel: this.job?.initialVel ?? null,
       initialAngularVel: vec(read(() => { const v = new Vec3();
         rb?.getAngularVelocity?.(v); return v; })),
@@ -260,7 +294,6 @@ export class ProbeMain extends Component {
       initialRotation: vec(read(() => this.body?.eulerAngles)),
       initialScale: vec(read(() => this.body?.scale)),
       colliderCenter: vec(read(() => col?.center)),
-      initSequence: this.initSequence,
       parentTransform: this.body?.parent ? { pos: snap(this.body.parent.worldPosition),
         scale: snap(this.body.parent.worldScale) } : 'UNVERIFIED',
       fieldSources: 'public API read at BEGIN; unreadable=UNVERIFIED',
@@ -361,6 +394,10 @@ export class ProbeMain extends Component {
       firstContactEventIndex: this.firstContactEventIndex,
       firstContactCallbackIndex: this.firstContactCallbackIndex,
       firstContactStep: 'UNVERIFIED',
+      actualWorldPosAfterPhysics: { value: endPos,
+        source: 'node.worldPosition', seq: ++this.sampleSeq,
+        phase: 'after-physics-end', isWorld: true },
+      initEvents: this.initEvents, physicsRegistration: 'UNVERIFIED',
       preContactEvidence: 'latest-recorded-sample; exact pre-step UNVERIFIED',
       velEnd, velTrendOk,
       afterPhysicsCallbacks: this.lifecycle?.afterPhysicsCallbacks,

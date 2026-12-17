@@ -1,5 +1,3 @@
-$ node --version
-v24.22.1
 $ node --import ./tests/register-hook.mjs tests/test-probe.mjs
 PASS matrix 120 runs
 PASS P1 15 AUTO preset
@@ -28,5 +26,10 @@ PASS velocity changed but node unmoved: C/D not pass
 PASS G stale/missing-phase sample UNVERIFIED, event vel not substitute
 PASS paramKey R2.1 fields detected
 PASS init sequence order validated
-E2 27/27 PASS
-exit=0
+PASS R2.1.1 preset/runtime truthful init PASS, cross-mode FAIL
+PASS R2.1.1 init negatives all not PASS
+PASS R2.1.1 planned vs actual position evidence
+PASS R2.1.1 G seq/phase strict negatives
+PASS R2.1.1 paramKey uses actual pos, ignores seq-like fields
+E2 32/32 PASS
+exit=0 node v24.22.1

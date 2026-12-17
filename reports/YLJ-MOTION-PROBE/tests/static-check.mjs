@@ -33,8 +33,8 @@ const checks = [
  ['param fields', s => ['colliderSize','colliderGroup','colliderMask','friction','restitution','initialAngularVel','maxSubSteps','gravityGlobal','sleepThreshold','manualCallParams','timing'].every(k=>s.includes(k)), main, 'colliderSize'],
  ['api success only A', s => s.includes('A-evidence=false') && core.includes('api.attempted && api.succeeded'), main, 'apiLog='],
  ['R2.1 runtime offline init order', s => { const i=k=>s.indexOf(k);
-   return i("new Node('RuntimeBody')") < i('attachBody(this.body, false)')
-     && i('attachBody(this.body, false)') < i('addChild(this.body)')
+   return i("new Node('RuntimeBody')") < i('attachBody(this.body, false, rec)')
+     && i('attachBody(this.body, false, rec)') < i('addChild(this.body)')
      && !s.includes('attachBody(this.body, true)'); }, main,
    "attachBody(this.body, true) addChild(this.body) new Node('RuntimeBody')"],
  ['R2.1 param fields', s => ['physicsEngine','impulse','initialRotation',
@@ -43,6 +43,15 @@ const checks = [
    'contactEventFrame','exact pre-step UNVERIFIED'].every(k=>s.includes(k)), main, 'latestRecordedPreContactVelY'],
  ['R2.1 substep sim labelled', s => s.includes('LOGIC-SIMULATION-ONLY')
    && s.includes('simulateAutoFrames'), core, 'void sub'],
+ ['R2.1.1 truthful preset events', s => s.includes('preset-node-loaded')
+   && s.includes('onload-add-collider') && s.includes('validateInitEvents')
+   && !s.includes("initSequence = ['create-node'"), main, "initSequence = ['create-node'"],
+ ['R2.1.1 planned/actual pos', s => ['plannedInitialPos',
+   'actualWorldPosBeforeActivation','actualWorldPosAfterActivation',
+   'actualWorldPosAfterPhysics','physicsRegistration'].every(k=>s.includes(k)),
+   main+core, 'initialPos'],
+ ['R2.1.1 G phase enum+shared seq', s => s.includes('PRE_CONTACT_PHASES')
+   && s.includes('contactEventSeq = ++this.sampleSeq'), main+core, 'contactEventSeq = this.contactEvents'],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)
