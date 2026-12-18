@@ -479,7 +479,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
      c. 新建事件组：groupAge=0，groupStart=本步；extUsed 继承旧组 extUsed（不清零，见下）【已被第六轮修订补充：新组 groupExtGranted=0，见 §14.1】
      d. New 逐源登记（顺延申请按 §13.4 在登记时判定）；保护纪元 epochAge 不重置（见下）
      e. 本步不再执行 decayed/timeout/guard 退出判定（新组下限保护 minHold 生效）
-3. elif 无 guard and New 非空: 按 §12.1 登记（组不存在则新建，extUsed=0；组存续则并入）
+3. elif 无 guard and New 非空: 按 §12.1 登记（组不存在则新建，extUsed=0【已被第七轮修订取代：extUsed 属保护纪元，同一纪元内新建组继承不清零，仅新纪元建立时为 0，见 §15.1】；组存续则并入）
 4. elif External 存续: decayed → 组上限 → 单源上限（§12.1 顺序 2/3/4 不变）
 5. elif guard 存在: guard 衰减退出（T4）→ 第二上限 FAIL（T6）
 ```
@@ -527,8 +527,8 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 双变量定义（唯一口径）：
 
-- `extUsed`：保护纪元内累计已批准的顺延总量。T5 交接不重置、进 guard 不重置；仅纪元清零时归零（纪元清零条件为"无冲量源且无 guard"连续 G 步，§13.3 沿用——清零时刻不存在活跃事件组，不存在组跨纪元边界问题）。
-- `groupExtGranted`：当前事件组实际获得的顺延量。新建事件组（首建、T5 新建）时归零，只累计当前组新批准的顺延；事件组关闭（decayed/timeout-guard）后失效，下组重建再归零。
+- `extUsed`：保护纪元内累计已批准的顺延总量。T5 交接不重置、进 guard 不重置；仅纪元清零时归零（纪元清零条件为"无冲量源且无 guard"连续 G 步，§13.3 沿用——清零时刻不存在活跃事件组，不存在组跨纪元边界问题）。【第七轮补充：事件组关闭后、纪元未清零期间 extUsed 保留，旧组关闭后重新建组同样继承，见 §15.1】
+- `groupExtGranted`：当前事件组实际获得的顺延量。新建事件组（首建、T5 新建）时归零，只累计当前组新批准的顺延；事件组关闭（decayed/timeout-guard）后失效，下组重建再归零。【第七轮补充：旧组关闭后重新建立同样归零，三条建组路径统一，见 §15.1】
 - 纪元预算检查：`extUsed ≤ extBudget` 恒成立；每次批准 `grant_i = min(req_i, extBudget - extUsed)`（§13.4 部分批准口径不变），批准后 `extUsed += grant_i` 与 `groupExtGranted += grant_i` 同步执行，不允许只加一边。
 - 当前事件组超时判定（取代 §13.3 旧比较式）：`groupAge ≥ groupCap + groupExtGranted`。旧事件组已消耗的顺延只留在 `extUsed` 里占用纪元预算，**不会在新事件组重新获得**——新组上限只含本组新批准量。
 - 顺延一经批准即视为已消耗，不退回：事件组提前 decayed 关闭、或批准后同一步组被关闭，未用完的顺延不回补 `extUsed`（at-most-once 预算模型；防"批准—关闭—再批准"刷预算）。代价是纪元预算可能被短命组占用，此为有界保守行为，M4 记录 `extUsed` 曲线验证其影响，不另设退回机制。
@@ -556,7 +556,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 1. `tier` 降序；
 2. 稳定事件键 `eventKey` 升序（字典序），定义见下；
-3. `sourceLocalSeq` 升序（同一来源内部的生成序号，来源自身单调递增）。
+3. `sourceLocalSeq` 升序（同一来源内部的生成序号，来源自身单调递增）。【第七轮补充：确定性来源与无法编号时禁止顺延的定义见 §15.2】
 
 `eventKey` 必须在来源预登记时确定、与运行时回调顺序/内存地址/对象遍历顺序无关，按来源类型取：
 
@@ -584,3 +584,100 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 - 采纳：①组跨纪元边界与 T5 组内交接的误杀担忧——以既有规则澄清：纪元清零只在无源无 guard 时发生、T5 只在 guard 存在（旧组已关闭）时发生，两条路径结构上不存在，写明于 §14.1 不新增机制；②顺延批准后组提前关闭的预算虚假占用——定死 at-most-once 不退回并记录代价（§14.1）；③日志最小复现字段集——增补 epochId/groupId/groupExtGranted 前后值与判定步记录（§14.1）；④sourceId 运行时自增/节点池复用/碰撞对无序隐患——eventKey 按来源类型预登记、碰撞对 min/max 拼接、无预登记 ID 不走顺延（§14.2）；⑤同键兜底——三元组全同判重复登记只判定一次（§14.2）。
 - 不采纳：层级路径 Hash64 作 eventKey（路径改名即变键、构建期预登记 ID 更直接可校验）；顺延未消耗退回机制（引入退回即引入刷预算路径，与 at-most-once 保守口径冲突）；`SORT_STABILITY_ASSERT` 运行时断言命名（判定检查已覆盖重放一致性，不另设断言机制）；部分批准公式缺位指控（§13.4 已有 `grant_i=min(req_i, extBudget-extUsed)`，本轮保留并同步双变量，非新增）。
 - 本轮全部机制未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；不宣布 C′ 胜出，不扩大设计范围。
+
+## 15. 第七轮定点修订（2026-12-18，只改报告/伪代码/状态表/矩阵）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具，不触碰正式工程，不启动大规模测试。本节只处理第七轮复审两项，前六轮历史保留，旧规则已逐处标注"已被第七轮修订取代/补充"。本轮用户未点名其他 AI，未调用。
+
+### 15.1 extUsed 生命周期统一：属保护纪元，不属事件组
+
+唯一口径（取代 §13.3 第 3 步"组不存在则新建，extUsed=0"）：
+
+1. `extUsed` 属于保护纪元，不属于事件组；事件组只是纪元内的一段活跃区间。
+2. 事件组关闭（decayed / timeout-guard 整组清除）后，`extUsed` 仍保留在当前保护纪元中，不随组关闭清零、不退回（§14.1 at-most-once 沿用）。
+3. 同一保护纪元内，即使旧事件组已经关闭、当前没有 Guard，新冲量到达并创建新事件组，也必须继承原 `extUsed`，不得清零。
+4. 只有满足既定保护纪元清零条件——"无冲量源且无 Guard 连续 G 步"（G 待标定）——保护纪元正式结束后，才允许清零 `extUsed`。
+5. 新事件组无论首次建立、T5 交接建立，还是旧组关闭后重新建立，都必须初始化 `groupAge=0, groupExtGranted=0`（三条建组路径统一）。
+6. 新保护纪元建立时 `extUsed=0, epochAge=0`；同一保护纪元内新建事件组时 `extUsed` 继承、`epochAge` 不重置。
+
+纪元清零与新组建立的先后关系（定死，防同一步竞态）：
+
+```
+状态: epochActive(bool), epochId, extUsed, epochAge, quietSteps
+      groupActive(bool), groupId, groupAge, groupExtGranted
+
+步末判定顺序（在 §13.3 顺序内执行，本节只定 extUsed 相关分支）:
+1. 收集本步 New。若 New 非空: quietSteps=0（本步不计入清零连续步数，
+   纪元清零判定本步不执行——新冲量到达步永不先清零再建组）
+2. 建组判定（New 非空且无存续组时）:
+   a. if not epochActive:      // 真正的新纪元
+        epochActive=true; epochId+=1; extUsed=0; epochAge=0
+        groupCreatePath=first-in-epoch
+   b. elif guard 存在:          // T5 交接（§13.3 第 2 步）
+        extUsed 继承不清零; epochAge 不重置
+        groupCreatePath=t5-handover
+   c. else:                     // 旧组已关闭、纪元未清零、无 Guard
+        extUsed 继承不清零; epochAge 不重置
+        groupCreatePath=rebuild-after-close
+   d. 三条路径统一: groupActive=true; groupId+=1
+        groupAge=0; groupExtGranted=0; groupStart=本步
+   e. New 按 §14.2/§15.2 稳定排序逐源登记并判定顺延:
+        grant = min(req, extBudget - extUsed)
+        extUsed += grant; groupExtGranted += grant   // 同步, §14.1 沿用
+3. 组关闭判定（decayed/timeout-guard，§12.1/§13.3 顺序不变）:
+   groupActive=false; groupExtGranted 失效（下组重建归零）
+   extUsed 保留; epochActive 保持 true; quietSteps 自次步起累计
+4. 纪元清零判定（仅 New 为空的步、步末最后执行）:
+   if epochActive and 无冲量源 and 无 Guard:
+        quietSteps += 1
+        if quietSteps >= G:
+            epochActive=false; extUsed=0; epochAge=0; quietSteps=0
+            记录 epoch-clear 日志（见下）
+   else: quietSteps=0
+```
+
+要点：纪元清零只发生在"无源无 Guard 连续 G 步"的步末，且该步无新冲量；新冲量到达步先建组后（不）清零，顺序上不存在"清零抢在建组前把预算洗掉"的路径。`epochAge` 与 `extUsed` 同属纪元、同步清零，§13.3 防高频刷新口径不变。
+
+时间序列例子（数值仅示意算法，非冻结参数；设 extBudget=10、G=20）：
+
+| 步 | 事件 | epochActive | extUsed | groupExtGranted | 说明 |
+|---|---|---|---|---|---|
+| 10 | 首个强冲量到达，新纪元+首建组，批准顺延 6 | true（epochId=1） | 0→6 | 0→6 | groupCreatePath=first-in-epoch |
+| 30 | 组 decayed 关闭，无 Guard | true | 6（保留） | 失效 | 组关闭不清零 extUsed |
+| 31–34 | 无源无 Guard，quietSteps 累计 4 步（< G=20） | true | 6 | — | 纪元尚未清零 |
+| 35 | 新强冲量到达，旧组已关闭、无 Guard，重新建组 | true（epochId 仍=1） | 6（继承，未重置） | 0 | groupCreatePath=rebuild-after-close；本步顺延上限 grant ≤ 10−6=4 |
+| 35 | 批准顺延 4 | true | 6→10 | 0→4 | 纪元预算耗尽，后续申请 grant=0 只拒顺延 |
+| 60 起 | 组关闭后无源无 Guard 连续满 G 步，步末纪元清零 | false | 10→0 | — | 唯一清零路径；此后新冲量才开新纪元 extUsed=0 |
+
+对照旧规则的缺陷：§13.3 第 3 步旧文在步 35 会执行 extUsed=0，纪元预算被无条件刷新，高频"关组—重建"可无限续杯顺延预算；新口径下步 35 继承 6，续杯路径关闭。
+
+日志字段增补（§13.4/§14.1 原字段保留）：建组步追加 `epochId, groupId, groupCreatePath(first-in-epoch/t5-handover/rebuild-after-close), extUsedBeforeGroupCreate, extUsedAfterGroupCreate, quietSteps`；纪元清零步追加 `step, epochId, extUsedBeforeClear, quietSteps, decision(epoch-clear)`；组关闭步追加 `step, epochId, groupId, extUsedAtClose, decision(group-close)`。判定检查：同一 epochId 内 extUsed 单调不减且 ≤ extBudget；extUsed 归零只允许出现在 epoch-clear 日志行；rebuild-after-close 建组步 extUsedBeforeGroupCreate 必须等于上一组 extUsedAtClose（跨组对账，差额即实现缺陷）；extUsed 纪元增量 = 该纪元各组 groupExtGranted 增量之和（§14.1 对账口径扩展至关闭后重建组）。
+
+矩阵记录说明：M4 附加记录序列"组关闭→G 步内新冲量重建组"（不新增矩阵格），记录 extUsed 跨关闭/重建曲线与对账结果，出现重建步 extUsed 重置即实现缺陷 FAIL；M6 顺延日志同口径记录 groupCreatePath 与 epochId。判定口径不变、阈值不冻结。
+
+### 15.2 sourceLocalSeq 确定性定义
+
+补足 §14.2 第 3 级排序键的来源定义，不扩大排序机制：
+
+- 定义：`sourceLocalSeq` 是来源在**事件生成时**按其预登记的确定性生成顺序赋予的单调序号，赋值发生在生成逻辑内（如关卡预登记的机关周期序号、生成器预登记的生成表下标、脚本化测试注入序号），不依赖物理回调到达顺序、对象遍历顺序或内存地址。序号计数器归属来源本体（生成器/机关定义），不归属节点池中的复用节点；节点池复用不重置、不复用已发出的序号。
+- 同一来源同一步多个事件：每个事件在生成时必须已取得互不相同的序号，生成顺序由来源的预登记生成表/周期定义决定，与同一步内回调谁先到达无关；收集阶段只读取已赋序号排序，不在收集时临时编号。
+- 无法确定性编号的事件禁止参与顺延：若某类事件的生成顺序本身由物理求解/接触回调顺序决定（如运行时碰撞对冲量无预登记注入序号）、或来源无法给出预登记生成顺序，则该事件 `seqDeterministic=false`，顺延申请量 `req=0`（只登记冲量源、不申请顺延，与 §14.2 无预登记 ID 不走顺延同口径），不临时生成不稳定编号充数。冲量本身的登记与 External 生命周期不受影响。
+- 去重规则保留：三元组（tier、eventKey、sourceLocalSeq）完全相同视为同一事件重复登记，只判定一次、其余记 `duplicate-dropped`；若实际是两个不同事件撞了同一三元组，属来源编号缺陷，第二个事件按 duplicate-dropped 处理且不参与顺延，日志记 `seqCollision=true` 供 M4/M6 判定归档，不静默改号。
+- 日志字段增补：每申请一条追加 `sourceLocalSeq, seqDeterministic, seqCollision`；`seqDeterministic=false` 时 decision 记 `no-request` 并注明原因 `seq-nondeterministic`。判定检查：同一步申请的 sortRank 可由三元组重放复现（§14.2 沿用）；出现 seqDeterministic=false 却 grant>0 即实现缺陷 FAIL。
+
+### 15.3 修改前后对应章节及差异
+
+| 旧条款 | 第七轮处理 |
+|---|---|
+| §13.3 第 3 步"组不存在则新建，extUsed=0" | 取代：extUsed 属保护纪元，同一纪元内新建组继承不清零，仅新纪元建立时为 0（§15.1 伪代码） |
+| §14.1 extUsed 定义（T5/进 guard 不重置） | 补充：组关闭后保留、关闭后重建组继承、纪元清零为唯一清零路径及与建组先后关系（§15.1） |
+| §14.1 groupExtGranted 新建归零（首建/T5） | 补充：旧组关闭后重新建立同样归零，三条建组路径统一（§15.1） |
+| §14.2 sourceLocalSeq"来源自身单调递增" | 补充：确定性生成顺序定义、同源同一步多事件编号、无法编号禁止顺延、撞号处理（§15.2） |
+| 日志字段（§13.4/§14.1/§14.2） | 增补 groupCreatePath/extUsed 建组前后值/quietSteps/epoch-clear 与 group-close 记录行/sourceLocalSeq 三字段（§15.1/§15.2） |
+| 矩阵 M4/M6 | M4 附加"关闭→G 步内重建"记录序列，M6 同口径记录；判定口径不变（§15.1） |
+
+### 15.4 本轮边界与未验证项
+
+- 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
+- 只改报告、伪代码、状态表与矩阵记录说明；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动大规模测试，不冻结参数，不宣布 C′ 胜出。
+- extUsed 纪元生命周期、sourceLocalSeq 确定性编号在真实物理回调时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；M4/M6 记录与对账判定为后续实测口径，非已验证结论。
