@@ -1199,7 +1199,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 每次注销事件（整组清除/单源超时/重复登记旧源注销，逐源各一条）必须记录：`sourceId`、注销前该源有效权重 `weightBeforeClear`、本次生效 `fadeR`、`fadeCreateExpected`、`fadeCreateActual`。`fadeCreateExpected` 按注销时实际生效配置与注销前权重计算：`fadeR>0 且 weightBeforeClear>0` 时为 1，否则 0；不得根据淡出创建结果倒推（漏建时 expected 仍为 1）。纪元累计 `impulseFadeExpectedCount`（每次注销 += fadeCreateExpected，纪元清零才重置，与 impulseFadeCreatedCount 同生命周期），实际累计即 `impulseFadeCreatedCount`（§20.1 不变），已结束累计 `impulseFadeEndedCount`（§20.4 不变）。
 
-最终核验统一覆盖五项：预期创建数、实际创建数、已结束数、淡出结束记录、逐源注销↔结束对应关系（§21.2）。只有本纪元不存在任何应创建淡出项（impulseFadeExpectedCount=0）、实际创建数=0、已结束数=0、结束记录 impulseFadeEndStep=null 四者同时成立，才允许 not-applicable。预期≠实际（漏建/多建）必须 FAIL，不得进入 not-applicable。
+最终核验统一覆盖五项：预期创建数、实际创建数、已结束数、淡出结束记录、逐源注销↔结束对应关系（§21.2）。只有本纪元不存在任何应创建淡出项（impulseFadeExpectedCount=0）、实际创建数=0、已结束数=0、结束记录 impulseFadeEndStep=null 四者同时成立，才允许 not-applicable。【第十四轮修订取代：须再加账本完整等五条件，见 §22.2】预期≠实际（漏建/多建）必须 FAIL，不得进入 not-applicable。
 
 修订后伪代码（取代 §20.2，步末顺序其余保留）：
 
@@ -1253,7 +1253,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 ### 21.3 日志字段、判定检查与矩阵记录同步
 
-日志增补：注销对账行 `sourceId, weightBeforeClear, fadeR, fadeCreateExpected, fadeCreateActual, clearStep`；淡出项登记/结束行 `sourceId, clearStep, endStep`；每步状态增补 `impulseFadeExpectedCount`；最终核验快照增补预期/实际/已结束三累计与逐源核验结果。判定检查：①预期≠实际、已结束≠实际、任一淡出项无对应结束记录或 endStep<该源 clearStep，FAIL；②not-applicable 仅当 expected=actual=ended=0 且 impulseFadeEndStep=null，缺注销对账字段记 not-applicable 即 FAIL；③零权重注销后出现全局比较式判定或因此判 FAIL，即口径错误。矩阵：M4 附加"多源零权重注销"记录序列（§21.2），M6 同口径；A/B/C/D 为判定反例口径不要求实测制造故障。阈值不冻结，B 对照口径不变。
+日志增补：注销对账行 `sourceId, weightBeforeClear, fadeR, fadeCreateExpected, fadeCreateActual, clearStep`；淡出项登记/结束行 `sourceId, clearStep, endStep`；每步状态增补 `impulseFadeExpectedCount`；最终核验快照增补预期/实际/已结束三累计与逐源核验结果。判定检查：①预期≠实际、已结束≠实际、任一淡出项无对应结束记录或 endStep<该源 clearStep，FAIL；②not-applicable 仅当 expected=actual=ended=0 且 impulseFadeEndStep=null，缺注销对账字段记 not-applicable 即 FAIL【第十四轮修订取代：五条件含账本完整，见 §22.2/§22.4】；③零权重注销后出现全局比较式判定或因此判 FAIL，即口径错误。矩阵：M4 附加"多源零权重注销"记录序列（§21.2），M6 同口径；A/B/C/D 为判定反例口径不要求实测制造故障。阈值不冻结，B 对照口径不变。
 
 ### 21.4 同步检查结论与修改前后差异
 
@@ -1272,3 +1272,78 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 - 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
 - 只改报告、伪代码、时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未改正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十二轮历史，不覆盖历史审查结论。
 - 逐源对账与逐源核验在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；证据缺失处已标记，未凭报告自述宣布通过。未经用户另行明确授权，不进入下一阶段实施。
+
+## 22. 第十四轮定点修订（2026-12-18，只改文档/伪代码/时间序列/日志判定/状态记录）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具，不改正式工程 YLJ-001，不改 B1/B2a，不接入 Charge/Sprint，不启动实测与大规模测试。本节只处理注销事件账本完整性：§21.1 逐注销事件对账只遍历已进入注销处理流程的源，整行缺失（源被错误移除且对账行漏掉）时三累计均为 0，会被误判 not-applicable，与第十三轮已修复的漏建淡出项同类。前十三轮历史保留，旧条款已逐处标注"第十四轮修订取代/补充"。本轮用户未点名其他 AI，未调用。交前自检结果见 §22.5。
+
+### 22.1 本纪元源登记账本与终态记录
+
+建立独立于有效源集合的本纪元源登记账本 `epochSourceLedger`：冲量源在登记步（步边界，§14.2 登记口径不变）即写入一条登记事件，字段 `sourceId, eventKey, registerStep, state=active`；账本只随保护纪元清零整体重置（与 extUsed/三累计同生命周期，§15.1/§20.1），源注销、事件组关闭、Guard 清除均不清账本。每个已登记源必须有一条明确终态记录，终态种类 `terminalKind ∈ {normal-clear（正常注销）, timeout-clear（单源超时注销）, group-clear（整组清除逐源）}`，终态记录即 §21.1 注销对账行并增补 `terminalKind` 字段，写入时账本条目 `state=terminal, clearStep, terminalKind` 并关联对账行。账本与对账行是两份独立证据：账本回答"本纪元登记过哪些源"，对账行回答"每个源如何终态、应否创建淡出项"；任一源在账本中无终态、或终态无对账行、或对账行 sourceId 不在账本，均可被发现，不依赖注销处理流程是否遍历到该源。
+
+唯一性与幂等：①重复登记：同一 sourceId 在本纪元已登记（active 或 terminal）时再次登记，拒绝并落盘 `duplicate-register`，不新增账本条目、不重复计数；源复用必须使用新 sourceId（eventKey 亦须互异，§14.2 排序键口径不变）。②重复注销：已 terminal 的源再次注销为幂等无操作，落盘 `duplicate-clear`，不重复累计 expected/actual、不重复创建淡出项、不改 clearStep/terminalKind。③整组清除：只遍历账本中 state=active 的条目逐源写终态（terminalKind=group-clear），已 terminal 条目不触碰；整组清除重复触发时 active 集合为空，无新终态行、无重复计数。④终态种类唯一：同一源只能有一种 terminalKind，先到者为准，后到注销按重复注销处理。
+
+### 22.2 最终核验增加账本完整性条件
+
+最终核验（§21.1 伪代码修订，步末顺序其余保留）增加账本完整性前置条件，逐源匹配、不用总数代替：
+
+```
+步末最终核验 (纪元清零判定之前, 取代 §21.1):
+  ledgerComplete = 账本每个条目 state==terminal
+                   and 每条目关联对账行存在且 sourceId 一一对应
+                   and 无账本外对账行、无重复终态行
+  if impulseSourceCount==0 and fadeTableCount==0 and 本纪元曾登记冲量源:
+     if not ledgerComplete:
+        impulseFadeFinalCheck = fail   // 整行缺失/重复/无法关联, 三累计为0也不例外
+     elif impulseFadeExpectedCount==0 and impulseFadeCreatedCount==0
+          and impulseFadeEndedCount==0 and impulseFadeEndStep==null:
+        impulseFadeFinalCheck = not-applicable
+     elif impulseFadeExpectedCount==impulseFadeCreatedCount
+          and impulseFadeEndedCount==impulseFadeCreatedCount
+          and 逐源核验全部通过 (§21.2):
+        impulseFadeFinalCheck = pass
+     else:
+        impulseFadeFinalCheck = fail
+  else:
+     impulseFadeFinalCheck = pending
+  // finalCheck=fail 时禁止纪元清零 (证据不得被重置销毁), quietSteps 不累计
+```
+
+`not-applicable` 五条件同时成立才允许：①登记源账本完整；②每个源均有合法终态记录；③所有注销对账行完整（五字段+terminalKind）；④预期创建数、实际创建数、结束数均为 0；⑤淡出结束记录 impulseFadeEndStep=null。登记源总数与终态总数相等只是必要条件、不是唯一证据，判定必须逐 sourceId 对应（总数相等但 id 错配仍 FAIL）。finalCheck=fail 期间保护纪元不清零、extUsed 与账本不重置，避免故障证据被清零销毁后下一纪元误判；恢复路径不在本轮设计范围，记 FAIL 待审查裁决，不自行绕过。
+
+### 22.3 完整注销记录丢失反例（例 E）
+
+例 E（G=5，R=3）：源 A 步40登记（权重>0），步50被错误地从有效源集合移除，整个注销对账行漏掉（无终态、无 expected/actual 记录、无淡出项）。
+
+| 步 | 事件 | 账本 A 状态 | impulseSourceCount | fadeTableCount | expected/actual/ended 累计 | impulseFadeEndStep | finalCheck（旧 §21.1 / 新 §22.2） | quietSteps |
+|---|---|---|---|---|---|---|---|---|
+| 40 | A 登记，账本写入 active | active | 0→1 | 0 | 0/0/0 | null | pending / pending | 0 |
+| 41–49 | A 有效 | active | 1 | 0 | 0/0/0 | null | pending / pending | 0 |
+| 50 | A 被错误移除，对账行整行缺失；事件组关闭 | active（无终态） | 1→0 | 0 | 0/0/0 | null | not-applicable（误判）/ fail（账本不完整） | 0 |
+| 51–55 | 无源无 Guard 无淡出项 | active（无终态） | 0 | 0 | 0/0/0 | null | 旧口径步55纪元清零、证据销毁 / fail 持续，禁止清零 | 0（不累计） |
+
+证明：旧口径三累计为 0 直接 not-applicable 并清零销毁证据；新口径账本条目 A 无终态，ledgerComplete=false，finalCheck=fail 且不清零，整行缺失被发现。零权重变体（A 注销时权重本应为 0、expected 本应为 0）结论相同：缺终态行即账本不完整，仍 FAIL，不得以"反正不应创建淡出项"记 not-applicable。正常对照：A 步50正常注销写终态行（terminalKind=normal-clear，expected=1/actual=1）后步54淡出结束，账本完整、逐源核验通过，finalCheck=pass，与 §21.2 口径一致，不误报。
+
+### 22.4 日志字段、判定检查与同步
+
+日志增补：登记行 `sourceId, eventKey, registerStep`；终态行在 §21.3 对账行字段外增补 `terminalKind`；异常行 `duplicate-register / duplicate-clear`（含 sourceId、步号）；最终核验快照增补账本条目数、terminal 条目数、ledgerComplete 与不完整条目 sourceId 列表。判定检查：①账本任一条目无终态/无对账行、账本外对账行、重复终态行，FAIL；②总数相等但 sourceId 错配，FAIL；③not-applicable 五条件缺任一即记 not-applicable，FAIL；④finalCheck=fail 后纪元被清零或账本被重置，FAIL；⑤重复登记/重复注销/整组清除重复触发造成重复计数或重复创建淡出项，FAIL。矩阵：M4 附加"注销记录整行丢失"记录序列（§22.3 例 E 为判定反例口径，不要求实测制造故障），M6 同口径；阈值不冻结，B 对照口径不变。
+
+同步检查：§18.1 时间变量与五事件最大值不变，账本不新增时间变量；§18.2/§20.2/§21.1 伪代码最终核验已被 §22.2 取代并逐处标注；§18.4/§19.3/§20.4/§21.3 日志判定按 §22.4 同步；§19.1/§19.2 历史口径与多源序列在账本完整前提下兼容；§20.1 历史字段、§20.3 A/B/C/D、§21.2 逐源核验不变，A/B/C/D 均以账本完整为隐含前提、例 E 补整行缺失情形；CURRENT-STATUS 同步为第十四轮定点修订已提交、停等第十五轮复审，不登记为已通过。
+
+| 旧条款 | 第十四轮处理 |
+|---|---|
+| §21.1 最终核验只遍历已进入注销流程的源，整行缺失时三累计为 0 误判 not-applicable | 取代：独立源登记账本+终态记录，ledgerComplete 前置，逐源匹配，缺失/重复/错配 FAIL，fail 禁止纪元清零（§22.1/§22.2） |
+| 重复登记/重复注销/整组清除唯一性未定 | 补充：重复登记拒绝、重复注销幂等无操作、整组清除只处理 active 条目，终态种类唯一（§22.1） |
+| not-applicable 四条件（三零一空） | 取代：五条件（账本完整+逐源合法终态+对账行完整+三累计为 0+结束记录为空）（§22.2） |
+| §18.4/§19.3/§20.4/§21.3 日志判定 | 增补登记行/terminalKind/异常行/账本快照与五项判定检查，M4 附加整行丢失序列、M6 同口径（§22.4） |
+| CURRENT-STATUS 轮次与停点 | 同步为第十四轮定点修订已提交、停等第十五轮复审，不登记为已通过 |
+
+### 22.5 交前自检结果（本轮新增）
+
+按用户"记得自检"要求，交前逐项核对并记录：①伪代码与反例逐行核对：§22.2 伪代码 ledgerComplete 分支在三累计分支之前，例 E 步50账本 A=active → fail，与表一致；正常对照账本完整 → pass 分支，与 §21.2 一致；not-applicable 五条件与伪代码条件逐项对应（①②③由 ledgerComplete+对账行存在覆盖，④⑤为三累计与 endStep 条件），无文字/伪代码分叉。②全文前后矛盾检查：grep 核对 not-applicable 旧四条件表述已在 §21.1/§21.3 标注第十四轮取代；finalCheck=fail 禁止清零与 §16/§17 纪元清零条件无冲突（清零判定在最终核验之后，fail 时不执行）；账本重置时机与 extUsed/三累计同为纪元清零，未新增第二套生命周期。③数值与原件核对：例 E 步号 40/50/51–55、G=5、R=3 与 §21.2 多源反例参数一致；三累计 0/0/0、impulseFadeEndStep=null 与任务书问题描述逐项一致；CURRENT-STATUS 轮次、停点与本节一致。自检发现并已修正：初稿伪代码未写 fail 禁止清零，已补入 §22.2 注释与判定检查④。
+
+### 22.6 本轮边界与未验证项
+
+- 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
+- 只改文档、伪代码、时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未改正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十三轮历史，不覆盖历史审查结论。
+- 账本完整性核验在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；证据缺失处已标记，未凭报告自述宣布通过。未经用户另行明确授权，不进入下一阶段实施。
