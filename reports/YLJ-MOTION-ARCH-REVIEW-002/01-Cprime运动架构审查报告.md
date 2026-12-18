@@ -449,7 +449,7 @@ M6b（顺向）、M6c（逆向）、M6d（侧向）统一五段流程，方向�
 | Guard 期间按 Burst | 拒绝，不耗冷却（§12.3 沿用） | 当前意图档不变 | guard 不受影响 | 不变 | guard 退出后重新按键 |
 | Burst 结束 Guard 未结束 | Burst→Move/Recover | 新意图档（§10.3 斜率收敛） | guard 存续、第二上限不重置 | W 含 guard 伪源；cap=新意图 cap0 | guard 按 T4 退出或 T6 FAIL |
 | Brace 松开 Guard 未结束 | Brace→Move | Move 档 | guard 存续 | 同上，松开步 ΔaccelCmd 记录 | 同上 |
-| Guard 结束 Burst/Brace 未结束 | 意图保持 | Burst/Brace 档不变 | guard 登记清除，伪源 R 步淡出 | cap 不变（无 guard cap，§13.2）；W 渐进恢复防阶跃 | 意图按自身条件结束 |
+| Guard 结束 Burst/Brace 未结束 | 意图保持 | Burst/Brace 档不变 | guard 登记清除，伪源 R 步淡出【第九轮补充：伪源淡出期间不属于完整安静步，纪元清零计时须待淡出结束，见 §17.1】 | cap 不变（无 guard cap，§13.2）；W 渐进恢复防阶跃 | 意图按自身条件结束 |
 | Guard 第二上限失败 | 意图冻结记录 | 当前意图档（仅记录） | guard 不清除 | 维持保护合成至该轮结束 | 判 FAIL（guard-exhausted），不恢复普通控制 |
 
 - err 积攒与解除弹射（Gemini 反方，§13.6）：guard 期 err 沿保护方向被 W 压制但不消失，伪源淡出期 W 渐进恢复、accelCmd 恒受 cap0 封顶，不存在无界弹射；ΔaccelCmd 峰值与淡出期峰值入 M4/M6 判定（§10.3 口径），实测超限即 FAIL 信号。不采纳"target 向 velReal 插值"（target 来源再添一头、且把真实速度写回目标属影子目标，复杂度与可验证性都变差）。
@@ -484,8 +484,8 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 5. elif guard 存在: guard 衰减退出（T4）→ 第二上限 FAIL（T6）
 ```
 
-- 防高频刷新绕过上限（Gemini 反方采纳并定死）：引入**保护纪元** `epochAge`——自事件组首次建立起累计，External 与 guard 期间每步 +1，**新冲量、进 guard、T5 交接均不重置**；仅当"无冲量源且无 guard"连续 G 步（§12.1 的 G，待标定）后清零。纪元硬上限 `epochCap`（待标定）到达且合成/保护方向 |v∥| 仍高 → 判 FAIL（exitReason=epoch-exhausted），不延长、不恢复普通控制。由此"冲量→guard→再冲量→guard"循环的总保护时长有结构性上界，靠刷新续杯的路径不存在。`extUsed` 在 T5 继承不清零同理：顺延预算按纪元计，不按组计。
-- 淡出并存规则：guard 伪源淡出权重与新冲量源权重同入 W（§12.2 张量合成）；同方向时特征钳制 λMin 饱和、不重复降到零；异方向各自压制投影。淡出权重不参与 decayed/timeout/纪元判定。淡出表总量上限：guard 伪源 ≤1（新覆盖旧），冲量源淡出项逐源独立但每项 R 步必消失，高频注销的最坏并存数 = R 步内注销源数，W 特征钳制保证权威不低于 λMin、不反向（§12.2），锁死下界为 λMin 档而非零，M4 记录淡出并存峰值验证。
+- 防高频刷新绕过上限（Gemini 反方采纳并定死）：引入**保护纪元** `epochAge`——自事件组首次建立起累计，External 与 guard 期间每步 +1，**新冲量、进 guard、T5 交接均不重置**；仅当"无冲量源且无 guard"连续 G 步（§12.1 的 G，待标定）后清零【已被第九轮修订补充：完整安静步还须无事件组且淡出表为空，计时起点按最后一个保护来源消失步确定，见 §17.1/§17.2】。纪元硬上限 `epochCap`（待标定）到达且合成/保护方向 |v∥| 仍高 → 判 FAIL（exitReason=epoch-exhausted），不延长、不恢复普通控制。由此"冲量→guard→再冲量→guard"循环的总保护时长有结构性上界，靠刷新续杯的路径不存在。`extUsed` 在 T5 继承不清零同理：顺延预算按纪元计，不按组计。
+- 淡出并存规则【第九轮补充：淡出表非空期间 quietSteps 不累计、纪元不清零，淡出中途新冲量不重置纪元/预算，见 §17.1/§17.3】：guard 伪源淡出权重与新冲量源权重同入 W（§12.2 张量合成）；同方向时特征钳制 λMin 饱和、不重复降到零；异方向各自压制投影。淡出权重不参与 decayed/timeout/纪元判定。淡出表总量上限：guard 伪源 ≤1（新覆盖旧），冲量源淡出项逐源独立但每项 R 步必消失，高频注销的最坏并存数 = R 步内注销源数，W 特征钳制保证权威不低于 λMin、不反向（§12.2），锁死下界为 λMin 档而非零，M4 记录淡出并存峰值验证。
 - groupAge 初始化与比较：新建组 groupAge=0 于登记步步末，次步起每步 +1；上限比较在步末判定顺序第 4 步执行（§12.1），比较式 `groupAge ≥ groupCap + extUsed`【已被第六轮修订取代：`groupAge ≥ groupCap + groupExtGranted`，见 §14.1】，不存在同一步先比较后顺延的竞态。
 
 ### 13.4 顺延预算计算规则（整数查表，确定可复现）
@@ -596,7 +596,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 1. `extUsed` 属于保护纪元，不属于事件组；事件组只是纪元内的一段活跃区间。
 2. 事件组关闭（decayed / timeout-guard 整组清除）后，`extUsed` 仍保留在当前保护纪元中，不随组关闭清零、不退回（§14.1 at-most-once 沿用）。
 3. 同一保护纪元内，即使旧事件组已经关闭、当前没有 Guard，新冲量到达并创建新事件组，也必须继承原 `extUsed`，不得清零。
-4. 只有满足既定保护纪元清零条件——"无冲量源且无 Guard 连续 G 步"（G 待标定）——保护纪元正式结束后，才允许清零 `extUsed`。
+4. 只有满足既定保护纪元清零条件——"无冲量源且无 Guard 连续 G 步"（G 待标定）【已被第九轮修订补充：完整安静步定义扩为无冲量源、无 Guard 登记、无事件组、淡出表为空，见 §17.1】——保护纪元正式结束后，才允许清零 `extUsed`。
 5. 新事件组无论首次建立、T5 交接建立，还是旧组关闭后重新建立，都必须初始化 `groupAge=0, groupExtGranted=0`（三条建组路径统一）。
 6. 新保护纪元建立时 `extUsed=0, epochAge=0`；同一保护纪元内新建事件组时 `extUsed` 继承、`epochAge` 不重置。
 
@@ -628,7 +628,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
    groupActive=false; groupExtGranted 失效（下组重建归零）
    extUsed 保留; epochActive 保持 true; quietSteps 自次步起累计【第八轮补充：关闭步不计入 quietSteps，须以 groupClosedThisStep 标记在第 4 步显式排除，见 §16.1】
 4. 纪元清零判定（仅 New 为空的步、步末最后执行）【已被第八轮修订取代：组关闭步不得同一步累计，判定须加 groupClosedThisStep 排除条件，见 §16.1 伪代码】:
-   if epochActive and 无冲量源 and 无 Guard:
+   if epochActive and 无冲量源 and 无 Guard:【已被第九轮修订取代：还须无事件组且淡出表为空，见 §17.2 伪代码】
         quietSteps += 1
         if quietSteps >= G:
             epochActive=false; extUsed=0; epochAge=0; quietSteps=0
@@ -636,7 +636,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
    else: quietSteps=0
 ```
 
-要点：纪元清零只发生在"无源无 Guard 连续 G 步"的步末，且该步无新冲量；新冲量到达步先建组后（不）清零，顺序上不存在"清零抢在建组前把预算洗掉"的路径。`epochAge` 与 `extUsed` 同属纪元、同步清零，§13.3 防高频刷新口径不变。
+要点：纪元清零只发生在"无源无 Guard 连续 G 步"【已被第九轮修订补充：完整安静步四项全空含淡出表为空，见 §17.1】的步末，且该步无新冲量；新冲量到达步先建组后（不）清零，顺序上不存在"清零抢在建组前把预算洗掉"的路径。`epochAge` 与 `extUsed` 同属纪元、同步清零，§13.3 防高频刷新口径不变。
 
 时间序列例子（数值仅示意算法，非冻结参数；设 extBudget=10、G=20）：
 
@@ -695,7 +695,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 2. 从关闭后的下一个物理步开始，才累计第一个安静步。
 3. 新冲量到达步始终不计入 `quietSteps`，并将其重置为 0（§15.1 第 1 步沿用）；中途到达使此前累计的安静步全部作废，不允许跨新冲量拼接不连续的安静步。
 4. 只有连续满足 G 个完整安静物理步，才允许在第 G 个安静步的步末清零保护纪元；不得提前一个物理步清零。G 待标定（§15.1 沿用）。
-5. 判定必须使用明确的步内事件标记 `groupClosedThisStep`（或等价标记），不得只靠文字约定"自次步起累计"：标记在每步开始重置为 false，组关闭判定（decayed / timeout-guard 整组清除）执行时置 true，纪元清零判定显式排除标记为 true 的步。同理 Guard 在本步内清除（guard 退出/伪源淡出结束使 Guard 消失）而步末无 Guard 的步，同样不是完整安静步，以同一标记语义处理：本步发生过"由非安静转安静"的清除事件即不计，记 `guardClearedThisStep` 与 `groupClosedThisStep` 任一为 true 即排除累计。
+5. 【第九轮补充：完整安静步还须淡出表为空，`fadeActiveThisStep` 同为排除标记，见 §17.1/§17.2】判定必须使用明确的步内事件标记 `groupClosedThisStep`（或等价标记），不得只靠文字约定"自次步起累计"：标记在每步开始重置为 false，组关闭判定（decayed / timeout-guard 整组清除）执行时置 true，纪元清零判定显式排除标记为 true 的步。同理 Guard 在本步内清除（guard 退出/伪源淡出结束使 Guard 消失）而步末无 Guard 的步，同样不是完整安静步，以同一标记语义处理：本步发生过"由非安静转安静"的清除事件即不计，记 `guardClearedThisStep` 与 `groupClosedThisStep` 任一为 true 即排除累计。
 
 修订后伪代码（只列与 §15.1 差异处，步末顺序不变）：
 
@@ -711,7 +711,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 4. 纪元清零判定（仅 New 为空的步、步末最后执行）:
    if epochActive and 无冲量源 and 无 Guard
-      and not groupClosedThisStep and not guardClearedThisStep:
+      and not groupClosedThisStep and not guardClearedThisStep:【已被第九轮修订取代：还须 not groupActive and not fadeActiveThisStep，见 §17.2】
         quietSteps += 1          // 本步是完整安静步
         if quietSteps >= G:      // 第 G 个安静步步末才允许清零
             epochActive=false; extUsed=0; epochAge=0; quietSteps=0
@@ -751,7 +751,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 证明：安静步只认连续完整步，新冲量到达与组关闭都把计数归零，不存在跨事件拼接不连续安静步提前清零的路径。
 
-日志字段增补（§15.1 原字段保留）：组关闭步追加 `groupClosedThisStep=true, quietStepsAfterClose=0`；Guard 清除步追加 `guardClearedThisStep=true`；每个安静步可记录 `step, quietSteps` 曲线；纪元清零步追加 `groupClosedStep, quietStartStep, quietSteps, decision(epoch-clear)`，其中 `quietStartStep = groupClosedStep + 1`。判定检查：`epoch-clear` 日志行的清零步序号必须 ≥ 关闭步序号 + G，且清零前连续 G 步日志均无 New、无源、无 Guard、无 groupClosedThisStep/guardClearedThisStep；出现关闭步 quietSteps>0、或清零步 < 关闭步+G、或新冲量到达后 quietSteps 未重置，即实现缺陷 FAIL。
+日志字段增补（§15.1 原字段保留）：组关闭步追加 `groupClosedThisStep=true, quietStepsAfterClose=0`；Guard 清除步追加 `guardClearedThisStep=true`；每个安静步可记录 `step, quietSteps` 曲线；纪元清零步追加 `groupClosedStep, quietStartStep, quietSteps, decision(epoch-clear)`，其中 `quietStartStep = groupClosedStep + 1`【已被第九轮修订取代：quietStartStep 按最后一个保护来源消失步的次步确定，不得固定为 groupClosedStep+1，见 §17.2】。判定检查【已被第九轮修订取代：清零步下界改按 quietStartStep+G-1 且须核对淡出结束步，见 §17.4】：`epoch-clear` 日志行的清零步序号必须 ≥ 关闭步序号 + G，且清零前连续 G 步日志均无 New、无源、无 Guard、无 groupClosedThisStep/guardClearedThisStep；出现关闭步 quietSteps>0、或清零步 < 关闭步+G、或新冲量到达后 quietSteps 未重置，即实现缺陷 FAIL。
 
 矩阵记录说明：M4"关闭→G 步内重建"记录序列（§15.1）同步记录 quietSteps 曲线与 groupClosedThisStep 标记，附加序列"关闭→连续安静步→中途新冲量重置"（不新增矩阵格）；M6 同口径记录。判定口径不变、阈值不冻结。
 
@@ -770,3 +770,131 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 - 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
 - 只改报告、伪代码、状态表与矩阵记录说明；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动大规模测试，不冻结参数，不宣布 C′ 胜出。
 - quietSteps 计数边界与 groupClosedThisStep 标记在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；M4/M6 记录与判定为后续实测口径，非已验证结论。
+
+## 17. 第九轮定点补充（2026-12-18，只改报告/伪代码/状态表/矩阵）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具，不触碰正式工程 YLJ-001，不改 B1/B2a，不接入 Charge/Sprint，不启动大规模测试。本节只处理第九轮复审一项——Guard 清除、伪源淡出与保护纪元清零的计时边界；第八轮已通过的 quietSteps 关闭步计数规则（§16）不回退，前八轮历史保留，旧条款已逐处标注"已被第九轮修订取代/补充"。本轮用户未点名其他 AI，未调用。
+
+### 17.1 完整安静步定义统一：伪源淡出期间不算安静步（保守口径）
+
+先区分四个互不冒充的状态（每步落盘）：
+
+| 状态 | 含义 | 消失时刻 |
+|---|---|---|
+| Guard 登记 | 保护方向/进入步/第二上限计时登记存在（§13.1），伪源以全权重参与 W | T4 衰减退出或 T5 新冲量交接时清除（guardClearedStep） |
+| Guard 伪源淡出 | Guard 登记已清除，伪源转入淡出表、权重 R 步线性→0 仍参与 W（§13.3） | 淡出权重最后一个 >0 的物理步结束（guardFadeEndStep） |
+| 冲量源 | 登记表中有效冲量源集合非空（§11.2 派生量） | 整组 decayed/timeout-guard 清除 |
+| 事件组 | groupActive=true，groupAge/groupExtGranted 有效（§15.1） | 组关闭步（groupClosedStep） |
+
+裁定（保守口径）：**只要 Guard 伪源仍在淡出表中，就不属于完整安静步**。完整安静步的充要条件为该物理步全程同时满足：无新冲量到达、无冲量源、无 Guard 登记、无事件组、淡出表为空（Guard 伪源及冲量源淡出项均无），且本步未发生组关闭/Guard 清除/淡出结束等"由非安静转安静"的清除事件。待伪源淡出结束、且其余三项亦为空后，下一完整物理步才开始累计 quietSteps。
+
+理由：伪源淡出期间 W 仍被旧保护作用调制，控制器权威尚未完全恢复，此时若累计安静步并清零纪元，extUsed/epochAge 会在旧保护作用仍生效时被重置——新冲量随即到来即可在旧淡出未结束的情况下获得全新顺延预算与纪元时长，预算重置与旧保护作用重叠，§13.3 防高频刷新口径被绕过。等待淡出结束的代价仅为纪元清零推迟 R 步（R 待标定），无控制行为变化；提前清零无任何收益，只有预算漏洞。故不采用"淡出期间可累计"的口径。
+
+### 17.2 计时起点统一：按最后一个保护来源消失步确定
+
+废止固定公式 `quietStartStep = groupClosedStep + 1`（§16.2 旧文，已标注取代；该式仅在"组关闭即最后一个保护来源消失、且无 Guard 无淡出"时恰好成立，不得作为通式）。计时变量定义（不存在的事件记 null/不适用，不得伪造时间）：
+
+- `groupClosedStep`：事件组关闭所在物理步；本纪元内无组关闭事件（如纪元由 Guard 路径开启后组从未建立——结构上不出现，仍按 null 记录）记 null。
+- `guardClearedStep`：Guard 登记清除所在物理步（T4/T5）；本纪元内从未进入 Guard 记 null。
+- `guardFadeEndStep`：Guard 伪源淡出权重最后一个 >0 的物理步；从未产生淡出（如 R=0 配置或从未进入 Guard）记 null。
+- `lastProtectionEndStep`：上述三者及最后一个冲量源清除步中实际存在者的最大值，即最后一个保护来源消失的物理步；全部为 null 时本变量为 null（纪元未开启，不存在清零计时）。
+- `quietStartStep`：第一个完整安静步的步号，恒等于 `lastProtectionEndStep + 1`，但只能在该步被确认为完整安静步时写入；此前累计被新冲量打断时重置为 null，不预先承诺。
+- `epochClearStep`：纪元清零所在物理步，恒等于 `quietStartStep + G - 1` 的步末（第 G 个完整安静步步末，§16 口径不变）；未清零记 null。
+
+修订后伪代码（只列与 §16.1 差异处，步末顺序不变；§16 关闭步不计、新冲量步重置规则全部保留）：
+
+```
+每步开始: groupClosedThisStep=false; guardClearedThisStep=false
+          fadeActiveThisStep = (淡出表非空)   // 本步合成将使用淡出权重
+
+步内合成: W 含淡出表权重 (guard 伪源 ≤1, §13.3 沿用)
+
+步末判定顺序 (在 §15.1/§16.1 顺序内执行):
+1. 收集 New。若 New 非空:
+     quietSteps=0; quietStartStep=null   // 到达步不计入, 此前累计作废
+     按 §13.3/§15.1 建组/交接; extUsed 继承不清零; epochActive 保持
+     淡出表不清空: 旧 guard 伪源继续淡出至 guardFadeEndStep,
+       与新源同入 W (§13.3 淡出并存沿用); 本步不执行纪元清零判定
+2. 组关闭判定: groupActive=false; groupClosedThisStep=true
+     groupClosedStep=本步; quietSteps=0; quietStartStep=null
+3. Guard 清除判定 (T4/T5): guard 登记清除; guardClearedThisStep=true
+     guardClearedStep=本步; 伪源转入淡出表 (次步起 R 步淡出)
+     quietSteps=0; quietStartStep=null
+4. 淡出表步末维护: 本步已用淡出权重者剩余步数-1;
+     权重归零项移出; 若 guard 伪源本步为最后一个 >0 步:
+       guardFadeEndStep=本步   // 本步 fadeActiveThisStep=true, 不算安静步
+5. 纪元清零判定 (仅 New 为空的步、步末最后执行):
+     if epochActive and 无冲量源 and not groupActive and 无 Guard 登记
+        and 淡出表为空 and not fadeActiveThisStep
+        and not groupClosedThisStep and not guardClearedThisStep:
+          quietSteps += 1                 // 本步是完整安静步
+          if quietSteps == 1: quietStartStep = 本步
+          if quietSteps >= G:             // 第 G 个安静步步末才允许清零
+              epochClearStep = 本步
+              epochActive=false; extUsed=0; epochAge=0; quietSteps=0
+              记录 epoch-clear 日志 (§17.4)
+     elif New 非空 or 有冲量源 or groupActive or 有 Guard 登记
+          or 淡出表非空 or fadeActiveThisStep:
+          quietSteps=0; quietStartStep=null   // 非安静步重置, 不拼接
+     // groupClosedThisStep/guardClearedThisStep 为 true 的步:
+     // quietSteps 已在第 2/3 步置 0, 本步不累计、不清零 (§16 沿用)
+```
+
+要点：`lastProtectionEndStep` 不单独驱动判定，只作日志与对账（`quietStartStep` 必须等于其 +1）；判定只认逐步的完整安静步条件，避免"按公式推算起点"与实际状态脱节。淡出结束步（guardFadeEndStep）本身因 `fadeActiveThisStep=true` 不计入，次步才是候选第一个安静步，与组关闭步/Guard 清除步不计入的 §16 口径一致——一切"保护来源消失步"都不计入，消失后的第一个完整步才累计。
+
+### 17.3 最小时间序列：五场景逐步记录
+
+数值仅示意算法，非冻结参数：设 G=5、淡出 R=3 步、extBudget=10，本纪元 extUsed 已批准 6。主序列覆盖场景 1/2/4/5（组先关闭、Guard 后清除、伪源淡出、淡出后连续 G 步、第 G 步步末清零）：
+
+| 步 | 事件 | quietSteps | epochActive | extUsed | Guard 登记 | 伪源淡出 |
+|---|---|---|---|---|---|---|
+| 28 | 组 timeout-guard 关闭（groupClosedStep=28），Guard 登记写入 | 0 | true | 6 | 有 | 无 |
+| 29–31 | Guard 存续，\|v∥\| 衰减中 | 0 | true | 6 | 有 | 无 |
+| 32 | Guard 衰减退出 T4 清除（guardClearedStep=32），伪源转入淡出表 | 0 | true | 6 | 无 | 待淡出（次步起） |
+| 33 | 淡出第 1 步（fadeActiveThisStep=true） | 0 | true | 6 | 无 | 淡出中 |
+| 34 | 淡出第 2 步 | 0 | true | 6 | 无 | 淡出中 |
+| 35 | 淡出第 3 步，权重最后 >0（guardFadeEndStep=35） | 0 | true | 6 | 无 | 淡出中（步末移出） |
+| 36 | 第 1 个完整安静步（quietStartStep=36=35+1） | 1 | true | 6 | 无 | 无 |
+| 37–39 | 完整安静步累计 | 2–4 | true | 6 | 无 | 无 |
+| 40 | 第 5 个完整安静步（=G），步末纪元清零（epochClearStep=40=36+5-1） | 5→0 | true→false | 6→0 | 无 | 无 |
+
+对照旧口径缺陷：若按 §16.2 旧式 `quietStartStep=groupClosedStep+1=29` 推算，步 33（淡出中）即达 G 并清零，extUsed 在伪源仍调制 W 时被重置；新口径下清零在步 40，淡出与清零不重叠。注意步 29–31 Guard 存续、步 33–35 淡出中均不累计，quietSteps 只在四项全空后从步 36 起算。
+
+场景 3 分支（淡出期间出现新冲量，自主序列步 34 分叉）：
+
+| 步 | 事件 | quietSteps | epochActive | extUsed | Guard 登记 | 伪源淡出 |
+|---|---|---|---|---|---|---|
+| 33 | 淡出第 1 步 | 0 | true | 6 | 无 | 淡出中 |
+| 34 | 新强冲量到达（New 非空），同纪元重建组（groupCreatePath=rebuild-after-close），批准顺延 2 | 0（重置） | true（不重置） | 6→8（继承，grant≤10-6） | 无 | 淡出中（继续） |
+| 35 | 淡出第 3 步结束（guardFadeEndStep=35），新组存续中 | 0 | true | 8 | 无 | 步末移出 |
+| 36–39 | 新组存续/衰减 | 0 | true | 8 | 无 | 无 |
+| 40 | 新组 decayed 关闭（groupClosedStep 更新为 40） | 0 | true | 8 | 无 | 无 |
+| 41–44 | 完整安静步累计（quietStartStep=41） | 1–4 | true | 8 | 无 | 无 |
+| 45 | 第 5 个完整安静步，步末纪元清零（epochClearStep=45） | 5→0 | true→false | 8→0 | 无 | 无 |
+
+证明：淡出期间新冲量不造成纪元重置（epochActive/epochId 不变）、不刷新预算（extUsed 继承 6、顺延上限只剩 4）、不清空淡出表（旧伪源淡出至步 35 与新源并存入 W，§13.3 沿用）；quietSteps 在到达步重置且此前本无累计可拼接，清零推迟至新组关闭后连续 G 个完整安静步步末（步 45），不存在借淡出期提前清零续杯的路径。
+
+### 17.4 日志字段、判定检查与矩阵记录
+
+日志字段增补（§15.1/§16.2 原字段保留）：Guard 清除步追加 `guardClearedStep, guardFadePlannedSteps=R`；淡出结束步追加 `guardFadeEndStep`；每步可记录 `fadeActiveThisStep, guardRegistered, groupActive, impulseSourceCount` 状态四元组；纪元清零步追加 `groupClosedStep, guardClearedStep, guardFadeEndStep, lastProtectionEndStep, quietStartStep, epochClearStep`（不存在的事件记 null）。判定检查：①`epoch-clear` 行必须满足 `epochClearStep = quietStartStep + G - 1` 且 `quietStartStep = lastProtectionEndStep + 1`；②清零前连续 G 步日志四元组全空且无 New、无 groupClosedThisStep/guardClearedThisStep/fadeActiveThisStep；③出现淡出表非空步 quietSteps>0、或清零步 ≤ guardFadeEndStep、或淡出期间新冲量导致 epochId 变化/extUsed 重置，即实现缺陷 FAIL；④`groupClosedStep/guardClearedStep/guardFadeEndStep` 与对应事件日志行步号一致，null 只允许出现在该事件本纪元未发生时。
+
+矩阵记录说明：M4 附加记录序列"组关闭→Guard 清除→伪源淡出→连续安静步→纪元清零"与"淡出期间新冲量到达"（不新增矩阵格），逐步记录状态四元组、quietSteps、epochActive、extUsed 与五计时变量；M6 同口径记录（Brace 场景下 Guard 清除/淡出与松开边沿的先后一并落盘）。判定口径不变、阈值不冻结；B 对照无 Guard/淡出/纪元机制，同工况只记恢复步数，差异归因口径不变。
+
+### 17.5 修改前后对应章节及差异
+
+| 旧条款 | 第九轮处理 |
+|---|---|
+| §13.1 Guard 结束行"伪源 R 步淡出"未定与纪元清零关系 | 补充：淡出期间不算完整安静步，清零须待淡出结束（§17.1） |
+| §13.3 淡出并存规则未定 quietSteps/纪元关系；纪元清零条件"无冲量源且无 guard" | 补充/取代：淡出中不累计、新冲量不重置纪元预算；完整安静步四项全空定义（§17.1/§17.2） |
+| §15.1 清零条件"无冲量源且无 Guard 连续 G 步"及伪代码第 4 步判定式 | 取代：扩为无源、无 Guard 登记、无事件组、淡出表为空（§17.1/§17.2 伪代码） |
+| §16.1 完整安静步未含淡出表条件，排除标记只有 groupClosed/guardCleared | 补充：`fadeActiveThisStep` 同为排除标记，关闭步规则不回退（§17.2） |
+| §16.2 `quietStartStep = groupClosedStep + 1` 固定式与清零步下界"关闭步+G" | 取代：起点按 lastProtectionEndStep+1、清零步=quietStartStep+G-1，五计时变量区分、不存在记 null（§17.2/§17.4） |
+| 日志字段（§15.1/§16.2） | 增补五计时变量、状态四元组、fadeActiveThisStep 与四项判定检查（§17.4） |
+| 矩阵 M4/M6 | M4 附加 Guard 清除→淡出→清零与淡出中途新冲量两条记录序列，M6 同口径；判定口径不变（§17.4） |
+| CURRENT-STATUS 轮次与停点 | 同步为第九轮定点补充、停等第十轮复审 |
+
+### 17.6 本轮边界与未验证项
+
+- 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
+- 只改报告、伪代码、状态表与矩阵记录说明；未实施代码，未进隔离夹具，未触碰正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动大规模测试，不冻结参数，不宣布 C′ 胜出。
+- Guard 清除/伪源淡出/纪元清零计时边界在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；M4/M6 记录与判定为后续实测口径，非已验证结论。未经用户另行明确授权，不进入下一阶段实施。
