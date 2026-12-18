@@ -4,15 +4,15 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-18 22:40（YLJ-MOTION-VALIDATION-MATRIX-001隔离验证准备方案已提交、未通过：现状清单/A-B-C′差异/写入权清单/时序/M1-M8方案/采集字段/验收/八风险/预计文件清单，未实施代码未进夹具，Gemini反方已调用，停等ChatGPT复审与用户授权；此前第十九轮）（YLJ-MOTION-ARCH-REVIEW-002第十九轮最小修订已提交、未通过：只修§25.2超期检查配置缺失后仍读cfg.fadeR——查询不到权威配置即落盘异常、FAIL锁定记lockedStep、落盘最终核验、立即终止不读cfg.fadeR、后续判定不覆盖、禁止清零；新增§26与反例T，保留十项验收与A-S；未调用其他AI，只改文档不实施代码，停等ChatGPT独立复审，不进夹具实施）
+- 更新日期：2026-12-18 22:37（进度刷新：登记 ARCH-REVIEW-002 第十九轮完成与 VALIDATION-MATRIX-001 隔离验证准备方案已提交、停等 ChatGPT 复审与用户授权；只更新进度文件，不改报告不实施）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新 HEAD（探针 R3 修复+120 轮 E3 报告+ZIP）：`1f2f30d280d5ec5be321c6dd0263a96a52215769`（文本段 `c6a2ad4a90c8cb8ab2ebc8074307bb984e6d4197` 为中间 Commit，勿单独转交；ZIP 浏览器同名覆盖上传后已从仓库取回核对 79794 字节、SHA256 `7678ca8c870e91fe9d820955d3051b570d87d746c29e18140bad92bc85f42d0e` 与本地一致）。本次进度刷新提交在其后，文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。探针首测阻塞报告 `7a5257dcf5cfe6ccfbd16eabcbe7826c3d137135`，E3 实测包 `1f9bda555536d35dade1864ee2d3237607cc581e`，R2.1.6 `16a312326704f62a1675d3f4802528866daca003` 保留。
-- 当前停点：**用户已授权独立运动验证夹具 Creator E3 实测（YLJ-MOTION-VALIDATION-003，基线 `dac94f1dbe22971cb3da3121f5e0969833da96c6`）。E3 实测包已备好：`reports/yang-liao-ge-jiang-MOTION-E3-TEST-PACK.zip`（78399 字节，SHA256 `537abe5581cf5d79aac8cee5cc9bf082cb615df705b02b40bac9492c0c3fdbb5`，顶层文件夹内含零基础指南 md/txt + 与 R1.1 展开目录逐字节一致的 YLJ-MOTION-FIXTURE 工程 + SHA256SUMS 49/49 OK），指南另存 `reports/MOTION-E3-GUIDE.md`。打法：A/B/C 分三遍跑（每遍 58 轮约 7 分钟估计）、每遍重启预览、M 核对 runs saved=58、B 整批导出、完整日志文件回传。用户已于 2026-12-17 晚完成三遍实测并回传日志，结果 BLOCKED：174 轮位移全为 0，手动步进/刚体变换同步链未驱动节点位移，属夹具阻塞缺陷，本轮不能比较或选 A/B/C，报告 `reports/YLJ-MOTION-E3/`。探针方案 YLJ-MOTION-PROBE-001 原方案审查版本 `ffb782d8af8a4ef3eee0da51e31daae7b9d39d45`；R1 七项修订 YLJ-MOTION-PROBE-001-R1 已完成（参数映射/MANUAL 分组/F-G 独立/参数表/冲量理论/T0T1T2/十五层排查），YLJ-MOTION-VALIDATION-003 首轮 E3：BLOCKED，174 轮零位移；YLJ-MOTION-PROBE-001：R1 文档方案已完成，R1.2 最小修订已完成，探针方案 R1.2 已复审后经用户授权 YLJ-MOTION-PROBE-002 独立探针编码+E2 已完成（首轮 `d2c5b68031fbb02de4b9325b6346f7e90a1997b6`），其后 YLJ-MOTION-PROBE-002-R1 五项修订已完成但复审未通过（`980752689d9ad9001603d4ad2e4118c3ac4da06e`），YLJ-MOTION-PROBE-002-R2 六项修订已完成（`e1cf0609f40cc6e1c96d6bc312a16c06272b0b5c`），其后 YLJ-MOTION-PROBE-002-R2.1 五项修订已完成（`bd9a9551ac16c58af1e1160de0b9f3a9dcb7dff9`），YLJ-MOTION-PROBE-002-R2.1.1 六项修订已完成（`9663fae16ca1c37faded4ba4efa0a88033a778b3`），其后 YLJ-MOTION-PROBE-002-R2.1.2 五项修订已完成（`a6ad7fc8be7574f7118bf3c5824154412b2448c7`），其后 YLJ-MOTION-PROBE-002-R2.1.3 三项修订已完成但复审未通过（`3d9063f2f41d5fafe58c0301fa1e52c9ea475445`），其后 YLJ-MOTION-PROBE-002-R2.1.4 修订已完成（`93112531a27e45796dd9ea74e4c283274a844641`），其后 YLJ-MOTION-PROBE-002-R2.1.5 接线修复已完成（`5e9eb28658557b603c962a4dc73a38f0069820eb`，E2 43/43、静态32/32）但复审未通过（集成测试未真正经过 ProbeMain.finishRun），其后 YLJ-MOTION-PROBE-002-R2.1.6 补正已完成（cc mock+仅剥离 @ccclass 注册行执行真实 finishRun/nextRun/update 方法体 A–H、静态负例、README 路径修正、ZIP 独立核验，E2 51/51、静态35/35，`reports/YLJ-MOTION-PROBE/`），R2.1.6 已经 ChatGPT 复审确认结束（不再为 E2 数字反复修订），用户 2026-12-18 明确授权探针 Creator E3 实测；E3 实测包已备好：`reports/yang-liao-ge-jiang-MOTION-PROBE-E3-TEST-PACK.zip`（79443 字节，SHA256 `f26be76227304402a2c965555918d5f1bcf46a58aa8bf2118c64a33c3cfd27aa`，顶层 `YLJ-MOTION-PROBE-E3-TEST-PACK/` 内含零基础指南 md/txt + 与仓库 `reports/YLJ-MOTION-PROBE/` 逐字节一致的探针工程 + SHA256SUMS 29/29 OK），指南另存 `reports/PROBE-E3-GUIDE.md`。打法：一遍按 0 跑满 120 轮（估计 5–10 分钟）、M 核对 runs=120、B 整批导出、完整日志回传、不用录屏。用户已于 2026-12-18 17:50 亲测首测，结果 BLOCKED：0/120 轮完成，卡在第一轮 P1-AUTO-STATIC-r1，日志 SUMMARY runs:0、无 END/DONE，另有 120 条预置 onLoad 红字；最可能根因为探针订阅事件名字符串写错（代码写 AFTER_PHYSICS，引擎事件名为 director_after_physics），属强推论待修复重测证实，报告 `reports/YLJ-MOTION-PROBE-E3/01-E3首测阻塞报告.md`。其后 ChatGPT 修复任务书有条件通过，用户 2026-12-18 授权修探针先单轮冒烟；R3 修复（官方事件常量、两阶段激活+读回、3 秒超时、setup/池闸门、S 单轮模式，E1 37/37、E2 59/59）后用户亲测实际直接跑满 120 轮（日志 18:20:44 START runs=120，无 SMOKE-START，未先单轮，偏差如实记录）：END 120、onLoad 红字 0、init 全 PASS、87 raw=PASS、24 raw=UNVERIFIED（G 组 contacts=0）、9 FAIL 全为 P4-MANUAL-1 运行时创建+只 step 不 sync 零位移；completeMatrix=false（position 同步证据口径）。报告 `reports/YLJ-MOTION-PROBE-E3/02-E3修复后120轮结果报告.md`，停等 ChatGPT 复审，不选架构。微信 E4 NOT STARTED，修复属未来 VALIDATION-004。B2b E3 仍未获授权、未开始（不是唯一待执行事项）。YLJ-006 与 YLJ-001 未获本任务修改授权。历史 174 轮 BLOCKED 记录保留。**
+- 最新成果 HEAD：`b8f392a33fef999f097fe74047f00583b80453d6`（YLJ-MOTION-VALIDATION-MATRIX-001 隔离验证准备方案）；此前 ARCH-REVIEW-002 第十九轮最小修订 `f4dec884a3558df322d3319d21800f483124035e`。本次进度刷新提交在其后，文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。
+- 当前停点：**YLJ-MOTION-VALIDATION-MATRIX-001 隔离验证准备方案已提交（`b8f392a33fef999f097fe74047f00583b80453d6`，报告 `reports/YLJ-MOTION-VALIDATION-MATRIX-001/01-隔离验证准备方案.md`），停等 ChatGPT 复审与用户授权，不进夹具实施、不写 C′ 正式实现、不改正式工程。此前 ARCH-REVIEW-002 第十九轮最小修订已完成（`f4dec884a3558df322d3319d21800f483124035e`，§25.2 超期检查配置缺失立即 FAIL 锁定终止不读 cfg.fadeR、反例 T），十项验收与 A–T 案例保留；文档审查不等于 Creator 3.8.6 + Bullet 实测，全部 UNVERIFIED。探针阶段已结束（E3 干净复跑 57 轮复审通过 `cbb4d4d655050b2ead6f1ca400d20e6170c575d9`、进入架构评估 `92a83c084e19e9d0f08b1b48334415ef9a626bf0`）；夹具 174 轮零位移 BLOCKED 历史保留；B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。**
 
 ## 一句话现状
 
-第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2），旧设计资料已清理；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。研发就绪审查结论：十系统 0 READY，当前无可直接开工的编码模块；当前阻塞在运动物理链路：夹具首轮 E3 BLOCKED（174 轮零位移），探针首测 BLOCKED（0/120）后 R3 修复，用户亲测跑满 120 轮（未先单轮冒烟）：AUTO 真动、红字清零，唯一系统性失败 P4-MANUAL-1 零位移，报告已推仓停等 ChatGPT 复审、不选架构；B2b 探针 E3 亦未授权未开始。
+第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：探针 E3 干净复跑通过后完成 ARCH-REVIEW-002 十九轮文档审查，现停在 VALIDATION-MATRIX-001 隔离验证准备方案（`b8f392a3…`）停等 ChatGPT 复审与用户授权，未进夹具实施、未宣布 C′ 胜出、实测 UNVERIFIED。
 
 ## 现行依据（只认这些）
 
@@ -119,17 +119,17 @@
 | ARCH-REVIEW-002第十六轮复审（未单独成节，其要求以第十七轮任务书十项验收为准整合，不虚构章节结论） | — |
 | ARCH-REVIEW-002第十七轮终审准备整合（十项验收统一体系/独立配置与采样证据链/统一伪代码/多源六场景/案例A-P/Gemini反方采纳不采纳/交前自检；已提交未通过，停等ChatGPT完整终审） | `efb4d52f6eb6ec2e0962a91899346054330c35f8` |
 | ARCH-REVIEW-002第十八轮终审补正（状态三区分pending可转移最终态锁定/PENDING超期正式伪代码删延长预留/配置登记簿全局版本不重置/案例Q-R-S/交前自检，未调用其他AI；已提交未通过，停等ChatGPT独立复审） | `6b7edee517d03c4495efec263094b48efc9a6e72` |
-| ARCH-REVIEW-002第十九轮最小修订（§25.2超期检查配置缺失立即FAIL锁定终止不读cfg.fadeR/§25.1调用方锁定即返回/反例T迟到结束不覆盖/交前自检，未调用其他AI；已提交未通过，停等ChatGPT独立复审） | 本次提交 |
+| ARCH-REVIEW-002第十九轮最小修订（§25.2超期检查配置缺失立即FAIL锁定终止不读cfg.fadeR/§25.1调用方锁定即返回/反例T迟到结束不覆盖/交前自检，未调用其他AI；已完成） | `f4dec884a3558df322d3319d21800f483124035e` |
+| VALIDATION-MATRIX-001 隔离验证准备（现状清单/A-B-C′差异/写入权清单/时序/M1-M8方案/采集字段/验收/八风险/预计文件清单，Gemini反方；只方案未实施，停等ChatGPT复审与用户授权） | `b8f392a33fef999f097fe74047f00583b80453d6` |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：运动架构评估（ChatGPT制定候选方案比较稳定性/可维护性/性能/风险并推荐，Muse按批准方案执行）；架构评估完成并经用户明确授权前不改正式工程、不接入Charge/Sprint、不把探针代码搬入正式工程。未验证项保留：AUTO回调≠已确认子步、mask写2读1内部原因、A5机制、微信E4。B2b E3 仍未获授权、未开始。
+- 下一步（当前最重要待办）：等 ChatGPT 复审 VALIDATION-MATRIX-001 准备方案（`b8f392a3…`）与用户授权；授权前不进隔离夹具实施、不写 C′ 正式实现、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。未验证项保留：AUTO回调≠已确认子步、mask写2读1内部原因、A5机制、微信E4、全部运动架构实测。B2b E3 仍未获授权、未开始。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
-| VALIDATION-MATRIX-001 隔离验证准备（M1-M8方案/写入权/时序/八风险/Gemini反方；只方案未实施，停等复审授权） | 本次提交 |
 
 ## 维护规则
 
