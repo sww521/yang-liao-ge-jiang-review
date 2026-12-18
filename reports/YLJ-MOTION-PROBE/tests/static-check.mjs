@@ -124,6 +124,12 @@ const checks = [
    s.includes('[11.5, 12.5]') && s.includes('[4.7, 5.4]')
    && s.includes('[8.5, 9.3]') && s.includes('o.endY >= 0.2')
    && s.includes('o.minY > -0.1'), core, '[11.5, 12.5]'],
+ ['003 stage2 cross covers A+B winners, B6 excluded', s =>
+   s.includes('for (const c of CAUSAL_CELLS)')
+   && s.includes("c === 'B6'") && s.includes('nominalDurationMs')
+   && s.includes("confirmedFixedSteps: job.mode === 'AUTO' ? 'UNVERIFIED'")
+   && !s.includes("c[0] !== 'A'"), main+core,
+   "if (c[0] !== 'A' || !forks.includes(c)) continue;"],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)

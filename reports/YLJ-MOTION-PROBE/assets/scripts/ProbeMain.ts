@@ -15,7 +15,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, Director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2 } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS } from './ProbeCore';
 import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead, LocalTRS, PositionReads, CausalRunDef, CausalCellId } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
@@ -211,6 +211,8 @@ export class ProbeMain extends Component {
       angularFactor: vec(read(() => rb.angularFactor)),
       useGravity: read(() => rb.useGravity),
       allowSleep: read(() => (rb as any).allowSleep),
+      friction: read(() => (col as any).friction),
+      restitution: read(() => (col as any).restitution),
       rbEnabled: read(() => rb.enabled),
       physicsRegistration: 'UNVERIFIED' };
     r.ok = r.colliderSize?.x === FIXED.bodySize
@@ -281,33 +283,40 @@ export class ProbeMain extends Component {
       console.log('[PROBE] BLOCKED-SETUP causal not started'); return; }
     this.causalSummaries = []; this.rows = [];
     this.causalStage2Phase = 'none';
+    if (this.presetPool.length < 1) {
+      console.log('[PROBE] BLOCKED-POOL causal B5 needs preset body'); return; }
+    this.preparePresetGround(); // B4: standby/setup preset, not same-frame
     this.causalQueue = buildCausalScreening();
     console.log('[PROBE] CAUSAL-START runs=17 A0-A6 B0-B7 B3a-B3b-B3');
     this.causalPendingNext = true; // create in update: unified frame phase
   }
   startCausalStage2(): void {
-    if (this.causalJob || this.causalPendingNext || this.phase === 'running'
-      || this.causalStage2Phase === 'cross-done') return;
+    if (this.causalJob || this.causalPendingNext || this.phase === 'running')
+      return;
     const screen = this.causalSummaries.filter(x => x.stage === 'screen')
       .map(x => ({ cell: x.cell as CausalCellId, verdict: x.verdict }));
-    const confirms = this.causalSummaries.filter(x => x.stage === 'confirm');
     const winners: CausalCellId[] = [];
-    if (confirms.length) {
-      for (const c of ['A1','A2','A3','A4','A5','A6'] as CausalCellId[]) {
-        const all = this.causalSummaries.filter(x => x.cell === c
-          && x.exp === 'HVEL');
-        if (all.length >= 3 && all.every(x => x.verdict === 'PASS'))
-          winners.push(c); }
-    }
+    for (const c of CAUSAL_CELLS) {
+      if (c === 'A0' || c === 'B0' || c === 'B6') continue;
+      const exp = c[0] === 'A' ? 'HVEL' : 'G';
+      const all = this.causalSummaries.filter(x => x.cell === c
+        && x.exp === exp && (x.stage === 'screen' || x.stage === 'confirm'));
+      if (all.length === 3 && all.every(x => x.verdict === 'PASS'))
+        winners.push(c); }
     const plan = planCausalStage2(screen, winners);
-    const runs = confirms.length
-      ? plan.runs.filter(r => r.stage === 'cross')
-      : plan.runs.filter(r => r.stage === 'confirm');
+    const done = new Set(this.causalSummaries.map(x => x.runKey));
+    const missingConfirm = plan.runs.filter(r => r.stage === 'confirm'
+      && !done.has(r.runKey));
+    const runs = missingConfirm.length ? missingConfirm
+      : plan.runs.filter(r => r.stage === 'cross' && !done.has(r.runKey));
     console.log('[PROBE] CAUSAL-STAGE2 ' + JSON.stringify(
-      { stop: plan.stop, reason: plan.reason, forks: plan.forks,
+      { stop: plan.stop, reason: plan.reason, forks: plan.forks, winners,
         queued: runs.map(r => r.runKey) }));
     if (plan.stop || !runs.length) return;
-    this.causalStage2Phase = confirms.length ? 'cross-done' : 'confirm-done';
+    const needPreset = runs.filter(r => r.cell === 'B5').length;
+    if (needPreset > this.presetPool.length) {
+      console.log('[PROBE] BLOCKED-POOL causal B5 needs ' + needPreset +
+        ' preset bodies, pool=' + this.presetPool.length); return; }
     this.causalQueue = runs; this.causalPendingNext = true;
   }
   private preparePresetGround(): void {
@@ -317,6 +326,8 @@ export class ProbeMain extends Component {
     g.setScale(1, 1, 1); this.node.parent?.addChild(g);
     this.attachGround(g, true, false);
     g.active = false; this.causalPresetGround = g;
+    this.rows.push(JSON.stringify({ kind: 'CAUSAL-PRESET-GROUND-SETUP',
+      renderFrame: this.renderFrame }));
   }
   private attachGround(g: Node, customFilter: boolean,
       rbFirst: boolean): any {
@@ -378,16 +389,20 @@ export class ProbeMain extends Component {
     this.causalWrote = false; this.causalElapsedMs = 0;
     this.causalLastProgressMs = 0; this.causalSamples = [];
     const ps = this.ps();
-    const gravityY = job.exp === 'G' || job.exp === 'F' ? -10 : 0;
+    const gravityY = job.exp === 'G' || job.exp === 'F'
+      || (job.group === 'B' && job.exp === 'IMPULSE') ? -10 : 0;
     if (ps) { ps.autoSimulation = job.mode === 'AUTO';
       ps.fixedTimeStep = FIXED.fixedTimeStep;
       try { ps.gravity = new Vec3(0, gravityY, 0); } catch (e) { /* log */ } }
-    const bodyPos = job.exp === 'F' ? { x: 0, y: 5, z: 0 }
-      : { x: 0, y: 2, z: 0 };
+    // B cross keeps the B ground geometry (y=2) for F/IMPULSE and is
+    // judged by the frozen B blocking criteria; A F starts at y=5.
+    const bodyPos = job.exp === 'F' && job.group === 'A'
+      ? { x: 0, y: 5, z: 0 } : { x: 0, y: 2, z: 0 };
     let bodyReadback: any = null, groundReadback: any = null;
     const makeGround = () => {
       if (job.cell === 'B4') {
-        if (!this.causalPresetGround) this.preparePresetGround();
+        if (!this.causalPresetGround) { this.causalSetupOk = false;
+          this.causalRec('preset-ground-missing'); }
         this.causalGround = this.causalPresetGround;
         if (this.causalGround) { this.causalGround.active = true;
           this.causalRec('activate-preset-ground');
@@ -474,7 +489,8 @@ export class ProbeMain extends Component {
       gc?.on?.('onCollisionStay', () => {
         if (this.causalJob === jobRef) this.causalStayGround++; }); }
     if (job.cell === 'A2') this.causalSync('before-write');
-    if (job.group === 'A' && job.cell !== 'A3' && job.cell !== 'A6')
+    if ((job.group === 'A' && job.cell !== 'A3' && job.cell !== 'A6')
+      || (job.group === 'B' && job.exp === 'IMPULSE'))
       this.causalWriteVelocity();
     if (job.cell === 'A1') this.causalSync('after-write-before-first-step');
     if (job.cell === 'B2') this.causalSync('after-ground-before-first-step');
@@ -576,6 +592,9 @@ export class ProbeMain extends Component {
       setupOk: this.causalSetupOk && this.causalVelOk,
       contacts: this.causalContacts, endY: endPos.y, velEndY: v.y,
       minY: this.causalMinY, displacement });
+    if (job.group === 'B' && job.exp === 'IMPULSE'
+      && Math.abs(endPos.x - this.causalStartPos.x) < 0.01)
+      verdict = 'UNVERIFIED'; // impulse not evidenced: landing alone no PASS
     if (job.group === 'B' && job.cell !== 'B6') {
       const beginRow = this.rows.map(r => { try { return JSON.parse(r); }
         catch (e) { return null; } }).reverse()
@@ -585,10 +604,16 @@ export class ProbeMain extends Component {
       contacts: this.causalContacts,
       groundContacts: this.causalGroundContacts, stay: this.causalStay,
       stayGround: this.causalStayGround, startPos: this.causalStartPos,
+      // AUTO: callbacks are NOT confirmed fixed substeps; nominal
+      // duration/steps are targets only (scheme AUTO evidence limit).
       confirmedFixedSteps: job.mode === 'AUTO' ? 'UNVERIFIED' : this.causalSteps,
       callbacks: job.mode === 'AUTO' ? this.causalSteps : null,
+      nominalSteps: job.steps,
+      nominalDurationMs: job.steps * 1000 / 60,
+      fixedTimeStep: FIXED.fixedTimeStep,
+      maxSubSteps: this.ps()?.maxSubSteps ?? 'UNVERIFIED',
       endPos, velEnd: snap(v), minY: this.causalMinY,
-      stepsDone: this.causalSteps, setupOk: this.causalSetupOk };
+      progressCount: this.causalSteps, setupOk: this.causalSetupOk };
     this.causalSummaries.push(summary);
     const eventsRef = this.causalEvents;
     this.destroyCausal(); // destroy events recorded before END row

@@ -100,7 +100,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：ChatGPT 复审 YLJ-MOTION-PROBE-003 因果 E2 实施（`reports/YLJ-MOTION-PROBE/reports/13-003因果E2实施说明.md`）；复审通过+用户授权后才 E3 第一阶段 17 轮，证据有效确认前不选架构。B2b E3 仍未获授权、未开始。
+- 下一步（当前最重要待办）：ChatGPT 重新复审 YLJ-MOTION-PROBE-003 E2 第二阶段覆盖补正（`reports/YLJ-MOTION-PROBE/reports/14-003E2复审补正说明.md`，E2 70/70、静态 40/40，B 交叉口径待确认）；复审通过+用户授权后才 E3 第一阶段 17 轮，证据有效确认前不选架构。B2b E3 仍未获授权、未开始。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 ## 维护规则

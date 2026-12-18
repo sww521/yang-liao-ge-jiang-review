@@ -718,10 +718,11 @@ export function filterMath(bodyGroup: unknown, bodyMask: unknown,
   return { bodyToGround, groundToBody, mutual: bodyToGround && groundToBody };
 }
 export interface CausalScreenResult { cell: CausalCellId; verdict: Verdict }
-// Stage-2 planner (scheme §2): baseline PASS (phenomenon not reproduced)
-// stops the batch; each fork cell gets its own 2 confirm runs (no
-// sharing); each confirmed A winner gets F and IMPULSE 3 each, separately.
-// B6 never forks; B3 combination confirm runs never locate a single side.
+// Stage-2 planner (scheme §2/§10): baseline not FAIL stops the batch;
+// each fork cell gets its own 2 confirm runs (no sharing); EACH confirmed
+// winner mechanism (A or B) gets F and IMPULSE 3 each, separately, never
+// stacked. B6 never forks/wins; B3 cross stays combination-only and B4
+// cross stays path-only (boundary carried on every run def).
 export function planCausalStage2(screen: CausalScreenResult[],
     confirmedWinners: CausalCellId[]):
     { stop: boolean; reason: string; forks: CausalCellId[];
@@ -738,8 +739,8 @@ export function planCausalStage2(screen: CausalScreenResult[],
   const runs: CausalRunDef[] = [];
   for (const c of forks) for (const r of [2, 3])
     runs.push(causalDef(c, c[0] === 'A' ? 'HVEL' : 'G', r, 'confirm'));
-  for (const c of confirmedWinners) {
-    if (c[0] !== 'A' || !forks.includes(c)) continue;
+  for (const c of CAUSAL_CELLS) {
+    if (!confirmedWinners.includes(c) || !forks.includes(c)) continue;
     for (const exp of ['F', 'IMPULSE'] as const)
       for (const r of [1, 2, 3]) runs.push(causalDef(c, exp, r, 'cross'));
   }

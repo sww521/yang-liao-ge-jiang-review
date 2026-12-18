@@ -710,18 +710,20 @@ t('003 filter math actual values no preset default', () => {
   assert.equal(filterMath(2,3,4,2).mutual,false);
   assert.equal(filterMath(0,0,0,0).mutual,false);
   assert.equal(filterMath('UNVERIFIED',3,1,2).mutual,'UNVERIFIED'); });
-t('003 stage2 planner forks independent, baseline stop, cross A only', () => {
+t('003 stage2 planner forks independent, baseline stop, cross A+B winners', () => {
   const base=buildCausalScreening().map(r=>({cell:r.cell,verdict:'FAIL'}));
   let plan=planCausalStage2(base,[]);
   assert.equal(plan.stop,false); assert.equal(plan.runs.length,0);
   const fork=base.map(x=>['A1','A4','B2'].includes(x.cell)?{...x,verdict:'PASS'}:x);
-  plan=planCausalStage2(fork,['A1']);
-  // 3 forks x2 confirm + A1 winner F/IMPULSE x3 each; B2 no cross, no sharing
-  assert.equal(plan.runs.length,6+6);
+  plan=planCausalStage2(fork,['A1','B2']);
+  // 3 forks x2 confirm + A1+B2 winners F/IMPULSE x3 each; no sharing
+  assert.equal(plan.runs.length,6+12);
   assert.equal(plan.runs.filter(r=>r.cell==='A1'&&r.stage==='confirm').length,2);
   assert.equal(plan.runs.filter(r=>r.cell==='B2'&&r.stage==='confirm').length,2);
-  assert.equal(plan.runs.filter(r=>r.stage==='cross'&&r.exp==='F').length,3);
-  assert.equal(plan.runs.filter(r=>r.stage==='cross'&&r.exp==='IMPULSE').length,3);
+  for(const c of ['A1','B2']) for(const e of ['F','IMPULSE'])
+    assert.equal(plan.runs.filter(r=>r.cell===c&&r.stage==='cross'&&r.exp===e).length,3,c+e);
+  assert.ok(plan.runs.filter(r=>r.cell==='B2'&&r.stage==='cross')
+    .every(r=>r.group==='B'&&r.mode==='AUTO'));
   const bad=base.map(x=>x.cell==='A0'?{...x,verdict:'PASS'}:x);
   assert.equal(planCausalStage2(bad,[]).stop,true);
   const badB=base.map(x=>x.cell==='B0'?{...x,verdict:'PASS'}:x);
@@ -758,4 +760,70 @@ t('003 A3/A6 timing event order + AUTO no manual step (mock)', () => {
   assert.ok(ev('A4').includes('emit-events'));
   assert.ok(!ev('A0').includes('emit-events')); });
 
+t('003 stage2 B winners not omitted, boundaries, no mixing', () => {
+  const base=buildCausalScreening().map(r=>({cell:r.cell,verdict:'FAIL'}));
+  const cells=['B1','B3a','B3b','B3','B4','B5','B7','B6'];
+  const screen=base.map(x=>cells.includes(x.cell)?{...x,verdict:'PASS'}:x);
+  const plan=planCausalStage2(screen,[...cells,'B6','A0','B0','B1']);
+  assert.equal(plan.stop,false);
+  assert.ok(!plan.forks.includes('B6'));
+  for(const c of cells.filter(c=>c!=='B6')) {
+    assert.equal(plan.runs.filter(r=>r.cell===c&&r.stage==='confirm').length,2,c);
+    for(const e of ['F','IMPULSE'])
+      assert.deepEqual(plan.runs.filter(r=>r.cell===c&&r.stage==='cross'&&r.exp===e)
+        .map(r=>r.repeat),[1,2,3],c+e); }
+  assert.equal(plan.runs.filter(r=>r.cell==='B6').length,0);
+  assert.equal(plan.runs.find(r=>r.cell==='B3'&&r.stage==='cross').conclusionBoundary,'combination-only');
+  assert.equal(plan.runs.find(r=>r.cell==='B4'&&r.stage==='cross').conclusionBoundary,'path-only');
+  // each cross run carries exactly one cell/variable: no stacked mechanisms
+  assert.ok(plan.runs.filter(r=>r.stage==='cross')
+    .every(r=>r.runKey===`CAUSAL-${r.cell}-${r.exp}-r${r.repeat}`)); });
+t('003 main stage2 wiring B winner cross + inconsistent confirm excluded (mock)', () => {
+  const { pm } = makeSceneMain(4);
+  captureLog(()=>{ pm.onLoad(); });
+  const scr=buildCausalScreening().map(r=>({cell:r.cell,exp:r.exp,stage:'screen',runKey:r.runKey,
+    verdict:['B2','B7'].includes(r.cell)?'PASS':'FAIL'}));
+  const conf=[2,3].flatMap(r=>[
+    {cell:'B2',exp:'G',stage:'confirm',repeat:r,runKey:`CAUSAL-B2-G-r${r}`,verdict:'PASS'},
+    {cell:'B7',exp:'G',stage:'confirm',repeat:r,runKey:`CAUSAL-B7-G-r${r}`,verdict:r===2?'PASS':'FAIL'}]);
+  pm.causalSummaries=[...scr,...conf]; pm.causalStage2Phase='confirm-done';
+  const lines=captureLog(()=>{ pm.startCausalStage2();
+    for(let i=0;i<9000 && (pm.causalJob||pm.causalPendingNext);i++){
+      pm.update(1/60); mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS); } });
+  const cross=pm.causalSummaries.filter(x=>x.stage==='cross');
+  assert.equal(cross.length,6);
+  assert.ok(cross.every(x=>x.cell==='B2'));
+  assert.equal(cross.filter(x=>x.exp==='F').length,3);
+  assert.equal(cross.filter(x=>x.exp==='IMPULSE').length,3);
+  assert.ok(cross.every(x=>x.confirmedFixedSteps==='UNVERIFIED'
+    && typeof x.callbacks==='number' && x.nominalSteps>0
+    && x.nominalDurationMs>0 && x.fixedTimeStep>0 && 'maxSubSteps' in x));
+  assert.ok(lines.some(l=>l.includes('CAUSAL-STAGE2'))); });
+t('003 main stage2 baseline not reproduced stops (mock)', () => {
+  const { pm } = makeSceneMain(2);
+  captureLog(()=>{ pm.onLoad(); });
+  pm.causalSummaries=buildCausalScreening().map(r=>({cell:r.cell,exp:r.exp,
+    stage:'screen',verdict:r.cell==='B0'?'PASS':'FAIL'}));
+  const lines=captureLog(()=>pm.startCausalStage2());
+  assert.equal(pm.causalQueue.length,0);
+  assert.ok(lines.some(l=>l.includes('baseline-not-reproduced'))); });
+
+
+t('003 B4 preset ground exists at setup + stage2 abort-resume (mock)', () => {
+  const { pm } = makeSceneMain(4);
+  captureLog(()=>{ pm.onLoad(); pm.startCausal(); });
+  assert.ok(pm.causalPresetGround);
+  assert.equal(pm.causalPresetGround.active,false);
+  // abort screening, inject screen results, V queues confirms; abort; V resumes missing only
+  captureLog(()=>pm.abort());
+  pm.causalSummaries=buildCausalScreening().map(r=>({cell:r.cell,exp:r.exp,
+    stage:'screen',runKey:r.runKey,verdict:r.cell==='B2'?'PASS':'FAIL'}));
+  captureLog(()=>pm.startCausalStage2());
+  assert.deepEqual(pm.causalQueue.map(r=>r.runKey),
+    ['CAUSAL-B2-G-r2','CAUSAL-B2-G-r3']);
+  pm.causalSummaries.push({cell:'B2',exp:'G',stage:'confirm',repeat:2,
+    runKey:'CAUSAL-B2-G-r2',verdict:'PASS'});
+  pm.causalQueue=[]; pm.causalPendingNext=false; // simulate abort mid-confirm
+  captureLog(()=>pm.startCausalStage2());
+  assert.deepEqual(pm.causalQueue.map(r=>r.runKey),['CAUSAL-B2-G-r3']); });
 console.log(`E2 ${n}/${n} PASS`);
