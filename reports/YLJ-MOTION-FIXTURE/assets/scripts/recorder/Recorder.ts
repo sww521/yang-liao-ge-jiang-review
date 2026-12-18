@@ -12,6 +12,7 @@ export interface StepRow {
 }
 export interface FrameMap { renderFrame: number; steps: number[]; actualFps: number;
   dtMs: number; substeps: number; targetFps?: number }
+import type { StepSample, FrameSample, CollisionEvent } from '../l1/L1Core';
 export interface TransitionRow { physicsStep: number; renderFrame: number;
   from: string; to: string; reason: string }
 
@@ -26,6 +27,10 @@ export class Recorder {
   readonly events: string[] = [];
   readonly frameMaps: FrameMap[] = [];
   readonly transitions: TransitionRow[] = [];
+  readonly samples: StepSample[] = [];
+  readonly frameSamples: FrameSample[] = [];
+  readonly collisionEvents: CollisionEvent[] = [];
+  readonly structuredEvents: Record<string, unknown>[] = [];
   status: 'RUNNING' | 'END' | 'ABORTED' = 'RUNNING';
   private ended = false;
   constructor(runId: string, header: Record<string, unknown>) {
@@ -33,6 +38,10 @@ export class Recorder {
     this.events.push(`BEGIN runId=${runId} ${JSON.stringify(header)}`);
   }
   event(line: string): void { this.events.push(line); }
+  sample(s: StepSample): void { this.samples.push(s); }
+  frameSample(f: FrameSample): void { this.frameSamples.push(f); }
+  collision(e: CollisionEvent): void { this.collisionEvents.push(e); }
+  structured(e: Record<string, unknown>): void { this.structuredEvents.push(e); }
   row(r: StepRow): void { this.rows.push(r); }
   frame(m: FrameMap): void { this.frameMaps.push(m); }
   transition(r: TransitionRow): void {
@@ -52,6 +61,10 @@ export class Recorder {
     for (const f of this.frameMaps) lines.push(JSON.stringify({ type: 'FRAME', ...f }));
     for (const tr of this.transitions) lines.push(JSON.stringify({ type: 'TRANSITION', ...tr }));
     for (const r of this.rows) lines.push(JSON.stringify({ type: 'STEP', ...r }));
+    for (const s of this.samples) lines.push(JSON.stringify({ type: 'L1-SAMPLE', ...s }));
+    for (const f of this.frameSamples) lines.push(JSON.stringify({ type: 'L1-FRAME-SAMPLE', ...f }));
+    for (const c of this.collisionEvents) lines.push(JSON.stringify({ type: 'L1-COLLISION', ...c }));
+    for (const e of this.structuredEvents) lines.push(JSON.stringify({ type: 'L1-EVENT', ...e }));
     lines.push(JSON.stringify({ type: this.status === 'ABORTED' ? 'ABORTED' : 'END',
       runId: this.runId, rows: this.rows.length, status: this.status }));
     return lines.join('\n');

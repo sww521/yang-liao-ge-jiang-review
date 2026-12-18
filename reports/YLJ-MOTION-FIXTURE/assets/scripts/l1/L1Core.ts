@@ -1,0 +1,149 @@
+// YLJ L1 pure logic: sampling integrity, judging, statistics.
+// No 'cc' import: runs in Node E2 and Creator. E2 PASS != E3 PASS.
+export interface V3 { x: number; y: number; z: number }
+export interface StepSample {
+  physicsStep: number; renderFrame: number;
+  s0: V3; s1: V3 | null; s1Kind: 'readback' | 'write-target' | 'force-command';
+  s2: V3; pos: V3; writerId: string;
+  force: V3 | null; dt: number; massConfig: number; massReadback: number | null;
+  theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
+  unseparatedResidual: V3 | null; // NOT collision impulse
+  grounded: boolean; penetrationMm: number; tunnel: boolean;
+}
+export interface FrameSample {
+  renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
+  s3: V3; overwriteTarget: V3; overwriteReadback: V3 | null; steps: number[];
+}
+export interface CollisionEvent {
+  eventSeq: number; kind: 'enter' | 'exit'; physicsStep: number;
+  renderFrame: number; otherId: string; otherIdSource: string; otherName: string;
+}
+export type Verdict = 'PASS' | 'FAIL' | 'UNVERIFIED';
+export interface JudgeResult { verdict: Verdict; reasons: string[] }
+export type Expectation = 'move' | 'still' | 'reject' | 'decay';
+
+export const theoreticalDeltaV = (f: V3, mass: number, dt: number): V3 =>
+  ({ x: f.x / mass * dt, y: f.y / mass * dt, z: f.z / mass * dt });
+export const unseparatedResidual = (s1: V3, s2: V3, theory: V3): V3 =>
+  ({ x: s2.x - s1.x - theory.x, y: s2.y - s1.y - theory.y, z: s2.z - s1.z - theory.z });
+
+const finite3 = (v: V3 | null): boolean =>
+  !!v && [v.x, v.y, v.z].every(Number.isFinite);
+
+export function checkSamplingIntegrity(samples: StepSample[],
+  frames: FrameSample[], expectOverwrite: boolean): JudgeResult {
+  const reasons: string[] = [];
+  if (!samples.length) return { verdict: 'UNVERIFIED', reasons: ['no step samples'] };
+  const seen = new Set<number>();
+  for (const s of samples) {
+    if (seen.has(s.physicsStep)) reasons.push(`duplicate physicsStep ${s.physicsStep}`);
+    seen.add(s.physicsStep);
+    if (!finite3(s.s0) || !finite3(s.s2) || !finite3(s.pos))
+      reasons.push(`non-finite sample step ${s.physicsStep}`);
+    if (s.s1Kind !== 'force-command' && !finite3(s.s1))
+      reasons.push(`missing s1 step ${s.physicsStep}`);
+  }
+  const sorted = [...seen].sort((a, b) => a - b);
+  for (let i = 1; i < sorted.length; i++)
+    if (sorted[i] !== sorted[i - 1] + 1) reasons.push(`step gap ${sorted[i - 1]}->${sorted[i]}`);
+  const frameSteps = frames.flatMap(f => f.steps);
+  if (frameSteps.length && JSON.stringify(frameSteps) !== JSON.stringify(sorted))
+    reasons.push('FrameMap.steps does not concatenate to sample steps');
+  if (expectOverwrite) {
+    const seqs = new Set(frames.map(f => f.overwriteSeq));
+    if (seqs.size !== frames.length) reasons.push('duplicate overwriteSeq');
+    for (const f of frames) if (!finite3(f.s3)) reasons.push(`bad s3 frame ${f.renderFrame}`);
+  }
+  return reasons.length ? { verdict: 'UNVERIFIED', reasons }
+    : { verdict: 'PASS', reasons: ['sampling integrity ok'] };
+}
+
+export function judgeRun(samples: StepSample[], frames: FrameSample[],
+  expectation: Expectation, opts: { minDisplacement?: number;
+    maxDisplacement?: number; expectOverwrite?: boolean } = {}): JudgeResult {
+  const integrity = checkSamplingIntegrity(samples, frames, !!opts.expectOverwrite);
+  if (integrity.verdict !== 'PASS') return integrity;
+  const first = samples[0].pos, last = samples[samples.length - 1].pos;
+  const disp = Math.hypot(last.x - first.x, last.z - first.z);
+  if (samples.some(s => s.tunnel)) return { verdict: 'FAIL', reasons: ['tunnel event (segmentCrossesWall)'] };
+  if (expectation === 'move') {
+    const min = opts.minDisplacement ?? 0.1;
+    return disp >= min ? { verdict: 'PASS', reasons: [`displacement ${disp.toFixed(3)} >= ${min}`] }
+      : { verdict: 'FAIL', reasons: [`expected move, displacement ${disp.toFixed(3)} < ${min}`] };
+  }
+  if (expectation === 'still' || expectation === 'reject') {
+    const max = opts.maxDisplacement ?? 0.05;
+    return disp <= max ? { verdict: 'PASS', reasons: [`displacement ${disp.toFixed(3)} <= ${max}`] }
+      : { verdict: 'FAIL', reasons: [`expected still/reject, displacement ${disp.toFixed(3)} > ${max}`] };
+  }
+  // decay: final horizontal speed must be below initial peak
+  const speeds = samples.map(s => Math.hypot(s.s2.x, s.s2.z));
+  const peak = Math.max(...speeds), tail = speeds[speeds.length - 1];
+  return tail < peak ? { verdict: 'PASS', reasons: [`speed decayed ${peak.toFixed(2)}->${tail.toFixed(2)}`] }
+    : { verdict: 'FAIL', reasons: ['no speed decay'] };
+}
+
+export function compareTrajectories(
+  a: { physicsStep: number; pos: V3; vel: V3 }[],
+  b: { physicsStep: number; pos: V3; vel: V3 }[],
+  tolPos: number, tolVel: number): JudgeResult & { maxPosDiff: number; maxVelDiff: number } {
+  if (!a.length || a.length !== b.length)
+    return { verdict: 'UNVERIFIED', reasons: ['trajectory length mismatch/empty'],
+      maxPosDiff: NaN, maxVelDiff: NaN };
+  let mp = 0, mv = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].physicsStep !== b[i].physicsStep)
+      return { verdict: 'UNVERIFIED', reasons: ['step alignment mismatch'],
+        maxPosDiff: NaN, maxVelDiff: NaN };
+    mp = Math.max(mp, Math.hypot(a[i].pos.x - b[i].pos.x, a[i].pos.y - b[i].pos.y, a[i].pos.z - b[i].pos.z));
+    mv = Math.max(mv, Math.hypot(a[i].vel.x - b[i].vel.x, a[i].vel.y - b[i].vel.y, a[i].vel.z - b[i].vel.z));
+  }
+  const ok = mp <= tolPos && mv <= tolVel;
+  return { verdict: ok ? 'PASS' : 'FAIL',
+    reasons: [`maxPosDiff=${mp} tol=${tolPos}`, `maxVelDiff=${mv} tol=${tolVel}`],
+    maxPosDiff: mp, maxVelDiff: mv };
+}
+
+export function repeatStats(values: number[]): { n: number; median: number;
+  min: number; max: number; range: number; mean: number } {
+  const s = [...values].sort((x, y) => x - y);
+  const n = s.length;
+  const median = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  return { n, median, min: s[0], max: s[n - 1], range: s[n - 1] - s[0],
+    mean: values.reduce((a, b) => a + b, 0) / n };
+}
+
+// 174 BLOCKED controlled investigation classification (plan section 10).
+export interface SyncCell { arch: 'A' | 'B'; sync: boolean; displacements: number[] }
+export function classify174(cells: SyncCell[]): { conclusion: string; reasons: string[] } {
+  const need = ['A-true', 'A-false', 'B-true', 'B-false'];
+  const by = new Map(cells.map(c => [`${c.arch}-${c.sync}`, c]));
+  if (need.some(k => !by.has(k) || by.get(k)!.displacements.length < 3))
+    return { conclusion: '证据不足', reasons: ['need A/B x sync on/off, >=3 repeats each'] };
+  const moved = (c: SyncCell) => c.displacements.every(d => d > 0.1);
+  const stuck = (c: SyncCell) => c.displacements.every(d => d <= 0.1);
+  const syncMoved = moved(by.get('A-true')!) && moved(by.get('B-true')!);
+  const negStuck = stuck(by.get('A-false')!) && stuck(by.get('B-false')!);
+  if (syncMoved && negStuck)
+    return { conclusion: '根因得到强支持但未完全证实',
+      reasons: ['sync on: all moved; sync off negative control: all stuck; M1 condition only, no extrapolation to M3/M7'] };
+  if (!syncMoved && negStuck)
+    return { conclusion: '排除某个假设', reasons: ['sync on did not restore movement in all repeats'] };
+  if (moved(by.get('A-false')!) && moved(by.get('B-false')!))
+    return { conclusion: '无法复现', reasons: ['negative control moved without sync'] };
+  return { conclusion: '多因素共同影响', reasons: ['mixed pattern across arch/sync cells'] };
+}
+
+export interface L1Cell { id: string; module: string; purpose: string;
+  expectation: Expectation; archs: string; repeats: number; note: string }
+export const L1_CELLS: L1Cell[] = [
+  { id: 'L1-P1-001', module: 'P1', purpose: '基础物理步进/静止基线', expectation: 'still', archs: 'A/B', repeats: 3, note: '无输入无墙无箱' },
+  { id: 'L1-P2-001', module: 'P2', purpose: '时间线零/单/多子步', expectation: 'move', archs: 'A/B', repeats: 3, note: 'FrameMap核查' },
+  { id: 'L1-P3-001', module: 'P3', purpose: 'S1读回验证', expectation: 'move', archs: 'A', repeats: 3, note: '读回不成立降级write-target' },
+  { id: 'L1-P4-001', module: 'P4', purpose: '力驱动采样/质量来源', expectation: 'move', archs: 'B', repeats: 3, note: '理论Δv/残差分开命名' },
+  { id: 'L1-P5-001', module: 'P5', purpose: '已知撞墙回调归属', expectation: 'move', archs: 'A/B', repeats: 3, note: '双证据关联' },
+  { id: 'L1-P6-001', module: 'P6', purpose: 'Recorder三组轨迹对照', expectation: 'move', archs: 'B', repeats: 3, note: 'full/light/off' },
+  { id: 'L1-P7-001', module: 'P7', purpose: '基础运动格M1', expectation: 'move', archs: 'A/B', repeats: 3, note: '无墙无箱' },
+  { id: 'L1-P8-001', module: 'P8', purpose: '174受控排查', expectation: 'move', archs: 'A/B', repeats: 3, note: 'sync单变量+负对照' },
+  { id: 'L1-P9-001', module: 'P9', purpose: '乙类采集能力', expectation: 'move', archs: 'B', repeats: 3, note: '只验工具不标定数值' },
+];
