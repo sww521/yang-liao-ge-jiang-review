@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-18 21:52（YLJ-MOTION-ARCH-REVIEW-002第九轮定点补充已提交：Guard清除/伪源淡出/纪元清零计时边界，保守口径伪源淡出中不算完整安静步，计时起点按最后保护来源消失步，五计时变量区分不存在记空，补五场景最小时间序列，同步§13.1/§13.3/§15.1/§16.1/§16.2日志判定M4/M6，旧条款标取代，第八轮quietSteps关闭步规则不回退；本轮未点名其他AI未调用，只改报告矩阵不实施代码，停等ChatGPT第十轮复审，不进夹具实施）
+- 更新日期：2026-12-18 21:53（YLJ-MOTION-ARCH-REVIEW-002第十轮定点修订已提交、未通过：冲量源淡出结束纳入lastProtectionEndStep五事件最大值，新增impulseSourceClearedStep/impulseFadeEndStep，起点公式与逐步判定统一，补步50-55最小时间序列及多源不同步例子，同步§17.1-17.5伪代码日志判定M4/M6；本轮未点名其他AI未调用，只改报告矩阵不实施代码，停等ChatGPT第十一轮复审，不进夹具实施）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新 HEAD（探针 R3 修复+120 轮 E3 报告+ZIP）：`1f2f30d280d5ec5be321c6dd0263a96a52215769`（文本段 `c6a2ad4a90c8cb8ab2ebc8074307bb984e6d4197` 为中间 Commit，勿单独转交；ZIP 浏览器同名覆盖上传后已从仓库取回核对 79794 字节、SHA256 `7678ca8c870e91fe9d820955d3051b570d87d746c29e18140bad92bc85f42d0e` 与本地一致）。本次进度刷新提交在其后，文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。探针首测阻塞报告 `7a5257dcf5cfe6ccfbd16eabcbe7826c3d137135`，E3 实测包 `1f9bda555536d35dade1864ee2d3237607cc581e`，R2.1.6 `16a312326704f62a1675d3f4802528866daca003` 保留。
@@ -109,7 +109,8 @@
 | ARCH-REVIEW-002第六轮最小补充（extUsed/groupExtGranted双变量/稳定事件键排序，Gemini反方） | `ff8d6770c1eafc284fe210d57d6b70696ed781cb` |
 | ARCH-REVIEW-002第七轮定点修订（extUsed纪元生命周期统一+时间序列例子/sourceLocalSeq确定性，未调用其他AI） | `c06ae7f050ae50a54f666755adb0aaddff5aa188` |
 | ARCH-REVIEW-002第八轮定点修订（quietSteps计数边界/groupClosedThisStep/最小时间序列，未调用其他AI） | `5d1c1e0ce5065d71bd47ba1d51a529c8b8c5119d` |
-| ARCH-REVIEW-002第九轮定点补充（Guard清除/伪源淡出不算安静步/纪元清零计时起点按最后保护来源消失步/五场景时间序列，未调用其他AI） | 本次提交 |
+| ARCH-REVIEW-002第九轮定点补充（Guard清除/伪源淡出不算安静步/纪元清零计时起点按最后保护来源消失步/五场景时间序列，未调用其他AI） | `ef3e1425ac49fe1cecd222c4a150f344c52ed670` |
+| ARCH-REVIEW-002第十轮定点修订（冲量源淡出结束纳入lastProtectionEndStep五事件最大值/步50-55时间序列/多源不同步，未调用其他AI；已提交未通过，停等第十一轮复审） | 本次提交 |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
