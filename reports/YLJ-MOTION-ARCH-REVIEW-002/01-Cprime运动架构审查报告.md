@@ -261,9 +261,9 @@ applyForce(accelCmd * mass)   // 或等价单步冲量 clampMag(err, accelCap*dt
 |---|---|---|---|---|
 | T1 | None→External | 新冲量来源登记（§11.2），记录方向、进入步、来源 id | — | 合成器：err 沿该来源方向降档 |
 | T2 | External→None（decayed） | 最少保持步数满 且 沿合成冲量方向 \|v∥\| 衰减至阈值以下（或 err 入可控区间），且无其他有效冲量来源 | 该步即清除该来源登记；意图维度若在 Recover 则按 §9.1 回升，Move/Burst/Brace 不受影响 | 合成器恢复意图档权重；Recover 回升由意图维度自持，与 External 清除同一步交接、无重叠调制 |
-| T3 | External→Recover-guard（timeout-guard） | 持续步数达上限 且 \|v∥\| 仍高于阈值 | External 来源登记**清除**（exitReason=timeout-guard 落盘），同时在意图维度写入保护登记（保护方向=清除时合成冲量方向、进入步、第二上限计时起点）；意图维度切 Recover-guard（若原为 Burst/Brace：不取消其状态记录与冷却，但 target 合成按 Recover-guard 档，Burst/Brace 结束条件照常计时，结束后落点为 Recover-guard 而非 Move，直至保护退出） | 合成器：err 沿保护方向继续低档、err⊥ 意图档；回升以 \|v∥\| 衰减为前提（速度不降档位不升，§10.1 沿用） |
+| T3 | External→Recover-guard（timeout-guard） | 持续步数达上限 且 \|v∥\| 仍高于阈值 | External 来源登记**清除**（exitReason=timeout-guard 落盘），同时在意图维度写入保护登记（保护方向=清除时合成冲量方向、进入步、第二上限计时起点）；意图维度切 Recover-guard（若原为 Burst/Brace：不取消其状态记录与冷却，但 target 合成按 Recover-guard 档，Burst/Brace 结束条件照常计时，结束后落点为 Recover-guard 而非 Move，直至保护退出）【已被第五轮修订取代：见 §13.1，guard 不改写意图与 target】 | 合成器：err 沿保护方向继续低档、err⊥ 意图档；回升以 \|v∥\| 衰减为前提（速度不降档位不升，§10.1 沿用） |
 | T4 | Recover-guard→Move（保护正常退出） | \|v∥\| 衰减至阈值以下 或 err 入可控区间 | 清除保护登记，转普通 Recover 回升（§9.1）后入 Move | 合成器按 Recover 回升曲线 |
-| T5 | Recover-guard→External（再冲量刷新） | 保护期间新冲量来源登记 | 清除保护登记与第二上限计时；新来源按 T1 登记方向/进入步（方向以新冲量 Δv 为准，不与旧保护方向合成）；意图维度退出 Recover-guard，落点按 T3 规则的逆操作（原 Burst/Brace 若未结束则恢复其 target 合成，否则 Move） | 合成器按新来源方向降档；旧保护方向不再调制，防双方向同时低档锁死输入 |
+| T5 | Recover-guard→External（再冲量刷新） | 保护期间新冲量来源登记 | 清除保护登记与第二上限计时；新来源按 T1 登记方向/进入步（方向以新冲量 Δv 为准，不与旧保护方向合成）；意图维度退出 Recover-guard，落点按 T3 规则的逆操作（原 Burst/Brace 若未结束则恢复其 target 合成，否则 Move）【已被第五轮修订取代：见 §13.1/§13.3】 | 合成器按新来源方向降档；旧保护方向不再调制，防双方向同时低档锁死输入 |
 | T6 | Recover-guard→FAIL（第二上限） | 第二上限步数到 且 \|v∥\| 仍高于阈值 | 该格判定 FAIL 并记录（exitReason=guard-exhausted）；**不**自动恢复普通控制、**不**无限延长、**不**硬钳速度；实验格在此终止该轮并落盘全部曲线，正式游戏中的兜底策略（安全网钳制/复位）属另一裁决，不在本矩阵预设 | 判定层接管，控制器维持保护档直至该轮结束 |
 | T7 | External 期间再冲量 | 已有有效冲量来源时新来源登记 | 不清除旧来源；按 §11.2 多源合成，External 持续计时以最新来源进入步刷新下限保护，衰减判定改按合成方向（§11.2） | 合成器按多源权重合成 |
 
@@ -380,17 +380,17 @@ accelCmd = clampMag(gain0 * (W * err), cap0)   // cap 只在合成后施加一�
 
 ### 12.3 Recover-guard 与 Burst / Brace：三概念分离与状态组合表
 
-三概念不得混写：**玩家意图**（Move/Burst/Brace/Recover，含计时与冷却）、**外部作用来源**（登记表，§11.2/§12.1）、**保护登记**（guard：保护方向、进入步、第二上限计时；以伪源形式参与 §12.2 的 W，不自持 target/cap）。每一步恒有：唯一 target（意图给出）、唯一 W（来源+guard 合成）、唯一 cap（意图档，guard 期间 cap 取 `min(意图cap, guardCapCeiling)`，guardCapCeiling 待标定）。
+三概念不得混写：**玩家意图**（Move/Burst/Brace/Recover，含计时与冷却）、**外部作用来源**（登记表，§11.2/§12.1）、**保护登记**（guard：保护方向、进入步、第二上限计时；以伪源形式参与 §12.2 的 W，不自持 target/cap）。每一步恒有：唯一 target（意图给出）、唯一 W（来源+guard 合成）、唯一 cap（意图档，guard 期间 cap 取 `min(意图cap, guardCapCeiling)`，guardCapCeiling 待标定）【已被第五轮修订取代：见 §13.2，guard 只参与 W，cap 恒为意图 cap0】。
 
 | 组合情形 | 意图维度 | 来源/保护 | target 与权重合成 | 结束/退出落点 |
 |---|---|---|---|---|
-| Burst 中进保护（group/source-timeout） | Burst 计时与目标档回落照常，不取消、不冻结 | 冲量源整组清除，guard 伪源写入（方向=合成方向） | target=Burst 档；W 含 guard 方向降档；cap=min(Burst cap, guard 上限) | Burst 先结束→意图落 Move，guard 独立存续；guard 先退出→伪源权重淡出，Burst 继续至自身结束 |
-| Brace 中进保护 | Brace 抵抗目标照常，玩家松开判定照常 | 同上 | target=Brace 抵抗目标；W 含 guard 降档（与 Brace 抵抗分量关系仍由 M6 数据裁决，§11.3 保留项不变）；cap=min(Brace cap, guard 上限) | 松开→意图落 Move/Recover，guard 存续；guard 退出→Brace 继续 |
+| Burst 中进保护（group/source-timeout） | Burst 计时与目标档回落照常，不取消、不冻结 | 冲量源整组清除，guard 伪源写入（方向=合成方向） | target=Burst 档；W 含 guard 方向降档；cap=min(Burst cap, guard 上限)【已被第五轮修订取代：cap=Burst cap0，见 §13.2】 | Burst 先结束→意图落 Move，guard 独立存续；guard 先退出→伪源权重淡出，Burst 继续至自身结束 |
+| Brace 中进保护 | Brace 抵抗目标照常，玩家松开判定照常 | 同上 | target=Brace 抵抗目标；W 含 guard 降档（与 Brace 抵抗分量关系仍由 M6 数据裁决，§11.3 保留项不变）；cap=min(Brace cap, guard 上限)【已被第五轮修订取代：cap=Brace cap0，见 §13.2】 | 松开→意图落 Move/Recover，guard 存续；guard 退出→Brace 继续 |
 | 保护期间再受冲量 | 意图不变（Burst/Brace 计时不重置） | guard 清除（T5），新冲量源登记，事件组重新起算 | W 改按新源方向降档，旧保护方向权重淡出（§12.2），防双方向同时低档 | 按 External 正常/超时出口走（§12.1） |
 | 保护期间按 Burst | **拒绝**（Recover 禁爆发基线延伸至 guard；不消耗冷却、不进预输入缓冲，拒绝事件落盘） | guard 不受影响 | target/权重不变 | guard 退出后玩家重新按键才可爆发；是否需要预输入缓冲属手感裁决，M5 记录拒绝次数供裁决，不预设 |
 | Burst 结束但保护仍有效 | 意图 Burst→Move（或 Recover 回升，取 §9.2 接管条件） | guard 存续，第二上限计时不重置 | target 切 Move 档须满足 §10.3 连续性（受限斜率收敛）；W 含 guard 降档 | guard 按 T4 退出或 T6 判 FAIL |
 | Brace 松开但保护仍有效 | 意图 Brace→Move | guard 存续 | target 切 Move 档，松开步 ΔaccelCmd 记录；W 含 guard 降档 | 同上 |
-| 保护退出但 Burst/Brace 未结束 | 意图保持 Burst/Brace | guard 清除，伪源权重 R 步淡出 | cap 上限解除须经淡出期渐进（防 cap 阶跃），ΔaccelCmd 记录 | 意图按自身条件结束 |
+| 保护退出但 Burst/Brace 未结束 | 意图保持 Burst/Brace | guard 清除，伪源权重 R 步淡出 | cap 上限解除须经淡出期渐进（防 cap 阶跃）【已被第五轮修订取代：无 guard cap 上限，伪源权重淡出防 W 阶跃，见 §13.2】，ΔaccelCmd 记录 | 意图按自身条件结束 |
 | 保护第二上限仍高速 | 意图冻结当前档记录 | guard 不清除 | 维持保护合成至该轮结束 | 判 FAIL（guard-exhausted，T6），不恢复普通控制 |
 
 - Gemini 反方"意图满功率与 guard 死卡内耗、爆发被吞"（§12.5）：以"保护期间禁爆发+拒绝落盘"消除假执行（技能不消耗、玩家明确知道没放出来），不采用"爆发接管重置 guard"（与 Recover 禁爆发基线及保护目的冲突）；Burst 中进保护时爆发已施加的 Δv 不回收，guard 只降沿保护方向拉回权威，不截断速度，不存在速度硬切。
@@ -417,3 +417,104 @@ M6b（顺向）、M6c（逆向）、M6d（侧向）统一五段流程，方向�
 - 部分采纳：多方向合成其建议"只合成唯一合力方向基底"——相消情形已按 §12.2 coherence 规则收敛为最强源方向；但非相消多方向（冲量+持续源异方向并存）保留张量合成，唯一基底会丢掉持续源方向的降档信息，与 §11.2 多源登记目的冲突；张量特征钳制已回应其"空间退化"担忧（权威下限 λMin、半正定保证）。
 - 不采纳：超限时"衰减系数拉高 3 帧归零/速度线性截断"（变相硬钳速度，与 §10.1/T6 不硬钳原则冲突；guard 本就是低权威衰减通道）；Burst 接管并静默重置 guard（与 Recover 禁爆发基线冲突，见 §12.3）；松开 Brace 清接触历史缓存（无公开 API 证据，UNVERIFIED 不入设计）；其"Bullet 求解器离散冲击穿模"断言（无实测证据，注销突变已以 ΔaccelCmd 记录+M4/M7 实测裁决，不预设结论）。
 - Gemini 意见只作参谋，不作审批依据。本轮全部机制未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED。
+
+## 13. 第五轮复审定点修订（2026-12-18，只改报告/状态表/伪代码/矩阵）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具实施。Gemini 反方检查见 §13.6，Gemini 赞成不视为审批通过。本节与前四轮冲突处以本节为准，旧条款已逐处标注"已被第五轮修订取代"，历史记录保留不删。
+
+先说清复杂度自洽结论：本轮四项冲突均可在不新增状态维度的前提下消除——办法是删减而非叠加（guard 降为纯保护登记、删 guard cap 调制、顺延改整数查表）。若实测中 C′ 相对 B 无可测收益，按既有原则选更简单的 B，先砍顺序见 §13.6 末。不得为了通过审查继续补规则。
+
+### 13.1 统一 target 定义：guard 是保护登记，不是意图状态
+
+五概念分离（每步落盘，互不冒充）：
+
+| 概念 | 内容 | 谁写 | 谁读 |
+|---|---|---|---|
+| 玩家动作状态 | Move/Burst/Brace/Recover + 各自计时/冷却 | 玩家输入与动作结束条件 | target/gain0/cap0 的唯一来源 |
+| 当前实际 target | 意图档给出的速度目标矢量 | 意图维度 | err 计算 |
+| Guard 保护登记 | 保护方向、进入步、第二上限计时、伪源权重 | 超时出口（T3） | 合成器 W |
+| 外部作用来源 | 冲量源/持续源登记表（§11.2/§12.1） | 机关/碰撞事件登记 | 合成器 W、出口判定 |
+| 唯一控制器输出 | `accelCmd=clampMag(gain0*(W*err),cap0)` | 合成器（唯一速度/力写入者） | Bullet |
+
+唯一口径：**guard 永不改写玩家动作状态、永不改写 target、永不改 gain0/cap0**；"Recover-guard"自本节起只是"保护登记存在"这一组合的简称，不是意图状态名。§11.1 T3"意图切 Recover-guard、target 按 guard 档、结束后落点为 Recover-guard"与 T5"恢复 target 合成"已被本节取代：Burst/Brace 计时照常走完，结束后意图按自身规则落 Move/Recover，与 guard 是否存续无关；guard 只以伪源身份参与 W。Recover 意图（权威回升过渡）与 guard 保护登记是两回事，可同时存在、分别退出。
+
+完整组合表（每行唯一 target 来源恒为意图维度）：
+
+| 组合 | 动作状态/计时 | target 来源 | guard/来源 | W 与 cap | 退出落点 |
+|---|---|---|---|---|---|
+| Move 进 Guard | Move 不变 | Move 档 | 冲量组清除，guard 登记写入 | W 含 guard 伪源；cap=Move cap0 | guard 退出→伪源淡出，Move 继续 |
+| Burst 进 Guard | Burst 计时/目标档回落照常 | Burst 档 | 同上 | W 含 guard 伪源；cap=Burst cap0 | Burst 先结束→Move/Recover（§9.2），guard 独立存续；guard 先退出→Burst 继续 |
+| Brace 进 Guard | Brace 照常，松开判定照常 | Brace 抵抗目标 | 同上 | W 含 guard 伪源；cap=Brace cap0 | 松开→Move，guard 存续；guard 退出→Brace 继续 |
+| Guard 期间新冲量 | 意图不变 | 当前意图档 | §13.3 交接：guard 登记清除、新事件组建立 | W=新源+guard 伪源淡出（伪源恒 ≤1，§13.3） | 按 External 出口（§12.1） |
+| Guard 期间按 Burst | 拒绝，不耗冷却（§12.3 沿用） | 当前意图档不变 | guard 不受影响 | 不变 | guard 退出后重新按键 |
+| Burst 结束 Guard 未结束 | Burst→Move/Recover | 新意图档（§10.3 斜率收敛） | guard 存续、第二上限不重置 | W 含 guard 伪源；cap=新意图 cap0 | guard 按 T4 退出或 T6 FAIL |
+| Brace 松开 Guard 未结束 | Brace→Move | Move 档 | guard 存续 | 同上，松开步 ΔaccelCmd 记录 | 同上 |
+| Guard 结束 Burst/Brace 未结束 | 意图保持 | Burst/Brace 档不变 | guard 登记清除，伪源 R 步淡出 | cap 不变（无 guard cap，§13.2）；W 渐进恢复防阶跃 | 意图按自身条件结束 |
+| Guard 第二上限失败 | 意图冻结记录 | 当前意图档（仅记录） | guard 不清除 | 维持保护合成至该轮结束 | 判 FAIL（guard-exhausted），不恢复普通控制 |
+
+- err 积攒与解除弹射（Gemini 反方，§13.6）：guard 期 err 沿保护方向被 W 压制但不消失，伪源淡出期 W 渐进恢复、accelCmd 恒受 cap0 封顶，不存在无界弹射；ΔaccelCmd 峰值与淡出期峰值入 M4/M6 判定（§10.3 口径），实测超限即 FAIL 信号。不采纳"target 向 velReal 插值"（target 来源再添一头、且把真实速度写回目标属影子目标，复杂度与可验证性都变差）。
+
+### 13.2 Guard 只参与 W：删除 guard cap 调制（单一调制）
+
+裁决：**guard 只参与方向性权重矩阵 W，不参与 cap**。§12.3 的 `guardCapCeiling`/`min(意图cap,guard上限)` 全部删除（已逐处标注取代）。理由（控制权分析，非"唯一合成器"口号）：
+
+- 职责重叠：沿 guard 方向，W 已把 err∥ 增益压到 λMin 档；再压 cap 是对同一误差分量的第二次削弱，削弱倍率随 err 大小非线性变化，无法预登记判定口径。
+- 误伤垂直方向：cap 是幅值上限、不分方向。顺向例：err 纯沿 guard 方向，W 已足够，cap 再压只让恢复更慢且与 W 效果不可分辨（M4 无法归因）。垂直例：err 纯垂直 guard 方向（玩家侧向修正落点），W 不压制（设计意图，§9.1），但 guard cap 会把侧向 accelCmd 一并截断——直接违背"err⊥ 保持意图档"。
+- 安全封顶不缺位：删除的只是 guard 的 cap 调制，意图 cap0 恒在（`clampMag(...,cap0)`），accelCmd 幅值永远有界；极高速冲量下控制器出力上限就是 cap0，与普通移动同档，不存在无 cap 爆炸路径。速度本身的安全网钳制是独立机制（§9.2，触发单独记录），不与 guard 混写。
+- 可验证性：单一调制下 M4/M6 的冲量存活差异可直接归因于 W；双调制下归因不可分。无法证明双调制必要，按复审要求优先单一调制。
+- 记录：每步落盘 cap0 取值与意图来源、W 特征值；判定检查 cap 来源恒为意图维度，出现 guard 改 cap 即实现缺陷 FAIL。
+
+### 13.3 T5 与事件组生命周期：确定交接顺序
+
+guard 期间新冲量到达，步末转移判定按以下固定顺序执行（同一步内完成，无"视情况"）：
+
+```
+步末判定顺序（每步只执行至多一条主转移，顺序定死）:
+1. 收集本步新登记冲量源集合 New（持续源登记/注销独立处理，不参与本顺序）
+2. if guard 存在 and New 非空:            // T5 交接
+     a. 旧事件组确认已关闭（进 guard 时已整组清除，§12.1；此处只校验无残留冲量源，
+        有残留即实现缺陷记录，不静默清理）
+     b. guard 登记清除；其伪源转入淡出表（权重 R 步线性→0），淡出表内 guard 伪源恒 ≤1：
+        若已有未淡出完的旧 guard 伪源，直接删除旧者（新者覆盖），防多伪源叠加锁死 W
+     c. 新建事件组：groupAge=0，groupStart=本步；extUsed 继承旧组 extUsed（不清零，见下）
+     d. New 逐源登记（顺延申请按 §13.4 在登记时判定）；保护纪元 epochAge 不重置（见下）
+     e. 本步不再执行 decayed/timeout/guard 退出判定（新组下限保护 minHold 生效）
+3. elif 无 guard and New 非空: 按 §12.1 登记（组不存在则新建，extUsed=0；组存续则并入）
+4. elif External 存续: decayed → 组上限 → 单源上限（§12.1 顺序 2/3/4 不变）
+5. elif guard 存在: guard 衰减退出（T4）→ 第二上限 FAIL（T6）
+```
+
+- 防高频刷新绕过上限（Gemini 反方采纳并定死）：引入**保护纪元** `epochAge`——自事件组首次建立起累计，External 与 guard 期间每步 +1，**新冲量、进 guard、T5 交接均不重置**；仅当"无冲量源且无 guard"连续 G 步（§12.1 的 G，待标定）后清零。纪元硬上限 `epochCap`（待标定）到达且合成/保护方向 |v∥| 仍高 → 判 FAIL（exitReason=epoch-exhausted），不延长、不恢复普通控制。由此"冲量→guard→再冲量→guard"循环的总保护时长有结构性上界，靠刷新续杯的路径不存在。`extUsed` 在 T5 继承不清零同理：顺延预算按纪元计，不按组计。
+- 淡出并存规则：guard 伪源淡出权重与新冲量源权重同入 W（§12.2 张量合成）；同方向时特征钳制 λMin 饱和、不重复降到零；异方向各自压制投影。淡出权重不参与 decayed/timeout/纪元判定。淡出表总量上限：guard 伪源 ≤1（新覆盖旧），冲量源淡出项逐源独立但每项 R 步必消失，高频注销的最坏并存数 = R 步内注销源数，W 特征钳制保证权威不低于 λMin、不反向（§12.2），锁死下界为 λMin 档而非零，M4 记录淡出并存峰值验证。
+- groupAge 初始化与比较：新建组 groupAge=0 于登记步步末，次步起每步 +1；上限比较在步末判定顺序第 4 步执行（§12.1），比较式 `groupAge ≥ groupCap + extUsed`，extUsed 为含本步顺延批准后的值（顺延在登记时已判定，§13.4），不存在同一步先比较后顺延的竞态。
+
+### 13.4 顺延预算计算规则（整数查表，确定可复现）
+
+参数数值待标定不冻结，但算法定死且只用整数运算（防浮点 ceil 跨平台漂移，Gemini 反方采纳）：
+
+- 强度档为预登记整数档 `tier_i ∈ {0..T}`，每档对应有理数顺延比例 `(num_tier, den_tier)` 查表（表内容待标定，结构冻结为整数对）。
+- 单次顺延申请量：`req_i = floor(singleCapSteps * num_tier / den_tier)`，整数除法向下取整；tier 低于预登记门槛档时 `req_i=0`（弱冲量不顺延，§12.1 沿用）。`singleCapSteps` 为整数步数。
+- 同一步多冲量处理顺序：按 tier 降序 → 登记序号升序（登记序号为本轮实验内单调递增计数，同一输入序列必得同一序号；不使用内存地址/运行时对象 id）逐个判定：`grant_i = min(req_i, extBudget - extUsed)`；`grant_i>0` 为批准（部分批准到预算上限合法，差额记拒绝量），`grant_i=0` 且 `req_i>0` 为拒绝。批准后 `extUsed += grant_i`，后续源按新剩余预算判定。
+- 达到 extBudget 后：一切顺延申请 `grant_i=0` 拒绝，冲量源本身照常登记（只拒顺延不拒登记），组有效上限停在 `groupCap+extBudget` 绝对硬上限（§12.1 沿用）。
+- 日志字段（每申请一条）：`step, sourceId, tier, req, grant, denied=req-grant, extUsedBefore, extUsedAfter, groupAge, epochAge, decision(approved/partial/rejected/no-request)`。判定检查：`extUsed` 单调不减（纪元内）、永不超过 extBudget、grant 之和与 extUsed 增量一致。
+- 比较时机：顺延判定在登记步步末转移顺序第 2/3 步内完成（§13.3），组上限比较在第 4 步、且只在无新登记的步执行——新冲量到达步不做组上限判定（minHold 下限保护），故不存在"顺延批准与上限到达同一步谁先"的歧义；纪元上限比较在每步步末最后执行，优先级高于 decayed 之外的所有出口（纪元耗尽且 |v∥| 仍高必 FAIL，不被新登记豁免）。
+
+### 13.5 修改前后对应章节及差异
+
+| 旧条款 | 第五轮处理 |
+|---|---|
+| §11.1 T3 意图切 Recover-guard、target 按 guard 档 | 取代：guard 为保护登记，意图/target 不变（§13.1 组合表） |
+| §11.1 T5 退出 guard 恢复 target 合成 | 取代：target 从未被改，无恢复动作；交接顺序 §13.3 |
+| §12.2 cap0 只由意图给出 vs §12.3 guard cap 上限（自相矛盾） | 统一为 cap 恒意图 cap0，删 guardCapCeiling（§13.2） |
+| §12.3 组合表 cap=min(意图,guard) 三行 | 取代：cap=意图 cap0，W 单一调制（§13.1/§13.2） |
+| §12.1 顺延"强度档≥门槛可申请"无计算规则 | 补整数查表公式/排序/拒绝/日志/比较时机（§13.4） |
+| T5 时 groupAge/extUsed 如何处理未定 | 定死：groupAge 新建清零、extUsed 继承、epochAge 不重置（§13.3） |
+| 矩阵 M4/M6 | 记录项补：cap 来源恒意图、淡出并存峰值、epochAge/extUsed 曲线、顺延日志完整性；判定口径不变，阈值不冻结 |
+
+### 13.6 本轮 Gemini 反方检查记录（采纳/不采纳）
+
+- 实际调用 custom.gemini，auto 链 3.8/3.6 不可用降级 gemini-3.5-flash 回复，作反方审查；Gemini 赞成不视为审批通过，以下以可实现性/状态一致性/可验证性裁决。
+- 采纳：①高频冲量反复进 guard 刷新、伪源淡出并存锁死 W——定死 guard 伪源 ≤1 新覆盖旧、保护纪元 epochAge 不重置+硬上限 FAIL、extUsed 跨 T5 继承（§13.3）；②顺延浮点 ceil 跨平台漂移与 sourceId 不稳定——改整数查表+登记序号排序（§13.4）；③guard 解除 err 积攒弹射担忧——以伪源淡出+cap0 封顶+ΔaccelCmd 判定回应并入 M4/M6 记录（§13.1），不另加机制。
+- 不采纳：target 向 velReal 插值衰减（影子目标、target 双来源，见 §13.1）；删 cap 调制会"无封顶爆炸"（误读：删的是 guard cap 调制，意图 cap0 恒在，§13.2 已澄清）；各向异性 cap/按 W 的迹动态 cap（双调制换个写法，归因仍不可分，与单一调制裁决冲突）；定点 Q16.16 全面改造（本设计顺延已整数化，其余物理量由 Bullet 积分、非帧同步逻辑，不引入定点复杂度）；"羊群挤压"场景论证（第一关无此冻结需求，不入矩阵）。
+- 复杂度砍伐顺序（若 C′ 无法证明优于 B，Gemini 建议经裁决后保留为预案，不预先执行）：先砍顺延预算（改组上限硬截断）→ 再砍 guard 伪源淡出（新冲量直接覆盖）→ 终极退回 B 的标量投影衰减。此顺序与既有"测不出收益退回 B"原则一致，触发条件是 M4/M6 实测对照，不是文档轮次。
+- 本轮全部机制未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；不宣布 C′ 胜出。
