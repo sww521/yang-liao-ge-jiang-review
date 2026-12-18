@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS, classifyReadback, causalMechanismVerdict, causalStage2Eligible }
   from '../assets/scripts/ProbeCore.ts';
 // R2.1.6: real ProbeMain method bodies execute in Node via cc mock +
 // decorator-line strip (tests/ts-resolve-hook.mjs). Logic wiring only,
@@ -698,13 +698,13 @@ t('003 judge A frozen thresholds boundaries', () => {
   assert.equal(judgeCausalA('IMPULSE',8.5,true,true),'PASS');
   assert.equal(judgeCausalA('IMPULSE',9.3,true,true),'PASS'); });
 t('003 judge B frozen thresholds + B6 record only', () => {
-  const ok={complete:true,setupOk:true,contacts:1,endY:0.3,velEndY:0.1,minY:0.2,displacement:1.7};
+  const ok={complete:true,evidenceOk:true,contacts:1,endY:0.3,velEndY:0.1,minY:0.2,displacement:1.7};
   assert.equal(judgeCausalB(ok),'PASS');
   assert.equal(judgeCausalB({...ok,contacts:0}),'UNVERIFIED');
-  assert.equal(judgeCausalB({complete:true,setupOk:true,contacts:0,endY:-18,velEndY:-20,minY:-18,displacement:20}),'FAIL');
+  assert.equal(judgeCausalB({complete:true,evidenceOk:true,contacts:0,endY:-18,velEndY:-20,minY:-18,displacement:20}),'FAIL');
   assert.equal(judgeCausalB({...ok,endY:0.46}),'UNVERIFIED');
   assert.equal(judgeCausalB({...ok,minY:-0.11}),'UNVERIFIED');
-  assert.equal(judgeCausalB({...ok,setupOk:false}),'UNVERIFIED'); });
+  assert.equal(judgeCausalB({...ok,evidenceOk:false}),'UNVERIFIED'); });
 t('003 filter math actual values no preset default', () => {
   assert.deepEqual(filterMath(2,3,1,2),{bodyToGround:true,groundToBody:true,mutual:true});
   assert.equal(filterMath(2,3,4,2).mutual,false);
@@ -826,4 +826,83 @@ t('003 B4 preset ground exists at setup + stage2 abort-resume (mock)', () => {
   pm.causalQueue=[]; pm.causalPendingNext=false; // simulate abort mid-confirm
   captureLog(()=>pm.startCausalStage2());
   assert.deepEqual(pm.causalQueue.map(r=>r.runKey),['CAUSAL-B2-G-r3']); });
+
+t('003 ruling B0 kinematic FAIL despite mask config mismatch', () => {
+  const b0={complete:true,evidenceOk:true,configMismatch:true,contacts:0,
+    endY:-16.1667,velEndY:-20,minY:-18.1667,displacement:20.1667};
+  assert.equal(judgeCausalB(b0),'FAIL');
+  assert.equal(judgeCausalB({...b0,contacts:1,endY:0.3,velEndY:0.1,
+    minY:0.2,displacement:1.7}),'PASS');
+  assert.equal(judgeCausalB({...b0,evidenceOk:false}),'UNVERIFIED'); });
+t('003 ruling readback mismatch is not missing field', () => {
+  const c=classifyReadback({colliderGroup:1,colliderMask:1,rbType:2},
+    {colliderGroup:1,colliderMask:2,rbType:2});
+  assert.equal(c.requiredFieldsPresent,true);
+  assert.deepEqual(c.missingFields,[]);
+  assert.deepEqual(c.configMismatches,['colliderMask']);
+  const m=classifyReadback({colliderGroup:1,colliderMask:'UNVERIFIED'},
+    {colliderGroup:1,colliderMask:2,rbType:2});
+  assert.equal(m.requiredFieldsPresent,false);
+  assert.deepEqual(m.missingFields,['colliderMask','rbType']);
+  assert.deepEqual(m.configMismatches,[]); });
+t('003 ruling B3 mechanism UNVERIFIED, kinematic verdict kept', () => {
+  for(const c of ['B3a','B3b','B3']) {
+    assert.equal(causalMechanismVerdict(c,'PASS',false),'UNVERIFIED');
+    assert.equal(causalMechanismVerdict(c,'FAIL','UNVERIFIED'),'UNVERIFIED');
+    assert.equal(causalMechanismVerdict(c,'PASS',true),c==='B3'?'UNVERIFIED':'PASS'); }
+  assert.equal(causalMechanismVerdict('B0','FAIL',false),'UNVERIFIED');
+  assert.equal(causalMechanismVerdict('B6','UNVERIFIED',true),'UNVERIFIED');
+  assert.equal(judgeCausalA('HVEL',12,true,true,true),'UNVERIFIED'); });
+t('003 ruling main B0 mask readback 1 still FAIL, batch continues (mock)', () => {
+  const orig=MockBoxCollider.prototype.setMask;
+  MockBoxCollider.prototype.setMask=function(m){ this._mask=m===2?1:m; };
+  try {
+    const { pm } = makeSceneMain(2);
+    captureLog(()=>{ pm.onLoad(); pm.startCausal();
+      for(let i=0;i<6000 && (pm.causalJob||pm.causalPendingNext);i++){
+        if(pm.causalJob?.group==='B'&&pm.causalBody)
+          pm.causalBody.setPosition(0,pm.causalBody.worldPosition.y-0.2,0);
+        pm.update(1/60);
+        mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS); } });
+    assert.equal(pm.causalSummaries.length,17);
+    const b0=pm.causalSummaries.find(x=>x.cell==='B0');
+    assert.equal(b0.verdict,'FAIL');
+    assert.equal(b0.mechanismVerdict,'UNVERIFIED');
+    assert.ok(b0.setupEvidence.configMismatches.includes('ground.colliderMask'));
+    assert.equal(b0.setupEvidence.requiredFieldsPresent,true);
+    assert.equal(b0.setupEvidence.initError,false);
+    assert.equal(b0.filterMath.mutual,false);
+  } finally { MockBoxCollider.prototype.setMask=orig; } });
+t('003 ruling E3 keys: Enter/0/S/digits ignored, C once only (mock)', () => {
+  const { pm } = makeSceneMain(2);
+  const lines=captureLog(()=>{ pm.onLoad();
+    for(const k of [13,48,83,49]) pm.onKey({keyCode:k});
+    assert.equal(pm.job,null); assert.equal(pm.queue.length,0);
+    assert.equal(pm.causalJob,null); assert.equal(pm.causalQueue.length,0);
+    pm.onKey({keyCode:67}); pm.onKey({keyCode:67});
+    pm.abort(); pm.onKey({keyCode:67}); });
+  assert.equal(lines.filter(l=>l.includes('CAUSAL-START runs=17')).length,1);
+  assert.equal(lines.filter(l=>l.includes('KEY-IGNORED')).length,4);
+  assert.ok(lines.some(l=>l.includes('CAUSAL-START-IGNORED'))); });
+
+t('003 ruling B3/B4 boundary + stage2 eligibility needs mutual', () => {
+  assert.equal(causalMechanismVerdict('B3','PASS',true),'UNVERIFIED');
+  assert.equal(causalMechanismVerdict('B4','PASS',true),'UNVERIFIED');
+  assert.equal(causalStage2Eligible('B3','PASS',true),true);
+  assert.equal(causalStage2Eligible('B3a','PASS',false),false);
+  assert.equal(causalStage2Eligible('B1','PASS',false),false);
+  assert.equal(causalStage2Eligible('B1','PASS',true),true);
+  assert.equal(causalStage2Eligible('A1','PASS',null),true);
+  const base=buildCausalScreening().map(r=>({cell:r.cell,
+    verdict:['B1','B2'].includes(r.cell)?'PASS':'FAIL',
+    eligible:r.cell==='B2'}));
+  const plan=planCausalStage2(base,['B1','B2']);
+  assert.deepEqual(plan.forks,['B2']);
+  assert.equal(plan.runs.filter(r=>r.cell==='B1').length,0); });
+t('003 ruling default-filter group/mask presence still required', () => {
+  const c=classifyReadback({colliderGroup:'UNVERIFIED',colliderMask:0},
+    {},['colliderGroup','colliderMask']);
+  assert.equal(c.requiredFieldsPresent,false);
+  assert.deepEqual(c.missingFields,['colliderGroup']);
+  assert.deepEqual(c.configMismatches,[]); });
 console.log(`E2 ${n}/${n} PASS`);

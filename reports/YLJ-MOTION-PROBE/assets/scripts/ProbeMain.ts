@@ -15,8 +15,8 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, Director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS } from './ProbeCore';
-import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead, LocalTRS, PositionReads, CausalRunDef, CausalCellId } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS, classifyReadback, causalMechanismVerdict, causalStage2Eligible } from './ProbeCore';
+import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead, LocalTRS, PositionReads, CausalRunDef, CausalCellId, Verdict } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
 
@@ -61,6 +61,7 @@ export class ProbeMain extends Component {
   private timing: any = {}; private paramKey = '';
   private subscribed = false; private presetSetupDone = false;
   private presetSetupFailed = false; private lastInitOk = true;
+  private lastRequiredPresent = true; private lastConfigMismatches: string[] = [];
   private runStartAfterCount = 0; private runStartBeforeCount = 0;
   private runElapsedMs = 0; private lastProgressMs = 0;
   // 003 causal state (separate from 120-run job; never mixed)
@@ -71,7 +72,14 @@ export class ProbeMain extends Component {
   private causalSteps = 0; private causalContacts = 0;
   private causalGroundContacts = 0; private causalStay = 0;
   private causalMinY = Infinity; private causalStartPos: any = null;
-  private causalEvents: any[] = []; private causalSetupOk = true;
+  private causalEvents: any[] = [];
+  // Setup evidence split (ruling c454577e): missing required field /
+  // init exception strip kinematic eligibility; config mismatch does not.
+  private causalSetupEvidence: { requiredFieldsPresent: boolean;
+    initError: boolean; configMismatches: string[] } =
+    { requiredFieldsPresent: true, initError: false, configMismatches: [] };
+  private causalFilterMath: any = null;
+  private causalScreeningStarted = false; // C starts screening once/preview
   private causalWait = 0; private causalWrote = false;
   private causalElapsedMs = 0; private causalLastProgressMs = 0;
   private causalSamples: any[] = []; private causalPendingNext = false;
@@ -117,8 +125,8 @@ export class ProbeMain extends Component {
     }
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
     console.log(`[PROBE] STANDBY presetPool=${this.presetPool.length} ` +
-      'nothing auto-runs. C causal17, V causal-stage2, S smoke, 1/2/3/4 select ' +
-      'P1..P4, 0 all, Enter START, X abort, B export, M summary.');
+      'nothing auto-runs. E3-only keys: C causal17 (once), V causal-stage2, ' +
+      'X abort, B export, M summary. Enter/0/S/digits are ignored+logged.');
   }
   onDestroy(): void {
     if (this.subscribed) {
@@ -135,7 +143,7 @@ export class ProbeMain extends Component {
   // hidden; registration itself stays UNVERIFIED (no public evidence).
   setupPresetPool(): boolean {
     if (this.presetSetupDone) return !this.presetSetupFailed;
-    let failures = 0;
+    let failures = 0, mismatches = 0;
     for (const child of this.presetPool) {
       const ev = this.presetEvents.get(child) ?? [];
       const rec = (event: string) => ev.push({ seq: ev.length, event,
@@ -143,7 +151,8 @@ export class ProbeMain extends Component {
       try {
         child.active = true; rec('activate-for-setup');
         this.attachBody(child, rec);
-        if (!this.lastInitOk) failures++;
+        if (!this.lastRequiredPresent) failures++;
+        mismatches += this.lastConfigMismatches.length;
       } catch (e) { failures++;
         console.log('[PROBE] PRESET-SETUP-ERROR ' + child.name + ' ' + e); }
       child.active = false; rec('deactivate-after-setup');
@@ -152,7 +161,7 @@ export class ProbeMain extends Component {
     this.presetSetupDone = true;
     this.presetSetupFailed = failures > 0;
     console.log(`[PROBE] PRESET-SETUP-DONE pool=${this.presetPool.length} ` +
-      `failures=${failures}`);
+      `failures=${failures} configMismatches=${mismatches}`);
     return !this.presetSetupFailed;
   }
   // Caller MUST have the node active in scene first (preset:
@@ -170,6 +179,8 @@ export class ProbeMain extends Component {
     rec?.('set-props');
     const readback = this.readbackBody(n, col, rb, customFilter);
     this.lastInitOk = readback.ok;
+    this.lastRequiredPresent = readback.requiredFieldsPresent;
+    this.lastConfigMismatches = readback.configMismatches;
     rec?.('readback-props');
     console.log('[PROBE] INIT-READBACK ' + JSON.stringify(readback));
     if (!readback.ok)
@@ -225,20 +236,33 @@ export class ProbeMain extends Component {
       && r.angularDamping === FIXED.angularDamping
       && r.angularFactor?.x === 0 && r.angularFactor?.y === 0
       && r.angularFactor?.z === 0 && r.useGravity === true;
+    const cls = classifyReadback(r, {
+      'colliderSize.x': FIXED.bodySize, 'colliderSize.y': FIXED.bodySize,
+      'colliderSize.z': FIXED.bodySize,
+      ...(customFilter ? { colliderGroup: GROUP_BODY,
+        colliderMask: GROUP_GROUND | GROUP_BODY } : {}),
+      rbType: ERigidBodyType.DYNAMIC, mass: FIXED.mass,
+      linearDamping: FIXED.linearDamping,
+      angularDamping: FIXED.angularDamping, useGravity: true },
+      ['colliderGroup', 'colliderMask']);
+    r.requiredFieldsPresent = cls.requiredFieldsPresent;
+    r.missingFields = cls.missingFields;
+    r.configMismatches = cls.configMismatches;
     return r;
   }
   private onKey(e: EventKeyboard): void {
-    const map: Record<number, CellId> = { [KeyCode.DIGIT_1]: 'P1',
-      [KeyCode.DIGIT_2]: 'P2', [KeyCode.DIGIT_3]: 'P3', [KeyCode.DIGIT_4]: 'P4' };
-    if (map[e.keyCode]) { this.selected = [map[e.keyCode]]; console.log('[PROBE] selected ' + this.selected); }
-    else if (e.keyCode === KeyCode.DIGIT_0) { this.selected = ['P1', 'P2', 'P3', 'P4']; }
-    else if (e.keyCode === KeyCode.KEY_S) this.startSmoke();
-    else if (e.keyCode === KeyCode.KEY_C) this.startCausal();
+    // E3-only entry (ruling c454577e): C starts the 17-cell screening
+    // once per preview; V stage-2; X/B/M utilities. Legacy 120-run keys
+    // (Enter/0/S/1-4) are ignored and logged with frame+keyCode so any
+    // unexpected trigger source leaves evidence instead of starting a
+    // batch. start()/startSmoke() remain only as E2 regression targets.
+    if (e.keyCode === KeyCode.KEY_C) this.startCausal();
     else if (e.keyCode === KeyCode.KEY_V) this.startCausalStage2();
-    else if (e.keyCode === KeyCode.ENTER) this.start();
     else if (e.keyCode === KeyCode.KEY_X) this.abort();
     else if (e.keyCode === KeyCode.KEY_B) this.exportBatch();
     else if (e.keyCode === KeyCode.KEY_M) this.summary();
+    else console.log('[PROBE] KEY-IGNORED keyCode=' + e.keyCode +
+      ' renderFrame=' + this.renderFrame);
   }
   private start(): void {
     if (this.phase === 'running' || this.causalJob || this.causalPendingNext) return;
@@ -278,6 +302,9 @@ export class ProbeMain extends Component {
   // C = 17-run screening; V = stage-2 confirm/cross per planCausalStage2.
   // E2 wiring only until Creator E3; thresholds frozen in ProbeCore.
   startCausal(): void {
+    if (this.causalScreeningStarted) {
+      console.log('[PROBE] CAUSAL-START-IGNORED screening already started ' +
+        'this preview; re-preview for a clean rerun'); return; }
     if (this.phase === 'running' || this.causalJob || this.causalPendingNext) return;
     if (!this.setupPresetPool()) {
       console.log('[PROBE] BLOCKED-SETUP causal not started'); return; }
@@ -286,6 +313,7 @@ export class ProbeMain extends Component {
     if (this.presetPool.length < 1) {
       console.log('[PROBE] BLOCKED-POOL causal B5 needs preset body'); return; }
     this.preparePresetGround(); // B4: standby/setup preset, not same-frame
+    this.causalScreeningStarted = true;
     this.causalQueue = buildCausalScreening();
     console.log('[PROBE] CAUSAL-START runs=17 A0-A6 B0-B7 B3a-B3b-B3');
     this.causalPendingNext = true; // create in update: unified frame phase
@@ -294,14 +322,16 @@ export class ProbeMain extends Component {
     if (this.causalJob || this.causalPendingNext || this.phase === 'running')
       return;
     const screen = this.causalSummaries.filter(x => x.stage === 'screen')
-      .map(x => ({ cell: x.cell as CausalCellId, verdict: x.verdict }));
+      .map(x => ({ cell: x.cell as CausalCellId, verdict: x.verdict,
+        eligible: x.stage2Eligible !== false }));
     const winners: CausalCellId[] = [];
     for (const c of CAUSAL_CELLS) {
       if (c === 'A0' || c === 'B0' || c === 'B6') continue;
       const exp = c[0] === 'A' ? 'HVEL' : 'G';
       const all = this.causalSummaries.filter(x => x.cell === c
         && x.exp === exp && (x.stage === 'screen' || x.stage === 'confirm'));
-      if (all.length === 3 && all.every(x => x.verdict === 'PASS'))
+      if (all.length === 3 && all.every(x => x.verdict === 'PASS'
+        && x.stage2Eligible !== false))
         winners.push(c); }
     const plan = planCausalStage2(screen, winners);
     const done = new Set(this.causalSummaries.map(x => x.runKey));
@@ -355,6 +385,15 @@ export class ProbeMain extends Component {
       && r.rbType === ERigidBodyType.STATIC && r.useGravity === false
       && (!customFilter || (r.colliderGroup === GROUP_GROUND
         && r.colliderMask === GROUP_BODY));
+    const cls = classifyReadback(r, { 'colliderSize.x': 20,
+      'colliderSize.y': 1, 'colliderSize.z': 20,
+      ...(customFilter ? { colliderGroup: GROUP_GROUND,
+        colliderMask: GROUP_BODY } : {}),
+      rbType: ERigidBodyType.STATIC, useGravity: false },
+      ['colliderGroup', 'colliderMask']);
+    r.requiredFieldsPresent = cls.requiredFieldsPresent;
+    r.missingFields = cls.missingFields;
+    r.configMismatches = cls.configMismatches;
     console.log('[PROBE] INIT-READBACK-GROUND ' + JSON.stringify(r));
     return r;
   }
@@ -369,14 +408,20 @@ export class ProbeMain extends Component {
         this.causalRb.setLinearVelocity(new Vec3(4, 0, 0));
       else if (job.exp === 'IMPULSE')
         (this.causalRb as any).applyImpulse(new Vec3(15, 0, 0));
-    } catch (e) { this.causalSetupOk = false;
+    } catch (e) { this.causalSetupEvidence.initError = true;
       console.log('[PROBE] CAUSAL-WRITE-ERROR ' + e); }
   }
   private causalSync(tag: string): void {
     this.causalRec('sync:' + tag);
     try { this.ps().syncSceneToPhysics(); }
-    catch (e) { this.causalSetupOk = false;
+    catch (e) { this.causalSetupEvidence.initError = true;
       console.log('[PROBE] CAUSAL-SYNC-ERROR ' + e); } }
+  private mergeCausalReadback(prefix: string, readback: any): void {
+    if (!readback || readback.requiredFieldsPresent === false)
+      this.causalSetupEvidence.requiredFieldsPresent = false;
+    for (const f of readback?.configMismatches ?? [])
+      this.causalSetupEvidence.configMismatches.push(prefix + '.' + f);
+  }
   private nextCausal(): void {
     const job = this.causalQueue.shift();
     if (!job) { console.log('[PROBE] CAUSAL-DONE ' + JSON.stringify(
@@ -385,23 +430,42 @@ export class ProbeMain extends Component {
     this.causalJob = job; this.causalSteps = 0; this.causalContacts = 0;
     this.causalGroundContacts = 0; this.causalStay = 0; this.causalStayGround = 0; this.causalVelOk = true;
     this.causalMinY = Infinity; this.causalEvents = [];
-    this.causalSetupOk = true; this.causalWait = job.cell === 'A6' ? 1 : 0;
+    this.causalSetupEvidence = { requiredFieldsPresent: true,
+      initError: false, configMismatches: [] };
+    this.causalFilterMath = null;
+    this.causalWait = job.cell === 'A6' ? 1 : 0;
     this.causalWrote = false; this.causalElapsedMs = 0;
     this.causalLastProgressMs = 0; this.causalSamples = [];
     const ps = this.ps();
     const gravityY = job.exp === 'G' || job.exp === 'F'
       || (job.group === 'B' && job.exp === 'IMPULSE') ? -10 : 0;
-    if (ps) { ps.autoSimulation = job.mode === 'AUTO';
-      ps.fixedTimeStep = FIXED.fixedTimeStep;
-      try { ps.gravity = new Vec3(0, gravityY, 0); } catch (e) { /* log */ } }
+    if (!ps) { this.causalSetupEvidence.requiredFieldsPresent = false;
+      this.causalSetupEvidence.initError = true; }
+    else { try { ps.autoSimulation = job.mode === 'AUTO';
+        ps.fixedTimeStep = FIXED.fixedTimeStep;
+        ps.gravity = new Vec3(0, gravityY, 0); }
+      catch (e) { this.causalSetupEvidence.initError = true;
+        console.log('[PROBE] CAUSAL-PHYSICS-CONFIG-ERROR ' + e); }
+      const physCls = classifyReadback({
+        autoSimulation: ps.autoSimulation,
+        fixedTimeStep: ps.fixedTimeStep, gravityY: ps.gravity?.y },
+        { autoSimulation: job.mode === 'AUTO',
+          fixedTimeStep: FIXED.fixedTimeStep, gravityY });
+      if (!physCls.requiredFieldsPresent)
+        this.causalSetupEvidence.requiredFieldsPresent = false;
+      for (const f of physCls.configMismatches)
+        this.causalSetupEvidence.configMismatches.push('physics.' + f); }
     // B cross keeps the B ground geometry (y=2) for F/IMPULSE and is
     // judged by the frozen B blocking criteria; A F starts at y=5.
     const bodyPos = job.exp === 'F' && job.group === 'A'
       ? { x: 0, y: 5, z: 0 } : { x: 0, y: 2, z: 0 };
     let bodyReadback: any = null, groundReadback: any = null;
+    let offlineReadback: any = null;
     const makeGround = () => {
       if (job.cell === 'B4') {
-        if (!this.causalPresetGround) { this.causalSetupOk = false;
+        if (!this.causalPresetGround) {
+          this.causalSetupEvidence.requiredFieldsPresent = false;
+          this.causalSetupEvidence.initError = true;
           this.causalRec('preset-ground-missing'); }
         this.causalGround = this.causalPresetGround;
         if (this.causalGround) { this.causalGround.active = true;
@@ -418,8 +482,15 @@ export class ProbeMain extends Component {
             physicsRegistration: 'UNVERIFIED',
             ok: !!gc && !!gr && gc.size?.x === 20 && gc.size?.y === 1
               && gr.type === ERigidBodyType.STATIC
-              && gr.useGravity === false }; }
-        if (!groundReadback?.ok) this.causalSetupOk = false;
+              && gr.useGravity === false };
+          const cls = classifyReadback(groundReadback, {
+            'colliderSize.x': 20, 'colliderSize.y': 1, 'colliderSize.z': 20,
+            colliderGroup: GROUP_GROUND, colliderMask: GROUP_BODY,
+            rbType: ERigidBodyType.STATIC, useGravity: false });
+          groundReadback.requiredFieldsPresent = cls.requiredFieldsPresent;
+          groundReadback.missingFields = cls.missingFields;
+          groundReadback.configMismatches = cls.configMismatches; }
+        this.mergeCausalReadback('ground', groundReadback);
         return; }
       const g = new Node('CausalGround');
       this.causalRec('create-ground');
@@ -431,12 +502,14 @@ export class ProbeMain extends Component {
       this.causalRec(job.cell === 'B7'
         ? 'ground-rigidbody-then-collider' : 'ground-collider-then-rigidbody');
       this.causalGround = g;
-      if (!groundReadback.ok) this.causalSetupOk = false;
+      this.mergeCausalReadback('ground', groundReadback);
     };
     const makeBody = () => {
       if (job.cell === 'B5') {
         this.causalBody = this.presetPool.shift() ?? null;
-        if (!this.causalBody) { this.causalSetupOk = false; return; }
+        if (!this.causalBody) {
+          this.causalSetupEvidence.requiredFieldsPresent = false;
+          this.causalSetupEvidence.initError = true; return; }
         this.causalBody.setPosition(bodyPos.x, bodyPos.y, bodyPos.z);
         this.causalBody.setRotationFromEuler(0, 0, 0);
         this.causalBody.setScale(1, 1, 1);
@@ -445,7 +518,7 @@ export class ProbeMain extends Component {
         const bc = this.causalBody.getComponent(BoxCollider);
         bodyReadback = bc && this.causalRb
           ? this.readbackBody(this.causalBody, bc, this.causalRb) : null;
-        if (!bodyReadback?.ok) this.causalSetupOk = false;
+        this.mergeCausalReadback('body', bodyReadback);
         return; }
       const b = new Node('CausalBody');
       this.causalRec('create-body');
@@ -455,6 +528,11 @@ export class ProbeMain extends Component {
       if (job.cell === 'A5') {
         this.causalRb = this.attachBody(b,
           e => this.causalRec(e), custom);
+        // Offline (pre-addChild) readback is A5 evidence: merge it so a
+        // later in-scene recovery cannot erase mismatch/missing fields.
+        offlineReadback = { requiredFieldsPresent: this.lastRequiredPresent,
+          configMismatches: [...this.lastConfigMismatches] };
+        this.mergeCausalReadback('bodyOffline', offlineReadback);
         this.causalRec('components-before-addchild');
         this.node.parent?.addChild(b); this.causalRec('addchild-body');
         b.active = true; this.causalRec('activate-body');
@@ -467,11 +545,18 @@ export class ProbeMain extends Component {
       const bc = b.getComponent(BoxCollider);
       bodyReadback = bc && this.causalRb
         ? this.readbackBody(b, bc, this.causalRb, custom) : null;
-      if (!this.lastInitOk) this.causalSetupOk = false;
+      this.mergeCausalReadback('body', bodyReadback);
     };
-    if (job.group === 'B' && job.cell === 'B1') { makeGround(); makeBody(); }
-    else { makeBody(); if (job.group === 'B') makeGround(); }
-    if (!this.causalBody || !this.causalRb) this.causalSetupOk = false;
+    try {
+      if (job.group === 'B' && job.cell === 'B1') { makeGround(); makeBody(); }
+      else { makeBody(); if (job.group === 'B') makeGround(); }
+    } catch (e) { this.causalSetupEvidence.initError = true;
+      this.causalSetupEvidence.requiredFieldsPresent = false;
+      this.causalRec('setup-exception');
+      console.log('[PROBE] CAUSAL-SETUP-ERROR ' + job.runKey + ' ' + e); }
+    if (!this.causalBody || !this.causalRb) {
+      this.causalSetupEvidence.requiredFieldsPresent = false;
+      this.causalSetupEvidence.initError = true; }
     // contact listeners: body always; B6 also ground + stay (record-only)
     const bc: any = this.causalBody?.getComponent(BoxCollider);
     const jobRef = job, bodyRef = this.causalBody;
@@ -497,17 +582,19 @@ export class ProbeMain extends Component {
     this.causalStartPos = this.causalBody
       ? snap(this.causalBody.worldPosition) : bodyPos;
     this.causalMinY = this.causalStartPos.y;
-    const fm = job.group === 'B' ? filterMath(
+    const fm = this.causalFilterMath = job.group === 'B' ? filterMath(
       bodyReadback?.colliderGroup, bodyReadback?.colliderMask,
       groundReadback?.colliderGroup, groundReadback?.colliderMask) : null;
     this.rows.push(JSON.stringify({ kind: 'CAUSAL-BEGIN', ...job,
       events: this.causalEvents, bodyReadback, groundReadback,
+      offlineReadback,
       filterMath: fm, autoSimulation: ps?.autoSimulation,
       gravityReadback: ps?.gravity ? snap(ps.gravity) : 'UNVERIFIED',
       maxSubSteps: ps?.maxSubSteps ?? 'UNVERIFIED',
       creatorVersion: '3.8.6-target', beginRenderFrame: this.renderFrame,
       gravityY, fixedTimeStep: FIXED.fixedTimeStep,
-      startPos: this.causalStartPos, setupOk: this.causalSetupOk }));
+      startPos: this.causalStartPos,
+      setupEvidence: this.causalSetupEvidence }));
     console.log(`[PROBE] CAUSAL-BEGIN ${job.runKey} variable=${job.variable}`);
   }
   private causalSample(tag: string): void {
@@ -539,7 +626,10 @@ export class ProbeMain extends Component {
     if (isRunTimedOut(this.causalElapsedMs, this.causalLastProgressMs)) {
       console.log('[PROBE] CAUSAL-BLOCKED-TIMEOUT ' + job.runKey);
       this.causalSummaries.push({ ...job, verdict: 'BLOCKED',
-        displacement: 0, contacts: this.causalContacts });
+        displacement: 0, contacts: this.causalContacts,
+        setupEvidence: this.causalSetupEvidence,
+        filterMath: this.causalFilterMath,
+        mechanismVerdict: 'UNVERIFIED', stage2Eligible: false });
       this.destroyCausal(); this.causalQueue = [];
       console.log('[PROBE] CAUSAL-DONE-BLOCKED press B export'); return; }
     if (job.mode === 'AUTO') return; // advances in AFTER_PHYSICS only
@@ -547,13 +637,15 @@ export class ProbeMain extends Component {
       this.causalRec('cross-frame-wait-done');
       this.causalWriteVelocity(); } // fall through: first step same frame
     const ps = this.ps();
+    if (!ps) { this.causalSetupEvidence.initError = true;
+      this.finishCausal(false); return; }
     this.causalSample('before-step');
     ps.step(FIXED.fixedTimeStep); this.causalSteps++;
     this.causalLastProgressMs = this.causalElapsedMs;
     this.causalRec('step');
     if (job.cell === 'A4') { try { ps.emitEvents();
       this.causalRec('emit-events'); } catch (e) {
-      this.causalSetupOk = false;
+      this.causalSetupEvidence.initError = true;
       console.log('[PROBE] CAUSAL-EMIT-ERROR ' + e); } }
     if (job.cell === 'A3' && this.causalSteps === 1)
       this.causalWriteVelocity();
@@ -574,32 +666,35 @@ export class ProbeMain extends Component {
     const job = this.causalJob!;
     if (!this.causalBody) { // e.g. B5 pool empty: BLOCKED, never hang
       this.causalSummaries.push({ ...job, verdict: 'BLOCKED',
-        displacement: 0, contacts: 0, setupOk: false });
+        displacement: 0, contacts: 0,
+        setupEvidence: this.causalSetupEvidence });
       this.rows.push(JSON.stringify({ kind: 'CAUSAL-END', ...job,
         verdict: 'BLOCKED', reason: 'body-missing-pool-empty' }));
       console.log('[PROBE] CAUSAL-BLOCKED body-missing ' + job.runKey);
-      this.causalJob = null; this.causalQueue = []; return; }
+      this.destroyCausal(); this.causalQueue = []; return; }
     const endPos = snap(this.causalBody.worldPosition);
     const displacement = dist(this.causalStartPos, endPos);
     const v = new Vec3();
     try { this.causalRb?.getLinearVelocity(v); } catch (e) { this.causalVelOk = false; }
+    const evidenceOk = this.causalSetupEvidence.requiredFieldsPresent
+      && !this.causalSetupEvidence.initError && this.causalVelOk;
+    const configMismatch =
+      this.causalSetupEvidence.configMismatches.length > 0;
     let verdict: string;
     if (job.cell === 'B6') verdict = 'UNVERIFIED'; // record-only, no PASS/FAIL
     else if (job.group === 'A')
       verdict = judgeCausalA(job.exp as any, displacement, complete,
-        this.causalSetupOk && this.causalVelOk);
-    else verdict = judgeCausalB({ complete,
-      setupOk: this.causalSetupOk && this.causalVelOk,
+        evidenceOk, job.cell === 'A5' && configMismatch);
+    else verdict = judgeCausalB({ complete, evidenceOk, configMismatch,
       contacts: this.causalContacts, endY: endPos.y, velEndY: v.y,
       minY: this.causalMinY, displacement });
     if (job.group === 'B' && job.exp === 'IMPULSE'
       && Math.abs(endPos.x - this.causalStartPos.x) < 0.01)
       verdict = 'UNVERIFIED'; // impulse not evidenced: landing alone no PASS
-    if (job.group === 'B' && job.cell !== 'B6') {
-      const beginRow = this.rows.map(r => { try { return JSON.parse(r); }
-        catch (e) { return null; } }).reverse()
-        .find(r => r?.kind === 'CAUSAL-BEGIN' && r.runKey === job.runKey);
-      if (beginRow?.filterMath?.mutual !== true) verdict = 'UNVERIFIED'; }
+    // Mutual filter arithmetic gates only the mechanism claim, never
+    // the kinematic verdict (ruling c454577e).
+    const mechanismVerdict = causalMechanismVerdict(job.cell,
+      verdict as Verdict, this.causalFilterMath?.mutual ?? null);
     const summary = { ...job, verdict, displacement,
       contacts: this.causalContacts,
       groundContacts: this.causalGroundContacts, stay: this.causalStay,
@@ -613,7 +708,11 @@ export class ProbeMain extends Component {
       fixedTimeStep: FIXED.fixedTimeStep,
       maxSubSteps: this.ps()?.maxSubSteps ?? 'UNVERIFIED',
       endPos, velEnd: snap(v), minY: this.causalMinY,
-      progressCount: this.causalSteps, setupOk: this.causalSetupOk };
+      progressCount: this.causalSteps,
+      setupEvidence: this.causalSetupEvidence,
+      filterMath: this.causalFilterMath, mechanismVerdict,
+      stage2Eligible: causalStage2Eligible(job.cell, verdict as Verdict,
+        this.causalFilterMath?.mutual ?? null) };
     this.causalSummaries.push(summary);
     const eventsRef = this.causalEvents;
     this.destroyCausal(); // destroy events recorded before END row

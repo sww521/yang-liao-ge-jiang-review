@@ -1,6 +1,6 @@
-# YLJ-MOTION-PROBE-003 因果实验 E2（待复审，E3 未启动）
+# YLJ-MOTION-PROBE-003 因果实验 E3 门控修正（待复审，17 格待干净重跑）
 
-C 键 17 轮筛选（A0–A6、B0–B7 含 B3a/B3b/B3），V 键第二阶段确认/交叉。E2 70/70、静态 40/40（第二阶段 A+B 胜出 F/IMPULSE 交叉补正）。详见 `reports/13-003因果E2实施说明.md` 与 `reports/14-003E2复审补正说明.md`。ZIP 待 ChatGPT 复审后才可用于 E3。
+C 键 17 轮筛选（每预览只启动一次），V 键第二阶段确认/交叉，X 中止、B 导出、M 汇总；Enter/0/S/数字键忽略并记录。E2 77/77、静态 41/41。B 组运动学 verdict 与 mechanismVerdict 分开，配置读回不符不覆盖运动学判定。详见 `reports/15-003E3停批门控与入口修正说明.md`。新包待 ChatGPT 复审后才可全 17 格干净实测。
 
 ---
 

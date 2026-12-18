@@ -14,7 +14,10 @@ const checks = [
  ['no private physics handles', s => !/impl|_physicsWorld|DynamicsWorld|syncAfterEvents\(\)/.test(s), main, main + ' _physicsWorld'],
  ['no unverified APIs', s => !/\.wakeUp\(|\.isAwake|\.clearState\(|syncPositionToPhysics/.test(s), main, main + ' x.wakeUp()'],
  ['no formal refs', s => !/Greybox|SheepAnim|MotionA|MotionB|MotionC/.test(s), main+core, main+' Greybox'],
- ['standby gate', s => s.includes('STANDBY') && s.includes('KeyCode.ENTER'), main, 'STANDBY only'],
+ ['standby gate E3-only keys', s => s.includes('STANDBY')
+   && s.includes('KEY-IGNORED') && !s.includes('KeyCode.ENTER')
+   && !s.includes('KeyCode.DIGIT_0') && !s.includes('KeyCode.KEY_S'),
+   main, main + ' KeyCode.ENTER'],
  ['manual variants', s => s.includes('MANUAL-1') && s.includes('syncSceneToPhysics') && s.includes('emitEvents'), main+core, 'MANUAL-1'],
  ['T0 T1 T2', s => s.includes('T0-before-step') && s.includes('T1-immediately-after-step') && s.includes('T2-next-update'), main, 'T0-before-step'],
  ['scalar snapshot', s => s.includes('snap(this.body.worldPosition)'), main, 'worldPosition'],
@@ -46,7 +49,7 @@ const checks = [
  ['R3 two-phase preset + readback + timeout + smoke', s =>
    ['setupPresetPool','activate-for-setup','deactivate-after-setup',
     'INIT-READBACK','BLOCKED-TIMEOUT','isRunTimedOut','startSmoke',
-    'P1-AUTO-F-r1','KeyCode.KEY_S'].every(k=>s.includes(k))
+    'P1-AUTO-F-r1'].every(k=>s.includes(k))
    && !s.includes('setTimeout'), main+core,
    'setupPresetPool only'], 
  ['R2.1 param fields', s => ['physicsEngine','impulse','initialRotation',
@@ -130,6 +133,14 @@ const checks = [
    && s.includes("confirmedFixedSteps: job.mode === 'AUTO' ? 'UNVERIFIED'")
    && !s.includes("c[0] !== 'A'"), main+core,
    "if (c[0] !== 'A' || !forks.includes(c)) continue;"],
+ ['003 ruling gate split + mechanism separate + C once', s =>
+   ['classifyReadback','causalMechanismVerdict','setupEvidence',
+    'requiredFieldsPresent','configMismatches','mechanismVerdict',
+    'causalScreeningStarted','CAUSAL-START-IGNORED','KEY-IGNORED']
+     .every(k=>s.includes(k))
+   && !s.includes('mutual !== true) verdict')
+   && !s.includes('causalSetupOk'), main+core,
+   (main+core).replaceAll('causalMechanismVerdict','mutualGate')],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)

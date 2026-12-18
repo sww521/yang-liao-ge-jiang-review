@@ -682,8 +682,12 @@ export function buildCausalScreening(): CausalRunDef[] {
   return CAUSAL_CELLS.map(c => causalDef(c, c[0] === 'A' ? 'HVEL' : 'G', 1, 'screen'));
 }
 export function judgeCausalA(exp: 'HVEL'|'F'|'IMPULSE', displacement: number,
-    complete: boolean, setupOk: boolean): Verdict {
-  if (!complete || !setupOk || !Number.isFinite(displacement))
+    complete: boolean, evidenceOk: boolean,
+    configMismatch = false): Verdict {
+  // A5 pre-registered: offline-component readback mismatch => UNVERIFIED,
+  // never PASS. (B cells differ: see judgeCausalB ruling below.)
+  if (!complete || !evidenceOk || configMismatch
+    || !Number.isFinite(displacement))
     return 'UNVERIFIED';
   const range = exp === 'HVEL' ? [11.5, 12.5]
     : exp === 'F' ? [4.7, 5.4] : [8.5, 9.3];
@@ -691,11 +695,16 @@ export function judgeCausalA(exp: 'HVEL'|'F'|'IMPULSE', displacement: number,
   if (displacement < 0.01) return 'FAIL';
   return 'UNVERIFIED';
 }
-export interface CausalBObs { complete: boolean; setupOk: boolean;
+export interface CausalBObs { complete: boolean;
+  // evidenceOk = required fields present/readable AND no init exception.
+  // configMismatch (readback value != expected, e.g. ground mask wrote 2
+  // read 1) is recorded separately and must NOT strip the kinematic
+  // verdict (ChatGPT ruling 2026-12-18 on E3 stop report c454577e).
+  evidenceOk: boolean; configMismatch?: boolean;
   contacts: number; endY: number; velEndY: number; minY: number;
   displacement: number }
 export function judgeCausalB(o: CausalBObs): Verdict {
-  if (!o.complete || !o.setupOk
+  if (!o.complete || !o.evidenceOk
     || ![o.contacts, o.endY, o.velEndY, o.minY, o.displacement]
       .every(Number.isFinite)) return 'UNVERIFIED';
   if (o.contacts >= 1 && o.endY >= 0.2 && o.endY <= 0.45
@@ -717,7 +726,8 @@ export function filterMath(bodyGroup: unknown, bodyMask: unknown,
   const bodyToGround = (bg & gm) !== 0, groundToBody = (gg & bm) !== 0;
   return { bodyToGround, groundToBody, mutual: bodyToGround && groundToBody };
 }
-export interface CausalScreenResult { cell: CausalCellId; verdict: Verdict }
+export interface CausalScreenResult { cell: CausalCellId; verdict: Verdict;
+  eligible?: boolean }
 // Stage-2 planner (scheme §2/§10): baseline not FAIL stops the batch;
 // each fork cell gets its own 2 confirm runs (no sharing); EACH confirmed
 // winner mechanism (A or B) gets F and IMPULSE 3 each, separately, never
@@ -734,8 +744,10 @@ export function planCausalStage2(screen: CausalScreenResult[],
     return { stop: true, reason: 'baseline-not-reproduced', forks: [], runs: [] };
   if (CAUSAL_CELLS.some(c => !by.has(c)))
     return { stop: true, reason: 'screening-incomplete', forks: [], runs: [] };
+  const eligible = new Map(screen.map(x => [x.cell, x.eligible]));
   const forks = CAUSAL_CELLS.filter(c =>
-    c !== 'A0' && c !== 'B0' && c !== 'B6' && by.get(c) === 'PASS');
+    c !== 'A0' && c !== 'B0' && c !== 'B6' && by.get(c) === 'PASS'
+    && eligible.get(c) !== false);
   const runs: CausalRunDef[] = [];
   for (const c of forks) for (const r of [2, 3])
     runs.push(causalDef(c, c[0] === 'A' ? 'HVEL' : 'G', r, 'confirm'));
@@ -746,4 +758,54 @@ export function planCausalStage2(screen: CausalScreenResult[],
   }
   return { stop: false, reason: forks.length ? 'forks-found' : 'no-fork',
     forks, runs };
+}
+
+// Readback classification: missing/unreadable required field is NOT the
+// same as a present value that mismatches the expected configuration.
+// Dotted keys read nested fields (e.g. colliderSize.x).
+export function classifyReadback(readback: any,
+    expected: Record<string, unknown>,
+    requiredOnly: string[] = []): { requiredFieldsPresent: boolean;
+      missingFields: string[]; configMismatches: string[] } {
+  const missingFields: string[] = [], configMismatches: string[] = [];
+  for (const key of requiredOnly) {
+    let got: any = readback;
+    for (const part of key.split('.')) got = got?.[part];
+    if (got === undefined || got === null || got === 'UNVERIFIED'
+      || (typeof got === 'number' && !Number.isFinite(got)))
+      missingFields.push(key);
+  }
+  for (const [key, want] of Object.entries(expected)) {
+    let got: any = readback;
+    for (const part of key.split('.')) got = got?.[part];
+    if (got === undefined || got === null || got === 'UNVERIFIED'
+      || (typeof want === 'number' && !Number.isFinite(got)))
+      missingFields.push(key);
+    else if (got !== want) configMismatches.push(key);
+  }
+  return { requiredFieldsPresent: missingFields.length === 0,
+    missingFields, configMismatches };
+}
+// Mechanism定位 verdict, kept separate from the kinematic verdict:
+// B3a/B3b/B3 filter-mechanism claims require mutual filter arithmetic;
+// other B cells with mutual!==true likewise cannot support a mechanism
+// claim. Neither case rewrites the kinematic PASS/FAIL. B6 record-only.
+export function causalMechanismVerdict(cell: CausalCellId, verdict: Verdict,
+    mutual: boolean | 'UNVERIFIED' | null): Verdict {
+  // B3 combination-only / B4 path-only / B6 record-only never support a
+  // single-mechanism claim, even when mutual arithmetic holds.
+  if (cell === 'B6' || cell === 'B3' || cell === 'B4') return 'UNVERIFIED';
+  if (cell[0] === 'B' && mutual !== true) return 'UNVERIFIED';
+  return verdict;
+}
+
+// Stage-2 fork/winner eligibility: kinematic PASS is necessary but, for
+// B cells, mutual filter arithmetic is also required before a cell may
+// be treated as a winning mechanism for confirm/cross. B3/B4 may cross
+// under their combination/path boundaries when mutual holds.
+export function causalStage2Eligible(cell: CausalCellId, verdict: Verdict,
+    mutual: boolean | 'UNVERIFIED' | null): boolean {
+  if (verdict !== 'PASS' || cell === 'A0' || cell === 'B0' || cell === 'B6')
+    return false;
+  return cell[0] === 'A' || mutual === true;
 }

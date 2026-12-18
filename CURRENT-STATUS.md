@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-18 19:45（YLJ-MOTION-PROBE-003 E3 第一阶段 17 格筛选已亲测，跑到 B0 停批：A0 FAIL、A1/A2 PASS、A3/A4/A6 FAIL、A5 UNVERIFIED、B0 穿透复现但程序判 UNVERIFIED 停批，B1–B7 未跑；分析报告 reports/YLJ-MOTION-PROBE-E3/04-E3第一阶段17格筛选停批分析报告.md，判定为实现门控口径缺陷叠加地面 mask 读回发现，停等 ChatGPT 裁决口径后修门控干净重跑 17 格；E3 未完成、不选架构、confirmedFixedSteps=UNVERIFIED）
+- 更新日期：2026-12-18 19:55（YLJ-MOTION-PROBE-003 E3 停批门控与入口修正已完成：B0 运动学 FAIL 不被 mask 配置不符/mutual 覆盖、mechanismVerdict 与 stage2Eligible 分开、setup 证据四拆、E3-only 按键 C 一次锁；E2 77/77、静态 41/41，Gemini 3.8-flash 未降级；新测试包待 ChatGPT 复审，通过后全 17 格干净重跑；E3 未完成、不选架构、confirmedFixedSteps=UNVERIFIED）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新 HEAD（探针 R3 修复+120 轮 E3 报告+ZIP）：`1f2f30d280d5ec5be321c6dd0263a96a52215769`（文本段 `c6a2ad4a90c8cb8ab2ebc8074307bb984e6d4197` 为中间 Commit，勿单独转交；ZIP 浏览器同名覆盖上传后已从仓库取回核对 79794 字节、SHA256 `7678ca8c870e91fe9d820955d3051b570d87d746c29e18140bad92bc85f42d0e` 与本地一致）。本次进度刷新提交在其后，文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。探针首测阻塞报告 `7a5257dcf5cfe6ccfbd16eabcbe7826c3d137135`，E3 实测包 `1f9bda555536d35dade1864ee2d3237607cc581e`，R2.1.6 `16a312326704f62a1675d3f4802528866daca003` 保留。
@@ -95,6 +95,7 @@
 | YLJ-MOTION-PROBE-003 最后一处一致性修订（§2 单变量原则限定适用于机制验证格，B4 组合对照/B6 纯记录格不套用单变量因果结论；§13 同步，§15 差异说明；未调用 Gemini；只改方案与进度，实验未实施，停等 ChatGPT 最终核对+用户授权） | `272bc65863bee2fe803c6cb07efe2af54cfb266a` |
 | YLJ-MOTION-PROBE-003 因果 E2 实施（用户授权先 E2、和 Gemini 一起，gemini-3.8-flash 未降级；17 格 C 筛选/V 第二阶段、冻结阈值、B3a→B3b→B3、B4 路径/B6 记录边界、filterMath 实际读回、基线非 FAIL 停批；E2 66/66、静态 39/39，反方审查整改；E3 未启动，停等 ChatGPT 复审） | `ba5f68d35f2d7b5122faf94baf2823a55faa6be6` |
 | YLJ-MOTION-PROBE-003 E2 复审补正（第二阶段覆盖 A+B 胜出、B3/B4/B6 边界、AUTO 名义时长与 confirmedFixedSteps=UNVERIFIED 分开；E2 70/70、静态 40/40；Gemini 实际调用重试 3.5-flash-lite；已通过 ChatGPT 复审，用户 2026-12-18 授权正式启动 E3） | `94019fb077dd7358c7143488f4cb9b70bba619d4` |
+| YLJ-MOTION-PROBE-003 E3 停批门控与入口修正（ChatGPT 裁决 c454577e：B0 运动学 FAIL 独立、mutual 只 gate 机制/stage2 资格、B3/B4/B6 边界、setup 四拆、Enter/0/S 禁用+C 一次锁；E2 77/77、静态 41/41；待复审后全 17 格干净重跑） | 本次提交 |
 | YLJ-MOTION-PROBE-003 E3 启动备包（最终 ZIP 工程 97469 字节 SHA256 `280b663c…` 核对一致，实测包 106919 字节 SHA256 `69690ce8…`，顶层文件夹+零基础指南 md/txt+SHA256SUMS 31/31、全新解压工程 diff IDENTICAL；Gemini 3.8-flash 未降级核对指南采纳 6 处；待用户亲测按 C 跑 17 格，不按 V，第二阶段等日志判定） | 本次提交 |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
@@ -102,7 +103,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：用户亲测 YLJ-MOTION-PROBE-003 E3 第一阶段 17 格筛选（按 C，A0–A6+B0/B1/B2/B3a/B3b/B3/B4/B5/B6/B7，基线不复现停批，红字/BLOCKED 停下导出日志）；日志回传后判定分叉/胜出，再定第二阶段 V 键确认与交叉；证据有效确认前不选架构。B2b E3 仍未获授权、未开始。
+- 下一步（当前最重要待办）：ChatGPT 复审 E3 门控/入口修正与新测试包；通过后用户全 17 格干净重跑（全新预览只按 C，A0–A6+B0/B1/B2/B3a/B3b/B3/B4/B5/B6/B7，基线不复现停批），日志回传后按新结果定第二阶段 V 键确认与交叉；证据有效确认前不选架构。B2b E3 仍未获授权、未开始。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 ## 维护规则
