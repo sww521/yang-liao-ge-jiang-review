@@ -1737,9 +1737,10 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 步末核验 (取代 §24.3 幂等注释, 其余 ledgerComplete/分支逻辑不变):
   if finalCheckLocked:
      return impulseFadeFinalCheck   // 只读返回, 不累计不创建不覆盖
-  执行超期检查 (§25.2); 若命中超期:
-     impulseFadeFinalCheck = fail; finalCheckLocked = true
-     finalCheckLockedStep = 本步; 落盘最终核验行; return
+  执行超期检查 (§25.2, 含配置缺失分支【第十九轮最小修订, 见 §26】)
+  if finalCheckLocked:
+     return impulseFadeFinalCheck   // 超期/配置缺失已锁定 fail, 立即返回;
+                                     // 不再执行下方过程/最终判定, 不得覆盖已锁定 FAIL
   if 仍有有效源或淡出表非空:
      processState = pending; 落盘过程状态行 (本步一行, 不锁定); return
   // 进入最终状态: 按 §24.3 分支计算 pass / fail / not-applicable
@@ -1770,14 +1771,21 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
   for each 淡出创建记录 f (本纪元, 尚无关联结束记录):
      cfg = fadeConfigRegistry 独立查询 (effectiveFromStep<=f.clearStep 的最大 configVersion)
      // 权威 fadeR 只来自登记簿独立查询, 不读对账行自填 fadeR/fadeConfigVersion
-     if cfg 不存在: 超期判定证据缺失 -> fail 锁定 (配置缺失口径 §24.2 不变)
-     deadlineStep = f.clearStep + cfg.fadeR + 1
+     if cfg 不存在:
+        // 【第十九轮最小修订】配置缺失: 立即终止本次超期检查,
+        // 严禁继续读取不存在的 cfg.fadeR / cfg.configVersion 计算 deadlineStep
+        落盘配置缺失异常行 {fadeItemId, sourceId, clearStep,
+                             reason=config-missing, detectedStep=本步}
+        impulseFadeFinalCheck = fail; finalCheckLocked = true
+        finalCheckLockedStep = 本步; 落盘最终核验行
+        return   // 立即终止; 后续最终判定不得覆盖已锁定 FAIL; 禁止纪元清零
+     deadlineStep = f.clearStep + cfg.fadeR + 1   // 仅 cfg 存在时执行
      if 本步 > deadlineStep:
         落盘超期异常行 {fadeItemId, sourceId, clearStep, authoritativeFadeR=cfg.fadeR,
                          configVersion=cfg.configVersion, deadlineStep, detectedStep=本步}
         impulseFadeFinalCheck = fail; finalCheckLocked = true
-        finalCheckLockedStep = 本步
-        // 不再记 pending; 禁止纪元清零; quietSteps 不累计
+        finalCheckLockedStep = 本步; 落盘最终核验行
+        return   // 终止本次超期检查; 不再记 pending; 禁止纪元清零; quietSteps 不累计
 ```
 
 边界口径：淡出项步 clearStep 创建、正常结束步为 clearStep+fadeR+1（例 B/K：clearStep=50、fadeR=3、步54 结束，54=50+3+1，不超期）；deadlineStep 当步结束合法，deadlineStep+1 步步末仍无结束记录才超期 FAIL。超期只针对"已创建但结束事件丢失/淡出表卡住"的永久 PENDING；淡出表已空但结束记录漏记的情形由 §24.3 最终核验 ledgerComplete 分支判 fail（案例 D），两者不重复、不冲突。超期 FAIL 同样锁定（§25.1），迟到结束记录不改写。
@@ -1813,3 +1821,32 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 交前自检（不代替修订、不自宣通过）：①矛盾检查：grep"首次落盘不可改写/合法延长"残留均带第十八轮取代标注；§24.3 分支与 §25.1 锁定伪代码顺序一致（超期检查在最终分支之前、pending 不产生最终结果）。②数值核对：deadlineStep=50+3+1=54，例 B/K 步54 结束不超期、例 S 步55 超期，与 §24.9 自检③口径一致；例 Q/R 步号与案例 B/D 一致。③案例回归 B/K/D/H1–H6/L/P 逐项核对如 §25.1/§25.2。④CURRENT-STATUS 轮次/停点/台账与本节一致。
 
 未完成项与风险：FAIL 恢复路径仍未设计；合法延长机制已明确不在当前范围（删除预留，非未完成项）；Guard 伪源淡出未纳入逐项证据链（§24.10 不变）；全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；多账本系统性造假、独立性依赖实施写入路径分离、日志体积风险不变（§24.10）。边界：只改文档、伪代码、时间序列、日志判定与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测，不冻结参数，不宣布 C′ 胜出。停等 ChatGPT 独立复审，不自行宣布通过；未经用户另行明确授权，不进入下一阶段实施。
+
+## 26. 第十九轮最小修订（2026-12-18，只改文档/伪代码/必要案例/CURRENT-STATUS）
+
+基于第十八轮提交 `6b7edee517d03c4495efec263094b48efc9a6e72`，唯一任务：修正 §25.2 超期检查伪代码中配置缺失后仍继续读取 `cfg.fadeR` 的问题。不重新设计十项验收体系，A–P、Q–S 全部案例与已通过规则保留。以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不实施代码，不进隔离夹具，不触碰正式工程，不改 B1/B2a，不接入 Charge/Sprint，不启动实测，不冻结参数，不宣布 C′ 胜出。本轮未点名其他 AI，未调用。完成不等于通过，停等 ChatGPT 独立复审，不自行宣布通过。
+
+### 26.1 修正前后对照
+
+旧 §25.2 伪代码：`if cfg 不存在: 超期判定证据缺失 -> fail 锁定` 一行后无终止语句，下一行无条件执行 `deadlineStep = f.clearStep + cfg.fadeR + 1`——cfg 不存在时仍读取 `cfg.fadeR`，且未写明异常落盘、锁定步、最终核验行与禁止清零的执行顺序，属真缺陷。
+
+新口径（已同步写入 §25.2 伪代码与 §25.1 调用方）：`fadeConfigRegistry` 按 clearStep 独立查询不到覆盖该步的权威配置时，依次执行：①落盘配置缺失异常行 `{fadeItemId, sourceId, clearStep, reason=config-missing, detectedStep=本步}`；②`impulseFadeFinalCheck = fail`；③`finalCheckLocked = true`；④记录 `finalCheckLockedStep = 本步`；⑤落盘最终核验行；⑥`return` 立即终止本次超期检查，**不读取不存在的 `cfg.fadeR`/`cfg.configVersion`，不计算 deadlineStep**。§25.1 调用方在超期检查后先查 `finalCheckLocked` 并立即只读返回，后续过程/最终判定不得覆盖已锁定 FAIL；锁定后重复核验只读（§25.1 不变）；fail 锁定禁止纪元清零、quietSteps 不累计（§24.3/§25.1 不变）。配置存在时原超期逻辑不变：deadlineStep 当步结束合法、次步仍无结束记录超期 FAIL（案例 S/B/K 回归不变）；超期命中同样落盘最终核验行并 `return` 终止本次检查。
+
+日志与判定同步：新增配置缺失异常行字段如上；判定检查增补 ⑯超期检查在 cfg 不存在时仍读取 cfg.fadeR、未落盘异常/未锁定/未终止、或后续判定覆盖配置缺失锁定的 FAIL、或配置缺失 FAIL 后纪元被清零——任一命中即实现缺陷 FAIL。
+
+### 26.2 最小反例 T（配置缺失直接 FAIL，迟到结束不覆盖）
+
+| 例 | 步 | 事件 | 预期状态 |
+|---|---|---|---|
+| T 配置缺失 FAIL | 50 | 源注销，淡出创建记录已存在（fadeItemId/sourceId/clearStep=50 落盘）；但 fadeConfigRegistry 无 `effectiveFromStep<=50` 的权威配置（初始快照缺失或最早版本 effectiveFromStep>50），对账行自填 fadeR 不得自证 | 创建记录存在，待步末超期检查 |
+| | 51 | 步末超期检查按 clearStep=50 独立查询 cfg 不存在：落盘配置缺失异常行，finalCheck=fail、locked=true、lockedStep=51、落盘最终核验行、立即 return；不访问 cfg.fadeR、不算 deadlineStep、不等超期边界 | fail 锁定，禁止清零 |
+| | 54 | 迟到淡出结束记录到达，只落盘异常行 | fail 不改写，lockedStep=51 不变 |
+| | 55–59 | 表面无源无淡出；重复核验只读返回已锁定 fail；尝试清零被拒 | fail 不改写，禁止清零 |
+
+对照：旧伪代码步51 写下"fail 锁定"后仍执行 `deadlineStep=50+cfg.fadeR+1` 读取不存在的 cfg，行为未定义，可能崩溃、误算边界或被后续判定覆盖；新伪代码步51 直接锁定终止，迟到证据不能自动覆盖（FAIL 恢复路径仍未设计，§24.10 不变）。
+
+### 26.3 交前自检、未完成项与边界
+
+交前自检（不代替修订、不自宣通过）：①逐行核对 §25.2 伪代码：cfg 不存在分支含异常落盘/fail/锁定/lockedStep/最终核验行/return 六步，`cfg.fadeR` 仅出现在 cfg 存在后的 deadlineStep 与超期异常行两处；§25.1 调用方锁定后立即返回，无覆盖路径。②案例回归：S 步54 不误判、步55 超期 FAIL 不变；B/K 步54 转 pass 不变；Q/R/L/P 不变；T 与 S 区分（T 无权威配置步51 直接 FAIL，S 有配置步55 超期 FAIL）。③grep §25.2 超期检查内 `cfg.fadeR`/`cfg.configVersion` 读取点，确认均在 cfg 存在分支之后；本轮范围只限 §25.2 及其 §25.1 调用方，未扩大修改其他章节。④CURRENT-STATUS 轮次/停点/台账与本节一致（第十八轮行补记 `6b7edee5…`）。
+
+未完成项与风险不变：FAIL 恢复路径未设计；Guard 伪源淡出未纳入逐项证据链；全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；多账本系统性造假、独立性依赖实施写入路径分离、日志体积风险不变（§24.10）。边界：只改文档、伪代码、必要案例与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测，不冻结参数，不宣布 C′ 胜出。停等 ChatGPT 独立复审；未经用户另行明确授权，不进入下一阶段实施。
