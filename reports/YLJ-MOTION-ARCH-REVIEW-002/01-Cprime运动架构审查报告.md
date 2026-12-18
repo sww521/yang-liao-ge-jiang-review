@@ -908,7 +908,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 §17.2 旧定义把"最后一个冲量源清除步"计入 `lastProtectionEndStep`，但冲量源注销后其权重按 §12.2/§13.3 转入淡出表继续调制 W，注销步不是保护作用真正结束步。若以注销步为起点推算 quietStartStep，公式起点会落在淡出仍在进行的物理步，与 §17.1 逐步完整安静步判定不一致——判定本身因淡出表非空不会累计，但日志对账式 `quietStartStep = lastProtectionEndStep + 1` 将不成立，审查与实测判定会误报。第十轮统一如下（不存在的事件记 null，不得伪造时间）：
 
 - `impulseSourceClearedStep`：本纪元内最后一个有效冲量源注销（decayed/timeout-guard 整组清除、单源 source-timeout、重复登记旧源注销均算注销事件）的物理步；多源时取最后一个注销事件步；本纪元从未登记冲量源记 null。此步只记录注销事件，**不是**保护作用结束步，不得单独作为 quietStartStep 起点依据。
-- `impulseFadeEndStep`：本纪元内最后一个冲量源淡出项权重归零、从淡出表移出的物理步（淡出权重 >0 的步在其之前，移出步本身权重为 0 但发生清除事件，不算完整安静步）；多个冲量源不同步注销、不同步淡出时，以最后一个淡出项实际结束的步号为准，中间任一淡出项结束不更新此变量为最终值（步末维护时逐项记录，变量取迄今最大值，纪元清零后随纪元变量一并重置为 null）；从未产生冲量源淡出项（如 R=0 配置或从未登记冲量源）记 null【第十一轮补充：过程状态下此变量为“迄今最后一个已结束淡出项”的暂定值，最终状态核验见 §19.1】。
+- `impulseFadeEndStep`：本纪元内最后一个冲量源淡出项权重归零、从淡出表移出的物理步（淡出权重 >0 的步在其之前，移出步本身权重为 0 但发生清除事件，不算完整安静步）；多个冲量源不同步注销、不同步淡出时，以最后一个淡出项实际结束的步号为准，中间任一淡出项结束不更新此变量为最终值（步末维护时逐项记录，变量取迄今最大值，纪元清零后随纪元变量一并重置为 null）；从未产生冲量源淡出项（如 R=0 配置或从未登记冲量源）记 null【第十一轮补充：过程状态下此变量为“迄今最后一个已结束淡出项”的暂定值，最终状态核验见 §19.1】【第十二轮补充：null 本身不证明未创建淡出项，须结合历史字段 impulseFadeCreatedCount 判定，见 §20.1/§20.2】。
 - `lastProtectionEndStep`：本纪元内所有实际保护作用结束事件步号的最大值，至少覆盖五者——`groupClosedStep`、`guardClearedStep`、`guardFadeEndStep`、`impulseSourceClearedStep`、`impulseFadeEndStep`；五者中为 null 者不参与取最大；全部为 null 时本变量为 null（纪元未开启，不存在清零计时）。注：`impulseSourceClearedStep` 保留在集合内仅为覆盖"注销后无淡出项"（R=0）的情形，此时注销步即保护作用结束步；只要存在淡出项，`impulseFadeEndStep` 必然 ≥ 对应注销步，最大值自动取淡出结束步，不存在以注销步冒充结束步的路径。
 
 同理复查旧条款混淆：§12.1 单源上限行"只清除该源（权重按 §12.2 淡出）"、§13.3 淡出并存规则均已区分注销与淡出，无混淆；§17.1 状态表"冲量源"行消失时刻写"整组 decayed/timeout-guard 清除"，指的是登记集合变空时刻，与淡出表是否为空是两个状态，第十轮明确：该行不得读作保护作用结束时刻，结束时刻以 `impulseFadeEndStep`（无淡出项时以 `impulseSourceClearedStep`）为准。§17.2 伪代码第 4 步原只记 guard 伪源淡出结束，已补充冲量源淡出项结束记录（见 §18.2）。
@@ -929,7 +929,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 步末判定顺序 (在 §17.2 顺序内执行):
 2'. 冲量源注销判定 (整组清除/单源超时/重复登记旧源注销):
      impulseSourceClearedStep = 本步   // 最后一个注销事件步, 覆盖更新
-     注销源权重转入淡出表 (次步起 R 步淡出, §12.2/§13.3 沿用)
+     注销源权重转入淡出表 (次步起 R 步淡出, §12.2/§13.3 沿用)【第十二轮补充：实际创建淡出项时 impulseFadeCreatedCount += 1，见 §20.1】
      quietSteps=0; quietStartStep=null // 注销步非安静步
 4'. 淡出表步末维护: 本步已用淡出权重者剩余步数-1; 权重归零项移出
      若 guard 伪源本步为最后一个 >0 步: guardFadeEndStep = 本步
@@ -980,7 +980,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 ### 18.4 日志字段、判定检查与矩阵记录
 
-日志字段增补（§17.4 原字段保留）：冲量源注销步追加 `impulseSourceClearedStep`；冲量源淡出项结束步追加 `impulseFadeEndStep`（逐项记录，最终值取最后一个）；纪元清零步追加五事件全集 `groupClosedStep, guardClearedStep, guardFadeEndStep, impulseSourceClearedStep, impulseFadeEndStep, lastProtectionEndStep, quietStartStep, epochClearStep`（不存在记 null）；每步状态记录增补 `impulseSourceCount, fadeTableCount`。判定检查：①`epoch-clear` 行必须满足 `epochClearStep = quietStartStep + G - 1`、`quietStartStep = lastProtectionEndStep + 1`，且 `lastProtectionEndStep` 等于五事件非 null 者最大值；②清零前连续 G 步淡出表为空（fadeTableCount=0）且无 New、无清除事件标记；③出现淡出表非空步 quietSteps>0、或 quietStartStep ≤ impulseFadeEndStep、或以 impulseSourceClearedStep 代替 impulseFadeEndStep 推算起点导致对账不符，即实现缺陷 FAIL；④五事件步号与对应事件日志行一致，null 只允许出现在该事件本纪元未发生时【第十一轮修订：原“impulseFadeEndStep 非 null 时必须 ≥ impulseSourceClearedStep”无条件逐步判定已被取代，过程/最终状态判定见 §19.1】。
+日志字段增补（§17.4 原字段保留）：冲量源注销步追加 `impulseSourceClearedStep`；冲量源淡出项结束步追加 `impulseFadeEndStep`（逐项记录，最终值取最后一个）；纪元清零步追加五事件全集 `groupClosedStep, guardClearedStep, guardFadeEndStep, impulseSourceClearedStep, impulseFadeEndStep, lastProtectionEndStep, quietStartStep, epochClearStep`（不存在记 null）；每步状态记录增补 `impulseSourceCount, fadeTableCount`【第十二轮补充：增补历史字段 impulseFadeCreatedCount，见 §20.4】。判定检查：①`epoch-clear` 行必须满足 `epochClearStep = quietStartStep + G - 1`、`quietStartStep = lastProtectionEndStep + 1`，且 `lastProtectionEndStep` 等于五事件非 null 者最大值；②清零前连续 G 步淡出表为空（fadeTableCount=0）且无 New、无清除事件标记；③出现淡出表非空步 quietSteps>0、或 quietStartStep ≤ impulseFadeEndStep、或以 impulseSourceClearedStep 代替 impulseFadeEndStep 推算起点导致对账不符，即实现缺陷 FAIL；④五事件步号与对应事件日志行一致，null 只允许出现在该事件本纪元未发生时【第十一轮修订：原“impulseFadeEndStep 非 null 时必须 ≥ impulseSourceClearedStep”无条件逐步判定已被取代，过程/最终状态判定见 §19.1】。
 
 矩阵记录说明：M4 附加记录序列"冲量源注销→淡出→淡出结束→连续安静步→纪元清零"与"多源不同步注销/淡出"（不新增矩阵格），逐步记录 quietSteps/epochActive/extUsed/impulseSourceCount/fadeTableCount 与五事件变量；M6 同口径记录。判定口径不变、阈值不冻结；B 对照无淡出/纪元机制，同工况只记恢复步数，差异归因口径不变。
 
@@ -1013,7 +1013,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 - **过程状态**（impulseSourceCount>0 或 fadeTableCount>0，即仍存在有效冲量源或未结束淡出项）：允许最后注销步晚于迄今已结束的淡出步（impulseSourceClearedStep > impulseFadeEndStep），不得据此判 FAIL。此阶段 impulseFadeEndStep 只是"迄今最后一个已结束淡出项"的暂定值（§18.1 定义不变），impulseSourceClearedStep 是"迄今最后一个注销事件"的暂定值，两者均非最终值；lastProtectionEndStep 同为暂定最大值，不得用于写入 quietStartStep（完整安静步条件因源/淡出表非空本就不满足，§17.1/§18.2 不变）。
 - **最终状态**（impulseSourceCount=0 且 fadeTableCount=0，且本纪元注销事件处理完成——即步末顺序中注销判定与淡出维护均已执行、无待处理注销）：才核验最终淡出结束时间与注销事件对应关系：若本纪元曾产生淡出项，impulseFadeEndStep 必须非 null 且 ≥ impulseSourceClearedStep（最后一个淡出项结束不早于最后一个注销事件）；不满足才判实现缺陷 FAIL。最终核验只在进入最终状态的步末执行一次并落盘（日志字段 `impulseFadeFinalCheck=pass/fail/not-applicable`），不在过程步重复判定。
-- **R=0 / 无淡出项**：本纪元注销后从未产生淡出项时，impulseFadeEndStep=null 合法，不得误报；最终核验记 `not-applicable`，lastProtectionEndStep 以 impulseSourceClearedStep 为准（§18.1 注不变）。区分"没有淡出项"与"淡出项尚未结束"靠状态计数而非变量是否为 null：fadeTableCount>0 为尚未结束（过程状态，不核验）；fadeTableCount=0 且 impulseFadeEndStep=null 且曾有注销事件，为没有淡出项（R=0，最终核验 not-applicable）；fadeTableCount=0 且 impulseFadeEndStep 非 null，为淡出已全部结束（最终核验 pass/fail）。三者不得混同，日志须同时记录 impulseSourceCount/fadeTableCount 以便复核区分。
+- **R=0 / 无淡出项**：本纪元注销后从未产生淡出项时，impulseFadeEndStep=null 合法，不得误报；最终核验记 `not-applicable`，lastProtectionEndStep 以 impulseSourceClearedStep 为准（§18.1 注不变）。区分"没有淡出项"与"淡出项尚未结束"靠状态计数而非变量是否为 null：fadeTableCount>0 为尚未结束（过程状态，不核验）；fadeTableCount=0 且 impulseFadeEndStep=null 且曾有注销事件，为没有淡出项（R=0，最终核验 not-applicable）；fadeTableCount=0 且 impulseFadeEndStep 非 null，为淡出已全部结束（最终核验 pass/fail）。三者不得混同，日志须同时记录 impulseSourceCount/fadeTableCount 以便复核区分。【第十二轮修订取代本段区分口径：fadeTableCount=0 且 impulseFadeEndStep=null 既可能是 R=0 合法无淡出，也可能是 R>0 淡出项漏建/结束漏记，二者仅靠当前计数无法区分；必须改用历史字段 impulseFadeCreatedCount 判定，见 §20.1/§20.2。】
 
 伪代码（只列判定差异处，步末顺序与 §18.2 全部保留）：
 
@@ -1022,7 +1022,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
   if impulseSourceCount == 0 and fadeTableCount == 0 and 本纪元曾登记冲量源:
      // 最终状态, 只核验一次 (以 epochId+impulseSourceClearedStep 为幂等键, 重复进入不重复判定)
      if impulseFadeEndStep == null:
-        impulseFadeFinalCheck = not-applicable   // R=0 无淡出项, 合法
+        impulseFadeFinalCheck = not-applicable   // R=0 无淡出项, 合法【第十二轮修订取代：须先查 impulseFadeCreatedCount，见 §20.2】
      elif impulseFadeEndStep >= impulseSourceClearedStep:
         impulseFadeFinalCheck = pass
      else:
@@ -1049,15 +1049,15 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 | 66–68 | 完整安静步累计 | 0 | 0 | 60 | 64 | 64 | 2–4 | 65 |
 | 69 | 第 5 个完整安静步（=G），步末纪元清零（epochClearStep=69=65+5-1） | 0 | 0 | 60→null | 64→null | 64→null | 5→0 | 65→null |
 
-证明：步 60–63 中 impulseFadeEndStep（54）< impulseSourceClearedStep（60）是多源异步的合法中间状态，旧无条件判定会在此误报 FAIL；新口径过程状态不核验、只在步 64 进入最终状态后核验一次并 pass。最后一个淡出项（B，步 64）结束前 quietSteps 不累计，结束后才允许进入完整安静步计数，quietStartStep=65 与逐步判定一致。R=0 对照：若 R=0，步 60 B 注销不产生淡出项，impulseFadeEndStep 保持 null，步 60 步末即最终状态，最终核验 not-applicable，lastProtectionEndStep=60，quietStartStep=61，不误报。
+证明：步 60–63 中 impulseFadeEndStep（54）< impulseSourceClearedStep（60）是多源异步的合法中间状态，旧无条件判定会在此误报 FAIL；新口径过程状态不核验、只在步 64 进入最终状态后核验一次并 pass。最后一个淡出项（B，步 64）结束前 quietSteps 不累计，结束后才允许进入完整安静步计数，quietStartStep=65 与逐步判定一致。R=0 对照：若 R=0，步 60 B 注销不产生淡出项，impulseFadeEndStep 保持 null，步 60 步末即最终状态，最终核验 not-applicable，lastProtectionEndStep=60，quietStartStep=61，不误报。【第十二轮补充：该对照成立的前提是 impulseFadeCreatedCount=0；四反例 A/B/C/D 见 §20.3。】
 
 ### 19.3 日志字段、判定检查与矩阵记录同步
 
-日志字段增补（§18.4 原字段保留）：每步状态记录增补 `impulseFadeFinalCheck`（pending/pass/fail/not-applicable）；最终核验步追加 `impulseSourceCount, fadeTableCount, impulseSourceClearedStep, impulseFadeEndStep` 快照。判定检查修订：①§18.4 判定①②③不变；②判定④改为三分口径——过程状态（impulseSourceCount>0 或 fadeTableCount>0）出现 impulseFadeEndStep < impulseSourceClearedStep 不判 FAIL，最终状态才核验且 fail 才判实现缺陷，R=0 时 impulseFadeEndStep=null 且最终核验 not-applicable 合法；③出现过程步 impulseFadeFinalCheck=pass/fail、或最终状态未执行核验即写入 quietStartStep、或 fadeTableCount>0 时记 not-applicable（把"尚未结束"误作"没有淡出项"），即实现缺陷 FAIL。矩阵记录说明：M4 附加记录序列"多源异步注销/淡出（A 先注销淡出结束、B 后注销淡出结束）"（不新增矩阵格），逐步记录 §19.2 指定字段与 impulseFadeFinalCheck；M6 同口径记录。判定口径其余不变、阈值不冻结；B 对照无淡出/纪元机制，同工况只记恢复步数。
+日志字段增补（§18.4 原字段保留）：每步状态记录增补 `impulseFadeFinalCheck`（pending/pass/fail/not-applicable）【第十二轮补充：增补 impulseFadeCreatedCount，见 §20.4】；最终核验步追加 `impulseSourceCount, fadeTableCount, impulseSourceClearedStep, impulseFadeEndStep` 快照。判定检查修订：①§18.4 判定①②③不变；②判定④改为三分口径——过程状态（impulseSourceCount>0 或 fadeTableCount>0）出现 impulseFadeEndStep < impulseSourceClearedStep 不判 FAIL，最终状态才核验且 fail 才判实现缺陷，R=0 时 impulseFadeEndStep=null 且最终核验 not-applicable 合法【第十二轮补充：须 impulseFadeCreatedCount=0 才合法，见 §20.2】；③出现过程步 impulseFadeFinalCheck=pass/fail、或最终状态未执行核验即写入 quietStartStep、或 fadeTableCount>0 时记 not-applicable（把"尚未结束"误作"没有淡出项"），即实现缺陷 FAIL。矩阵记录说明：M4 附加记录序列"多源异步注销/淡出（A 先注销淡出结束、B 后注销淡出结束）"（不新增矩阵格），逐步记录 §19.2 指定字段与 impulseFadeFinalCheck；M6 同口径记录。判定口径其余不变、阈值不冻结；B 对照无淡出/纪元机制，同工况只记恢复步数。
 
 ### 19.4 同步检查结论（§18.1–§18.5）
 
-- §18.1 时间变量定义：impulseFadeEndStep"逐项记录、变量取迄今最大值"与过程状态暂定值口径一致，已标注第十一轮补充；"只要存在淡出项，impulseFadeEndStep 必然 ≥ 对应注销步"指同一源对应关系，多源下最终值 ≥ 最后注销步，过程暂定值可小于最后注销步，§19.1 已区分，不再作逐步判定。
+- §18.1 时间变量定义：impulseFadeEndStep"逐项记录、变量取迄今最大值"与过程状态暂定值口径一致，已标注第十一轮补充；【第十二轮补充：历史字段 impulseFadeCreatedCount 定义见 §20.1】"只要存在淡出项，impulseFadeEndStep 必然 ≥ 对应注销步"指同一源对应关系，多源下最终值 ≥ 最后注销步，过程暂定值可小于最后注销步，§19.1 已区分，不再作逐步判定。
 - §18.2 伪代码：注销/淡出记录步不变，最终核验插入第 5' 步之前（§19.1 伪代码），不改变步末顺序其余部分。
 - §18.3 时间序列：单源与多源不同步两例均为最后注销步 ≤ 最后淡出结束步，与新口径兼容；§19.2 补最后注销步晚于先结束淡出步的异步例，三例共同覆盖。
 - §18.4 日志判定：判定④已标注取代，判定①②③与矩阵记录按 §19.3 同步。
@@ -1072,10 +1072,121 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 | §18.2 伪代码无最终状态核验步 | 补充：步末最终核验伪代码与幂等键，插入纪元清零判定之前（§19.1） |
 | §18.3 时间序列未覆盖最后注销晚于先结束淡出 | 补充：A50/54、B60/64 异步序列，步 60–63 合法不 FAIL，逐步记录指定字段（§19.2） |
 | §18.4 日志判定与矩阵记录 | 增补 impulseFadeFinalCheck 字段与三分判定检查，M4 附加多源异步记录序列、M6 同口径（§19.3） |
-| CURRENT-STATUS 轮次与停点 | 同步为第十一轮定点修订已提交、停等第十二轮复审，不登记为已通过 |
+| CURRENT-STATUS 轮次与停点 | 同步为第十一轮定点修订已提交、停等第十二轮复审，不登记为已通过【第十二轮已接续修订，见 §20.5】 |
 
 ### 19.6 本轮边界与未验证项
 
 - 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
 - 只改报告、伪代码、时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未触碰正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动 Creator/Bullet 实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十轮历史，不覆盖历史审查结论。
 - 多源异步注销/淡出过程与最终状态判定在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；M4/M6 记录与判定为后续实测口径，非已验证结论。未经用户另行明确授权，不进入下一阶段实施。
+
+## 20. 第十二轮定点修订（2026-12-18，只改文档/伪代码/时间序列/日志判定/状态记录）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具，不触碰正式工程 YLJ-001，不改 B1/B2a，不接入 Charge/Sprint，不启动 Creator/Bullet 实测与大规模测试。本节只为冲量源淡出增加独立历史证据，避免将 R=0 合法无淡出与 R>0 淡出记录丢失混淆，不扩展架构；前十一轮历史保留，旧口径已在 §18.1/§18.2/§18.4/§19.1/§19.2/§19.3/§19.4/§19.5 逐处标注"第十二轮修订取代/补充"。本轮用户未点名其他 AI，未调用。
+
+### 20.1 独立历史字段 impulseFadeCreatedCount
+
+§19.1 的区分口径存在证据缺口：最终状态下 `impulseSourceCount=0 && fadeTableCount=0 && impulseFadeEndStep=null` 有两种成因——(a) R=0 配置，注销时本就不创建淡出项，合法；(b) R>0 配置，实现漏建淡出项，或淡出项已创建但结束事件漏记（淡出表被异常清空/移出未记步），属实现缺陷。仅凭当前计数与 null 无法区分 (a)(b)，§19.1 把该组合一律记 not-applicable 会放过 (b)。第十二轮增加独立历史字段：
+
+- `impulseFadeCreatedCount`：本保护纪元内实际创建的冲量源淡出项累计数量（整数，纪元开启时为 0）。采用计数而非布尔 `impulseFadeEverCreated`，因为多源情况下须能反映实际创建数量，并与最终结束记录逐项对账（创建数 vs 已结束数），布尔量做不到。
+- 创建即更新：注销源权重转入淡出表、淡出项实际创建的同一步末 `impulseFadeCreatedCount += 1`（多源同一步创建多项则按项数累加）；R=0 时不创建、不计数。计数时机与 §18.2 第 2' 步注销判定同一步，不得延后到淡出首步，以免漏建与延后计数混淆。
+- 移出不清：淡出项权重归零从淡出表移出时只更新 `fadeTableCount` 与 `impulseFadeEndStep`，不得递减或清除 `impulseFadeCreatedCount`；它是历史证据，不是当前状态量。
+- 仅纪元清零重置：只在保护纪元清零（§17.2/§18.2 第 5' 步，epochClearStep 步末）时随纪元变量一并重置为 0；事件组关闭、Guard 清除、T5 交接、淡出表变空均不重置（与 extUsed 纪元生命周期同口径，§15.1）。
+- 多源反映实际数量：每个源注销实际创建一项计一项；重复登记旧源注销若实际创建淡出项同样计数；未实际创建（R=0、或注销时权重已为 0 不转入淡出表）不计数，判定以"是否实际写入淡出表"为准，不以注销事件数推算。
+
+### 20.2 最终状态核验修正：用历史字段判定
+
+最终状态定义不变：`impulseSourceCount == 0 && fadeTableCount == 0`，且本纪元注销事件处理完成（§19.1）。核验改用历史字段，不得再单凭 `impulseFadeEndStep == null` 推断本纪元没有创建淡出项：
+
+- `impulseFadeCreatedCount == 0`：本纪元确实没有创建淡出项（R=0 或从未注销转淡出），允许 `impulseFadeEndStep=null`，最终检查 `not-applicable`；lastProtectionEndStep 以 impulseSourceClearedStep 为准（§18.1 注不变）。
+- `impulseFadeCreatedCount > 0`：本纪元实际创建过淡出项，必须有合法淡出结束记录：`impulseFadeEndStep` 不得为 null，且须满足最终时间关系 `impulseFadeEndStep >= impulseSourceClearedStep`（§19.1 最终状态口径不变）；任一不满足判实现缺陷 FAIL。另须对账：已结束淡出项数（淡出结束事件累计）应等于 impulseFadeCreatedCount，少于创建数即结束漏记 FAIL（见 §20.3 例 D）。
+- 过程状态不变：淡出表非空（fadeTableCount>0）或仍有有效源时属过程状态，不进行最终核验，impulseFadeFinalCheck=pending；impulseFadeCreatedCount 在过程状态下只累计不判定。
+
+修订后伪代码（只列判定差异处，步末顺序与 §18.2/§19.1 全部保留）：
+
+```
+步末注销判定 (§18.2 第 2' 步补充):
+  注销源权重转入淡出表时 (实际创建淡出项):
+     impulseFadeCreatedCount += 1     // 创建即更新, 移出不清, 纪元清零才重置
+  R=0 或权重为 0 不创建: 不计数
+
+步末最终核验 (在 §18.2 第 5' 步纪元清零判定之前执行, 取代 §19.1 伪代码):
+  if impulseSourceCount == 0 and fadeTableCount == 0 and 本纪元曾登记冲量源:
+     // 最终状态, 只核验一次 (幂等键同 §19.1)
+     if impulseFadeCreatedCount == 0:
+        // 确实未创建淡出项 (R=0)
+        assert impulseFadeEndStep == null   // 非 null 即记录矛盾 FAIL
+        impulseFadeFinalCheck = not-applicable
+     elif impulseFadeEndStep != null and impulseFadeEndStep >= impulseSourceClearedStep
+          and 已结束淡出项数 == impulseFadeCreatedCount:
+        impulseFadeFinalCheck = pass
+     else:
+        impulseFadeFinalCheck = fail        // 漏建/结束漏记/时间关系不符, 实现缺陷 FAIL
+  else:
+     impulseFadeFinalCheck = pending        // 过程状态, 不核验
+```
+
+### 20.3 反例时间序列 A/B/C/D
+
+数值仅示意算法，非冻结参数：设 G=5；B/C/D 设 R=3 步；单源步 50 注销（impulseSourceClearedStep=50），无 Guard，事件组随注销步 50 关闭（groupClosedStep=50）。逐步记录指定字段（计数为步末值）：
+
+**例 A（R=0 合法无淡出）**：
+
+| 步 | 事件 | impulseSourceCount | fadeTableCount | impulseFadeCreatedCount | impulseSourceClearedStep | impulseFadeEndStep | impulseFadeFinalCheck | lastProtectionEndStep | quietSteps | quietStartStep |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 50 | 源注销，R=0 不创建淡出项；步末最终状态核验 | 1→0 | 0 | 0 | 50 | null | not-applicable | 50 | 0 | null |
+| 51 | 第 1 个完整安静步 | 0 | 0 | 0 | 50 | null | not-applicable | 50 | 1 | 51 |
+| 52–54 | 完整安静步累计 | 0 | 0 | 0 | 50 | null | not-applicable | 50 | 2–4 | 51 |
+| 55 | 第 5 个完整安静步（=G），步末纪元清零，历史字段重置 | 0 | 0 | 0→0 | 50→null | null | not-applicable | 50→null | 5→0 | 51→null |
+
+**例 B（R>0 正常创建并结束）**：
+
+| 步 | 事件 | impulseSourceCount | fadeTableCount | impulseFadeCreatedCount | impulseSourceClearedStep | impulseFadeEndStep | impulseFadeFinalCheck | lastProtectionEndStep | quietSteps | quietStartStep |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 50 | 源注销，创建淡出项（计数 0→1） | 1→0 | 0→1 | 1 | 50 | null | pending | 50（暂定） | 0 | null |
+| 51–53 | 淡出中（fadeActiveThisStep=true） | 0 | 1 | 1 | 50 | null | pending | 50（暂定） | 0 | null |
+| 54 | 淡出项归零移出（impulseFadeEndStep=54）；步末最终核验：创建数 1=已结束数 1 且 54≥50 | 0 | 1→0 | 1 | 50 | 54 | pass | 54 | 0 | null |
+| 55 | 第 1 个完整安静步 | 0 | 0 | 1 | 50 | 54 | pass | 54 | 1 | 55 |
+| 59 | 第 5 个完整安静步，步末纪元清零，历史字段重置 1→0 | 0 | 0 | 1→0 | 50→null | 54→null | pass | 54→null | 5→0 | 55→null |
+
+**例 C（R>0 故障：漏建淡出项）**：配置 R=3，步 50 注销后本应创建淡出项，但实现漏建（权重未转入淡出表）。注意此例的创建计数按"实际创建"记录为 0——单看历史字段与例 A 相同，必须结合配置 R>0 与注销事件对账才能判 FAIL：判定规则补充为，R>0 且发生注销事件（权重 >0 应转淡出）而 impulseFadeCreatedCount 未随注销增加，即漏建 FAIL。故日志须同时记录配置 R 与每次注销的应创建/实际创建对账（§20.4），不得只记计数终值。
+
+| 步 | 事件 | impulseSourceCount | fadeTableCount | impulseFadeCreatedCount | impulseSourceClearedStep | impulseFadeEndStep | impulseFadeFinalCheck | lastProtectionEndStep | quietSteps | quietStartStep |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 50 | 源注销，R=3 应创建淡出项但漏建（实际创建 0）；步末对账：应创建 1≠实际 0 | 1→0 | 0 | 0（应为 1） | 50 | null | fail（漏建） | 50（不可信） | 0 | null |
+| 51 | 已判 FAIL，quietStartStep 不得写入，纪元不得按正常路径清零 | 0 | 0 | 0 | 50 | null | fail | 50（不可信） | 0 | null |
+
+对照旧口径：§19.1 旧规则下例 C 与例 A 观测完全相同（计数全 0、impulseFadeEndStep=null），会被误记 not-applicable 放过；新口径靠 R 配置+注销对账判 FAIL。若实现连配置 R 都不落日志，则例 C 与例 A 在证据上不可区分——故 R 与注销对账字段为必需日志项（§20.4），缺失即证据不足，不得记 not-applicable。
+
+**例 D（R>0 故障：已创建但结束漏记）**：步 50 正常创建淡出项，淡出实际进行，但结束事件漏记（impulseFadeEndStep 未写入，或淡出项被异常移出未记步）：
+
+| 步 | 事件 | impulseSourceCount | fadeTableCount | impulseFadeCreatedCount | impulseSourceClearedStep | impulseFadeEndStep | impulseFadeFinalCheck | lastProtectionEndStep | quietSteps | quietStartStep |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 50 | 源注销，创建淡出项（计数 0→1） | 1→0 | 0→1 | 1 | 50 | null | pending | 50（暂定） | 0 | null |
+| 51–53 | 淡出中 | 0 | 1 | 1 | 50 | null | pending | 50（暂定） | 0 | null |
+| 54 | 淡出项归零移出但结束事件漏记（impulseFadeEndStep 仍 null）；步末最终状态核验：创建数 1>0 而结束记录缺失 | 0 | 1→0 | 1 | 50 | null（漏记） | fail | 50（不可信） | 0 | null |
+| 55 | 已判 FAIL，quietStartStep 不得写入 | 0 | 0 | 1 | 50 | null | fail | 50（不可信） | 0 | null |
+
+对照旧口径：§19.1 旧规则下例 D 最终状态 impulseFadeEndStep=null 会被误记 not-applicable；新口径 impulseFadeCreatedCount=1>0 而结束记录缺失，判 FAIL。四例共同证明：not-applicable 只允许出现在 impulseFadeCreatedCount=0 且 R=0（或无应创建注销）的情形，历史字段+配置对账缺一不可。
+
+### 20.4 日志字段、判定检查与矩阵记录同步
+
+日志字段增补（§18.4/§19.3 原字段保留）：每步状态记录增补 `impulseFadeCreatedCount`；注销事件行增补 `fadeCreateExpected`（本次注销应创建淡出项数，R>0 且权重 >0 为 1，否则 0）与 `fadeCreateActual`（实际创建数），及配置 `fadeR`；淡出结束事件行增补已结束累计 `impulseFadeEndedCount`；最终核验步快照增补 `impulseFadeCreatedCount, impulseFadeEndedCount, fadeR`。判定检查修订：①§18.4 判定①②③、§19.3 判定②③过程口径不变；②最终核验改 §20.2 口径——impulseFadeCreatedCount=0 且无应创建注销才允许 not-applicable，创建数 >0 而 impulseFadeEndStep=null、或已结束数≠创建数、或 impulseFadeEndStep<impulseSourceClearedStep，判 FAIL；③出现 R>0 注销应创建而实际未创建（漏建）、或缺 fadeR/注销对账字段却记 not-applicable、或纪元清零前 impulseFadeCreatedCount 被递减/清零（历史证据被破坏），即实现缺陷 FAIL。矩阵记录说明：M4 附加记录序列"R=0 无淡出 / R>0 正常淡出"两条（故障例 C/D 为判定反例，不要求实测制造故障，只作日志判定口径），逐步记录 §20.3 指定字段；M6 同口径记录。判定口径其余不变、阈值不冻结；B 对照无淡出/纪元机制，同工况只记恢复步数。
+
+### 20.5 同步检查结论与修改前后差异
+
+同步检查：§18.1 时间变量定义已补历史字段引用；§18.2 伪代码注销步已补创建计数；§18.4 日志判定已补历史字段；§19.1 最终核验与区分口径已被 §20.2 取代并逐处标注；§19.2 时间序列 R=0 对照已补成立前提，四反例见 §20.3；§19.3 日志与矩阵按 §20.4 同步；§19.4 同步结论、§19.5 差异表已标注第十二轮接续；CURRENT-STATUS 同步为第十二轮定点修订已提交、停等第十三轮复审，不登记为已通过。
+
+| 旧条款 | 第十二轮处理 |
+|---|---|
+| §19.1 以 fadeTableCount=0 且 impulseFadeEndStep=null 推断无淡出项记 not-applicable | 取代：改用历史字段 impulseFadeCreatedCount+R 配置对账判定，漏建/结束漏记判 FAIL（§20.1/§20.2） |
+| §18.1/§18.2 无淡出创建历史记录 | 补充：impulseFadeCreatedCount 定义（创建即更新、移出不清、纪元清零才重置、多源按项计数）与伪代码计数步（§20.1/§20.2） |
+| §19.2 只有 R=0 对照一句 | 补充：A/B/C/D 四反例时间序列逐步记录指定字段，证明旧口径放过 C/D（§20.3） |
+| §18.4/§19.3 日志判定无历史字段与注销对账 | 增补 impulseFadeCreatedCount/fadeCreateExpected/fadeCreateActual/fadeR/impulseFadeEndedCount 与判定检查，M4/M6 同口径（§20.4） |
+| CURRENT-STATUS 轮次与停点 | 同步为第十二轮定点修订已提交、停等第十三轮复审，不登记为已通过 |
+
+### 20.6 本轮边界与未验证项
+
+- 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
+- 只改文档、伪代码、时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未触碰正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动 Creator/Bullet 实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十一轮历史，不覆盖历史审查结论。
+- 历史字段计数与最终核验在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；M4/M6 记录与判定为后续实测口径，非已验证结论。未经用户另行明确授权，不进入下一阶段实施。
