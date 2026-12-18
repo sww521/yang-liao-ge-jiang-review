@@ -1491,11 +1491,11 @@ not-applicable 五条件（§22.2）文字不变，但条件③"所有注销对�
 
 ### 24.2 八类证据记录：来源、采集时点、关联方式
 
-最终核验覆盖八类记录之间的逐源关系。共同规则：每条记录含 `epochId`（保护纪元标识，纪元开启时生成、清零后递增）与单调事件序号 `eventSeq`（纪元内全局递增，同一物理步内按发生顺序编号，用于判定同一步内时序）；记录 append-only，写入后不修改、不删除；纪元清零只重置纪元状态变量（§24.3 清零口径），不删除已落盘日志证据。
+最终核验覆盖八类记录之间的逐源关系。共同规则：每条记录含 `epochId`【第十八轮补正：配置登记簿为全局记录、不含 epochId，见 §25.3】（保护纪元标识，纪元开启时生成、清零后递增）与单调事件序号 `eventSeq`（纪元内全局递增，同一物理步内按发生顺序编号，用于判定同一步内时序）；记录 append-only，写入后不修改、不删除；纪元清零只重置纪元状态变量（§24.3 清零口径），不删除已落盘日志证据。
 
 1. **源登记账本 `epochSourceLedger`**（§22.1 不变）：源登记步（步边界）即写入 `{epochId, sourceId, eventKey, registerStep, state=active}`；sourceId 本纪元唯一，重复登记拒绝并落盘 `duplicate-register`（不新增条目、不重复计数，源复用须新 sourceId 且 eventKey 互异）；账本不因有效源集合变化、Guard 清除、事件组关闭丢失历史，只随纪元清零整体重置（重置前完整快照落盘，见 §24.3）。
 2. **终态注销记录**（§22.1 不变）：每已登记源恰一条，`terminalKind ∈ {normal-clear, timeout-clear, group-clear}`；写入时账本条目置 `state=terminal, clearStep, terminalKind` 并关联对账行；重复注销幂等无操作落盘 `duplicate-clear`（不重复累计、不重复创建、不改 clearStep/terminalKind）；整组清除只遍历账本 `state=active` 条目逐源写终态（terminalKind=group-clear），已 terminal 不触碰，重复触发时 active 为空、无新行；终态种类唯一、先到为准。
-3. **fadeR 独立权威配置记录 `fadeConfigRegistry`**（本轮新增）：配置子系统维护 append-only 配置登记簿，每次配置生效写入一条版本快照 `{configVersion, fadeR, effectiveFromStep, eventSeq}`，`configVersion` 单调递增；初始配置在纪元开启前以 version=0 落盘（无初始快照即证据缺失）。采集时点：配置变更在**步边界**生效——变更请求在第 N 步内提出，`effectiveFromStep=N+1`，第 N 步内注销仍按步开始时生效版本判定，杜绝同一步内"先注销后改配置"或"先改配置后注销"的时序歧义。sourceId 关联方式：fadeR 为全局配置而非逐源属性，关联经由注销步——源 s 在 clearStep 注销时，其权威 fadeR = 登记簿中 `effectiveFromStep ≤ clearStep` 的最大 configVersion 对应值，对账行须同时记录所引用的 `fadeConfigVersion`；核验时按 clearStep 独立查登记簿复算，不信任对账行自填的 fadeR 与 fadeConfigVersion（两者都须与独立查询结果一致）。独立配置缺失（登记簿为空/无覆盖 clearStep 的版本）、无法关联（fadeConfigVersion 不存在或 effectiveFromStep>clearStep）、不一致（对账行 fadeR≠权威值），均 FAIL。注销对账行自身填写的 fadeR 不得反过来证明自身正确。
+3. **fadeR 独立权威配置记录 `fadeConfigRegistry`**（本轮新增）【第十八轮补正补充：全局登记簿、版本跨纪元单调递增不重置、与 epochId 的关联口径见 §25.3】：配置子系统维护 append-only 配置登记簿，每次配置生效写入一条版本快照 `{configVersion, fadeR, effectiveFromStep, eventSeq}`，`configVersion` 单调递增；初始配置在纪元开启前以 version=0 落盘（无初始快照即证据缺失）。采集时点：配置变更在**步边界**生效——变更请求在第 N 步内提出，`effectiveFromStep=N+1`，第 N 步内注销仍按步开始时生效版本判定，杜绝同一步内"先注销后改配置"或"先改配置后注销"的时序歧义。sourceId 关联方式：fadeR 为全局配置而非逐源属性，关联经由注销步——源 s 在 clearStep 注销时，其权威 fadeR = 登记簿中 `effectiveFromStep ≤ clearStep` 的最大 configVersion 对应值，对账行须同时记录所引用的 `fadeConfigVersion`；核验时按 clearStep 独立查登记簿复算，不信任对账行自填的 fadeR 与 fadeConfigVersion（两者都须与独立查询结果一致）。独立配置缺失（登记簿为空/无覆盖 clearStep 的版本）、无法关联（fadeConfigVersion 不存在或 effectiveFromStep>clearStep）、不一致（对账行 fadeR≠权威值），均 FAIL。注销对账行自身填写的 fadeR 不得反过来证明自身正确。
 4. **weightBeforeClear 权威采样记录 `weightSampleLedger`**（本轮新增）：权重子系统维护 append-only 采样账本，源权重每次变化（登记初始权重、衰减更新、外部调制，含同一步内注销前发生的权重变化）即写入 `{epochId, sourceId, sampleStep, eventSeq, weight}`；注销处理在**修改权重或移除源之前**先采样——注销步内顺序写死为：①读取该源当前权重并确认采样账本最新一条（sampleStep≤clearStep、eventSeq 小于本次注销事件序号）即为注销前权重，必要时在注销前补写一条采样记录（sampleStep=clearStep、eventSeq 先于注销事件）；②写终态与对账行；③移除源/创建淡出项。对账行 `weightBeforeClear` 必须等于该权威采样值，并记录引用 `weightSampleRef={sampleStep, eventSeq}`；核验时独立查采样账本：引用不存在、采样 eventSeq 不早于注销事件（时序错误，含注销后补采样）、采样与注销之间存在未被引用的权重变化记录（引用非最新）、数值不一致，均 FAIL。禁止使用注销后权重、默认值、推测值或回填值；采样缺失即 FAIL，不得以对账行自填值代替。
 5. **注销对账行**（§21.1/§23.1 字段集扩展）：每终态恰一行，字段 `sourceId, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual, clearStep, terminalKind`（原七字段加两引用字段）；缺字段行照样落盘并标记，不得在落盘环节补默认值掩盖缺失（§23.4 不变）。
 6. **淡出创建记录**：淡出项实际创建同一步写入 `{epochId, fadeItemId, sourceId, clearStep, createStep=clearStep, eventSeq}`，`fadeItemId` 纪元内唯一；`impulseFadeCreatedCount` 创建即 +=1（§20.1 不变），移出不清、纪元清零才重置。
@@ -1596,8 +1596,10 @@ not-applicable 五条件（§22.2）文字不变，但条件③"所有注销对�
      impulseFadeFinalCheck = pending   // 合法过程未结束, 不提前判 PASS/FAIL
   // PENDING 超期: 淡出项超过 clearStep+权威fadeR+1 步仍未结束且无合法延长记录,
   //   不再记 pending, 直接 fail (防结束事件丢失造成永久 PENDING 掩盖故障)
+  //   【第十八轮补正取代: 超期检查写入正式伪代码、删除合法延长预留, 见 §25.2】
   // 核验幂等: finalCheck 首次落盘后不可改写, 重复核验只读返回原结果;
   //   对账行重复提交拒绝, 不二次累计、不覆盖已落盘 FAIL/PASS
+  //   【第十八轮补正取代: 过程状态 PENDING 可转移, 只有最终态才锁定, 见 §25.1】
   // 核验时点无关性: 配置/采样一律按 clearStep 与 eventSeq 独立查询,
   //   不得用核验执行步的当前配置核验历史注销行
   // FAIL 清零保护: finalCheck=fail 或 pending(最终核验未完成) 时禁止纪元清零,
@@ -1695,8 +1697,8 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 本轮用户点名"和 Gemini 一起完善"，已实际调用：首次调用（默认模型）连接中断无回复（RemoteDisconnected），重试指定 gemini-3.5-flash 成功（降级如实记录）。提问为反方审查：证据完整性漏洞、伪代码判定顺序、过度设计拦截。Gemini 赞成不视为审批，其意见只作反方参考，逐条处置如下：
 
 采纳（已写入 §24.2/§24.3/§24.6）：
-- PENDING 死锁：淡出结束事件丢失会永久 PENDING 掩盖故障——采纳，新增超期规则：淡出项超过 clearStep+权威fadeR+1 步未结束且无合法延长记录直接 FAIL，不再记 PENDING。
-- 重复对账重放：finalCheck 落盘后被改写、计数二次累加——采纳，新增核验幂等：finalCheck 首次落盘不可改写、重复核验只读、对账行重复提交拒绝不二次累计。
+- PENDING 死锁：淡出结束事件丢失会永久 PENDING 掩盖故障——采纳，新增超期规则：淡出项超过 clearStep+权威fadeR+1 步未结束且无合法延长记录直接 FAIL，不再记 PENDING。【第十八轮补正：删除合法延长预留、超期进正式伪代码，见 §25.2】
+- 重复对账重放：finalCheck 落盘后被改写、计数二次累加——采纳，新增核验幂等：finalCheck 首次落盘不可改写【第十八轮补正取代：pending 可转移、最终态才锁定，见 §25.1】、重复核验只读、对账行重复提交拒绝不二次累计。
 - 配置核验时点错位：异步核验拿当前配置核历史行——采纳并写死：一律按 clearStep/eventSeq 独立查询，不用核验执行步当前配置。
 - 同一步内权重变化漏采样——采纳，采样账本覆盖同一步内注销前权重变化，以 eventSeq 定序。
 
@@ -1712,7 +1714,102 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 
 ### 24.10 未完成项、未验证项与残留风险
 
-- 未完成：FAIL 恢复路径未设计（记 FAIL 待审查裁决，不自行绕过）；淡出合法延长记录的产生条件未定义（超期规则预留"无合法延长记录"口径，延长机制本身不在本轮范围，如终审认为不需要应删除该预留）；Guard 伪源淡出未纳入本节逐项创建/结束记录体系（沿 §17 伪源淡出表与 guardFadeEndStep 口径，是否与冲量源淡出统一证据链待终审裁决）。
+- 未完成：FAIL 恢复路径未设计（记 FAIL 待审查裁决，不自行绕过）；淡出合法延长记录的产生条件未定义（超期规则预留"无合法延长记录"口径，延长机制本身不在本轮范围，如终审认为不需要应删除该预留）【第十八轮补正：已删除该预留，见 §25.2】；Guard 伪源淡出未纳入本节逐项创建/结束记录体系（沿 §17 伪源淡出表与 guardFadeEndStep 口径，是否与冲量源淡出统一证据链待终审裁决）。
 - 未验证：本节全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；配置登记簿、采样账本、eventSeq 定序在真实物理步时序下是否可实现、日志量与性能影响，未验证；M4/M6 记录与判定为后续实测口径，非已验证结论。
 - 残留风险：同进程实现若系统性伪造多份账本（登记/配置/采样/对账同时造假且互相自洽），文档级核验无法发现——本体系证明的是"证据链完整自洽可追溯"，不是"实现诚实"；采样/配置子系统与注销处理若共用同一缺陷代码路径，独立性打折，实施阶段须保持写入路径分离并在夹具中验证；证据字段增多带来的日志体积与判定复杂度，须在隔离夹具阶段实测评估，不得直接进正式工程。
 - 边界重申：本轮只改文档、伪代码、时间序列、反例、日志字段定义、状态判定规则与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测与大规模测试，不冻结参数，不宣布 C′ 胜出，不把文档审查描述为物理验证。完成报告不等于通过审查，停等 ChatGPT 完整终审；未经用户另行明确授权，不进入下一阶段实施。
+
+## 25. 第十八轮终审补正（2026-12-18，只改文档/伪代码/时间序列/日志判定/CURRENT-STATUS）
+
+基于第十七轮提交 `efb4d52f6eb6ec2e0962a91899346054330c35f8`，只修复 ChatGPT 完整终审发现的三个问题，不重新设计十项验收体系，不重写已通过章节，A–P 全部案例保留。以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不实施代码，不进隔离夹具，不触碰正式工程，不改 B1/B2a，不接入 Charge/Sprint，不启动实测，不冻结参数，不宣布 C′ 胜出。本轮未点名其他 AI，未调用。本节为现行口径，与 §24.2/§24.3/§24.6 冲突处以本节为准，旧处已逐处标注取代/补充；完成不等于通过，停等 ChatGPT 独立复审，不自行宣布通过。
+
+### 25.1 状态与幂等：过程状态、最终核验结果、锁定三者区分（问题 A）
+
+§24.3 注释"finalCheck 首次落盘后不可改写"与合法过程状态 PENDING→PASS/FAIL 矛盾，本节取代该注释。三者明确区分：
+
+- **过程状态记录** `processState ∈ {pending}`：每步步末核验时写入的当前过程快照，append-only 逐行落盘（每步一行，含步号），**不锁定、可被后续步的过程状态取代**。PENDING 只表示合法过程未结束，不是最终结果。
+- **最终核验结果** `impulseFadeFinalCheck ∈ {pass, fail, not-applicable}`：仅在进入最终状态（全部源终态、淡出表空且最终核验执行完毕，或超期/证据矛盾触发 FAIL，见 §25.2）时产生。
+- **最终核验锁定状态** `finalCheckLocked`（布尔）与 `finalCheckLockedStep`：最终核验结果首次产生同一步置 `finalCheckLocked=true` 并记录锁定步；锁定后结果不可改写。
+
+转移规则：`pending → pass / fail / not-applicable` 合法（过程状态转为最终结果）；`pass / fail / not-applicable` 之间不得互转，锁定后任何重复核验只读返回已锁定结果。重复核验幂等：不得重复累计三计数、不得重复创建淡出项或对账行、不得覆盖已锁定结果；锁定后新到达的证据行（如迟到结束记录）只落盘异常行，不改变已锁定结果（FAIL 恢复路径仍未设计，见 §24.10）。纪元清零只允许在 `finalCheckLocked=true` 且结果为 pass/not-applicable 且安静步计时满足后执行（§24.3 清零保护不变）；fail 锁定后禁止清零（案例 L 不变）。
+
+```
+步末核验 (取代 §24.3 幂等注释, 其余 ledgerComplete/分支逻辑不变):
+  if finalCheckLocked:
+     return impulseFadeFinalCheck   // 只读返回, 不累计不创建不覆盖
+  执行超期检查 (§25.2); 若命中超期:
+     impulseFadeFinalCheck = fail; finalCheckLocked = true
+     finalCheckLockedStep = 本步; 落盘最终核验行; return
+  if 仍有有效源或淡出表非空:
+     processState = pending; 落盘过程状态行 (本步一行, 不锁定); return
+  // 进入最终状态: 按 §24.3 分支计算 pass / fail / not-applicable
+  impulseFadeFinalCheck = <§24.3 分支结果>
+  finalCheckLocked = true; finalCheckLockedStep = 本步; 落盘最终核验行
+```
+
+状态转移案例（新增两例，G=5、权威 fadeR=3）：
+
+| 例 | 步 | 事件 | processState | finalCheck / locked | 允许清零 |
+|---|---|---|---|---|---|
+| Q PENDING→PASS | 50 | 源注销 expected/actual=1，淡出中 | pending | 未产生 / false | 否 |
+| | 51–53 | 淡出进行中，重复核验只追加过程行、不累计 | pending | 未产生 / false | 否 |
+| | 54 | 真实结束记录落盘，最终核验通过 | —（转最终态） | pass / true，lockedStep=54 | 否（安静步未满） |
+| | 55–59 | 完整安静步 1–5；步56 重复核验只读返回 pass | — | pass / true 不变 | 步59 步末允许 |
+| R PENDING→FAIL | 50 | 源注销 expected/actual=1，淡出中 | pending | 未产生 / false | 否 |
+| | 54 | 淡出项移出但结束记录漏记（案例 D 口径），ended=0≠created=1 | —（转最终态） | fail / true，lockedStep=54 | 否 |
+| | 55–59 | 无源无淡出表面安静；步57 迟到补写结束记录只落盘异常行 | — | fail / true 不改写 | 否，禁止清零 |
+
+案例回归：B/K 步50–53 pending、步54 转 pass 锁定、步59 清零，与上例 Q 同口径；D 步54 转 fail 锁定（例 R）；P 步51–53 pending 不提前 pass、不锁定；L fail 锁定后清零被拒；H1–H6 中间状态均为 pending 过程行、全部终态后才产生最终结果。旧口径"首次落盘不可改写"若按字面执行，B/K 步50 的 pending 会被锁死、永远不能转 pass——本节修复即在于此。
+
+### 25.2 PENDING 超期：写入正式伪代码，删除合法延长预留（问题 B）
+
+合法延长机制不属于当前设计范围：**删除** §24.3/§24.6/§24.8/§24.10 中"无合法延长记录"的预留条件，现行规则不存在延长例外；将来若需延长，须经正式变更重新设计其产生条件、关联标识与核验规则，不得凭预留口径放行。超期检查为正式伪代码（非注释）：
+
+```
+超期检查 (每步步末、淡出结束维护之后、最终核验之前执行):
+  for each 淡出创建记录 f (本纪元, 尚无关联结束记录):
+     cfg = fadeConfigRegistry 独立查询 (effectiveFromStep<=f.clearStep 的最大 configVersion)
+     // 权威 fadeR 只来自登记簿独立查询, 不读对账行自填 fadeR/fadeConfigVersion
+     if cfg 不存在: 超期判定证据缺失 -> fail 锁定 (配置缺失口径 §24.2 不变)
+     deadlineStep = f.clearStep + cfg.fadeR + 1
+     if 本步 > deadlineStep:
+        落盘超期异常行 {fadeItemId, sourceId, clearStep, authoritativeFadeR=cfg.fadeR,
+                         configVersion=cfg.configVersion, deadlineStep, detectedStep=本步}
+        impulseFadeFinalCheck = fail; finalCheckLocked = true
+        finalCheckLockedStep = 本步
+        // 不再记 pending; 禁止纪元清零; quietSteps 不累计
+```
+
+边界口径：淡出项步 clearStep 创建、正常结束步为 clearStep+fadeR+1（例 B/K：clearStep=50、fadeR=3、步54 结束，54=50+3+1，不超期）；deadlineStep 当步结束合法，deadlineStep+1 步步末仍无结束记录才超期 FAIL。超期只针对"已创建但结束事件丢失/淡出表卡住"的永久 PENDING；淡出表已空但结束记录漏记的情形由 §24.3 最终核验 ledgerComplete 分支判 fail（案例 D），两者不重复、不冲突。超期 FAIL 同样锁定（§25.1），迟到结束记录不改写。
+
+新增案例 S（超期）与正常对照回归：
+
+| 例 | 步 | 事件 | 预期状态 |
+|---|---|---|---|
+| S 超期 FAIL | 50 | 源注销，权威 fadeR=3（configVersion 独立查询），创建淡出项 | pending |
+| | 51–54 | 淡出表非空、无结束记录；步54 本步=deadlineStep，未超期 | pending，不误判 |
+| | 55 | 本步 55>54 仍无结束记录，超期检查命中，落盘超期异常行 | fail 锁定，lockedStep=55，禁止清零 |
+| | 56 | 迟到结束记录到达，只落盘异常行 | fail 不改写 |
+| B/K 回归 | 54 | deadlineStep 当步真实结束 | 不超期，转 pass（§25.1 例 Q） |
+
+### 25.3 fadeConfigRegistry：全局登记簿与 epochId 关联统一（问题 C）
+
+统一定义（取代 §24.2 共同规则中"每条记录含 epochId"对配置行的适用、补充 §24.2 第 3 项与 §24.6 配置行字段）：
+
+- `fadeConfigRegistry` 是**全局**配置版本登记簿，不属于任何单个保护纪元；配置行**不含 epochId**（全局记录，日志中 epochId 字段记 `global` 或省略，两种写法等价、不得填纪元号冒充关联）。
+- `configVersion` 全局单调递增，**不因纪元清零重置**；初始配置 version=0 在首个纪元开启前落盘；纪元清零保留整个登记簿（§24.3 证据保留口径不变并明确到版本计数）。
+- 物理步号全局单调递增，纪元清零不重置步号计数；`effectiveFromStep`、`clearStep` 均在同一全局步号体系下比较，跨纪元无歧义。
+- 注销事件通过对账行 `fadeConfigVersion` 引用对应配置版本；核验时按 clearStep 独立查询登记簿（`effectiveFromStep<=clearStep` 的最大 configVersion），引用版本与 fadeR 都须与独立查询一致（§24.2/§24.3 不变）。
+- 生效步与注销步对应：配置变更第 N 步内提出、`effectiveFromStep=N+1`；第 N 步注销按变更前版本判定，第 N+1 步起注销按新版本判定；同一步内不存在"配置已生效又被同一步注销引用"的歧义。跨纪元示例：纪元 1 步59 清零，配置 version=2（fadeR=3，effectiveFromStep=30）保留；纪元 2 步70 注销仍引用 version=2；步72 提出变更 fadeR=0，version=3、effectiveFromStep=73；步72 注销仍按 version=2 判定，步73 起注销按 version=3 判定。纪元 2 的对账行 epochId=2、fadeConfigVersion=2 或 3，两个标识各表其义、不互相替代。
+
+§24.6 日志字段同步：配置行 `configVersion, fadeR, effectiveFromStep, eventSeq`（无 epochId，全局行）；每步状态行增补 `processState, finalCheckLocked, finalCheckLockedStep`；超期异常行字段见 §25.2；判定检查增补：⑬pending 过程行被当作最终结果锁定、或锁定后结果被改写/重复核验二次累计；⑭超期（本步>clearStep+权威fadeR+1 且无结束记录）仍记 pending，或 deadlineStep 当步正常结束被误判超期；⑮configVersion 跨纪元重置/回退、配置行填纪元号冒充关联、注销引用版本与按 clearStep 独立查询不一致。原判定检查⑫中"无合法延长记录"预留口径删除，超期部分以本节为准。
+
+### 25.4 差异摘要、状态转移对照与自检
+
+差异摘要：新增 §25（状态三区分与锁定伪代码、超期正式伪代码并删除延长预留、全局配置登记簿统一定义、案例 Q/R/S、日志字段与判定检查⑬⑭⑮）；§24.2 第 3 项、§24.3 两处注释、§24.10 未完成项逐处标注第十八轮取代/补充；CURRENT-STATUS 更新停点与台账（第十七轮行补记 `efb4d52f…`）。未改十项验收体系、A–P 案例、expected 公式、安静步/G 计时、五事件口径。
+
+状态转移对照：`pending（过程，可转移）→ pass/fail/not-applicable（最终，锁定）`；锁定后重复核验只读；超期在 pending 阶段直接转 fail 锁定；B/K=Q 口径、D=R 口径、S=超期新增、P/L/H1–H6 回归不变。
+
+交前自检（不代替修订、不自宣通过）：①矛盾检查：grep"首次落盘不可改写/合法延长"残留均带第十八轮取代标注；§24.3 分支与 §25.1 锁定伪代码顺序一致（超期检查在最终分支之前、pending 不产生最终结果）。②数值核对：deadlineStep=50+3+1=54，例 B/K 步54 结束不超期、例 S 步55 超期，与 §24.9 自检③口径一致；例 Q/R 步号与案例 B/D 一致。③案例回归 B/K/D/H1–H6/L/P 逐项核对如 §25.1/§25.2。④CURRENT-STATUS 轮次/停点/台账与本节一致。
+
+未完成项与风险：FAIL 恢复路径仍未设计；合法延长机制已明确不在当前范围（删除预留，非未完成项）；Guard 伪源淡出未纳入逐项证据链（§24.10 不变）；全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；多账本系统性造假、独立性依赖实施写入路径分离、日志体积风险不变（§24.10）。边界：只改文档、伪代码、时间序列、日志判定与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测，不冻结参数，不宣布 C′ 胜出。停等 ChatGPT 独立复审，不自行宣布通过；未经用户另行明确授权，不进入下一阶段实施。
