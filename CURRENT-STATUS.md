@@ -4,15 +4,15 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-18 23:05（VALIDATION-MATRIX-001 第三方复审完成：赞成03方向与停点，修正丙类取最大散布、Recorder验收指标、复验判据等；02两处错误登记勘误不改原件；只审查不实施，停等 ChatGPT 复审与用户授权）
+- 更新日期：2026-12-18 23:10（VALIDATION-MATRIX-001 最终集中修订完成：综合三方意见完整修订 01 方案+新增 05 处理记录+02 勘误登记；只改文档未改代码未运行测试未访问正式工程，停等 ChatGPT 集中复审与用户授权，不进第一层实施）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：YLJ-MOTION-VALIDATION-MATRIX-001 第三方复审（`reports/YLJ-MOTION-VALIDATION-MATRIX-001/04-第三方复审.md`，本次提交，最终 HEAD 以交付报告为准）；此前第二方复审 `edbd64ca7949e2ed6d468d38f30dca887f75965c`；此前独立复审 `89534c8fd88107e9305bc047654dbcdcd08c7ae6`；此前准备方案 `b8f392a33fef999f097fe74047f00583b80453d6`；此前 ARCH-REVIEW-002 第十九轮最小修订 `f4dec884a3558df322d3319d21800f483124035e`。本次进度刷新提交在其后，文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。
-- 当前停点：**YLJ-MOTION-VALIDATION-MATRIX-001 第三方复审已完成（报告 `reports/YLJ-MOTION-VALIDATION-MATRIX-001/04-第三方复审.md`：赞成03方向与停点；六项新问题五项成立、丙类取最大散布方案修正为两层口径；F/m·dt只作无约束推算、contacts唯一标识必要不充分、Recorder改轨迹一致性验收、第一层数据隔离具体化；02两处错误登记勘误不改原件；174轮BLOCKED根因维持未验证），停等 ChatGPT 复审与用户授权，不进第一层实施、不写 C′ 正式实现、不改正式工程。此前 ARCH-REVIEW-002 第十九轮最小修订已完成（`f4dec884a3558df322d3319d21800f483124035e`，§25.2 超期检查配置缺失立即 FAIL 锁定终止不读 cfg.fadeR、反例 T），十项验收与 A–T 案例保留；文档审查不等于 Creator 3.8.6 + Bullet 实测，全部 UNVERIFIED。探针阶段已结束（E3 干净复跑 57 轮复审通过 `cbb4d4d655050b2ead6f1ca400d20e6170c575d9`、进入架构评估 `92a83c084e19e9d0f08b1b48334415ef9a626bf0`）；夹具 174 轮零位移 BLOCKED 历史保留；B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。**
+- 最新成果：YLJ-MOTION-VALIDATION-MATRIX-001 最终集中修订（`reports/YLJ-MOTION-VALIDATION-MATRIX-001/01-隔离验证准备方案.md` 修订版 + `05-最终审查问题处理记录.md`，本次提交，最终 HEAD 以交付报告为准）；此前第三方复审 `dfc65dfea01f75da41a19f2a0d5cb1a3ed67a1e2`、第二方复审 `edbd64ca7949e2ed6d468d38f30dca887f75965c`、独立复审 `89534c8fd88107e9305bc047654dbcdcd08c7ae6`、准备方案 `b8f392a33fef999f097fe74047f00583b80453d6`、ARCH-REVIEW-002 第十九轮 `f4dec884a3558df322d3319d21800f483124035e`。文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。
+- 当前停点：**VALIDATION-MATRIX-001 最终集中修订已完成（01 方案按三方意见完整修订：M3 力驱动采样与 S0–S3 重定义、丙类绝对层+重复性层两层评价、contacts 双证据与 UNVERIFIED 边界、六混杂变量与模拟量格、Recorder 轨迹一致性验收、第一/二层严格隔离、判定工具 E2 自检、174 轮复验设计、02 勘误登记；05 处理记录含三方对应表与自检），停等 ChatGPT 集中复审与用户明确授权；文档修订通过不自动取得第一层实施授权，不进夹具实施、不写 C′、不改正式工程。174 轮 BLOCKED 根因维持 UNVERIFIED。**02 正式勘误（原件不改，引用 02 须同时引用）：①Recorder 事件行已有 vel/velBefore/velAfter，缺的是步内采样点与碰撞速度对；②physicsStepOnce 起始行号 :353（ps.step :408、recordRow :410），非 02 所引 :349-408。勘误全文见 01 §12。探针阶段已结束（E3 干净复跑 57 轮 `cbb4d4d6…`）；B2b E3 仍未获授权；微信 E4 NOT STARTED。
 
 ## 一句话现状
 
-第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：探针 E3 干净复跑通过后完成 ARCH-REVIEW-002 十九轮文档审查，现停在 VALIDATION-MATRIX-001 隔离验证准备方案（`b8f392a3…`）停等 ChatGPT 复审与用户授权，未进夹具实施、未宣布 C′ 胜出、实测 UNVERIFIED。
+第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：探针 E3 干净复跑通过后完成 ARCH-REVIEW-002 十九轮文档审查，现停在 VALIDATION-MATRIX-001 最终集中修订停等 ChatGPT 集中复审与用户授权，未进夹具实施、未宣布 C′ 胜出、实测 UNVERIFIED。
 
 ## 现行依据（只认这些）
 
@@ -123,14 +123,15 @@
 | VALIDATION-MATRIX-001 隔离验证准备（现状清单/A-B-C′差异/写入权清单/时序/M1-M8方案/采集字段/验收/八风险/预计文件清单，Gemini反方；只方案未实施，停等ChatGPT复审与用户授权） | `b8f392a33fef999f097fe74047f00583b80453d6` |
 | VALIDATION-MATRIX-001 独立复审（四项逐项通过/需修改/未验证+证据位置/BLOCKED根因未认定/Gemini采纳不采纳/交前自检；只复审未实施，停等ChatGPT复审与用户授权） | `89534c8fd88107e9305bc047654dbcdcd08c7ae6` |
 | VALIDATION-MATRIX-001 第二方复审（七项逐项结论/引用行号rg核对原件/B力驱动不可分离等六项新问题/必须修改与可选优化；未调用其他AI，只审查未实施，停等ChatGPT复审与用户授权） | `edbd64ca7949e2ed6d468d38f30dca887f75965c` |
-| VALIDATION-MATRIX-001 第三方复审（九项逐项判断/六项反方挑战/F/m·dt边界/散布两层口径/Recorder轨迹一致性/数据隔离/02勘误建议；和Gemini一起，只审查未实施，停等ChatGPT复审与用户授权） | 本次提交 |
+| VALIDATION-MATRIX-001 第三方复审（九项逐项判断/六项反方挑战/F/m·dt边界/散布两层口径/Recorder轨迹一致性/数据隔离/02勘误建议；和Gemini一起，只审查未实施） | `dfc65dfea01f75da41a19f2a0d5cb1a3ed67a1e2` |
+| VALIDATION-MATRIX-001 最终集中修订（综合三方意见完整修订01方案：M3力驱动采样/S0-S3重定义/丙类两层/contacts双证据/六混杂/Recorder轨迹一致性/两层隔离/判定E2自检/174轮复验/02勘误；新增05处理记录；只改文档未改代码未运行测试，停等ChatGPT集中复审与用户授权） | 本次提交 |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等 ChatGPT 复审 VALIDATION-MATRIX-001 第三方复审（04-第三方复审.md）与用户授权；授权后先第一层（夹具/Recorder/TestDefinitions/判定工具），C′ 单独审查单独授权；授权前不进隔离夹具实施、不写 C′ 正式实现、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。未验证项保留：AUTO回调≠已确认子步、mask写2读1内部原因、A5机制、微信E4、全部运动架构实测。B2b E3 仍未获授权、未开始。
+- 下一步（当前最重要待办）：等 ChatGPT 集中复审 VALIDATION-MATRIX-001 最终集中修订（01 修订版+05 处理记录）与用户明确授权；授权后先第一层（夹具/Recorder/TestDefinitions/判定工具，L1- 数据隔离），C′ 单独审查单独授权；授权前不进隔离夹具实施、不写 C′、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。未验证项保留：174轮根因、S1读回、回调步归属、AUTO子步、mask读回、A5、微信E4、全部运动架构实测。B2b E3 仍未获授权、未开始。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
