@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-18 21:20（YLJ-MOTION-ARCH-REVIEW-002第三轮定点修订已提交：External交接状态转移表T1-T7+伪代码、多来源按source登记合成、M6补Brace+External顺/逆/侧子场景；和Gemini反方检查，只改报告矩阵不实施代码，停等ChatGPT第四轮复审，不进夹具实施）
+- 更新日期：2026-12-18 21:24（YLJ-MOTION-ARCH-REVIEW-002第四轮定点修订已提交：多冲量超时双计时器+顺延预算、多方向张量合成确定性伪代码、Recover-guard×Burst/Brace组合表、M6b/c/d五段流程统一；和Gemini反方检查，只改报告矩阵不实施代码，停等ChatGPT第五轮复审，不进夹具实施）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新 HEAD（探针 R3 修复+120 轮 E3 报告+ZIP）：`1f2f30d280d5ec5be321c6dd0263a96a52215769`（文本段 `c6a2ad4a90c8cb8ab2ebc8074307bb984e6d4197` 为中间 Commit，勿单独转交；ZIP 浏览器同名覆盖上传后已从仓库取回核对 79794 字节、SHA256 `7678ca8c870e91fe9d820955d3051b570d87d746c29e18140bad92bc85f42d0e` 与本地一致）。本次进度刷新提交在其后，文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。探针首测阻塞报告 `7a5257dcf5cfe6ccfbd16eabcbe7826c3d137135`，E3 实测包 `1f9bda555536d35dade1864ee2d3237607cc581e`，R2.1.6 `16a312326704f62a1675d3f4802528866daca003` 保留。
@@ -99,7 +99,12 @@
 | YLJ-MOTION-PROBE-003 E3 启动备包（最终 ZIP 工程 97469 字节 SHA256 `280b663c…` 核对一致，实测包 106919 字节 SHA256 `69690ce8…`，顶层文件夹+零基础指南 md/txt+SHA256SUMS 31/31、全新解压工程 diff IDENTICAL；Gemini 3.8-flash 未降级核对指南采纳 6 处；待用户亲测按 C 跑 17 格，不按 V，第二阶段等日志判定） | 本次提交 |
 
 | YLJ-MOTION-PROBE-003 E3干净预览复跑57轮报告（STANDBY干净、START runs=120为0、判定与上一批逐格一致） | `cbb4d4d655050b2ead6f1ca400d20e6170c575d9` |
-| ChatGPT复审通过E3干净复跑，进入运动架构评估（不代表架构定案/正式工程授权） | 本次进度提交 |
+| ChatGPT复审通过E3干净复跑，进入运动架构评估（不代表架构定案/正式工程授权） | `92a83c084e19e9d0f08b1b48334415ef9a626bf0` |
+| YLJ-MOTION-ARCH-REVIEW-002 C′架构审查报告（八问/MotionC风险R1-R10/B对照/矩阵M1-M10，Gemini反方） | `bdfd1df5a8d659e9651e8747e375c1c204d2b879` |
+| ARCH-REVIEW-002第一轮补充四项（External/Burst/M10扩M1-M7/M9三层，Gemini） | `368b132e28bdeefaccff6c65c48e2ed67070539f` |
+| ARCH-REVIEW-002第二轮修订四项（超时保护/正交维度/Burst连续性/M10扩M1-M8，Gemini） | `5b56b6b4d1b095b9ea8d6e7f9edf873a766d8880` |
+| ARCH-REVIEW-002第三轮定点修订（交接转移表T1-T7/多源登记/M6四子场景，Gemini反方） | `7e55f51cd3895fe798688762c803bb36f34a85e5` |
+| ARCH-REVIEW-002第四轮定点修订（双计时器+顺延预算/张量合成伪代码/guard组合表/M6流程统一，Gemini反方） | 本次提交 |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
