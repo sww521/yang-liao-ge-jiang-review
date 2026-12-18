@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate, isRunTimedOut, RUN_TIMEOUT_MS }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS }
   from '../assets/scripts/ProbeCore.ts';
 // R2.1.6: real ProbeMain method bodies execute in Node via cc mock +
 // decorator-line strip (tests/ts-resolve-hook.mjs). Logic wiring only,
@@ -673,5 +673,89 @@ t('R3 pool shortage gates full batch, smoke evidence kept', () => {
     pm.start(); });
   assert.ok(lines.some(l => l.includes('BLOCKED-POOL')));
   assert.equal(pm.summaries.length, 1); });
+
+// ---- YLJ-MOTION-PROBE-003 causal E2 (mock wiring only, NOT E3) ----
+t('003 screening 17 cells exact order B3a-B3b-B3', () => {
+  const q = buildCausalScreening();
+  assert.equal(q.length, 17);
+  assert.deepEqual(q.map(r=>r.cell),
+    ['A0','A1','A2','A3','A4','A5','A6','B0','B1','B2','B3a','B3b','B3','B4','B5','B6','B7']);
+  assert.deepEqual(CAUSAL_CELLS, q.map(r=>r.cell));
+  assert.ok(q.filter(r=>r.group==='A').every(r=>r.exp==='HVEL'&&r.steps===180&&r.mode==='MANUAL'));
+  assert.ok(q.filter(r=>r.group==='B').every(r=>r.exp==='G'&&r.steps===120&&r.mode==='AUTO'));
+  assert.equal(q.find(r=>r.cell==='B4').conclusionBoundary,'path-only');
+  assert.equal(q.find(r=>r.cell==='B6').conclusionBoundary,'record-only');
+  assert.equal(q.find(r=>r.cell==='B3').conclusionBoundary,'combination-only'); });
+t('003 judge A frozen thresholds boundaries', () => {
+  assert.equal(judgeCausalA('HVEL',11.5,true,true),'PASS');
+  assert.equal(judgeCausalA('HVEL',12.5,true,true),'PASS');
+  assert.equal(judgeCausalA('HVEL',0.009,true,true),'FAIL');
+  assert.equal(judgeCausalA('HVEL',5,true,true),'UNVERIFIED');
+  assert.equal(judgeCausalA('HVEL',12,false,true),'UNVERIFIED');
+  assert.equal(judgeCausalA('HVEL',12,true,false),'UNVERIFIED');
+  assert.equal(judgeCausalA('F',4.7,true,true),'PASS');
+  assert.equal(judgeCausalA('F',5.4,true,true),'PASS');
+  assert.equal(judgeCausalA('IMPULSE',8.5,true,true),'PASS');
+  assert.equal(judgeCausalA('IMPULSE',9.3,true,true),'PASS'); });
+t('003 judge B frozen thresholds + B6 record only', () => {
+  const ok={complete:true,setupOk:true,contacts:1,endY:0.3,velEndY:0.1,minY:0.2,displacement:1.7};
+  assert.equal(judgeCausalB(ok),'PASS');
+  assert.equal(judgeCausalB({...ok,contacts:0}),'UNVERIFIED');
+  assert.equal(judgeCausalB({complete:true,setupOk:true,contacts:0,endY:-18,velEndY:-20,minY:-18,displacement:20}),'FAIL');
+  assert.equal(judgeCausalB({...ok,endY:0.46}),'UNVERIFIED');
+  assert.equal(judgeCausalB({...ok,minY:-0.11}),'UNVERIFIED');
+  assert.equal(judgeCausalB({...ok,setupOk:false}),'UNVERIFIED'); });
+t('003 filter math actual values no preset default', () => {
+  assert.deepEqual(filterMath(2,3,1,2),{bodyToGround:true,groundToBody:true,mutual:true});
+  assert.equal(filterMath(2,3,4,2).mutual,false);
+  assert.equal(filterMath(0,0,0,0).mutual,false);
+  assert.equal(filterMath('UNVERIFIED',3,1,2).mutual,'UNVERIFIED'); });
+t('003 stage2 planner forks independent, baseline stop, cross A only', () => {
+  const base=buildCausalScreening().map(r=>({cell:r.cell,verdict:'FAIL'}));
+  let plan=planCausalStage2(base,[]);
+  assert.equal(plan.stop,false); assert.equal(plan.runs.length,0);
+  const fork=base.map(x=>['A1','A4','B2'].includes(x.cell)?{...x,verdict:'PASS'}:x);
+  plan=planCausalStage2(fork,['A1']);
+  // 3 forks x2 confirm + A1 winner F/IMPULSE x3 each; B2 no cross, no sharing
+  assert.equal(plan.runs.length,6+6);
+  assert.equal(plan.runs.filter(r=>r.cell==='A1'&&r.stage==='confirm').length,2);
+  assert.equal(plan.runs.filter(r=>r.cell==='B2'&&r.stage==='confirm').length,2);
+  assert.equal(plan.runs.filter(r=>r.stage==='cross'&&r.exp==='F').length,3);
+  assert.equal(plan.runs.filter(r=>r.stage==='cross'&&r.exp==='IMPULSE').length,3);
+  const bad=base.map(x=>x.cell==='A0'?{...x,verdict:'PASS'}:x);
+  assert.equal(planCausalStage2(bad,[]).stop,true);
+  const badB=base.map(x=>x.cell==='B0'?{...x,verdict:'PASS'}:x);
+  assert.equal(planCausalStage2(badB,[]).stop,true); });
+t('003 main causal screening wiring order/log/destroy (mock)', () => {
+  const { pm } = makeSceneMain(2);
+  const lines=captureLog(()=>{ pm.onLoad(); pm.startCausal();
+    for(let i=0;i<6000 && (pm.causalJob||pm.causalPendingNext);i++){ if(pm.causalJob?.group==='B'&&pm.causalBody) pm.causalBody.setPosition(0,pm.causalBody.worldPosition.y-0.2,0); pm.update(1/60);
+      mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS); } });
+  assert.equal(pm.causalSummaries.length,17);
+  assert.deepEqual(pm.causalSummaries.map(x=>x.cell),
+    ['A0','A1','A2','A3','A4','A5','A6','B0','B1','B2','B3a','B3b','B3','B4','B5','B6','B7']);
+  assert.ok(lines.some(l=>l.includes('CAUSAL-START runs=17')));
+  assert.ok(lines.some(l=>l.includes('CAUSAL-DONE')));
+  const begins=pm.rows.map(r=>JSON.parse(r)).filter(r=>r.kind==='CAUSAL-BEGIN');
+  assert.equal(begins.length,17);
+  assert.ok(begins.every(r=>r.variable && r.events && r.bodyReadback));
+  const b3a=begins.find(r=>r.cell==='B3a');
+  assert.ok('filterMath' in b3a && 'groundReadback' in b3a);
+  assert.equal(pm.causalJob,null); });
+
+t('003 A3/A6 timing event order + AUTO no manual step (mock)', () => {
+  const { pm } = makeSceneMain(2);
+  captureLog(()=>{ pm.onLoad(); pm.startCausal();
+    for(let i=0;i<6000 && (pm.causalJob||pm.causalPendingNext);i++){ if(pm.causalJob?.group==='B'&&pm.causalBody) pm.causalBody.setPosition(0,pm.causalBody.worldPosition.y-0.2,0); pm.update(1/60);
+      mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS); } });
+  const ends=pm.rows.map(r=>JSON.parse(r)).filter(r=>r.kind==='CAUSAL-END');
+  const ev=c=>ends.find(r=>r.cell===c).events.map(e=>e.event);
+  assert.ok(ev('A3').indexOf('step') < ev('A3').indexOf('write-velocity'));
+  assert.ok(ev('A6').indexOf('cross-frame-wait-done')
+    < ev('A6').indexOf('write-velocity'));
+  assert.ok(ev('A6').indexOf('write-velocity') < ev('A6').indexOf('step'));
+  assert.ok(!ev('B0').includes('step')); // AUTO: no manual step call
+  assert.ok(ev('A4').includes('emit-events'));
+  assert.ok(!ev('A0').includes('emit-events')); });
 
 console.log(`E2 ${n}/${n} PASS`);

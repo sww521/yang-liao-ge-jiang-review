@@ -114,6 +114,16 @@ const checks = [
      'R2.1.6-F','R2.1.6-G','R2.1.6-H'].every(k=>s.includes(k)),
    read('tests/test-probe.mjs'),
    read('tests/test-probe.mjs').replaceAll('pm.finishRun(true)', 'finalRunGate()')],
+ ['003 causal cells/order/boundaries', s =>
+   ['buildCausalScreening','CAUSAL-START runs=17','B3a','B3b',
+    'combination-only','path-only','record-only','planCausalStage2',
+    'filterMath','judgeCausalA','judgeCausalB','KeyCode.KEY_C',
+    'KeyCode.KEY_V','CAUSAL-BLOCKED-TIMEOUT'].every(k=>s.includes(k))
+   && !s.includes('setTimeout'), main+core, 'buildCausalScreening only'],
+ ['003 frozen thresholds literal', s =>
+   s.includes('[11.5, 12.5]') && s.includes('[4.7, 5.4]')
+   && s.includes('[8.5, 9.3]') && s.includes('o.endY >= 0.2')
+   && s.includes('o.minY > -0.1'), core, '[11.5, 12.5]'],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)

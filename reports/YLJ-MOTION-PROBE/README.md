@@ -1,3 +1,9 @@
+# YLJ-MOTION-PROBE-003 因果实验 E2（待复审，E3 未启动）
+
+C 键 17 轮筛选（A0–A6、B0–B7 含 B3a/B3b/B3），V 键第二阶段确认/交叉。E2 66/66、静态 39/39。详见 `reports/13-003因果E2实施说明.md`。ZIP 待 ChatGPT 复审后才可用于 E3。
+
+---
+
 # YLJ-MOTION-PROBE-002-R3 独立物理诊断探针（首测阻塞修复，E3 120轮已跑）
 
 R3（2026-12-18，用户授权先单轮冒烟）：首测 E3 阻塞 0/120 后修复——官方 Director.EVENT_* 常量（删错误字符串）、预置两阶段激活+属性读回日志、runtime/ground 先进场景再加组件、3 秒无推进 BLOCKED-TIMEOUT 停整批、S 键单轮冒烟 P1-AUTO-F-r1。详见 `reports/12-R3首测阻塞修复说明.md`。E2 59/59、静态 37/37。用户 2026-12-18 亲测实际直接跑满 120 轮（START runs=120，无 SMOKE-START，未先单轮冒烟，偏差如实记录）：END 120、onLoad 红字 0、init 全 PASS；87 raw=PASS、24 raw=UNVERIFIED（G 组）、9 FAIL（P4-MANUAL-1 HVEL/F/IMPULSE 零位移）。结果报告 `reports/YLJ-MOTION-PROBE-E3/02-E3修复后120轮结果报告.md`，停等 ChatGPT 复审，不选架构。

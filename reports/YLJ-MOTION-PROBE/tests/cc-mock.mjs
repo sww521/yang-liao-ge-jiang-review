@@ -13,10 +13,10 @@ export class Component { constructor() { this.node = null; } }
 export class BoxCollider {
   constructor() { this.size = new Vec3(); this.center = new Vec3();
     this.enabled = true; this.friction = 0.5; this.restitution = 0;
-    this._group = 0; this._mask = 0; }
+    this._group = 0; this._mask = 0; this._handlers={}; }
   setGroup(g) { this._group = g; } setMask(m) { this._mask = m; }
   getGroup() { return this._group; } getMask() { return this._mask; }
-  on() {}
+  on(ev,fn){(this._handlers[ev]??=[]).push(fn);} emit(ev){for(const f of this._handlers[ev]??[])f();}
 }
 export class RigidBody {
   constructor() { this.type = 0; this.mass = 0; this.linearDamping = 0;
@@ -64,7 +64,7 @@ export const input = { on() {}, off() {} };
 export const Input = { EventType: { KEY_DOWN: 'key-down' } };
 export class EventKeyboard { constructor(keyCode = 0) { this.keyCode = keyCode; } }
 export const KeyCode = { DIGIT_0: 48, DIGIT_1: 49, DIGIT_2: 50,
-  DIGIT_3: 51, DIGIT_4: 52, ENTER: 13, KEY_X: 88, KEY_B: 66, KEY_M: 77, KEY_S: 83 };
+  DIGIT_3: 51, DIGIT_4: 52, ENTER: 13, KEY_X: 88, KEY_B: 66, KEY_M: 77, KEY_S: 83, KEY_C: 67, KEY_V: 86 };
 // Real 3.8 constant VALUES (director_before_physics/director_after_physics)
 // so tests prove ProbeMain subscribed the official constants. Registry is
 // a test double only; emitting here is NOT Creator/Bullet evidence.

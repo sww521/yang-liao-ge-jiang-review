@@ -645,3 +645,104 @@ export function simulateAutoFrames(substepsPerFrame: number[]): {
     callbacksEqualSubsteps: frames === total,
     evidence: 'LOGIC-SIMULATION-ONLY' };
 }
+
+// ---- YLJ-MOTION-PROBE-003 causal cells (frozen scheme 272bc658) ----
+// E2 logic only; physical conclusions require Creator E3. Thresholds are
+// frozen in scheme §6 and must not be loosened after seeing results.
+export type CausalCellId = 'A0'|'A1'|'A2'|'A3'|'A4'|'A5'|'A6'
+  |'B0'|'B1'|'B2'|'B3a'|'B3b'|'B3'|'B4'|'B5'|'B6'|'B7';
+export const CAUSAL_CELLS: CausalCellId[] = ['A0','A1','A2','A3','A4','A5',
+  'A6','B0','B1','B2','B3a','B3b','B3','B4','B5','B6','B7'];
+export interface CausalRunDef { runKey: string; group: 'A'|'B';
+  cell: CausalCellId; variable: string; exp: 'HVEL'|'G'|'F'|'IMPULSE';
+  mode: 'MANUAL'|'AUTO'; steps: number; repeat: number;
+  stage: 'screen'|'confirm'|'cross';
+  conclusionBoundary: 'mechanism'|'combination-only'|'path-only'|'record-only' }
+const CAUSAL_VAR: Record<CausalCellId, string> = {
+  A0:'baseline-r3-p4-manual1', A1:'sync-once-after-write-before-first-step',
+  A2:'sync-once-before-write', A3:'write-velocity-after-first-step',
+  A4:'emit-events-after-each-step-no-sync',
+  A5:'components-before-addchild', A6:'cross-one-render-frame',
+  B0:'baseline-r3-p3-auto-g', B1:'ground-created-before-body',
+  B2:'sync-once-after-ground', B3a:'ground-default-filter-only',
+  B3b:'body-default-filter-only', B3:'both-default-filter-combination',
+  B4:'ground-preset-lifecycle-path', B5:'preset-body',
+  B6:'record-only-dual-listeners', B7:'ground-rigidbody-before-collider' };
+const causalDef = (cell: CausalCellId, exp: CausalRunDef['exp'],
+    repeat: number, stage: CausalRunDef['stage']): CausalRunDef => ({
+  runKey: `CAUSAL-${cell}-${exp}-r${repeat}`, group: cell[0] as 'A'|'B',
+  cell, variable: CAUSAL_VAR[cell], exp,
+  mode: cell[0] === 'A' ? 'MANUAL' : 'AUTO',
+  steps: exp === 'HVEL' || exp === 'IMPULSE' ? 180 : exp === 'F' ? 60 : 120,
+  repeat, stage,
+  conclusionBoundary: cell === 'B3' ? 'combination-only'
+    : cell === 'B4' ? 'path-only' : cell === 'B6' ? 'record-only'
+    : 'mechanism' });
+export function buildCausalScreening(): CausalRunDef[] {
+  return CAUSAL_CELLS.map(c => causalDef(c, c[0] === 'A' ? 'HVEL' : 'G', 1, 'screen'));
+}
+export function judgeCausalA(exp: 'HVEL'|'F'|'IMPULSE', displacement: number,
+    complete: boolean, setupOk: boolean): Verdict {
+  if (!complete || !setupOk || !Number.isFinite(displacement))
+    return 'UNVERIFIED';
+  const range = exp === 'HVEL' ? [11.5, 12.5]
+    : exp === 'F' ? [4.7, 5.4] : [8.5, 9.3];
+  if (displacement >= range[0] && displacement <= range[1]) return 'PASS';
+  if (displacement < 0.01) return 'FAIL';
+  return 'UNVERIFIED';
+}
+export interface CausalBObs { complete: boolean; setupOk: boolean;
+  contacts: number; endY: number; velEndY: number; minY: number;
+  displacement: number }
+export function judgeCausalB(o: CausalBObs): Verdict {
+  if (!o.complete || !o.setupOk
+    || ![o.contacts, o.endY, o.velEndY, o.minY, o.displacement]
+      .every(Number.isFinite)) return 'UNVERIFIED';
+  if (o.contacts >= 1 && o.endY >= 0.2 && o.endY <= 0.45
+    && Math.abs(o.velEndY) < 0.5 && o.minY > -0.1) return 'PASS';
+  if ((o.endY < -1 || o.displacement > 10) && o.minY < -0.3) return 'FAIL';
+  return 'UNVERIFIED';
+}
+// Actual readback values only; defaults are never preset. Non-numeric
+// readback => mutual UNVERIFIED, never guessed.
+export function filterMath(bodyGroup: unknown, bodyMask: unknown,
+    groundGroup: unknown, groundMask: unknown):
+    { bodyToGround: boolean|'UNVERIFIED';
+      groundToBody: boolean|'UNVERIFIED'; mutual: boolean|'UNVERIFIED' } {
+  const nums = [bodyGroup, bodyMask, groundGroup, groundMask];
+  if (!nums.every(v => typeof v === 'number' && Number.isFinite(v)))
+    return { bodyToGround: 'UNVERIFIED', groundToBody: 'UNVERIFIED',
+      mutual: 'UNVERIFIED' };
+  const [bg, bm, gg, gm] = nums as number[];
+  const bodyToGround = (bg & gm) !== 0, groundToBody = (gg & bm) !== 0;
+  return { bodyToGround, groundToBody, mutual: bodyToGround && groundToBody };
+}
+export interface CausalScreenResult { cell: CausalCellId; verdict: Verdict }
+// Stage-2 planner (scheme §2): baseline PASS (phenomenon not reproduced)
+// stops the batch; each fork cell gets its own 2 confirm runs (no
+// sharing); each confirmed A winner gets F and IMPULSE 3 each, separately.
+// B6 never forks; B3 combination confirm runs never locate a single side.
+export function planCausalStage2(screen: CausalScreenResult[],
+    confirmedWinners: CausalCellId[]):
+    { stop: boolean; reason: string; forks: CausalCellId[];
+      runs: CausalRunDef[] } {
+  const by = new Map(screen.map(x => [x.cell, x.verdict]));
+  if (screen.length !== new Set(screen.map(x => x.cell)).size)
+    return { stop: true, reason: 'screening-duplicate', forks: [], runs: [] };
+  if (by.get('A0') !== 'FAIL' || by.get('B0') !== 'FAIL')
+    return { stop: true, reason: 'baseline-not-reproduced', forks: [], runs: [] };
+  if (CAUSAL_CELLS.some(c => !by.has(c)))
+    return { stop: true, reason: 'screening-incomplete', forks: [], runs: [] };
+  const forks = CAUSAL_CELLS.filter(c =>
+    c !== 'A0' && c !== 'B0' && c !== 'B6' && by.get(c) === 'PASS');
+  const runs: CausalRunDef[] = [];
+  for (const c of forks) for (const r of [2, 3])
+    runs.push(causalDef(c, c[0] === 'A' ? 'HVEL' : 'G', r, 'confirm'));
+  for (const c of confirmedWinners) {
+    if (c[0] !== 'A' || !forks.includes(c)) continue;
+    for (const exp of ['F', 'IMPULSE'] as const)
+      for (const r of [1, 2, 3]) runs.push(causalDef(c, exp, r, 'cross'));
+  }
+  return { stop: false, reason: forks.length ? 'forks-found' : 'no-fork',
+    forks, runs };
+}
