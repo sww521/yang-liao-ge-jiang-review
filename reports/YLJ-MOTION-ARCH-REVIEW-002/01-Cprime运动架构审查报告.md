@@ -1099,7 +1099,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 最终状态定义不变：`impulseSourceCount == 0 && fadeTableCount == 0`，且本纪元注销事件处理完成（§19.1）。核验改用历史字段，不得再单凭 `impulseFadeEndStep == null` 推断本纪元没有创建淡出项：
 
 - `impulseFadeCreatedCount == 0`：本纪元确实没有创建淡出项（R=0 或从未注销转淡出），允许 `impulseFadeEndStep=null`，最终检查 `not-applicable`；lastProtectionEndStep 以 impulseSourceClearedStep 为准（§18.1 注不变）。
-- `impulseFadeCreatedCount > 0`：本纪元实际创建过淡出项，必须有合法淡出结束记录：`impulseFadeEndStep` 不得为 null，且须满足最终时间关系 `impulseFadeEndStep >= impulseSourceClearedStep`（§19.1 最终状态口径不变）；任一不满足判实现缺陷 FAIL。另须对账：已结束淡出项数（淡出结束事件累计）应等于 impulseFadeCreatedCount，少于创建数即结束漏记 FAIL（见 §20.3 例 D）。
+- `impulseFadeCreatedCount > 0`：本纪元实际创建过淡出项，必须有合法淡出结束记录【第十三轮修订取代：全局比较 `impulseFadeEndStep >= impulseSourceClearedStep` 已废止，改逐源关联核验+预期/实际对账，见 §21.1/§21.2】。
 - 过程状态不变：淡出表非空（fadeTableCount>0）或仍有有效源时属过程状态，不进行最终核验，impulseFadeFinalCheck=pending；impulseFadeCreatedCount 在过程状态下只累计不判定。
 
 修订后伪代码（只列判定差异处，步末顺序与 §18.2/§19.1 全部保留）：
@@ -1113,11 +1113,11 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 步末最终核验 (在 §18.2 第 5' 步纪元清零判定之前执行, 取代 §19.1 伪代码):
   if impulseSourceCount == 0 and fadeTableCount == 0 and 本纪元曾登记冲量源:
      // 最终状态, 只核验一次 (幂等键同 §19.1)
-     if impulseFadeCreatedCount == 0:
+     if impulseFadeCreatedCount == 0:【第十三轮修订取代：仅凭创建数=0 不得记 not-applicable，须先执行 §21.1 预期/实际对账】
         // 确实未创建淡出项 (R=0)
         assert impulseFadeEndStep == null   // 非 null 即记录矛盾 FAIL
         impulseFadeFinalCheck = not-applicable
-     elif impulseFadeEndStep != null and impulseFadeEndStep >= impulseSourceClearedStep
+     elif impulseFadeEndStep != null and impulseFadeEndStep >= impulseSourceClearedStep【第十三轮修订取代：全局比较废止，见 §21.2】
           and 已结束淡出项数 == impulseFadeCreatedCount:
         impulseFadeFinalCheck = pass
      else:
@@ -1175,7 +1175,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 ### 20.5 同步检查结论与修改前后差异
 
-同步检查：§18.1 时间变量定义已补历史字段引用；§18.2 伪代码注销步已补创建计数；§18.4 日志判定已补历史字段；§19.1 最终核验与区分口径已被 §20.2 取代并逐处标注；§19.2 时间序列 R=0 对照已补成立前提，四反例见 §20.3；§19.3 日志与矩阵按 §20.4 同步；§19.4 同步结论、§19.5 差异表已标注第十二轮接续；CURRENT-STATUS 同步为第十二轮定点修订已提交、停等第十三轮复审，不登记为已通过。
+同步检查：§18.1 时间变量定义已补历史字段引用；§18.2 伪代码注销步已补创建计数；§18.4 日志判定已补历史字段；§19.1 最终核验与区分口径已被 §20.2 取代并逐处标注；§19.2 时间序列 R=0 对照已补成立前提，四反例见 §20.3；§19.3 日志与矩阵按 §20.4 同步；§19.4 同步结论、§19.5 差异表已标注第十二轮接续；CURRENT-STATUS 同步为第十二轮定点修订已提交、停等第十三轮复审，不登记为已通过。【第十三轮已接续修订，见 §21.4】
 
 | 旧条款 | 第十二轮处理 |
 |---|---|
@@ -1190,3 +1190,85 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 - 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
 - 只改文档、伪代码、时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未触碰正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动 Creator/Bullet 实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十一轮历史，不覆盖历史审查结论。
 - 历史字段计数与最终核验在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；M4/M6 记录与判定为后续实测口径，非已验证结论。未经用户另行明确授权，不进入下一阶段实施。
+
+## 21. 第十三轮定点修订（2026-12-18，只改报告/伪代码/时间序列/日志判定/状态记录）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具，不改正式工程 YLJ-001，不改 B1/B2a，不接入 Charge/Sprint，不启动实测与大规模测试。本节只修两处逻辑问题：§20.2 伪代码未执行 §20.4 对账、§20.2 全局时间比较误判零权重注销；前十二轮历史保留，旧条款已逐处标注"第十三轮修订取代"。本轮用户未点名其他 AI，未调用。ChatGPT 两处指摘经核对均成立（§20.3 例 C 证明创建数=0 不能区分漏建；零权重多源场景全局比较必然误报），本节按指摘统一。
+
+### 21.1 统一最终核验：逐源注销对账进伪代码
+
+每次注销事件（整组清除/单源超时/重复登记旧源注销，逐源各一条）必须记录：`sourceId`、注销前该源有效权重 `weightBeforeClear`、本次生效 `fadeR`、`fadeCreateExpected`、`fadeCreateActual`。`fadeCreateExpected` 按注销时实际生效配置与注销前权重计算：`fadeR>0 且 weightBeforeClear>0` 时为 1，否则 0；不得根据淡出创建结果倒推（漏建时 expected 仍为 1）。纪元累计 `impulseFadeExpectedCount`（每次注销 += fadeCreateExpected，纪元清零才重置，与 impulseFadeCreatedCount 同生命周期），实际累计即 `impulseFadeCreatedCount`（§20.1 不变），已结束累计 `impulseFadeEndedCount`（§20.4 不变）。
+
+最终核验统一覆盖五项：预期创建数、实际创建数、已结束数、淡出结束记录、逐源注销↔结束对应关系（§21.2）。只有本纪元不存在任何应创建淡出项（impulseFadeExpectedCount=0）、实际创建数=0、已结束数=0、结束记录 impulseFadeEndStep=null 四者同时成立，才允许 not-applicable。预期≠实际（漏建/多建）必须 FAIL，不得进入 not-applicable。
+
+修订后伪代码（取代 §20.2，步末顺序其余保留）：
+
+```
+步末注销判定 (逐源, §18.2 第 2' 步统一):
+  for each 注销源 s:
+     记录 sourceId=s.id, weightBeforeClear, fadeR(本次生效配置)
+     fadeCreateExpected = (fadeR>0 and weightBeforeClear>0) ? 1 : 0  // 按配置+权重算, 不倒推
+     impulseFadeExpectedCount += fadeCreateExpected
+     if 实际创建淡出项:
+        fadeCreateActual = 1; impulseFadeCreatedCount += 1
+        淡出项登记 sourceId=s.id, clearStep=本步   // 逐源关联, §21.2
+     else:
+        fadeCreateActual = 0
+     落盘注销对账行 (五字段齐全, 缺任一即证据不足 FAIL)
+
+步末最终核验 (纪元清零判定之前, 取代 §20.2):
+  if impulseSourceCount==0 and fadeTableCount==0 and 本纪元曾登记冲量源:
+     if impulseFadeExpectedCount==0 and impulseFadeCreatedCount==0
+        and impulseFadeEndedCount==0 and impulseFadeEndStep==null:
+        impulseFadeFinalCheck = not-applicable   // 无应创建, 三零一空
+     elif impulseFadeExpectedCount==impulseFadeCreatedCount
+          and impulseFadeEndedCount==impulseFadeCreatedCount
+          and 逐源核验全部通过 (§21.2):
+        impulseFadeFinalCheck = pass
+     else:
+        impulseFadeFinalCheck = fail  // 漏建/多建/结束漏记/对应关系不符
+  else:
+     impulseFadeFinalCheck = pending
+```
+
+§20.3 A/B/C/D 按同一规则逐步核对：A expected=0/actual=0/ended=0/end=null → not-applicable；B expected=1/actual=1/ended=1/逐源 endStep=54≥clearStep=50 → pass；C expected=1（R=3、权重>0）/actual=0 → 预期≠实际 FAIL（伪代码直接判，不再靠文字补充）；D expected=1/actual=1/ended=0（结束漏记）→ FAIL。四例与伪代码同一套规则，无文字/伪代码分叉。
+
+### 21.2 逐源关联核验：废止全局时间比较
+
+§20.2 全局条件 `impulseFadeEndStep >= impulseSourceClearedStep` 废止。每个实际创建的淡出项登记 `sourceId` 与其源 `clearStep`，结束时记录该项 `endStep` 并关联回源。逐源核验：每个实际创建淡出项必须有对应合法结束记录（endStep 非 null 且 endStep≥该源 clearStep）；未创建淡出项的零权重注销（weightBeforeClear=0 或 fadeR=0，expected=0）不要求结束记录，不得使此前已结束淡出项判失败。`lastProtectionEndStep` 仍取五事件最大值（§18.1 不变），零权重注销步作为 impulseSourceClearedStep 实际事件照常计入，不因修复比较逻辑丢失时间记录。
+
+多源反例（G=5，R=3）：A 权重>0 步50注销创建淡出项、步54结束；B 步60注销权重=0 不创建。
+
+| 步 | 事件 | impulseSourceCount | fadeTableCount | expected累计 | actual累计 | ended累计 | impulseSourceClearedStep | impulseFadeEndStep | lastProtectionEndStep | finalCheck | quietSteps/quietStartStep |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 50 | A 注销（权重>0，expected=1，actual=1，淡出项关联 A/clearStep=50） | 2→1 | 0→1 | 1 | 1 | 0 | 50 | null | 50（暂定） | pending | 0/null |
+| 51–53 | A 淡出中；B 有效 | 1 | 1 | 1 | 1 | 0 | 50 | null | 50（暂定） | pending | 0/null |
+| 54 | A 淡出项结束（endStep=54≥clearStep=50，逐源合法）；B 有效 | 1 | 1→0 | 1 | 1 | 1 | 50 | 54 | 54（暂定） | pending | 0/null |
+| 55–59 | B 有效（权重衰减至 0），无淡出项 | 1 | 0 | 1 | 1 | 1 | 50 | 54 | 54（暂定） | pending | 0/null |
+| 60 | B 注销权重=0（expected=0，actual=0，不创建）；事件组关闭；步末最终核验：expected=actual=ended=1，逐源通过 | 1→0 | 0 | 1 | 1 | 1 | 60 | 54 | 60（=max 含零权重注销步） | pass | 0/null |
+| 61 | 第 1 个完整安静步 | 0 | 0 | 1 | 1 | 1 | 60 | 54 | 60 | pass | 1/61 |
+| 65 | 第 5 个完整安静步，步末纪元清零，累计字段重置 | 0 | 0 | 1→0 | 1→0 | 1→0 | 60→null | 54→null | 60→null | pass | 5→0/61→null |
+
+证明：步60 全局比较 54<60 旧口径误报 FAIL；新口径逐源核验 pass，零权重注销不要求结束记录，lastProtectionEndStep=60 保留零权重注销时间，quietStartStep=61 与逐步判定一致，不误报。
+
+### 21.3 日志字段、判定检查与矩阵记录同步
+
+日志增补：注销对账行 `sourceId, weightBeforeClear, fadeR, fadeCreateExpected, fadeCreateActual, clearStep`；淡出项登记/结束行 `sourceId, clearStep, endStep`；每步状态增补 `impulseFadeExpectedCount`；最终核验快照增补预期/实际/已结束三累计与逐源核验结果。判定检查：①预期≠实际、已结束≠实际、任一淡出项无对应结束记录或 endStep<该源 clearStep，FAIL；②not-applicable 仅当 expected=actual=ended=0 且 impulseFadeEndStep=null，缺注销对账字段记 not-applicable 即 FAIL；③零权重注销后出现全局比较式判定或因此判 FAIL，即口径错误。矩阵：M4 附加"多源零权重注销"记录序列（§21.2），M6 同口径；A/B/C/D 为判定反例口径不要求实测制造故障。阈值不冻结，B 对照口径不变。
+
+### 21.4 同步检查结论与修改前后差异
+
+同步检查：§18.1 时间变量定义与五事件最大值不变，零权重注销步计入口径已澄清（§21.2）；§18.2/§20.2 伪代码已被 §21.1 取代并逐处标注；§18.4/§20.4 日志判定按 §21.3 同步；§19.1 最终核验历史口径、§19.2 多源异步序列（A/B 均权重>0，逐源核验兼容）、§19.3 日志矩阵同口径；§20.1 历史字段不变，§20.3 A/B/C/D 按 §21.1 同一规则核对，§20.5 差异表已标注第十三轮接续；CURRENT-STATUS 同步为第十三轮定点修订已提交、停等第十四轮复审，不登记为已通过。
+
+| 旧条款 | 第十三轮处理 |
+|---|---|
+| §20.2 伪代码仅凭 impulseFadeCreatedCount=0 记 not-applicable，未执行 §20.4 对账 | 取代：逐源注销对账进伪代码，expected 按配置+权重算不倒推，纪元预期累计，预期≠实际 FAIL，三零一空才 not-applicable（§21.1） |
+| §20.2 全局比较 impulseFadeEndStep≥impulseSourceClearedStep | 取代：废止全局比较，逐源关联核验，零权重注销不要求结束记录，lastProtectionEndStep 仍覆盖零权重注销步（§21.2） |
+| §20.3 A/B/C/D 与伪代码规则分叉 | 统一：四例按 §21.1 伪代码逐步核对，C 由预期≠实际直接 FAIL（§21.1） |
+| §18.4/§19.3/§20.4 日志判定 | 增补逐源对账字段、三累计与逐源核验判定，M4 附加多源零权重注销序列、M6 同口径（§21.3） |
+| CURRENT-STATUS 轮次与停点 | 同步为第十三轮定点修订已提交、停等第十四轮复审，不登记为已通过 |
+
+### 21.5 本轮边界与未验证项
+
+- 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
+- 只改报告、伪代码、时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未改正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十二轮历史，不覆盖历史审查结论。
+- 逐源对账与逐源核验在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；证据缺失处已标记，未凭报告自述宣布通过。未经用户另行明确授权，不进入下一阶段实施。
