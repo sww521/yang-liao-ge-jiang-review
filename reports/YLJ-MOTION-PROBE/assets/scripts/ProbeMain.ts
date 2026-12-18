@@ -15,7 +15,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
   director, Director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS, classifyReadback, causalMechanismVerdict, causalStage2Eligible } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS, classifyReadback, causalMechanismVerdict, causalStage2Eligible, impulseVelocityEvidence } from './ProbeCore';
 import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead, LocalTRS, PositionReads, CausalRunDef, CausalCellId, Verdict } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
@@ -601,11 +601,14 @@ export class ProbeMain extends Component {
     if (!this.causalJob || !this.causalBody) return;
     const pos = snap(this.causalBody.worldPosition);
     this.causalMinY = Math.min(this.causalMinY, pos.y);
-    const v = new Vec3();
-    try { this.causalRb?.getLinearVelocity(v); } catch (e) { this.causalVelOk = false; }
+    const v = new Vec3(); let velOk = !!this.causalRb;
+    try { this.causalRb?.getLinearVelocity(v); }
+    catch (e) { velOk = false; this.causalVelOk = false; }
+    if (velOk && ![v.x, v.y, v.z].every(Number.isFinite)) velOk = false;
     const row = { kind: 'CAUSAL-SAMPLE', runKey: this.causalJob.runKey,
       tag, step: this.causalSteps, renderFrame: this.renderFrame,
-      pos, vel: snap(v), contacts: this.causalContacts,
+      pos, velOk, vel: velOk ? snap(v) : null,
+      contacts: this.causalContacts,
       groundContacts: this.causalGroundContacts, stay: this.causalStay,
       stayGround: this.causalStayGround, startPos: this.causalStartPos,
       geometricOverlap: this.causalJob.group === 'B'
@@ -674,10 +677,19 @@ export class ProbeMain extends Component {
       this.destroyCausal(); this.causalQueue = []; return; }
     const endPos = snap(this.causalBody.worldPosition);
     const displacement = dist(this.causalStartPos, endPos);
-    const v = new Vec3();
-    try { this.causalRb?.getLinearVelocity(v); } catch (e) { this.causalVelOk = false; }
+    const v = new Vec3(); let velEndOk = !!this.causalRb;
+    try { this.causalRb?.getLinearVelocity(v); }
+    catch (e) { velEndOk = false; this.causalVelOk = false; }
+    if (velEndOk && ![v.x, v.y, v.z].every(Number.isFinite))
+      velEndOk = false;
+    // B-IMPULSE velocity readability is judged from its early samples
+    // (impulseEvidence below), not a blanket any-sample flag; other
+    // cells keep the blanket flag. velEnd unreadable => velEndY NaN =>
+    // judgeCausalB UNVERIFIED, never a faked 0.
     const evidenceOk = this.causalSetupEvidence.requiredFieldsPresent
-      && !this.causalSetupEvidence.initError && this.causalVelOk;
+      && !this.causalSetupEvidence.initError
+      && (job.group === 'B' && job.exp === 'IMPULSE'
+        ? true : this.causalVelOk);
     const configMismatch =
       this.causalSetupEvidence.configMismatches.length > 0;
     let verdict: string;
@@ -686,11 +698,18 @@ export class ProbeMain extends Component {
       verdict = judgeCausalA(job.exp as any, displacement, complete,
         evidenceOk, job.cell === 'A5' && configMismatch);
     else verdict = judgeCausalB({ complete, evidenceOk, configMismatch,
-      contacts: this.causalContacts, endY: endPos.y, velEndY: v.y,
+      contacts: this.causalContacts, endY: endPos.y,
+      velEndY: velEndOk ? v.y : NaN,
       minY: this.causalMinY, displacement });
-    if (job.group === 'B' && job.exp === 'IMPULSE'
-      && Math.abs(endPos.x - this.causalStartPos.x) < 0.01)
-      verdict = 'UNVERIFIED'; // impulse not evidenced: landing alone no PASS
+    // B-IMPULSE: impulse effect must be evidenced by +X velocity in the
+    // first CAUSAL-SAMPLEs; final X displacement is auxiliary only and
+    // can never prove it alone (E3 re-review ruling 2026-12-18).
+    const impulseEvidence = job.group === 'B' && job.exp === 'IMPULSE'
+      ? { ...impulseVelocityEvidence(this.causalSamples),
+          finalDeltaX: endPos.x - this.causalStartPos.x,
+          finalDeltaXRole: 'auxiliary-only' } : null;
+    if (impulseEvidence && !impulseEvidence.positiveX)
+      verdict = 'UNVERIFIED';
     // Mutual filter arithmetic gates only the mechanism claim, never
     // the kinematic verdict (ruling c454577e).
     const mechanismVerdict = causalMechanismVerdict(job.cell,
@@ -707,9 +726,10 @@ export class ProbeMain extends Component {
       nominalDurationMs: job.steps * 1000 / 60,
       fixedTimeStep: FIXED.fixedTimeStep,
       maxSubSteps: this.ps()?.maxSubSteps ?? 'UNVERIFIED',
-      endPos, velEnd: snap(v), minY: this.causalMinY,
+      endPos, velEnd: velEndOk ? snap(v) : null, velEndOk,
+      minY: this.causalMinY,
       progressCount: this.causalSteps,
-      setupEvidence: this.causalSetupEvidence,
+      setupEvidence: this.causalSetupEvidence, impulseEvidence,
       filterMath: this.causalFilterMath, mechanismVerdict,
       stage2Eligible: causalStage2Eligible(job.cell, verdict as Verdict,
         this.causalFilterMath?.mutual ?? null) };

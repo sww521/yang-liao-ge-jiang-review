@@ -38,5 +38,6 @@ PASS 003 causal cells/order/boundaries (+negative fails)
 PASS 003 frozen thresholds literal (+negative fails)
 PASS 003 stage2 cross covers A+B winners, B6 excluded (+negative fails)
 PASS 003 ruling gate split + mechanism separate + C once (+negative fails)
+PASS 003 B-IMPULSE early +X velocity evidence, deltaX auxiliary only (+negative fails)
 PASS README exists (+negative fails)
-STATIC 41/41 PASS
+STATIC 42/42 PASS

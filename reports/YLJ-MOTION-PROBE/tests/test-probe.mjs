@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS, classifyReadback, causalMechanismVerdict, causalStage2Eligible }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate, isRunTimedOut, RUN_TIMEOUT_MS, buildCausalScreening, judgeCausalA, judgeCausalB, filterMath, planCausalStage2, CAUSAL_CELLS, classifyReadback, causalMechanismVerdict, causalStage2Eligible, impulseVelocityEvidence }
   from '../assets/scripts/ProbeCore.ts';
 // R2.1.6: real ProbeMain method bodies execute in Node via cc mock +
 // decorator-line strip (tests/ts-resolve-hook.mjs). Logic wiring only,
@@ -905,4 +905,56 @@ t('003 ruling default-filter group/mask presence still required', () => {
   assert.equal(c.requiredFieldsPresent,false);
   assert.deepEqual(c.missingFields,['colliderGroup']);
   assert.deepEqual(c.configMismatches,[]); });
+t('003 B-IMPULSE early-sample +X velocity evidence (core)', () => {
+  const smp=(step,x,ok=true)=>({step,tag:'after-physics',velOk:ok,
+    vel:ok?{x,y:-0.1,z:0}:null});
+  const pos=impulseVelocityEvidence([smp(1,0),smp(2,3),smp(3,2.9)]);
+  assert.equal(pos.positiveX,true); assert.equal(pos.maxVelX,3);
+  assert.equal(pos.firstPositiveStep,2);
+  const none=impulseVelocityEvidence([smp(1,0),smp(2,0.01),smp(3,-1)]);
+  assert.equal(none.positiveX,false); assert.equal(none.readableCount,3);
+  const unread=impulseVelocityEvidence([smp(1,null,false),smp(2,NaN),
+    {step:3,tag:'after-physics',velOk:true,vel:{x:Infinity,y:0,z:0}}]);
+  assert.equal(unread.positiveX,false); assert.equal(unread.readableCount,0);
+  assert.equal(unread.unreadableCount,3);
+  // late +X beyond first-5 window does not count as early evidence
+  const late=impulseVelocityEvidence([smp(1,0),smp(2,0),smp(3,0),
+    smp(4,0),smp(5,0),smp(6,3)]);
+  assert.equal(late.positiveX,false); assert.equal(late.checkedCount,5);
+  // one reliable +X among unreadable still evidences, counts recorded
+  const mixed=impulseVelocityEvidence([smp(1,null,false),smp(2,3)]);
+  assert.equal(mixed.positiveX,true); assert.equal(mixed.unreadableCount,1);
+  assert.equal(impulseVelocityEvidence([]).positiveX,false); });
+t('003 B-IMPULSE main wiring: displacement alone never PASS (mock)', () => {
+  const run=(samples,velEnd)=>{ const { pm }=makeSceneMain(2);
+    captureLog(()=>pm.onLoad());
+    pm.causalJob={runKey:'CAUSAL-B2-IMPULSE-r1',group:'B',cell:'B2',
+      variable:'sync-once-after-ground',exp:'IMPULSE',mode:'AUTO',
+      steps:180,repeat:1,stage:'cross',conclusionBoundary:'mechanism'};
+    pm.causalBody=new MockNode('CausalBody');
+    pm.causalBody.setPosition(9,0.3,0); // final deltaX=9 auxiliary
+    pm.causalGround=null; pm.causalPresetGround=null;
+    pm.causalRb=new MockRigidBody(); pm.causalRb._vel={...velEnd};
+    pm.causalStartPos={x:0,y:2,z:0}; pm.causalMinY=0.2;
+    pm.causalContacts=1; pm.causalSteps=180; pm.causalSamples=samples;
+    pm.causalEvents=[]; pm.causalQueue=[]; pm.causalSummaries=[];
+    pm.causalSetupEvidence={requiredFieldsPresent:true,initError:false,
+      configMismatches:[]};
+    pm.causalFilterMath={mutual:true};
+    captureLog(()=>pm.finishCausal(true));
+    return pm.causalSummaries[0]; };
+  const smp=(step,x,ok=true)=>({step,tag:'after-physics',velOk:ok,
+    vel:ok?{x,y:0,z:0}:null});
+  const pos=run([smp(1,3),smp(2,2.9)],{x:3,y:0,z:0});
+  assert.equal(pos.verdict,'PASS');
+  assert.equal(pos.impulseEvidence.positiveX,true);
+  assert.equal(pos.impulseEvidence.finalDeltaX,9);
+  assert.equal(pos.impulseEvidence.finalDeltaXRole,'auxiliary-only');
+  assert.equal(pos.impulseEvidence.firstSamples.length,2);
+  const none=run([smp(1,0),smp(2,0)],{x:0,y:0,z:0});
+  assert.equal(none.verdict,'UNVERIFIED'); // deltaX=9 alone insufficient
+  assert.equal(none.impulseEvidence.positiveX,false);
+  const unread=run([smp(1,null,false),smp(2,null,false)],{x:3,y:0,z:0});
+  assert.equal(unread.verdict,'UNVERIFIED');
+  assert.equal(unread.impulseEvidence.unreadableCount,2); });
 console.log(`E2 ${n}/${n} PASS`);

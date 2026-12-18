@@ -141,6 +141,11 @@ const checks = [
    && !s.includes('mutual !== true) verdict')
    && !s.includes('causalSetupOk'), main+core,
    (main+core).replaceAll('causalMechanismVerdict','mutualGate')],
+ ['003 B-IMPULSE early +X velocity evidence, deltaX auxiliary only', s =>
+   ['impulseVelocityEvidence','impulseEvidence','positiveX','velOk',
+    'auxiliary-only','firstSamples'].every(k=>s.includes(k))
+   && !s.includes('Math.abs(endPos.x - this.causalStartPos.x) < 0.01'),
+   main+core, main+' Math.abs(endPos.x - this.causalStartPos.x) < 0.01'],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)

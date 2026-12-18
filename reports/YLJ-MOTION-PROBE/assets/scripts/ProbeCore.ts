@@ -809,3 +809,44 @@ export function causalStage2Eligible(cell: CausalCellId, verdict: Verdict,
     return false;
   return cell[0] === 'A' || mutual === true;
 }
+
+// B-IMPULSE impulse-effect evidence (ChatGPT E3 re-review ruling
+// 2026-12-18): ONLY the first few CAUSAL-SAMPLE velocity readbacks can
+// prove the impulse took effect in +X. Final X displacement is auxiliary
+// and never sufficient alone. Window = first 5 samples (step<=5, the
+// rows already retained verbatim); +X threshold 0.1 m/s is an evidence
+// noise floor (~3% of theoretical dv=3), NOT a frozen physics/judgement
+// threshold change. Unreadable/non-finite velocity is recorded as such,
+// never coerced to 0. One reliable +X among unreadable samples still
+// evidences response; counts stay in the record for review.
+export interface ImpulseSample { step?: unknown; tag?: unknown;
+  velOk?: unknown; vel?: { x?: unknown; y?: unknown; z?: unknown } | null }
+export function impulseVelocityEvidence(samples: ImpulseSample[]):
+    { positiveX: boolean; checkedCount: number; readableCount: number;
+      unreadableCount: number; maxVelX: number | null;
+      firstPositiveStep: number | null;
+      firstSamples: { step: unknown; tag: unknown; velOk: boolean;
+        vel: { x: number; y: number; z: number } | null }[] } {
+  const first = (samples ?? []).filter(x =>
+    typeof x?.step === 'number' && Number.isFinite(x.step) && x.step <= 5)
+    .slice(0, 5);
+  let readable = 0, maxVelX: number | null = null;
+  let firstPositiveStep: number | null = null;
+  const firstSamples = first.map(x => {
+    const v = x.vel;
+    const ok = x.velOk !== false && !!v
+      && [v.x, v.y, v.z].every(n => typeof n === 'number'
+        && Number.isFinite(n));
+    if (ok) { readable++;
+      maxVelX = maxVelX === null ? (v!.x as number)
+        : Math.max(maxVelX, v!.x as number);
+      if ((v!.x as number) > 0.1 && firstPositiveStep === null)
+        firstPositiveStep = x.step as number; }
+    return { step: x.step, tag: x.tag ?? null, velOk: ok,
+      vel: ok ? { x: v!.x as number, y: v!.y as number,
+        z: v!.z as number } : null }; });
+  return { positiveX: firstPositiveStep !== null,
+    checkedCount: first.length, readableCount: readable,
+    unreadableCount: first.length - readable, maxVelX,
+    firstPositiveStep, firstSamples };
+}
