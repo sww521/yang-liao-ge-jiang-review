@@ -1285,7 +1285,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 ### 22.2 最终核验增加账本完整性条件
 
-最终核验（§21.1 伪代码修订，步末顺序其余保留）增加账本完整性前置条件，逐源匹配、不用总数代替：
+最终核验（§21.1 伪代码修订，步末顺序其余保留）增加账本完整性前置条件，逐源匹配、不用总数代替：【第十五轮修订取代：ledgerComplete 增加逐 sourceId 七字段完整合法一致核验，见 §23.1/§23.2；本节旧定义只查行存在与 sourceId 对应，不再作为现行口径】
 
 ```
 步末最终核验 (纪元清零判定之前, 取代 §21.1):
@@ -1309,7 +1309,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
   // finalCheck=fail 时禁止纪元清零 (证据不得被重置销毁), quietSteps 不累计
 ```
 
-`not-applicable` 五条件同时成立才允许：①登记源账本完整；②每个源均有合法终态记录；③所有注销对账行完整（五字段+terminalKind）；④预期创建数、实际创建数、结束数均为 0；⑤淡出结束记录 impulseFadeEndStep=null。登记源总数与终态总数相等只是必要条件、不是唯一证据，判定必须逐 sourceId 对应（总数相等但 id 错配仍 FAIL）。finalCheck=fail 期间保护纪元不清零、extUsed 与账本不重置，避免故障证据被清零销毁后下一纪元误判；恢复路径不在本轮设计范围，记 FAIL 待审查裁决，不自行绕过。
+`not-applicable` 五条件同时成立才允许：①登记源账本完整；②每个源均有合法终态记录；③所有注销对账行完整（五字段+terminalKind）【第十五轮补充：七字段 sourceId/weightBeforeClear/fadeR/fadeCreateExpected/fadeCreateActual/clearStep/terminalKind 完整合法一致，见 §23.1】；④预期创建数、实际创建数、结束数均为 0；⑤淡出结束记录 impulseFadeEndStep=null。登记源总数与终态总数相等只是必要条件、不是唯一证据，判定必须逐 sourceId 对应（总数相等但 id 错配仍 FAIL）。finalCheck=fail 期间保护纪元不清零、extUsed 与账本不重置，避免故障证据被清零销毁后下一纪元误判；恢复路径不在本轮设计范围，记 FAIL 待审查裁决，不自行绕过。
 
 ### 22.3 完整注销记录丢失反例（例 E）
 
@@ -1326,7 +1326,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 ### 22.4 日志字段、判定检查与同步
 
-日志增补：登记行 `sourceId, eventKey, registerStep`；终态行在 §21.3 对账行字段外增补 `terminalKind`；异常行 `duplicate-register / duplicate-clear`（含 sourceId、步号）；最终核验快照增补账本条目数、terminal 条目数、ledgerComplete 与不完整条目 sourceId 列表。判定检查：①账本任一条目无终态/无对账行、账本外对账行、重复终态行，FAIL；②总数相等但 sourceId 错配，FAIL；③not-applicable 五条件缺任一即记 not-applicable，FAIL；④finalCheck=fail 后纪元被清零或账本被重置，FAIL；⑤重复登记/重复注销/整组清除重复触发造成重复计数或重复创建淡出项，FAIL。矩阵：M4 附加"注销记录整行丢失"记录序列（§22.3 例 E 为判定反例口径，不要求实测制造故障），M6 同口径；阈值不冻结，B 对照口径不变。
+日志增补：登记行 `sourceId, eventKey, registerStep`；终态行在 §21.3 对账行字段外增补 `terminalKind`；异常行 `duplicate-register / duplicate-clear`（含 sourceId、步号）；最终核验快照增补账本条目数、terminal 条目数、ledgerComplete 与不完整条目 sourceId 列表。判定检查：①账本任一条目无终态/无对账行、账本外对账行、重复终态行，FAIL；②总数相等但 sourceId 错配，FAIL；③not-applicable 五条件缺任一即记 not-applicable，FAIL；④finalCheck=fail 后纪元被清零或账本被重置，FAIL；⑤重复登记/重复注销/整组清除重复触发造成重复计数或重复创建淡出项，FAIL。【第十五轮补充：对账行七字段缺失/非法/与账本不一致/expected 推导不符/actual 关联不符均 FAIL，见 §23.4】矩阵：M4 附加"注销记录整行丢失"记录序列（§22.3 例 E 为判定反例口径，不要求实测制造故障），M6 同口径；阈值不冻结，B 对照口径不变。
 
 同步检查：§18.1 时间变量与五事件最大值不变，账本不新增时间变量；§18.2/§20.2/§21.1 伪代码最终核验已被 §22.2 取代并逐处标注；§18.4/§19.3/§20.4/§21.3 日志判定按 §22.4 同步；§19.1/§19.2 历史口径与多源序列在账本完整前提下兼容；§20.1 历史字段、§20.3 A/B/C/D、§21.2 逐源核验不变，A/B/C/D 均以账本完整为隐含前提、例 E 补整行缺失情形；CURRENT-STATUS 同步为第十四轮定点修订已提交、停等第十五轮复审，不登记为已通过。
 
@@ -1347,3 +1347,121 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 - 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
 - 只改文档、伪代码、时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未改正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十三轮历史，不覆盖历史审查结论。
 - 账本完整性核验在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；证据缺失处已标记，未凭报告自述宣布通过。未经用户另行明确授权，不进入下一阶段实施。
+
+## 23. 第十五轮定点修订（2026-12-18，只改文档/伪代码/反例时间序列/日志判定/状态记录）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具，不改正式工程 YLJ-001，不改 B1/B2a，不接入 Charge/Sprint，不启动实测与大规模测试。本节只处理注销对账行字段完整性与逐源一致性：§22.2 的 `ledgerComplete` 只检查对账行存在与 sourceId 对应关系，未明确检查必需字段完整性——对账行存在但缺字段、字段非法或与账本矛盾时，旧口径仍可能判完整并进入 not-applicable/pass。前十四轮历史保留，旧条款已逐处标注"第十五轮修订取代/补充"。本轮用户未点名其他 AI，未调用。交前自检见 §23.5，自检不代替实际修订、不自行宣布通过。
+
+### 23.1 ledgerComplete 增加逐 sourceId 字段级核验
+
+每条注销对账行必须完整具备七个必需字段：`sourceId`、`weightBeforeClear`、`fadeR`、`fadeCreateExpected`、`fadeCreateActual`、`clearStep`、`terminalKind`。逐 sourceId 核验规则（全部进入 §23.2 伪代码，不只写文字）：
+
+1. 七字段全部存在且非空、非非法值：`weightBeforeClear` 为有限非负数；`fadeR` 为有限非负整数（步数）；`fadeCreateExpected`、`fadeCreateActual` ∈ {0,1}；`clearStep` 为非负整数物理步号；`terminalKind` 见第 6 条。
+2. `sourceId` 必须与登记账本中的源 ID 完全一致（字符串相等），且一一对应、无账本外行、无重复终态行（§22.2 原有检查保留）。
+3. `clearStep`、`terminalKind` 必须与对应账本条目的终态记录（`state=terminal` 时写入的 `clearStep, terminalKind`，§22.1）逐项相等；任一不一致即字段矛盾。
+4. `fadeCreateExpected` 必须符合注销时规则推导：`expected = (fadeR>0 and weightBeforeClear>0) ? 1 : 0`（§21.1 口径不变，按配置与注销前权重算、不倒推）；记录值与推导值不一致即 FAIL。
+5. `fadeCreateActual` 必须与实际创建记录及纪元累计相符：逐源 `actual=1` 当且仅当存在关联该 sourceId 的淡出项创建记录；且 Σ逐源 actual = `impulseFadeCreatedCount`、Σ逐源 expected = `impulseFadeExpectedCount`（累计对账，任一不符 FAIL）。
+6. `terminalKind` 必须属于 §22.1 合法终态类型 `{normal-clear, timeout-clear, group-clear}`；其他取值（含空、未知字符串）即非法。
+7. 缺字段、字段非法、字段互相矛盾、无法关联，任一成立均判 FAIL，不得进入 not-applicable，也不得进入 pass；finalCheck=fail 禁止纪元清零（§22.2 口径保留并继续成立）。
+
+### 23.2 修订后伪代码（取代 §22.2 的 ledgerComplete 定义）
+
+```
+步末最终核验 (纪元清零判定之前, 取代 §22.2):
+  ledgerComplete =
+     账本每个条目 state==terminal
+     and 每条目关联对账行存在且 sourceId 一一对应
+     and 无账本外对账行、无重复终态行
+     and 逐 sourceId 字段级核验全部通过:
+        for each (账本条目 e, 对账行 r):
+           r.sourceId == e.sourceId                        // 完全一致
+           r 七字段齐全: sourceId/weightBeforeClear/fadeR/
+                        fadeCreateExpected/fadeCreateActual/
+                        clearStep/terminalKind 均存在非空
+           r.weightBeforeClear 为有限非负数
+           r.fadeR 为有限非负整数
+           r.fadeCreateExpected in {0,1} and r.fadeCreateActual in {0,1}
+           r.clearStep == e.clearStep                      // 与账本终态一致
+           r.terminalKind == e.terminalKind                // 与账本终态一致
+           r.terminalKind in {normal-clear, timeout-clear, group-clear}
+           r.fadeCreateExpected == ((r.fadeR>0 and r.weightBeforeClear>0) ? 1 : 0)
+           (r.fadeCreateActual==1) == 存在关联 r.sourceId 的淡出项创建记录
+        and Σ r.fadeCreateExpected == impulseFadeExpectedCount
+        and Σ r.fadeCreateActual   == impulseFadeCreatedCount
+  if impulseSourceCount==0 and fadeTableCount==0 and 本纪元曾登记冲量源:
+     if not ledgerComplete:
+        impulseFadeFinalCheck = fail   // 整行缺失/缺字段/字段非法/矛盾/无法关联
+     elif impulseFadeExpectedCount==0 and impulseFadeCreatedCount==0
+          and impulseFadeEndedCount==0 and impulseFadeEndStep==null:
+        impulseFadeFinalCheck = not-applicable
+     elif impulseFadeExpectedCount==impulseFadeCreatedCount
+          and impulseFadeEndedCount==impulseFadeCreatedCount
+          and 逐源核验全部通过 (§21.2):
+        impulseFadeFinalCheck = pass
+     else:
+        impulseFadeFinalCheck = fail
+  else:
+     impulseFadeFinalCheck = pending
+  // finalCheck=fail 时禁止纪元清零 (证据不得被重置销毁), quietSteps 不累计
+```
+
+not-applicable 五条件（§22.2）文字不变，但条件③"所有注销对账行完整"自本轮起按 §23.1 七字段完整合法一致解释，条件①②由 ledgerComplete 的账本终态与逐源对应覆盖，条件④⑤为三累计与 endStep 条件；伪代码与五条件逐项对应，无文字/伪代码分叉。字段级核验位于三累计分支之前，缺字段行即使三累计为 0 也先判 fail。
+
+### 23.3 反例 F/G/H（均 FAIL，禁止 not-applicable 与正常纪元清零）
+
+三例共同前提：G=5；源 A 步40登记（账本 `sourceId=A, registerStep=40`），步50注销后无源、无 Guard、淡出表为空，事件组关闭；步51起进入最终核验。各例只改一处字段问题，其余与正常对照一致。
+
+例 F（缺 fadeR）：A 权重>0，步50注销对账行存在、sourceId=A 匹配，但缺 `fadeR` 字段（其余 weightBeforeClear>0、expected=1、actual=1、clearStep=50、terminalKind=normal-clear；淡出项步54结束）。
+
+| 步 | 账本 A 状态 | 对账行内容 | ledgerComplete | finalCheck | 允许纪元清零 |
+|---|---|---|---|---|---|
+| 40 | active | 无 | false（未终态） | pending | 否（未到核验） |
+| 50 | terminal, clearStep=50, normal-clear | sourceId=A, weightBeforeClear>0, fadeR=缺失, expected=1, actual=1, clearStep=50, terminalKind=normal-clear | false（七字段缺 fadeR） | pending（淡出未结束） | 否 |
+| 54 | terminal | 同上（缺 fadeR） | false | fail | 否，禁止清零 |
+| 55–59 | terminal | 同上 | false | fail 持续 | 否，quietSteps 不累计 |
+
+旧 §22.2 口径：行存在、sourceId 对应、账本终态齐全 → ledgerComplete=true，expected=actual=ended=1 → 误判 pass 并可清零；新口径缺字段先判 fail。注：本例 expected 记录为 1 但因 fadeR 缺失无法按规则复核推导，同样属证据不完整，不得以"其余字段看着对"放行。
+
+例 G（clearStep 不一致）：A 权重=0、fadeR=3，步50注销，expected=0、actual=0、无淡出项；对账行七字段齐全，但对账行 `clearStep=52`，账本终态 `clearStep=50`（terminalKind 两边均为 normal-clear）。
+
+| 步 | 账本 A 状态 | 对账行内容 | ledgerComplete | finalCheck | 允许纪元清零 |
+|---|---|---|---|---|---|
+| 40 | active | 无 | false（未终态） | pending | 否（未到核验） |
+| 50 | terminal, clearStep=50, normal-clear | sourceId=A, weightBeforeClear=0, fadeR=3, expected=0, actual=0, clearStep=52, terminalKind=normal-clear | false（clearStep 52≠50） | fail | 否，禁止清零 |
+| 51–55 | terminal | 同上 | false | fail 持续 | 否，不得记 not-applicable |
+
+旧 §22.2 口径：行存在、sourceId 对应 → ledgerComplete=true，三累计 0/0/0、endStep=null → 误判 not-applicable 并步55清零；新口径字段矛盾判 fail，禁止 not-applicable 与清零。
+
+例 H（expected 推导不一致）：A 权重>0、fadeR=3，步50注销本应 expected=1，但对账行记 `fadeCreateExpected=0`、actual=0、无淡出项（漏建被伪装成不应创建）；七字段齐全，clearStep=50、terminalKind=normal-clear 两边一致。
+
+| 步 | 账本 A 状态 | 对账行内容 | ledgerComplete | finalCheck | 允许纪元清零 |
+|---|---|---|---|---|---|
+| 40 | active | 无 | false（未终态） | pending | 否（未到核验） |
+| 50 | terminal, clearStep=50, normal-clear | sourceId=A, weightBeforeClear>0, fadeR=3, expected=0（推导应为1）, actual=0, clearStep=50, terminalKind=normal-clear | false（expected 与 fadeR/weightBeforeClear 推导不符） | fail | 否，禁止清零 |
+| 51–55 | terminal | 同上 | false | fail 持续 | 否，不得记 not-applicable |
+
+旧 §22.2 口径：ledgerComplete=true，记录三累计 0/0/0 → 误判 not-applicable（与 §20.3 例 C 漏建同类，但伪装在对账行字段里）；新口径推导复核发现 expected 造假/误记，判 fail。正常对照：A 权重>0、fadeR=3、expected=1、actual=1、步54淡出结束、七字段齐全且与账本一致 → ledgerComplete=true，finalCheck=pass，与 §21.2/§22.3 正常对照一致，不误报；R=0 正常对照（fadeR=0、expected=0、actual=0、七字段齐全一致）→ not-applicable 五条件成立，不误报。
+
+### 23.4 日志字段、判定检查与矩阵记录同步
+
+日志增补：最终核验快照增补逐源字段级核验结果（每 sourceId 的七字段齐全标志、与账本一致标志、expected 推导复核结果、actual 创建记录关联结果）与不通过原因枚举（missing-field / illegal-value / ledger-mismatch / expected-mismatch / actual-mismatch / illegal-terminalKind）；对账行落盘格式固定七字段，缺字段行照样落盘并标记，不得在落盘环节补默认值掩盖缺失。判定检查：①任一对账行缺七字段任一或字段非法，FAIL；②clearStep/terminalKind 与账本终态不一致，FAIL；③expected 与 fadeR/weightBeforeClear 推导不一致，FAIL；④actual 与创建记录或纪元累计不符，FAIL；⑤字段问题行被记 not-applicable/pass，或 finalCheck=fail 后纪元被清零/账本被重置，FAIL。矩阵：M4 附加"对账行字段缺失/矛盾"记录序列（§23.3 例 F/G/H 为判定反例口径，不要求实测制造故障），M6 同口径；阈值不冻结，B 对照口径不变。
+
+同步检查：§22.1 账本与终态定义不变，七字段中 terminalKind 合法集合即 §22.1 定义；§22.2 ledgerComplete 旧定义已被 §23.2 取代并标注，not-applicable 五条件文字保留、条件③解释按 §23.1；§22.4 日志判定按 §23.4 同步；§22.5 自检为第十四轮历史记录不改写，本轮自检见 §23.5；§22.6 边界口径本轮 §23.6 接续；例 E（整行缺失）与例 F/G/H（行在但字段问题）为同一 ledgerComplete 的不同失败分支，时间序列步号口径一致（登记步40、注销步50、G=5），互不冲突；CURRENT-STATUS 同步为第十五轮定点修订已提交、停等第十六轮复审，不登记为已通过。
+
+| 旧条款 | 第十五轮处理 |
+|---|---|
+| §22.2 ledgerComplete 只查行存在与 sourceId 对应 | 取代：逐 sourceId 七字段完整/合法/与账本一致/expected 推导/actual 关联与累计对账，全部进伪代码（§23.1/§23.2） |
+| not-applicable 条件③"对账行完整"未定义字段口径 | 补充：按七字段完整合法一致解释，伪代码与五条件逐项对应（§23.2） |
+| 缺字段/字段矛盾行可能误判 pass 或 not-applicable | 反例 F/G/H 证明旧口径误判、新口径 FAIL 且禁止清零（§23.3） |
+| §22.4 日志判定 | 增补逐源字段级核验快照与五项判定检查，M4 附加字段问题序列、M6 同口径（§23.4） |
+| CURRENT-STATUS 轮次与停点 | 同步为第十五轮定点修订已提交、停等第十六轮复审，不登记为已通过 |
+
+### 23.5 交前自检结果（本轮新增，不代替修订、不自宣通过）
+
+按任务书自检五项逐项核对并记录：①伪代码与五条件一致：§23.2 伪代码 ledgerComplete 在三累计分支之前，not-applicable 分支条件与五条件逐项对应（①②③→ledgerComplete 含字段级核验，④→三累计为 0，⑤→endStep=null），无文字/伪代码分叉。②字段检查真正进入最终核验：七字段齐全、合法值、账本一致、expected 推导、actual 关联与累计五类检查均写在 ledgerComplete 伪代码内，非仅文字说明；例 F/G/H 分别命中缺字段、账本不一致、推导不一致三个分支。③旧冲突标注：§22.2 旧 ledgerComplete 定义、§22.4 判定检查已标注第十五轮取代/补充（见正文标注），grep 核对无未标注的旧口径残留。④FAIL 禁清零仍成立：§23.2 伪代码保留 fail 禁止纪元清零注释，例 F/G/H 表中均记禁止清零、quietSteps 不累计，与 §22.2 一致。⑤例 E 与 F/G/H 一致：四例同为 ledgerComplete=false→fail→禁清零，步号口径（登记40/注销50/G=5）一致，区别仅失败分支（整行缺失 vs 字段问题），无矛盾。自检发现并已修正：初稿例 F 步50 finalCheck 误写 fail（淡出表非空应为 pending，步54淡出结束才进入最终核验判 fail），已按过程/最终状态三分口径（§19.1）修正表中步50为 pending、步54为 fail。
+
+### 23.6 本轮边界与未验证项
+
+- 本轮用户未点名其他 AI，未调用 Gemini 或其他 AI，无反方意见记录。
+- 只改文档、伪代码、反例时间序列、日志判定与状态记录；未实施代码，未进隔离夹具，未改正式工程 YLJ-001，未改 B1/B2a，未接入 Charge/Sprint，未启动实测与大规模测试，不冻结参数，不宣布 C′ 胜出；保留前十四轮历史，不覆盖历史审查结论。
+- 字段级核验在真实物理步时序下是否成立，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；自检报告不能代替实际修订，也不能自行宣布通过。未经用户另行明确授权，不进入下一阶段实施。
