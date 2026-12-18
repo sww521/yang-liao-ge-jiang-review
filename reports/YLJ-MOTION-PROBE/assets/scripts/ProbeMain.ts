@@ -255,7 +255,9 @@ export class ProbeMain extends Component {
     // once per preview; V stage-2; X/B/M utilities. Legacy 120-run keys
     // (Enter/0/S/1-4) are ignored and logged with frame+keyCode so any
     // unexpected trigger source leaves evidence instead of starting a
-    // batch. start()/startSmoke() remain only as E2 regression targets.
+    // batch. startLegacyBatch()/startSmoke() remain only as E2 regression targets.
+    // NEVER name a method start(): Cocos Component lifecycle calls it
+    // automatically on preview, which auto-ran the legacy 120 batch.
     if (e.keyCode === KeyCode.KEY_C) this.startCausal();
     else if (e.keyCode === KeyCode.KEY_V) this.startCausalStage2();
     else if (e.keyCode === KeyCode.KEY_X) this.abort();
@@ -264,7 +266,7 @@ export class ProbeMain extends Component {
     else console.log('[PROBE] KEY-IGNORED keyCode=' + e.keyCode +
       ' renderFrame=' + this.renderFrame);
   }
-  private start(): void {
+  private startLegacyBatch(): void {
     if (this.phase === 'running' || this.causalJob || this.causalPendingNext) return;
     if (!this.setupPresetPool()) {
       console.log('[PROBE] BLOCKED-SETUP preset setup/readback failed; ' +

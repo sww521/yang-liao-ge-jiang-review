@@ -670,7 +670,7 @@ t('R3 pool shortage gates full batch, smoke evidence kept', () => {
       mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS); } });
   assert.equal(pm.summaries.length, 1);
   const lines = captureLog(() => { pm.selected = ['P1','P2','P3','P4'];
-    pm.start(); });
+    pm.startLegacyBatch(); });
   assert.ok(lines.some(l => l.includes('BLOCKED-POOL')));
   assert.equal(pm.summaries.length, 1); });
 

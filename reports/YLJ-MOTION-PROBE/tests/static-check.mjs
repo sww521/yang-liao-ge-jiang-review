@@ -146,6 +146,13 @@ const checks = [
     'auxiliary-only','firstSamples'].every(k=>s.includes(k))
    && !s.includes('Math.abs(endPos.x - this.causalStartPos.x) < 0.01'),
    main+core, main+' Math.abs(endPos.x - this.causalStartPos.x) < 0.01'],
+ ['lifecycle names: no start() auto-run, update intentional', s =>
+   !/^\s+(private\s+)?start\s*\(/m.test(s)
+   && s.includes('startLegacyBatch')
+   && /^\s+update\(dt: number\)/m.test(s)
+   && /^\s+onLoad\(\)/m.test(s) && /^\s+onDestroy\(\)/m.test(s)
+   && !/^\s+(private\s+)?(lateUpdate|onEnable|onDisable)\s*\(/m.test(s),
+   main, main + '\n  private start(): void {}'],
  ['README exists', s => existsSync(root+s), 'README.md', 'NOPE.md'],
 ];
 for (const [name, pred, good, bad] of checks)
