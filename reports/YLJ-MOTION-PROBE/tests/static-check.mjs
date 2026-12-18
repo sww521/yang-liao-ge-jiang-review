@@ -32,19 +32,31 @@ const checks = [
  ['R1 judge/evidence/contrast', s => s.includes('judgeRunV2') && s.includes('evidenceOfV2') && s.includes('contrastSummary'), main, 'judgeRun'],
  ['param fields', s => ['colliderSize','colliderGroup','colliderMask','friction','restitution','initialAngularVel','maxSubSteps','gravityGlobal','sleepThreshold','manualCallParams','timing'].every(k=>s.includes(k)), main, 'colliderSize'],
  ['api success only A', s => s.includes('A-evidence=false') && core.includes('api.attempted && api.succeeded'), main, 'apiLog='],
- ['R2.1 runtime offline init order', s => { const i=k=>s.indexOf(k);
-   return i("new Node('RuntimeBody')") < i('attachBody(this.body, false, rec)')
-     && i('attachBody(this.body, false, rec)') < i('addChild(this.body)')
-     && !s.includes('attachBody(this.body, true)'); }, main,
-   "attachBody(this.body, true) addChild(this.body) new Node('RuntimeBody')"],
+ ['R3 runtime scene-before-components order', s => { const i=k=>s.indexOf(k);
+   return i("new Node('RuntimeBody')") < i('addChild(this.body)')
+     && i('addChild(this.body)') < i('attachBody(this.body, rec)'); }, main,
+   "attachBody(this.body, rec) addChild(this.body) new Node('RuntimeBody')"],
+ ['R3 official Director constants, no wrong strings, no manual emit', s =>
+   s.includes('Director.EVENT_BEFORE_PHYSICS')
+   && s.includes('Director.EVENT_AFTER_PHYSICS')
+   && s.includes('director.off(Director.EVENT_AFTER_PHYSICS')
+   && !s.includes("'BEFORE_PHYSICS'") && !s.includes("'AFTER_PHYSICS'")
+   && !s.includes('director.emit'), main,
+   main.replace('Director.EVENT_AFTER_PHYSICS', "'AFTER_PHYSICS'")],
+ ['R3 two-phase preset + readback + timeout + smoke', s =>
+   ['setupPresetPool','activate-for-setup','deactivate-after-setup',
+    'INIT-READBACK','BLOCKED-TIMEOUT','isRunTimedOut','startSmoke',
+    'P1-AUTO-F-r1','KeyCode.KEY_S'].every(k=>s.includes(k))
+   && !s.includes('setTimeout'), main+core,
+   'setupPresetPool only'], 
  ['R2.1 param fields', s => ['physicsEngine','impulse','initialRotation',
    'initialScale','colliderCenter'].every(k=>s.includes(k)), main+core, 'mass'],
  ['R2.1 G sample meta', s => ['preContactSampleFrame','preContactSamplePhase',
    'contactEventFrame','exact pre-step UNVERIFIED'].every(k=>s.includes(k)), main, 'latestRecordedPreContactVelY'],
  ['R2.1 substep sim labelled', s => s.includes('LOGIC-SIMULATION-ONLY')
    && s.includes('simulateAutoFrames'), core, 'void sub'],
- ['R2.1.1 truthful preset events', s => s.includes('preset-node-loaded')
-   && s.includes('onload-add-collider') && s.includes('validateInitEvents')
+ ['R3 truthful preset events', s => s.includes('preset-node-loaded')
+   && s.includes('activate-for-setup') && s.includes('validateInitEvents')
    && !s.includes("initSequence = ['create-node'"), main, "initSequence = ['create-node'"],
  ['R2.1.3 local/world pos spaces', s => ['plannedLocalPosition',
    'actualLocalPositionBeforeActivation','plannedWorldPosition',

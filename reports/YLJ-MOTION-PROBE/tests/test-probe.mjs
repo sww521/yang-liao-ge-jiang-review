@@ -1,11 +1,11 @@
 import assert from 'node:assert';
-import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate }
+import { buildMatrix, judgeRun, judgeRunV2, evidenceOf, evidenceOfV2, contrastC, contrastSummary, RunLifecycle, snap, expected, FIXED, paramKeyOf, validateInitSequence, simulateAutoFrames, validateInitEvents, validatePositionEvidence, plannedWorldPosition, PRE_CONTACT_PHASES, gateVerdict, isValidRun, finalRunGate, isRunTimedOut, RUN_TIMEOUT_MS }
   from '../assets/scripts/ProbeCore.ts';
 // R2.1.6: real ProbeMain method bodies execute in Node via cc mock +
 // decorator-line strip (tests/ts-resolve-hook.mjs). Logic wiring only,
 // NOT Creator/Bullet/matrix-sync evidence.
 import { ProbeMain } from '../assets/scripts/ProbeMain.ts';
-import { Node as MockNode, RigidBody as MockRigidBody } from './cc-mock.mjs';
+import { Node as MockNode, RigidBody as MockRigidBody, BoxCollider as MockBoxCollider, Director as MockDirector, director as mockDirector } from './cc-mock.mjs';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const m = buildMatrix(3);
 t('matrix 120 runs', () => assert.equal(m.length, 120));
@@ -163,7 +163,8 @@ t('paramKey R2.1 fields detected', () => {
   assert.equal(paramKeyOf('IMPULSE',{...base,creation:'runtime-created'}),k); });
 t('init sequence order validated', () => {
   const ok=['create-node','set-position','set-rotation','set-scale',
-    'add-collider','add-rigidbody','add-to-scene','activate'];
+    'add-to-scene','add-collider','add-rigidbody','set-props',
+    'readback-props','activate'];
   assert.equal(validateInitSequence(ok),true);
   assert.equal(validateInitSequence(['create-node','add-to-scene',
     'add-collider','add-rigidbody','set-position','set-rotation',
@@ -172,8 +173,8 @@ t('init sequence order validated', () => {
 
 // ---- R2.1.1 init events / position / G seq-phase ----
 const evs = names => names.map((event,i)=>({seq:i,event,timestampMs:1000+i}));
-const presetOk=['preset-node-loaded','onload-add-collider','onload-add-rigidbody','set-position','set-rotation','set-scale','activate'];
-const runtimeOk=['create-node','set-position','set-rotation','set-scale','add-collider','add-rigidbody','add-to-scene','activate'];
+const presetOk=['preset-node-loaded','activate-for-setup','add-collider','add-rigidbody','set-props','readback-props','deactivate-after-setup','set-position','set-rotation','set-scale','activate'];
+const runtimeOk=['create-node','set-position','set-rotation','set-scale','add-to-scene','add-collider','add-rigidbody','set-props','readback-props','activate'];
 t('R2.1.1 preset/runtime truthful init PASS, cross-mode FAIL',()=>{
   assert.equal(validateInitEvents(evs(presetOk),'preset-node-onload-components').verdict,'PASS');
   assert.equal(validateInitEvents(evs(runtimeOk),'runtime-created').verdict,'PASS');
@@ -181,10 +182,10 @@ t('R2.1.1 preset/runtime truthful init PASS, cross-mode FAIL',()=>{
   assert.notEqual(validateInitEvents(evs(presetOk),'runtime-created').verdict,'PASS');});
 t('R2.1.1 init negatives all not PASS',()=>{
   const cases=[
-    evs(['create-node','add-collider','set-position','set-rotation','set-scale','add-rigidbody','add-to-scene','activate']),
-    evs(['create-node','set-position','add-rigidbody','set-rotation','set-scale','add-collider','add-to-scene','activate']),
+    evs(['create-node','add-collider','set-position','set-rotation','set-scale','add-rigidbody','add-to-scene','set-props','readback-props','activate']),
+    evs(['create-node','set-position','add-rigidbody','set-rotation','set-scale','add-collider','add-to-scene','set-props','readback-props','activate']),
     evs(runtimeOk.filter(e=>e!=='set-scale')),
-    evs([...runtimeOk.slice(0,5),'add-collider',...runtimeOk.slice(5)]),
+    evs([...runtimeOk.slice(0,6),'add-collider',...runtimeOk.slice(6)]),
     evs(runtimeOk.filter(e=>e!=='add-rigidbody')),
     evs(runtimeOk).map((e,i)=>i===3?{...e,seq:1}:e),
     evs(runtimeOk).map((e,i)=>i===3?{...e,timestampMs:1}:e),
@@ -567,5 +568,110 @@ t('R2.1.6-H contrastSummary rejects finishRun FAIL/UNVERIFIED runs', () => {
     assert.equal(c.completeMatrix, false);
     assert.equal(c.scope, 'local-only');
     assert.equal(c.contrastC['MANUAL-1'], 'UNVERIFIED'); } });
+
+// ---- R3 first-E3-block fix: official events, two-phase init, timeout, smoke ----
+// Mock director is a test double with the real constant VALUES; emitting
+// through it proves ProbeMain subscribed the constant, not a wrong string.
+// It is NOT Creator/Bullet evidence.
+const captureLog = fn => { const lines = []; const orig = console.log;
+  console.log = (...a) => lines.push(a.join(' '));
+  try { fn(); } finally { console.log = orig; } return lines; };
+const makeSceneMain = (presetCount = 1) => {
+  mockDirector._handlers.clear();
+  const root = new MockNode('SceneRoot');
+  const pm = new ProbeMain();
+  pm.node = new MockNode('ProbeRoot'); root.addChild(pm.node);
+  const presets = [];
+  for (let i = 0; i < presetCount; i++) {
+    const b = new MockNode('PresetBody' + i); b.active = false;
+    root.addChild(b); presets.push(b); }
+  return { pm, root, presets };
+};
+t('R3 onLoad subscribes official Director constants only, onDestroy unsubscribes', () => {
+  const { pm } = makeSceneMain(1);
+  captureLog(() => pm.onLoad());
+  assert.deepEqual([...mockDirector._handlers.keys()].sort(),
+    [MockDirector.EVENT_AFTER_PHYSICS, MockDirector.EVENT_BEFORE_PHYSICS].sort());
+  assert.equal(mockDirector._handlers.has('AFTER_PHYSICS'), false);
+  assert.equal(mockDirector._handlers.has('BEFORE_PHYSICS'), false);
+  pm.onDestroy();
+  assert.equal(mockDirector._handlers.size, 0); });
+t('R3 preset two-phase: onLoad adds no components, setup activates-sets-reads-deactivates', () => {
+  const { pm, presets } = makeSceneMain(1);
+  captureLog(() => pm.onLoad());
+  assert.equal(presets[0].getComponent(MockBoxCollider), null);
+  assert.equal(presets[0].getComponent(MockRigidBody), null);
+  const lines = captureLog(() => pm.setupPresetPool());
+  const col = presets[0].getComponent(MockBoxCollider);
+  const rb = presets[0].getComponent(MockRigidBody);
+  assert.ok(col && rb);
+  assert.deepEqual({ x: col.size.x, y: col.size.y, z: col.size.z },
+    { x: 0.6, y: 0.6, z: 0.6 });
+  assert.equal(rb.mass, 5); assert.equal(presets[0].active, false);
+  assert.ok(lines.some(l => l.includes('INIT-READBACK') && l.includes('"ok":true')));
+  const ev = pm.presetEvents.get(presets[0]).map(e => e.event);
+  assert.deepEqual(ev, presetOk.slice(0, 7)); });
+t('R3 AUTO advances only on official after-physics event, wrong string does nothing', () => {
+  const { pm } = makeSceneMain(1);
+  captureLog(() => { pm.onLoad(); pm.startSmoke(); });
+  assert.equal(pm.job.runKey, 'P1-AUTO-F-r1');
+  mockDirector.emit('AFTER_PHYSICS');
+  assert.equal(pm.afterCount, 0);
+  mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS);
+  assert.equal(pm.afterCount, 1);
+  assert.equal(pm.lifecycle.afterPhysicsCallbacks, 1); });
+t('R3 timeout logic boundaries', () => {
+  assert.equal(RUN_TIMEOUT_MS, 3000);
+  assert.equal(isRunTimedOut(3000, 0), false);
+  assert.equal(isRunTimedOut(3001, 0), true);
+  assert.equal(isRunTimedOut(9000, 8000), false);
+  assert.equal(isRunTimedOut(11001, 8000), true); });
+t('R3 callback missing >3s -> BLOCKED, batch stopped, log kept', () => {
+  const { pm } = makeSceneMain(2);
+  const lines = captureLog(() => { pm.onLoad(); pm.startSmoke();
+    for (let i = 0; i < 4; i++) pm.update(1); });
+  assert.equal(pm.summaries.length, 1);
+  assert.equal(pm.summaries[0].verdict, 'BLOCKED');
+  assert.equal(pm.queue.length, 0); assert.equal(pm.job, null);
+  assert.equal(pm.phase, 'done');
+  assert.ok(lines.some(l => l.includes('BLOCKED-TIMEOUT')
+    && l.includes('P1-AUTO-F-r1')));
+  const row = JSON.parse(pm.rows[pm.rows.length - 1]);
+  assert.equal(row.kind, 'BLOCKED-TIMEOUT');
+  assert.equal(row.afterPhysicsCallbacks, 0);
+  assert.ok('lastSample' in row); });
+t('R3 normal smoke round -> END + SUMMARY runs=1 (mock physics labelled)', () => {
+  const { pm } = makeSceneMain(1);
+  const lines = captureLog(() => { pm.onLoad(); pm.startSmoke();
+    // Test double only: move body down each frame to stand in for Bullet
+    // integration; proves END/SUMMARY wiring, not real physics.
+    for (let i = 0; i < 90 && pm.job; i++) {
+      pm.body.setPosition(0, 5 - (i + 1) * 0.08, 0);
+      pm.update(1 / 60);
+      mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS); }
+    pm.summary(); });
+  assert.equal(pm.summaries.length, 1);
+  assert.ok(pm.rows.some(r => JSON.parse(r).kind === 'END'));
+  const sum = lines.find(l => l.includes('[PROBE] SUMMARY'));
+  assert.ok(sum && JSON.parse(sum.slice(sum.indexOf('{'))).runs === 1);
+  assert.ok(lines.some(l => l.includes('[PROBE] END P1-AUTO-F-r1')));
+  const end = JSON.parse(pm.rows.find(r => JSON.parse(r).kind === 'END'));
+  assert.ok(end.displacement > 0, 'smoke displacement must be > 0'); });
+t('R3 setup failure/readback mismatch gates batch start', () => {
+  const { pm, presets } = makeSceneMain(1);
+  presets[0].addComponent = () => { throw new Error('mock setup fail'); };
+  const lines = captureLog(() => { pm.onLoad(); pm.startSmoke(); });
+  assert.equal(pm.job, null); assert.equal(pm.summaries.length, 0);
+  assert.ok(lines.some(l => l.includes('BLOCKED-SETUP'))); });
+t('R3 pool shortage gates full batch, smoke evidence kept', () => {
+  const { pm } = makeSceneMain(1);
+  captureLog(() => { pm.onLoad(); pm.startSmoke();
+    for (let i = 0; i < 90 && pm.job; i++) { pm.update(1 / 60);
+      mockDirector.emit(MockDirector.EVENT_AFTER_PHYSICS); } });
+  assert.equal(pm.summaries.length, 1);
+  const lines = captureLog(() => { pm.selected = ['P1','P2','P3','P4'];
+    pm.start(); });
+  assert.ok(lines.some(l => l.includes('BLOCKED-POOL')));
+  assert.equal(pm.summaries.length, 1); });
 
 console.log(`E2 ${n}/${n} PASS`);

@@ -1,20 +1,21 @@
-// YLJ-MOTION-PROBE-002-R2.1.4 independent physics diagnostic probe (Creator adapter).
+// YLJ-MOTION-PROBE-002-R3 independent physics diagnostic probe (Creator adapter).
 // Baseline plan R1.2 3cf68d98. Isolation: no YLJ-001/YLJ-006/fixture/B1/B2
 // references, no architecture selection, no formal gameplay.
 // Standby gate: nothing auto-runs. Keys 1/2/3/4 select P1..P4, 0 all,
 // Enter start, X abort (keeps data, marks ABORTED), B batch export JSONL,
 // M summary. E3 requires separate user authorization; this file alone is E2.
-// Creation modes (honest label): preset = scene node exists before first
-// frame, components added in onLoad, single-use; runtime = node+components
-// created at run start. True editor-serialized RigidBody preset is
+// Creation modes (honest label): preset = inactive scene node, two-phase
+// setup at batch start (activate, components, props, readback, deactivate),
+// single-use; runtime = node created at run start, joins scene before
+// components/props. True editor-serialized RigidBody preset is
 // UNVERIFIED (no verified serialization sample), not faked here.
 // Only public API used; no private/internal physics handles. Unverified
 // APIs (wakeUp/isAwake/clearState/syncPositionToPhysics/raycast) NOT used.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   PhysicsSystem, ERigidBodyType, input, Input, EventKeyboard, KeyCode,
-  director, sys } from 'cc';
+  director, Director, sys } from 'cc';
 import { buildMatrix, judgeRunV2, evidenceOfV2, contrastSummary, snap, dist,
-  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition } from './ProbeCore';
+  RunLifecycle, FIXED, paramKeyOf, validateInitEvents, validatePositionEvidence, finalRunGate, plannedWorldPosition, isRunTimedOut, RUN_TIMEOUT_MS } from './ProbeCore';
 import type { RunDef, RunSummary, CellId, ApiEvidence, InitEvent, PosRead, LocalTRS, PositionReads } from './ProbeCore';
 const { ccclass } = _decorator;
 const GROUP_BODY = 2, GROUP_GROUND = 1;
@@ -58,74 +59,163 @@ export class ProbeMain extends Component {
   private lastSampleVelY: number | null = null;
   private velSamplesY: number[] = []; private manualCallParams: any[] = [];
   private timing: any = {}; private paramKey = '';
+  private subscribed = false; private presetSetupDone = false;
+  private presetSetupFailed = false; private lastInitOk = true;
+  private runStartAfterCount = 0; private runStartBeforeCount = 0;
+  private runElapsedMs = 0; private lastProgressMs = 0;
+  private lastProgressCount = 0; private lastSample: any = null;
 
+  // R3: official Director constants only. First E3 subscribed the wrong
+  // string literals, so AUTO never advanced (0/120). Bound handler fields
+  // make on/off pairing exact; subscribed flag prevents duplicates.
+  private onBeforePhysics = (): void => { this.beforeCount++; };
+  private onAfterPhysics = (): void => {
+    this.afterCount++;
+    // AUTO advances only here, bound to active runKey; stale events from
+    // a finished/previous run are ignored by lifecycle.
+    if (this.job?.mode === 'AUTO' && this.lifecycle
+      && this.lifecycle.onAfterPhysics(this.job.runKey)) {
+      this.stepIdx = this.lifecycle.physicsSteps;
+      if (this.timing.firstSimAtFrame == null)
+        this.timing.firstSimAtFrame = this.renderFrame;
+      this.sample('T1-after-physics');
+      if (this.lifecycle.targetReached) this.pendingT2 = true;
+    }
+  };
   onLoad(): void {
-    // Preset pool: scene nodes PresetBody0..N created in scene file.
+    // Phase 1 only: collect preset nodes. They are inactive in scene;
+    // adding components/setting physics props now (component onLoad not
+    // yet run) caused the 120 first-E3 red lines. Setup is phase 2 in
+    // setupPresetPool(), called when a batch/smoke starts.
     for (const child of [...(this.node.parent?.children ?? [])]) {
       if (child.name.startsWith('PresetBody')) {
-        // R2.1.1-01 record real preset lifecycle as it happens
-        const ev: InitEvent[] = [];
-        const rec = (event: string) => ev.push({ seq: ev.length, event,
-          timestampMs: Date.now() });
-        rec('preset-node-loaded');
-        this.attachBody(child, false, rec); this.presetPool.push(child);
+        const ev: InitEvent[] = [{ seq: 0, event: 'preset-node-loaded',
+          timestampMs: Date.now() }];
+        this.presetPool.push(child);
         this.presetEvents.set(child, ev);
       }
     }
-    try {
-      director.on('BEFORE_PHYSICS' as any, () => { this.beforeCount++; }, this);
-      director.on('AFTER_PHYSICS' as any, () => {
-        this.afterCount++;
-        // R1-01: AUTO advances only here, bound to active runKey; stale
-        // events from a finished/previous run are ignored by lifecycle.
-        if (this.job?.mode === 'AUTO' && this.lifecycle
-          && this.lifecycle.onAfterPhysics(this.job.runKey)) {
-          this.stepIdx = this.lifecycle.physicsSteps;
-          if (this.timing.firstSimAtFrame == null)
-            this.timing.firstSimAtFrame = this.renderFrame;
-          this.sample('T1-after-physics');
-          if (this.lifecycle.targetReached) this.pendingT2 = true;
-        }
-      }, this);
-    } catch (e) { console.log('[PROBE] BEFORE/AFTER subscribe failed UNVERIFIED ' + e); }
+    if (!this.subscribed) {
+      director.on(Director.EVENT_BEFORE_PHYSICS, this.onBeforePhysics, this);
+      director.on(Director.EVENT_AFTER_PHYSICS, this.onAfterPhysics, this);
+      this.subscribed = true;
+    }
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
     console.log(`[PROBE] STANDBY presetPool=${this.presetPool.length} ` +
-      'nothing auto-runs. 1/2/3/4 select P1..P4, 0 all, Enter START ' +
-      '(E3 authorization required), X abort, B export, M summary.');
+      'nothing auto-runs. S smoke (P1 AUTO F, 1 run), 1/2/3/4 select ' +
+      'P1..P4, 0 all, Enter START, X abort, B export, M summary.');
   }
-  private attachBody(n: Node, active: boolean, rec?: (e: string) => void): RigidBody {
-    const col = n.addComponent(BoxCollider); rec?.(rec && this.presetEvents !== undefined && n.name.startsWith('PresetBody') ? 'onload-add-collider' : 'add-collider');
+  onDestroy(): void {
+    if (this.subscribed) {
+      director.off(Director.EVENT_BEFORE_PHYSICS, this.onBeforePhysics, this);
+      director.off(Director.EVENT_AFTER_PHYSICS, this.onAfterPhysics, this);
+      this.subscribed = false;
+    }
+    input.off(Input.EventType.KEY_DOWN, this.onKey, this);
+  }
+  // Phase 2 preset setup, once, in the same call stack (no physics step
+  // can run between activate and deactivate): activate so component
+  // onLoad runs, add components, set props, read back + log, deactivate
+  // until the run activates it again. Readback mismatch is logged, never
+  // hidden; registration itself stays UNVERIFIED (no public evidence).
+  setupPresetPool(): boolean {
+    if (this.presetSetupDone) return !this.presetSetupFailed;
+    let failures = 0;
+    for (const child of this.presetPool) {
+      const ev = this.presetEvents.get(child) ?? [];
+      const rec = (event: string) => ev.push({ seq: ev.length, event,
+        timestampMs: Date.now() });
+      try {
+        child.active = true; rec('activate-for-setup');
+        this.attachBody(child, rec);
+        if (!this.lastInitOk) failures++;
+      } catch (e) { failures++;
+        console.log('[PROBE] PRESET-SETUP-ERROR ' + child.name + ' ' + e); }
+      child.active = false; rec('deactivate-after-setup');
+      this.presetEvents.set(child, ev);
+    }
+    this.presetSetupDone = true;
+    this.presetSetupFailed = failures > 0;
+    console.log(`[PROBE] PRESET-SETUP-DONE pool=${this.presetPool.length} ` +
+      `failures=${failures}`);
+    return !this.presetSetupFailed;
+  }
+  // Caller MUST have the node active in scene first (preset:
+  // activate-for-setup; runtime/ground: addChild first), otherwise the
+  // physics components have not run onLoad and prop setters error.
+  private attachBody(n: Node, rec?: (e: string) => void): RigidBody {
+    const col = n.addComponent(BoxCollider); rec?.('add-collider');
+    const rb = n.addComponent(RigidBody); rec?.('add-rigidbody');
     col.size = new Vec3(FIXED.bodySize, FIXED.bodySize, FIXED.bodySize);
-    try { col.setGroup(GROUP_BODY); col.setMask(GROUP_GROUND | GROUP_BODY); } catch (e) { /* recorded */ }
-    const rb = n.addComponent(RigidBody); rec?.(n.name.startsWith('PresetBody') ? 'onload-add-rigidbody' : 'add-rigidbody');
+    try { col.setGroup(GROUP_BODY); col.setMask(GROUP_GROUND | GROUP_BODY); } catch (e) { /* readback shows it */ }
     rb.type = ERigidBodyType.DYNAMIC; rb.mass = FIXED.mass;
     rb.linearDamping = FIXED.linearDamping; rb.angularDamping = FIXED.angularDamping;
     rb.angularFactor = new Vec3(0, 0, 0); rb.useGravity = true;
-    try { (rb as any).allowSleep = false; } catch (e) { /* UNVERIFIED */ }
+    try { (rb as any).allowSleep = false; } catch (e) { /* readback shows it */ }
+    rec?.('set-props');
+    const readback = this.readbackBody(n, col, rb);
+    this.lastInitOk = readback.ok;
+    rec?.('readback-props');
+    console.log('[PROBE] INIT-READBACK ' + JSON.stringify(readback));
+    if (!readback.ok)
+      console.log('[PROBE] INIT-READBACK-MISMATCH ' + n.name +
+        ' props did not all take effect; see INIT-READBACK above');
     col.on('onCollisionEnter', () => {
       if (this.body !== n || !this.job) return; // only active run body
       this.contactEvents++;
       if (this.firstContactEventIndex == null) {
-        // R2-04: event velocity is NOT pre-contact velocity.
         this.contactEventVelY = this.readVel().y;
-        // R2.1-03 latest recorded sample, not exact pre-step velocity.
         this.latestRecordedPreContactVelY = this.lastSampleMeta?.velY ?? null;
         this.preContactSampleFrame = this.lastSampleMeta?.frame ?? null;
         this.preContactSamplePhase = this.lastSampleMeta?.phase ?? null;
         this.preContactSampleSeq = this.lastSampleMeta?.seq ?? null;
         this.contactEventFrame = this.renderFrame;
-        this.contactEventSeq = ++this.sampleSeq; // R2.1.1-04 same counter as samples
+        this.contactEventSeq = ++this.sampleSeq;
         this.firstContactEventIndex = this.contactEvents;
         this.firstContactCallbackIndex = this.afterCount;
       } });
-    n.active = active;
     return rb;
+  }
+  // Readback field list (task book): collider size/group/mask/enabled,
+  // rigidbody type/mass/linearDamping/angularDamping/angularFactor/
+  // useGravity/allowSleep/enabled, node activeInHierarchy. ok = every
+  // settable field read back equal (allowSleep excluded: UNVERIFIED API,
+  // recorded only). This proves prop values, NOT physics registration.
+  private readbackBody(n: Node, col: BoxCollider, rb: RigidBody): any {
+    const read = (fn: () => any) => { try { const v = fn();
+      return v === undefined ? 'UNVERIFIED' : v; } catch (e) { return 'UNVERIFIED'; } };
+    const vec = (v: any) => v && Number.isFinite(v.x) ? snap(v) : 'UNVERIFIED';
+    const r: any = { node: n.name, activeInHierarchy: n.activeInHierarchy,
+      colliderSize: vec(read(() => col.size)),
+      colliderGroup: read(() => col.getGroup()),
+      colliderMask: read(() => col.getMask()),
+      colliderEnabled: read(() => col.enabled),
+      rbType: read(() => rb.type), mass: read(() => rb.mass),
+      linearDamping: read(() => rb.linearDamping),
+      angularDamping: read(() => rb.angularDamping),
+      angularFactor: vec(read(() => rb.angularFactor)),
+      useGravity: read(() => rb.useGravity),
+      allowSleep: read(() => (rb as any).allowSleep),
+      rbEnabled: read(() => rb.enabled),
+      physicsRegistration: 'UNVERIFIED' };
+    r.ok = r.colliderSize?.x === FIXED.bodySize
+      && r.colliderSize?.y === FIXED.bodySize
+      && r.colliderSize?.z === FIXED.bodySize
+      && r.colliderGroup === GROUP_BODY
+      && r.colliderMask === (GROUP_GROUND | GROUP_BODY)
+      && r.rbType === ERigidBodyType.DYNAMIC && r.mass === FIXED.mass
+      && r.linearDamping === FIXED.linearDamping
+      && r.angularDamping === FIXED.angularDamping
+      && r.angularFactor?.x === 0 && r.angularFactor?.y === 0
+      && r.angularFactor?.z === 0 && r.useGravity === true;
+    return r;
   }
   private onKey(e: EventKeyboard): void {
     const map: Record<number, CellId> = { [KeyCode.DIGIT_1]: 'P1',
       [KeyCode.DIGIT_2]: 'P2', [KeyCode.DIGIT_3]: 'P3', [KeyCode.DIGIT_4]: 'P4' };
     if (map[e.keyCode]) { this.selected = [map[e.keyCode]]; console.log('[PROBE] selected ' + this.selected); }
     else if (e.keyCode === KeyCode.DIGIT_0) { this.selected = ['P1', 'P2', 'P3', 'P4']; }
+    else if (e.keyCode === KeyCode.KEY_S) this.startSmoke();
     else if (e.keyCode === KeyCode.ENTER) this.start();
     else if (e.keyCode === KeyCode.KEY_X) this.abort();
     else if (e.keyCode === KeyCode.KEY_B) this.exportBatch();
@@ -133,10 +223,35 @@ export class ProbeMain extends Component {
   }
   private start(): void {
     if (this.phase === 'running') return;
+    if (!this.setupPresetPool()) {
+      console.log('[PROBE] BLOCKED-SETUP preset setup/readback failed; ' +
+        'batch not started, export log with B'); return; }
     this.queue = buildMatrix(3).filter(r => this.selected.includes(r.cell));
+    const needPreset = this.queue.filter(r =>
+      r.creation.startsWith('preset')).length;
+    if (needPreset > this.presetPool.length) {
+      console.log(`[PROBE] BLOCKED-POOL preset pool ${this.presetPool.length} ` +
+        `< needed ${needPreset}; stop preview and re-preview for a full ` +
+        'batch (preset bodies are single-use); batch not started');
+      this.queue = []; return; }
     this.summaries = []; this.rows = []; this.aborted = false;
     this.phase = 'running';
     console.log(`[PROBE] START runs=${this.queue.length} cells=${this.selected.join('/')}`);
+    this.nextRun();
+  }
+  // Single-run smoke (gate 1): P1 AUTO free-fall only. F proves real
+  // movement (gravity, ~5m in 1s); STATIC would not move. Full 120 only
+  // after smoke passes and a fresh preview (pool is single-use).
+  startSmoke(): void {
+    if (this.phase === 'running') return;
+    if (!this.setupPresetPool()) {
+      console.log('[PROBE] BLOCKED-SETUP preset setup/readback failed; ' +
+        'smoke not started, export log with B'); return; }
+    this.selected = ['P1'];
+    this.queue = buildMatrix(3).filter(r => r.runKey === 'P1-AUTO-F-r1');
+    this.summaries = []; this.rows = []; this.aborted = false;
+    this.phase = 'running';
+    console.log('[PROBE] SMOKE-START runs=1 runKey=P1-AUTO-F-r1');
     this.nextRun();
   }
   private abort(): void {
@@ -151,6 +266,10 @@ export class ProbeMain extends Component {
     if (!job) { this.phase = 'done'; this.summary();
       console.log('[PROBE] DONE press B export'); return; }
     this.job = job; this.stepIdx = 0; this.manualCalls = 0;
+    this.runElapsedMs = 0; this.lastProgressMs = 0;
+    this.lastProgressCount = this.afterCount; this.lastSample = null;
+    this.runStartAfterCount = this.afterCount;
+    this.runStartBeforeCount = this.beforeCount;
     this.contactEvents = 0; this.frameMs = []; this.pendingT2 = null;
     this.latestRecordedPreContactVelY = null; this.contactEventVelY = null;
     this.preContactSampleFrame = null; this.preContactSamplePhase = null;
@@ -194,8 +313,10 @@ export class ProbeMain extends Component {
       rec('set-position');
       this.body.setRotationFromEuler(0, 0, 0); rec('set-rotation');
       this.body.setScale(1, 1, 1); rec('set-scale');
-      this.rb = this.attachBody(this.body, false, rec);
+      // R3: join scene (active) BEFORE components/props, same reason as
+      // preset two-phase; no physics step runs inside this call stack.
       this.node.parent?.addChild(this.body); rec('add-to-scene');
+      this.rb = this.attachBody(this.body, rec);
     }
     if (job.creation.startsWith('preset')) {
       // R2.1.1-01 truthful: components were added in onLoad BEFORE this
@@ -258,12 +379,16 @@ export class ProbeMain extends Component {
       this.ground = new Node('ProbeGround');
       this.ground.setPosition(0, -0.5, 0);
       this.ground.setRotationFromEuler(0, 0, 0); this.ground.setScale(1, 1, 1);
+      this.node.parent?.addChild(this.ground); // active before props (R3)
       const gc = this.ground.addComponent(BoxCollider);
       gc.size = new Vec3(20, 1, 20);
-      try { gc.setGroup(GROUP_GROUND); gc.setMask(GROUP_BODY); } catch (e) { /* recorded */ }
+      try { gc.setGroup(GROUP_GROUND); gc.setMask(GROUP_BODY); } catch (e) { /* readback */ }
       const grb = this.ground.addComponent(RigidBody);
       grb.type = ERigidBodyType.STATIC; grb.useGravity = false;
-      this.node.parent?.addChild(this.ground); this.ground.active = true;
+      console.log('[PROBE] INIT-READBACK-GROUND ' + JSON.stringify({
+        colliderSize: snap(gc.size), rbType: grb.type,
+        useGravity: grb.useGravity, activeInHierarchy:
+        this.ground.activeInHierarchy, physicsRegistration: 'UNVERIFIED' }));
     }
     this.runStartPos = this.timing.plannedWorldPosition ?? this.posAfter?.value ?? snap(job.initialPos);
     this.velBefore = this.readVel();
@@ -355,6 +480,10 @@ export class ProbeMain extends Component {
     this.lastSampleVelY = this.readVel().y;
     this.lastSampleMeta = { velY: this.lastSampleVelY,
       frame: this.renderFrame, phase, seq: ++this.sampleSeq };
+    this.lastSample = { phase, renderFrame: this.renderFrame,
+      stepIdx: this.stepIdx, pos: snap(this.body.worldPosition),
+      vel: this.readVel(), afterPhysicsCount: this.afterCount,
+      beforePhysicsCount: this.beforeCount };
     this.rows.push(JSON.stringify({ kind: 'SAMPLE', runKey: this.job.runKey,
       cell: this.job.cell, mode: this.job.mode, exp: this.job.exp,
       lifecyclePhase: phase, renderFrame: this.renderFrame,
@@ -370,6 +499,14 @@ export class ProbeMain extends Component {
     if (this.phase !== 'running' || !this.job || !this.body || !this.lifecycle) return;
     this.frameMs.push(dt * 1000);
     this.lifecycle.onRenderFrame(dt * 1000); // dt accumulates nominal duration; callbacks != steps
+    // R3 timeout guard: progress = after-physics callbacks + manual steps.
+    this.runElapsedMs += dt * 1000;
+    const progressCount = this.afterCount + this.manualCalls;
+    if (progressCount !== this.lastProgressCount) {
+      this.lastProgressCount = progressCount;
+      this.lastProgressMs = this.runElapsedMs; }
+    if (isRunTimedOut(this.runElapsedMs, this.lastProgressMs)) {
+      this.timeoutBlocked(); return; }
     // T2 after last T1, then finish: last physics result is recorded first.
     if (this.pendingT2 && this.lifecycle.targetReached) {
       this.sample('T2-next-update'); this.lifecycle.record('T2');
@@ -412,6 +549,36 @@ export class ProbeMain extends Component {
     }
     this.sample('T1-immediately-after-step');
     this.pendingT2 = true;
+  }
+  // No physics progress for >RUN_TIMEOUT_MS: BLOCKED, stop whole batch,
+  // keep all rows/log. Never hangs, never fakes a result.
+  private timeoutBlocked(): void {
+    if (!this.job) return;
+    const detail = { kind: 'BLOCKED-TIMEOUT', runKey: this.job.runKey,
+      cell: this.job.cell, mode: this.job.mode, exp: this.job.exp,
+      timeoutMs: RUN_TIMEOUT_MS, runElapsedMs: Math.round(this.runElapsedMs),
+      lastProgressMs: Math.round(this.lastProgressMs),
+      beforePhysicsCallbacks: this.beforeCount - this.runStartBeforeCount,
+      afterPhysicsCallbacks: this.afterCount - this.runStartAfterCount,
+      totalBeforePhysicsCallbacks: this.beforeCount,
+      totalAfterPhysicsCallbacks: this.afterCount,
+      physicsSteps: this.lifecycle?.physicsSteps ?? 'UNVERIFIED',
+      confirmedFixedSteps: this.lifecycle?.confirmedFixedSteps ?? 'UNVERIFIED',
+      manualCalls: this.manualCalls, lastSample: this.lastSample,
+      initEvents: this.initEvents };
+    this.rows.push(JSON.stringify(detail));
+    this.summaries.push({ runKey: this.job.runKey, cell: this.job.cell,
+      mode: this.job.mode, exp: this.job.exp, repeat: this.job.repeat,
+      creation: this.job.creation, verdict: 'BLOCKED',
+      rawVerdict: 'BLOCKED', initVerdict: 'UNVERIFIED',
+      positionVerdict: 'UNVERIFIED', displacement: 0,
+      contactEvents: this.contactEvents, paramKey: this.paramKey });
+    console.log('[PROBE] BLOCKED-TIMEOUT ' + JSON.stringify(detail));
+    if (this.body) { this.body.destroy(); this.body = null; this.rb = null; }
+    if (this.ground) { this.ground.destroy(); this.ground = null; }
+    this.job = null; this.queue = []; this.phase = 'done';
+    this.summary();
+    console.log('[PROBE] DONE-BLOCKED press B export, M summary');
   }
   private finishRun(complete: boolean): void {
     if (!this.job || !this.body) return;

@@ -64,6 +64,18 @@ export const input = { on() {}, off() {} };
 export const Input = { EventType: { KEY_DOWN: 'key-down' } };
 export class EventKeyboard { constructor(keyCode = 0) { this.keyCode = keyCode; } }
 export const KeyCode = { DIGIT_0: 48, DIGIT_1: 49, DIGIT_2: 50,
-  DIGIT_3: 51, DIGIT_4: 52, ENTER: 13, KEY_X: 88, KEY_B: 66, KEY_M: 77 };
-export const director = { on() {}, off() {}, once() {} };
+  DIGIT_3: 51, DIGIT_4: 52, ENTER: 13, KEY_X: 88, KEY_B: 66, KEY_M: 77, KEY_S: 83 };
+// Real 3.8 constant VALUES (director_before_physics/director_after_physics)
+// so tests prove ProbeMain subscribed the official constants. Registry is
+// a test double only; emitting here is NOT Creator/Bullet evidence.
+export const Director = { EVENT_BEFORE_PHYSICS: 'director_before_physics',
+  EVENT_AFTER_PHYSICS: 'director_after_physics' };
+export const director = { _handlers: new Map(),
+  on(ev, fn, target) { if (!this._handlers.has(ev)) this._handlers.set(ev, []);
+    this._handlers.get(ev).push({ fn, target }); },
+  off(ev, fn, target) { const a = this._handlers.get(ev) ?? [];
+    const b = a.filter(h => !(h.fn === fn && h.target === target));
+    if (b.length) this._handlers.set(ev, b); else this._handlers.delete(ev); },
+  emit(ev) { for (const h of [...(this._handlers.get(ev) ?? [])])
+    h.fn.call(h.target); } };
 export const sys = { localStorage: { setItem() {}, getItem() { return null; } } };

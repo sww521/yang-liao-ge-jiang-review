@@ -1,5 +1,3 @@
-$ node --version
-v24.22.1
 $ node tests/static-check.mjs
 PASS core no cc import (+negative fails)
 PASS no private physics handles (+negative fails)
@@ -20,11 +18,13 @@ PASS R2 G pre/event/post (+negative fails)
 PASS R1 judge/evidence/contrast (+negative fails)
 PASS param fields (+negative fails)
 PASS api success only A (+negative fails)
-PASS R2.1 runtime offline init order (+negative fails)
+PASS R3 runtime scene-before-components order (+negative fails)
+PASS R3 official Director constants, no wrong strings, no manual emit (+negative fails)
+PASS R3 two-phase preset + readback + timeout + smoke (+negative fails)
 PASS R2.1 param fields (+negative fails)
 PASS R2.1 G sample meta (+negative fails)
 PASS R2.1 substep sim labelled (+negative fails)
-PASS R2.1.1 truthful preset events (+negative fails)
+PASS R3 truthful preset events (+negative fails)
 PASS R2.1.3 local/world pos spaces (+negative fails)
 PASS R2.1.4 world compared + counts not sync evidence (+negative fails)
 PASS R2.1.1 G phase enum+shared seq (+negative fails)
@@ -36,5 +36,5 @@ PASS R2.1.6 nextRun resets worldPrePhysics (cross-run) (+negative fails)
 PASS R2.1.6 cc mock + exact decorator strip labelled test-only (+negative fails)
 PASS R2.1.6 E2 executes real ProbeMain.finishRun A-H (+negative fails)
 PASS README exists (+negative fails)
-STATIC 35/35 PASS
+STATIC 37/37 PASS
 exit=0

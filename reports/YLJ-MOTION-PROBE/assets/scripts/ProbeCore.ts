@@ -1,4 +1,4 @@
-// YLJ-MOTION-PROBE-002-R2.1.4 pure logic (no 'cc' import, E2-testable).
+// YLJ-MOTION-PROBE-002-R3 pure logic (no 'cc' import, E2-testable).
 // Plan R1.2 3cf68d98; probe baseline d2c5b680. Evidence A/B/C/D never
 // upgrade into each other. Thresholds below are pre-registered (R1-02),
 // not to be loosened after seeing results.
@@ -326,6 +326,14 @@ export class RunLifecycle {
     this.finished = true; this.order.push('END'); return true; }
   get isFinished(): boolean { return this.finished; }
 }
+// R3 timeout guard: a run with no physics progress (no AFTER_PHYSICS
+// callback and no manual step) for over RUN_TIMEOUT_MS is BLOCKED and the
+// batch stops, instead of hanging forever (first E3: wrong event name).
+export const RUN_TIMEOUT_MS = 3000;
+export function isRunTimedOut(elapsedMs: number, lastProgressMs: number,
+    limitMs: number = RUN_TIMEOUT_MS): boolean {
+  return Number.isFinite(elapsedMs) && Number.isFinite(lastProgressMs)
+    && elapsedMs - lastProgressMs > limitMs; }
 export function fpsStats(frameMs: number[]): { renderFrameRate: number | 'UNVERIFIED' } {
   if (!frameMs.length) return { renderFrameRate: 'UNVERIFIED' };
   const total = frameMs.reduce((a, b) => a + b, 0);
@@ -341,12 +349,18 @@ export function fpsStats(frameMs: number[]): { renderFrameRate: number | 'UNVERI
 // 'physics-registered' event fails validation.
 export interface InitEvent { seq: number; event: string;
   timestampMs?: number | null }
-export const PRESET_INIT_EVENTS = ['preset-node-loaded','onload-add-collider',
-  'onload-add-rigidbody','set-position','set-rotation','set-scale',
+// R3 two-phase init (first E3 BLOCKED fix): preset nodes are inactive in
+// scene, so components/props are set only after activate-for-setup (engine
+// onLoad can run), read back, then deactivated until the run. Runtime node
+// joins the scene before components/props for the same reason. Setting
+// physics props on a not-yet-onLoad component was the 120-red-line cause.
+export const PRESET_INIT_EVENTS = ['preset-node-loaded','activate-for-setup',
+  'add-collider','add-rigidbody','set-props','readback-props',
+  'deactivate-after-setup','set-position','set-rotation','set-scale',
   'activate'] as const;
 export const RUNTIME_INIT_EVENTS = ['create-node','set-position',
-  'set-rotation','set-scale','add-collider','add-rigidbody',
-  'add-to-scene','activate'] as const;
+  'set-rotation','set-scale','add-to-scene','add-collider','add-rigidbody',
+  'set-props','readback-props','activate'] as const;
 export function validateInitEvents(events: InitEvent[],
     creation: RunDef['creation']): { verdict: Verdict; reasons: string[] } {
   const reasons: string[] = [];
@@ -379,11 +393,14 @@ export function validateInitEvents(events: InitEvent[],
     // exact order for the creation mode; cross-mode order fails here
     if (names.join('|') !== expected.join('|')) reasons.push('order-mismatch');
     if (creation.startsWith('preset')) {
-      if (!(idx('onload-add-collider') < idx('set-position')))
-        reasons.push('preset-transform-before-components-untruthful');
-    } else if (!(idx('set-scale') < idx('add-collider')
-      && idx('add-rigidbody') < idx('add-to-scene')))
-      reasons.push('runtime-transform-not-before-components');
+      if (!(idx('activate-for-setup') < idx('add-collider')
+        && idx('readback-props') < idx('deactivate-after-setup')
+        && idx('deactivate-after-setup') < idx('set-position')))
+        reasons.push('preset-two-phase-init-untruthful');
+    } else if (!(idx('set-scale') < idx('add-to-scene')
+      && idx('add-to-scene') < idx('add-collider')
+      && idx('set-props') < idx('readback-props')))
+      reasons.push('runtime-scene-before-components-untruthful');
   }
   return { verdict: reasons.length ? 'UNVERIFIED' : 'PASS',
     reasons: [...new Set(reasons)] };
