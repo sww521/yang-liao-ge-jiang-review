@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-18 20:40（YLJ-MOTION-PROBE-003 干净复跑阻塞已定位修复：旧120轮入口方法名 private start() 是 Cocos Component 生命周期，预览自动调用，与按键/旧工程/缓存无关；已改名 startLegacyBatch+静态生命周期检查，先红后绿 E2 79/79、静态43/43；与不改代码要求的偏差已在 reports/YLJ-MOTION-PROBE/reports/17-自动启动120轮根因修复说明.md 说明，用户已确认；停等ChatGPT确认后全新预览按C干净复跑，未改冻结方案/参数/阈值/矩阵，不选架构）
+- 更新日期：2026-12-18 20:45（YLJ-MOTION-PROBE-003 61eb58ae修复包确认报告已交：reports/YLJ-MOTION-PROBE-E3/06-61eb58ae修复包确认报告.md，根因start()生命周期自动调用、改名startLegacyBatch真切断、隐式路径逐项核查无残留、静态43/43与E2 79/79本次复跑原始断言、ZIP新旧SHA身份与Creator加载路径口径；预览只出STANDBY仍UNVERIFIED待干净复跑实测，不宣布E3通过/架构定案，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新 HEAD（探针 R3 修复+120 轮 E3 报告+ZIP）：`1f2f30d280d5ec5be321c6dd0263a96a52215769`（文本段 `c6a2ad4a90c8cb8ab2ebc8074307bb984e6d4197` 为中间 Commit，勿单独转交；ZIP 浏览器同名覆盖上传后已从仓库取回核对 79794 字节、SHA256 `7678ca8c870e91fe9d820955d3051b570d87d746c29e18140bad92bc85f42d0e` 与本地一致）。本次进度刷新提交在其后，文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。探针首测阻塞报告 `7a5257dcf5cfe6ccfbd16eabcbe7826c3d137135`，E3 实测包 `1f9bda555536d35dade1864ee2d3237607cc581e`，R2.1.6 `16a312326704f62a1675d3f4802528866daca003` 保留。
