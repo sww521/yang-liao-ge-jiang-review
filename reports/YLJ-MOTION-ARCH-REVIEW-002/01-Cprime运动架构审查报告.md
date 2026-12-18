@@ -476,7 +476,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
         有残留即实现缺陷记录，不静默清理）
      b. guard 登记清除；其伪源转入淡出表（权重 R 步线性→0），淡出表内 guard 伪源恒 ≤1：
         若已有未淡出完的旧 guard 伪源，直接删除旧者（新者覆盖），防多伪源叠加锁死 W
-     c. 新建事件组：groupAge=0，groupStart=本步；extUsed 继承旧组 extUsed（不清零，见下）
+     c. 新建事件组：groupAge=0，groupStart=本步；extUsed 继承旧组 extUsed（不清零，见下）【已被第六轮修订补充：新组 groupExtGranted=0，见 §14.1】
      d. New 逐源登记（顺延申请按 §13.4 在登记时判定）；保护纪元 epochAge 不重置（见下）
      e. 本步不再执行 decayed/timeout/guard 退出判定（新组下限保护 minHold 生效）
 3. elif 无 guard and New 非空: 按 §12.1 登记（组不存在则新建，extUsed=0；组存续则并入）
@@ -486,7 +486,7 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 - 防高频刷新绕过上限（Gemini 反方采纳并定死）：引入**保护纪元** `epochAge`——自事件组首次建立起累计，External 与 guard 期间每步 +1，**新冲量、进 guard、T5 交接均不重置**；仅当"无冲量源且无 guard"连续 G 步（§12.1 的 G，待标定）后清零。纪元硬上限 `epochCap`（待标定）到达且合成/保护方向 |v∥| 仍高 → 判 FAIL（exitReason=epoch-exhausted），不延长、不恢复普通控制。由此"冲量→guard→再冲量→guard"循环的总保护时长有结构性上界，靠刷新续杯的路径不存在。`extUsed` 在 T5 继承不清零同理：顺延预算按纪元计，不按组计。
 - 淡出并存规则：guard 伪源淡出权重与新冲量源权重同入 W（§12.2 张量合成）；同方向时特征钳制 λMin 饱和、不重复降到零；异方向各自压制投影。淡出权重不参与 decayed/timeout/纪元判定。淡出表总量上限：guard 伪源 ≤1（新覆盖旧），冲量源淡出项逐源独立但每项 R 步必消失，高频注销的最坏并存数 = R 步内注销源数，W 特征钳制保证权威不低于 λMin、不反向（§12.2），锁死下界为 λMin 档而非零，M4 记录淡出并存峰值验证。
-- groupAge 初始化与比较：新建组 groupAge=0 于登记步步末，次步起每步 +1；上限比较在步末判定顺序第 4 步执行（§12.1），比较式 `groupAge ≥ groupCap + extUsed`，extUsed 为含本步顺延批准后的值（顺延在登记时已判定，§13.4），不存在同一步先比较后顺延的竞态。
+- groupAge 初始化与比较：新建组 groupAge=0 于登记步步末，次步起每步 +1；上限比较在步末判定顺序第 4 步执行（§12.1），比较式 `groupAge ≥ groupCap + extUsed`【已被第六轮修订取代：`groupAge ≥ groupCap + groupExtGranted`，见 §14.1】，不存在同一步先比较后顺延的竞态。
 
 ### 13.4 顺延预算计算规则（整数查表，确定可复现）
 
@@ -494,8 +494,8 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 
 - 强度档为预登记整数档 `tier_i ∈ {0..T}`，每档对应有理数顺延比例 `(num_tier, den_tier)` 查表（表内容待标定，结构冻结为整数对）。
 - 单次顺延申请量：`req_i = floor(singleCapSteps * num_tier / den_tier)`，整数除法向下取整；tier 低于预登记门槛档时 `req_i=0`（弱冲量不顺延，§12.1 沿用）。`singleCapSteps` 为整数步数。
-- 同一步多冲量处理顺序：按 tier 降序 → 登记序号升序（登记序号为本轮实验内单调递增计数，同一输入序列必得同一序号；不使用内存地址/运行时对象 id）逐个判定：`grant_i = min(req_i, extBudget - extUsed)`；`grant_i>0` 为批准（部分批准到预算上限合法，差额记拒绝量），`grant_i=0` 且 `req_i>0` 为拒绝。批准后 `extUsed += grant_i`，后续源按新剩余预算判定。
-- 达到 extBudget 后：一切顺延申请 `grant_i=0` 拒绝，冲量源本身照常登记（只拒顺延不拒登记），组有效上限停在 `groupCap+extBudget` 绝对硬上限（§12.1 沿用）。
+- 同一步多冲量处理顺序：按 tier 降序 → 登记序号升序【已被第六轮修订取代：稳定事件键排序，见 §14.2】逐个判定：`grant_i = min(req_i, extBudget - extUsed)`；`grant_i>0` 为批准（部分批准到预算上限合法，差额记拒绝量），`grant_i=0` 且 `req_i>0` 为拒绝。批准后 `extUsed += grant_i`【已被第六轮修订补充：`groupExtGranted += grant_i` 同步，见 §14.1】，后续源按新剩余预算判定。
+- 达到 extBudget 后：一切顺延申请 `grant_i=0` 拒绝，冲量源本身照常登记（只拒顺延不拒登记），组有效上限停在 `groupCap+extBudget` 绝对硬上限【已被第六轮修订取代：当前组上限为 `groupCap+groupExtGranted`，`groupCap+extBudget` 仅为纪元内单组理论最大值，见 §14.1】。
 - 日志字段（每申请一条）：`step, sourceId, tier, req, grant, denied=req-grant, extUsedBefore, extUsedAfter, groupAge, epochAge, decision(approved/partial/rejected/no-request)`。判定检查：`extUsed` 单调不减（纪元内）、永不超过 extBudget、grant 之和与 extUsed 增量一致。
 - 比较时机：顺延判定在登记步步末转移顺序第 2/3 步内完成（§13.3），组上限比较在第 4 步、且只在无新登记的步执行——新冲量到达步不做组上限判定（minHold 下限保护），故不存在"顺延批准与上限到达同一步谁先"的歧义；纪元上限比较在每步步末最后执行，优先级高于 decayed 之外的所有出口（纪元耗尽且 |v∥| 仍高必 FAIL，不被新登记豁免）。
 
@@ -518,3 +518,69 @@ guard 期间新冲量到达，步末转移判定按以下固定顺序执行（�
 - 不采纳：target 向 velReal 插值衰减（影子目标、target 双来源，见 §13.1）；删 cap 调制会"无封顶爆炸"（误读：删的是 guard cap 调制，意图 cap0 恒在，§13.2 已澄清）；各向异性 cap/按 W 的迹动态 cap（双调制换个写法，归因仍不可分，与单一调制裁决冲突）；定点 Q16.16 全面改造（本设计顺延已整数化，其余物理量由 Bullet 积分、非帧同步逻辑，不引入定点复杂度）；"羊群挤压"场景论证（第一关无此冻结需求，不入矩阵）。
 - 复杂度砍伐顺序（若 C′ 无法证明优于 B，Gemini 建议经裁决后保留为预案，不预先执行）：先砍顺延预算（改组上限硬截断）→ 再砍 guard 伪源淡出（新冲量直接覆盖）→ 终极退回 B 的标量投影衰减。此顺序与既有"测不出收益退回 B"原则一致，触发条件是 M4/M6 实测对照，不是文档轮次。
 - 本轮全部机制未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；不宣布 C′ 胜出。
+
+## 14. 第六轮最小补充修订（2026-12-18，只改报告/伪代码/状态表/矩阵）
+
+以下全部 UNVERIFIED（未经 Creator 3.8.6 + Bullet 实测）；不冻结参数，不宣布 C′ 胜出，不实施代码，不进夹具。本节只处理第六轮复审两项，前五轮历史保留，旧公式已逐处标注"已被第六轮修订取代/补充"。Gemini 反方检查见 §14.4，Gemini 赞成不视为审批通过。
+
+### 14.1 extUsed / groupExtGranted 双变量：修复 T5 后重复计入
+
+双变量定义（唯一口径）：
+
+- `extUsed`：保护纪元内累计已批准的顺延总量。T5 交接不重置、进 guard 不重置；仅纪元清零时归零（纪元清零条件为"无冲量源且无 guard"连续 G 步，§13.3 沿用——清零时刻不存在活跃事件组，不存在组跨纪元边界问题）。
+- `groupExtGranted`：当前事件组实际获得的顺延量。新建事件组（首建、T5 新建）时归零，只累计当前组新批准的顺延；事件组关闭（decayed/timeout-guard）后失效，下组重建再归零。
+- 纪元预算检查：`extUsed ≤ extBudget` 恒成立；每次批准 `grant_i = min(req_i, extBudget - extUsed)`（§13.4 部分批准口径不变），批准后 `extUsed += grant_i` 与 `groupExtGranted += grant_i` 同步执行，不允许只加一边。
+- 当前事件组超时判定（取代 §13.3 旧比较式）：`groupAge ≥ groupCap + groupExtGranted`。旧事件组已消耗的顺延只留在 `extUsed` 里占用纪元预算，**不会在新事件组重新获得**——新组上限只含本组新批准量。
+- 顺延一经批准即视为已消耗，不退回：事件组提前 decayed 关闭、或批准后同一步组被关闭，未用完的顺延不回补 `extUsed`（at-most-once 预算模型；防"批准—关闭—再批准"刷预算）。代价是纪元预算可能被短命组占用，此为有界保守行为，M4 记录 `extUsed` 曲线验证其影响，不另设退回机制。
+- T5 交接只发生在 guard 存在时（旧事件组进 guard 时已整组清除，§13.3），不存在"组执行中途被判新组"路径：T5 新建组 `groupAge=0, groupExtGranted=0`，`extUsed` 继承，`epochAge` 不重置。
+
+修订后 §13.3 步末顺序第 2 步 c/d 与第 4 步比较式以本节为准：
+
+```
+2c. 新建事件组：groupAge=0, groupExtGranted=0, groupStart=本步
+    extUsed 继承（不清零）, epochAge 不重置
+2d. New 按 §14.2 稳定排序逐源登记；每源顺延判定:
+    grant = min(req, extBudget - extUsed)
+    extUsed += grant; groupExtGranted += grant   // 同步, 不可只加一边
+4.  External 存续步组上限比较: groupAge >= groupCap + groupExtGranted
+    // 旧式 groupCap + extUsed 已废止, 不得再用
+```
+
+日志字段增补（§13.4 原十项保留）：每申请一条追加 `epochId, groupId, groupExtGrantedBefore, groupExtGrantedAfter`；组上限判定步追加一条 `step, groupId, groupAge, groupCap, groupExtGranted, extUsed, decision(timeout-guard/not-reached)`。判定检查：纪元内 `extUsed` 单调不减且 ≤ extBudget；`groupExtGranted` 只在新建组归零、组内单调不减；`extUsed` 增量 = 各组 `groupExtGranted` 增量之和（跨组对账，差额即实现缺陷）。
+
+矩阵记录说明：M4/M6 记录项补 `groupExtGranted` 曲线与跨组对账结果，判定口径不变、阈值不冻结；出现旧公式 `groupCap+extUsed` 判定痕迹即实现缺陷 FAIL。
+
+### 14.2 同一步多冲量稳定排序键
+
+排序规则（取代 §13.4"登记序号升序"）：同一步到达的冲量源先收集齐再统一排序判定，回调先后不影响结果。排序键为三元组，逐级比较：
+
+1. `tier` 降序；
+2. 稳定事件键 `eventKey` 升序（字典序），定义见下；
+3. `sourceLocalSeq` 升序（同一来源内部的生成序号，来源自身单调递增）。
+
+`eventKey` 必须在来源预登记时确定、与运行时回调顺序/内存地址/对象遍历顺序无关，按来源类型取：
+
+- 场景预置机关：关卡编辑期写入的预登记 ID 字符串（场景内唯一，构建期校验重复即报错，不运行时生成）。
+- 动态生成机关：`(spawnerStableId, spawnLocalSeq)`，spawnerStableId 为生成器的预登记 ID，spawnLocalSeq 为该生成器自身的单调序号；节点池复用不改变已登记事件的键，新生成事件取新序号。
+- 碰撞对冲量：两实体预登记 ID 按字典序取 `(minId, maxId)` 拼接，消除求解顺序导致的 A_B/B_A 翻转；实体无预登记 ID 时该冲量不得走顺延申请路径（`req=0`，只登记不顺延），不临时编造运行时 ID。
+
+三元组仍完全相同（同 tier、同 eventKey、同 sourceLocalSeq）视为同一事件重复登记，只判定一次、其余记 `duplicate-dropped` 日志，不依赖排序算法稳定性兜底。排序在步末判定顺序第 1 步收集完成后、第 2/3 步登记判定前执行一次；日志每申请一条追加 `eventKey, sortRank`，判定检查：同一步申请的 sortRank 与三元组排序一致、grant 分配可由日志重放复现。
+
+### 14.3 修改前后对应章节及差异
+
+| 旧条款 | 第六轮处理 |
+|---|---|
+| §13.3 比较式 `groupAge ≥ groupCap + extUsed` | 取代：`groupAge ≥ groupCap + groupExtGranted`（§14.1） |
+| §13.3 T5 新建组只写 groupAge/extUsed | 补充：`groupExtGranted=0`，双变量同步增加（§14.1 伪代码） |
+| §13.4 批准后只写 `extUsed += grant_i` | 补充：`groupExtGranted += grant_i` 同步（§14.1） |
+| §13.4 组有效上限 `groupCap+extBudget` | 取代：当前组上限 `groupCap+groupExtGranted`（§14.1） |
+| §13.4 同一步按登记序号升序 | 取代：tier 降序 → eventKey 升序 → sourceLocalSeq 升序（§14.2） |
+| §13.4 日志十项 | 增补 epochId/groupId/groupExtGranted 前后值/eventKey/sortRank（§14.1/§14.2） |
+| 矩阵 M4/M6 | 记录项补 groupExtGranted 曲线、跨组对账、排序重放一致性；判定口径不变 |
+
+### 14.4 本轮 Gemini 反方检查记录（采纳/不采纳）
+
+- 实际调用 custom.gemini，auto 链 3.8 不可用降级 gemini-3.6-flash 回复，作反方审查；Gemini 赞成不视为审批通过，以下以可实现性/状态一致性/可验证性裁决。
+- 采纳：①组跨纪元边界与 T5 组内交接的误杀担忧——以既有规则澄清：纪元清零只在无源无 guard 时发生、T5 只在 guard 存在（旧组已关闭）时发生，两条路径结构上不存在，写明于 §14.1 不新增机制；②顺延批准后组提前关闭的预算虚假占用——定死 at-most-once 不退回并记录代价（§14.1）；③日志最小复现字段集——增补 epochId/groupId/groupExtGranted 前后值与判定步记录（§14.1）；④sourceId 运行时自增/节点池复用/碰撞对无序隐患——eventKey 按来源类型预登记、碰撞对 min/max 拼接、无预登记 ID 不走顺延（§14.2）；⑤同键兜底——三元组全同判重复登记只判定一次（§14.2）。
+- 不采纳：层级路径 Hash64 作 eventKey（路径改名即变键、构建期预登记 ID 更直接可校验）；顺延未消耗退回机制（引入退回即引入刷预算路径，与 at-most-once 保守口径冲突）；`SORT_STABILITY_ASSERT` 运行时断言命名（判定检查已覆盖重放一致性，不另设断言机制）；部分批准公式缺位指控（§13.4 已有 `grant_i=min(req_i, extBudget-extUsed)`，本轮保留并同步双变量，非新增）。
+- 本轮全部机制未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；不宣布 C′ 胜出，不扩大设计范围。
