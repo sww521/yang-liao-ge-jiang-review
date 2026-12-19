@@ -56,6 +56,8 @@ export function judgeJSONL(text) {
           releaseStep: r.header.l1?.releaseStep ?? null,
           sync: r.header.l1?.sync, syncResult: r.header.l1?.syncResult ?? null,
           guardVmax: r.header.setup?.platform?.vmax ?? null,
+          timeline: r.header.l1?.timeline === true,
+          frameStep11: r.header.l1?.frameStep11 === true,
           guardEvents: r.events.filter(e => e.kind === 'support-vel-guard') });
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,

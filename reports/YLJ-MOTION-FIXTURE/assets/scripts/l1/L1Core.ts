@@ -907,7 +907,7 @@ export function baseCellId(cellId: string): string {
   return String(cellId)
     .replace(/-fps\d+-(step|wall)$/, '')
     .replace(/-probe-[a-z0-9]+$/, '')
-    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup|timeline)$/, '');
+    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup|timeline|frame11)$/, '');
 }
 export interface FrameMapRow { renderFrame: number; steps: number[];
   actualFps?: number; dtMs?: number; substeps?: number; targetFps?: number }
@@ -925,6 +925,8 @@ export interface JudgeCellOpts {
   sync?: boolean; syncResult?: string | null; // P8 sync evidence
   guardEvents?: Record<string, any>[]; // item1 structured guard events
   guardVmax?: number | null;
+  timeline?: boolean; // true timeline run only: multi>=10 gate
+  frameStep11?: boolean; // 1:1 mode: never multi-gated
 }
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
@@ -987,7 +989,7 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     const isoJudge = judgeResetIsolation(opts.resetIsolation);
     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
     else unv.push(...isoJudge.reasons);
-    if (String(cellId).endsWith('-timeline')) {
+    if (opts.timeline === true) {
       const multi = frameMaps.filter(f => f.steps.length >= 2).length;
       if (multi < 10)
         unv.push(`multi-substep coverage frames=${multi} <10 (not covered, report25 matrix #11)`);

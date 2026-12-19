@@ -425,11 +425,26 @@ ok('R5 timeline baseCellId', baseCellId('L1-M7-001-timeline')==='L1-M7-001');
 const tlMaps=Array.from({length:60},(_,i)=>({renderFrame:i,
   steps:i%4===3?[0,1,2]:[0]}));
 ok('R5 timeline multi-substep covered (evidence ok, primary UNVERIFIED)',
-  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,m7opts).verdict==='UNVERIFIED'
-  && judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,m7opts).reasons.join().includes('multi-substep coverage'));
+  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,{...m7opts,timeline:true}).verdict==='UNVERIFIED'
+  && judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,{...m7opts,timeline:true}).reasons.join().includes('multi-substep coverage'));
 ok('R5 timeline no multi-substep UNVERIFIED',
   judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',
-    [{renderFrame:0,steps:[0]}],m7opts).verdict==='UNVERIFIED');
+    [{renderFrame:0,steps:[0]}],{...m7opts,timeline:true}).verdict==='UNVERIFIED'
+  && judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',
+    [{renderFrame:0,steps:[0]}],{...m7opts,timeline:true}).reasons.join().includes('multi-substep coverage frames=0 <10'));
+// ITEM1 mode separation: 1:1 frame11 suffix strips to M7-001 and is
+// never multi-gated; timeline suffix alone (no timeline:true) neither.
+ok('ITEM1 frame11 baseCellId strips to M7-001',
+  baseCellId('L1-M7-001-frame11')==='L1-M7-001'
+  && cellDef('L1-M7-001-frame11')?.id==='L1-M7-001');
+ok('ITEM1 1:1 frame11 not required multi>=10',
+  !judgeCell(m7ok,[],platCol,'L1-M7-001-frame11','A',
+    [{renderFrame:0,steps:[0]}],{...m7opts,frameStep11:true})
+    .reasons.join().includes('multi-substep coverage'));
+ok('ITEM1 timeline suffix without timeline:true not multi-gated',
+  !judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','A',
+    [{renderFrame:0,steps:[0]}],{...m7opts,frameStep11:true})
+    .reasons.join().includes('multi-substep coverage'));
 // Storage history backup/cleanup/restore with fake adapter
 const fake={data:new Map([['fixture:old1','aaa'],['fixture:old2','bbbb'],
   ['other:key','keep']]),

@@ -1,0 +1,7 @@
+L1Core.ts: baseCellId suffix alternation timeline|frame11 (strip -frame11 -> L1-M7-001)
+L1Core.ts: JudgeCellOpts +timeline/+frameStep11; multi>=10 gate: endsWith('-timeline') -> opts.timeline===true
+FixtureMain.ts: J queue 1:1 group cellId L1-M7-001-timeline -> L1-M7-001-frame11 (frameStep11:true unchanged)
+tools/l1-judge.mjs: pass timeline/frameStep11 from BEGIN header l1 into judgeCell opts
+tests/test-l1.mjs: R5 timeline cases pass timeline:true; +frame11 baseCellId, 1:1 not multi-gated, suffix-alone not multi-gated; timeline insufficient multi UNVERIFIED with reason
+tests/static-check.mjs: J spec cellId/mode separation; +multi gate only timeline:true check
+guide: multi>=10 only timeline; 1:1 multi=0 normal

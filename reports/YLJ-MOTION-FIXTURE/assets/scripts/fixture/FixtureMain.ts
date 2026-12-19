@@ -593,7 +593,7 @@ export class FixtureMain extends Component {
       input: { segments: [], triggers: [] } };
     const groups: { arch: ArchId; cellId: string; repeats: number;
       extra: Partial<NonNullable<RunJob['l1']>> }[] = [
-      { arch: 'A', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { frameStep11: true } },
+      { arch: 'A', cellId: 'L1-M7-001-frame11', repeats: 2, extra: { frameStep11: true } },
       { arch: 'A', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { timeline: true } },
       { arch: 'B', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { timeline: true } },
       { arch: 'A', cellId: 'L1-M7-001', repeats: 3, extra: {} },

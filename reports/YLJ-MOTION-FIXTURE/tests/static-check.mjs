@@ -154,14 +154,20 @@ ok('ITEM1-FIX guard/isolation judge wiring retained',
   const total = spec.reduce((a, g) => a + g.repeats, 0);
   ok('ITEM1 J queue spec 2+2+2+3+3=12 generated and validated in code',
     spec.length === 5 && total === 12
-    && spec[0].arch === 'A' && spec[0].repeats === 2 && /frameStep11/.test(spec[0].extra)
-    && spec[1].arch === 'A' && spec[1].repeats === 2 && /timeline/.test(spec[1].extra)
-    && spec[2].arch === 'B' && spec[2].repeats === 2 && /timeline/.test(spec[2].extra)
+    && spec[0].arch === 'A' && spec[0].cellId === 'L1-M7-001-frame11' && spec[0].repeats === 2 && /frameStep11/.test(spec[0].extra) && !/timeline/.test(spec[0].extra)
+    && spec[1].arch === 'A' && spec[1].cellId === 'L1-M7-001-timeline' && spec[1].repeats === 2 && /timeline/.test(spec[1].extra) && !/frameStep11/.test(spec[1].extra)
+    && spec[2].arch === 'B' && spec[2].cellId === 'L1-M7-001-timeline' && spec[2].repeats === 2 && /timeline/.test(spec[2].extra) && !/frameStep11/.test(spec[2].extra)
     && spec[3].arch === 'A' && spec[3].cellId === 'L1-M7-001' && spec[3].repeats === 3
     && spec[4].arch === 'B' && spec[4].cellId === 'L1-M7-001' && spec[4].repeats === 3
     && /queue\.length !== 12/.test(seg) && !/grouped=15/.test(seg),
     JSON.stringify(spec));
 }
+
+ok('ITEM1 multi gate only on timeline:true, frame11 suffix stripped',
+  /opts\.timeline === true/.test(read('assets/scripts/l1/L1Core.ts'))
+  && !read('assets/scripts/l1/L1Core.ts').includes("endsWith('-timeline')")
+  && /timeline\|frame11/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /timeline: r\.header\.l1\?\.timeline === true/.test(read('tools/l1-judge.mjs')));
 
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
