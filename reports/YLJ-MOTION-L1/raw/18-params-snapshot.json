@@ -1,0 +1,93 @@
+{
+ "sourceLog": {
+  "bytes": 20971714,
+  "lines": 46130,
+  "sha256": "f1bda9e4a6a04378e9d737d7d7aa03a9570b3b3f1927712e2e73842da8f78949"
+ },
+ "extractedJSONL": {
+  "lines": 45710,
+  "bytes": 22731750,
+  "sha256": "ba8a97a20af1d55d1a0f6c026586e79d481f9b011bb62a7686d7d37334c7145c",
+  "parts": 51
+ },
+ "fixed": {
+  "capsuleRadius": 0.35,
+  "capsuleCylinderHeight": 0.6,
+  "mass": 5,
+  "targetSpeed": 4,
+  "jumpVy": 5.6,
+  "maxFall": -18,
+  "fixedTimeStep": 0.016666666666666666,
+  "gravityY": -9.8
+ },
+ "bParams": {
+  "accelGround": 24,
+  "accelAir": 10,
+  "dampInput": 6,
+  "dampIdle": 8,
+  "dampBrace": 14,
+  "impulseMask": 0.85
+ },
+ "cells": [
+  [
+   "L1-M3-001",
+   "A"
+  ],
+  [
+   "L1-M3-001",
+   "B"
+  ],
+  [
+   "L1-M7-001",
+   "A"
+  ],
+  [
+   "L1-M7-001",
+   "B"
+  ],
+  [
+   "L1-M8-001-fps120-wall",
+   "A"
+  ],
+  [
+   "L1-M8-001-fps120-wall",
+   "B"
+  ],
+  [
+   "L1-M8-001-fps30-wall",
+   "A"
+  ],
+  [
+   "L1-M8-001-fps30-wall",
+   "B"
+  ],
+  [
+   "L1-M8-001-fps60-wall",
+   "A"
+  ],
+  [
+   "L1-M8-001-fps60-wall",
+   "B"
+  ],
+  [
+   "L1-P8-001-diag-baseline",
+   "B"
+  ],
+  [
+   "L1-P8-001-diag-no-pos-set",
+   "B"
+  ],
+  [
+   "L1-P8-001-diag-no-vel-zero",
+   "B"
+  ],
+  [
+   "L1-P8-001-diag-no-wake",
+   "B"
+  ],
+  [
+   "L1-P8-001-setup",
+   "B"
+  ]
+ ]
+}
