@@ -4,15 +4,15 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（L1-R4-R3 E3实测包交付完整性补齐：ZIP网页上传入仓 `64c243971d245ee3f05dae2ec236328126e7ced9`，API取回Blob SHA与本地一致，62869字节、SHA256 `26e921ad02148cdae061f2b29e508bed263004316b4e375fe0a7664e6f27fcf8`；指南/逐文件核验/E2原始输出已入仓，报告23；停等ChatGPT最终放行，用户不要提前测，不进第二层）
+- 更新日期：2026-12-19（L1 U队列30轮E3完成，报告24：24 PASS/1 FAIL/5 UNVERIFIED；静止回归12/12、跳跃离台6/6、三阶段6/6 PASS，M7正式格1 FAIL+5 UNVERIFIED未通过；停等ChatGPT集中复审，不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：L1-R4-R3 E3定向实测包交付完整性补齐（ZIP `reports/yang-liao-ge-jiang-L1-R4E3-TEST-PACK.zip` 网页上传入仓 `64c243971d245ee3f05dae2ec236328126e7ced9`，62869字节、SHA256 `26e921ad02148cdae061f2b29e508bed263004316b4e375fe0a7664e6f27fcf8`，GitHub API取回Blob SHA `210e2923613a135f079be7003a36e47f8a1703f1` 与本地git hash-object一致；零基础指南、逐文件一致性核验表、E2原始输出 raw/23-R4E3-E2-raw.txt 已入仓，报告23）。此前实测包准备 `ebc72fba102d8b699ceca41928ce149e0be857de`、相对速度修复实施+E2 `190539c7b74d312b01e0451d06981bb6547150f7`。正式M7仍FAIL、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合，停等ChatGPT最终放行，用户不要提前测，不进第二层。
-- 当前停点：**L1-R4-R3 E3实测包交付完整性已补齐且ZIP经API核对一致（入仓 `64c243971d245ee3f05dae2ec236328126e7ced9`），停等ChatGPT最终放行；用户不要提前测，正式M7仍FAIL、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 最新成果：L1 U队列30轮E3集中报告（报告24，原始JSONL分片 raw/24-U30-full.part1-188.jsonl、判定表 raw/24-judge-table.md、参数快照 raw/24-params-snapshot.json）。相对速度修复行为层生效（M7五轮位移3.746、漂移约-0.002、y恒定1.05），但起始接触无Platform enter事件，证据层5轮UNVERIFIED；A r1首轮弹射FAIL（y峰值8.047，根因UNVERIFIED）。正式M7仍未通过、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合，停等ChatGPT集中复审，不进第二层。
+- 当前停点：**U队列30轮E3已分析交付（报告24），停等ChatGPT集中复审；M7正式格1 FAIL+5 UNVERIFIED，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 
-第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：第一层隔离验证推进至 L1-R4-R3（M7承载根因为架构速度覆写/阻尼，相对速度修复已在隔离夹具实施且 E2 全过，报告22），正式 M7 待 E3 定向重测，B-OFF 机制 UNVERIFIED，六门未闭合，未宣布 C′ 胜出、不进第二层。
+第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：第一层隔离验证推进至 L1-R4-R3（M7承载根因为架构速度覆写/阻尼，相对速度修复已在隔离夹具实施且 E2 全过，报告22），正式 M7 E3定向实测行为层承载成立但证据层UNVERIFIED且首轮FAIL（报告24），待ChatGPT裁决接触证据口径与首轮弹射处理，B-OFF 机制 UNVERIFIED，六门未闭合，未宣布 C′ 胜出、不进第二层。
 
 ## 现行依据（只认这些）
 
@@ -134,7 +134,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等 ChatGPT 最终放行 R4-R3 E3 实测包（报告23，ZIP入仓 `64c243971d245ee3f05dae2ec236328126e7ced9` 已API核对一致，U键30轮：M7 6+静止回归12+跳跃离台6+三阶段6）；放行后用户亲测回传日志再分析，放行前不要提前测。E3 未亲测、不宣称通过。正式 M7 仍 FAIL、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，不进第二层、不实施 C′、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。
+- 下一步（当前最重要待办）：等 ChatGPT 集中复审报告24（U队列30轮：24 PASS/1 FAIL/5 UNVERIFIED）；裁决M7起始接触无enter的证据口径与A r1首轮弹射定向处理后，再决定是否重测。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 

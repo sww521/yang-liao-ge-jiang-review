@@ -1,0 +1,41 @@
+{
+ "sourceLog": {
+  "bytes": 20563586,
+  "lines": 36204,
+  "sha256": "ef3fb153ddd4597777cd24167da821fbf20080fc2d452d636aebdc2217f37a44"
+ },
+ "extractedJSONL": {
+  "lines": 35910,
+  "bytes": 20458215,
+  "sha256": "db7acc137fc4890c19a4fd4f1e180e66c26564978c098e8fba995ffbb98bb7b0",
+  "parts": 188
+ },
+ "preregistered": {
+  "contactGap": [
+   -0.03,
+   0.02
+  ],
+  "N": 2,
+  "M": 2,
+  "m7DriftThreshold": 1.0
+ },
+ "fixed": {
+  "capsuleRadius": 0.35,
+  "capsuleCylinderHeight": 0.6,
+  "mass": 5,
+  "targetSpeed": 4,
+  "jumpVy": 5.6,
+  "maxFall": -18,
+  "fixedTimeStep": 0.016666666666666666,
+  "gravityY": -9.8
+ },
+ "bParams": {
+  "accelGround": 24,
+  "accelAir": 10,
+  "dampInput": 6,
+  "dampIdle": 8,
+  "dampBrace": 14,
+  "impulseMask": 0.85
+ },
+ "queue": "U 30: M7-001 A/Bx3, P1 A/Bx3, P7 A/Bx3, M7-002 A/Bx3, M7-003 A/Bx3 (interleaved r1..r3)"
+}
