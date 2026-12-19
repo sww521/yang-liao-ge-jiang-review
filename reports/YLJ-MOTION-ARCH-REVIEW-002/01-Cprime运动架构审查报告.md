@@ -1870,17 +1870,17 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 | `ended`（真正结束） | 结束记录落盘且权重归零三条件齐（§27.2） | `guard-fade-end`（或无淡出时 clear 行即终态） | 终态，不可逆 |
 | `fail-terminal` | T6/纪元耗尽 FAIL，或证据链核验 FAIL | 最终核验行 + FAIL 封存行（§27.4） | 终态，随 run 封存 |
 
-新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；`supersededBy` 必须指向本 run 登记簿中真实存在、且有对应 `guard-register` 记录的新 Guard，关联 runId/epochId/事件顺序须合法（核验见 §27.3 伪代码）；覆盖步旧权重按当时采样值记录，W 中只保留新者。异常中止（T6/纪元耗尽/证据链 FAIL）走 `fail-terminal` 并落 `endReason=abnormal-abort` 的终止行（或 FAIL 行），不得记为 weight-zero/superseded 正常结束。
+新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；`supersededBy` 必须指向本 run 登记簿中真实存在、且有对应 `guard-register` 记录的新 Guard，并证明真实替换因果：新 Guard 的 `guard-clear` 与 `guard-fade-create` 两行均须显式声明 `supersedesGuardId=旧guardId`、`supersedesFadeItemId=旧guardFadeItemId`，旧 Guard 的 `guard-fade-end(superseded)` 须回引两行的 eventSeq（`supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）；四行同 runId/epochId，physicsStep 同为覆盖步，eventSeq 严格递增（新 clear < 新 fade-create < 旧 fade-end）。仅新 Guard 存在/已登记不构成替换证据（核验见 §27.3 伪代码，第二十二轮补齐）；覆盖步旧权重按当时采样值记录，W 中只保留新者。异常中止（T6/纪元耗尽/证据链 FAIL）走 `fail-terminal` 并落 `endReason=abnormal-abort` 的终止行（或 FAIL 行），不得记为 weight-zero/superseded 正常结束。
 
 ### 27.2 记录字段、权重进 W 与归零判定
 
 共同字段（每行必含）：`runId, epochId, guardId, eventSeq, physicsStep`。各行增补：
 
 - `guard-register`：`registerStep, guardDirection, enterReason=timeout-guard, sourceGroupRef`（触发的事件组标识，实际可获得时记录，不可获得记 null 并标 UNVERIFIED，不得编造）。
-- `guard-clear`：`clearStep, clearReason ∈ {decayed(T4), new-impulse(T5)}, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual`（口径与冲量源对账行 §24.3 同构，但独立账本）。
-- `guard-fade-create`：`guardFadeItemId, clearStep, plannedFadeSteps=R`。
+- `guard-clear`：`clearStep, clearReason ∈ {decayed(T4), new-impulse(T5)}, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual, supersedesGuardId, supersedesFadeItemId`（后两字段仅当本次清除实际覆盖旧淡出项时必填且须指向该旧项，否则须为 null）（口径与冲量源对账行 §24.3 同构，但独立账本）。
+- `guard-fade-create`：`guardFadeItemId, clearStep, plannedFadeSteps=R, supersedesGuardId, supersedesFadeItemId`（与同 Guard 的 guard-clear 两字段必须一致：同为被覆盖旧项，或同为 null）。
 - 权重采样行（淡出每步）：`sampleStep, weight, inW=true`；active 期采样同口径供 weightBeforeClear 独立复核（采样须 eventSeq 先于 clear 事件，§24.3 采样时序口径沿用）。
-- `guard-fade-end`：`guardFadeItemId, endStep, plannedEndStep, endReason ∈ {weight-zero, superseded, abnormal-abort}, finalWeight, supersededBy（endReason=superseded 时必填，其余须为 null）`。
+- `guard-fade-end`：`guardFadeItemId, endStep, plannedEndStep, endReason ∈ {weight-zero, superseded, abnormal-abort}, finalWeight, supersededBy, supersededByClearEventSeq, supersededByFadeCreateEventSeq`（后三字段 endReason=superseded 时必填、其余须为 null）。
 
 权重进 W：淡出权重 `w_guard(step)` 按 §12.2/§13.3 线性 R 步衰减，与冲量源权重同入张量合成，特征钳制 λMin 沿用；淡出权重不参与 decayed/timeout/纪元判定（§13.3 沿用）。归零判定三条件同时成立才记 `ended(weight-zero)`：①到达计划结束步（clearStep+R+1 口径与冲量淡出一致，R 待标定不冻结）；②该步采样权重 = 0；③淡出项已移出淡出表（次步 W 不再含该 guardId 分量，状态行可核）。任一不齐不得记结束；超期（步 > clearStep+权威 fadeR+1 仍无结束记录）按 §25.2 同口径 FAIL 锁定，无延长例外。
 
@@ -1910,6 +1910,18 @@ guardLedgerComplete =
            and 该新 Guard 恰有一条 guard-register 记录
            and 新 Guard 的 runId==本 runId and 其 register 的 epochId/eventSeq/physicsStep
                与覆盖事件一致 (register 不晚于覆盖步、eventSeq 顺序合法)
+           // 真实替换因果 (第二十二轮): 存在恰一条新 Guard 的 guard-clear 行 nc 与恰一条
+           // 新 Guard 的 guard-fade-create 行 nf, 且:
+           and nc.guardId==e.supersededBy and nc.supersedesGuardId==旧guardId
+           and nc.supersedesFadeItemId==旧guardFadeItemId
+           and nf.guardId==e.supersededBy and nf.supersedesGuardId==旧guardId
+           and nf.supersedesFadeItemId==旧guardFadeItemId
+           and e.supersededByClearEventSeq==nc.eventSeq
+           and e.supersededByFadeCreateEventSeq==nf.eventSeq
+           and nc.runId==nf.runId==e.runId and nc.epochId==nf.epochId==e.epochId
+           and nc.physicsStep==nf.physicsStep==e.endStep   // 同为覆盖步
+           and nc.eventSeq < nf.eventSeq < e.eventSeq       // 清除→创建→旧项结束
+           and 无其他 guard-clear/guard-fade-create 行声明 supersedes 本旧项  // 替换唯一
            and e.finalWeight == 覆盖步旧权重采样值
         e.endReason==abnormal-abort 时: 该条目 state==fail-terminal 且有 FAIL 行
            // 异常中止不算正常结束, 整轮判定 FAIL, 不得靠本分支转 PASS
@@ -1932,6 +1944,7 @@ guardLedgerComplete =
 | 未结束（active/fading 中） | PENDING 过程状态，不提前 PASS；超期转 FAIL（§27.2） |
 | superseded 无 end 记录或 supersededBy 缺失/为空 | FAIL |
 | supersededBy 指向不存在的 Guard、新 Guard 无 register 记录、或关联 runId/epochId/事件顺序不一致 | FAIL |
+| supersededBy 指向已登记 Guard，但该 Guard 无声明 supersedes 本旧项的 guard-clear/guard-fade-create，或回引 eventSeq 不符/物理步不同/顺序倒置/跨 epoch·run | FAIL（无真实替换因果，仅存在不算证据） |
 | weight-zero 的 endStep≠plannedEndStep（clearStep+权威fadeR+1） | FAIL |
 | weight-zero 结束记录之后仍出现该 guardId 权重采样/变化行 | FAIL |
 | abnormal-abort 被记为 weight-zero/superseded，或 fail-terminal 无 FAIL 行 | FAIL |
@@ -1949,6 +1962,9 @@ guardLedgerComplete =
 | AC supersededBy 缺失 | 同 X 但旧项 end(superseded) 无 supersededBy 字段 | FAIL（伪代码 superseded 分支首检命中） |
 | AD supersededBy 悬空 | 同 X 但 supersededBy=guard-99，登记簿无此 Guard（或无其 register 行） | FAIL |
 | AE 结束步不匹配 | 同 U 但 end(weight-zero, endStep=53)，plannedEndStep=54 | FAIL（提前结束不得 PASS；endStep=55 迟到同理 FAIL 且超期口径不变） |
+| AO 正常替换关联 | 同 X：guard-2 步52 guard-clear(supersedesGuardId=guard-1, supersedesFadeItemId=guard-1:fade, eventSeq=201)→guard-fade-create(同 supersedes 两字段, eventSeq=202)→guard-1 guard-fade-end(superseded, supersededBy=guard-2, 回引 201/202, eventSeq=203)，三行同 runId/epochId、physicsStep=52 | PASS（真实替换因果成立） |
+| AP 错误关联 | 同 AO 但 guard-2 已登记、其 guard-clear/fade-create 的 supersedes 两字段为 null（或指向别的旧项），旧项仍写 supersededBy=guard-2 | FAIL（新 Guard 存在≠实际触发替换） |
+| AQ 顺序/跨界关联 | 同 AO 但旧 fade-end eventSeq=200 早于新 fade-create=202，或三行 epochId/runId 不一致、physicsStep 不同 | FAIL |
 | AF 结束后权重变化 | 同 U 步54 合法结束，步56 又出现 guard-1 权重采样行 weight=0.2 | FAIL（结束后权重变化，终态不可逆） |
 
 ### 27.4 FAIL 封存与新 run 重新测试流程
@@ -1991,7 +2007,7 @@ guardLedgerComplete =
 | 配置版本跨 run 矛盾（第二十一轮） | 全局登记簿单调递增 vs 新 run version=0 重落盘 | 登记簿按 runId 隔离，身份=(runId,configVersion) | §25.3、§27.4 阶段5、案例 AK–AN | 防跨 run 版本身份歧义 |
 | Guard 异常未进伪代码（第二十一轮） | supersededBy/endStep 只有文字与异常表 | 核心伪代码逐项检查 supersededBy 关联与 weight-zero endStep=plannedEndStep、结束后权重行 | §27.2/§27.3、案例 AB–AF | 正文与判定逻辑一致 |
 
-交前自检（不代替修订、不自宣通过）：①交叉引用：§27 引用的 T3/T4/T5/T6（§11.1）、W 合成（§12.2）、伪源≤1（§13.3）、安静步（§17.1）、逐源核验（§24.3）、锁定（§25.1）、超期（§25.2）均与原文口径一致，未改其定义；②字段一致：guard 行共同字段含 runId/epochId/eventSeq/physicsStep，与 §24.6 日志全集同构，新增行类型已在本节定义；③案例核对：U 步54 结束=50+3+1 不超期、W 步55 超期，与 §25.2 边界一致；V 与案例 D/R 同口径；X 覆盖与 §13.3 新覆盖旧一致；Y/Z/AA 与例 L 禁止清零口径一致且扩展到 run 层；④伪代码逐项核验在总数交叉核对之前，缺失/重复/顺序/权重异常均有判定行；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；封存产物机制、跨 run 配置登记簿、授权载体为待实施设计项；多账本系统性造假、日志体积风险不变（§24.10）。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 集中复审；复审通过后仍须用户决定是否授权第一层隔离夹具实施。
+交前自检（不代替修订、不自宣通过）：①交叉引用：§27 引用的 T3/T4/T5/T6（§11.1）、W 合成（§12.2）、伪源≤1（§13.3）、安静步（§17.1）、逐源核验（§24.3）、锁定（§25.1）、超期（§25.2）均与原文口径一致，未改其定义；②字段一致：guard 行共同字段含 runId/epochId/eventSeq/physicsStep，与 §24.6 日志全集同构，新增行类型已在本节定义；③案例核对：U 步54 结束=50+3+1 不超期、W 步55 超期，与 §25.2 边界一致；V 与案例 D/R 同口径；X 覆盖与 §13.3 新覆盖旧一致；Y/Z/AA 与例 L 禁止清零口径一致且扩展到 run 层；④伪代码逐项核验在总数交叉核对之前，缺失/重复/顺序/权重异常均有判定行；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；封存产物机制、授权载体为待实施设计项；跨 run 配置登记簿规则已定（§25.3 按 runId 隔离、身份=(runId,configVersion)、新 run 独立登记簿、旧快照不可覆盖，第二十二轮清除过时表述），未完成的只是其代码实现、存储方式与 Creator 运行验证；多账本系统性造假、日志体积风险不变（§24.10）。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 集中复审；复审通过后仍须用户决定是否授权第一层隔离夹具实施。
 
 ## 28. 第二十一轮集中修订（2026-12-19，只改文档/伪代码/案例/CURRENT-STATUS）
 
@@ -2036,3 +2052,24 @@ guardLedgerComplete =
 
 交前自检（不代替修订、不自宣通过）：全文检索 `fail-sealed`、`fail-seal-incomplete`、`logExportRef`、`fadeConfigRegistry`、`configVersion`、`runId`、`supersededBy`、`weight-zero`、`endStep`、`guardLedgerComplete` 十词，逐处核对状态定义、伪代码、状态表、案例、交叉引用、未完成项：①`fail-sealed` 出现处均以六项证据核验通过为前提，无"无法导出仍封存完整"残留；②`fadeConfigRegistry` 独立查询伪代码均带 `[runId]` 分区，配置行含 runId，无"全局登记簿跨 run 单调"未标注残留（第十八轮旧口径已在 §25.3 明示第二十一轮修订）；③`supersededBy`/`weight-zero`/`endStep` 在 §27.1–27.3 正文、伪代码、异常表、案例 AB–AF 口径一致，plannedEndStep=clearStep+权威fadeR+1 与 §25.2 deadlineStep 同值；④案例步号：AB/AE/AF 以 U 的 clearStep=50、R=3、plannedEndStep=54 为准，与 W 步55 超期边界一致；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；封存产物存储/导出机制、各证据完整性校验方式、授权记录载体为待实施设计项（校验未定前只能 fail-seal-incomplete）；多账本系统性造假、日志体积风险不变（§24.10）。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 复审；复审通过后仍须用户决定是否授权第一层隔离夹具实施。
 
+
+## 29. 第二十二轮最小修订（2026-12-19，只改文档/伪代码/案例/CURRENT-STATUS）
+
+基于第二十一轮提交 `985a63a64ca6ce71467f290e49df418e39ad201e` 复审，只修两项，不重做已通过内容（Guard/冲量源分账、生命周期主体、正常淡出规则、§25.3 配置版本语义均保留）。以下全部为**设计要求**，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；不实施代码，不进夹具/正式工程，不改冻结参数，不宣布 C′ 胜出，不授予第一层/第二层授权。本轮未点名其他 AI，未调用。完成不等于通过，停等 ChatGPT 独立复审。
+
+### 29.1 问题1：supersededBy 真实替换关联
+
+已同步改写 §27.1（新覆盖旧段）、§27.2（guard-clear/guard-fade-create 增 `supersedesGuardId`/`supersedesFadeItemId`，guard-fade-end 增回引 `supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）、§27.3 核心伪代码 superseded 分支与异常表：核验不再止于新 Guard 存在且有 register，还须存在恰一条新 Guard 的 guard-clear 与恰一条 guard-fade-create、两行均声明 supersedes 本旧 guardId/旧 guardFadeItemId、旧 end 回引两行 eventSeq 且逐值相等、四行同 runId/epochId、三行 physicsStep 同为覆盖步、eventSeq 严格递增（新 clear < 新 fade-create < 旧 fade-end）、无其他行声明 supersedes 本旧项（替换唯一）。案例 AO（正常替换 PASS）、AP（已登记但无对应淡出创建关联 FAIL）、AQ（顺序倒置/跨 epoch·run/物理步不同 FAIL）见 §27.3，与 X/AC/AD 同口径。
+
+### 29.2 问题2：清除过时未完成表述
+
+§27.5 自检未完成项原"跨 run 配置登记簿为待实施设计项"已改写：`fadeConfigRegistry` 按 runId 隔离、配置身份 `(runId, configVersion)`、新 run 独立登记簿、旧 run 快照不可覆盖——规则均已确定（§25.3/§28.2）；未完成/未验证的只是实际代码实现、存储方式与 Creator 运行验证。规则未定与实现未完成不再混写；§25.3 规则与配置版本语义未改。
+
+### 29.3 两项修订对照与全文一致性自检
+
+| 问题 | 旧规则 | 新规则 | 位置 |
+|---|---|---|---|
+| supersededBy 只证存在 | 指向本 run 真实存在且有 register 的新 Guard、顺序合法即过 | 须新 Guard clear+fade-create 双行声明 supersedes 本旧项、旧 end 回引 eventSeq、四行同 run/epoch、三行同覆盖步、顺序递增、替换唯一 | §27.1/§27.2/§27.3、案例 AO–AQ |
+| 配置登记簿过时未完成表述 | §27.5 把跨 run 配置登记簿列为待实施设计项（似规则未定） | 规则已定（run 隔离/身份二元组/独立登记簿/旧快照不可覆盖），仅实现、存储、Creator 验证未完成 | §27.5、§29.2 |
+
+交前自检（不代替修订、不自宣通过）：全文检索 `supersededBy`、`guard-register`、`guard-clear`、`guard-fade-create`、`guard-fade-end`、`eventSeq`、`physicsStep`、`fadeConfigRegistry`、`configVersion`、`runId` 十词逐处核对：①superseded 分支正文/字段/伪代码/异常表/案例 AO–AQ 同一口径，X 案例与 AO 同路径；②fadeConfigRegistry 各处均按 runId 隔离，无"规则未定/跨 run 保留未定"未标注残留（§28.4 对照表中的旧规则列为历史对照、已明示）；③CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；配置登记簿与替换关联的代码实现、存储方式、Creator 运行验证未完成。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 独立复审；通过也只代表文档审查通过，是否进入下一阶段由用户另行决定。
