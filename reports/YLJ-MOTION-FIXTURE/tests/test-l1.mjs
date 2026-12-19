@@ -15,6 +15,8 @@ import { MotionB } from '../assets/scripts/motion/MotionB.ts';
 import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
 import { RunStore, sha256Hex } from '../assets/scripts/core/Metrics.ts';
 let pass = 0, fail = 0;
+const mkArt=()=>{const files=new Map();return{files,
+  write(id,t){files.set(id,t)},read(id){return files.get(id)??null}};};
 const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${c ? '' : x}`); };
 const sample = (step, x, vx = 4) => ({ physicsStep: step, renderFrame: step,
   s0: { x: vx, y: 0, z: 0 }, s1: { x: vx, y: 0, z: 0 }, s1Kind: 'readback',
@@ -149,8 +151,11 @@ ok('R26R2 confirm without batchId rejected',
 ok('R26R2 confirm fake 64hex rejected',
   store.confirmExportSaved('a'.repeat(64), exportBatch1).ok === false
   && store.evictions === 0);
+ok('R22 confirmExportSaved memory-hash alone rejected (no artifact verify)',
+  store.confirmExportSaved(exportHash1, exportBatch1).ok === false && store.evictions === 0);
 ok('R26 confirm saved+content SHA256+batchId ok',
-  store.confirmExportSaved(exportHash1, exportBatch1).ok === true);
+  store.verifyManualExportArtifact(exportBatch1,'file:export1',exportText1).mode==='MANUAL'
+  && store.confirmExportSaved(exportHash1, exportBatch1).ok === true);
 const second = store.save('r3', 'z'.repeat(10));
 ok('storage quota evict-after-export+retry persisted',
   second.persisted === true && store.evictions >= 1 && store.runs.size === 4
@@ -399,7 +404,7 @@ const fake={data:new Map([['fixture:old1','aaa'],['fixture:old2','bbbb'],
   ['other:key','keep']]),
   set(k,v){this.data.set(k,v)}, remove(k){this.data.delete(k)},
   get(k){return this.data.get(k)??null}, keys(){return [...this.data.keys()]}};
-const hs=new RunStore(fake);
+const hsArt=mkArt(); const hs=new RunStore(fake,hsArt);
 const backup=hs.backupHistory();
 ok('R5 history backup fixture-only + bytes',
   backup.ok && backup.entries.length===2 && backup.entries[0].bytes===3);
@@ -407,8 +412,8 @@ const backupHash=createHash('sha256').update(backup.backupText).digest('hex');
 ok('R5 history backup hash registrable analysis-side', backupHash.length===64);
 ok('R5 cleanup forbidden before export/hash',
   hs.cleanupHistory(backup,{exported:false}).ok===false && fake.data.has('fixture:old1'));
-hs.confirmBackupSaved(backup.backupId,backupHash);
-const cleaned=hs.cleanupHistory(backup,{exported:true,sha256:backupHash,backupId:backup.backupId});
+hs.saveAndVerifyBackup(backup.backupId,'file:hs-backup');
+const cleaned=hs.cleanupHistory(backup);
 ok('R5 cleanup after backup removes fixture only',
   cleaned.ok && !fake.data.has('fixture:old1') && fake.data.get('other:key')==='keep');
 const restored=hs.restoreHistory(backup);
@@ -492,7 +497,7 @@ ok('R26R2 sha256Hex matches node:crypto incl UTF-8',
     createHash('sha256').update('羊了个犟 abc 123').digest('hex')
   && sha256Hex('') === createHash('sha256').update('').digest('hex'));
 // 1 no batchId (also above); 2 fake hash confirm+cleanup; 3 other batch hash
-const obStore=new RunStore({data:new Map(),set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)}});
+const obStore=new RunStore({data:new Map(),set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)}},mkArt());
 obStore.save('o1','first'); const obText1=obStore.exportBatch();
 const obHash1=createHash('sha256').update(obText1).digest('hex');
 const obBatch1=obStore.pendingExportBatchId;
@@ -502,6 +507,8 @@ const obBatch2=obStore.pendingExportBatchId;
 ok('R26R2 other-batch hash/id rejected',
   obStore.confirmExportSaved(obHash1,obBatch2).ok===false
   && obStore.confirmExportSaved(obHash2,obBatch1).ok===false
+  && obStore.confirmExportSaved(obHash2,obBatch2).ok===false
+  && obStore.saveAndVerifyExport(obBatch2,'file:ob2').ok===true
   && obStore.confirmExportSaved(obHash2,obBatch2).ok===true);
 ok('R26R2 cleanup fake hash rejected, data kept',
   bkStore.cleanupHistory(bk,{exported:true,sha256:'d'.repeat(64)}).ok===false
@@ -511,9 +518,9 @@ ok('R26R2 cleanup fake hash rejected, data kept',
 const chFake={data:new Map([['fixture:c1','v1'],['fixture:c2','v2']]),
   set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
   get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
-const chStore=new RunStore(chFake); const chBackup=chStore.backupHistory();
+const chStore=new RunStore(chFake,mkArt()); const chBackup=chStore.backupHistory();
 const chHash=createHash('sha256').update(chBackup.backupText).digest('hex');
-chStore.confirmBackupSaved(chBackup.backupId,chHash);
+chStore.saveAndVerifyBackup(chBackup.backupId,'file:ch');
 chFake.data.set('fixture:c2','CHANGED');
 ok('R26R2 cleanup after storage change rejected, nothing deleted',
   chStore.cleanupHistory(chBackup,{exported:true,sha256:chHash}).ok===false
@@ -552,7 +559,7 @@ ok('R26R2 full-chain M7 still PASS (positive control)',
 const mkHist=(pairs)=>{const fake={data:new Map(pairs),
   set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
   get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
-  return {fake,store:new RunStore(fake)};};
+  const art=mkArt(); return {fake,art,store:new RunStore(fake,art)};};
 const hashOf=(t)=>createHash('sha256').update(t).digest('hex');
 // 1 correct SHA256 + exported:true but never save-confirmed -> refuse
 const n1=mkHist([['fixture:n1','v1']]); const nb1=n1.store.backupHistory();
@@ -561,7 +568,7 @@ ok('R26R21 cleanup without save confirmation rejected, zero deletion',
     backupId:nb1.backupId}).ok===false && n1.fake.data.has('fixture:n1'));
 // 2 confirmation for backup A reused for backup B -> refuse
 const n2=mkHist([['fixture:a','va']]); const bkA=n2.store.backupHistory();
-n2.store.confirmBackupSaved(bkA.backupId,hashOf(bkA.backupText));
+n2.store.saveAndVerifyBackup(bkA.backupId,'file:a');
 n2.fake.data.set('fixture:b','vb'); const bkB=n2.store.backupHistory();
 ok('R26R21 backup A confirmation cannot clean backup B',
   n2.store.cleanupHistory(bkB,{exported:true,sha256:hashOf(bkB.backupText),
@@ -571,7 +578,7 @@ ok('R26R21 backup A confirmation cannot clean backup B',
   && n2.fake.data.has('fixture:a') && n2.fake.data.has('fixture:b'));
 // 3 backup content changed after confirmation -> refuse, zero deletion
 const n3=mkHist([['fixture:c','vc']]); const bkC=n3.store.backupHistory();
-n3.store.confirmBackupSaved(bkC.backupId,hashOf(bkC.backupText));
+n3.store.saveAndVerifyBackup(bkC.backupId,'file:c');
 const tampered={...bkC,entries:[{key:'fixture:c',bytes:2,value:'XX'}],
   backupText:'===== HISTORY fixture:c bytes=2 =====\nXX'};
 tampered.sha256=hashOf(tampered.backupText);
@@ -584,11 +591,11 @@ const bkD=n4.store.backupHistory();
 ok('R26R21 confirmBackupSaved wrong hash / unknown id rejected',
   n4.store.confirmBackupSaved(bkD.backupId,'e'.repeat(64)).ok===false
   && n4.store.confirmBackupSaved('backup-999',hashOf(bkD.backupText)).ok===false
-  && n4.store.confirmBackupSaved('',hashOf(bkD.backupText)).ok===false);
+  && n4.store.confirmBackupSaved('',hashOf(bkD.backupText)).ok===false
+  && n4.store.confirmBackupSaved(bkD.backupId,hashOf(bkD.backupText)).ok===false);
 ok('R26R21 confirmed backup cleanup positive control',
-  n4.store.confirmBackupSaved(bkD.backupId,hashOf(bkD.backupText)).ok===true
-  && n4.store.cleanupHistory(bkD,{exported:true,sha256:hashOf(bkD.backupText),
-    backupId:bkD.backupId}).ok===true
+  n4.store.saveAndVerifyBackup(bkD.backupId,'file:d').ok===true
+  && n4.store.cleanupHistory(bkD).ok===true
   && !n4.fake.data.has('fixture:d') && n4.fake.data.get('other:x')==='keep');
 // 5 confirmExportSaved missing batchId: runtime rejects (type: required param)
 const n5=new RunStore({set(){},remove(){}}); n5.save('q1','data');
@@ -596,7 +603,195 @@ const qText=n5.exportBatch();
 ok('R26R21 confirmExportSaved missing batchId rejected at runtime',
   n5.confirmExportSaved(hashOf(qText),undefined).ok===false
   && n5.confirmExportSaved(hashOf(qText),'').ok===false
+  && n5.confirmExportSaved(hashOf(qText),n5.pendingExportBatchId).ok===false
+  && n5.verifyManualExportArtifact(n5.pendingExportBatchId,'file:q',qText).ok===true
   && n5.confirmExportSaved(hashOf(qText),n5.pendingExportBatchId).ok===true);
 
+
+// ===== Report26 R2.2: saved-artifact independent verification =====
+// Positives walk the real flow; negatives assert refusal + zero deletion.
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os'; import { join } from 'node:path';
+const intact=(f,pairs)=>pairs.every(([k,v])=>f.data.get(k)===v);
+// P1-P9 AUTO positive with a REAL file artifact (write -> read back)
+const tmp=mkdtempSync(join(tmpdir(),'ylj-r22-'));
+const fileArt={write(id,t){writeFileSync(join(tmp,id),t,'utf8')},
+  read(id){try{return readFileSync(join(tmp,id),'utf8')}catch{return null}}};
+const rp=mkHist([['fixture:p1','vp1'],['fixture:p2','vp2'],['other:keep','k']]);
+rp.store=new RunStore(rp.fake,fileArt);
+const rpBk=rp.store.backupHistory();
+const rpVerify=rp.store.saveAndVerifyBackup(rpBk.backupId,'backup.txt');
+const rpFileText=readFileSync(join(tmp,'backup.txt'),'utf8');
+ok('R22 P AUTO real-file save+independent readback bytes/SHA match',
+  rpVerify.ok && rpVerify.mode==='AUTO' && rpFileText===rpBk.backupText
+  && hashOf(rpFileText)===rpBk.sha256);
+const rpClean=rp.store.cleanupHistory(rpBk);
+ok('R22 P cleanup after verified artifact, unrelated key kept',
+  rpClean.ok && rpClean.mode==='AUTO' && rpClean.removed.length===2
+  && !rp.fake.data.has('fixture:p1') && rp.fake.data.get('other:keep')==='k');
+const rpRestore=rp.store.restoreHistory(rpBk);
+ok('R22 P restore from verified artifact readback-equal',
+  rpRestore.ok && intact(rp.fake,[['fixture:p1','vp1'],['fixture:p2','vp2']]));
+rmSync(tmp,{recursive:true,force:true});
+// MANUAL positive: human-saved file read back, labelled MANUAL, fresh
+// read-back required again at cleanup
+const mp=mkHist([['fixture:m1','vm']]); const mpBk=mp.store.backupHistory();
+ok('R22 P MANUAL verify labelled MANUAL + cleanup with fresh readback',
+  mp.store.verifyManualBackupArtifact(mpBk.backupId,'file:manual.txt',mpBk.backupText).mode==='MANUAL'
+  && mp.store.cleanupHistory(mpBk).ok===false && mp.fake.data.has('fixture:m1')
+  && mp.store.cleanupHistory(mpBk,{manualReadBackText:mpBk.backupText}).ok===true
+  && !mp.fake.data.has('fixture:m1'));
+// N1 generated, never saved, correct memory SHA -> refuse
+const g1=mkHist([['fixture:g1','v']]); const g1Bk=g1.store.backupHistory();
+ok('R22 N1 unsaved backup + correct memory SHA refused, zero deletion',
+  g1.store.cleanupHistory(g1Bk,{exported:true,sha256:hashOf(g1Bk.backupText)}).ok===false
+  && intact(g1.fake,[['fixture:g1','v']]));
+// N2 confirmBackupSaved only -> refuse
+ok('R22 N2 confirmBackupSaved alone refused, zero deletion',
+  g1.store.confirmBackupSaved(g1Bk.backupId,hashOf(g1Bk.backupText)).ok===false
+  && g1.store.cleanupHistory(g1Bk).ok===false && g1.fake.data.has('fixture:g1'));
+// N3 forged exported:true -> refuse (above) + boolean
+ok('R22 N3 forged exported:true/boolean refused',
+  g1.store.cleanupHistory(g1Bk,true).ok===false
+  && g1.store.cleanupHistory(g1Bk,{exported:true}).ok===false
+  && g1.fake.data.has('fixture:g1'));
+// N4 forged backupId/artifact/credential via caller fields -> refuse
+ok('R22 N4 forged ids/credential fields refused',
+  g1.store.cleanupHistory({...g1Bk,backupId:'backup-999'}).ok===false
+  && g1.store.verifyManualBackupArtifact('backup-999','file:x',g1Bk.backupText).ok===false
+  && g1.store.cleanupHistory(g1Bk,{exported:true,backupId:g1Bk.backupId,
+    sha256:hashOf(g1Bk.backupText),manualReadBackText:g1Bk.backupText}).ok===false
+  && g1.fake.data.has('fixture:g1'));
+// N5 artifact missing at cleanup / N6 read failure / N7 modified / N8 hash mismatch
+const g2=mkHist([['fixture:g2','v2']]); const g2Bk=g2.store.backupHistory();
+g2.store.saveAndVerifyBackup(g2Bk.backupId,'file:g2'); g2.art.files.delete('file:g2');
+ok('R22 N5 saved artifact missing at cleanup refused, zero deletion',
+  g2.store.cleanupHistory(g2Bk).ok===false && g2.fake.data.has('fixture:g2'));
+const g3=mkHist([['fixture:g3','v3']]); const g3Bk=g3.store.backupHistory();
+g3.store.saveAndVerifyBackup(g3Bk.backupId,'file:g3');
+g3.art.read=()=>{throw new Error('disk gone')};
+ok('R22 N6 artifact read failure refused, zero deletion',
+  g3.store.cleanupHistory(g3Bk).ok===false && g3.fake.data.has('fixture:g3'));
+const g4=mkHist([['fixture:g4','v4']]); const g4Bk=g4.store.backupHistory();
+g4.store.saveAndVerifyBackup(g4Bk.backupId,'file:g4');
+g4.art.files.set('file:g4',g4Bk.backupText+'TAMPER');
+ok('R22 N7/N8 artifact modified/hash mismatch refused, zero deletion',
+  g4.store.cleanupHistory(g4Bk).ok===false && g4.fake.data.has('fixture:g4')
+  && g4.store.verifyManualBackupArtifact(g4Bk.backupId,'file:g4b','tampered').ok===false);
+// N9 A credential for B; N10 same artifact reused for another backup
+const g5=mkHist([['fixture:a','va']]); const g5A=g5.store.backupHistory();
+g5.store.saveAndVerifyBackup(g5A.backupId,'file:shared');
+g5.fake.data.set('fixture:b','vb'); const g5B=g5.store.backupHistory();
+ok('R22 N9/N10 A credential/artifact cannot authorise B, zero deletion',
+  g5.store.cleanupHistory(g5B).ok===false
+  && g5.store.saveAndVerifyBackup(g5B.backupId,'file:shared').ok===false
+  && g5.store.verifyManualBackupArtifact(g5B.backupId,'file:shared',g5B.backupText).ok===false
+  && intact(g5.fake,[['fixture:a','va'],['fixture:b','vb']]));
+// N11 backup content changed after verification (tampered object)
+const g6=mkHist([['fixture:g6','v6']]); const g6Bk=g6.store.backupHistory();
+g6.store.saveAndVerifyBackup(g6Bk.backupId,'file:g6');
+const g6Tam={...g6Bk,entries:[{key:'fixture:g6',bytes:2,value:'XX'}],
+  backupText:'===== HISTORY fixture:g6 bytes=2 =====\nXX'};
+g6Tam.sha256=hashOf(g6Tam.backupText);
+ok('R22 N11 content changed after verification refused, zero deletion',
+  g6.store.cleanupHistory(g6Tam).ok===false && g6.fake.data.get('fixture:g6')==='v6');
+// N12 storage changed after verification; N13 per-key re-read failure
+const g7=mkHist([['fixture:g7a','1'],['fixture:g7b','2']]);
+const g7Bk=g7.store.backupHistory();
+g7.store.saveAndVerifyBackup(g7Bk.backupId,'file:g7');
+g7.fake.data.set('fixture:g7b','CHANGED');
+ok('R22 N12 storage changed after verification refused, zero deletion',
+  g7.store.cleanupHistory(g7Bk).ok===false
+  && intact(g7.fake,[['fixture:g7a','1'],['fixture:g7b','CHANGED']]));
+const g8=mkHist([['fixture:g8','v8']]); const g8Bk=g8.store.backupHistory();
+g8.store.saveAndVerifyBackup(g8Bk.backupId,'file:g8');
+const g8Get=g8.fake.get.bind(g8.fake); let g8Reads=0;
+g8.fake.get=(k)=>{ if(++g8Reads>0) throw new Error('read fail'); return g8Get(k); };
+ok('R22 N13 cleanup re-read failure refused, zero deletion',
+  g8.store.cleanupHistory(g8Bk).ok===false && g8.fake.data.has('fixture:g8'));
+// N14 duplicate/non-fixture/wrong-bytes entries
+const g9=mkHist([['fixture:g9','v9']]); const g9Bk=g9.store.backupHistory();
+g9.store.saveAndVerifyBackup(g9Bk.backupId,'file:g9');
+const dupBk={...g9Bk,entries:[g9Bk.entries[0],g9Bk.entries[0]]};
+const nonFx={...g9Bk,entries:[{key:'other:x',bytes:1,value:'v'}]};
+const badBytes={...g9Bk,entries:[{key:'fixture:g9',bytes:99,value:'v9'}]};
+ok('R22 N14 duplicate/non-fixture/wrong-bytes refused, zero deletion',
+  g9.store.cleanupHistory(dupBk).ok===false
+  && g9.store.cleanupHistory(nonFx).ok===false
+  && g9.store.cleanupHistory(badBytes).ok===false
+  && g9.fake.data.has('fixture:g9'));
+// N15 adapter lacks capability (no artifact adapter / no get-keys-remove)
+const g10=mkHist([['fixture:g10','v']]); const noArt=new RunStore(g10.fake);
+const g10Bk=noArt.backupHistory();
+ok('R22 N15 no artifact adapter AUTO UNVERIFIED, cleanup refused',
+  noArt.saveAndVerifyBackup(g10Bk.backupId,'file:x').ok===false
+  && noArt.cleanupHistory(g10Bk).ok===false && g10.fake.data.has('fixture:g10'));
+const g10b=new RunStore({set(){},get:()=>'v',keys:()=>['fixture:x']},mkArt());
+const g10bBk=g10b.backupHistory(); g10b.saveAndVerifyBackup(g10bBk.backupId,'file:y');
+ok('R22 N15b adapter lacks remove refused',
+  g10b.cleanupHistory(g10bBk).ok===false);
+// N16 partial deletion reported exactly, not whole success; N17 repeat
+const g11=mkHist([['fixture:p1','1'],['fixture:p2','2'],['fixture:p3','3']]);
+const g11Bk=g11.store.backupHistory();
+g11.store.saveAndVerifyBackup(g11Bk.backupId,'file:g11');
+const g11Remove=g11.fake.remove.bind(g11.fake);
+g11.fake.remove=(k)=>{ if(k==='fixture:p2') throw new Error('locked'); g11Remove(k); };
+const g11Res=g11.store.cleanupHistory(g11Bk);
+ok('R22 N16 partial deletion exact removed/notRemoved, not success',
+  g11Res.ok===false && JSON.stringify(g11Res.removed)==='["fixture:p1"]'
+  && JSON.stringify(g11Res.notRemoved)==='["fixture:p2","fixture:p3"]'
+  && g11.fake.data.has('fixture:p2') && g11.fake.data.has('fixture:p3'));
+ok('R22 N17 repeat cleanup does not claim full success again',
+  g11.store.cleanupHistory(g11Bk).ok===false
+  && g11.fake.data.has('fixture:p2'));
+const g12=mkHist([['fixture:g12','v']]); const g12Bk=g12.store.backupHistory();
+g12.store.saveAndVerifyBackup(g12Bk.backupId,'file:g12');
+ok('R22 N17b successful cleanup repeat refused',
+  g12.store.cleanupHistory(g12Bk).ok===true
+  && g12.store.cleanupHistory(g12Bk).ok===false);
+// N18 backup generation failure / empty / unknown / empty id
+const emptyStore=new RunStore({data:new Map([['other:x','k']]),
+  set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
+  get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}},mkArt());
+const emptyBk=emptyStore.backupHistory();
+const throwKeys=new RunStore({set(){},remove(){},get:()=>'v',
+  keys(){throw new Error('keys fail')}},mkArt());
+ok('R22 N18 empty/failed/unknown/empty-id backup cannot bypass',
+  emptyBk.ok===false && emptyStore.cleanupHistory(emptyBk).ok===false
+  && throwKeys.backupHistory().ok===false
+  && g12.store.saveAndVerifyBackup('','file:z').ok===false
+  && g12.store.saveAndVerifyBackup('backup-999','file:z').ok===false
+  && g12.store.verifyManualBackupArtifact('','file:z','x').ok===false);
+// N19 export missing/wrong batchId, wrong SHA, unverified artifact
+const g13=new RunStore({set(){},remove(){}},mkArt()); g13.save('e1','data');
+const g13Text=g13.exportBatch(); const g13Batch=g13.pendingExportBatchId;
+ok('R22 N19 export confirm missing/wrong batch+hash+unverified refused',
+  g13.confirmExportSaved(hashOf(g13Text),undefined).ok===false
+  && g13.confirmExportSaved(hashOf(g13Text),'batch-999').ok===false
+  && g13.confirmExportSaved('f'.repeat(64),g13Batch).ok===false
+  && g13.confirmExportSaved(hashOf(g13Text),g13Batch).ok===false
+  && g13.saveAndVerifyExport(g13Batch,'file:e1').ok===true
+  && g13.confirmExportSaved(hashOf(g13Text),g13Batch).ok===true);
+// N20 ledger tampering does not authorise (private records only)
+const g14=mkHist([['fixture:g14','v']]); const g14Bk=g14.store.backupHistory();
+try{ g14.store.backupLedger.push({backupId:g14Bk.backupId,entries:1,
+  sha256:g14Bk.sha256,confirmed:true,mode:'AUTO',artifactId:'file:fake'}); }catch{}
+ok('R22 N20 forged ledger entry does not authorise, zero deletion',
+  g14.store.cleanupHistory(g14Bk).ok===false && g14.fake.data.has('fixture:g14'));
+// restore negatives: unverified / artifact modified
+ok('R22 restore unverified refused',
+  g14.store.restoreHistory(g14Bk).ok===false);
+const g15=mkHist([['fixture:g15','v']]); const g15Bk=g15.store.backupHistory();
+g15.store.saveAndVerifyBackup(g15Bk.backupId,'file:g15');
+g15.art.files.set('file:g15','tampered');
+ok('R22 restore artifact modified refused',
+  g15.store.restoreHistory(g15Bk).ok===false && g15.fake.data.get('fixture:g15')==='v');
+
+
+const g16=mkHist([['fixture:g16','v']]); const g16Bk=g16.store.backupHistory();
+ok('R22 artifactId colliding with history key refused, zero deletion',
+  g16.store.saveAndVerifyBackup(g16Bk.backupId,'fixture:g16').ok===false
+  && g16.fake.data.get('fixture:g16')==='v'
+  && !g16.art.files.has('fixture:g16'));
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

@@ -104,10 +104,11 @@ ok('R26R2 credential binding + frozen isolation gates wiring',
   && /below frozen/.test(read('assets/scripts/l1/L1Core.ts'))
   && /RESET_ISOLATION_STEPS = 2/.test(read('assets/scripts/l1/L1Core.ts'))
   && /RESET_MIN_SEPARATION = 0\.50/.test(read('assets/scripts/l1/L1Core.ts')));
-ok('R26R21 backup save-confirmation chain wiring',
-  /confirmBackupSaved\(backupId: string, sha256: string\)/.test(read('assets/scripts/core/Metrics.ts'))
-  && /confirmExportSaved\(sha256: string, batchId: string\)/.test(read('assets/scripts/core/Metrics.ts'))
-  && /no save confirmation record for this backup/.test(read('assets/scripts/core/Metrics.ts'))
-  && /save confirmation belongs to another backup/.test(read('assets/scripts/core/Metrics.ts')));
+ok('R22 saved-artifact independent verification wiring',
+  /saveAndVerifyBackup/.test(read('assets/scripts/core/Metrics.ts'))
+  && /verifyManualBackupArtifact/.test(read('assets/scripts/core/Metrics.ts'))
+  && /confirmBackupSaved alone cannot authorise/.test(read('assets/scripts/core/Metrics.ts'))
+  && /memory SHA256 alone cannot authorise eviction/.test(read('assets/scripts/core/Metrics.ts'))
+  && /MANUAL flow/.test(read('assets/scripts/fixture/FixtureMain.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

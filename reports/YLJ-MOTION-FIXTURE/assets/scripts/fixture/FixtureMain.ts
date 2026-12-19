@@ -632,7 +632,7 @@ export class FixtureMain extends Component {
       const b = this.store.backupHistory();
       console.log(`[FIXTURE-HISTORY-BACKUP] ok=${b.ok} backupId=${b.backupId ?? ''} ` +
         `sha256=${b.sha256 ?? ''} entries=${b.entries.length} ` +
-        'text generated only; cleanup forbidden until saved + confirmBackupSaved; ' +
+        'MANUAL flow: save text to a file yourself, read that file back, verifyManualBackupArtifact(backupId, artifactId, readBackText); cleanup forbidden until then and requires fresh manual read-back; confirmBackupSaved/exported:true never authorise; ' +
         `reason=${b.reason ?? ''} manifest=${JSON.stringify(b.entries.map(
           e => ({ key: e.key, bytes: e.bytes })))}`);
       if (b.ok) console.log(b.backupText);
@@ -649,7 +649,7 @@ export class FixtureMain extends Component {
       console.log(`[FIXTURE-EXPORT-BATCH] runs=${this.store.runs.size} persistErrors=${this.store.persistErrors.length}`);
       console.log(this.store.exportBatch());
       console.log(`[FIXTURE-EXPORT-PENDING] batch=${this.store.pendingExportBatchId} ` +
-        'text generated only; eviction forbidden until saved + SHA256 registered analysis-side');
+        'MANUAL flow: save text to a file, read it back, verifyManualExportArtifact(batchId, artifactId, readBackText) then confirmExportSaved; memory SHA256 alone never authorises eviction');
     }
     else if (e.keyCode === KeyCode.KEY_M) {
       console.log(`[FIXTURE] runs saved=${this.store.runs.size} persistErrors=${JSON.stringify(this.store.persistErrors)}`);
