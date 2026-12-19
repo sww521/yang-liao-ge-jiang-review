@@ -187,5 +187,15 @@ ok('R43 frame11 identity x marker dual check, raw marker passed offline',
   && /frameStep11: r\.header\.l1\?\.frameStep11,/.test(read('tools/l1-judge.mjs'))
   && !/frameStep11: r\.header\.l1\?\.frameStep11 === true/.test(read('tools/l1-judge.mjs')));
 
+ok('P9 candidate A assignment on character cap only, P queue 3+3+3=9',
+  (() => { const f = read('assets/scripts/fixture/FixtureMain.ts');
+    const assigns = [...f.matchAll(/(\w+)\.sharedMaterial = charMaterial/g)];
+    return assigns.length === 1 && assigns[0][1] === 'cap'
+      && /charMaterial\.friction = 0\.5/.test(f)
+      && /charMaterial\.restitution = 0\.1/.test(f)
+      && !/rollingFriction|spinningFriction/.test(f)
+      && /KEY_P\) this\.startP9Queue/.test(f)
+      && /queue\.length !== 9/.test(f); })());
+
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

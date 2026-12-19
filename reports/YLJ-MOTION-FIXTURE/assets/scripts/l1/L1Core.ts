@@ -1,5 +1,8 @@
 // YLJ L1 pure logic: sampling integrity, judging, statistics.
 // No 'cc' import: runs in Node E2 and Creator. E2 PASS != E3 PASS.
+// P9 candidate A approved values + pre-registered tolerance (report44,
+// user approved 2026-12-19, registered BEFORE E3; do not adjust after).
+export const P9_APPROVED = { friction: 0.5, restitution: 0.1, tolerance: 1e-6 };
 export interface V3 { x: number; y: number; z: number }
 export interface StepSample {
   physicsStep: number; renderFrame: number;
@@ -13,6 +16,8 @@ export interface StepSample {
   frictionReadback?: number | null;
   frictionSource?: string | null; // e.g. 'collider.sharedMaterial.friction'
   frictionConfig?: number | null;
+  restitutionReadback?: number | null;
+  frictionMaterialId?: string | null;
   massSource?: string | null; // e.g. 'rigidbody.mass'
   theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
   unseparatedResidual: V3 | null; // NOT collision impulse
@@ -1108,8 +1113,12 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       // for frictionReadback; P4 force checks do not count here.
       const fricOk = samples.filter(x =>
         typeof x.frictionReadback === 'number' && Number.isFinite(x.frictionReadback)
-        && typeof x.frictionSource === 'string' && x.frictionSource.length > 0
-        && !/config|static/i.test(x.frictionSource));
+        && Math.abs(x.frictionReadback - P9_APPROVED.friction) <= P9_APPROVED.tolerance
+        && typeof x.restitutionReadback === 'number' && Number.isFinite(x.restitutionReadback)
+        && Math.abs(x.restitutionReadback - P9_APPROVED.restitution) <= P9_APPROVED.tolerance
+        && (x.frictionSource === 'collider.sharedMaterial.friction'
+          || x.frictionSource === 'collider.material.friction')
+        && typeof x.frictionMaterialId === 'string' && x.frictionMaterialId.length > 0);
       const massOk = samples.filter(x =>
         typeof x.massReadback === 'number' && Number.isFinite(x.massReadback)
         && typeof x.massSource === 'string' && x.massSource.length > 0
@@ -1119,7 +1128,7 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       if (massOk.length < samples.length)
         unv.push(`P9 mass runtime readback evidence ${massOk.length}/${samples.length} (missing/null/no-source/static-source)`);
       if (fricOk.length === samples.length && massOk.length === samples.length)
-        reasons.push(`P9 friction+mass runtime readback complete ${samples.length}/${samples.length} friction=${samples[0].frictionReadback} source=${samples[0].frictionSource} mass=${samples[0].massReadback} source=${samples[0].massSource} (tool capability only, yi value not calibrated)`);
+        reasons.push(`P9 friction+mass runtime readback complete ${samples.length}/${samples.length} friction=${samples[0].frictionReadback} restitution=${samples[0].restitutionReadback} source=${samples[0].frictionSource} material=${samples[0].frictionMaterialId} tol=${P9_APPROVED.tolerance} mass=${samples[0].massReadback} source=${samples[0].massSource} (tool capability only, yi value not calibrated)`);
       break; }
     case 'L1-P5-001': {
       // Dual evidence (plan sec.7): Wall enter event AND normal (x)

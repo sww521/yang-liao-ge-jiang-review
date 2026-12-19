@@ -15,7 +15,7 @@
 // X abort (saves data, marks ABORTED, never fake END), E export last run,
 // B export whole batch, M metrics summary. HUD shows arch + standby state.
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
-  CapsuleCollider, PhysicsSystem, ERigidBodyType, Camera, DirectionalLight,
+  CapsuleCollider, PhysicsMaterial, PhysicsSystem, ERigidBodyType, Camera, DirectionalLight,
   MeshRenderer, utils, Material, Color, input, Input, EventKeyboard,
   KeyCode, geometry, game, sys } from 'cc';
 import { MotionA } from '../motion/MotionA';
@@ -225,6 +225,13 @@ export class FixtureMain extends Component {
     this.charRb.angularFactor = new Vec3(0, 0, 0);
     (this.charRb as any).allowSleep = false;
     const cap = this.char.addComponent(CapsuleCollider);
+    // P9 candidate A (user approved 2026-12-19, report44): character
+    // CapsuleCollider ONLY. Ground/wall/platform materials untouched;
+    // rolling/spinning friction not set (class defaults remain).
+    const charMaterial = new PhysicsMaterial();
+    charMaterial.friction = 0.5;
+    charMaterial.restitution = 0.1;
+    cap.sharedMaterial = charMaterial;
     cap.radius = FIXED.capsuleRadius;
     cap.cylinderHeight = FIXED.capsuleCylinderHeight;
     try { cap.setGroup(CHAR); cap.setMask(GROUND | PROP); } catch (e) { /* probe */ }
@@ -613,6 +620,33 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-ITEM1-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
+  // P9 candidate A E3 queue (P): P9 Bx3 (180 steps/run readback) +
+  // P5 Ax3 wall regression + M7-001 Ax3 carry regression = 9 runs.
+  // Groups judged separately, never mixed. Export B when done.
+  private startP9Queue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    const move180 = this.l1Base('L1M1', 180, -6);
+    const wall: TestDef = { ...move180, id: 'L1WALL', durationSteps: 240,
+      setup: { charPos: { x: -3, y: 0.7, z: 0 },
+        wall: { pos: { x: 0.5, z: 0 }, size: { x: 1, z: 12 }, yawDeg: 0 } } };
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [] } };
+    this.queue = [];
+    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number) =>
+      this.queue.push({ arch, test, variant: cellId, repeat,
+        l1: { cellId, sync: true, recorderMode: 'full' } });
+    for (let r = 1; r <= 3; r++) push('B', move180, 'L1-P9-001', r);
+    for (let r = 1; r <= 3; r++) push('A', wall, 'L1-P5-001', r);
+    for (let r = 1; r <= 3; r++) push('A', m7, 'L1-M7-001', r);
+    if (this.queue.length !== 9) {
+      console.log(`[L1-P9] BLOCKED queue total=${this.queue.length} != 9; not queued`);
+      this.queue = []; return;
+    }
+    this.phase = 'running';
+    console.log(`[L1-P9] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -668,6 +702,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_U) this.startR4E3Queue();
     else if (e.keyCode === KeyCode.KEY_V) this.startMatrixQueue();
     else if (e.keyCode === KeyCode.KEY_J) this.startM7FixQueue();
+    else if (e.keyCode === KeyCode.KEY_P) this.startP9Queue();
     else if (e.keyCode === KeyCode.KEY_W) {
       // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
       // history read-only hash snapshot. Export B afterwards.
@@ -1369,13 +1404,21 @@ export class FixtureMain extends Component {
         // every step (not a static config copy). Source marker records
         // which material slot supplied it; both absent -> null/UNVERIFIED.
         ...(() => { const col: any = this.char.getComponent(CapsuleCollider);
-          const shared = col?.sharedMaterial?.friction;
-          const own = col?.material?.friction;
+          const sharedMat = col?.sharedMaterial;
+          const ownMat = col?.material;
+          const shared = sharedMat?.friction;
+          const own = ownMat?.friction;
+          const matId = (m: any) => m ? String(m.uuid ?? m.name ?? 'material-object-present') : null;
           return typeof shared === 'number'
-            ? { frictionReadback: shared, frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null }
+            ? { frictionReadback: shared, frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null,
+                restitutionReadback: typeof sharedMat?.restitution === 'number' ? sharedMat.restitution : null,
+                frictionMaterialId: matId(sharedMat) }
             : typeof own === 'number'
-              ? { frictionReadback: own, frictionSource: 'collider.material.friction', frictionConfig: null }
-              : { frictionReadback: null, frictionSource: null, frictionConfig: null }; })(),
+              ? { frictionReadback: own, frictionSource: 'collider.material.friction', frictionConfig: null,
+                  restitutionReadback: typeof ownMat?.restitution === 'number' ? ownMat.restitution : null,
+                  frictionMaterialId: matId(ownMat) }
+              : { frictionReadback: null, frictionSource: null, frictionConfig: null,
+                  restitutionReadback: null, frictionMaterialId: null }; })(),
         theoreticalDeltaV: theory,
         unseparatedResidual: theory ? unseparatedResidual(s1, s2, theory) : null,
         grounded, penetrationMm: 'UNAVAILABLE', tunnel: 'UNAVAILABLE',

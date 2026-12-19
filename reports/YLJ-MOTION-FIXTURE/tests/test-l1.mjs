@@ -1179,6 +1179,7 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   // P9 friction/mass runtime readback chain.
   const p9base = moving.map(x => ({ ...x, frictionReadback: 0.5,
     frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null,
+    restitutionReadback: 0.1, frictionMaterialId: 'mat-1',
     massReadback: 5, massSource: 'rigidbody.mass' }));
   ok('P9 friction+mass runtime readback PASS (tool capability)',
     judgeCell(p9base, [], [], 'L1-P9-001', 'B').verdict === 'PASS',
@@ -1537,6 +1538,28 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   ok('R43 non-identity + marker false: no frame11 gate (control)',
     !judgeMeta('L1-M7-001-timeline', false, []).reasons.join()
       .includes('frame-step-11'));
+}
+
+// ===== P9 candidate A (report44/45): approved 0.5/0.1, tol 1e-6 =====
+{
+  const base = moving.map(x => ({ ...x, frictionReadback: 0.5,
+    frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null,
+    restitutionReadback: 0.1, frictionMaterialId: 'mat-1',
+    massReadback: x.massConfig, massSource: 'rigidbody.mass' }));
+  const J = rows => judgeCell(rows, [], [], 'L1-P9-001', 'B').verdict;
+  ok('P9 approved readback PASS', J(base) === 'PASS');
+  ok('P9 material fallback source recorded PASS',
+    J(base.map(x => ({ ...x, frictionSource: 'collider.material.friction' }))) === 'PASS');
+  const neg = (name, mut) => ok('P9 NEG ' + name + ' UNVERIFIED',
+    J(base.map(mut)) === 'UNVERIFIED');
+  neg('missing field', x => ({ ...x, frictionReadback: undefined }));
+  neg('null readback', x => ({ ...x, frictionReadback: null, frictionSource: null, frictionMaterialId: null }));
+  neg('static config source', x => ({ ...x, frictionSource: 'static-config', frictionConfig: 0.5 }));
+  neg('wrong friction value', x => ({ ...x, frictionReadback: 0.6 }));
+  neg('wrong restitution value', x => ({ ...x, restitutionReadback: 0 }));
+  neg('missing restitution', x => ({ ...x, restitutionReadback: null }));
+  neg('missing material object', x => ({ ...x, frictionMaterialId: null }));
+  neg('one bad step of 60', (x, i) => i === 30 ? { ...x, frictionReadback: null } : x);
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);

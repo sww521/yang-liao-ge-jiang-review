@@ -1,0 +1,318 @@
+--- hidden_files/l1-item1-2026-12-19/YLJ-MOTION-FIXTURE-ITEM1/assets/scripts/fixture/FixtureMain.ts	2026-12-19 14:38:49.334206241 +0000
++++ review-repo/reports/YLJ-MOTION-FIXTURE/assets/scripts/fixture/FixtureMain.ts	2026-12-19 15:49:55.190145267 +0000
+@@ -15,7 +15,7 @@
+ // X abort (saves data, marks ABORTED, never fake END), E export last run,
+ // B export whole batch, M metrics summary. HUD shows arch + standby state.
+ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
+-  CapsuleCollider, PhysicsSystem, ERigidBodyType, Camera, DirectionalLight,
++  CapsuleCollider, PhysicsMaterial, PhysicsSystem, ERigidBodyType, Camera, DirectionalLight,
+   MeshRenderer, utils, Material, Color, input, Input, EventKeyboard,
+   KeyCode, geometry, game, sys } from 'cc';
+ import { MotionA } from '../motion/MotionA';
+@@ -225,6 +225,13 @@
+     this.charRb.angularFactor = new Vec3(0, 0, 0);
+     (this.charRb as any).allowSleep = false;
+     const cap = this.char.addComponent(CapsuleCollider);
++    // P9 candidate A (user approved 2026-12-19, report44): character
++    // CapsuleCollider ONLY. Ground/wall/platform materials untouched;
++    // rolling/spinning friction not set (class defaults remain).
++    const charMaterial = new PhysicsMaterial();
++    charMaterial.friction = 0.5;
++    charMaterial.restitution = 0.1;
++    cap.sharedMaterial = charMaterial;
+     cap.radius = FIXED.capsuleRadius;
+     cap.cylinderHeight = FIXED.capsuleCylinderHeight;
+     try { cap.setGroup(CHAR); cap.setMask(GROUND | PROP); } catch (e) { /* probe */ }
+@@ -593,7 +600,7 @@
+       input: { segments: [], triggers: [] } };
+     const groups: { arch: ArchId; cellId: string; repeats: number;
+       extra: Partial<NonNullable<RunJob['l1']>> }[] = [
+-      { arch: 'A', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { frameStep11: true } },
++      { arch: 'A', cellId: 'L1-M7-001-frame11', repeats: 2, extra: { frameStep11: true } },
+       { arch: 'A', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { timeline: true } },
+       { arch: 'B', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { timeline: true } },
+       { arch: 'A', cellId: 'L1-M7-001', repeats: 3, extra: {} },
+@@ -613,6 +620,33 @@
+     this.phase = 'running';
+     console.log(`[L1-ITEM1-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+   }
++  // P9 candidate A E3 queue (P): P9 Bx3 (180 steps/run readback) +
++  // P5 Ax3 wall regression + M7-001 Ax3 carry regression = 9 runs.
++  // Groups judged separately, never mixed. Export B when done.
++  private startP9Queue(): void {
++    if (this.phase === 'running' || this.phase === 'paused') return;
++    const move180 = this.l1Base('L1M1', 180, -6);
++    const wall: TestDef = { ...move180, id: 'L1WALL', durationSteps: 240,
++      setup: { charPos: { x: -3, y: 0.7, z: 0 },
++        wall: { pos: { x: 0.5, z: 0 }, size: { x: 1, z: 12 }, yawDeg: 0 } } };
++    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
++    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
++      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
++      input: { segments: [], triggers: [] } };
++    this.queue = [];
++    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number) =>
++      this.queue.push({ arch, test, variant: cellId, repeat,
++        l1: { cellId, sync: true, recorderMode: 'full' } });
++    for (let r = 1; r <= 3; r++) push('B', move180, 'L1-P9-001', r);
++    for (let r = 1; r <= 3; r++) push('A', wall, 'L1-P5-001', r);
++    for (let r = 1; r <= 3; r++) push('A', m7, 'L1-M7-001', r);
++    if (this.queue.length !== 9) {
++      console.log(`[L1-P9] BLOCKED queue total=${this.queue.length} != 9; not queued`);
++      this.queue = []; return;
++    }
++    this.phase = 'running';
++    console.log(`[L1-P9] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
++  }
+   private startQueue(): void {
+     if (this.phase === 'running' || this.phase === 'paused') return;
+     this.buildQueue(this.selectedArchs);
+@@ -668,6 +702,7 @@
+     else if (e.keyCode === KeyCode.KEY_U) this.startR4E3Queue();
+     else if (e.keyCode === KeyCode.KEY_V) this.startMatrixQueue();
+     else if (e.keyCode === KeyCode.KEY_J) this.startM7FixQueue();
++    else if (e.keyCode === KeyCode.KEY_P) this.startP9Queue();
+     else if (e.keyCode === KeyCode.KEY_W) {
+       // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
+       // history read-only hash snapshot. Export B afterwards.
+@@ -897,12 +932,20 @@
+       // 4) History rebuild + 5) char back to formal start for re-contact.
+       const stages = this.resetIsolation.stages as Record<string, unknown>[];
+       const s3Sync = this.callSyncScene();
++      // Report43: S3 expected char pos = S2 last isolation step's
++      // actual end position (char fell under gravity during S2);
++      // RESET_SEPARATION_TARGET is stale by then. Judge verifies
++      // against the same independent S2 baseline, gate 0.001 kept.
++      const s2LastAfter = (stages.find(x => x.stage ===
++        `S2-isolation-step-${RESET_ISOLATION_STEPS - 1}`) as any)?.after;
+       stages.push({ stage: 'S3-platform-placed', charPos: wp(),
+         platformPos: this.wp3(this.platform.node),
+         platformVel: this.rbVel3(this.platform.rb),
+         separation: separationDistance(wp(), this.wp3(this.platform.node)),
+         syncScene: s3Sync,
+-        syncReadback: this.syncReadback({ ...RESET_SEPARATION_TARGET },
++        syncReadback: this.syncReadback(
++          s2LastAfter?.charPos ? { ...s2LastAfter.charPos }
++            : { ...RESET_SEPARATION_TARGET },
+           { x: 0, y: 0.2, z: 0 }) });
+       this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
+       this.char.setRotationFromEuler(0, 0, 0);
+@@ -1036,7 +1079,7 @@
+       const frames = this.recorder.frameMaps.map(
+         f => ({ renderFrame: f.renderFrame, steps: f.steps }));
+       const bad = validateFrameStep11(frames);
+-      this.recorder.structured({ kind: 'frame-step-11-check',
++      this.recorder.structured({ kind: 'frame-step-11-check', runId: this.recorder.runId,
+         frames: frames.length, firstStep: frames[0]?.steps[0] ?? null,
+         lastStep: frames[frames.length - 1]?.steps[0] ?? null,
+         violations: bad });
+@@ -1361,13 +1404,21 @@
+         // every step (not a static config copy). Source marker records
+         // which material slot supplied it; both absent -> null/UNVERIFIED.
+         ...(() => { const col: any = this.char.getComponent(CapsuleCollider);
+-          const shared = col?.sharedMaterial?.friction;
+-          const own = col?.material?.friction;
++          const sharedMat = col?.sharedMaterial;
++          const ownMat = col?.material;
++          const shared = sharedMat?.friction;
++          const own = ownMat?.friction;
++          const matId = (m: any) => m ? String(m.uuid ?? m.name ?? 'material-object-present') : null;
+           return typeof shared === 'number'
+-            ? { frictionReadback: shared, frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null }
++            ? { frictionReadback: shared, frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null,
++                restitutionReadback: typeof sharedMat?.restitution === 'number' ? sharedMat.restitution : null,
++                frictionMaterialId: matId(sharedMat) }
+             : typeof own === 'number'
+-              ? { frictionReadback: own, frictionSource: 'collider.material.friction', frictionConfig: null }
+-              : { frictionReadback: null, frictionSource: null, frictionConfig: null }; })(),
++              ? { frictionReadback: own, frictionSource: 'collider.material.friction', frictionConfig: null,
++                  restitutionReadback: typeof ownMat?.restitution === 'number' ? ownMat.restitution : null,
++                  frictionMaterialId: matId(ownMat) }
++              : { frictionReadback: null, frictionSource: null, frictionConfig: null,
++                  restitutionReadback: null, frictionMaterialId: null }; })(),
+         theoreticalDeltaV: theory,
+         unseparatedResidual: theory ? unseparatedResidual(s1, s2, theory) : null,
+         grounded, penetrationMm: 'UNAVAILABLE', tunnel: 'UNAVAILABLE',
+--- hidden_files/l1-item1-2026-12-19/YLJ-MOTION-FIXTURE-ITEM1/assets/scripts/l1/L1Core.ts	2026-12-19 14:29:44.431096220 +0000
++++ review-repo/reports/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts	2026-12-19 15:49:55.194145267 +0000
+@@ -1,5 +1,8 @@
+ // YLJ L1 pure logic: sampling integrity, judging, statistics.
+ // No 'cc' import: runs in Node E2 and Creator. E2 PASS != E3 PASS.
++// P9 candidate A approved values + pre-registered tolerance (report44,
++// user approved 2026-12-19, registered BEFORE E3; do not adjust after).
++export const P9_APPROVED = { friction: 0.5, restitution: 0.1, tolerance: 1e-6 };
+ export interface V3 { x: number; y: number; z: number }
+ export interface StepSample {
+   physicsStep: number; renderFrame: number;
+@@ -13,6 +16,8 @@
+   frictionReadback?: number | null;
+   frictionSource?: string | null; // e.g. 'collider.sharedMaterial.friction'
+   frictionConfig?: number | null;
++  restitutionReadback?: number | null;
++  frictionMaterialId?: string | null;
+   massSource?: string | null; // e.g. 'rigidbody.mass'
+   theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
+   unseparatedResidual: V3 | null; // NOT collision impulse
+@@ -303,6 +308,40 @@
+   }
+   return bad;
+ }
++// Report43: offline Judge validation of the structured
++// frame-step-11-check event. Event attribution is the containing
++// run block (offline parser); if the event carries runId (new
++// logs) it must match. Judge independently recomputes violations
++// from frameMaps and cross-checks frames/first/last (360/0/359
++// for the M7-001 1:1 queue); the event alone never self-certifies.
++export function validateFrameStep11Event(
++    events: Record<string, any>[] | undefined,
++    runId: string | null,
++    frameMaps: { renderFrame: number; steps: number[] }[]): string[] {
++  const bad: string[] = [];
++  const evs = (events ?? []).filter(e => e?.kind === 'frame-step-11-check');
++  if (evs.length !== 1) {
++    bad.push(`frame-step-11-check events=${evs.length} (need exactly 1)`);
++    return bad;
++  }
++  const e = evs[0];
++  if (e.runId !== undefined && e.runId !== runId)
++    bad.push(`frame-step-11-check runId=${e.runId} != ${runId}`);
++  const recomputed = validateFrameStep11(frameMaps);
++  if (recomputed.length)
++    bad.push(`frame-step-11 recomputed violations=${recomputed.length} ${recomputed[0]}`);
++  if (e.frames !== 360 || frameMaps.length !== 360)
++    bad.push(`frame-step-11 frames event=${e.frames} frameMaps=${frameMaps.length} != 360`);
++  const first = frameMaps[0]?.steps[0] ?? null;
++  const last = frameMaps[frameMaps.length - 1]?.steps[0] ?? null;
++  if (e.firstStep !== 0 || first !== 0)
++    bad.push(`frame-step-11 firstStep event=${e.firstStep} frameMaps=${first} != 0`);
++  if (e.lastStep !== 359 || last !== 359)
++    bad.push(`frame-step-11 lastStep event=${e.lastStep} frameMaps=${last} != 359`);
++  if (!Array.isArray(e.violations) || e.violations.length !== 0)
++    bad.push(`frame-step-11 violations=${JSON.stringify(e.violations)} != []`);
++  return bad;
++}
+ export function separationDistance(charPos: V3, platformPos: V3): number {
+   const gap = (a: number, b: number, ha: number, hb: number) =>
+     Math.max(0, Math.abs(a - b) - (ha + hb));
+@@ -509,16 +548,41 @@
+       const platErr = rb.expectedPlatform == null ? 0
+         : err(rb.platformPos, rb.expectedPlatform);
+       const computed = Math.max(charErr, platErr);
+-      if (rb.ok !== true || typeof rb.maxErr !== 'number'
+-          || !Number.isFinite(rb.maxErr) || rb.maxErr > 0.001
++      // Report43: S3 expected char position must be the S2 last
++      // isolation step's actual end position (independent baseline),
++      // not the stale RESET_SEPARATION_TARGET (char falls under
++      // gravity during S2) and never S3's own readback. Judge
++      // recomputes |S3 readback - S2 end| itself, gate stays 0.001.
++      // Legacy logs recorded expectedChar=separation target with
++      // ok=false/maxErr vs that stale target: internal consistency
++      // of maxErr vs recorded expectedChar is still verified, but
++      // the verdict uses the independent S2 baseline. New logs
++      // (expectedChar == S2 end) must additionally have ok=true.
++      const s2Last = stages.find(x =>
++        x.stage === `S2-isolation-step-${RESET_ISOLATION_STEPS - 1}`);
++      const s3BaseErr = name === 'S3-platform-placed'
++        ? err(rb.charPos, s2Last?.after?.charPos ?? null) : null;
++      const s3ExpectedIsBase = name === 'S3-platform-placed'
++        && err(rb.expectedChar, s2Last?.after?.charPos ?? null) <= 0.001;
++      const commonBad = typeof rb.maxErr !== 'number'
++          || !Number.isFinite(rb.maxErr)
+           || !finite3(rb.charPos ?? null) || !finite3(rb.platformPos ?? null)
+           || !finite3(rb.charVel ?? null) || !finite3(rb.platformVel ?? null)
+           || !finite3(rb.expectedChar ?? null)
+           || !('expectedPlatform' in rb)
+           || (rb.expectedPlatform != null && !finite3(rb.expectedPlatform))
+-          || !Number.isFinite(computed) || computed > 0.001
+-          || Math.abs(computed - rb.maxErr) > 1e-6)
+-        bad.push(`${name} syncReadback invalid ok=${rb.ok} maxErr=${rb.maxErr} computedErr=${computed}`);
++          || !Number.isFinite(computed)
++          || Math.abs(computed - rb.maxErr) > 1e-6
++          || rb.ok !== (computed <= 0.001);
++      const stageBad = name === 'S3-platform-placed'
++        ? (!Number.isFinite(s3BaseErr) || s3BaseErr > 0.001
++            || platErr > 0.001
++            || (s3ExpectedIsBase && rb.ok !== true))
++        : (rb.ok !== true || rb.maxErr > 0.001 || computed > 0.001);
++      if (commonBad || stageBad)
++        bad.push(`${name} syncReadback invalid ok=${rb.ok} maxErr=${rb.maxErr} computedErr=${computed}` +
++          (name === 'S3-platform-placed'
++            ? ` s3VsS2EndErr=${s3BaseErr}` : ''));
+     }
+     // S1/S3 char is still separated from platform; S4 is formal start
+     // (re-contact), so no separation gate there.
+@@ -907,7 +971,7 @@
+   return String(cellId)
+     .replace(/-fps\d+-(step|wall)$/, '')
+     .replace(/-probe-[a-z0-9]+$/, '')
+-    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup|timeline)$/, '');
++    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup|timeline|frame11)$/, '');
+ }
+ export interface FrameMapRow { renderFrame: number; steps: number[];
+   actualFps?: number; dtMs?: number; substeps?: number; targetFps?: number }
+@@ -925,6 +989,9 @@
+   sync?: boolean; syncResult?: string | null; // P8 sync evidence
+   guardEvents?: Record<string, any>[]; // item1 structured guard events
+   guardVmax?: number | null;
++  timeline?: boolean; // true timeline run only: multi>=10 gate
++  frameStep11?: boolean; // 1:1 mode: never multi-gated
++  frameStep11Events?: Record<string, any>[]; // report43 structured check
+ }
+ export function judgeCell(samples: StepSample[], frames: FrameSample[],
+   collisions: CollisionEvent[], cellId: string, arch: string,
+@@ -987,13 +1054,31 @@
+     const isoJudge = judgeResetIsolation(opts.resetIsolation);
+     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
+     else unv.push(...isoJudge.reasons);
+-    if (String(cellId).endsWith('-timeline')) {
++    if (opts.timeline === true) {
+       const multi = frameMaps.filter(f => f.steps.length >= 2).length;
+       if (multi < 10)
+         unv.push(`multi-substep coverage frames=${multi} <10 (not covered, report25 matrix #11)`);
+       else reasons.push(`multi-substep coverage frames=${multi} >=10`);
+     }
+   }
++  // Report43 review fix: 1:1 identity (cellId -frame11 suffix on
++  // L1-M7-001) and header frameStep11 marker must agree. Identity
++  // alone forces the check even if the marker was deleted/false;
++  // marker true on a non-1:1 identity is metadata inconsistency.
++  // Neither side alone can bypass or self-certify the check.
++  const frame11Identity = def.id === 'L1-M7-001'
++    && String(cellId).endsWith('-frame11');
++  if (frame11Identity && opts.frameStep11 !== true)
++    unv.push(`frame-step-11 metadata inconsistent: cellId=${cellId} is 1:1 identity but frameStep11=${opts.frameStep11 ?? 'missing'} (check forced)`);
++  if (!frame11Identity && opts.frameStep11 === true)
++    unv.push(`frame-step-11 metadata inconsistent: frameStep11=true but cellId=${cellId} is not L1-M7-001-frame11 identity`);
++  if (frame11Identity) {
++    const fBad = validateFrameStep11Event(opts.frameStep11Events,
++      opts.runId ?? null, frameMaps);
++    if (fBad.length) unv.push(`frame-step-11-check invalid: ${fBad.slice(0, 3).join('; ')}`);
++    else if (opts.frameStep11 === true)
++      reasons.push('frame-step-11-check consistent frames=360 firstStep=0 lastStep=359 violations=0');
++  }
+   switch (def.id) {
+     case 'L1-P2-001': {
+       // Gate round 2: P2 substep distribution comes from FRAME/FrameMap
+@@ -1028,8 +1113,12 @@
+       // for frictionReadback; P4 force checks do not count here.
+       const fricOk = samples.filter(x =>
+         typeof x.frictionReadback === 'number' && Number.isFinite(x.frictionReadback)
+-        && typeof x.frictionSource === 'string' && x.frictionSource.length > 0
+-        && !/config|static/i.test(x.frictionSource));
++        && Math.abs(x.frictionReadback - P9_APPROVED.friction) <= P9_APPROVED.tolerance
++        && typeof x.restitutionReadback === 'number' && Number.isFinite(x.restitutionReadback)
++        && Math.abs(x.restitutionReadback - P9_APPROVED.restitution) <= P9_APPROVED.tolerance
++        && (x.frictionSource === 'collider.sharedMaterial.friction'
++          || x.frictionSource === 'collider.material.friction')
++        && typeof x.frictionMaterialId === 'string' && x.frictionMaterialId.length > 0);
+       const massOk = samples.filter(x =>
+         typeof x.massReadback === 'number' && Number.isFinite(x.massReadback)
+         && typeof x.massSource === 'string' && x.massSource.length > 0
+@@ -1039,7 +1128,7 @@
+       if (massOk.length < samples.length)
+         unv.push(`P9 mass runtime readback evidence ${massOk.length}/${samples.length} (missing/null/no-source/static-source)`);
+       if (fricOk.length === samples.length && massOk.length === samples.length)
+-        reasons.push(`P9 friction+mass runtime readback complete ${samples.length}/${samples.length} friction=${samples[0].frictionReadback} source=${samples[0].frictionSource} mass=${samples[0].massReadback} source=${samples[0].massSource} (tool capability only, yi value not calibrated)`);
++        reasons.push(`P9 friction+mass runtime readback complete ${samples.length}/${samples.length} friction=${samples[0].frictionReadback} restitution=${samples[0].restitutionReadback} source=${samples[0].frictionSource} material=${samples[0].frictionMaterialId} tol=${P9_APPROVED.tolerance} mass=${samples[0].massReadback} source=${samples[0].massSource} (tool capability only, yi value not calibrated)`);
+       break; }
+     case 'L1-P5-001': {
+       // Dual evidence (plan sec.7): Wall enter event AND normal (x)
