@@ -114,5 +114,10 @@ ok('R23 storage E3 probe W wiring + dedicated namespace',
   /KEY_W/.test(fm) && /runStorageE3Probe/.test(fm)
   && /e3store-/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
   && /E3-HISTORY-UNCHANGED/.test(read('assets/scripts/fixture/StorageE3Probe.ts')));
+ok('R23R1 residual cleanup verification + postDeleteReadFail wiring',
+  /E3-RESIDUAL-CLEANUP/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
+  && /clearNsVerified/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
+  && /postDeleteReadFail/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
+  && /failGetAfterRemoveKey/.test(read('assets/scripts/fixture/StorageE3Probe.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

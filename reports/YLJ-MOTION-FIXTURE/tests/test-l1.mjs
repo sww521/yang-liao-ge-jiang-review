@@ -888,6 +888,60 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     && data.get('fixture:history-1')==='HISTORY-KEEP'
     && ![...data.keys()].some(k=>k.startsWith('e3store-'))
     && r.manualBackupText.includes('fixture:e3a')
-    && !r.manualBackupText.includes('HISTORY-KEEP')); }
+    && !r.manualBackupText.includes('HISTORY-KEEP'));
+  const e306=r.rows.find(x=>x.item==='E3-06').evidence.cases.postDeleteReadFail;
+  ok('E3STORE postDeleteReadFail unknown+stopped+batch fail, actual data checked',
+    e306.pass===true && e306.result.ok===false
+    && JSON.stringify(e306.result.unknown)==='["fixture:e3x"]'
+    && JSON.stringify(e306.result.notRemoved)==='["fixture:e3y"]'
+    && e306.result.removed.length===0
+    && e306.xRemains===false && e306.yRemains===true
+    && e306.stoppedAfterUnknown===true, JSON.stringify(e306));
+  const rc=r.rows.find(x=>x.item==='E3-RESIDUAL-CLEANUP');
+  const hu=r.rows.find(x=>x.item==='E3-HISTORY-UNCHANGED').evidence;
+  ok('E3STORE residual cleanup independently verified removed/residual/unknown',
+    rc.verdict==='PASS' && rc.evidence.removed.length>0
+    && rc.evidence.residual.length===0 && rc.evidence.unknown.length===0
+    && r.residualKeys.length===0
+    && hu.historyKeyHashesBefore['fixture:history-1']
+       ===hu.historyKeyHashesAfter['fixture:history-1']
+    && !JSON.stringify(hu).includes('HISTORY-KEEP'), JSON.stringify(rc)); }
+{ // residual cleanup must not fake success: removeItem noop -> residual/FAIL
+  const data=new Map([['fixture:history-1','HISTORY-KEEP']]);
+  const ls={get length(){return data.size},key:i=>[...data.keys()][i]??null,
+    getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),
+    removeItem:k=>{ if(!k.startsWith('e3store-')) data.delete(k); }};
+  const r=runStorageE3Probe(ls,'e2noop');
+  const rc=r.rows.find(x=>x.item==='E3-RESIDUAL-CLEANUP');
+  ok('E3STORE residual noop remove classified residual, not success',
+    rc.verdict==='FAIL' && rc.evidence.residual.length>0
+    && rc.evidence.removed.length===0 && r.residualKeys.length>0
+    && data.get('fixture:history-1')==='HISTORY-KEEP', JSON.stringify(rc)); }
+{ // removeItem throws -> unknown/UNVERIFIED, never removed
+  const data=new Map([['fixture:history-1','HISTORY-KEEP']]);
+  const ls={get length(){return data.size},key:i=>[...data.keys()][i]??null,
+    getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),
+    removeItem:k=>{ if(k.startsWith('e3store-')) throw new Error('remove boom');
+      data.delete(k); }};
+  const r=runStorageE3Probe(ls,'e2throw');
+  const rc=r.rows.find(x=>x.item==='E3-RESIDUAL-CLEANUP');
+  ok('E3STORE residual remove throws, read-back proves residual/FAIL',
+    rc.verdict==='FAIL' && rc.evidence.residual.length>0
+    && rc.evidence.removed.length===0
+    && Object.values(rc.evidence.errors).every(e=>e.includes('remove boom'))
+    && data.get('fixture:history-1')==='HISTORY-KEEP', JSON.stringify(rc)); }
+{ // post-delete read-back throws -> unknown/UNVERIFIED, never removed
+  const data=new Map([['fixture:history-1','HISTORY-KEEP']]);
+  const ls={get length(){return data.size},key:i=>[...data.keys()][i]??null,
+    getItem:k=>{ if(k.startsWith('e3store-')&&!data.has(k))
+        throw new Error('post-delete read boom');
+      return data.has(k)?data.get(k):null; },
+    setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+  const r=runStorageE3Probe(ls,'e2unk');
+  const rc=r.rows.find(x=>x.item==='E3-RESIDUAL-CLEANUP');
+  ok('E3STORE residual post-delete read fails classified unknown/UNVERIFIED',
+    rc.verdict==='UNVERIFIED' && rc.evidence.unknown.length>0
+    && rc.evidence.removed.length===0
+    && data.get('fixture:history-1')==='HISTORY-KEEP', JSON.stringify(rc)); }
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

@@ -23,3 +23,12 @@ test-l1 223/223（新增探针假 localStorage 断言 2 条：六项 PASS、E3-0
 
 ## 未验证
 Creator 3.8.6 真实 localStorage 能力、真实历史枚举、MANUAL 文件外部核对、真实配额、真实 AUTO、cleanup 真实异常路径——全部待用户亲测日志判定。正式 M7 仍 FAIL/UNVERIFIED、free 六轮不改判、B-OFF UNVERIFIED、六门未闭合、不进第二层。
+
+## R1 修订（基线 3b28b543ba45f788d381d8d77a4b3e01d942f990，只备包未实测）
+- A 专用键清理独立核验：`clearNsVerified()` 枚举→删除→独立再枚举+逐键读回，分类 removed/residual/unknown，异常原文记录；轮次间清理失败收集 `interCaseClearFailures`，最终行 `E3-RESIDUAL-CLEANUP`（全 removed 才 PASS，residual 判 FAIL，unknown/枚举失败判 UNVERIFIED），禁止吞异常报成功；decoy 删除失败留待最终分类，不再裸抛。历史 `fixture:` 键零写入零删除。
+- B 新增 `postDeleteReadFail` 场景（E3-06）：删前读回成功、remove 已执行、删后读回抛异常 → unknown=[fixture:e3x]、notRemoved=[fixture:e3y]（停删）、removed=[]、整批 ok=false，实际数据 x 已消失/y 保留逐项断言。
+- C 原 E2 全部保留，新增断言 5 条（postDeleteReadFail、残留核验正例、noop→residual/FAIL、remove 抛异常读回证明 residual/FAIL、删后读回抛异常→unknown/UNVERIFIED，负例均核对历史键不变）。
+- D 历史键只读清单+逐键 SHA256 前后对照入 `E3-HISTORY-UNCHANGED` 证据，不记录原始内容。
+- E2：test-l1 228/228、test-fixture 62/62、static 31/31，exit 均 0；原始输出 `raw/27-R1-E2-raw.txt` SHA256 `7cc07a99c231e5e3417b09d3e0e8dea4ef490923711036e5ffa4f0ff1cfaf8bd`，Diff `raw/27-R1-diff.txt` SHA256 `b9c691ea4bb90490ebd9751404be5b879426fcc48c95ab21869896358316c3f0`。
+- 修改文件 SHA256：StorageE3Probe.ts `a5275fc6952aadecc154830542ce456c795b3ef3eb429703d07ca4b0c9396cee`、test-l1.mjs `145858708f771a1e0e64ea6dc7d513ccae50fb9571ecd1b3a65aa36ed0d6d8c5`、static-check.mjs `c039b23cb69dc1a7fb5aa36e3ad3a6a3b42fa65aee3dce69c3ea32888435fc18`。Metrics.ts `aa0c2a60…`、L1Core.ts `a14b6738…`、KinematicPlatform.ts `985d0ae3…` 未改；冻结物理参数零修改，正式工程零访问。
+- ZIP 重打：80702 字节，SHA256 `d2a26b2e38c34ece78e0e6465d5f37d8b106615c540e5faca25746a98090c03d`，40 条目，独立解压与仓库夹具 assets/+package.json 逐文件一致（mismatch 0，guide 除外）。ZIP 二进制入仓待浏览器网页上传（覆盖 reports/ 同名包），上传核对前不宣称入仓、不让用户提前测。Creator E3 仍未实测。

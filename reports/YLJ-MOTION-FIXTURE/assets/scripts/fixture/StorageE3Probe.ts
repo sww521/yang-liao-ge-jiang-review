@@ -72,24 +72,30 @@ export function runStorageE3Probe(ls: LsLike, sessionId: string):
   // Dedicated-namespace adapter: RunStore sees fixture: keys, the real
   // storage only ever sees e3store-<id>:fixture: keys.
   const mkAdapter = (fault: { failGetKey?: string; failRemoveKey?: string;
-      removeNoopKey?: string; quotaKey?: string } = {}): StorageAdapter => ({
+      removeNoopKey?: string; quotaKey?: string;
+      failGetAfterRemoveKey?: string } = {}): StorageAdapter => {
+    const removedKeys = new Set<string>();
+    return {
     set: (k, v) => { if (fault.quotaKey === k)
         throw new Error('QuotaExceededError: simulated quota (dedicated keys only)');
       ls.setItem(ns + k, v); },
     get: (k) => { if (fault.failGetKey === k)
         throw new Error('simulated get failure (dedicated keys only)');
+      if (fault.failGetAfterRemoveKey === k && removedKeys.has(k))
+        throw new Error('simulated post-delete read-back failure (dedicated keys only)');
       return ls.getItem(ns + k); },
     remove: (k) => { if (fault.failRemoveKey === k) { ls.removeItem(ns + k);
+        removedKeys.add(k);
         throw new Error('simulated remove threw after acting (dedicated keys only)'); }
       if (fault.removeNoopKey === k) return;
-      ls.removeItem(ns + k); },
+      ls.removeItem(ns + k); removedKeys.add(k); },
     keys: () => { const out: string[] = [];
       if (typeof ls.length !== 'number' || typeof ls.key !== 'function')
         throw new Error('length/key(i) unavailable');
       for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
         if (typeof k === 'string' && k.startsWith(ns)) out.push(k.slice(ns.length)); }
       return out; },
-  });
+    }; };
   const mkArtifacts = (): BackupArtifactAdapter & { files: Map<string, string> } => {
     const files = new Map<string, string>();
     return { files, write: (id, t) => { files.set(id, t); },
@@ -97,12 +103,46 @@ export function runStorageE3Probe(ls: LsLike, sessionId: string):
   };
   const seed = (store: RunStore) => { store.save('e3a', 'alpha-中文');
     store.save('e3b', 'beta'); };
-  const clearNs = () => { try {
-      if (typeof ls.length === 'number' && typeof ls.key === 'function') {
-        const ks: string[] = [];
-        for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
-          if (typeof k === 'string' && k.startsWith(ns)) ks.push(k); }
-        for (const k of ks) ls.removeItem(k); } } catch (e) { /* surfaced by cases */ } };
+  // Dedicated-key cleanup with independent post-delete verification:
+  // enumerate, remove, then re-enumerate + per-key read-back. Keys are
+  // classified removed / residual / unknown; an exception is never
+  // swallowed into a success claim.
+  interface ClearResult { removed: string[]; residual: string[];
+    unknown: string[]; errors: Record<string, string>;
+    enumerationError?: string }
+  const enumerateNs = (): { keys: string[]; error?: string } => {
+    if (typeof ls.length !== 'number' || typeof ls.key !== 'function')
+      return { keys: [], error: 'length/key(i) unavailable' };
+    const ks: string[] = [];
+    try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
+        if (typeof k === 'string' && k.startsWith(ns)) ks.push(k); } }
+    catch (e) { return { keys: ks, error: err(e) }; }
+    return { keys: ks.sort() };
+  };
+  const clearNsVerified = (): ClearResult => {
+    const before = enumerateNs();
+    const errors: Record<string, string> = {};
+    if (before.error) return { removed: [], residual: [],
+      unknown: before.keys, errors, enumerationError: before.error };
+    for (const k of before.keys) {
+      try { ls.removeItem(k); } catch (e) { errors[k] = err(e); } }
+    const after = enumerateNs();
+    const removed: string[] = []; const residual: string[] = [];
+    const unknown: string[] = [];
+    for (const k of before.keys) {
+      let v: string | null;
+      try { v = ls.getItem(k); }
+      catch (e) { unknown.push(k); errors[k] = errors[k] ?? err(e); continue; }
+      if (v === null && !after.keys.includes(k) && !after.error) removed.push(k);
+      else if (v !== null || after.keys.includes(k)) residual.push(k);
+      else unknown.push(k); }
+    return { removed, residual, unknown, errors,
+      enumerationError: after.error };
+  };
+  const interCaseClearFailures: ClearResult[] = [];
+  const clearNs = () => { const r = clearNsVerified();
+    if (r.residual.length || r.unknown.length || r.enumerationError)
+      interCaseClearFailures.push(r); };
 
   // E3-02 enumeration + per-key read-back (dedicated namespace), plus
   // read-only real-history enumeration evidence. Decoy non-fixture key
@@ -132,7 +172,9 @@ export function runStorageE3Probe(ls: LsLike, sessionId: string):
       note: 'save MANUAL-BACKUP text to a file, return file+log; ' +
         'external read-back SHA256 comparison required; cleanup inside ' +
         'Creator without fresh file read-back is forbidden' });
-    ls.removeItem(`${ns}decoy-not-fixture`);
+    // Decoy removal failure is not swallowed: the key stays in the
+    // namespace and final E3-RESIDUAL-CLEANUP classifies it.
+    try { ls.removeItem(`${ns}decoy-not-fixture`); } catch (e) { void e; }
   }
 
   clearNs();
@@ -207,9 +249,11 @@ export function runStorageE3Probe(ls: LsLike, sessionId: string):
         : expect === 'notRemoved' ? c.notRemoved.length > 0 && !c.ok
         : c.ok && c.removed.length === 2);
       ok = ok && pass;
+      const remains = (k: string): boolean | null => {
+        try { return ls.getItem(k) !== null; } catch (e) { void e; return null; } };
       cases[name] = { verifyOk: v.ok, result: c, disjoint, pass,
-        xRemains: ls.getItem(`${ns}fixture:e3x`) !== null,
-        yRemains: ls.getItem(`${ns}fixture:e3y`) !== null };
+        xRemains: remains(`${ns}fixture:e3x`),
+        yRemains: remains(`${ns}fixture:e3y`) };
       // restore dedicated keys for next case / final residual accounting
       ls.setItem(`${ns}fixture:e3x`, 'x-val'); ls.setItem(`${ns}fixture:e3y`, 'y-val');
     };
@@ -217,6 +261,21 @@ export function runStorageE3Probe(ls: LsLike, sessionId: string):
     runCase('removeNoop', { removeNoopKey: 'fixture:e3x' }, 'notRemoved');
     runCase('removeThrewAfterActing', { failRemoveKey: 'fixture:e3x' }, 'removed');
     runCase('preReadFail', { failGetKey: 'fixture:e3y' }, 'unknown');
+    // postDeleteReadFail: pre-delete read-back succeeds, remove acts,
+    // post-delete read-back throws -> unknown, stop, whole batch fails.
+    runCase('postDeleteReadFail',
+      { failGetAfterRemoveKey: 'fixture:e3x' }, 'unknown');
+    const pd = cases.postDeleteReadFail as { result: { ok: boolean;
+        removed: string[]; notRemoved: string[]; unknown: string[] };
+      xRemains: boolean; yRemains: boolean; pass: boolean };
+    const pdOk = pd.result.ok === false
+      && pd.result.unknown.join() === 'fixture:e3x'
+      && pd.result.notRemoved.join() === 'fixture:e3y'
+      && pd.result.removed.length === 0
+      && pd.xRemains === false && pd.yRemains === true;
+    pd.pass = pd.pass && pdOk; ok = ok && pdOk;
+    (cases.postDeleteReadFail as Record<string, unknown>).stoppedAfterUnknown
+      = pd.yRemains === true;
     push('E3-06', ok ? 'PASS' : 'FAIL', { cases, simulatedArtifact: true,
       note: 'unknown stops deletion; real Creator abnormal-storage ' +
         'paths that cannot be safely manufactured stay UNVERIFIED' });
@@ -240,14 +299,23 @@ export function runStorageE3Probe(ls: LsLike, sessionId: string):
       note: 'MANUAL restore inside Creator UNVERIFIED (needs fresh file read-back)' });
   }
 
-  // Residual dedicated keys + history-unchanged proof, then remove only
-  // this probe's own namespace keys and re-verify history hashes.
-  const residualKeys: string[] = [];
-  try { if (typeof ls.length === 'number' && typeof ls.key === 'function')
-    for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
-      if (typeof k === 'string' && k.startsWith(ns)) residualKeys.push(k); } }
-  catch (e) { push('E3-RESIDUAL', 'UNVERIFIED', { error: err(e) }); }
-  for (const k of residualKeys) { try { ls.removeItem(k); } catch (e) { /* recorded below */ } }
+  // Residual dedicated keys: remove only this probe's own namespace
+  // keys, then independently re-enumerate + per-key read-back and
+  // classify removed / residual / unknown. Cleanup failure is never
+  // reported as success.
+  const finalClear = clearNsVerified();
+  const residualKeys = [...finalClear.residual, ...finalClear.unknown];
+  const clearOk = !finalClear.enumerationError
+    && finalClear.residual.length === 0 && finalClear.unknown.length === 0
+    && interCaseClearFailures.length === 0;
+  push('E3-RESIDUAL-CLEANUP',
+    clearOk ? 'PASS' : finalClear.unknown.length || finalClear.enumerationError
+      || interCaseClearFailures.some(r => r.unknown.length || r.enumerationError)
+      ? 'UNVERIFIED' : 'FAIL', {
+      removed: finalClear.removed, residual: finalClear.residual,
+      unknown: finalClear.unknown, errors: finalClear.errors,
+      enumerationError: finalClear.enumerationError ?? null,
+      interCaseClearFailures });
   const histAfter = snapHistory();
   const histUnchanged = !histBefore.error && !histAfter.error
     && histBefore.keys.join() === histAfter.keys.join()
@@ -255,7 +323,10 @@ export function runStorageE3Probe(ls: LsLike, sessionId: string):
   push('E3-HISTORY-UNCHANGED', histUnchanged ? 'PASS' : 'UNVERIFIED', {
     historyKeysBefore: histBefore.keys.length,
     historyKeysAfter: histAfter.keys.length,
+    historyKeyHashesBefore: histBefore.hashes,
+    historyKeyHashesAfter: histAfter.hashes,
     hashesEqual: histUnchanged,
-    residualDedicatedKeysRemoved: residualKeys });
+    residualDedicatedKeysRemoved: finalClear.removed,
+    residualDedicatedKeysRemaining: residualKeys });
   return { rows, manualBackupText, residualKeys };
 }
