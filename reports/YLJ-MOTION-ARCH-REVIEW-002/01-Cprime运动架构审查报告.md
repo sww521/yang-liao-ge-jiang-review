@@ -1491,11 +1491,11 @@ not-applicable 五条件（§22.2）文字不变，但条件③"所有注销对�
 
 ### 24.2 八类证据记录：来源、采集时点、关联方式
 
-最终核验覆盖八类记录之间的逐源关系。共同规则：每条记录含 `epochId`【第十八轮补正：配置登记簿为全局记录、不含 epochId，见 §25.3】（保护纪元标识，纪元开启时生成、清零后递增）与单调事件序号 `eventSeq`（纪元内全局递增，同一物理步内按发生顺序编号，用于判定同一步内时序）；记录 append-only，写入后不修改、不删除；纪元清零只重置纪元状态变量（§24.3 清零口径），不删除已落盘日志证据。
+最终核验覆盖八类记录之间的逐源关系。共同规则：每条记录含 `epochId`【第十八轮补正、第二十一轮修订：配置登记簿按 runId 隔离、含 runId 不含 epochId，见 §25.3】（保护纪元标识，纪元开启时生成、清零后递增）与单调事件序号 `eventSeq`（纪元内全局递增，同一物理步内按发生顺序编号，用于判定同一步内时序）；记录 append-only，写入后不修改、不删除；纪元清零只重置纪元状态变量（§24.3 清零口径），不删除已落盘日志证据。
 
 1. **源登记账本 `epochSourceLedger`**（§22.1 不变）：源登记步（步边界）即写入 `{epochId, sourceId, eventKey, registerStep, state=active}`；sourceId 本纪元唯一，重复登记拒绝并落盘 `duplicate-register`（不新增条目、不重复计数，源复用须新 sourceId 且 eventKey 互异）；账本不因有效源集合变化、Guard 清除、事件组关闭丢失历史，只随纪元清零整体重置（重置前完整快照落盘，见 §24.3）。
 2. **终态注销记录**（§22.1 不变）：每已登记源恰一条，`terminalKind ∈ {normal-clear, timeout-clear, group-clear}`；写入时账本条目置 `state=terminal, clearStep, terminalKind` 并关联对账行；重复注销幂等无操作落盘 `duplicate-clear`（不重复累计、不重复创建、不改 clearStep/terminalKind）；整组清除只遍历账本 `state=active` 条目逐源写终态（terminalKind=group-clear），已 terminal 不触碰，重复触发时 active 为空、无新行；终态种类唯一、先到为准。
-3. **fadeR 独立权威配置记录 `fadeConfigRegistry`**（本轮新增）【第十八轮补正补充：全局登记簿、版本跨纪元单调递增不重置、与 epochId 的关联口径见 §25.3】：配置子系统维护 append-only 配置登记簿，每次配置生效写入一条版本快照 `{configVersion, fadeR, effectiveFromStep, eventSeq}`，`configVersion` 单调递增；初始配置在纪元开启前以 version=0 落盘（无初始快照即证据缺失）。采集时点：配置变更在**步边界**生效——变更请求在第 N 步内提出，`effectiveFromStep=N+1`，第 N 步内注销仍按步开始时生效版本判定，杜绝同一步内"先注销后改配置"或"先改配置后注销"的时序歧义。sourceId 关联方式：fadeR 为全局配置而非逐源属性，关联经由注销步——源 s 在 clearStep 注销时，其权威 fadeR = 登记簿中 `effectiveFromStep ≤ clearStep` 的最大 configVersion 对应值，对账行须同时记录所引用的 `fadeConfigVersion`；核验时按 clearStep 独立查登记簿复算，不信任对账行自填的 fadeR 与 fadeConfigVersion（两者都须与独立查询结果一致）。独立配置缺失（登记簿为空/无覆盖 clearStep 的版本）、无法关联（fadeConfigVersion 不存在或 effectiveFromStep>clearStep）、不一致（对账行 fadeR≠权威值），均 FAIL。注销对账行自身填写的 fadeR 不得反过来证明自身正确。
+3. **fadeR 独立权威配置记录 `fadeConfigRegistry`**（本轮新增）【第十八轮补正补充、第二十一轮修订：登记簿按 runId 隔离、run 内跨纪元单调递增不重置、与 epochId 的关联口径见 §25.3】：配置子系统在每个 run 内维护 append-only 配置登记簿 `fadeConfigRegistry[runId]`，每次配置生效写入一条版本快照 `{runId, configVersion, fadeR, effectiveFromStep, eventSeq}`，`configVersion` 在该 run 内单调递增；每个 run 的初始配置在首个纪元开启前以 version=0 落盘（无初始快照即证据缺失）。配置身份 = `(runId, configVersion)` 二元组，禁止只凭 configVersion 跨 run 引用。采集时点：配置变更在**步边界**生效——变更请求在第 N 步内提出，`effectiveFromStep=N+1`，第 N 步内注销仍按步开始时生效版本判定，杜绝同一步内"先注销后改配置"或"先改配置后注销"的时序歧义。sourceId 关联方式：fadeR 为 run 内全局配置而非逐源属性，关联经由注销步——源 s 在 clearStep 注销时，其权威 fadeR = 本 run 登记簿 `fadeConfigRegistry[runId]` 中 `effectiveFromStep ≤ clearStep` 的最大 configVersion 对应值，对账行须同时记录所引用的 `fadeConfigVersion`；核验时按 clearStep 独立查登记簿复算，不信任对账行自填的 fadeR 与 fadeConfigVersion（两者都须与独立查询结果一致）。独立配置缺失（登记簿为空/无覆盖 clearStep 的版本）、无法关联（fadeConfigVersion 不存在或 effectiveFromStep>clearStep）、不一致（对账行 fadeR≠权威值），均 FAIL。注销对账行自身填写的 fadeR 不得反过来证明自身正确。
 4. **weightBeforeClear 权威采样记录 `weightSampleLedger`**（本轮新增）：权重子系统维护 append-only 采样账本，源权重每次变化（登记初始权重、衰减更新、外部调制，含同一步内注销前发生的权重变化）即写入 `{epochId, sourceId, sampleStep, eventSeq, weight}`；注销处理在**修改权重或移除源之前**先采样——注销步内顺序写死为：①读取该源当前权重并确认采样账本最新一条（sampleStep≤clearStep、eventSeq 小于本次注销事件序号）即为注销前权重，必要时在注销前补写一条采样记录（sampleStep=clearStep、eventSeq 先于注销事件）；②写终态与对账行；③移除源/创建淡出项。对账行 `weightBeforeClear` 必须等于该权威采样值，并记录引用 `weightSampleRef={sampleStep, eventSeq}`；核验时独立查采样账本：引用不存在、采样 eventSeq 不早于注销事件（时序错误，含注销后补采样）、采样与注销之间存在未被引用的权重变化记录（引用非最新）、数值不一致，均 FAIL。禁止使用注销后权重、默认值、推测值或回填值；采样缺失即 FAIL，不得以对账行自填值代替。
 5. **注销对账行**（§21.1/§23.1 字段集扩展）：每终态恰一行，字段 `sourceId, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual, clearStep, terminalKind`（原七字段加两引用字段）；缺字段行照样落盘并标记，不得在落盘环节补默认值掩盖缺失（§23.4 不变）。
 6. **淡出创建记录**：淡出项实际创建同一步写入 `{epochId, fadeItemId, sourceId, clearStep, createStep=clearStep, eventSeq}`，`fadeItemId` 纪元内唯一；`impulseFadeCreatedCount` 创建即 +=1（§20.1 不变），移出不清、纪元清零才重置。
@@ -1515,7 +1515,7 @@ not-applicable 五条件（§22.2）文字不变，但条件③"所有注销对�
      weightSampleLedger 写入初始权重采样 {sourceId, sampleStep=registerStep, weight}
 
 配置变更 (步内提出, 步边界生效):
-  fadeConfigRegistry 追加 {configVersion=上一版本+1, fadeR, effectiveFromStep=本步+1}
+  fadeConfigRegistry[runId] 追加 {runId, configVersion=本run上一版本+1, fadeR, effectiveFromStep=本步+1}
   // 本步内注销仍按步开始时生效版本; 初始配置 version=0 纪元开启前落盘
 
 权重变化 (衰减/调制, 任一步):
@@ -1529,7 +1529,7 @@ not-applicable 五条件（§22.2）文字不变，但条件③"所有注销对�
      if sample 不存在: 落盘证据缺失; weightBeforeClear 记缺失标记 (最终核验 FAIL)
      else: weightBeforeClear = sample.weight; weightSampleRef = {sample.sampleStep, sample.eventSeq}
      // ② 独立配置查询 (不读对账行自填值)
-     cfg = fadeConfigRegistry 中 effectiveFromStep<=clearStep 的最大 configVersion
+     cfg = fadeConfigRegistry[runId] 中 effectiveFromStep<=clearStep 的最大 configVersion  // 只查本 run 登记簿
      fadeR = cfg.fadeR; fadeConfigVersion = cfg.configVersion
      // ③ expected 按既有公式推导 (不倒推, 公式不变)
      fadeCreateExpected = (fadeR>0 and weightBeforeClear>0) ? 1 : 0
@@ -1561,7 +1561,7 @@ not-applicable 五条件（§22.2）文字不变，但条件③"所有注销对�
            r.clearStep == e.clearStep and r.terminalKind == e.terminalKind
            r.terminalKind in {normal-clear, timeout-clear, group-clear}
            // fadeR 独立权威复核 (不信任 r 自填值)
-           cfg = fadeConfigRegistry 独立查询 (effectiveFromStep<=r.clearStep 最大版本)
+           cfg = fadeConfigRegistry[r.runId] 独立查询 (effectiveFromStep<=r.clearStep 最大版本)
            cfg 存在 and r.fadeConfigVersion == cfg.configVersion and r.fadeR == cfg.fadeR
            // weightBeforeClear 独立采样复核 (不信任 r 自填值)
            sample = weightSampleLedger 按 r.weightSampleRef 查询
@@ -1682,7 +1682,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 
 ### 24.6 日志字段全集与判定检查
 
-日志字段（在 §18.4/§19.3/§20.4/§21.3/§22.4/§23.4 基础上整合为全集，旧字段保留）：登记行 `epochId, sourceId, eventKey, registerStep, eventSeq`；配置行 `configVersion, fadeR, effectiveFromStep, eventSeq`；采样行 `epochId, sourceId, sampleStep, weight, eventSeq`；注销对账行九字段 `sourceId, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual, clearStep, terminalKind`（加 epochId/eventSeq）；淡出创建行 `fadeItemId, sourceId, clearStep, eventSeq`；淡出结束行 `fadeItemId, sourceId, endStep, eventSeq`；异常行 `duplicate-register / duplicate-clear / duplicate-fade-end`（含 sourceId/fadeItemId、步号）；每步状态行 `impulseSourceCount, fadeTableCount, impulseFadeExpectedCount, impulseFadeCreatedCount, impulseFadeEndedCount, impulseFadeFinalCheck, quietSteps`；最终核验快照：账本条目数、terminal 条目数、ledgerComplete、逐源核验结果（每 sourceId 九字段齐全标志、账本一致标志、配置复核结果、采样复核结果、expected 推导结果、actual 关联结果、淡出结束对应结果）与不通过原因枚举（missing-field / illegal-value / ledger-mismatch / config-mismatch / config-missing / sample-mismatch / sample-missing / sample-timing / expected-mismatch / actual-mismatch / fade-end-missing / fade-end-duplicate / illegal-terminalKind / ledger-incomplete）；纪元清零行五事件全集与三累计（§18.4 不变）。
+日志字段（在 §18.4/§19.3/§20.4/§21.3/§22.4/§23.4 基础上整合为全集，旧字段保留）：登记行 `epochId, sourceId, eventKey, registerStep, eventSeq`；配置行 `runId, configVersion, fadeR, effectiveFromStep, eventSeq`（run 内全局行，无 epochId）；采样行 `epochId, sourceId, sampleStep, weight, eventSeq`；注销对账行九字段 `sourceId, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual, clearStep, terminalKind`（加 epochId/eventSeq）；淡出创建行 `fadeItemId, sourceId, clearStep, eventSeq`；淡出结束行 `fadeItemId, sourceId, endStep, eventSeq`；异常行 `duplicate-register / duplicate-clear / duplicate-fade-end`（含 sourceId/fadeItemId、步号）；每步状态行 `impulseSourceCount, fadeTableCount, impulseFadeExpectedCount, impulseFadeCreatedCount, impulseFadeEndedCount, impulseFadeFinalCheck, quietSteps`；最终核验快照：账本条目数、terminal 条目数、ledgerComplete、逐源核验结果（每 sourceId 九字段齐全标志、账本一致标志、配置复核结果、采样复核结果、expected 推导结果、actual 关联结果、淡出结束对应结果）与不通过原因枚举（missing-field / illegal-value / ledger-mismatch / config-mismatch / config-missing / sample-mismatch / sample-missing / sample-timing / expected-mismatch / actual-mismatch / fade-end-missing / fade-end-duplicate / illegal-terminalKind / ledger-incomplete）；纪元清零行五事件全集与三累计（§18.4 不变）。
 
 判定检查（任一命中即实现缺陷 FAIL）：①账本任一条目无终态/无对账行、账本外对账行、重复终态行；②总数相等但 sourceId 错配；③对账行九字段缺失/非法、clearStep/terminalKind 与账本不一致；④fadeR/fadeConfigVersion 与独立配置登记簿查询不一致，或独立配置缺失/无法关联；⑤weightBeforeClear 与权威采样不一致，或采样缺失/时序错误/引用非最新；⑥expected 与独立 fadeR/采样权重推导不一致，actual 与创建记录或累计不符，ended 与结束记录或累计不符；⑦淡出项无结束记录、重复结束、无创建记录的结束记录、endStep<clearStep；⑧NOT-APPLICABLE 五条件缺任一；⑨PENDING 提前记 PASS、过程状态误判 FAIL；⑩finalCheck=fail/pending 后纪元被清零或账本/计数被重置；⑪重复登记/注销/整组清除造成重复计数或重复创建；⑫淡出项超期（>clearStep+权威fadeR+1）未结束仍记 PENDING，或 finalCheck 落盘后被改写/对账行重复提交二次累计。矩阵：M4 附加记录序列整合为"登记→采样→注销对账→淡出创建→淡出结束→最终核验→安静步→清零"及多源异步 H1–H6，M6 同口径；故障例 C–G、I、J、L 为判定反例口径，不要求实测制造故障；阈值不冻结，B 对照无淡出/纪元机制同工况只记恢复步数，差异归因口径不变。
 
@@ -1769,7 +1769,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 ```
 超期检查 (每步步末、淡出结束维护之后、最终核验之前执行):
   for each 淡出创建记录 f (本纪元, 尚无关联结束记录):
-     cfg = fadeConfigRegistry 独立查询 (effectiveFromStep<=f.clearStep 的最大 configVersion)
+     cfg = fadeConfigRegistry[f.runId] 独立查询 (effectiveFromStep<=f.clearStep 的最大 configVersion)
      // 权威 fadeR 只来自登记簿独立查询, 不读对账行自填 fadeR/fadeConfigVersion
      if cfg 不存在:
         // 【第十九轮最小修订】配置缺失: 立即终止本次超期检查,
@@ -1800,17 +1800,19 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 | | 56 | 迟到结束记录到达，只落盘异常行 | fail 不改写 |
 | B/K 回归 | 54 | deadlineStep 当步真实结束 | 不超期，转 pass（§25.1 例 Q） |
 
-### 25.3 fadeConfigRegistry：全局登记簿与 epochId 关联统一（问题 C）
+### 25.3 fadeConfigRegistry：按 run 隔离的登记簿与 epochId 关联统一（问题 C，第二十一轮修订）
 
-统一定义（取代 §24.2 共同规则中"每条记录含 epochId"对配置行的适用、补充 §24.2 第 3 项与 §24.6 配置行字段）：
+统一定义（取代 §24.2 共同规则中"每条记录含 epochId"对配置行的适用、补充 §24.2 第 3 项与 §24.6 配置行字段；第二十一轮将第十八轮"全局登记簿"口径修订为按 run 隔离，消除与 §27.4 新 run version=0 的矛盾）：
 
-- `fadeConfigRegistry` 是**全局**配置版本登记簿，不属于任何单个保护纪元；配置行**不含 epochId**（全局记录，日志中 epochId 字段记 `global` 或省略，两种写法等价、不得填纪元号冒充关联）。
-- `configVersion` 全局单调递增，**不因纪元清零重置**；初始配置 version=0 在首个纪元开启前落盘；纪元清零保留整个登记簿（§24.3 证据保留口径不变并明确到版本计数）。
-- 物理步号全局单调递增，纪元清零不重置步号计数；`effectiveFromStep`、`clearStep` 均在同一全局步号体系下比较，跨纪元无歧义。
-- 注销事件通过对账行 `fadeConfigVersion` 引用对应配置版本；核验时按 clearStep 独立查询登记簿（`effectiveFromStep<=clearStep` 的最大 configVersion），引用版本与 fadeR 都须与独立查询一致（§24.2/§24.3 不变）。
-- 生效步与注销步对应：配置变更第 N 步内提出、`effectiveFromStep=N+1`；第 N 步注销按变更前版本判定，第 N+1 步起注销按新版本判定；同一步内不存在"配置已生效又被同一步注销引用"的歧义。跨纪元示例：纪元 1 步59 清零，配置 version=2（fadeR=3，effectiveFromStep=30）保留；纪元 2 步70 注销仍引用 version=2；步72 提出变更 fadeR=0，version=3、effectiveFromStep=73；步72 注销仍按 version=2 判定，步73 起注销按 version=3 判定。纪元 2 的对账行 epochId=2、fadeConfigVersion=2 或 3，两个标识各表其义、不互相替代。
+- `fadeConfigRegistry` 按 `runId` 隔离：每个 run 有独立登记簿 `fadeConfigRegistry[runId]`，不属于任何单个保护纪元；配置行含 `runId`、**不含 epochId**（run 内全局记录，日志中 epochId 字段记 `global` 或省略，两种写法等价、不得填纪元号冒充关联）。
+- `configVersion` 在**每个 run 内部**单调递增，**不因纪元清零重置**；每个 run 的初始配置 version=0 在该 run 首个纪元开启前落盘，允许新 run 重新从 version=0 开始；纪元清零保留本 run 整个登记簿（§24.3 证据保留口径不变并明确到版本计数）。
+- 配置身份 = `(runId, configVersion)` 二元组。每条配置引用（对账行 `fadeConfigVersion`、超期异常行、Guard clear 行）必须同时可定位 runId（行共同字段 runId 或显式引用字段）；跨 run 比较/追溯时**禁止只凭 configVersion 判断配置身份**，只带 configVersion 的跨 run 引用为无效引用，核验 FAIL。
+- 新 run 创建独立登记簿，不继承旧 run 可变状态，不得引用旧 run 登记簿冒充本 run 配置；旧 run 配置快照保持可追溯、不可被新 run 覆盖或改写（append-only 且按 runId 分区）。
+- 物理步号在 run 内单调递增，纪元清零不重置步号计数；`effectiveFromStep`、`clearStep` 均在同一 run 步号体系下比较，跨纪元无歧义；跨 run 步号不可直接比较。
+- 注销事件通过对账行 `(runId, fadeConfigVersion)` 引用对应配置版本；核验时只在本 run 登记簿内按 clearStep 独立查询（`effectiveFromStep<=clearStep` 的最大 configVersion），引用版本与 fadeR 都须与独立查询一致（§24.2/§24.3 不变）。
+- 生效步与注销步对应：配置变更第 N 步内提出、`effectiveFromStep=N+1`；第 N 步注销按变更前版本判定，第 N+1 步起注销按新版本判定；同一步内不存在"配置已生效又被同一步注销引用"的歧义。跨纪元示例（同一 run 内）：纪元 1 步59 清零，配置 version=2（fadeR=3，effectiveFromStep=30）保留；纪元 2 步70 注销仍引用 (runId, version=2)；步72 提出变更 fadeR=0，version=3、effectiveFromStep=73；步72 注销仍按 version=2 判定，步73 起注销按 version=3 判定。纪元 2 的对账行 epochId=2、fadeConfigVersion=2 或 3，两个标识各表其义、不互相替代。跨 run 示例见 §28.2 案例 AK–AN。
 
-§24.6 日志字段同步：配置行 `configVersion, fadeR, effectiveFromStep, eventSeq`（无 epochId，全局行）；每步状态行增补 `processState, finalCheckLocked, finalCheckLockedStep`；超期异常行字段见 §25.2；判定检查增补：⑬pending 过程行被当作最终结果锁定、或锁定后结果被改写/重复核验二次累计；⑭超期（本步>clearStep+权威fadeR+1 且无结束记录）仍记 pending，或 deadlineStep 当步正常结束被误判超期；⑮configVersion 跨纪元重置/回退、配置行填纪元号冒充关联、注销引用版本与按 clearStep 独立查询不一致。原判定检查⑫中"无合法延长记录"预留口径删除，超期部分以本节为准。
+§24.6 日志字段同步：配置行 `runId, configVersion, fadeR, effectiveFromStep, eventSeq`（无 epochId，run 内全局行）；每步状态行增补 `processState, finalCheckLocked, finalCheckLockedStep`；超期异常行字段见 §25.2；判定检查增补：⑬pending 过程行被当作最终结果锁定、或锁定后结果被改写/重复核验二次累计；⑭超期（本步>clearStep+权威fadeR+1 且无结束记录）仍记 pending，或 deadlineStep 当步正常结束被误判超期；⑮configVersion 在 run 内跨纪元重置/回退、配置行缺 runId 或填纪元号冒充关联、跨 run 只凭 configVersion 引用、新 run 引用/覆盖旧 run 登记簿、注销引用版本与按 clearStep 在本 run 登记簿独立查询不一致。原判定检查⑫中"无合法延长记录"预留口径删除，超期部分以本节为准。
 
 ### 25.4 差异摘要、状态转移对照与自检
 
@@ -1830,7 +1832,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 
 旧 §25.2 伪代码：`if cfg 不存在: 超期判定证据缺失 -> fail 锁定` 一行后无终止语句，下一行无条件执行 `deadlineStep = f.clearStep + cfg.fadeR + 1`——cfg 不存在时仍读取 `cfg.fadeR`，且未写明异常落盘、锁定步、最终核验行与禁止清零的执行顺序，属真缺陷。
 
-新口径（已同步写入 §25.2 伪代码与 §25.1 调用方）：`fadeConfigRegistry` 按 clearStep 独立查询不到覆盖该步的权威配置时，依次执行：①落盘配置缺失异常行 `{fadeItemId, sourceId, clearStep, reason=config-missing, detectedStep=本步}`；②`impulseFadeFinalCheck = fail`；③`finalCheckLocked = true`；④记录 `finalCheckLockedStep = 本步`；⑤落盘最终核验行；⑥`return` 立即终止本次超期检查，**不读取不存在的 `cfg.fadeR`/`cfg.configVersion`，不计算 deadlineStep**。§25.1 调用方在超期检查后先查 `finalCheckLocked` 并立即只读返回，后续过程/最终判定不得覆盖已锁定 FAIL；锁定后重复核验只读（§25.1 不变）；fail 锁定禁止纪元清零、quietSteps 不累计（§24.3/§25.1 不变）。配置存在时原超期逻辑不变：deadlineStep 当步结束合法、次步仍无结束记录超期 FAIL（案例 S/B/K 回归不变）；超期命中同样落盘最终核验行并 `return` 终止本次检查。
+新口径（已同步写入 §25.2 伪代码与 §25.1 调用方）：`fadeConfigRegistry[runId]` 按 clearStep 独立查询不到覆盖该步的权威配置时，依次执行：①落盘配置缺失异常行 `{fadeItemId, sourceId, clearStep, reason=config-missing, detectedStep=本步}`；②`impulseFadeFinalCheck = fail`；③`finalCheckLocked = true`；④记录 `finalCheckLockedStep = 本步`；⑤落盘最终核验行；⑥`return` 立即终止本次超期检查，**不读取不存在的 `cfg.fadeR`/`cfg.configVersion`，不计算 deadlineStep**。§25.1 调用方在超期检查后先查 `finalCheckLocked` 并立即只读返回，后续过程/最终判定不得覆盖已锁定 FAIL；锁定后重复核验只读（§25.1 不变）；fail 锁定禁止纪元清零、quietSteps 不累计（§24.3/§25.1 不变）。配置存在时原超期逻辑不变：deadlineStep 当步结束合法、次步仍无结束记录超期 FAIL（案例 S/B/K 回归不变）；超期命中同样落盘最终核验行并 `return` 终止本次检查。
 
 日志与判定同步：新增配置缺失异常行字段如上；判定检查增补 ⑯超期检查在 cfg 不存在时仍读取 cfg.fadeR、未落盘异常/未锁定/未终止、或后续判定覆盖配置缺失锁定的 FAIL、或配置缺失 FAIL 后纪元被清零——任一命中即实现缺陷 FAIL。
 
@@ -1838,7 +1840,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 
 | 例 | 步 | 事件 | 预期状态 |
 |---|---|---|---|
-| T 配置缺失 FAIL | 50 | 源注销，淡出创建记录已存在（fadeItemId/sourceId/clearStep=50 落盘）；但 fadeConfigRegistry 无 `effectiveFromStep<=50` 的权威配置（初始快照缺失或最早版本 effectiveFromStep>50），对账行自填 fadeR 不得自证 | 创建记录存在，待步末超期检查 |
+| T 配置缺失 FAIL | 50 | 源注销，淡出创建记录已存在（fadeItemId/sourceId/clearStep=50 落盘）；但本 run 的 fadeConfigRegistry[runId] 无 `effectiveFromStep<=50` 的权威配置（初始快照缺失或最早版本 effectiveFromStep>50），对账行自填 fadeR 不得自证 | 创建记录存在，待步末超期检查 |
 | | 51 | 步末超期检查按 clearStep=50 独立查询 cfg 不存在：落盘配置缺失异常行，finalCheck=fail、locked=true、lockedStep=51、落盘最终核验行、立即 return；不访问 cfg.fadeR、不算 deadlineStep、不等超期边界 | fail 锁定，禁止清零 |
 | | 54 | 迟到淡出结束记录到达，只落盘异常行 | fail 不改写，lockedStep=51 不变 |
 | | 55–59 | 表面无源无淡出；重复核验只读返回已锁定 fail；尝试清零被拒 | fail 不改写，禁止清零 |
@@ -1868,7 +1870,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 | `ended`（真正结束） | 结束记录落盘且权重归零三条件齐（§27.2） | `guard-fade-end`（或无淡出时 clear 行即终态） | 终态，不可逆 |
 | `fail-terminal` | T6/纪元耗尽 FAIL，或证据链核验 FAIL | 最终核验行 + FAIL 封存行（§27.4） | 终态，随 run 封存 |
 
-新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；覆盖步旧权重按当时采样值记录，W 中只保留新者。
+新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；`supersededBy` 必须指向本 run 登记簿中真实存在、且有对应 `guard-register` 记录的新 Guard，关联 runId/epochId/事件顺序须合法（核验见 §27.3 伪代码）；覆盖步旧权重按当时采样值记录，W 中只保留新者。异常中止（T6/纪元耗尽/证据链 FAIL）走 `fail-terminal` 并落 `endReason=abnormal-abort` 的终止行（或 FAIL 行），不得记为 weight-zero/superseded 正常结束。
 
 ### 27.2 记录字段、权重进 W 与归零判定
 
@@ -1878,7 +1880,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 - `guard-clear`：`clearStep, clearReason ∈ {decayed(T4), new-impulse(T5)}, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual`（口径与冲量源对账行 §24.3 同构，但独立账本）。
 - `guard-fade-create`：`guardFadeItemId, clearStep, plannedFadeSteps=R`。
 - 权重采样行（淡出每步）：`sampleStep, weight, inW=true`；active 期采样同口径供 weightBeforeClear 独立复核（采样须 eventSeq 先于 clear 事件，§24.3 采样时序口径沿用）。
-- `guard-fade-end`：`guardFadeItemId, endStep, endReason ∈ {weight-zero, superseded}, finalWeight`。
+- `guard-fade-end`：`guardFadeItemId, endStep, plannedEndStep, endReason ∈ {weight-zero, superseded, abnormal-abort}, finalWeight, supersededBy（endReason=superseded 时必填，其余须为 null）`。
 
 权重进 W：淡出权重 `w_guard(step)` 按 §12.2/§13.3 线性 R 步衰减，与冲量源权重同入张量合成，特征钳制 λMin 沿用；淡出权重不参与 decayed/timeout/纪元判定（§13.3 沿用）。归零判定三条件同时成立才记 `ended(weight-zero)`：①到达计划结束步（clearStep+R+1 口径与冲量淡出一致，R 待标定不冻结）；②该步采样权重 = 0；③淡出项已移出淡出表（次步 W 不再含该 guardId 分量，状态行可核）。任一不齐不得记结束；超期（步 > clearStep+权威 fadeR+1 仍无结束记录）按 §25.2 同口径 FAIL 锁定，无延长例外。
 
@@ -1891,12 +1893,26 @@ guardLedgerComplete =
   每个 guardLedger 条目 state in {ended, fail-terminal}
   and 每条目恰一条 guard-register、恰一条 guard-clear (fail-terminal 除外须有 FAIL 行)
   and 逐 guardId:
-     clear 行字段齐全; fadeR/fadeConfigVersion 与 fadeConfigRegistry 按 clearStep 独立查询一致
+     clear 行字段齐全; fadeR/fadeConfigVersion 与 fadeConfigRegistry[runId] 按 clearStep 独立查询一致
      weightBeforeClear 与采样账本 clear 前最新采样一致 (eventSeq 先于 clear)
      fadeCreateExpected == ((fadeR>0 and weightBeforeClear>0) ? 1 : 0)
      (fadeCreateActual==1) == 存在恰一条关联 guardId 的 guard-fade-create
-     fadeCreateActual==1 时恰一条关联 guardFadeItemId 的 guard-fade-end,
-        endStep>=clearStep, endReason 合法, weight-zero 时 finalWeight==0
+     fadeCreateActual==1 时恰一条关联 guardFadeItemId 的 guard-fade-end e,
+        e.endStep>=clearStep, e.endReason 合法, e.eventSeq 在 create/clear 之后且顺序合法
+        e.endReason==weight-zero 时: e.finalWeight==0
+           and e.plannedEndStep == clearStep + 权威fadeR + 1
+           and e.endStep == e.plannedEndStep        // 结束步必须等于计划结束步
+           and e.supersededBy == null
+           and endStep 步采样 weight==0 且淡出项已移出淡出表 (次步 W 无该 guardId 分量)
+           and 不存在 eventSeq>e.eventSeq 的该 guardId 权重采样/权重变化行  // 结束后不得再变权重
+        e.endReason==superseded 时: e.supersededBy 存在且非空
+           and supersededBy 指向的 Guard 真实存在于本 run guardLedger
+           and 该新 Guard 恰有一条 guard-register 记录
+           and 新 Guard 的 runId==本 runId and 其 register 的 epochId/eventSeq/physicsStep
+               与覆盖事件一致 (register 不晚于覆盖步、eventSeq 顺序合法)
+           and e.finalWeight == 覆盖步旧权重采样值
+        e.endReason==abnormal-abort 时: 该条目 state==fail-terminal 且有 FAIL 行
+           // 异常中止不算正常结束, 整轮判定 FAIL, 不得靠本分支转 PASS
      fadeCreateActual==0 时无 fade-create/fade-end 行
   and 无账本外 guard 行、无重复 register/clear/end 行
   and Σexpected==guardFadeExpectedCount and Σactual==guardFadeCreatedCount
@@ -1914,7 +1930,11 @@ guardLedgerComplete =
 | 顺序异常（eventSeq 与 physicsStep 次序矛盾、采样晚于 clear） | FAIL |
 | 权重不一致（weightBeforeClear≠采样、淡出采样与线性计划偏差超预登记容差） | FAIL；容差未预登记时该项 UNVERIFIED 不得 PASS |
 | 未结束（active/fading 中） | PENDING 过程状态，不提前 PASS；超期转 FAIL（§27.2） |
-| superseded 无 end 记录或 supersededBy 缺失 | FAIL |
+| superseded 无 end 记录或 supersededBy 缺失/为空 | FAIL |
+| supersededBy 指向不存在的 Guard、新 Guard 无 register 记录、或关联 runId/epochId/事件顺序不一致 | FAIL |
+| weight-zero 的 endStep≠plannedEndStep（clearStep+权威fadeR+1） | FAIL |
+| weight-zero 结束记录之后仍出现该 guardId 权重采样/变化行 | FAIL |
+| abnormal-abort 被记为 weight-zero/superseded，或 fail-terminal 无 FAIL 行 | FAIL |
 | 本纪元从未登记 Guard | NOT-APPLICABLE（账本为空且无任何 guard 行才允许） |
 
 边界案例（G=5、R=3 示意，非冻结）：
@@ -1925,6 +1945,11 @@ guardLedgerComplete =
 | V 缺少结束记录 | 同 U 但步54 移出未落 end 行，ended 计数与逐项对应缺失 | FAIL 锁定，禁止清零，迟到补写只落异常行不改写 |
 | W 淡出未完成/超期 | 同 U 但淡出项卡住，步55（>50+3+1）仍无 end | 步55 FAIL 锁定（超期），不记 PENDING |
 | X 覆盖结束 | guard-1 淡出中步52 新 Guard 清除转淡出，旧项落 end(superseded, supersededBy=guard-2)，W 只含 guard-2 | 逐项核验两 guardId 均 ended 才 PASS；旧项无 end 记录则 FAIL |
+| AB 正常淡出结束步核验 | 同 U：plannedEndStep=50+3+1=54，end(weight-zero, endStep=54, finalWeight=0)，步54 采样 0 且移出淡出表，之后无权重行 | PASS（与 U 同一路径，专验 endStep=plannedEndStep 分支） |
+| AC supersededBy 缺失 | 同 X 但旧项 end(superseded) 无 supersededBy 字段 | FAIL（伪代码 superseded 分支首检命中） |
+| AD supersededBy 悬空 | 同 X 但 supersededBy=guard-99，登记簿无此 Guard（或无其 register 行） | FAIL |
+| AE 结束步不匹配 | 同 U 但 end(weight-zero, endStep=53)，plannedEndStep=54 | FAIL（提前结束不得 PASS；endStep=55 迟到同理 FAIL 且超期口径不变） |
+| AF 结束后权重变化 | 同 U 步54 合法结束，步56 又出现 guard-1 权重采样行 weight=0.2 | FAIL（结束后权重变化，终态不可逆） |
 
 ### 27.4 FAIL 封存与新 run 重新测试流程
 
@@ -1935,21 +1960,25 @@ guardLedgerComplete =
 | 阶段 | 动作 | 证据 |
 |---|---|---|
 | 1 FAIL 锁定 | 判定层落盘最终核验行（fail+lockedStep，§25.1 沿用），run 状态 `running→fail-pending-seal`；控制器维持保护合成至该轮结束（T6 口径沿用），不恢复普通控制冒充收敛 | 最终核验行、失败原因枚举 |
-| 2 封存 | 该轮结束后落盘 `run-seal` 行：`runId, sealStep, failReason, finalCheckLockedStep, ledgerSnapshotRef, parameterSnapshotRef, logExportRef`（引用实际导出产物，无法导出时标 UNVERIFIED 不得声称已封存完整）；run 状态→`fail-sealed` 终态 | run-seal 行 |
+| 2 封存核验 | 该轮结束后逐项核验关键证据是否**全部实际保存且完整性核验通过**：①原始日志（logExportRef 指向实际导出产物且可独立读回）②Guard 及普通冲量源账本快照（ledgerSnapshotRef）③参数与配置快照（parameterSnapshotRef，含 (runId, configVersion) 配置登记簿快照）④FAIL 原因及判定记录（failReason、finalCheckLockedStep、最终核验行）⑤run/epoch/事件关联信息（runId、epochId 范围、eventSeq 水位）⑥可追溯文件引用与完整性校验信息（每项产物的引用+校验值，校验方式属待实施设计项，未定前该项记 UNVERIFIED）。全部齐全且核验通过才落盘 `run-seal{runId, sealStep, failReason, finalCheckLockedStep, ledgerSnapshotRef, parameterSnapshotRef, logExportRef, integrityCheck=pass}`，run 状态→`fail-sealed` 终态；**任一关键证据缺失、无法导出、无法独立读回或完整性校验失败/未定，状态→`fail-seal-incomplete`，落盘 `run-seal-incomplete{runId, sealStep, failReason, missingEvidence[], failedChecks[]}`，不得进入 fail-sealed** | run-seal 行 / run-seal-incomplete 行 |
+| 2b 封存不完整处置 | `fail-seal-incomplete`：FAIL 判定本身已经成立、永久保留，证据封存不完整**不撤销原 FAIL**；不得通过外部检查、不得启动新 run、不得清除或覆盖原始证据。后续只允许**保全/补齐**：对仍存在的原始数据做只读导出与完整性核验，补齐结果以追加行 `seal-remediation{runId, item, result, ref}` 记录，不改写原失败记录、不补造缺失记录、不以重新运行替代原证据；全部关键证据补齐且核验通过后才可由 fail-seal-incomplete→fail-sealed（追加 run-seal 行并引用补救行）；确已不可恢复的证据永久记缺失，run 停留在 fail-seal-incomplete，是否开新 run 须审查方与用户另行裁决，不得自动放行 | seal-remediation 行 |
 | 3 封存后隔离 | 封存 run 不再接受任何新物理/判定数据；迟到记录只落 `orphan-record` 审计行（标注原 runId），不改判定、不进账本；禁止在原 run/原 epoch 内清空账本、覆盖失败记录、重置计数器或重新初始化状态 | orphan 行、清零尝试拒绝行 |
-| 4 外部检查与授权 | 新 run 前须：审查方确认失败原因已记录、修复/参数变更（如有）经正式变更与用户批准、测试矩阵与判定口径复核；无授权不得开新 run 掩盖 FAIL | 授权记录（文档层，技术实现待实施设计） |
-| 5 新 run 初始化 | 新 `runId`（永不复用），首行 `run-start{runId, prevRunId, prevRunVerdict=FAIL, parameterSnapshotRef}`；epochId/eventSeq/guardSeq 在新 run 内重新起算但全行带 runId，与旧 run 完全隔离；初始配置 version=0 快照重新落盘（fadeConfigRegistry 跨 run 是否保留属待实施设计项，未定前新 run 须自带完整配置登记，不得引用旧 run 登记簿冒充） | run-start 行 |
+| 4 外部检查与授权 | 前置条件：旧 run 必须处于 `fail-sealed`（`fail-seal-incomplete` 不得通过本阶段、不得启动新 run，见阶段 2b）。新 run 前须：审查方确认失败原因已记录、修复/参数变更（如有）经正式变更与用户批准、测试矩阵与判定口径复核；无授权不得开新 run 掩盖 FAIL | 授权记录（文档层，技术实现待实施设计） |
+| 5 新 run 初始化 | 新 `runId`（永不复用），首行 `run-start{runId, prevRunId, prevRunVerdict=FAIL, parameterSnapshotRef}`；epochId/eventSeq/guardSeq 在新 run 内重新起算但全行带 runId，与旧 run 完全隔离；初始配置 version=0 快照在本 run 独立登记簿 `fadeConfigRegistry[runId]` 重新落盘（§25.3 按 run 隔离：新 run 不继承旧 run 可变状态、不得引用或覆盖旧 run 登记簿，配置引用必须带 (runId, configVersion)） | run-start 行 |
 | 6 重新测试 | 按矩阵重新执行；新 run 结果独立判定，PASS 不撤销、不覆盖旧 run FAIL，审计链以 prevRunId 串联，旧失败证据永久保留可追溯 | 新 run 全部日志 |
 
 边界案例：
 
 | 例 | 场景 | 预期 |
 |---|---|---|
-| Y 正常 FAIL 封存 | 例 V 步54 FAIL 锁定，轮末落 run-seal，状态 fail-sealed | 旧 run 不再接受数据，证据完整保留 |
+| Y 正常 FAIL 封存 | 例 V 步54 FAIL 锁定，轮末六项关键证据全部实际保存且完整性核验通过，落 run-seal，状态 fail-sealed | 旧 run 不再接受数据，证据完整保留，可进入外部检查 |
+| AG 日志导出失败 | FAIL 锁定后 logExportRef 无法导出/无法独立读回 | 状态 fail-seal-incomplete（非 fail-sealed），禁止外部检查与新 run；原 FAIL 不撤销 |
+| AH 参数快照缺失/校验不一致 | parameterSnapshotRef 缺失，或完整性校验值与产物不一致 | 状态 fail-seal-incomplete，禁止新 run；只允许只读保全/补齐并追加 seal-remediation 行 |
+| AI 补救不伪造 | fail-seal-incomplete 后试图重跑一轮生成新日志冒充原证据、或补造缺失账本行 | 拒绝并落审计行；补救只能保全仍存在的原始数据，补齐且核验通过才可转 fail-sealed |
 | Z 未经授权试图清零 | FAIL 封存后在原 run 内尝试清账本/重置计数/重开 epoch | 拒绝并落审计行，判定仍 FAIL；清零尝试本身记实现缺陷 FAIL（§24.5 例 L 口径扩展到 run 层） |
 | AA 建立新 run 重测 | 经授权开 run-2，run-start 带 prevRunId=run-1、prevRunVerdict=FAIL，修复后重测 PASS | run-2 PASS 独立成立，run-1 FAIL 永久保留，两 run 数据不混账 |
 
-未定技术项（待实施设计，不得编造 API）：封存产物的实际存储/导出机制、logExportRef 的完整性校验方式、fadeConfigRegistry 跨 run 保留与否、授权记录的载体——均列为实施阶段设计项，文档层只定语义与判定口径。
+未定技术项（待实施设计，不得编造 API）：封存产物的实际存储/导出机制、logExportRef 及各证据产物的完整性校验方式、授权记录的载体——均列为实施阶段设计项，文档层只定语义与判定口径；校验方式未定前完整性核验记 UNVERIFIED，run 只能停留在 fail-seal-incomplete，不得声称 fail-sealed。fadeConfigRegistry 跨 run 口径已定（§25.3 按 run 隔离），不再是未定项。
 
 ### 27.5 修订对照表、自检与未完成项
 
@@ -1958,5 +1987,52 @@ guardLedgerComplete =
 | Guard 淡出无逐项证据 | 仅 guardFadeEndStep 单值+淡出表口径（§17/§24.10） | guardId 唯一标识+独立账本+逐项核验+异常判定表 | §27.1–27.3 | 单值无法证明每个伪源真正结束 |
 | Guard 与冲量源混账风险 | 同入淡出表、计数未分离定义 | ID/账本/计数/注销状态全分离，仅 W 相加 | §27.1 | 防错配与重复计数 |
 | FAIL 后无恢复路径 | 记 FAIL 待裁决、禁止清零（§24.10/§26.3） | FAIL 封存终态+新 runId 隔离重测+prevRunId 审计链 | §27.4 | 既不掩盖失败也不永久锁定流程 |
+| 证据不完整仍可能 fail-sealed（第二十一轮） | logExportRef 无法导出标 UNVERIFIED 但仍转 fail-sealed | 六项证据全保存且核验通过才 fail-sealed，否则 fail-seal-incomplete 禁新 run | §27.4 阶段2/2b、案例 AG–AI | 防证据缺失冒充完整封存 |
+| 配置版本跨 run 矛盾（第二十一轮） | 全局登记簿单调递增 vs 新 run version=0 重落盘 | 登记簿按 runId 隔离，身份=(runId,configVersion) | §25.3、§27.4 阶段5、案例 AK–AN | 防跨 run 版本身份歧义 |
+| Guard 异常未进伪代码（第二十一轮） | supersededBy/endStep 只有文字与异常表 | 核心伪代码逐项检查 supersededBy 关联与 weight-zero endStep=plannedEndStep、结束后权重行 | §27.2/§27.3、案例 AB–AF | 正文与判定逻辑一致 |
 
 交前自检（不代替修订、不自宣通过）：①交叉引用：§27 引用的 T3/T4/T5/T6（§11.1）、W 合成（§12.2）、伪源≤1（§13.3）、安静步（§17.1）、逐源核验（§24.3）、锁定（§25.1）、超期（§25.2）均与原文口径一致，未改其定义；②字段一致：guard 行共同字段含 runId/epochId/eventSeq/physicsStep，与 §24.6 日志全集同构，新增行类型已在本节定义；③案例核对：U 步54 结束=50+3+1 不超期、W 步55 超期，与 §25.2 边界一致；V 与案例 D/R 同口径；X 覆盖与 §13.3 新覆盖旧一致；Y/Z/AA 与例 L 禁止清零口径一致且扩展到 run 层；④伪代码逐项核验在总数交叉核对之前，缺失/重复/顺序/权重异常均有判定行；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；封存产物机制、跨 run 配置登记簿、授权载体为待实施设计项；多账本系统性造假、日志体积风险不变（§24.10）。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 集中复审；复审通过后仍须用户决定是否授权第一层隔离夹具实施。
+
+## 28. 第二十一轮集中修订（2026-12-19，只改文档/伪代码/案例/CURRENT-STATUS）
+
+基于第二十轮提交 `44114c4abbf826c81104641b67fc6f38db8a3f40` 复审，只修三项实质问题，不重做已通过内容（Guard/冲量源分离、生命周期主体结构、U–X 与 Y/Z/AA 主体案例框架、FAIL 禁清零原则、层级隔离、57 轮干净复跑结论均保留）。以下全部为**设计要求**，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；不实施代码，不进隔离夹具，不触碰正式工程，不改 B1/B2a，不接入 Charge/Sprint，不启动实测，不冻结参数，不宣布 C′ 胜出，不授予第一层/第二层实施授权。本轮未点名其他 AI，未调用。完成不等于通过，停等 ChatGPT 复审；复审通过后仍须用户决定是否授权第一层隔离夹具实施。
+
+### 28.1 问题1：FAIL 证据不完整不得进入 fail-sealed
+
+状态三分（取代 §27.4 阶段 2 旧口径，已同步改写该节）：
+
+| 状态 | 含义 | 进入条件 | 允许后续 |
+|---|---|---|---|
+| FAIL 已判定（`fail-pending-seal`） | 判定成立并锁定，证据尚未封存核验 | finalCheck fail 锁定 | 封存核验 |
+| `fail-sealed` | FAIL 证据**完整封存**终态 | 六项关键证据（原始日志、Guard+冲量源账本、参数与配置快照、FAIL 原因及判定记录、run/epoch/事件关联、可追溯引用与完整性校验信息）全部实际保存、独立读回且完整性核验通过 | 外部检查与授权→新 run（§27.4 阶段 4–6） |
+| `fail-seal-incomplete` | FAIL 已成立但证据封存**不完整** | 任一关键证据缺失/无法导出/无法独立读回/校验失败或校验方式未定（UNVERIFIED） | 只允许只读保全/补齐+追加 `seal-remediation` 行；补齐且核验通过→`fail-sealed`；**禁止外部检查、禁止新 run、禁止清除/覆盖原始证据** |
+
+三区分：FAIL 判定成立 ≠ 证据完整封存 ≠ 证据封存不完整；封存不完整不撤销原 FAIL，不得以重跑、清零、补造记录把原失败改成 PASS。案例 Y（完整封存）、AG（日志导出失败）、AH（快照缺失/hash 不一致）、AI（补救不伪造）见 §27.4。
+
+### 28.2 问题2：配置版本跨 run 统一为 run 隔离
+
+规则（已同步改写 §25.3、§24.2 第 3 项、§24.6 配置行、§27.4 阶段 5 及各独立查询伪代码）：登记簿 `fadeConfigRegistry[runId]` 按 run 隔离；`configVersion` run 内单调递增、跨纪元不重置、新 run 允许从 version=0 开始；配置身份 = `(runId, configVersion)`，引用必须带 runId，只凭 configVersion 跨 run 引用为无效引用判 FAIL；新 run 独立登记簿不继承旧 run 可变状态，旧 run 快照可追溯且不可被覆盖。
+
+| 例 | 场景 | 预期 |
+|---|---|---|
+| AK | Run A 配置 version=0→1→2 递增，注销引用 (A, 2) | 合法，独立查询只查 A 登记簿 |
+| AL | Run B 新开，配置 version=0→1，注销引用 (B, 0)/(B, 1) | 与 A 的 version=0/1 不冲突，身份靠 runId 区分 |
+| AM | 跨 run 追溯时只写 configVersion=1 不带 runId | 无效引用，核验 FAIL |
+| AN | Run B 试图改写/覆盖 Run A 登记簿快照，或引用 A 登记簿冒充 B 配置 | 拒绝并落审计行，判实现缺陷 FAIL；A 快照保持可追溯 |
+
+### 28.3 问题3：Guard 核验伪代码补齐异常覆盖
+
+已同步改写 §27.1（supersededBy 关联合法性、abnormal-abort 区分）、§27.2（`guard-fade-end` 增 `plannedEndStep` 与 `supersededBy` 必填口径）、§27.3 核心伪代码与异常表：superseded 分支检查 supersededBy 存在、指向 Guard 真实存在于本 run 账本、新 Guard 有 register 记录、runId/epochId/事件顺序一致、finalWeight=覆盖步采样；weight-zero 分支检查结束记录存在、finalWeight=0、`endStep==plannedEndStep==clearStep+权威fadeR+1`、事件顺序合法、结束后无权重变化行；abnormal-abort 只对应 fail-terminal+FAIL 行，整轮 FAIL 不得伪装正常结束。案例 AB–AF 见 §27.3，与 U–X 同口径。全部为设计要求，未实现、未验证，不得臆造现有代码能力。
+
+### 28.4 三项修订对照表
+
+| 问题 | 旧规则 | 新规则 | 位置 | 理由 |
+|---|---|---|---|---|
+| 证据不完整仍可 fail-sealed | logExportRef 无法导出标 UNVERIFIED，仍转 fail-sealed；案例 Y 默认证据完整 | 六项证据全保存+独立读回+完整性核验通过才 fail-sealed；否则 fail-seal-incomplete，禁外部检查/新 run，只许只读补齐 | §27.4 阶段2/2b/4、案例 Y/AG/AH/AI、§28.1 | 证据缺失不得冒充完整封存 |
+| 配置版本跨 run 矛盾 | §25.3 全局登记簿单调递增 vs §27.4 新 run version=0 且跨 run 保留未定 | 登记簿按 runId 隔离，身份=(runId,configVersion)，新 run 独立登记簿 | §25.3、§24.2、§24.6、§27.4 阶段5、案例 AK–AN、§28.2 | 版本身份跨 run 唯一可追溯 |
+| Guard 异常未进伪代码 | supersededBy 必须存在、endStep 口径只有文字/异常表，核心伪代码未查 | 伪代码逐项查 supersededBy 存在/指向/新 Guard register/runId·epochId·顺序，及 weight-zero endStep=plannedEndStep、结束后权重行、abnormal-abort 区分 | §27.1–27.3、案例 AB–AF、§28.3 | 正文、异常表、伪代码、案例同一判定口径 |
+
+### 28.5 全文一致性自检与未完成项
+
+交前自检（不代替修订、不自宣通过）：全文检索 `fail-sealed`、`fail-seal-incomplete`、`logExportRef`、`fadeConfigRegistry`、`configVersion`、`runId`、`supersededBy`、`weight-zero`、`endStep`、`guardLedgerComplete` 十词，逐处核对状态定义、伪代码、状态表、案例、交叉引用、未完成项：①`fail-sealed` 出现处均以六项证据核验通过为前提，无"无法导出仍封存完整"残留；②`fadeConfigRegistry` 独立查询伪代码均带 `[runId]` 分区，配置行含 runId，无"全局登记簿跨 run 单调"未标注残留（第十八轮旧口径已在 §25.3 明示第二十一轮修订）；③`supersededBy`/`weight-zero`/`endStep` 在 §27.1–27.3 正文、伪代码、异常表、案例 AB–AF 口径一致，plannedEndStep=clearStep+权威fadeR+1 与 §25.2 deadlineStep 同值；④案例步号：AB/AE/AF 以 U 的 clearStep=50、R=3、plannedEndStep=54 为准，与 W 步55 超期边界一致；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；封存产物存储/导出机制、各证据完整性校验方式、授权记录载体为待实施设计项（校验未定前只能 fail-seal-incomplete）；多账本系统性造假、日志体积风险不变（§24.10）。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 复审；复审通过后仍须用户决定是否授权第一层隔离夹具实施。
+
