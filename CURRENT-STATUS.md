@@ -8,9 +8,9 @@
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告44项3 P9摩擦读回方案与数值提案（只方案不实施，数值OPEN待用户批准）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。停等ChatGPT复审报告44及用户批准P9数值。
+- 最新成果：报告44项3 P9摩擦读回方案与数值提案（只方案不实施，数值OPEN待用户批准）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），停等ChatGPT复审及用户批准P9数值；方案通过不等于P9实测通过。
 - 前序成果：报告42项1 M7补测12轮E3（12/12未掉台、守卫事件11/12真实拦截、Timeline multi=80，Judge 12 UNVERIFIED/0 FAIL，最终HEAD `a0a422b890719628827a044a1adb2e0e67270b57`）；报告43定点修正S3基准与frame-step-11进离线Judge（最终HEAD `0808f78de500a4c25da06a84c18731d8ac4d3509`）。
-- 当前停点：**报告44 P9方案完成，停等ChatGPT复审与用户批准数值；项2历史174因mask原始值缺失保持BLOCKED，项3 P9未实施。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
+- 当前停点：**报告44 P9方案最终修订完成，停等ChatGPT复审与用户批准数值；项2历史174因mask原始值缺失保持BLOCKED，项3 P9未实施。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
 
 ## 一句话现状
 
