@@ -10,7 +10,7 @@ import { Recorder, impulseSurvivalSteps } from '../assets/scripts/recorder/Recor
 import { PlatformProfile } from '../assets/scripts/platform/PlatformProfile.ts';
 import { penetrationDepth, segmentCrossesWall, wallPlaneFromYaw } from '../assets/scripts/core/Geometry.ts';
 import { fpsStats, summarizeRun, RunStore } from '../assets/scripts/core/Metrics.ts';
-import { TESTS, variantDefs } from '../assets/scripts/fixture/TestDefinitions.ts';
+import { TESTS, variantDefs, L1_MATRIX } from '../assets/scripts/fixture/TestDefinitions.ts';
 import { FIXED, idleInput } from '../assets/scripts/core/types.ts';
 import { readFileSync } from 'node:fs';
 
@@ -252,6 +252,22 @@ const inp = (x, z, extra = {}) => ({ ...idleInput(), move: { x, z }, ...extra })
   ok('R1 runtime uses shared Geometry wall functions',
     /wallPlaneFromYaw/.test(main) && /penetrationDepth\(pos/.test(main)
     && /segmentCrossesWall\(this\.prevPos/.test(main));
+}
+
+
+// --- L1 pre-registered matrix (2026-12-19 first layer) ---
+{
+  const mods = L1_MATRIX.map(r => r.module);
+  ok('L1 matrix covers M1-M8', ['M1','M2','M3','M4','M5','M6','M7','M8']
+    .every(m => mods.includes(m)), mods.join(','));
+  ok('L1 matrix primary metric + threshold class each row',
+    L1_MATRIX.every(r => r.primaryMetric && ['jia','yi','bing'].includes(r.thresholdClass)
+      && r.repeats >= 3 && r.cellIds.length >= 1));
+  ok('L1 matrix validation+calibration rows present',
+    L1_MATRIX.some(r => r.kind === 'validation')
+    && L1_MATRIX.some(r => r.kind === 'calibration'));
+  const src = readFileSync(new URL('../assets/scripts/fixture/TestDefinitions.ts', import.meta.url), 'utf8');
+  ok('L1 matrix no C-prime fields', !/MotionCPrime|accelCmd|guardId/.test(src));
 }
 
 console.log(`\nE2 RESULT: ${pass} PASS, ${fail} FAIL`);

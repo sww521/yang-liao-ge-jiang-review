@@ -4,12 +4,12 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（C′架构报告第二十四轮最终字段一致性修订已提交：§27.3 superseded伪代码e.endStep改e.physicsStep（nc.physicsStep==nf.physicsStep==e.physicsStep==coverStep，coverStep为三条替换事件共同physicsStep、endStep为独立生命周期字段不得代替），§31并同步§27.1/27.2/27.3异常表+案例AU+A–E判定；只改文档UNVERIFIED，停等ChatGPT复审，不实施C′、不进第一层/第二层。报告28存储实测6 PASS/1 UNVERIFIED停点不变）
+- 更新日期：2026-12-19（C′第一层隔离夹具实施完成：M1–M8预登记矩阵入TestDefinitions、阈值冻结阶段1记录、判定工具三类样本E2自检；E2 test-l1 234/234、test-fixture 66/66、static 32/32。未实施C′、不进第二层、未启动Creator E3，停等ChatGPT复审。报告28 E3-03 MANUAL文件证据待回传，正式M7未通过、六门未闭合）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：ARCH-REVIEW-002第二十四轮最终字段一致性修订（§31，基线da4e2121）。修正§27.3替换事件核验字段：nc.physicsStep==nf.physicsStep==e.physicsStep==coverStep（旧式e.endStep已废止于伪代码），coverStep为三条替换事件共同physicsStep，endStep为独立生命周期字段不得代替physicsStep、既有endStep规则不变；案例A PASS、B（physicsStep=53/endStep=52）FAIL、C不同步FAIL、D提前登记保持PASS、E顺序倒置/跨界保持FAIL。全部设计要求UNVERIFIED，未改源码/夹具/正式工程/冻结参数，未宣布C′胜出。停等ChatGPT复审，通过只代表文档审查通过，是否进下一阶段由用户另行决定。
+- 最新成果：报告29 C′第一层隔离夹具实施（基线31afac85）。174复验准备（P8 sync单变量+负对照）、S0/S1/S2+S3采样与writerId、碰撞双证据、Recorder三组对照、判定工具E2、M1–M8预登记矩阵、阈值冻结阶段1记录。E2全过（234+66+32，原始输出raw/29-*）。未改Metrics/L1Core/KinematicPlatform/冻结参数，未宣布C′胜出，Creator E3未授权未执行。
 - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合（当时停等复审）。
-- 当前停点：**C′架构报告第二十四轮修订停等ChatGPT复审；报告28 E3-03 MANUAL文件证据待回传。正式M7未通过，六门未闭合，不实施C′、不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 当前停点：**第一层夹具实施停等ChatGPT复审，Creator E3待用户另行授权；报告28 E3-03 MANUAL文件证据待回传。正式M7未通过，六门未闭合，不实施C′、不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 
