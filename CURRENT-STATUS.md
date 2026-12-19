@@ -4,13 +4,13 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（报告44项3 P9摩擦运行时读回方案已按最终修订任务书完成H1/H2/O1/O2修订，报告正文已通过ChatGPT复审，本次仅补正进度记录；P9尚未实施，数值仍OPEN/PROPOSED等待用户批准，方案通过不等于P9实施或实测通过；正式M7仍FAIL、六门未闭合，第二层未授权）
+- 更新日期：2026-12-19（报告44记录表格归属补正完成：删除记录前多余空行、重新接入“事项 / 最终 Commit”表格，记录文字与原最终修订SHA `0bb95086b5067e308dfa9a6f0e723bac0fa502ac` 原样保留，补正提交 `021b203b453f818d62f9f136b2c2c81980e1b30d`；停等ChatGPT复审。P9尚未实施，数值仍OPEN/PROPOSED等待用户批准，方案通过不等于P9实施或实测通过；正式M7仍FAIL、六门未闭合，第二层未授权）
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告44项3 P9摩擦读回方案与数值提案（只方案不实施，数值OPEN待用户批准）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），停等ChatGPT复审及用户批准P9数值；方案通过不等于P9实测通过。
+- 最新成果：报告44项3 P9摩擦读回方案与数值提案（只方案不实施，数值OPEN待用户批准）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），进度记录与表格归属补正完成（`65ae3e05997d915c03c3b139703b4deced1de247`、`021b203b453f818d62f9f136b2c2c81980e1b30d`），停等ChatGPT复审及用户批准P9数值；方案通过不等于P9实测通过。
 - 前序成果：报告42项1 M7补测12轮E3（12/12未掉台、守卫事件11/12真实拦截、Timeline multi=80，Judge 12 UNVERIFIED/0 FAIL，最终HEAD `a0a422b890719628827a044a1adb2e0e67270b57`）；报告43定点修正S3基准与frame-step-11进离线Judge（最终HEAD `0808f78de500a4c25da06a84c18731d8ac4d3509`）。
-- 当前停点：**报告44 P9方案最终修订完成，停等ChatGPT复审与用户批准数值；项2历史174因mask原始值缺失保持BLOCKED，项3 P9未实施。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
+- 当前停点：**报告44表格补正完成，停等ChatGPT复审与用户批准数值；项2历史174因mask原始值缺失保持BLOCKED，项3 P9未实施。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
 
 ## 一句话现状
 
@@ -142,13 +142,14 @@
 | ARCH-REVIEW-002第二十一轮集中修订（fail-seal-incomplete六项证据门槛/案例AG-AI、配置登记簿按run隔离身份=(runId,configVersion)/案例AK-AN、Guard伪代码supersededBy与weight-zero endStep异常覆盖/案例AB-AF、全文十词一致自检，未调用其他AI；只改文档，未实施C′，停等ChatGPT复审） | `985a63a64ca6ce71467f290e49df418e39ad201e` |
 | ARCH-REVIEW-002第二十二轮最小修订（supersededBy真实替换关联双行声明+回引eventSeq/案例AO-AQ、清除§27.5跨run配置登记簿过时未完成表述，未调用其他AI；只改文档，未实施C′，停等ChatGPT复审） | 历史占位未登记（勿作证据） |
 | 2026-12-19 报告44项3 P9摩擦读回方案最终修订（H1/H2/O1/O2全部完成：PhysicsMaterial类默认值与物理系统配置默认值分开登记；补回角色CapsuleCollider静态赋值断言方案及缺失/错误Collider负例；候选区间和候选A验证边界说明修正。报告44正文已通过ChatGPT复审，本次仅补正进度记录。P9尚未实施，数值仍OPEN/PROPOSED，等待用户批准） | `0bb95086b5067e308dfa9a6f0e723bac0fa502ac` |
+| 2026-12-19 报告44进度记录补正与表格归属补正（只改CURRENT-STATUS，记录文字与原SHA不变；P9未实施、数值OPEN/PROPOSED，停等ChatGPT复审） | `021b203b453f818d62f9f136b2c2c81980e1b30d` |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等ChatGPT复审报告44、用户批准P9 friction/restitution数值与回归范围后再实施项3；项2维持BLOCKED；阈值冻结待裁决。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
+- 下一步（当前最重要待办）：等ChatGPT复审报告44表格补正、用户批准P9 friction/restitution数值与回归范围后再实施项3；项2维持BLOCKED；阈值冻结待裁决。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
