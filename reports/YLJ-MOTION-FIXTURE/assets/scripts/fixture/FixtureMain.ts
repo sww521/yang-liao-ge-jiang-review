@@ -43,6 +43,7 @@ interface RunJob { arch: ArchId; test: TestDef; variant: string; repeat: number;
   mutate?: (t: TestDef) => TestDef;
   l1?: { cellId: string; sync: boolean; recorderMode: 'full' | 'light' | 'off';
     short?: boolean; timeline?: boolean; gateAirBurst?: boolean;
+    m8?: { fps: number; layer: 'step' | 'wall' };
     diag?: 'baseline' | 'no-wake' | 'no-vel-zero' | 'no-pos-set' } }
 
 @ccclass('FixtureMain')
@@ -324,7 +325,7 @@ export class FixtureMain extends Component {
         input: { segments: [seg(0, 120, 0, 0, true)], triggers: [] },
         forces: [{ id: 'm6-push', kind: 'continuous', dir: { x: 1, z: 0 }, dv: 2, vy: 0, atStep: 0, durationSteps: 120 }] };
       const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
-        setup: { charPos: { x: 0, y: 1.2, z: 0 },
+        setup: { charPos: { x: 0, y: 1.05, z: 0 }, // capsule half 0.65, platform top 0.4: contact, no 0.15 gap
           platform: { axis: 'x', distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 } },
         input: { segments: [], triggers: [] } };
       for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++) {
@@ -333,13 +334,53 @@ export class FixtureMain extends Component {
         push(arch, m5, 'L1-M5-001', r);
         push(arch, m5air, 'L1-M5-002', r, { gateAirBurst: true });
         push(arch, m6, 'L1-M6-001', r); push(arch, m7, 'L1-M7-001', r);
-        const fps = [30, 60, 120][r - 1];
-        push(arch, { ...move180, setup: { ...move180.setup, targetFps: fps } },
-          `L1-M8-001-fps${fps}`, r);
+        for (const fps of [30, 60, 120]) for (const layer of ['step', 'wall'] as const)
+          push(arch, { ...move180, durationSteps: layer === 'wall' ? 240 : 180,
+            setup: { ...move180.setup, targetFps: fps } },
+            `L1-M8-001-fps${fps}-${layer}`, r, { m8: { fps, layer } });
       }
     }
     this.phase = 'running';
     console.log(`[L1-GATE-${kind}] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+  }
+  // Gate round 2 retest (K): only affected cells. M7 A/Bx3, M3 A/Bx3
+  // (box component order changed), M8 A/B x fps30/60/120 x step/wall
+  // layers x3, B-OFF diag baseline/no-vel-zero x3 (+setup), P5 wall
+  // A/Bx3 callback dual evidence. P2-B closed by FrameMap recompute.
+  private startRetestQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    this.queue = [];
+    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number,
+      extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
+      this.queue.push({ arch, test, variant: cellId, repeat,
+        l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
+    const move180 = this.l1Base('L1M1', 180, -6);
+    const m3: TestDef = { ...this.l1Base('L1M3CELL', 240, -4),
+      setup: { charPos: { x: -4, y: 0.7, z: 0 },
+        box: { mode: 'DYNAMIC', mass: 5, pos: { x: -2, y: 0.45, z: 0 } } } };
+    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 },
+        platform: { axis: 'x', distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 } },
+      input: { segments: [], triggers: [] } };
+    const wall: TestDef = { ...move180, id: 'L1WALL', durationSteps: 240,
+      setup: { charPos: { x: -3, y: 0.7, z: 0 },
+        wall: { pos: { x: 0.5, z: 0 }, size: { x: 1, z: 12 }, yawDeg: 0 } } };
+    for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++) {
+      push(arch, m7, 'L1-M7-001', r);
+      push(arch, m3, 'L1-M3-001', r);
+      push(arch, wall, 'L1-P5-001', r);
+      for (const fps of [30, 60, 120]) for (const layer of ['step', 'wall'] as const)
+        push(arch, { ...move180, durationSteps: layer === 'wall' ? 240 : 180,
+          setup: { ...move180.setup, targetFps: fps } },
+          `L1-M8-001-fps${fps}-${layer}`, r, { m8: { fps, layer } });
+    }
+    for (const diag of ['baseline', 'no-vel-zero'] as const)
+      for (let r = 1; r <= 3; r++) {
+        push('B', move180, 'L1-P8-001-setup', r);
+        push('B', move180, `L1-P8-001-diag-${diag}`, r, { sync: false, diag });
+      }
+    this.phase = 'running';
+    console.log(`[L1-RETEST-K] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
@@ -389,6 +430,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_S) this.startShortQueue();
     else if (e.keyCode === KeyCode.KEY_N) this.startGateQueue('N');
     else if (e.keyCode === KeyCode.KEY_M) this.startGateQueue('M');
+    else if (e.keyCode === KeyCode.KEY_K) this.startRetestQueue();
     else if (e.keyCode === KeyCode.SPACE) {
       if (this.phase === 'running') { this.phase = 'paused'; console.log('[FIXTURE] PAUSED'); }
       else if (this.phase === 'paused') { this.phase = 'running'; console.log('[FIXTURE] RESUMED'); }
@@ -455,6 +497,11 @@ export class FixtureMain extends Component {
       try { (this.charRb as any).wakeUp?.(); this.wakeUpCalls++; } catch (e) { /* recorded below */ }
     }
     this.resetTrace.afterWakeNodePos = wp();
+    { const v = this.vel();
+      this.resetTrace.afterWakeVel = { x: v.x, y: v.y, z: v.z };
+      this.resetTrace.rbState = { type: this.charRb.type, mass: this.charRb.mass,
+        isSleeping: typeof (this.charRb as any).isSleeping === 'function'
+          ? (this.charRb as any).isSleeping() : null }; }
     if (job.l1) {
       if (job.l1.sync) {
         // Fix item 1: syncSceneToPhysics lives on PhysicsSystem.instance,
@@ -498,6 +545,14 @@ export class FixtureMain extends Component {
             charGroup: typeof cc?.getGroup === 'function' ? cc.getGroup() : null,
             charMask: typeof cc?.getMask === 'function' ? cc.getMask() : null,
             wallRbType: rb2?.type ?? null, componentOrder: 'RigidBody-before-BoxCollider' }; })() : null,
+        boxEvidence: s.box ? { mode: this.box.mode, mass: this.box.mass,
+          pos: { x: this.box.node.worldPosition.x, y: this.box.node.worldPosition.y,
+            z: this.box.node.worldPosition.z },
+          componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
+        platformEvidence: s.platform ? { drive: 'position+velocity',
+          origin: { x: 0, y: 0.2, z: 0 }, size: { x: 3, y: 0.4, z: 3 },
+          charStartY: s.charPos.y, capsuleHalfHeight: 0.65, platformTopY: 0.4,
+          componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
         massConfig: FIXED.mass,
         massReadback: typeof (this.charRb as any).mass === 'number' ? (this.charRb as any).mass : null } : null,
     }, job.l1?.recorderMode ?? 'full');
@@ -585,7 +640,7 @@ export class FixtureMain extends Component {
     const arch = job.arch;
     // MotionA: overwrite once per render frame, before this frame's steps.
     if (arch === 'A' && this.fixtureInput) {
-      const input = this.fixtureInput.sample(this.step);
+      const input = this.inputFor(job);
       const s3 = this.vel();
       if (!this.checkFinite('A-overwrite-input-vel', s3)) { this.abortJobNaN(); return; }
       const v = this.motionA.onRenderFrame(input, this.vel(), this.grounded());
@@ -599,7 +654,9 @@ export class FixtureMain extends Component {
     // P2 timeline cell: synthetic frame-dt pattern (harness only) to
     // force 0/1/multi substep frames deterministically.
     const frameDt = job.l1?.timeline
-      ? [0, 1 / 120, 1 / 60, 3 / 60][this.renderFrame % 4] : Math.min(dt, 0.25);
+      ? [0, 1 / 120, 1 / 60, 3 / 60][this.renderFrame % 4]
+      : job.l1?.m8?.layer === 'step' ? 1 / job.l1.m8.fps
+      : Math.min(dt, 0.25);
     this.accumulator += frameDt;
     const stepsThisFrame: number[] = [];
     while (this.accumulator >= FIXED.fixedTimeStep
@@ -627,10 +684,18 @@ export class FixtureMain extends Component {
     if (this.step >= job.test.durationSteps) this.finishJob();
   }
 
+  // M8 wall layer: input held for 2.0s of wall/render time at target
+  // fps; step layer and all other cells: input by physics step.
+  private inputFor(job: RunJob): InputSignal {
+    const base = this.fixtureInput!.sample(this.step);
+    if (job.l1?.m8?.layer === 'wall')
+      return { ...base, move: { x: this.renderFrame / job.l1.m8.fps < 2 ? 1 : 0, z: 0 } };
+    return base;
+  }
   private physicsStepOnce(): boolean {
     const job = this.job!;
     const arch = job.arch;
-    const input: InputSignal = this.fixtureInput!.sample(this.step);
+    const input: InputSignal = this.inputFor(job);
     const grounded = this.grounded();
     const continuous = this.forceSource!.activeAt(this.step);
     try { (this.charRb as any).wakeUp?.(); this.wakeUpCalls++; } catch (e) { /* probe */ }
@@ -689,8 +754,11 @@ export class FixtureMain extends Component {
       const vy = this.motionC.stepVy(this.vel(), grounded, input, continuous, FIXED.fixedTimeStep);
       this.charRb.setLinearVelocity(new Vec3(cmd.x, vy, cmd.z)); writerId = 'C-cmd';
     }
-    if (job.test.setup.platform)
+    if (job.test.setup.platform) {
       this.platform.driveAt(this.step * FIXED.fixedTimeStep);
+      const ps0: any = PhysicsSystem.instance;
+      try { ps0?.syncSceneToPhysics?.(); } catch (e) { /* evidence in samples */ }
+    }
     const s1v = this.vel(); const s1: V3 = { x: s1v.x, y: s1v.y, z: s1v.z };
     if (!this.checkFinite('s1', s1)) return false;
     const posBeforeStep: V3 = { x: this.char.worldPosition.x, y: this.char.worldPosition.y, z: this.char.worldPosition.z };
@@ -713,6 +781,12 @@ export class FixtureMain extends Component {
     }
     const posSynced: V3 = { x: this.char.worldPosition.x, y: this.char.worldPosition.y, z: this.char.worldPosition.z };
     if (!this.checkFinite('posAfterSync', posSynced)) return false;
+    if (this.box.node.active) {
+      const bp = this.box.node.worldPosition;
+      if (!this.checkFinite('box-pos', { x: bp.x, y: bp.y, z: bp.z })) return false;
+      const bv = new Vec3(); this.box.rb.getLinearVelocity(bv);
+      if (!this.checkFinite('box-vel', { x: bv.x, y: bv.y, z: bv.z })) return false;
+    }
     if (job.l1) {
       const s2v = this.vel(); const s2: V3 = { x: s2v.x, y: s2v.y, z: s2v.z };
       if (!this.checkFinite('s2', s2)) return false;
@@ -732,7 +806,11 @@ export class FixtureMain extends Component {
         boxPos: this.box.node.active ? { x: this.box.node.worldPosition.x,
           y: this.box.node.worldPosition.y, z: this.box.node.worldPosition.z } : null,
         platformPos: this.platform.node.active ? { x: this.platform.node.worldPosition.x,
-          y: this.platform.node.worldPosition.y, z: this.platform.node.worldPosition.z } : null });
+          y: this.platform.node.worldPosition.y, z: this.platform.node.worldPosition.z } : null,
+        boxVel: this.box.node.active ? (() => { const v = new Vec3();
+          this.box.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null,
+        platformVel: this.platform.node.active ? (() => { const v = new Vec3();
+          this.platform.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null });
       else if (job.l1.recorderMode === 'light')
         this.lightSampler.push(this.step, posSynced, s2);
       else if (job.l1.recorderMode === 'off')

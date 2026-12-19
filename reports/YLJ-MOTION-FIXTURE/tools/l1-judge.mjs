@@ -13,11 +13,12 @@ export function parseJSONL(text) {
     if (!line.trim()) continue;
     const i = line.indexOf('{'); if (i < 0) continue;
     let o; try { o = JSON.parse(line.slice(i)); } catch { continue; }
-    if (o.type === 'BEGIN') { cur = { header: o, samples: [], frames: [],
+    if (o.type === 'BEGIN') { cur = { header: o, samples: [], frames: [], frameMaps: [],
       collisions: [], lightRows: [], events: [], end: null }; runs.push(cur); }
     else if (!cur) continue;
     else if (o.type === 'L1-SAMPLE') cur.samples.push(o);
     else if (o.type === 'L1-FRAME-SAMPLE') cur.frames.push(o);
+    else if (o.type === 'FRAME') cur.frameMaps.push(o);
     else if (o.type === 'L1-COLLISION') cur.collisions.push(o);
     else if (o.type === 'L1-LIGHT-ROW') cur.lightRows.push(o);
     else if (o.type === 'L1-EVENT') cur.events.push(o);
@@ -47,10 +48,10 @@ export function judgeJSONL(text) {
           ? 'PASS' : 'UNVERIFIED', expectation: 'move', displacement: disp,
         reasons: [`light independent rows=${r.lightRows.length} recorderSamples=${r.samples.length}`] };
     } else {
-      judged = judgeCell(r.samples, r.frames, r.collisions, cellId, r.header.arch);
+      judged = judgeCell(r.samples, r.frames, r.collisions, cellId, r.header.arch, r.frameMaps);
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,
-      l1: r.header.l1 ?? null, samples: r.samples.length, frames: r.frames.length,
+      l1: r.header.l1 ?? null, samples: r.samples.length, frames: r.frames.length, frameMaps: r.frameMaps.length,
       collisions: r.collisions.length, lightRows: r.lightRows.length,
       structuredEvents: r.events.length, endStatus: r.end?.status ?? null,
       ...judged, timing: judgeTiming(r.samples),
@@ -102,6 +103,28 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1
       syncResults: rs.map(r => String(r.l1?.syncResult ?? 'missing')),
       startOffsets: rs.map(r => r.startOffset) });
   }
+  // M8 cross-fps: per arch+layer, verdict consistency is the frozen
+  // criterion (plan sec.5); displacement range is reported only
+  // (丙类 numeric line not frozen, no invented threshold).
+  const m8 = {};
+  for (const r of results) {
+    const m = String(r.cellId).match(/^L1-M8-001-fps(\d+)(?:-(step|wall))?$/);
+    if (!m) continue;
+    const k = `${r.arch}|${m[2] ?? 'legacy'}`;
+    (m8[k] ??= []).push({ fps: Number(m[1]), verdict: r.verdict,
+      displacement: r.displacement, samples: r.samples, frameMaps: r.frameMaps });
+  }
+  if (Object.keys(m8).length) console.log(JSON.stringify({ m8CrossFps:
+    Object.fromEntries(Object.entries(m8).map(([k, v]) => {
+      const ds = v.map(x => x.displacement).filter(x => x !== null);
+      return [k, { cells: v.sort((a, b) => a.fps - b.fps),
+        verdictConsistent: new Set(v.map(x => x.verdict)).size === 1,
+        displacementRange: ds.length ? Math.max(...ds) - Math.min(...ds) : null }];
+    })) }));
+  const diag = results.filter(r => String(r.cellId).includes('-diag-'));
+  if (diag.length) console.log(JSON.stringify({ bOffDiag: diag.map(r =>
+    ({ cellId: r.cellId, startOffset: r.startOffset,
+       resetTrace: r.l1?.resetTrace ?? null })) }));
   if (cells.length) console.log(JSON.stringify({ classify174: classify174(cells),
     stats: Object.fromEntries(cells.map(c => [`${c.arch}-sync${c.sync}`,
       repeatStats(c.displacements)])) }));

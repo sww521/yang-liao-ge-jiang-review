@@ -128,5 +128,35 @@ store.save('r1', 'x'.repeat(10));
 const second = store.save('r2', 'y'.repeat(10));
 ok('storage quota evict+retry persisted', second.persisted === true && store.evictions >= 1
   && store.runs.size === 2);
+
+// --- Gate round 2 E2 ---
+ok('baseCellId strips m8 layer', baseCellId('L1-M8-001-fps30-wall') === 'L1-M8-001'
+  && baseCellId('L1-M8-001-fps120-step') === 'L1-M8-001');
+// P2 from FRAME/FrameMap (B: no L1-FRAME-SAMPLE, still PASS)
+const p2maps = [{renderFrame:0,steps:[]},{renderFrame:1,steps:[0]},
+  {renderFrame:2,steps:[1,2,3]}];
+ok('P2 B PASS via FrameMap', judgeCell(moving, [], [], 'L1-P2-001', 'B', p2maps).verdict === 'PASS',
+  JSON.stringify(judgeCell(moving, [], [], 'L1-P2-001', 'B', p2maps)));
+ok('P2 no FrameMap UNVERIFIED', judgeCell(moving, [], [], 'L1-P2-001', 'B', []).verdict === 'UNVERIFIED');
+// M3 box NaN first step
+const m3nan = moving.map((s,i)=>({...s, boxPos:{x:i===0?NaN:-2+i*0.05,y:0.45,z:0}}));
+ok('M3 box NaN FAIL located', judgeCell(m3nan, [], [], 'L1-M3-001', 'A').verdict === 'FAIL'
+  && judgeCell(m3nan, [], [], 'L1-M3-001', 'A').reasons.join().includes('step 0'));
+// M7 platform drive vs carry
+const m7ok = moving.map((s,i)=>({...s, platformPos:{x:i*0.05,y:0.2,z:0}}));
+const platCol = [{eventSeq:1,kind:'enter',physicsStep:0,renderFrame:0,otherId:'p',otherIdSource:'collider.uuid',otherName:'Platform'}];
+ok('M7 carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B').verdict === 'PASS',
+  JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B')));
+const m7dead = moving.map(s=>({...s, platformPos:{x:0,y:0.2,z:0}}));
+ok('M7 platform drive FAIL distinguished',
+  judgeCell(m7dead, [], platCol, 'L1-M7-001', 'B').reasons.join().includes('platform drive failure'));
+ok('M7 no contact UNVERIFIED', judgeCell(m7ok, [], [], 'L1-M7-001', 'B').verdict === 'UNVERIFIED');
+// P5 dual evidence
+const wallSamples = moving.map((s,i)=>({...s, s2:{x:i<30?4:0,y:0,z:0}}));
+const wallCol = [{eventSeq:1,kind:'enter',physicsStep:30,renderFrame:30,otherId:'w',otherIdSource:'collider.uuid',otherName:'Wall'}];
+ok('P5 dual evidence PASS', judgeCell(wallSamples, [], wallCol, 'L1-P5-001', 'B').verdict === 'PASS',
+  JSON.stringify(judgeCell(wallSamples, [], wallCol, 'L1-P5-001', 'B')));
+ok('P5 single evidence UNVERIFIED downgrade',
+  judgeCell(moving, [], wallCol, 'L1-P5-001', 'B').verdict === 'UNVERIFIED');
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

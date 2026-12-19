@@ -4,11 +4,11 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（L1补测N48+M54 E3分析完成，报告reports/YLJ-MOTION-L1/14：P3/P4/P6/P9 PASS、Recorder真隔离轨迹差0、P2-B无帧采样UNVERIFIED、M7平台承载A/B全FAIL位移0、M3-A首轮箱体NaN致FAIL/PASS/PASS不一致、B-OFF路径指向setPosition但重复异常仍UNVERIFIED；六门未全过，不进第二层，停等ChatGPT集中复审；原始JSONL归档raw/14-*分片）
+- 更新日期：2026-12-19（L1第二轮验收缺口修正第一轮完成，报告reports/YLJ-MOTION-L1/15：P2-B已用FrameMap复算PASS无需重跑、M7平台驱动失败定位并修正接触/驱动/组件顺序、M3-A箱体NaN step0定位并修正初始化顺序、M8两层三帧率队列、B-OFF补rbState仍UNVERIFIED、P5双证据降级口径；E2 57/57+62/62+15/15，待用户亲测K键66轮；六门未闭合，不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：YLJ-MOTION-VALIDATION-MATRIX-001 阈值冻结顺序处理（01 方案 §8/§9.1 修订 + `07-阈值冻结顺序处理记录.md`，本次提交，最终 HEAD 以交付报告为准）；此前最终问题集中处理 `8db6321038c77349dd107c9a8c40ec26024fe5d0`、最终集中修订 `9b5227784622fab5366b878faf0de3963a218fad`、第三方复审 `dfc65dfea01f75da41a19f2a0d5cb1a3ed67a1e2`、第二方复审 `edbd64ca7949e2ed6d468d38f30dca887f75965c`、独立复审 `89534c8fd88107e9305bc047654dbcdcd08c7ae6`、准备方案 `b8f392a33fef999f097fe74047f00583b80453d6`、ARCH-REVIEW-002 第十九轮 `f4dec884a3558df322d3319d21800f483124035e`。文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。
-- 当前停点：**L1验收门闭合第一轮代码+E2完成（报告13），待用户亲测N键45轮与M键54轮回传日志；六项验收门未闭合、B-OFF机制UNVERIFIED，不进第二层。此前L1完整39轮E3已跑完并分析（报告12），停等ChatGPT集中复审；不自宣第一层最终验收、不进第二层，第二层须复审+用户单独授权。此前L1集中修复第一阶段完成（sync改PhysicsSystem.instance、step后emit/syncAfter时序采样、NaN首发熔断、classify174先验执行、Recorder真隔离），E2通过，待用户Creator短验证18轮（按S）回传日志；短验证不过不进39轮，不进第二层；此前L1 E3亲测不通过（39轮位移全0、sync对照无效、174根因UNVERIFIED）；此前VALIDATION-MATRIX-001 阈值冻结顺序已统一（§8 四阶段：实施前冻结甲类数值+乙/丙定义方法口径与冻结程序、第一层期间只建采集判定能力、验收后乙类数值标定冻结、预实验后丙类数值冻结、正式比较前全冻结；§9.1 验收门③同步，第一层验收不要求提前冻结乙/丙数值，无循环依赖；07 处理记录含四问回答与差异），停等 ChatGPT 复审与用户明确授权；文档修订不自动取得第一层实施授权。八项未验证保留。**02 正式勘误（原件不改，引用 02 须同时引用）：①Recorder 事件行已有 vel/velBefore/velAfter，缺的是步内采样点与碰撞速度对；②physicsStepOnce 起始行号 :353（ps.step :408、recordRow :410），非 02 所引 :349-408。勘误全文见 01 §12。探针阶段已结束（E3 干净复跑 57 轮 `cbb4d4d6…`）；B2b E3 仍未获授权；微信 E4 NOT STARTED。
+- 当前停点：**L1第二轮修正第一轮代码+E2+复算完成（报告15），待用户亲测K键66轮回传日志；P2已闭合，M7/M3/M8/P5待E3，B-OFF机制UNVERIFIED，六门未闭合，不进第二层，第二层须复审+用户单独授权。**02 正式勘误（原件不改，引用 02 须同时引用）：①Recorder 事件行已有 vel/velBefore/velAfter，缺的是步内采样点与碰撞速度对；②physicsStepOnce 起始行号 :353（ps.step :408、recordRow :410），非 02 所引 :349-408。勘误全文见 01 §12。探针阶段已结束（E3 干净复跑 57 轮 `cbb4d4d6…`）；B2b E3 仍未获授权；微信 E4 NOT STARTED。
 
 ## 一句话现状
 

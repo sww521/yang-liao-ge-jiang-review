@@ -14,11 +14,15 @@ export class KinematicPlatform {
   private origin = new Vec3();
   constructor(node: Node) {
     this.node = node;
-    const col = node.addComponent(BoxCollider);
-    col.size = new Vec3(3, 0.4, 3);
+    // B7 order RigidBody BEFORE Collider; group PROP=4 (char mask
+    // GROUND|PROP). Collider-first + default group until gate round 2:
+    // M7 zero-displacement suspect alongside the 0.15m start gap.
     this.rb = node.addComponent(RigidBody);
     this.rb.type = ERigidBodyType.KINEMATIC;
     this.rb.useGravity = false;
+    const col = node.addComponent(BoxCollider);
+    col.size = new Vec3(3, 0.4, 3);
+    try { col.setGroup(4); col.setMask(1 | 2 | 4); } catch (e) { /* probe */ }
     (this.rb as any).allowSleep = false;
   }
   configure(spec: PlatformSpec, origin: Vec3): void {
@@ -26,17 +30,25 @@ export class KinematicPlatform {
     this.profile = new PlatformProfile(spec);
     this.node.setPosition(origin);
     this.rb.setLinearVelocity(new Vec3(0, 0, 0));
+    try { (this.rb as any).wakeUp?.(); } catch (e) { /* evidence by caller */ }
     console.log(`[FIXTURE] Platform axis=${spec.axis} dist=${spec.distance} ` +
       `vmax=${spec.vmax} accel=${spec.accel} origin=${origin} drive=kinematic-velocity UNVERIFIED`);
   }
   // Called once per physics step BEFORE PhysicsSystem.step.
-  driveAt(simTimeSec: number): { profileVel: number } {
-    if (!this.profile || !this.spec) return { profileVel: 0 };
-    const { velocity } = this.profile.at(simTimeSec);
+  // Gate round 2: velocity-only drive produced platform travel=0 in
+  // E3 (M7 all FAIL, char rested at y=1.05 on platform top). Kinematic
+  // body now driven by node position to profile offset + velocity set
+  // for friction; caller syncs scene to physics after driveAt.
+  driveAt(simTimeSec: number): { profileVel: number; offset: number } {
+    if (!this.profile || !this.spec) return { profileVel: 0, offset: 0 };
+    const { velocity, offset } = this.profile.at(simTimeSec);
     const v = this.spec.axis === 'x'
       ? new Vec3(velocity, 0, 0) : new Vec3(0, velocity, 0);
     this.rb.setLinearVelocity(v);
-    return { profileVel: velocity };
+    const p = this.origin.clone();
+    if (this.spec.axis === 'x') p.x += offset; else p.y += offset;
+    this.node.setPosition(p);
+    return { profileVel: velocity, offset };
   }
   expectedOffset(simTimeSec: number): number {
     return this.profile ? this.profile.at(simTimeSec).offset : 0;

@@ -12,6 +12,7 @@ export interface StepSample {
   posBeforeStep?: V3; posAfterStepRaw?: V3; posAfterSync?: V3;
   emitEventsResult?: string; syncAfterResult?: string;
   boxPos?: V3 | null; platformPos?: V3 | null;
+  boxVel?: V3 | null; platformVel?: V3 | null;
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
@@ -237,8 +238,12 @@ export const CELL_DEFS: CellDef[] = [
   { id: 'L1-M8-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M8帧率30/60/120判定一致性' },
 ];
 export function baseCellId(cellId: string): string {
-  return String(cellId).replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup)$/, '');
+  return String(cellId)
+    .replace(/-fps\d+-(step|wall)$/, '')
+    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup)$/, '');
 }
+export interface FrameMapRow { renderFrame: number; steps: number[];
+  actualFps?: number; dtMs?: number; substeps?: number; targetFps?: number }
 export function cellDef(cellId: string): CellDef | null {
   return CELL_DEFS.find(c => c.id === baseCellId(cellId)) ?? null;
 }
@@ -246,7 +251,8 @@ export function cellDef(cellId: string): CellDef | null {
 export const RECORDER_TOL_POS = 0.001, RECORDER_TOL_VEL = 0.001;
 
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
-  collisions: CollisionEvent[], cellId: string, arch: string): JudgeResult & {
+  collisions: CollisionEvent[], cellId: string, arch: string,
+  frameMaps: FrameMapRow[] = []): JudgeResult & {
   expectation: Expectation | 'unknown'; displacement: number | null } {
   const def = cellDef(cellId);
   if (!def) return { verdict: 'UNVERIFIED', reasons: [`unknown cellId ${cellId}`],
@@ -265,11 +271,14 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
   const speeds = samples.map(s => Math.hypot(s.s2.x, s.s2.z));
   switch (def.id) {
     case 'L1-P2-001': {
-      const hist = new Set(frames.map(f => f.steps.length));
-      if (!frames.length) unv.push('P2 no frame samples');
+      // Gate round 2: P2 substep distribution comes from FRAME/FrameMap
+      // (all archs), NOT L1-FRAME-SAMPLE (A overwrite only). B has no
+      // overwrite sampling by design; that is not missing frame data.
+      const hist = new Set(frameMaps.map(f => f.steps.length));
+      if (!frameMaps.length) unv.push('P2 no FRAME/FrameMap records');
       else if (!(hist.has(0) && hist.has(1) && [...hist].some(n => n >= 2)))
         unv.push(`P2 substep histogram lacks 0/1/multi: ${[...hist].join(',')}`);
-      else reasons.push(`P2 substeps 0/1/multi present hist=${[...hist].sort().join(',')}`);
+      else reasons.push(`P2 substeps 0/1/multi present hist=${[...hist].sort().join(',')} frameMaps=${frameMaps.length}`);
       break; }
     case 'L1-P3-001': {
       if (!frames.length) { unv.push('P3 no overwrite frames'); break; }
@@ -287,11 +296,22 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         unv.push('mass readback != config');
       else reasons.push('mass readback==config, force/theory/residual separated');
       break; }
-    case 'L1-P5-001':
-      if (!collisions.some(c => c.kind === 'enter' && c.otherName === 'Wall'))
-        unv.push('P5 no Wall enter collision (callback attribution UNVERIFIED)');
-      else reasons.push('P5 Wall enter recorded with eventSeq/step/uuid');
-      break;
+    case 'L1-P5-001': {
+      // Dual evidence (plan sec.7): Wall enter event AND normal (x)
+      // velocity drop across the event step window. eventSeq/step field
+      // existence alone does NOT prove Bullet solve-step attribution;
+      // single evidence downgrades to UNVERIFIED.
+      const ev = collisions.find(c => c.kind === 'enter' && c.otherName === 'Wall');
+      if (!ev) unv.push('P5 no Wall enter collision (callback attribution UNVERIFIED)');
+      else {
+        const at = samples.findIndex(s => s.physicsStep >= ev.physicsStep);
+        let drop = 0;
+        if (at > 0) for (let i = Math.max(1, at - 1); i <= Math.min(samples.length - 1, at + 1); i++)
+          drop = Math.max(drop, samples[i - 1].s2.x - samples[i].s2.x);
+        if (drop >= 1) reasons.push(`P5 dual evidence: Wall enter step=${ev.physicsStep} eventSeq=${ev.eventSeq} vxDrop=${drop.toFixed(2)}>=1 (script-step attribution only, solve-step UNVERIFIED)`);
+        else unv.push(`P5 single evidence only: Wall enter step=${ev.physicsStep} vxDrop=${drop.toFixed(2)}<1, attribution UNVERIFIED downgrade`);
+      }
+      break; }
     case 'L1-M1-001': {
       const tail = speeds[speeds.length-1];
       if (tail > 0.5) fail.push(`M1 stop tail speed ${tail.toFixed(2)}>0.5`);
@@ -306,6 +326,8 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       else reasons.push(`M2 jump height ${(peak-ys[0]).toFixed(2)} landed grounded`);
       break; }
     case 'L1-M3-001': {
+      const badBox = samples.findIndex(s => s.boxPos && !finite3(s.boxPos));
+      if (badBox >= 0) { fail.push(`M3 box non-finite first at step ${samples[badBox].physicsStep}`); break; }
       const bp = samples.map(s => s.boxPos).filter(Boolean) as V3[];
       if (bp.length < 2) unv.push('M3 no boxPos samples');
       else { const bd = Math.hypot(bp[bp.length-1].x-bp[0].x, bp[bp.length-1].z-bp[0].z);
@@ -332,9 +354,15 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     case 'L1-M7-001': {
       const pp = samples.map(s => s.platformPos).filter(Boolean) as V3[];
       if (pp.length < 2) unv.push('M7 no platformPos samples');
-      else { const rel0 = samples[0].pos.x - pp[0].x;
+      else {
+        const platTravel = Math.max(...pp.map(p => p.x)) - pp[0].x;
+        const rel0 = samples[0].pos.x - pp[0].x;
         const rel1 = samples[samples.length-1].pos.x - pp[pp.length-1].x;
-        reasons.push(`M7 carried, relX ${rel0.toFixed(2)}->${rel1.toFixed(2)}`);
+        const contact = collisions.some(c => c.kind === 'enter' && c.otherName === 'Platform');
+        reasons.push(`M7 platformTravel=${platTravel.toFixed(2)} relX ${rel0.toFixed(2)}->${rel1.toFixed(2)} platformContact=${contact}`);
+        // Distinguish platform drive failure from rider carry failure.
+        if (platTravel < 2) fail.push(`M7 platform drive failure: travel ${platTravel.toFixed(2)}<2 (profile distance 4)`);
+        else if (!contact) unv.push('M7 platform moved but no Platform enter contact (carry UNVERIFIED)');
         if (Math.abs(rel1-rel0) > 1.0) fail.push('M7 relative drift >1.0'); }
       break; }
   }
