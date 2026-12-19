@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（报告43修订R1：frame11身份×标记双核对，身份强制检查、标记删除/关闭或标记true非身份均UNVERIFIED；E2 359/78/40全过，12轮旧日志复算保持12 UNVERIFIED/0 FAIL且与报告43输出逐字节一致；162/0/45不变，正式M7仍FAIL、六门未闭合，ChatGPT复审已通过，报告43任务结束）
+- 更新日期：2026-12-19（报告44项3 P9摩擦运行时读回方案已按最终修订任务书完成H1/H2/O1/O2修订，报告正文已通过ChatGPT复审，本次仅补正进度记录；P9尚未实施，数值仍OPEN/PROPOSED等待用户批准，方案通过不等于P9实施或实测通过；正式M7仍FAIL、六门未闭合，第二层未授权）
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
@@ -141,6 +141,8 @@
 | ARCH-REVIEW-002第二十轮集中修订（Guard伪源淡出独立证据链guardId/独立账本/逐项核验/案例U-X、FAIL封存与新run重新测试流程/案例Y-AA、修订对照表与自检，未调用其他AI；只改文档，未实施C′） | `44114c4abbf826c81104641b67fc6f38db8a3f40` |
 | ARCH-REVIEW-002第二十一轮集中修订（fail-seal-incomplete六项证据门槛/案例AG-AI、配置登记簿按run隔离身份=(runId,configVersion)/案例AK-AN、Guard伪代码supersededBy与weight-zero endStep异常覆盖/案例AB-AF、全文十词一致自检，未调用其他AI；只改文档，未实施C′，停等ChatGPT复审） | `985a63a64ca6ce71467f290e49df418e39ad201e` |
 | ARCH-REVIEW-002第二十二轮最小修订（supersededBy真实替换关联双行声明+回引eventSeq/案例AO-AQ、清除§27.5跨run配置登记簿过时未完成表述，未调用其他AI；只改文档，未实施C′，停等ChatGPT复审） | 历史占位未登记（勿作证据） |
+
+| 2026-12-19 报告44项3 P9摩擦读回方案最终修订（H1/H2/O1/O2全部完成：PhysicsMaterial类默认值与物理系统配置默认值分开登记；补回角色CapsuleCollider静态赋值断言方案及缺失/错误Collider负例；候选区间和候选A验证边界说明修正。报告44正文已通过ChatGPT复审，本次仅补正进度记录。P9尚未实施，数值仍OPEN/PROPOSED，等待用户批准） | `0bb95086b5067e308dfa9a6f0e723bac0fa502ac` |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
