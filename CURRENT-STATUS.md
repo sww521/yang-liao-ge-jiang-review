@@ -4,12 +4,12 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（第一层独立复审四项修复完成：三层注册表20格逐格五字段校验、M1/M7通用move门槛不再抢先且主指标阈值未冻结保持UNVERIFIED/双边沿缺失UNVERIFIED、P9摩擦+质量运行时读回链、E2负向全覆盖；E2 test-l1 272/272、test-fixture 78/78、static 33/33，原始输出raw/32-*。Gemini当次点名已调用（3.8不可用降级3.6）。未实施C′、不进第二层、未启动Creator E3，停等ChatGPT复审。报告28 E3-03 MANUAL文件证据待回传，正式M7未通过、六门未闭合）
+- 更新日期：2026-12-19（第一层 Creator E3 实测包已准备并入仓：报告30，ZIP 网页上传 Commit `aab05179f665a4c5514f69a41e93a0d5498c68fd`，91668 字节，SHA256 `bdb57c6994383c4fe9370892bf42bf2f6836db9f9e479aa4268fcb2643a6c265`，远端取回 blob SHA 与本地逐字节一致；四批 L39/N48/M84/V36。E3 未实测未通过，停等 ChatGPT 复审后用户亲测。报告28 E3-03 MANUAL 文件证据待回传，正式 M7 未通过、六门未闭合，不实施 C′、不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告29 C′第一层隔离夹具实施（基线31afac85）。174复验准备（P8 sync单变量+负对照）、S0/S1/S2+S3采样与writerId、碰撞双证据、Recorder三组对照、判定工具E2、M1–M8预登记矩阵、阈值冻结阶段1记录。E2全过（234+66+32，原始输出raw/29-*）。未改Metrics/L1Core/KinematicPlatform/冻结参数，未宣布C′胜出，Creator E3未授权未执行。
+- 最新成果：报告30 第一层 Creator E3 实测包准备（基线 `b7ed2b30d1ce4dd904aa05560b0e1e689f680e4b`，E2 272/78/33）。ZIP `reports/yang-liao-ge-jiang-L1-E3-TEST-PACK.zip` 91668 字节、SHA256 `bdb57c6994383c4fe9370892bf42bf2f6836db9f9e479aa4268fcb2643a6c265`、入仓 Commit `aab05179f665a4c5514f69a41e93a0d5498c68fd`，远端 blob 与本地一致；四批 L39/N48/M84/V36 覆盖六门，Enter 默认队列不覆盖六门。E3 未实测，不宣称通过。
 - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合（当时停等复审）。
-- 当前停点：**第一层E3实测包已准备（报告30，ZIP 91668字节 SHA256 bdb57c69…，四批L39/N48/M84/V36），停等ChatGPT复审后用户亲测；E3未实测未通过；报告28 E3-03 MANUAL文件证据待回传。正式M7未通过，六门未闭合，不实施C′、不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 当前停点：**第一层 E3 实测包已准备并入仓（报告30，ZIP Commit `aab05179f665a4c5514f69a41e93a0d5498c68fd`，91668 字节，SHA256 `bdb57c69…`，四批 L39/N48/M84/V36），停等 ChatGPT 复审；复审通过后用户按指南亲测回传四批日志。E3 未实测未通过；报告28 E3-03 MANUAL 文件证据待回传。正式 M7 未通过，六门未闭合，不实施 C′、不进第二层。**B2b E3 仍未获授权；微信 E4 NOT STARTED。
 
 ## 一句话现状
 
@@ -146,7 +146,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：停等ChatGPT复审C′报告第二十二轮两项（supersededBy真实替换关联/过时未完成表述清除）与报告28；E3-03 MANUAL文件证据如需闭合，用户将备份文本独立另存文件回传后核对字节/SHA。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
+- 下一步（当前最重要待办）：停等 ChatGPT 复审报告30 第一层 E3 实测包（ZIP Commit `aab05179f665a4c5514f69a41e93a0d5498c68fd`）；复审通过后用户按指南亲测 L/N/M/V 四批并回传日志，再逐门判定。E3-03 MANUAL 文件证据如需闭合，用户将备份文本独立另存文件回传后核对字节/SHA。正式 M7 未通过、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，不进第二层、不实施 C′、不改正式工程。B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
