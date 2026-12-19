@@ -1870,7 +1870,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 | `ended`（真正结束） | 结束记录落盘且权重归零三条件齐（§27.2） | `guard-fade-end`（或无淡出时 clear 行即终态） | 终态，不可逆 |
 | `fail-terminal` | T6/纪元耗尽 FAIL，或证据链核验 FAIL | 最终核验行 + FAIL 封存行（§27.4） | 终态，随 run 封存 |
 
-新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；`supersededBy` 必须指向本 run 登记簿中真实存在、且有对应 `guard-register` 记录的新 Guard，并证明真实替换因果：新 Guard 的 `guard-clear` 与 `guard-fade-create` 两行均须显式声明 `supersedesGuardId=旧guardId`、`supersedesFadeItemId=旧guardFadeItemId`，旧 Guard 的 `guard-fade-end(superseded)` 须回引两行的 eventSeq（`supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）；四行（新 Guard 的 `guard-register`、新 Guard 的 `guard-clear`、新 Guard 的 `guard-fade-create`、旧 Guard 的 `guard-fade-end(superseded)`）必须同 runId、同 epochId；其中三条替换事件（新 clear、新 fade-create、旧 fade-end）必须同处一个覆盖 physicsStep（coverStep），`guard-register` 可以早于覆盖步（registerStep<=coverStep），不要求与三条替换事件同 physicsStep；完整事件顺序必须为 register < clear < fade-create < old fade-end（eventSeq 严格递增，且 register.eventSeq < clear.eventSeq）。仅新 Guard 存在/已登记不构成替换证据（核验见 §27.3 伪代码，第二十二轮补齐、第二十三轮统一 register 时间条件）；覆盖步旧权重按当时采样值记录，W 中只保留新者。异常中止（T6/纪元耗尽/证据链 FAIL）走 `fail-terminal` 并落 `endReason=abnormal-abort` 的终止行（或 FAIL 行），不得记为 weight-zero/superseded 正常结束。
+新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；`supersededBy` 必须指向本 run 登记簿中真实存在、且有对应 `guard-register` 记录的新 Guard，并证明真实替换因果：新 Guard 的 `guard-clear` 与 `guard-fade-create` 两行均须显式声明 `supersedesGuardId=旧guardId`、`supersedesFadeItemId=旧guardFadeItemId`，旧 Guard 的 `guard-fade-end(superseded)` 须回引两行的 eventSeq（`supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）；四行（新 Guard 的 `guard-register`、新 Guard 的 `guard-clear`、新 Guard 的 `guard-fade-create`、旧 Guard 的 `guard-fade-end(superseded)`）必须同 runId、同 epochId；其中三条替换事件（新 clear、新 fade-create、旧 fade-end）必须同处一个覆盖 physicsStep（coverStep），`guard-register` 可以早于覆盖步（registerStep<=coverStep），不要求与三条替换事件同 physicsStep；完整事件顺序必须为 register < clear < fade-create < old fade-end（eventSeq 严格递增，且 register.eventSeq < clear.eventSeq）。其中 coverStep 是三条替换事件共同的 physicsStep（nc.physicsStep==nf.physicsStep==e.physicsStep==coverStep，e 为旧 guard-fade-end 行）；旧结束行的 endStep 是独立生命周期字段（结束步登记），不能代替 e.physicsStep 参与覆盖步核验，endStep 既有生命周期规则不变（第二十四轮 §31 字段一致性修订）。仅新 Guard 存在/已登记不构成替换证据（核验见 §27.3 伪代码，第二十二轮补齐、第二十三轮统一 register 时间条件）；覆盖步旧权重按当时采样值记录，W 中只保留新者。异常中止（T6/纪元耗尽/证据链 FAIL）走 `fail-terminal` 并落 `endReason=abnormal-abort` 的终止行（或 FAIL 行），不得记为 weight-zero/superseded 正常结束。
 
 ### 27.2 记录字段、权重进 W 与归零判定
 
@@ -1880,7 +1880,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 - `guard-clear`：`clearStep, clearReason ∈ {decayed(T4), new-impulse(T5)}, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual, supersedesGuardId, supersedesFadeItemId`（后两字段仅当本次清除实际覆盖旧淡出项时必填且须指向该旧项，否则须为 null）（口径与冲量源对账行 §24.3 同构，但独立账本）。
 - `guard-fade-create`：`guardFadeItemId, clearStep, plannedFadeSteps=R, supersedesGuardId, supersedesFadeItemId`（与同 Guard 的 guard-clear 两字段必须一致：同为被覆盖旧项，或同为 null）。
 - 权重采样行（淡出每步）：`sampleStep, weight, inW=true`；active 期采样同口径供 weightBeforeClear 独立复核（采样须 eventSeq 先于 clear 事件，§24.3 采样时序口径沿用）。
-- `guard-fade-end`：`guardFadeItemId, endStep, plannedEndStep, endReason ∈ {weight-zero, superseded, abnormal-abort}, finalWeight, supersededBy, supersededByClearEventSeq, supersededByFadeCreateEventSeq`（后三字段 endReason=superseded 时必填、其余须为 null）。
+- `guard-fade-end`：`guardFadeItemId, endStep, plannedEndStep, endReason ∈ {weight-zero, superseded, abnormal-abort}, finalWeight, supersededBy, supersededByClearEventSeq, supersededByFadeCreateEventSeq`（后三字段 endReason=superseded 时必填、其余须为 null；另含共同字段 physicsStep：physicsStep 为该结束事件实际发生的物理步、endStep 为生命周期结束步登记，两字段独立、不得互相代替，覆盖步核验只用 physicsStep，第二十四轮 §31）。
 
 权重进 W：淡出权重 `w_guard(step)` 按 §12.2/§13.3 线性 R 步衰减，与冲量源权重同入张量合成，特征钳制 λMin 沿用；淡出权重不参与 decayed/timeout/纪元判定（§13.3 沿用）。归零判定三条件同时成立才记 `ended(weight-zero)`：①到达计划结束步（clearStep+R+1 口径与冲量淡出一致，R 待标定不冻结）；②该步采样权重 = 0；③淡出项已移出淡出表（次步 W 不再含该 guardId 分量，状态行可核）。任一不齐不得记结束；超期（步 > clearStep+权威 fadeR+1 仍无结束记录）按 §25.2 同口径 FAIL 锁定，无延长例外。
 
@@ -1919,7 +1919,7 @@ guardLedgerComplete =
            and e.supersededByClearEventSeq==nc.eventSeq
            and e.supersededByFadeCreateEventSeq==nf.eventSeq
            and nc.runId==nf.runId==e.runId and nc.epochId==nf.epochId==e.epochId
-           and nc.physicsStep==nf.physicsStep==e.endStep==coverStep   // 三条替换事件同覆盖步 (register 不在此列)
+           and nc.physicsStep==nf.physicsStep==e.physicsStep==coverStep   // 三条替换事件同覆盖步 (register 不在此列; coverStep 为三行共同 physicsStep, e.endStep 为独立生命周期字段不得代替 e.physicsStep)
            and nr.eventSeq < nc.eventSeq < nf.eventSeq < e.eventSeq  // register<clear<fade-create<old fade-end
            and 无其他 guard-clear/guard-fade-create 行声明 supersedes 本旧项  // 替换唯一
            and e.finalWeight == 覆盖步旧权重采样值
@@ -1947,6 +1947,7 @@ guardLedgerComplete =
 | supersededBy 指向已登记 Guard，但该 Guard 无声明 supersedes 本旧项的 guard-clear/guard-fade-create，或回引 eventSeq 不符/物理步不同/顺序倒置/跨 epoch·run | FAIL（无真实替换因果，仅存在不算证据） |
 | register 时间条件不符：registerStep>coverStep，或 register.eventSeq>=clear.eventSeq，或 register 与三条替换事件跨 epoch/run（register 早于覆盖步本身合法，不得因此 FAIL） | FAIL |
 | 三条替换事件（新 clear/新 fade-create/旧 fade-end）physicsStep 不全相等（不在同一覆盖步） | FAIL |
+| 旧 fade-end 的 endStep 与 coverStep 相等但 e.physicsStep≠coverStep（以 endStep 代替 physicsStep 冒充同覆盖步） | FAIL（endStep 不能代替 physicsStep，第二十四轮 §31） |
 | weight-zero 的 endStep≠plannedEndStep（clearStep+权威fadeR+1） | FAIL |
 | weight-zero 结束记录之后仍出现该 guardId 权重采样/变化行 | FAIL |
 | abnormal-abort 被记为 weight-zero/superseded，或 fail-terminal 无 FAIL 行 | FAIL |
@@ -1970,6 +1971,7 @@ guardLedgerComplete =
 | AR register 顺序倒置 | 同 AO 但 guard-2 的 register.eventSeq=205 晚于 clear.eventSeq=201（或 registerStep=53>coverStep=52） | FAIL（register 必须先于 clear 且不晚于覆盖步） |
 | AS 四行跨界 | 同 AO 但 guard-2 的 register 属上一 epochId（或另一 runId），其余三行同 run/epoch | FAIL（四行必须同 runId/epochId，register 不例外） |
 | AT 替换事件不同步 | 同 AO 但新 fade-create 的 physicsStep=53，clear 与旧 fade-end 为52 | FAIL（三条替换事件必须同覆盖步） |
+| AU endStep 冒充 physicsStep | 同 AO 但旧 guard-fade-end 的 physicsStep=53、endStep=52，clear/fade-create 的 physicsStep 均为52 | FAIL（e.physicsStep≠coverStep；endStep=52 不能代替 physicsStep，第二十四轮 §31 案例 B） |
 | AF 结束后权重变化 | 同 U 步54 合法结束，步56 又出现 guard-1 权重采样行 weight=0.2 | FAIL（结束后权重变化，终态不可逆） |
 
 ### 27.4 FAIL 封存与新 run 重新测试流程
@@ -2112,3 +2114,34 @@ guardLedgerComplete =
 ### 30.4 全文一致性检查（§27.1、§27.3、AO）
 
 交前自检（不代替修订、不自宣通过）：全文检索 `guard-register`、`registerStep`、`coverStep`、`supersededBy`、`eventSeq`、`physicsStep` 逐处核对：①§27.1 正文、§27.3 伪代码、异常表、案例 AO/AR/AS/AT 对 register 时间条件同一口径（可提前、须同 run/epoch、registerStep<=coverStep、register.eventSeq<clear.eventSeq）；②三条替换事件同 coverStep 在正文/伪代码/异常表/案例 AT 一致；③无「register 须与替换事件同 physicsStep」残留表述（§29 历史文字已标注第二十三轮统一）；④AP/AQ/X/AC/AD 既有案例口径不变，AQ 的跨界/不同步判定与 AS/AT 不冲突（AQ 为三行口径、AS/AT 细化到 register 与单行不同步）；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；替换关联的代码实现、存储方式、Creator 运行验证未完成。修改文件清单：本报告（§27.1/§27.3/§29 标注/新增 §30）与根目录 CURRENT-STATUS.md；差异摘要即 §30.2 对照表。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator/Bullet/微信测试，未实施 C′、未接入 Charge/Sprint，不进第一层或第二层，未宣布 C′ 胜出。停等 ChatGPT 独立复审；通过也只代表文档审查通过，是否进入下一阶段由用户另行决定。
+
+## 31. 第二十四轮最终字段一致性修订（2026-12-19，只改文档/伪代码/案例/CURRENT-STATUS）
+
+基线 Commit `da4e21216ef5cddeeba15dcf5ca9c49e925b558a`。唯一目标：修正 §27.3 Guard 替换事件核验使用错误字段，使正文、伪代码、异常表和案例判定一致；不扩大审查范围，不重做已通过的 Guard 规则。全部为设计要求，未实现、未验证（UNVERIFIED），不虚报 Creator/运行时验证；未改源码/夹具/正式工程/冻结参数，未启动 Creator/Bullet/微信测试，未实施 C′、未接入 Charge/Sprint，不进第一层或第二层，未宣布 C′ 胜出。本轮未点名其他 AI，未调用。完成后停等 ChatGPT 独立复审，不自行宣布通过、不自行开始第一层隔离夹具实施。
+
+### 31.1 修订内容
+
+- §27.3 superseded 分支伪代码：`nc.physicsStep==nf.physicsStep==e.endStep==coverStep` 改为 `nc.physicsStep==nf.physicsStep==e.physicsStep==coverStep`。
+- coverStep 是三条替换事件（新 guard-clear、新 guard-fade-create、旧 guard-fade-end）共同的 physicsStep。
+- `endStep` 是独立生命周期字段（结束步登记；weight-zero 时仍须 endStep==plannedEndStep==clearStep+权威fadeR+1，既有规则不变），不能代替 `physicsStep` 参与覆盖步核验；两字段不再混用。
+- 同步 §27.1 新覆盖旧段、§27.2 guard-fade-end 字段说明、§27.3 异常表（新增 endStep 冒充 physicsStep 行）与案例 AU；§30 register 时间条件口径不变。
+
+### 31.2 修订前后对照
+
+| 问题 | 旧规则 | 新规则 | 位置 |
+|---|---|---|---|
+| 替换事件核验字段错误 | 伪代码以旧结束行 e.endStep 与 nc/nf 的 physicsStep 比较同覆盖步，endStep 与 physicsStep 混用：旧 end 实际发生在步53、只要 endStep 写52 即可误过 | 三行统一以 physicsStep 比较：nc.physicsStep==nf.physicsStep==e.physicsStep==coverStep；endStep 只作生命周期字段、不得代替 physicsStep | §27.3 伪代码、§27.1、§27.2、异常表、案例 AU、§31 |
+
+### 31.3 案例 A–E 判定（与 §27.3 伪代码逐行对应）
+
+| 例 | 条件 | 预期 | 伪代码命中 |
+|---|---|---|---|
+| A | 三条替换事件 physicsStep 均为52，旧结束行 endStep=52（其余同 AO） | PASS | nc.physicsStep==nf.physicsStep==e.physicsStep==coverStep=52 成立 |
+| B | clear/fade-create 的 physicsStep=52，旧结束行 physicsStep=53 但 endStep=52 | FAIL | e.physicsStep=53≠coverStep=52；endStep=52 不能代替（同 §27.3 案例 AU） |
+| C | 三条替换事件 physicsStep 不一致（如 fade-create=53、其余52） | FAIL | 三行 physicsStep 不全相等（同案例 AT） |
+| D | register 提前登记（registerStep=45<=coverStep=52、register.eventSeq<clear.eventSeq），其他条件全部满足 | 保持原 PASS | register 不要求同 physicsStep（同案例 AO，§30 口径不变） |
+| E | register 顺序倒置（register.eventSeq>=clear.eventSeq 或 registerStep>coverStep），或四行跨 run/epoch | 保持原 FAIL | register 时间条件/四行同 run·epoch 检查命中（同案例 AR/AS） |
+
+### 31.4 全文字段一致性检查
+
+交前自检（不代替修订、不自宣通过）：全文检索 `physicsStep`、`endStep`、`coverStep`、`e.physicsStep`、`e.endStep` 逐处核对：①§27.3 superseded 分支伪代码只剩 `e.physicsStep` 参与覆盖步比较，伪代码内无 `e.endStep==coverStep` 残留（该旧式仅在 §31.1/§31.2 作为修订前对照引用）；②weight-zero 分支 `e.endStep==e.plannedEndStep` 与通用 `e.endStep>=clearStep` 为生命周期口径、保持不变，未与 physicsStep 混用；③§27.1 正文、§27.2 字段说明、§27.3 异常表、案例 AO/AT/AU 与 §30 register 口径、§31 案例 A–E 同一判定；④冲量源淡出 endStep（§20–§24）为独立账本生命周期字段，与本轮 Guard 字段修订无关、未改动。修改文件清单：本报告（§27.1/§27.2/§27.3/新增 §31）与根目录 CURRENT-STATUS.md；差异摘要即 §31.2 对照表。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；替换关联的代码实现、存储方式、Creator 运行验证未完成。停等 ChatGPT 独立复审；通过只代表文档审查通过，是否进入下一阶段由用户另行决定。
