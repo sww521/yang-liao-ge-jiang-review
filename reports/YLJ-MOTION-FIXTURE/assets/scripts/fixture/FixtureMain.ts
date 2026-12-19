@@ -579,36 +579,37 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-MATRIX-V] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
-  // Item1 directed retest (J): 12 runs max. 1:1 A x3 (true frame/step,
-  // anomaly alignment, guard event chain), timeline multi-substep
-  // A/B x3 each (valid multi-substep frames >=10 per run), then
-  // M7-001 A/B x3 normal regression. Export B when done.
+  // Item1 directed retest (J): 12 runs total per 2026-12-19 ruling.
+  // 1:1 A x2 (true frame/step mapping, anomaly alignment, guard event
+  // chain), timeline multi-substep A/B x2 each (valid multi-substep
+  // frames >=10 per run), M7-001 A/B x3 normal regression (core).
+  // Two-repeat groups are evidence checks only, not statistical
+  // stability or threshold calibration. Export B when done.
   private startM7FixQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
-    // CONFLICT STOP (item1-fix): grouped queue below is
-    // 3 + 3+3 + 3+3 = 15 runs, exceeding the authorized 12-run cap.
-    // Per task book: report and stop queueing; do not expand the cap
-    // and do not silently resize groups. Awaiting ChatGPT/user ruling
-    // on which grouping fits 12 before any E3 run.
-    console.log('[L1-ITEM1-J] BLOCKED queue conflict: grouped=15 > cap=12; not queued, awaiting ruling');
-    this.hud.show('ITEM1 queue conflict 15>12: stopped, awaiting ruling. Do not run.');
-    return;
-    this.queue = [];
     const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
     const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
       setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
       input: { segments: [], triggers: [] } };
-    const push = (arch: ArchId, cellId: string, repeat: number,
-      extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
-      this.queue.push({ arch, test: m7, variant: cellId, repeat,
-        l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
-    for (let r = 1; r <= 3; r++) push('A', 'L1-M7-001-timeline', r,
-      { frameStep11: true });
-    for (const arch of ['A', 'B'] as ArchId[])
-      for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001-timeline', r,
-        { timeline: true });
-    for (const arch of ['A', 'B'] as ArchId[])
-      for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001', r);
+    const groups: { arch: ArchId; cellId: string; repeats: number;
+      extra: Partial<NonNullable<RunJob['l1']>> }[] = [
+      { arch: 'A', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { frameStep11: true } },
+      { arch: 'A', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { timeline: true } },
+      { arch: 'B', cellId: 'L1-M7-001-timeline', repeats: 2, extra: { timeline: true } },
+      { arch: 'A', cellId: 'L1-M7-001', repeats: 3, extra: {} },
+      { arch: 'B', cellId: 'L1-M7-001', repeats: 3, extra: {} },
+    ];
+    const queue: RunJob[] = [];
+    for (const g of groups)
+      for (let r = 1; r <= g.repeats; r++)
+        queue.push({ arch: g.arch, test: m7, variant: g.cellId, repeat: r,
+          l1: { cellId: g.cellId, sync: true, recorderMode: 'full', ...g.extra } });
+    if (queue.length !== 12) {
+      console.log(`[L1-ITEM1-J] BLOCKED queue total=${queue.length} != 12; not queued`);
+      this.hud.show(`ITEM1 queue total ${queue.length} != 12: stopped. Do not run.`);
+      return;
+    }
+    this.queue = queue;
     this.phase = 'running';
     console.log(`[L1-ITEM1-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
