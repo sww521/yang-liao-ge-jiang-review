@@ -63,5 +63,13 @@ ok('R2 wall input uses jobRenderFrame reset in startJob',
 ok('R2 queue key R + bodyEvidence readback', /KEY_R/.test(fm) && /bodyEvidence/.test(fm));
 ok('R3 probe queue T + drive modes + free skip', /KEY_T/.test(fm) && /probe-free/.test(fm)
   && /driveMode/.test(read('assets/scripts/platform/KinematicPlatform.ts')));
+ok('R4 supportVel wiring A/B + tracker + sampling',
+  /onRenderFrame\(input, this\.vel\(\), gA, this\.supportVel\)/.test(fm)
+  && /stepForce\(input, this\.vel\(\), grounded, continuous, this\.supportVel\)/.test(fm)
+  && /updateSupport\(\)/.test(fm) && /supportEvidence: this\.supportInfo\.evidence/.test(fm)
+  && /class SupportTracker/.test(read('assets/scripts/l1/L1Core.ts')));
+ok('R4 no hardcoded profile speed in MotionA/B',
+  !/1\.2/.test(read('assets/scripts/motion/MotionA.ts'))
+  && !/1\.2/.test(read('assets/scripts/motion/MotionB.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

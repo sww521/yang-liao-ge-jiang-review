@@ -18,8 +18,11 @@ export class MotionB {
 
   // Returns horizontal force (N) to apply this physics step.
   stepForce(input: InputSignal, vel: Vec3Like, grounded: boolean,
-            continuous: ForceEvent[]): Vec2 {
-    const target: Vec2 = { x: input.move.x * FIXED.targetSpeed, z: input.move.z * FIXED.targetSpeed };
+            continuous: ForceEvent[],
+            supportVel: Vec2 = { x: 0, z: 0 }): Vec2 {
+    // R4: damping target is support-relative; params unchanged.
+    const target: Vec2 = { x: supportVel.x + input.move.x * FIXED.targetSpeed,
+                           z: supportVel.z + input.move.z * FIXED.targetSpeed };
     const hasInput = Math.hypot(input.move.x, input.move.z) > 0.001;
     const damp = input.brace ? this.p.dampBrace
       : hasInput ? this.p.dampInput : this.p.dampIdle;

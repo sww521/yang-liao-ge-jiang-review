@@ -14,6 +14,65 @@ export interface StepSample {
   boxPos?: V3 | null; platformPos?: V3 | null;
   boxVel?: V3 | null; platformVel?: V3 | null;
   platformProfileVel?: number | null; relX?: number | null; contacts?: number;
+  // R4 support-relative velocity (control vs evidence kept separate).
+  supportId?: string | null; supportSource?: 'ray' | 'geometry' | 'none';
+  supportVel?: { x: number; z: number }; supportVelStep?: number;
+  relVel?: { x: number; z: number } | null; contactGap?: number | null;
+  supportEvidence?: SupportEvidence;
+}
+export interface SupportEvidence {
+  rayHitId: string | null; // 'Platform' | other name | 'UNVERIFIED' | null
+  collisionEvents: number; // Platform enter/exit count this run so far
+  geometry: { contactGap: number | null; horizontalInRange: boolean;
+              relVy: number | null };
+}
+// R4 pre-registered test conditions (report 21 R1/R2), NOT frozen params.
+export const SUPPORT_N = 2, SUPPORT_M = 2;
+export const CONTACT_GAP_MIN = -0.03, CONTACT_GAP_MAX = 0.02;
+export const contactGapOf = (charWorldY: number, capsuleHalfHeight: number,
+  platformTopWorldY: number): number =>
+  (charWorldY - capsuleHalfHeight) - platformTopWorldY;
+export interface SupportStepInput {
+  rayHitId: string | null; contactGap: number | null;
+  horizontalInRange: boolean; relVy: number | null; vy: number;
+  jump?: boolean;
+}
+// Pure support state machine: ray identity + contact-distance gate.
+// Airborne ray hit (gap > CONTACT_GAP_MAX) never establishes support and
+// does not count toward N. Geometry fallback only when ray identity is
+// UNVERIFIED; it maintains control, never acceptance evidence.
+export class SupportTracker {
+  supportId: string | null = null;
+  source: 'ray' | 'geometry' | 'none' = 'none';
+  private hitStreak = 0; private missStreak = 0;
+  reset(): void { this.supportId = null; this.source = 'none';
+    this.hitStreak = 0; this.missStreak = 0; }
+  clearNow(): void { this.reset(); } // jump frame: immediate, no M wait
+  candidate(i: SupportStepInput): 'ray' | 'geometry' | null {
+    if (i.contactGap === null || i.contactGap < CONTACT_GAP_MIN
+        || i.contactGap > CONTACT_GAP_MAX) return null;
+    if (!i.horizontalInRange || i.vy > 0.01) return null;
+    if (i.rayHitId === 'Platform') return 'ray';
+    if (i.rayHitId === 'UNVERIFIED'
+        && i.relVy !== null && Math.abs(i.relVy) <= 0.05) return 'geometry';
+    return null;
+  }
+  update(i: SupportStepInput): string | null {
+    if (i.jump) { this.clearNow(); return null; }
+    const c = this.candidate(i);
+    if (c) { this.hitStreak++; this.missStreak = 0;
+      if (this.hitStreak >= SUPPORT_N) { this.supportId = 'Platform'; this.source = c; } }
+    else { this.missStreak++; this.hitStreak = 0;
+      if (this.missStreak >= SUPPORT_M) { this.supportId = null; this.source = 'none'; } }
+    return this.supportId;
+  }
+}
+// Acceptance evidence: geometry alone NEVER proves contact/PASS.
+export function judgeSupportEvidence(ev: SupportEvidence): JudgeResult {
+  if (ev.collisionEvents > 0)
+    return { verdict: 'PASS', reasons: ['collision event evidence present'] };
+  return { verdict: 'UNVERIFIED',
+    reasons: ['no collision event; ray/geometry alone do not prove contact'] };
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;

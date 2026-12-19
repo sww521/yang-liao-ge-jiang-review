@@ -33,7 +33,9 @@ import type { PlatformDriveMode } from '../platform/KinematicPlatform';
 import { FixtureHUD } from '../ui/FixtureHUD';
 import { runApiProbe } from './ApiProbe';
 import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
-import { theoreticalDeltaV, unseparatedResidual, L1_CELLS } from '../l1/L1Core';
+import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
+  contactGapOf } from '../l1/L1Core';
+import type { SupportEvidence } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
 import type { ArchId, InputSignal } from '../core/types';
 
@@ -82,6 +84,12 @@ export class FixtureMain extends Component {
   private wakeUpCalls = 0;
   private lastFinalPos: V3 | null = null;
   private pendingS3: { s3: V3; target: V3; readback: V3 | null } | null = null;
+  // R4 support-relative velocity state (fixture layer owns it).
+  private supportTracker = new SupportTracker();
+  private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
+  private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
+    { contactGap: null, evidence: { rayHitId: null, collisionEvents: 0,
+      geometry: { contactGap: null, horizontalInRange: false, relVy: null } } };
 
   onLoad(): void {
     const ps: any = PhysicsSystem.instance;
@@ -541,6 +549,7 @@ export class FixtureMain extends Component {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
     this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
+    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1;
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
@@ -691,17 +700,54 @@ export class FixtureMain extends Component {
     try { (game as any).frameRate = 60; } catch (e) { /* probe */ }
   }
 
-  private grounded(): boolean {
+  private groundedRay(): { grounded: boolean; rayHitId: string | null } {
     const ps: any = PhysicsSystem.instance;
     const p = this.char.worldPosition;
     if (ps && typeof ps.raycastClosest === 'function') {
       const ray = new geometry.Ray(p.x, p.y, p.z, 0, -1, 0);
       const hit = ps.raycastClosest(ray, GROUND | PROP, 0.83, false);
-      if (!hit) return false;
-      const n = ps.raycastClosestResult?.hitNormal;
-      return !n || n.y > 0.6;
+      if (!hit) return { grounded: false, rayHitId: null };
+      const r = ps.raycastClosestResult;
+      const name = r?.collider?.node?.name ?? r?.hitCollider?.node?.name
+        ?? r?.collider?.name ?? null;
+      const n = r?.hitNormal;
+      return { grounded: !n || n.y > 0.6,
+        rayHitId: typeof name === 'string' && name ? name : 'UNVERIFIED' };
     }
-    return false;
+    return { grounded: false, rayHitId: null };
+  }
+  private grounded(): boolean { return this.groundedRay().grounded; }
+  // R4: step-start support update. Reads platform velocity readback
+  // (last completed step), applies ray+contactGap gate via tracker.
+  private updateSupport(): void {
+    if (!this.platform.node.active) {
+      this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 };
+      this.supportInfo = { contactGap: null, evidence: { rayHitId: null,
+        collisionEvents: 0, geometry: { contactGap: null,
+          horizontalInRange: false, relVy: null } } };
+      return;
+    }
+    const cp = this.char.worldPosition, pp = this.platform.node.worldPosition;
+    const col: any = this.platform.node.getComponent(BoxCollider);
+    const size = col?.size ?? { x: 3, y: 0.4, z: 3 };
+    const gap = contactGapOf(cp.y, FIXED.capsuleCylinderHeight / 2
+      + FIXED.capsuleRadius, pp.y + size.y / 2);
+    const inRange = Math.abs(cp.x - pp.x) <= size.x / 2
+      && Math.abs(cp.z - pp.z) <= size.z / 2;
+    const pv = new Vec3(); this.platform.rb.getLinearVelocity(pv);
+    const cv = this.vel();
+    const ray = this.groundedRay();
+    this.supportTracker.update({ rayHitId: ray.rayHitId, contactGap: gap,
+      horizontalInRange: inRange, relVy: cv.y - pv.y, vy: cv.y });
+    this.supportVel = this.supportTracker.supportId
+      ? { x: pv.x, z: pv.z } : { x: 0, z: 0 };
+    this.supportVelStep = this.step - 1;
+    this.supportInfo = { contactGap: gap, evidence: {
+      rayHitId: ray.rayHitId,
+      collisionEvents: (this.recorder?.collisionEvents ?? [])
+        .filter(e => e.otherName === 'Platform').length,
+      geometry: { contactGap: gap, horizontalInRange: inRange,
+        relVy: cv.y - pv.y } } };
   }
   private vel(): Vec3 { const v = new Vec3(); this.charRb.getLinearVelocity(v); return v; }
   // Fix item 3: first non-finite occurrence, never masked with 0.
@@ -747,7 +793,9 @@ export class FixtureMain extends Component {
       const input = this.inputFor(job);
       const s3 = this.vel();
       if (!this.checkFinite('A-overwrite-input-vel', s3)) { this.abortJobNaN(); return; }
-      const v = this.motionA.onRenderFrame(input, this.vel(), this.grounded());
+      const gA = this.grounded();
+      const v = this.motionA.onRenderFrame(input, this.vel(), gA, this.supportVel);
+      if (input.jump && gA) { this.supportTracker.clearNow(); this.supportVel = { x: 0, z: 0 }; }
       if (!this.checkFinite('A-overwrite-target', v)) { this.abortJobNaN(); return; }
       this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z));
       this.pendingS3 = { s3: { x: s3.x, y: s3.y, z: s3.z },
@@ -800,6 +848,7 @@ export class FixtureMain extends Component {
     const job = this.job!;
     const arch = job.arch;
     const input: InputSignal = this.inputFor(job);
+    this.updateSupport();
     const grounded = this.grounded();
     const continuous = this.forceSource!.activeAt(this.step);
     try { (this.charRb as any).wakeUp?.(); this.wakeUpCalls++; } catch (e) { /* probe */ }
@@ -847,12 +896,13 @@ export class FixtureMain extends Component {
     } else if (arch === 'B' && job.l1?.probe === 'free') {
       writerId = 'probe-free';
     } else if (arch === 'B') {
-      const f = this.motionB.stepForce(input, this.vel(), grounded, continuous);
+      const f = this.motionB.stepForce(input, this.vel(), grounded, continuous, this.supportVel);
       const fy = this.motionB.continuousVyAccel(continuous) * FIXED.mass;
       this.charRb.applyForce(new Vec3(f.x, fy, f.z)); writerId = 'B-force'; forceVec = { x: f.x, y: fy, z: f.z };
       const vy = this.motionB.jumpVy(this.vel(), grounded, input);
       if (input.jump && grounded) {
         const v = this.vel(); this.charRb.setLinearVelocity(new Vec3(v.x, vy, v.z));
+        this.supportTracker.clearNow(); this.supportVel = { x: 0, z: 0 };
       }
     } else {
       const cmd = this.motionC.step(input, grounded, continuous,
@@ -924,7 +974,14 @@ export class FixtureMain extends Component {
           this.platform.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null,
         platformProfileVel: platProfileVel,
         relX: this.platform.node.active ? posSynced.x - this.platform.node.worldPosition.x : null,
-        contacts: [...this.contacts].length });
+        contacts: [...this.contacts].length,
+        supportId: this.supportTracker.supportId,
+        supportSource: this.supportTracker.source,
+        supportVel: { ...this.supportVel }, supportVelStep: this.supportVelStep,
+        relVel: this.platform.node.active
+          ? { x: s2.x - this.supportVel.x, z: s2.z - this.supportVel.z } : null,
+        contactGap: this.supportInfo.contactGap,
+        supportEvidence: this.supportInfo.evidence });
       else if (job.l1.recorderMode === 'light')
         this.lightSampler.push(this.step, posSynced, s2);
       else if (job.l1.recorderMode === 'off')

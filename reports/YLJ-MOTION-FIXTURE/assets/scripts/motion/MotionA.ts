@@ -19,7 +19,7 @@
 //    Survival in physics steps depends on render/physics timing (N
 //    substeps in the frame) and is MEASURED, never preset (plan R1.1).
 import { FIXED, len2 } from '../core/types';
-import type { ForceEvent, InputSignal, Vec3Like } from '../core/types';
+import type { ForceEvent, InputSignal, Vec2, Vec3Like } from '../core/types';
 
 export class MotionA {
   readonly id = 'A';
@@ -27,7 +27,8 @@ export class MotionA {
   overwriteCount = 0;
 
   // Called once per render frame by the fixture controller.
-  onRenderFrame(input: InputSignal, vel: Vec3Like, grounded: boolean): Vec3Like {
+  onRenderFrame(input: InputSignal, vel: Vec3Like, grounded: boolean,
+                supportVel: Vec2 = { x: 0, z: 0 }): Vec3Like {
     const d = len2(input.move) > 0
       ? { x: input.move.x / len2(input.move), z: input.move.z / len2(input.move) }
       : { x: 0, z: 0 };
@@ -35,7 +36,9 @@ export class MotionA {
     if (input.jump && grounded) vy = FIXED.jumpVy;
     this.overwriteCount++;
     this.state = grounded ? 'GroundMove' : 'Air';
-    return { x: d.x * FIXED.targetSpeed, y: vy, z: d.z * FIXED.targetSpeed };
+    // R4: target synthesis only (never vel += supportVel): one copy.
+    return { x: supportVel.x + d.x * FIXED.targetSpeed, y: vy,
+             z: supportVel.z + d.z * FIXED.targetSpeed };
   }
   // Sole-owner handling of an impulse event: delta-v added once.
   onImpulse(ev: ForceEvent, vel: Vec3Like): Vec3Like {

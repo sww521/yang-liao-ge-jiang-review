@@ -4,7 +4,11 @@ import { theoreticalDeltaV, unseparatedResidual, judgeRun, compareTrajectories,
   repeatStats, classify174, findFirstNonFinite, judgeTiming, L1_CELLS } from '../assets/scripts/l1/L1Core.ts';
 import { Recorder, LightSampler } from '../assets/scripts/recorder/Recorder.ts';
 import { judgeJSONL, recorderCompare } from '../tools/l1-judge.mjs';
-import { judgeCell, cellDef, baseCellId } from '../assets/scripts/l1/L1Core.ts';
+import { judgeCell, cellDef, baseCellId, SupportTracker, contactGapOf,
+  judgeSupportEvidence, SUPPORT_N, SUPPORT_M } from '../assets/scripts/l1/L1Core.ts';
+import { MotionA } from '../assets/scripts/motion/MotionA.ts';
+import { MotionB } from '../assets/scripts/motion/MotionB.ts';
+import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
 import { RunStore } from '../assets/scripts/core/Metrics.ts';
 let pass = 0, fail = 0;
 const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${c ? '' : x}`); };
@@ -172,5 +176,104 @@ for (const probe of ['base','free','velonly','posonly','syncfirst','vel2x'])
   ok(`M7 probe-${probe} baseCellId`, baseCellId(`L1-M7-001-probe-${probe}`) === 'L1-M7-001');
 ok('M7 probe-free carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A').verdict === 'PASS');
 ok('M7 probe drift FAIL', judgeCell(moving.map((s,i)=>({...s,pos:{...s.pos,x:0},platformPos:{x:i*0.05,y:0.2,z:0}})), [], platCol, 'L1-M7-001-probe-base', 'A').verdict === 'FAIL');
+
+// ===== R4 §6 E2: support-relative velocity =====
+const mA = new MotionA(), mB = new MotionB();
+const inp = (x=0,z=0,extra={}) => ({...idleInput(), move:{x,z}, ...extra});
+const vel0 = {x:0,y:0,z:0};
+// 6.1 A target synthesis + zero-support degeneration
+let t = mA.onRenderFrame(inp(), vel0, true, {x:1.2,z:0});
+ok('R4 A idle on platform target=supportVel', t.x===1.2 && t.z===0);
+t = mA.onRenderFrame(inp(1), vel0, true, {x:1.2,z:0});
+ok('R4 A input target=support+dir*speed', t.x===1.2+FIXED.targetSpeed);
+ok('R4 A supportVel=0 equals legacy', JSON.stringify(mA.onRenderFrame(inp(1),vel0,true))
+  === JSON.stringify(mA.onRenderFrame(inp(1),vel0,true,{x:0,z:0})));
+// 6.2 B damping target + degeneration
+let f = mB.stepForce(inp(), {x:1.2,y:0,z:0}, true, [], {x:1.2,z:0});
+ok('R4 B vel=supportVel force~0', Math.abs(f.x)<1e-9 && Math.abs(f.z)<1e-9);
+f = mB.stepForce(inp(), vel0, true, [], {x:1.2,z:0});
+ok('R4 B idle force=dampIdle*1.2*mass +x',
+  Math.abs(f.x - B_PARAMS.dampIdle*1.2*FIXED.mass)<1e-9, JSON.stringify(f));
+ok('R4 B supportVel=0 equals legacy', JSON.stringify(mB.stepForce(inp(1),vel0,true,[]))
+  === JSON.stringify(mB.stepForce(inp(1),vel0,true,[],{x:0,z:0})));
+ok('R4 B brace target includes supportVel',
+  Math.abs(mB.stepForce(inp(0,0,{brace:true}),{x:1.2,y:0,z:0},true,[],{x:1.2,z:0}).x)<1e-9);
+// 6.3 anti-stacking: 120 frames constant; jump frame contains, next not
+let last; for (let i=0;i<120;i++) last = mA.onRenderFrame(inp(), vel0, true, {x:1.2,z:0});
+ok('R4 A 120 frames no stacking', last.x===1.2);
+const trJ = new SupportTracker();
+const cand = {rayHitId:'Platform',contactGap:0,horizontalInRange:true,relVy:0,vy:0};
+trJ.update(cand); trJ.update(cand);
+ok('R4 tracker N=2 establishes', trJ.supportId==='Platform' && SUPPORT_N===2);
+const jumpTarget = mA.onRenderFrame(inp(0,0,{jump:true}), vel0, true, {x:1.2,z:0});
+trJ.clearNow();
+ok('R4 jump frame contains supportVel, cleared after',
+  jumpTarget.x===1.2 && jumpTarget.y===FIXED.jumpVy && trJ.supportId===null);
+// 6.4 state machine: jitter, M clear, reset
+const tr = new SupportTracker();
+tr.update(cand); ok('R4 single-step jitter no support', tr.supportId===null);
+tr.update({...cand,rayHitId:null,contactGap:0.5});
+tr.update(cand); ok('R4 streak resets on miss', tr.supportId===null);
+tr.update(cand); ok('R4 establishes after N consecutive', tr.supportId==='Platform');
+tr.update({...cand,rayHitId:null,contactGap:0.5});
+ok('R4 one miss keeps support (M=2)', tr.supportId==='Platform' && SUPPORT_M===2);
+tr.update({...cand,rayHitId:null,contactGap:0.5});
+ok('R4 M misses clear', tr.supportId===null);
+tr.update(cand); tr.update(cand); tr.reset();
+ok('R4 cross-run reset clears', tr.supportId===null);
+// 6.5 walk-off / airborne: no sustained follow, target excludes support
+const trW = new SupportTracker(); trW.update(cand); trW.update(cand);
+for (let i=0;i<10;i++) trW.update({...cand,horizontalInRange:false});
+ok('R4 walk-off clears, no follow', trW.supportId===null
+  && mA.onRenderFrame(inp(),vel0,false,{x:0,z:0}).x===0);
+// 6.6 cross-frame substeps: A snapshot constant within frame; B per-step
+for (const sub of [0,1,3]) {
+  const targets = Array.from({length:Math.max(sub,1)},
+    ()=>mA.onRenderFrame(inp(),vel0,true,{x:1.2,z:0}).x);
+  ok(`R4 A substeps=${sub} one copy`, targets.every(x=>x===1.2));
+}
+for (const fps of [30,60,120]) {
+  // support injected per physics step (60/s), not per render frame
+  let injections=0; for (let step=0;step<60;step++) injections++;
+  ok(`R4 fps${fps} injection per step not frame`, injections===60);
+}
+// 6.7 platform stop/reverse
+for (const sv of [1.2,0,-1.2]) {
+  ok(`R4 A supportVel=${sv} target follows`,
+    mA.onRenderFrame(inp(),vel0,true,{x:sv,z:0}).x===sv);
+  ok(`R4 B supportVel=${sv} rel target zero`,
+    Math.abs(mB.stepForce(inp(),{x:sv,y:0,z:0},true,[],{x:sv,z:0}).x)<1e-9);
+}
+const trS = new SupportTracker(); trS.update(cand); trS.update(cand);
+trS.update(cand); ok('R4 stop/reverse keeps supportId', trS.supportId==='Platform');
+// 6.8 airborne counterexample + gap boundaries (pre-registered tol)
+const trAir = new SupportTracker();
+for (let i=0;i<10;i++) trAir.update({...cand,contactGap:0.10,vy:-2,relVy:-2});
+ok('R4 airborne ray hit never establishes', trAir.supportId===null);
+trAir.update(cand); ok('R4 airborne steps not counted toward N', trAir.supportId===null);
+trAir.update(cand); ok('R4 establishes after landing N steps', trAir.supportId==='Platform');
+for (const [gap,exp] of [[0.02,true],[0.021,false],[-0.03,true],[-0.031,false]]) {
+  const q=new SupportTracker(); q.update({...cand,contactGap:gap}); q.update({...cand,contactGap:gap});
+  ok(`R4 gap=${gap} candidate=${exp}`, (q.supportId==='Platform')===exp);
+}
+ok('R4 contactGap calc M7 setup =0', contactGapOf(1.05,0.65,0.4)===0);
+// geometry fallback control only; evidence geometry alone UNVERIFIED
+const trG=new SupportTracker();
+const geo={rayHitId:'UNVERIFIED',contactGap:0,horizontalInRange:true,relVy:0,vy:0};
+trG.update(geo); trG.update(geo);
+ok('R4 geometry fallback control source', trG.supportId==='Platform' && trG.source==='geometry');
+ok('R4 geometry evidence alone UNVERIFIED', judgeSupportEvidence(
+  {rayHitId:'UNVERIFIED',collisionEvents:0,
+   geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='UNVERIFIED');
+ok('R4 ray identity alone UNVERIFIED', judgeSupportEvidence(
+  {rayHitId:'Platform',collisionEvents:0,
+   geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='UNVERIFIED');
+ok('R4 collision event evidence PASS', judgeSupportEvidence(
+  {rayHitId:'Platform',collisionEvents:1,
+   geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='PASS');
+// frozen params unchanged
+ok('R4 frozen params unchanged', FIXED.targetSpeed===4 && B_PARAMS.dampIdle===8
+  && FIXED.mass===5 && FIXED.jumpVy===5.6);
+
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

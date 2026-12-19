@@ -4,15 +4,15 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（L1-R4-R2支撑距离门槛最小修订：报告21射线命中+contactGap容差才建supportId、容差预登记、E2空中反例、E3三阶段验证，保留R1内容；只修订报告未实施未进E3，停等ChatGPT复审+用户实施授权，不进第二层）
+- 更新日期：2026-12-19（L1-R4-R3相对速度修复实施+E2：MotionA/B目标合成supportVel、SupportTracker接触门槛生命周期、L1Core support字段，报告21 §6 E2全过 test-l1 114/114、test-fixture 62/62、static 21/21，报告22；E2≠E3，正式M7仍FAIL待E3，停等ChatGPT复审，不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：YLJ-MOTION-VALIDATION-MATRIX-001 阈值冻结顺序处理（01 方案 §8/§9.1 修订 + `07-阈值冻结顺序处理记录.md`，本次提交，最终 HEAD 以交付报告为准）；此前最终问题集中处理 `8db6321038c77349dd107c9a8c40ec26024fe5d0`、最终集中修订 `9b5227784622fab5366b878faf0de3963a218fad`、第三方复审 `dfc65dfea01f75da41a19f2a0d5cb1a3ed67a1e2`、第二方复审 `edbd64ca7949e2ed6d468d38f30dca887f75965c`、独立复审 `89534c8fd88107e9305bc047654dbcdcd08c7ae6`、准备方案 `b8f392a33fef999f097fe74047f00583b80453d6`、ARCH-REVIEW-002 第十九轮 `f4dec884a3558df322d3319d21800f483124035e`。文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。
-- 当前停点：**L1-R4-R2修订已交付（报告21 R2，支撑距离门槛），停等ChatGPT复审与用户明确实施授权；未授权不实施代码、不进E3、不进第二层。**02 正式勘误（原件不改，引用 02 须同时引用）：①Recorder 事件行已有 vel/velBefore/velAfter，缺的是步内采样点与碰撞速度对；②physicsStepOnce 起始行号 :353（ps.step :408、recordRow :410），非 02 所引 :349-408。勘误全文见 01 §12。探针阶段已结束（E3 干净复跑 57 轮 `cbb4d4d6…`）；B2b E3 仍未获授权；微信 E4 NOT STARTED。
+- 当前停点：**L1-R4-R3实施与E2已交付（报告22），停等ChatGPT复审；E3未授权未启动，正式M7仍FAIL、free六轮UNVERIFIED、六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 
-第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：探针 E3 干净复跑通过后完成 ARCH-REVIEW-002 十九轮文档审查，现停在 VALIDATION-MATRIX-001 阈值冻结顺序统一停等 ChatGPT 复审与用户授权，未进夹具实施、未宣布 C′ 胜出、实测 UNVERIFIED。
+第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：第一层隔离验证推进至 L1-R4-R3（M7承载根因为架构速度覆写/阻尼，相对速度修复已在隔离夹具实施且 E2 全过，报告22），正式 M7 待 E3 定向重测，B-OFF 机制 UNVERIFIED，六门未闭合，未宣布 C′ 胜出、不进第二层。
 
 ## 现行依据（只认这些）
 
