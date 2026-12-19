@@ -407,7 +407,8 @@ const backupHash=createHash('sha256').update(backup.backupText).digest('hex');
 ok('R5 history backup hash registrable analysis-side', backupHash.length===64);
 ok('R5 cleanup forbidden before export/hash',
   hs.cleanupHistory(backup,{exported:false}).ok===false && fake.data.has('fixture:old1'));
-const cleaned=hs.cleanupHistory(backup,{exported:true,sha256:backupHash});
+hs.confirmBackupSaved(backup.backupId,backupHash);
+const cleaned=hs.cleanupHistory(backup,{exported:true,sha256:backupHash,backupId:backup.backupId});
 ok('R5 cleanup after backup removes fixture only',
   cleaned.ok && !fake.data.has('fixture:old1') && fake.data.get('other:key')==='keep');
 const restored=hs.restoreHistory(backup);
@@ -512,6 +513,7 @@ const chFake={data:new Map([['fixture:c1','v1'],['fixture:c2','v2']]),
   get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
 const chStore=new RunStore(chFake); const chBackup=chStore.backupHistory();
 const chHash=createHash('sha256').update(chBackup.backupText).digest('hex');
+chStore.confirmBackupSaved(chBackup.backupId,chHash);
 chFake.data.set('fixture:c2','CHANGED');
 ok('R26R2 cleanup after storage change rejected, nothing deleted',
   chStore.cleanupHistory(chBackup,{exported:true,sha256:chHash}).ok===false
@@ -545,6 +547,56 @@ ok('R26R2 minSeparation lowered UNVERIFIED',
 ok('R26R2 full-chain M7 still PASS (positive control)',
   judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS'
   && judgeResetIsolation(isoOk).verdict==='PASS');
+
+// ===== Report26 R2.1 negatives: backup save-confirmation chain =====
+const mkHist=(pairs)=>{const fake={data:new Map(pairs),
+  set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
+  get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
+  return {fake,store:new RunStore(fake)};};
+const hashOf=(t)=>createHash('sha256').update(t).digest('hex');
+// 1 correct SHA256 + exported:true but never save-confirmed -> refuse
+const n1=mkHist([['fixture:n1','v1']]); const nb1=n1.store.backupHistory();
+ok('R26R21 cleanup without save confirmation rejected, zero deletion',
+  n1.store.cleanupHistory(nb1,{exported:true,sha256:hashOf(nb1.backupText),
+    backupId:nb1.backupId}).ok===false && n1.fake.data.has('fixture:n1'));
+// 2 confirmation for backup A reused for backup B -> refuse
+const n2=mkHist([['fixture:a','va']]); const bkA=n2.store.backupHistory();
+n2.store.confirmBackupSaved(bkA.backupId,hashOf(bkA.backupText));
+n2.fake.data.set('fixture:b','vb'); const bkB=n2.store.backupHistory();
+ok('R26R21 backup A confirmation cannot clean backup B',
+  n2.store.cleanupHistory(bkB,{exported:true,sha256:hashOf(bkB.backupText),
+    backupId:bkA.backupId}).ok===false
+  && n2.store.cleanupHistory(bkB,{exported:true,sha256:hashOf(bkB.backupText),
+    backupId:bkB.backupId}).ok===false
+  && n2.fake.data.has('fixture:a') && n2.fake.data.has('fixture:b'));
+// 3 backup content changed after confirmation -> refuse, zero deletion
+const n3=mkHist([['fixture:c','vc']]); const bkC=n3.store.backupHistory();
+n3.store.confirmBackupSaved(bkC.backupId,hashOf(bkC.backupText));
+const tampered={...bkC,entries:[{key:'fixture:c',bytes:2,value:'XX'}],
+  backupText:'===== HISTORY fixture:c bytes=2 =====\nXX'};
+tampered.sha256=hashOf(tampered.backupText);
+ok('R26R21 content changed after confirmation rejected, zero deletion',
+  n3.store.cleanupHistory(tampered,{exported:true,sha256:tampered.sha256,
+    backupId:bkC.backupId}).ok===false && n3.fake.data.get('fixture:c')==='vc');
+// 4 positive: correct confirmation + hash + re-read match -> cleanup ok
+const n4=mkHist([['fixture:d','vd'],['other:x','keep']]);
+const bkD=n4.store.backupHistory();
+ok('R26R21 confirmBackupSaved wrong hash / unknown id rejected',
+  n4.store.confirmBackupSaved(bkD.backupId,'e'.repeat(64)).ok===false
+  && n4.store.confirmBackupSaved('backup-999',hashOf(bkD.backupText)).ok===false
+  && n4.store.confirmBackupSaved('',hashOf(bkD.backupText)).ok===false);
+ok('R26R21 confirmed backup cleanup positive control',
+  n4.store.confirmBackupSaved(bkD.backupId,hashOf(bkD.backupText)).ok===true
+  && n4.store.cleanupHistory(bkD,{exported:true,sha256:hashOf(bkD.backupText),
+    backupId:bkD.backupId}).ok===true
+  && !n4.fake.data.has('fixture:d') && n4.fake.data.get('other:x')==='keep');
+// 5 confirmExportSaved missing batchId: runtime rejects (type: required param)
+const n5=new RunStore({set(){},remove(){}}); n5.save('q1','data');
+const qText=n5.exportBatch();
+ok('R26R21 confirmExportSaved missing batchId rejected at runtime',
+  n5.confirmExportSaved(hashOf(qText),undefined).ok===false
+  && n5.confirmExportSaved(hashOf(qText),'').ok===false
+  && n5.confirmExportSaved(hashOf(qText),n5.pendingExportBatchId).ok===true);
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

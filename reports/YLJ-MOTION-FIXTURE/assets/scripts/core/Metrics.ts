@@ -163,6 +163,7 @@ export function sha256Hex(text: string): string {
 }
 export interface BackupEntry { key: string; bytes: number; value: string }
 export interface HistoryBackup { ok: boolean; reason?: string;
+  backupId?: string;
   entries: BackupEntry[]; backupText: string; sha256?: string }
 export class RunStore {
   readonly runs = new Map<string, string>();
@@ -173,6 +174,14 @@ export class RunStore {
   private pendingExport: { batchId: string; runIds: string[]; bytes: number;
     sha256: string } | null = null;
   private exportSeq = 0;
+  private backupSeq = 0;
+  // Independent save-confirmation record per backup (report26 R2.1):
+  // generating backup text proves nothing; cleanup requires a record
+  // created by confirmBackupSaved() bound to that backup's content.
+  private backupRecords = new Map<string, { sha256: string;
+    confirmedSha256: string | null }>();
+  readonly backupLedger: { backupId: string; entries: number;
+    sha256: string; confirmed: boolean }[] = [];
   readonly exportLedger: { batchId: string; runIds: string[]; bytes: number;
     sha256: string | null; confirmed: boolean }[] = [];
   evictions = 0;
@@ -229,7 +238,7 @@ export class RunStore {
   // batchId is mandatory and sha256 must equal the hash of THIS
   // batch's actual export text (report26 R2); a well-formed but
   // unrelated 64-hex string, or another batch's hash, is rejected.
-  confirmExportSaved(sha256: string, batchId?: string):
+  confirmExportSaved(sha256: string, batchId: string):
       { ok: boolean; reason?: string; batchId?: string } {
     const pend = this.pendingExport;
     if (!pend) return { ok: false, reason: 'no pending export batch to confirm' };
@@ -266,16 +275,44 @@ export class RunStore {
       }
       const backupText = entries.map(e =>
         `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
-      return { ok: true, entries, backupText, sha256: sha256Hex(backupText) };
+      const backupId = `backup-${++this.backupSeq}`;
+      const sha256 = sha256Hex(backupText);
+      this.backupRecords.set(backupId, { sha256, confirmedSha256: null });
+      this.backupLedger.push({ backupId, entries: entries.length,
+        sha256, confirmed: false });
+      return { ok: true, backupId, entries, backupText, sha256 };
     } catch (err) {
       return { ok: false, entries: [], backupText: '',
         reason: `UNVERIFIED: history backup failed error=${this.errText(err)}` };
     }
   }
-  // Cleanup requires caller to confirm backup was exported AND its
-  // hash registered analysis-side. Deletes manifest keys only.
+  // Save confirmation for ONE backup (report26 R2.1): backupId and
+  // sha256 are both mandatory and sha256 must equal the hash of that
+  // backup's actual content recorded at backupHistory() time. A
+  // confirmation for backup A never authorises backup B.
+  confirmBackupSaved(backupId: string, sha256: string):
+      { ok: boolean; reason?: string; backupId?: string } {
+    if (!backupId)
+      return { ok: false, reason: 'backupId required; confirmation rejected' };
+    const rec = this.backupRecords.get(backupId);
+    if (!rec)
+      return { ok: false, reason: `unknown backup ${backupId}; confirmation rejected` };
+    if (!/^[0-9a-f]{64}$/i.test(sha256 ?? ''))
+      return { ok: false, reason: 'SHA256 not registered (need 64 hex); cleanup forbidden' };
+    if (sha256.toLowerCase() !== rec.sha256)
+      return { ok: false,
+        reason: 'SHA256 does not match this backup content; cleanup forbidden' };
+    rec.confirmedSha256 = sha256.toLowerCase();
+    const led = this.backupLedger.find(e => e.backupId === backupId);
+    if (led) led.confirmed = true;
+    return { ok: true, backupId };
+  }
+  // Cleanup requires THIS backup's independent save confirmation
+  // (confirmBackupSaved) plus hash match plus per-key re-read match.
+  // Caller-passed exported:true alone is never sufficient (R2.1).
   cleanupHistory(backup: HistoryBackup,
-      confirmation: { exported: boolean; sha256?: string } | boolean):
+      confirmation: { exported: boolean; sha256?: string;
+        backupId?: string } | boolean):
       { ok: boolean; reason?: string; removed: string[] } {
     if (!backup.ok) return { ok: false, removed: [],
       reason: backup.reason ?? 'backup not ok; deletion forbidden' };
@@ -303,6 +340,21 @@ export class RunStore {
           && backup.sha256.toLowerCase() !== sha256Hex(canonical)))
       return { ok: false, removed: [],
         reason: 'SHA256 does not match this backup content; deletion forbidden' };
+    // Independent save-confirmation record for THIS backup (R2.1):
+    // missing / never confirmed / confirmed for another backup /
+    // content changed after confirmation all refuse with zero deletion.
+    const rec = backup.backupId
+      ? this.backupRecords.get(backup.backupId) : undefined;
+    if (!backup.backupId || !rec || !rec.confirmedSha256)
+      return { ok: false, removed: [],
+        reason: 'no save confirmation record for this backup; deletion forbidden' };
+    if (conf.backupId !== undefined && conf.backupId !== backup.backupId)
+      return { ok: false, removed: [],
+        reason: 'save confirmation belongs to another backup; deletion forbidden' };
+    if (rec.confirmedSha256 !== sha256Hex(canonical)
+        || rec.sha256 !== sha256Hex(canonical))
+      return { ok: false, removed: [],
+        reason: 'backup content changed after save confirmation; deletion forbidden' };
     if (!this.adapter?.remove || !this.adapter?.get)
       return { ok: false, removed: [],
         reason: 'UNVERIFIED: adapter lacks get/remove; cannot re-verify before deletion' };

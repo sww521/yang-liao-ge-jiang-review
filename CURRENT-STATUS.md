@@ -4,12 +4,12 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（报告26代码复审修订R2完成：导出/清理凭据绑定batchId与内容实算哈希、复位隔离冻结门槛2步/0.50m阶段完整性，七类负例，E2 178/62/28；停等ChatGPT复审，E3未授权未启动，不进第二层）
+- 更新日期：2026-12-19（报告26代码复审修订R2.1完成：备份独立保存确认链confirmBackupSaved绑定backupId与内容SHA、cleanup凭该备份确认+逐键重读一致才删、confirmExportSaved batchId类型必填，五类负例，E2 184/62/29；停等ChatGPT复审，E3未授权未启动，不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告26代码复审修订R2（基线74410fb3，报告26 §8）。confirmExportSaved必填batchId且哈希须与该批导出内容实算一致，cleanup哈希绑定备份canonical内容且删除前逐键重读比对、变化整批拒绝零删除；隔离判定只认冻结2步/0.50m，阶段链S1→S2-0→S2-1→S3→S4各一次顺序严格，输入降门槛不PASS；七类负例E2覆盖，178/62/28。正式M7仍FAIL/UNVERIFIED、六门未闭合；停等ChatGPT复审，E3未授权，不进第二层。
+- 最新成果：报告26代码复审修订R2.1（基线3908424f，报告26 §9）。backupHistory生成独立backupId并登记内容SHA，confirmBackupSaved(backupId,sha256)为唯一保存确认记录；cleanupHistory仅凭exported:true+正确哈希不再删除，须该备份自身确认+确认哈希与canonical内容一致+删除前逐键重读一致，确认缺失/跨备份复用/确认后内容变化/存储变化均拒绝零删除；confirmExportSaved batchId改类型必填、运行时校验保留；五类负例E2覆盖，184/62/29。正式M7仍FAIL/UNVERIFIED、六门未闭合；停等ChatGPT复审，E3未授权，不进第二层。
 - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合；停等ChatGPT独立复审，E3未授权，不进第二层。
-- 当前停点：**报告26代码复审R2两项修订已完成并交付E2（178/62/28，报告26 §8），停等ChatGPT复审；E3未授权未启动，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 当前停点：**报告26代码复审R2.1最小补正已完成并交付E2（184/62/29，报告26 §9），停等ChatGPT复审；E3未授权未启动，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 

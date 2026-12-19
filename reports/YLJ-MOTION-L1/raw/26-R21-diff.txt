@@ -1,0 +1,207 @@
+--- /tmp/r21orig/Metrics.ts	2026-12-19 08:30:40.086161521 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/core/Metrics.ts	2026-12-19 08:30:14.801293175 +0000
+@@ -163,6 +163,7 @@
+ }
+ export interface BackupEntry { key: string; bytes: number; value: string }
+ export interface HistoryBackup { ok: boolean; reason?: string;
++  backupId?: string;
+   entries: BackupEntry[]; backupText: string; sha256?: string }
+ export class RunStore {
+   readonly runs = new Map<string, string>();
+@@ -173,6 +174,14 @@
+   private pendingExport: { batchId: string; runIds: string[]; bytes: number;
+     sha256: string } | null = null;
+   private exportSeq = 0;
++  private backupSeq = 0;
++  // Independent save-confirmation record per backup (report26 R2.1):
++  // generating backup text proves nothing; cleanup requires a record
++  // created by confirmBackupSaved() bound to that backup's content.
++  private backupRecords = new Map<string, { sha256: string;
++    confirmedSha256: string | null }>();
++  readonly backupLedger: { backupId: string; entries: number;
++    sha256: string; confirmed: boolean }[] = [];
+   readonly exportLedger: { batchId: string; runIds: string[]; bytes: number;
+     sha256: string | null; confirmed: boolean }[] = [];
+   evictions = 0;
+@@ -229,7 +238,7 @@
+   // batchId is mandatory and sha256 must equal the hash of THIS
+   // batch's actual export text (report26 R2); a well-formed but
+   // unrelated 64-hex string, or another batch's hash, is rejected.
+-  confirmExportSaved(sha256: string, batchId?: string):
++  confirmExportSaved(sha256: string, batchId: string):
+       { ok: boolean; reason?: string; batchId?: string } {
+     const pend = this.pendingExport;
+     if (!pend) return { ok: false, reason: 'no pending export batch to confirm' };
+@@ -266,16 +275,44 @@
+       }
+       const backupText = entries.map(e =>
+         `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
+-      return { ok: true, entries, backupText, sha256: sha256Hex(backupText) };
++      const backupId = `backup-${++this.backupSeq}`;
++      const sha256 = sha256Hex(backupText);
++      this.backupRecords.set(backupId, { sha256, confirmedSha256: null });
++      this.backupLedger.push({ backupId, entries: entries.length,
++        sha256, confirmed: false });
++      return { ok: true, backupId, entries, backupText, sha256 };
+     } catch (err) {
+       return { ok: false, entries: [], backupText: '',
+         reason: `UNVERIFIED: history backup failed error=${this.errText(err)}` };
+     }
+   }
+-  // Cleanup requires caller to confirm backup was exported AND its
+-  // hash registered analysis-side. Deletes manifest keys only.
++  // Save confirmation for ONE backup (report26 R2.1): backupId and
++  // sha256 are both mandatory and sha256 must equal the hash of that
++  // backup's actual content recorded at backupHistory() time. A
++  // confirmation for backup A never authorises backup B.
++  confirmBackupSaved(backupId: string, sha256: string):
++      { ok: boolean; reason?: string; backupId?: string } {
++    if (!backupId)
++      return { ok: false, reason: 'backupId required; confirmation rejected' };
++    const rec = this.backupRecords.get(backupId);
++    if (!rec)
++      return { ok: false, reason: `unknown backup ${backupId}; confirmation rejected` };
++    if (!/^[0-9a-f]{64}$/i.test(sha256 ?? ''))
++      return { ok: false, reason: 'SHA256 not registered (need 64 hex); cleanup forbidden' };
++    if (sha256.toLowerCase() !== rec.sha256)
++      return { ok: false,
++        reason: 'SHA256 does not match this backup content; cleanup forbidden' };
++    rec.confirmedSha256 = sha256.toLowerCase();
++    const led = this.backupLedger.find(e => e.backupId === backupId);
++    if (led) led.confirmed = true;
++    return { ok: true, backupId };
++  }
++  // Cleanup requires THIS backup's independent save confirmation
++  // (confirmBackupSaved) plus hash match plus per-key re-read match.
++  // Caller-passed exported:true alone is never sufficient (R2.1).
+   cleanupHistory(backup: HistoryBackup,
+-      confirmation: { exported: boolean; sha256?: string } | boolean):
++      confirmation: { exported: boolean; sha256?: string;
++        backupId?: string } | boolean):
+       { ok: boolean; reason?: string; removed: string[] } {
+     if (!backup.ok) return { ok: false, removed: [],
+       reason: backup.reason ?? 'backup not ok; deletion forbidden' };
+@@ -303,6 +340,21 @@
+           && backup.sha256.toLowerCase() !== sha256Hex(canonical)))
+       return { ok: false, removed: [],
+         reason: 'SHA256 does not match this backup content; deletion forbidden' };
++    // Independent save-confirmation record for THIS backup (R2.1):
++    // missing / never confirmed / confirmed for another backup /
++    // content changed after confirmation all refuse with zero deletion.
++    const rec = backup.backupId
++      ? this.backupRecords.get(backup.backupId) : undefined;
++    if (!backup.backupId || !rec || !rec.confirmedSha256)
++      return { ok: false, removed: [],
++        reason: 'no save confirmation record for this backup; deletion forbidden' };
++    if (conf.backupId !== undefined && conf.backupId !== backup.backupId)
++      return { ok: false, removed: [],
++        reason: 'save confirmation belongs to another backup; deletion forbidden' };
++    if (rec.confirmedSha256 !== sha256Hex(canonical)
++        || rec.sha256 !== sha256Hex(canonical))
++      return { ok: false, removed: [],
++        reason: 'backup content changed after save confirmation; deletion forbidden' };
+     if (!this.adapter?.remove || !this.adapter?.get)
+       return { ok: false, removed: [],
+         reason: 'UNVERIFIED: adapter lacks get/remove; cannot re-verify before deletion' };
+--- /tmp/r21orig/FixtureMain.ts	2026-12-19 08:30:40.089674869 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/fixture/FixtureMain.ts	2026-12-19 08:30:24.486780128 +0000
+@@ -630,7 +630,9 @@
+     else if (e.keyCode === KeyCode.KEY_Y) {
+       // History backup export only; never deletes (report25 6.6).
+       const b = this.store.backupHistory();
+-      console.log(`[FIXTURE-HISTORY-BACKUP] ok=${b.ok} entries=${b.entries.length} ` +
++      console.log(`[FIXTURE-HISTORY-BACKUP] ok=${b.ok} backupId=${b.backupId ?? ''} ` +
++        `sha256=${b.sha256 ?? ''} entries=${b.entries.length} ` +
++        'text generated only; cleanup forbidden until saved + confirmBackupSaved; ' +
+         `reason=${b.reason ?? ''} manifest=${JSON.stringify(b.entries.map(
+           e => ({ key: e.key, bytes: e.bytes })))}`);
+       if (b.ok) console.log(b.backupText);
+--- /tmp/r21orig/test-l1.mjs	2026-12-19 08:30:40.092528024 +0000
++++ reports/YLJ-MOTION-FIXTURE/tests/test-l1.mjs	2026-12-19 08:30:19.528292448 +0000
+@@ -407,7 +407,8 @@
+ ok('R5 history backup hash registrable analysis-side', backupHash.length===64);
+ ok('R5 cleanup forbidden before export/hash',
+   hs.cleanupHistory(backup,{exported:false}).ok===false && fake.data.has('fixture:old1'));
+-const cleaned=hs.cleanupHistory(backup,{exported:true,sha256:backupHash});
++hs.confirmBackupSaved(backup.backupId,backupHash);
++const cleaned=hs.cleanupHistory(backup,{exported:true,sha256:backupHash,backupId:backup.backupId});
+ ok('R5 cleanup after backup removes fixture only',
+   cleaned.ok && !fake.data.has('fixture:old1') && fake.data.get('other:key')==='keep');
+ const restored=hs.restoreHistory(backup);
+@@ -512,6 +513,7 @@
+   get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
+ const chStore=new RunStore(chFake); const chBackup=chStore.backupHistory();
+ const chHash=createHash('sha256').update(chBackup.backupText).digest('hex');
++chStore.confirmBackupSaved(chBackup.backupId,chHash);
+ chFake.data.set('fixture:c2','CHANGED');
+ ok('R26R2 cleanup after storage change rejected, nothing deleted',
+   chStore.cleanupHistory(chBackup,{exported:true,sha256:chHash}).ok===false
+@@ -546,5 +548,55 @@
+   judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS'
+   && judgeResetIsolation(isoOk).verdict==='PASS');
+ 
++// ===== Report26 R2.1 negatives: backup save-confirmation chain =====
++const mkHist=(pairs)=>{const fake={data:new Map(pairs),
++  set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
++  get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
++  return {fake,store:new RunStore(fake)};};
++const hashOf=(t)=>createHash('sha256').update(t).digest('hex');
++// 1 correct SHA256 + exported:true but never save-confirmed -> refuse
++const n1=mkHist([['fixture:n1','v1']]); const nb1=n1.store.backupHistory();
++ok('R26R21 cleanup without save confirmation rejected, zero deletion',
++  n1.store.cleanupHistory(nb1,{exported:true,sha256:hashOf(nb1.backupText),
++    backupId:nb1.backupId}).ok===false && n1.fake.data.has('fixture:n1'));
++// 2 confirmation for backup A reused for backup B -> refuse
++const n2=mkHist([['fixture:a','va']]); const bkA=n2.store.backupHistory();
++n2.store.confirmBackupSaved(bkA.backupId,hashOf(bkA.backupText));
++n2.fake.data.set('fixture:b','vb'); const bkB=n2.store.backupHistory();
++ok('R26R21 backup A confirmation cannot clean backup B',
++  n2.store.cleanupHistory(bkB,{exported:true,sha256:hashOf(bkB.backupText),
++    backupId:bkA.backupId}).ok===false
++  && n2.store.cleanupHistory(bkB,{exported:true,sha256:hashOf(bkB.backupText),
++    backupId:bkB.backupId}).ok===false
++  && n2.fake.data.has('fixture:a') && n2.fake.data.has('fixture:b'));
++// 3 backup content changed after confirmation -> refuse, zero deletion
++const n3=mkHist([['fixture:c','vc']]); const bkC=n3.store.backupHistory();
++n3.store.confirmBackupSaved(bkC.backupId,hashOf(bkC.backupText));
++const tampered={...bkC,entries:[{key:'fixture:c',bytes:2,value:'XX'}],
++  backupText:'===== HISTORY fixture:c bytes=2 =====\nXX'};
++tampered.sha256=hashOf(tampered.backupText);
++ok('R26R21 content changed after confirmation rejected, zero deletion',
++  n3.store.cleanupHistory(tampered,{exported:true,sha256:tampered.sha256,
++    backupId:bkC.backupId}).ok===false && n3.fake.data.get('fixture:c')==='vc');
++// 4 positive: correct confirmation + hash + re-read match -> cleanup ok
++const n4=mkHist([['fixture:d','vd'],['other:x','keep']]);
++const bkD=n4.store.backupHistory();
++ok('R26R21 confirmBackupSaved wrong hash / unknown id rejected',
++  n4.store.confirmBackupSaved(bkD.backupId,'e'.repeat(64)).ok===false
++  && n4.store.confirmBackupSaved('backup-999',hashOf(bkD.backupText)).ok===false
++  && n4.store.confirmBackupSaved('',hashOf(bkD.backupText)).ok===false);
++ok('R26R21 confirmed backup cleanup positive control',
++  n4.store.confirmBackupSaved(bkD.backupId,hashOf(bkD.backupText)).ok===true
++  && n4.store.cleanupHistory(bkD,{exported:true,sha256:hashOf(bkD.backupText),
++    backupId:bkD.backupId}).ok===true
++  && !n4.fake.data.has('fixture:d') && n4.fake.data.get('other:x')==='keep');
++// 5 confirmExportSaved missing batchId: runtime rejects (type: required param)
++const n5=new RunStore({set(){},remove(){}}); n5.save('q1','data');
++const qText=n5.exportBatch();
++ok('R26R21 confirmExportSaved missing batchId rejected at runtime',
++  n5.confirmExportSaved(hashOf(qText),undefined).ok===false
++  && n5.confirmExportSaved(hashOf(qText),'').ok===false
++  && n5.confirmExportSaved(hashOf(qText),n5.pendingExportBatchId).ok===true);
++
+ console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);
+--- /tmp/r21orig/static-check.mjs	2026-12-19 08:30:40.094538604 +0000
++++ reports/YLJ-MOTION-FIXTURE/tests/static-check.mjs	2026-12-19 08:30:19.528990527 +0000
+@@ -104,5 +104,10 @@
+   && /below frozen/.test(read('assets/scripts/l1/L1Core.ts'))
+   && /RESET_ISOLATION_STEPS = 2/.test(read('assets/scripts/l1/L1Core.ts'))
+   && /RESET_MIN_SEPARATION = 0\.50/.test(read('assets/scripts/l1/L1Core.ts')));
++ok('R26R21 backup save-confirmation chain wiring',
++  /confirmBackupSaved\(backupId: string, sha256: string\)/.test(read('assets/scripts/core/Metrics.ts'))
++  && /confirmExportSaved\(sha256: string, batchId: string\)/.test(read('assets/scripts/core/Metrics.ts'))
++  && /no save confirmation record for this backup/.test(read('assets/scripts/core/Metrics.ts'))
++  && /save confirmation belongs to another backup/.test(read('assets/scripts/core/Metrics.ts')));
+ console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);

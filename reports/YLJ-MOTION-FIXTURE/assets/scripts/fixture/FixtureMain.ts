@@ -630,7 +630,9 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_Y) {
       // History backup export only; never deletes (report25 6.6).
       const b = this.store.backupHistory();
-      console.log(`[FIXTURE-HISTORY-BACKUP] ok=${b.ok} entries=${b.entries.length} ` +
+      console.log(`[FIXTURE-HISTORY-BACKUP] ok=${b.ok} backupId=${b.backupId ?? ''} ` +
+        `sha256=${b.sha256 ?? ''} entries=${b.entries.length} ` +
+        'text generated only; cleanup forbidden until saved + confirmBackupSaved; ' +
         `reason=${b.reason ?? ''} manifest=${JSON.stringify(b.entries.map(
           e => ({ key: e.key, bytes: e.bytes })))}`);
       if (b.ok) console.log(b.backupText);
