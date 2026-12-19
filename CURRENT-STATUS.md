@@ -8,7 +8,7 @@
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：YLJ-MOTION-L1-R4-R3 相对速度修复实施与 E2 交付（MotionA/B 目标合成 supportVel、SupportTracker 接触距离门槛与支撑生命周期、L1Core support 采样字段；报告21 §6 E2 全过 test-l1 114/114、test-fixture 62/62、static 21/21，报告22）`190539c7b74d312b01e0451d06981bb6547150f7`；E2≠E3，正式 M7 仍 FAIL、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，停等 ChatGPT 复审，E3 未授权未启动，不进第二层。此前 R4-R2 方案修订 `0d092e5ad43201dbb1e6727c116052b22e799602`、R4-R1 `5c25989834961821ee7dda7934a2d36638749c68`、R4 方案 `4074eb6238db0e178f8de5873b1ab4ce2b4a7aaf`、T 队列 60 轮 `94aa43d10c24ea04c20294d558560a2e9523b24b`。VALIDATION-MATRIX-001 阈值冻结顺序处理为历史记录 `be639449292499bfe1edee0b4ffa479e7afe50ed`，不再是当前停点。
-- 当前停点：**L1-R4-R3实施与E2已交付（报告22），停等ChatGPT复审；E3未授权未启动，正式M7仍FAIL、free六轮UNVERIFIED、六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 当前停点：**L1-R4-R3实施与E2已交付（报告22），停等ChatGPT复审E3实测包（报告23，U键30轮）；E3已授权备包、未亲测，正式M7仍FAIL、free六轮UNVERIFIED、六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 
@@ -134,7 +134,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等 ChatGPT 复审 YLJ-MOTION-L1-R4-R3 实施与 E2 交付（报告22，`190539c7b74d312b01e0451d06981bb6547150f7`）；E3 未授权、未启动，复审通过后仍须用户明确授权才可定向 E3。正式 M7 仍 FAIL、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，不进第二层、不实施 C′、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。
+- 下一步（当前最重要待办）：等 ChatGPT 复审 R4-R3 E3 实测包与任务书一致（报告23，U键30轮：M7 6+静止回归12+跳跃离台6+三阶段6）；复审确认后用户亲测回传日志再分析。E3 未亲测、不宣称通过。正式 M7 仍 FAIL、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，不进第二层、不实施 C′、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 

@@ -476,6 +476,41 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-R3] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
+
+  // L1-R4-R3 E3 directed queue (U): 30 runs. M7 formal carry 6,
+  // still-ground regression 12, jump-leave 6, support-distance
+  // three-stage 6. Pre-registered: contactGap tol -0.03..+0.02, N=2 M=2
+  // (L1Core constants), M7 drift threshold 1.0 unchanged.
+  private startR4E3Queue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    this.queue = [];
+    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number) =>
+      this.queue.push({ arch, test, variant: cellId, repeat,
+        l1: { cellId, sync: true, recorderMode: 'full' } });
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [] } };
+    const still: TestDef = { ...this.l1Base('L1STILL', 180, -6),
+      input: { segments: [], triggers: [] } };
+    const move: TestDef = this.l1Base('L1MOVE', 180, -6);
+    const jump: TestDef = { ...m7, id: 'L1M7JUMP',
+      input: { segments: [], triggers: [{ step: 180, kind: 'jump' }] } };
+    // Three-stage: start gap approx +0.15 (y=0.4 top+0.65 half+0.15),
+    // land and carry, jump at step 240 while platform still moving.
+    const stages: TestDef = { ...this.l1Base('L1M7STAGE', 420, 0),
+      setup: { charPos: { x: 0, y: 1.20, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [{ step: 240, kind: 'jump' }] } };
+    for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++) {
+      push(arch, m7, 'L1-M7-001', r);
+      push(arch, still, 'L1-P1-001', r);
+      push(arch, move, 'L1-P7-001', r);
+      push(arch, jump, 'L1-M7-002', r);
+      push(arch, stages, 'L1-M7-003', r);
+    }
+    this.phase = 'running';
+    console.log(`[L1-R4-E3] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -527,6 +562,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_K) this.startRetestQueue();
     else if (e.keyCode === KeyCode.KEY_R) this.startR2Queue();
     else if (e.keyCode === KeyCode.KEY_T) this.startR3Queue();
+    else if (e.keyCode === KeyCode.KEY_U) this.startR4E3Queue();
     else if (e.keyCode === KeyCode.SPACE) {
       if (this.phase === 'running') { this.phase = 'paused'; console.log('[FIXTURE] PAUSED'); }
       else if (this.phase === 'paused') { this.phase = 'running'; console.log('[FIXTURE] RESUMED'); }
@@ -981,7 +1017,15 @@ export class FixtureMain extends Component {
         relVel: this.platform.node.active
           ? { x: s2.x - this.supportVel.x, z: s2.z - this.supportVel.z } : null,
         contactGap: this.supportInfo.contactGap,
-        supportEvidence: this.supportInfo.evidence });
+        supportEvidence: this.supportInfo.evidence,
+        jumpInput: !!input.jump,
+        leaveState: this.supportTracker.supportId ? 'supported'
+          : this.platform.node.active && (this.supportInfo.contactGap ?? 1) > 0.02
+            ? 'airborne' : 'ground',
+        heightAbovePlatform: this.platform.node.active
+          ? posSynced.y - (this.platform.node.worldPosition.y + 0.2) : null,
+        relDrift: this.platform.node.active
+          ? (posSynced.x - this.platform.node.worldPosition.x) : null });
       else if (job.l1.recorderMode === 'light')
         this.lightSampler.push(this.step, posSynced, s2);
       else if (job.l1.recorderMode === 'off')

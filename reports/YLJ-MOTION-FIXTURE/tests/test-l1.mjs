@@ -275,5 +275,32 @@ ok('R4 collision event evidence PASS', judgeSupportEvidence(
 ok('R4 frozen params unchanged', FIXED.targetSpeed===4 && B_PARAMS.dampIdle===8
   && FIXED.mass===5 && FIXED.jumpVy===5.6);
 
+
+// R4-R3 E3 cells: synthetic judge checks (E2 only)
+const platSample=(step,over={})=>({...sample(step, step*0.02, 1.2),
+  pos:{x:step*0.02,y:1.05,z:0}, platformPos:{x:step*0.02,y:0.2,z:0},
+  platformVel:{x:1.2,y:0,z:0}, supportId:'Platform', supportVel:{x:1.2,z:0},
+  contactGap:0, jumpInput:false, ...over});
+const jumpRun=Array.from({length:120},(_,i)=> i<60?platSample(i)
+  : platSample(i,{jumpInput:i===60, supportId:i===60?'Platform':null,
+      supportVel:i===60?{x:1.2,z:0}:{x:0,z:0},
+      contactGap:i===60?0:0.5, pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-90)*0.03),z:0}}));
+ok('M7-002 jump-leave PASS', judgeCell(jumpRun,[],[],'L1-M7-002','B').verdict==='PASS',
+  JSON.stringify(judgeCell(jumpRun,[],[],'L1-M7-002','B')));
+const jumpBad=jumpRun.map((s,i)=> i>60?{...s,supportId:'Platform',supportVel:{x:1.2,z:0}}:s);
+ok('M7-002 sustained injection FAIL', judgeCell(jumpBad,[],[],'L1-M7-002','B').verdict==='FAIL');
+const stageRun=Array.from({length:160},(_,i)=> i<10
+  ? platSample(i,{supportId:null,supportVel:{x:0,z:0},contactGap:0.15-i*0.015,
+      pos:{x:0,y:1.20-i*0.015,z:0}})
+  : i<100?platSample(i)
+  : platSample(i,{jumpInput:i===100,supportId:i===100?'Platform':null,
+      supportVel:i===100?{x:1.2,z:0}:{x:0,z:0},contactGap:i===100?0:0.5,
+      pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-130)*0.03),z:0}}));
+ok('M7-003 three-stage PASS', judgeCell(stageRun,[],[],'L1-M7-003','A').verdict==='PASS',
+  JSON.stringify(judgeCell(stageRun,[],[],'L1-M7-003','A')));
+const stageBad=stageRun.map((s,i)=> i<10?{...s,supportId:'Platform',supportVel:{x:1.2,z:0}}:s);
+ok('M7-003 early support FAIL', judgeCell(stageBad,[],[],'L1-M7-003','A').verdict==='FAIL');
+ok('M7-002/003 registered', !!cellDef('L1-M7-002') && !!cellDef('L1-M7-003'));
+
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

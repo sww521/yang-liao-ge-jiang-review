@@ -19,6 +19,9 @@ export interface StepSample {
   supportVel?: { x: number; z: number }; supportVelStep?: number;
   relVel?: { x: number; z: number } | null; contactGap?: number | null;
   supportEvidence?: SupportEvidence;
+  // R4-R3 E3: jump/leave + height evidence per step.
+  jumpInput?: boolean; leaveState?: 'supported' | 'airborne' | 'ground';
+  heightAbovePlatform?: number | null; relDrift?: number | null;
 }
 export interface SupportEvidence {
   rayHitId: string | null; // 'Platform' | other name | 'UNVERIFIED' | null
@@ -295,6 +298,8 @@ export const CELL_DEFS: CellDef[] = [
   { id: 'L1-M5-002', expectation: 'reject', archs: 'A/B', repeats: 3, purpose: 'M5空中Burst拒绝(FL-02门控)' },
   { id: 'L1-M6-001', expectation: 'still', archs: 'A/B', repeats: 3, purpose: 'M6 Brace持续推力抑制(A仅参照)' },
   { id: 'L1-M7-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7平台承载边缘' },
+  { id: 'L1-M7-002', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7承载中跳跃离台解除支撑不叠加' },
+  { id: 'L1-M7-003', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7支撑距离三阶段空中接近落地承载起跳' },
   { id: 'L1-M8-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M8帧率30/60/120判定一致性' },
 ];
 export function baseCellId(cellId: string): string {
@@ -425,6 +430,42 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         if (platTravel < 2) fail.push(`M7 platform drive failure: travel ${platTravel.toFixed(2)}<2 (profile distance 4)`);
         else if (!contact) unv.push('M7 platform moved but no Platform enter contact (carry UNVERIFIED)');
         if (Math.abs(rel1-rel0) > 1.0) fail.push('M7 relative drift >1.0'); }
+      break; }
+    case 'L1-M7-002': case 'L1-M7-003': {
+      const ji = samples.findIndex(s => s.jumpInput);
+      if (ji < 0) { unv.push('M7 jump: no jumpInput sample'); break; }
+      const jumpStep = samples[ji].physicsStep;
+      const supportedBefore = samples.slice(Math.max(0, ji - 60), ji)
+        .some(s => s.supportId === 'Platform');
+      if (!supportedBefore) fail.push('M7 jump: support not established before jump');
+      const peak = Math.max(...samples.slice(ji).map(s => s.pos.y));
+      if (peak - samples[ji].pos.y < 0.3)
+        fail.push(`M7 jump height ${(peak - samples[ji].pos.y).toFixed(2)}<0.3`);
+      // Jump frame retains one copy of platform world velocity (no double).
+      const pv = samples[ji].platformVel?.x ?? null;
+      if (pv !== null && Math.abs(samples[ji].s2.x) > Math.abs(pv) + 0.6)
+        fail.push(`M7 jump frame vx=${samples[ji].s2.x.toFixed(2)} exceeds platform vel ${pv.toFixed(2)}+0.6 (double add?)`);
+      // After jump: support cleared, no sustained injection while airborne
+      // (gap above tolerance). Re-landing may re-establish legitimately.
+      const airAfter = samples.slice(ji + 1).filter(s =>
+        s.contactGap !== null && s.contactGap !== undefined && s.contactGap > CONTACT_GAP_MAX);
+      const injected = airAfter.filter(s => s.supportId === 'Platform'
+        || Math.hypot(s.supportVel?.x ?? 0, s.supportVel?.z ?? 0) > 0.01);
+      if (injected.length)
+        fail.push(`M7 jump: support injected on ${injected.length} airborne steps after jump`);
+      else reasons.push(`M7 jump step=${jumpStep} supportedBefore=${supportedBefore} peak=${peak.toFixed(2)} airborneInjection=0`);
+      if (def.id === 'L1-M7-003') {
+        const air = samples.filter(s => s.physicsStep < jumpStep
+          && s.contactGap !== null && s.contactGap !== undefined
+          && s.contactGap > CONTACT_GAP_MAX);
+        if (!air.length) unv.push('M7 stages: no airborne-approach samples (gap>tol)');
+        else if (air.some(s => s.supportId === 'Platform'
+          || Math.hypot(s.supportVel?.x ?? 0, s.supportVel?.z ?? 0) > 0.01))
+          fail.push('M7 stages: support established/injected while airborne');
+        else reasons.push(`M7 stages airborne steps=${air.length} no early support, gap0=${air[0].contactGap?.toFixed(3)}`);
+        const landed = samples.slice(0, ji).some(s => s.supportId === 'Platform');
+        if (!landed) fail.push('M7 stages: support never established after landing');
+      }
       break; }
   }
   if (fail.length) return { verdict: 'FAIL', reasons: [...reasons, ...fail],

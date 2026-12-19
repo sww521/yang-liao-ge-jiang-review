@@ -71,5 +71,7 @@ ok('R4 supportVel wiring A/B + tracker + sampling',
 ok('R4 no hardcoded profile speed in MotionA/B',
   !/1\.2/.test(read('assets/scripts/motion/MotionA.ts'))
   && !/1\.2/.test(read('assets/scripts/motion/MotionB.ts')));
+ok('R4-E3 U queue 30 runs cells', /KEY_U/.test(fm) && /startR4E3Queue/.test(fm)
+  && /L1-M7-002/.test(fm) && /L1-M7-003/.test(fm) && /jumpInput/.test(fm));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
