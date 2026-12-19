@@ -33,6 +33,13 @@ export interface StepSample {
   // R4 support-relative velocity (control vs evidence kept separate).
   supportId?: string | null; supportSource?: 'ray' | 'geometry' | 'none';
   supportVel?: { x: number; z: number }; supportVelStep?: number;
+  // Item1-fix: exact guard input/output at updateSupport time, so Judge
+  // can pair structured events with the same-step sample (platformVel
+  // sample is post-step and pseudoVel is profile-relative: neither is
+  // the guard input). Additive fields; legacy samples fall back below.
+  guardPlatformVel?: { x: number; z: number } | null;
+  guardSupportId?: string | null; guardVmax?: number;
+  guardVelWritten?: { x: number; z: number };
   relVel?: { x: number; z: number } | null; contactGap?: number | null;
   supportEvidence?: SupportEvidence;
   // R4-R3 E3: jump/leave + height evidence per step.
@@ -188,6 +195,70 @@ export function validateGuardEvents(events: Record<string, any>[]): string[] {
   }
   return bad;
 }
+// Item1-fix (Judge must require events, not only check existing ones):
+// recompute the guard trigger for every sample from its recorded guard
+// input; a triggered sample without a matching structured event, an
+// event without a triggered same-runId/step sample, or any field /
+// write-result mismatch is UNVERIFIED evidence. Quiet samples require
+// no event and must not have one fabricated for them.
+export function validateGuardEventsAgainstSamples(
+    samples: StepSample[], events: Record<string, any>[],
+    runId: string | null, vmaxFallback?: number | null): string[] {
+  const bad: string[] = [...validateGuardEvents(events)];
+  const byStep = new Map<number, Record<string, any>[]>();
+  for (const e of events) {
+    const arr = byStep.get(e.step) ?? []; arr.push(e); byStep.set(e.step, arr);
+    if (runId && e.runId !== runId)
+      bad.push(`guard event step ${e.step} runId=${e.runId} != ${runId}`);
+  }
+  const close = (a: any, b: number) =>
+    typeof a === 'number' && Number.isFinite(a) && Math.abs(a - b) <= 1e-9;
+  for (const sm of samples) {
+    const pv = sm.guardPlatformVel
+      ?? (sm.platformVelStepStart
+        ? { x: sm.platformVelStepStart.x, z: sm.platformVelStepStart.z }
+        : null);
+    if (!pv) { bad.push(`step ${sm.physicsStep} guard input sample missing`); continue; }
+    const supportId = sm.guardSupportId !== undefined
+      ? sm.guardSupportId : (sm.supportId ?? null);
+    const vmax = sm.guardVmax ?? vmaxFallback ?? null;
+    if (typeof vmax !== 'number' || !Number.isFinite(vmax)) {
+      bad.push(`step ${sm.physicsStep} guard vmax missing`); continue; }
+    const exp = evaluateSupportGuard(supportId, pv, vmax, sm.physicsStep);
+    const evs = byStep.get(sm.physicsStep) ?? [];
+    if (!exp.eventType) {
+      if (evs.length)
+        bad.push(`step ${sm.physicsStep} guard event present but sample not triggered`);
+      continue;
+    }
+    if (evs.length !== 1) {
+      bad.push(`step ${sm.physicsStep} triggered ${exp.eventType} but guard events=${evs.length} (missing/duplicate)`);
+      continue;
+    }
+    const e = evs[0];
+    if (e.eventType !== exp.eventType)
+      bad.push(`step ${sm.physicsStep} eventType=${e.eventType} != expected ${exp.eventType}`);
+    if ((e.supportId ?? null) !== supportId)
+      bad.push(`step ${sm.physicsStep} event supportId=${e.supportId} != sample ${supportId}`);
+    if (!e.pseudoVel || !close(e.pseudoVel.x, pv.x) || !close(e.pseudoVel.z, pv.z))
+      bad.push(`step ${sm.physicsStep} event pseudoVel=${JSON.stringify(e.pseudoVel)} != sample guard input ${pv.x},${pv.z}`);
+    if (e.guardEvaluated !== true || e.guardRejected !== exp.guardRejected)
+      bad.push(`step ${sm.physicsStep} guardEvaluated/Rejected=${e.guardEvaluated}/${e.guardRejected} != true/${exp.guardRejected}`);
+    if (e.supportVelWriteBlocked !== exp.supportVelWriteBlocked
+        || (e.supportVelWriteBlockedBy ?? null) !== exp.supportVelWriteBlockedBy)
+      bad.push(`step ${sm.physicsStep} blocked=${e.supportVelWriteBlocked}/${e.supportVelWriteBlockedBy} != expected ${exp.supportVelWriteBlocked}/${exp.supportVelWriteBlockedBy}`);
+    if (!close(e.vmax, vmax))
+      bad.push(`step ${sm.physicsStep} event vmax=${e.vmax} != sample ${vmax}`);
+    const written = sm.guardVelWritten ?? sm.supportVel;
+    if (!written || !close(written.x, exp.vel.x) || !close(written.z, exp.vel.z))
+      bad.push(`step ${sm.physicsStep} supportVel written=${JSON.stringify(written)} != guard result ${exp.vel.x},${exp.vel.z} (claimed block not in write result)`);
+  }
+  const sampleSteps = new Set(samples.map(x => x.physicsStep));
+  for (const e of events)
+    if (!sampleSteps.has(e.step))
+      bad.push(`guard event step ${e.step} has no same-step sample`);
+  return bad;
+}
 // M7-FIX-002 true 1:1 frame/step mode: every render frame advances
 // exactly one physics step. The planner is the single source used by
 // FixtureMain.update: in one-to-one mode any accumulator carry-over is
@@ -338,8 +409,11 @@ export interface ResetIsolationEvidence {
   stages?: { stage?: string; stepResult?: string; emit?: string;
     syncAfter?: string; syncScene?: string; separation?: number;
     resetStep?: number; converged?: boolean;
-    emitSecondNewEvents?: number;
-    syncReadback?: { ok?: boolean; maxErr?: number } | null;
+    emitSecond?: string; emitSecondNewEvents?: number;
+    syncReadback?: { ok?: boolean; maxErr?: number;
+      expectedChar?: V3 | null; expectedPlatform?: V3 | null;
+      charPos?: V3 | null; platformPos?: V3 | null;
+      charVel?: V3 | null; platformVel?: V3 | null } | null;
     after?: { charPos?: V3; platformPos?: V3 } }[];
 }
 // Isolation is proven only by the full chain, never final geometry
@@ -405,12 +479,16 @@ export function judgeResetIsolation(
     // no-step emitEvents adds 0 events AND post-step readback positions
     // are finite. api-missing/converged=false without this stays
     // UNVERIFIED; it is never silently upgraded.
-    const diffOk = st.converged === true
-      && st.emitSecondNewEvents === 0
+    // Item1-fix: converged is only credible when BOTH emits really
+    // called, the second added 0 events, and readbacks are finite.
+    // A failed/api-missing second emit adding 0 proves nothing.
+    const diffOk = st.stepResult === 'called' && st.emit === 'called'
+      && st.emitSecond === 'called' && st.emitSecondNewEvents === 0
       && finite3(st.after?.charPos ?? null)
-      && finite3(st.after?.platformPos ?? null);
-    if (st.syncAfter !== 'called' && !diffOk)
-      bad.push(`${name} syncAfter=${st.syncAfter} converged=${st.converged} emitSecondNew=${st.emitSecondNewEvents}`);
+      && finite3(st.after?.platformPos ?? null)
+      && sepOk(st.separation);
+    if (!diffOk || st.converged !== true)
+      bad.push(`${name} S2 convergence unproven step=${st.stepResult} emit=${st.emit} emitSecond=${st.emitSecond} emitSecondNew=${st.emitSecondNewEvents} converged=${st.converged} syncAfter=${st.syncAfter}`);
     if (!sepOk(st.separation))
       bad.push(`${name} separation=${st.separation ?? 'null'} below frozen gate`);
   }
@@ -418,10 +496,30 @@ export function judgeResetIsolation(
     const st = stages.find(x => x.stage === name);
     if (!st) continue;
     if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
-    // Item1 sync readback: when recorded it must prove ok; a recorded
-    // failed readback is unproven isolation, never ignored.
-    if (st.syncReadback != null && st.syncReadback.ok !== true)
-      bad.push(`${name} syncReadback ok=${st.syncReadback.ok} maxErr=${st.syncReadback.maxErr}`);
+    // Item1-fix: sync readback is mandatory evidence for S1/S3/S4.
+    // Missing field must not bypass the check (old logic only checked
+    // when present). Target, positions, velocities, maxErr all verify.
+    const rb = st.syncReadback;
+    if (!rb) bad.push(`${name} syncReadback missing (mandatory)`);
+    else {
+      const err = (a?: V3 | null, b?: V3 | null) =>
+        finite3(a ?? null) && finite3(b ?? null)
+          ? Math.hypot(a!.x - b!.x, a!.y - b!.y, a!.z - b!.z) : NaN;
+      const charErr = err(rb.charPos, rb.expectedChar);
+      const platErr = rb.expectedPlatform == null ? 0
+        : err(rb.platformPos, rb.expectedPlatform);
+      const computed = Math.max(charErr, platErr);
+      if (rb.ok !== true || typeof rb.maxErr !== 'number'
+          || !Number.isFinite(rb.maxErr) || rb.maxErr > 0.001
+          || !finite3(rb.charPos ?? null) || !finite3(rb.platformPos ?? null)
+          || !finite3(rb.charVel ?? null) || !finite3(rb.platformVel ?? null)
+          || !finite3(rb.expectedChar ?? null)
+          || !('expectedPlatform' in rb)
+          || (rb.expectedPlatform != null && !finite3(rb.expectedPlatform))
+          || !Number.isFinite(computed) || computed > 0.001
+          || Math.abs(computed - rb.maxErr) > 1e-6)
+        bad.push(`${name} syncReadback invalid ok=${rb.ok} maxErr=${rb.maxErr} computedErr=${computed}`);
+    }
     // S1/S3 char is still separated from platform; S4 is formal start
     // (re-contact), so no separation gate there.
     if (name !== 'S4-formal-start' && !sepOk(st.separation))
@@ -826,6 +924,7 @@ export interface JudgeCellOpts {
   releaseStep?: number | null; // M1 input-release step (pre-registered)
   sync?: boolean; syncResult?: string | null; // P8 sync evidence
   guardEvents?: Record<string, any>[]; // item1 structured guard events
+  guardVmax?: number | null;
 }
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
@@ -880,7 +979,8 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       fail.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} > tolerance ${tol} (evidence contaminated)`);
     else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
     if (opts.guardEvents !== undefined) {
-      const gBad = validateGuardEvents(opts.guardEvents);
+      const gBad = validateGuardEventsAgainstSamples(samples,
+        opts.guardEvents, opts.runId ?? null, opts.guardVmax ?? null);
       if (gBad.length) unv.push(`guard structured events inconsistent: ${gBad.slice(0, 3).join('; ')}`);
       else reasons.push(`guard structured events consistent n=${opts.guardEvents.length} types=${[...new Set(opts.guardEvents.map(e => e.eventType))].join(',') || 'none'}`);
     }

@@ -193,11 +193,22 @@ const platCol = [ev(1,'exit',-1,'reset'), ev(2,'enter',0)];
 const isoOk = { enabled:true, separationGatePass:true, separationDistance:1.0,
   minSeparation:0.5, isolationSteps:2,
   interRun:{converged:true,status:'converged-proven'},
-  stages:[{stage:'S1-separated',syncScene:'called',separation:1.0},
-    {stage:'S2-isolation-step-0',resetStep:-2,stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
-    {stage:'S2-isolation-step-1',resetStep:-1,stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
-    {stage:'S3-platform-placed',syncScene:'called',separation:1.0},
-    {stage:'S4-formal-start',syncScene:'called'}] };
+  stages:[{stage:'S1-separated',syncScene:'called',separation:1.0,
+      syncReadback:{ok:true,maxErr:0,expectedChar:{x:0,y:2.05,z:0},expectedPlatform:null,
+        charPos:{x:0,y:2.05,z:0},platformPos:{x:0,y:0.2,z:0},
+        charVel:{x:0,y:0,z:0},platformVel:{x:0,y:0,z:0}}},
+    {stage:'S2-isolation-step-0',resetStep:-2,stepResult:'called',emit:'called',syncAfter:'api-missing-UNVERIFIED',emitSecond:'called',emitSecondNewEvents:0,converged:true,separation:1.0,
+      after:{charPos:{x:0,y:2.05,z:0},platformPos:{x:0,y:0.2,z:0}}},
+    {stage:'S2-isolation-step-1',resetStep:-1,stepResult:'called',emit:'called',syncAfter:'api-missing-UNVERIFIED',emitSecond:'called',emitSecondNewEvents:0,converged:true,separation:1.0,
+      after:{charPos:{x:0,y:2.05,z:0},platformPos:{x:0,y:0.2,z:0}}},
+    {stage:'S3-platform-placed',syncScene:'called',separation:1.0,
+      syncReadback:{ok:true,maxErr:0,expectedChar:{x:0,y:2.05,z:0},expectedPlatform:{x:0,y:0.2,z:0},
+        charPos:{x:0,y:2.05,z:0},platformPos:{x:0,y:0.2,z:0},
+        charVel:{x:0,y:0,z:0},platformVel:{x:0,y:0,z:0}}},
+    {stage:'S4-formal-start',syncScene:'called',
+      syncReadback:{ok:true,maxErr:0,expectedChar:{x:0,y:1.05,z:0},expectedPlatform:{x:0,y:0.2,z:0},
+        charPos:{x:0,y:1.05,z:0},platformPos:{x:0,y:0.2,z:0},
+        charVel:{x:0,y:0,z:0},platformVel:{x:0,y:0,z:0}}}] };
 const m7opts = { runId:'run-1', pseudoVelTolerance:0.1, resetIsolation:isoOk };
 ok('M7 carried evidence chain ok but no leave edge UNVERIFIED (not PASS)',
   judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).verdict === 'UNVERIFIED'
@@ -1295,7 +1306,7 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     if (st.stage.startsWith('S2-')) { st.syncAfter = 'api-missing-UNVERIFIED';
       st.converged = true; st.emitSecondNewEvents = 0;
       st.after = { charPos:{x:0,y:2.05,z:0}, platformPos:{x:0,y:0.2,z:0} }; }
-    else st.syncReadback = { ok:true, maxErr:0 };
+    else { /* keep complete syncReadback from isoOk */ }
   }
   ok('ITEM1 isolation api-missing + differential convergence PASS',
     judgeResetIsolation(isoDiff).verdict === 'PASS');
@@ -1304,13 +1315,109 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   ok('ITEM1 isolation converged=false stays UNVERIFIED (not packaged)',
     judgeResetIsolation(isoNoConv).verdict === 'UNVERIFIED');
   const isoBadRb = JSON.parse(JSON.stringify(isoDiff));
-  isoBadRb.stages[0].syncReadback = { ok:false, maxErr:0.5 };
+  isoBadRb.stages[0].syncReadback = {...isoBadRb.stages[0].syncReadback, ok:false, maxErr:0.5};
   ok('ITEM1 isolation failed sync readback UNVERIFIED',
     judgeResetIsolation(isoBadRb).verdict === 'UNVERIFIED');
   const isoApiOnly = JSON.parse(JSON.stringify(isoOk));
   isoApiOnly.stages[1].syncAfter = 'api-missing-UNVERIFIED';
+  isoApiOnly.stages[1].converged = false; isoApiOnly.stages[1].emitSecond = 'api-missing-UNVERIFIED';
   ok('ITEM1 isolation api-missing without differential proof UNVERIFIED',
     judgeResetIsolation(isoApiOnly).verdict === 'UNVERIFIED');
+}
+
+// ===== Item1-fix: Judge requires guard events; S2/readback strict =====
+{
+  const clone = o => JSON.parse(JSON.stringify(o));
+  // Guard samples through real judgeCell (M7-001): step0 triggered.
+  const gSamples = m7ok.map((x,i)=> i===0 ? {...x, supportId:null,
+    guardPlatformVel:{x:-224.79,z:0}, guardSupportId:null, guardVmax:1.2,
+    guardVelWritten:{x:0,z:0}, supportVel:{x:0,z:0}}
+    : {...x, guardPlatformVel:{x:0,z:0}, guardSupportId:'Platform',
+      guardVmax:1.2, guardVelWritten:{x:0,z:0}, supportVel:{x:0,z:0}});
+  const gEv = [{ runId:'run-1', step:0, eventType:'reset-window', supportId:null,
+    pseudoVel:{x:-224.79,z:0}, guardEvaluated:true, guardRejected:true,
+    supportVelWriteBlocked:true, supportVelWriteBlockedBy:'reset-window',
+    captureStep:0, vmax:1.2 }];
+  const gOpts = {...m7opts, pseudoVelTolerance:300, guardVmax:1.2};
+  const judgeG = (samples, evs) => judgeCell(samples, [], platCol,
+    'L1-M7-001', 'B', [], {...gOpts, guardEvents:evs});
+  ok('FIX guard positive: triggered sample + matching event accepted by Judge',
+    judgeG(gSamples, gEv).reasons.join().includes('guard structured events consistent'));
+  ok('FIX guard negative: triggered sample, event deleted -> Judge UNVERIFIED',
+    judgeG(gSamples, []).verdict === 'UNVERIFIED'
+    && judgeG(gSamples, []).reasons.join().includes('triggered reset-window but guard events=0'));
+  ok('FIX guard negative: event runId mismatch -> UNVERIFIED',
+    judgeG(gSamples, [{...gEv[0], runId:'other'}]).reasons.join().includes('runId=other'));
+  ok('FIX guard negative: event step mismatch -> UNVERIFIED',
+    judgeG(gSamples, [{...gEv[0], step:5, captureStep:5}]).reasons.join().includes('triggered reset-window but guard events=0'));
+  ok('FIX guard negative: pseudoVel mismatch -> UNVERIFIED',
+    judgeG(gSamples, [{...gEv[0], pseudoVel:{x:-1,z:0}}]).reasons.join().includes('pseudoVel'));
+  ok('FIX guard negative: rejected without evaluated -> UNVERIFIED',
+    judgeG(gSamples, [{...gEv[0], guardEvaluated:false}]).reasons.join().includes('rejected without'));
+  const gWritten = gSamples.map((x,i)=> i===0
+    ? {...x, guardVelWritten:{x:-224.79,z:0}} : x);
+  ok('FIX guard negative: claimed block but write not blocked -> UNVERIFIED',
+    judgeG(gWritten, gEv).reasons.join().includes('claimed block not in write result'));
+  ok('FIX guard negative: fabricated event on quiet sample -> UNVERIFIED',
+    judgeG(gSamples, [...gEv, {...gEv[0], step:3, captureStep:3}])
+      .reasons.join().includes('not triggered'));
+  // Three semantics positive via evaluate+Judge pairing (window/magnitude/gate)
+  for (const [name, sid, pv, step] of [
+      ['window','Platform',{x:0.5,z:0},1],
+      ['magnitude','Platform',{x:-224.79,z:0},10],
+      ['gate',null,{x:1.0,z:0},10]]) {
+    const evl = evaluateSupportGuard(sid, pv, 1.2, step);
+    const sm = gSamples.map((x,i)=> i===step ? {...x, supportId:sid,
+      guardPlatformVel:pv, guardSupportId:sid, guardVmax:1.2,
+      guardVelWritten:{...evl.vel}, supportVel:{...evl.vel}}
+      : {...x, guardPlatformVel:{x:0,z:0}, guardSupportId:'Platform',
+        guardVelWritten:{x:0,z:0}});
+    const ev = [{ runId:'run-1', step, eventType:evl.eventType, supportId:sid,
+      pseudoVel:pv, guardEvaluated:true, guardRejected:evl.guardRejected,
+      supportVelWriteBlocked:evl.supportVelWriteBlocked,
+      supportVelWriteBlockedBy:evl.supportVelWriteBlockedBy,
+      captureStep:step, vmax:1.2 }];
+    ok(`FIX guard positive semantics ${name} (${evl.eventType}) Judge consistent`,
+      judgeG(sm, ev).reasons.join().includes('guard structured events consistent'));
+  }
+  const legal = gSamples.map(x=>({...x, guardPlatformVel:{x:1.2,z:0},
+    guardSupportId:'Platform', guardVelWritten:{x:1.2,z:0}}));
+  // step0/1 are reset window: legal profile there is window-rejected by
+  // design; use steps>=2 legal, window steps quiet.
+  const legal2 = legal.map((x,i)=> i<2 ? {...x, guardPlatformVel:{x:0,z:0},
+    guardVelWritten:{x:0,z:0}} : x);
+  ok('FIX guard legal profile velocity: no event required, Judge consistent',
+    judgeG(legal2, []).reasons.join().includes('guard structured events consistent n=0'));
+  // S2 strict negatives through judgeResetIsolation
+  const s2neg = (name, mut) => { const iso = clone(isoOk); mut(iso.stages[1]);
+    ok(`FIX S2 ${name} -> Judge UNVERIFIED`,
+      judgeResetIsolation(iso).verdict === 'UNVERIFIED'); };
+  ok('FIX S2 positive both emits called +0 new PASS',
+    judgeResetIsolation(clone(isoOk)).verdict === 'PASS');
+  s2neg('first emit failed', st => { st.emit = 'error:x'; });
+  s2neg('second emit api-missing', st => { st.emitSecond = 'api-missing-UNVERIFIED'; });
+  s2neg('second emit error', st => { st.emitSecond = 'error:x'; });
+  s2neg('second emit new events', st => { st.emitSecondNewEvents = 1; });
+  s2neg('after charPos non-finite', st => { st.after.charPos = {x:NaN,y:0,z:0}; });
+  s2neg('after platformPos non-finite', st => { st.after.platformPos = {x:0,y:Infinity,z:0}; });
+  s2neg('converged false despite calls', st => { st.converged = false; });
+  // S1/S3/S4 readback mandatory negatives
+  for (const idx of [0,3,4]) {
+    const iso = clone(isoOk); delete iso.stages[idx].syncReadback;
+    ok(`FIX readback missing stage idx${idx} -> UNVERIFIED`,
+      judgeResetIsolation(iso).verdict === 'UNVERIFIED');
+  }
+  const rbNeg = (name, mut) => { const iso = clone(isoOk);
+    mut(iso.stages[3].syncReadback);
+    ok(`FIX readback ${name} -> UNVERIFIED`,
+      judgeResetIsolation(iso).verdict === 'UNVERIFIED'); };
+  rbNeg('ok=false', rb => { rb.ok = false; });
+  rbNeg('maxErr NaN', rb => { rb.maxErr = NaN; });
+  rbNeg('maxErr Infinity', rb => { rb.maxErr = Infinity; });
+  rbNeg('charPos missing field', rb => { rb.charPos = {x:0,y:2.05}; });
+  rbNeg('charVel non-finite', rb => { rb.charVel = {x:NaN,y:0,z:0}; });
+  rbNeg('target mismatch', rb => { rb.charPos = {x:1,y:2.05,z:0}; });
+  rbNeg('expectedChar missing', rb => { delete rb.expectedChar; });
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);

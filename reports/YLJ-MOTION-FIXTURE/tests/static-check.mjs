@@ -142,10 +142,11 @@ ok('ITEM1 isolation differential + sync readback wiring',
   /emitSecondNewEvents/.test(read('assets/scripts/fixture/FixtureMain.ts'))
   && /syncReadback/.test(read('assets/scripts/fixture/FixtureMain.ts'))
   && /converged:/.test(read('assets/scripts/fixture/FixtureMain.ts')));
-ok('ITEM1 J queue 12: 1:1x3 + timeline A/Bx3 + M7-001 A/Bx3',
-  /L1-ITEM1-J/.test(read('assets/scripts/fixture/FixtureMain.ts'))
-  && /timeline: true/.test(read('assets/scripts/fixture/FixtureMain.ts'))
-  && /multi-substep-check/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ok('ITEM1-FIX J queue conflict blocked: grouped 15 > cap 12, not queued',
+  /BLOCKED queue conflict: grouped=15 > cap=12/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /validateGuardEventsAgainstSamples/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /emitSecond.emit === 'called'/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && read('assets/scripts/l1/L1Core.ts').includes('syncReadback missing (mandatory)'));
 
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

@@ -108,6 +108,7 @@ export class FixtureMain extends Component {
   private supportTracker = new SupportTracker();
   private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
   private supportGuardEventCount = 0; private supportGuardEventsEmitted = 0;
+  private lastGuardSample: Record<string, unknown> | null = null;
   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
     { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
       collisionExit: 0,
@@ -584,6 +585,14 @@ export class FixtureMain extends Component {
   // M7-001 A/B x3 normal regression. Export B when done.
   private startM7FixQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
+    // CONFLICT STOP (item1-fix): grouped queue below is
+    // 3 + 3+3 + 3+3 = 15 runs, exceeding the authorized 12-run cap.
+    // Per task book: report and stop queueing; do not expand the cap
+    // and do not silently resize groups. Awaiting ChatGPT/user ruling
+    // on which grouping fits 12 before any E3 run.
+    console.log('[L1-ITEM1-J] BLOCKED queue conflict: grouped=15 > cap=12; not queued, awaiting ruling');
+    this.hud.show('ITEM1 queue conflict 15>12: stopped, awaiting ruling. Do not run.');
+    return;
     this.queue = [];
     const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
     const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
@@ -764,7 +773,7 @@ export class FixtureMain extends Component {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
     this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
-    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0;
+    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0; this.lastGuardSample = null;
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
@@ -830,17 +839,22 @@ export class FixtureMain extends Component {
         const emitSecond = this.callEmitSync();
         const emitSecondNewEvents = this.runEvents.length - evBefore - emitNewEvents;
         sep = separationDistance(wp(), this.wp3(this.platform.node));
+        const after = { charPos: wp(), charVel: this.rbVel3(this.charRb),
+          platformPos: this.wp3(this.platform.node),
+          platformVel: this.rbVel3(this.platform.rb) };
+        const finiteAfter = [after.charPos, after.platformPos]
+          .every(v => [v.x, v.y, v.z].every(Number.isFinite));
         stages.push({ stage: `S2-isolation-step-${i}`,
           resetStep: this.eventCtx.physicsStep, dt: FIXED.fixedTimeStep,
           stepResult, ...emitSync, emitNewEvents,
           emitSecond: emitSecond.emit, syncAfterSecond: emitSecond.syncAfter,
           emitSecondNewEvents,
-          converged: emitSync.emit === 'called' && emitSecondNewEvents === 0,
-          before,
-          after: { charPos: wp(), charVel: this.rbVel3(this.charRb),
-            platformPos: this.wp3(this.platform.node),
-            platformVel: this.rbVel3(this.platform.rb) },
-          separation: sep });
+          // Item1-fix: both emits must really call; a failed second
+          // emit adding 0 events is not convergence.
+          converged: stepResult === 'called' && emitSync.emit === 'called'
+            && emitSecond.emit === 'called' && emitSecondNewEvents === 0
+            && finiteAfter && sep >= RESET_MIN_SEPARATION,
+          before, after, separation: sep });
       }
       this.resetIsolation.separationDistance = sep;
       this.resetIsolation.separationGatePass = sep >= RESET_MIN_SEPARATION;
@@ -1104,6 +1118,9 @@ export class FixtureMain extends Component {
     }
     this.supportVel = guarded.vel;
     this.supportVelStep = this.step - 1;
+    this.lastGuardSample = { guardPlatformVel: { x: pv.x, z: pv.z },
+      guardSupportId: supportId, guardVmax: vmax,
+      guardVelWritten: { ...guarded.vel } };
     this.supportInfo = { contactGap: gap, evidence: {
       rayHitId: ray.rayHitId,
       collisionEnter: this.runEvents.filter(e => e.phase === 'formal'
@@ -1368,6 +1385,7 @@ export class FixtureMain extends Component {
         supportId: this.supportTracker.supportId,
         supportSource: this.supportTracker.source,
         supportVel: { ...this.supportVel }, supportVelStep: this.supportVelStep,
+        ...(this.lastGuardSample ?? {}),
         // R5 relVel redefined: charVel - platformVel (same-step readback)
         relVel: this.platform.node.active ? (() => { const v = new Vec3();
           this.platform.rb.getLinearVelocity(v);
