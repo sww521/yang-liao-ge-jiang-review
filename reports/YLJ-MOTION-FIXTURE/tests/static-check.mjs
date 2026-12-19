@@ -187,15 +187,36 @@ ok('R43 frame11 identity x marker dual check, raw marker passed offline',
   && /frameStep11: r\.header\.l1\?\.frameStep11,/.test(read('tools/l1-judge.mjs'))
   && !/frameStep11: r\.header\.l1\?\.frameStep11 === true/.test(read('tools/l1-judge.mjs')));
 
-ok('P9 candidate A assignment on character cap only, P queue 3+3+3=9',
-  (() => { const f = read('assets/scripts/fixture/FixtureMain.ts');
-    const assigns = [...f.matchAll(/(\w+)\.sharedMaterial = charMaterial/g)];
-    return assigns.length === 1 && assigns[0][1] === 'cap'
-      && /charMaterial\.friction = 0\.5/.test(f)
-      && /charMaterial\.restitution = 0\.1/.test(f)
-      && !/rollingFriction|spinningFriction/.test(f)
-      && /KEY_P\) this\.startP9Queue/.test(f)
-      && /queue\.length !== 9/.test(f); })());
+// P9 static assignment check: single reusable logic for positive + negatives (R1).
+function checkP9Assignment(f) {
+  const assigns = [...f.matchAll(/(\w+)\.sharedMaterial = charMaterial/g)];
+  const reasons = [];
+  if (assigns.length !== 1) reasons.push(`missing-character-assignment: count=${assigns.length}`);
+  else if (assigns[0][1] !== 'cap') reasons.push(`wrong-collider-target: ${assigns[0][1]}`);
+  if (!/charMaterial\.friction = 0\.5/.test(f)) reasons.push('friction!=0.5');
+  if (!/charMaterial\.restitution = 0\.1/.test(f)) reasons.push('restitution!=0.1');
+  if (/rollingFriction|spinningFriction/.test(f)) reasons.push('rolling/spinning set');
+  if (!/KEY_P\) this\.startP9Queue/.test(f)) reasons.push('P queue missing');
+  if (!/queue\.length !== 9/.test(f)) reasons.push('queue!=9');
+  return { ok: reasons.length === 0, reasons };
+}
+{
+  const f = read('assets/scripts/fixture/FixtureMain.ts');
+  const pos = checkP9Assignment(f);
+  console.log(`P9-STATIC positive: ok=${pos.ok} reasons=[${pos.reasons.join(';')}]`);
+  ok('P9 candidate A assignment on character cap only, P queue 3+3+3=9', pos.ok, pos.reasons.join(';'));
+  // Negative A: delete character assignment -> same logic must fail.
+  const negA = checkP9Assignment(f.replace('cap.sharedMaterial = charMaterial;', ''));
+  console.log(`P9-STATIC negative-A missing-character-assignment: ok=${negA.ok} reasons=[${negA.reasons.join(';')}]`);
+  ok('P9 negative A deleted assignment intercepted', !negA.ok
+    && negA.reasons.some(r => r.startsWith('missing-character-assignment')), JSON.stringify(negA));
+  // Negative B: retarget to non-character collider -> same logic must fail.
+  const negB = checkP9Assignment(f.replace('cap.sharedMaterial = charMaterial;',
+    'groundCol.sharedMaterial = charMaterial;'));
+  console.log(`P9-STATIC negative-B wrong-collider-target: ok=${negB.ok} reasons=[${negB.reasons.join(';')}]`);
+  ok('P9 negative B wrong collider intercepted', !negB.ok
+    && negB.reasons.some(r => r.startsWith('wrong-collider-target')), JSON.stringify(negB));
+}
 
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

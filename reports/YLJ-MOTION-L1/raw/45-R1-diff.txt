@@ -1,0 +1,13 @@
+// P9 static assignment check: single reusable logic for positive + negatives (R1).
+function checkP9Assignment(f) {
+  const assigns = [...f.matchAll(/(\w+)\.sharedMaterial = charMaterial/g)];
+  const reasons = [];
+  if (assigns.length !== 1) reasons.push(`missing-character-assignment: count=${assigns.length}`);
+  else if (assigns[0][1] !== 'cap') reasons.push(`wrong-collider-target: ${assigns[0][1]}`);
+  if (!/charMaterial\.friction = 0\.5/.test(f)) reasons.push('friction!=0.5');
+  if (!/charMaterial\.restitution = 0\.1/.test(f)) reasons.push('restitution!=0.1');
+  if (/rollingFriction|spinningFriction/.test(f)) reasons.push('rolling/spinning set');
+  if (!/KEY_P\) this\.startP9Queue/.test(f)) reasons.push('P queue missing');
+  if (!/queue\.length !== 9/.test(f)) reasons.push('queue!=9');
+  return { ok: reasons.length === 0, reasons };
+}

@@ -4,13 +4,13 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（报告45 P9候选A实施与E2完成：角色Collider赋sharedMaterial friction=0.5/restitution=0.1、Judge容差1e-6预登记、E2 369/78/41、P键9轮补测包已入仓核对（ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，98,859字节、SHA256 `6d56cde02f84ce99775d49b6bafd77c01f84addb34de08ee27cd8b051f501648`，远端取回与本地逐字节一致）；Creator E3未实测，停等ChatGPT复审放行后用户亲测。正式M7仍FAIL、六门未闭合，第二层未授权）
+- 更新日期：2026-12-19（报告45 P9候选A实施与E2完成：角色Collider赋sharedMaterial friction=0.5/restitution=0.1、Judge容差1e-6预登记、E2 369/78/43（R1静态负例补齐）、P键9轮补测包已入仓核对（ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，98,859字节、SHA256 `6d56cde02f84ce99775d49b6bafd77c01f84addb34de08ee27cd8b051f501648`，远端取回与本地逐字节一致）；Creator E3未实测，停等ChatGPT复审放行后用户亲测。正式M7仍FAIL、六门未闭合，第二层未授权）
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：报告45 P9候选A实施与E2（文本段 `a1365db65fe6c097443a9bf113bca5a2edc2a883`、ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，远端取回98,859字节SHA一致）；此前报告44项3 P9摩擦读回方案与数值提案（只方案不实施，数值OPEN待用户批准）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），进度记录与表格归属补正完成（`65ae3e05997d915c03c3b139703b4deced1de247`、`021b203b453f818d62f9f136b2c2c81980e1b30d`），报告44正文及表格归属补正均已通过ChatGPT复审，P9数值已由用户批准候选A并已实施（报告45）；方案通过不等于P9实测通过。
 - 前序成果：报告42项1 M7补测12轮E3（12/12未掉台、守卫事件11/12真实拦截、Timeline multi=80，Judge 12 UNVERIFIED/0 FAIL，最终HEAD `a0a422b890719628827a044a1adb2e0e67270b57`）；报告43定点修正S3基准与frame-step-11进离线Judge（最终HEAD `0808f78de500a4c25da06a84c18731d8ac4d3509`）。
-- 当前停点：**报告45 P9候选A实施完成停等复审；复审放行后用户亲测P键9轮（P9 B×3+P5 A×3+M7-001 A×3）。项2历史174因mask原始值缺失保持BLOCKED。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
+- 当前停点：**报告45 R1静态负例补齐完成停等复审；复审放行后用户亲测P键9轮（P9 B×3+P5 A×3+M7-001 A×3）。项2历史174因mask原始值缺失保持BLOCKED。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
 
 ## 一句话现状
 
