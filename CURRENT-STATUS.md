@@ -4,10 +4,10 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（报告25最终四项补齐：物理分离量化、事件归属延迟处理、StorageAdapter接口可行性、验证矩阵静止轮数与多子步确定性验证；只改报告与本文件，停等ChatGPT最终复审，不自动获得实施授权，不进第二层）
+- 更新日期：2026-12-19（报告25事件延迟归属补齐：Creator 3.8.6 emitEvents源码语义核查、排空证明改差分收敛、eventCtx快照边界、来源不明事件UNVERIFIED；只改报告与本文件，停等ChatGPT最终复审，不自动获得实施授权，不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告25最终四项补齐（审查基线cae7cd88）。物理分离量化（胶囊/平台实际尺寸、分离目标位与≥0.50m候选门槛、隔离2步候选、坐标与步执行证据、三条件证明）、事件归属（回调同步快照eventCtx、eventSeq全会话不重置、切换前排空+水位线、orphan处理、五项一致性校验）、持久化接口（现状只有set/remove不可枚举读回，须扩展get/keys且底层枚举可用性UNVERIFIED先探针，备份哈希登记前禁删）、验证矩阵（静止无/有输入A/B各3共12、多子步合成帧时序确定性验证A/B各3未覆盖标UNVERIFIED）。正式M7仍未通过、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合；未改代码，停等ChatGPT最终复审，不自动获得实施授权，不进第二层。
+- 最新成果：报告25事件延迟归属补齐（审查基线7f276a8e）。3.8.6源码核查（标签3.8.6 commit d84d6684）：PhysicsSystem.emitEvents仅转发BulletWorld同步差分派发、无待派发队列，记忆矩阵跨轮保留，sleeping可跳过enter；排空证明改无步二次调用enter/exit新增为0的差分收敛，调用成功/水位线不作证明；eventCtx只记派发时上下文；formal enter须reset exit前置+每步emit无缺口+校验全过才可判PASS，否则UNVERIFIED。正式M7仍未通过、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合；未改代码，停等ChatGPT最终复审，不自动获得实施授权，不进第二层。
 - 当前停点：**集中调查与修复方案已交付（报告25），停等ChatGPT统一复审+用户明确实施授权；未改代码、未启动新E3，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
@@ -134,7 +134,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等 ChatGPT 最终复审报告25四项补齐版（分离量化/事件延迟归属/StorageAdapter接口/静止轮数与多子步）；复审通过且用户明确授权后才实施夹具修复并定向重测（含A/B冷启动M7-001）。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
+- 下一步（当前最重要待办）：等 ChatGPT 最终复审报告25事件延迟归属补齐版（emitEvents源码语义/差分收敛排空证明/快照边界/来源不明降级）；复审通过且用户明确授权后才实施夹具修复并定向重测（含A/B冷启动M7-001）。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
