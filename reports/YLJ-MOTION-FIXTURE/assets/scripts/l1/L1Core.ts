@@ -122,7 +122,7 @@ export interface AttributedEvent extends CollisionEvent {
 export function validateEventAttribution(events: CollisionEvent[],
     runId: string | null, durationSteps: number): string[] {
   const bad: string[] = [];
-  let prevSeq = -Infinity; let formalSeen = false;
+  let prevSeq = -Infinity; let prevRunSeq = -Infinity; let formalSeen = false;
   const open = new Set<string>();
   for (const e of events) {
     const a = e as Partial<AttributedEvent>;
@@ -131,6 +131,9 @@ export function validateEventAttribution(events: CollisionEvent[],
     if (runId && a.runId !== runId) bad.push(`eventSeq=${e.eventSeq} runId mismatch`);
     if (e.eventSeq <= prevSeq) bad.push(`eventSeq not strictly increasing at ${e.eventSeq}`);
     prevSeq = e.eventSeq;
+    if (!Number.isInteger(a.runSeq) || (a.runSeq as number) <= prevRunSeq)
+      bad.push(`runSeq not strictly increasing at ${a.runSeq} (eventSeq=${e.eventSeq})`);
+    else prevRunSeq = a.runSeq as number;
     if (a.phase === 'formal') formalSeen = true;
     if (a.phase === 'reset' && formalSeen)
       bad.push(`reset event after formal eventSeq=${e.eventSeq}`);
@@ -155,9 +158,10 @@ export function validateEventAttribution(events: CollisionEvent[],
 // Contact evidence (report25 6.3/6.4): formal Platform enter counts only
 // with reset-phase Platform exit before it (memory matrix cleared) or
 // cold start, complete per-step emit, and clean attribution checks.
+export const VERIFIED_ID_SOURCES = ['collider.uuid', 'node.uuid'];
 export function judgeContactEvidence(events: CollisionEvent[],
     opts: { runId?: string | null; durationSteps: number; coldStart?: boolean;
-      emitComplete?: boolean }): JudgeResult {
+      emitComplete?: boolean; boundaryConverged?: boolean }): JudgeResult {
   const bad = validateEventAttribution(events, opts.runId ?? null, opts.durationSteps);
   if (bad.length) return { verdict: 'UNVERIFIED',
     reasons: [`event attribution invalid: ${bad.slice(0, 3).join('; ')}`] };
@@ -166,8 +170,24 @@ export function judgeContactEvidence(events: CollisionEvent[],
     && e.otherName === 'Platform');
   if (!enter) return { verdict: 'UNVERIFIED',
     reasons: ['no formal Platform enter; geometry/ray/displacement do not prove contact'] };
-  const resetExit = ev.some(e => e.phase === 'reset' && e.kind === 'exit'
+  // Name fallback is not verified identity (report26 R1): a node merely
+  // named Platform cannot prove real Platform contact.
+  if (!VERIFIED_ID_SOURCES.includes(enter.otherIdSource))
+    return { verdict: 'UNVERIFIED',
+      reasons: [`formal enter identity source=${enter.otherIdSource} unverified (name fallback); contact UNVERIFIED`] };
+  const resetExitEv = ev.find(e => e.phase === 'reset' && e.kind === 'exit'
     && e.otherName === 'Platform' && e.eventSeq < enter.eventSeq);
+  const resetExit = !!resetExitEv
+    && VERIFIED_ID_SOURCES.includes(resetExitEv.otherIdSource);
+  if (resetExitEv && !resetExit && !opts.coldStart)
+    return { verdict: 'UNVERIFIED',
+      reasons: [`reset exit identity source=${resetExitEv.otherIdSource} unverified; contact UNVERIFIED`] };
+  // Inter-run boundary: if emitEvents no-op cannot be excluded, the
+  // boundary is unproven and contact evidence is UNVERIFIED (cold start
+  // has no previous boundary).
+  if (!opts.coldStart && opts.boundaryConverged !== true)
+    return { verdict: 'UNVERIFIED',
+      reasons: ['inter-run boundary convergence unproven (emitEvents no-op not excluded); contact UNVERIFIED'] };
   if (!resetExit && !opts.coldStart) return { verdict: 'UNVERIFIED',
     reasons: ['formal enter without reset exit or cold start: source unproven (memory matrix may be inherited)'] };
   if (opts.emitComplete === false) return { verdict: 'UNVERIFIED',
@@ -175,6 +195,53 @@ export function judgeContactEvidence(events: CollisionEvent[],
   return { verdict: 'PASS', reasons: [
     `formal Platform enter step=${enter.physicsStep} eventSeq=${enter.eventSeq} ` +
     (resetExit ? 'reset exit precedes' : 'cold start')] };
+}
+export interface ResetIsolationEvidence {
+  enabled?: boolean; separationGatePass?: boolean;
+  separationDistance?: number | null; minSeparation?: number;
+  isolationSteps?: number;
+  interRun?: { converged?: boolean; status?: string } | null;
+  stages?: { stage?: string; stepResult?: string; emit?: string;
+    syncAfter?: string; syncScene?: string; separation?: number }[];
+}
+// Isolation is proven only by the full chain, never final geometry
+// alone (report26 R1): present + enabled + separation gate + every
+// isolation step/emit/syncAfter called + separation/placement syncs.
+export function judgeResetIsolation(
+    iso: ResetIsolationEvidence | null | undefined): JudgeResult {
+  if (!iso) return { verdict: 'UNVERIFIED',
+    reasons: ['resetIsolation missing; M7 cannot PASS'] };
+  if (iso.enabled !== true) return { verdict: 'UNVERIFIED',
+    reasons: ['resetIsolation enabled!=true; M7 cannot PASS'] };
+  const bad: string[] = [];
+  const minSep = iso.minSeparation ?? RESET_MIN_SEPARATION;
+  if (iso.separationGatePass !== true) bad.push('separationGatePass!=true');
+  if (typeof iso.separationDistance !== 'number'
+      || !Number.isFinite(iso.separationDistance)
+      || iso.separationDistance < minSep)
+    bad.push(`separationDistance=${iso.separationDistance ?? 'null'} < ${minSep} or non-finite`);
+  const stages = iso.stages ?? [];
+  const needSteps = iso.isolationSteps ?? RESET_ISOLATION_STEPS;
+  const isoSteps = stages.filter(x => String(x.stage ?? '').startsWith('S2-isolation-step'));
+  if (isoSteps.length !== needSteps)
+    bad.push(`isolation steps recorded ${isoSteps.length}/${needSteps}`);
+  for (const st of isoSteps) {
+    if (st.stepResult !== 'called') bad.push(`${st.stage} step=${st.stepResult}`);
+    if (st.emit !== 'called') bad.push(`${st.stage} emit=${st.emit}`);
+    if (st.syncAfter !== 'called') bad.push(`${st.stage} syncAfter=${st.syncAfter}`);
+    if (typeof st.separation !== 'number' || !Number.isFinite(st.separation)
+        || st.separation < minSep)
+      bad.push(`${st.stage} separation=${st.separation ?? 'null'} below gate`);
+  }
+  for (const name of ['S1-separated', 'S3-platform-placed', 'S4-formal-start']) {
+    const st = stages.find(x => x.stage === name);
+    if (!st) bad.push(`${name} stage missing`);
+    else if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
+  }
+  return bad.length ? { verdict: 'UNVERIFIED',
+      reasons: [`reset isolation unproven: ${bad.slice(0, 4).join('; ')}`] }
+    : { verdict: 'PASS', reasons: [
+      `reset isolation chain complete sep=${iso.separationDistance} steps=${isoSteps.length}`] };
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
@@ -421,8 +488,7 @@ export const RECORDER_TOL_POS = 0.001, RECORDER_TOL_VEL = 0.001;
 export interface JudgeCellOpts {
   runId?: string | null; coldStart?: boolean;
   pseudoVelTolerance?: number | null;
-  resetIsolation?: { enabled?: boolean; separationGatePass?: boolean;
-    separationDistance?: number | null } | null;
+  resetIsolation?: ResetIsolationEvidence | null;
 }
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
@@ -449,21 +515,29 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     const emitComplete = samples.every(x => x.emitEventsResult === 'called');
     const contact = judgeContactEvidence(collisions,
       { runId: opts.runId ?? null, durationSteps: samples.length,
-        coldStart: opts.coldStart, emitComplete });
+        coldStart: opts.coldStart, emitComplete,
+        boundaryConverged: opts.resetIsolation?.interRun?.converged === true });
     if (contact.verdict === 'PASS') reasons.push(...contact.reasons);
     else unv.push(...contact.reasons);
-    const guard = samples.map(x => x.pseudoVelMax).filter(
+    // Completeness: every step must carry a finite pseudoVelMax;
+    // missing/NaN/Infinity anywhere downgrades the whole run.
+    const guardAll = samples.map(x => x.pseudoVelMax);
+    const guardBad = guardAll.filter(v =>
+      typeof v !== 'number' || !Number.isFinite(v)).length
+      + samples.filter(x => x.pseudoVel != null && !finite3(x.pseudoVel)).length;
+    const guard = guardAll.filter(
       (v): v is number => typeof v === 'number' && Number.isFinite(v));
     const tol = opts.pseudoVelTolerance ?? PSEUDO_VEL_TOLERANCE;
-    if (!guard.length) unv.push('pseudo-velocity guard samples missing');
+    if (guardBad > 0 || guard.length !== samples.length)
+      unv.push(`pseudo-velocity samples incomplete/non-finite ${guard.length}/${samples.length} bad=${guardBad}; whole run UNVERIFIED`);
     else if (tol === null)
       unv.push(`pseudo-velocity recorded max=${Math.max(...guard).toFixed(3)} but tolerance not pre-registered (report25 6.2)`);
     else if (Math.max(...guard) > tol)
       fail.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} > tolerance ${tol} (evidence contaminated)`);
     else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
-    const iso = opts.resetIsolation;
-    if (iso && iso.enabled && iso.separationGatePass !== true)
-      unv.push(`reset isolation separation gate not proven (distance=${iso.separationDistance ?? 'null'})`);
+    const isoJudge = judgeResetIsolation(opts.resetIsolation);
+    if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
+    else unv.push(...isoJudge.reasons);
     if (String(cellId).endsWith('-timeline')) {
       const multi = frameMaps.filter(f => f.steps.length >= 2).length;
       if (multi < 10)

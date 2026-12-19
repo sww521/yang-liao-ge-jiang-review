@@ -117,7 +117,11 @@ export class RunStore {
   readonly persistErrors: string[] = [];
   readonly evictionLedger: { key: string; bytes: number; exported: boolean }[] = [];
   private persistedKeys: string[] = [];
-  private exportedRunIds = new Set<string>();
+  private exportedRunIds = new Set<string>(); // confirmed-saved only
+  private pendingExport: { batchId: string; runIds: string[]; bytes: number } | null = null;
+  private exportSeq = 0;
+  readonly exportLedger: { batchId: string; runIds: string[]; bytes: number;
+    sha256: string | null; confirmed: boolean }[] = [];
   evictions = 0;
   private adapter: StorageAdapter | null;
   constructor(adapter: StorageAdapter | null) { this.adapter = adapter; }
@@ -157,11 +161,33 @@ export class RunStore {
       return { persisted: false, error: e };
     }
   }
+  // Generating export text does NOT prove it was saved (report26 R1).
+  // Eviction is allowed only after confirmExportSaved() registers the
+  // persisted batch + its SHA256 (analysis-side hash of saved text).
   exportBatch(): string {
-    for (const id of this.runs.keys()) this.exportedRunIds.add(id);
-    return [...this.runs.entries()]
+    const text = [...this.runs.entries()]
       .map(([id, body]) => `===== RUN ${id} =====\n${body}`).join('\n');
+    const batchId = `batch-${++this.exportSeq}`;
+    this.pendingExport = { batchId, runIds: [...this.runs.keys()],
+      bytes: utf8Bytes(text) };
+    this.exportLedger.push({ ...this.pendingExport, sha256: null, confirmed: false });
+    return text;
   }
+  confirmExportSaved(sha256: string, batchId?: string):
+      { ok: boolean; reason?: string; batchId?: string } {
+    const pend = this.pendingExport;
+    if (!pend) return { ok: false, reason: 'no pending export batch to confirm' };
+    if (batchId && batchId !== pend.batchId)
+      return { ok: false, reason: `batch mismatch ${batchId} != ${pend.batchId}` };
+    if (!/^[0-9a-f]{64}$/i.test(sha256 ?? ''))
+      return { ok: false, reason: 'SHA256 not registered (need 64 hex); eviction forbidden' };
+    for (const id of pend.runIds) this.exportedRunIds.add(id);
+    const led = this.exportLedger.find(e => e.batchId === pend.batchId);
+    if (led) { led.sha256 = sha256.toLowerCase(); led.confirmed = true; }
+    this.pendingExport = null;
+    return { ok: true, batchId: pend.batchId };
+  }
+  get pendingExportBatchId(): string | null { return this.pendingExport?.batchId ?? null; }
   // History backup: enumerate fixture:-prefixed keys only, read back
   // each value. Without get/keys the path is UNVERIFIED and deletion
   // is forbidden (report25 6.6).
@@ -187,12 +213,16 @@ export class RunStore {
   }
   // Cleanup requires caller to confirm backup was exported AND its
   // hash registered analysis-side. Deletes manifest keys only.
-  cleanupHistory(backup: HistoryBackup, backupExportedAndHashRegistered: boolean):
+  cleanupHistory(backup: HistoryBackup,
+      confirmation: { exported: boolean; sha256?: string } | boolean):
       { ok: boolean; reason?: string; removed: string[] } {
     if (!backup.ok) return { ok: false, removed: [],
       reason: backup.reason ?? 'backup not ok; deletion forbidden' };
-    if (!backupExportedAndHashRegistered) return { ok: false, removed: [],
-      reason: 'backup not exported/hash-registered; deletion forbidden' };
+    // A bare boolean is not evidence: require exported + registered SHA256.
+    const conf = typeof confirmation === 'object' ? confirmation : null;
+    if (!conf?.exported || !/^[0-9a-f]{64}$/i.test(conf.sha256 ?? ''))
+      return { ok: false, removed: [],
+        reason: 'backup not confirmed exported with registered SHA256; deletion forbidden' };
     if (!this.adapter?.remove) return { ok: false, removed: [],
       reason: 'UNVERIFIED: adapter lacks remove' };
     const removed: string[] = [];

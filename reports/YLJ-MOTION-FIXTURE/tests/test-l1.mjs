@@ -6,7 +6,7 @@ import { Recorder, LightSampler } from '../assets/scripts/recorder/Recorder.ts';
 import { judgeJSONL, recorderCompare } from '../tools/l1-judge.mjs';
 import { judgeCell, cellDef, baseCellId, SupportTracker, contactGapOf,
   judgeSupportEvidence, SUPPORT_N, SUPPORT_M, separationDistance,
-  pseudoVelocity, validateEventAttribution, judgeContactEvidence,
+  pseudoVelocity, validateEventAttribution, judgeContactEvidence, judgeResetIsolation,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
   PSEUDO_VEL_TOLERANCE } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
@@ -138,9 +138,15 @@ ok('R5 storage no evict before export (history protected)',
   blocked.persisted === false && store.evictions === 0 && store.runs.size === 2
   && store.persistErrors.join().includes('QuotaExceeded'));
 store.exportBatch();
+ok('R26 export text alone does not allow eviction',
+  store.save('r2b', 'w'.repeat(10)).persisted === false && store.evictions === 0);
+ok('R26 confirm without SHA256 rejected',
+  store.confirmExportSaved('').ok === false && store.evictions === 0);
+ok('R26 confirm saved+SHA256 ok',
+  store.confirmExportSaved('a'.repeat(64)).ok === true);
 const second = store.save('r3', 'z'.repeat(10));
 ok('storage quota evict-after-export+retry persisted',
-  second.persisted === true && store.evictions >= 1 && store.runs.size === 3
+  second.persisted === true && store.evictions >= 1 && store.runs.size === 4
   && store.evictionLedger[0].exported === true);
 
 // --- Gate round 2 E2 ---
@@ -163,8 +169,15 @@ const ev = (seq,kind,step,phase='formal',name='Platform') => ({eventSeq:seq,kind
   physicsStep:step,renderFrame:0,otherId:'p',otherIdSource:'collider.uuid',
   otherName:name,runId:'run-1',phase,runSeq:seq});
 const platCol = [ev(1,'exit',-1,'reset'), ev(2,'enter',0)];
-const m7opts = { runId:'run-1', pseudoVelTolerance:0.1,
-  resetIsolation:{enabled:true,separationGatePass:true,separationDistance:1.0} };
+const isoOk = { enabled:true, separationGatePass:true, separationDistance:1.0,
+  minSeparation:0.5, isolationSteps:2,
+  interRun:{converged:true,status:'converged-proven'},
+  stages:[{stage:'S1-separated',syncScene:'called',separation:1.0},
+    {stage:'S2-isolation-step-0',stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
+    {stage:'S2-isolation-step-1',stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
+    {stage:'S3-platform-placed',syncScene:'called',separation:1.0},
+    {stage:'S4-formal-start',syncScene:'called'}] };
+const m7opts = { runId:'run-1', pseudoVelTolerance:0.1, resetIsolation:isoOk };
 ok('M7 carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).verdict === 'PASS',
   JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts)));
 ok('R5 M7 legacy unattributed enter UNVERIFIED',
@@ -365,7 +378,7 @@ ok('R5 attribution reset-after-formal flagged',
   validateEventAttribution([ev(1,'enter',0),ev(2,'exit',-1,'reset')],'run-1',60).length>0);
 ok('R5 contact evidence emit incomplete UNVERIFIED',
   judgeContactEvidence(platCol,{runId:'run-1',durationSteps:60,
-    emitComplete:false}).verdict==='UNVERIFIED');
+    emitComplete:false,boundaryConverged:true}).verdict==='UNVERIFIED');
 ok('R5 timeline baseCellId', baseCellId('L1-M7-001-timeline')==='L1-M7-001');
 const tlMaps=Array.from({length:60},(_,i)=>({renderFrame:i,
   steps:i%4===3?[0,1,2]:[0]}));
@@ -386,8 +399,8 @@ ok('R5 history backup fixture-only + bytes',
 const backupHash=createHash('sha256').update(backup.backupText).digest('hex');
 ok('R5 history backup hash registrable analysis-side', backupHash.length===64);
 ok('R5 cleanup forbidden before export/hash',
-  hs.cleanupHistory(backup,false).ok===false && fake.data.has('fixture:old1'));
-const cleaned=hs.cleanupHistory(backup,true);
+  hs.cleanupHistory(backup,{exported:false}).ok===false && fake.data.has('fixture:old1'));
+const cleaned=hs.cleanupHistory(backup,{exported:true,sha256:backupHash});
 ok('R5 cleanup after backup removes fixture only',
   cleaned.ok && !fake.data.has('fixture:old1') && fake.data.get('other:key')==='keep');
 const restored=hs.restoreHistory(backup);
@@ -396,7 +409,7 @@ ok('R5 restore verifies readback',
 const noKeys=new RunStore({set(){},remove(){}});
 ok('R5 backup without get/keys UNVERIFIED + no delete',
   noKeys.backupHistory().ok===false
-  && noKeys.cleanupHistory(noKeys.backupHistory(),true).ok===false);
+  && noKeys.cleanupHistory(noKeys.backupHistory(),{exported:true,sha256:'b'.repeat(64)}).ok===false);
 const errStore=new RunStore({set(){const e=new Error('quota full');
   e.name='QuotaExceededError'; throw e;}});
 const errRes=errStore.save('rx','hello');
@@ -404,6 +417,66 @@ ok('R5 persist error original name/message/key/bytes',
   errRes.persisted===false && errStore.persistErrors.join()
     .includes('QuotaExceededError: quota full')
   && errStore.persistErrors.join().includes('key=fixture:rx bytes=5'));
+
+// ===== Report26 code-review revision negatives (8 classes) =====
+// 1 exportBatch unconfirmed -> no eviction (also above); wrong batch id
+const exStore=new RunStore({data:new Map(),set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)}});
+exStore.save('x1','data'); exStore.exportBatch();
+ok('R26 confirm wrong batch rejected',
+  exStore.confirmExportSaved('c'.repeat(64),'batch-999').ok===false);
+// 2 backup hash unregistered -> no cleanup (boolean true insufficient)
+const bkStore=new RunStore({data:new Map([['fixture:h1','v']]),
+  set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
+  get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}});
+const bk=bkStore.backupHistory();
+ok('R26 cleanup boolean-only / no hash forbidden',
+  bkStore.cleanupHistory(bk,true).ok===false
+  && bkStore.cleanupHistory(bk,{exported:true}).ok===false
+  && bkStore.cleanupHistory(bk,{exported:true,sha256:'xyz'}).ok===false);
+// 3 resetIsolation missing / enabled=false -> M7 not PASS
+ok('R26 M7 resetIsolation missing UNVERIFIED',
+  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],{...m7opts,resetIsolation:null}).verdict==='UNVERIFIED');
+ok('R26 M7 resetIsolation enabled=false UNVERIFIED',
+  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
+    {...m7opts,resetIsolation:{...isoOk,enabled:false}}).verdict==='UNVERIFIED');
+ok('R26 judgeResetIsolation geometry-only UNVERIFIED',
+  judgeResetIsolation({enabled:true,separationGatePass:true,separationDistance:1.0}).verdict==='UNVERIFIED');
+// 4 isolation step/emit/syncAfter failure -> M7 not PASS
+for (const field of ['stepResult','emit','syncAfter']) {
+  const badIso={...isoOk,stages:isoOk.stages.map(st=>
+    st.stage==='S2-isolation-step-0'?{...st,[field]:'error:x'}:st)};
+  ok(`R26 M7 isolation ${field} failure UNVERIFIED`,
+    judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
+      {...m7opts,resetIsolation:badIso}).verdict==='UNVERIFIED');
+}
+// 5 boundary unproven / emit no-op not excluded -> contact UNVERIFIED
+ok('R26 boundary unproven contact UNVERIFIED',
+  judgeContactEvidence(platCol,{runId:'run-1',durationSteps:60,
+    emitComplete:true,boundaryConverged:false}).verdict==='UNVERIFIED');
+ok('R26 M7 interRun not converged UNVERIFIED',
+  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
+    {...m7opts,resetIsolation:{...isoOk,interRun:{converged:false,
+      status:'UNVERIFIED-boundary-unproven-emit-noop-not-excluded'}}}).verdict==='UNVERIFIED');
+// 6 name-fallback identity -> contact UNVERIFIED
+const nameCol=[ev(1,'exit',-1,'reset'),{...ev(2,'enter',0),
+  otherId:'Platform',otherIdSource:'node.name-FALLBACK-UNVERIFIED'}];
+ok('R26 name-fallback enter UNVERIFIED',
+  judgeCell(m7ok,[],nameCol,'L1-M7-001','B',[],m7opts).verdict==='UNVERIFIED');
+// 7 runSeq duplicate / regress -> attribution UNVERIFIED
+ok('R26 runSeq duplicate flagged',
+  validateEventAttribution([ev(1,'exit',-1,'reset'),
+    {...ev(2,'enter',0),runSeq:1}],'run-1',60).join().includes('runSeq'));
+ok('R26 runSeq regress M7 UNVERIFIED',
+  judgeCell(m7ok,[],[ev(1,'exit',-1,'reset'),{...ev(2,'enter',0),runSeq:0}],
+    'L1-M7-001','B',[],m7opts).verdict==='UNVERIFIED');
+// 8 pseudoVel missing/NaN/Infinity -> whole run UNVERIFIED
+for (const [label,val] of [['missing',null],['NaN',NaN],['Infinity',Infinity]]) {
+  ok(`R26 pseudoVel ${label} UNVERIFIED`,
+    judgeCell(m7ok.map((x,i)=>i===3?{...x,pseudoVelMax:val}:x),
+      [],platCol,'L1-M7-001','B',[],m7opts).verdict==='UNVERIFIED');
+}
+ok('R26 full-chain M7 still PASS (positive control)',
+  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS');
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

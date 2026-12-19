@@ -646,6 +646,8 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_B) {
       console.log(`[FIXTURE-EXPORT-BATCH] runs=${this.store.runs.size} persistErrors=${this.store.persistErrors.length}`);
       console.log(this.store.exportBatch());
+      console.log(`[FIXTURE-EXPORT-PENDING] batch=${this.store.pendingExportBatchId} ` +
+        'text generated only; eviction forbidden until saved + SHA256 registered analysis-side');
     }
     else if (e.keyCode === KeyCode.KEY_M) {
       console.log(`[FIXTURE] runs saved=${this.store.runs.size} persistErrors=${JSON.stringify(this.store.persistErrors)}`);
@@ -677,10 +679,20 @@ export class FixtureMain extends Component {
     const afterFirst = this.interRunEvents.length;
     const second = this.callEmitSync();
     const secondNew = this.interRunEvents.length - afterFirst;
-    return { first, second, eventsFirstCall: afterFirst - before,
+    // No-op exclusion (report26 R1): if the first call dispatched
+    // nothing, _needEmitEvents=false skip cannot be excluded, so the
+    // boundary is UNVERIFIED even when the second call adds 0. Only a
+    // first call that demonstrably processed events + second adding 0
+    // proves differential convergence.
+    const firstEvents = afterFirst - before;
+    const proven = first.emit === 'called' && second.emit === 'called'
+      && secondNew === 0 && firstEvents > 0;
+    return { first, second, eventsFirstCall: firstEvents,
       enterExitNewSecondCall: secondNew,
-      converged: first.emit === 'called' && second.emit === 'called' && secondNew === 0,
-      note: 'differential convergence only; call success/eventSeq watermark do not prove a queue empty' };
+      converged: proven,
+      status: proven ? 'converged-proven'
+        : 'UNVERIFIED-boundary-unproven-emit-noop-not-excluded',
+      note: 'call success/eventSeq watermark/second-call-zero alone do not prove convergence' };
   }
   private startJob(job: RunJob): void {
     const test = job.mutate ? job.mutate(job.test) : job.test;

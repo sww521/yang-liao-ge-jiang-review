@@ -91,5 +91,11 @@ ok('R5 frozen support constants unchanged in L1Core',
   /SUPPORT_N = 2, SUPPORT_M = 2/.test(read('assets/scripts/l1/L1Core.ts'))
   && /CONTACT_GAP_MIN = -0\.03, CONTACT_GAP_MAX = 0\.02/.test(read('assets/scripts/l1/L1Core.ts'))
   && /PSEUDO_VEL_TOLERANCE: number \| null = null/.test(read('assets/scripts/l1/L1Core.ts')));
+ok('R26 export-confirm + isolation-chain + boundary wiring',
+  /confirmExportSaved/.test(read('assets/scripts/core/Metrics.ts'))
+  && /judgeResetIsolation/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /boundaryConverged/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /UNVERIFIED-boundary-unproven/.test(fm)
+  && /VERIFIED_ID_SOURCES/.test(read('assets/scripts/l1/L1Core.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
