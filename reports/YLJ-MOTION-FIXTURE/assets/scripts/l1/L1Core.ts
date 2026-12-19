@@ -303,6 +303,40 @@ export function validateFrameStep11(frames:
   }
   return bad;
 }
+// Report43: offline Judge validation of the structured
+// frame-step-11-check event. Event attribution is the containing
+// run block (offline parser); if the event carries runId (new
+// logs) it must match. Judge independently recomputes violations
+// from frameMaps and cross-checks frames/first/last (360/0/359
+// for the M7-001 1:1 queue); the event alone never self-certifies.
+export function validateFrameStep11Event(
+    events: Record<string, any>[] | undefined,
+    runId: string | null,
+    frameMaps: { renderFrame: number; steps: number[] }[]): string[] {
+  const bad: string[] = [];
+  const evs = (events ?? []).filter(e => e?.kind === 'frame-step-11-check');
+  if (evs.length !== 1) {
+    bad.push(`frame-step-11-check events=${evs.length} (need exactly 1)`);
+    return bad;
+  }
+  const e = evs[0];
+  if (e.runId !== undefined && e.runId !== runId)
+    bad.push(`frame-step-11-check runId=${e.runId} != ${runId}`);
+  const recomputed = validateFrameStep11(frameMaps);
+  if (recomputed.length)
+    bad.push(`frame-step-11 recomputed violations=${recomputed.length} ${recomputed[0]}`);
+  if (e.frames !== 360 || frameMaps.length !== 360)
+    bad.push(`frame-step-11 frames event=${e.frames} frameMaps=${frameMaps.length} != 360`);
+  const first = frameMaps[0]?.steps[0] ?? null;
+  const last = frameMaps[frameMaps.length - 1]?.steps[0] ?? null;
+  if (e.firstStep !== 0 || first !== 0)
+    bad.push(`frame-step-11 firstStep event=${e.firstStep} frameMaps=${first} != 0`);
+  if (e.lastStep !== 359 || last !== 359)
+    bad.push(`frame-step-11 lastStep event=${e.lastStep} frameMaps=${last} != 359`);
+  if (!Array.isArray(e.violations) || e.violations.length !== 0)
+    bad.push(`frame-step-11 violations=${JSON.stringify(e.violations)} != []`);
+  return bad;
+}
 export function separationDistance(charPos: V3, platformPos: V3): number {
   const gap = (a: number, b: number, ha: number, hb: number) =>
     Math.max(0, Math.abs(a - b) - (ha + hb));
@@ -509,16 +543,41 @@ export function judgeResetIsolation(
       const platErr = rb.expectedPlatform == null ? 0
         : err(rb.platformPos, rb.expectedPlatform);
       const computed = Math.max(charErr, platErr);
-      if (rb.ok !== true || typeof rb.maxErr !== 'number'
-          || !Number.isFinite(rb.maxErr) || rb.maxErr > 0.001
+      // Report43: S3 expected char position must be the S2 last
+      // isolation step's actual end position (independent baseline),
+      // not the stale RESET_SEPARATION_TARGET (char falls under
+      // gravity during S2) and never S3's own readback. Judge
+      // recomputes |S3 readback - S2 end| itself, gate stays 0.001.
+      // Legacy logs recorded expectedChar=separation target with
+      // ok=false/maxErr vs that stale target: internal consistency
+      // of maxErr vs recorded expectedChar is still verified, but
+      // the verdict uses the independent S2 baseline. New logs
+      // (expectedChar == S2 end) must additionally have ok=true.
+      const s2Last = stages.find(x =>
+        x.stage === `S2-isolation-step-${RESET_ISOLATION_STEPS - 1}`);
+      const s3BaseErr = name === 'S3-platform-placed'
+        ? err(rb.charPos, s2Last?.after?.charPos ?? null) : null;
+      const s3ExpectedIsBase = name === 'S3-platform-placed'
+        && err(rb.expectedChar, s2Last?.after?.charPos ?? null) <= 0.001;
+      const commonBad = typeof rb.maxErr !== 'number'
+          || !Number.isFinite(rb.maxErr)
           || !finite3(rb.charPos ?? null) || !finite3(rb.platformPos ?? null)
           || !finite3(rb.charVel ?? null) || !finite3(rb.platformVel ?? null)
           || !finite3(rb.expectedChar ?? null)
           || !('expectedPlatform' in rb)
           || (rb.expectedPlatform != null && !finite3(rb.expectedPlatform))
-          || !Number.isFinite(computed) || computed > 0.001
-          || Math.abs(computed - rb.maxErr) > 1e-6)
-        bad.push(`${name} syncReadback invalid ok=${rb.ok} maxErr=${rb.maxErr} computedErr=${computed}`);
+          || !Number.isFinite(computed)
+          || Math.abs(computed - rb.maxErr) > 1e-6
+          || rb.ok !== (computed <= 0.001);
+      const stageBad = name === 'S3-platform-placed'
+        ? (!Number.isFinite(s3BaseErr) || s3BaseErr > 0.001
+            || platErr > 0.001
+            || (s3ExpectedIsBase && rb.ok !== true))
+        : (rb.ok !== true || rb.maxErr > 0.001 || computed > 0.001);
+      if (commonBad || stageBad)
+        bad.push(`${name} syncReadback invalid ok=${rb.ok} maxErr=${rb.maxErr} computedErr=${computed}` +
+          (name === 'S3-platform-placed'
+            ? ` s3VsS2EndErr=${s3BaseErr}` : ''));
     }
     // S1/S3 char is still separated from platform; S4 is formal start
     // (re-contact), so no separation gate there.
@@ -927,6 +986,7 @@ export interface JudgeCellOpts {
   guardVmax?: number | null;
   timeline?: boolean; // true timeline run only: multi>=10 gate
   frameStep11?: boolean; // 1:1 mode: never multi-gated
+  frameStep11Events?: Record<string, any>[]; // report43 structured check
 }
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
@@ -989,6 +1049,12 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     const isoJudge = judgeResetIsolation(opts.resetIsolation);
     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
     else unv.push(...isoJudge.reasons);
+    if (opts.frameStep11 === true) {
+      const fBad = validateFrameStep11Event(opts.frameStep11Events,
+        opts.runId ?? null, frameMaps);
+      if (fBad.length) unv.push(`frame-step-11-check invalid: ${fBad.slice(0, 3).join('; ')}`);
+      else reasons.push('frame-step-11-check consistent frames=360 firstStep=0 lastStep=359 violations=0');
+    }
     if (opts.timeline === true) {
       const multi = frameMaps.filter(f => f.steps.length >= 2).length;
       if (multi < 10)

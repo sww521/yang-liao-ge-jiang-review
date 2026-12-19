@@ -169,5 +169,14 @@ ok('ITEM1 multi gate only on timeline:true, frame11 suffix stripped',
   && /timeline\|frame11/.test(read('assets/scripts/l1/L1Core.ts'))
   && /timeline: r\.header\.l1\?\.timeline === true/.test(read('tools/l1-judge.mjs')));
 
+ok('R43 S3 baseline is S2 end, frame11 event judged offline',
+  /s2LastAfter/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && !read('assets/scripts/fixture/FixtureMain.ts').includes(
+    'syncReadback({ ...RESET_SEPARATION_TARGET },\n          { x: 0, y: 0.2, z: 0 })')
+  && /s3VsS2EndErr/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /validateFrameStep11Event/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /frameStep11Events: r\.events\.filter/.test(read('tools/l1-judge.mjs'))
+  && /kind: 'frame-step-11-check', runId:/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

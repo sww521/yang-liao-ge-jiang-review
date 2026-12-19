@@ -897,12 +897,20 @@ export class FixtureMain extends Component {
       // 4) History rebuild + 5) char back to formal start for re-contact.
       const stages = this.resetIsolation.stages as Record<string, unknown>[];
       const s3Sync = this.callSyncScene();
+      // Report43: S3 expected char pos = S2 last isolation step's
+      // actual end position (char fell under gravity during S2);
+      // RESET_SEPARATION_TARGET is stale by then. Judge verifies
+      // against the same independent S2 baseline, gate 0.001 kept.
+      const s2LastAfter = (stages.find(x => x.stage ===
+        `S2-isolation-step-${RESET_ISOLATION_STEPS - 1}`) as any)?.after;
       stages.push({ stage: 'S3-platform-placed', charPos: wp(),
         platformPos: this.wp3(this.platform.node),
         platformVel: this.rbVel3(this.platform.rb),
         separation: separationDistance(wp(), this.wp3(this.platform.node)),
         syncScene: s3Sync,
-        syncReadback: this.syncReadback({ ...RESET_SEPARATION_TARGET },
+        syncReadback: this.syncReadback(
+          s2LastAfter?.charPos ? { ...s2LastAfter.charPos }
+            : { ...RESET_SEPARATION_TARGET },
           { x: 0, y: 0.2, z: 0 }) });
       this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
       this.char.setRotationFromEuler(0, 0, 0);
@@ -1036,7 +1044,7 @@ export class FixtureMain extends Component {
       const frames = this.recorder.frameMaps.map(
         f => ({ renderFrame: f.renderFrame, steps: f.steps }));
       const bad = validateFrameStep11(frames);
-      this.recorder.structured({ kind: 'frame-step-11-check',
+      this.recorder.structured({ kind: 'frame-step-11-check', runId: this.recorder.runId,
         frames: frames.length, firstStep: frames[0]?.steps[0] ?? null,
         lastStep: frames[frames.length - 1]?.steps[0] ?? null,
         violations: bad });

@@ -12,7 +12,7 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
   PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
   planFrameSteps, validateFrameStep11, evaluateSupportGuard,
-  validateGuardEvents } from '../assets/scripts/l1/L1Core.ts';
+  validateGuardEvents, validateFrameStep11Event } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
@@ -1433,6 +1433,75 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   rbNeg('charVel non-finite', rb => { rb.charVel = {x:NaN,y:0,z:0}; });
   rbNeg('target mismatch', rb => { rb.charPos = {x:1,y:2.05,z:0}; });
   rbNeg('expectedChar missing', rb => { delete rb.expectedChar; });
+}
+
+// ===== Report43: S3 baseline + frame-step-11 Judge chain =====
+{
+  const clone = o => JSON.parse(JSON.stringify(o));
+  // S3 legacy: expectedChar stale 2.05, S2 end/readback 2.0418379,
+  // ok=false maxErr=0.008162 vs stale target -> isolation PASS by
+  // independent S2 baseline (gate 0.001 unchanged).
+  const legacy = clone(isoOk);
+  legacy.stages[2].after.charPos = {x:0,y:2.0418379306793213,z:0};
+  const lrb = legacy.stages[3].syncReadback;
+  lrb.charPos = {x:0,y:2.0418379306793213,z:0};
+  lrb.maxErr = 0.0081620693206787; lrb.ok = false;
+  ok('R43 S3 legacy stale expected, readback==S2 end -> isolation PASS',
+    judgeResetIsolation(legacy).verdict === 'PASS',
+    judgeResetIsolation(legacy).reasons.join());
+  // S3 new: expectedChar == S2 end, ok=true maxErr=0 -> PASS.
+  const fresh = clone(legacy);
+  fresh.stages[3].syncReadback.expectedChar = {x:0,y:2.0418379306793213,z:0};
+  fresh.stages[3].syncReadback.maxErr = 0;
+  fresh.stages[3].syncReadback.ok = true;
+  ok('R43 S3 expected==S2 end ok=true -> isolation PASS',
+    judgeResetIsolation(fresh).verdict === 'PASS');
+  const s3neg = (name, mut) => { const iso = clone(fresh); mut(iso);
+    ok(`R43 S3 ${name} -> UNVERIFIED`,
+      judgeResetIsolation(iso).verdict === 'UNVERIFIED'); };
+  s3neg('readback drifts >0.001 from S2 end', iso => {
+    iso.stages[3].syncReadback.charPos = {x:0,y:2.03,z:0};
+    iso.stages[3].syncReadback.expectedChar = {x:0,y:2.03,z:0};
+    iso.stages[3].syncReadback.maxErr = 0; iso.stages[3].syncReadback.ok = true; });
+  s3neg('expected==readback self-certify, S2 end differs', iso => {
+    iso.stages[2].after.charPos = {x:0,y:2.05,z:0}; });
+  s3neg('S2 end missing', iso => { delete iso.stages[2].after; });
+  s3neg('ok=false despite expected==S2 end', iso => {
+    iso.stages[3].syncReadback.ok = false; });
+  s3neg('maxErr inconsistent with recorded expected', iso => {
+    iso.stages[3].syncReadback.maxErr = 0.0005; });
+  s3neg('platform readback off target', iso => {
+    iso.stages[3].syncReadback.platformPos = {x:0.01,y:0.2,z:0};
+    iso.stages[3].syncReadback.maxErr = 0.01;
+    iso.stages[3].syncReadback.ok = false; });
+  // frame-step-11 through real judgeCell
+  const fm360 = Array.from({length:360},(_,i)=>({renderFrame:i,steps:[i]}));
+  const fEv = [{kind:'frame-step-11-check',runId:'run-1',frames:360,
+    firstStep:0,lastStep:359,violations:[]}];
+  const judgeF = (evs, fm=fm360) => judgeCell(m7ok, [], platCol,
+    'L1-M7-001-frame11', 'A', fm,
+    {...m7opts, pseudoVelTolerance:300, guardEvents:[],
+     frameStep11:true, frameStep11Events:evs});
+  ok('R43 frame11 positive event+frameMaps consistent in Judge',
+    judgeF(fEv).reasons.join().includes('frame-step-11-check consistent'),
+    judgeF(fEv).reasons.join());
+  const fneg = (name, evs, fm) => ok(`R43 frame11 ${name} -> UNVERIFIED`,
+    judgeF(evs, fm).verdict === 'UNVERIFIED'
+    && judgeF(evs, fm).reasons.join().includes('frame-step-11-check invalid'));
+  fneg('missing event', []);
+  fneg('events undefined', undefined);
+  fneg('wrong runId', [{...fEv[0], runId:'other'}]);
+  fneg('frames wrong', [{...fEv[0], frames:359}]);
+  fneg('firstStep missing', [{...fEv[0], firstStep:null}]);
+  fneg('lastStep wrong', [{...fEv[0], lastStep:358}]);
+  fneg('violations non-empty', [{...fEv[0], violations:['x']}]);
+  fneg('duplicate events', [fEv[0], fEv[0]]);
+  fneg('frameMaps truncated', fEv, fm360.slice(0,359));
+  fneg('frameMaps two-step frame', fEv,
+    fm360.map((f,i)=> i===10 ? {renderFrame:i,steps:[i,i]} : f));
+  ok('R43 frame11 legacy event without runId attributed by run block',
+    validateFrameStep11Event([{kind:'frame-step-11-check',frames:360,
+      firstStep:0,lastStep:359,violations:[]}], 'run-1', fm360).length === 0);
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
