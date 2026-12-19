@@ -178,5 +178,14 @@ ok('R43 S3 baseline is S2 end, frame11 event judged offline',
   && /frameStep11Events: r\.events\.filter/.test(read('tools/l1-judge.mjs'))
   && /kind: 'frame-step-11-check', runId:/.test(read('assets/scripts/fixture/FixtureMain.ts')));
 
+ok('R43 frame11 identity x marker dual check, raw marker passed offline',
+  /frame11Identity = def\.id === 'L1-M7-001'/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /endsWith\('-frame11'\)/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /frame11Identity && opts\.frameStep11 !== true/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /!frame11Identity && opts\.frameStep11 === true/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /if \(frame11Identity\) \{/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /frameStep11: r\.header\.l1\?\.frameStep11,/.test(read('tools/l1-judge.mjs'))
+  && !/frameStep11: r\.header\.l1\?\.frameStep11 === true/.test(read('tools/l1-judge.mjs')));
+
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

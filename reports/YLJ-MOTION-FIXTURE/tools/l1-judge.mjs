@@ -57,7 +57,9 @@ export function judgeJSONL(text) {
           sync: r.header.l1?.sync, syncResult: r.header.l1?.syncResult ?? null,
           guardVmax: r.header.setup?.platform?.vmax ?? null,
           timeline: r.header.l1?.timeline === true,
-          frameStep11: r.header.l1?.frameStep11 === true,
+          // Raw marker: missing/false must stay distinguishable so
+          // judgeCell dual-checks it against cellId identity.
+          frameStep11: r.header.l1?.frameStep11,
           guardEvents: r.events.filter(e => e.kind === 'support-vel-guard'),
           frameStep11Events: r.events.filter(e => e.kind === 'frame-step-11-check') });
     }

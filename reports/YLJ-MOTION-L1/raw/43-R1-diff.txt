@@ -1,0 +1,114 @@
+--- before/assets/scripts/l1/L1Core.ts
++++ after/assets/scripts/l1/L1Core.ts
+@@ -1049,12 +1049,6 @@
+     const isoJudge = judgeResetIsolation(opts.resetIsolation);
+     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
+     else unv.push(...isoJudge.reasons);
+-    if (opts.frameStep11 === true) {
+-      const fBad = validateFrameStep11Event(opts.frameStep11Events,
+-        opts.runId ?? null, frameMaps);
+-      if (fBad.length) unv.push(`frame-step-11-check invalid: ${fBad.slice(0, 3).join('; ')}`);
+-      else reasons.push('frame-step-11-check consistent frames=360 firstStep=0 lastStep=359 violations=0');
+-    }
+     if (opts.timeline === true) {
+       const multi = frameMaps.filter(f => f.steps.length >= 2).length;
+       if (multi < 10)
+@@ -1062,6 +1056,24 @@
+       else reasons.push(`multi-substep coverage frames=${multi} >=10`);
+     }
+   }
++  // Report43 review fix: 1:1 identity (cellId -frame11 suffix on
++  // L1-M7-001) and header frameStep11 marker must agree. Identity
++  // alone forces the check even if the marker was deleted/false;
++  // marker true on a non-1:1 identity is metadata inconsistency.
++  // Neither side alone can bypass or self-certify the check.
++  const frame11Identity = def.id === 'L1-M7-001'
++    && String(cellId).endsWith('-frame11');
++  if (frame11Identity && opts.frameStep11 !== true)
++    unv.push(`frame-step-11 metadata inconsistent: cellId=${cellId} is 1:1 identity but frameStep11=${opts.frameStep11 ?? 'missing'} (check forced)`);
++  if (!frame11Identity && opts.frameStep11 === true)
++    unv.push(`frame-step-11 metadata inconsistent: frameStep11=true but cellId=${cellId} is not L1-M7-001-frame11 identity`);
++  if (frame11Identity) {
++    const fBad = validateFrameStep11Event(opts.frameStep11Events,
++      opts.runId ?? null, frameMaps);
++    if (fBad.length) unv.push(`frame-step-11-check invalid: ${fBad.slice(0, 3).join('; ')}`);
++    else if (opts.frameStep11 === true)
++      reasons.push('frame-step-11-check consistent frames=360 firstStep=0 lastStep=359 violations=0');
++  }
+   switch (def.id) {
+     case 'L1-P2-001': {
+       // Gate round 2: P2 substep distribution comes from FRAME/FrameMap
+--- before/tools/l1-judge.mjs
++++ after/tools/l1-judge.mjs
+@@ -57,7 +57,9 @@
+           sync: r.header.l1?.sync, syncResult: r.header.l1?.syncResult ?? null,
+           guardVmax: r.header.setup?.platform?.vmax ?? null,
+           timeline: r.header.l1?.timeline === true,
+-          frameStep11: r.header.l1?.frameStep11 === true,
++          // Raw marker: missing/false must stay distinguishable so
++          // judgeCell dual-checks it against cellId identity.
++          frameStep11: r.header.l1?.frameStep11,
+           guardEvents: r.events.filter(e => e.kind === 'support-vel-guard'),
+           frameStep11Events: r.events.filter(e => e.kind === 'frame-step-11-check') });
+     }
+--- before/tests/test-l1.mjs
++++ after/tests/test-l1.mjs
+@@ -1502,6 +1502,41 @@
+   ok('R43 frame11 legacy event without runId attributed by run block',
+     validateFrameStep11Event([{kind:'frame-step-11-check',frames:360,
+       firstStep:0,lastStep:359,violations:[]}], 'run-1', fm360).length === 0);
++  // Report43 review fix: cellId identity x frameStep11 marker dual
++  // check. Identity forces the check; marker alone never certifies.
++  const judgeMeta = (cellId, marker, evs=fEv) => judgeCell(m7ok, [],
++    platCol, cellId, 'A', fm360,
++    {...m7opts, pseudoVelTolerance:300, guardEvents:[],
++     frameStep11:marker, frameStep11Events:evs});
++  const metaNeg = (name, cellId, marker, evs) => {
++    const r = judgeMeta(cellId, marker, evs);
++    ok(`R43 frame11 meta ${name} -> UNVERIFIED`,
++      r.verdict === 'UNVERIFIED'
++      && r.reasons.join().includes('frame-step-11 metadata inconsistent')
++      && !r.reasons.join().includes('frame-step-11-check consistent'),
++      r.reasons.join()); };
++  metaNeg('identity + marker deleted, valid event',
++    'L1-M7-001-frame11', undefined);
++  metaNeg('identity + marker false, valid event',
++    'L1-M7-001-frame11', false);
++  metaNeg('marker true + plain M7-001 identity',
++    'L1-M7-001', true);
++  metaNeg('marker true + timeline identity',
++    'L1-M7-001-timeline', true);
++  ok('R43 frame11 identity + marker deleted + missing event forced check',
++    judgeMeta('L1-M7-001-frame11', undefined, []).verdict === 'UNVERIFIED'
++    && judgeMeta('L1-M7-001-frame11', undefined, []).reasons.join()
++      .includes('frame-step-11-check invalid'));
++  ok('R43 frame11 identity + marker false + bad event forced check',
++    judgeMeta('L1-M7-001-frame11', false,
++      [{...fEv[0], violations:['x']}]).reasons.join()
++      .includes('frame-step-11-check invalid'));
++  ok('R43 non-identity + no marker: no frame11 gate (control)',
++    !judgeMeta('L1-M7-001', undefined, []).reasons.join()
++      .includes('frame-step-11'));
++  ok('R43 non-identity + marker false: no frame11 gate (control)',
++    !judgeMeta('L1-M7-001-timeline', false, []).reasons.join()
++      .includes('frame-step-11'));
+ }
+ 
+ console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
+--- before/tests/static-check.mjs
++++ after/tests/static-check.mjs
+@@ -178,5 +178,14 @@
+   && /frameStep11Events: r\.events\.filter/.test(read('tools/l1-judge.mjs'))
+   && /kind: 'frame-step-11-check', runId:/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ 
++ok('R43 frame11 identity x marker dual check, raw marker passed offline',
++  /frame11Identity = def\.id === 'L1-M7-001'/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /endsWith\('-frame11'\)/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /frame11Identity && opts\.frameStep11 !== true/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /!frame11Identity && opts\.frameStep11 === true/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /if \(frame11Identity\) \{/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /frameStep11: r\.header\.l1\?\.frameStep11,/.test(read('tools/l1-judge.mjs'))
++  && !/frameStep11: r\.header\.l1\?\.frameStep11 === true/.test(read('tools/l1-judge.mjs')));
++
+ console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);

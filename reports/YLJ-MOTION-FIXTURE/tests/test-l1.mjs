@@ -1502,6 +1502,41 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   ok('R43 frame11 legacy event without runId attributed by run block',
     validateFrameStep11Event([{kind:'frame-step-11-check',frames:360,
       firstStep:0,lastStep:359,violations:[]}], 'run-1', fm360).length === 0);
+  // Report43 review fix: cellId identity x frameStep11 marker dual
+  // check. Identity forces the check; marker alone never certifies.
+  const judgeMeta = (cellId, marker, evs=fEv) => judgeCell(m7ok, [],
+    platCol, cellId, 'A', fm360,
+    {...m7opts, pseudoVelTolerance:300, guardEvents:[],
+     frameStep11:marker, frameStep11Events:evs});
+  const metaNeg = (name, cellId, marker, evs) => {
+    const r = judgeMeta(cellId, marker, evs);
+    ok(`R43 frame11 meta ${name} -> UNVERIFIED`,
+      r.verdict === 'UNVERIFIED'
+      && r.reasons.join().includes('frame-step-11 metadata inconsistent')
+      && !r.reasons.join().includes('frame-step-11-check consistent'),
+      r.reasons.join()); };
+  metaNeg('identity + marker deleted, valid event',
+    'L1-M7-001-frame11', undefined);
+  metaNeg('identity + marker false, valid event',
+    'L1-M7-001-frame11', false);
+  metaNeg('marker true + plain M7-001 identity',
+    'L1-M7-001', true);
+  metaNeg('marker true + timeline identity',
+    'L1-M7-001-timeline', true);
+  ok('R43 frame11 identity + marker deleted + missing event forced check',
+    judgeMeta('L1-M7-001-frame11', undefined, []).verdict === 'UNVERIFIED'
+    && judgeMeta('L1-M7-001-frame11', undefined, []).reasons.join()
+      .includes('frame-step-11-check invalid'));
+  ok('R43 frame11 identity + marker false + bad event forced check',
+    judgeMeta('L1-M7-001-frame11', false,
+      [{...fEv[0], violations:['x']}]).reasons.join()
+      .includes('frame-step-11-check invalid'));
+  ok('R43 non-identity + no marker: no frame11 gate (control)',
+    !judgeMeta('L1-M7-001', undefined, []).reasons.join()
+      .includes('frame-step-11'));
+  ok('R43 non-identity + marker false: no frame11 gate (control)',
+    !judgeMeta('L1-M7-001-timeline', false, []).reasons.join()
+      .includes('frame-step-11'));
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);

@@ -1049,18 +1049,30 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     const isoJudge = judgeResetIsolation(opts.resetIsolation);
     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
     else unv.push(...isoJudge.reasons);
-    if (opts.frameStep11 === true) {
-      const fBad = validateFrameStep11Event(opts.frameStep11Events,
-        opts.runId ?? null, frameMaps);
-      if (fBad.length) unv.push(`frame-step-11-check invalid: ${fBad.slice(0, 3).join('; ')}`);
-      else reasons.push('frame-step-11-check consistent frames=360 firstStep=0 lastStep=359 violations=0');
-    }
     if (opts.timeline === true) {
       const multi = frameMaps.filter(f => f.steps.length >= 2).length;
       if (multi < 10)
         unv.push(`multi-substep coverage frames=${multi} <10 (not covered, report25 matrix #11)`);
       else reasons.push(`multi-substep coverage frames=${multi} >=10`);
     }
+  }
+  // Report43 review fix: 1:1 identity (cellId -frame11 suffix on
+  // L1-M7-001) and header frameStep11 marker must agree. Identity
+  // alone forces the check even if the marker was deleted/false;
+  // marker true on a non-1:1 identity is metadata inconsistency.
+  // Neither side alone can bypass or self-certify the check.
+  const frame11Identity = def.id === 'L1-M7-001'
+    && String(cellId).endsWith('-frame11');
+  if (frame11Identity && opts.frameStep11 !== true)
+    unv.push(`frame-step-11 metadata inconsistent: cellId=${cellId} is 1:1 identity but frameStep11=${opts.frameStep11 ?? 'missing'} (check forced)`);
+  if (!frame11Identity && opts.frameStep11 === true)
+    unv.push(`frame-step-11 metadata inconsistent: frameStep11=true but cellId=${cellId} is not L1-M7-001-frame11 identity`);
+  if (frame11Identity) {
+    const fBad = validateFrameStep11Event(opts.frameStep11Events,
+      opts.runId ?? null, frameMaps);
+    if (fBad.length) unv.push(`frame-step-11-check invalid: ${fBad.slice(0, 3).join('; ')}`);
+    else if (opts.frameStep11 === true)
+      reasons.push('frame-step-11-check consistent frames=360 firstStep=0 lastStep=359 violations=0');
   }
   switch (def.id) {
     case 'L1-P2-001': {
