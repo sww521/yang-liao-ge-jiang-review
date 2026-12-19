@@ -1,0 +1,850 @@
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6772 nextPhysicsStep=25 vel=0.000,-0.001,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6773 nextPhysicsStep=26 vel=0.000,-0.001,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6774 nextPhysicsStep=27 vel=0.000,-0.001,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6775 nextPhysicsStep=28 vel=0.000,-0.001,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6776 nextPhysicsStep=29 vel=0.000,-0.002,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6777 nextPhysicsStep=30 vel=0.000,-0.002,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6778 nextPhysicsStep=31 vel=0.000,-0.002,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6779 nextPhysicsStep=32 vel=0.000,-0.002,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6780 nextPhysicsStep=33 vel=0.000,-0.003,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6781 nextPhysicsStep=34 vel=0.000,-0.003,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6782 nextPhysicsStep=35 vel=0.000,-0.004,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6783 nextPhysicsStep=36 vel=0.000,-0.004,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6784 nextPhysicsStep=37 vel=0.000,-0.005,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6785 nextPhysicsStep=38 vel=0.000,-0.005,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6786 nextPhysicsStep=39 vel=0.000,-0.006,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6787 nextPhysicsStep=40 vel=0.000,-0.007,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6788 nextPhysicsStep=41 vel=0.000,-0.007,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6789 nextPhysicsStep=42 vel=0.000,-0.008,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6790 nextPhysicsStep=43 vel=0.000,-0.009,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6791 nextPhysicsStep=44 vel=0.000,-0.010,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6792 nextPhysicsStep=45 vel=0.000,-0.011,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6793 nextPhysicsStep=46 vel=0.000,-0.012,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6794 nextPhysicsStep=47 vel=0.000,-0.013,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6795 nextPhysicsStep=48 vel=0.000,-0.014,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6796 nextPhysicsStep=49 vel=0.000,-0.015,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6797 nextPhysicsStep=50 vel=0.000,-0.016,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6798 nextPhysicsStep=51 vel=0.000,-0.017,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6799 nextPhysicsStep=52 vel=0.000,-0.019,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6800 nextPhysicsStep=53 vel=0.000,-0.020,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6801 nextPhysicsStep=54 vel=0.000,-0.022,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6802 nextPhysicsStep=55 vel=0.000,-0.023,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6803 nextPhysicsStep=56 vel=0.000,-0.025,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6804 nextPhysicsStep=57 vel=0.000,-0.026,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6805 nextPhysicsStep=58 vel=0.000,-0.028,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6806 nextPhysicsStep=59 vel=0.000,-0.030,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6807 nextPhysicsStep=60 vel=0.000,-0.032,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6808 nextPhysicsStep=61 vel=0.000,-0.034,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6809 nextPhysicsStep=62 vel=0.000,-0.036,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6810 nextPhysicsStep=63 vel=0.000,-0.038,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6811 nextPhysicsStep=64 vel=0.000,-0.040,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6812 nextPhysicsStep=65 vel=0.000,-0.042,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6813 nextPhysicsStep=66 vel=0.000,-0.043,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6814 nextPhysicsStep=67 vel=0.000,-0.045,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6815 nextPhysicsStep=68 vel=0.000,-0.047,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6816 nextPhysicsStep=69 vel=0.000,-0.049,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6817 nextPhysicsStep=70 vel=0.000,-0.050,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6818 nextPhysicsStep=71 vel=0.000,-0.052,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6819 nextPhysicsStep=72 vel=0.000,-0.054,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6820 nextPhysicsStep=73 vel=0.000,-0.055,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6821 nextPhysicsStep=74 vel=0.000,-0.057,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6822 nextPhysicsStep=75 vel=0.000,-0.059,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6823 nextPhysicsStep=76 vel=0.000,-0.060,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6824 nextPhysicsStep=77 vel=0.000,-0.062,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6825 nextPhysicsStep=78 vel=0.000,-0.063,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6826 nextPhysicsStep=79 vel=0.000,-0.065,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6827 nextPhysicsStep=80 vel=0.000,-0.067,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6828 nextPhysicsStep=81 vel=0.000,-0.068,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6829 nextPhysicsStep=82 vel=0.000,-0.070,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6830 nextPhysicsStep=83 vel=0.000,-0.072,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6831 nextPhysicsStep=84 vel=0.000,-0.073,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6832 nextPhysicsStep=85 vel=0.000,-0.075,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6833 nextPhysicsStep=86 vel=0.000,-0.076,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6834 nextPhysicsStep=87 vel=0.000,-0.078,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6835 nextPhysicsStep=88 vel=0.000,-0.080,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6836 nextPhysicsStep=89 vel=0.000,-0.081,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6837 nextPhysicsStep=90 vel=0.000,-0.083,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6838 nextPhysicsStep=91 vel=0.000,-0.084,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6839 nextPhysicsStep=92 vel=0.000,-0.086,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6840 nextPhysicsStep=93 vel=0.000,-0.088,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6841 nextPhysicsStep=94 vel=0.000,-0.196,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6842 nextPhysicsStep=96 vel=0.000,-0.353,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6843 nextPhysicsStep=97 vel=0.000,-0.410,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6844 nextPhysicsStep=98 vel=0.000,-0.460,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6845 nextPhysicsStep=99 vel=0.000,-0.502,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6846 nextPhysicsStep=100 vel=0.000,-0.539,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6847 nextPhysicsStep=101 vel=0.000,-0.573,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6848 nextPhysicsStep=102 vel=0.000,-0.603,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6849 nextPhysicsStep=103 vel=0.000,-0.632,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6850 nextPhysicsStep=104 vel=0.000,-0.658,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6851 nextPhysicsStep=105 vel=0.000,-0.684,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6852 nextPhysicsStep=106 vel=0.000,-0.708,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6853 nextPhysicsStep=107 vel=0.000,-0.732,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6854 nextPhysicsStep=108 vel=0.000,-0.755,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6855 nextPhysicsStep=109 vel=0.000,-0.778,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6856 nextPhysicsStep=110 vel=0.000,-0.800,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6857 nextPhysicsStep=111 vel=0.000,-0.823,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6858 nextPhysicsStep=112 vel=0.000,-0.845,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6859 nextPhysicsStep=113 vel=0.000,-0.867,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6860 nextPhysicsStep=114 vel=0.000,-0.889,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6861 nextPhysicsStep=115 vel=0.000,-0.922,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6862 nextPhysicsStep=116 vel=0.000,-0.967,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6863 nextPhysicsStep=117 vel=0.000,-1.028,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6864 nextPhysicsStep=118 vel=0.000,-1.109,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6865 nextPhysicsStep=119 vel=0.000,-1.218,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6866 nextPhysicsStep=120 vel=0.000,-1.361,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6867 nextPhysicsStep=121 vel=0.000,-1.505,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6868 nextPhysicsStep=122 vel=0.000,-1.650,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6869 nextPhysicsStep=123 vel=0.000,-1.796,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6870 nextPhysicsStep=124 vel=0.000,-1.944,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6871 nextPhysicsStep=125 vel=0.000,-2.093,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6872 nextPhysicsStep=126 vel=0.000,-0.779,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6873 nextPhysicsStep=127 vel=0.000,-0.013,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6874 nextPhysicsStep=128 vel=0.000,-0.008,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6875 nextPhysicsStep=129 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6876 nextPhysicsStep=130 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6877 nextPhysicsStep=131 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6878 nextPhysicsStep=132 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6879 nextPhysicsStep=133 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6880 nextPhysicsStep=134 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6881 nextPhysicsStep=135 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6882 nextPhysicsStep=136 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6883 nextPhysicsStep=137 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6884 nextPhysicsStep=138 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6885 nextPhysicsStep=139 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6886 nextPhysicsStep=140 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6887 nextPhysicsStep=141 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6888 nextPhysicsStep=142 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6889 nextPhysicsStep=143 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6890 nextPhysicsStep=144 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6891 nextPhysicsStep=145 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6892 nextPhysicsStep=147 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6893 nextPhysicsStep=148 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6894 nextPhysicsStep=149 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6895 nextPhysicsStep=150 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6896 nextPhysicsStep=151 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6897 nextPhysicsStep=152 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6898 nextPhysicsStep=153 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6899 nextPhysicsStep=154 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6900 nextPhysicsStep=155 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6901 nextPhysicsStep=156 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6902 nextPhysicsStep=157 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6903 nextPhysicsStep=158 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6904 nextPhysicsStep=159 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6905 nextPhysicsStep=160 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6906 nextPhysicsStep=161 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6907 nextPhysicsStep=162 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6908 nextPhysicsStep=163 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6909 nextPhysicsStep=164 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6910 nextPhysicsStep=165 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6911 nextPhysicsStep=166 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6912 nextPhysicsStep=167 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6913 nextPhysicsStep=168 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6914 nextPhysicsStep=169 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6915 nextPhysicsStep=170 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6916 nextPhysicsStep=171 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6917 nextPhysicsStep=172 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6918 nextPhysicsStep=173 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6919 nextPhysicsStep=174 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6920 nextPhysicsStep=175 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6921 nextPhysicsStep=176 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6922 nextPhysicsStep=177 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6923 nextPhysicsStep=178 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6924 nextPhysicsStep=179 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6925 nextPhysicsStep=180 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6926 nextPhysicsStep=181 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6927 nextPhysicsStep=182 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6928 nextPhysicsStep=183 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6929 nextPhysicsStep=184 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6930 nextPhysicsStep=185 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6931 nextPhysicsStep=186 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6932 nextPhysicsStep=187 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6933 nextPhysicsStep=188 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6934 nextPhysicsStep=189 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6935 nextPhysicsStep=190 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6936 nextPhysicsStep=191 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6937 nextPhysicsStep=192 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6938 nextPhysicsStep=193 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6939 nextPhysicsStep=194 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6940 nextPhysicsStep=195 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6941 nextPhysicsStep=196 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6942 nextPhysicsStep=197 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6943 nextPhysicsStep=198 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6944 nextPhysicsStep=199 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6945 nextPhysicsStep=200 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6946 nextPhysicsStep=201 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6947 nextPhysicsStep=202 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6948 nextPhysicsStep=203 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6949 nextPhysicsStep=204 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6950 nextPhysicsStep=205 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6951 nextPhysicsStep=206 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6952 nextPhysicsStep=207 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6953 nextPhysicsStep=208 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6954 nextPhysicsStep=209 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6955 nextPhysicsStep=210 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6956 nextPhysicsStep=211 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6957 nextPhysicsStep=212 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6958 nextPhysicsStep=213 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6959 nextPhysicsStep=214 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6960 nextPhysicsStep=215 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6961 nextPhysicsStep=216 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6962 nextPhysicsStep=217 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6963 nextPhysicsStep=218 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6964 nextPhysicsStep=219 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6965 nextPhysicsStep=220 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6966 nextPhysicsStep=221 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6967 nextPhysicsStep=222 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6968 nextPhysicsStep=223 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6969 nextPhysicsStep=224 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6970 nextPhysicsStep=225 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6971 nextPhysicsStep=226 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6972 nextPhysicsStep=227 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6973 nextPhysicsStep=228 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6974 nextPhysicsStep=229 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6975 nextPhysicsStep=230 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6976 nextPhysicsStep=232 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6977 nextPhysicsStep=232 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6978 nextPhysicsStep=234 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6979 nextPhysicsStep=235 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6980 nextPhysicsStep=236 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6981 nextPhysicsStep=237 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6982 nextPhysicsStep=238 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6983 nextPhysicsStep=238 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6984 nextPhysicsStep=239 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6985 nextPhysicsStep=240 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6986 nextPhysicsStep=241 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6987 nextPhysicsStep=242 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6988 nextPhysicsStep=243 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6989 nextPhysicsStep=244 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6990 nextPhysicsStep=245 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6991 nextPhysicsStep=247 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6992 nextPhysicsStep=248 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6993 nextPhysicsStep=249 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6994 nextPhysicsStep=250 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6995 nextPhysicsStep=250 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6996 nextPhysicsStep=252 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6997 nextPhysicsStep=253 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6998 nextPhysicsStep=254 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=6999 nextPhysicsStep=255 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7000 nextPhysicsStep=256 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7001 nextPhysicsStep=257 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7002 nextPhysicsStep=258 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7003 nextPhysicsStep=259 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7004 nextPhysicsStep=260 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7005 nextPhysicsStep=261 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7006 nextPhysicsStep=262 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7007 nextPhysicsStep=263 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7008 nextPhysicsStep=264 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7009 nextPhysicsStep=265 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7010 nextPhysicsStep=266 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7011 nextPhysicsStep=267 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7012 nextPhysicsStep=268 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7013 nextPhysicsStep=269 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7014 nextPhysicsStep=270 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7015 nextPhysicsStep=271 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7016 nextPhysicsStep=272 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7017 nextPhysicsStep=273 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7018 nextPhysicsStep=274 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7019 nextPhysicsStep=275 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7020 nextPhysicsStep=276 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7021 nextPhysicsStep=277 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7022 nextPhysicsStep=278 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7023 nextPhysicsStep=279 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7024 nextPhysicsStep=280 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7025 nextPhysicsStep=281 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7026 nextPhysicsStep=282 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7027 nextPhysicsStep=283 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7028 nextPhysicsStep=284 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7029 nextPhysicsStep=285 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7030 nextPhysicsStep=286 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7031 nextPhysicsStep=287 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7032 nextPhysicsStep=288 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7033 nextPhysicsStep=289 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7034 nextPhysicsStep=290 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7035 nextPhysicsStep=291 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7036 nextPhysicsStep=292 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7037 nextPhysicsStep=293 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7038 nextPhysicsStep=294 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7039 nextPhysicsStep=295 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7040 nextPhysicsStep=296 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7041 nextPhysicsStep=297 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7042 nextPhysicsStep=298 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7043 nextPhysicsStep=299 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7044 nextPhysicsStep=300 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7045 nextPhysicsStep=301 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7046 nextPhysicsStep=302 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7047 nextPhysicsStep=303 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7048 nextPhysicsStep=304 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7049 nextPhysicsStep=305 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7050 nextPhysicsStep=306 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7051 nextPhysicsStep=307 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7052 nextPhysicsStep=308 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7053 nextPhysicsStep=309 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7054 nextPhysicsStep=310 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7055 nextPhysicsStep=311 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7056 nextPhysicsStep=312 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7057 nextPhysicsStep=313 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7058 nextPhysicsStep=314 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7059 nextPhysicsStep=315 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7060 nextPhysicsStep=316 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7061 nextPhysicsStep=318 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7062 nextPhysicsStep=319 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7063 nextPhysicsStep=320 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7064 nextPhysicsStep=321 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7065 nextPhysicsStep=322 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7066 nextPhysicsStep=323 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7067 nextPhysicsStep=324 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7068 nextPhysicsStep=325 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7069 nextPhysicsStep=326 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7070 nextPhysicsStep=327 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7071 nextPhysicsStep=328 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7072 nextPhysicsStep=329 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7073 nextPhysicsStep=330 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7074 nextPhysicsStep=331 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7075 nextPhysicsStep=332 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7076 nextPhysicsStep=333 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7077 nextPhysicsStep=334 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7078 nextPhysicsStep=335 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7079 nextPhysicsStep=336 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7080 nextPhysicsStep=337 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7081 nextPhysicsStep=338 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7082 nextPhysicsStep=339 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7083 nextPhysicsStep=340 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7084 nextPhysicsStep=341 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7085 nextPhysicsStep=342 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7086 nextPhysicsStep=343 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7087 nextPhysicsStep=344 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7088 nextPhysicsStep=345 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7089 nextPhysicsStep=346 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7090 nextPhysicsStep=347 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7091 nextPhysicsStep=348 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7092 nextPhysicsStep=349 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7093 nextPhysicsStep=350 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7094 nextPhysicsStep=351 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7095 nextPhysicsStep=352 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7096 nextPhysicsStep=353 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7097 nextPhysicsStep=354 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7098 nextPhysicsStep=355 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7099 nextPhysicsStep=356 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7100 nextPhysicsStep=357 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7101 nextPhysicsStep=358 vel=0.000,0.000,0.000"}
+{"type": "EVENT", "line": "A-OVERWRITE renderFrame=7102 nextPhysicsStep=359 vel=0.000,0.000,0.000"}
+{"type": "FRAME", "renderFrame": 6747, "steps": [0], "actualFps": 59.4, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6748, "steps": [], "actualFps": 59.5, "dtMs": 16.199999999254942, "substeps": 0}
+{"type": "FRAME", "renderFrame": 6749, "steps": [1, 2], "actualFps": 59.5, "dtMs": 16.899999998509884, "substeps": 2}
+{"type": "FRAME", "renderFrame": 6750, "steps": [3], "actualFps": 59.5, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6751, "steps": [4], "actualFps": 59.4, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6752, "steps": [5], "actualFps": 59.4, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6753, "steps": [6], "actualFps": 59.3, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6754, "steps": [7], "actualFps": 59.4, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6755, "steps": [8], "actualFps": 59.5, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6756, "steps": [9], "actualFps": 59.4, "dtMs": 17.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6757, "steps": [10], "actualFps": 59.5, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6758, "steps": [11], "actualFps": 59.4, "dtMs": 17.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6759, "steps": [12], "actualFps": 59.4, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6760, "steps": [13], "actualFps": 59.5, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6761, "steps": [14], "actualFps": 59.5, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6762, "steps": [15], "actualFps": 59.5, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6763, "steps": [16], "actualFps": 59.4, "dtMs": 17.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6764, "steps": [17], "actualFps": 59.4, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6765, "steps": [18], "actualFps": 59.4, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6766, "steps": [19], "actualFps": 59.4, "dtMs": 16.700000002980232, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6767, "steps": [20], "actualFps": 59.3, "dtMs": 17.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6768, "steps": [21], "actualFps": 59.4, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6769, "steps": [22], "actualFps": 59.3, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6770, "steps": [23], "actualFps": 59.5, "dtMs": 16.200000002980232, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6771, "steps": [24], "actualFps": 59.4, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6772, "steps": [25], "actualFps": 59.6, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6773, "steps": [26], "actualFps": 59.5, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6774, "steps": [27], "actualFps": 59.7, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6775, "steps": [28], "actualFps": 59.7, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6776, "steps": [29], "actualFps": 59.7, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6777, "steps": [30], "actualFps": 59.6, "dtMs": 17.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6778, "steps": [31], "actualFps": 59.4, "dtMs": 17.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6779, "steps": [32], "actualFps": 59.4, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6780, "steps": [33], "actualFps": 59.4, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6781, "steps": [34], "actualFps": 59.5, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6782, "steps": [35], "actualFps": 59.6, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6783, "steps": [36], "actualFps": 59.6, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6784, "steps": [37], "actualFps": 59.7, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6785, "steps": [38], "actualFps": 59.6, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6786, "steps": [39], "actualFps": 59.6, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6787, "steps": [40], "actualFps": 59.5, "dtMs": 17.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6788, "steps": [41], "actualFps": 59.5, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6789, "steps": [42], "actualFps": 59.6, "dtMs": 16.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6790, "steps": [43], "actualFps": 59.5, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6791, "steps": [44], "actualFps": 59.6, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6792, "steps": [45], "actualFps": 59.7, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6793, "steps": [46], "actualFps": 59.6, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6794, "steps": [47], "actualFps": 59.6, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6795, "steps": [48], "actualFps": 59.5, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6796, "steps": [49], "actualFps": 59.5, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6797, "steps": [50], "actualFps": 59.5, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6798, "steps": [51], "actualFps": 59.6, "dtMs": 16.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6799, "steps": [52], "actualFps": 59.6, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6800, "steps": [53], "actualFps": 59.5, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6801, "steps": [54], "actualFps": 59.5, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6802, "steps": [55], "actualFps": 59.4, "dtMs": 17.299999997019768, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6803, "steps": [56], "actualFps": 59.4, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6804, "steps": [57], "actualFps": 59.5, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6805, "steps": [58], "actualFps": 59.5, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6806, "steps": [59], "actualFps": 59.5, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6807, "steps": [60], "actualFps": 59.5, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6808, "steps": [61], "actualFps": 59.6, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6809, "steps": [62], "actualFps": 59.5, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6810, "steps": [63], "actualFps": 59.5, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6811, "steps": [64], "actualFps": 59.5, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6812, "steps": [65], "actualFps": 59.6, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6813, "steps": [66], "actualFps": 59.6, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6814, "steps": [67], "actualFps": 59.6, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6815, "steps": [68], "actualFps": 59.4, "dtMs": 18, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6816, "steps": [69], "actualFps": 59.5, "dtMs": 16.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6817, "steps": [70], "actualFps": 59.6, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6818, "steps": [71], "actualFps": 59.6, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6819, "steps": [72], "actualFps": 59.5, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6820, "steps": [73], "actualFps": 59.6, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6821, "steps": [74], "actualFps": 59.6, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6822, "steps": [75], "actualFps": 59.5, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6823, "steps": [76], "actualFps": 59.5, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6824, "steps": [77], "actualFps": 59.5, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6825, "steps": [78], "actualFps": 59.5, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6826, "steps": [79], "actualFps": 59.4, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6827, "steps": [80], "actualFps": 59.5, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6828, "steps": [81], "actualFps": 59.3, "dtMs": 17.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6829, "steps": [82], "actualFps": 59.3, "dtMs": 16.799999997019768, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6830, "steps": [83], "actualFps": 59.4, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6831, "steps": [84], "actualFps": 59.6, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6832, "steps": [85], "actualFps": 59.5, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6833, "steps": [86], "actualFps": 59.6, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6834, "steps": [87], "actualFps": 59.4, "dtMs": 17.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6835, "steps": [88], "actualFps": 59.3, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6836, "steps": [89], "actualFps": 59.3, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6837, "steps": [90], "actualFps": 59.3, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6838, "steps": [91], "actualFps": 59.2, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6839, "steps": [92], "actualFps": 59.2, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6840, "steps": [93], "actualFps": 59.2, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6841, "steps": [94, 95], "actualFps": 59, "dtMs": 18.199999999254942, "substeps": 2}
+{"type": "FRAME", "renderFrame": 6842, "steps": [96], "actualFps": 58.9, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6843, "steps": [97], "actualFps": 58.9, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6844, "steps": [98], "actualFps": 58.9, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6845, "steps": [99], "actualFps": 59, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6846, "steps": [100], "actualFps": 58.9, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6847, "steps": [101], "actualFps": 58.9, "dtMs": 17.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6848, "steps": [102], "actualFps": 58.9, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6849, "steps": [103], "actualFps": 59.1, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6850, "steps": [104], "actualFps": 59.1, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6851, "steps": [105], "actualFps": 59, "dtMs": 17.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6852, "steps": [106], "actualFps": 59, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6853, "steps": [107], "actualFps": 59, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6854, "steps": [108], "actualFps": 59, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6855, "steps": [109], "actualFps": 58.9, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6856, "steps": [110], "actualFps": 58.9, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6857, "steps": [111], "actualFps": 58.9, "dtMs": 16.700000002980232, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6858, "steps": [112], "actualFps": 58.9, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6859, "steps": [113], "actualFps": 58.9, "dtMs": 17.299999997019768, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6860, "steps": [114], "actualFps": 58.7, "dtMs": 17.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6861, "steps": [115], "actualFps": 58.9, "dtMs": 16.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6862, "steps": [116], "actualFps": 58.9, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6863, "steps": [117], "actualFps": 58.9, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6864, "steps": [118], "actualFps": 58.7, "dtMs": 18, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6865, "steps": [119], "actualFps": 58.7, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6866, "steps": [120], "actualFps": 58.7, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6867, "steps": [121], "actualFps": 58.9, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6868, "steps": [122], "actualFps": 58.8, "dtMs": 17.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6869, "steps": [123], "actualFps": 58.8, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6870, "steps": [124], "actualFps": 58.8, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6871, "steps": [125], "actualFps": 58.8, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6872, "steps": [126], "actualFps": 58.8, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6873, "steps": [127], "actualFps": 58.8, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6874, "steps": [128], "actualFps": 58.9, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6875, "steps": [129], "actualFps": 58.9, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6876, "steps": [130], "actualFps": 59, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6877, "steps": [131], "actualFps": 59.1, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6878, "steps": [132], "actualFps": 59.1, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6879, "steps": [133], "actualFps": 58.9, "dtMs": 18.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6880, "steps": [134], "actualFps": 58.9, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6881, "steps": [135], "actualFps": 58.9, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6882, "steps": [136], "actualFps": 59, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6883, "steps": [137], "actualFps": 58.9, "dtMs": 17.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6884, "steps": [138], "actualFps": 58.9, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6885, "steps": [139], "actualFps": 58.9, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6886, "steps": [140], "actualFps": 58.9, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6887, "steps": [141], "actualFps": 59, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6888, "steps": [142], "actualFps": 59, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6889, "steps": [143], "actualFps": 59.1, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6890, "steps": [144], "actualFps": 59, "dtMs": 18, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6891, "steps": [145, 146], "actualFps": 59, "dtMs": 17, "substeps": 2}
+{"type": "FRAME", "renderFrame": 6892, "steps": [147], "actualFps": 58.9, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6893, "steps": [148], "actualFps": 59, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6894, "steps": [149], "actualFps": 59, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6895, "steps": [150], "actualFps": 59.1, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6896, "steps": [151], "actualFps": 59.2, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6897, "steps": [152], "actualFps": 59.1, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6898, "steps": [153], "actualFps": 59.2, "dtMs": 16.700000002980232, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6899, "steps": [154], "actualFps": 59.2, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6900, "steps": [155], "actualFps": 59.1, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6901, "steps": [156], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6902, "steps": [157], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6903, "steps": [158], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6904, "steps": [159], "actualFps": 59.1, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6905, "steps": [160], "actualFps": 59.1, "dtMs": 17.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6906, "steps": [161], "actualFps": 59.2, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6907, "steps": [162], "actualFps": 59.2, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6908, "steps": [163], "actualFps": 59.3, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6909, "steps": [164], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6910, "steps": [165], "actualFps": 59.3, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6911, "steps": [166], "actualFps": 59.3, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6912, "steps": [167], "actualFps": 59.4, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6913, "steps": [168], "actualFps": 59.4, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6914, "steps": [169], "actualFps": 59.5, "dtMs": 16.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6915, "steps": [170], "actualFps": 59.5, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6916, "steps": [171], "actualFps": 59.4, "dtMs": 17.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6917, "steps": [172], "actualFps": 59.3, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6918, "steps": [173], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6919, "steps": [174], "actualFps": 59.3, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6920, "steps": [175], "actualFps": 59.1, "dtMs": 17.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6921, "steps": [176], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6922, "steps": [177], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6923, "steps": [178], "actualFps": 58.9, "dtMs": 18.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6924, "steps": [179], "actualFps": 59.1, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6925, "steps": [180], "actualFps": 59.1, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6926, "steps": [181], "actualFps": 59, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6927, "steps": [182], "actualFps": 59.1, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6928, "steps": [183], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6929, "steps": [184], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6930, "steps": [185], "actualFps": 59.2, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6931, "steps": [186], "actualFps": 59.2, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6932, "steps": [187], "actualFps": 59.2, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6933, "steps": [188], "actualFps": 59.3, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6934, "steps": [189], "actualFps": 59.3, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6935, "steps": [190], "actualFps": 59.4, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6936, "steps": [191], "actualFps": 59.4, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6937, "steps": [192], "actualFps": 59.5, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6938, "steps": [193], "actualFps": 59.4, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6939, "steps": [194], "actualFps": 59.4, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6940, "steps": [195], "actualFps": 59.4, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6941, "steps": [196], "actualFps": 59.3, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6942, "steps": [197], "actualFps": 59.5, "dtMs": 16.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6943, "steps": [198], "actualFps": 59.5, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6944, "steps": [199], "actualFps": 59.6, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6945, "steps": [200], "actualFps": 59.5, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6946, "steps": [201], "actualFps": 59.6, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6947, "steps": [202], "actualFps": 59.7, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6948, "steps": [203], "actualFps": 59.7, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6949, "steps": [204], "actualFps": 59.4, "dtMs": 18.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6950, "steps": [205], "actualFps": 59.5, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6951, "steps": [206], "actualFps": 59.4, "dtMs": 17.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6952, "steps": [207], "actualFps": 59.3, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6953, "steps": [208], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6954, "steps": [209], "actualFps": 59.3, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6955, "steps": [210], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6956, "steps": [211], "actualFps": 59.3, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6957, "steps": [212], "actualFps": 59.4, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6958, "steps": [213], "actualFps": 59.4, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6959, "steps": [214], "actualFps": 59.4, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6960, "steps": [215], "actualFps": 59.4, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6961, "steps": [216], "actualFps": 59.3, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6962, "steps": [217], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6963, "steps": [218], "actualFps": 59.3, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6964, "steps": [219], "actualFps": 59.3, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6965, "steps": [220], "actualFps": 59.3, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6966, "steps": [221], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6967, "steps": [222], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6968, "steps": [223], "actualFps": 59.2, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6969, "steps": [224], "actualFps": 59.4, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6970, "steps": [225], "actualFps": 59.3, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6971, "steps": [226], "actualFps": 59.4, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6972, "steps": [227], "actualFps": 59.5, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6973, "steps": [228], "actualFps": 59.4, "dtMs": 17.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6974, "steps": [229], "actualFps": 59.4, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6975, "steps": [230, 231], "actualFps": 59.2, "dtMs": 18, "substeps": 2}
+{"type": "FRAME", "renderFrame": 6976, "steps": [], "actualFps": 59.3, "dtMs": 16.300000000745058, "substeps": 0}
+{"type": "FRAME", "renderFrame": 6977, "steps": [232, 233], "actualFps": 59.2, "dtMs": 17.100000001490116, "substeps": 2}
+{"type": "FRAME", "renderFrame": 6978, "steps": [234], "actualFps": 59.3, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6979, "steps": [235], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6980, "steps": [236], "actualFps": 59.4, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6981, "steps": [237], "actualFps": 59.4, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6982, "steps": [], "actualFps": 59.6, "dtMs": 16.199999999254942, "substeps": 0}
+{"type": "FRAME", "renderFrame": 6983, "steps": [238], "actualFps": 59.5, "dtMs": 16.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6984, "steps": [239], "actualFps": 59.6, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6985, "steps": [240], "actualFps": 59.6, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6986, "steps": [241], "actualFps": 59.6, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6987, "steps": [242], "actualFps": 59.7, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6988, "steps": [243], "actualFps": 59.7, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6989, "steps": [244], "actualFps": 59.7, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6990, "steps": [245, 246], "actualFps": 59.6, "dtMs": 17.5, "substeps": 2}
+{"type": "FRAME", "renderFrame": 6991, "steps": [247], "actualFps": 59.6, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6992, "steps": [248], "actualFps": 59.6, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6993, "steps": [249], "actualFps": 59.7, "dtMs": 16.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6994, "steps": [], "actualFps": 59.8, "dtMs": 16.199999999254942, "substeps": 0}
+{"type": "FRAME", "renderFrame": 6995, "steps": [250, 251], "actualFps": 59.7, "dtMs": 17.100000001490116, "substeps": 2}
+{"type": "FRAME", "renderFrame": 6996, "steps": [252], "actualFps": 59.5, "dtMs": 17.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6997, "steps": [253], "actualFps": 59.5, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6998, "steps": [254], "actualFps": 59.4, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 6999, "steps": [255], "actualFps": 59.5, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7000, "steps": [256], "actualFps": 59.5, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7001, "steps": [257], "actualFps": 59.5, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7002, "steps": [258], "actualFps": 59.5, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7003, "steps": [259], "actualFps": 59.6, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7004, "steps": [260], "actualFps": 59.6, "dtMs": 16.700000002980232, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7005, "steps": [261], "actualFps": 59.6, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7006, "steps": [262], "actualFps": 59.5, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7007, "steps": [263], "actualFps": 59.6, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7008, "steps": [264], "actualFps": 59.5, "dtMs": 17.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7009, "steps": [265], "actualFps": 59.4, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7010, "steps": [266], "actualFps": 59.4, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7011, "steps": [267], "actualFps": 59.4, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7012, "steps": [268], "actualFps": 59.4, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7013, "steps": [269], "actualFps": 59.4, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7014, "steps": [270], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7015, "steps": [271], "actualFps": 59.2, "dtMs": 17.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7016, "steps": [272], "actualFps": 59.2, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7017, "steps": [273], "actualFps": 59.2, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7018, "steps": [274], "actualFps": 59, "dtMs": 17.900000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7019, "steps": [275], "actualFps": 59, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7020, "steps": [276], "actualFps": 59, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7021, "steps": [277], "actualFps": 59, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7022, "steps": [278], "actualFps": 59.1, "dtMs": 16.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7023, "steps": [279], "actualFps": 59.1, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7024, "steps": [280], "actualFps": 59.2, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7025, "steps": [281], "actualFps": 59.2, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7026, "steps": [282], "actualFps": 59.1, "dtMs": 17.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7027, "steps": [283], "actualFps": 59.1, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7028, "steps": [284], "actualFps": 59.1, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7029, "steps": [285], "actualFps": 59.2, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7030, "steps": [286], "actualFps": 59.2, "dtMs": 16.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7031, "steps": [287], "actualFps": 59.1, "dtMs": 17.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7032, "steps": [288], "actualFps": 59.2, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7033, "steps": [289], "actualFps": 59.1, "dtMs": 17.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7034, "steps": [290], "actualFps": 59.2, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7035, "steps": [291], "actualFps": 59.3, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7036, "steps": [292], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7037, "steps": [293], "actualFps": 59.4, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7038, "steps": [294], "actualFps": 59.4, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7039, "steps": [295], "actualFps": 59.2, "dtMs": 18, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7040, "steps": [296], "actualFps": 59.3, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7041, "steps": [297], "actualFps": 59.3, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7042, "steps": [298], "actualFps": 59.3, "dtMs": 16.599999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7043, "steps": [299], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7044, "steps": [300], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7045, "steps": [301], "actualFps": 59.4, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7046, "steps": [302], "actualFps": 59.4, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7047, "steps": [303], "actualFps": 59.2, "dtMs": 18, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7048, "steps": [304], "actualFps": 59.2, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7049, "steps": [305], "actualFps": 59.3, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7050, "steps": [306], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7051, "steps": [307], "actualFps": 59.3, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7052, "steps": [308], "actualFps": 59.4, "dtMs": 16.300000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7053, "steps": [309], "actualFps": 59.3, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7054, "steps": [310], "actualFps": 59.3, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7055, "steps": [311], "actualFps": 59.3, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7056, "steps": [312], "actualFps": 59.3, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7057, "steps": [313], "actualFps": 59.3, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7058, "steps": [314], "actualFps": 59.2, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7059, "steps": [315], "actualFps": 59.3, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7060, "steps": [316, 317], "actualFps": 59.2, "dtMs": 17.399999998509884, "substeps": 2}
+{"type": "FRAME", "renderFrame": 7061, "steps": [318], "actualFps": 59.1, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7062, "steps": [319], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7063, "steps": [320], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7064, "steps": [321], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7065, "steps": [322], "actualFps": 59, "dtMs": 17.299999997019768, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7066, "steps": [323], "actualFps": 59.1, "dtMs": 16.5, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7067, "steps": [324], "actualFps": 59.1, "dtMs": 17.200000002980232, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7068, "steps": [325], "actualFps": 59.1, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7069, "steps": [326], "actualFps": 59, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7070, "steps": [327], "actualFps": 58.8, "dtMs": 18.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7071, "steps": [328], "actualFps": 58.8, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7072, "steps": [329], "actualFps": 58.9, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7073, "steps": [330], "actualFps": 58.9, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7074, "steps": [331], "actualFps": 58.9, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7075, "steps": [332], "actualFps": 58.8, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7076, "steps": [333], "actualFps": 58.8, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7077, "steps": [334], "actualFps": 59, "dtMs": 16.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7078, "steps": [335], "actualFps": 58.9, "dtMs": 17.399999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7079, "steps": [336], "actualFps": 58.9, "dtMs": 17.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7080, "steps": [337], "actualFps": 58.7, "dtMs": 17.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7081, "steps": [338], "actualFps": 58.7, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7082, "steps": [339], "actualFps": 58.7, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7083, "steps": [340], "actualFps": 58.7, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7084, "steps": [341], "actualFps": 58.9, "dtMs": 16.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7085, "steps": [342], "actualFps": 58.9, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7086, "steps": [343], "actualFps": 58.9, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7087, "steps": [344], "actualFps": 58.9, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7088, "steps": [345], "actualFps": 58.7, "dtMs": 17.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7089, "steps": [346], "actualFps": 58.7, "dtMs": 17.100000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7090, "steps": [347], "actualFps": 58.7, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7091, "steps": [348], "actualFps": 58.8, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7092, "steps": [349], "actualFps": 58.8, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7093, "steps": [350], "actualFps": 58.8, "dtMs": 17.199999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7094, "steps": [351], "actualFps": 58.8, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7095, "steps": [352], "actualFps": 58.8, "dtMs": 16.699999999254942, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7096, "steps": [353], "actualFps": 58.9, "dtMs": 16.800000000745058, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7097, "steps": [354], "actualFps": 58.9, "dtMs": 16.899999998509884, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7098, "steps": [355], "actualFps": 58.9, "dtMs": 17, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7099, "steps": [356], "actualFps": 59, "dtMs": 16.600000001490116, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7100, "steps": [357], "actualFps": 58.9, "dtMs": 17.099999997764826, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7101, "steps": [358], "actualFps": 58.9, "dtMs": 17.400000002235174, "substeps": 1}
+{"type": "FRAME", "renderFrame": 7102, "steps": [359], "actualFps": 58.7, "dtMs": 18, "substeps": 1}
+{"type": "STEP", "physicsStep": 0, "renderFrame": 6747, "wallMs": 1797663164296, "pos": "-0.0017,1.0500,0.0000", "vel": "-0.1045,0.0000,0.0000", "input": "0,0,brace=0", "state": "Air", "grounded": false, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0000,0.2000,0.0000", "platformVel": "-224.7900,0.0000,0.0000", "relToPlatform": "-0.0017,0.8500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 1, "renderFrame": 6749, "wallMs": 1797663164328, "pos": "-0.0016,1.0500,-0.0000", "vel": "0.0100,0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0002,0.2000,0.0000", "platformVel": "0.0100,0.0000,0.0000", "relToPlatform": "-0.0017,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 2, "renderFrame": 6749, "wallMs": 1797663164328, "pos": "-0.0011,1.0500,-0.0000", "vel": "0.0300,0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0007,0.2000,0.0000", "platformVel": "0.0300,0.0000,0.0000", "relToPlatform": "-0.0017,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 3, "renderFrame": 6750, "wallMs": 1797663164345, "pos": "-0.0002,1.0500,-0.0000", "vel": "0.0500,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0015,0.2000,0.0000", "platformVel": "0.0500,0.0000,0.0000", "relToPlatform": "-0.0017,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 4, "renderFrame": 6751, "wallMs": 1797663164362, "pos": "0.0009,1.0500,-0.0000", "vel": "0.0700,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0027,0.2000,0.0000", "platformVel": "0.0700,0.0000,0.0000", "relToPlatform": "-0.0017,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 5, "renderFrame": 6752, "wallMs": 1797663164379, "pos": "0.0024,1.0500,-0.0000", "vel": "0.0900,0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0042,0.2000,0.0000", "platformVel": "0.0900,0.0000,0.0000", "relToPlatform": "-0.0017,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 6, "renderFrame": 6753, "wallMs": 1797663164397, "pos": "0.0042,1.0500,-0.0000", "vel": "0.1045,0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0060,0.2000,0.0000", "platformVel": "0.1100,0.0000,0.0000", "relToPlatform": "-0.0018,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 7, "renderFrame": 6754, "wallMs": 1797663164413, "pos": "0.0059,1.0500,-0.0000", "vel": "0.1045,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0082,0.2000,0.0000", "platformVel": "0.1300,0.0000,0.0000", "relToPlatform": "-0.0023,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 8, "renderFrame": 6755, "wallMs": 1797663164429, "pos": "0.0077,1.0500,-0.0000", "vel": "0.1045,0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0107,0.2000,0.0000", "platformVel": "0.1500,0.0000,0.0000", "relToPlatform": "-0.0030,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 9, "renderFrame": 6756, "wallMs": 1797663164447, "pos": "0.0094,1.0500,-0.0000", "vel": "0.1045,0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0135,0.2000,0.0000", "platformVel": "0.1700,0.0000,0.0000", "relToPlatform": "-0.0041,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 10, "renderFrame": 6757, "wallMs": 1797663164463, "pos": "0.0111,1.0500,-0.0000", "vel": "0.1045,0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0167,0.2000,0.0000", "platformVel": "0.1900,0.0000,0.0000", "relToPlatform": "-0.0055,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 11, "renderFrame": 6758, "wallMs": 1797663164481, "pos": "0.0129,1.0500,-0.0000", "vel": "0.1045,-0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0202,0.2000,0.0000", "platformVel": "0.2100,0.0000,0.0000", "relToPlatform": "-0.0073,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 12, "renderFrame": 6759, "wallMs": 1797663164497, "pos": "0.0146,1.0500,-0.0000", "vel": "0.1045,-0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0240,0.2000,0.0000", "platformVel": "0.2300,0.0000,0.0000", "relToPlatform": "-0.0094,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 13, "renderFrame": 6760, "wallMs": 1797663164514, "pos": "0.0164,1.0500,-0.0000", "vel": "0.1045,-0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0282,0.2000,0.0000", "platformVel": "0.2500,0.0000,0.0000", "relToPlatform": "-0.0118,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 14, "renderFrame": 6761, "wallMs": 1797663164531, "pos": "0.0181,1.0500,-0.0000", "vel": "0.1045,-0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0327,0.2000,0.0000", "platformVel": "0.2700,0.0000,0.0000", "relToPlatform": "-0.0146,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 15, "renderFrame": 6762, "wallMs": 1797663164548, "pos": "0.0198,1.0500,-0.0000", "vel": "0.1045,-0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0375,0.2000,0.0000", "platformVel": "0.2900,0.0000,0.0000", "relToPlatform": "-0.0177,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 16, "renderFrame": 6763, "wallMs": 1797663164565, "pos": "0.0216,1.0500,-0.0000", "vel": "0.1045,-0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0427,0.2000,0.0000", "platformVel": "0.3100,0.0000,0.0000", "relToPlatform": "-0.0211,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 17, "renderFrame": 6764, "wallMs": 1797663164582, "pos": "0.0233,1.0500,-0.0000", "vel": "0.1045,-0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0482,0.2000,0.0000", "platformVel": "0.3300,0.0000,0.0000", "relToPlatform": "-0.0248,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 18, "renderFrame": 6765, "wallMs": 1797663164599, "pos": "0.0251,1.0500,-0.0000", "vel": "0.1045,-0.0000,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0540,0.2000,0.0000", "platformVel": "0.3500,0.0000,0.0000", "relToPlatform": "-0.0289,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 19, "renderFrame": 6766, "wallMs": 1797663164615, "pos": "0.0268,1.0500,-0.0000", "vel": "0.1045,-0.0001,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0602,0.2000,0.0000", "platformVel": "0.3700,0.0000,0.0000", "relToPlatform": "-0.0334,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 20, "renderFrame": 6767, "wallMs": 1797663164633, "pos": "0.0286,1.0500,-0.0000", "vel": "0.1045,-0.0001,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0667,0.2000,0.0000", "platformVel": "0.3900,0.0000,0.0000", "relToPlatform": "-0.0381,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 21, "renderFrame": 6768, "wallMs": 1797663164649, "pos": "0.0303,1.0500,-0.0000", "vel": "0.1045,-0.0002,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0735,0.2000,0.0000", "platformVel": "0.4100,0.0000,0.0000", "relToPlatform": "-0.0432,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 22, "renderFrame": 6769, "wallMs": 1797663164666, "pos": "0.0320,1.0500,-0.0000", "vel": "0.1045,-0.0004,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0807,0.2000,0.0000", "platformVel": "0.4300,0.0000,0.0000", "relToPlatform": "-0.0486,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 23, "renderFrame": 6770, "wallMs": 1797663164683, "pos": "0.0338,1.0500,-0.0000", "vel": "0.1044,-0.0005,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0882,0.2000,0.0000", "platformVel": "0.4500,0.0000,0.0000", "relToPlatform": "-0.0544,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 24, "renderFrame": 6771, "wallMs": 1797663164700, "pos": "0.0355,1.0500,-0.0000", "vel": "0.1044,-0.0007,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.0960,0.2000,0.0000", "platformVel": "0.4700,0.0000,0.0000", "relToPlatform": "-0.0605,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 25, "renderFrame": 6772, "wallMs": 1797663164715, "pos": "0.0373,1.0500,-0.0000", "vel": "0.1044,-0.0008,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1042,0.2000,0.0000", "platformVel": "0.4900,0.0000,0.0000", "relToPlatform": "-0.0669,0.8500,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 26, "renderFrame": 6773, "wallMs": 1797663164732, "pos": "0.0390,1.0499,-0.0000", "vel": "0.1044,-0.0010,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1127,0.2000,0.0000", "platformVel": "0.5100,0.0000,0.0000", "relToPlatform": "-0.0737,0.8499,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 27, "renderFrame": 6774, "wallMs": 1797663164748, "pos": "0.0407,1.0499,0.0000", "vel": "0.1044,-0.0013,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1215,0.2000,0.0000", "platformVel": "0.5300,0.0000,0.0000", "relToPlatform": "-0.0808,0.8499,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 28, "renderFrame": 6775, "wallMs": 1797663164765, "pos": "0.0425,1.0499,-0.0000", "vel": "0.1044,-0.0015,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1307,0.2000,0.0000", "platformVel": "0.5500,0.0000,0.0000", "relToPlatform": "-0.0882,0.8499,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 29, "renderFrame": 6776, "wallMs": 1797663164782, "pos": "0.0442,1.0499,-0.0000", "vel": "0.1043,-0.0018,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1402,0.2000,0.0000", "platformVel": "0.5700,0.0000,0.0000", "relToPlatform": "-0.0959,0.8499,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 30, "renderFrame": 6777, "wallMs": 1797663164799, "pos": "0.0460,1.0498,-0.0000", "vel": "0.1043,-0.0021,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1500,0.2000,0.0000", "platformVel": "0.5900,0.0000,0.0000", "relToPlatform": "-0.1040,0.8498,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 31, "renderFrame": 6778, "wallMs": 1797663164817, "pos": "0.0477,1.0498,-0.0000", "vel": "0.1043,-0.0025,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1602,0.2000,0.0000", "platformVel": "0.6100,0.0000,0.0000", "relToPlatform": "-0.1125,0.8498,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 32, "renderFrame": 6779, "wallMs": 1797663164834, "pos": "0.0494,1.0497,-0.0000", "vel": "0.1043,-0.0029,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1707,0.2000,0.0000", "platformVel": "0.6300,0.0000,0.0000", "relToPlatform": "-0.1212,0.8497,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 33, "renderFrame": 6780, "wallMs": 1797663164851, "pos": "0.0512,1.0497,-0.0000", "vel": "0.1043,-0.0033,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1815,0.2000,0.0000", "platformVel": "0.6500,0.0000,0.0000", "relToPlatform": "-0.1303,0.8497,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 34, "renderFrame": 6781, "wallMs": 1797663164867, "pos": "0.0529,1.0496,-0.0000", "vel": "0.1042,-0.0037,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.1927,0.2000,0.0000", "platformVel": "0.6700,0.0000,0.0000", "relToPlatform": "-0.1398,0.8496,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 35, "renderFrame": 6782, "wallMs": 1797663164883, "pos": "0.0546,1.0495,0.0000", "vel": "0.1042,-0.0042,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2042,0.2000,0.0000", "platformVel": "0.6900,0.0000,0.0000", "relToPlatform": "-0.1495,0.8495,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 36, "renderFrame": 6783, "wallMs": 1797663164900, "pos": "0.0564,1.0495,0.0000", "vel": "0.1042,-0.0048,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2160,0.2000,0.0000", "platformVel": "0.7100,0.0000,0.0000", "relToPlatform": "-0.1596,0.8495,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 37, "renderFrame": 6784, "wallMs": 1797663164917, "pos": "0.0581,1.0494,0.0000", "vel": "0.1042,-0.0053,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2282,0.2000,0.0000", "platformVel": "0.7300,0.0000,0.0000", "relToPlatform": "-0.1700,0.8494,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 38, "renderFrame": 6785, "wallMs": 1797663164934, "pos": "0.0599,1.0493,0.0000", "vel": "0.1041,-0.0060,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2407,0.2000,0.0000", "platformVel": "0.7500,0.0000,0.0000", "relToPlatform": "-0.1808,0.8493,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 39, "renderFrame": 6786, "wallMs": 1797663164951, "pos": "0.0616,1.0492,0.0000", "vel": "0.1041,-0.0066,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2535,0.2000,0.0000", "platformVel": "0.7700,0.0000,0.0000", "relToPlatform": "-0.1919,0.8492,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 40, "renderFrame": 6787, "wallMs": 1797663164968, "pos": "0.0633,1.0490,0.0000", "vel": "0.1041,-0.0073,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2667,0.2000,0.0000", "platformVel": "0.7900,0.0000,0.0000", "relToPlatform": "-0.2033,0.8490,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 41, "renderFrame": 6788, "wallMs": 1797663164985, "pos": "0.0651,1.0489,0.0000", "vel": "0.1040,-0.0081,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2802,0.2000,0.0000", "platformVel": "0.8100,0.0000,0.0000", "relToPlatform": "-0.2151,0.8489,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 42, "renderFrame": 6789, "wallMs": 1797663165001, "pos": "0.0668,1.0488,0.0000", "vel": "0.1040,-0.0089,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.2940,0.2000,0.0000", "platformVel": "0.8300,0.0000,0.0000", "relToPlatform": "-0.2272,0.8488,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 43, "renderFrame": 6790, "wallMs": 1797663165018, "pos": "0.0685,1.0486,0.0000", "vel": "0.1040,-0.0098,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.3082,0.2000,0.0000", "platformVel": "0.8500,0.0000,0.0000", "relToPlatform": "-0.2396,0.8486,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 44, "renderFrame": 6791, "wallMs": 1797663165035, "pos": "0.0703,1.0484,0.0000", "vel": "0.1039,-0.0107,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.3227,0.2000,0.0000", "platformVel": "0.8700,0.0000,0.0000", "relToPlatform": "-0.2524,0.8484,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 45, "renderFrame": 6792, "wallMs": 1797663165051, "pos": "0.0720,1.0482,0.0000", "vel": "0.1039,-0.0117,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.3375,0.2000,0.0000", "platformVel": "0.8900,0.0000,0.0000", "relToPlatform": "-0.2655,0.8482,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 46, "renderFrame": 6793, "wallMs": 1797663165068, "pos": "0.0737,1.0480,0.0000", "vel": "0.1039,-0.0127,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.3527,0.2000,0.0000", "platformVel": "0.9100,0.0000,0.0000", "relToPlatform": "-0.2789,0.8480,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 47, "renderFrame": 6794, "wallMs": 1797663165085, "pos": "0.0754,1.0478,0.0000", "vel": "0.1038,-0.0138,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.3682,0.2000,0.0000", "platformVel": "0.9300,0.0000,0.0000", "relToPlatform": "-0.2927,0.8478,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 48, "renderFrame": 6795, "wallMs": 1797663165102, "pos": "0.0772,1.0475,0.0000", "vel": "0.1038,-0.0149,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.3840,0.2000,0.0000", "platformVel": "0.9500,0.0000,0.0000", "relToPlatform": "-0.3068,0.8475,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 49, "renderFrame": 6796, "wallMs": 1797663165119, "pos": "0.0789,1.0473,0.0000", "vel": "0.1037,-0.0161,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.4002,0.2000,0.0000", "platformVel": "0.9700,0.0000,0.0000", "relToPlatform": "-0.3213,0.8473,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 50, "renderFrame": 6797, "wallMs": 1797663165136, "pos": "0.0806,1.0470,0.0000", "vel": "0.1037,-0.0174,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.4167,0.2000,0.0000", "platformVel": "0.9900,0.0000,0.0000", "relToPlatform": "-0.3360,0.8470,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 51, "renderFrame": 6798, "wallMs": 1797663165152, "pos": "0.0824,1.0467,0.0000", "vel": "0.1037,-0.0187,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.4335,0.2000,0.0000", "platformVel": "1.0100,0.0000,0.0000", "relToPlatform": "-0.3511,0.8467,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 52, "renderFrame": 6799, "wallMs": 1797663165169, "pos": "0.0841,1.0463,0.0000", "vel": "0.1036,-0.0201,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.4507,0.2000,0.0000", "platformVel": "1.0300,0.0000,0.0000", "relToPlatform": "-0.3666,0.8463,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 53, "renderFrame": 6800, "wallMs": 1797663165186, "pos": "0.0858,1.0460,0.0000", "vel": "0.1036,-0.0216,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.4682,0.2000,0.0000", "platformVel": "1.0500,0.0000,0.0000", "relToPlatform": "-0.3824,0.8460,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 54, "renderFrame": 6801, "wallMs": 1797663165203, "pos": "0.0875,1.0456,0.0000", "vel": "0.1035,-0.0231,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.4860,0.2000,0.0000", "platformVel": "1.0700,0.0000,0.0000", "relToPlatform": "-0.3985,0.8456,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 55, "renderFrame": 6802, "wallMs": 1797663165220, "pos": "0.0893,1.0452,0.0000", "vel": "0.1035,-0.0247,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.5042,0.2000,0.0000", "platformVel": "1.0900,0.0000,0.0000", "relToPlatform": "-0.4149,0.8452,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 56, "renderFrame": 6803, "wallMs": 1797663165237, "pos": "0.0910,1.0447,0.0000", "vel": "0.1034,-0.0264,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.5227,0.2000,0.0000", "platformVel": "1.1100,0.0000,0.0000", "relToPlatform": "-0.4317,0.8447,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 57, "renderFrame": 6804, "wallMs": 1797663165253, "pos": "0.0927,1.0443,0.0000", "vel": "0.1034,-0.0281,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.5415,0.2000,0.0000", "platformVel": "1.1300,0.0000,0.0000", "relToPlatform": "-0.4488,0.8443,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 58, "renderFrame": 6805, "wallMs": 1797663165270, "pos": "0.0944,1.0438,0.0000", "vel": "0.1033,-0.0300,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.5607,0.2000,0.0000", "platformVel": "1.1500,0.0000,0.0000", "relToPlatform": "-0.4662,0.8438,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 59, "renderFrame": 6806, "wallMs": 1797663165287, "pos": "0.0962,1.0432,0.0000", "vel": "0.1033,-0.0319,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.5802,0.2000,0.0000", "platformVel": "1.1700,0.0000,0.0000", "relToPlatform": "-0.4840,0.8432,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 60, "renderFrame": 6807, "wallMs": 1797663165304, "pos": "0.0979,1.0427,0.0000", "vel": "0.1032,-0.0338,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.6000,0.2000,0.0000", "platformVel": "1.1900,0.0000,0.0000", "relToPlatform": "-0.5021,0.8427,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 61, "renderFrame": 6808, "wallMs": 1797663165321, "pos": "0.0996,1.0421,0.0000", "vel": "0.1032,-0.0358,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.6200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.5204,0.8421,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 62, "renderFrame": 6809, "wallMs": 1797663165337, "pos": "0.1013,1.0414,0.0000", "vel": "0.1032,-0.0378,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.6400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.5387,0.8414,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 63, "renderFrame": 6810, "wallMs": 1797663165355, "pos": "0.1030,1.0408,0.0000", "vel": "0.1033,-0.0397,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.6600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.5570,0.8408,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 64, "renderFrame": 6811, "wallMs": 1797663165372, "pos": "0.1048,1.0401,0.0000", "vel": "0.1033,-0.0416,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.6800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.5752,0.8401,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 65, "renderFrame": 6812, "wallMs": 1797663165388, "pos": "0.1065,1.0394,0.0000", "vel": "0.1033,-0.0434,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.7000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.5935,0.8394,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 66, "renderFrame": 6813, "wallMs": 1797663165404, "pos": "0.1082,1.0386,0.0000", "vel": "0.1033,-0.0452,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.7200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.6118,0.8386,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 67, "renderFrame": 6814, "wallMs": 1797663165421, "pos": "0.1099,1.0378,0.0000", "vel": "0.1034,-0.0469,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.7400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.6301,0.8378,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 68, "renderFrame": 6815, "wallMs": 1797663165439, "pos": "0.1117,1.0370,0.0000", "vel": "0.1034,-0.0486,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.7600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.6483,0.8370,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 69, "renderFrame": 6816, "wallMs": 1797663165456, "pos": "0.1134,1.0362,0.0000", "vel": "0.1034,-0.0503,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.7800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.6666,0.8362,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 70, "renderFrame": 6817, "wallMs": 1797663165472, "pos": "0.1151,1.0353,0.0000", "vel": "0.1034,-0.0520,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.8000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.6849,0.8353,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 71, "renderFrame": 6818, "wallMs": 1797663165489, "pos": "0.1168,1.0344,0.0000", "vel": "0.1034,-0.0537,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.8200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.7032,0.8344,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 72, "renderFrame": 6819, "wallMs": 1797663165506, "pos": "0.1185,1.0335,0.0000", "vel": "0.1034,-0.0553,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.8400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.7215,0.8335,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 73, "renderFrame": 6820, "wallMs": 1797663165522, "pos": "0.1203,1.0325,0.0000", "vel": "0.1034,-0.0570,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.8600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.7397,0.8325,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 74, "renderFrame": 6821, "wallMs": 1797663165539, "pos": "0.1220,1.0316,0.0000", "vel": "0.1034,-0.0586,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.8800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.7580,0.8316,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 75, "renderFrame": 6822, "wallMs": 1797663165556, "pos": "0.1237,1.0306,0.0000", "vel": "0.1034,-0.0602,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.9000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.7763,0.8306,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 76, "renderFrame": 6823, "wallMs": 1797663165573, "pos": "0.1254,1.0295,0.0000", "vel": "0.1034,-0.0618,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.9200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.7946,0.8295,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 77, "renderFrame": 6824, "wallMs": 1797663165590, "pos": "0.1272,1.0285,0.0000", "vel": "0.1034,-0.0635,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.9400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.8128,0.8285,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 78, "renderFrame": 6825, "wallMs": 1797663165607, "pos": "0.1289,1.0274,0.0000", "vel": "0.1034,-0.0651,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.9600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.8311,0.8274,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 79, "renderFrame": 6826, "wallMs": 1797663165624, "pos": "0.1306,1.0263,0.0000", "vel": "0.1034,-0.0667,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "0.9800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.8494,0.8263,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 80, "renderFrame": 6827, "wallMs": 1797663165641, "pos": "0.1323,1.0251,0.0000", "vel": "0.1034,-0.0683,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.0000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.8677,0.8251,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 81, "renderFrame": 6828, "wallMs": 1797663165658, "pos": "0.1341,1.0240,0.0000", "vel": "0.1034,-0.0699,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.0200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.8859,0.8240,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 82, "renderFrame": 6829, "wallMs": 1797663165675, "pos": "0.1358,1.0228,0.0000", "vel": "0.1034,-0.0715,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.0400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.9042,0.8228,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 83, "renderFrame": 6830, "wallMs": 1797663165691, "pos": "0.1375,1.0216,0.0000", "vel": "0.1034,-0.0732,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.0600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.9225,0.8216,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 84, "renderFrame": 6831, "wallMs": 1797663165707, "pos": "0.1392,1.0203,0.0000", "vel": "0.1034,-0.0748,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.0800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.9408,0.8203,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 85, "renderFrame": 6832, "wallMs": 1797663165724, "pos": "0.1410,1.0190,0.0000", "vel": "0.1034,-0.0764,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.1000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.9590,0.8190,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 86, "renderFrame": 6833, "wallMs": 1797663165741, "pos": "0.1427,1.0177,0.0000", "vel": "0.1034,-0.0780,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.1200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.9773,0.8177,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 87, "renderFrame": 6834, "wallMs": 1797663165758, "pos": "0.1444,1.0164,0.0000", "vel": "0.1034,-0.0796,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.1400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-0.9956,0.8164,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 88, "renderFrame": 6835, "wallMs": 1797663165776, "pos": "0.1461,1.0151,0.0000", "vel": "0.1034,-0.0812,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.1600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.0139,0.8151,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 89, "renderFrame": 6836, "wallMs": 1797663165793, "pos": "0.1478,1.0137,-0.0000", "vel": "0.1034,-0.0829,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.1800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.0322,0.8137,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 90, "renderFrame": 6837, "wallMs": 1797663165810, "pos": "0.1496,1.0123,0.0000", "vel": "0.1034,-0.0845,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.2000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.0504,0.8123,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 91, "renderFrame": 6838, "wallMs": 1797663165827, "pos": "0.1513,1.0108,0.0000", "vel": "0.1034,-0.0861,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.2200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.0687,0.8108,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 92, "renderFrame": 6839, "wallMs": 1797663165844, "pos": "0.1530,1.0094,-0.0000", "vel": "0.1034,-0.0877,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.2400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.0870,0.8094,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 93, "renderFrame": 6840, "wallMs": 1797663165861, "pos": "0.1536,1.0078,-0.0000", "vel": "0.0351,-0.1960,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.2600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.1064,0.8078,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 94, "renderFrame": 6841, "wallMs": 1797663165879, "pos": "0.1544,1.0049,-0.0000", "vel": "0.0489,-0.2826,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.2800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.1256,0.8049,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 95, "renderFrame": 6841, "wallMs": 1797663165880, "pos": "0.1562,1.0008,-0.0000", "vel": "0.1082,-0.3526,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.3000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.1438,0.8008,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 96, "renderFrame": 6842, "wallMs": 1797663165896, "pos": "0.1573,0.9959,-0.0000", "vel": "0.0671,-0.4105,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.3200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.1627,0.7959,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 97, "renderFrame": 6843, "wallMs": 1797663165913, "pos": "0.1586,0.9904,-0.0000", "vel": "0.0727,-0.4595,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.3400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.1814,0.7904,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 98, "renderFrame": 6844, "wallMs": 1797663165930, "pos": "0.1598,0.9842,-0.0000", "vel": "0.0769,-0.5019,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.3600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.2002,0.7842,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 99, "renderFrame": 6845, "wallMs": 1797663165947, "pos": "0.1612,0.9777,-0.0000", "vel": "0.0801,-0.5392,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.3800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.2188,0.7777,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 100, "renderFrame": 6846, "wallMs": 1797663165964, "pos": "0.1625,0.9707,0.0000", "vel": "0.0825,-0.5727,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.4000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.2375,0.7707,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 101, "renderFrame": 6847, "wallMs": 1797663165982, "pos": "0.1639,0.9634,0.0000", "vel": "0.0843,-0.6033,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.4200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.2561,0.7634,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 102, "renderFrame": 6848, "wallMs": 1797663165998, "pos": "0.1654,0.9558,0.0000", "vel": "0.0857,-0.6317,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.4400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.2746,0.7558,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 103, "renderFrame": 6849, "wallMs": 1797663166015, "pos": "0.1668,0.9480,-0.0000", "vel": "0.0867,-0.6584,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.4600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.2932,0.7480,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 104, "renderFrame": 6850, "wallMs": 1797663166031, "pos": "0.1683,0.9399,-0.0000", "vel": "0.0875,-0.6838,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.4800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.3117,0.7399,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 105, "renderFrame": 6851, "wallMs": 1797663166049, "pos": "0.1697,0.9316,-0.0000", "vel": "0.0881,-0.7082,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.5000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.3303,0.7316,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 106, "renderFrame": 6852, "wallMs": 1797663166066, "pos": "0.1712,0.9230,-0.0000", "vel": "0.0886,-0.7319,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.5200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.3488,0.7230,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 107, "renderFrame": 6853, "wallMs": 1797663166083, "pos": "0.1727,0.9143,-0.0000", "vel": "0.0889,-0.7551,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.5400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.3673,0.7143,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 108, "renderFrame": 6854, "wallMs": 1797663166100, "pos": "0.1742,0.9053,-0.0000", "vel": "0.0891,-0.7778,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.5600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.3858,0.7053,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 109, "renderFrame": 6855, "wallMs": 1797663166117, "pos": "0.1757,0.8962,-0.0000", "vel": "0.0893,-0.8003,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.5800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.4043,0.6962,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 110, "renderFrame": 6856, "wallMs": 1797663166134, "pos": "0.1772,0.8868,-0.0000", "vel": "0.0894,-0.8226,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.6000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.4228,0.6868,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 111, "renderFrame": 6857, "wallMs": 1797663166151, "pos": "0.1787,0.8772,-0.0000", "vel": "0.0894,-0.8448,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.6200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.4413,0.6772,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 112, "renderFrame": 6858, "wallMs": 1797663166168, "pos": "0.1801,0.8674,-0.0000", "vel": "0.0894,-0.8670,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.6400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.4599,0.6674,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 113, "renderFrame": 6859, "wallMs": 1797663166185, "pos": "0.1816,0.8574,-0.0000", "vel": "0.0894,-0.8891,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.6600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.4784,0.6574,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 114, "renderFrame": 6860, "wallMs": 1797663166203, "pos": "0.1822,0.8473,-0.0000", "vel": "0.0651,-0.9216,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.6800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.4978,0.6473,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 115, "renderFrame": 6861, "wallMs": 1797663166219, "pos": "0.1816,0.8368,-0.0000", "vel": "0.0422,-0.9667,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.7000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.5184,0.6368,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 116, "renderFrame": 6862, "wallMs": 1797663166236, "pos": "0.1797,0.8257,-0.0000", "vel": "0.0218,-1.0277,-0.0000", "input": "0,0,brace=0", "state": "Air", "grounded": false, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.7200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.5403,0.6257,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 117, "renderFrame": 6863, "wallMs": 1797663166253, "pos": "0.1762,0.8138,-0.0000", "vel": "0.0053,-1.1090,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.7400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.5638,0.6138,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 118, "renderFrame": 6864, "wallMs": 1797663166271, "pos": "0.1704,0.8008,-0.0000", "vel": "-0.0048,-1.2178,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.7600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.5896,0.6008,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 119, "renderFrame": 6865, "wallMs": 1797663166288, "pos": "0.1622,0.7861,-0.0000", "vel": "0.0165,-1.3613,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.7800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.6178,0.5861,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 120, "renderFrame": 6866, "wallMs": 1797663166305, "pos": "0.1498,0.7694,-0.0000", "vel": "0.0115,-1.5052,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.8000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.6502,0.5694,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 121, "renderFrame": 6867, "wallMs": 1797663166321, "pos": "0.1324,0.7502,-0.0000", "vel": "0.0074,-1.6501,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.8200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.6876,0.5502,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 122, "renderFrame": 6868, "wallMs": 1797663166339, "pos": "0.1117,0.7266,-0.0000", "vel": "0.0044,-1.7963,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.8400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.7283,0.5266,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 123, "renderFrame": 6869, "wallMs": 1797663166356, "pos": "0.0928,0.6975,-0.0000", "vel": "0.0022,-1.9441,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.8600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.7672,0.4975,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 124, "renderFrame": 6870, "wallMs": 1797663166373, "pos": "0.0807,0.6633,-0.0000", "vel": "0.0006,-2.0933,-0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.8800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.7993,0.4633,-0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 125, "renderFrame": 6871, "wallMs": 1797663166390, "pos": "0.0807,0.6503,0.0000", "vel": "-0.0000,-0.7791,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp|30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.9000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.8193,0.4503,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 126, "renderFrame": 6872, "wallMs": 1797663166407, "pos": "0.0807,0.6501,0.0000", "vel": "-0.0000,-0.0131,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp|30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.9200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.8393,0.4501,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 127, "renderFrame": 6873, "wallMs": 1797663166424, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,-0.0078,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "4fKykdS0xHpbyuKZIXYIBp|30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.9400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.8593,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 128, "renderFrame": 6874, "wallMs": 1797663166441, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.9600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.8793,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 129, "renderFrame": 6875, "wallMs": 1797663166457, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "1.9800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.8993,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 130, "renderFrame": 6876, "wallMs": 1797663166474, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.0000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.9193,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 131, "renderFrame": 6877, "wallMs": 1797663166490, "pos": "0.0807,0.6500,0.0000", "vel": "0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.0200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.9393,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 132, "renderFrame": 6878, "wallMs": 1797663166507, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.0400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.9593,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 133, "renderFrame": 6879, "wallMs": 1797663166525, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.0600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.9793,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 134, "renderFrame": 6880, "wallMs": 1797663166542, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.0800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-1.9993,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 135, "renderFrame": 6881, "wallMs": 1797663166559, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.1000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.0193,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 136, "renderFrame": 6882, "wallMs": 1797663166576, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.1200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.0393,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 137, "renderFrame": 6883, "wallMs": 1797663166594, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.1400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.0593,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 138, "renderFrame": 6884, "wallMs": 1797663166610, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.1600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.0793,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 139, "renderFrame": 6885, "wallMs": 1797663166627, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.1800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.0993,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 140, "renderFrame": 6886, "wallMs": 1797663166644, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.2000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.1193,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 141, "renderFrame": 6887, "wallMs": 1797663166660, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.2200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.1393,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 142, "renderFrame": 6888, "wallMs": 1797663166678, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.2400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.1593,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 143, "renderFrame": 6889, "wallMs": 1797663166694, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.2600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.1793,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 144, "renderFrame": 6890, "wallMs": 1797663166712, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.2800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.1993,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 145, "renderFrame": 6891, "wallMs": 1797663166729, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.3000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.2193,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 146, "renderFrame": 6891, "wallMs": 1797663166729, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.3200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.2393,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 147, "renderFrame": 6892, "wallMs": 1797663166746, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.3400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.2593,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 148, "renderFrame": 6893, "wallMs": 1797663166763, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.3600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.2793,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 149, "renderFrame": 6894, "wallMs": 1797663166779, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.3800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.2993,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 150, "renderFrame": 6895, "wallMs": 1797663166796, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.4000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.3193,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 151, "renderFrame": 6896, "wallMs": 1797663166812, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.4200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.3393,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 152, "renderFrame": 6897, "wallMs": 1797663166829, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.4400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.3593,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 153, "renderFrame": 6898, "wallMs": 1797663166846, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.4600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.3793,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 154, "renderFrame": 6899, "wallMs": 1797663166863, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.4800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.3993,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 155, "renderFrame": 6900, "wallMs": 1797663166881, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.5000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.4193,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 156, "renderFrame": 6901, "wallMs": 1797663166897, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.5200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.4393,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 157, "renderFrame": 6902, "wallMs": 1797663166914, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.5400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.4593,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 158, "renderFrame": 6903, "wallMs": 1797663166931, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.5600,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.4793,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 159, "renderFrame": 6904, "wallMs": 1797663166948, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.5800,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.4993,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 160, "renderFrame": 6905, "wallMs": 1797663166965, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.6000,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.5193,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 161, "renderFrame": 6906, "wallMs": 1797663166981, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.6200,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.5393,0.4500,0.0000", "penetrationMm": 0}
+{"type": "STEP", "physicsStep": 162, "renderFrame": 6907, "wallMs": 1797663166998, "pos": "0.0807,0.6500,0.0000", "vel": "-0.0000,0.0000,0.0000", "input": "0,0,brace=0", "state": "GroundMove", "grounded": true, "contacts": "30ejJ5THVEWbV29zeyxB/3", "boxPos": "", "boxVel": "", "boxType": "NONE", "boxMass": 0, "platformPos": "2.6400,0.2000,0.0000", "platformVel": "1.2000,0.0000,0.0000", "relToPlatform": "-2.5593,0.4500,0.0000", "penetrationMm": 0}
