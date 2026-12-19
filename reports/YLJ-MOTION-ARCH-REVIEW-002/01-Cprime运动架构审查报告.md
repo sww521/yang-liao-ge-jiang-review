@@ -1870,7 +1870,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 | `ended`（真正结束） | 结束记录落盘且权重归零三条件齐（§27.2） | `guard-fade-end`（或无淡出时 clear 行即终态） | 终态，不可逆 |
 | `fail-terminal` | T6/纪元耗尽 FAIL，或证据链核验 FAIL | 最终核验行 + FAIL 封存行（§27.4） | 终态，随 run 封存 |
 
-新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；`supersededBy` 必须指向本 run 登记簿中真实存在、且有对应 `guard-register` 记录的新 Guard，并证明真实替换因果：新 Guard 的 `guard-clear` 与 `guard-fade-create` 两行均须显式声明 `supersedesGuardId=旧guardId`、`supersedesFadeItemId=旧guardFadeItemId`，旧 Guard 的 `guard-fade-end(superseded)` 须回引两行的 eventSeq（`supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）；四行同 runId/epochId，physicsStep 同为覆盖步，eventSeq 严格递增（新 clear < 新 fade-create < 旧 fade-end）。仅新 Guard 存在/已登记不构成替换证据（核验见 §27.3 伪代码，第二十二轮补齐）；覆盖步旧权重按当时采样值记录，W 中只保留新者。异常中止（T6/纪元耗尽/证据链 FAIL）走 `fail-terminal` 并落 `endReason=abnormal-abort` 的终止行（或 FAIL 行），不得记为 weight-zero/superseded 正常结束。
+新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；`supersededBy` 必须指向本 run 登记簿中真实存在、且有对应 `guard-register` 记录的新 Guard，并证明真实替换因果：新 Guard 的 `guard-clear` 与 `guard-fade-create` 两行均须显式声明 `supersedesGuardId=旧guardId`、`supersedesFadeItemId=旧guardFadeItemId`，旧 Guard 的 `guard-fade-end(superseded)` 须回引两行的 eventSeq（`supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）；四行（新 Guard 的 `guard-register`、新 Guard 的 `guard-clear`、新 Guard 的 `guard-fade-create`、旧 Guard 的 `guard-fade-end(superseded)`）必须同 runId、同 epochId；其中三条替换事件（新 clear、新 fade-create、旧 fade-end）必须同处一个覆盖 physicsStep（coverStep），`guard-register` 可以早于覆盖步（registerStep<=coverStep），不要求与三条替换事件同 physicsStep；完整事件顺序必须为 register < clear < fade-create < old fade-end（eventSeq 严格递增，且 register.eventSeq < clear.eventSeq）。仅新 Guard 存在/已登记不构成替换证据（核验见 §27.3 伪代码，第二十二轮补齐、第二十三轮统一 register 时间条件）；覆盖步旧权重按当时采样值记录，W 中只保留新者。异常中止（T6/纪元耗尽/证据链 FAIL）走 `fail-terminal` 并落 `endReason=abnormal-abort` 的终止行（或 FAIL 行），不得记为 weight-zero/superseded 正常结束。
 
 ### 27.2 记录字段、权重进 W 与归零判定
 
@@ -1907,9 +1907,9 @@ guardLedgerComplete =
            and 不存在 eventSeq>e.eventSeq 的该 guardId 权重采样/权重变化行  // 结束后不得再变权重
         e.endReason==superseded 时: e.supersededBy 存在且非空
            and supersededBy 指向的 Guard 真实存在于本 run guardLedger
-           and 该新 Guard 恰有一条 guard-register 记录
-           and 新 Guard 的 runId==本 runId and 其 register 的 epochId/eventSeq/physicsStep
-               与覆盖事件一致 (register 不晚于覆盖步、eventSeq 顺序合法)
+           and 该新 Guard 恰有一条 guard-register 记录 nr
+           and nr.runId==e.runId and nr.epochId==e.epochId   // 四行同 run/epoch (含 register)
+           and nr.registerStep <= coverStep   // register 可早于覆盖步, 不要求同 physicsStep
            // 真实替换因果 (第二十二轮): 存在恰一条新 Guard 的 guard-clear 行 nc 与恰一条
            // 新 Guard 的 guard-fade-create 行 nf, 且:
            and nc.guardId==e.supersededBy and nc.supersedesGuardId==旧guardId
@@ -1919,8 +1919,8 @@ guardLedgerComplete =
            and e.supersededByClearEventSeq==nc.eventSeq
            and e.supersededByFadeCreateEventSeq==nf.eventSeq
            and nc.runId==nf.runId==e.runId and nc.epochId==nf.epochId==e.epochId
-           and nc.physicsStep==nf.physicsStep==e.endStep   // 同为覆盖步
-           and nc.eventSeq < nf.eventSeq < e.eventSeq       // 清除→创建→旧项结束
+           and nc.physicsStep==nf.physicsStep==e.endStep==coverStep   // 三条替换事件同覆盖步 (register 不在此列)
+           and nr.eventSeq < nc.eventSeq < nf.eventSeq < e.eventSeq  // register<clear<fade-create<old fade-end
            and 无其他 guard-clear/guard-fade-create 行声明 supersedes 本旧项  // 替换唯一
            and e.finalWeight == 覆盖步旧权重采样值
         e.endReason==abnormal-abort 时: 该条目 state==fail-terminal 且有 FAIL 行
@@ -1945,6 +1945,8 @@ guardLedgerComplete =
 | superseded 无 end 记录或 supersededBy 缺失/为空 | FAIL |
 | supersededBy 指向不存在的 Guard、新 Guard 无 register 记录、或关联 runId/epochId/事件顺序不一致 | FAIL |
 | supersededBy 指向已登记 Guard，但该 Guard 无声明 supersedes 本旧项的 guard-clear/guard-fade-create，或回引 eventSeq 不符/物理步不同/顺序倒置/跨 epoch·run | FAIL（无真实替换因果，仅存在不算证据） |
+| register 时间条件不符：registerStep>coverStep，或 register.eventSeq>=clear.eventSeq，或 register 与三条替换事件跨 epoch/run（register 早于覆盖步本身合法，不得因此 FAIL） | FAIL |
+| 三条替换事件（新 clear/新 fade-create/旧 fade-end）physicsStep 不全相等（不在同一覆盖步） | FAIL |
 | weight-zero 的 endStep≠plannedEndStep（clearStep+权威fadeR+1） | FAIL |
 | weight-zero 结束记录之后仍出现该 guardId 权重采样/变化行 | FAIL |
 | abnormal-abort 被记为 weight-zero/superseded，或 fail-terminal 无 FAIL 行 | FAIL |
@@ -1962,9 +1964,12 @@ guardLedgerComplete =
 | AC supersededBy 缺失 | 同 X 但旧项 end(superseded) 无 supersededBy 字段 | FAIL（伪代码 superseded 分支首检命中） |
 | AD supersededBy 悬空 | 同 X 但 supersededBy=guard-99，登记簿无此 Guard（或无其 register 行） | FAIL |
 | AE 结束步不匹配 | 同 U 但 end(weight-zero, endStep=53)，plannedEndStep=54 | FAIL（提前结束不得 PASS；endStep=55 迟到同理 FAIL 且超期口径不变） |
-| AO 正常替换关联 | 同 X：guard-2 步52 guard-clear(supersedesGuardId=guard-1, supersedesFadeItemId=guard-1:fade, eventSeq=201)→guard-fade-create(同 supersedes 两字段, eventSeq=202)→guard-1 guard-fade-end(superseded, supersededBy=guard-2, 回引 201/202, eventSeq=203)，三行同 runId/epochId、physicsStep=52 | PASS（真实替换因果成立） |
+| AO 正常替换关联（提前登记） | 同 X：guard-2 步45 guard-register(registerStep=45, eventSeq=180) 提前登记，步52（coverStep）guard-clear(supersedesGuardId=guard-1, supersedesFadeItemId=guard-1:fade, eventSeq=201)→guard-fade-create(同 supersedes 两字段, eventSeq=202)→guard-1 guard-fade-end(superseded, supersededBy=guard-2, 回引 201/202, eventSeq=203)；四行同 runId/epochId，三条替换事件 physicsStep 同为52，registerStep=45<=52 且 180<201<202<203 | PASS（真实替换因果成立；register 早于覆盖步合法，不要求同 physicsStep） |
 | AP 错误关联 | 同 AO 但 guard-2 已登记、其 guard-clear/fade-create 的 supersedes 两字段为 null（或指向别的旧项），旧项仍写 supersededBy=guard-2 | FAIL（新 Guard 存在≠实际触发替换） |
 | AQ 顺序/跨界关联 | 同 AO 但旧 fade-end eventSeq=200 早于新 fade-create=202，或三行 epochId/runId 不一致、physicsStep 不同 | FAIL |
+| AR register 顺序倒置 | 同 AO 但 guard-2 的 register.eventSeq=205 晚于 clear.eventSeq=201（或 registerStep=53>coverStep=52） | FAIL（register 必须先于 clear 且不晚于覆盖步） |
+| AS 四行跨界 | 同 AO 但 guard-2 的 register 属上一 epochId（或另一 runId），其余三行同 run/epoch | FAIL（四行必须同 runId/epochId，register 不例外） |
+| AT 替换事件不同步 | 同 AO 但新 fade-create 的 physicsStep=53，clear 与旧 fade-end 为52 | FAIL（三条替换事件必须同覆盖步） |
 | AF 结束后权重变化 | 同 U 步54 合法结束，步56 又出现 guard-1 权重采样行 weight=0.2 | FAIL（结束后权重变化，终态不可逆） |
 
 ### 27.4 FAIL 封存与新 run 重新测试流程
@@ -2059,7 +2064,7 @@ guardLedgerComplete =
 
 ### 29.1 问题1：supersededBy 真实替换关联
 
-已同步改写 §27.1（新覆盖旧段）、§27.2（guard-clear/guard-fade-create 增 `supersedesGuardId`/`supersedesFadeItemId`，guard-fade-end 增回引 `supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）、§27.3 核心伪代码 superseded 分支与异常表：核验不再止于新 Guard 存在且有 register，还须存在恰一条新 Guard 的 guard-clear 与恰一条 guard-fade-create、两行均声明 supersedes 本旧 guardId/旧 guardFadeItemId、旧 end 回引两行 eventSeq 且逐值相等、四行同 runId/epochId、三行 physicsStep 同为覆盖步、eventSeq 严格递增（新 clear < 新 fade-create < 旧 fade-end）、无其他行声明 supersedes 本旧项（替换唯一）。案例 AO（正常替换 PASS）、AP（已登记但无对应淡出创建关联 FAIL）、AQ（顺序倒置/跨 epoch·run/物理步不同 FAIL）见 §27.3，与 X/AC/AD 同口径。
+已同步改写 §27.1（新覆盖旧段）、§27.2（guard-clear/guard-fade-create 增 `supersedesGuardId`/`supersedesFadeItemId`，guard-fade-end 增回引 `supersededByClearEventSeq`/`supersededByFadeCreateEventSeq`）、§27.3 核心伪代码 superseded 分支与异常表：核验不再止于新 Guard 存在且有 register，还须存在恰一条新 Guard 的 guard-clear 与恰一条 guard-fade-create、两行均声明 supersedes 本旧 guardId/旧 guardFadeItemId、旧 end 回引两行 eventSeq 且逐值相等、四行同 runId/epochId、三条替换事件 physicsStep 同为覆盖步（register 可早于覆盖步，registerStep<=coverStep 且 register.eventSeq<clear.eventSeq，第二十三轮 §30 统一）、eventSeq 严格递增（register < 新 clear < 新 fade-create < 旧 fade-end）、无其他行声明 supersedes 本旧项（替换唯一）。案例 AO（正常替换 PASS）、AP（已登记但无对应淡出创建关联 FAIL）、AQ（顺序倒置/跨 epoch·run/物理步不同 FAIL）见 §27.3，与 X/AC/AD 同口径。
 
 ### 29.2 问题2：清除过时未完成表述
 
@@ -2069,7 +2074,41 @@ guardLedgerComplete =
 
 | 问题 | 旧规则 | 新规则 | 位置 |
 |---|---|---|---|
-| supersededBy 只证存在 | 指向本 run 真实存在且有 register 的新 Guard、顺序合法即过 | 须新 Guard clear+fade-create 双行声明 supersedes 本旧项、旧 end 回引 eventSeq、四行同 run/epoch、三行同覆盖步、顺序递增、替换唯一 | §27.1/§27.2/§27.3、案例 AO–AQ |
+| supersededBy 只证存在 | 指向本 run 真实存在且有 register 的新 Guard、顺序合法即过 | 须新 Guard clear+fade-create 双行声明 supersedes 本旧项、旧 end 回引 eventSeq、四行同 run/epoch、三条替换事件同覆盖步（register 可提前，第二十三轮统一）、顺序递增、替换唯一 | §27.1/§27.2/§27.3、案例 AO–AQ |
 | 配置登记簿过时未完成表述 | §27.5 把跨 run 配置登记簿列为待实施设计项（似规则未定） | 规则已定（run 隔离/身份二元组/独立登记簿/旧快照不可覆盖），仅实现、存储、Creator 验证未完成 | §27.5、§29.2 |
 
 交前自检（不代替修订、不自宣通过）：全文检索 `supersededBy`、`guard-register`、`guard-clear`、`guard-fade-create`、`guard-fade-end`、`eventSeq`、`physicsStep`、`fadeConfigRegistry`、`configVersion`、`runId` 十词逐处核对：①superseded 分支正文/字段/伪代码/异常表/案例 AO–AQ 同一口径，X 案例与 AO 同路径；②fadeConfigRegistry 各处均按 runId 隔离，无"规则未定/跨 run 保留未定"未标注残留（§28.4 对照表中的旧规则列为历史对照、已明示）；③CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；配置登记簿与替换关联的代码实现、存储方式、Creator 运行验证未完成。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 独立复审；通过也只代表文档审查通过，是否进入下一阶段由用户另行决定。
+
+## 30. 第二十三轮单点一致性修订（2026-12-19，只改文档/伪代码/案例/CURRENT-STATUS）
+
+基线 Commit `57d49d8a5fc86da6621907db5f6376d921fbd543`。唯一目标：统一 Guard 注册事件与替换事件的时间条件，消除 §27.1/§27.3/案例 AO 中「四行 physicsStep 同为覆盖步」可被读作 register 也须同覆盖步的矛盾。不重做已通过的 Guard 证据链与跨 run 配置规则。
+
+### 30.1 统一规则（正文、伪代码、异常表、案例同一口径）
+
+1. 四行——新 Guard `guard-register`、新 Guard `guard-clear`、新 Guard `guard-fade-create`、旧 Guard `guard-fade-end(superseded)`——必须同 runId、同 epochId，register 不例外。
+2. `guard-register` 可以早于覆盖步，但必须 registerStep<=coverStep 且 register.eventSeq<clear.eventSeq。
+3. 三条替换事件（新 clear、新 fade-create、旧 fade-end）必须同处一个覆盖 physicsStep（coverStep）。
+4. 完整事件顺序：register < clear < fade-create < old fade-end（eventSeq 严格递增）。
+5. 不得要求 guard-register 与三条替换事件处于同一个 physicsStep；register 提前登记本身合法，不得因此 FAIL。
+6. supersededBy 双记录声明（clear/fade-create 声明 supersedesGuardId/supersedesFadeItemId）、旧结束记录回引 eventSeq、替换唯一性规则全部保留不变。
+
+已同步改写 §27.1 新覆盖旧段、§27.3 核心伪代码 superseded 分支（新增 nr 变量：nr.runId/epochId 与旧 end 一致、nr.registerStep<=coverStep、三条替换事件 physicsStep==coverStep、nr.eventSeq<nc.eventSeq<nf.eventSeq<e.eventSeq）、§27.3 异常表（新增 register 时间条件与替换事件不同步两行）、案例 AO（改为提前登记正常案例）并新增反例 AR/AS/AT；§29.1/§29.4 历史表述已标注第二十三轮统一口径。全部为设计要求，未实现、未验证（UNVERIFIED），不得臆造现有代码能力。
+
+### 30.2 修订前后对照
+
+| 问题 | 旧规则 | 新规则 | 位置 |
+|---|---|---|---|
+| register 时间条件矛盾 | §27.1「四行同 runId/epochId，physicsStep 同为覆盖步」可读作 register 亦须同覆盖步；伪代码只含糊写「register 不晚于覆盖步、eventSeq 顺序合法」；案例 AO 未给 register 行 | 四行同 run/epoch；register 可早于覆盖步（registerStep<=coverStep、register.eventSeq<clear.eventSeq），不要求同 physicsStep；三条替换事件同 coverStep；顺序 register<clear<fade-create<old fade-end | §27.1、§27.3 伪代码/异常表、案例 AO/AR/AS/AT、§29 标注、§30 |
+
+### 30.3 新增/修订案例及判定
+
+| 例 | 关键事件 | 预期 |
+|---|---|---|
+| AO 正常替换关联（提前登记，修订） | guard-2 步45 register(eventSeq=180)，步52 clear(201)→fade-create(202)→旧 fade-end(203)，四行同 run/epoch、三条替换事件同 physicsStep=52 | PASS |
+| AR register 顺序倒置（新增） | register.eventSeq=205>clear.eventSeq=201（或 registerStep=53>coverStep=52） | FAIL |
+| AS 四行跨界（新增） | register 属上一 epochId（或另一 runId），其余三行同 run/epoch | FAIL |
+| AT 替换事件不同步（新增） | 新 fade-create physicsStep=53，clear 与旧 fade-end 为52 | FAIL |
+
+### 30.4 全文一致性检查（§27.1、§27.3、AO）
+
+交前自检（不代替修订、不自宣通过）：全文检索 `guard-register`、`registerStep`、`coverStep`、`supersededBy`、`eventSeq`、`physicsStep` 逐处核对：①§27.1 正文、§27.3 伪代码、异常表、案例 AO/AR/AS/AT 对 register 时间条件同一口径（可提前、须同 run/epoch、registerStep<=coverStep、register.eventSeq<clear.eventSeq）；②三条替换事件同 coverStep 在正文/伪代码/异常表/案例 AT 一致；③无「register 须与替换事件同 physicsStep」残留表述（§29 历史文字已标注第二十三轮统一）；④AP/AQ/X/AC/AD 既有案例口径不变，AQ 的跨界/不同步判定与 AS/AT 不冲突（AQ 为三行口径、AS/AT 细化到 register 与单行不同步）；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；替换关联的代码实现、存储方式、Creator 运行验证未完成。修改文件清单：本报告（§27.1/§27.3/§29 标注/新增 §30）与根目录 CURRENT-STATUS.md；差异摘要即 §30.2 对照表。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator/Bullet/微信测试，未实施 C′、未接入 Charge/Sprint，不进第一层或第二层，未宣布 C′ 胜出。停等 ChatGPT 独立复审；通过也只代表文档审查通过，是否进入下一阶段由用户另行决定。
