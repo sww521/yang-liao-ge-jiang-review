@@ -1,0 +1,36 @@
+{
+ "fixed": {
+  "capsuleRadius": 0.35,
+  "capsuleCylinderHeight": 0.6,
+  "mass": 5,
+  "targetSpeed": 4,
+  "jumpVy": 5.6,
+  "maxFall": -18,
+  "fixedTimeStep": 0.016666666666666666,
+  "gravityY": -9.8
+ },
+ "bParams": {
+  "accelGround": 24,
+  "accelAir": 10,
+  "dampInput": 6,
+  "dampIdle": 8,
+  "dampBrace": 14,
+  "impulseMask": 0.85
+ },
+ "cParams": {
+  "accelGround": 24,
+  "accelAir": 10,
+  "extDecayPerSec": 2.2,
+  "burstDecayPerSec": 3,
+  "braceClamp": 0.85,
+  "externalThreshold": 1.5,
+  "recoverSteps": 18
+ },
+ "setup": {
+  "charPos": {
+   "x": -6,
+   "y": 0.7,
+   "z": 0
+  }
+ }
+}
