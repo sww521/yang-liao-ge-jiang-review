@@ -45,7 +45,10 @@ export class Recorder {
   sample(s: StepSample): void { if (this.mode === 'full') this.samples.push(s); }
   frameSample(f: FrameSample): void { if (this.mode === 'full') this.frameSamples.push(f); }
   collision(e: CollisionEvent): void { if (this.mode === 'full') this.collisionEvents.push(e); }
-  structured(e: Record<string, unknown>): void { this.structuredEvents.push(e); }
+  // Gate closure: structured events are Recorder data; light/off must
+  // NOT smuggle trajectories through here. Only full collects.
+  structured(e: Record<string, unknown>): void {
+    if (this.mode === 'full') this.structuredEvents.push(e); }
   row(r: StepRow): void { if (this.mode === 'full') this.rows.push(r); }
   frame(m: FrameMap): void { if (this.mode === 'full') this.frameMaps.push(m); }
   transition(r: TransitionRow): void {
@@ -97,4 +100,19 @@ export function impulseSurvivalSteps(
     if (d > 0.2) n++; else break;
   }
   return n;
+}
+
+// Independent light sampler (gate closure): NOT part of Recorder.
+// Preallocated numeric rows only; exported as L1-LIGHT-ROW lines by the
+// fixture, never via Recorder.structuredEvents.
+export class LightSampler {
+  readonly rows: { physicsStep: number; pos: {x:number;y:number;z:number};
+    vel: {x:number;y:number;z:number} }[] = [];
+  push(physicsStep: number, pos: {x:number;y:number;z:number},
+       vel: {x:number;y:number;z:number}): void {
+    this.rows.push({ physicsStep, pos: { ...pos }, vel: { ...vel } });
+  }
+  toJSONL(): string {
+    return this.rows.map(r => JSON.stringify({ type: 'L1-LIGHT-ROW', ...r })).join('\n');
+  }
 }

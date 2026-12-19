@@ -2,8 +2,10 @@
 // Synthetic samples in real Recorder JSONL format; E2 only, never E3.
 import { theoreticalDeltaV, unseparatedResidual, judgeRun, compareTrajectories,
   repeatStats, classify174, findFirstNonFinite, judgeTiming, L1_CELLS } from '../assets/scripts/l1/L1Core.ts';
-import { Recorder } from '../assets/scripts/recorder/Recorder.ts';
-import { judgeJSONL } from '../tools/l1-judge.mjs';
+import { Recorder, LightSampler } from '../assets/scripts/recorder/Recorder.ts';
+import { judgeJSONL, recorderCompare } from '../tools/l1-judge.mjs';
+import { judgeCell, cellDef, baseCellId } from '../assets/scripts/l1/L1Core.ts';
+import { RunStore } from '../assets/scripts/core/Metrics.ts';
 let pass = 0, fail = 0;
 const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${c ? '' : x}`); };
 const sample = (step, x, vx = 4) => ({ physicsStep: step, renderFrame: step,
@@ -44,11 +46,11 @@ ok('L1 cells cover P1-P9', L1_CELLS.length === 9);
 // Recorder JSONL round-trip through judge tool (real export format)
 const rec = new Recorder('L1-test', { arch: 'A', l1: { cellId: 'L1-P7-001', sync: true } });
 moving.forEach(s => rec.sample(s)); rec.end('x');
-const judged = judgeJSONL(rec.toJSONL(), 'move');
+const judged = judgeJSONL(rec.toJSONL());
 ok('judgeJSONL round-trip PASS', judged[0]?.verdict === 'PASS' && judged[0].samples === 60, JSON.stringify(judged));
 const rec2 = new Recorder('L1-test2', { arch: 'B', l1: { cellId: 'L1-P8-001-syncOFF', sync: false } });
 still.forEach(s => rec2.sample(s)); rec2.end('x');
-ok('judgeJSONL stuck FAIL', judgeJSONL(rec2.toJSONL(), 'move')[0]?.verdict === 'FAIL');
+ok('judgeJSONL stuck FAIL by cellId', judgeJSONL(rec2.toJSONL())[0]?.verdict === 'FAIL');
 ok('174 api-missing invalid not excluded', classify174(cells([0,0,0],[0,0,0],[0,0,0],[0,0,0],true)).conclusion.includes('对照无效'));
 ok('174 missing sync evidence invalid', classify174(cells([4,4,4],[0,0,0],[3,3,3],[0,0,0]).map(c=>({...c,syncResults:undefined}))).conclusion.includes('对照无效'));
 const nanSamples = moving.map((s,i)=> i===13 ? {...s, s2:{x:NaN,y:NaN,z:NaN}} : s);
@@ -73,5 +75,58 @@ ok('B-OFF auto-reset classified', classify174(offCells).conclusion.includes('自
 const offCells2 = cells([4,4,4],[4,4,4],[3,3,3],[0,0,0]);
 offCells2[1].startOffsets=[11.7,11.7,11.7];
 ok('A-OFF not-reset classified', classify174(offCells2).conclusion.includes('未回位'));
+
+// --- Gate closure E2 ---
+ok('cellDef still from P1', cellDef('L1-P1-001')?.expectation === 'still');
+ok('baseCellId strips suffixes', baseCellId('L1-P8-001-syncOFF') === 'L1-P8-001'
+  && baseCellId('L1-P6-001-off') === 'L1-P6-001'
+  && baseCellId('L1-M8-001-fps120') === 'L1-M8-001'
+  && baseCellId('L1-P8-001-diag-no-wake') === 'L1-P8-001');
+const stillRec = new Recorder('L1-still', { arch: 'A', l1: { cellId: 'L1-P1-001', sync: true, recorderMode: 'full' } });
+still.forEach(s => stillRec.sample(s)); stillRec.end('x');
+ok('judge still cell PASS not FAIL (cellId expectation)',
+  judgeJSONL(stillRec.toJSONL())[0]?.verdict === 'PASS');
+ok('judge unknown cell UNVERIFIED', judgeCell(moving, [], [], 'L1-XX-001', 'A').verdict === 'UNVERIFIED');
+// Recorder off/light true isolation incl structured
+for (const mode of ['light', 'off']) {
+  const r = new Recorder('iso2-' + mode, {}, mode);
+  r.structured({ kind: 'off-probe-rows', rows: moving }); r.end('steps=60');
+  ok('recorder ' + mode + ' structured blocked', r.structuredEvents.length === 0
+    && !r.toJSONL().includes('off-probe-rows'));
+}
+const ls = new LightSampler(); moving.forEach(s => ls.push(s.physicsStep, s.pos, s.s2));
+ok('light sampler independent rows', ls.rows.length === 60 && ls.toJSONL().includes('L1-LIGHT-ROW'));
+// full vs light compare + off isolation via judge
+const fullRec = new Recorder('L1-P6-full', { arch: 'B', l1: { cellId: 'L1-P6-001-full', sync: true, recorderMode: 'full' } });
+moving.forEach(s => fullRec.sample(s)); fullRec.end('x');
+const lightRec = new Recorder('L1-P6-light', { arch: 'B', l1: { cellId: 'L1-P6-001-light', sync: true, recorderMode: 'light' } });
+lightRec.end('steps=60');
+const offRec = new Recorder('L1-P6-off', { arch: 'B', l1: { cellId: 'L1-P6-001-off', sync: true, recorderMode: 'off' } });
+offRec.end('steps=60 offStepCount=60');
+const batch = [fullRec.toJSONL(), lightRec.toJSONL() + '\n' + ls.toJSONL(), offRec.toJSONL()].join('\n');
+const rc = recorderCompare(batch);
+ok('recorder full-vs-light PASS tol', rc.pairs[0]?.verdict === 'PASS', JSON.stringify(rc));
+ok('recorder off isolation counts only', rc.offIsolation[0].samples === 0
+  && rc.offIsolation[0].lightRows === 0 && rc.offIsolation[0].structuredEvents === 0);
+ok('judge off PASS isolation', judgeJSONL(batch).find(r => r.recorderMode === 'off')?.verdict === 'PASS');
+ok('judge light PASS independent', judgeJSONL(batch).find(r => r.recorderMode === 'light')?.verdict === 'PASS');
+// M cells synthetic
+const m2 = moving.map((s, i) => ({ ...s, pos: { ...s.pos, y: 0.7 + Math.sin(Math.min(i, 60) / 60 * Math.PI) },
+  grounded: i > 50 }));
+ok('M2 jump PASS', judgeCell(m2, [], [], 'L1-M2-001', 'B').verdict === 'PASS', JSON.stringify(judgeCell(m2, [], [], 'L1-M2-001', 'B')));
+const m3 = moving.map((s, i) => ({ ...s, boxPos: { x: -2 + i * 0.05, y: 0.45, z: 0 } }));
+ok('M3 box PASS', judgeCell(m3, [], [], 'L1-M3-001', 'B').verdict === 'PASS');
+ok('M3 no box UNVERIFIED', judgeCell(moving, [], [], 'L1-M3-001', 'B').verdict === 'UNVERIFIED');
+const m5airBad = moving.map((s, i) => ({ ...s, s2: { x: i >= 30 && i <= 40 ? 8 : 4, y: 0, z: 0 } }));
+ok('M5 air burst executed FAIL', judgeCell(m5airBad, [], [], 'L1-M5-002', 'B').verdict === 'FAIL');
+ok('M5 air burst rejected PASS', judgeCell(moving, [], [], 'L1-M5-002', 'B').verdict === 'PASS');
+// RunStore quota eviction
+const quota = { data: new Map(), set(k, v) { if (this.data.size >= 1 && !this.data.has(k)) throw new Error('QuotaExceeded'); this.data.set(k, v); },
+  remove(k) { this.data.delete(k); } };
+const store = new RunStore(quota);
+store.save('r1', 'x'.repeat(10));
+const second = store.save('r2', 'y'.repeat(10));
+ok('storage quota evict+retry persisted', second.persisted === true && store.evictions >= 1
+  && store.runs.size === 2);
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

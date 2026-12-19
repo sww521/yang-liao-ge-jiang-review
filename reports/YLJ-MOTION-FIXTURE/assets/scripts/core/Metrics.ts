@@ -99,17 +99,32 @@ export function summarizeRun(rows: MetricRow[], frames: FrameSample[],
 }
 // Per-run storage with explicit quota handling (R1-06): every run kept in
 // memory; persistence failure is recorded and surfaced, never silent.
-export interface StorageAdapter { set(key: string, value: string): void }
+export interface StorageAdapter { set(key: string, value: string): void;
+  remove?(key: string): void }
 export class RunStore {
   readonly runs = new Map<string, string>();
   readonly persistErrors: string[] = [];
+  private persistedKeys: string[] = [];
+  evictions = 0;
   private adapter: StorageAdapter | null;
   constructor(adapter: StorageAdapter | null) { this.adapter = adapter; }
   save(runId: string, jsonl: string): { persisted: boolean; error?: string } {
     this.runs.set(runId, jsonl);
     if (!this.adapter) { const e = 'no storage adapter'; this.persistErrors.push(`${runId}: ${e}`); return { persisted: false, error: e }; }
-    try { this.adapter.set(`fixture:${runId}`, jsonl); return { persisted: true }; }
+    try { this.adapter.set(`fixture:${runId}`, jsonl);
+      this.persistedKeys.push(`fixture:${runId}`); return { persisted: true }; }
     catch (err) {
+      // Quota recovery: evict oldest persisted runs and retry once.
+      // Memory copy is always kept; eviction only drops localStorage.
+      if (this.adapter.remove) {
+        while (this.persistedKeys.length) {
+          const k = this.persistedKeys.shift()!;
+          try { this.adapter.remove(k); this.evictions++; } catch (e) { /* keep trying */ }
+          try { this.adapter.set(`fixture:${runId}`, jsonl);
+            this.persistedKeys.push(`fixture:${runId}`);
+            return { persisted: true }; } catch (e) { /* evict more */ }
+        }
+      }
       const e = `localStorage persist failed (quota?): ${String(err)}; run kept in memory, export batch before closing`;
       this.persistErrors.push(`${runId}: ${e}`);
       return { persisted: false, error: e };

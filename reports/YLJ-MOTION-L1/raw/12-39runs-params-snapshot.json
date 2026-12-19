@@ -1,0 +1,1776 @@
+{
+ "sourceLog": {
+  "bytes": 15693998,
+  "lines": 38619,
+  "sha256": "9cc17887e04fccbfb7722b3f95bf8e46b162c845cd297e1894bc685765db346d"
+ },
+ "extractedJsonl": {
+  "bytes": 10170368,
+  "lines": 24687,
+  "sha256": "45410aa5eefb689413ebf9582fd6fb91036eee491d04e8572fe92d4b32e4a793",
+  "runs": 39
+ },
+ "runs": [
+  {
+   "runId": "L1-L1-P1-001-A-r1-YLJ-MOTION-A-L1STILL-L1-P1-001-r1-20261219023405",
+   "arch": "A",
+   "cellId": "L1-P1-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P7-001-A-r1-YLJ-MOTION-A-L1M1-L1-P7-001-r1-20261219023408",
+   "arch": "A",
+   "cellId": "L1-P7-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P5-001-A-r1-YLJ-MOTION-A-L1WALL-L1-P5-001-r1-20261219023411",
+   "arch": "A",
+   "cellId": "L1-P5-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -3,
+     "y": 0.7,
+     "z": 0
+    },
+    "wall": {
+     "pos": {
+      "x": 0.5,
+      "z": 0
+     },
+     "size": {
+      "x": 1,
+      "z": 12
+     },
+     "yawDeg": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncON-A-r1-YLJ-MOTION-A-L1M1-L1-P8-001-syncON-r1-20261219023415",
+   "arch": "A",
+   "cellId": "L1-P8-001-syncON",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncOFF-A-r1-YLJ-MOTION-A-L1M1-L1-P8-001-syncOFF-r1-20261219023419",
+   "arch": "A",
+   "cellId": "L1-P8-001-syncOFF",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P1-001-A-r2-YLJ-MOTION-A-L1STILL-L1-P1-001-r2-20261219023422",
+   "arch": "A",
+   "cellId": "L1-P1-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P7-001-A-r2-YLJ-MOTION-A-L1M1-L1-P7-001-r2-20261219023425",
+   "arch": "A",
+   "cellId": "L1-P7-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P5-001-A-r2-YLJ-MOTION-A-L1WALL-L1-P5-001-r2-20261219023428",
+   "arch": "A",
+   "cellId": "L1-P5-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -3,
+     "y": 0.7,
+     "z": 0
+    },
+    "wall": {
+     "pos": {
+      "x": 0.5,
+      "z": 0
+     },
+     "size": {
+      "x": 1,
+      "z": 12
+     },
+     "yawDeg": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncON-A-r2-YLJ-MOTION-A-L1M1-L1-P8-001-syncON-r2-20261219023432",
+   "arch": "A",
+   "cellId": "L1-P8-001-syncON",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncOFF-A-r2-YLJ-MOTION-A-L1M1-L1-P8-001-syncOFF-r2-20261219023435",
+   "arch": "A",
+   "cellId": "L1-P8-001-syncOFF",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P1-001-A-r3-YLJ-MOTION-A-L1STILL-L1-P1-001-r3-20261219023438",
+   "arch": "A",
+   "cellId": "L1-P1-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P7-001-A-r3-YLJ-MOTION-A-L1M1-L1-P7-001-r3-20261219023441",
+   "arch": "A",
+   "cellId": "L1-P7-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P5-001-A-r3-YLJ-MOTION-A-L1WALL-L1-P5-001-r3-20261219023444",
+   "arch": "A",
+   "cellId": "L1-P5-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -3,
+     "y": 0.7,
+     "z": 0
+    },
+    "wall": {
+     "pos": {
+      "x": 0.5,
+      "z": 0
+     },
+     "size": {
+      "x": 1,
+      "z": 12
+     },
+     "yawDeg": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncON-A-r3-YLJ-MOTION-A-L1M1-L1-P8-001-syncON-r3-20261219023448",
+   "arch": "A",
+   "cellId": "L1-P8-001-syncON",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncOFF-A-r3-YLJ-MOTION-A-L1M1-L1-P8-001-syncOFF-r3-20261219023451",
+   "arch": "A",
+   "cellId": "L1-P8-001-syncOFF",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P1-001-B-r1-YLJ-MOTION-B-L1STILL-L1-P1-001-r1-20261219023454",
+   "arch": "B",
+   "cellId": "L1-P1-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P7-001-B-r1-YLJ-MOTION-B-L1M1-L1-P7-001-r1-20261219023457",
+   "arch": "B",
+   "cellId": "L1-P7-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P5-001-B-r1-YLJ-MOTION-B-L1WALL-L1-P5-001-r1-20261219023500",
+   "arch": "B",
+   "cellId": "L1-P5-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -3,
+     "y": 0.7,
+     "z": 0
+    },
+    "wall": {
+     "pos": {
+      "x": 0.5,
+      "z": 0
+     },
+     "size": {
+      "x": 1,
+      "z": 12
+     },
+     "yawDeg": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncON-B-r1-YLJ-MOTION-B-L1M1-L1-P8-001-syncON-r1-20261219023504",
+   "arch": "B",
+   "cellId": "L1-P8-001-syncON",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncOFF-B-r1-YLJ-MOTION-B-L1M1-L1-P8-001-syncOFF-r1-20261219023507",
+   "arch": "B",
+   "cellId": "L1-P8-001-syncOFF",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P1-001-B-r2-YLJ-MOTION-B-L1STILL-L1-P1-001-r2-20261219023510",
+   "arch": "B",
+   "cellId": "L1-P1-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P7-001-B-r2-YLJ-MOTION-B-L1M1-L1-P7-001-r2-20261219023513",
+   "arch": "B",
+   "cellId": "L1-P7-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P5-001-B-r2-YLJ-MOTION-B-L1WALL-L1-P5-001-r2-20261219023516",
+   "arch": "B",
+   "cellId": "L1-P5-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -3,
+     "y": 0.7,
+     "z": 0
+    },
+    "wall": {
+     "pos": {
+      "x": 0.5,
+      "z": 0
+     },
+     "size": {
+      "x": 1,
+      "z": 12
+     },
+     "yawDeg": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncON-B-r2-YLJ-MOTION-B-L1M1-L1-P8-001-syncON-r2-20261219023520",
+   "arch": "B",
+   "cellId": "L1-P8-001-syncON",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncOFF-B-r2-YLJ-MOTION-B-L1M1-L1-P8-001-syncOFF-r2-20261219023523",
+   "arch": "B",
+   "cellId": "L1-P8-001-syncOFF",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P1-001-B-r3-YLJ-MOTION-B-L1STILL-L1-P1-001-r3-20261219023526",
+   "arch": "B",
+   "cellId": "L1-P1-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P7-001-B-r3-YLJ-MOTION-B-L1M1-L1-P7-001-r3-20261219023529",
+   "arch": "B",
+   "cellId": "L1-P7-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P5-001-B-r3-YLJ-MOTION-B-L1WALL-L1-P5-001-r3-20261219023532",
+   "arch": "B",
+   "cellId": "L1-P5-001",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -3,
+     "y": 0.7,
+     "z": 0
+    },
+    "wall": {
+     "pos": {
+      "x": 0.5,
+      "z": 0
+     },
+     "size": {
+      "x": 1,
+      "z": 12
+     },
+     "yawDeg": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncON-B-r3-YLJ-MOTION-B-L1M1-L1-P8-001-syncON-r3-20261219023536",
+   "arch": "B",
+   "cellId": "L1-P8-001-syncON",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P8-001-syncOFF-B-r3-YLJ-MOTION-B-L1M1-L1-P8-001-syncOFF-r3-20261219023539",
+   "arch": "B",
+   "cellId": "L1-P8-001-syncOFF",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-full-B-r1-YLJ-MOTION-B-L1M1-L1-P6-001-full-r1-20261219023542",
+   "arch": "B",
+   "cellId": "L1-P6-001-full",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-full-B-r2-YLJ-MOTION-B-L1M1-L1-P6-001-full-r2-20261219023545",
+   "arch": "B",
+   "cellId": "L1-P6-001-full",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-full-B-r3-YLJ-MOTION-B-L1M1-L1-P6-001-full-r3-20261219023548",
+   "arch": "B",
+   "cellId": "L1-P6-001-full",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-light-B-r1-YLJ-MOTION-B-L1M1-L1-P6-001-light-r1-20261219023551",
+   "arch": "B",
+   "cellId": "L1-P6-001-light",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-light-B-r2-YLJ-MOTION-B-L1M1-L1-P6-001-light-r2-20261219023554",
+   "arch": "B",
+   "cellId": "L1-P6-001-light",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-light-B-r3-YLJ-MOTION-B-L1M1-L1-P6-001-light-r3-20261219023557",
+   "arch": "B",
+   "cellId": "L1-P6-001-light",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-off-B-r1-YLJ-MOTION-B-L1M1-L1-P6-001-off-r1-20261219023600",
+   "arch": "B",
+   "cellId": "L1-P6-001-off",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-off-B-r2-YLJ-MOTION-B-L1M1-L1-P6-001-off-r2-20261219023603",
+   "arch": "B",
+   "cellId": "L1-P6-001-off",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  },
+  {
+   "runId": "L1-L1-P6-001-off-B-r3-YLJ-MOTION-B-L1M1-L1-P6-001-off-r3-20261219023606",
+   "arch": "B",
+   "cellId": "L1-P6-001-off",
+   "fixed": {
+    "capsuleRadius": 0.35,
+    "capsuleCylinderHeight": 0.6,
+    "mass": 5,
+    "targetSpeed": 4,
+    "jumpVy": 5.6,
+    "maxFall": -18,
+    "fixedTimeStep": 0.016666666666666666,
+    "gravityY": -9.8
+   },
+   "bParams": {
+    "accelGround": 24,
+    "accelAir": 10,
+    "dampInput": 6,
+    "dampIdle": 8,
+    "dampBrace": 14,
+    "impulseMask": 0.85
+   },
+   "setup": {
+    "charPos": {
+     "x": -6,
+     "y": 0.7,
+     "z": 0
+    }
+   },
+   "input": {
+    "segments": [
+     {
+      "fromStep": 0,
+      "toStep": 180,
+      "move": {
+       "x": 1,
+       "z": 0
+      },
+      "brace": false
+     }
+    ],
+    "triggers": []
+   },
+   "forces": []
+  }
+ ]
+}

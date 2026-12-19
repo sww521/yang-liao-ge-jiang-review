@@ -11,6 +11,7 @@ export interface StepSample {
   grounded: boolean; penetrationMm: number; tunnel: boolean;
   posBeforeStep?: V3; posAfterStepRaw?: V3; posAfterSync?: V3;
   emitEventsResult?: string; syncAfterResult?: string;
+  boxPos?: V3 | null; platformPos?: V3 | null;
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
@@ -215,3 +216,131 @@ export const L1_CELLS: L1Cell[] = [
   { id: 'L1-P8-001', module: 'P8', purpose: '174受控排查', expectation: 'move', archs: 'A/B', repeats: 3, note: 'sync单变量+负对照' },
   { id: 'L1-P9-001', module: 'P9', purpose: '乙类采集能力', expectation: 'move', archs: 'B', repeats: 3, note: '只验工具不标定数值' },
 ];
+
+// ---- Acceptance-gate closure (2026-12-19, pre-registered before E3) ----
+// Cell registry: judge tool MUST take expectation from cellId, never from
+// a CLI default. Suffixes -syncON/-syncOFF/-full/-light/-off/-diag-* and
+// -fpsNN are stripped to the base cell.
+export interface CellDef { id: string; expectation: Expectation; archs: string;
+  repeats: number; purpose: string }
+export const CELL_DEFS: CellDef[] = [
+  ...L1_CELLS.map(c => ({ id: c.id, expectation: c.expectation, archs: c.archs,
+    repeats: c.repeats, purpose: c.purpose })),
+  { id: 'L1-M1-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M1地面移动起步持续急停' },
+  { id: 'L1-M2-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M2空中运动起跳落地' },
+  { id: 'L1-M3-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M3真实碰撞推动态箱' },
+  { id: 'L1-M4-001', expectation: 'decay', archs: 'A/B', repeats: 3, purpose: 'M4外部冲量衰减注销残留' },
+  { id: 'L1-M5-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M5地面Burst单次触发' },
+  { id: 'L1-M5-002', expectation: 'reject', archs: 'A/B', repeats: 3, purpose: 'M5空中Burst拒绝(FL-02门控)' },
+  { id: 'L1-M6-001', expectation: 'still', archs: 'A/B', repeats: 3, purpose: 'M6 Brace持续推力抑制(A仅参照)' },
+  { id: 'L1-M7-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7平台承载边缘' },
+  { id: 'L1-M8-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M8帧率30/60/120判定一致性' },
+];
+export function baseCellId(cellId: string): string {
+  return String(cellId).replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup)$/, '');
+}
+export function cellDef(cellId: string): CellDef | null {
+  return CELL_DEFS.find(c => c.id === baseCellId(cellId)) ?? null;
+}
+// Recorder trajectory tolerance, pre-registered 2026-12-19 before retest.
+export const RECORDER_TOL_POS = 0.001, RECORDER_TOL_VEL = 0.001;
+
+export function judgeCell(samples: StepSample[], frames: FrameSample[],
+  collisions: CollisionEvent[], cellId: string, arch: string): JudgeResult & {
+  expectation: Expectation | 'unknown'; displacement: number | null } {
+  const def = cellDef(cellId);
+  if (!def) return { verdict: 'UNVERIFIED', reasons: [`unknown cellId ${cellId}`],
+    expectation: 'unknown', displacement: null };
+  // M5-002 reject = burst rejected while character keeps moving on input;
+  // base displacement expectation is move, rejection checked below.
+  const base = judgeRun(samples, frames,
+    def.id === 'L1-M5-002' ? 'move' : def.expectation,
+    { expectOverwrite: arch === 'A' && frames.length > 0,
+      maxDisplacement: def.id === 'L1-M6-001' ? 0.5 : undefined });
+  const disp = samples.length > 1 ? Math.hypot(
+    samples[samples.length-1].pos.x - samples[0].pos.x,
+    samples[samples.length-1].pos.z - samples[0].pos.z) : null;
+  if (base.verdict !== 'PASS') return { ...base, expectation: def.expectation, displacement: disp };
+  const reasons = [...base.reasons]; const unv: string[] = []; const fail: string[] = [];
+  const speeds = samples.map(s => Math.hypot(s.s2.x, s.s2.z));
+  switch (def.id) {
+    case 'L1-P2-001': {
+      const hist = new Set(frames.map(f => f.steps.length));
+      if (!frames.length) unv.push('P2 no frame samples');
+      else if (!(hist.has(0) && hist.has(1) && [...hist].some(n => n >= 2)))
+        unv.push(`P2 substep histogram lacks 0/1/multi: ${[...hist].join(',')}`);
+      else reasons.push(`P2 substeps 0/1/multi present hist=${[...hist].sort().join(',')}`);
+      break; }
+    case 'L1-P3-001': {
+      if (!frames.length) { unv.push('P3 no overwrite frames'); break; }
+      let md = 0; for (const f of frames) if (f.overwriteReadback)
+        md = Math.max(md, Math.hypot(f.overwriteReadback.x-f.overwriteTarget.x,
+          f.overwriteReadback.y-f.overwriteTarget.y, f.overwriteReadback.z-f.overwriteTarget.z));
+      if (md <= 0.001) reasons.push(`P3 S1 readback==target maxDiff=${md.toFixed(6)}`);
+      else unv.push(`P3 S1 readback!=target maxDiff=${md.toFixed(6)} downgrade to write-target`);
+      break; }
+    case 'L1-P4-001': case 'L1-P9-001': {
+      const withForce = samples.filter(s => s.force && s.theoreticalDeltaV && s.unseparatedResidual);
+      if (arch === 'B' && withForce.length < samples.length * 0.9)
+        unv.push(`force/theory/residual rows ${withForce.length}/${samples.length}`);
+      if (samples.some(s => s.massReadback !== s.massConfig))
+        unv.push('mass readback != config');
+      else reasons.push('mass readback==config, force/theory/residual separated');
+      break; }
+    case 'L1-P5-001':
+      if (!collisions.some(c => c.kind === 'enter' && c.otherName === 'Wall'))
+        unv.push('P5 no Wall enter collision (callback attribution UNVERIFIED)');
+      else reasons.push('P5 Wall enter recorded with eventSeq/step/uuid');
+      break;
+    case 'L1-M1-001': {
+      const tail = speeds[speeds.length-1];
+      if (tail > 0.5) fail.push(`M1 stop tail speed ${tail.toFixed(2)}>0.5`);
+      else reasons.push(`M1 stopped tail speed ${tail.toFixed(2)}`);
+      break; }
+    case 'L1-M2-001': {
+      const ys = samples.map(s => s.pos.y); const peak = Math.max(...ys);
+      const peakIdx = ys.indexOf(peak);
+      if (peak - ys[0] < 0.3) fail.push(`M2 jump height ${(peak-ys[0]).toFixed(2)}<0.3`);
+      else if (!samples.slice(peakIdx).some(s => s.grounded))
+        unv.push('M2 no grounded after peak (landing UNVERIFIED)');
+      else reasons.push(`M2 jump height ${(peak-ys[0]).toFixed(2)} landed grounded`);
+      break; }
+    case 'L1-M3-001': {
+      const bp = samples.map(s => s.boxPos).filter(Boolean) as V3[];
+      if (bp.length < 2) unv.push('M3 no boxPos samples');
+      else { const bd = Math.hypot(bp[bp.length-1].x-bp[0].x, bp[bp.length-1].z-bp[0].z);
+        if (bd < 0.1) fail.push(`M3 box displacement ${bd.toFixed(2)}<0.1`);
+        else reasons.push(`M3 box displaced ${bd.toFixed(2)} tunnel=0`); }
+      break; }
+    case 'L1-M4-001': {
+      const peak = Math.max(...speeds), tail = speeds[speeds.length-1];
+      if (peak < 1) unv.push(`M4 impulse peak ${peak.toFixed(2)} too small to judge decay`);
+      else reasons.push(`M4 decay ${peak.toFixed(2)}->${tail.toFixed(2)}`);
+      break; }
+    case 'L1-M5-001': {
+      const peak = Math.max(...speeds);
+      if (peak < 5) fail.push(`M5 burst peak ${peak.toFixed(2)}<5 (no single trigger evidence)`);
+      else reasons.push(`M5 burst peak ${peak.toFixed(2)}`);
+      break; }
+    case 'L1-M5-002': {
+      // Air burst at step>=30 while airborne: no horizontal speed step up.
+      const air = samples.filter(s => s.physicsStep >= 28 && s.physicsStep <= 60);
+      const peak = Math.max(...air.map(s => Math.hypot(s.s2.x, s.s2.z)));
+      if (peak > 5) fail.push(`M5 air burst executed peak ${peak.toFixed(2)}>5`);
+      else reasons.push(`M5 air burst rejected, air peak ${peak.toFixed(2)}`);
+      break; }
+    case 'L1-M7-001': {
+      const pp = samples.map(s => s.platformPos).filter(Boolean) as V3[];
+      if (pp.length < 2) unv.push('M7 no platformPos samples');
+      else { const rel0 = samples[0].pos.x - pp[0].x;
+        const rel1 = samples[samples.length-1].pos.x - pp[pp.length-1].x;
+        reasons.push(`M7 carried, relX ${rel0.toFixed(2)}->${rel1.toFixed(2)}`);
+        if (Math.abs(rel1-rel0) > 1.0) fail.push('M7 relative drift >1.0'); }
+      break; }
+  }
+  if (fail.length) return { verdict: 'FAIL', reasons: [...reasons, ...fail],
+    expectation: def.expectation, displacement: disp };
+  if (unv.length) return { verdict: 'UNVERIFIED', reasons: [...reasons, ...unv],
+    expectation: def.expectation, displacement: disp };
+  return { verdict: 'PASS', reasons, expectation: def.expectation, displacement: disp };
+}
