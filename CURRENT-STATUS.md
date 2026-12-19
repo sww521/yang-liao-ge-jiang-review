@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（项1 J队列12轮裁决落地报告41§6：1:1 A×2+Timeline A/B各2+M7-001 A/B各3=12，代码生成校验总数12；E2 328/78/37；新包97354字节SHA256 `96e9a258a45a6a0d9a3729f5fd07d519f47ed0fa36a9b319af53093bcc2df9ad`待覆盖上传核对；Creator E3未执行，停等复审放行后用户亲测12轮；162/0/45不变，正式M7仍FAIL、六门未闭合）
+- 更新日期：2026-12-19（项1 J队列12轮裁决落地报告41§6：1:1 A×2+Timeline A/B各2+M7-001 A/B各3=12，代码生成校验总数12；E2 328/78/37；新包97354字节SHA256 `96e9a258a45a6a0d9a3729f5fd07d519f47ed0fa36a9b319af53093bcc2df9ad`已覆盖上传（Commit `88962ccd99946ccf2ac9e9f19c12d1c54a79e693`）并从仓库取回核对逐字节一致（远端blob `decbff4ebf17d379e0de6b7831746251c981eb55`与本地git hash-object一致）；Creator E3未执行，停等复审放行后用户亲测12轮；162/0/45不变，正式M7仍FAIL、六门未闭合）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：报告30 第一层 Creator E3 实测包准备（基线 `b7ed2b30d1ce4dd904aa05560b0e1e689f680e4b`，E2 272/78/33）。ZIP `reports/yang-liao-ge-jiang-L1-E3-TEST-PACK.zip` 现行版 89438 字节、SHA256 `836ee602ea5164bc5334447f96445aa1f0ea111af7d90d6970532a2e0cc67027`、覆盖上传 Commit `dc291a35faa5beca6891c28518820a5b4c4e0136`，远端 blob SHA `ef5f00f119ba485a3c5414cb0119fa21158f2a70` 与本地一致（旧版 91668 字节 `bdb57c69…`、入仓 `aab05179…` 历史保留）；四批 L39/N48/M84/V36 覆盖六门，Enter 默认队列不覆盖六门；GUIDE-FIX-003 审计：包内提取指南与独立指南同为 2644 字节、SHA256 `675fd2af…`、cmp 一致。ChatGPT 集中复审已通过（包内外逐字节一致、现行/历史 ZIP 区分清楚、变更范围合规），现行包可亲测；E3 未实测，不宣称通过。
