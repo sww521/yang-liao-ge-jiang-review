@@ -58,6 +58,7 @@ export class FixtureMain extends Component {
   private forceSource: ExternalForceSource | null = null;
   private recorder: Recorder | null = null;
   private step = 0; private renderFrame = 0; private accumulator = 0;
+  private jobRenderFrame = 0; // per-job frame count (M8 wall input timer)
   private phase: 'standby' | 'running' | 'paused' | 'done' = 'standby';
   private selectedArchs: ArchId[] = ['A', 'B', 'C'];
   private store = new RunStore({ set: (k, v) => sys.localStorage.setItem(k, v),
@@ -175,10 +176,11 @@ export class FixtureMain extends Component {
     const nmr = nose.addComponent(MeshRenderer);
     nmr.mesh = this.boxMesh(0.25, 0.25, 0.25);
     nmr.setMaterial(this.mat(220, 80, 80), 0);
-    const cap = this.char.addComponent(CapsuleCollider);
-    cap.radius = FIXED.capsuleRadius;
-    cap.cylinderHeight = FIXED.capsuleCylinderHeight;
-    try { cap.setGroup(CHAR); cap.setMask(GROUND | PROP); } catch (e) { /* probe */ }
+    // L1-R2 single-variable fix: RigidBody BEFORE CapsuleCollider (B7
+    // order, same as ground/wall/box/platform). Collider-first char was
+    // the only body built that way; probe readback mask write5/read1
+    // excluded PROP(4) so platform/box never collided while GROUND(1)
+    // wall/ground blocked. Group/mask values unchanged.
     this.charRb = this.char.addComponent(RigidBody);
     this.charRb.type = ERigidBodyType.DYNAMIC;
     this.charRb.mass = FIXED.mass;
@@ -186,6 +188,10 @@ export class FixtureMain extends Component {
     this.charRb.angularDamping = 0.99;
     this.charRb.angularFactor = new Vec3(0, 0, 0);
     (this.charRb as any).allowSleep = false;
+    const cap = this.char.addComponent(CapsuleCollider);
+    cap.radius = FIXED.capsuleRadius;
+    cap.cylinderHeight = FIXED.capsuleCylinderHeight;
+    try { cap.setGroup(CHAR); cap.setMask(GROUND | PROP); } catch (e) { /* probe */ }
     const onCol = (kind: 'enter' | 'exit') => (e: any) => {
       const oc: any = e.otherCollider;
       const id = oc?.uuid ?? oc?.node?.uuid ?? oc?.node?.name ?? '?';
@@ -200,6 +206,20 @@ export class FixtureMain extends Component {
     this.hud = new FixtureHUD(this.node);
   }
 
+  // L1-R2 runtime readback (public API only, no private handles):
+  // group/mask/enabled/isTrigger/rb type/mass/world pos per body.
+  private bodyEvidence(node: Node, colType: any): Record<string, unknown> {
+    const col: any = node.getComponent(colType);
+    const rb: any = node.getComponent(RigidBody);
+    const v = new Vec3(); try { rb?.getLinearVelocity(v); } catch (e) { /* readback */ }
+    return { name: node.name, active: node.active,
+      worldPos: { x: node.worldPosition.x, y: node.worldPosition.y, z: node.worldPosition.z },
+      group: typeof col?.getGroup === 'function' ? col.getGroup() : null,
+      mask: typeof col?.getMask === 'function' ? col.getMask() : null,
+      colliderEnabled: col?.enabled ?? null, isTrigger: col?.isTrigger ?? null,
+      rbEnabled: rb?.enabled ?? null, rbType: rb?.type ?? null, rbMass: rb?.mass ?? null,
+      vel: { x: v.x, y: v.y, z: v.z } };
+  }
   private standbyText(): string {
     return `YLJ-MOTION-FIXTURE STANDBY arch=${this.selectedArchs.join('/')} ` +
       '待运行: press Enter to START (E3授权后), 1/2/3/0 select arch';
@@ -382,6 +402,39 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-RETEST-K] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
+  // L1-R2 directed retest (R): 54 runs only. M7 6, M3 6, M8 wall 18,
+  // B-OFF diag 4 groups x3 + setup = 24. No step/P5/Recorder rerun.
+  private startR2Queue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    this.queue = [];
+    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number,
+      extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
+      this.queue.push({ arch, test, variant: cellId, repeat,
+        l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
+    const move180 = this.l1Base('L1M1', 180, -6);
+    const m3: TestDef = { ...this.l1Base('L1M3CELL', 240, -4),
+      setup: { charPos: { x: -4, y: 0.7, z: 0 },
+        box: { mode: 'DYNAMIC', mass: 5, pos: { x: -2, y: 0.45, z: 0 } } } };
+    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 },
+        platform: { axis: 'x', distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 } },
+      input: { segments: [], triggers: [] } };
+    for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++) {
+      push(arch, m7, 'L1-M7-001', r);
+      push(arch, m3, 'L1-M3-001', r);
+      for (const fps of [30, 60, 120])
+        push(arch, { ...move180, durationSteps: 240,
+          setup: { ...move180.setup, targetFps: fps } },
+          `L1-M8-001-fps${fps}-wall`, r, { m8: { fps, layer: 'wall' } });
+    }
+    for (const diag of ['baseline', 'no-wake', 'no-vel-zero', 'no-pos-set'] as const)
+      for (let r = 1; r <= 3; r++) {
+        push('B', move180, 'L1-P8-001-setup', r);
+        push('B', move180, `L1-P8-001-diag-${diag}`, r, { sync: false, diag });
+      }
+    this.phase = 'running';
+    console.log(`[L1-R2] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -431,6 +484,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_N) this.startGateQueue('N');
     else if (e.keyCode === KeyCode.KEY_M) this.startGateQueue('M');
     else if (e.keyCode === KeyCode.KEY_K) this.startRetestQueue();
+    else if (e.keyCode === KeyCode.KEY_R) this.startR2Queue();
     else if (e.keyCode === KeyCode.SPACE) {
       if (this.phase === 'running') { this.phase = 'paused'; console.log('[FIXTURE] PAUSED'); }
       else if (this.phase === 'paused') { this.phase = 'running'; console.log('[FIXTURE] RESUMED'); }
@@ -452,7 +506,7 @@ export class FixtureMain extends Component {
   private startJob(job: RunJob): void {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
-    this.step = 0; this.accumulator = 0; this.contacts.clear();
+    this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
@@ -493,9 +547,15 @@ export class FixtureMain extends Component {
     let syncEvidence: Record<string, unknown> | null = null;
     this.firstNaN = null; this.prevFinite = null; this.wakeUpCalls = 0;
     this.offStepCount = 0; this.burstRejected = 0;
+    this.resetTrace.wakeResult = diag === 'no-wake' ? 'skipped-no-wake' : 'not-called';
     if (diag !== 'no-wake') {
-      try { (this.charRb as any).wakeUp?.(); this.wakeUpCalls++; } catch (e) { /* recorded below */ }
+      try { const w = (this.charRb as any).wakeUp;
+        if (typeof w === 'function') { w.call(this.charRb); this.wakeUpCalls++;
+          this.resetTrace.wakeResult = 'called'; }
+        else this.resetTrace.wakeResult = 'api-missing-UNVERIFIED';
+      } catch (e) { this.resetTrace.wakeResult = `error:${String(e)}`; }
     }
+    this.resetTrace.charEvidence = this.bodyEvidence(this.char, CapsuleCollider);
     this.resetTrace.afterWakeNodePos = wp();
     { const v = this.vel();
       this.resetTrace.afterWakeVel = { x: v.x, y: v.y, z: v.z };
@@ -545,11 +605,12 @@ export class FixtureMain extends Component {
             charGroup: typeof cc?.getGroup === 'function' ? cc.getGroup() : null,
             charMask: typeof cc?.getMask === 'function' ? cc.getMask() : null,
             wallRbType: rb2?.type ?? null, componentOrder: 'RigidBody-before-BoxCollider' }; })() : null,
-        boxEvidence: s.box ? { mode: this.box.mode, mass: this.box.mass,
+        charEvidence: this.bodyEvidence(this.char, CapsuleCollider),
+        boxEvidence: s.box ? { ...this.bodyEvidence(this.box.node, BoxCollider), mode: this.box.mode, mass: this.box.mass,
           pos: { x: this.box.node.worldPosition.x, y: this.box.node.worldPosition.y,
             z: this.box.node.worldPosition.z },
           componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
-        platformEvidence: s.platform ? { drive: 'position+velocity',
+        platformEvidence: s.platform ? { ...this.bodyEvidence(this.platform.node, BoxCollider), drive: 'position+velocity',
           origin: { x: 0, y: 0.2, z: 0 }, size: { x: 3, y: 0.4, z: 3 },
           charStartY: s.charPos.y, capsuleHalfHeight: 0.65, platformTopY: 0.4,
           componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
@@ -629,7 +690,7 @@ export class FixtureMain extends Component {
   update(dt: number): void {
     if (this.phase === 'standby' || this.phase === 'done') { this.hud.show(this.standbyText()); return; }
     if (this.phase === 'paused') { this.hud.show(`PAUSED arch=${this.job?.arch ?? '-'} test=${this.job?.test.id ?? '-'} Space resume, X abort`); return; }
-    this.renderFrame++;
+    this.renderFrame++; if (this.job) this.jobRenderFrame++;
     if (dt > 0) this.fpsEma = this.fpsEma * 0.95 + (1 / dt) * 0.05;
     if (!this.job) {
       const next = this.queue.shift();
@@ -689,7 +750,7 @@ export class FixtureMain extends Component {
   private inputFor(job: RunJob): InputSignal {
     const base = this.fixtureInput!.sample(this.step);
     if (job.l1?.m8?.layer === 'wall')
-      return { ...base, move: { x: this.renderFrame / job.l1.m8.fps < 2 ? 1 : 0, z: 0 } };
+      return { ...base, move: { x: this.jobRenderFrame / job.l1.m8.fps < 2 ? 1 : 0, z: 0 } };
     return base;
   }
   private physicsStepOnce(): boolean {

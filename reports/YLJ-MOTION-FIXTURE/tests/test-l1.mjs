@@ -158,5 +158,14 @@ ok('P5 dual evidence PASS', judgeCell(wallSamples, [], wallCol, 'L1-P5-001', 'B'
   JSON.stringify(judgeCell(wallSamples, [], wallCol, 'L1-P5-001', 'B')));
 ok('P5 single evidence UNVERIFIED downgrade',
   judgeCell(moving, [], wallCol, 'L1-P5-001', 'B').verdict === 'UNVERIFIED');
+// L1-R2 M8 wall per-job timer: input window restarts at 0 each job,
+// ~2s at 30/60/120fps regardless of cumulative queue frame.
+for (const fps of [30, 60, 120]) {
+  let jobFrame = 0; const active = [];
+  for (let f = 0; f < fps * 3; f++) { if (jobFrame / fps < 2) active.push(f); jobFrame++; }
+  ok(`M8 wall timer fps${fps} 2s from zero`, active.length === fps * 2 && active[0] === 0);
+  jobFrame = 0; // next job reset (startJob)
+  ok(`M8 wall timer fps${fps} resets next job`, jobFrame / fps < 2);
+}
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

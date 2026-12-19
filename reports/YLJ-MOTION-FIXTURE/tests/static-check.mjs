@@ -54,5 +54,12 @@ ok('R1 wall45 + platformY variants defined',
   && /platformY-vertical/.test(read('assets/scripts/fixture/TestDefinitions.ts')));
 ok('manual stepping equivalence UNVERIFIED documented',
   /UNVERIFIED/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+// L1-R2: char RigidBody before CapsuleCollider; wall timer per-job; R queue 54.
+const fm = read('assets/scripts/fixture/FixtureMain.ts');
+ok('R2 char RB before capsule', fm.indexOf("this.charRb = this.char.addComponent(RigidBody)")
+  < fm.indexOf("const cap = this.char.addComponent(CapsuleCollider)"));
+ok('R2 wall input uses jobRenderFrame reset in startJob',
+  /jobRenderFrame \/ job\.l1\.m8\.fps < 2/.test(fm) && /this\.jobRenderFrame = 0/.test(fm));
+ok('R2 queue key R + bodyEvidence readback', /KEY_R/.test(fm) && /bodyEvidence/.test(fm));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
