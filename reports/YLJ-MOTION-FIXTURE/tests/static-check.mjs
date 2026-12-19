@@ -73,5 +73,23 @@ ok('R4 no hardcoded profile speed in MotionA/B',
   && !/1\.2/.test(read('assets/scripts/motion/MotionB.ts')));
 ok('R4-E3 U queue 30 runs cells', /KEY_U/.test(fm) && /startR4E3Queue/.test(fm)
   && /L1-M7-002/.test(fm) && /L1-M7-003/.test(fm) && /jumpInput/.test(fm));
+ok('R5 reset isolation + event attribution wiring',
+  /RESET_SEPARATION_TARGET/.test(fm) && /drainInterRun/.test(fm)
+  && /phase: 'reset'/.test(fm) && /phase: 'formal'/.test(fm)
+  && !/this\.eventSeq = 0/.test(fm)
+  && /platNode\.setPosition\(0, 0\.2, 0\)/.test(fm));
+ok('R5 pseudo guard + unavailable fields + relVel redefined',
+  /pseudoVelocity\(this\.rbVel3/.test(fm)
+  && /penetrationMm: 'UNAVAILABLE'/.test(fm)
+  && /contacts: 'UNAVAILABLE'/.test(fm)
+  && !/group: 'PROP'/.test(fm));
+ok('R5 storage get/keys + backup key Y + matrix queue V',
+  /get: \(k\) => sys\.localStorage\.getItem/.test(fm)
+  && /KEY_Y/.test(fm) && /KEY_V/.test(fm) && /startMatrixQueue/.test(fm)
+  && /backupHistory/.test(read('assets/scripts/core/Metrics.ts')));
+ok('R5 frozen support constants unchanged in L1Core',
+  /SUPPORT_N = 2, SUPPORT_M = 2/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /CONTACT_GAP_MIN = -0\.03, CONTACT_GAP_MAX = 0\.02/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /PSEUDO_VEL_TOLERANCE: number \| null = null/.test(read('assets/scripts/l1/L1Core.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

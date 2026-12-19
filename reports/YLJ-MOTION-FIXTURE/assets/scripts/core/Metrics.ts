@@ -97,41 +97,129 @@ export function summarizeRun(rows: MetricRow[], frames: FrameSample[],
     fps: fpsStats(frames), unverified,
   };
 }
-// Per-run storage with explicit quota handling (R1-06): every run kept in
-// memory; persistence failure is recorded and surfaced, never silent.
+// Per-run storage with explicit quota handling (R1-06) + R5 history
+// protection (report25 6.6): every run kept in memory; persistence
+// failure recorded with original error; history keys are never deleted
+// without a completed backup export. Hashing is analysis-side (fixture
+// does not add unverified hash code to the evidence chain).
 export interface StorageAdapter { set(key: string, value: string): void;
-  remove?(key: string): void }
+  remove?(key: string): void;
+  get?(key: string): string | null;
+  keys?(): string[] }
+export const utf8Bytes = (v: string): number =>
+  typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(v).length
+    : unescape(encodeURIComponent(v)).length;
+export interface BackupEntry { key: string; bytes: number; value: string }
+export interface HistoryBackup { ok: boolean; reason?: string;
+  entries: BackupEntry[]; backupText: string }
 export class RunStore {
   readonly runs = new Map<string, string>();
   readonly persistErrors: string[] = [];
+  readonly evictionLedger: { key: string; bytes: number; exported: boolean }[] = [];
   private persistedKeys: string[] = [];
+  private exportedRunIds = new Set<string>();
   evictions = 0;
   private adapter: StorageAdapter | null;
   constructor(adapter: StorageAdapter | null) { this.adapter = adapter; }
+  private errText(err: unknown): string {
+    const e = err as { name?: string; message?: string };
+    return e && (e.name || e.message) ? `${e.name ?? 'Error'}: ${e.message ?? ''}`
+      : String(err);
+  }
   save(runId: string, jsonl: string): { persisted: boolean; error?: string } {
     this.runs.set(runId, jsonl);
-    if (!this.adapter) { const e = 'no storage adapter'; this.persistErrors.push(`${runId}: ${e}`); return { persisted: false, error: e }; }
-    try { this.adapter.set(`fixture:${runId}`, jsonl);
-      this.persistedKeys.push(`fixture:${runId}`); return { persisted: true }; }
+    const key = `fixture:${runId}`;
+    if (!this.adapter) { const e = 'no storage adapter';
+      this.persistErrors.push(`${runId}: ${e}`); return { persisted: false, error: e }; }
+    try { this.adapter.set(key, jsonl);
+      if (!this.persistedKeys.includes(key)) this.persistedKeys.push(key);
+      return { persisted: true }; }
     catch (err) {
-      // Quota recovery: evict oldest persisted runs and retry once.
-      // Memory copy is always kept; eviction only drops localStorage.
+      // R5: evict ONLY keys whose run is in memory AND already exported
+      // in a batch (backup rule). Otherwise record original error and
+      // keep memory copy; never silently drop history evidence.
       if (this.adapter.remove) {
-        while (this.persistedKeys.length) {
-          const k = this.persistedKeys.shift()!;
-          try { this.adapter.remove(k); this.evictions++; } catch (e) { /* keep trying */ }
-          try { this.adapter.set(`fixture:${runId}`, jsonl);
-            this.persistedKeys.push(`fixture:${runId}`);
-            return { persisted: true }; } catch (e) { /* evict more */ }
+        for (const k of [...this.persistedKeys]) {
+          const id = k.slice('fixture:'.length);
+          if (!this.runs.has(id) || !this.exportedRunIds.has(id)) continue;
+          try { this.adapter.remove(k); this.evictions++;
+            this.evictionLedger.push({ key: k,
+              bytes: utf8Bytes(this.runs.get(id) ?? ''), exported: true });
+            this.persistedKeys = this.persistedKeys.filter(x => x !== k);
+          } catch (e) { continue; }
+          try { this.adapter.set(key, jsonl); this.persistedKeys.push(key);
+            return { persisted: true }; } catch (e) { /* try next evictable */ }
         }
       }
-      const e = `localStorage persist failed (quota?): ${String(err)}; run kept in memory, export batch before closing`;
+      const e = `localStorage persist failed key=${key} bytes=${utf8Bytes(jsonl)} ` +
+        `error=${this.errText(err)}; run kept in memory, export batch before closing`;
       this.persistErrors.push(`${runId}: ${e}`);
       return { persisted: false, error: e };
     }
   }
   exportBatch(): string {
+    for (const id of this.runs.keys()) this.exportedRunIds.add(id);
     return [...this.runs.entries()]
       .map(([id, body]) => `===== RUN ${id} =====\n${body}`).join('\n');
+  }
+  // History backup: enumerate fixture:-prefixed keys only, read back
+  // each value. Without get/keys the path is UNVERIFIED and deletion
+  // is forbidden (report25 6.6).
+  backupHistory(): HistoryBackup {
+    if (!this.adapter?.get || !this.adapter?.keys)
+      return { ok: false, entries: [], backupText: '',
+        reason: 'UNVERIFIED: storage adapter lacks get/keys; history deletion forbidden' };
+    try {
+      const entries: BackupEntry[] = [];
+      for (const key of this.adapter.keys().filter(k => k.startsWith('fixture:')).sort()) {
+        const value = this.adapter.get(key);
+        if (value === null) return { ok: false, entries: [], backupText: '',
+          reason: `UNVERIFIED: key ${key} enumerated but read back null` };
+        entries.push({ key, bytes: utf8Bytes(value), value });
+      }
+      const backupText = entries.map(e =>
+        `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
+      return { ok: true, entries, backupText };
+    } catch (err) {
+      return { ok: false, entries: [], backupText: '',
+        reason: `UNVERIFIED: history backup failed error=${this.errText(err)}` };
+    }
+  }
+  // Cleanup requires caller to confirm backup was exported AND its
+  // hash registered analysis-side. Deletes manifest keys only.
+  cleanupHistory(backup: HistoryBackup, backupExportedAndHashRegistered: boolean):
+      { ok: boolean; reason?: string; removed: string[] } {
+    if (!backup.ok) return { ok: false, removed: [],
+      reason: backup.reason ?? 'backup not ok; deletion forbidden' };
+    if (!backupExportedAndHashRegistered) return { ok: false, removed: [],
+      reason: 'backup not exported/hash-registered; deletion forbidden' };
+    if (!this.adapter?.remove) return { ok: false, removed: [],
+      reason: 'UNVERIFIED: adapter lacks remove' };
+    const removed: string[] = [];
+    for (const e of backup.entries) {
+      if (!e.key.startsWith('fixture:')) continue;
+      try { this.adapter.remove(e.key); removed.push(e.key);
+        this.persistedKeys = this.persistedKeys.filter(k => k !== e.key);
+      } catch (err) { return { ok: false, removed,
+        reason: `remove ${e.key} failed error=${this.errText(err)}` }; }
+    }
+    return { ok: true, removed };
+  }
+  restoreHistory(backup: HistoryBackup): { ok: boolean; reason?: string;
+      restored: string[] } {
+    if (!backup.ok || !this.adapter?.get)
+      return { ok: false, restored: [], reason: 'backup/adapter not usable for restore' };
+    const restored: string[] = [];
+    for (const e of backup.entries) {
+      try { this.adapter.set(e.key, e.value);
+        const back = this.adapter.get(e.key);
+        if (back !== e.value || utf8Bytes(back ?? '') !== e.bytes)
+          return { ok: false, restored,
+            reason: `restore verify mismatch ${e.key}` };
+        restored.push(e.key);
+      } catch (err) { return { ok: false, restored,
+        reason: `restore ${e.key} failed error=${this.errText(err)}` }; }
+    }
+    return { ok: true, restored };
   }
 }

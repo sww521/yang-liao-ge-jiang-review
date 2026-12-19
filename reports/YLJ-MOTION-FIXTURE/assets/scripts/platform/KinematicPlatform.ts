@@ -37,6 +37,13 @@ export class KinematicPlatform {
     console.log(`[FIXTURE] Platform axis=${spec.axis} dist=${spec.distance} ` +
       `vmax=${spec.vmax} accel=${spec.accel} origin=${origin} drive=kinematic-velocity UNVERIFIED`);
   }
+  // R5 isolated reset entry (report25 6.1): caller must have separated
+  // the character (>=0.50m gate recorded) before this teleport, so the
+  // kinematic pseudo-velocity has no contact surface to inject into.
+  // Effectiveness UNVERIFIED until E3; drive/profile unchanged.
+  configureIsolated(spec: PlatformSpec, origin: Vec3): void {
+    this.configure(spec, origin);
+  }
   // Called once per physics step BEFORE PhysicsSystem.step.
   // Gate round 2: velocity-only drive produced platform travel=0 in
   // E3 (M7 all FAIL, char rested at y=1.05 on platform top). Kinematic

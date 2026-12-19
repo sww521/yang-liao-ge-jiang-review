@@ -48,7 +48,11 @@ export function judgeJSONL(text) {
           ? 'PASS' : 'UNVERIFIED', expectation: 'move', displacement: disp,
         reasons: [`light independent rows=${r.lightRows.length} recorderSamples=${r.samples.length}`] };
     } else {
-      judged = judgeCell(r.samples, r.frames, r.collisions, cellId, r.header.arch, r.frameMaps);
+      judged = judgeCell(r.samples, r.frames, r.collisions, cellId, r.header.arch,
+        r.frameMaps, { runId: r.header.runId,
+          coldStart: r.header.l1?.coldStart === true,
+          pseudoVelTolerance: r.header.l1?.pseudoVelTolerance ?? null,
+          resetIsolation: r.header.l1?.resetIsolation ?? null });
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,
       l1: r.header.l1 ?? null, samples: r.samples.length, frames: r.frames.length, frameMaps: r.frameMaps.length,

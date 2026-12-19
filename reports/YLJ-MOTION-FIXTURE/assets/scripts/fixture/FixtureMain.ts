@@ -34,8 +34,10 @@ import { FixtureHUD } from '../ui/FixtureHUD';
 import { runApiProbe } from './ApiProbe';
 import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
 import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
-  contactGapOf } from '../l1/L1Core';
-import type { SupportEvidence } from '../l1/L1Core';
+  contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
+  RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
+  PSEUDO_VEL_TOLERANCE } from '../l1/L1Core';
+import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
 import type { ArchId, InputSignal } from '../core/types';
 
@@ -66,8 +68,22 @@ export class FixtureMain extends Component {
   private jobRenderFrame = 0; // per-job frame count (M8 wall input timer)
   private phase: 'standby' | 'running' | 'paused' | 'done' = 'standby';
   private selectedArchs: ArchId[] = ['A', 'B', 'C'];
+  // R5 StorageAdapter extension (report25 6.6): get/keys via underlying
+  // length/key(i); availability UNVERIFIED until Creator probe (key Y).
   private store = new RunStore({ set: (k, v) => sys.localStorage.setItem(k, v),
-    remove: (k) => sys.localStorage.removeItem(k) });
+    remove: (k) => sys.localStorage.removeItem(k),
+    get: (k) => sys.localStorage.getItem(k),
+    keys: () => { const ls: any = sys.localStorage; const out: string[] = [];
+      for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
+        if (typeof k === 'string') out.push(k); } return out; } });
+  // R5 event attribution (report25 6.3): dispatch-time context snapshot;
+  // eventSeq is session-monotonic, never reset per run.
+  private eventCtx: { runId: string; phase: EventPhase; physicsStep: number } =
+    { runId: 'none', phase: 'inter-run', physicsStep: 0 };
+  private runEvents: AttributedEvent[] = [];
+  private interRunEvents: AttributedEvent[] = [];
+  private runSeq = 0; private sessionRunCount = 0;
+  private resetIsolation: Record<string, unknown> = { enabled: false };
   private transitionCursor = 0;
   private contacts = new Set<string>();
   private fpsEma = 60; private lastExport = '';
@@ -88,7 +104,8 @@ export class FixtureMain extends Component {
   private supportTracker = new SupportTracker();
   private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
-    { contactGap: null, evidence: { rayHitId: null, collisionEvents: 0,
+    { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
+      collisionExit: 0,
       geometry: { contactGap: null, horizontalInRange: false, relVy: null } } };
 
   onLoad(): void {
@@ -173,6 +190,7 @@ export class FixtureMain extends Component {
     bmr.setMaterial(this.mat(200, 150, 80), 0);
     this.box = new TestBox(boxNode);
     const platNode = new Node('Platform'); this.node.addChild(platNode);
+    platNode.setPosition(0, 0.2, 0); // R5: origin at build, no y:0->0.2 teleport
     const pmr = platNode.addComponent(MeshRenderer);
     pmr.mesh = this.boxMesh(3, 0.4, 3);
     pmr.setMaterial(this.mat(120, 140, 200), 0);
@@ -205,13 +223,23 @@ export class FixtureMain extends Component {
     cap.cylinderHeight = FIXED.capsuleCylinderHeight;
     try { cap.setGroup(CHAR); cap.setMask(GROUND | PROP); } catch (e) { /* probe */ }
     const onCol = (kind: 'enter' | 'exit') => (e: any) => {
+      // Copy fields synchronously: event object is a shared singleton
+      // rewritten per dispatch (bullet-cache, report25 6.3).
       const oc: any = e.otherCollider;
       const id = oc?.uuid ?? oc?.node?.uuid ?? oc?.node?.name ?? '?';
       const src = oc?.uuid ? 'collider.uuid' : oc?.node?.uuid ? 'node.uuid' : 'node.name-FALLBACK-UNVERIFIED';
+      const otherName = String(oc?.node?.name ?? '?');
       if (kind === 'enter') this.contacts.add(String(id)); else this.contacts.delete(String(id));
-      this.recorder?.collision({ eventSeq: ++this.eventSeq, kind,
-        physicsStep: this.step, renderFrame: this.renderFrame,
-        otherId: String(id), otherIdSource: src, otherName: oc?.node?.name ?? '?' });
+      const ctx = { ...this.eventCtx }; // dispatch-time snapshot only
+      const orphan = kind === 'exit' && ctx.phase === 'formal'
+        && !this.runEvents.some(x => x.kind === 'enter'
+          && x.phase === 'formal' && x.otherName === otherName);
+      const ev: AttributedEvent = { eventSeq: ++this.eventSeq, kind,
+        physicsStep: ctx.physicsStep, renderFrame: this.renderFrame,
+        otherId: String(id), otherIdSource: src, otherName,
+        runId: ctx.runId, phase: ctx.phase, runSeq: ++this.runSeq, orphan };
+      if (ctx.phase === 'inter-run') this.interRunEvents.push(ev);
+      else { this.runEvents.push(ev); this.recorder?.collision(ev); }
     };
     cap.on('onCollisionEnter', onCol('enter'));
     cap.on('onCollisionExit', onCol('exit'));
@@ -511,6 +539,40 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-R4-E3] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
+  // R5 validation-matrix queue (V): report25 sec.7 continuous-session
+  // part = 36 runs. Cold-start A/B x3 each need separate scene loads
+  // (first M7 run of a session is cold; repeat by reloading preview).
+  // E3 NOT authorized by implementation alone; do not run until review.
+  private startMatrixQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    this.queue = [];
+    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number,
+      extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
+      this.queue.push({ arch, test, variant: cellId, repeat,
+        l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [] } };
+    const still: TestDef = { ...this.l1Base('L1STILL', 180, -6),
+      input: { segments: [], triggers: [] } };
+    const move: TestDef = this.l1Base('L1MOVE', 180, -6);
+    const jump: TestDef = { ...m7, id: 'L1M7JUMP',
+      input: { segments: [], triggers: [{ step: 180, kind: 'jump' }] } };
+    const stages: TestDef = { ...this.l1Base('L1M7STAGE', 420, 0),
+      setup: { charPos: { x: 0, y: 1.20, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [{ step: 240, kind: 'jump' }] } };
+    for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++) {
+      push(arch, stages, 'L1-M7-003', r); // ends in contact -> next is matrix #3
+      push(arch, m7, 'L1-M7-001', r);
+      push(arch, jump, 'L1-M7-002', r);
+      push(arch, still, 'L1-P1-001', r);
+      push(arch, move, 'L1-P7-001', r);
+      push(arch, m7, 'L1-M7-001-timeline', r, { timeline: true });
+    }
+    this.phase = 'running';
+    console.log(`[L1-MATRIX-V] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -522,6 +584,7 @@ export class FixtureMain extends Component {
       this.drainTransitions();
       const summary = `abortedAtStep=${this.step} maxPenetrationMm=${this.maxPenetrationMm.toFixed(1)} tunnelEvents=${this.tunnelEvents}`;
       this.recorder.abort(summary);
+      this.eventCtx = { ...this.eventCtx, phase: 'inter-run' };
       this.saveRun();
       console.log(`[FIXTURE] ABORTED ${this.recorder.runId} ${summary}`);
     }
@@ -563,6 +626,15 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_R) this.startR2Queue();
     else if (e.keyCode === KeyCode.KEY_T) this.startR3Queue();
     else if (e.keyCode === KeyCode.KEY_U) this.startR4E3Queue();
+    else if (e.keyCode === KeyCode.KEY_V) this.startMatrixQueue();
+    else if (e.keyCode === KeyCode.KEY_Y) {
+      // History backup export only; never deletes (report25 6.6).
+      const b = this.store.backupHistory();
+      console.log(`[FIXTURE-HISTORY-BACKUP] ok=${b.ok} entries=${b.entries.length} ` +
+        `reason=${b.reason ?? ''} manifest=${JSON.stringify(b.entries.map(
+          e => ({ key: e.key, bytes: e.bytes })))}`);
+      if (b.ok) console.log(b.backupText);
+    }
     else if (e.keyCode === KeyCode.SPACE) {
       if (this.phase === 'running') { this.phase = 'paused'; console.log('[FIXTURE] PAUSED'); }
       else if (this.phase === 'paused') { this.phase = 'running'; console.log('[FIXTURE] RESUMED'); }
@@ -581,6 +653,35 @@ export class FixtureMain extends Component {
     if (this.phase === 'standby' || this.phase === 'done') this.hud.show(this.standbyText());
   }
 
+  private wp3(n: Node): V3 { return { x: n.worldPosition.x,
+    y: n.worldPosition.y, z: n.worldPosition.z }; }
+  private rbVel3(rb: RigidBody): V3 { const v = new Vec3();
+    try { rb.getLinearVelocity(v); } catch (e) { /* readback */ }
+    return { x: v.x, y: v.y, z: v.z }; }
+  private callSyncScene(): string { const ps: any = PhysicsSystem.instance;
+    if (typeof ps?.syncSceneToPhysics !== 'function') return 'api-missing-UNVERIFIED';
+    try { ps.syncSceneToPhysics(); return 'called'; }
+    catch (e) { return `error:${String(e)}`; } }
+  private callEmitSync(): { emit: string; syncAfter: string } {
+    const ps: any = PhysicsSystem.instance;
+    const one = (fn: any) => typeof fn !== 'function' ? 'api-missing-UNVERIFIED'
+      : (() => { try { fn.call(ps); return 'called'; }
+          catch (e) { return `error:${String(e)}`; } })();
+    return { emit: one(ps?.emitEvents), syncAfter: one(ps?.syncAfterEvents) };
+  }
+  // Inter-run convergence (report25 6.3): no event queue exists in
+  // 3.8.6; proof is only second no-step emit adding 0 enter/exit.
+  private drainInterRun(): Record<string, unknown> {
+    const before = this.interRunEvents.length;
+    const first = this.callEmitSync();
+    const afterFirst = this.interRunEvents.length;
+    const second = this.callEmitSync();
+    const secondNew = this.interRunEvents.length - afterFirst;
+    return { first, second, eventsFirstCall: afterFirst - before,
+      enterExitNewSecondCall: secondNew,
+      converged: first.emit === 'called' && second.emit === 'called' && secondNew === 0,
+      note: 'differential convergence only; call success/eventSeq watermark do not prove a queue empty' };
+  }
   private startJob(job: RunJob): void {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
@@ -596,7 +697,69 @@ export class FixtureMain extends Component {
     this.resetTrace = { diag: diag ?? null, probe: job.l1?.probe ?? null,
       prevRun: this.lastRunInfo, prevFinalPos: this.lastFinalPos,
       beforeResetNodePos: wp(), targetPos: { ...s.charPos } };
-    if (diag !== 'no-pos-set') this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
+    const runId = (job.l1 ? `L1-${job.l1.cellId}-${job.arch}-r${job.repeat}-` : '') +
+      `YLJ-MOTION-${job.arch}-${test.id}-${job.variant}-r${job.repeat}-` +
+      new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    const coldStart = this.sessionRunCount === 0; this.sessionRunCount++;
+    // R5 reset isolation (report25 6.1): only sync L1 jobs; diag and
+    // syncOFF negative controls keep legacy reset semantics untouched.
+    const isolationEnabled = !!job.l1 && job.l1.sync && !diag;
+    const interRun = isolationEnabled ? this.drainInterRun()
+      : { skipped: diag ? 'diag-single-variable' : 'sync-off-or-non-l1' };
+    const interRunThisBoundary = this.interRunEvents.splice(0);
+    this.eventCtx = { runId, phase: 'reset', physicsStep: -RESET_ISOLATION_STEPS };
+    this.runEvents = []; this.runSeq = 0;
+    this.resetIsolation = { enabled: isolationEnabled, coldStart,
+      separationTarget: { ...RESET_SEPARATION_TARGET },
+      minSeparation: RESET_MIN_SEPARATION, isolationSteps: RESET_ISOLATION_STEPS,
+      interRun, interRunEvents: interRunThisBoundary, stages: [] as unknown[],
+      separationGatePass: false, separationDistance: null };
+    if (isolationEnabled) {
+      const stages = this.resetIsolation.stages as Record<string, unknown>[];
+      // Wall/step/box from previous run must not intersect separation
+      // target; platform stays for reset-exit evidence.
+      this.wallNode.active = false; this.stepNode.active = false; this.box.hide();
+      stages.push({ stage: 'S0-before', charPos: wp(),
+        platformPos: this.wp3(this.platform.node),
+        separation: separationDistance(wp(), this.wp3(this.platform.node)) });
+      // 1) Separate char only; platform stays where previous run left it.
+      this.char.setPosition(RESET_SEPARATION_TARGET.x,
+        RESET_SEPARATION_TARGET.y, RESET_SEPARATION_TARGET.z);
+      this.char.setRotationFromEuler(0, 0, 0);
+      this.charRb.setLinearVelocity(new Vec3(0, 0, 0));
+      this.charRb.setAngularVelocity(new Vec3(0, 0, 0));
+      const s1Sync = this.callSyncScene();
+      let sep = separationDistance(wp(), this.wp3(this.platform.node));
+      stages.push({ stage: 'S1-separated', charPos: wp(),
+        platformPos: this.wp3(this.platform.node), separation: sep,
+        syncScene: s1Sync });
+      // 2) Isolation steps: expect old contact manifold destroyed (exit).
+      const ps: any = PhysicsSystem.instance;
+      for (let i = 0; i < RESET_ISOLATION_STEPS; i++) {
+        this.eventCtx.physicsStep = -RESET_ISOLATION_STEPS + i;
+        const before = { charPos: wp(), charVel: this.rbVel3(this.charRb),
+          platformPos: this.wp3(this.platform.node),
+          platformVel: this.rbVel3(this.platform.rb) };
+        let stepResult = 'api-missing-UNVERIFIED';
+        if (typeof ps?.step === 'function') {
+          try { ps.step(FIXED.fixedTimeStep); stepResult = 'called'; }
+          catch (e) { stepResult = `error:${String(e)}`; }
+        }
+        const emitSync = this.callEmitSync();
+        sep = separationDistance(wp(), this.wp3(this.platform.node));
+        stages.push({ stage: `S2-isolation-step-${i}`,
+          resetStep: this.eventCtx.physicsStep, dt: FIXED.fixedTimeStep,
+          stepResult, ...emitSync, before,
+          after: { charPos: wp(), charVel: this.rbVel3(this.charRb),
+            platformPos: this.wp3(this.platform.node),
+            platformVel: this.rbVel3(this.platform.rb) },
+          separation: sep });
+      }
+      this.resetIsolation.separationDistance = sep;
+      this.resetIsolation.separationGatePass = sep >= RESET_MIN_SEPARATION;
+      this.resetTrace.isolationSeparatedPos = wp();
+    } else if (diag !== 'no-pos-set')
+      this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
     this.resetTrace.afterSetPositionNodePos = wp();
     this.char.setRotationFromEuler(0, 0, 0);
     if (diag !== 'no-vel-zero') {
@@ -623,8 +786,28 @@ export class FixtureMain extends Component {
       const probe = job.l1?.probe;
       this.platform.driveMode = (probe && probe !== 'base' && probe !== 'free')
         ? probe : 'base';
-      this.platform.configure(s.platform, new Vec3(0, 0.2, 0));
+      if (isolationEnabled)
+        this.platform.configureIsolated(s.platform, new Vec3(0, 0.2, 0));
+      else this.platform.configure(s.platform, new Vec3(0, 0.2, 0));
     } else this.platform.node.active = false;
+    if (isolationEnabled) {
+      // 3) Platform already teleported/configured while char separated.
+      // 4) History rebuild + 5) char back to formal start for re-contact.
+      const stages = this.resetIsolation.stages as Record<string, unknown>[];
+      stages.push({ stage: 'S3-platform-placed', charPos: wp(),
+        platformPos: this.wp3(this.platform.node),
+        platformVel: this.rbVel3(this.platform.rb),
+        separation: separationDistance(wp(), this.wp3(this.platform.node)),
+        syncScene: this.callSyncScene() });
+      this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
+      this.char.setRotationFromEuler(0, 0, 0);
+      this.charRb.setLinearVelocity(new Vec3(0, 0, 0));
+      this.charRb.setAngularVelocity(new Vec3(0, 0, 0));
+      this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 };
+      stages.push({ stage: 'S4-formal-start', charPos: wp(),
+        platformPos: this.wp3(this.platform.node),
+        charVel: this.rbVel3(this.charRb), syncScene: this.callSyncScene() });
+    }
     if (s.targetFps) { try { (game as any).frameRate = s.targetFps; } catch (e) { /* probe */ } }
     let syncResult = 'not-applicable';
     let syncEvidence: Record<string, unknown> | null = null;
@@ -665,18 +848,18 @@ export class FixtureMain extends Component {
         console.log(`[L1-SYNC] ${syncResult} nodePos=${nodePos.x},${nodePos.y},${nodePos.z}`);
       } else syncResult = 'negative-control-off';
     }
-    this.lightSampler = new LightSampler(); this.overwriteSeq = 0; this.eventSeq = 0;
+    this.lightSampler = new LightSampler(); this.overwriteSeq = 0; // eventSeq session-monotonic (R5)
     this.resetTrace.afterSyncNodePos = wp();
     { const v = this.vel(); this.resetTrace.afterSyncVel = { x: v.x, y: v.y, z: v.z }; }
-    const runId = (job.l1 ? `L1-${job.l1.cellId}-${job.arch}-r${job.repeat}-` : '') +
-      `YLJ-MOTION-${job.arch}-${test.id}-${job.variant}-r${job.repeat}-` +
-      new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
     this.recorder = new Recorder(runId, {
       arch: job.arch, test: test.id, variant: job.variant, repeat: job.repeat,
       fixed: FIXED, bParams: B_PARAMS, cParams: C_PARAMS,
       setup: s, input: test.input, forces: test.forces,
       note: 'fixture conditions only, not formal game params; UNVERIFIED until E3',
       l1: job.l1 ? { ...job.l1, syncResult, syncEvidence, resetTrace: this.resetTrace,
+        coldStart: this.resetIsolation.coldStart,
+        resetIsolation: this.resetIsolation,
+        pseudoVelTolerance: PSEUDO_VEL_TOLERANCE,
         prevFinalPos: this.lastFinalPos,
         wallEvidence: s.wall ? (() => { const wc: any = this.wallNode.getComponent(BoxCollider);
           const cc: any = this.char.getComponent(CapsuleCollider);
@@ -693,15 +876,18 @@ export class FixtureMain extends Component {
         boxEvidence: s.box ? { ...this.bodyEvidence(this.box.node, BoxCollider), mode: this.box.mode, mass: this.box.mass,
           pos: { x: this.box.node.worldPosition.x, y: this.box.node.worldPosition.y,
             z: this.box.node.worldPosition.z },
-          componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
+          componentOrder: 'RigidBody-before-BoxCollider' } : null,
         platformEvidence: s.platform ? { ...this.bodyEvidence(this.platform.node, BoxCollider),
           drive: this.platform.driveMode, probe: job.l1?.probe ?? null,
           origin: { x: 0, y: 0.2, z: 0 }, size: { x: 3, y: 0.4, z: 3 },
           charStartY: s.charPos.y, capsuleHalfHeight: 0.65, platformTopY: 0.4,
-          componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
+          componentOrder: 'RigidBody-before-BoxCollider' } : null,
         massConfig: FIXED.mass,
         massReadback: typeof (this.charRb as any).mass === 'number' ? (this.charRb as any).mass : null } : null,
     }, job.l1?.recorderMode ?? 'full');
+    // Reset-phase events buffered before recorder existed join this run.
+    for (const ev of this.runEvents) this.recorder.collision(ev);
+    this.eventCtx = { runId, phase: 'formal', physicsStep: 0 };
     console.log(`[FIXTURE] BEGIN ${runId}`);
   }
   private finishJob(): void {
@@ -730,6 +916,7 @@ export class FixtureMain extends Component {
       variant: this.job.variant, finalPos: this.lastFinalPos,
       finalVel: (() => { const v = this.vel(); return { x: v.x, y: v.y, z: v.z }; })() };
     this.recorder.end(summary);
+    this.eventCtx = { ...this.eventCtx, phase: 'inter-run' };
     this.saveRun();
     console.log(`[FIXTURE] END ${this.recorder.runId} ${summary} rows=${this.recorder.rows.length}`);
     this.job = null; this.recorder = null;
@@ -759,7 +946,7 @@ export class FixtureMain extends Component {
     if (!this.platform.node.active) {
       this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 };
       this.supportInfo = { contactGap: null, evidence: { rayHitId: null,
-        collisionEvents: 0, geometry: { contactGap: null,
+        collisionEnter: 0, collisionExit: 0, geometry: { contactGap: null,
           horizontalInRange: false, relVy: null } } };
       return;
     }
@@ -780,8 +967,10 @@ export class FixtureMain extends Component {
     this.supportVelStep = this.step - 1;
     this.supportInfo = { contactGap: gap, evidence: {
       rayHitId: ray.rayHitId,
-      collisionEvents: (this.recorder?.collisionEvents ?? [])
-        .filter(e => e.otherName === 'Platform').length,
+      collisionEnter: this.runEvents.filter(e => e.phase === 'formal'
+        && e.kind === 'enter' && e.otherName === 'Platform').length,
+      collisionExit: this.runEvents.filter(e => e.phase === 'formal'
+        && e.kind === 'exit' && e.otherName === 'Platform').length,
       geometry: { contactGap: gap, horizontalInRange: inRange,
         relVy: cv.y - pv.y } } };
   }
@@ -806,6 +995,7 @@ export class FixtureMain extends Component {
     if (!this.job || !this.recorder) return;
     this.recorder.structured({ kind: 'first-nan', ...(this.firstNaN ?? {}) });
     this.recorder.abort(`firstNaN phase=${(this.firstNaN as any)?.phase} step=${this.step}`);
+    this.eventCtx = { ...this.eventCtx, phase: 'inter-run' };
     this.saveRun();
     console.log(`[FIXTURE] ABORTED-NAN ${this.recorder.runId} step=${this.step} queue cleared (stop condition)`);
     this.queue = []; this.job = null; this.recorder = null; this.phase = 'standby';
@@ -881,6 +1071,7 @@ export class FixtureMain extends Component {
     return base;
   }
   private physicsStepOnce(): boolean {
+    this.eventCtx.physicsStep = this.step;
     const job = this.job!;
     const arch = job.arch;
     const input: InputSignal = this.inputFor(job);
@@ -947,6 +1138,8 @@ export class FixtureMain extends Component {
       this.charRb.setLinearVelocity(new Vec3(cmd.x, vy, cmd.z)); writerId = 'C-cmd';
     }
     let platProfileVel: number | null = null;
+    const platformVelStepStart = this.platform.node.active
+      ? this.rbVel3(this.platform.rb) : null;
     if (job.test.setup.platform) {
       const d = this.platform.driveAt(this.step * FIXED.fixedTimeStep);
       platProfileVel = d.profileVel;
@@ -999,7 +1192,7 @@ export class FixtureMain extends Component {
         massReadback: typeof (this.charRb as any).mass === 'number' ? (this.charRb as any).mass : null,
         theoreticalDeltaV: theory,
         unseparatedResidual: theory ? unseparatedResidual(s1, s2, theory) : null,
-        grounded, penetrationMm: 0, tunnel: false,
+        grounded, penetrationMm: 'UNAVAILABLE', tunnel: 'UNAVAILABLE',
         boxPos: this.box.node.active ? { x: this.box.node.worldPosition.x,
           y: this.box.node.worldPosition.y, z: this.box.node.worldPosition.z } : null,
         platformPos: this.platform.node.active ? { x: this.platform.node.worldPosition.x,
@@ -1009,13 +1202,30 @@ export class FixtureMain extends Component {
         platformVel: this.platform.node.active ? (() => { const v = new Vec3();
           this.platform.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null,
         platformProfileVel: platProfileVel,
+        platformVelStepStart,
         relX: this.platform.node.active ? posSynced.x - this.platform.node.worldPosition.x : null,
-        contacts: [...this.contacts].length,
+        contacts: 'UNAVAILABLE',
         supportId: this.supportTracker.supportId,
         supportSource: this.supportTracker.source,
         supportVel: { ...this.supportVel }, supportVelStep: this.supportVelStep,
-        relVel: this.platform.node.active
-          ? { x: s2.x - this.supportVel.x, z: s2.z - this.supportVel.z } : null,
+        // R5 relVel redefined: charVel - platformVel (same-step readback)
+        relVel: this.platform.node.active ? (() => { const v = new Vec3();
+          this.platform.rb.getLinearVelocity(v);
+          return { x: s2.x - v.x, z: s2.z - v.z }; })() : null,
+        platformProfileVelVec: job.test.setup.platform
+          ? (job.test.setup.platform.axis === 'x'
+            ? { x: platProfileVel ?? 0, y: 0, z: 0 }
+            : { x: 0, y: platProfileVel ?? 0, z: 0 }) : null,
+        pseudoVel: this.platform.node.active && platProfileVel !== null
+          ? pseudoVelocity(this.rbVel3(this.platform.rb),
+            job.test.setup.platform?.axis === 'x'
+              ? { x: platProfileVel, y: 0, z: 0 }
+              : { x: 0, y: platProfileVel, z: 0 }).vec : null,
+        pseudoVelMax: this.platform.node.active && platProfileVel !== null
+          ? pseudoVelocity(this.rbVel3(this.platform.rb),
+            job.test.setup.platform?.axis === 'x'
+              ? { x: platProfileVel, y: 0, z: 0 }
+              : { x: 0, y: platProfileVel, z: 0 }).maxAbs : null,
         contactGap: this.supportInfo.contactGap,
         supportEvidence: this.supportInfo.evidence,
         jumpInput: !!input.jump,
@@ -1055,7 +1265,7 @@ export class FixtureMain extends Component {
       wallMs: Date.now(),
       pos: v3s(pos), vel: v3s(this.vel()),
       input: `${input.move.x},${input.move.z},brace=${input.brace ? 1 : 0}`,
-      state, grounded, contacts: [...this.contacts].join('|'),
+      state, grounded, contacts: 'UNAVAILABLE',
       boxPos: this.box.node.active ? v3s(this.box.node.worldPosition) : '',
       boxVel: this.box.node.active ? v3s(boxVel) : '',
       boxType: this.box.node.active ? this.box.mode : 'NONE',

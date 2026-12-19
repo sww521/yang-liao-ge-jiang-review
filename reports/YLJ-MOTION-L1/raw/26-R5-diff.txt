@@ -1,0 +1,1089 @@
+diff -ru /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/core/Metrics.ts reports/YLJ-MOTION-FIXTURE/assets/scripts/core/Metrics.ts
+--- /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/core/Metrics.ts	2026-12-19 08:10:44.879546685 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/core/Metrics.ts	2026-12-19 08:11:03.018347614 +0000
+@@ -97,41 +97,129 @@
+     fps: fpsStats(frames), unverified,
+   };
+ }
+-// Per-run storage with explicit quota handling (R1-06): every run kept in
+-// memory; persistence failure is recorded and surfaced, never silent.
++// Per-run storage with explicit quota handling (R1-06) + R5 history
++// protection (report25 6.6): every run kept in memory; persistence
++// failure recorded with original error; history keys are never deleted
++// without a completed backup export. Hashing is analysis-side (fixture
++// does not add unverified hash code to the evidence chain).
+ export interface StorageAdapter { set(key: string, value: string): void;
+-  remove?(key: string): void }
++  remove?(key: string): void;
++  get?(key: string): string | null;
++  keys?(): string[] }
++export const utf8Bytes = (v: string): number =>
++  typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(v).length
++    : unescape(encodeURIComponent(v)).length;
++export interface BackupEntry { key: string; bytes: number; value: string }
++export interface HistoryBackup { ok: boolean; reason?: string;
++  entries: BackupEntry[]; backupText: string }
+ export class RunStore {
+   readonly runs = new Map<string, string>();
+   readonly persistErrors: string[] = [];
++  readonly evictionLedger: { key: string; bytes: number; exported: boolean }[] = [];
+   private persistedKeys: string[] = [];
++  private exportedRunIds = new Set<string>();
+   evictions = 0;
+   private adapter: StorageAdapter | null;
+   constructor(adapter: StorageAdapter | null) { this.adapter = adapter; }
++  private errText(err: unknown): string {
++    const e = err as { name?: string; message?: string };
++    return e && (e.name || e.message) ? `${e.name ?? 'Error'}: ${e.message ?? ''}`
++      : String(err);
++  }
+   save(runId: string, jsonl: string): { persisted: boolean; error?: string } {
+     this.runs.set(runId, jsonl);
+-    if (!this.adapter) { const e = 'no storage adapter'; this.persistErrors.push(`${runId}: ${e}`); return { persisted: false, error: e }; }
+-    try { this.adapter.set(`fixture:${runId}`, jsonl);
+-      this.persistedKeys.push(`fixture:${runId}`); return { persisted: true }; }
++    const key = `fixture:${runId}`;
++    if (!this.adapter) { const e = 'no storage adapter';
++      this.persistErrors.push(`${runId}: ${e}`); return { persisted: false, error: e }; }
++    try { this.adapter.set(key, jsonl);
++      if (!this.persistedKeys.includes(key)) this.persistedKeys.push(key);
++      return { persisted: true }; }
+     catch (err) {
+-      // Quota recovery: evict oldest persisted runs and retry once.
+-      // Memory copy is always kept; eviction only drops localStorage.
++      // R5: evict ONLY keys whose run is in memory AND already exported
++      // in a batch (backup rule). Otherwise record original error and
++      // keep memory copy; never silently drop history evidence.
+       if (this.adapter.remove) {
+-        while (this.persistedKeys.length) {
+-          const k = this.persistedKeys.shift()!;
+-          try { this.adapter.remove(k); this.evictions++; } catch (e) { /* keep trying */ }
+-          try { this.adapter.set(`fixture:${runId}`, jsonl);
+-            this.persistedKeys.push(`fixture:${runId}`);
+-            return { persisted: true }; } catch (e) { /* evict more */ }
++        for (const k of [...this.persistedKeys]) {
++          const id = k.slice('fixture:'.length);
++          if (!this.runs.has(id) || !this.exportedRunIds.has(id)) continue;
++          try { this.adapter.remove(k); this.evictions++;
++            this.evictionLedger.push({ key: k,
++              bytes: utf8Bytes(this.runs.get(id) ?? ''), exported: true });
++            this.persistedKeys = this.persistedKeys.filter(x => x !== k);
++          } catch (e) { continue; }
++          try { this.adapter.set(key, jsonl); this.persistedKeys.push(key);
++            return { persisted: true }; } catch (e) { /* try next evictable */ }
+         }
+       }
+-      const e = `localStorage persist failed (quota?): ${String(err)}; run kept in memory, export batch before closing`;
++      const e = `localStorage persist failed key=${key} bytes=${utf8Bytes(jsonl)} ` +
++        `error=${this.errText(err)}; run kept in memory, export batch before closing`;
+       this.persistErrors.push(`${runId}: ${e}`);
+       return { persisted: false, error: e };
+     }
+   }
+   exportBatch(): string {
++    for (const id of this.runs.keys()) this.exportedRunIds.add(id);
+     return [...this.runs.entries()]
+       .map(([id, body]) => `===== RUN ${id} =====\n${body}`).join('\n');
+   }
++  // History backup: enumerate fixture:-prefixed keys only, read back
++  // each value. Without get/keys the path is UNVERIFIED and deletion
++  // is forbidden (report25 6.6).
++  backupHistory(): HistoryBackup {
++    if (!this.adapter?.get || !this.adapter?.keys)
++      return { ok: false, entries: [], backupText: '',
++        reason: 'UNVERIFIED: storage adapter lacks get/keys; history deletion forbidden' };
++    try {
++      const entries: BackupEntry[] = [];
++      for (const key of this.adapter.keys().filter(k => k.startsWith('fixture:')).sort()) {
++        const value = this.adapter.get(key);
++        if (value === null) return { ok: false, entries: [], backupText: '',
++          reason: `UNVERIFIED: key ${key} enumerated but read back null` };
++        entries.push({ key, bytes: utf8Bytes(value), value });
++      }
++      const backupText = entries.map(e =>
++        `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
++      return { ok: true, entries, backupText };
++    } catch (err) {
++      return { ok: false, entries: [], backupText: '',
++        reason: `UNVERIFIED: history backup failed error=${this.errText(err)}` };
++    }
++  }
++  // Cleanup requires caller to confirm backup was exported AND its
++  // hash registered analysis-side. Deletes manifest keys only.
++  cleanupHistory(backup: HistoryBackup, backupExportedAndHashRegistered: boolean):
++      { ok: boolean; reason?: string; removed: string[] } {
++    if (!backup.ok) return { ok: false, removed: [],
++      reason: backup.reason ?? 'backup not ok; deletion forbidden' };
++    if (!backupExportedAndHashRegistered) return { ok: false, removed: [],
++      reason: 'backup not exported/hash-registered; deletion forbidden' };
++    if (!this.adapter?.remove) return { ok: false, removed: [],
++      reason: 'UNVERIFIED: adapter lacks remove' };
++    const removed: string[] = [];
++    for (const e of backup.entries) {
++      if (!e.key.startsWith('fixture:')) continue;
++      try { this.adapter.remove(e.key); removed.push(e.key);
++        this.persistedKeys = this.persistedKeys.filter(k => k !== e.key);
++      } catch (err) { return { ok: false, removed,
++        reason: `remove ${e.key} failed error=${this.errText(err)}` }; }
++    }
++    return { ok: true, removed };
++  }
++  restoreHistory(backup: HistoryBackup): { ok: boolean; reason?: string;
++      restored: string[] } {
++    if (!backup.ok || !this.adapter?.get)
++      return { ok: false, restored: [], reason: 'backup/adapter not usable for restore' };
++    const restored: string[] = [];
++    for (const e of backup.entries) {
++      try { this.adapter.set(e.key, e.value);
++        const back = this.adapter.get(e.key);
++        if (back !== e.value || utf8Bytes(back ?? '') !== e.bytes)
++          return { ok: false, restored,
++            reason: `restore verify mismatch ${e.key}` };
++        restored.push(e.key);
++      } catch (err) { return { ok: false, restored,
++        reason: `restore ${e.key} failed error=${this.errText(err)}` }; }
++    }
++    return { ok: true, restored };
++  }
+ }
+diff -ru /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/fixture/FixtureMain.ts reports/YLJ-MOTION-FIXTURE/assets/scripts/fixture/FixtureMain.ts
+--- /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/fixture/FixtureMain.ts	2026-12-19 08:10:44.880339313 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/fixture/FixtureMain.ts	2026-12-19 08:11:57.353382378 +0000
+@@ -34,8 +34,10 @@
+ import { runApiProbe } from './ApiProbe';
+ import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
+ import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
+-  contactGapOf } from '../l1/L1Core';
+-import type { SupportEvidence } from '../l1/L1Core';
++  contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
++  RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
++  PSEUDO_VEL_TOLERANCE } from '../l1/L1Core';
++import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
+ import type { V3 } from '../l1/L1Core';
+ import type { ArchId, InputSignal } from '../core/types';
+ 
+@@ -66,8 +68,22 @@
+   private jobRenderFrame = 0; // per-job frame count (M8 wall input timer)
+   private phase: 'standby' | 'running' | 'paused' | 'done' = 'standby';
+   private selectedArchs: ArchId[] = ['A', 'B', 'C'];
++  // R5 StorageAdapter extension (report25 6.6): get/keys via underlying
++  // length/key(i); availability UNVERIFIED until Creator probe (key Y).
+   private store = new RunStore({ set: (k, v) => sys.localStorage.setItem(k, v),
+-    remove: (k) => sys.localStorage.removeItem(k) });
++    remove: (k) => sys.localStorage.removeItem(k),
++    get: (k) => sys.localStorage.getItem(k),
++    keys: () => { const ls: any = sys.localStorage; const out: string[] = [];
++      for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
++        if (typeof k === 'string') out.push(k); } return out; } });
++  // R5 event attribution (report25 6.3): dispatch-time context snapshot;
++  // eventSeq is session-monotonic, never reset per run.
++  private eventCtx: { runId: string; phase: EventPhase; physicsStep: number } =
++    { runId: 'none', phase: 'inter-run', physicsStep: 0 };
++  private runEvents: AttributedEvent[] = [];
++  private interRunEvents: AttributedEvent[] = [];
++  private runSeq = 0; private sessionRunCount = 0;
++  private resetIsolation: Record<string, unknown> = { enabled: false };
+   private transitionCursor = 0;
+   private contacts = new Set<string>();
+   private fpsEma = 60; private lastExport = '';
+@@ -88,7 +104,8 @@
+   private supportTracker = new SupportTracker();
+   private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
+   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
+-    { contactGap: null, evidence: { rayHitId: null, collisionEvents: 0,
++    { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
++      collisionExit: 0,
+       geometry: { contactGap: null, horizontalInRange: false, relVy: null } } };
+ 
+   onLoad(): void {
+@@ -173,6 +190,7 @@
+     bmr.setMaterial(this.mat(200, 150, 80), 0);
+     this.box = new TestBox(boxNode);
+     const platNode = new Node('Platform'); this.node.addChild(platNode);
++    platNode.setPosition(0, 0.2, 0); // R5: origin at build, no y:0->0.2 teleport
+     const pmr = platNode.addComponent(MeshRenderer);
+     pmr.mesh = this.boxMesh(3, 0.4, 3);
+     pmr.setMaterial(this.mat(120, 140, 200), 0);
+@@ -205,13 +223,23 @@
+     cap.cylinderHeight = FIXED.capsuleCylinderHeight;
+     try { cap.setGroup(CHAR); cap.setMask(GROUND | PROP); } catch (e) { /* probe */ }
+     const onCol = (kind: 'enter' | 'exit') => (e: any) => {
++      // Copy fields synchronously: event object is a shared singleton
++      // rewritten per dispatch (bullet-cache, report25 6.3).
+       const oc: any = e.otherCollider;
+       const id = oc?.uuid ?? oc?.node?.uuid ?? oc?.node?.name ?? '?';
+       const src = oc?.uuid ? 'collider.uuid' : oc?.node?.uuid ? 'node.uuid' : 'node.name-FALLBACK-UNVERIFIED';
++      const otherName = String(oc?.node?.name ?? '?');
+       if (kind === 'enter') this.contacts.add(String(id)); else this.contacts.delete(String(id));
+-      this.recorder?.collision({ eventSeq: ++this.eventSeq, kind,
+-        physicsStep: this.step, renderFrame: this.renderFrame,
+-        otherId: String(id), otherIdSource: src, otherName: oc?.node?.name ?? '?' });
++      const ctx = { ...this.eventCtx }; // dispatch-time snapshot only
++      const orphan = kind === 'exit' && ctx.phase === 'formal'
++        && !this.runEvents.some(x => x.kind === 'enter'
++          && x.phase === 'formal' && x.otherName === otherName);
++      const ev: AttributedEvent = { eventSeq: ++this.eventSeq, kind,
++        physicsStep: ctx.physicsStep, renderFrame: this.renderFrame,
++        otherId: String(id), otherIdSource: src, otherName,
++        runId: ctx.runId, phase: ctx.phase, runSeq: ++this.runSeq, orphan };
++      if (ctx.phase === 'inter-run') this.interRunEvents.push(ev);
++      else { this.runEvents.push(ev); this.recorder?.collision(ev); }
+     };
+     cap.on('onCollisionEnter', onCol('enter'));
+     cap.on('onCollisionExit', onCol('exit'));
+@@ -511,6 +539,40 @@
+     this.phase = 'running';
+     console.log(`[L1-R4-E3] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+   }
++  // R5 validation-matrix queue (V): report25 sec.7 continuous-session
++  // part = 36 runs. Cold-start A/B x3 each need separate scene loads
++  // (first M7 run of a session is cold; repeat by reloading preview).
++  // E3 NOT authorized by implementation alone; do not run until review.
++  private startMatrixQueue(): void {
++    if (this.phase === 'running' || this.phase === 'paused') return;
++    this.queue = [];
++    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number,
++      extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
++      this.queue.push({ arch, test, variant: cellId, repeat,
++        l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
++    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
++    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
++      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
++      input: { segments: [], triggers: [] } };
++    const still: TestDef = { ...this.l1Base('L1STILL', 180, -6),
++      input: { segments: [], triggers: [] } };
++    const move: TestDef = this.l1Base('L1MOVE', 180, -6);
++    const jump: TestDef = { ...m7, id: 'L1M7JUMP',
++      input: { segments: [], triggers: [{ step: 180, kind: 'jump' }] } };
++    const stages: TestDef = { ...this.l1Base('L1M7STAGE', 420, 0),
++      setup: { charPos: { x: 0, y: 1.20, z: 0 }, platform: plat },
++      input: { segments: [], triggers: [{ step: 240, kind: 'jump' }] } };
++    for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++) {
++      push(arch, stages, 'L1-M7-003', r); // ends in contact -> next is matrix #3
++      push(arch, m7, 'L1-M7-001', r);
++      push(arch, jump, 'L1-M7-002', r);
++      push(arch, still, 'L1-P1-001', r);
++      push(arch, move, 'L1-P7-001', r);
++      push(arch, m7, 'L1-M7-001-timeline', r, { timeline: true });
++    }
++    this.phase = 'running';
++    console.log(`[L1-MATRIX-V] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
++  }
+   private startQueue(): void {
+     if (this.phase === 'running' || this.phase === 'paused') return;
+     this.buildQueue(this.selectedArchs);
+@@ -522,6 +584,7 @@
+       this.drainTransitions();
+       const summary = `abortedAtStep=${this.step} maxPenetrationMm=${this.maxPenetrationMm.toFixed(1)} tunnelEvents=${this.tunnelEvents}`;
+       this.recorder.abort(summary);
++      this.eventCtx = { ...this.eventCtx, phase: 'inter-run' };
+       this.saveRun();
+       console.log(`[FIXTURE] ABORTED ${this.recorder.runId} ${summary}`);
+     }
+@@ -563,6 +626,15 @@
+     else if (e.keyCode === KeyCode.KEY_R) this.startR2Queue();
+     else if (e.keyCode === KeyCode.KEY_T) this.startR3Queue();
+     else if (e.keyCode === KeyCode.KEY_U) this.startR4E3Queue();
++    else if (e.keyCode === KeyCode.KEY_V) this.startMatrixQueue();
++    else if (e.keyCode === KeyCode.KEY_Y) {
++      // History backup export only; never deletes (report25 6.6).
++      const b = this.store.backupHistory();
++      console.log(`[FIXTURE-HISTORY-BACKUP] ok=${b.ok} entries=${b.entries.length} ` +
++        `reason=${b.reason ?? ''} manifest=${JSON.stringify(b.entries.map(
++          e => ({ key: e.key, bytes: e.bytes })))}`);
++      if (b.ok) console.log(b.backupText);
++    }
+     else if (e.keyCode === KeyCode.SPACE) {
+       if (this.phase === 'running') { this.phase = 'paused'; console.log('[FIXTURE] PAUSED'); }
+       else if (this.phase === 'paused') { this.phase = 'running'; console.log('[FIXTURE] RESUMED'); }
+@@ -581,6 +653,35 @@
+     if (this.phase === 'standby' || this.phase === 'done') this.hud.show(this.standbyText());
+   }
+ 
++  private wp3(n: Node): V3 { return { x: n.worldPosition.x,
++    y: n.worldPosition.y, z: n.worldPosition.z }; }
++  private rbVel3(rb: RigidBody): V3 { const v = new Vec3();
++    try { rb.getLinearVelocity(v); } catch (e) { /* readback */ }
++    return { x: v.x, y: v.y, z: v.z }; }
++  private callSyncScene(): string { const ps: any = PhysicsSystem.instance;
++    if (typeof ps?.syncSceneToPhysics !== 'function') return 'api-missing-UNVERIFIED';
++    try { ps.syncSceneToPhysics(); return 'called'; }
++    catch (e) { return `error:${String(e)}`; } }
++  private callEmitSync(): { emit: string; syncAfter: string } {
++    const ps: any = PhysicsSystem.instance;
++    const one = (fn: any) => typeof fn !== 'function' ? 'api-missing-UNVERIFIED'
++      : (() => { try { fn.call(ps); return 'called'; }
++          catch (e) { return `error:${String(e)}`; } })();
++    return { emit: one(ps?.emitEvents), syncAfter: one(ps?.syncAfterEvents) };
++  }
++  // Inter-run convergence (report25 6.3): no event queue exists in
++  // 3.8.6; proof is only second no-step emit adding 0 enter/exit.
++  private drainInterRun(): Record<string, unknown> {
++    const before = this.interRunEvents.length;
++    const first = this.callEmitSync();
++    const afterFirst = this.interRunEvents.length;
++    const second = this.callEmitSync();
++    const secondNew = this.interRunEvents.length - afterFirst;
++    return { first, second, eventsFirstCall: afterFirst - before,
++      enterExitNewSecondCall: secondNew,
++      converged: first.emit === 'called' && second.emit === 'called' && secondNew === 0,
++      note: 'differential convergence only; call success/eventSeq watermark do not prove a queue empty' };
++  }
+   private startJob(job: RunJob): void {
+     const test = job.mutate ? job.mutate(job.test) : job.test;
+     this.job = { ...job, test };
+@@ -596,7 +697,69 @@
+     this.resetTrace = { diag: diag ?? null, probe: job.l1?.probe ?? null,
+       prevRun: this.lastRunInfo, prevFinalPos: this.lastFinalPos,
+       beforeResetNodePos: wp(), targetPos: { ...s.charPos } };
+-    if (diag !== 'no-pos-set') this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
++    const runId = (job.l1 ? `L1-${job.l1.cellId}-${job.arch}-r${job.repeat}-` : '') +
++      `YLJ-MOTION-${job.arch}-${test.id}-${job.variant}-r${job.repeat}-` +
++      new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
++    const coldStart = this.sessionRunCount === 0; this.sessionRunCount++;
++    // R5 reset isolation (report25 6.1): only sync L1 jobs; diag and
++    // syncOFF negative controls keep legacy reset semantics untouched.
++    const isolationEnabled = !!job.l1 && job.l1.sync && !diag;
++    const interRun = isolationEnabled ? this.drainInterRun()
++      : { skipped: diag ? 'diag-single-variable' : 'sync-off-or-non-l1' };
++    const interRunThisBoundary = this.interRunEvents.splice(0);
++    this.eventCtx = { runId, phase: 'reset', physicsStep: -RESET_ISOLATION_STEPS };
++    this.runEvents = []; this.runSeq = 0;
++    this.resetIsolation = { enabled: isolationEnabled, coldStart,
++      separationTarget: { ...RESET_SEPARATION_TARGET },
++      minSeparation: RESET_MIN_SEPARATION, isolationSteps: RESET_ISOLATION_STEPS,
++      interRun, interRunEvents: interRunThisBoundary, stages: [] as unknown[],
++      separationGatePass: false, separationDistance: null };
++    if (isolationEnabled) {
++      const stages = this.resetIsolation.stages as Record<string, unknown>[];
++      // Wall/step/box from previous run must not intersect separation
++      // target; platform stays for reset-exit evidence.
++      this.wallNode.active = false; this.stepNode.active = false; this.box.hide();
++      stages.push({ stage: 'S0-before', charPos: wp(),
++        platformPos: this.wp3(this.platform.node),
++        separation: separationDistance(wp(), this.wp3(this.platform.node)) });
++      // 1) Separate char only; platform stays where previous run left it.
++      this.char.setPosition(RESET_SEPARATION_TARGET.x,
++        RESET_SEPARATION_TARGET.y, RESET_SEPARATION_TARGET.z);
++      this.char.setRotationFromEuler(0, 0, 0);
++      this.charRb.setLinearVelocity(new Vec3(0, 0, 0));
++      this.charRb.setAngularVelocity(new Vec3(0, 0, 0));
++      const s1Sync = this.callSyncScene();
++      let sep = separationDistance(wp(), this.wp3(this.platform.node));
++      stages.push({ stage: 'S1-separated', charPos: wp(),
++        platformPos: this.wp3(this.platform.node), separation: sep,
++        syncScene: s1Sync });
++      // 2) Isolation steps: expect old contact manifold destroyed (exit).
++      const ps: any = PhysicsSystem.instance;
++      for (let i = 0; i < RESET_ISOLATION_STEPS; i++) {
++        this.eventCtx.physicsStep = -RESET_ISOLATION_STEPS + i;
++        const before = { charPos: wp(), charVel: this.rbVel3(this.charRb),
++          platformPos: this.wp3(this.platform.node),
++          platformVel: this.rbVel3(this.platform.rb) };
++        let stepResult = 'api-missing-UNVERIFIED';
++        if (typeof ps?.step === 'function') {
++          try { ps.step(FIXED.fixedTimeStep); stepResult = 'called'; }
++          catch (e) { stepResult = `error:${String(e)}`; }
++        }
++        const emitSync = this.callEmitSync();
++        sep = separationDistance(wp(), this.wp3(this.platform.node));
++        stages.push({ stage: `S2-isolation-step-${i}`,
++          resetStep: this.eventCtx.physicsStep, dt: FIXED.fixedTimeStep,
++          stepResult, ...emitSync, before,
++          after: { charPos: wp(), charVel: this.rbVel3(this.charRb),
++            platformPos: this.wp3(this.platform.node),
++            platformVel: this.rbVel3(this.platform.rb) },
++          separation: sep });
++      }
++      this.resetIsolation.separationDistance = sep;
++      this.resetIsolation.separationGatePass = sep >= RESET_MIN_SEPARATION;
++      this.resetTrace.isolationSeparatedPos = wp();
++    } else if (diag !== 'no-pos-set')
++      this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
+     this.resetTrace.afterSetPositionNodePos = wp();
+     this.char.setRotationFromEuler(0, 0, 0);
+     if (diag !== 'no-vel-zero') {
+@@ -623,8 +786,28 @@
+       const probe = job.l1?.probe;
+       this.platform.driveMode = (probe && probe !== 'base' && probe !== 'free')
+         ? probe : 'base';
+-      this.platform.configure(s.platform, new Vec3(0, 0.2, 0));
++      if (isolationEnabled)
++        this.platform.configureIsolated(s.platform, new Vec3(0, 0.2, 0));
++      else this.platform.configure(s.platform, new Vec3(0, 0.2, 0));
+     } else this.platform.node.active = false;
++    if (isolationEnabled) {
++      // 3) Platform already teleported/configured while char separated.
++      // 4) History rebuild + 5) char back to formal start for re-contact.
++      const stages = this.resetIsolation.stages as Record<string, unknown>[];
++      stages.push({ stage: 'S3-platform-placed', charPos: wp(),
++        platformPos: this.wp3(this.platform.node),
++        platformVel: this.rbVel3(this.platform.rb),
++        separation: separationDistance(wp(), this.wp3(this.platform.node)),
++        syncScene: this.callSyncScene() });
++      this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
++      this.char.setRotationFromEuler(0, 0, 0);
++      this.charRb.setLinearVelocity(new Vec3(0, 0, 0));
++      this.charRb.setAngularVelocity(new Vec3(0, 0, 0));
++      this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 };
++      stages.push({ stage: 'S4-formal-start', charPos: wp(),
++        platformPos: this.wp3(this.platform.node),
++        charVel: this.rbVel3(this.charRb), syncScene: this.callSyncScene() });
++    }
+     if (s.targetFps) { try { (game as any).frameRate = s.targetFps; } catch (e) { /* probe */ } }
+     let syncResult = 'not-applicable';
+     let syncEvidence: Record<string, unknown> | null = null;
+@@ -665,18 +848,18 @@
+         console.log(`[L1-SYNC] ${syncResult} nodePos=${nodePos.x},${nodePos.y},${nodePos.z}`);
+       } else syncResult = 'negative-control-off';
+     }
+-    this.lightSampler = new LightSampler(); this.overwriteSeq = 0; this.eventSeq = 0;
++    this.lightSampler = new LightSampler(); this.overwriteSeq = 0; // eventSeq session-monotonic (R5)
+     this.resetTrace.afterSyncNodePos = wp();
+     { const v = this.vel(); this.resetTrace.afterSyncVel = { x: v.x, y: v.y, z: v.z }; }
+-    const runId = (job.l1 ? `L1-${job.l1.cellId}-${job.arch}-r${job.repeat}-` : '') +
+-      `YLJ-MOTION-${job.arch}-${test.id}-${job.variant}-r${job.repeat}-` +
+-      new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+     this.recorder = new Recorder(runId, {
+       arch: job.arch, test: test.id, variant: job.variant, repeat: job.repeat,
+       fixed: FIXED, bParams: B_PARAMS, cParams: C_PARAMS,
+       setup: s, input: test.input, forces: test.forces,
+       note: 'fixture conditions only, not formal game params; UNVERIFIED until E3',
+       l1: job.l1 ? { ...job.l1, syncResult, syncEvidence, resetTrace: this.resetTrace,
++        coldStart: this.resetIsolation.coldStart,
++        resetIsolation: this.resetIsolation,
++        pseudoVelTolerance: PSEUDO_VEL_TOLERANCE,
+         prevFinalPos: this.lastFinalPos,
+         wallEvidence: s.wall ? (() => { const wc: any = this.wallNode.getComponent(BoxCollider);
+           const cc: any = this.char.getComponent(CapsuleCollider);
+@@ -693,15 +876,18 @@
+         boxEvidence: s.box ? { ...this.bodyEvidence(this.box.node, BoxCollider), mode: this.box.mode, mass: this.box.mass,
+           pos: { x: this.box.node.worldPosition.x, y: this.box.node.worldPosition.y,
+             z: this.box.node.worldPosition.z },
+-          componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
++          componentOrder: 'RigidBody-before-BoxCollider' } : null,
+         platformEvidence: s.platform ? { ...this.bodyEvidence(this.platform.node, BoxCollider),
+           drive: this.platform.driveMode, probe: job.l1?.probe ?? null,
+           origin: { x: 0, y: 0.2, z: 0 }, size: { x: 3, y: 0.4, z: 3 },
+           charStartY: s.charPos.y, capsuleHalfHeight: 0.65, platformTopY: 0.4,
+-          componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
++          componentOrder: 'RigidBody-before-BoxCollider' } : null,
+         massConfig: FIXED.mass,
+         massReadback: typeof (this.charRb as any).mass === 'number' ? (this.charRb as any).mass : null } : null,
+     }, job.l1?.recorderMode ?? 'full');
++    // Reset-phase events buffered before recorder existed join this run.
++    for (const ev of this.runEvents) this.recorder.collision(ev);
++    this.eventCtx = { runId, phase: 'formal', physicsStep: 0 };
+     console.log(`[FIXTURE] BEGIN ${runId}`);
+   }
+   private finishJob(): void {
+@@ -730,6 +916,7 @@
+       variant: this.job.variant, finalPos: this.lastFinalPos,
+       finalVel: (() => { const v = this.vel(); return { x: v.x, y: v.y, z: v.z }; })() };
+     this.recorder.end(summary);
++    this.eventCtx = { ...this.eventCtx, phase: 'inter-run' };
+     this.saveRun();
+     console.log(`[FIXTURE] END ${this.recorder.runId} ${summary} rows=${this.recorder.rows.length}`);
+     this.job = null; this.recorder = null;
+@@ -759,7 +946,7 @@
+     if (!this.platform.node.active) {
+       this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 };
+       this.supportInfo = { contactGap: null, evidence: { rayHitId: null,
+-        collisionEvents: 0, geometry: { contactGap: null,
++        collisionEnter: 0, collisionExit: 0, geometry: { contactGap: null,
+           horizontalInRange: false, relVy: null } } };
+       return;
+     }
+@@ -780,8 +967,10 @@
+     this.supportVelStep = this.step - 1;
+     this.supportInfo = { contactGap: gap, evidence: {
+       rayHitId: ray.rayHitId,
+-      collisionEvents: (this.recorder?.collisionEvents ?? [])
+-        .filter(e => e.otherName === 'Platform').length,
++      collisionEnter: this.runEvents.filter(e => e.phase === 'formal'
++        && e.kind === 'enter' && e.otherName === 'Platform').length,
++      collisionExit: this.runEvents.filter(e => e.phase === 'formal'
++        && e.kind === 'exit' && e.otherName === 'Platform').length,
+       geometry: { contactGap: gap, horizontalInRange: inRange,
+         relVy: cv.y - pv.y } } };
+   }
+@@ -806,6 +995,7 @@
+     if (!this.job || !this.recorder) return;
+     this.recorder.structured({ kind: 'first-nan', ...(this.firstNaN ?? {}) });
+     this.recorder.abort(`firstNaN phase=${(this.firstNaN as any)?.phase} step=${this.step}`);
++    this.eventCtx = { ...this.eventCtx, phase: 'inter-run' };
+     this.saveRun();
+     console.log(`[FIXTURE] ABORTED-NAN ${this.recorder.runId} step=${this.step} queue cleared (stop condition)`);
+     this.queue = []; this.job = null; this.recorder = null; this.phase = 'standby';
+@@ -881,6 +1071,7 @@
+     return base;
+   }
+   private physicsStepOnce(): boolean {
++    this.eventCtx.physicsStep = this.step;
+     const job = this.job!;
+     const arch = job.arch;
+     const input: InputSignal = this.inputFor(job);
+@@ -947,6 +1138,8 @@
+       this.charRb.setLinearVelocity(new Vec3(cmd.x, vy, cmd.z)); writerId = 'C-cmd';
+     }
+     let platProfileVel: number | null = null;
++    const platformVelStepStart = this.platform.node.active
++      ? this.rbVel3(this.platform.rb) : null;
+     if (job.test.setup.platform) {
+       const d = this.platform.driveAt(this.step * FIXED.fixedTimeStep);
+       platProfileVel = d.profileVel;
+@@ -999,7 +1192,7 @@
+         massReadback: typeof (this.charRb as any).mass === 'number' ? (this.charRb as any).mass : null,
+         theoreticalDeltaV: theory,
+         unseparatedResidual: theory ? unseparatedResidual(s1, s2, theory) : null,
+-        grounded, penetrationMm: 0, tunnel: false,
++        grounded, penetrationMm: 'UNAVAILABLE', tunnel: 'UNAVAILABLE',
+         boxPos: this.box.node.active ? { x: this.box.node.worldPosition.x,
+           y: this.box.node.worldPosition.y, z: this.box.node.worldPosition.z } : null,
+         platformPos: this.platform.node.active ? { x: this.platform.node.worldPosition.x,
+@@ -1009,13 +1202,30 @@
+         platformVel: this.platform.node.active ? (() => { const v = new Vec3();
+           this.platform.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null,
+         platformProfileVel: platProfileVel,
++        platformVelStepStart,
+         relX: this.platform.node.active ? posSynced.x - this.platform.node.worldPosition.x : null,
+-        contacts: [...this.contacts].length,
++        contacts: 'UNAVAILABLE',
+         supportId: this.supportTracker.supportId,
+         supportSource: this.supportTracker.source,
+         supportVel: { ...this.supportVel }, supportVelStep: this.supportVelStep,
+-        relVel: this.platform.node.active
+-          ? { x: s2.x - this.supportVel.x, z: s2.z - this.supportVel.z } : null,
++        // R5 relVel redefined: charVel - platformVel (same-step readback)
++        relVel: this.platform.node.active ? (() => { const v = new Vec3();
++          this.platform.rb.getLinearVelocity(v);
++          return { x: s2.x - v.x, z: s2.z - v.z }; })() : null,
++        platformProfileVelVec: job.test.setup.platform
++          ? (job.test.setup.platform.axis === 'x'
++            ? { x: platProfileVel ?? 0, y: 0, z: 0 }
++            : { x: 0, y: platProfileVel ?? 0, z: 0 }) : null,
++        pseudoVel: this.platform.node.active && platProfileVel !== null
++          ? pseudoVelocity(this.rbVel3(this.platform.rb),
++            job.test.setup.platform?.axis === 'x'
++              ? { x: platProfileVel, y: 0, z: 0 }
++              : { x: 0, y: platProfileVel, z: 0 }).vec : null,
++        pseudoVelMax: this.platform.node.active && platProfileVel !== null
++          ? pseudoVelocity(this.rbVel3(this.platform.rb),
++            job.test.setup.platform?.axis === 'x'
++              ? { x: platProfileVel, y: 0, z: 0 }
++              : { x: 0, y: platProfileVel, z: 0 }).maxAbs : null,
+         contactGap: this.supportInfo.contactGap,
+         supportEvidence: this.supportInfo.evidence,
+         jumpInput: !!input.jump,
+@@ -1055,7 +1265,7 @@
+       wallMs: Date.now(),
+       pos: v3s(pos), vel: v3s(this.vel()),
+       input: `${input.move.x},${input.move.z},brace=${input.brace ? 1 : 0}`,
+-      state, grounded, contacts: [...this.contacts].join('|'),
++      state, grounded, contacts: 'UNAVAILABLE',
+       boxPos: this.box.node.active ? v3s(this.box.node.worldPosition) : '',
+       boxVel: this.box.node.active ? v3s(boxVel) : '',
+       boxType: this.box.node.active ? this.box.mode : 'NONE',
+diff -ru /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts reports/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts
+--- /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts	2026-12-19 08:10:44.881340874 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts	2026-12-19 08:11:57.354439712 +0000
+@@ -8,12 +8,20 @@
+   force: V3 | null; dt: number; massConfig: number; massReadback: number | null;
+   theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
+   unseparatedResidual: V3 | null; // NOT collision impulse
+-  grounded: boolean; penetrationMm: number; tunnel: boolean;
++  grounded: boolean;
++  // R5 (report25 6.5): not measured; never cite as evidence.
++  penetrationMm: number | 'UNAVAILABLE'; tunnel: boolean | 'UNAVAILABLE';
+   posBeforeStep?: V3; posAfterStepRaw?: V3; posAfterSync?: V3;
+   emitEventsResult?: string; syncAfterResult?: string;
+   boxPos?: V3 | null; platformPos?: V3 | null;
+   boxVel?: V3 | null; platformVel?: V3 | null;
+-  platformProfileVel?: number | null; relX?: number | null; contacts?: number;
++  platformProfileVel?: number | null; relX?: number | null;
++  contacts?: number | 'UNAVAILABLE'; // R5: set cleared w/o physics pairs
++  // R5 pseudo-velocity guard (report25 6.2): platformVel - profileVelVec,
++  // same-step readbacks; pseudoVelMax = max |axis|.
++  platformProfileVelVec?: V3 | null; pseudoVel?: V3 | null;
++  platformVelStepStart?: V3 | null;
++  pseudoVelMax?: number | null;
+   // R4 support-relative velocity (control vs evidence kept separate).
+   supportId?: string | null; supportSource?: 'ray' | 'geometry' | 'none';
+   supportVel?: { x: number; z: number }; supportVelStep?: number;
+@@ -25,7 +33,8 @@
+ }
+ export interface SupportEvidence {
+   rayHitId: string | null; // 'Platform' | other name | 'UNVERIFIED' | null
+-  collisionEvents: number; // Platform enter/exit count this run so far
++  // R5: formal-phase Platform events split by kind (report25 6.5).
++  collisionEnter: number; collisionExit: number;
+   geometry: { contactGap: number | null; horizontalInRange: boolean;
+               relVy: number | null };
+ }
+@@ -72,10 +81,100 @@
+ }
+ // Acceptance evidence: geometry alone NEVER proves contact/PASS.
+ export function judgeSupportEvidence(ev: SupportEvidence): JudgeResult {
+-  if (ev.collisionEvents > 0)
+-    return { verdict: 'PASS', reasons: ['collision event evidence present'] };
++  if (ev.collisionEnter > 0)
++    return { verdict: 'PASS', reasons: ['formal Platform enter evidence present'] };
+   return { verdict: 'UNVERIFIED',
+-    reasons: ['no collision event; ray/geometry alone do not prove contact'] };
++    reasons: ['no formal Platform enter; ray/geometry/exit alone do not prove contact'] };
++}
++// ---- R5 reset isolation + event attribution (report25 6.1-6.4) ----
++// Pre-registered test conditions, NOT frozen params, NOT verified safe
++// values: separation target/gate/steps await E3 closure.
++export const RESET_SEPARATION_TARGET: V3 = { x: 0, y: 2.05, z: 0 };
++export const RESET_MIN_SEPARATION = 0.50;
++export const RESET_ISOLATION_STEPS = 2;
++export const CAPSULE_HALF_EXTENTS: V3 = { x: 0.35, y: 0.65, z: 0.35 };
++export const PLATFORM_HALF_EXTENTS: V3 = { x: 1.5, y: 0.2, z: 1.5 };
++// Pseudo-velocity tolerance is NOT pre-registered yet (report25 6.2):
++// null = record only, M7 guard verdict UNVERIFIED. Register from
++// no-teleport control distribution + margin before E3; 0.1 is candidate.
++export const PSEUDO_VEL_TOLERANCE: number | null = null;
++export function separationDistance(charPos: V3, platformPos: V3): number {
++  const gap = (a: number, b: number, ha: number, hb: number) =>
++    Math.max(0, Math.abs(a - b) - (ha + hb));
++  return Math.hypot(
++    gap(charPos.x, platformPos.x, CAPSULE_HALF_EXTENTS.x, PLATFORM_HALF_EXTENTS.x),
++    gap(charPos.y, platformPos.y, CAPSULE_HALF_EXTENTS.y, PLATFORM_HALF_EXTENTS.y),
++    gap(charPos.z, platformPos.z, CAPSULE_HALF_EXTENTS.z, PLATFORM_HALF_EXTENTS.z));
++}
++export function pseudoVelocity(platformVel: V3, profileVelVec: V3):
++    { vec: V3; maxAbs: number; magnitude: number } {
++  const vec = { x: platformVel.x - profileVelVec.x,
++    y: platformVel.y - profileVelVec.y, z: platformVel.z - profileVelVec.z };
++  return { vec, maxAbs: Math.max(Math.abs(vec.x), Math.abs(vec.y), Math.abs(vec.z)),
++    magnitude: Math.hypot(vec.x, vec.y, vec.z) };
++}
++export type EventPhase = 'reset' | 'formal' | 'inter-run';
++export interface AttributedEvent extends CollisionEvent {
++  runId: string; phase: EventPhase; runSeq: number; orphan?: boolean;
++}
++// Five consistency checks (report25 6.3). Legacy events without
++// attribution fail check 0 and can never prove contact.
++export function validateEventAttribution(events: CollisionEvent[],
++    runId: string | null, durationSteps: number): string[] {
++  const bad: string[] = [];
++  let prevSeq = -Infinity; let formalSeen = false;
++  const open = new Set<string>();
++  for (const e of events) {
++    const a = e as Partial<AttributedEvent>;
++    if (!a.runId || !a.phase || typeof a.runSeq !== 'number') {
++      bad.push(`eventSeq=${e.eventSeq} missing runId/phase/runSeq attribution`); continue; }
++    if (runId && a.runId !== runId) bad.push(`eventSeq=${e.eventSeq} runId mismatch`);
++    if (e.eventSeq <= prevSeq) bad.push(`eventSeq not strictly increasing at ${e.eventSeq}`);
++    prevSeq = e.eventSeq;
++    if (a.phase === 'formal') formalSeen = true;
++    if (a.phase === 'reset' && formalSeen)
++      bad.push(`reset event after formal eventSeq=${e.eventSeq}`);
++    if (a.phase === 'reset' && e.physicsStep >= 0)
++      bad.push(`reset event physicsStep=${e.physicsStep} not negative`);
++    if (a.phase === 'formal' && (e.physicsStep < 0 || e.physicsStep >= durationSteps))
++      bad.push(`formal event physicsStep=${e.physicsStep} out of range`);
++    if (a.phase === 'inter-run') bad.push(`inter-run event in run evidence eventSeq=${e.eventSeq}`);
++    // Reset exit closes a contact inherited from the previous run, so
++    // it legitimately has no enter in this run. Formal exit requires a
++    // prior formal enter.
++    if (e.kind === 'enter' && a.phase === 'formal') open.add(e.otherName);
++    else if (e.kind === 'exit' && a.phase === 'formal') {
++      if (!open.has(e.otherName))
++        bad.push(`orphan exit ${e.otherName} eventSeq=${e.eventSeq} no prior formal enter`);
++      else open.delete(e.otherName);
++    }
++    if (a.orphan) bad.push(`orphan-flagged event eventSeq=${e.eventSeq}`);
++  }
++  return bad;
++}
++// Contact evidence (report25 6.3/6.4): formal Platform enter counts only
++// with reset-phase Platform exit before it (memory matrix cleared) or
++// cold start, complete per-step emit, and clean attribution checks.
++export function judgeContactEvidence(events: CollisionEvent[],
++    opts: { runId?: string | null; durationSteps: number; coldStart?: boolean;
++      emitComplete?: boolean }): JudgeResult {
++  const bad = validateEventAttribution(events, opts.runId ?? null, opts.durationSteps);
++  if (bad.length) return { verdict: 'UNVERIFIED',
++    reasons: [`event attribution invalid: ${bad.slice(0, 3).join('; ')}`] };
++  const ev = events as AttributedEvent[];
++  const enter = ev.find(e => e.phase === 'formal' && e.kind === 'enter'
++    && e.otherName === 'Platform');
++  if (!enter) return { verdict: 'UNVERIFIED',
++    reasons: ['no formal Platform enter; geometry/ray/displacement do not prove contact'] };
++  const resetExit = ev.some(e => e.phase === 'reset' && e.kind === 'exit'
++    && e.otherName === 'Platform' && e.eventSeq < enter.eventSeq);
++  if (!resetExit && !opts.coldStart) return { verdict: 'UNVERIFIED',
++    reasons: ['formal enter without reset exit or cold start: source unproven (memory matrix may be inherited)'] };
++  if (opts.emitComplete === false) return { verdict: 'UNVERIFIED',
++    reasons: ['per-step emitEvents incomplete: event production step unproven'] };
++  return { verdict: 'PASS', reasons: [
++    `formal Platform enter step=${enter.physicsStep} eventSeq=${enter.eventSeq} ` +
++    (resetExit ? 'reset exit precedes' : 'cold start')] };
+ }
+ export interface FrameSample {
+   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
+@@ -84,6 +183,9 @@
+ export interface CollisionEvent {
+   eventSeq: number; kind: 'enter' | 'exit'; physicsStep: number;
+   renderFrame: number; otherId: string; otherIdSource: string; otherName: string;
++  // R5 attribution snapshot at dispatch time (report25 6.3); optional
++  // only so legacy JSONL still parses - legacy = UNVERIFIED evidence.
++  runId?: string; phase?: EventPhase; runSeq?: number; orphan?: boolean;
+ }
+ export type Verdict = 'PASS' | 'FAIL' | 'UNVERIFIED';
+ export interface JudgeResult { verdict: Verdict; reasons: string[] }
+@@ -132,7 +234,7 @@
+   if (integrity.verdict !== 'PASS') return integrity;
+   const first = samples[0].pos, last = samples[samples.length - 1].pos;
+   const disp = Math.hypot(last.x - first.x, last.z - first.z);
+-  if (samples.some(s => s.tunnel)) return { verdict: 'FAIL', reasons: ['tunnel event (segmentCrossesWall)'] };
++  if (samples.some(s => s.tunnel === true)) return { verdict: 'FAIL', reasons: ['tunnel event (segmentCrossesWall)'] };
+   if (expectation === 'move') {
+     const min = opts.minDisplacement ?? 0.1;
+     return disp >= min ? { verdict: 'PASS', reasons: [`displacement ${disp.toFixed(3)} >= ${min}`] }
+@@ -306,7 +408,7 @@
+   return String(cellId)
+     .replace(/-fps\d+-(step|wall)$/, '')
+     .replace(/-probe-[a-z0-9]+$/, '')
+-    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup)$/, '');
++    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup|timeline)$/, '');
+ }
+ export interface FrameMapRow { renderFrame: number; steps: number[];
+   actualFps?: number; dtMs?: number; substeps?: number; targetFps?: number }
+@@ -316,9 +418,15 @@
+ // Recorder trajectory tolerance, pre-registered 2026-12-19 before retest.
+ export const RECORDER_TOL_POS = 0.001, RECORDER_TOL_VEL = 0.001;
+ 
++export interface JudgeCellOpts {
++  runId?: string | null; coldStart?: boolean;
++  pseudoVelTolerance?: number | null;
++  resetIsolation?: { enabled?: boolean; separationGatePass?: boolean;
++    separationDistance?: number | null } | null;
++}
+ export function judgeCell(samples: StepSample[], frames: FrameSample[],
+   collisions: CollisionEvent[], cellId: string, arch: string,
+-  frameMaps: FrameMapRow[] = []): JudgeResult & {
++  frameMaps: FrameMapRow[] = [], opts: JudgeCellOpts = {}): JudgeResult & {
+   expectation: Expectation | 'unknown'; displacement: number | null } {
+   const def = cellDef(cellId);
+   if (!def) return { verdict: 'UNVERIFIED', reasons: [`unknown cellId ${cellId}`],
+@@ -335,6 +443,34 @@
+   if (base.verdict !== 'PASS') return { ...base, expectation: def.expectation, displacement: disp };
+   const reasons = [...base.reasons]; const unv: string[] = []; const fail: string[] = [];
+   const speeds = samples.map(s => Math.hypot(s.s2.x, s.s2.z));
++  if (def.id.startsWith('L1-M7-')) {
++    // Unified contact evidence + pseudo-velocity guard + isolation gate
++    // (report25 6.2/6.3/6.4) for 001/002/003 alike.
++    const emitComplete = samples.every(x => x.emitEventsResult === 'called');
++    const contact = judgeContactEvidence(collisions,
++      { runId: opts.runId ?? null, durationSteps: samples.length,
++        coldStart: opts.coldStart, emitComplete });
++    if (contact.verdict === 'PASS') reasons.push(...contact.reasons);
++    else unv.push(...contact.reasons);
++    const guard = samples.map(x => x.pseudoVelMax).filter(
++      (v): v is number => typeof v === 'number' && Number.isFinite(v));
++    const tol = opts.pseudoVelTolerance ?? PSEUDO_VEL_TOLERANCE;
++    if (!guard.length) unv.push('pseudo-velocity guard samples missing');
++    else if (tol === null)
++      unv.push(`pseudo-velocity recorded max=${Math.max(...guard).toFixed(3)} but tolerance not pre-registered (report25 6.2)`);
++    else if (Math.max(...guard) > tol)
++      fail.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} > tolerance ${tol} (evidence contaminated)`);
++    else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
++    const iso = opts.resetIsolation;
++    if (iso && iso.enabled && iso.separationGatePass !== true)
++      unv.push(`reset isolation separation gate not proven (distance=${iso.separationDistance ?? 'null'})`);
++    if (String(cellId).endsWith('-timeline')) {
++      const multi = frameMaps.filter(f => f.steps.length >= 2).length;
++      if (multi < 10)
++        unv.push(`multi-substep coverage frames=${multi} <10 (not covered, report25 matrix #11)`);
++      else reasons.push(`multi-substep coverage frames=${multi} >=10`);
++    }
++  }
+   switch (def.id) {
+     case 'L1-P2-001': {
+       // Gate round 2: P2 substep distribution comes from FRAME/FrameMap
+@@ -398,7 +534,7 @@
+       if (bp.length < 2) unv.push('M3 no boxPos samples');
+       else { const bd = Math.hypot(bp[bp.length-1].x-bp[0].x, bp[bp.length-1].z-bp[0].z);
+         if (bd < 0.1) fail.push(`M3 box displacement ${bd.toFixed(2)}<0.1`);
+-        else reasons.push(`M3 box displaced ${bd.toFixed(2)} tunnel=0`); }
++        else reasons.push(`M3 box displaced ${bd.toFixed(2)} (tunnel UNAVAILABLE, trajectory only)`); }
+       break; }
+     case 'L1-M4-001': {
+       const peak = Math.max(...speeds), tail = speeds[speeds.length-1];
+@@ -424,11 +560,10 @@
+         const platTravel = Math.max(...pp.map(p => p.x)) - pp[0].x;
+         const rel0 = samples[0].pos.x - pp[0].x;
+         const rel1 = samples[samples.length-1].pos.x - pp[pp.length-1].x;
+-        const contact = collisions.some(c => c.kind === 'enter' && c.otherName === 'Platform');
+-        reasons.push(`M7 platformTravel=${platTravel.toFixed(2)} relX ${rel0.toFixed(2)}->${rel1.toFixed(2)} platformContact=${contact}`);
++        const ys = samples.map(x => x.pos.y);
++        reasons.push(`M7 platformTravel=${platTravel.toFixed(2)} relX ${rel0.toFixed(2)}->${rel1.toFixed(2)} yRange=${Math.min(...ys).toFixed(3)}..${Math.max(...ys).toFixed(3)} supportSteps=${samples.filter(x => x.supportId === 'Platform').length}/${samples.length}`);
+         // Distinguish platform drive failure from rider carry failure.
+         if (platTravel < 2) fail.push(`M7 platform drive failure: travel ${platTravel.toFixed(2)}<2 (profile distance 4)`);
+-        else if (!contact) unv.push('M7 platform moved but no Platform enter contact (carry UNVERIFIED)');
+         if (Math.abs(rel1-rel0) > 1.0) fail.push('M7 relative drift >1.0'); }
+       break; }
+     case 'L1-M7-002': case 'L1-M7-003': {
+diff -ru /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/platform/KinematicPlatform.ts reports/YLJ-MOTION-FIXTURE/assets/scripts/platform/KinematicPlatform.ts
+--- /tmp/r5-orig/YLJ-MOTION-FIXTURE/assets/scripts/platform/KinematicPlatform.ts	2026-12-19 08:10:44.880753824 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/platform/KinematicPlatform.ts	2026-12-19 08:11:48.831800885 +0000
+@@ -37,6 +37,13 @@
+     console.log(`[FIXTURE] Platform axis=${spec.axis} dist=${spec.distance} ` +
+       `vmax=${spec.vmax} accel=${spec.accel} origin=${origin} drive=kinematic-velocity UNVERIFIED`);
+   }
++  // R5 isolated reset entry (report25 6.1): caller must have separated
++  // the character (>=0.50m gate recorded) before this teleport, so the
++  // kinematic pseudo-velocity has no contact surface to inject into.
++  // Effectiveness UNVERIFIED until E3; drive/profile unchanged.
++  configureIsolated(spec: PlatformSpec, origin: Vec3): void {
++    this.configure(spec, origin);
++  }
+   // Called once per physics step BEFORE PhysicsSystem.step.
+   // Gate round 2: velocity-only drive produced platform travel=0 in
+   // E3 (M7 all FAIL, char rested at y=1.05 on platform top). Kinematic
+diff -ru /tmp/r5-orig/YLJ-MOTION-FIXTURE/tests/static-check.mjs reports/YLJ-MOTION-FIXTURE/tests/static-check.mjs
+--- /tmp/r5-orig/YLJ-MOTION-FIXTURE/tests/static-check.mjs	2026-12-19 08:10:44.881651410 +0000
++++ reports/YLJ-MOTION-FIXTURE/tests/static-check.mjs	2026-12-19 08:11:48.833894983 +0000
+@@ -73,5 +73,23 @@
+   && !/1\.2/.test(read('assets/scripts/motion/MotionB.ts')));
+ ok('R4-E3 U queue 30 runs cells', /KEY_U/.test(fm) && /startR4E3Queue/.test(fm)
+   && /L1-M7-002/.test(fm) && /L1-M7-003/.test(fm) && /jumpInput/.test(fm));
++ok('R5 reset isolation + event attribution wiring',
++  /RESET_SEPARATION_TARGET/.test(fm) && /drainInterRun/.test(fm)
++  && /phase: 'reset'/.test(fm) && /phase: 'formal'/.test(fm)
++  && !/this\.eventSeq = 0/.test(fm)
++  && /platNode\.setPosition\(0, 0\.2, 0\)/.test(fm));
++ok('R5 pseudo guard + unavailable fields + relVel redefined',
++  /pseudoVelocity\(this\.rbVel3/.test(fm)
++  && /penetrationMm: 'UNAVAILABLE'/.test(fm)
++  && /contacts: 'UNAVAILABLE'/.test(fm)
++  && !/group: 'PROP'/.test(fm));
++ok('R5 storage get/keys + backup key Y + matrix queue V',
++  /get: \(k\) => sys\.localStorage\.getItem/.test(fm)
++  && /KEY_Y/.test(fm) && /KEY_V/.test(fm) && /startMatrixQueue/.test(fm)
++  && /backupHistory/.test(read('assets/scripts/core/Metrics.ts')));
++ok('R5 frozen support constants unchanged in L1Core',
++  /SUPPORT_N = 2, SUPPORT_M = 2/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /CONTACT_GAP_MIN = -0\.03, CONTACT_GAP_MAX = 0\.02/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /PSEUDO_VEL_TOLERANCE: number \| null = null/.test(read('assets/scripts/l1/L1Core.ts')));
+ console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);
+diff -ru /tmp/r5-orig/YLJ-MOTION-FIXTURE/tests/test-l1.mjs reports/YLJ-MOTION-FIXTURE/tests/test-l1.mjs
+--- /tmp/r5-orig/YLJ-MOTION-FIXTURE/tests/test-l1.mjs	2026-12-19 08:10:44.881717909 +0000
++++ reports/YLJ-MOTION-FIXTURE/tests/test-l1.mjs	2026-12-19 08:11:43.338181404 +0000
+@@ -5,7 +5,11 @@
+ import { Recorder, LightSampler } from '../assets/scripts/recorder/Recorder.ts';
+ import { judgeJSONL, recorderCompare } from '../tools/l1-judge.mjs';
+ import { judgeCell, cellDef, baseCellId, SupportTracker, contactGapOf,
+-  judgeSupportEvidence, SUPPORT_N, SUPPORT_M } from '../assets/scripts/l1/L1Core.ts';
++  judgeSupportEvidence, SUPPORT_N, SUPPORT_M, separationDistance,
++  pseudoVelocity, validateEventAttribution, judgeContactEvidence,
++  RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
++  PSEUDO_VEL_TOLERANCE } from '../assets/scripts/l1/L1Core.ts';
++import { createHash } from 'node:crypto';
+ import { MotionA } from '../assets/scripts/motion/MotionA.ts';
+ import { MotionB } from '../assets/scripts/motion/MotionB.ts';
+ import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
+@@ -129,9 +133,15 @@
+   remove(k) { this.data.delete(k); } };
+ const store = new RunStore(quota);
+ store.save('r1', 'x'.repeat(10));
+-const second = store.save('r2', 'y'.repeat(10));
+-ok('storage quota evict+retry persisted', second.persisted === true && store.evictions >= 1
+-  && store.runs.size === 2);
++const blocked = store.save('r2', 'y'.repeat(10));
++ok('R5 storage no evict before export (history protected)',
++  blocked.persisted === false && store.evictions === 0 && store.runs.size === 2
++  && store.persistErrors.join().includes('QuotaExceeded'));
++store.exportBatch();
++const second = store.save('r3', 'z'.repeat(10));
++ok('storage quota evict-after-export+retry persisted',
++  second.persisted === true && store.evictions >= 1 && store.runs.size === 3
++  && store.evictionLedger[0].exported === true);
+ 
+ // --- Gate round 2 E2 ---
+ ok('baseCellId strips m8 layer', baseCellId('L1-M8-001-fps30-wall') === 'L1-M8-001'
+@@ -147,10 +157,32 @@
+ ok('M3 box NaN FAIL located', judgeCell(m3nan, [], [], 'L1-M3-001', 'A').verdict === 'FAIL'
+   && judgeCell(m3nan, [], [], 'L1-M3-001', 'A').reasons.join().includes('step 0'));
+ // M7 platform drive vs carry
+-const m7ok = moving.map((s,i)=>({...s, platformPos:{x:i*0.05,y:0.2,z:0}}));
+-const platCol = [{eventSeq:1,kind:'enter',physicsStep:0,renderFrame:0,otherId:'p',otherIdSource:'collider.uuid',otherName:'Platform'}];
+-ok('M7 carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B').verdict === 'PASS',
+-  JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B')));
++const m7ok = moving.map((s,i)=>({...s, platformPos:{x:i*0.05,y:0.2,z:0},
++  emitEventsResult:'called', pseudoVelMax:0.01}));
++const ev = (seq,kind,step,phase='formal',name='Platform') => ({eventSeq:seq,kind,
++  physicsStep:step,renderFrame:0,otherId:'p',otherIdSource:'collider.uuid',
++  otherName:name,runId:'run-1',phase,runSeq:seq});
++const platCol = [ev(1,'exit',-1,'reset'), ev(2,'enter',0)];
++const m7opts = { runId:'run-1', pseudoVelTolerance:0.1,
++  resetIsolation:{enabled:true,separationGatePass:true,separationDistance:1.0} };
++ok('M7 carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).verdict === 'PASS',
++  JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts)));
++ok('R5 M7 legacy unattributed enter UNVERIFIED',
++  judgeCell(m7ok, [], [{eventSeq:1,kind:'enter',physicsStep:0,renderFrame:0,
++    otherId:'p',otherIdSource:'collider.uuid',otherName:'Platform'}],
++    'L1-M7-001', 'B', [], m7opts).verdict === 'UNVERIFIED');
++ok('R5 M7 enter w/o reset-exit/cold UNVERIFIED',
++  judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [], m7opts)
++    .verdict === 'UNVERIFIED');
++ok('R5 M7 cold-start enter PASS',
++  judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [],
++    {...m7opts, coldStart:true}).verdict === 'PASS');
++ok('R5 M7 pseudo tolerance unregistered UNVERIFIED',
++  judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [],
++    {...m7opts, pseudoVelTolerance:null}).verdict === 'UNVERIFIED');
++ok('R5 M7 pseudo guard over tolerance FAIL',
++  judgeCell(m7ok.map((x,i)=> i===0?{...x,pseudoVelMax:12}:x), [], platCol,
++    'L1-M7-001', 'B', [], m7opts).verdict === 'FAIL');
+ const m7dead = moving.map(s=>({...s, platformPos:{x:0,y:0.2,z:0}}));
+ ok('M7 platform drive FAIL distinguished',
+   judgeCell(m7dead, [], platCol, 'L1-M7-001', 'B').reasons.join().includes('platform drive failure'));
+@@ -174,7 +206,7 @@
+ // L1-R3 probe variants judge as M7 base cell
+ for (const probe of ['base','free','velonly','posonly','syncfirst','vel2x'])
+   ok(`M7 probe-${probe} baseCellId`, baseCellId(`L1-M7-001-probe-${probe}`) === 'L1-M7-001');
+-ok('M7 probe-free carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A').verdict === 'PASS');
++ok('M7 probe-free carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A', [], m7opts).verdict === 'PASS');
+ ok('M7 probe drift FAIL', judgeCell(moving.map((s,i)=>({...s,pos:{...s.pos,x:0},platformPos:{x:i*0.05,y:0.2,z:0}})), [], platCol, 'L1-M7-001-probe-base', 'A').verdict === 'FAIL');
+ 
+ // ===== R4 §6 E2: support-relative velocity =====
+@@ -263,13 +295,13 @@
+ trG.update(geo); trG.update(geo);
+ ok('R4 geometry fallback control source', trG.supportId==='Platform' && trG.source==='geometry');
+ ok('R4 geometry evidence alone UNVERIFIED', judgeSupportEvidence(
+-  {rayHitId:'UNVERIFIED',collisionEvents:0,
++  {rayHitId:'UNVERIFIED',collisionEnter:0,collisionExit:0,
+    geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='UNVERIFIED');
+ ok('R4 ray identity alone UNVERIFIED', judgeSupportEvidence(
+-  {rayHitId:'Platform',collisionEvents:0,
++  {rayHitId:'Platform',collisionEnter:0,collisionExit:0,
+    geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='UNVERIFIED');
+ ok('R4 collision event evidence PASS', judgeSupportEvidence(
+-  {rayHitId:'Platform',collisionEvents:1,
++  {rayHitId:'Platform',collisionEnter:1,collisionExit:0,
+    geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='PASS');
+ // frozen params unchanged
+ ok('R4 frozen params unchanged', FIXED.targetSpeed===4 && B_PARAMS.dampIdle===8
+@@ -280,13 +312,17 @@
+ const platSample=(step,over={})=>({...sample(step, step*0.02, 1.2),
+   pos:{x:step*0.02,y:1.05,z:0}, platformPos:{x:step*0.02,y:0.2,z:0},
+   platformVel:{x:1.2,y:0,z:0}, supportId:'Platform', supportVel:{x:1.2,z:0},
+-  contactGap:0, jumpInput:false, ...over});
++  contactGap:0, jumpInput:false, emitEventsResult:'called', pseudoVelMax:0.01,
++  ...over});
+ const jumpRun=Array.from({length:120},(_,i)=> i<60?platSample(i)
+   : platSample(i,{jumpInput:i===60, supportId:i===60?'Platform':null,
+       supportVel:i===60?{x:1.2,z:0}:{x:0,z:0},
+       contactGap:i===60?0:0.5, pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-90)*0.03),z:0}}));
+-ok('M7-002 jump-leave PASS', judgeCell(jumpRun,[],[],'L1-M7-002','B').verdict==='PASS',
+-  JSON.stringify(judgeCell(jumpRun,[],[],'L1-M7-002','B')));
++const jumpCol=[ev(1,'exit',-1,'reset'),ev(2,'enter',0),ev(3,'exit',61)];
++ok('M7-002 jump-leave PASS', judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).verdict==='PASS',
++  JSON.stringify(judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts)));
++ok('R5 M7-002 no enter UNVERIFIED (unified standard)',
++  judgeCell(jumpRun,[],[],'L1-M7-002','B',[],m7opts).verdict==='UNVERIFIED');
+ const jumpBad=jumpRun.map((s,i)=> i>60?{...s,supportId:'Platform',supportVel:{x:1.2,z:0}}:s);
+ ok('M7-002 sustained injection FAIL', judgeCell(jumpBad,[],[],'L1-M7-002','B').verdict==='FAIL');
+ const stageRun=Array.from({length:160},(_,i)=> i<10
+@@ -296,11 +332,78 @@
+   : platSample(i,{jumpInput:i===100,supportId:i===100?'Platform':null,
+       supportVel:i===100?{x:1.2,z:0}:{x:0,z:0},contactGap:i===100?0:0.5,
+       pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-130)*0.03),z:0}}));
+-ok('M7-003 three-stage PASS', judgeCell(stageRun,[],[],'L1-M7-003','A').verdict==='PASS',
+-  JSON.stringify(judgeCell(stageRun,[],[],'L1-M7-003','A')));
++const stageCol=[ev(1,'exit',-1,'reset'),ev(2,'enter',10),ev(3,'exit',101)];
++ok('M7-003 three-stage PASS', judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts).verdict==='PASS',
++  JSON.stringify(judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts)));
+ const stageBad=stageRun.map((s,i)=> i<10?{...s,supportId:'Platform',supportVel:{x:1.2,z:0}}:s);
+ ok('M7-003 early support FAIL', judgeCell(stageBad,[],[],'L1-M7-003','A').verdict==='FAIL');
+ ok('M7-002/003 registered', !!cellDef('L1-M7-002') && !!cellDef('L1-M7-003'));
+ 
++// ===== R5 report25 implementation E2 =====
++ok('R5 separation target/gate/steps pre-registered',
++  RESET_SEPARATION_TARGET.y===2.05 && RESET_MIN_SEPARATION===0.5
++  && RESET_ISOLATION_STEPS===2 && PSEUDO_VEL_TOLERANCE===null);
++ok('R5 separation distance platform at origin =1.0',
++  Math.abs(separationDistance({x:0,y:2.05,z:0},{x:0,y:0.2,z:0})-1.0)<1e-9);
++ok('R5 separation distance prev-end x=2.62 >=0.5',
++  separationDistance({x:0,y:2.05,z:0},{x:2.62,y:0.2,z:0})>=0.5);
++ok('R5 separation contact distance =0',
++  separationDistance({x:0,y:1.05,z:0},{x:0,y:0.2,z:0})===0);
++const pv1=pseudoVelocity({x:0,y:12,z:0},{x:0,y:0,z:0});
++ok('R5 pseudoVel first-run ejection =12', pv1.maxAbs===12 && pv1.vec.y===12);
++ok('R5 pseudoVel normal profile =0',
++  pseudoVelocity({x:1.2,y:0,z:0},{x:1.2,y:0,z:0}).maxAbs===0);
++ok('R5 attribution clean reset->formal',
++  validateEventAttribution(platCol,'run-1',60).length===0);
++ok('R5 attribution orphan exit flagged',
++  validateEventAttribution([ev(1,'exit',5)],'run-1',60).join().includes('orphan'));
++ok('R5 attribution inter-run flagged',
++  validateEventAttribution([ev(1,'enter',0,'inter-run')],'run-1',60).length>0);
++ok('R5 attribution seq non-increasing flagged',
++  validateEventAttribution([ev(2,'exit',-1,'reset'),ev(2,'enter',0)],'run-1',60).length>0);
++ok('R5 attribution reset-after-formal flagged',
++  validateEventAttribution([ev(1,'enter',0),ev(2,'exit',-1,'reset')],'run-1',60).length>0);
++ok('R5 contact evidence emit incomplete UNVERIFIED',
++  judgeContactEvidence(platCol,{runId:'run-1',durationSteps:60,
++    emitComplete:false}).verdict==='UNVERIFIED');
++ok('R5 timeline baseCellId', baseCellId('L1-M7-001-timeline')==='L1-M7-001');
++const tlMaps=Array.from({length:60},(_,i)=>({renderFrame:i,
++  steps:i%4===3?[0,1,2]:[0]}));
++ok('R5 timeline multi-substep covered PASS',
++  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,m7opts).verdict==='PASS');
++ok('R5 timeline no multi-substep UNVERIFIED',
++  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',
++    [{renderFrame:0,steps:[0]}],m7opts).verdict==='UNVERIFIED');
++// Storage history backup/cleanup/restore with fake adapter
++const fake={data:new Map([['fixture:old1','aaa'],['fixture:old2','bbbb'],
++  ['other:key','keep']]),
++  set(k,v){this.data.set(k,v)}, remove(k){this.data.delete(k)},
++  get(k){return this.data.get(k)??null}, keys(){return [...this.data.keys()]}};
++const hs=new RunStore(fake);
++const backup=hs.backupHistory();
++ok('R5 history backup fixture-only + bytes',
++  backup.ok && backup.entries.length===2 && backup.entries[0].bytes===3);
++const backupHash=createHash('sha256').update(backup.backupText).digest('hex');
++ok('R5 history backup hash registrable analysis-side', backupHash.length===64);
++ok('R5 cleanup forbidden before export/hash',
++  hs.cleanupHistory(backup,false).ok===false && fake.data.has('fixture:old1'));
++const cleaned=hs.cleanupHistory(backup,true);
++ok('R5 cleanup after backup removes fixture only',
++  cleaned.ok && !fake.data.has('fixture:old1') && fake.data.get('other:key')==='keep');
++const restored=hs.restoreHistory(backup);
++ok('R5 restore verifies readback',
++  restored.ok && fake.data.get('fixture:old2')==='bbbb');
++const noKeys=new RunStore({set(){},remove(){}});
++ok('R5 backup without get/keys UNVERIFIED + no delete',
++  noKeys.backupHistory().ok===false
++  && noKeys.cleanupHistory(noKeys.backupHistory(),true).ok===false);
++const errStore=new RunStore({set(){const e=new Error('quota full');
++  e.name='QuotaExceededError'; throw e;}});
++const errRes=errStore.save('rx','hello');
++ok('R5 persist error original name/message/key/bytes',
++  errRes.persisted===false && errStore.persistErrors.join()
++    .includes('QuotaExceededError: quota full')
++  && errStore.persistErrors.join().includes('key=fixture:rx bytes=5'));
++
+ console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);
+diff -ru /tmp/r5-orig/YLJ-MOTION-FIXTURE/tools/l1-judge.mjs reports/YLJ-MOTION-FIXTURE/tools/l1-judge.mjs
+--- /tmp/r5-orig/YLJ-MOTION-FIXTURE/tools/l1-judge.mjs	2026-12-19 08:10:44.882270918 +0000
++++ reports/YLJ-MOTION-FIXTURE/tools/l1-judge.mjs	2026-12-19 08:11:28.196536588 +0000
+@@ -48,7 +48,11 @@
+           ? 'PASS' : 'UNVERIFIED', expectation: 'move', displacement: disp,
+         reasons: [`light independent rows=${r.lightRows.length} recorderSamples=${r.samples.length}`] };
+     } else {
+-      judged = judgeCell(r.samples, r.frames, r.collisions, cellId, r.header.arch, r.frameMaps);
++      judged = judgeCell(r.samples, r.frames, r.collisions, cellId, r.header.arch,
++        r.frameMaps, { runId: r.header.runId,
++          coldStart: r.header.l1?.coldStart === true,
++          pseudoVelTolerance: r.header.l1?.pseudoVelTolerance ?? null,
++          resetIsolation: r.header.l1?.resetIsolation ?? null });
+     }
+     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,
+       l1: r.header.l1 ?? null, samples: r.samples.length, frames: r.frames.length, frameMaps: r.frameMaps.length,

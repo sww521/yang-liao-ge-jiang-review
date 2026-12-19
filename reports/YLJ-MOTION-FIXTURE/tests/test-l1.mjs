@@ -5,7 +5,11 @@ import { theoreticalDeltaV, unseparatedResidual, judgeRun, compareTrajectories,
 import { Recorder, LightSampler } from '../assets/scripts/recorder/Recorder.ts';
 import { judgeJSONL, recorderCompare } from '../tools/l1-judge.mjs';
 import { judgeCell, cellDef, baseCellId, SupportTracker, contactGapOf,
-  judgeSupportEvidence, SUPPORT_N, SUPPORT_M } from '../assets/scripts/l1/L1Core.ts';
+  judgeSupportEvidence, SUPPORT_N, SUPPORT_M, separationDistance,
+  pseudoVelocity, validateEventAttribution, judgeContactEvidence,
+  RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
+  PSEUDO_VEL_TOLERANCE } from '../assets/scripts/l1/L1Core.ts';
+import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
 import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
@@ -129,9 +133,15 @@ const quota = { data: new Map(), set(k, v) { if (this.data.size >= 1 && !this.da
   remove(k) { this.data.delete(k); } };
 const store = new RunStore(quota);
 store.save('r1', 'x'.repeat(10));
-const second = store.save('r2', 'y'.repeat(10));
-ok('storage quota evict+retry persisted', second.persisted === true && store.evictions >= 1
-  && store.runs.size === 2);
+const blocked = store.save('r2', 'y'.repeat(10));
+ok('R5 storage no evict before export (history protected)',
+  blocked.persisted === false && store.evictions === 0 && store.runs.size === 2
+  && store.persistErrors.join().includes('QuotaExceeded'));
+store.exportBatch();
+const second = store.save('r3', 'z'.repeat(10));
+ok('storage quota evict-after-export+retry persisted',
+  second.persisted === true && store.evictions >= 1 && store.runs.size === 3
+  && store.evictionLedger[0].exported === true);
 
 // --- Gate round 2 E2 ---
 ok('baseCellId strips m8 layer', baseCellId('L1-M8-001-fps30-wall') === 'L1-M8-001'
@@ -147,10 +157,32 @@ const m3nan = moving.map((s,i)=>({...s, boxPos:{x:i===0?NaN:-2+i*0.05,y:0.45,z:0
 ok('M3 box NaN FAIL located', judgeCell(m3nan, [], [], 'L1-M3-001', 'A').verdict === 'FAIL'
   && judgeCell(m3nan, [], [], 'L1-M3-001', 'A').reasons.join().includes('step 0'));
 // M7 platform drive vs carry
-const m7ok = moving.map((s,i)=>({...s, platformPos:{x:i*0.05,y:0.2,z:0}}));
-const platCol = [{eventSeq:1,kind:'enter',physicsStep:0,renderFrame:0,otherId:'p',otherIdSource:'collider.uuid',otherName:'Platform'}];
-ok('M7 carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B').verdict === 'PASS',
-  JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B')));
+const m7ok = moving.map((s,i)=>({...s, platformPos:{x:i*0.05,y:0.2,z:0},
+  emitEventsResult:'called', pseudoVelMax:0.01}));
+const ev = (seq,kind,step,phase='formal',name='Platform') => ({eventSeq:seq,kind,
+  physicsStep:step,renderFrame:0,otherId:'p',otherIdSource:'collider.uuid',
+  otherName:name,runId:'run-1',phase,runSeq:seq});
+const platCol = [ev(1,'exit',-1,'reset'), ev(2,'enter',0)];
+const m7opts = { runId:'run-1', pseudoVelTolerance:0.1,
+  resetIsolation:{enabled:true,separationGatePass:true,separationDistance:1.0} };
+ok('M7 carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).verdict === 'PASS',
+  JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts)));
+ok('R5 M7 legacy unattributed enter UNVERIFIED',
+  judgeCell(m7ok, [], [{eventSeq:1,kind:'enter',physicsStep:0,renderFrame:0,
+    otherId:'p',otherIdSource:'collider.uuid',otherName:'Platform'}],
+    'L1-M7-001', 'B', [], m7opts).verdict === 'UNVERIFIED');
+ok('R5 M7 enter w/o reset-exit/cold UNVERIFIED',
+  judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [], m7opts)
+    .verdict === 'UNVERIFIED');
+ok('R5 M7 cold-start enter PASS',
+  judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [],
+    {...m7opts, coldStart:true}).verdict === 'PASS');
+ok('R5 M7 pseudo tolerance unregistered UNVERIFIED',
+  judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [],
+    {...m7opts, pseudoVelTolerance:null}).verdict === 'UNVERIFIED');
+ok('R5 M7 pseudo guard over tolerance FAIL',
+  judgeCell(m7ok.map((x,i)=> i===0?{...x,pseudoVelMax:12}:x), [], platCol,
+    'L1-M7-001', 'B', [], m7opts).verdict === 'FAIL');
 const m7dead = moving.map(s=>({...s, platformPos:{x:0,y:0.2,z:0}}));
 ok('M7 platform drive FAIL distinguished',
   judgeCell(m7dead, [], platCol, 'L1-M7-001', 'B').reasons.join().includes('platform drive failure'));
@@ -174,7 +206,7 @@ for (const fps of [30, 60, 120]) {
 // L1-R3 probe variants judge as M7 base cell
 for (const probe of ['base','free','velonly','posonly','syncfirst','vel2x'])
   ok(`M7 probe-${probe} baseCellId`, baseCellId(`L1-M7-001-probe-${probe}`) === 'L1-M7-001');
-ok('M7 probe-free carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A').verdict === 'PASS');
+ok('M7 probe-free carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A', [], m7opts).verdict === 'PASS');
 ok('M7 probe drift FAIL', judgeCell(moving.map((s,i)=>({...s,pos:{...s.pos,x:0},platformPos:{x:i*0.05,y:0.2,z:0}})), [], platCol, 'L1-M7-001-probe-base', 'A').verdict === 'FAIL');
 
 // ===== R4 §6 E2: support-relative velocity =====
@@ -263,13 +295,13 @@ const geo={rayHitId:'UNVERIFIED',contactGap:0,horizontalInRange:true,relVy:0,vy:
 trG.update(geo); trG.update(geo);
 ok('R4 geometry fallback control source', trG.supportId==='Platform' && trG.source==='geometry');
 ok('R4 geometry evidence alone UNVERIFIED', judgeSupportEvidence(
-  {rayHitId:'UNVERIFIED',collisionEvents:0,
+  {rayHitId:'UNVERIFIED',collisionEnter:0,collisionExit:0,
    geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='UNVERIFIED');
 ok('R4 ray identity alone UNVERIFIED', judgeSupportEvidence(
-  {rayHitId:'Platform',collisionEvents:0,
+  {rayHitId:'Platform',collisionEnter:0,collisionExit:0,
    geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='UNVERIFIED');
 ok('R4 collision event evidence PASS', judgeSupportEvidence(
-  {rayHitId:'Platform',collisionEvents:1,
+  {rayHitId:'Platform',collisionEnter:1,collisionExit:0,
    geometry:{contactGap:0,horizontalInRange:true,relVy:0}}).verdict==='PASS');
 // frozen params unchanged
 ok('R4 frozen params unchanged', FIXED.targetSpeed===4 && B_PARAMS.dampIdle===8
@@ -280,13 +312,17 @@ ok('R4 frozen params unchanged', FIXED.targetSpeed===4 && B_PARAMS.dampIdle===8
 const platSample=(step,over={})=>({...sample(step, step*0.02, 1.2),
   pos:{x:step*0.02,y:1.05,z:0}, platformPos:{x:step*0.02,y:0.2,z:0},
   platformVel:{x:1.2,y:0,z:0}, supportId:'Platform', supportVel:{x:1.2,z:0},
-  contactGap:0, jumpInput:false, ...over});
+  contactGap:0, jumpInput:false, emitEventsResult:'called', pseudoVelMax:0.01,
+  ...over});
 const jumpRun=Array.from({length:120},(_,i)=> i<60?platSample(i)
   : platSample(i,{jumpInput:i===60, supportId:i===60?'Platform':null,
       supportVel:i===60?{x:1.2,z:0}:{x:0,z:0},
       contactGap:i===60?0:0.5, pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-90)*0.03),z:0}}));
-ok('M7-002 jump-leave PASS', judgeCell(jumpRun,[],[],'L1-M7-002','B').verdict==='PASS',
-  JSON.stringify(judgeCell(jumpRun,[],[],'L1-M7-002','B')));
+const jumpCol=[ev(1,'exit',-1,'reset'),ev(2,'enter',0),ev(3,'exit',61)];
+ok('M7-002 jump-leave PASS', judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).verdict==='PASS',
+  JSON.stringify(judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts)));
+ok('R5 M7-002 no enter UNVERIFIED (unified standard)',
+  judgeCell(jumpRun,[],[],'L1-M7-002','B',[],m7opts).verdict==='UNVERIFIED');
 const jumpBad=jumpRun.map((s,i)=> i>60?{...s,supportId:'Platform',supportVel:{x:1.2,z:0}}:s);
 ok('M7-002 sustained injection FAIL', judgeCell(jumpBad,[],[],'L1-M7-002','B').verdict==='FAIL');
 const stageRun=Array.from({length:160},(_,i)=> i<10
@@ -296,11 +332,78 @@ const stageRun=Array.from({length:160},(_,i)=> i<10
   : platSample(i,{jumpInput:i===100,supportId:i===100?'Platform':null,
       supportVel:i===100?{x:1.2,z:0}:{x:0,z:0},contactGap:i===100?0:0.5,
       pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-130)*0.03),z:0}}));
-ok('M7-003 three-stage PASS', judgeCell(stageRun,[],[],'L1-M7-003','A').verdict==='PASS',
-  JSON.stringify(judgeCell(stageRun,[],[],'L1-M7-003','A')));
+const stageCol=[ev(1,'exit',-1,'reset'),ev(2,'enter',10),ev(3,'exit',101)];
+ok('M7-003 three-stage PASS', judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts).verdict==='PASS',
+  JSON.stringify(judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts)));
 const stageBad=stageRun.map((s,i)=> i<10?{...s,supportId:'Platform',supportVel:{x:1.2,z:0}}:s);
 ok('M7-003 early support FAIL', judgeCell(stageBad,[],[],'L1-M7-003','A').verdict==='FAIL');
 ok('M7-002/003 registered', !!cellDef('L1-M7-002') && !!cellDef('L1-M7-003'));
+
+// ===== R5 report25 implementation E2 =====
+ok('R5 separation target/gate/steps pre-registered',
+  RESET_SEPARATION_TARGET.y===2.05 && RESET_MIN_SEPARATION===0.5
+  && RESET_ISOLATION_STEPS===2 && PSEUDO_VEL_TOLERANCE===null);
+ok('R5 separation distance platform at origin =1.0',
+  Math.abs(separationDistance({x:0,y:2.05,z:0},{x:0,y:0.2,z:0})-1.0)<1e-9);
+ok('R5 separation distance prev-end x=2.62 >=0.5',
+  separationDistance({x:0,y:2.05,z:0},{x:2.62,y:0.2,z:0})>=0.5);
+ok('R5 separation contact distance =0',
+  separationDistance({x:0,y:1.05,z:0},{x:0,y:0.2,z:0})===0);
+const pv1=pseudoVelocity({x:0,y:12,z:0},{x:0,y:0,z:0});
+ok('R5 pseudoVel first-run ejection =12', pv1.maxAbs===12 && pv1.vec.y===12);
+ok('R5 pseudoVel normal profile =0',
+  pseudoVelocity({x:1.2,y:0,z:0},{x:1.2,y:0,z:0}).maxAbs===0);
+ok('R5 attribution clean reset->formal',
+  validateEventAttribution(platCol,'run-1',60).length===0);
+ok('R5 attribution orphan exit flagged',
+  validateEventAttribution([ev(1,'exit',5)],'run-1',60).join().includes('orphan'));
+ok('R5 attribution inter-run flagged',
+  validateEventAttribution([ev(1,'enter',0,'inter-run')],'run-1',60).length>0);
+ok('R5 attribution seq non-increasing flagged',
+  validateEventAttribution([ev(2,'exit',-1,'reset'),ev(2,'enter',0)],'run-1',60).length>0);
+ok('R5 attribution reset-after-formal flagged',
+  validateEventAttribution([ev(1,'enter',0),ev(2,'exit',-1,'reset')],'run-1',60).length>0);
+ok('R5 contact evidence emit incomplete UNVERIFIED',
+  judgeContactEvidence(platCol,{runId:'run-1',durationSteps:60,
+    emitComplete:false}).verdict==='UNVERIFIED');
+ok('R5 timeline baseCellId', baseCellId('L1-M7-001-timeline')==='L1-M7-001');
+const tlMaps=Array.from({length:60},(_,i)=>({renderFrame:i,
+  steps:i%4===3?[0,1,2]:[0]}));
+ok('R5 timeline multi-substep covered PASS',
+  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,m7opts).verdict==='PASS');
+ok('R5 timeline no multi-substep UNVERIFIED',
+  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',
+    [{renderFrame:0,steps:[0]}],m7opts).verdict==='UNVERIFIED');
+// Storage history backup/cleanup/restore with fake adapter
+const fake={data:new Map([['fixture:old1','aaa'],['fixture:old2','bbbb'],
+  ['other:key','keep']]),
+  set(k,v){this.data.set(k,v)}, remove(k){this.data.delete(k)},
+  get(k){return this.data.get(k)??null}, keys(){return [...this.data.keys()]}};
+const hs=new RunStore(fake);
+const backup=hs.backupHistory();
+ok('R5 history backup fixture-only + bytes',
+  backup.ok && backup.entries.length===2 && backup.entries[0].bytes===3);
+const backupHash=createHash('sha256').update(backup.backupText).digest('hex');
+ok('R5 history backup hash registrable analysis-side', backupHash.length===64);
+ok('R5 cleanup forbidden before export/hash',
+  hs.cleanupHistory(backup,false).ok===false && fake.data.has('fixture:old1'));
+const cleaned=hs.cleanupHistory(backup,true);
+ok('R5 cleanup after backup removes fixture only',
+  cleaned.ok && !fake.data.has('fixture:old1') && fake.data.get('other:key')==='keep');
+const restored=hs.restoreHistory(backup);
+ok('R5 restore verifies readback',
+  restored.ok && fake.data.get('fixture:old2')==='bbbb');
+const noKeys=new RunStore({set(){},remove(){}});
+ok('R5 backup without get/keys UNVERIFIED + no delete',
+  noKeys.backupHistory().ok===false
+  && noKeys.cleanupHistory(noKeys.backupHistory(),true).ok===false);
+const errStore=new RunStore({set(){const e=new Error('quota full');
+  e.name='QuotaExceededError'; throw e;}});
+const errRes=errStore.save('rx','hello');
+ok('R5 persist error original name/message/key/bytes',
+  errRes.persisted===false && errStore.persistErrors.join()
+    .includes('QuotaExceededError: quota full')
+  && errStore.persistErrors.join().includes('key=fixture:rx bytes=5'));
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

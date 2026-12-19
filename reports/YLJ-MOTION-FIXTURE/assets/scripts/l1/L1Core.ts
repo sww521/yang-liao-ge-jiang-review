@@ -8,12 +8,20 @@ export interface StepSample {
   force: V3 | null; dt: number; massConfig: number; massReadback: number | null;
   theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
   unseparatedResidual: V3 | null; // NOT collision impulse
-  grounded: boolean; penetrationMm: number; tunnel: boolean;
+  grounded: boolean;
+  // R5 (report25 6.5): not measured; never cite as evidence.
+  penetrationMm: number | 'UNAVAILABLE'; tunnel: boolean | 'UNAVAILABLE';
   posBeforeStep?: V3; posAfterStepRaw?: V3; posAfterSync?: V3;
   emitEventsResult?: string; syncAfterResult?: string;
   boxPos?: V3 | null; platformPos?: V3 | null;
   boxVel?: V3 | null; platformVel?: V3 | null;
-  platformProfileVel?: number | null; relX?: number | null; contacts?: number;
+  platformProfileVel?: number | null; relX?: number | null;
+  contacts?: number | 'UNAVAILABLE'; // R5: set cleared w/o physics pairs
+  // R5 pseudo-velocity guard (report25 6.2): platformVel - profileVelVec,
+  // same-step readbacks; pseudoVelMax = max |axis|.
+  platformProfileVelVec?: V3 | null; pseudoVel?: V3 | null;
+  platformVelStepStart?: V3 | null;
+  pseudoVelMax?: number | null;
   // R4 support-relative velocity (control vs evidence kept separate).
   supportId?: string | null; supportSource?: 'ray' | 'geometry' | 'none';
   supportVel?: { x: number; z: number }; supportVelStep?: number;
@@ -25,7 +33,8 @@ export interface StepSample {
 }
 export interface SupportEvidence {
   rayHitId: string | null; // 'Platform' | other name | 'UNVERIFIED' | null
-  collisionEvents: number; // Platform enter/exit count this run so far
+  // R5: formal-phase Platform events split by kind (report25 6.5).
+  collisionEnter: number; collisionExit: number;
   geometry: { contactGap: number | null; horizontalInRange: boolean;
               relVy: number | null };
 }
@@ -72,10 +81,100 @@ export class SupportTracker {
 }
 // Acceptance evidence: geometry alone NEVER proves contact/PASS.
 export function judgeSupportEvidence(ev: SupportEvidence): JudgeResult {
-  if (ev.collisionEvents > 0)
-    return { verdict: 'PASS', reasons: ['collision event evidence present'] };
+  if (ev.collisionEnter > 0)
+    return { verdict: 'PASS', reasons: ['formal Platform enter evidence present'] };
   return { verdict: 'UNVERIFIED',
-    reasons: ['no collision event; ray/geometry alone do not prove contact'] };
+    reasons: ['no formal Platform enter; ray/geometry/exit alone do not prove contact'] };
+}
+// ---- R5 reset isolation + event attribution (report25 6.1-6.4) ----
+// Pre-registered test conditions, NOT frozen params, NOT verified safe
+// values: separation target/gate/steps await E3 closure.
+export const RESET_SEPARATION_TARGET: V3 = { x: 0, y: 2.05, z: 0 };
+export const RESET_MIN_SEPARATION = 0.50;
+export const RESET_ISOLATION_STEPS = 2;
+export const CAPSULE_HALF_EXTENTS: V3 = { x: 0.35, y: 0.65, z: 0.35 };
+export const PLATFORM_HALF_EXTENTS: V3 = { x: 1.5, y: 0.2, z: 1.5 };
+// Pseudo-velocity tolerance is NOT pre-registered yet (report25 6.2):
+// null = record only, M7 guard verdict UNVERIFIED. Register from
+// no-teleport control distribution + margin before E3; 0.1 is candidate.
+export const PSEUDO_VEL_TOLERANCE: number | null = null;
+export function separationDistance(charPos: V3, platformPos: V3): number {
+  const gap = (a: number, b: number, ha: number, hb: number) =>
+    Math.max(0, Math.abs(a - b) - (ha + hb));
+  return Math.hypot(
+    gap(charPos.x, platformPos.x, CAPSULE_HALF_EXTENTS.x, PLATFORM_HALF_EXTENTS.x),
+    gap(charPos.y, platformPos.y, CAPSULE_HALF_EXTENTS.y, PLATFORM_HALF_EXTENTS.y),
+    gap(charPos.z, platformPos.z, CAPSULE_HALF_EXTENTS.z, PLATFORM_HALF_EXTENTS.z));
+}
+export function pseudoVelocity(platformVel: V3, profileVelVec: V3):
+    { vec: V3; maxAbs: number; magnitude: number } {
+  const vec = { x: platformVel.x - profileVelVec.x,
+    y: platformVel.y - profileVelVec.y, z: platformVel.z - profileVelVec.z };
+  return { vec, maxAbs: Math.max(Math.abs(vec.x), Math.abs(vec.y), Math.abs(vec.z)),
+    magnitude: Math.hypot(vec.x, vec.y, vec.z) };
+}
+export type EventPhase = 'reset' | 'formal' | 'inter-run';
+export interface AttributedEvent extends CollisionEvent {
+  runId: string; phase: EventPhase; runSeq: number; orphan?: boolean;
+}
+// Five consistency checks (report25 6.3). Legacy events without
+// attribution fail check 0 and can never prove contact.
+export function validateEventAttribution(events: CollisionEvent[],
+    runId: string | null, durationSteps: number): string[] {
+  const bad: string[] = [];
+  let prevSeq = -Infinity; let formalSeen = false;
+  const open = new Set<string>();
+  for (const e of events) {
+    const a = e as Partial<AttributedEvent>;
+    if (!a.runId || !a.phase || typeof a.runSeq !== 'number') {
+      bad.push(`eventSeq=${e.eventSeq} missing runId/phase/runSeq attribution`); continue; }
+    if (runId && a.runId !== runId) bad.push(`eventSeq=${e.eventSeq} runId mismatch`);
+    if (e.eventSeq <= prevSeq) bad.push(`eventSeq not strictly increasing at ${e.eventSeq}`);
+    prevSeq = e.eventSeq;
+    if (a.phase === 'formal') formalSeen = true;
+    if (a.phase === 'reset' && formalSeen)
+      bad.push(`reset event after formal eventSeq=${e.eventSeq}`);
+    if (a.phase === 'reset' && e.physicsStep >= 0)
+      bad.push(`reset event physicsStep=${e.physicsStep} not negative`);
+    if (a.phase === 'formal' && (e.physicsStep < 0 || e.physicsStep >= durationSteps))
+      bad.push(`formal event physicsStep=${e.physicsStep} out of range`);
+    if (a.phase === 'inter-run') bad.push(`inter-run event in run evidence eventSeq=${e.eventSeq}`);
+    // Reset exit closes a contact inherited from the previous run, so
+    // it legitimately has no enter in this run. Formal exit requires a
+    // prior formal enter.
+    if (e.kind === 'enter' && a.phase === 'formal') open.add(e.otherName);
+    else if (e.kind === 'exit' && a.phase === 'formal') {
+      if (!open.has(e.otherName))
+        bad.push(`orphan exit ${e.otherName} eventSeq=${e.eventSeq} no prior formal enter`);
+      else open.delete(e.otherName);
+    }
+    if (a.orphan) bad.push(`orphan-flagged event eventSeq=${e.eventSeq}`);
+  }
+  return bad;
+}
+// Contact evidence (report25 6.3/6.4): formal Platform enter counts only
+// with reset-phase Platform exit before it (memory matrix cleared) or
+// cold start, complete per-step emit, and clean attribution checks.
+export function judgeContactEvidence(events: CollisionEvent[],
+    opts: { runId?: string | null; durationSteps: number; coldStart?: boolean;
+      emitComplete?: boolean }): JudgeResult {
+  const bad = validateEventAttribution(events, opts.runId ?? null, opts.durationSteps);
+  if (bad.length) return { verdict: 'UNVERIFIED',
+    reasons: [`event attribution invalid: ${bad.slice(0, 3).join('; ')}`] };
+  const ev = events as AttributedEvent[];
+  const enter = ev.find(e => e.phase === 'formal' && e.kind === 'enter'
+    && e.otherName === 'Platform');
+  if (!enter) return { verdict: 'UNVERIFIED',
+    reasons: ['no formal Platform enter; geometry/ray/displacement do not prove contact'] };
+  const resetExit = ev.some(e => e.phase === 'reset' && e.kind === 'exit'
+    && e.otherName === 'Platform' && e.eventSeq < enter.eventSeq);
+  if (!resetExit && !opts.coldStart) return { verdict: 'UNVERIFIED',
+    reasons: ['formal enter without reset exit or cold start: source unproven (memory matrix may be inherited)'] };
+  if (opts.emitComplete === false) return { verdict: 'UNVERIFIED',
+    reasons: ['per-step emitEvents incomplete: event production step unproven'] };
+  return { verdict: 'PASS', reasons: [
+    `formal Platform enter step=${enter.physicsStep} eventSeq=${enter.eventSeq} ` +
+    (resetExit ? 'reset exit precedes' : 'cold start')] };
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
@@ -84,6 +183,9 @@ export interface FrameSample {
 export interface CollisionEvent {
   eventSeq: number; kind: 'enter' | 'exit'; physicsStep: number;
   renderFrame: number; otherId: string; otherIdSource: string; otherName: string;
+  // R5 attribution snapshot at dispatch time (report25 6.3); optional
+  // only so legacy JSONL still parses - legacy = UNVERIFIED evidence.
+  runId?: string; phase?: EventPhase; runSeq?: number; orphan?: boolean;
 }
 export type Verdict = 'PASS' | 'FAIL' | 'UNVERIFIED';
 export interface JudgeResult { verdict: Verdict; reasons: string[] }
@@ -132,7 +234,7 @@ export function judgeRun(samples: StepSample[], frames: FrameSample[],
   if (integrity.verdict !== 'PASS') return integrity;
   const first = samples[0].pos, last = samples[samples.length - 1].pos;
   const disp = Math.hypot(last.x - first.x, last.z - first.z);
-  if (samples.some(s => s.tunnel)) return { verdict: 'FAIL', reasons: ['tunnel event (segmentCrossesWall)'] };
+  if (samples.some(s => s.tunnel === true)) return { verdict: 'FAIL', reasons: ['tunnel event (segmentCrossesWall)'] };
   if (expectation === 'move') {
     const min = opts.minDisplacement ?? 0.1;
     return disp >= min ? { verdict: 'PASS', reasons: [`displacement ${disp.toFixed(3)} >= ${min}`] }
@@ -306,7 +408,7 @@ export function baseCellId(cellId: string): string {
   return String(cellId)
     .replace(/-fps\d+-(step|wall)$/, '')
     .replace(/-probe-[a-z0-9]+$/, '')
-    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup)$/, '');
+    .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup|timeline)$/, '');
 }
 export interface FrameMapRow { renderFrame: number; steps: number[];
   actualFps?: number; dtMs?: number; substeps?: number; targetFps?: number }
@@ -316,9 +418,15 @@ export function cellDef(cellId: string): CellDef | null {
 // Recorder trajectory tolerance, pre-registered 2026-12-19 before retest.
 export const RECORDER_TOL_POS = 0.001, RECORDER_TOL_VEL = 0.001;
 
+export interface JudgeCellOpts {
+  runId?: string | null; coldStart?: boolean;
+  pseudoVelTolerance?: number | null;
+  resetIsolation?: { enabled?: boolean; separationGatePass?: boolean;
+    separationDistance?: number | null } | null;
+}
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
-  frameMaps: FrameMapRow[] = []): JudgeResult & {
+  frameMaps: FrameMapRow[] = [], opts: JudgeCellOpts = {}): JudgeResult & {
   expectation: Expectation | 'unknown'; displacement: number | null } {
   const def = cellDef(cellId);
   if (!def) return { verdict: 'UNVERIFIED', reasons: [`unknown cellId ${cellId}`],
@@ -335,6 +443,34 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
   if (base.verdict !== 'PASS') return { ...base, expectation: def.expectation, displacement: disp };
   const reasons = [...base.reasons]; const unv: string[] = []; const fail: string[] = [];
   const speeds = samples.map(s => Math.hypot(s.s2.x, s.s2.z));
+  if (def.id.startsWith('L1-M7-')) {
+    // Unified contact evidence + pseudo-velocity guard + isolation gate
+    // (report25 6.2/6.3/6.4) for 001/002/003 alike.
+    const emitComplete = samples.every(x => x.emitEventsResult === 'called');
+    const contact = judgeContactEvidence(collisions,
+      { runId: opts.runId ?? null, durationSteps: samples.length,
+        coldStart: opts.coldStart, emitComplete });
+    if (contact.verdict === 'PASS') reasons.push(...contact.reasons);
+    else unv.push(...contact.reasons);
+    const guard = samples.map(x => x.pseudoVelMax).filter(
+      (v): v is number => typeof v === 'number' && Number.isFinite(v));
+    const tol = opts.pseudoVelTolerance ?? PSEUDO_VEL_TOLERANCE;
+    if (!guard.length) unv.push('pseudo-velocity guard samples missing');
+    else if (tol === null)
+      unv.push(`pseudo-velocity recorded max=${Math.max(...guard).toFixed(3)} but tolerance not pre-registered (report25 6.2)`);
+    else if (Math.max(...guard) > tol)
+      fail.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} > tolerance ${tol} (evidence contaminated)`);
+    else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
+    const iso = opts.resetIsolation;
+    if (iso && iso.enabled && iso.separationGatePass !== true)
+      unv.push(`reset isolation separation gate not proven (distance=${iso.separationDistance ?? 'null'})`);
+    if (String(cellId).endsWith('-timeline')) {
+      const multi = frameMaps.filter(f => f.steps.length >= 2).length;
+      if (multi < 10)
+        unv.push(`multi-substep coverage frames=${multi} <10 (not covered, report25 matrix #11)`);
+      else reasons.push(`multi-substep coverage frames=${multi} >=10`);
+    }
+  }
   switch (def.id) {
     case 'L1-P2-001': {
       // Gate round 2: P2 substep distribution comes from FRAME/FrameMap
@@ -398,7 +534,7 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       if (bp.length < 2) unv.push('M3 no boxPos samples');
       else { const bd = Math.hypot(bp[bp.length-1].x-bp[0].x, bp[bp.length-1].z-bp[0].z);
         if (bd < 0.1) fail.push(`M3 box displacement ${bd.toFixed(2)}<0.1`);
-        else reasons.push(`M3 box displaced ${bd.toFixed(2)} tunnel=0`); }
+        else reasons.push(`M3 box displaced ${bd.toFixed(2)} (tunnel UNAVAILABLE, trajectory only)`); }
       break; }
     case 'L1-M4-001': {
       const peak = Math.max(...speeds), tail = speeds[speeds.length-1];
@@ -424,11 +560,10 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         const platTravel = Math.max(...pp.map(p => p.x)) - pp[0].x;
         const rel0 = samples[0].pos.x - pp[0].x;
         const rel1 = samples[samples.length-1].pos.x - pp[pp.length-1].x;
-        const contact = collisions.some(c => c.kind === 'enter' && c.otherName === 'Platform');
-        reasons.push(`M7 platformTravel=${platTravel.toFixed(2)} relX ${rel0.toFixed(2)}->${rel1.toFixed(2)} platformContact=${contact}`);
+        const ys = samples.map(x => x.pos.y);
+        reasons.push(`M7 platformTravel=${platTravel.toFixed(2)} relX ${rel0.toFixed(2)}->${rel1.toFixed(2)} yRange=${Math.min(...ys).toFixed(3)}..${Math.max(...ys).toFixed(3)} supportSteps=${samples.filter(x => x.supportId === 'Platform').length}/${samples.length}`);
         // Distinguish platform drive failure from rider carry failure.
         if (platTravel < 2) fail.push(`M7 platform drive failure: travel ${platTravel.toFixed(2)}<2 (profile distance 4)`);
-        else if (!contact) unv.push('M7 platform moved but no Platform enter contact (carry UNVERIFIED)');
         if (Math.abs(rel1-rel0) > 1.0) fail.push('M7 relative drift >1.0'); }
       break; }
     case 'L1-M7-002': case 'L1-M7-003': {
