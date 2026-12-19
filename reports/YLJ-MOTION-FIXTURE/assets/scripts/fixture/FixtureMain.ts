@@ -1222,6 +1222,18 @@ export class FixtureMain extends Component {
         writerId, force: forceVec, dt: FIXED.fixedTimeStep,
         massConfig: FIXED.mass,
         massReadback: typeof (this.charRb as any).mass === 'number' ? (this.charRb as any).mass : null,
+        massSource: typeof (this.charRb as any).mass === 'number' ? 'rigidbody.mass' : null,
+        // P9 runtime friction readback: read the live collider material
+        // every step (not a static config copy). Source marker records
+        // which material slot supplied it; both absent -> null/UNVERIFIED.
+        ...(() => { const col: any = this.char.getComponent(CapsuleCollider);
+          const shared = col?.sharedMaterial?.friction;
+          const own = col?.material?.friction;
+          return typeof shared === 'number'
+            ? { frictionReadback: shared, frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null }
+            : typeof own === 'number'
+              ? { frictionReadback: own, frictionSource: 'collider.material.friction', frictionConfig: null }
+              : { frictionReadback: null, frictionSource: null, frictionConfig: null }; })(),
         theoreticalDeltaV: theory,
         unseparatedResidual: theory ? unseparatedResidual(s1, s2, theory) : null,
         grounded, penetrationMm: 'UNAVAILABLE', tunnel: 'UNAVAILABLE',

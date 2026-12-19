@@ -4,12 +4,12 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（第一层运行时判定一致性三项修复完成：注册表与矩阵逐格对齐20格、validate/calibrate不走位移判定、M1急停距离/M7离地边沿步误差实际计算记录、尾速与相对漂移1.0m降辅助观察（用户批准正式变更）、E2负向执行6项拦截；E2 test-l1 253/253、test-fixture 78/78、static 32/32，原始输出raw/31-*。未实施C′、不进第二层、未启动Creator E3，停等ChatGPT复审。报告28 E3-03 MANUAL文件证据待回传，正式M7未通过、六门未闭合）
+- 更新日期：2026-12-19（第一层独立复审四项修复完成：三层注册表20格逐格五字段校验、M1/M7通用move门槛不再抢先且主指标阈值未冻结保持UNVERIFIED/双边沿缺失UNVERIFIED、P9摩擦+质量运行时读回链、E2负向全覆盖；E2 test-l1 272/272、test-fixture 78/78、static 33/33，原始输出raw/32-*。Gemini当次点名已调用（3.8不可用降级3.6）。未实施C′、不进第二层、未启动Creator E3，停等ChatGPT复审。报告28 E3-03 MANUAL文件证据待回传，正式M7未通过、六门未闭合）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：报告29 C′第一层隔离夹具实施（基线31afac85）。174复验准备（P8 sync单变量+负对照）、S0/S1/S2+S3采样与writerId、碰撞双证据、Recorder三组对照、判定工具E2、M1–M8预登记矩阵、阈值冻结阶段1记录。E2全过（234+66+32，原始输出raw/29-*）。未改Metrics/L1Core/KinematicPlatform/冻结参数，未宣布C′胜出，Creator E3未授权未执行。
 - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合（当时停等复审）。
-- 当前停点：**第一层矩阵修复停等ChatGPT复审，Creator E3待用户另行授权；报告28 E3-03 MANUAL文件证据待回传。正式M7未通过，六门未闭合，不实施C′、不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 当前停点：**第一层独立复审四项修复停等ChatGPT复审，Creator E3待用户另行授权；报告28 E3-03 MANUAL文件证据待回传。正式M7未通过，六门未闭合，不实施C′、不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 

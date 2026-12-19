@@ -125,5 +125,10 @@ ok('R23 final M1 end-log semantics + O1 enumeration audit wiring',
   && /residualOrUnknown/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
   && /historyEnumerationAnomalies/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
   && /historySnapshotComplete/.test(read('assets/scripts/fixture/StorageE3Probe.ts')));
+ok('P9 friction runtime readback wiring FixtureMain->StepSample->judge',
+  /frictionReadback/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /collider\.sharedMaterial\.friction/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /frictionReadback/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /massSource/.test(read('assets/scripts/fixture/FixtureMain.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

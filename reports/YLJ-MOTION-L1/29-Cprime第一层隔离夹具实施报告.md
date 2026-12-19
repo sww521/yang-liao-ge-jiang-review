@@ -167,3 +167,69 @@ static 32/32，exit 均为 0。未改 Metrics.ts、KinematicPlatform.ts、
 L1Core 冻结逻辑（SupportTracker/contactGap/N/M/接触证据/复位隔离未动）、
 R4 支撑与冻结参数；未实施 C′、不进第二层、未启动 Creator。
 证据等级 E2；正式 M7 仍未通过、六门未闭合，Creator E3 待用户另行授权。
+
+## 独立复审四项修复（2026-12-19，基线 c4d7b740）
+
+用户当次点名 Gemini，已实际调用（gemini-3.8-flash 不可用，降级
+gemini-3.6-flash）。采纳：三层等价校验、未冻结阈值门锁、摩擦读回链、
+负向清单。未采纳：摩擦读回与静态值偏离判 FAIL（无冻结摩擦值，
+缺失按任务书判 UNVERIFIED）、判定入口抛异常（校验由 E2/工具执行）。
+
+### 问题1 三层注册表逐格校验
+
+`L1_CELLS` 由 9 格（P 类）扩为全部 20 格，`CELL_DEFS` 改为由
+`L1_CELLS` 映射生成（单一来源）。`validateRuntimeRegistry` 重写：
+L1_MATRIX/L1_CELLS/CELL_DEFS 三层 cellId 集合必须完全相同（缺失、
+多余、重复均报错），逐格比较 expectation/kind/primaryMetric/
+auxMetrics（aux 按集合+长度比较，内容变更与重复均拦截）；硬口径
+（P1 still、P2–P6/P8 validate、P9 calibrate、M5 分离、M7 三格主指标
+离地边沿步误差+相对漂移 aux、M1 主指标急停距离+尾速 aux、辅助指标
+不入主字段）对三层逐层检查。
+
+### 问题2 M1/M7 主指标真判定
+
+- M1/M7 格基础判定改走完整性+隧道检查（位移只记录），通用 move
+  位移门槛不再抢先决定；独立 FAIL（隧道、平台驱动失败、支撑未
+  建立、空中注入、伪速度超容差等）全部保留。
+- M1：急停距离证据缺失 UNVERIFIED；数值已记录但丙类阈值未冻结，
+  无其他 FAIL 时保持 UNVERIFIED，不再 PASS。尾速仅 aux。
+- M7-001/002/003：物理离地边沿与支撑信号清除边沿必须双全，
+  errorSteps 为 null 一律 UNVERIFIED（001 无离地边沿不再只记录
+  no-edge 后 PASS）；双边沿齐全时误差步数记录，阈值未冻结保持
+  UNVERIFIED。相对漂移 1.0m 仍仅 aux（用户批准变更不变）。
+- 既有 12 项旧断言（M7 carried/cold-start/probe-free/timeline/
+  full-chain PASS、probe drift 通用门槛 FAIL、M7-002/003 PASS、
+  M1 尾速 PASS、M7 漂移 PASS 等）按新口径更新为 UNVERIFIED 并保留
+  证据链断言（接触证据、隔离链、errorSteps=0 记录等仍逐项核对）。
+
+### 问题3 P9 摩擦/质量读回链
+
+`StepSample` 新增 `frictionReadback/frictionSource/frictionConfig/
+massSource`；`FixtureMain` 每步从角色 CapsuleCollider 实时材料读回
+摩擦（sharedMaterial 优先、material 次之，来源标记写明槽位，均缺失
+为 null），质量读回加 `rigidbody.mass` 来源标记；Recorder 全样本
+JSONL 保存（E2 往返断言）。`judgeCell` P9 独立分支（不再与 P4 共用）：
+摩擦与质量运行时读回须逐步齐全且来源非静态/config，任一缺失
+UNVERIFIED；质量不代替摩擦、frictionConfig 不代替读回、P4 力检查
+不计入。Creator 内材料槽位实际可用性未实测（E3 未授权），读不到
+即如实 UNVERIFIED，不编造摩擦值。
+
+### 问题4 E2 负向覆盖
+
+新增真实执行负向：L1_CELLS P2=move、P9=validate、M7 主指标=相对
+漂移、删格、重复格、kind 改、auxMetrics 改、多余未知格（8 项经
+validateRuntimeRegistry 拦截）；M1 微位移不被通用门槛 FAIL；
+M7-001 有物理边沿无支撑清除 UNVERIFIED；M7-002 errorSteps=null
+UNVERIFIED；P9 缺摩擦/仅质量/仅静态 config/静态来源/缺质量来源
+均 UNVERIFIED，摩擦+质量齐全 PASS，Recorder JSONL 保留摩擦字段；
+static 新增 P9 接线检查。
+
+E2 原始输出 `raw/32-REVIEWFIX-E2-raw.txt`（18588 字节，SHA256
+`ca061f30ec207373a8ac6cc71c71f4ea3df85cf5f5ae1018eb22b9ace5b49fdd`）：
+test-l1 272/272（原 253，净增 19）、test-fixture 78/78、static
+33/33（原 32，净增 1），exit 均为 0。修改文件：L1Core.ts、
+FixtureMain.ts（仅采样字段）、tests/test-l1.mjs、tests/static-check.mjs、
+本报告、CURRENT-STATUS、raw/32。未改 Metrics.ts、KinematicPlatform.ts、
+冻结参数（contactGap/N/M/R4/1.0m aux 参考）、历史证据；未实施 C′、
+不进第二层、未启动 Creator。证据等级 E2，不代表 Creator E3 通过；
+正式 M7 仍未通过、六门未闭合，停等 ChatGPT 独立复审。

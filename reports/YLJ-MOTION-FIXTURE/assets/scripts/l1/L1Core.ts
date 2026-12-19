@@ -6,6 +6,14 @@ export interface StepSample {
   s0: V3; s1: V3 | null; s1Kind: 'readback' | 'write-target' | 'force-command';
   s2: V3; pos: V3; writerId: string;
   force: V3 | null; dt: number; massConfig: number; massReadback: number | null;
+  // P9 calibration readback chain: runtime friction read back per step
+  // from the character collider material, with explicit source marker.
+  // frictionConfig is the static config value (if known) and NEVER
+  // substitutes for the runtime readback. Missing/null = UNVERIFIED.
+  frictionReadback?: number | null;
+  frictionSource?: string | null; // e.g. 'collider.sharedMaterial.friction'
+  frictionConfig?: number | null;
+  massSource?: string | null; // e.g. 'rigidbody.mass'
   theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
   unseparatedResidual: V3 | null; // NOT collision impulse
   grounded: boolean;
@@ -498,6 +506,17 @@ export const L1_CELLS: L1Cell[] = [
   { id: 'L1-P7-001', module: 'P7', purpose: '基础运动格M1', kind: 'validation', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '基础运动位移恢复', auxMetrics: ['终点位置'], note: '无墙无箱' },
   { id: 'L1-P8-001', module: 'P8', purpose: '174受控排查', kind: 'validation', expectation: 'validate', archs: 'A/B', repeats: 3, primaryMetric: '174复验sync单变量对照（syncON恢复/syncOFF负对照）', auxMetrics: ['每条件轮次完整性'], note: 'sync单变量+负对照' },
   { id: 'L1-P9-001', module: 'P9', purpose: '乙类采集能力', kind: 'calibration', expectation: 'calibrate', archs: 'B', repeats: 3, primaryMetric: '乙类采集能力（摩擦/质量读回工具）', auxMetrics: ['读回成功率'], note: '只验工具不标定数值' },
+  { id: 'L1-M1-001', module: 'M1', purpose: 'M1地面移动起步持续急停', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '急停距离', auxMetrics: ['尾速', '到达步数', '反向过冲'], note: '尾速仅辅助观察' },
+  { id: 'L1-M2-001', module: 'M2', purpose: 'M2空中运动起跳落地', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '落地步水平速度跳变', auxMetrics: ['vy曲线', 'grounded边沿'], note: '' },
+  { id: 'L1-M3-001', module: 'M3', purpose: 'M3真实碰撞推动态箱', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '穿墙事件=0（步末穿透+segmentCrossesWall）', auxMetrics: ['箱位移', '贴墙抖动'], note: '' },
+  { id: 'L1-M4-001', module: 'M4', purpose: 'M4外部冲量衰减注销残留', kind: 'compare', expectation: 'decay', archs: 'A/B', repeats: 3, primaryMetric: '注销后残留注入=0', auxMetrics: ['存活比例', '恢复步数'], note: '' },
+  { id: 'L1-M5-001', module: 'M5', purpose: 'M5地面Burst单次触发', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '地面Burst单次触发且结束无残余叠加', auxMetrics: ['衰减曲线', '结束步速度连续性'], note: '' },
+  { id: 'L1-M5-002', module: 'M5', purpose: 'M5空中Burst拒绝(FL-02门控)', kind: 'compare', expectation: 'reject', archs: 'A/B', repeats: 3, primaryMetric: '空中Burst拒绝（FL-02）', auxMetrics: ['空中峰值速度阶跃'], note: '' },
+  { id: 'L1-M6-001', module: 'M6', purpose: 'M6 Brace持续推力抑制(A仅参照)', kind: 'compare', expectation: 'still', archs: 'A/B', repeats: 3, primaryMetric: '松开后恢复步数', auxMetrics: ['位移抑制量', '峰值位移'], note: '' },
+  { id: 'L1-M7-001', module: 'M7', purpose: 'M7平台承载边缘', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '相对平台位移', 'vy突变延迟'], note: '相对漂移仅辅助观察' },
+  { id: 'L1-M7-002', module: 'M7', purpose: 'M7承载中跳跃离台解除支撑不叠加', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '离台后速度连续性'], note: '' },
+  { id: 'L1-M7-003', module: 'M7', purpose: 'M7支撑距离三阶段空中接近落地承载起跳', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '三阶段支撑状态'], note: '' },
+  { id: 'L1-M8-001', module: 'M8', purpose: 'M8帧率30/60/120判定一致性', kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '30/60/120判定一致性', auxMetrics: ['位移极差', '采样步号散布'], note: '' },
 ];
 
 // ---- Acceptance-gate closure (2026-12-19, pre-registered before E3) ----
@@ -508,22 +527,10 @@ export interface CellDef { id: string; expectation: Expectation; archs: string;
   repeats: number; purpose: string;
   kind: 'compare' | 'validation' | 'calibration';
   primaryMetric: string; auxMetrics: string[] }
-export const CELL_DEFS: CellDef[] = [
-  ...L1_CELLS.map(c => ({ id: c.id, expectation: c.expectation, archs: c.archs,
-    repeats: c.repeats, purpose: c.purpose, kind: c.kind,
-    primaryMetric: c.primaryMetric, auxMetrics: c.auxMetrics })),
-  { id: 'L1-M1-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M1地面移动起步持续急停', kind: 'compare', primaryMetric: '急停距离', auxMetrics: ['尾速', '到达步数', '反向过冲'] },
-  { id: 'L1-M2-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M2空中运动起跳落地', kind: 'compare', primaryMetric: '落地步水平速度跳变', auxMetrics: ['vy曲线', 'grounded边沿'] },
-  { id: 'L1-M3-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M3真实碰撞推动态箱', kind: 'compare', primaryMetric: '穿墙事件=0（步末穿透+segmentCrossesWall）', auxMetrics: ['箱位移', '贴墙抖动'] },
-  { id: 'L1-M4-001', expectation: 'decay', archs: 'A/B', repeats: 3, purpose: 'M4外部冲量衰减注销残留', kind: 'compare', primaryMetric: '注销后残留注入=0', auxMetrics: ['存活比例', '恢复步数'] },
-  { id: 'L1-M5-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M5地面Burst单次触发', kind: 'compare', primaryMetric: '地面Burst单次触发且结束无残余叠加', auxMetrics: ['衰减曲线', '结束步速度连续性'] },
-  { id: 'L1-M5-002', expectation: 'reject', archs: 'A/B', repeats: 3, purpose: 'M5空中Burst拒绝(FL-02门控)', kind: 'compare', primaryMetric: '空中Burst拒绝（FL-02）', auxMetrics: ['空中峰值速度阶跃'] },
-  { id: 'L1-M6-001', expectation: 'still', archs: 'A/B', repeats: 3, purpose: 'M6 Brace持续推力抑制(A仅参照)', kind: 'compare', primaryMetric: '松开后恢复步数', auxMetrics: ['位移抑制量', '峰值位移'] },
-  { id: 'L1-M7-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7平台承载边缘', kind: 'compare', primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '相对平台位移', 'vy突变延迟'] },
-  { id: 'L1-M7-002', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7承载中跳跃离台解除支撑不叠加', kind: 'compare', primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '离台后速度连续性'] },
-  { id: 'L1-M7-003', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7支撑距离三阶段空中接近落地承载起跳', kind: 'compare', primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '三阶段支撑状态'] },
-  { id: 'L1-M8-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M8帧率30/60/120判定一致性', kind: 'compare', primaryMetric: '30/60/120判定一致性', auxMetrics: ['位移极差', '采样步号散布'] },
-] as CellDef[];
+export const CELL_DEFS: CellDef[] = L1_CELLS.map(c => ({
+  id: c.id, expectation: c.expectation, archs: c.archs, repeats: c.repeats,
+  purpose: c.purpose, kind: c.kind, primaryMetric: c.primaryMetric,
+  auxMetrics: [...c.auxMetrics] }));
 // M7 relative-drift 1.0m: historical frozen value retained as AUXILIARY
 // observation reference only. Formal change approved by user 2026-12-19:
 // drift > 1.0m no longer decides PASS/FAIL alone; sole M7 primary metric
@@ -576,59 +583,83 @@ export interface RegistryRow { cellId?: string; id?: string;
   auxMetrics?: string[] }
 export function validateRuntimeRegistry(
   matrix: RegistryRow[], cells: RegistryRow[], defs: RegistryRow[]): string[] {
+  // Three-layer per-cell equality (2026-12-19 review fix): L1_MATRIX,
+  // L1_CELLS and CELL_DEFS must carry the SAME cellId set (no missing,
+  // extra or duplicate) and identical expectation/kind/primaryMetric/
+  // auxMetrics per cell. auxMetrics compared as a set with length, so
+  // content changes/duplicates are caught regardless of order.
   const errs: string[] = [];
-  const mIds = matrix.map(r => r.cellId ?? r.id);
-  const cIds = cells.map(r => r.cellId ?? r.id);
-  const dIds = defs.map(r => r.cellId ?? r.id);
-  for (const id of mIds) {
-    if (!dIds.includes(id)) errs.push(`matrix cell ${id} missing in CELL_DEFS`);
-    if (String(id).startsWith('L1-P') && !cIds.includes(id))
-      errs.push(`matrix cell ${id} missing in L1_CELLS`);
+  const layers: [string, RegistryRow[]][] = [['L1_MATRIX', matrix],
+    ['L1_CELLS', cells], ['CELL_DEFS', defs]];
+  const byLayer = new Map<string, Map<string, RegistryRow>>();
+  for (const [name, rows] of layers) {
+    const m = new Map<string, RegistryRow>();
+    for (const r of rows) {
+      const id = String(r.cellId ?? r.id ?? '');
+      if (!id) { errs.push(`${name} row missing cellId`); continue; }
+      if (m.has(id)) errs.push(`${name} duplicate cell ${id}`);
+      m.set(id, r);
+    }
+    byLayer.set(name, m);
   }
-  for (const id of dIds) if (!mIds.includes(id))
-    errs.push(`CELL_DEFS cell ${id} not in matrix`);
-  const defBy = new Map(defs.map(r => [r.cellId ?? r.id, r]));
-  for (const r of matrix) {
-    const id = r.cellId ?? r.id; const d = defBy.get(id);
-    if (!d) continue;
-    if (d.expectation !== r.expectation)
-      errs.push(`${id} expectation runtime ${d.expectation} != matrix ${r.expectation}`);
-    if (r.kind && d.kind !== r.kind)
-      errs.push(`${id} kind runtime ${d.kind} != matrix ${r.kind}`);
-    if (r.primaryMetric && d.primaryMetric !== r.primaryMetric)
-      errs.push(`${id} primaryMetric runtime ${d.primaryMetric} != matrix ${r.primaryMetric}`);
+  const allIds = new Set<string>();
+  for (const m of byLayer.values()) for (const id of m.keys()) allIds.add(id);
+  const auxEq = (a?: string[], b?: string[]): boolean => {
+    const x = [...(a ?? [])].sort(), y = [...(b ?? [])].sort();
+    return x.length === y.length && x.every((v, i) => v === y[i]);
+  };
+  for (const id of allIds) {
+    const rows = layers.map(([name]) => [name, byLayer.get(name)!.get(id)] as const);
+    for (const [name, r] of rows)
+      if (!r) errs.push(`${id} missing in ${name}`);
+    const present = rows.filter(([, r]) => r) as [string, RegistryRow][];
+    if (present.length < 2) continue;
+    const [refName, ref] = present[0];
+    for (const [name, r] of present.slice(1)) {
+      if (r.expectation !== ref.expectation)
+        errs.push(`${id} expectation ${name}=${r.expectation} != ${refName}=${ref.expectation}`);
+      if ((r.kind ?? '') !== (ref.kind ?? ''))
+        errs.push(`${id} kind ${name}=${r.kind} != ${refName}=${ref.kind}`);
+      if ((r.primaryMetric ?? '') !== (ref.primaryMetric ?? ''))
+        errs.push(`${id} primaryMetric ${name}=${r.primaryMetric} != ${refName}=${ref.primaryMetric}`);
+      if (!auxEq(r.auxMetrics, ref.auxMetrics))
+        errs.push(`${id} auxMetrics ${name}=[${(r.auxMetrics ?? []).join(',')}] != ${refName}=[${(ref.auxMetrics ?? []).join(',')}]`);
+    }
   }
   const expect: Record<string, string> = { 'L1-P1-001': 'still',
     'L1-P2-001': 'validate', 'L1-P3-001': 'validate', 'L1-P4-001': 'validate',
     'L1-P5-001': 'validate', 'L1-P6-001': 'validate', 'L1-P7-001': 'move',
     'L1-P8-001': 'validate', 'L1-P9-001': 'calibrate',
     'L1-M5-001': 'move', 'L1-M5-002': 'reject' };
-  for (const [id, exp] of Object.entries(expect)) {
-    const d = defBy.get(id);
-    if (!d) errs.push(`missing independent cell ${id}`);
-    else if (d.expectation !== exp)
-      errs.push(`${id} expectation ${d.expectation} != ${exp}`);
-  }
-  for (const id of ['L1-M7-001', 'L1-M7-002', 'L1-M7-003']) {
-    const d = defBy.get(id);
-    if (!d) errs.push(`missing independent cell ${id}`);
-    else {
-      if (d.primaryMetric !== '离地边沿步误差')
-        errs.push(`${id} primaryMetric ${d.primaryMetric} != 离地边沿步误差`);
-      if (!d.auxMetrics?.includes('相对漂移'))
-        errs.push(`${id} 相对漂移 not aux`);
+  for (const [name, m] of byLayer) {
+    for (const [id, exp] of Object.entries(expect)) {
+      const d = m.get(id);
+      if (!d) errs.push(`${name} missing independent cell ${id}`);
+      else if (d.expectation !== exp)
+        errs.push(`${name} ${id} expectation ${d.expectation} != ${exp}`);
     }
+    for (const id of ['L1-M7-001', 'L1-M7-002', 'L1-M7-003']) {
+      const d = m.get(id);
+      if (!d) errs.push(`${name} missing independent cell ${id}`);
+      else {
+        if (d.primaryMetric !== '离地边沿步误差')
+          errs.push(`${name} ${id} primaryMetric ${d.primaryMetric} != 离地边沿步误差`);
+        if (!d.auxMetrics?.includes('相对漂移'))
+          errs.push(`${name} ${id} 相对漂移 not aux`);
+      }
+    }
+    const m1 = m.get('L1-M1-001');
+    if (!m1) errs.push(`${name} missing independent cell L1-M1-001`);
+    else {
+      if (m1.primaryMetric !== '急停距离')
+        errs.push(`${name} L1-M1-001 primaryMetric ${m1.primaryMetric} != 急停距离`);
+      if (!m1.auxMetrics?.includes('尾速'))
+        errs.push(`${name} L1-M1-001 尾速 not aux`);
+    }
+    for (const [id, d] of m)
+      if (/尾速|相对漂移/.test(d.primaryMetric ?? ''))
+        errs.push(`${name} ${id} aux metric leaked into primaryMetric`);
   }
-  const m1 = defBy.get('L1-M1-001');
-  if (!m1) errs.push('missing independent cell L1-M1-001');
-  else {
-    if (m1.primaryMetric !== '急停距离')
-      errs.push(`L1-M1-001 primaryMetric ${m1.primaryMetric} != 急停距离`);
-    if (!m1.auxMetrics?.includes('尾速')) errs.push('L1-M1-001 尾速 not aux');
-  }
-  for (const d of defs)
-    if (/尾速|相对漂移/.test(d.primaryMetric ?? ''))
-      errs.push(`${d.cellId ?? d.id} aux metric leaked into primaryMetric`);
   return errs;
 }
 export function baseCellId(cellId: string): string {
@@ -661,8 +692,15 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     expectation: 'unknown', displacement: null };
   // M5-002 reject = burst rejected while character keeps moving on input;
   // base displacement expectation is move, rejection checked below.
+  // M1/M7 sole-primary-metric cells: generic move displacement gate must
+  // NOT pre-empt the primary metric (2026-12-19 review fix). Base check
+  // is sampling integrity + tunnel only ('validate' path records
+  // displacement without judging); per-cell primary/independent FAIL
+  // logic below decides. Other cells keep their expectation gate.
+  const primaryOnly = def.id === 'L1-M1-001' || def.id.startsWith('L1-M7-');
   const base = judgeRun(samples, frames,
-    def.id === 'L1-M5-002' ? 'move' : def.expectation,
+    primaryOnly ? 'validate'
+      : def.id === 'L1-M5-002' ? 'move' : def.expectation,
     { expectOverwrite: arch === 'A' && frames.length > 0,
       maxDisplacement: def.id === 'L1-M6-001' ? 0.5 : undefined });
   const disp = samples.length > 1 ? Math.hypot(
@@ -726,13 +764,33 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       if (md <= 0.001) reasons.push(`P3 S1 readback==target maxDiff=${md.toFixed(6)}`);
       else unv.push(`P3 S1 readback!=target maxDiff=${md.toFixed(6)} downgrade to write-target`);
       break; }
-    case 'L1-P4-001': case 'L1-P9-001': {
+    case 'L1-P4-001': {
       const withForce = samples.filter(s => s.force && s.theoreticalDeltaV && s.unseparatedResidual);
       if (arch === 'B' && withForce.length < samples.length * 0.9)
         unv.push(`force/theory/residual rows ${withForce.length}/${samples.length}`);
       if (samples.some(s => s.massReadback !== s.massConfig))
         unv.push('mass readback != config');
       else reasons.push('mass readback==config, force/theory/residual separated');
+      break; }
+    case 'L1-P9-001': {
+      // Calibration tool capability = runtime friction AND mass readback
+      // evidence per step, each with source marker. Mass readback never
+      // substitutes for friction; static frictionConfig never substitutes
+      // for frictionReadback; P4 force checks do not count here.
+      const fricOk = samples.filter(x =>
+        typeof x.frictionReadback === 'number' && Number.isFinite(x.frictionReadback)
+        && typeof x.frictionSource === 'string' && x.frictionSource.length > 0
+        && !/config|static/i.test(x.frictionSource));
+      const massOk = samples.filter(x =>
+        typeof x.massReadback === 'number' && Number.isFinite(x.massReadback)
+        && typeof x.massSource === 'string' && x.massSource.length > 0
+        && !/config|static/i.test(x.massSource));
+      if (fricOk.length < samples.length)
+        unv.push(`P9 friction runtime readback evidence ${fricOk.length}/${samples.length} (missing/null/no-source/static-source); mass readback does not substitute, calibration UNVERIFIED`);
+      if (massOk.length < samples.length)
+        unv.push(`P9 mass runtime readback evidence ${massOk.length}/${samples.length} (missing/null/no-source/static-source)`);
+      if (fricOk.length === samples.length && massOk.length === samples.length)
+        reasons.push(`P9 friction+mass runtime readback complete ${samples.length}/${samples.length} friction=${samples[0].frictionReadback} source=${samples[0].frictionSource} mass=${samples[0].massReadback} source=${samples[0].massSource} (tool capability only, yi value not calibrated)`);
       break; }
     case 'L1-P5-001': {
       // Dual evidence (plan sec.7): Wall enter event AND normal (x)
@@ -776,7 +834,8 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       const stop = computeStoppingDistance(samples, opts.releaseStep);
       if (!stop)
         unv.push('M1 primary 急停距离 evidence missing: releaseStep not registered/sample absent');
-      else reasons.push(`M1 primary 急停距离=${stop.distance.toFixed(3)}m releaseStep=${stop.releaseStep} (丙类阈值未冻结,记录不设胜负线) aux尾速=${stop.tailSpeed.toFixed(2)}${stop.tailSpeed > 0.5 ? ' aux-warning>0.5' : ''}`);
+      else { reasons.push(`M1 primary 急停距离=${stop.distance.toFixed(3)}m releaseStep=${stop.releaseStep} aux尾速=${stop.tailSpeed.toFixed(2)}${stop.tailSpeed > 0.5 ? ' aux-warning>0.5' : ''}`);
+        unv.push('M1 primary 急停距离 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED'); }
       break; }
     case 'L1-M2-001': {
       const ys = samples.map(s => s.pos.y); const peak = Math.max(...ys);
@@ -828,11 +887,11 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         const drift = Math.abs(rel1 - rel0);
         reasons.push(`M7 aux 相对漂移=${drift.toFixed(3)}m (historical ref ${M7_REL_DRIFT_AUX_REF}m, aux only${drift > M7_REL_DRIFT_AUX_REF ? ', exceeds ref - observation only, not FAIL' : ''})`);
         const edge = computeLeaveEdgeError(samples);
-        if (!edge.determinable)
-          unv.push('M7 primary 离地边沿步误差 evidence missing: no grounded/support/gap fields');
-        else if (edge.errorSteps !== null)
-          reasons.push(`M7 primary 离地边沿步误差=${edge.errorSteps} steps physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep} (丙类阈值未冻结,记录不设胜负线)`);
-        else reasons.push(`M7 primary 离地边沿步误差: no leave edge in carried run (physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep}), recorded no-edge`); }
+        if (!edge.determinable || edge.physicalLeaveStep === null
+            || edge.supportClearStep === null || edge.errorSteps === null)
+          unv.push(`M7 primary 离地边沿步误差 evidence missing: physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep} errorSteps=${edge.errorSteps} (both edges required) -> UNVERIFIED`);
+        else { reasons.push(`M7 primary 离地边沿步误差=${edge.errorSteps} steps physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep}`);
+          unv.push('M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED'); } }
       break; }
     case 'L1-M7-002': case 'L1-M7-003': {
       const ji = samples.findIndex(s => s.jumpInput);
@@ -858,9 +917,11 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         fail.push(`M7 jump: support injected on ${injected.length} airborne steps after jump`);
       else reasons.push(`M7 jump step=${jumpStep} supportedBefore=${supportedBefore} peak=${peak.toFixed(2)} airborneInjection=0`);
       const edge2 = computeLeaveEdgeError(samples);
-      if (!edge2.determinable || edge2.physicalLeaveStep === null)
-        unv.push('M7 primary 离地边沿步误差 evidence missing: no physical leave edge after jump');
-      else reasons.push(`M7 primary 离地边沿步误差=${edge2.errorSteps ?? 'support-signal-absent'} steps physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} jumpStep=${jumpStep} (丙类阈值未冻结,记录不设胜负线)`);
+      if (!edge2.determinable || edge2.physicalLeaveStep === null
+          || edge2.supportClearStep === null || edge2.errorSteps === null)
+        unv.push(`M7 primary 离地边沿步误差 evidence missing: physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} errorSteps=${edge2.errorSteps} jumpStep=${jumpStep} (both edges required) -> UNVERIFIED`);
+      else { reasons.push(`M7 primary 离地边沿步误差=${edge2.errorSteps} steps physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} jumpStep=${jumpStep}`);
+        unv.push('M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED'); }
       if (def.id === 'L1-M7-003') {
         const air = samples.filter(s => s.physicsStep < jumpStep
           && s.contactGap !== null && s.contactGap !== undefined

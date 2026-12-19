@@ -55,7 +55,7 @@ ok('174 sync strong support', classify174(cells([4, 4, 4], [0, 0, 0], [3, 3, 3],
 ok('174 sync excluded', classify174(cells([0, 4, 4], [0, 0, 0], [3, 3, 3], [0, 0, 0])).conclusion.includes('排除'));
 ok('174 insufficient', classify174(cells([4], [0], [3], [0])).conclusion === '证据不足');
 ok('174 not reproduced', classify174(cells([4, 4, 4], [4, 4, 4], [3, 3, 3], [3, 3, 3])).conclusion === '无法复现');
-ok('L1 cells cover P1-P9', L1_CELLS.length === 9);
+ok('L1 cells cover P1-P9+M1-M8 (20, three-layer registry)', L1_CELLS.length === 20);
 // Recorder JSONL round-trip through judge tool (real export format)
 const rec = new Recorder('L1-test', { arch: 'A', l1: { cellId: 'L1-P7-001', sync: true } });
 moving.forEach(s => rec.sample(s)); rec.end('x');
@@ -197,7 +197,10 @@ const isoOk = { enabled:true, separationGatePass:true, separationDistance:1.0,
     {stage:'S3-platform-placed',syncScene:'called',separation:1.0},
     {stage:'S4-formal-start',syncScene:'called'}] };
 const m7opts = { runId:'run-1', pseudoVelTolerance:0.1, resetIsolation:isoOk };
-ok('M7 carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).verdict === 'PASS',
+ok('M7 carried evidence chain ok but no leave edge UNVERIFIED (not PASS)',
+  judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).verdict === 'UNVERIFIED'
+  && judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).reasons.join().includes('formal Platform enter')
+  && judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).reasons.join().includes('both edges required'),
   JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts)));
 ok('R5 M7 legacy unattributed enter UNVERIFIED',
   judgeCell(m7ok, [], [{eventSeq:1,kind:'enter',physicsStep:0,renderFrame:0,
@@ -206,9 +209,11 @@ ok('R5 M7 legacy unattributed enter UNVERIFIED',
 ok('R5 M7 enter w/o reset-exit/cold UNVERIFIED',
   judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [], m7opts)
     .verdict === 'UNVERIFIED');
-ok('R5 M7 cold-start enter PASS',
+ok('R5 M7 cold-start enter evidence ok, primary edge missing UNVERIFIED',
   judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [],
-    {...m7opts, coldStart:true}).verdict === 'PASS');
+    {...m7opts, coldStart:true}).verdict === 'UNVERIFIED'
+  && judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [],
+    {...m7opts, coldStart:true}).reasons.join().includes('cold start'));
 ok('R5 M7 pseudo tolerance unregistered UNVERIFIED',
   judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [],
     {...m7opts, pseudoVelTolerance:null}).verdict === 'UNVERIFIED');
@@ -238,8 +243,8 @@ for (const fps of [30, 60, 120]) {
 // L1-R3 probe variants judge as M7 base cell
 for (const probe of ['base','free','velonly','posonly','syncfirst','vel2x'])
   ok(`M7 probe-${probe} baseCellId`, baseCellId(`L1-M7-001-probe-${probe}`) === 'L1-M7-001');
-ok('M7 probe-free carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A', [], m7opts).verdict === 'PASS');
-ok('M7 probe drift FAIL', judgeCell(moving.map((s,i)=>({...s,pos:{...s.pos,x:0},platformPos:{x:i*0.05,y:0.2,z:0}})), [], platCol, 'L1-M7-001-probe-base', 'A').verdict === 'FAIL');
+ok('M7 probe-free carried UNVERIFIED (no leave edge, threshold unfrozen)', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A', [], m7opts).verdict === 'UNVERIFIED');
+ok('M7 probe drift not generic-move FAIL (primary decides, edge missing UNVERIFIED)', judgeCell(moving.map((s,i)=>({...s,pos:{...s.pos,x:0},platformPos:{x:i*0.05,y:0.2,z:0}})), [], platCol, 'L1-M7-001-probe-base', 'A').verdict === 'UNVERIFIED');
 
 // ===== R4 §6 E2: support-relative velocity =====
 const mA = new MotionA(), mB = new MotionB();
@@ -351,7 +356,10 @@ const jumpRun=Array.from({length:120},(_,i)=> i<60?platSample(i)
       supportVel:i===60?{x:1.2,z:0}:{x:0,z:0},
       contactGap:i===60?0:0.5, pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-90)*0.03),z:0}}));
 const jumpCol=[ev(1,'exit',-1,'reset'),ev(2,'enter',0),ev(3,'exit',61)];
-ok('M7-002 jump-leave PASS', judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).verdict==='PASS',
+ok('M7-002 jump-leave errorSteps recorded, threshold unfrozen UNVERIFIED',
+  judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).verdict==='UNVERIFIED'
+  && judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).reasons.join().includes('离地边沿步误差=0')
+  && judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).reasons.join().includes('threshold not frozen'),
   JSON.stringify(judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts)));
 ok('R5 M7-002 no enter UNVERIFIED (unified standard)',
   judgeCell(jumpRun,[],[],'L1-M7-002','B',[],m7opts).verdict==='UNVERIFIED');
@@ -365,7 +373,9 @@ const stageRun=Array.from({length:160},(_,i)=> i<10
       supportVel:i===100?{x:1.2,z:0}:{x:0,z:0},contactGap:i===100?0:0.5,
       pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-130)*0.03),z:0}}));
 const stageCol=[ev(1,'exit',-1,'reset'),ev(2,'enter',10),ev(3,'exit',101)];
-ok('M7-003 three-stage PASS', judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts).verdict==='PASS',
+ok('M7-003 three-stage errorSteps recorded, threshold unfrozen UNVERIFIED',
+  judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts).verdict==='UNVERIFIED'
+  && judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts).reasons.join().includes('离地边沿步误差=0'),
   JSON.stringify(judgeCell(stageRun,[],stageCol,'L1-M7-003','A',[],m7opts)));
 const stageBad=stageRun.map((s,i)=> i<10?{...s,supportId:'Platform',supportVel:{x:1.2,z:0}}:s);
 ok('M7-003 early support FAIL', judgeCell(stageBad,[],[],'L1-M7-003','A').verdict==='FAIL');
@@ -401,8 +411,9 @@ ok('R5 contact evidence emit incomplete UNVERIFIED',
 ok('R5 timeline baseCellId', baseCellId('L1-M7-001-timeline')==='L1-M7-001');
 const tlMaps=Array.from({length:60},(_,i)=>({renderFrame:i,
   steps:i%4===3?[0,1,2]:[0]}));
-ok('R5 timeline multi-substep covered PASS',
-  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,m7opts).verdict==='PASS');
+ok('R5 timeline multi-substep covered (evidence ok, primary UNVERIFIED)',
+  judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,m7opts).verdict==='UNVERIFIED'
+  && judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',tlMaps,m7opts).reasons.join().includes('multi-substep coverage'));
 ok('R5 timeline no multi-substep UNVERIFIED',
   judgeCell(m7ok,[],platCol,'L1-M7-001-timeline','B',
     [{renderFrame:0,steps:[0]}],m7opts).verdict==='UNVERIFIED');
@@ -495,8 +506,9 @@ for (const [label,val] of [['missing',null],['NaN',NaN],['Infinity',Infinity]]) 
     judgeCell(m7ok.map((x,i)=>i===3?{...x,pseudoVelMax:val}:x),
       [],platCol,'L1-M7-001','B',[],m7opts).verdict==='UNVERIFIED');
 }
-ok('R26 full-chain M7 still PASS (positive control)',
-  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS');
+ok('R26 full-chain M7 evidence complete, primary edge missing UNVERIFIED',
+  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='UNVERIFIED'
+  && judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).reasons.join().includes('reset isolation chain complete'));
 
 // ===== Report26 R2 negatives (7 classes) =====
 ok('R26R2 sha256Hex matches node:crypto incl UTF-8',
@@ -558,8 +570,8 @@ ok('R26R2 minSeparation lowered UNVERIFIED',
   && judgeResetIsolation({...isoOk,minSeparation:0.1}).verdict==='UNVERIFIED'
   && judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
     {...m7opts,resetIsolation:lowSepIso}).verdict==='UNVERIFIED');
-ok('R26R2 full-chain M7 still PASS (positive control)',
-  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS'
+ok('R26R2 full-chain M7 evidence complete, primary UNVERIFIED; isolation PASS',
+  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='UNVERIFIED'
   && judgeResetIsolation(isoOk).verdict==='PASS');
 
 // ===== Report26 R2.1 negatives: backup save-confirmation chain =====
@@ -1055,8 +1067,9 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     sample(i, -6 + Math.min(i, 120) * 0.066 + Math.max(0, i - 120) * 0.01,
       i < 120 ? 4 : 2)); // tail speed 2 > old 0.5 hard gate
   const m1judged = judgeCell(m1run, [], [], 'L1-M1-001', 'B', [], { releaseStep: 120 });
-  ok('M1 tail>0.5 aux only, stopping distance decides evidence',
-    m1judged.verdict === 'PASS'
+  ok('M1 tail>0.5 aux only, stopping distance recorded, threshold unfrozen UNVERIFIED',
+    m1judged.verdict === 'UNVERIFIED'
+    && m1judged.reasons.join().includes('threshold not frozen')
     && m1judged.reasons.join().includes('急停距离=')
     && m1judged.reasons.join().includes('aux-warning'), JSON.stringify(m1judged));
   ok('M1 missing releaseStep UNVERIFIED (primary evidence missing)',
@@ -1068,8 +1081,8 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     platformPos: { x: i * 0.1, y: 0.2, z: 0 },
     emitEventsResult: 'called', pseudoVelMax: 0.01 }));
   const driftJudged = judgeCell(m7drift, [], platCol, 'L1-M7-001', 'B', [], m7opts);
-  ok('M7 drift>1.0 aux only not FAIL (user-approved change)',
-    driftJudged.verdict === 'PASS'
+  ok('M7 drift>1.0 aux only not FAIL, edge missing UNVERIFIED (user-approved change)',
+    driftJudged.verdict === 'UNVERIFIED'
     && driftJudged.reasons.join().includes('aux 相对漂移=')
     && driftJudged.reasons.join().includes('not FAIL'), JSON.stringify(driftJudged));
   ok('computeLeaveEdgeError determinable/no-edge',
@@ -1085,6 +1098,83 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
       { sync: true, syncResult: 'called:x' }).verdict === 'PASS');
   ok('validate cell still samples not move-FAIL (P5 evidence decides)',
     judgeCell(still, [], [], 'L1-P5-001', 'B').verdict === 'UNVERIFIED');
+}
+
+// ===== Review fix 2026-12-19: three-layer registry / primary-metric / P9 =====
+{
+  const { L1_MATRIX } = await import('../assets/scripts/fixture/TestDefinitions.ts');
+  const cloneCells = () => L1_CELLS.map(c => ({ ...c, auxMetrics: [...c.auxMetrics] }));
+  const neg = (name, mutate) => { const c = cloneCells(); mutate(c);
+    ok(name, validateRuntimeRegistry(L1_MATRIX, c, CELL_DEFS).length > 0,
+      validateRuntimeRegistry(L1_MATRIX, c, CELL_DEFS).join(';')); };
+  neg('NEG L1_CELLS P2 expectation=move intercepted',
+    c => { c.find(x => x.id === 'L1-P2-001').expectation = 'move'; });
+  neg('NEG L1_CELLS P9 expectation=validate intercepted',
+    c => { c.find(x => x.id === 'L1-P9-001').expectation = 'validate'; });
+  neg('NEG L1_CELLS M7 primaryMetric=相对漂移 intercepted',
+    c => { c.find(x => x.id === 'L1-M7-001').primaryMetric = '相对漂移'; });
+  neg('NEG L1_CELLS deleted cell intercepted',
+    c => { c.splice(c.findIndex(x => x.id === 'L1-M5-002'), 1); });
+  neg('NEG L1_CELLS duplicate cell intercepted',
+    c => { c.push({ ...c[0], auxMetrics: [...c[0].auxMetrics] }); });
+  neg('NEG L1_CELLS kind changed intercepted',
+    c => { c.find(x => x.id === 'L1-P9-001').kind = 'validation'; });
+  neg('NEG L1_CELLS auxMetrics changed intercepted',
+    c => { c.find(x => x.id === 'L1-M1-001').auxMetrics = ['尾速']; });
+  neg('NEG L1_CELLS extra unknown cell intercepted',
+    c => { c.push({ ...c[0], id: 'L1-XX-001', auxMetrics: [...c[0].auxMetrics] }); });
+  ok('three-layer registry exact 20/20/20 zero errors',
+    L1_MATRIX.length === 20 && L1_CELLS.length === 20 && CELL_DEFS.length === 20
+    && validateRuntimeRegistry(L1_MATRIX, L1_CELLS, CELL_DEFS).length === 0);
+  // Generic move gate must not pre-empt M1/M7 primary metric.
+  const m1still = Array.from({ length: 240 }, (_, i) =>
+    sample(i, -6 + Math.min(i, 120) * 0.0005, i < 120 ? 4 : 0));
+  const m1stillJ = judgeCell(m1still, [], [], 'L1-M1-001', 'B', [], { releaseStep: 120 });
+  ok('NEG M1 tiny displacement not generic-move FAIL (primary recorded, UNVERIFIED)',
+    m1stillJ.verdict === 'UNVERIFIED'
+    && m1stillJ.reasons.join().includes('急停距离=')
+    && !m1stillJ.reasons.join().includes('expected move'), JSON.stringify(m1stillJ));
+  // M7-001 physical leave edge present, support signal never clears.
+  const m7noClear = m7ok.map((x, i) => ({ ...x, grounded: i < 30,
+    supportId: 'Platform', contactGap: i < 30 ? 0 : 0.5 }));
+  const m7noClearJ = judgeCell(m7noClear, [], platCol, 'L1-M7-001', 'B', [], m7opts);
+  ok('NEG M7-001 physical edge w/o support-clear UNVERIFIED not PASS',
+    m7noClearJ.verdict === 'UNVERIFIED'
+    && m7noClearJ.reasons.join().includes('supportClear=null'), JSON.stringify(m7noClearJ));
+  // M7-002 physical edge, support signal absent (never clears).
+  const jumpNoClear = jumpRun.map((x, i) => i > 60
+    ? { ...x, supportId: 'Platform', contactGap: null, grounded: false } : x);
+  const jumpNoClearJ = judgeCell(jumpNoClear, [], jumpCol, 'L1-M7-002', 'B', [], m7opts);
+  ok('NEG M7-002 errorSteps null UNVERIFIED not PASS',
+    jumpNoClearJ.verdict === 'UNVERIFIED'
+    && jumpNoClearJ.reasons.join().includes('errorSteps=null'), JSON.stringify(jumpNoClearJ));
+  // P9 friction/mass runtime readback chain.
+  const p9base = moving.map(x => ({ ...x, frictionReadback: 0.5,
+    frictionSource: 'collider.sharedMaterial.friction', frictionConfig: null,
+    massReadback: 5, massSource: 'rigidbody.mass' }));
+  ok('P9 friction+mass runtime readback PASS (tool capability)',
+    judgeCell(p9base, [], [], 'L1-P9-001', 'B').verdict === 'PASS',
+    JSON.stringify(judgeCell(p9base, [], [], 'L1-P9-001', 'B')));
+  ok('NEG P9 missing friction readback UNVERIFIED',
+    judgeCell(moving, [], [], 'L1-P9-001', 'B').verdict === 'UNVERIFIED');
+  ok('NEG P9 mass-only readback cannot substitute friction UNVERIFIED',
+    judgeCell(moving.map(x => ({ ...x, massSource: 'rigidbody.mass' })),
+      [], [], 'L1-P9-001', 'B').verdict === 'UNVERIFIED');
+  ok('NEG P9 static frictionConfig only UNVERIFIED',
+    judgeCell(moving.map(x => ({ ...x, frictionConfig: 0.5,
+      massSource: 'rigidbody.mass' })), [], [], 'L1-P9-001', 'B').verdict === 'UNVERIFIED');
+  ok('NEG P9 friction static-source marker UNVERIFIED',
+    judgeCell(p9base.map(x => ({ ...x, frictionSource: 'static-config' })),
+      [], [], 'L1-P9-001', 'B').verdict === 'UNVERIFIED');
+  ok('NEG P9 friction present but mass source missing UNVERIFIED',
+    judgeCell(p9base.map(x => ({ ...x, massSource: null })),
+      [], [], 'L1-P9-001', 'B').verdict === 'UNVERIFIED');
+  // Recorder persists friction fields (JSONL round-trip).
+  const rec9 = new Recorder('L1-p9', { arch: 'B', l1: { cellId: 'L1-P9-001' } });
+  for (const x of p9base.slice(0, 3)) rec9.sample(x);
+  ok('P9 friction fields survive Recorder JSONL',
+    rec9.toJSONL().includes('"frictionReadback":0.5')
+    && rec9.toJSONL().includes('collider.sharedMaterial.friction'));
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
