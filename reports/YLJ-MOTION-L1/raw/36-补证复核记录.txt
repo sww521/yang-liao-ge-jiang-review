@@ -1,0 +1,3 @@
+J9重构: gzip 703818 e8d2fba82c61d76cc33369ec748c4c25de5c31b7832128e2a2c0b9c4a69276be; log 9099226 90749a902f35d81e12f04bda125e99f7f78d3eda678d0110f486b84372e395d1; BEGIN/END/METRICS=9 runId=9 ABORTED=0 NaN=0; judge rerun diff only PID, normalized SHA 3c4e8582d280000448a87f6f4408109f6778ab0649b8ed1a7a7f0c49fe4e20d0
+E2: test-l1 285/285 test-fixture 78/78 static 33/33 exit0 Node v24.22.1
+Gemini gemini-3.8-flash called, adopt/reject in report36
