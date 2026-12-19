@@ -4,12 +4,12 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（R2.3 Creator E3 存储实测已由用户亲测完成，报告28：E3-01/02/04/05/06/07 PASS、E3-03 MANUAL 独立文件读回 UNVERIFIED、历史232键逐键哈希前后一致未动、专用键残留清理PASS；原始日志75299字节SHA256 `45b4f037…`归档raw/28-*；停等ChatGPT复审，正式M7未通过、六门未闭合，不进第二层）
+- 更新日期：2026-12-19（C′架构报告第二十轮集中修订已提交：Guard伪源淡出独立证据链+FAIL封存新run流程，§27；只改文档UNVERIFIED，停等ChatGPT集中复审，不实施C′、不进第二层。报告28存储实测6 PASS/1 UNVERIFIED停点不变）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告28 R2.3 Creator E3 存储实测（用户2026-12-19 18:23 Creator 3.8.6亲测）。6 PASS/1 UNVERIFIED/0 FAIL：localStorage能力、历史键枚举、AUTO不可用拒绝、配额淘汰保护（模拟）、cleanup三分（模拟故障注入）、恢复（模拟产物）通过；E3-03 MANUAL独立文件读回缺用户回传文件保持UNVERIFIED（日志提取文本98字节SHA与登记一致，不冒充文件证据）；历史232键未动。停等ChatGPT复审，不进第二层。
+- 最新成果：ARCH-REVIEW-002第二十轮集中修订（§27）。Guard伪源唯一标识guardId、独立账本逐项核验、异常判定表、案例U-X；FAIL为run终止状态、封存终态、新runId隔离重测prevRunId审计链、案例Y-AA。全部设计要求UNVERIFIED，未改源码/夹具/正式工程/冻结参数，未宣布C′胜出。停等ChatGPT集中复审，复审通过后仍须用户决定是否授权第一层隔离夹具实施。
 - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合（当时停等复审）。
-- 当前停点：**报告28 R2.3 Creator E3 存储实测完成，停等ChatGPT复审。E3-03 MANUAL文件证据待用户回传独立保存文件后核对；正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 当前停点：**C′架构报告第二十轮修订停等ChatGPT集中复审；报告28 E3-03 MANUAL文件证据待回传。正式M7未通过，六门未闭合，不实施C′、不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 
@@ -136,14 +136,15 @@
 | 报告26 R2.2最终整改（备份产物独立核验/确认/清理/恢复全链路，20负例+真实文件正例，E2 212/62/29） | `d29dc6dffe4f891ee977e723171def997e912e61` |
 | 报告26 R2.3收口（配额淘汰当场重核验导出产物、cleanupHistory removed/notRemoved/unknown三分、MANUAL真实临时文件读回，20负例保留+新增9断言，E2 221/62/29；用户已授权E3存储实测待备包） | `177f97117b6c7800ba9d0ac50b1898817589adbc` |
 | 报告27 E3存储实测包最终补正（M1结束日志语义+O1枚举审计，E2 234/62/32，ZIP入仓39166052） | `bcd35ef04263e53d3f89c9d3854c897309646c90` |
-| 报告28 R2.3 Creator E3存储实测（用户亲测6 PASS/1 UNVERIFIED/0 FAIL，E3-03 MANUAL文件读回UNVERIFIED，历史232键未动，原始日志归档raw/28-*） | 本次提交 |
+| 报告28 R2.3 Creator E3存储实测（用户亲测6 PASS/1 UNVERIFIED/0 FAIL，E3-03 MANUAL文件读回UNVERIFIED，历史232键未动，原始日志归档raw/28-*） | `d9c54760e846deb06268f3e13fc2979042e46473` |
+| ARCH-REVIEW-002第二十轮集中修订（Guard伪源淡出独立证据链guardId/独立账本/逐项核验/案例U-X、FAIL封存与新run重新测试流程/案例Y-AA、修订对照表与自检，未调用其他AI；只改文档，未实施C′，停等ChatGPT集中复审） | 本次提交 |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：停等ChatGPT复审报告28；E3-03 MANUAL文件证据如需闭合，用户将备份文本独立另存文件回传后核对字节/SHA。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
+- 下一步（当前最重要待办）：停等ChatGPT集中复审C′报告第二十轮两项（Guard证据链/FAIL封存新run）与报告28；E3-03 MANUAL文件证据如需闭合，用户将备份文本独立另存文件回传后核对字节/SHA。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 

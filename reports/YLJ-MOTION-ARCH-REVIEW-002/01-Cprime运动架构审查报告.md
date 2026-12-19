@@ -1714,7 +1714,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 
 ### 24.10 未完成项、未验证项与残留风险
 
-- 未完成：FAIL 恢复路径未设计（记 FAIL 待审查裁决，不自行绕过）；淡出合法延长记录的产生条件未定义（超期规则预留"无合法延长记录"口径，延长机制本身不在本轮范围，如终审认为不需要应删除该预留）【第十八轮补正：已删除该预留，见 §25.2】；Guard 伪源淡出未纳入本节逐项创建/结束记录体系（沿 §17 伪源淡出表与 guardFadeEndStep 口径，是否与冲量源淡出统一证据链待终审裁决）。
+- 未完成：FAIL 恢复路径未设计（记 FAIL 待审查裁决，不自行绕过）【第二十轮已补封存与新 run 流程，见 §27.4】；淡出合法延长记录的产生条件未定义（超期规则预留"无合法延长记录"口径，延长机制本身不在本轮范围，如终审认为不需要应删除该预留）【第十八轮补正：已删除该预留，见 §25.2】；Guard 伪源淡出未纳入本节逐项创建/结束记录体系（沿 §17 伪源淡出表与 guardFadeEndStep 口径）【第二十轮已补独立证据链，见 §27.1–27.3】。
 - 未验证：本节全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；配置登记簿、采样账本、eventSeq 定序在真实物理步时序下是否可实现、日志量与性能影响，未验证；M4/M6 记录与判定为后续实测口径，非已验证结论。
 - 残留风险：同进程实现若系统性伪造多份账本（登记/配置/采样/对账同时造假且互相自洽），文档级核验无法发现——本体系证明的是"证据链完整自洽可追溯"，不是"实现诚实"；采样/配置子系统与注销处理若共用同一缺陷代码路径，独立性打折，实施阶段须保持写入路径分离并在夹具中验证；证据字段增多带来的日志体积与判定复杂度，须在隔离夹具阶段实测评估，不得直接进正式工程。
 - 边界重申：本轮只改文档、伪代码、时间序列、反例、日志字段定义、状态判定规则与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测与大规模测试，不冻结参数，不宣布 C′ 胜出，不把文档审查描述为物理验证。完成报告不等于通过审查，停等 ChatGPT 完整终审；未经用户另行明确授权，不进入下一阶段实施。
@@ -1820,7 +1820,7 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 
 交前自检（不代替修订、不自宣通过）：①矛盾检查：grep"首次落盘不可改写/合法延长"残留均带第十八轮取代标注；§24.3 分支与 §25.1 锁定伪代码顺序一致（超期检查在最终分支之前、pending 不产生最终结果）。②数值核对：deadlineStep=50+3+1=54，例 B/K 步54 结束不超期、例 S 步55 超期，与 §24.9 自检③口径一致；例 Q/R 步号与案例 B/D 一致。③案例回归 B/K/D/H1–H6/L/P 逐项核对如 §25.1/§25.2。④CURRENT-STATUS 轮次/停点/台账与本节一致。
 
-未完成项与风险：FAIL 恢复路径仍未设计；合法延长机制已明确不在当前范围（删除预留，非未完成项）；Guard 伪源淡出未纳入逐项证据链（§24.10 不变）；全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；多账本系统性造假、独立性依赖实施写入路径分离、日志体积风险不变（§24.10）。边界：只改文档、伪代码、时间序列、日志判定与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测，不冻结参数，不宣布 C′ 胜出。停等 ChatGPT 独立复审，不自行宣布通过；未经用户另行明确授权，不进入下一阶段实施。
+未完成项与风险：FAIL 恢复路径仍未设计【第二十轮已补，见 §27.4】；合法延长机制已明确不在当前范围（删除预留，非未完成项）；Guard 伪源淡出未纳入逐项证据链（§24.10 不变）；全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；多账本系统性造假、独立性依赖实施写入路径分离、日志体积风险不变（§24.10）。边界：只改文档、伪代码、时间序列、日志判定与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测，不冻结参数，不宣布 C′ 胜出。停等 ChatGPT 独立复审，不自行宣布通过；未经用户另行明确授权，不进入下一阶段实施。
 
 ## 26. 第十九轮最小修订（2026-12-18，只改文档/伪代码/必要案例/CURRENT-STATUS）
 
@@ -1843,10 +1843,120 @@ FAIL 清零保护与证据保留/重置口径（验收 10）：只要存在未�
 | | 54 | 迟到淡出结束记录到达，只落盘异常行 | fail 不改写，lockedStep=51 不变 |
 | | 55–59 | 表面无源无淡出；重复核验只读返回已锁定 fail；尝试清零被拒 | fail 不改写，禁止清零 |
 
-对照：旧伪代码步51 写下"fail 锁定"后仍执行 `deadlineStep=50+cfg.fadeR+1` 读取不存在的 cfg，行为未定义，可能崩溃、误算边界或被后续判定覆盖；新伪代码步51 直接锁定终止，迟到证据不能自动覆盖（FAIL 恢复路径仍未设计，§24.10 不变）。
+对照：旧伪代码步51 写下"fail 锁定"后仍执行 `deadlineStep=50+cfg.fadeR+1` 读取不存在的 cfg，行为未定义，可能崩溃、误算边界或被后续判定覆盖；新伪代码步51 直接锁定终止，迟到证据不能自动覆盖（FAIL 恢复路径仍未设计，§24.10 不变【第二十轮已补，见 §27.4】）。
 
 ### 26.3 交前自检、未完成项与边界
 
 交前自检（不代替修订、不自宣通过）：①逐行核对 §25.2 伪代码：cfg 不存在分支含异常落盘/fail/锁定/lockedStep/最终核验行/return 六步，`cfg.fadeR` 仅出现在 cfg 存在后的 deadlineStep 与超期异常行两处；§25.1 调用方锁定后立即返回，无覆盖路径。②案例回归：S 步54 不误判、步55 超期 FAIL 不变；B/K 步54 转 pass 不变；Q/R/L/P 不变；T 与 S 区分（T 无权威配置步51 直接 FAIL，S 有配置步55 超期 FAIL）。③grep §25.2 超期检查内 `cfg.fadeR`/`cfg.configVersion` 读取点，确认均在 cfg 存在分支之后；本轮范围只限 §25.2 及其 §25.1 调用方，未扩大修改其他章节。④CURRENT-STATUS 轮次/停点/台账与本节一致（第十八轮行补记 `6b7edee5…`）。
 
-未完成项与风险不变：FAIL 恢复路径未设计；Guard 伪源淡出未纳入逐项证据链；全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；多账本系统性造假、独立性依赖实施写入路径分离、日志体积风险不变（§24.10）。边界：只改文档、伪代码、必要案例与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测，不冻结参数，不宣布 C′ 胜出。停等 ChatGPT 独立复审；未经用户另行明确授权，不进入下一阶段实施。
+未完成项与风险不变：FAIL 恢复路径未设计；Guard 伪源淡出未纳入逐项证据链【第二十轮已补，见 §27.1–27.3】；全部规则未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；多账本系统性造假、独立性依赖实施写入路径分离、日志体积风险不变（§24.10）。边界：只改文档、伪代码、必要案例与 CURRENT-STATUS；未实施代码，未进隔离夹具，未触碰正式工程，未改 B1/B2a，未接入 Charge/Sprint，未启动实测，不冻结参数，不宣布 C′ 胜出。停等 ChatGPT 独立复审；未经用户另行明确授权，不进入下一阶段实施。
+
+## 27. 第二十轮集中修订（2026-12-19，只改文档/伪代码/案例/CURRENT-STATUS）
+
+基于第十九轮提交 `f4dec884a3558df322d3319d21800f483124035e` 与报告28停点，只闭合两项缺口：Guard 伪源淡出独立证据链（§24.2/§24.3/§24.10 原缺口）、FAIL 终止后封存与新 run 重新测试流程（§24.10/§26.3 原缺口）。不重写已通过章节，A–T 全部案例保留。以下全部为**设计要求**，未经 Creator 3.8.6 + Bullet 实测，UNVERIFIED；不得假定现有代码已具备本节能力。不实施代码，不进隔离夹具，不触碰正式工程，不改 B1/B2a，不接入 Charge/Sprint，不启动实测，不冻结参数，不宣布 C′ 胜出，不授予第一层/第二层实施授权。本轮未点名其他 AI，未调用。完成不等于通过，停等 ChatGPT 集中复审。
+
+### 27.1 Guard 伪源唯一标识与生命周期状态表
+
+标识：每个 Guard 登记分配唯一 `guardId = runId + ":guard:" + guardSeq`，`guardSeq` 在同一 run 内单调递增、永不复用（纪元清零不重置 guardSeq，只重置纪元状态变量）；跨 run 靠 runId 区分。Guard 淡出项另有 `guardFadeItemId = guardId + ":fade"`（一个 Guard 至多一个淡出项，§13.3 伪源 ≤1 沿用）。与冲量源严格分离：冲量源用 `sourceId`/`fadeItemId`、独立账本与三累计（§24）；Guard 用 `guardId`/`guardFadeItemId`、独立账本 `guardLedger` 与独立计数，ID 命名空间、计数、注销状态互不混用；两者仅在 W 合成（§12.2）处相加。
+
+| 状态 | 进入条件 | 记录行 | 退出条件 |
+|---|---|---|---|
+| `registered`（创建/激活） | T3 超时出口写入保护登记（§11.1/§13.1），同一步落盘 | `guard-register` | T4 衰减退出 / T5 新冲量交接 / T6 第二上限 FAIL |
+| `active` | registered 次步起参与 W | 每步状态行含 guardId | 同上 |
+| `clearing`（淡出开始） | T4/T5 清除登记，同一步判定淡出创建 | `guard-clear` + （应创建时）`guard-fade-create` | 淡出项创建→`fading`；R=0 或权重=0 合法无淡出→`ended` |
+| `fading`（淡出过程） | 淡出项在淡出表中，权重 >0 参与 W | 每步权重采样行 | 权重归零且移出淡出表→`ended`；被新 Guard 淡出覆盖→`ended(superseded)` |
+| `ended`（真正结束） | 结束记录落盘且权重归零三条件齐（§27.2） | `guard-fade-end`（或无淡出时 clear 行即终态） | 终态，不可逆 |
+| `fail-terminal` | T6/纪元耗尽 FAIL，或证据链核验 FAIL | 最终核验行 + FAIL 封存行（§27.4） | 终态，随 run 封存 |
+
+新覆盖旧（§13.3）：旧淡出项被新 Guard 淡出覆盖删除时，旧 guardId 必须落盘 `guard-fade-end{endReason=superseded, supersededBy=newGuardId}`，不得静默消失；覆盖步旧权重按当时采样值记录，W 中只保留新者。
+
+### 27.2 记录字段、权重进 W 与归零判定
+
+共同字段（每行必含）：`runId, epochId, guardId, eventSeq, physicsStep`。各行增补：
+
+- `guard-register`：`registerStep, guardDirection, enterReason=timeout-guard, sourceGroupRef`（触发的事件组标识，实际可获得时记录，不可获得记 null 并标 UNVERIFIED，不得编造）。
+- `guard-clear`：`clearStep, clearReason ∈ {decayed(T4), new-impulse(T5)}, weightBeforeClear, weightSampleRef, fadeR, fadeConfigVersion, fadeCreateExpected, fadeCreateActual`（口径与冲量源对账行 §24.3 同构，但独立账本）。
+- `guard-fade-create`：`guardFadeItemId, clearStep, plannedFadeSteps=R`。
+- 权重采样行（淡出每步）：`sampleStep, weight, inW=true`；active 期采样同口径供 weightBeforeClear 独立复核（采样须 eventSeq 先于 clear 事件，§24.3 采样时序口径沿用）。
+- `guard-fade-end`：`guardFadeItemId, endStep, endReason ∈ {weight-zero, superseded}, finalWeight`。
+
+权重进 W：淡出权重 `w_guard(step)` 按 §12.2/§13.3 线性 R 步衰减，与冲量源权重同入张量合成，特征钳制 λMin 沿用；淡出权重不参与 decayed/timeout/纪元判定（§13.3 沿用）。归零判定三条件同时成立才记 `ended(weight-zero)`：①到达计划结束步（clearStep+R+1 口径与冲量淡出一致，R 待标定不冻结）；②该步采样权重 = 0；③淡出项已移出淡出表（次步 W 不再含该 guardId 分量，状态行可核）。任一不齐不得记结束；超期（步 > clearStep+权威 fadeR+1 仍无结束记录）按 §25.2 同口径 FAIL 锁定，无延长例外。
+
+### 27.3 逐项最终核验与异常判定
+
+最终核验在纪元清零判定之前、与冲量源核验（§24.3/§25.1）同一步执行，两账本分别核验、结果分别落盘，任一 FAIL 则整轮 FAIL。Guard 核验逐 guardId 执行，禁止只看总数量/总权重：
+
+```
+guardLedgerComplete =
+  每个 guardLedger 条目 state in {ended, fail-terminal}
+  and 每条目恰一条 guard-register、恰一条 guard-clear (fail-terminal 除外须有 FAIL 行)
+  and 逐 guardId:
+     clear 行字段齐全; fadeR/fadeConfigVersion 与 fadeConfigRegistry 按 clearStep 独立查询一致
+     weightBeforeClear 与采样账本 clear 前最新采样一致 (eventSeq 先于 clear)
+     fadeCreateExpected == ((fadeR>0 and weightBeforeClear>0) ? 1 : 0)
+     (fadeCreateActual==1) == 存在恰一条关联 guardId 的 guard-fade-create
+     fadeCreateActual==1 时恰一条关联 guardFadeItemId 的 guard-fade-end,
+        endStep>=clearStep, endReason 合法, weight-zero 时 finalWeight==0
+     fadeCreateActual==0 时无 fade-create/fade-end 行
+  and 无账本外 guard 行、无重复 register/clear/end 行
+  and Σexpected==guardFadeExpectedCount and Σactual==guardFadeCreatedCount
+      and Σend==guardFadeEndedCount   // 总数仅作交叉核对, 不替代逐项
+```
+
+异常判定表（任一命中 FAIL 锁定，禁止纪元清零）：
+
+| 异常 | 判定 |
+|---|---|
+| register 缺失却有 clear/fade 行（账本外行） | FAIL |
+| clear 记录缺失（Guard 消失无终态） | FAIL，不得 NOT-APPLICABLE |
+| fade-create 应建未建 / 不应建而建 | FAIL |
+| fade-end 缺失、重复、endStep<clearStep、finalWeight≠0 却记 weight-zero | FAIL |
+| 顺序异常（eventSeq 与 physicsStep 次序矛盾、采样晚于 clear） | FAIL |
+| 权重不一致（weightBeforeClear≠采样、淡出采样与线性计划偏差超预登记容差） | FAIL；容差未预登记时该项 UNVERIFIED 不得 PASS |
+| 未结束（active/fading 中） | PENDING 过程状态，不提前 PASS；超期转 FAIL（§27.2） |
+| superseded 无 end 记录或 supersededBy 缺失 | FAIL |
+| 本纪元从未登记 Guard | NOT-APPLICABLE（账本为空且无任何 guard 行才允许） |
+
+边界案例（G=5、R=3 示意，非冻结）：
+
+| 例 | 关键事件 | 预期 |
+|---|---|---|
+| U 正常结束 | 步40 T3 登记 guard-1，步50 T4 清除权重0.8 expected/actual=1，步51–53 淡出采样递减，步54 权重0移出落 end(weight-zero) | 逐项核验 PASS，安静步自步55累计 |
+| V 缺少结束记录 | 同 U 但步54 移出未落 end 行，ended 计数与逐项对应缺失 | FAIL 锁定，禁止清零，迟到补写只落异常行不改写 |
+| W 淡出未完成/超期 | 同 U 但淡出项卡住，步55（>50+3+1）仍无 end | 步55 FAIL 锁定（超期），不记 PENDING |
+| X 覆盖结束 | guard-1 淡出中步52 新 Guard 清除转淡出，旧项落 end(superseded, supersededBy=guard-2)，W 只含 guard-2 | 逐项核验两 guardId 均 ended 才 PASS；旧项无 end 记录则 FAIL |
+
+### 27.4 FAIL 封存与新 run 重新测试流程
+
+适用范围：本 run 内任一 FAIL 判定锁定（finalCheck fail、guard-exhausted、epoch-exhausted、Guard 核验 FAIL 等）即触发。FAIL 是**当前 run 的终止状态**，不是可清除的过程状态。
+
+流程表：
+
+| 阶段 | 动作 | 证据 |
+|---|---|---|
+| 1 FAIL 锁定 | 判定层落盘最终核验行（fail+lockedStep，§25.1 沿用），run 状态 `running→fail-pending-seal`；控制器维持保护合成至该轮结束（T6 口径沿用），不恢复普通控制冒充收敛 | 最终核验行、失败原因枚举 |
+| 2 封存 | 该轮结束后落盘 `run-seal` 行：`runId, sealStep, failReason, finalCheckLockedStep, ledgerSnapshotRef, parameterSnapshotRef, logExportRef`（引用实际导出产物，无法导出时标 UNVERIFIED 不得声称已封存完整）；run 状态→`fail-sealed` 终态 | run-seal 行 |
+| 3 封存后隔离 | 封存 run 不再接受任何新物理/判定数据；迟到记录只落 `orphan-record` 审计行（标注原 runId），不改判定、不进账本；禁止在原 run/原 epoch 内清空账本、覆盖失败记录、重置计数器或重新初始化状态 | orphan 行、清零尝试拒绝行 |
+| 4 外部检查与授权 | 新 run 前须：审查方确认失败原因已记录、修复/参数变更（如有）经正式变更与用户批准、测试矩阵与判定口径复核；无授权不得开新 run 掩盖 FAIL | 授权记录（文档层，技术实现待实施设计） |
+| 5 新 run 初始化 | 新 `runId`（永不复用），首行 `run-start{runId, prevRunId, prevRunVerdict=FAIL, parameterSnapshotRef}`；epochId/eventSeq/guardSeq 在新 run 内重新起算但全行带 runId，与旧 run 完全隔离；初始配置 version=0 快照重新落盘（fadeConfigRegistry 跨 run 是否保留属待实施设计项，未定前新 run 须自带完整配置登记，不得引用旧 run 登记簿冒充） | run-start 行 |
+| 6 重新测试 | 按矩阵重新执行；新 run 结果独立判定，PASS 不撤销、不覆盖旧 run FAIL，审计链以 prevRunId 串联，旧失败证据永久保留可追溯 | 新 run 全部日志 |
+
+边界案例：
+
+| 例 | 场景 | 预期 |
+|---|---|---|
+| Y 正常 FAIL 封存 | 例 V 步54 FAIL 锁定，轮末落 run-seal，状态 fail-sealed | 旧 run 不再接受数据，证据完整保留 |
+| Z 未经授权试图清零 | FAIL 封存后在原 run 内尝试清账本/重置计数/重开 epoch | 拒绝并落审计行，判定仍 FAIL；清零尝试本身记实现缺陷 FAIL（§24.5 例 L 口径扩展到 run 层） |
+| AA 建立新 run 重测 | 经授权开 run-2，run-start 带 prevRunId=run-1、prevRunVerdict=FAIL，修复后重测 PASS | run-2 PASS 独立成立，run-1 FAIL 永久保留，两 run 数据不混账 |
+
+未定技术项（待实施设计，不得编造 API）：封存产物的实际存储/导出机制、logExportRef 的完整性校验方式、fadeConfigRegistry 跨 run 保留与否、授权记录的载体——均列为实施阶段设计项，文档层只定语义与判定口径。
+
+### 27.5 修订对照表、自检与未完成项
+
+| 问题 | 旧规则 | 新规则 | 位置 | 理由 |
+|---|---|---|---|---|
+| Guard 淡出无逐项证据 | 仅 guardFadeEndStep 单值+淡出表口径（§17/§24.10） | guardId 唯一标识+独立账本+逐项核验+异常判定表 | §27.1–27.3 | 单值无法证明每个伪源真正结束 |
+| Guard 与冲量源混账风险 | 同入淡出表、计数未分离定义 | ID/账本/计数/注销状态全分离，仅 W 相加 | §27.1 | 防错配与重复计数 |
+| FAIL 后无恢复路径 | 记 FAIL 待裁决、禁止清零（§24.10/§26.3） | FAIL 封存终态+新 runId 隔离重测+prevRunId 审计链 | §27.4 | 既不掩盖失败也不永久锁定流程 |
+
+交前自检（不代替修订、不自宣通过）：①交叉引用：§27 引用的 T3/T4/T5/T6（§11.1）、W 合成（§12.2）、伪源≤1（§13.3）、安静步（§17.1）、逐源核验（§24.3）、锁定（§25.1）、超期（§25.2）均与原文口径一致，未改其定义；②字段一致：guard 行共同字段含 runId/epochId/eventSeq/physicsStep，与 §24.6 日志全集同构，新增行类型已在本节定义；③案例核对：U 步54 结束=50+3+1 不超期、W 步55 超期，与 §25.2 边界一致；V 与案例 D/R 同口径；X 覆盖与 §13.3 新覆盖旧一致；Y/Z/AA 与例 L 禁止清零口径一致且扩展到 run 层；④伪代码逐项核验在总数交叉核对之前，缺失/重复/顺序/权重异常均有判定行；⑤CURRENT-STATUS 停点与本节一致。未完成/未验证：本节全部设计要求未经 Creator 实测 UNVERIFIED；封存产物机制、跨 run 配置登记簿、授权载体为待实施设计项；多账本系统性造假、日志体积风险不变（§24.10）。边界：只改文档与 CURRENT-STATUS；未改源码/夹具/正式工程/冻结参数，未启动 Creator，未宣布 C′ 胜出。停等 ChatGPT 集中复审；复审通过后仍须用户决定是否授权第一层隔离夹具实施。
