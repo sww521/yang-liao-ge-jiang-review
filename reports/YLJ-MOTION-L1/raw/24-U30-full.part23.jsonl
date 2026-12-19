@@ -1,0 +1,893 @@
+{"type":"L1-FRAME-SAMPLE","renderFrame":1063,"overwriteSeq":354,"nextPhysicsStep":358,"s3":{"x":-0.10930943489074707,"y":-0.3126606345176697,"z":-2.487129258099685e-8},"overwriteTarget":{"x":0,"y":-0.3126606345176697,"z":0},"overwriteReadback":{"x":0,"y":-0.3126606345176697,"z":0},"steps":[358]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":1064,"overwriteSeq":355,"nextPhysicsStep":359,"s3":{"x":-0.10944333672523499,"y":-0.3044402599334717,"z":-2.5926604863002467e-8},"overwriteTarget":{"x":0,"y":-0.3044402599334717,"z":0},"overwriteReadback":{"x":0,"y":-0.3044402599334717,"z":0},"steps":[359]}
+{"type":"L1-COLLISION","eventSeq":1,"kind":"enter","physicsStep":0,"renderFrame":711,"otherId":"2daqU6PjlFPJPL/GlE1FGw","otherIdSource":"collider.uuid","otherName":"Platform"}
+{"type":"L1-COLLISION","eventSeq":2,"kind":"exit","physicsStep":0,"renderFrame":711,"otherId":"e0bKdF6kNMqIQIHFW8aFPw","otherIdSource":"collider.uuid","otherName":"Ground"}
+{"type":"L1-COLLISION","eventSeq":3,"kind":"exit","physicsStep":181,"renderFrame":889,"otherId":"2daqU6PjlFPJPL/GlE1FGw","otherIdSource":"collider.uuid","otherName":"Platform"}
+{"type":"L1-COLLISION","eventSeq":4,"kind":"enter","physicsStep":246,"renderFrame":952,"otherId":"2daqU6PjlFPJPL/GlE1FGw","otherIdSource":"collider.uuid","otherName":"Platform"}
+{"type":"L1-EVENT","kind":"l1-summary","cellId":"L1-M7-002","sync":true,"recorderMode":"full","samples":360,"rows":360,"frameMaps":355,"lightRows":0,"offStepCount":0,"burstRejected":0,"structuredEvents":0,"wakeUpCalls":361,"collisions":4}
+{"type":"END","runId":"L1-L1-M7-002-A-r1-YLJ-MOTION-A-L1M7JUMP-L1-M7-002-r1-20261219074253","rows":360,"status":"END"}
+{"type":"BEGIN","runId":"L1-L1-M7-003-A-r1-YLJ-MOTION-A-L1M7STAGE-L1-M7-003-r1-20261219074259","arch":"A","test":"L1M7STAGE","variant":"L1-M7-003","repeat":1,"fixed":{"capsuleRadius":0.35,"capsuleCylinderHeight":0.6,"mass":5,"targetSpeed":4,"jumpVy":5.6,"maxFall":-18,"fixedTimeStep":0.016666666666666666,"gravityY":-9.8},"bParams":{"accelGround":24,"accelAir":10,"dampInput":6,"dampIdle":8,"dampBrace":14,"impulseMask":0.85},"cParams":{"accelGround":24,"accelAir":10,"extDecayPerSec":2.2,"burstDecayPerSec":3,"braceClamp":0.85,"externalThreshold":1.5,"recoverSteps":18},"setup":{"charPos":{"x":0,"y":1.2,"z":0},"platform":{"axis":"x","distance":4,"vmax":1.2,"accel":1.2,"dwellSec":1}},"input":{"segments":[],"triggers":[{"step":240,"kind":"jump"}]},"forces":[],"note":"fixture conditions only, not formal game params; UNVERIFIED until E3","l1":{"cellId":"L1-M7-003","sync":true,"recorderMode":"full","syncResult":"called:PhysicsSystem.instance.syncSceneToPhysics","syncEvidence":{"apiPresent":true,"syncResult":"called:PhysicsSystem.instance.syncSceneToPhysics","nodePos":{"x":0,"y":1.2,"z":0},"velBefore":{"x":0,"y":0,"z":0},"velAfter":{"x":0,"y":0,"z":0},"wakeUpCalls":1},"resetTrace":{"diag":null,"probe":null,"prevRun":{"cellId":"L1-M7-002","arch":"A","variant":"L1-M7-002","finalPos":{"x":2.8241219520568848,"y":0.9161840677261353,"z":-1.2136727889355825e-7},"finalVel":{"x":-0.1095706969499588,"y":-0.29603540897369385,"z":-1.357961298964483e-8}},"prevFinalPos":{"x":2.8241219520568848,"y":0.9161840677261353,"z":-1.2136727889355825e-7},"beforeResetNodePos":{"x":2.8241219520568848,"y":0.9161840677261353,"z":-1.2136727889355825e-7},"targetPos":{"x":0,"y":1.2,"z":0},"afterSetPositionNodePos":{"x":0,"y":1.2,"z":0},"afterSetVelocityNodePos":{"x":0,"y":1.2,"z":0},"afterSetVelocityVel":{"x":0,"y":0,"z":0},"wakeResult":"called","charEvidence":{"name":"FixtureChar","active":true,"worldPos":{"x":0,"y":1.2,"z":0},"group":2,"mask":5,"colliderEnabled":true,"isTrigger":false,"rbEnabled":true,"rbType":1,"rbMass":5,"materialFriction":null,"materialRestitution":null,"vel":{"x":0,"y":0,"z":0}},"afterWakeNodePos":{"x":0,"y":1.2,"z":0},"afterWakeVel":{"x":0,"y":0,"z":0},"rbState":{"type":1,"mass":5,"isSleeping":null},"afterSyncNodePos":{"x":0,"y":1.2,"z":0},"afterSyncVel":{"x":0,"y":0,"z":0}},"prevFinalPos":{"x":2.8241219520568848,"y":0.9161840677261353,"z":-1.2136727889355825e-7},"wallEvidence":null,"charEvidence":{"name":"FixtureChar","active":true,"worldPos":{"x":0,"y":1.2,"z":0},"group":2,"mask":5,"colliderEnabled":true,"isTrigger":false,"rbEnabled":true,"rbType":1,"rbMass":5,"materialFriction":null,"materialRestitution":null,"vel":{"x":0,"y":0,"z":0}},"boxEvidence":null,"platformEvidence":{"name":"Platform","active":true,"worldPos":{"x":0,"y":0.20000000298023224,"z":0},"group":"PROP","mask":7,"colliderEnabled":true,"isTrigger":false,"rbEnabled":true,"rbType":4,"rbMass":1,"materialFriction":null,"materialRestitution":null,"vel":{"x":0,"y":0,"z":0},"drive":"base","probe":null,"origin":{"x":0,"y":0.2,"z":0},"size":{"x":3,"y":0.4,"z":3},"charStartY":1.2,"capsuleHalfHeight":0.65,"platformTopY":0.4,"componentOrder":"RigidBody-before-BoxCollider"},"massConfig":5,"massReadback":5}}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1065 nextPhysicsStep=0 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1066 nextPhysicsStep=1 vel=0.000,-0.163,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1067 nextPhysicsStep=2 vel=0.000,-0.326,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1068 nextPhysicsStep=3 vel=0.000,-0.489,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1069 nextPhysicsStep=4 vel=0.000,-0.652,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1070 nextPhysicsStep=5 vel=0.000,-0.814,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1071 nextPhysicsStep=6 vel=0.000,-0.976,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1072 nextPhysicsStep=7 vel=0.000,-1.137,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1073 nextPhysicsStep=8 vel=0.000,-1.299,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1074 nextPhysicsStep=9 vel=0.000,-1.460,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1075 nextPhysicsStep=10 vel=0.000,-1.620,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1076 nextPhysicsStep=11 vel=0.000,-0.049,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1077 nextPhysicsStep=12 vel=0.190,-0.015,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1078 nextPhysicsStep=13 vel=0.210,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1079 nextPhysicsStep=14 vel=0.230,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1080 nextPhysicsStep=15 vel=0.250,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1081 nextPhysicsStep=16 vel=0.270,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1082 nextPhysicsStep=17 vel=0.290,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1083 nextPhysicsStep=18 vel=0.310,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1084 nextPhysicsStep=19 vel=0.330,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1085 nextPhysicsStep=20 vel=0.350,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1086 nextPhysicsStep=21 vel=0.370,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1087 nextPhysicsStep=22 vel=0.390,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1088 nextPhysicsStep=23 vel=0.410,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1089 nextPhysicsStep=24 vel=0.430,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1090 nextPhysicsStep=25 vel=0.450,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1091 nextPhysicsStep=26 vel=0.470,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1092 nextPhysicsStep=27 vel=0.490,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1093 nextPhysicsStep=28 vel=0.510,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1094 nextPhysicsStep=29 vel=0.530,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1095 nextPhysicsStep=30 vel=0.550,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1096 nextPhysicsStep=31 vel=0.570,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1097 nextPhysicsStep=32 vel=0.590,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1098 nextPhysicsStep=33 vel=0.610,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1099 nextPhysicsStep=34 vel=0.630,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1100 nextPhysicsStep=35 vel=0.650,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1101 nextPhysicsStep=36 vel=0.670,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1102 nextPhysicsStep=37 vel=0.690,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1103 nextPhysicsStep=38 vel=0.710,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1104 nextPhysicsStep=39 vel=0.730,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1105 nextPhysicsStep=40 vel=0.750,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1106 nextPhysicsStep=41 vel=0.770,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1107 nextPhysicsStep=42 vel=0.790,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1108 nextPhysicsStep=43 vel=0.810,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1109 nextPhysicsStep=44 vel=0.830,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1110 nextPhysicsStep=45 vel=0.850,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1111 nextPhysicsStep=46 vel=0.870,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1112 nextPhysicsStep=47 vel=0.890,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1113 nextPhysicsStep=48 vel=0.910,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1114 nextPhysicsStep=49 vel=0.930,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1115 nextPhysicsStep=50 vel=0.950,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1116 nextPhysicsStep=51 vel=0.970,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1117 nextPhysicsStep=52 vel=0.990,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1118 nextPhysicsStep=53 vel=1.010,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1119 nextPhysicsStep=54 vel=1.030,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1120 nextPhysicsStep=56 vel=1.070,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1121 nextPhysicsStep=57 vel=1.090,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1122 nextPhysicsStep=58 vel=1.110,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1123 nextPhysicsStep=59 vel=1.130,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1124 nextPhysicsStep=60 vel=1.150,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1125 nextPhysicsStep=61 vel=1.170,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1126 nextPhysicsStep=62 vel=1.190,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1127 nextPhysicsStep=63 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1128 nextPhysicsStep=64 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1129 nextPhysicsStep=65 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1130 nextPhysicsStep=66 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1131 nextPhysicsStep=67 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1132 nextPhysicsStep=68 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1133 nextPhysicsStep=69 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1134 nextPhysicsStep=70 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1135 nextPhysicsStep=71 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1136 nextPhysicsStep=72 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1137 nextPhysicsStep=73 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1138 nextPhysicsStep=74 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1139 nextPhysicsStep=75 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1140 nextPhysicsStep=76 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1141 nextPhysicsStep=77 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1142 nextPhysicsStep=78 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1143 nextPhysicsStep=79 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1144 nextPhysicsStep=80 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1145 nextPhysicsStep=81 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1146 nextPhysicsStep=82 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1147 nextPhysicsStep=83 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1148 nextPhysicsStep=84 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1149 nextPhysicsStep=85 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1150 nextPhysicsStep=86 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1151 nextPhysicsStep=87 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1152 nextPhysicsStep=88 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1153 nextPhysicsStep=89 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1154 nextPhysicsStep=90 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1155 nextPhysicsStep=91 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1156 nextPhysicsStep=92 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1157 nextPhysicsStep=93 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1158 nextPhysicsStep=94 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1159 nextPhysicsStep=95 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1160 nextPhysicsStep=96 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1161 nextPhysicsStep=97 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1162 nextPhysicsStep=98 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1163 nextPhysicsStep=99 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1164 nextPhysicsStep=100 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1165 nextPhysicsStep=101 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1166 nextPhysicsStep=102 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1167 nextPhysicsStep=103 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1168 nextPhysicsStep=104 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1169 nextPhysicsStep=105 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1170 nextPhysicsStep=106 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1171 nextPhysicsStep=107 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1172 nextPhysicsStep=108 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1173 nextPhysicsStep=109 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1174 nextPhysicsStep=110 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1175 nextPhysicsStep=111 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1176 nextPhysicsStep=112 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1177 nextPhysicsStep=113 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1178 nextPhysicsStep=114 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1179 nextPhysicsStep=115 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1180 nextPhysicsStep=116 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1181 nextPhysicsStep=117 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1182 nextPhysicsStep=118 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1183 nextPhysicsStep=119 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1184 nextPhysicsStep=120 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1185 nextPhysicsStep=121 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1186 nextPhysicsStep=122 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1187 nextPhysicsStep=123 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1188 nextPhysicsStep=124 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1189 nextPhysicsStep=125 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1190 nextPhysicsStep=126 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1191 nextPhysicsStep=127 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1192 nextPhysicsStep=128 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1193 nextPhysicsStep=129 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1194 nextPhysicsStep=130 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1195 nextPhysicsStep=131 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1196 nextPhysicsStep=132 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1197 nextPhysicsStep=133 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1198 nextPhysicsStep=134 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1199 nextPhysicsStep=135 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1200 nextPhysicsStep=136 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1201 nextPhysicsStep=137 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1202 nextPhysicsStep=139 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1203 nextPhysicsStep=140 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1204 nextPhysicsStep=141 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1205 nextPhysicsStep=142 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1206 nextPhysicsStep=143 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1207 nextPhysicsStep=144 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1208 nextPhysicsStep=145 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1209 nextPhysicsStep=146 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1210 nextPhysicsStep=147 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1211 nextPhysicsStep=148 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1212 nextPhysicsStep=149 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1213 nextPhysicsStep=150 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1214 nextPhysicsStep=151 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1215 nextPhysicsStep=152 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1216 nextPhysicsStep=153 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1217 nextPhysicsStep=154 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1218 nextPhysicsStep=155 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1219 nextPhysicsStep=156 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1220 nextPhysicsStep=157 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1221 nextPhysicsStep=158 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1222 nextPhysicsStep=159 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1223 nextPhysicsStep=160 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1224 nextPhysicsStep=161 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1225 nextPhysicsStep=162 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1226 nextPhysicsStep=163 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1227 nextPhysicsStep=164 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1228 nextPhysicsStep=165 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1229 nextPhysicsStep=166 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1230 nextPhysicsStep=167 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1231 nextPhysicsStep=168 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1232 nextPhysicsStep=169 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1233 nextPhysicsStep=170 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1234 nextPhysicsStep=171 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1235 nextPhysicsStep=172 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1236 nextPhysicsStep=173 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1237 nextPhysicsStep=174 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1238 nextPhysicsStep=175 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1239 nextPhysicsStep=176 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1240 nextPhysicsStep=177 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1241 nextPhysicsStep=178 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1242 nextPhysicsStep=179 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1243 nextPhysicsStep=180 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1244 nextPhysicsStep=181 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1245 nextPhysicsStep=182 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1246 nextPhysicsStep=183 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1247 nextPhysicsStep=184 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1248 nextPhysicsStep=185 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1249 nextPhysicsStep=186 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1250 nextPhysicsStep=187 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1251 nextPhysicsStep=188 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1252 nextPhysicsStep=189 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1253 nextPhysicsStep=190 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1254 nextPhysicsStep=191 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1255 nextPhysicsStep=192 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1256 nextPhysicsStep=193 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1257 nextPhysicsStep=195 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1258 nextPhysicsStep=196 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1259 nextPhysicsStep=197 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1260 nextPhysicsStep=198 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1261 nextPhysicsStep=199 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1262 nextPhysicsStep=200 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1263 nextPhysicsStep=201 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1264 nextPhysicsStep=202 vel=1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1265 nextPhysicsStep=203 vel=1.190,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1266 nextPhysicsStep=204 vel=1.170,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1267 nextPhysicsStep=205 vel=1.150,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1268 nextPhysicsStep=206 vel=1.130,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1269 nextPhysicsStep=207 vel=1.110,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1270 nextPhysicsStep=208 vel=1.090,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1271 nextPhysicsStep=209 vel=1.070,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1272 nextPhysicsStep=210 vel=1.050,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1273 nextPhysicsStep=211 vel=1.030,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1274 nextPhysicsStep=212 vel=1.010,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1275 nextPhysicsStep=213 vel=0.990,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1276 nextPhysicsStep=214 vel=0.970,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1277 nextPhysicsStep=215 vel=0.950,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1278 nextPhysicsStep=216 vel=0.930,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1279 nextPhysicsStep=217 vel=0.910,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1280 nextPhysicsStep=218 vel=0.890,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1281 nextPhysicsStep=219 vel=0.870,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1282 nextPhysicsStep=220 vel=0.850,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1283 nextPhysicsStep=221 vel=0.830,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1284 nextPhysicsStep=222 vel=0.810,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1285 nextPhysicsStep=223 vel=0.790,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1286 nextPhysicsStep=224 vel=0.770,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1287 nextPhysicsStep=225 vel=0.750,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1288 nextPhysicsStep=226 vel=0.730,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1289 nextPhysicsStep=227 vel=0.710,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1290 nextPhysicsStep=228 vel=0.690,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1291 nextPhysicsStep=229 vel=0.670,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1292 nextPhysicsStep=230 vel=0.650,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1293 nextPhysicsStep=231 vel=0.630,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1294 nextPhysicsStep=232 vel=0.610,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1295 nextPhysicsStep=233 vel=0.590,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1296 nextPhysicsStep=234 vel=0.570,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1297 nextPhysicsStep=235 vel=0.550,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1298 nextPhysicsStep=236 vel=0.530,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1299 nextPhysicsStep=237 vel=0.510,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1300 nextPhysicsStep=239 vel=0.470,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1301 nextPhysicsStep=240 vel=0.450,5.600,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1302 nextPhysicsStep=241 vel=0.000,5.427,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1303 nextPhysicsStep=242 vel=0.000,5.254,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1304 nextPhysicsStep=243 vel=0.000,5.081,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1305 nextPhysicsStep=244 vel=0.000,4.909,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1306 nextPhysicsStep=245 vel=0.000,4.737,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1307 nextPhysicsStep=246 vel=0.000,4.566,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1308 nextPhysicsStep=247 vel=0.000,4.394,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1309 nextPhysicsStep=248 vel=0.000,4.223,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1310 nextPhysicsStep=249 vel=0.000,4.052,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1311 nextPhysicsStep=250 vel=0.000,3.882,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1312 nextPhysicsStep=251 vel=0.000,3.712,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1313 nextPhysicsStep=252 vel=0.000,3.542,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1314 nextPhysicsStep=253 vel=0.000,3.372,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1315 nextPhysicsStep=254 vel=0.000,3.203,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1316 nextPhysicsStep=255 vel=0.000,3.034,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1317 nextPhysicsStep=256 vel=0.000,2.866,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1318 nextPhysicsStep=257 vel=0.000,2.697,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1319 nextPhysicsStep=258 vel=0.000,2.529,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1320 nextPhysicsStep=259 vel=0.000,2.361,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1321 nextPhysicsStep=260 vel=0.000,2.194,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1322 nextPhysicsStep=261 vel=0.000,2.027,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1323 nextPhysicsStep=262 vel=0.000,1.860,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1324 nextPhysicsStep=263 vel=0.000,1.693,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1325 nextPhysicsStep=264 vel=0.000,1.527,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1326 nextPhysicsStep=265 vel=0.000,1.361,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1327 nextPhysicsStep=266 vel=0.000,1.195,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1328 nextPhysicsStep=267 vel=0.000,1.030,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1329 nextPhysicsStep=268 vel=0.000,0.865,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1330 nextPhysicsStep=269 vel=0.000,0.700,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1331 nextPhysicsStep=270 vel=0.000,0.535,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1332 nextPhysicsStep=271 vel=0.000,0.371,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1333 nextPhysicsStep=272 vel=0.000,0.207,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1334 nextPhysicsStep=273 vel=0.000,0.043,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1335 nextPhysicsStep=274 vel=0.000,-0.120,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1336 nextPhysicsStep=275 vel=0.000,-0.283,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1337 nextPhysicsStep=276 vel=0.000,-0.446,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1338 nextPhysicsStep=277 vel=0.000,-0.609,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1339 nextPhysicsStep=278 vel=0.000,-0.771,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1340 nextPhysicsStep=279 vel=0.000,-0.933,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1341 nextPhysicsStep=280 vel=0.000,-1.095,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1342 nextPhysicsStep=281 vel=0.000,-1.256,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1343 nextPhysicsStep=282 vel=0.000,-1.417,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1344 nextPhysicsStep=283 vel=0.000,-1.578,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1345 nextPhysicsStep=284 vel=0.000,-1.739,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1346 nextPhysicsStep=285 vel=0.000,-1.899,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1347 nextPhysicsStep=286 vel=0.000,-2.059,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1348 nextPhysicsStep=287 vel=0.000,-2.219,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1349 nextPhysicsStep=288 vel=0.000,-2.378,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1350 nextPhysicsStep=289 vel=0.000,-2.537,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1351 nextPhysicsStep=290 vel=0.000,-2.696,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1352 nextPhysicsStep=291 vel=0.000,-2.855,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1353 nextPhysicsStep=292 vel=0.000,-3.013,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1354 nextPhysicsStep=293 vel=0.000,-3.171,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1355 nextPhysicsStep=294 vel=0.000,-3.329,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1356 nextPhysicsStep=295 vel=0.000,-3.486,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1357 nextPhysicsStep=296 vel=0.000,-3.643,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1358 nextPhysicsStep=298 vel=0.000,-3.957,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1359 nextPhysicsStep=298 vel=0.000,-3.957,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1360 nextPhysicsStep=299 vel=0.000,-4.113,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1361 nextPhysicsStep=301 vel=0.000,-4.425,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1362 nextPhysicsStep=301 vel=0.000,-4.425,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1363 nextPhysicsStep=302 vel=0.000,-4.581,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1364 nextPhysicsStep=304 vel=0.000,-4.891,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1365 nextPhysicsStep=305 vel=0.000,-5.046,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1366 nextPhysicsStep=306 vel=0.000,-5.201,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1367 nextPhysicsStep=307 vel=0.000,-0.921,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1368 nextPhysicsStep=308 vel=0.000,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1369 nextPhysicsStep=309 vel=0.000,0.004,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1370 nextPhysicsStep=310 vel=0.000,0.003,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1371 nextPhysicsStep=311 vel=0.000,0.003,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1372 nextPhysicsStep=312 vel=0.000,0.002,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1373 nextPhysicsStep=313 vel=0.000,0.002,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1374 nextPhysicsStep=314 vel=0.000,0.001,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1375 nextPhysicsStep=315 vel=0.000,0.001,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1376 nextPhysicsStep=316 vel=0.000,0.001,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1377 nextPhysicsStep=317 vel=0.000,0.001,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1378 nextPhysicsStep=318 vel=0.000,0.001,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1379 nextPhysicsStep=319 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1380 nextPhysicsStep=320 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1381 nextPhysicsStep=321 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1382 nextPhysicsStep=322 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1383 nextPhysicsStep=323 vel=-0.010,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1384 nextPhysicsStep=324 vel=-0.030,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1385 nextPhysicsStep=325 vel=-0.050,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1386 nextPhysicsStep=326 vel=-0.070,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1387 nextPhysicsStep=327 vel=-0.090,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1388 nextPhysicsStep=328 vel=-0.110,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1389 nextPhysicsStep=329 vel=-0.130,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1390 nextPhysicsStep=330 vel=-0.150,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1391 nextPhysicsStep=331 vel=-0.170,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1392 nextPhysicsStep=332 vel=-0.190,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1393 nextPhysicsStep=333 vel=-0.210,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1394 nextPhysicsStep=334 vel=-0.230,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1395 nextPhysicsStep=335 vel=-0.250,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1396 nextPhysicsStep=336 vel=-0.270,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1397 nextPhysicsStep=337 vel=-0.290,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1398 nextPhysicsStep=338 vel=-0.310,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1399 nextPhysicsStep=339 vel=-0.330,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1400 nextPhysicsStep=340 vel=-0.350,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1401 nextPhysicsStep=341 vel=-0.370,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1402 nextPhysicsStep=342 vel=-0.390,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1403 nextPhysicsStep=343 vel=-0.410,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1404 nextPhysicsStep=344 vel=-0.430,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1405 nextPhysicsStep=345 vel=-0.450,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1406 nextPhysicsStep=346 vel=-0.470,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1407 nextPhysicsStep=347 vel=-0.490,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1408 nextPhysicsStep=348 vel=-0.510,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1409 nextPhysicsStep=349 vel=-0.530,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1410 nextPhysicsStep=350 vel=-0.550,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1411 nextPhysicsStep=351 vel=-0.570,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1412 nextPhysicsStep=352 vel=-0.590,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1413 nextPhysicsStep=353 vel=-0.610,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1414 nextPhysicsStep=354 vel=-0.630,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1415 nextPhysicsStep=355 vel=-0.650,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1416 nextPhysicsStep=356 vel=-0.670,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1417 nextPhysicsStep=357 vel=-0.690,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1418 nextPhysicsStep=359 vel=-0.730,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1419 nextPhysicsStep=360 vel=-0.750,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1420 nextPhysicsStep=361 vel=-0.770,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1421 nextPhysicsStep=362 vel=-0.790,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1422 nextPhysicsStep=363 vel=-0.810,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1423 nextPhysicsStep=364 vel=-0.830,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1424 nextPhysicsStep=365 vel=-0.850,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1425 nextPhysicsStep=366 vel=-0.870,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1426 nextPhysicsStep=367 vel=-0.890,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1427 nextPhysicsStep=368 vel=-0.910,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1428 nextPhysicsStep=369 vel=-0.930,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1429 nextPhysicsStep=370 vel=-0.950,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1430 nextPhysicsStep=371 vel=-0.970,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1431 nextPhysicsStep=372 vel=-0.990,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1432 nextPhysicsStep=373 vel=-1.010,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1433 nextPhysicsStep=374 vel=-1.030,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1434 nextPhysicsStep=375 vel=-1.050,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1435 nextPhysicsStep=376 vel=-1.070,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1436 nextPhysicsStep=377 vel=-1.090,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1437 nextPhysicsStep=378 vel=-1.110,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1438 nextPhysicsStep=379 vel=-1.130,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1439 nextPhysicsStep=380 vel=-1.150,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1440 nextPhysicsStep=381 vel=-1.170,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1441 nextPhysicsStep=382 vel=-1.190,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1442 nextPhysicsStep=383 vel=-1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1443 nextPhysicsStep=384 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1444 nextPhysicsStep=385 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1445 nextPhysicsStep=386 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1446 nextPhysicsStep=387 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1447 nextPhysicsStep=388 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1448 nextPhysicsStep=389 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1449 nextPhysicsStep=390 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1450 nextPhysicsStep=391 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1451 nextPhysicsStep=392 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1452 nextPhysicsStep=393 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1453 nextPhysicsStep=394 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1454 nextPhysicsStep=395 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1455 nextPhysicsStep=396 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1456 nextPhysicsStep=397 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1457 nextPhysicsStep=398 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1458 nextPhysicsStep=399 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1459 nextPhysicsStep=400 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1460 nextPhysicsStep=401 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1461 nextPhysicsStep=402 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1462 nextPhysicsStep=403 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1463 nextPhysicsStep=404 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1464 nextPhysicsStep=405 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1465 nextPhysicsStep=406 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1466 nextPhysicsStep=407 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1467 nextPhysicsStep=408 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1468 nextPhysicsStep=409 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1469 nextPhysicsStep=410 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1470 nextPhysicsStep=411 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1471 nextPhysicsStep=412 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1472 nextPhysicsStep=413 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1473 nextPhysicsStep=414 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1474 nextPhysicsStep=415 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1475 nextPhysicsStep=416 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1476 nextPhysicsStep=417 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1477 nextPhysicsStep=418 vel=-1.200,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=1478 nextPhysicsStep=419 vel=-1.200,-0.000,0.000"}
+{"type":"FRAME","renderFrame":1065,"steps":[0],"actualFps":59,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1066,"steps":[1],"actualFps":58.9,"dtMs":17.5,"substeps":1}
+{"type":"FRAME","renderFrame":1067,"steps":[2],"actualFps":59,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1068,"steps":[3],"actualFps":59,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1069,"steps":[4],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1070,"steps":[5],"actualFps":59.3,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1071,"steps":[6],"actualFps":59.1,"dtMs":18.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1072,"steps":[7],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1073,"steps":[8],"actualFps":58.9,"dtMs":17.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1074,"steps":[9],"actualFps":58.9,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1075,"steps":[10],"actualFps":59,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1076,"steps":[11],"actualFps":59.1,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1077,"steps":[12],"actualFps":59,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1078,"steps":[13],"actualFps":59.1,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1079,"steps":[14],"actualFps":59.1,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1080,"steps":[15],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1081,"steps":[16],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1082,"steps":[17],"actualFps":58.9,"dtMs":18.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1083,"steps":[18],"actualFps":58.9,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1084,"steps":[19],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1085,"steps":[20],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1086,"steps":[21],"actualFps":58.9,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1087,"steps":[22],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1088,"steps":[23],"actualFps":58.7,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1089,"steps":[24],"actualFps":58.8,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1090,"steps":[25],"actualFps":58.9,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1091,"steps":[26],"actualFps":58.9,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1092,"steps":[27],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1093,"steps":[28],"actualFps":58.9,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1094,"steps":[29],"actualFps":58.9,"dtMs":16.700000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1095,"steps":[30],"actualFps":58.9,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1096,"steps":[31],"actualFps":58.8,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1097,"steps":[32],"actualFps":58.9,"dtMs":16.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1098,"steps":[33],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1099,"steps":[34],"actualFps":59.1,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1100,"steps":[35],"actualFps":59.1,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1101,"steps":[36],"actualFps":59.1,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1102,"steps":[37],"actualFps":58.9,"dtMs":18.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1103,"steps":[38],"actualFps":58.7,"dtMs":18.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1104,"steps":[39],"actualFps":58.7,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1105,"steps":[40],"actualFps":58.8,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1106,"steps":[41],"actualFps":58.6,"dtMs":18.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1107,"steps":[42],"actualFps":58.8,"dtMs":16.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1108,"steps":[43],"actualFps":58.8,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1109,"steps":[44],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1110,"steps":[45],"actualFps":59,"dtMs":16.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1111,"steps":[46],"actualFps":59,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1112,"steps":[47],"actualFps":59,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1113,"steps":[48],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1114,"steps":[49],"actualFps":59,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1115,"steps":[50],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1116,"steps":[51],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1117,"steps":[52],"actualFps":59.1,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1118,"steps":[53],"actualFps":59.1,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1119,"steps":[54,55],"actualFps":59,"dtMs":17.199999999254942,"substeps":2}
+{"type":"FRAME","renderFrame":1120,"steps":[56],"actualFps":59.1,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1121,"steps":[57],"actualFps":59.1,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1122,"steps":[58],"actualFps":59.2,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1123,"steps":[59],"actualFps":59.2,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1124,"steps":[60],"actualFps":59.1,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1125,"steps":[61],"actualFps":59,"dtMs":17.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1126,"steps":[62],"actualFps":58.9,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1127,"steps":[63],"actualFps":58.9,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1128,"steps":[64],"actualFps":58.8,"dtMs":17.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1129,"steps":[65],"actualFps":58.9,"dtMs":16.700000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1130,"steps":[66],"actualFps":58.9,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1131,"steps":[67],"actualFps":59,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1132,"steps":[68],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1133,"steps":[69],"actualFps":59.2,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1134,"steps":[70],"actualFps":59.1,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1135,"steps":[71],"actualFps":58.9,"dtMs":18.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1136,"steps":[72],"actualFps":59,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1137,"steps":[73],"actualFps":59.1,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1138,"steps":[74],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1139,"steps":[75],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1140,"steps":[76],"actualFps":59.1,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1141,"steps":[77],"actualFps":59.1,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1142,"steps":[78],"actualFps":59,"dtMs":17.5,"substeps":1}
+{"type":"FRAME","renderFrame":1143,"steps":[79],"actualFps":59.1,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1144,"steps":[80],"actualFps":59.1,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1145,"steps":[81],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1146,"steps":[82],"actualFps":59.1,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1147,"steps":[83],"actualFps":59.2,"dtMs":16.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1148,"steps":[84],"actualFps":59.1,"dtMs":17.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1149,"steps":[85],"actualFps":59.1,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1150,"steps":[86],"actualFps":59.2,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1151,"steps":[87],"actualFps":59.1,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1152,"steps":[88],"actualFps":59.2,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1153,"steps":[89],"actualFps":59.2,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1154,"steps":[90],"actualFps":59.3,"dtMs":16.299999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1155,"steps":[91],"actualFps":59.4,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1156,"steps":[92],"actualFps":59.5,"dtMs":16.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1157,"steps":[93],"actualFps":59.5,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1158,"steps":[94],"actualFps":59.6,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1159,"steps":[95],"actualFps":59.6,"dtMs":16.799999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1160,"steps":[96],"actualFps":59.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1161,"steps":[97],"actualFps":59.4,"dtMs":18.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1162,"steps":[98],"actualFps":59.4,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1163,"steps":[99],"actualFps":59.4,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1164,"steps":[100],"actualFps":59.5,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1165,"steps":[101],"actualFps":59.6,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1166,"steps":[102],"actualFps":59.5,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1167,"steps":[103],"actualFps":59.5,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1168,"steps":[104],"actualFps":59.4,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1169,"steps":[105],"actualFps":59.5,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1170,"steps":[106],"actualFps":59.5,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1171,"steps":[107],"actualFps":59.6,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1172,"steps":[108],"actualFps":59.6,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1173,"steps":[109],"actualFps":59.4,"dtMs":17.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1174,"steps":[110],"actualFps":59.5,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1175,"steps":[111],"actualFps":59.5,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1176,"steps":[112],"actualFps":59.5,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1177,"steps":[113],"actualFps":59.6,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1178,"steps":[114],"actualFps":59.6,"dtMs":16.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1179,"steps":[115],"actualFps":59.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1180,"steps":[116],"actualFps":59.5,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1181,"steps":[117],"actualFps":59.3,"dtMs":18.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1182,"steps":[118],"actualFps":59.3,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1183,"steps":[119],"actualFps":59.3,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1184,"steps":[120],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1185,"steps":[121],"actualFps":59.4,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1186,"steps":[122],"actualFps":59.2,"dtMs":17.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1187,"steps":[123],"actualFps":59.3,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1188,"steps":[124],"actualFps":59.2,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1189,"steps":[125],"actualFps":59.4,"dtMs":16.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1190,"steps":[126],"actualFps":59.4,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1191,"steps":[127],"actualFps":59.4,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1192,"steps":[128],"actualFps":59.4,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1193,"steps":[129],"actualFps":59.4,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1194,"steps":[130],"actualFps":59.4,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1195,"steps":[131],"actualFps":59.4,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1196,"steps":[132],"actualFps":59.4,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1197,"steps":[133],"actualFps":59.5,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1198,"steps":[134],"actualFps":59.4,"dtMs":17.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1199,"steps":[135],"actualFps":59.2,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1200,"steps":[136],"actualFps":59.3,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1201,"steps":[137,138],"actualFps":59.1,"dtMs":17.600000001490116,"substeps":2}
+{"type":"FRAME","renderFrame":1202,"steps":[139],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1203,"steps":[140],"actualFps":59.1,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1204,"steps":[141],"actualFps":59.2,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1205,"steps":[142],"actualFps":59.2,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1206,"steps":[143],"actualFps":59.3,"dtMs":16.799999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1207,"steps":[144],"actualFps":59.2,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1208,"steps":[145],"actualFps":59.1,"dtMs":17.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1209,"steps":[146],"actualFps":59,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1210,"steps":[147],"actualFps":59.2,"dtMs":16.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1211,"steps":[148],"actualFps":59.1,"dtMs":17.5,"substeps":1}
+{"type":"FRAME","renderFrame":1212,"steps":[149],"actualFps":59,"dtMs":17.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1213,"steps":[150],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1214,"steps":[151],"actualFps":58.9,"dtMs":17.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1215,"steps":[152],"actualFps":58.8,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1216,"steps":[153],"actualFps":59,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1217,"steps":[154],"actualFps":58.8,"dtMs":17.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1218,"steps":[155],"actualFps":58.7,"dtMs":17.5,"substeps":1}
+{"type":"FRAME","renderFrame":1219,"steps":[156],"actualFps":58.6,"dtMs":17.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1220,"steps":[157],"actualFps":58.6,"dtMs":17.200000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1221,"steps":[158],"actualFps":58.6,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1222,"steps":[159],"actualFps":58.8,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1223,"steps":[160],"actualFps":58.7,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1224,"steps":[161],"actualFps":58.9,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1225,"steps":[162],"actualFps":58.8,"dtMs":17.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1226,"steps":[163],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1227,"steps":[164],"actualFps":58.9,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1228,"steps":[165],"actualFps":58.9,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1229,"steps":[166],"actualFps":58.9,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1230,"steps":[167],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1231,"steps":[168],"actualFps":59,"dtMs":16.700000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1232,"steps":[169],"actualFps":58.9,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1233,"steps":[170],"actualFps":59,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1234,"steps":[171],"actualFps":59,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1235,"steps":[172],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1236,"steps":[173],"actualFps":59.1,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1237,"steps":[174],"actualFps":59.2,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1238,"steps":[175],"actualFps":59.3,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1239,"steps":[176],"actualFps":59.4,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1240,"steps":[177],"actualFps":59.4,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1241,"steps":[178],"actualFps":59.6,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1242,"steps":[179],"actualFps":59.6,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1243,"steps":[180],"actualFps":59.6,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1244,"steps":[181],"actualFps":59.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1245,"steps":[182],"actualFps":59.5,"dtMs":17.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1246,"steps":[183],"actualFps":59.4,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1247,"steps":[184],"actualFps":59.4,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1248,"steps":[185],"actualFps":59.4,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1249,"steps":[186],"actualFps":59.2,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1250,"steps":[187],"actualFps":59.2,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1251,"steps":[188],"actualFps":59,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1252,"steps":[189],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1253,"steps":[190],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1254,"steps":[191],"actualFps":59,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1255,"steps":[192],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1256,"steps":[193,194],"actualFps":58.9,"dtMs":18,"substeps":2}
+{"type":"FRAME","renderFrame":1257,"steps":[195],"actualFps":58.7,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1258,"steps":[196],"actualFps":58.7,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1259,"steps":[197],"actualFps":58.7,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1260,"steps":[198],"actualFps":58.5,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1261,"steps":[199],"actualFps":58.4,"dtMs":18.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1262,"steps":[200],"actualFps":58.5,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1263,"steps":[201],"actualFps":58.6,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1264,"steps":[202],"actualFps":58.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1265,"steps":[203],"actualFps":58.7,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1266,"steps":[204],"actualFps":58.5,"dtMs":17.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1267,"steps":[205],"actualFps":58.5,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1268,"steps":[206],"actualFps":58.5,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1269,"steps":[207],"actualFps":58.5,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1270,"steps":[208],"actualFps":58.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1271,"steps":[209],"actualFps":58.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1272,"steps":[210],"actualFps":58.5,"dtMs":17.5,"substeps":1}
+{"type":"FRAME","renderFrame":1273,"steps":[211],"actualFps":58.6,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1274,"steps":[212],"actualFps":58.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1275,"steps":[213],"actualFps":58.5,"dtMs":17.5,"substeps":1}
+{"type":"FRAME","renderFrame":1276,"steps":[214],"actualFps":58.6,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1277,"steps":[215],"actualFps":58.5,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1278,"steps":[216],"actualFps":58.3,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1279,"steps":[217],"actualFps":58.5,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1280,"steps":[218],"actualFps":58.5,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1281,"steps":[219],"actualFps":58.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1282,"steps":[220],"actualFps":58.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1283,"steps":[221],"actualFps":58.6,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1284,"steps":[222],"actualFps":58.7,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1285,"steps":[223],"actualFps":58.8,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1286,"steps":[224],"actualFps":58.9,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1287,"steps":[225],"actualFps":59,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1288,"steps":[226],"actualFps":58.9,"dtMs":17.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1289,"steps":[227],"actualFps":58.8,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1290,"steps":[228],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1291,"steps":[229],"actualFps":59,"dtMs":16.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1292,"steps":[230],"actualFps":58.9,"dtMs":17.5,"substeps":1}
+{"type":"FRAME","renderFrame":1293,"steps":[231],"actualFps":59,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1294,"steps":[232],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1295,"steps":[233],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1296,"steps":[234],"actualFps":59.1,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1297,"steps":[235],"actualFps":59.2,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1298,"steps":[236],"actualFps":59,"dtMs":18.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1299,"steps":[237,238],"actualFps":58.9,"dtMs":17.699999999254942,"substeps":2}
+{"type":"FRAME","renderFrame":1300,"steps":[239],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1301,"steps":[240],"actualFps":58.8,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1302,"steps":[241],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1303,"steps":[242],"actualFps":58.9,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1304,"steps":[243],"actualFps":58.8,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1305,"steps":[244],"actualFps":58.8,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1306,"steps":[245],"actualFps":58.8,"dtMs":16.799999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1307,"steps":[246],"actualFps":58.9,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1308,"steps":[247],"actualFps":58.8,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1309,"steps":[248],"actualFps":58.9,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1310,"steps":[249],"actualFps":58.9,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1311,"steps":[250],"actualFps":59.1,"dtMs":16.200000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1312,"steps":[251],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1313,"steps":[252],"actualFps":59.3,"dtMs":16.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1314,"steps":[253],"actualFps":59.3,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1315,"steps":[254],"actualFps":59.2,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1316,"steps":[255],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1317,"steps":[256],"actualFps":59.3,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1318,"steps":[257],"actualFps":59.4,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1319,"steps":[258],"actualFps":59.3,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1320,"steps":[259],"actualFps":59.3,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1321,"steps":[260],"actualFps":59.2,"dtMs":17.200000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1322,"steps":[261],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1323,"steps":[262],"actualFps":59.2,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1324,"steps":[263],"actualFps":59.2,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1325,"steps":[264],"actualFps":59.1,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1326,"steps":[265],"actualFps":59.1,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1327,"steps":[266],"actualFps":59,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1328,"steps":[267],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1329,"steps":[268],"actualFps":59.1,"dtMs":17.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1330,"steps":[269],"actualFps":59,"dtMs":17.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1331,"steps":[270],"actualFps":59,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1332,"steps":[271],"actualFps":59,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1333,"steps":[272],"actualFps":59,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1334,"steps":[273],"actualFps":59,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1335,"steps":[274],"actualFps":58.9,"dtMs":17.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1336,"steps":[275],"actualFps":59,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1337,"steps":[276],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1338,"steps":[277],"actualFps":59,"dtMs":16.799999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1339,"steps":[278],"actualFps":59.1,"dtMs":16.200000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1340,"steps":[279],"actualFps":59.1,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1341,"steps":[280],"actualFps":59.1,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1342,"steps":[281],"actualFps":59.1,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1343,"steps":[282],"actualFps":59,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1344,"steps":[283],"actualFps":59.1,"dtMs":16.700000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1345,"steps":[284],"actualFps":59.2,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1346,"steps":[285],"actualFps":59.2,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1347,"steps":[286],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1348,"steps":[287],"actualFps":59.1,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1349,"steps":[288],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1350,"steps":[289],"actualFps":59.1,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1351,"steps":[290],"actualFps":59.1,"dtMs":17.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1352,"steps":[291],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1353,"steps":[292],"actualFps":59,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1354,"steps":[293],"actualFps":59.1,"dtMs":16.400000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1355,"steps":[294],"actualFps":58.9,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1356,"steps":[295],"actualFps":58.9,"dtMs":17.299999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1357,"steps":[296,297],"actualFps":58.9,"dtMs":16.900000002235174,"substeps":2}
+{"type":"FRAME","renderFrame":1358,"steps":[],"actualFps":59,"dtMs":16.199999999254942,"substeps":0}
+{"type":"FRAME","renderFrame":1359,"steps":[298],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1360,"steps":[299,300],"actualFps":59,"dtMs":17,"substeps":2}
+{"type":"FRAME","renderFrame":1361,"steps":[],"actualFps":59.1,"dtMs":16.399999998509884,"substeps":0}
+{"type":"FRAME","renderFrame":1362,"steps":[301],"actualFps":59.2,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1363,"steps":[302,303],"actualFps":59.1,"dtMs":17,"substeps":2}
+{"type":"FRAME","renderFrame":1364,"steps":[304],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1365,"steps":[305],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1366,"steps":[306],"actualFps":59.1,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1367,"steps":[307],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1368,"steps":[308],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1369,"steps":[309],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1370,"steps":[310],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1371,"steps":[311],"actualFps":59.2,"dtMs":16.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1372,"steps":[312],"actualFps":59.2,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1373,"steps":[313],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1374,"steps":[314],"actualFps":59.2,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1375,"steps":[315],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1376,"steps":[316],"actualFps":59.2,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1377,"steps":[317],"actualFps":59.1,"dtMs":17.299999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1378,"steps":[318],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1379,"steps":[319],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1380,"steps":[320],"actualFps":59.2,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1381,"steps":[321],"actualFps":59.1,"dtMs":17.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1382,"steps":[322],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1383,"steps":[323],"actualFps":59.1,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1384,"steps":[324],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1385,"steps":[325],"actualFps":59.1,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1386,"steps":[326],"actualFps":59.1,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1387,"steps":[327],"actualFps":58.9,"dtMs":18.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1388,"steps":[328],"actualFps":58.9,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1389,"steps":[329],"actualFps":58.9,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1390,"steps":[330],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1391,"steps":[331],"actualFps":58.9,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1392,"steps":[332],"actualFps":58.8,"dtMs":17.299999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1393,"steps":[333],"actualFps":58.9,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1394,"steps":[334],"actualFps":58.8,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1395,"steps":[335],"actualFps":58.8,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1396,"steps":[336],"actualFps":58.9,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1397,"steps":[337],"actualFps":58.8,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1398,"steps":[338],"actualFps":58.9,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1399,"steps":[339],"actualFps":59,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1400,"steps":[340],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1401,"steps":[341],"actualFps":59,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1402,"steps":[342],"actualFps":59,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1403,"steps":[343],"actualFps":59,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1404,"steps":[344],"actualFps":58.8,"dtMs":18.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1405,"steps":[345],"actualFps":59,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1406,"steps":[346],"actualFps":59,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1407,"steps":[347],"actualFps":59.1,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1408,"steps":[348],"actualFps":59.1,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1409,"steps":[349],"actualFps":59.1,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1410,"steps":[350],"actualFps":58.9,"dtMs":18.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1411,"steps":[351],"actualFps":58.9,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1412,"steps":[352],"actualFps":58.9,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1413,"steps":[353],"actualFps":59,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":1414,"steps":[354],"actualFps":59,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1415,"steps":[355],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1416,"steps":[356],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1417,"steps":[357,358],"actualFps":58.8,"dtMs":18,"substeps":2}
+{"type":"FRAME","renderFrame":1418,"steps":[359],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1419,"steps":[360],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1420,"steps":[361],"actualFps":58.8,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1421,"steps":[362],"actualFps":58.8,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1422,"steps":[363],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1423,"steps":[364],"actualFps":58.8,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1424,"steps":[365],"actualFps":58.8,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1425,"steps":[366],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1426,"steps":[367],"actualFps":58.9,"dtMs":16.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1427,"steps":[368],"actualFps":58.9,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1428,"steps":[369],"actualFps":58.9,"dtMs":17.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1429,"steps":[370],"actualFps":59,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1430,"steps":[371],"actualFps":59.1,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1431,"steps":[372],"actualFps":59.3,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1432,"steps":[373],"actualFps":59.3,"dtMs":16.700000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1433,"steps":[374],"actualFps":59.2,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1434,"steps":[375],"actualFps":59.2,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1435,"steps":[376],"actualFps":59.3,"dtMs":16.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1436,"steps":[377],"actualFps":59.4,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1437,"steps":[378],"actualFps":59.3,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1438,"steps":[379],"actualFps":59.3,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1439,"steps":[380],"actualFps":59.1,"dtMs":18.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1440,"steps":[381],"actualFps":59.2,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1441,"steps":[382],"actualFps":59.2,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1442,"steps":[383],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1443,"steps":[384],"actualFps":59,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1444,"steps":[385],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1445,"steps":[386],"actualFps":59,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1446,"steps":[387],"actualFps":58.8,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1447,"steps":[388],"actualFps":58.8,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1448,"steps":[389],"actualFps":58.8,"dtMs":16.900000002235174,"substeps":1}
+{"type":"FRAME","renderFrame":1449,"steps":[390],"actualFps":58.9,"dtMs":16.799999997019768,"substeps":1}
+{"type":"FRAME","renderFrame":1450,"steps":[391],"actualFps":58.9,"dtMs":16.700000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1451,"steps":[392],"actualFps":58.9,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1452,"steps":[393],"actualFps":58.9,"dtMs":17.100000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1453,"steps":[394],"actualFps":58.7,"dtMs":18,"substeps":1}
+{"type":"FRAME","renderFrame":1454,"steps":[395],"actualFps":58.7,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1455,"steps":[396],"actualFps":58.8,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1456,"steps":[397],"actualFps":58.8,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1457,"steps":[398],"actualFps":58.9,"dtMs":16.200000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1458,"steps":[399],"actualFps":58.9,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1459,"steps":[400],"actualFps":59,"dtMs":16.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1460,"steps":[401],"actualFps":58.9,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1461,"steps":[402],"actualFps":59,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1462,"steps":[403],"actualFps":59.1,"dtMs":16.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1463,"steps":[404],"actualFps":59.2,"dtMs":16.300000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1464,"steps":[405],"actualFps":59.2,"dtMs":17.199999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":1465,"steps":[406],"actualFps":59.2,"dtMs":16.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":1466,"steps":[407],"actualFps":59.2,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1467,"steps":[408],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1468,"steps":[409],"actualFps":59.3,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1469,"steps":[410],"actualFps":59.4,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":1470,"steps":[411],"actualFps":59.3,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1471,"steps":[412],"actualFps":59.3,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1472,"steps":[413],"actualFps":59.3,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":1473,"steps":[414],"actualFps":59.2,"dtMs":17.200000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1474,"steps":[415],"actualFps":59.2,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1475,"steps":[416],"actualFps":59.3,"dtMs":16.399999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":1476,"steps":[417],"actualFps":59.3,"dtMs":16.700000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":1477,"steps":[418],"actualFps":59.4,"dtMs":16.599999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":1478,"steps":[419],"actualFps":59.3,"dtMs":17,"substeps":1}
+{"type":"STEP","physicsStep":0,"renderFrame":1065,"wallMs":1797666179511,"pos":"0.0000,1.1973,0.0000","vel":"0.0000,-0.1633,0.0000","input":"0,0,brace=0","state":"Air","grounded":false,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0000,0.2000,0.0000","platformVel":"-224.7900,0.0000,0.0000","relToPlatform":"0.0000,0.9973,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":1,"renderFrame":1066,"wallMs":1797666179528,"pos":"0.0000,1.1918,0.0000","vel":"0.0000,-0.3264,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0002,0.2000,0.0000","platformVel":"0.0100,0.0000,0.0000","relToPlatform":"-0.0002,0.9918,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":2,"renderFrame":1067,"wallMs":1797666179545,"pos":"0.0000,1.1837,0.0000","vel":"0.0000,-0.4891,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0007,0.2000,0.0000","platformVel":"0.0300,0.0000,0.0000","relToPlatform":"-0.0007,0.9837,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":3,"renderFrame":1068,"wallMs":1797666179561,"pos":"0.0000,1.1728,0.0000","vel":"0.0000,-0.6516,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0015,0.2000,0.0000","platformVel":"0.0500,0.0000,0.0000","relToPlatform":"-0.0015,0.9728,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":4,"renderFrame":1069,"wallMs":1797666179578,"pos":"0.0000,1.1593,0.0000","vel":"0.0000,-0.8138,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0027,0.2000,0.0000","platformVel":"0.0700,0.0000,0.0000","relToPlatform":"-0.0027,0.9593,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":5,"renderFrame":1070,"wallMs":1797666179594,"pos":"0.0000,1.1430,0.0000","vel":"0.0000,-0.9757,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0042,0.2000,0.0000","platformVel":"0.0900,0.0000,0.0000","relToPlatform":"-0.0042,0.9430,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":6,"renderFrame":1071,"wallMs":1797666179612,"pos":"0.0000,1.1240,0.0000","vel":"0.0000,-1.1373,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0060,0.2000,0.0000","platformVel":"0.1100,0.0000,0.0000","relToPlatform":"-0.0060,0.9240,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":7,"renderFrame":1072,"wallMs":1797666179629,"pos":"0.0000,1.1024,0.0000","vel":"0.0000,-1.2987,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0082,0.2000,0.0000","platformVel":"0.1300,0.0000,0.0000","relToPlatform":"-0.0082,0.9024,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":8,"renderFrame":1073,"wallMs":1797666179647,"pos":"0.0000,1.0781,0.0000","vel":"0.0000,-1.4597,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0107,0.2000,0.0000","platformVel":"0.1500,0.0000,0.0000","relToPlatform":"-0.0107,0.8781,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":9,"renderFrame":1074,"wallMs":1797666179664,"pos":"0.0000,1.0511,0.0000","vel":"0.0000,-1.6205,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0135,0.2000,0.0000","platformVel":"0.1700,0.0000,0.0000","relToPlatform":"-0.0135,0.8511,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":10,"renderFrame":1075,"wallMs":1797666179681,"pos":"0.0029,1.0502,0.0000","vel":"0.1713,-0.0492,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0167,0.2000,0.0000","platformVel":"0.1900,0.0000,0.0000","relToPlatform":"-0.0138,0.8502,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":11,"renderFrame":1076,"wallMs":1797666179697,"pos":"0.0050,1.0500,0.0000","vel":"0.1266,-0.0146,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0202,0.2000,0.0000","platformVel":"0.2100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":12,"renderFrame":1077,"wallMs":1797666179714,"pos":"0.0088,1.0500,0.0000","vel":"0.2300,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0240,0.2000,0.0000","platformVel":"0.2300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":13,"renderFrame":1078,"wallMs":1797666179731,"pos":"0.0130,1.0500,0.0000","vel":"0.2500,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0282,0.2000,0.0000","platformVel":"0.2500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":14,"renderFrame":1079,"wallMs":1797666179748,"pos":"0.0175,1.0500,0.0000","vel":"0.2700,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0327,0.2000,0.0000","platformVel":"0.2700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":15,"renderFrame":1080,"wallMs":1797666179765,"pos":"0.0223,1.0500,0.0000","vel":"0.2900,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0375,0.2000,0.0000","platformVel":"0.2900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":16,"renderFrame":1081,"wallMs":1797666179782,"pos":"0.0275,1.0500,0.0000","vel":"0.3100,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0427,0.2000,0.0000","platformVel":"0.3100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":17,"renderFrame":1082,"wallMs":1797666179800,"pos":"0.0330,1.0500,0.0000","vel":"0.3300,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0482,0.2000,0.0000","platformVel":"0.3300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":18,"renderFrame":1083,"wallMs":1797666179817,"pos":"0.0388,1.0500,0.0000","vel":"0.3500,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0540,0.2000,0.0000","platformVel":"0.3500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":19,"renderFrame":1084,"wallMs":1797666179834,"pos":"0.0450,1.0500,0.0000","vel":"0.3700,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0602,0.2000,0.0000","platformVel":"0.3700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":20,"renderFrame":1085,"wallMs":1797666179851,"pos":"0.0515,1.0500,0.0000","vel":"0.3900,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0667,0.2000,0.0000","platformVel":"0.3900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":21,"renderFrame":1086,"wallMs":1797666179868,"pos":"0.0583,1.0500,0.0000","vel":"0.4100,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0735,0.2000,0.0000","platformVel":"0.4100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":22,"renderFrame":1087,"wallMs":1797666179885,"pos":"0.0655,1.0500,0.0000","vel":"0.4300,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0807,0.2000,0.0000","platformVel":"0.4300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":23,"renderFrame":1088,"wallMs":1797666179902,"pos":"0.0730,1.0500,0.0000","vel":"0.4500,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0882,0.2000,0.0000","platformVel":"0.4500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":24,"renderFrame":1089,"wallMs":1797666179920,"pos":"0.0808,1.0500,0.0000","vel":"0.4700,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.0960,0.2000,0.0000","platformVel":"0.4700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":25,"renderFrame":1090,"wallMs":1797666179936,"pos":"0.0890,1.0500,0.0000","vel":"0.4900,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1042,0.2000,0.0000","platformVel":"0.4900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":26,"renderFrame":1091,"wallMs":1797666179953,"pos":"0.0975,1.0500,0.0000","vel":"0.5100,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1127,0.2000,0.0000","platformVel":"0.5100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":27,"renderFrame":1092,"wallMs":1797666179970,"pos":"0.1063,1.0500,0.0000","vel":"0.5300,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1215,0.2000,0.0000","platformVel":"0.5300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":28,"renderFrame":1093,"wallMs":1797666179987,"pos":"0.1155,1.0500,0.0000","vel":"0.5500,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1307,0.2000,0.0000","platformVel":"0.5500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":29,"renderFrame":1094,"wallMs":1797666180004,"pos":"0.1250,1.0500,0.0000","vel":"0.5700,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1402,0.2000,0.0000","platformVel":"0.5700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":30,"renderFrame":1095,"wallMs":1797666180020,"pos":"0.1348,1.0500,0.0000","vel":"0.5900,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1500,0.2000,0.0000","platformVel":"0.5900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":31,"renderFrame":1096,"wallMs":1797666180038,"pos":"0.1450,1.0500,0.0000","vel":"0.6100,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1602,0.2000,0.0000","platformVel":"0.6100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":32,"renderFrame":1097,"wallMs":1797666180054,"pos":"0.1555,1.0500,0.0000","vel":"0.6300,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1707,0.2000,0.0000","platformVel":"0.6300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":33,"renderFrame":1098,"wallMs":1797666180072,"pos":"0.1663,1.0500,0.0000","vel":"0.6500,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1815,0.2000,0.0000","platformVel":"0.6500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":34,"renderFrame":1099,"wallMs":1797666180088,"pos":"0.1775,1.0500,0.0000","vel":"0.6700,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.1927,0.2000,0.0000","platformVel":"0.6700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":35,"renderFrame":1100,"wallMs":1797666180105,"pos":"0.1890,1.0500,0.0000","vel":"0.6900,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2042,0.2000,0.0000","platformVel":"0.6900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":36,"renderFrame":1101,"wallMs":1797666180121,"pos":"0.2008,1.0500,0.0000","vel":"0.7100,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2160,0.2000,0.0000","platformVel":"0.7100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":37,"renderFrame":1102,"wallMs":1797666180139,"pos":"0.2130,1.0500,0.0000","vel":"0.7300,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2282,0.2000,0.0000","platformVel":"0.7300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":38,"renderFrame":1103,"wallMs":1797666180158,"pos":"0.2255,1.0500,0.0000","vel":"0.7500,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2407,0.2000,0.0000","platformVel":"0.7500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":39,"renderFrame":1104,"wallMs":1797666180175,"pos":"0.2383,1.0500,0.0000","vel":"0.7700,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2535,0.2000,0.0000","platformVel":"0.7700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":40,"renderFrame":1105,"wallMs":1797666180191,"pos":"0.2515,1.0500,0.0000","vel":"0.7900,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2667,0.2000,0.0000","platformVel":"0.7900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":41,"renderFrame":1106,"wallMs":1797666180209,"pos":"0.2650,1.0500,0.0000","vel":"0.8100,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2802,0.2000,0.0000","platformVel":"0.8100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":42,"renderFrame":1107,"wallMs":1797666180226,"pos":"0.2788,1.0500,0.0000","vel":"0.8300,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.2940,0.2000,0.0000","platformVel":"0.8300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":43,"renderFrame":1108,"wallMs":1797666180242,"pos":"0.2930,1.0500,0.0000","vel":"0.8500,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.3082,0.2000,0.0000","platformVel":"0.8500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":44,"renderFrame":1109,"wallMs":1797666180259,"pos":"0.3075,1.0500,0.0000","vel":"0.8700,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.3227,0.2000,0.0000","platformVel":"0.8700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":45,"renderFrame":1110,"wallMs":1797666180275,"pos":"0.3223,1.0500,0.0000","vel":"0.8900,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.3375,0.2000,0.0000","platformVel":"0.8900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":46,"renderFrame":1111,"wallMs":1797666180292,"pos":"0.3375,1.0500,0.0000","vel":"0.9100,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.3527,0.2000,0.0000","platformVel":"0.9100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":47,"renderFrame":1112,"wallMs":1797666180310,"pos":"0.3530,1.0500,0.0000","vel":"0.9300,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.3682,0.2000,0.0000","platformVel":"0.9300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":48,"renderFrame":1113,"wallMs":1797666180327,"pos":"0.3688,1.0500,0.0000","vel":"0.9500,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.3840,0.2000,0.0000","platformVel":"0.9500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":49,"renderFrame":1114,"wallMs":1797666180343,"pos":"0.3850,1.0500,0.0000","vel":"0.9700,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.4002,0.2000,0.0000","platformVel":"0.9700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":50,"renderFrame":1115,"wallMs":1797666180360,"pos":"0.4015,1.0500,0.0000","vel":"0.9900,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.4167,0.2000,0.0000","platformVel":"0.9900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":51,"renderFrame":1116,"wallMs":1797666180377,"pos":"0.4183,1.0500,0.0000","vel":"1.0100,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.4335,0.2000,0.0000","platformVel":"1.0100,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":52,"renderFrame":1117,"wallMs":1797666180394,"pos":"0.4355,1.0500,0.0000","vel":"1.0300,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.4507,0.2000,0.0000","platformVel":"1.0300,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":53,"renderFrame":1118,"wallMs":1797666180411,"pos":"0.4530,1.0500,0.0000","vel":"1.0500,-0.0000,-0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.4682,0.2000,0.0000","platformVel":"1.0500,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":54,"renderFrame":1119,"wallMs":1797666180427,"pos":"0.4708,1.0500,0.0000","vel":"1.0700,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.4860,0.2000,0.0000","platformVel":"1.0700,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
+{"type":"STEP","physicsStep":55,"renderFrame":1119,"wallMs":1797666180428,"pos":"0.4890,1.0500,0.0000","vel":"1.0900,-0.0000,0.0000","input":"0,0,brace=0","state":"GroundMove","grounded":true,"contacts":"2daqU6PjlFPJPL/GlE1FGw","boxPos":"","boxVel":"","boxType":"NONE","boxMass":0,"platformPos":"0.5042,0.2000,0.0000","platformVel":"1.0900,0.0000,0.0000","relToPlatform":"-0.0152,0.8500,0.0000","penetrationMm":0}
