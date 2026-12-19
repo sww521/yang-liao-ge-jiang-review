@@ -202,7 +202,8 @@ export interface ResetIsolationEvidence {
   isolationSteps?: number;
   interRun?: { converged?: boolean; status?: string } | null;
   stages?: { stage?: string; stepResult?: string; emit?: string;
-    syncAfter?: string; syncScene?: string; separation?: number }[];
+    syncAfter?: string; syncScene?: string; separation?: number;
+    resetStep?: number }[];
 }
 // Isolation is proven only by the full chain, never final geometry
 // alone (report26 R1): present + enabled + separation gate + every
@@ -214,34 +215,71 @@ export function judgeResetIsolation(
   if (iso.enabled !== true) return { verdict: 'UNVERIFIED',
     reasons: ['resetIsolation enabled!=true; M7 cannot PASS'] };
   const bad: string[] = [];
-  const minSep = iso.minSeparation ?? RESET_MIN_SEPARATION;
+  // Frozen gates (report26 R2): input record cannot lower them.
+  // Declared values below frozen are themselves unproven evidence.
+  if (iso.minSeparation !== undefined
+      && (!Number.isFinite(iso.minSeparation)
+        || iso.minSeparation < RESET_MIN_SEPARATION))
+    bad.push(`declared minSeparation=${iso.minSeparation} below frozen ${RESET_MIN_SEPARATION}`);
+  if (iso.isolationSteps !== undefined
+      && (!Number.isInteger(iso.isolationSteps)
+        || iso.isolationSteps < RESET_ISOLATION_STEPS))
+    bad.push(`declared isolationSteps=${iso.isolationSteps} below frozen ${RESET_ISOLATION_STEPS}`);
   if (iso.separationGatePass !== true) bad.push('separationGatePass!=true');
   if (typeof iso.separationDistance !== 'number'
       || !Number.isFinite(iso.separationDistance)
-      || iso.separationDistance < minSep)
-    bad.push(`separationDistance=${iso.separationDistance ?? 'null'} < ${minSep} or non-finite`);
+      || iso.separationDistance < RESET_MIN_SEPARATION)
+    bad.push(`separationDistance=${iso.separationDistance ?? 'null'} < frozen ${RESET_MIN_SEPARATION} or non-finite`);
   const stages = iso.stages ?? [];
-  const needSteps = iso.isolationSteps ?? RESET_ISOLATION_STEPS;
-  const isoSteps = stages.filter(x => String(x.stage ?? '').startsWith('S2-isolation-step'));
-  if (isoSteps.length !== needSteps)
-    bad.push(`isolation steps recorded ${isoSteps.length}/${needSteps}`);
-  for (const st of isoSteps) {
-    if (st.stepResult !== 'called') bad.push(`${st.stage} step=${st.stepResult}`);
-    if (st.emit !== 'called') bad.push(`${st.stage} emit=${st.emit}`);
-    if (st.syncAfter !== 'called') bad.push(`${st.stage} syncAfter=${st.syncAfter}`);
-    if (typeof st.separation !== 'number' || !Number.isFinite(st.separation)
-        || st.separation < minSep)
-      bad.push(`${st.stage} separation=${st.separation ?? 'null'} below gate`);
+  // Exact stage chain, each once, in order: S1 -> S2-0 -> S2-1 -> S3 -> S4.
+  // Duplicates, missing, extra S2 steps or wrong order are unproven.
+  const expected = ['S1-separated',
+    ...Array.from({ length: RESET_ISOLATION_STEPS },
+      (_, i) => `S2-isolation-step-${i}`),
+    'S3-platform-placed', 'S4-formal-start'];
+  const positions = new Map<string, number>();
+  for (const name of expected) {
+    const idxs = stages.map((x, i) => x.stage === name ? i : -1)
+      .filter(i => i >= 0);
+    if (idxs.length !== 1) bad.push(`${name} recorded ${idxs.length}x (need exactly 1)`);
+    else positions.set(name, idxs[0]);
+  }
+  const extraS2 = stages.filter(x =>
+    String(x.stage ?? '').startsWith('S2-isolation-step')
+    && !expected.includes(String(x.stage)));
+  if (extraS2.length) bad.push(`extra isolation stages ${extraS2.map(x => x.stage).join(',')}`);
+  for (let i = 1; i < expected.length; i++) {
+    const a = positions.get(expected[i - 1]), b = positions.get(expected[i]);
+    if (a !== undefined && b !== undefined && b <= a)
+      bad.push(`stage order ${expected[i - 1]} !< ${expected[i]}`);
+  }
+  const sepOk = (v: number | undefined): boolean =>
+    typeof v === 'number' && Number.isFinite(v) && v >= RESET_MIN_SEPARATION;
+  for (let i = 0; i < RESET_ISOLATION_STEPS; i++) {
+    const name = `S2-isolation-step-${i}`;
+    const st = stages.find(x => x.stage === name);
+    if (!st) continue;
+    if (st.resetStep !== -RESET_ISOLATION_STEPS + i)
+      bad.push(`${name} resetStep=${st.resetStep ?? 'null'} != ${-RESET_ISOLATION_STEPS + i}`);
+    if (st.stepResult !== 'called') bad.push(`${name} step=${st.stepResult}`);
+    if (st.emit !== 'called') bad.push(`${name} emit=${st.emit}`);
+    if (st.syncAfter !== 'called') bad.push(`${name} syncAfter=${st.syncAfter}`);
+    if (!sepOk(st.separation))
+      bad.push(`${name} separation=${st.separation ?? 'null'} below frozen gate`);
   }
   for (const name of ['S1-separated', 'S3-platform-placed', 'S4-formal-start']) {
     const st = stages.find(x => x.stage === name);
-    if (!st) bad.push(`${name} stage missing`);
-    else if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
+    if (!st) continue;
+    if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
+    // S1/S3 char is still separated from platform; S4 is formal start
+    // (re-contact), so no separation gate there.
+    if (name !== 'S4-formal-start' && !sepOk(st.separation))
+      bad.push(`${name} separation=${st.separation ?? 'null'} below frozen gate`);
   }
   return bad.length ? { verdict: 'UNVERIFIED',
       reasons: [`reset isolation unproven: ${bad.slice(0, 4).join('; ')}`] }
     : { verdict: 'PASS', reasons: [
-      `reset isolation chain complete sep=${iso.separationDistance} steps=${isoSteps.length}`] };
+      `reset isolation chain complete sep=${iso.separationDistance} steps=${RESET_ISOLATION_STEPS} frozenGate=${RESET_MIN_SEPARATION}`] };
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;

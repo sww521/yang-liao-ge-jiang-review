@@ -109,16 +109,69 @@ export interface StorageAdapter { set(key: string, value: string): void;
 export const utf8Bytes = (v: string): number =>
   typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(v).length
     : unescape(encodeURIComponent(v)).length;
+// Pure synchronous SHA256 (report26 R2): credentials must bind to the
+// actual export/backup content, not merely look like 64 hex chars.
+// Verified against node:crypto in E2 (incl. UTF-8 text).
+const SHA256_K = [
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+export function sha256Hex(text: string): string {
+  const bin = unescape(encodeURIComponent(text));
+  const bytes: number[] = [];
+  for (let i = 0; i < bin.length; i++) bytes.push(bin.charCodeAt(i) & 0xff);
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  // 64-bit big-endian bit length (high word 0 for fixture-sized text)
+  bytes.push(0, 0, 0, 0,
+    (bitLen >>> 24) & 0xff, (bitLen >>> 16) & 0xff,
+    (bitLen >>> 8) & 0xff, bitLen & 0xff);
+  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+           0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
+  const w = new Array<number>(64);
+  for (let off = 0; off < bytes.length; off += 64) {
+    for (let i = 0; i < 16; i++)
+      w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16)
+        | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + SHA256_K[i] + w[i]) | 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0;
+      d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h = [(h[0] + a) | 0, (h[1] + b) | 0, (h[2] + c) | 0, (h[3] + d) | 0,
+         (h[4] + e) | 0, (h[5] + f) | 0, (h[6] + g) | 0, (h[7] + hh) | 0];
+  }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
 export interface BackupEntry { key: string; bytes: number; value: string }
 export interface HistoryBackup { ok: boolean; reason?: string;
-  entries: BackupEntry[]; backupText: string }
+  entries: BackupEntry[]; backupText: string; sha256?: string }
 export class RunStore {
   readonly runs = new Map<string, string>();
   readonly persistErrors: string[] = [];
   readonly evictionLedger: { key: string; bytes: number; exported: boolean }[] = [];
   private persistedKeys: string[] = [];
   private exportedRunIds = new Set<string>(); // confirmed-saved only
-  private pendingExport: { batchId: string; runIds: string[]; bytes: number } | null = null;
+  private pendingExport: { batchId: string; runIds: string[]; bytes: number;
+    sha256: string } | null = null;
   private exportSeq = 0;
   readonly exportLedger: { batchId: string; runIds: string[]; bytes: number;
     sha256: string | null; confirmed: boolean }[] = [];
@@ -169,18 +222,26 @@ export class RunStore {
       .map(([id, body]) => `===== RUN ${id} =====\n${body}`).join('\n');
     const batchId = `batch-${++this.exportSeq}`;
     this.pendingExport = { batchId, runIds: [...this.runs.keys()],
-      bytes: utf8Bytes(text) };
+      bytes: utf8Bytes(text), sha256: sha256Hex(text) };
     this.exportLedger.push({ ...this.pendingExport, sha256: null, confirmed: false });
     return text;
   }
+  // batchId is mandatory and sha256 must equal the hash of THIS
+  // batch's actual export text (report26 R2); a well-formed but
+  // unrelated 64-hex string, or another batch's hash, is rejected.
   confirmExportSaved(sha256: string, batchId?: string):
       { ok: boolean; reason?: string; batchId?: string } {
     const pend = this.pendingExport;
     if (!pend) return { ok: false, reason: 'no pending export batch to confirm' };
-    if (batchId && batchId !== pend.batchId)
+    if (!batchId)
+      return { ok: false, reason: 'batchId required; confirmation rejected' };
+    if (batchId !== pend.batchId)
       return { ok: false, reason: `batch mismatch ${batchId} != ${pend.batchId}` };
     if (!/^[0-9a-f]{64}$/i.test(sha256 ?? ''))
       return { ok: false, reason: 'SHA256 not registered (need 64 hex); eviction forbidden' };
+    if (sha256.toLowerCase() !== pend.sha256)
+      return { ok: false,
+        reason: 'SHA256 does not match this batch export content; eviction forbidden' };
     for (const id of pend.runIds) this.exportedRunIds.add(id);
     const led = this.exportLedger.find(e => e.batchId === pend.batchId);
     if (led) { led.sha256 = sha256.toLowerCase(); led.confirmed = true; }
@@ -205,7 +266,7 @@ export class RunStore {
       }
       const backupText = entries.map(e =>
         `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
-      return { ok: true, entries, backupText };
+      return { ok: true, entries, backupText, sha256: sha256Hex(backupText) };
     } catch (err) {
       return { ok: false, entries: [], backupText: '',
         reason: `UNVERIFIED: history backup failed error=${this.errText(err)}` };
@@ -223,8 +284,39 @@ export class RunStore {
     if (!conf?.exported || !/^[0-9a-f]{64}$/i.test(conf.sha256 ?? ''))
       return { ok: false, removed: [],
         reason: 'backup not confirmed exported with registered SHA256; deletion forbidden' };
-    if (!this.adapter?.remove) return { ok: false, removed: [],
-      reason: 'UNVERIFIED: adapter lacks remove' };
+    // Hash must bind to THIS backup's canonical content (report26 R2):
+    // recompute from entries; tampered text/entries/bytes or a hash
+    // belonging to another backup are rejected before any deletion.
+    const seenKeys = new Set<string>();
+    for (const e of backup.entries) {
+      if (!e.key.startsWith('fixture:') || seenKeys.has(e.key)
+          || e.bytes !== utf8Bytes(e.value))
+        return { ok: false, removed: [],
+          reason: `backup entry invalid/duplicate ${e.key}; deletion forbidden` };
+      seenKeys.add(e.key);
+    }
+    const canonical = backup.entries.map(e =>
+      `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
+    if (canonical !== backup.backupText
+        || conf.sha256.toLowerCase() !== sha256Hex(canonical)
+        || (backup.sha256 !== undefined
+          && backup.sha256.toLowerCase() !== sha256Hex(canonical)))
+      return { ok: false, removed: [],
+        reason: 'SHA256 does not match this backup content; deletion forbidden' };
+    if (!this.adapter?.remove || !this.adapter?.get)
+      return { ok: false, removed: [],
+        reason: 'UNVERIFIED: adapter lacks get/remove; cannot re-verify before deletion' };
+    // Re-read current storage: anything changed since backup (or now
+    // missing) is NOT covered by the confirmed backup; refuse all.
+    for (const e of backup.entries) {
+      let current: string | null;
+      try { current = this.adapter.get(e.key); }
+      catch (err) { return { ok: false, removed: [],
+        reason: `re-read ${e.key} failed error=${this.errText(err)}; deletion forbidden` }; }
+      if (current !== e.value)
+        return { ok: false, removed: [],
+          reason: `storage ${e.key} changed since backup; deletion forbidden` };
+    }
     const removed: string[] = [];
     for (const e of backup.entries) {
       if (!e.key.startsWith('fixture:')) continue;

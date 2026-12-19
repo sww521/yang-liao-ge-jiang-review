@@ -1,0 +1,384 @@
+--- /tmp/r2orig/Metrics.ts	2026-12-19 08:26:54.264462001 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/core/Metrics.ts	2026-12-19 08:27:10.113919911 +0000
+@@ -109,16 +109,69 @@
+ export const utf8Bytes = (v: string): number =>
+   typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(v).length
+     : unescape(encodeURIComponent(v)).length;
++// Pure synchronous SHA256 (report26 R2): credentials must bind to the
++// actual export/backup content, not merely look like 64 hex chars.
++// Verified against node:crypto in E2 (incl. UTF-8 text).
++const SHA256_K = [
++  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
++  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
++  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
++  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
++  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
++  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
++  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
++  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
++export function sha256Hex(text: string): string {
++  const bin = unescape(encodeURIComponent(text));
++  const bytes: number[] = [];
++  for (let i = 0; i < bin.length; i++) bytes.push(bin.charCodeAt(i) & 0xff);
++  const bitLen = bytes.length * 8;
++  bytes.push(0x80);
++  while (bytes.length % 64 !== 56) bytes.push(0);
++  // 64-bit big-endian bit length (high word 0 for fixture-sized text)
++  bytes.push(0, 0, 0, 0,
++    (bitLen >>> 24) & 0xff, (bitLen >>> 16) & 0xff,
++    (bitLen >>> 8) & 0xff, bitLen & 0xff);
++  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
++           0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
++  const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
++  const w = new Array<number>(64);
++  for (let off = 0; off < bytes.length; off += 64) {
++    for (let i = 0; i < 16; i++)
++      w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16)
++        | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
++    for (let i = 16; i < 64; i++) {
++      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
++      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
++      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
++    }
++    let [a, b, c, d, e, f, g, hh] = h;
++    for (let i = 0; i < 64; i++) {
++      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
++      const ch = (e & f) ^ (~e & g);
++      const t1 = (hh + S1 + ch + SHA256_K[i] + w[i]) | 0;
++      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
++      const maj = (a & b) ^ (a & c) ^ (b & c);
++      const t2 = (S0 + maj) | 0;
++      hh = g; g = f; f = e; e = (d + t1) | 0;
++      d = c; c = b; b = a; a = (t1 + t2) | 0;
++    }
++    h = [(h[0] + a) | 0, (h[1] + b) | 0, (h[2] + c) | 0, (h[3] + d) | 0,
++         (h[4] + e) | 0, (h[5] + f) | 0, (h[6] + g) | 0, (h[7] + hh) | 0];
++  }
++  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
++}
+ export interface BackupEntry { key: string; bytes: number; value: string }
+ export interface HistoryBackup { ok: boolean; reason?: string;
+-  entries: BackupEntry[]; backupText: string }
++  entries: BackupEntry[]; backupText: string; sha256?: string }
+ export class RunStore {
+   readonly runs = new Map<string, string>();
+   readonly persistErrors: string[] = [];
+   readonly evictionLedger: { key: string; bytes: number; exported: boolean }[] = [];
+   private persistedKeys: string[] = [];
+   private exportedRunIds = new Set<string>(); // confirmed-saved only
+-  private pendingExport: { batchId: string; runIds: string[]; bytes: number } | null = null;
++  private pendingExport: { batchId: string; runIds: string[]; bytes: number;
++    sha256: string } | null = null;
+   private exportSeq = 0;
+   readonly exportLedger: { batchId: string; runIds: string[]; bytes: number;
+     sha256: string | null; confirmed: boolean }[] = [];
+@@ -169,18 +222,26 @@
+       .map(([id, body]) => `===== RUN ${id} =====\n${body}`).join('\n');
+     const batchId = `batch-${++this.exportSeq}`;
+     this.pendingExport = { batchId, runIds: [...this.runs.keys()],
+-      bytes: utf8Bytes(text) };
++      bytes: utf8Bytes(text), sha256: sha256Hex(text) };
+     this.exportLedger.push({ ...this.pendingExport, sha256: null, confirmed: false });
+     return text;
+   }
++  // batchId is mandatory and sha256 must equal the hash of THIS
++  // batch's actual export text (report26 R2); a well-formed but
++  // unrelated 64-hex string, or another batch's hash, is rejected.
+   confirmExportSaved(sha256: string, batchId?: string):
+       { ok: boolean; reason?: string; batchId?: string } {
+     const pend = this.pendingExport;
+     if (!pend) return { ok: false, reason: 'no pending export batch to confirm' };
+-    if (batchId && batchId !== pend.batchId)
++    if (!batchId)
++      return { ok: false, reason: 'batchId required; confirmation rejected' };
++    if (batchId !== pend.batchId)
+       return { ok: false, reason: `batch mismatch ${batchId} != ${pend.batchId}` };
+     if (!/^[0-9a-f]{64}$/i.test(sha256 ?? ''))
+       return { ok: false, reason: 'SHA256 not registered (need 64 hex); eviction forbidden' };
++    if (sha256.toLowerCase() !== pend.sha256)
++      return { ok: false,
++        reason: 'SHA256 does not match this batch export content; eviction forbidden' };
+     for (const id of pend.runIds) this.exportedRunIds.add(id);
+     const led = this.exportLedger.find(e => e.batchId === pend.batchId);
+     if (led) { led.sha256 = sha256.toLowerCase(); led.confirmed = true; }
+@@ -205,7 +266,7 @@
+       }
+       const backupText = entries.map(e =>
+         `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
+-      return { ok: true, entries, backupText };
++      return { ok: true, entries, backupText, sha256: sha256Hex(backupText) };
+     } catch (err) {
+       return { ok: false, entries: [], backupText: '',
+         reason: `UNVERIFIED: history backup failed error=${this.errText(err)}` };
+@@ -223,8 +284,39 @@
+     if (!conf?.exported || !/^[0-9a-f]{64}$/i.test(conf.sha256 ?? ''))
+       return { ok: false, removed: [],
+         reason: 'backup not confirmed exported with registered SHA256; deletion forbidden' };
+-    if (!this.adapter?.remove) return { ok: false, removed: [],
+-      reason: 'UNVERIFIED: adapter lacks remove' };
++    // Hash must bind to THIS backup's canonical content (report26 R2):
++    // recompute from entries; tampered text/entries/bytes or a hash
++    // belonging to another backup are rejected before any deletion.
++    const seenKeys = new Set<string>();
++    for (const e of backup.entries) {
++      if (!e.key.startsWith('fixture:') || seenKeys.has(e.key)
++          || e.bytes !== utf8Bytes(e.value))
++        return { ok: false, removed: [],
++          reason: `backup entry invalid/duplicate ${e.key}; deletion forbidden` };
++      seenKeys.add(e.key);
++    }
++    const canonical = backup.entries.map(e =>
++      `===== HISTORY ${e.key} bytes=${e.bytes} =====\n${e.value}`).join('\n');
++    if (canonical !== backup.backupText
++        || conf.sha256.toLowerCase() !== sha256Hex(canonical)
++        || (backup.sha256 !== undefined
++          && backup.sha256.toLowerCase() !== sha256Hex(canonical)))
++      return { ok: false, removed: [],
++        reason: 'SHA256 does not match this backup content; deletion forbidden' };
++    if (!this.adapter?.remove || !this.adapter?.get)
++      return { ok: false, removed: [],
++        reason: 'UNVERIFIED: adapter lacks get/remove; cannot re-verify before deletion' };
++    // Re-read current storage: anything changed since backup (or now
++    // missing) is NOT covered by the confirmed backup; refuse all.
++    for (const e of backup.entries) {
++      let current: string | null;
++      try { current = this.adapter.get(e.key); }
++      catch (err) { return { ok: false, removed: [],
++        reason: `re-read ${e.key} failed error=${this.errText(err)}; deletion forbidden` }; }
++      if (current !== e.value)
++        return { ok: false, removed: [],
++          reason: `storage ${e.key} changed since backup; deletion forbidden` };
++    }
+     const removed: string[] = [];
+     for (const e of backup.entries) {
+       if (!e.key.startsWith('fixture:')) continue;
+--- /tmp/r2orig/L1Core.ts	2026-12-19 08:26:54.264605948 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts	2026-12-19 08:27:15.526996211 +0000
+@@ -202,7 +202,8 @@
+   isolationSteps?: number;
+   interRun?: { converged?: boolean; status?: string } | null;
+   stages?: { stage?: string; stepResult?: string; emit?: string;
+-    syncAfter?: string; syncScene?: string; separation?: number }[];
++    syncAfter?: string; syncScene?: string; separation?: number;
++    resetStep?: number }[];
+ }
+ // Isolation is proven only by the full chain, never final geometry
+ // alone (report26 R1): present + enabled + separation gate + every
+@@ -214,34 +215,71 @@
+   if (iso.enabled !== true) return { verdict: 'UNVERIFIED',
+     reasons: ['resetIsolation enabled!=true; M7 cannot PASS'] };
+   const bad: string[] = [];
+-  const minSep = iso.minSeparation ?? RESET_MIN_SEPARATION;
++  // Frozen gates (report26 R2): input record cannot lower them.
++  // Declared values below frozen are themselves unproven evidence.
++  if (iso.minSeparation !== undefined
++      && (!Number.isFinite(iso.minSeparation)
++        || iso.minSeparation < RESET_MIN_SEPARATION))
++    bad.push(`declared minSeparation=${iso.minSeparation} below frozen ${RESET_MIN_SEPARATION}`);
++  if (iso.isolationSteps !== undefined
++      && (!Number.isInteger(iso.isolationSteps)
++        || iso.isolationSteps < RESET_ISOLATION_STEPS))
++    bad.push(`declared isolationSteps=${iso.isolationSteps} below frozen ${RESET_ISOLATION_STEPS}`);
+   if (iso.separationGatePass !== true) bad.push('separationGatePass!=true');
+   if (typeof iso.separationDistance !== 'number'
+       || !Number.isFinite(iso.separationDistance)
+-      || iso.separationDistance < minSep)
+-    bad.push(`separationDistance=${iso.separationDistance ?? 'null'} < ${minSep} or non-finite`);
++      || iso.separationDistance < RESET_MIN_SEPARATION)
++    bad.push(`separationDistance=${iso.separationDistance ?? 'null'} < frozen ${RESET_MIN_SEPARATION} or non-finite`);
+   const stages = iso.stages ?? [];
+-  const needSteps = iso.isolationSteps ?? RESET_ISOLATION_STEPS;
+-  const isoSteps = stages.filter(x => String(x.stage ?? '').startsWith('S2-isolation-step'));
+-  if (isoSteps.length !== needSteps)
+-    bad.push(`isolation steps recorded ${isoSteps.length}/${needSteps}`);
+-  for (const st of isoSteps) {
+-    if (st.stepResult !== 'called') bad.push(`${st.stage} step=${st.stepResult}`);
+-    if (st.emit !== 'called') bad.push(`${st.stage} emit=${st.emit}`);
+-    if (st.syncAfter !== 'called') bad.push(`${st.stage} syncAfter=${st.syncAfter}`);
+-    if (typeof st.separation !== 'number' || !Number.isFinite(st.separation)
+-        || st.separation < minSep)
+-      bad.push(`${st.stage} separation=${st.separation ?? 'null'} below gate`);
++  // Exact stage chain, each once, in order: S1 -> S2-0 -> S2-1 -> S3 -> S4.
++  // Duplicates, missing, extra S2 steps or wrong order are unproven.
++  const expected = ['S1-separated',
++    ...Array.from({ length: RESET_ISOLATION_STEPS },
++      (_, i) => `S2-isolation-step-${i}`),
++    'S3-platform-placed', 'S4-formal-start'];
++  const positions = new Map<string, number>();
++  for (const name of expected) {
++    const idxs = stages.map((x, i) => x.stage === name ? i : -1)
++      .filter(i => i >= 0);
++    if (idxs.length !== 1) bad.push(`${name} recorded ${idxs.length}x (need exactly 1)`);
++    else positions.set(name, idxs[0]);
++  }
++  const extraS2 = stages.filter(x =>
++    String(x.stage ?? '').startsWith('S2-isolation-step')
++    && !expected.includes(String(x.stage)));
++  if (extraS2.length) bad.push(`extra isolation stages ${extraS2.map(x => x.stage).join(',')}`);
++  for (let i = 1; i < expected.length; i++) {
++    const a = positions.get(expected[i - 1]), b = positions.get(expected[i]);
++    if (a !== undefined && b !== undefined && b <= a)
++      bad.push(`stage order ${expected[i - 1]} !< ${expected[i]}`);
++  }
++  const sepOk = (v: number | undefined): boolean =>
++    typeof v === 'number' && Number.isFinite(v) && v >= RESET_MIN_SEPARATION;
++  for (let i = 0; i < RESET_ISOLATION_STEPS; i++) {
++    const name = `S2-isolation-step-${i}`;
++    const st = stages.find(x => x.stage === name);
++    if (!st) continue;
++    if (st.resetStep !== -RESET_ISOLATION_STEPS + i)
++      bad.push(`${name} resetStep=${st.resetStep ?? 'null'} != ${-RESET_ISOLATION_STEPS + i}`);
++    if (st.stepResult !== 'called') bad.push(`${name} step=${st.stepResult}`);
++    if (st.emit !== 'called') bad.push(`${name} emit=${st.emit}`);
++    if (st.syncAfter !== 'called') bad.push(`${name} syncAfter=${st.syncAfter}`);
++    if (!sepOk(st.separation))
++      bad.push(`${name} separation=${st.separation ?? 'null'} below frozen gate`);
+   }
+   for (const name of ['S1-separated', 'S3-platform-placed', 'S4-formal-start']) {
+     const st = stages.find(x => x.stage === name);
+-    if (!st) bad.push(`${name} stage missing`);
+-    else if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
++    if (!st) continue;
++    if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
++    // S1/S3 char is still separated from platform; S4 is formal start
++    // (re-contact), so no separation gate there.
++    if (name !== 'S4-formal-start' && !sepOk(st.separation))
++      bad.push(`${name} separation=${st.separation ?? 'null'} below frozen gate`);
+   }
+   return bad.length ? { verdict: 'UNVERIFIED',
+       reasons: [`reset isolation unproven: ${bad.slice(0, 4).join('; ')}`] }
+     : { verdict: 'PASS', reasons: [
+-      `reset isolation chain complete sep=${iso.separationDistance} steps=${isoSteps.length}`] };
++      `reset isolation chain complete sep=${iso.separationDistance} steps=${RESET_ISOLATION_STEPS} frozenGate=${RESET_MIN_SEPARATION}`] };
+ }
+ export interface FrameSample {
+   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
+--- /tmp/r2orig/test-l1.mjs	2026-12-19 08:26:54.264731256 +0000
++++ reports/YLJ-MOTION-FIXTURE/tests/test-l1.mjs	2026-12-19 08:27:21.324243289 +0000
+@@ -13,7 +13,7 @@
+ import { MotionA } from '../assets/scripts/motion/MotionA.ts';
+ import { MotionB } from '../assets/scripts/motion/MotionB.ts';
+ import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
+-import { RunStore } from '../assets/scripts/core/Metrics.ts';
++import { RunStore, sha256Hex } from '../assets/scripts/core/Metrics.ts';
+ let pass = 0, fail = 0;
+ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${c ? '' : x}`); };
+ const sample = (step, x, vx = 4) => ({ physicsStep: step, renderFrame: step,
+@@ -137,13 +137,20 @@
+ ok('R5 storage no evict before export (history protected)',
+   blocked.persisted === false && store.evictions === 0 && store.runs.size === 2
+   && store.persistErrors.join().includes('QuotaExceeded'));
+-store.exportBatch();
++const exportText1 = store.exportBatch();
++const exportHash1 = createHash('sha256').update(exportText1).digest('hex');
++const exportBatch1 = store.pendingExportBatchId;
+ ok('R26 export text alone does not allow eviction',
+   store.save('r2b', 'w'.repeat(10)).persisted === false && store.evictions === 0);
+ ok('R26 confirm without SHA256 rejected',
+-  store.confirmExportSaved('').ok === false && store.evictions === 0);
+-ok('R26 confirm saved+SHA256 ok',
+-  store.confirmExportSaved('a'.repeat(64)).ok === true);
++  store.confirmExportSaved('', exportBatch1).ok === false && store.evictions === 0);
++ok('R26R2 confirm without batchId rejected',
++  store.confirmExportSaved(exportHash1).ok === false && store.evictions === 0);
++ok('R26R2 confirm fake 64hex rejected',
++  store.confirmExportSaved('a'.repeat(64), exportBatch1).ok === false
++  && store.evictions === 0);
++ok('R26 confirm saved+content SHA256+batchId ok',
++  store.confirmExportSaved(exportHash1, exportBatch1).ok === true);
+ const second = store.save('r3', 'z'.repeat(10));
+ ok('storage quota evict-after-export+retry persisted',
+   second.persisted === true && store.evictions >= 1 && store.runs.size === 4
+@@ -173,8 +180,8 @@
+   minSeparation:0.5, isolationSteps:2,
+   interRun:{converged:true,status:'converged-proven'},
+   stages:[{stage:'S1-separated',syncScene:'called',separation:1.0},
+-    {stage:'S2-isolation-step-0',stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
+-    {stage:'S2-isolation-step-1',stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
++    {stage:'S2-isolation-step-0',resetStep:-2,stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
++    {stage:'S2-isolation-step-1',resetStep:-1,stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
+     {stage:'S3-platform-placed',syncScene:'called',separation:1.0},
+     {stage:'S4-formal-start',syncScene:'called'}] };
+ const m7opts = { runId:'run-1', pseudoVelTolerance:0.1, resetIsolation:isoOk };
+@@ -478,5 +485,66 @@
+ ok('R26 full-chain M7 still PASS (positive control)',
+   judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS');
+ 
++// ===== Report26 R2 negatives (7 classes) =====
++ok('R26R2 sha256Hex matches node:crypto incl UTF-8',
++  sha256Hex('羊了个犟 abc 123') ===
++    createHash('sha256').update('羊了个犟 abc 123').digest('hex')
++  && sha256Hex('') === createHash('sha256').update('').digest('hex'));
++// 1 no batchId (also above); 2 fake hash confirm+cleanup; 3 other batch hash
++const obStore=new RunStore({data:new Map(),set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)}});
++obStore.save('o1','first'); const obText1=obStore.exportBatch();
++const obHash1=createHash('sha256').update(obText1).digest('hex');
++const obBatch1=obStore.pendingExportBatchId;
++obStore.save('o2','second'); const obText2=obStore.exportBatch();
++const obHash2=createHash('sha256').update(obText2).digest('hex');
++const obBatch2=obStore.pendingExportBatchId;
++ok('R26R2 other-batch hash/id rejected',
++  obStore.confirmExportSaved(obHash1,obBatch2).ok===false
++  && obStore.confirmExportSaved(obHash2,obBatch1).ok===false
++  && obStore.confirmExportSaved(obHash2,obBatch2).ok===true);
++ok('R26R2 cleanup fake hash rejected, data kept',
++  bkStore.cleanupHistory(bk,{exported:true,sha256:'d'.repeat(64)}).ok===false
++  && bkStore.cleanupHistory(bk,{exported:true,
++    sha256:createHash('sha256').update('other backup').digest('hex')}).ok===false);
++// 4 storage changed after backup -> refuse all, no partial delete
++const chFake={data:new Map([['fixture:c1','v1'],['fixture:c2','v2']]),
++  set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
++  get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
++const chStore=new RunStore(chFake); const chBackup=chStore.backupHistory();
++const chHash=createHash('sha256').update(chBackup.backupText).digest('hex');
++chFake.data.set('fixture:c2','CHANGED');
++ok('R26R2 cleanup after storage change rejected, nothing deleted',
++  chStore.cleanupHistory(chBackup,{exported:true,sha256:chHash}).ok===false
++  && chFake.data.get('fixture:c1')==='v1'
++  && chFake.data.get('fixture:c2')==='CHANGED');
++// 5 S2 duplicate / missing / wrong order -> not PASS
++const dupIso={...isoOk,stages:[...isoOk.stages,isoOk.stages[2]]};
++const missIso={...isoOk,stages:isoOk.stages.filter(st=>st.stage!=='S2-isolation-step-1')};
++const swapStages=[...isoOk.stages]; [swapStages[1],swapStages[2]]=[swapStages[2],swapStages[1]];
++const swapIso={...isoOk,stages:swapStages};
++ok('R26R2 S2 duplicate/missing/order UNVERIFIED',
++  judgeResetIsolation(dupIso).verdict==='UNVERIFIED'
++  && judgeResetIsolation(missIso).verdict==='UNVERIFIED'
++  && judgeResetIsolation(swapIso).verdict==='UNVERIFIED'
++  && judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
++    {...m7opts,resetIsolation:swapIso}).verdict==='UNVERIFIED');
++// 6 isolationSteps lowered -> still not PASS (even with 1 perfect step)
++const lowStepsIso={...isoOk,isolationSteps:1,
++  stages:isoOk.stages.filter(st=>st.stage!=='S2-isolation-step-1')};
++ok('R26R2 isolationSteps lowered UNVERIFIED',
++  judgeResetIsolation(lowStepsIso).verdict==='UNVERIFIED'
++  && judgeResetIsolation({...isoOk,isolationSteps:1}).verdict==='UNVERIFIED');
++// 7 minSeparation lowered -> frozen 0.50 still applies
++const lowSepIso={...isoOk,minSeparation:0.1,separationDistance:0.3,
++  stages:isoOk.stages.map(st=>({...st,separation:0.3}))};
++ok('R26R2 minSeparation lowered UNVERIFIED',
++  judgeResetIsolation(lowSepIso).verdict==='UNVERIFIED'
++  && judgeResetIsolation({...isoOk,minSeparation:0.1}).verdict==='UNVERIFIED'
++  && judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
++    {...m7opts,resetIsolation:lowSepIso}).verdict==='UNVERIFIED');
++ok('R26R2 full-chain M7 still PASS (positive control)',
++  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS'
++  && judgeResetIsolation(isoOk).verdict==='PASS');
++
+ console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);
+--- /tmp/r2orig/static-check.mjs	2026-12-19 08:26:54.264812688 +0000
++++ reports/YLJ-MOTION-FIXTURE/tests/static-check.mjs	2026-12-19 08:27:24.560395271 +0000
+@@ -97,5 +97,12 @@
+   && /boundaryConverged/.test(read('assets/scripts/l1/L1Core.ts'))
+   && /UNVERIFIED-boundary-unproven/.test(fm)
+   && /VERIFIED_ID_SOURCES/.test(read('assets/scripts/l1/L1Core.ts')));
++ok('R26R2 credential binding + frozen isolation gates wiring',
++  /sha256Hex/.test(read('assets/scripts/core/Metrics.ts'))
++  && /batchId required/.test(read('assets/scripts/core/Metrics.ts'))
++  && /changed since backup/.test(read('assets/scripts/core/Metrics.ts'))
++  && /below frozen/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /RESET_ISOLATION_STEPS = 2/.test(read('assets/scripts/l1/L1Core.ts'))
++  && /RESET_MIN_SEPARATION = 0\.50/.test(read('assets/scripts/l1/L1Core.ts')));
+ console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);

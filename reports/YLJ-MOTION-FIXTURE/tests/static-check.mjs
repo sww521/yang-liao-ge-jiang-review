@@ -97,5 +97,12 @@ ok('R26 export-confirm + isolation-chain + boundary wiring',
   && /boundaryConverged/.test(read('assets/scripts/l1/L1Core.ts'))
   && /UNVERIFIED-boundary-unproven/.test(fm)
   && /VERIFIED_ID_SOURCES/.test(read('assets/scripts/l1/L1Core.ts')));
+ok('R26R2 credential binding + frozen isolation gates wiring',
+  /sha256Hex/.test(read('assets/scripts/core/Metrics.ts'))
+  && /batchId required/.test(read('assets/scripts/core/Metrics.ts'))
+  && /changed since backup/.test(read('assets/scripts/core/Metrics.ts'))
+  && /below frozen/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /RESET_ISOLATION_STEPS = 2/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /RESET_MIN_SEPARATION = 0\.50/.test(read('assets/scripts/l1/L1Core.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

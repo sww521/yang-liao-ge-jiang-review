@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
 import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
-import { RunStore } from '../assets/scripts/core/Metrics.ts';
+import { RunStore, sha256Hex } from '../assets/scripts/core/Metrics.ts';
 let pass = 0, fail = 0;
 const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${c ? '' : x}`); };
 const sample = (step, x, vx = 4) => ({ physicsStep: step, renderFrame: step,
@@ -137,13 +137,20 @@ const blocked = store.save('r2', 'y'.repeat(10));
 ok('R5 storage no evict before export (history protected)',
   blocked.persisted === false && store.evictions === 0 && store.runs.size === 2
   && store.persistErrors.join().includes('QuotaExceeded'));
-store.exportBatch();
+const exportText1 = store.exportBatch();
+const exportHash1 = createHash('sha256').update(exportText1).digest('hex');
+const exportBatch1 = store.pendingExportBatchId;
 ok('R26 export text alone does not allow eviction',
   store.save('r2b', 'w'.repeat(10)).persisted === false && store.evictions === 0);
 ok('R26 confirm without SHA256 rejected',
-  store.confirmExportSaved('').ok === false && store.evictions === 0);
-ok('R26 confirm saved+SHA256 ok',
-  store.confirmExportSaved('a'.repeat(64)).ok === true);
+  store.confirmExportSaved('', exportBatch1).ok === false && store.evictions === 0);
+ok('R26R2 confirm without batchId rejected',
+  store.confirmExportSaved(exportHash1).ok === false && store.evictions === 0);
+ok('R26R2 confirm fake 64hex rejected',
+  store.confirmExportSaved('a'.repeat(64), exportBatch1).ok === false
+  && store.evictions === 0);
+ok('R26 confirm saved+content SHA256+batchId ok',
+  store.confirmExportSaved(exportHash1, exportBatch1).ok === true);
 const second = store.save('r3', 'z'.repeat(10));
 ok('storage quota evict-after-export+retry persisted',
   second.persisted === true && store.evictions >= 1 && store.runs.size === 4
@@ -173,8 +180,8 @@ const isoOk = { enabled:true, separationGatePass:true, separationDistance:1.0,
   minSeparation:0.5, isolationSteps:2,
   interRun:{converged:true,status:'converged-proven'},
   stages:[{stage:'S1-separated',syncScene:'called',separation:1.0},
-    {stage:'S2-isolation-step-0',stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
-    {stage:'S2-isolation-step-1',stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
+    {stage:'S2-isolation-step-0',resetStep:-2,stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
+    {stage:'S2-isolation-step-1',resetStep:-1,stepResult:'called',emit:'called',syncAfter:'called',separation:1.0},
     {stage:'S3-platform-placed',syncScene:'called',separation:1.0},
     {stage:'S4-formal-start',syncScene:'called'}] };
 const m7opts = { runId:'run-1', pseudoVelTolerance:0.1, resetIsolation:isoOk };
@@ -477,6 +484,67 @@ for (const [label,val] of [['missing',null],['NaN',NaN],['Infinity',Infinity]]) 
 }
 ok('R26 full-chain M7 still PASS (positive control)',
   judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS');
+
+// ===== Report26 R2 negatives (7 classes) =====
+ok('R26R2 sha256Hex matches node:crypto incl UTF-8',
+  sha256Hex('羊了个犟 abc 123') ===
+    createHash('sha256').update('羊了个犟 abc 123').digest('hex')
+  && sha256Hex('') === createHash('sha256').update('').digest('hex'));
+// 1 no batchId (also above); 2 fake hash confirm+cleanup; 3 other batch hash
+const obStore=new RunStore({data:new Map(),set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)}});
+obStore.save('o1','first'); const obText1=obStore.exportBatch();
+const obHash1=createHash('sha256').update(obText1).digest('hex');
+const obBatch1=obStore.pendingExportBatchId;
+obStore.save('o2','second'); const obText2=obStore.exportBatch();
+const obHash2=createHash('sha256').update(obText2).digest('hex');
+const obBatch2=obStore.pendingExportBatchId;
+ok('R26R2 other-batch hash/id rejected',
+  obStore.confirmExportSaved(obHash1,obBatch2).ok===false
+  && obStore.confirmExportSaved(obHash2,obBatch1).ok===false
+  && obStore.confirmExportSaved(obHash2,obBatch2).ok===true);
+ok('R26R2 cleanup fake hash rejected, data kept',
+  bkStore.cleanupHistory(bk,{exported:true,sha256:'d'.repeat(64)}).ok===false
+  && bkStore.cleanupHistory(bk,{exported:true,
+    sha256:createHash('sha256').update('other backup').digest('hex')}).ok===false);
+// 4 storage changed after backup -> refuse all, no partial delete
+const chFake={data:new Map([['fixture:c1','v1'],['fixture:c2','v2']]),
+  set(k,v){this.data.set(k,v)},remove(k){this.data.delete(k)},
+  get(k){return this.data.get(k)??null},keys(){return [...this.data.keys()]}};
+const chStore=new RunStore(chFake); const chBackup=chStore.backupHistory();
+const chHash=createHash('sha256').update(chBackup.backupText).digest('hex');
+chFake.data.set('fixture:c2','CHANGED');
+ok('R26R2 cleanup after storage change rejected, nothing deleted',
+  chStore.cleanupHistory(chBackup,{exported:true,sha256:chHash}).ok===false
+  && chFake.data.get('fixture:c1')==='v1'
+  && chFake.data.get('fixture:c2')==='CHANGED');
+// 5 S2 duplicate / missing / wrong order -> not PASS
+const dupIso={...isoOk,stages:[...isoOk.stages,isoOk.stages[2]]};
+const missIso={...isoOk,stages:isoOk.stages.filter(st=>st.stage!=='S2-isolation-step-1')};
+const swapStages=[...isoOk.stages]; [swapStages[1],swapStages[2]]=[swapStages[2],swapStages[1]];
+const swapIso={...isoOk,stages:swapStages};
+ok('R26R2 S2 duplicate/missing/order UNVERIFIED',
+  judgeResetIsolation(dupIso).verdict==='UNVERIFIED'
+  && judgeResetIsolation(missIso).verdict==='UNVERIFIED'
+  && judgeResetIsolation(swapIso).verdict==='UNVERIFIED'
+  && judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
+    {...m7opts,resetIsolation:swapIso}).verdict==='UNVERIFIED');
+// 6 isolationSteps lowered -> still not PASS (even with 1 perfect step)
+const lowStepsIso={...isoOk,isolationSteps:1,
+  stages:isoOk.stages.filter(st=>st.stage!=='S2-isolation-step-1')};
+ok('R26R2 isolationSteps lowered UNVERIFIED',
+  judgeResetIsolation(lowStepsIso).verdict==='UNVERIFIED'
+  && judgeResetIsolation({...isoOk,isolationSteps:1}).verdict==='UNVERIFIED');
+// 7 minSeparation lowered -> frozen 0.50 still applies
+const lowSepIso={...isoOk,minSeparation:0.1,separationDistance:0.3,
+  stages:isoOk.stages.map(st=>({...st,separation:0.3}))};
+ok('R26R2 minSeparation lowered UNVERIFIED',
+  judgeResetIsolation(lowSepIso).verdict==='UNVERIFIED'
+  && judgeResetIsolation({...isoOk,minSeparation:0.1}).verdict==='UNVERIFIED'
+  && judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],
+    {...m7opts,resetIsolation:lowSepIso}).verdict==='UNVERIFIED');
+ok('R26R2 full-chain M7 still PASS (positive control)',
+  judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts).verdict==='PASS'
+  && judgeResetIsolation(isoOk).verdict==='PASS');
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
