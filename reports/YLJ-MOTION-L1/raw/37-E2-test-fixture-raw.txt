@@ -1,0 +1,80 @@
+PASS A analog normalized to full speed (greybox behaviour)
+PASS A preserves vy
+PASS A zero input overwrites horizontal, clamps fall
+PASS A jump vy
+PASS A impulse erased by next render-frame overwrite
+PASS B reaches ~target speed in 2s
+PASS B impulse kept with mask
+PASS B impulse decays over many steps, not 1
+PASS B no hard zero on stop
+PASS C ground move reaches target
+PASS C air burst rejected (gating observation)
+PASS C ground burst accepted
+PASS C burst peak above target then recovers
+PASS C returns to GroundMove
+PASS C large impulse enters External
+PASS C brace reduces opposing ext push
+PASS input segment+single burst trigger
+PASS input validate clean
+PASS input validate catches bad segment
+PASS force due/active windows
+PASS recorder JSONL BEGIN/STEP/END
+PASS recorder CSV header+row
+PASS platform starts at 0
+PASS platform mid-leg moving
+PASS platform dwell at far end
+PASS platform returns to 0
+PASS penetration geometric
+PASS segment crossing tunnelling
+PASS T1-T10 all defined
+PASS every test repeats>=3, metrics+criteria present
+PASS every test input validates
+PASS T5 burst single trigger, 1.5s window in metrics
+PASS T3 box explicit DYNAMIC + mass
+PASS ExternalForceSource never writes rigidbody
+PASS core has no cc import (Node-testable, no engine coupling)
+PASS no formal-project references in core
+PASS R1 wall45 normal is 45deg unit
+PASS R1 wall45 face point on plane
+PASS R1 wall45 penetration 0.35-0.1
+PASS R1 wall45 segment crossing
+PASS R1 T4 wall45 variant yaw=45, base retained
+PASS R1 T7 vertical platform variant
+PASS R1 B continuous vy accel
+PASS R1 B impulse vy applied
+PASS R1 C impulse vy consumed once
+PASS R1 C continuous vy accel*dt
+PASS R1 C transitions full fields
+PASS R1 recorder TRANSITION + ABORTED not END
+PASS R1 fps per-second mean/min + substep hist
+PASS R1.1 fps 1s complete = 1 bucket
+PASS R1.1 fps 2s complete = 2 buckets
+PASS R1.1 fps 3s complete = 3 buckets (last not dropped)
+PASS R1.1 fps 2.5s = 2 complete + partial kept separate
+PASS R1.1 fps min taken from last complete second
+PASS R1.1 fps variable rate by actual frames/duration
+PASS R1.1 fps second boundary: no double count, no漏 count
+PASS R1.1 fps <1s and empty: no complete bucket, min UNVERIFIED
+PASS R1.1 fps long-frame gap second counts as 0, not skipped
+PASS R1 store quota explicit, memory kept, batch has both
+PASS R1 metrics unverified when no data
+PASS R1 start gate: standby + Enter + abort, no auto-start
+PASS R1 runtime uses shared Geometry wall functions
+PASS L1 matrix covers M1-M8
+PASS L1 matrix one row per cellId (20 cells, unique)
+PASS L1 matrix per-cell semantics valid
+PASS M5 ground move vs air reject split
+PASS P1-P8 not uniformly move (validate/still/move by purpose)
+PASS M7 three cells separately registered
+PASS M1 primaryMetric strictly 急停距离, 尾速 aux only
+PASS M7 primaryMetric strictly 离地边沿步误差, 相对漂移 aux only
+PASS NEG old M5 merged reject intercepted
+PASS NEG old P1-P8 uniform move intercepted
+PASS NEG old M1 dual primary intercepted
+PASS NEG old M7 dual primary intercepted
+PASS NEG old M7 merged single row intercepted
+PASS runtime registry aligned with matrix (expectation/kind/primary)
+PASS NEG runtime P2=move intercepted by registry validator
+PASS L1 matrix no C-prime fields
+
+E2 RESULT: 78 PASS, 0 FAIL

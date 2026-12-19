@@ -1,0 +1,16 @@
+Judge归一化对照 报告37
+归一化规则: 仅将Node运行时警告行中的进程号 (node:<digits>) 替换为 (node:PID);理由:PID为每次进程启动的系统分配号,与判定内容无关;其余字节不作任何修改
+35-judge bytes=56306 sha256=3bfb29b5663c8ea97624995458b420e5b5cdd393099694d0bb74925cd297d09c
+37-judge bytes=56306 sha256=13e5429785b07b347597a1d214ce64e2918197bb079d5566a217304334dc06bd
+35归一化 sha256=3c4e8582d280000448a87f6f4408109f6778ab0649b8ed1a7a7f0c49fe4e20d0
+37归一化 sha256=3c4e8582d280000448a87f6f4408109f6778ab0649b8ed1a7a7f0c49fe4e20d0
+归一化后逐字节一致 cmp exit=0
+原始差异(diff 35 vs 37):
+12c12
+< (node:6270) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts is not specified and it doesn't parse as CommonJS.
+---
+> (node:7884) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts is not specified and it doesn't parse as CommonJS.
+判定统计(37):
+      9 "verdict":"PASS"
+      9 "verdict":"UNVERIFIED"
+注: verdict统计含每轮timing子判定PASS 9;9轮主判定均为UNVERIFIED(阈值未冻结),与报告35一致。

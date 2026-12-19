@@ -1,0 +1,35 @@
+PASS all scripts have .meta imported=false 
+PASS script uuids unique 
+PASS scene parses, named MotionFixture 
+PASS scene mounts FixtureMain by compressed uuid 
+PASS package.json Creator 3.8.6 
+PASS no YLJ-001/YLJ-006/formal asset references in code 
+PASS ExternalForceSource holds no rigidbody writes 
+PASS MotionA overwrites per render frame, no retention channel 
+PASS only FixtureMain/TestBox/Platform touch cc physics writes 
+PASS manual stepping + autoSimulation off declared 
+PASS UNVERIFIED markers present for API capabilities 
+PASS braces balanced in every ts file 
+PASS R1 start gate standby/Enter/abort in FixtureMain 
+PASS R1 wall45 + platformY variants defined 
+PASS manual stepping equivalence UNVERIFIED documented 
+PASS R2 char RB before capsule 
+PASS R2 wall input uses jobRenderFrame reset in startJob 
+PASS R2 queue key R + bodyEvidence readback 
+PASS R3 probe queue T + drive modes + free skip 
+PASS R4 supportVel wiring A/B + tracker + sampling 
+PASS R4 no hardcoded profile speed in MotionA/B 
+PASS R4-E3 U queue 30 runs cells 
+PASS R5 reset isolation + event attribution wiring 
+PASS R5 pseudo guard + unavailable fields + relVel redefined 
+PASS R5 storage get/keys + backup key Y + matrix queue V 
+PASS R5 frozen support constants unchanged in L1Core 
+PASS R26 export-confirm + isolation-chain + boundary wiring 
+PASS R26R2 credential binding + frozen isolation gates wiring 
+PASS R22 saved-artifact independent verification wiring 
+PASS R23 storage E3 probe W wiring + dedicated namespace 
+PASS R23R1 residual cleanup verification + postDeleteReadFail wiring 
+PASS R23 final M1 end-log semantics + O1 enumeration audit wiring 
+PASS P9 friction runtime readback wiring FixtureMain->StepSample->judge 
+
+STATIC RESULT: 33 PASS, 0 FAIL

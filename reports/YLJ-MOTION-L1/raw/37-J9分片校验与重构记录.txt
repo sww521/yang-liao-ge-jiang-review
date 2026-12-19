@@ -1,0 +1,27 @@
+J9原始日志分片校验与重构记录 报告37
+分片顺序: 35-J9-log.gz.b64.part00 part01 part02 part03 (报告35原件,未覆盖未修改)
+part00 bytes=300000 sha256=c2649d47932f36d0d40735807467cc4024867a09da4a0a22a79c565fdfe5a398
+part01 bytes=300000 sha256=81a7f3e3f7c2ec8fb7fb05f8d94f7558647d0583b0a8c42299b621a2a258487d
+part02 bytes=300000 sha256=b9181cb6ae7c43ff4a6b7879cd1baf6d3dcb739068c4190834f539d1d462cf10
+part03 bytes=38424 sha256=3f433c7c27f2e511d1bda70db9ed7c646967ba070f91740b656922e1d1a24997
+拼接命令: cat 35-J9-log.gz.b64.part00 35-J9-log.gz.b64.part01 35-J9-log.gz.b64.part02 35-J9-log.gz.b64.part03 | base64 -d > /tmp/j9/log.gz
+解压命令: gzip -dc /tmp/j9/log.gz > /tmp/j9/log.txt
+gzip bytes=703818 sha256=e8d2fba82c61d76cc33369ec748c4c25de5c31b7832128e2a2c0b9c4a69276be
+log bytes=9099226 sha256=90749a902f35d81e12f04bda125e99f7f78d3eda678d0110f486b84372e395d1
+清单登记: gzipBytes=703818 gzipSha256=e8d2fba82c61d76cc33369ec748c4c25de5c31b7832128e2a2c0b9c4a69276be originalBytes=9099226 sha256=90749a902f35d81e12f04bda125e99f7f78d3eda678d0110f486b84372e395d1
+BEGIN count=9
+END count=9
+METRICS count=0
+ABORTED count=0 NaN count=0
+runId清单(BEGIN行提取,唯一性):
+      4 "runId":"L1-L1-M7-001-A-r1-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r1-20261219131340"
+      4 "runId":"L1-L1-M7-001-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r2-20261219131346"
+      4 "runId":"L1-L1-M7-001-A-r3-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r3-20261219131352"
+      4 "runId":"L1-L1-M7-001-B-r1-YLJ-MOTION-B-L1M7CELL-L1-M7-001-r1-20261219131358"
+      4 "runId":"L1-L1-M7-001-B-r2-YLJ-MOTION-B-L1M7CELL-L1-M7-001-r2-20261219131404"
+      4 "runId":"L1-L1-M7-001-B-r3-YLJ-MOTION-B-L1M7CELL-L1-M7-001-r3-20261219131410"
+      3 "runId":"L1-L1-M7-001-timeline-A-r1-YLJ-MOTION-A-L1M7CELL-L1-M7-001-timeline-r1-20261219131321"
+      4 "runId":"L1-L1-M7-001-timeline-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-timeline-r2-20261219131327"
+      4 "runId":"L1-L1-M7-001-timeline-A-r3-YLJ-MOTION-A-L1M7CELL-L1-M7-001-timeline-r3-20261219131334"
+judge exit=0
+更正: METRICS为控制台行标记非JSON type字段,grep -c METRICS=9;BEGIN/END各9。BEGIN行JSON解析得9个唯一runId(见报告37清单),与Judge 9轮一致。

@@ -1,0 +1,20 @@
+E2执行记录 报告37返修 (YLJ-L1-EVIDENCE-CLOSEOUT-003)
+基线Commit(审查): 3506993b7743a3f6a5832c3c36fdfc733671ff41
+工作目录: reports/YLJ-MOTION-FIXTURE
+环境: Linux 7.0.0-58-generic x86_64 node=v24.22.1
+日期: 2026-12-19T13:32:05+00:00
+命令: node --import ./tests/register-hook.mjs tests/test-l1.mjs
+test-l1 exit=0 bytes=14009 sha256=0166f8804b90d9e3749cc444f79a06c0c4bf30e04d4694a433c8526abed1fdd7 tail:
+PASS M7-FIX-002 validator catches 0/2-step and jump frames 
+
+L1 E2 RESULT: 285 PASS, 0 FAIL
+命令: node --import ./tests/register-hook.mjs tests/test-fixture.mjs
+test-fixture exit=0 bytes=3292 sha256=8924902d2baa49666cf84e29c14341daa2027ae158955a8d2ea59618df59f460 tail:
+PASS L1 matrix no C-prime fields
+
+E2 RESULT: 78 PASS, 0 FAIL
+命令: node --import ./tests/register-hook.mjs tests/static-check.mjs
+static-check exit=0 bytes=1757 sha256=616983ddb58f15e35acd1da925276d0927512dea2add24fa6d26425590b25f4a tail:
+PASS P9 friction runtime readback wiring FixtureMain->StepSample->judge 
+
+STATIC RESULT: 33 PASS, 0 FAIL
