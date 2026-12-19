@@ -37,7 +37,7 @@ import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
 import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
-  PSEUDO_VEL_TOLERANCE } from '../l1/L1Core';
+  PSEUDO_VEL_TOLERANCE, guardSupportVel } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
 import type { ArchId, InputSignal } from '../core/types';
@@ -105,6 +105,7 @@ export class FixtureMain extends Component {
   // R4 support-relative velocity state (fixture layer owns it).
   private supportTracker = new SupportTracker();
   private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
+  private supportGuardLogged = false;
   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
     { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
       collisionExit: 0,
@@ -575,6 +576,26 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-MATRIX-V] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
+  // Report33 directed retest (J): 9 runs max. Timeline A x3 forces
+  // varied frame/step alignment (anomaly condition), M7-001 A/B x3
+  // normal-rate regression. Export B when done.
+  private startM7FixQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    this.queue = [];
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [] } };
+    const push = (arch: ArchId, cellId: string, repeat: number,
+      extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
+      this.queue.push({ arch, test: m7, variant: cellId, repeat,
+        l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
+    for (let r = 1; r <= 3; r++) push('A', 'L1-M7-001-timeline', r, { timeline: true });
+    for (const arch of ['A', 'B'] as ArchId[])
+      for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001', r);
+    this.phase = 'running';
+    console.log(`[L1-M7FIX-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -629,6 +650,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_T) this.startR3Queue();
     else if (e.keyCode === KeyCode.KEY_U) this.startR4E3Queue();
     else if (e.keyCode === KeyCode.KEY_V) this.startMatrixQueue();
+    else if (e.keyCode === KeyCode.KEY_J) this.startM7FixQueue();
     else if (e.keyCode === KeyCode.KEY_W) {
       // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
       // history read-only hash snapshot. Export B afterwards.
@@ -718,7 +740,7 @@ export class FixtureMain extends Component {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
     this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
-    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1;
+    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardLogged = false;
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
@@ -994,8 +1016,19 @@ export class FixtureMain extends Component {
     const ray = this.groundedRay();
     this.supportTracker.update({ rayHitId: ray.rayHitId, contactGap: gap,
       horizontalInRange: inRange, relVy: cv.y - pv.y, vy: cv.y });
-    this.supportVel = this.supportTracker.supportId
-      ? { x: pv.x, z: pv.z } : { x: 0, z: 0 };
+    // Report33 guard: reset pseudo-velocity never enters A/B channel.
+    const vmax = this.job?.test.setup.platform?.vmax ?? 0;
+    const guarded = this.supportTracker.supportId
+      ? guardSupportVel({ x: pv.x, z: pv.z }, vmax, this.step)
+      : { vel: { x: 0, z: 0 }, rejected: false, reason: null };
+    if (guarded.rejected && !this.supportGuardLogged) {
+      this.supportGuardLogged = true;
+      this.recorder?.structured({ kind: 'support-vel-guard',
+        physicsStep: this.step, readback: { x: pv.x, z: pv.z },
+        vmax, reason: guarded.reason });
+      console.log(`[L1-SUPPORT-GUARD] step=${this.step} pv=${pv.x.toFixed(3)},${pv.z.toFixed(3)} reason=${guarded.reason}`);
+    }
+    this.supportVel = guarded.vel;
     this.supportVelStep = this.step - 1;
     this.supportInfo = { contactGap: gap, evidence: {
       rayHitId: ray.rayHitId,

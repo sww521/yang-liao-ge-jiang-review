@@ -106,6 +106,27 @@ export const PLATFORM_HALF_EXTENTS: V3 = { x: 1.5, y: 0.2, z: 1.5 };
 // null = record only, M7 guard verdict UNVERIFIED. Register from
 // no-teleport control distribution + margin before E3; 0.1 is candidate.
 export const PSEUDO_VEL_TOLERANCE: number | null = null;
+// M7 isolation fix (report33): reset-teleport pseudo support velocity
+// must never enter the A overwrite / B damp channel. Semantic window:
+// capture steps 0..1 read the teleport differential (step0 readback
+// -224.79 captured at step1 in the anomaly run), so supportVel stays
+// zero there regardless of frame/step alignment. Magnitude guard is
+// defence-in-depth: profile velocity is bounded by vmax by
+// construction (trapezoidal profile, exact drive), so a readback
+// beyond vmax+0.5 can only be a teleport differential in this fixture.
+export const SUPPORT_CAPTURE_FIRST_STEP = 2;
+export function guardSupportVel(pv: { x: number; z: number }, vmax: number,
+    captureStep: number): { vel: { x: number; z: number };
+    rejected: boolean; reason: string | null } {
+  if (!Number.isFinite(pv.x) || !Number.isFinite(pv.z))
+    return { vel: { x: 0, z: 0 }, rejected: true, reason: 'non-finite-readback' };
+  if (captureStep < SUPPORT_CAPTURE_FIRST_STEP)
+    return { vel: { x: 0, z: 0 }, rejected: Math.hypot(pv.x, pv.z) > 0.01,
+      reason: 'reset-window' };
+  if (Math.hypot(pv.x, pv.z) > vmax + 0.5)
+    return { vel: { x: 0, z: 0 }, rejected: true, reason: 'pseudo-magnitude' };
+  return { vel: { x: pv.x, z: pv.z }, rejected: false, reason: null };
+}
 export function separationDistance(charPos: V3, platformPos: V3): number {
   const gap = (a: number, b: number, ha: number, hb: number) =>
     Math.max(0, Math.abs(a - b) - (ha + hb));

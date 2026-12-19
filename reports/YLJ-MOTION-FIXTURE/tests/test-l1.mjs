@@ -10,7 +10,7 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   judgeSupportEvidence, SUPPORT_N, SUPPORT_M, separationDistance,
   pseudoVelocity, validateEventAttribution, judgeContactEvidence, judgeResetIsolation,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
-  PSEUDO_VEL_TOLERANCE } from '../assets/scripts/l1/L1Core.ts';
+  PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
@@ -1175,6 +1175,31 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   ok('P9 friction fields survive Recorder JSONL',
     rec9.toJSONL().includes('"frictionReadback":0.5')
     && rec9.toJSONL().includes('collider.sharedMaterial.friction'));
+}
+
+
+// Report33 M7 pseudo support-velocity guard (E2 negative coverage).
+{
+  const pseudo = { x: -224.79, z: 0 };
+  ok('M7 guard reset-window step1 rejects pseudo (anomaly replay)',
+    guardSupportVel(pseudo, 1.2, 1).vel.x === 0
+    && guardSupportVel(pseudo, 1.2, 1).reason === 'reset-window');
+  ok('M7 guard step0 zero', guardSupportVel(pseudo, 1.2, 0).vel.x === 0);
+  ok('M7 guard magnitude rejects pseudo after window',
+    guardSupportVel(pseudo, 1.2, 5).vel.x === 0
+    && guardSupportVel(pseudo, 1.2, 5).reason === 'pseudo-magnitude');
+  ok('M7 guard real platform vel passes at vmax',
+    guardSupportVel({ x: 1.2, z: 0 }, 1.2, 10).vel.x === 1.2);
+  ok('M7 guard dwell vel passes',
+    guardSupportVel({ x: 0.01, z: 0 }, 1.2, 2).vel.x === 0.01);
+  ok('M7 guard non-finite rejected',
+    guardSupportVel({ x: NaN, z: 0 }, 1.2, 10).vel.x === 0);
+  ok('M7 guard first capture step is 2', SUPPORT_CAPTURE_FIRST_STEP === 2);
+  // A overwrite channel: guarded vel + relative target stays bounded.
+  const ma = new MotionA();
+  const v = ma.onRenderFrame(idleInput(), { x: 0, y: 0, z: 0 }, true,
+    guardSupportVel(pseudo, 1.2, 1).vel);
+  ok('M7 A overwrite bounded after guard', Math.abs(v.x) < 0.01);
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
