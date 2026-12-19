@@ -97,3 +97,73 @@ M7 三格独立、M1/M7 主指标严格相等、辅助指标不入主字段、�
 E2 原始输出 `raw/30-MATRIXFIX-E2-raw.txt`：test-l1 234/234、
 test-fixture 76/76（原 66，净增 10）、static 32/32，exit 均为 0。
 证据等级 E2；正式 M7 仍未通过、六门未闭合，Creator E3 待用户另行授权。
+
+## 运行时判定一致性修复（2026-12-19，基线 ca5c8271）
+
+ChatGPT 复审三项问题已修复：矩阵、运行时注册表（`L1_CELLS`/`CELL_DEFS`）、
+实际判定逻辑（`judgeCell`/`judgeRun`）与运行队列 cellId 现完全一致。
+用户当次点名 Gemini，已实际调用（gemini-3.8-flash 不可用，降级
+gemini-3.6-flash）：采纳判定路由分离、完整性前置、缺证据不放行；
+未采纳把 M1/M7 一律降 UNVERIFIED（主指标可计算且证据完整时记录数值，
+丙类阈值未冻结只注明、不编造胜负线，既有独立检查仍决定 FAIL）。
+
+### 正式变更记录：M7 相对漂移 1.0m（用户批准）
+
+- 旧规则：M7-001 相对漂移超过 1.0m 直接 FAIL。
+- 新规则：1.0m 数值保留为历史冻结参数与辅助观察参考值
+  （`M7_REL_DRIFT_AUX_REF=1.0`）；相对漂移继续采集、记录、报告异常
+  （reasons 中 aux 标注），不再单独决定 PASS/FAIL；不新设其他漂移阈值。
+- 变更原因：避免未经充分验证的辅助指标独立决定架构成败。
+- 影响范围：M7-001 判定逻辑及相关 E2（旧「probe drift FAIL」合成样本
+  位移为 0，仍因基础 move 判定 FAIL；新增漂移>1.0 且证据完整样本 PASS）。
+- 不影响范围：M7-002/003 独立检查（跳跃/支撑解除/空中注入原样保留）、
+  R4 支撑参数、contactGap、N=2/M=2、历史报告与原始数据（未删未改）。
+- 批准依据：用户 2026-12-19 本次任务书明确授权，属正式规则变更。
+
+### 问题1 注册表对齐
+
+`Expectation` 新增 `validate|calibrate`；`L1_CELLS`/`CELL_DEFS` 与
+`L1_MATRIX` 逐格一致（20 格，含 kind/primaryMetric/auxMetrics）：
+P1 `still`、P2–P6/P8 `validate`、P7 `move`、P9 `calibrate`。
+`judgeRun` 对 validate/calibrate 只做采样完整性与隧道检查，位移只记录
+不判定；每格证据检查在 `judgeCell` 分格执行，缺证据 UNVERIFIED，
+不宽松 PASS：P6 单轮无法证明 Recorder 跨轮一致性，判 UNVERIFIED
+（跨轮证据由判定工具 `recorderCompare` 承载）；P8 以 sync 执行证据
+判定（syncON 须 called、syncOFF 须 negative-control-off），位移为
+辅助记录，负对照静止不再误判 move FAIL。未知 cellId 仍 UNVERIFIED。
+运行队列 cellId 与注册表逐一对应（20 格全覆盖核查）；M1 队列新增
+预登记 `releaseStep=120` 随日志头传递，判定工具透传
+releaseStep/sync/syncResult，light/off 模式 expectation 改 `validate`。
+
+### 问题2 M1/M7 唯一主指标判定
+
+- M1：`computeStoppingDistance` 实际计算急停距离（releaseStep 位置→
+  终点水平距离）并记录；releaseStep 未登记或样本缺失判 UNVERIFIED；
+  尾速只作 aux 记录（>0.5 标 aux-warning），不再单独 FAIL。
+- M7：`computeLeaveEdgeError` 实际计算离地边沿步误差（物理离地边沿
+  步与支撑信号清除步之差）；001 无离地边沿时如实记录 no-edge，
+  字段缺失无法确定判 UNVERIFIED；002/003 跳跃后无物理离地边沿判
+  UNVERIFIED。相对漂移只作 aux（见变更记录）。丙类数值线未冻结，
+  主指标数值只记录、不编造阈值；既有独立 FAIL 条件（平台驱动失败、
+  支撑未建立、空中注入、伪速度守卫等）全部保留。
+
+### 问题3 E2 直接检查运行时层
+
+新增纯函数 `validateRuntimeRegistry(matrix, cells, defs)`，E2 对真实
+注册表与故意改错的副本实际执行：矩阵↔L1_CELLS↔CELL_DEFS cellId/
+expectation/kind/primaryMetric 一致、P1 非 move、P2–P6/P8 validate、
+P9 calibrate、M5 分离、M7 三格独立、M1/M7 主指标严格相等、辅助指标
+不入主字段。负向执行 6 项全部拦截：P2 恢复 move、P9 恢复 move、
+M1 尾速设为主指标、M7 相对漂移设为主指标、删除 M5-002/M7-003 独立格
+（test-l1 5 项 + test-fixture 1 项）。判定行为断言：M1 尾速>0.5 不
+FAIL 且急停距离入 reasons、缺 releaseStep UNVERIFIED、M7 漂移>1.0
+不 FAIL 且 aux 标注、P6 单轮 UNVERIFIED、P8 负对照/syncON validate
+PASS、未知 cellId UNVERIFIED（既有）。
+
+E2 原始输出 `raw/31-RUNTIMEFIX-E2-raw.txt`（17046 字节，SHA256
+`36a5f1b121daa7049768af4db843b69277343270c08b1a999f30f04176522c17`）：
+test-l1 253/253（原 234，净增 19）、test-fixture 78/78（原 76，净增 2）、
+static 32/32，exit 均为 0。未改 Metrics.ts、KinematicPlatform.ts、
+L1Core 冻结逻辑（SupportTracker/contactGap/N/M/接触证据/复位隔离未动）、
+R4 支撑与冻结参数；未实施 C′、不进第二层、未启动 Creator。
+证据等级 E2；正式 M7 仍未通过、六门未闭合，Creator E3 待用户另行授权。

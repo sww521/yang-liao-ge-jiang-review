@@ -4,7 +4,9 @@ import { theoreticalDeltaV, unseparatedResidual, judgeRun, compareTrajectories,
   repeatStats, classify174, findFirstNonFinite, judgeTiming, L1_CELLS } from '../assets/scripts/l1/L1Core.ts';
 import { Recorder, LightSampler } from '../assets/scripts/recorder/Recorder.ts';
 import { judgeJSONL, recorderCompare } from '../tools/l1-judge.mjs';
-import { judgeCell, cellDef, baseCellId, SupportTracker, contactGapOf,
+import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
+  computeStoppingDistance, computeLeaveEdgeError, M7_REL_DRIFT_AUX_REF,
+  SupportTracker, contactGapOf,
   judgeSupportEvidence, SUPPORT_N, SUPPORT_M, separationDistance,
   pseudoVelocity, validateEventAttribution, judgeContactEvidence, judgeResetIsolation,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
@@ -61,7 +63,10 @@ const judged = judgeJSONL(rec.toJSONL());
 ok('judgeJSONL round-trip PASS', judged[0]?.verdict === 'PASS' && judged[0].samples === 60, JSON.stringify(judged));
 const rec2 = new Recorder('L1-test2', { arch: 'B', l1: { cellId: 'L1-P8-001-syncOFF', sync: false } });
 still.forEach(s => rec2.sample(s)); rec2.end('x');
-ok('judgeJSONL stuck FAIL by cellId', judgeJSONL(rec2.toJSONL())[0]?.verdict === 'FAIL');
+ok('judgeJSONL P8 syncOFF stuck not move-FAIL (validate, sync evidence missing UNVERIFIED)',
+  judgeJSONL(rec2.toJSONL())[0]?.verdict === 'UNVERIFIED'
+  && judgeJSONL(rec2.toJSONL())[0]?.expectation === 'validate',
+  JSON.stringify(judgeJSONL(rec2.toJSONL())[0]));
 ok('174 api-missing invalid not excluded', classify174(cells([0,0,0],[0,0,0],[0,0,0],[0,0,0],true)).conclusion.includes('对照无效'));
 ok('174 missing sync evidence invalid', classify174(cells([4,4,4],[0,0,0],[3,3,3],[0,0,0]).map(c=>({...c,syncResults:undefined}))).conclusion.includes('对照无效'));
 const nanSamples = moving.map((s,i)=> i===13 ? {...s, s2:{x:NaN,y:NaN,z:NaN}} : s);
@@ -1002,6 +1007,85 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
       && data.get('fixture:history-1')==='HISTORY-KEEP'
       && !JSON.stringify(hu.evidence).includes('HISTORY-KEEP'),
       JSON.stringify({hu,e302})); } }
+
+// ===== Runtime判定一致性 (2026-12-19): registry/judge/queue alignment =====
+{
+  const { L1_MATRIX } = await import('../assets/scripts/fixture/TestDefinitions.ts');
+  const errs = validateRuntimeRegistry(L1_MATRIX, L1_CELLS, CELL_DEFS);
+  ok('runtime registry == matrix (20 cells expectation/kind/primary)',
+    errs.length === 0 && CELL_DEFS.length === 20, errs.join(';'));
+  ok('P1 still not move, P2-P6/P8 validate, P9 calibrate, P7 move',
+    cellDef('L1-P1-001').expectation === 'still'
+    && ['L1-P2-001','L1-P3-001','L1-P4-001','L1-P5-001','L1-P6-001','L1-P8-001']
+      .every(id => cellDef(id).expectation === 'validate')
+    && cellDef('L1-P9-001').expectation === 'calibrate'
+    && cellDef('L1-P7-001').expectation === 'move');
+  ok('M5 ground move / air reject independent in runtime',
+    cellDef('L1-M5-001').expectation === 'move'
+    && cellDef('L1-M5-002').expectation === 'reject');
+  ok('M7 three cells independent, primary edge-error, drift aux',
+    ['L1-M7-001','L1-M7-002','L1-M7-003'].every(id =>
+      cellDef(id).primaryMetric === '离地边沿步误差'
+      && cellDef(id).auxMetrics.includes('相对漂移')));
+  ok('M1 primary stopping-distance, tail aux; drift ref 1.0 retained',
+    cellDef('L1-M1-001').primaryMetric === '急停距离'
+    && cellDef('L1-M1-001').auxMetrics.includes('尾速')
+    && M7_REL_DRIFT_AUX_REF === 1.0);
+  // Negative execution: wrong definitions fed to the real validator fail.
+  const cloneDefs = () => CELL_DEFS.map(d => ({ ...d, auxMetrics: [...d.auxMetrics] }));
+  const negP2 = cloneDefs(); negP2.find(d => d.id === 'L1-P2-001').expectation = 'move';
+  ok('NEG P2 restored to move intercepted',
+    validateRuntimeRegistry(L1_MATRIX, L1_CELLS, negP2).length > 0,
+    validateRuntimeRegistry(L1_MATRIX, L1_CELLS, negP2).join(';'));
+  const negP9 = cloneDefs(); negP9.find(d => d.id === 'L1-P9-001').expectation = 'move';
+  ok('NEG P9 restored to move intercepted',
+    validateRuntimeRegistry(L1_MATRIX, L1_CELLS, negP9).length > 0);
+  const negM1 = cloneDefs(); negM1.find(d => d.id === 'L1-M1-001').primaryMetric = '尾速';
+  ok('NEG M1 tail-speed as primary/hard gate intercepted',
+    validateRuntimeRegistry(L1_MATRIX, L1_CELLS, negM1).length > 0);
+  const negM7 = cloneDefs();
+  for (const d of negM7) if (d.id.startsWith('L1-M7-')) d.primaryMetric = '相对漂移';
+  ok('NEG M7 drift as primary (1.0m hard gate) intercepted',
+    validateRuntimeRegistry(L1_MATRIX, L1_CELLS, negM7).length > 0);
+  const negDel = cloneDefs().filter(d => d.id !== 'L1-M5-002' && d.id !== 'L1-M7-003');
+  ok('NEG deleted M5/M7 independent cells intercepted',
+    validateRuntimeRegistry(L1_MATRIX, L1_CELLS, negDel).length > 0);
+  // Judge behaviour: aux metrics never decide.
+  const m1run = Array.from({ length: 240 }, (_, i) =>
+    sample(i, -6 + Math.min(i, 120) * 0.066 + Math.max(0, i - 120) * 0.01,
+      i < 120 ? 4 : 2)); // tail speed 2 > old 0.5 hard gate
+  const m1judged = judgeCell(m1run, [], [], 'L1-M1-001', 'B', [], { releaseStep: 120 });
+  ok('M1 tail>0.5 aux only, stopping distance decides evidence',
+    m1judged.verdict === 'PASS'
+    && m1judged.reasons.join().includes('急停距离=')
+    && m1judged.reasons.join().includes('aux-warning'), JSON.stringify(m1judged));
+  ok('M1 missing releaseStep UNVERIFIED (primary evidence missing)',
+    judgeCell(m1run, [], [], 'L1-M1-001', 'B').verdict === 'UNVERIFIED');
+  ok('computeStoppingDistance value/null',
+    Math.abs(computeStoppingDistance(m1run, 120).distance - 1.19) < 0.02
+    && computeStoppingDistance(m1run, null) === null);
+  const m7drift = moving.map((s2, i) => ({ ...s2,
+    platformPos: { x: i * 0.1, y: 0.2, z: 0 },
+    emitEventsResult: 'called', pseudoVelMax: 0.01 }));
+  const driftJudged = judgeCell(m7drift, [], platCol, 'L1-M7-001', 'B', [], m7opts);
+  ok('M7 drift>1.0 aux only not FAIL (user-approved change)',
+    driftJudged.verdict === 'PASS'
+    && driftJudged.reasons.join().includes('aux 相对漂移=')
+    && driftJudged.reasons.join().includes('not FAIL'), JSON.stringify(driftJudged));
+  ok('computeLeaveEdgeError determinable/no-edge',
+    computeLeaveEdgeError(m7ok).determinable === true
+    && computeLeaveEdgeError(m7ok).errorSteps === null);
+  ok('P6 single run UNVERIFIED (cross-run compare required)',
+    judgeCell(moving, [], [], 'L1-P6-001', 'B').verdict === 'UNVERIFIED');
+  ok('P8 syncOFF negative control PASS as validate',
+    judgeCell(still, [], [], 'L1-P8-001-syncOFF', 'B', [],
+      { sync: false, syncResult: 'negative-control-off' }).verdict === 'PASS');
+  ok('P8 syncON called PASS as validate, displacement aux',
+    judgeCell(moving, [], [], 'L1-P8-001-syncON', 'B', [],
+      { sync: true, syncResult: 'called:x' }).verdict === 'PASS');
+  ok('validate cell still samples not move-FAIL (P5 evidence decides)',
+    judgeCell(still, [], [], 'L1-P5-001', 'B').verdict === 'UNVERIFIED');
+}
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

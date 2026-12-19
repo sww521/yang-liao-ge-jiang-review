@@ -294,7 +294,7 @@ export interface CollisionEvent {
 }
 export type Verdict = 'PASS' | 'FAIL' | 'UNVERIFIED';
 export interface JudgeResult { verdict: Verdict; reasons: string[] }
-export type Expectation = 'move' | 'still' | 'reject' | 'decay';
+export type Expectation = 'move' | 'still' | 'reject' | 'decay' | 'validate' | 'calibrate';
 
 export const theoreticalDeltaV = (f: V3, mass: number, dt: number): V3 =>
   ({ x: f.x / mass * dt, y: f.y / mass * dt, z: f.z / mass * dt });
@@ -340,6 +340,12 @@ export function judgeRun(samples: StepSample[], frames: FrameSample[],
   const first = samples[0].pos, last = samples[samples.length - 1].pos;
   const disp = Math.hypot(last.x - first.x, last.z - first.z);
   if (samples.some(s => s.tunnel === true)) return { verdict: 'FAIL', reasons: ['tunnel event (segmentCrossesWall)'] };
+  if (expectation === 'validate' || expectation === 'calibrate')
+    // Tool/evidence cells: displacement is recorded, never judged.
+    // Per-cell evidence checks in judgeCell decide; integrity above is
+    // the only base gate (no loose PASS: missing evidence -> UNVERIFIED).
+    return { verdict: 'PASS', reasons: [
+      `${expectation} cell base: sampling integrity ok, displacement ${disp.toFixed(3)} recorded not judged`] };
   if (expectation === 'move') {
     const min = opts.minDisplacement ?? 0.1;
     return disp >= min ? { verdict: 'PASS', reasons: [`displacement ${disp.toFixed(3)} >= ${min}`] }
@@ -475,17 +481,23 @@ export function classify174(cells: SyncCell[]): { conclusion: string; reasons: s
 }
 
 export interface L1Cell { id: string; module: string; purpose: string;
-  expectation: Expectation; archs: string; repeats: number; note: string }
+  kind: 'compare' | 'validation' | 'calibration';
+  expectation: Expectation; archs: string; repeats: number;
+  primaryMetric: string; auxMetrics: string[]; note: string }
+// Runtime registry MUST mirror L1_MATRIX (TestDefinitions.ts) per cell:
+// validate/calibrate cells are tool/evidence cells, never move cells.
+// Primary metric is the sole PASS/FAIL metric; auxMetrics are
+// observation-only (2026-12-19 runtime-consistency fix).
 export const L1_CELLS: L1Cell[] = [
-  { id: 'L1-P1-001', module: 'P1', purpose: '基础物理步进/静止基线', expectation: 'still', archs: 'A/B', repeats: 3, note: '无输入无墙无箱' },
-  { id: 'L1-P2-001', module: 'P2', purpose: '时间线零/单/多子步', expectation: 'move', archs: 'A/B', repeats: 3, note: 'FrameMap核查' },
-  { id: 'L1-P3-001', module: 'P3', purpose: 'S1读回验证', expectation: 'move', archs: 'A', repeats: 3, note: '读回不成立降级write-target' },
-  { id: 'L1-P4-001', module: 'P4', purpose: '力驱动采样/质量来源', expectation: 'move', archs: 'B', repeats: 3, note: '理论Δv/残差分开命名' },
-  { id: 'L1-P5-001', module: 'P5', purpose: '已知撞墙回调归属', expectation: 'move', archs: 'A/B', repeats: 3, note: '双证据关联' },
-  { id: 'L1-P6-001', module: 'P6', purpose: 'Recorder三组轨迹对照', expectation: 'move', archs: 'B', repeats: 3, note: 'full/light/off' },
-  { id: 'L1-P7-001', module: 'P7', purpose: '基础运动格M1', expectation: 'move', archs: 'A/B', repeats: 3, note: '无墙无箱' },
-  { id: 'L1-P8-001', module: 'P8', purpose: '174受控排查', expectation: 'move', archs: 'A/B', repeats: 3, note: 'sync单变量+负对照' },
-  { id: 'L1-P9-001', module: 'P9', purpose: '乙类采集能力', expectation: 'move', archs: 'B', repeats: 3, note: '只验工具不标定数值' },
+  { id: 'L1-P1-001', module: 'P1', purpose: '基础物理步进/静止基线', kind: 'validation', expectation: 'still', archs: 'A/B', repeats: 3, primaryMetric: '静止基线位移≈0且步进完整', auxMetrics: ['步号连续性'], note: '无输入无墙无箱' },
+  { id: 'L1-P2-001', module: 'P2', purpose: '时间线零/单/多子步', kind: 'validation', expectation: 'validate', archs: 'A/B', repeats: 3, primaryMetric: 'FrameMap零/单/多子步归属完整', auxMetrics: ['renderFrame/physicsStep对应'], note: 'FrameMap核查' },
+  { id: 'L1-P3-001', module: 'P3', purpose: 'S1读回验证', kind: 'validation', expectation: 'validate', archs: 'A', repeats: 3, primaryMetric: 'S1读回与写入一致性', auxMetrics: ['读回来源标记'], note: '读回不成立降级write-target' },
+  { id: 'L1-P4-001', module: 'P4', purpose: '力驱动采样/质量来源', kind: 'validation', expectation: 'validate', archs: 'B', repeats: 3, primaryMetric: '力驱动采样字段完整（合力/dt/质量来源）', auxMetrics: ['理论Δv', '未分离合残差'], note: '理论Δv/残差分开命名' },
+  { id: 'L1-P5-001', module: 'P5', purpose: '已知撞墙回调归属', kind: 'validation', expectation: 'validate', archs: 'A/B', repeats: 3, primaryMetric: '已知撞墙回调步归属双证据', auxMetrics: ['eventSeq', '法向速度变化'], note: '双证据关联' },
+  { id: 'L1-P6-001', module: 'P6', purpose: 'Recorder三组轨迹对照', kind: 'validation', expectation: 'validate', archs: 'B', repeats: 3, primaryMetric: 'Recorder三组轨迹一致性（预登记容差0.001）', auxMetrics: ['full/light/off完成记录'], note: 'full/light/off跨轮对照' },
+  { id: 'L1-P7-001', module: 'P7', purpose: '基础运动格M1', kind: 'validation', expectation: 'move', archs: 'A/B', repeats: 3, primaryMetric: '基础运动位移恢复', auxMetrics: ['终点位置'], note: '无墙无箱' },
+  { id: 'L1-P8-001', module: 'P8', purpose: '174受控排查', kind: 'validation', expectation: 'validate', archs: 'A/B', repeats: 3, primaryMetric: '174复验sync单变量对照（syncON恢复/syncOFF负对照）', auxMetrics: ['每条件轮次完整性'], note: 'sync单变量+负对照' },
+  { id: 'L1-P9-001', module: 'P9', purpose: '乙类采集能力', kind: 'calibration', expectation: 'calibrate', archs: 'B', repeats: 3, primaryMetric: '乙类采集能力（摩擦/质量读回工具）', auxMetrics: ['读回成功率'], note: '只验工具不标定数值' },
 ];
 
 // ---- Acceptance-gate closure (2026-12-19, pre-registered before E3) ----
@@ -493,22 +505,132 @@ export const L1_CELLS: L1Cell[] = [
 // a CLI default. Suffixes -syncON/-syncOFF/-full/-light/-off/-diag-* and
 // -fpsNN are stripped to the base cell.
 export interface CellDef { id: string; expectation: Expectation; archs: string;
-  repeats: number; purpose: string }
+  repeats: number; purpose: string;
+  kind: 'compare' | 'validation' | 'calibration';
+  primaryMetric: string; auxMetrics: string[] }
 export const CELL_DEFS: CellDef[] = [
   ...L1_CELLS.map(c => ({ id: c.id, expectation: c.expectation, archs: c.archs,
-    repeats: c.repeats, purpose: c.purpose })),
-  { id: 'L1-M1-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M1地面移动起步持续急停' },
-  { id: 'L1-M2-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M2空中运动起跳落地' },
-  { id: 'L1-M3-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M3真实碰撞推动态箱' },
-  { id: 'L1-M4-001', expectation: 'decay', archs: 'A/B', repeats: 3, purpose: 'M4外部冲量衰减注销残留' },
-  { id: 'L1-M5-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M5地面Burst单次触发' },
-  { id: 'L1-M5-002', expectation: 'reject', archs: 'A/B', repeats: 3, purpose: 'M5空中Burst拒绝(FL-02门控)' },
-  { id: 'L1-M6-001', expectation: 'still', archs: 'A/B', repeats: 3, purpose: 'M6 Brace持续推力抑制(A仅参照)' },
-  { id: 'L1-M7-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7平台承载边缘' },
-  { id: 'L1-M7-002', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7承载中跳跃离台解除支撑不叠加' },
-  { id: 'L1-M7-003', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7支撑距离三阶段空中接近落地承载起跳' },
-  { id: 'L1-M8-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M8帧率30/60/120判定一致性' },
-];
+    repeats: c.repeats, purpose: c.purpose, kind: c.kind,
+    primaryMetric: c.primaryMetric, auxMetrics: c.auxMetrics })),
+  { id: 'L1-M1-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M1地面移动起步持续急停', kind: 'compare', primaryMetric: '急停距离', auxMetrics: ['尾速', '到达步数', '反向过冲'] },
+  { id: 'L1-M2-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M2空中运动起跳落地', kind: 'compare', primaryMetric: '落地步水平速度跳变', auxMetrics: ['vy曲线', 'grounded边沿'] },
+  { id: 'L1-M3-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M3真实碰撞推动态箱', kind: 'compare', primaryMetric: '穿墙事件=0（步末穿透+segmentCrossesWall）', auxMetrics: ['箱位移', '贴墙抖动'] },
+  { id: 'L1-M4-001', expectation: 'decay', archs: 'A/B', repeats: 3, purpose: 'M4外部冲量衰减注销残留', kind: 'compare', primaryMetric: '注销后残留注入=0', auxMetrics: ['存活比例', '恢复步数'] },
+  { id: 'L1-M5-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M5地面Burst单次触发', kind: 'compare', primaryMetric: '地面Burst单次触发且结束无残余叠加', auxMetrics: ['衰减曲线', '结束步速度连续性'] },
+  { id: 'L1-M5-002', expectation: 'reject', archs: 'A/B', repeats: 3, purpose: 'M5空中Burst拒绝(FL-02门控)', kind: 'compare', primaryMetric: '空中Burst拒绝（FL-02）', auxMetrics: ['空中峰值速度阶跃'] },
+  { id: 'L1-M6-001', expectation: 'still', archs: 'A/B', repeats: 3, purpose: 'M6 Brace持续推力抑制(A仅参照)', kind: 'compare', primaryMetric: '松开后恢复步数', auxMetrics: ['位移抑制量', '峰值位移'] },
+  { id: 'L1-M7-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7平台承载边缘', kind: 'compare', primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '相对平台位移', 'vy突变延迟'] },
+  { id: 'L1-M7-002', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7承载中跳跃离台解除支撑不叠加', kind: 'compare', primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '离台后速度连续性'] },
+  { id: 'L1-M7-003', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M7支撑距离三阶段空中接近落地承载起跳', kind: 'compare', primaryMetric: '离地边沿步误差', auxMetrics: ['相对漂移', '三阶段支撑状态'] },
+  { id: 'L1-M8-001', expectation: 'move', archs: 'A/B', repeats: 3, purpose: 'M8帧率30/60/120判定一致性', kind: 'compare', primaryMetric: '30/60/120判定一致性', auxMetrics: ['位移极差', '采样步号散布'] },
+] as CellDef[];
+// M7 relative-drift 1.0m: historical frozen value retained as AUXILIARY
+// observation reference only. Formal change approved by user 2026-12-19:
+// drift > 1.0m no longer decides PASS/FAIL alone; sole M7 primary metric
+// is 离地边沿步误差. Historical reports/data unchanged.
+export const M7_REL_DRIFT_AUX_REF = 1.0;
+// Primary-metric computations (丙类: values recorded; numeric pass line
+// not frozen yet, no invented threshold).
+export function computeStoppingDistance(samples: StepSample[],
+  releaseStep: number | null | undefined):
+  { distance: number; releaseStep: number; tailSpeed: number } | null {
+  if (releaseStep === null || releaseStep === undefined) return null;
+  const rel = samples.find(s => s.physicsStep === releaseStep);
+  if (!rel || samples.length < 2) return null;
+  const last = samples[samples.length - 1];
+  if (last.physicsStep <= releaseStep) return null;
+  return { distance: Math.hypot(last.pos.x - rel.pos.x, last.pos.z - rel.pos.z),
+    releaseStep,
+    tailSpeed: Math.hypot(last.s2.x, last.s2.z) };
+}
+export function computeLeaveEdgeError(samples: StepSample[]):
+  { errorSteps: number | null; physicalLeaveStep: number | null;
+    supportClearStep: number | null; determinable: boolean } {
+  // Physical leave edge: first grounded true->false (or gap crossing
+  // above tolerance) after being supported/grounded. Signal edge:
+  // supportId Platform -> cleared. Error = |signal - physical| steps.
+  let physical: number | null = null, signal: number | null = null;
+  let wasGrounded = false, wasSupported = false, determinable = false;
+  for (const s of samples) {
+    if (typeof s.grounded === 'boolean' || s.supportId !== undefined
+        || (s.contactGap !== null && s.contactGap !== undefined))
+      determinable = true;
+    const groundedNow = s.grounded === true
+      && !(s.contactGap !== null && s.contactGap !== undefined
+        && s.contactGap > CONTACT_GAP_MAX);
+    if (wasGrounded && !groundedNow && physical === null)
+      physical = s.physicsStep;
+    if (groundedNow) wasGrounded = true;
+    if (s.supportId === 'Platform') wasSupported = true;
+    else if (wasSupported && signal === null) signal = s.physicsStep;
+  }
+  const errorSteps = physical !== null && signal !== null
+    ? Math.abs(signal - physical) : null;
+  return { errorSteps, physicalLeaveStep: physical,
+    supportClearStep: signal, determinable };
+}
+// Runtime-registry consistency validator (E2 executes this on the real
+// registry AND on deliberately wrong copies; wrong copies must error).
+export interface RegistryRow { cellId?: string; id?: string;
+  expectation: string; kind?: string; primaryMetric?: string;
+  auxMetrics?: string[] }
+export function validateRuntimeRegistry(
+  matrix: RegistryRow[], cells: RegistryRow[], defs: RegistryRow[]): string[] {
+  const errs: string[] = [];
+  const mIds = matrix.map(r => r.cellId ?? r.id);
+  const cIds = cells.map(r => r.cellId ?? r.id);
+  const dIds = defs.map(r => r.cellId ?? r.id);
+  for (const id of mIds) {
+    if (!dIds.includes(id)) errs.push(`matrix cell ${id} missing in CELL_DEFS`);
+    if (String(id).startsWith('L1-P') && !cIds.includes(id))
+      errs.push(`matrix cell ${id} missing in L1_CELLS`);
+  }
+  for (const id of dIds) if (!mIds.includes(id))
+    errs.push(`CELL_DEFS cell ${id} not in matrix`);
+  const defBy = new Map(defs.map(r => [r.cellId ?? r.id, r]));
+  for (const r of matrix) {
+    const id = r.cellId ?? r.id; const d = defBy.get(id);
+    if (!d) continue;
+    if (d.expectation !== r.expectation)
+      errs.push(`${id} expectation runtime ${d.expectation} != matrix ${r.expectation}`);
+    if (r.kind && d.kind !== r.kind)
+      errs.push(`${id} kind runtime ${d.kind} != matrix ${r.kind}`);
+    if (r.primaryMetric && d.primaryMetric !== r.primaryMetric)
+      errs.push(`${id} primaryMetric runtime ${d.primaryMetric} != matrix ${r.primaryMetric}`);
+  }
+  const expect: Record<string, string> = { 'L1-P1-001': 'still',
+    'L1-P2-001': 'validate', 'L1-P3-001': 'validate', 'L1-P4-001': 'validate',
+    'L1-P5-001': 'validate', 'L1-P6-001': 'validate', 'L1-P7-001': 'move',
+    'L1-P8-001': 'validate', 'L1-P9-001': 'calibrate',
+    'L1-M5-001': 'move', 'L1-M5-002': 'reject' };
+  for (const [id, exp] of Object.entries(expect)) {
+    const d = defBy.get(id);
+    if (!d) errs.push(`missing independent cell ${id}`);
+    else if (d.expectation !== exp)
+      errs.push(`${id} expectation ${d.expectation} != ${exp}`);
+  }
+  for (const id of ['L1-M7-001', 'L1-M7-002', 'L1-M7-003']) {
+    const d = defBy.get(id);
+    if (!d) errs.push(`missing independent cell ${id}`);
+    else {
+      if (d.primaryMetric !== '离地边沿步误差')
+        errs.push(`${id} primaryMetric ${d.primaryMetric} != 离地边沿步误差`);
+      if (!d.auxMetrics?.includes('相对漂移'))
+        errs.push(`${id} 相对漂移 not aux`);
+    }
+  }
+  const m1 = defBy.get('L1-M1-001');
+  if (!m1) errs.push('missing independent cell L1-M1-001');
+  else {
+    if (m1.primaryMetric !== '急停距离')
+      errs.push(`L1-M1-001 primaryMetric ${m1.primaryMetric} != 急停距离`);
+    if (!m1.auxMetrics?.includes('尾速')) errs.push('L1-M1-001 尾速 not aux');
+  }
+  for (const d of defs)
+    if (/尾速|相对漂移/.test(d.primaryMetric ?? ''))
+      errs.push(`${d.cellId ?? d.id} aux metric leaked into primaryMetric`);
+  return errs;
+}
 export function baseCellId(cellId: string): string {
   return String(cellId)
     .replace(/-fps\d+-(step|wall)$/, '')
@@ -527,6 +649,8 @@ export interface JudgeCellOpts {
   runId?: string | null; coldStart?: boolean;
   pseudoVelTolerance?: number | null;
   resetIsolation?: ResetIsolationEvidence | null;
+  releaseStep?: number | null; // M1 input-release step (pre-registered)
+  sync?: boolean; syncResult?: string | null; // P8 sync evidence
 }
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
@@ -626,10 +750,33 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         else unv.push(`P5 single evidence only: Wall enter step=${ev.physicsStep} vxDrop=${drop.toFixed(2)}<1, attribution UNVERIFIED downgrade`);
       }
       break; }
+    case 'L1-P6-001': {
+      // Recorder consistency is a cross-run (full/light/off) property:
+      // a single full run cannot prove it. recorderCompare() in the
+      // judge tool carries that evidence; single run stays UNVERIFIED.
+      unv.push(`P6 single-run samples=${samples.length}; Recorder full/light/off consistency requires cross-run recorderCompare evidence (tol ${RECORDER_TOL_POS})`);
+      break; }
+    case 'L1-P8-001': {
+      // 174 sync single-variable: sync execution evidence decides the
+      // validate verdict; displacement is aux record only (syncOFF
+      // stuck is the expected negative control, not a move FAIL).
+      const sr = opts.syncResult ?? null;
+      if (sr === null)
+        unv.push(`P8 sync execution evidence missing (displacement aux=${disp?.toFixed(3)})`);
+      else if (opts.sync === false && sr === 'negative-control-off')
+        reasons.push(`P8 negative control verified syncResult=${sr} displacement aux=${disp?.toFixed(3)}`);
+      else if (opts.sync !== false && sr.startsWith('called'))
+        reasons.push(`P8 sync verified executed syncResult=${sr} displacement aux=${disp?.toFixed(3)}`);
+      else unv.push(`P8 sync evidence mismatch sync=${opts.sync} syncResult=${sr}`);
+      break; }
     case 'L1-M1-001': {
-      const tail = speeds[speeds.length-1];
-      if (tail > 0.5) fail.push(`M1 stop tail speed ${tail.toFixed(2)}>0.5`);
-      else reasons.push(`M1 stopped tail speed ${tail.toFixed(2)}`);
+      // Sole primary metric: 急停距离 (release step -> final pos).
+      // 尾速 is aux observation only, never decides PASS/FAIL.
+      // 丙类 numeric line not frozen: value recorded, no invented gate.
+      const stop = computeStoppingDistance(samples, opts.releaseStep);
+      if (!stop)
+        unv.push('M1 primary 急停距离 evidence missing: releaseStep not registered/sample absent');
+      else reasons.push(`M1 primary 急停距离=${stop.distance.toFixed(3)}m releaseStep=${stop.releaseStep} (丙类阈值未冻结,记录不设胜负线) aux尾速=${stop.tailSpeed.toFixed(2)}${stop.tailSpeed > 0.5 ? ' aux-warning>0.5' : ''}`);
       break; }
     case 'L1-M2-001': {
       const ys = samples.map(s => s.pos.y); const peak = Math.max(...ys);
@@ -676,7 +823,16 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         reasons.push(`M7 platformTravel=${platTravel.toFixed(2)} relX ${rel0.toFixed(2)}->${rel1.toFixed(2)} yRange=${Math.min(...ys).toFixed(3)}..${Math.max(...ys).toFixed(3)} supportSteps=${samples.filter(x => x.supportId === 'Platform').length}/${samples.length}`);
         // Distinguish platform drive failure from rider carry failure.
         if (platTravel < 2) fail.push(`M7 platform drive failure: travel ${platTravel.toFixed(2)}<2 (profile distance 4)`);
-        if (Math.abs(rel1-rel0) > 1.0) fail.push('M7 relative drift >1.0'); }
+        // 相对漂移 aux only (user-approved change 2026-12-19): 1.0m
+        // historical ref retained, never decides PASS/FAIL alone.
+        const drift = Math.abs(rel1 - rel0);
+        reasons.push(`M7 aux 相对漂移=${drift.toFixed(3)}m (historical ref ${M7_REL_DRIFT_AUX_REF}m, aux only${drift > M7_REL_DRIFT_AUX_REF ? ', exceeds ref - observation only, not FAIL' : ''})`);
+        const edge = computeLeaveEdgeError(samples);
+        if (!edge.determinable)
+          unv.push('M7 primary 离地边沿步误差 evidence missing: no grounded/support/gap fields');
+        else if (edge.errorSteps !== null)
+          reasons.push(`M7 primary 离地边沿步误差=${edge.errorSteps} steps physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep} (丙类阈值未冻结,记录不设胜负线)`);
+        else reasons.push(`M7 primary 离地边沿步误差: no leave edge in carried run (physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep}), recorded no-edge`); }
       break; }
     case 'L1-M7-002': case 'L1-M7-003': {
       const ji = samples.findIndex(s => s.jumpInput);
@@ -701,6 +857,10 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       if (injected.length)
         fail.push(`M7 jump: support injected on ${injected.length} airborne steps after jump`);
       else reasons.push(`M7 jump step=${jumpStep} supportedBefore=${supportedBefore} peak=${peak.toFixed(2)} airborneInjection=0`);
+      const edge2 = computeLeaveEdgeError(samples);
+      if (!edge2.determinable || edge2.physicalLeaveStep === null)
+        unv.push('M7 primary 离地边沿步误差 evidence missing: no physical leave edge after jump');
+      else reasons.push(`M7 primary 离地边沿步误差=${edge2.errorSteps ?? 'support-signal-absent'} steps physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} jumpStep=${jumpStep} (丙类阈值未冻结,记录不设胜负线)`);
       if (def.id === 'L1-M7-003') {
         const air = samples.filter(s => s.physicsStep < jumpStep
           && s.contactGap !== null && s.contactGap !== undefined

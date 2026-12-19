@@ -11,6 +11,7 @@ import { PlatformProfile } from '../assets/scripts/platform/PlatformProfile.ts';
 import { penetrationDepth, segmentCrossesWall, wallPlaneFromYaw } from '../assets/scripts/core/Geometry.ts';
 import { fpsStats, summarizeRun, RunStore } from '../assets/scripts/core/Metrics.ts';
 import { TESTS, variantDefs, L1_MATRIX } from '../assets/scripts/fixture/TestDefinitions.ts';
+import { L1_CELLS, CELL_DEFS, validateRuntimeRegistry } from '../assets/scripts/l1/L1Core.ts';
 import { FIXED, idleInput } from '../assets/scripts/core/types.ts';
 import { readFileSync } from 'node:fs';
 
@@ -348,6 +349,13 @@ const inp = (x, z, extra = {}) => ({ ...idleInput(), move: { x, z }, ...extra })
   const neg5 = clone().filter(r => r.cellId !== 'L1-M7-002' && r.cellId !== 'L1-M7-003');
   ok('NEG old M7 merged single row intercepted', validateMatrix(neg5).length > 0,
     validateMatrix(neg5).join(';'));
+  const rerrs = validateRuntimeRegistry(L1_MATRIX, L1_CELLS, CELL_DEFS);
+  ok('runtime registry aligned with matrix (expectation/kind/primary)',
+    rerrs.length === 0, rerrs.join(';'));
+  const negRt = CELL_DEFS.map(d => ({ ...d, auxMetrics: [...d.auxMetrics] }));
+  negRt.find(d => d.id === 'L1-P2-001').expectation = 'move';
+  ok('NEG runtime P2=move intercepted by registry validator',
+    validateRuntimeRegistry(L1_MATRIX, L1_CELLS, negRt).length > 0);
   const src = readFileSync(new URL('../assets/scripts/fixture/TestDefinitions.ts', import.meta.url), 'utf8');
   ok('L1 matrix no C-prime fields', !/MotionCPrime|accelCmd|guardId/.test(src));
 }

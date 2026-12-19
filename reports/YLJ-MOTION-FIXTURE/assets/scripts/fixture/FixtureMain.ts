@@ -49,6 +49,7 @@ interface RunJob { arch: ArchId; test: TestDef; variant: string; repeat: number;
   mutate?: (t: TestDef) => TestDef;
   l1?: { cellId: string; sync: boolean; recorderMode: 'full' | 'light' | 'off';
     short?: boolean; timeline?: boolean; gateAirBurst?: boolean;
+    releaseStep?: number; // M1 pre-registered input-release step
     m8?: { fps: number; layer: 'step' | 'wall' };
     diag?: 'baseline' | 'no-wake' | 'no-vel-zero' | 'no-pos-set';
     // L1-R3 M7 single-variable probe variant (fixture only).
@@ -392,7 +393,7 @@ export class FixtureMain extends Component {
           platform: { axis: 'x', distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 } },
         input: { segments: [], triggers: [] } };
       for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++) {
-        push(arch, m1, 'L1-M1-001', r); push(arch, m2, 'L1-M2-001', r);
+        push(arch, m1, 'L1-M1-001', r, { releaseStep: 120 }); push(arch, m2, 'L1-M2-001', r);
         push(arch, m3, 'L1-M3-001', r); push(arch, m4, 'L1-M4-001', r);
         push(arch, m5, 'L1-M5-001', r);
         push(arch, m5air, 'L1-M5-002', r, { gateAirBurst: true });

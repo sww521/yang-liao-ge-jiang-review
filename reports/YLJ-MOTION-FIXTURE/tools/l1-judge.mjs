@@ -36,7 +36,7 @@ export function judgeJSONL(text) {
       // trajectory consistency is full-vs-light (see recorderCompare).
       const ok = r.samples.length === 0 && r.lightRows.length === 0
         && r.events.length === 0 && !!r.end;
-      judged = { verdict: ok ? 'PASS' : 'UNVERIFIED', expectation: 'move',
+      judged = { verdict: ok ? 'PASS' : 'UNVERIFIED', expectation: 'validate',
         displacement: null,
         reasons: [ok ? 'off isolation: no samples/lightRows/structured events, END present'
                      : 'off isolation broken or END missing'] };
@@ -45,14 +45,16 @@ export function judgeJSONL(text) {
         r.lightRows.at(-1).pos.x - r.lightRows[0].pos.x,
         r.lightRows.at(-1).pos.z - r.lightRows[0].pos.z) : null;
       judged = { verdict: disp !== null && disp >= 0.1 && r.samples.length === 0
-          ? 'PASS' : 'UNVERIFIED', expectation: 'move', displacement: disp,
+          ? 'PASS' : 'UNVERIFIED', expectation: 'validate', displacement: disp,
         reasons: [`light independent rows=${r.lightRows.length} recorderSamples=${r.samples.length}`] };
     } else {
       judged = judgeCell(r.samples, r.frames, r.collisions, cellId, r.header.arch,
         r.frameMaps, { runId: r.header.runId,
           coldStart: r.header.l1?.coldStart === true,
           pseudoVelTolerance: r.header.l1?.pseudoVelTolerance ?? null,
-          resetIsolation: r.header.l1?.resetIsolation ?? null });
+          resetIsolation: r.header.l1?.resetIsolation ?? null,
+          releaseStep: r.header.l1?.releaseStep ?? null,
+          sync: r.header.l1?.sync, syncResult: r.header.l1?.syncResult ?? null });
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,
       l1: r.header.l1 ?? null, samples: r.samples.length, frames: r.frames.length, frameMaps: r.frameMaps.length,

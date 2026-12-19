@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（第一层矩阵两项集中修复完成：L1_MATRIX逐格拆分20格、M5地面move/空中reject分离、P1-P8按目的定义、M7三格独立、M1主指标=急停距离/M7主指标=离地边沿步误差、E2负向断言5项拦截；E2 test-l1 234/234、test-fixture 76/76、static 32/32。未实施C′、不进第二层、未启动Creator E3，停等ChatGPT复审。报告28 E3-03 MANUAL文件证据待回传，正式M7未通过、六门未闭合）
+- 更新日期：2026-12-19（第一层运行时判定一致性三项修复完成：注册表与矩阵逐格对齐20格、validate/calibrate不走位移判定、M1急停距离/M7离地边沿步误差实际计算记录、尾速与相对漂移1.0m降辅助观察（用户批准正式变更）、E2负向执行6项拦截；E2 test-l1 253/253、test-fixture 78/78、static 32/32，原始输出raw/31-*。未实施C′、不进第二层、未启动Creator E3，停等ChatGPT复审。报告28 E3-03 MANUAL文件证据待回传，正式M7未通过、六门未闭合）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：报告29 C′第一层隔离夹具实施（基线31afac85）。174复验准备（P8 sync单变量+负对照）、S0/S1/S2+S3采样与writerId、碰撞双证据、Recorder三组对照、判定工具E2、M1–M8预登记矩阵、阈值冻结阶段1记录。E2全过（234+66+32，原始输出raw/29-*）。未改Metrics/L1Core/KinematicPlatform/冻结参数，未宣布C′胜出，Creator E3未授权未执行。

@@ -197,7 +197,7 @@ export const L1_MATRIX: L1MatrixRow[] = [
   { cellId: 'L1-M7-001', module: 'M7', kind: 'compare', expectation: 'move',
     archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差',
     auxMetrics: ['相对漂移', '相对平台位移', 'vy突变延迟'], thresholdClass: 'bing',
-    note: '平台承载边缘格；相对漂移仅辅助观察，1.0m冻结规则不变；正式M7证据层仍UNVERIFIED' },
+    note: '平台承载边缘格；相对漂移仅辅助观察，1.0m历史值保留为辅助参考（2026-12-19用户批准变更，不再单独判FAIL）；正式M7证据层仍UNVERIFIED' },
   { cellId: 'L1-M7-002', module: 'M7', kind: 'compare', expectation: 'move',
     archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差',
     auxMetrics: ['相对漂移', '离台后速度连续性'], thresholdClass: 'bing',
