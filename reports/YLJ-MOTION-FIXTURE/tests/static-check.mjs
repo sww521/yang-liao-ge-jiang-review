@@ -110,5 +110,9 @@ ok('R22 saved-artifact independent verification wiring',
   && /confirmBackupSaved alone cannot authorise/.test(read('assets/scripts/core/Metrics.ts'))
   && /memory SHA256 alone cannot authorise eviction/.test(read('assets/scripts/core/Metrics.ts'))
   && /MANUAL flow/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ok('R23 storage E3 probe W wiring + dedicated namespace',
+  /KEY_W/.test(fm) && /runStorageE3Probe/.test(fm)
+  && /e3store-/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
+  && /E3-HISTORY-UNCHANGED/.test(read('assets/scripts/fixture/StorageE3Probe.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

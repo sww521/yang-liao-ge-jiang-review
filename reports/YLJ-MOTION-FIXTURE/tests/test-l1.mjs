@@ -14,6 +14,7 @@ import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
 import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
 import { RunStore, sha256Hex } from '../assets/scripts/core/Metrics.ts';
+import { runStorageE3Probe } from '../assets/scripts/fixture/StorageE3Probe.ts';
 let pass = 0, fail = 0;
 const mkArt=()=>{const files=new Map();return{files,
   write(id,t){files.set(id,t)},read(id){return files.get(id)??null}};};
@@ -872,5 +873,21 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     && !h.fake.data.has('fixture:u1') && h.fake.data.has('fixture:u2')); }
 
 
+{ // R2.3 storage E3 probe logic (E2 fake localStorage, not Creator proof)
+  const data=new Map([['fixture:history-1','HISTORY-KEEP'],['other','x']]);
+  const ls={get length(){return data.size},key:i=>[...data.keys()][i]??null,
+    getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),
+    removeItem:k=>data.delete(k)};
+  const r=runStorageE3Probe(ls,'e2test');
+  const by={}; for(const row of r.rows) by[row.item]=row.verdict;
+  ok('E3STORE probe E3-01/02/04/05/06/07 PASS on fake ls',
+    ['E3-01','E3-02','E3-04','E3-05','E3-06','E3-07'].every(k=>by[k]==='PASS'),
+    JSON.stringify(r.rows));
+  ok('E3STORE E3-03 MANUAL UNVERIFIED + history unchanged + no residual',
+    by['E3-03']==='UNVERIFIED' && by['E3-HISTORY-UNCHANGED']==='PASS'
+    && data.get('fixture:history-1')==='HISTORY-KEEP'
+    && ![...data.keys()].some(k=>k.startsWith('e3store-'))
+    && r.manualBackupText.includes('fixture:e3a')
+    && !r.manualBackupText.includes('HISTORY-KEEP')); }
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

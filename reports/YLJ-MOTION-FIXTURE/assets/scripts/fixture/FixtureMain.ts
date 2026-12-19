@@ -32,6 +32,7 @@ import { KinematicPlatform } from '../platform/KinematicPlatform';
 import type { PlatformDriveMode } from '../platform/KinematicPlatform';
 import { FixtureHUD } from '../ui/FixtureHUD';
 import { runApiProbe } from './ApiProbe';
+import { runStorageE3Probe } from './StorageE3Probe';
 import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
 import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
@@ -627,6 +628,22 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_T) this.startR3Queue();
     else if (e.keyCode === KeyCode.KEY_U) this.startR4E3Queue();
     else if (e.keyCode === KeyCode.KEY_V) this.startMatrixQueue();
+    else if (e.keyCode === KeyCode.KEY_W) {
+      // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
+      // history read-only hash snapshot. Export B afterwards.
+      const sid = `${Date.now()}`;
+      console.log(`[E3STORE-BEGIN] session=${sid} creator=3.8.6-expected`);
+      try {
+        const r = runStorageE3Probe(sys.localStorage as any, sid);
+        for (const row of r.rows)
+          console.log(`[E3STORE] ${JSON.stringify(row)}`);
+        console.log('[E3STORE-MANUAL-BACKUP-BEGIN]');
+        console.log(r.manualBackupText);
+        console.log('[E3STORE-MANUAL-BACKUP-END]');
+        console.log(`[E3STORE-END] residualRemoved=${r.residualKeys.length} ` +
+          'save MANUAL backup text to a file and return file+full log; press B to export');
+      } catch (err) { console.log(`[E3STORE-ERROR] ${String(err)}`); }
+    }
     else if (e.keyCode === KeyCode.KEY_Y) {
       // History backup export only; never deletes (report25 6.6).
       const b = this.store.backupHistory();

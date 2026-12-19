@@ -1,0 +1,14 @@
+R2.3 Creator E3 存储实测零基础指南（按 W）
+
+重要：先等 ChatGPT 复审放行后再测，不要提前测。只测存储，不测物理。
+
+1. 解压 yang-liao-ge-jiang-L1-R23E3-TEST-PACK.zip 到「羊测试」里一个新文件夹，别覆盖旧工程。解压后应看到 YLJ-MOTION-FIXTURE-R23E3 文件夹。
+2. 打开 Cocos Creator Dashboard（确认版本 3.8.6，截图保留版本号），点「导入」，选 YLJ-MOTION-FIXTURE-R23E3 文件夹，打开工程。
+3. 资源管理器双击 assets/scenes 里的 MotionFixture.scene 打开场景。
+4. 点「编辑器预览」（不要浏览器预览），看到 STANDBY。不要按 Enter/L/S/N/M/K/R/T/U/V/Y（那些是物理队列）。
+5. 清空控制台，切英文输入法，点一下预览画面，只按一次 W。日志会刷 [E3STORE] 开头的行，几秒内结束，看到 [E3STORE-END] 就是跑完。
+6. 把控制台整段日志复制保存为 txt（存「羊测试」，文件名写日期），发回。
+7. 日志里 [E3STORE-MANUAL-BACKUP-BEGIN] 和 [E3STORE-MANUAL-BACKUP-END] 之间的文字，单独复制保存为另一个 txt 文件（这就是 MANUAL 备份文件），一起发回。不要改里面的字。
+8. 最后点画面按 B 导出，再把这段日志也保存发回（可以和第6步同一文件，B 段在后面）。
+不用录屏。异常：出现红字或没有 [E3STORE-END]，先截图+保存已有日志发回，不要自己改代码，不要清缓存，不要删任何数据。
+说明：探针只动自己专用的 e3store- 开头键，历史数据只读核对哈希、不会删。E3-03 显示 UNVERIFIED 是正常的，要靠你保存的文件回来核对。
