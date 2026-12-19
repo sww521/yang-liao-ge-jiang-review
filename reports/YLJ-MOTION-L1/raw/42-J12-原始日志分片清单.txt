@@ -1,0 +1,4 @@
+重构: cat 42-J12-log.gz.b64.part00 42-J12-log.gz.b64.part01 42-J12-log.gz.b64.part02 42-J12-log.gz.b64.part03 42-J12-log.gz.b64.part04 | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+J12 originalBytes=12613435 sha256=d65a7e457cf2c328e4f58f8a0864a586451acb341dbf63b93bf84adafcb964a1 gzipBytes=919872 gzipSha256=c98be6ced9de45b07a0a9c6aaea8aae125611b7c0c3c83a8ec0b7458ec9b8db2 parts=5x300000max
+judge: 42-J12-judge.txt (l1-judge.mjs 离线复算, exit 0)
+本地重构与原文件逐字节一致: True
