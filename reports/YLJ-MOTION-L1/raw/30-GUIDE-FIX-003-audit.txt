@@ -1,0 +1,10 @@
+YLJ-E3-GUIDE-FIX-003 audit raw output 2026-12-19
+baseline b97d25268808d0c7dfdafb85005d1ff46cfc9321
+836ee602ea5164bc5334447f96445aa1f0ea111af7d90d6970532a2e0cc67027  hidden_files/l1-e3prep-2026-12-19/yang-liao-ge-jiang-L1-E3-TEST-PACK.zip
+89438 hidden_files/l1-e3prep-2026-12-19/yang-liao-ge-jiang-L1-E3-TEST-PACK.zip
+2644 /tmp/guidefix003/zip-guide.md
+2644 review-repo/reports/YLJ-MOTION-L1/30-实测指南-第一层E3.md
+5288 total
+675fd2af2f3ce3ecd158d84cc74f66bf55d366287ff70146484739176902d9c9  /tmp/guidefix003/zip-guide.md
+675fd2af2f3ce3ecd158d84cc74f66bf55d366287ff70146484739176902d9c9  review-repo/reports/YLJ-MOTION-L1/30-实测指南-第一层E3.md
+cmp exit=0 IDENTICAL
