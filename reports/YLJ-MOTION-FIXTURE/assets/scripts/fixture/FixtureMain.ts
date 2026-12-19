@@ -29,6 +29,7 @@ import { wallPlaneFromYaw, penetrationDepth, segmentCrossesWall } from '../core/
 import { RunStore, summarizeRun } from '../core/Metrics';
 import { TestBox } from '../box/TestBox';
 import { KinematicPlatform } from '../platform/KinematicPlatform';
+import type { PlatformDriveMode } from '../platform/KinematicPlatform';
 import { FixtureHUD } from '../ui/FixtureHUD';
 import { runApiProbe } from './ApiProbe';
 import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
@@ -44,7 +45,9 @@ interface RunJob { arch: ArchId; test: TestDef; variant: string; repeat: number;
   l1?: { cellId: string; sync: boolean; recorderMode: 'full' | 'light' | 'off';
     short?: boolean; timeline?: boolean; gateAirBurst?: boolean;
     m8?: { fps: number; layer: 'step' | 'wall' };
-    diag?: 'baseline' | 'no-wake' | 'no-vel-zero' | 'no-pos-set' } }
+    diag?: 'baseline' | 'no-wake' | 'no-vel-zero' | 'no-pos-set';
+    // L1-R3 M7 single-variable probe variant (fixture only).
+    probe?: 'base' | 'free' | PlatformDriveMode } }
 
 @ccclass('FixtureMain')
 export class FixtureMain extends Component {
@@ -73,6 +76,7 @@ export class FixtureMain extends Component {
   private lightSampler = new LightSampler();
   private offStepCount = 0; private burstRejected = 0;
   private resetTrace: Record<string, unknown> = {};
+  private lastRunInfo: Record<string, unknown> | null = null;
   private firstNaN: Record<string, unknown> | null = null;
   private prevFinite: Record<string, unknown> | null = null;
   private wakeUpCalls = 0;
@@ -218,6 +222,8 @@ export class FixtureMain extends Component {
       mask: typeof col?.getMask === 'function' ? col.getMask() : null,
       colliderEnabled: col?.enabled ?? null, isTrigger: col?.isTrigger ?? null,
       rbEnabled: rb?.enabled ?? null, rbType: rb?.type ?? null, rbMass: rb?.mass ?? null,
+      materialFriction: col?.sharedMaterial?.friction ?? col?.material?.friction ?? null,
+      materialRestitution: col?.sharedMaterial?.restitution ?? col?.material?.restitution ?? null,
       vel: { x: v.x, y: v.y, z: v.z } };
   }
   private standbyText(): string {
@@ -435,6 +441,33 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-R2] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
+  // L1-R3 probe queue (T): M7 single-variable variants A/Bx3 = 36
+  // (base/free/velonly/posonly/syncfirst/vel2x) + B-OFF diag 24 = 60.
+  // free = arch drive disabled in harness (pure contact carry probe);
+  // MotionA/B code and frozen params untouched. M3/M8 not rerun.
+  private startR3Queue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    this.queue = [];
+    const push = (arch: ArchId, test: TestDef, cellId: string, repeat: number,
+      extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
+      this.queue.push({ arch, test, variant: cellId, repeat,
+        l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
+    const move180 = this.l1Base('L1M1', 180, -6);
+    const m7: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 },
+        platform: { axis: 'x', distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 } },
+      input: { segments: [], triggers: [] } };
+    for (const probe of ['base', 'free', 'velonly', 'posonly', 'syncfirst', 'vel2x'] as const)
+      for (const arch of ['A', 'B'] as ArchId[]) for (let r = 1; r <= 3; r++)
+        push(arch, m7, `L1-M7-001-probe-${probe}`, r, { probe });
+    for (const diag of ['baseline', 'no-wake', 'no-vel-zero', 'no-pos-set'] as const)
+      for (let r = 1; r <= 3; r++) {
+        push('B', move180, 'L1-P8-001-setup', r);
+        push('B', move180, `L1-P8-001-diag-${diag}`, r, { sync: false, diag });
+      }
+    this.phase = 'running';
+    console.log(`[L1-R3] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -485,6 +518,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_M) this.startGateQueue('M');
     else if (e.keyCode === KeyCode.KEY_K) this.startRetestQueue();
     else if (e.keyCode === KeyCode.KEY_R) this.startR2Queue();
+    else if (e.keyCode === KeyCode.KEY_T) this.startR3Queue();
     else if (e.keyCode === KeyCode.SPACE) {
       if (this.phase === 'running') { this.phase = 'paused'; console.log('[FIXTURE] PAUSED'); }
       else if (this.phase === 'paused') { this.phase = 'running'; console.log('[FIXTURE] RESUMED'); }
@@ -514,7 +548,8 @@ export class FixtureMain extends Component {
     const s = test.setup;
     const diag = job.l1?.diag;
     const wp = () => ({ x: this.char.worldPosition.x, y: this.char.worldPosition.y, z: this.char.worldPosition.z });
-    this.resetTrace = { diag: diag ?? null, prevFinalPos: this.lastFinalPos,
+    this.resetTrace = { diag: diag ?? null, probe: job.l1?.probe ?? null,
+      prevRun: this.lastRunInfo, prevFinalPos: this.lastFinalPos,
       beforeResetNodePos: wp(), targetPos: { ...s.charPos } };
     if (diag !== 'no-pos-set') this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
     this.resetTrace.afterSetPositionNodePos = wp();
@@ -540,6 +575,9 @@ export class FixtureMain extends Component {
     else this.box.hide();
     if (s.platform) {
       this.platform.node.active = true;
+      const probe = job.l1?.probe;
+      this.platform.driveMode = (probe && probe !== 'base' && probe !== 'free')
+        ? probe : 'base';
       this.platform.configure(s.platform, new Vec3(0, 0.2, 0));
     } else this.platform.node.active = false;
     if (s.targetFps) { try { (game as any).frameRate = s.targetFps; } catch (e) { /* probe */ } }
@@ -584,6 +622,7 @@ export class FixtureMain extends Component {
     }
     this.lightSampler = new LightSampler(); this.overwriteSeq = 0; this.eventSeq = 0;
     this.resetTrace.afterSyncNodePos = wp();
+    { const v = this.vel(); this.resetTrace.afterSyncVel = { x: v.x, y: v.y, z: v.z }; }
     const runId = (job.l1 ? `L1-${job.l1.cellId}-${job.arch}-r${job.repeat}-` : '') +
       `YLJ-MOTION-${job.arch}-${test.id}-${job.variant}-r${job.repeat}-` +
       new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
@@ -610,7 +649,8 @@ export class FixtureMain extends Component {
           pos: { x: this.box.node.worldPosition.x, y: this.box.node.worldPosition.y,
             z: this.box.node.worldPosition.z },
           componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
-        platformEvidence: s.platform ? { ...this.bodyEvidence(this.platform.node, BoxCollider), drive: 'position+velocity',
+        platformEvidence: s.platform ? { ...this.bodyEvidence(this.platform.node, BoxCollider),
+          drive: this.platform.driveMode, probe: job.l1?.probe ?? null,
           origin: { x: 0, y: 0.2, z: 0 }, size: { x: 3, y: 0.4, z: 3 },
           charStartY: s.charPos.y, capsuleHalfHeight: 0.65, platformTopY: 0.4,
           componentOrder: 'RigidBody-before-BoxCollider', group: 'PROP' } : null,
@@ -641,6 +681,9 @@ export class FixtureMain extends Component {
       wakeUpCalls: this.wakeUpCalls,
       collisions: this.recorder.collisionEvents.length });
     this.lastFinalPos = { x: this.char.worldPosition.x, y: this.char.worldPosition.y, z: this.char.worldPosition.z };
+    this.lastRunInfo = { cellId: this.job.l1?.cellId ?? null, arch: this.job.arch,
+      variant: this.job.variant, finalPos: this.lastFinalPos,
+      finalVel: (() => { const v = this.vel(); return { x: v.x, y: v.y, z: v.z }; })() };
     this.recorder.end(summary);
     this.saveRun();
     console.log(`[FIXTURE] END ${this.recorder.runId} ${summary} rows=${this.recorder.rows.length}`);
@@ -700,7 +743,7 @@ export class FixtureMain extends Component {
     const job = this.job!;
     const arch = job.arch;
     // MotionA: overwrite once per render frame, before this frame's steps.
-    if (arch === 'A' && this.fixtureInput) {
+    if (arch === 'A' && this.fixtureInput && job.l1?.probe !== 'free') {
       const input = this.inputFor(job);
       const s3 = this.vel();
       if (!this.checkFinite('A-overwrite-input-vel', s3)) { this.abortJobNaN(); return; }
@@ -801,6 +844,8 @@ export class FixtureMain extends Component {
         const v = this.motionA.onContinuous(ev, this.vel(), FIXED.fixedTimeStep);
         this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z)); writerId = 'A-continuous';
       }
+    } else if (arch === 'B' && job.l1?.probe === 'free') {
+      writerId = 'probe-free';
     } else if (arch === 'B') {
       const f = this.motionB.stepForce(input, this.vel(), grounded, continuous);
       const fy = this.motionB.continuousVyAccel(continuous) * FIXED.mass;
@@ -815,10 +860,15 @@ export class FixtureMain extends Component {
       const vy = this.motionC.stepVy(this.vel(), grounded, input, continuous, FIXED.fixedTimeStep);
       this.charRb.setLinearVelocity(new Vec3(cmd.x, vy, cmd.z)); writerId = 'C-cmd';
     }
+    let platProfileVel: number | null = null;
     if (job.test.setup.platform) {
-      this.platform.driveAt(this.step * FIXED.fixedTimeStep);
-      const ps0: any = PhysicsSystem.instance;
-      try { ps0?.syncSceneToPhysics?.(); } catch (e) { /* evidence in samples */ }
+      const d = this.platform.driveAt(this.step * FIXED.fixedTimeStep);
+      platProfileVel = d.profileVel;
+      if (d.sync) {
+        const ps0: any = PhysicsSystem.instance;
+        try { ps0?.syncSceneToPhysics?.(); } catch (e) { /* evidence in samples */ }
+        this.platform.applyVelocityAfterSync(this.step * FIXED.fixedTimeStep);
+      }
     }
     const s1v = this.vel(); const s1: V3 = { x: s1v.x, y: s1v.y, z: s1v.z };
     if (!this.checkFinite('s1', s1)) return false;
@@ -871,7 +921,10 @@ export class FixtureMain extends Component {
         boxVel: this.box.node.active ? (() => { const v = new Vec3();
           this.box.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null,
         platformVel: this.platform.node.active ? (() => { const v = new Vec3();
-          this.platform.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null });
+          this.platform.rb.getLinearVelocity(v); return { x: v.x, y: v.y, z: v.z }; })() : null,
+        platformProfileVel: platProfileVel,
+        relX: this.platform.node.active ? posSynced.x - this.platform.node.worldPosition.x : null,
+        contacts: [...this.contacts].length });
       else if (job.l1.recorderMode === 'light')
         this.lightSampler.push(this.step, posSynced, s2);
       else if (job.l1.recorderMode === 'off')

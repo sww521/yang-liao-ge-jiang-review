@@ -13,6 +13,7 @@ export interface StepSample {
   emitEventsResult?: string; syncAfterResult?: string;
   boxPos?: V3 | null; platformPos?: V3 | null;
   boxVel?: V3 | null; platformVel?: V3 | null;
+  platformProfileVel?: number | null; relX?: number | null; contacts?: number;
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
@@ -240,6 +241,7 @@ export const CELL_DEFS: CellDef[] = [
 export function baseCellId(cellId: string): string {
   return String(cellId)
     .replace(/-fps\d+-(step|wall)$/, '')
+    .replace(/-probe-[a-z0-9]+$/, '')
     .replace(/-(syncON|syncOFF|full|light|off|fps\d+|diag-[a-z-]+|setup)$/, '');
 }
 export interface FrameMapRow { renderFrame: number; steps: number[];

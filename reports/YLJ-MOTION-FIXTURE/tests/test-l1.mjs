@@ -167,5 +167,10 @@ for (const fps of [30, 60, 120]) {
   jobFrame = 0; // next job reset (startJob)
   ok(`M8 wall timer fps${fps} resets next job`, jobFrame / fps < 2);
 }
+// L1-R3 probe variants judge as M7 base cell
+for (const probe of ['base','free','velonly','posonly','syncfirst','vel2x'])
+  ok(`M7 probe-${probe} baseCellId`, baseCellId(`L1-M7-001-probe-${probe}`) === 'L1-M7-001');
+ok('M7 probe-free carried PASS', judgeCell(m7ok, [], platCol, 'L1-M7-001-probe-free', 'A').verdict === 'PASS');
+ok('M7 probe drift FAIL', judgeCell(moving.map((s,i)=>({...s,pos:{...s.pos,x:0},platformPos:{x:i*0.05,y:0.2,z:0}})), [], platCol, 'L1-M7-001-probe-base', 'A').verdict === 'FAIL');
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

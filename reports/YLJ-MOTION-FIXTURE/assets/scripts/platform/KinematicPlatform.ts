@@ -7,8 +7,11 @@
 import { Node, Vec3, RigidBody, BoxCollider, ERigidBodyType } from 'cc';
 import { PlatformProfile, PlatformSpec } from './PlatformProfile';
 
+export type PlatformDriveMode = 'base' | 'velonly' | 'posonly' | 'syncfirst' | 'vel2x';
 export class KinematicPlatform {
   node: Node; rb: RigidBody;
+  // L1-R3 single-variable probe: drive mode only, profile/params frozen.
+  driveMode: PlatformDriveMode = 'base';
   private profile: PlatformProfile | null = null;
   private spec: PlatformSpec | null = null;
   private origin = new Vec3();
@@ -39,16 +42,32 @@ export class KinematicPlatform {
   // E3 (M7 all FAIL, char rested at y=1.05 on platform top). Kinematic
   // body now driven by node position to profile offset + velocity set
   // for friction; caller syncs scene to physics after driveAt.
-  driveAt(simTimeSec: number): { profileVel: number; offset: number } {
-    if (!this.profile || !this.spec) return { profileVel: 0, offset: 0 };
+  // Returns profileVel/offset plus whether caller must syncScene.
+  // base: velocity set, then node position, caller syncs (R2 behaviour).
+  // velonly: velocity only, no position set, no sync.
+  // posonly: position set with velocity zeroed, caller syncs.
+  // syncfirst: position set, caller syncs, THEN velocity set (caller
+  //   invokes applyVelocityAfterSync after syncSceneToPhysics).
+  // vel2x: base but velocity doubled (velocity-contribution probe).
+  driveAt(simTimeSec: number): { profileVel: number; offset: number; sync: boolean } {
+    if (!this.profile || !this.spec) return { profileVel: 0, offset: 0, sync: false };
     const { velocity, offset } = this.profile.at(simTimeSec);
-    const v = this.spec.axis === 'x'
-      ? new Vec3(velocity, 0, 0) : new Vec3(0, velocity, 0);
-    this.rb.setLinearVelocity(v);
-    const p = this.origin.clone();
-    if (this.spec.axis === 'x') p.x += offset; else p.y += offset;
-    this.node.setPosition(p);
-    return { profileVel: velocity, offset };
+    const vel = this.driveMode === 'posonly' ? 0
+      : this.driveMode === 'vel2x' ? velocity * 2 : velocity;
+    const v = this.spec.axis === 'x' ? new Vec3(vel, 0, 0) : new Vec3(0, vel, 0);
+    if (this.driveMode !== 'syncfirst') this.rb.setLinearVelocity(v);
+    if (this.driveMode !== 'velonly') {
+      const p = this.origin.clone();
+      if (this.spec.axis === 'x') p.x += offset; else p.y += offset;
+      this.node.setPosition(p);
+    }
+    return { profileVel: velocity, offset, sync: this.driveMode !== 'velonly' };
+  }
+  applyVelocityAfterSync(simTimeSec: number): void {
+    if (!this.profile || !this.spec || this.driveMode !== 'syncfirst') return;
+    const { velocity } = this.profile.at(simTimeSec);
+    this.rb.setLinearVelocity(this.spec.axis === 'x'
+      ? new Vec3(velocity, 0, 0) : new Vec3(0, velocity, 0));
   }
   expectedOffset(simTimeSec: number): number {
     return this.profile ? this.profile.at(simTimeSec).offset : 0;

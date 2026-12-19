@@ -61,5 +61,7 @@ ok('R2 char RB before capsule', fm.indexOf("this.charRb = this.char.addComponent
 ok('R2 wall input uses jobRenderFrame reset in startJob',
   /jobRenderFrame \/ job\.l1\.m8\.fps < 2/.test(fm) && /this\.jobRenderFrame = 0/.test(fm));
 ok('R2 queue key R + bodyEvidence readback', /KEY_R/.test(fm) && /bodyEvidence/.test(fm));
+ok('R3 probe queue T + drive modes + free skip', /KEY_T/.test(fm) && /probe-free/.test(fm)
+  && /driveMode/.test(read('assets/scripts/platform/KinematicPlatform.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
