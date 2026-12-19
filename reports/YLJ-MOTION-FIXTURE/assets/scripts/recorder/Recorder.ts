@@ -33,18 +33,23 @@ export class Recorder {
   readonly structuredEvents: Record<string, unknown>[] = [];
   status: 'RUNNING' | 'END' | 'ABORTED' = 'RUNNING';
   private ended = false;
-  constructor(runId: string, header: Record<string, unknown>) {
-    this.runId = runId; this.header = header;
+  readonly mode: 'full' | 'light' | 'off';
+  constructor(runId: string, header: Record<string, unknown>,
+              mode: 'full' | 'light' | 'off' = 'full') {
+    this.runId = runId; this.header = header; this.mode = mode;
     this.events.push(`BEGIN runId=${runId} ${JSON.stringify(header)}`);
   }
-  event(line: string): void { this.events.push(line); }
-  sample(s: StepSample): void { this.samples.push(s); }
-  frameSample(f: FrameSample): void { this.frameSamples.push(f); }
-  collision(e: CollisionEvent): void { this.collisionEvents.push(e); }
+  // Fix item 5: true isolation. light/off collect NOTHING via Recorder;
+  // their trajectories live in independent arrays in FixtureMain.
+  event(line: string): void { if (this.mode === 'full') this.events.push(line); }
+  sample(s: StepSample): void { if (this.mode === 'full') this.samples.push(s); }
+  frameSample(f: FrameSample): void { if (this.mode === 'full') this.frameSamples.push(f); }
+  collision(e: CollisionEvent): void { if (this.mode === 'full') this.collisionEvents.push(e); }
   structured(e: Record<string, unknown>): void { this.structuredEvents.push(e); }
-  row(r: StepRow): void { this.rows.push(r); }
-  frame(m: FrameMap): void { this.frameMaps.push(m); }
+  row(r: StepRow): void { if (this.mode === 'full') this.rows.push(r); }
+  frame(m: FrameMap): void { if (this.mode === 'full') this.frameMaps.push(m); }
   transition(r: TransitionRow): void {
+    if (this.mode !== 'full') return;
     this.transitions.push(r);
     this.events.push(`TRANSITION step=${r.physicsStep} renderFrame=${r.renderFrame} ${r.from}->${r.to} reason=${r.reason}`);
   }

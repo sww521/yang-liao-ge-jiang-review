@@ -35,9 +35,11 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1
   for (const r of results) console.log(JSON.stringify(r));
   const cells = [];
   for (const arch of ['A', 'B']) for (const sync of [true, false]) {
-    const ds = results.filter(r => r.arch === arch && r.l1?.sync === sync
-      && String(r.l1?.cellId).includes('P8')).map(r => r.displacement).filter(d => d !== null);
-    if (ds.length) cells.push({ arch, sync, displacements: ds });
+    const rs = results.filter(r => r.arch === arch && r.l1?.sync === sync
+      && String(r.l1?.cellId).includes('P8') && r.displacement !== null);
+    if (rs.length) cells.push({ arch, sync,
+      displacements: rs.map(r => r.displacement),
+      syncResults: rs.map(r => String(r.l1?.syncResult ?? 'missing')) });
   }
   if (cells.length) console.log(JSON.stringify({ classify174: classify174(cells),
     stats: Object.fromEntries(cells.map(c => [`${c.arch}-sync${c.sync}`, repeatStats(c.displacements)])) }));

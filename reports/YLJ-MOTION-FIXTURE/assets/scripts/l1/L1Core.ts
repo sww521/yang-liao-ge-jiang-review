@@ -9,6 +9,8 @@ export interface StepSample {
   theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
   unseparatedResidual: V3 | null; // NOT collision impulse
   grounded: boolean; penetrationMm: number; tunnel: boolean;
+  posAfterStepRaw?: V3; posAfterSync?: V3;
+  emitEventsResult?: string; syncAfterResult?: string;
 }
 export interface FrameSample {
   renderFrame: number; overwriteSeq: number; nextPhysicsStep: number;
@@ -114,12 +116,31 @@ export function repeatStats(values: number[]): { n: number; median: number;
 }
 
 // 174 BLOCKED controlled investigation classification (plan section 10).
-export interface SyncCell { arch: 'A' | 'B'; sync: boolean; displacements: number[] }
+export interface SyncCell { arch: 'A' | 'B'; sync: boolean; displacements: number[];
+  syncResults?: string[] }
+export function findFirstNonFinite(samples: StepSample[]):
+  { physicsStep: number; field: string } | null {
+  for (const s of samples) for (const f of ['s0','s1','s2','pos'] as const) {
+    const v = s[f]; if (v && !finite3(v)) return { physicsStep: s.physicsStep, field: f };
+  }
+  return null;
+}
 export function classify174(cells: SyncCell[]): { conclusion: string; reasons: string[] } {
   const need = ['A-true', 'A-false', 'B-true', 'B-false'];
   const by = new Map(cells.map(c => [`${c.arch}-${c.sync}`, c]));
   if (need.some(k => !by.has(k) || by.get(k)!.displacements.length < 3))
     return { conclusion: '证据不足', reasons: ['need A/B x sync on/off, >=3 repeats each'] };
+  // Fix item 4: verify sync really executed before any classification.
+  for (const k of need) {
+    const c = by.get(k)!; const rs = c.syncResults;
+    if (!rs || rs.length < c.displacements.length)
+      return { conclusion: '证据不足-对照无效UNVERIFIED',
+        reasons: [`${k} sync execution evidence missing`] };
+    const ok = c.sync ? rs.every(r => r.startsWith('called'))
+      : rs.every(r => r === 'negative-control-off');
+    if (!ok) return { conclusion: '证据不足-对照无效UNVERIFIED',
+      reasons: [`${k} sync not verified executed: ${rs.join(',')}`] };
+  }
   const moved = (c: SyncCell) => c.displacements.every(d => d > 0.1);
   const stuck = (c: SyncCell) => c.displacements.every(d => d <= 0.1);
   const syncMoved = moved(by.get('A-true')!) && moved(by.get('B-true')!);
