@@ -8,13 +8,13 @@
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告30 第一层 Creator E3 实测包准备（基线 `b7ed2b30d1ce4dd904aa05560b0e1e689f680e4b`，E2 272/78/33）。ZIP `reports/yang-liao-ge-jiang-L1-E3-TEST-PACK.zip` 现行版 89438 字节、SHA256 `836ee602ea5164bc5334447f96445aa1f0ea111af7d90d6970532a2e0cc67027`、覆盖上传 Commit `dc291a35faa5beca6891c28518820a5b4c4e0136`，远端 blob SHA `ef5f00f119ba485a3c5414cb0119fa21158f2a70` 与本地一致（旧版 91668 字节 `bdb57c69…`、入仓 `aab05179…` 历史保留）；四批 L39/N48/M84/V36 覆盖六门，Enter 默认队列不覆盖六门；GUIDE-FIX-003 审计：包内提取指南与独立指南同为 2644 字节、SHA256 `675fd2af…`、cmp 一致。ChatGPT 集中复审已通过（包内外逐字节一致、现行/历史 ZIP 区分清楚、变更范围合规），现行包可亲测；E3 未实测，不宣称通过。
-- 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合（当时停等复审）。
+- 最新成果：报告43修订R1（frame11身份×标记双核对）完成，最终HEAD `31398d6f69f1a6d07a625ea6c7b17666621a726d`；E2 359/78/40全过，12轮旧日志离线复算保持12 UNVERIFIED/0 FAIL。停等ChatGPT复审，通过即结束报告43。
+- 前序成果：报告42项1 M7补测12轮E3（12/12未掉台、守卫事件11/12真实拦截、Timeline multi=80，Judge 12 UNVERIFIED/0 FAIL，最终HEAD `a0a422b890719628827a044a1adb2e0e67270b57`）；报告43定点修正S3基准与frame-step-11进离线Judge（最终HEAD `0808f78de500a4c25da06a84c18731d8ac4d3509`）。
 - 当前停点：**报告43修订R1（frame11双核对）完成，停等ChatGPT复审；未重跑Creator、补测ZIP未更新。项2/项3/B2b/C′/第二层未授权不启动。**
 
 ## 一句话现状
 
-第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现。运动线：第一层隔离验证推进至 L1-R4-R3（M7承载根因为架构速度覆写/阻尼，相对速度修复已在隔离夹具实施且 E2 全过，报告22），正式 M7 E3定向实测行为层承载成立但证据层UNVERIFIED且首轮FAIL（报告24），待ChatGPT裁决接触证据口径与首轮弹射处理，B-OFF 机制 UNVERIFIED，六门未闭合，未宣布 C′ 胜出、不进第二层。
+第一关设计已收敛为唯一现行基线（产品总方案 V1.0 + 详细设计 R2）；工程侧只有 YLJ-006 隔离灰盒的羊模型与动画基础（阶段 A 验收通过、B1/B2a 冻结部分验收、B2b 探针静态审查通过待实测），第一关玩法系统尚未实现，玩家可玩内容无新增。运动线：第一层207轮162 PASS/0 FAIL/45 UNVERIFIED，项1 M7补测12轮未掉台、守卫事件链成立，报告43及R1修正Judge判定口径后12轮复算仍12 UNVERIFIED/0 FAIL；正式M7仍FAIL、六门未闭合，未宣布C′胜出、不进第二层。
 
 ## 现行依据（只认这些）
 
@@ -147,7 +147,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：报告30 第一层 E3 实测包已通过 ChatGPT 集中复审（现行 ZIP 89438 字节、SHA256 `836ee602ea5164bc5334447f96445aa1f0ea111af7d90d6970532a2e0cc67027`，入仓 Commit `dc291a35faa5beca6891c28518820a5b4c4e0136`；旧 ZIP 91668 字节为历史版本勿用）；用户按指南亲测 L39/N48/M84/V36 四批并回传日志，再逐门判定。E3-03 MANUAL 文件证据如需闭合，用户将备份文本独立另存文件回传后核对字节/SHA。正式 M7 未通过、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，不进第二层、不实施 C′、不改正式工程。B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。
+- 下一步（当前最重要待办）：等ChatGPT复审报告43修订R1（最终HEAD `31398d6f69f1a6d07a625ea6c7b17666621a726d`）；通过即结束报告43，再由用户决定是否逐项授权项2（174历史阻塞，历史mask未找回BLOCKED）、项3（P9材质，数值待批准）、阈值冻结等后续。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。E3-03 MANUAL文件读回仍UNVERIFIED，用户未决定补或不补。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
