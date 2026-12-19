@@ -9,7 +9,7 @@
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
 - 最新成果：报告30 第一层 Creator E3 实测包准备（基线 `b7ed2b30d1ce4dd904aa05560b0e1e689f680e4b`，E2 272/78/33）。ZIP `reports/yang-liao-ge-jiang-L1-E3-TEST-PACK.zip` 现行版 89438 字节、SHA256 `836ee602ea5164bc5334447f96445aa1f0ea111af7d90d6970532a2e0cc67027`、覆盖上传 Commit `dc291a35faa5beca6891c28518820a5b4c4e0136`，远端 blob SHA `ef5f00f119ba485a3c5414cb0119fa21158f2a70` 与本地一致（旧版 91668 字节 `bdb57c69…`、入仓 `aab05179…` 历史保留）；四批 L39/N48/M84/V36 覆盖六门，Enter 默认队列不覆盖六门；GUIDE-FIX-003 审计：包内提取指南与独立指南同为 2644 字节、SHA256 `675fd2af…`、cmp 一致。ChatGPT 集中复审已通过（包内外逐字节一致、现行/历史 ZIP 区分清楚、变更范围合规），现行包可亲测；E3 未实测，不宣称通过。
 - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合（当时停等复审）。
-- 当前停点：**报告31 E3四批207轮完成，停等 ChatGPT 逐门复审；M1/M7阈值未冻结、M7一轮掉台异常、174未闭合、P9摩擦读回UNVERIFIED，六门未闭合，不实施C′、不进第二层。**
+- 当前停点：**报告31 E3四批207轮完成，原始日志分片已全部入仓（LN 19片+VM 39片+judge 5片+分片清单，raw/31-E3-*），停等 ChatGPT 逐门复审；M1/M7阈值未冻结、M7一轮掉台异常、174未闭合、P9摩擦读回UNVERIFIED，六门未闭合，不实施C′、不进第二层。**
 
 ## 一句话现状
 
