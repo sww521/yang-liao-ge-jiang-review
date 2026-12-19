@@ -86,6 +86,7 @@ ok('R5 pseudo guard + unavailable fields + relVel redefined',
 ok('R5 storage get/keys + backup key Y + matrix queue V',
   /get: \(k\) => sys\.localStorage\.getItem/.test(fm)
   && /KEY_Y/.test(fm) && /KEY_V/.test(fm) && /startMatrixQueue/.test(fm) && /KEY_J/.test(fm) && /startM7FixQueue/.test(fm) && /guardSupportVel/.test(fm)
+  && /frameStep11: true/.test(fm) && /planFrameSteps/.test(fm) && /validateFrameStep11/.test(fm)
   && /backupHistory/.test(read('assets/scripts/core/Metrics.ts')));
 ok('R5 frozen support constants unchanged in L1Core',
   /SUPPORT_N = 2, SUPPORT_M = 2/.test(read('assets/scripts/l1/L1Core.ts'))

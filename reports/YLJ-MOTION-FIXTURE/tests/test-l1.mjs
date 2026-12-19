@@ -10,7 +10,8 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   judgeSupportEvidence, SUPPORT_N, SUPPORT_M, separationDistance,
   pseudoVelocity, validateEventAttribution, judgeContactEvidence, judgeResetIsolation,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
-  PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP } from '../assets/scripts/l1/L1Core.ts';
+  PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
+  planFrameSteps, validateFrameStep11 } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
@@ -1200,6 +1201,50 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   const v = ma.onRenderFrame(idleInput(), { x: 0, y: 0, z: 0 }, true,
     guardSupportVel(pseudo, 1.2, 1).vel);
   ok('M7 A overwrite bounded after guard', Math.abs(v.x) < 0.01);
+}
+
+// M7-FIX-002 true 1:1 frame/step: consecutive render frames must each
+// advance exactly one physics step, strict +1, regardless of real dt
+// and accumulator carry-over. Negative cases must be caught.
+{
+  const fixed = FIXED.fixedTimeStep;
+  // Simulate FixtureMain.update accumulator loop driven by the planner
+  // for 360 frames with hostile real dt pattern + poisoned carry-over.
+  let acc = 0.2; let step = 0; const frames = [];
+  const dts = [0, 1 / 240, 1 / 60, 1 / 30, 0.25, 1 / 144];
+  for (let f = 1; f <= 360; f++) {
+    const plan = planFrameSteps('one-to-one', acc, dts[f % dts.length],
+      fixed, 360 - step);
+    acc = plan.accumulatorBefore + plan.frameDt;
+    const steps = [];
+    while (acc >= fixed && step < 360) { acc -= fixed; steps.push(step); step++; }
+    frames.push({ renderFrame: f, steps });
+    if (plan.steps !== steps.length) break;
+  }
+  ok('M7-FIX-002 1:1 every frame exactly one step (360 frames)',
+    frames.length === 360 && frames.every(f => f.steps.length === 1));
+  ok('M7-FIX-002 1:1 physicsStep strict +1 across frames',
+    validateFrameStep11(frames).length === 0
+    && frames[0].steps[0] === 0 && frames[359].steps[0] === 359);
+  ok('M7-FIX-002 1:1 plan discards carry-over, forces fixed dt',
+    planFrameSteps('one-to-one', 0.2, 0.25, fixed, 10).accumulatorBefore === 0
+    && planFrameSteps('one-to-one', 0.2, 0.25, fixed, 10).frameDt === fixed
+    && planFrameSteps('one-to-one', 0, 0, fixed, 10).steps === 1
+    && planFrameSteps('one-to-one', 0, fixed, fixed, 0).steps === 0);
+  ok('M7-FIX-002 accumulator mode unchanged (timeline pattern)',
+    planFrameSteps('accumulator', 0, 3 / 60, fixed, 10).steps === 3
+    && planFrameSteps('accumulator', 0, 0, fixed, 10).steps === 0);
+  // Negative: 0-step frame, 2-step frame, step jump, frame gap, empty.
+  ok('M7-FIX-002 validator catches 0/2-step and jump frames',
+    validateFrameStep11([{ renderFrame: 1, steps: [0] },
+      { renderFrame: 2, steps: [] }]).length > 0
+    && validateFrameStep11([{ renderFrame: 1, steps: [0] },
+      { renderFrame: 2, steps: [1, 2] }]).length > 0
+    && validateFrameStep11([{ renderFrame: 1, steps: [0] },
+      { renderFrame: 2, steps: [2] }]).length > 0
+    && validateFrameStep11([{ renderFrame: 1, steps: [0] },
+      { renderFrame: 3, steps: [1] }]).length > 0
+    && validateFrameStep11([]).length > 0);
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);

@@ -37,7 +37,8 @@ import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
 import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
-  PSEUDO_VEL_TOLERANCE, guardSupportVel } from '../l1/L1Core';
+  PSEUDO_VEL_TOLERANCE, guardSupportVel, planFrameSteps,
+  validateFrameStep11 } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
 import type { ArchId, InputSignal } from '../core/types';
@@ -49,6 +50,7 @@ interface RunJob { arch: ArchId; test: TestDef; variant: string; repeat: number;
   mutate?: (t: TestDef) => TestDef;
   l1?: { cellId: string; sync: boolean; recorderMode: 'full' | 'light' | 'off';
     short?: boolean; timeline?: boolean; gateAirBurst?: boolean;
+    frameStep11?: boolean; // M7-FIX-002 true 1:1 frame/step mode
     releaseStep?: number; // M1 pre-registered input-release step
     m8?: { fps: number; layer: 'step' | 'wall' };
     diag?: 'baseline' | 'no-wake' | 'no-vel-zero' | 'no-pos-set';
@@ -576,9 +578,10 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-MATRIX-V] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
-  // Report33 directed retest (J): 9 runs max. Timeline A x3 forces
-  // varied frame/step alignment (anomaly condition), M7-001 A/B x3
-  // normal-rate regression. Export B when done.
+  // Report33 directed retest (J): 9 runs max. M7-FIX-002: first
+  // three A runs use TRUE 1:1 frame/step mode (every render frame
+  // advances exactly one physics step, the anomaly alignment),
+  // then M7-001 A/B x3 normal-rate regression. Export B when done.
   private startM7FixQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.queue = [];
@@ -590,7 +593,8 @@ export class FixtureMain extends Component {
       extra: Partial<NonNullable<RunJob['l1']>> = {}) =>
       this.queue.push({ arch, test: m7, variant: cellId, repeat,
         l1: { cellId, sync: true, recorderMode: 'full', ...extra } });
-    for (let r = 1; r <= 3; r++) push('A', 'L1-M7-001-timeline', r, { timeline: true });
+    for (let r = 1; r <= 3; r++) push('A', 'L1-M7-001-timeline', r,
+      { frameStep11: true });
     for (const arch of ['A', 'B'] as ArchId[])
       for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001', r);
     this.phase = 'running';
@@ -965,6 +969,17 @@ export class FixtureMain extends Component {
       burstRejected: this.burstRejected, structuredEvents: this.recorder.structuredEvents.length,
       wakeUpCalls: this.wakeUpCalls,
       collisions: this.recorder.collisionEvents.length });
+    if (this.job.l1?.frameStep11) {
+      const frames = this.recorder.frameMaps.map(
+        f => ({ renderFrame: f.renderFrame, steps: f.steps }));
+      const bad = validateFrameStep11(frames);
+      this.recorder.structured({ kind: 'frame-step-11-check',
+        frames: frames.length, firstStep: frames[0]?.steps[0] ?? null,
+        lastStep: frames[frames.length - 1]?.steps[0] ?? null,
+        violations: bad });
+      console.log(`[FIXTURE] FRAME-STEP-11 frames=${frames.length} ` +
+        `violations=${bad.length}${bad.length ? ' ' + bad[0] : ''}`);
+    }
     this.lastFinalPos = { x: this.char.worldPosition.x, y: this.char.worldPosition.y, z: this.char.worldPosition.z };
     this.lastRunInfo = { cellId: this.job.l1?.cellId ?? null, arch: this.job.arch,
       variant: this.job.variant, finalPos: this.lastFinalPos,
@@ -1096,10 +1111,19 @@ export class FixtureMain extends Component {
     }
     // P2 timeline cell: synthetic frame-dt pattern (harness only) to
     // force 0/1/multi substep frames deterministically.
-    const frameDt = job.l1?.timeline
+    const rawFrameDt = job.l1?.timeline
       ? [0, 1 / 120, 1 / 60, 3 / 60][this.renderFrame % 4]
       : job.l1?.m8?.layer === 'step' ? 1 / job.l1.m8.fps
       : Math.min(dt, 0.25);
+    // M7-FIX-002: one-to-one mode discards accumulator carry-over and
+    // forces frameDt=fixedTimeStep, so the loop below runs exactly
+    // one physics step this render frame (planFrameSteps, L1Core).
+    const plan = planFrameSteps(
+      job.l1?.frameStep11 ? 'one-to-one' : 'accumulator',
+      this.accumulator, rawFrameDt, FIXED.fixedTimeStep,
+      job.test.durationSteps - this.step);
+    this.accumulator = plan.accumulatorBefore;
+    const frameDt = plan.frameDt;
     this.accumulator += frameDt;
     const stepsThisFrame: number[] = [];
     while (this.accumulator >= FIXED.fixedTimeStep

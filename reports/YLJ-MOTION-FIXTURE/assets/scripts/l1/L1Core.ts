@@ -127,6 +127,50 @@ export function guardSupportVel(pv: { x: number; z: number }, vmax: number,
     return { vel: { x: 0, z: 0 }, rejected: true, reason: 'pseudo-magnitude' };
   return { vel: { x: pv.x, z: pv.z }, rejected: false, reason: null };
 }
+// M7-FIX-002 true 1:1 frame/step mode: every render frame advances
+// exactly one physics step. The planner is the single source used by
+// FixtureMain.update: in one-to-one mode any accumulator carry-over is
+// discarded and frameDt is forced to fixedTimeStep, so the existing
+// accumulator loop executes exactly one step per render frame
+// regardless of real render dt. Normal/timeline modes keep the
+// accumulator behaviour unchanged.
+export type FrameStepMode = 'accumulator' | 'one-to-one';
+export interface FrameStepPlan { accumulatorBefore: number;
+  frameDt: number; steps: number; accumulatorAfter: number }
+export function planFrameSteps(mode: FrameStepMode,
+    accumulatorBefore: number, frameDt: number, fixedTimeStep: number,
+    remainingSteps: number): FrameStepPlan {
+  if (mode === 'one-to-one') {
+    const steps = remainingSteps > 0 ? 1 : 0;
+    return { accumulatorBefore: 0, frameDt: fixedTimeStep, steps,
+      accumulatorAfter: 0 };
+  }
+  let acc = accumulatorBefore + frameDt; let steps = 0;
+  while (acc >= fixedTimeStep && steps < remainingSteps) {
+    acc -= fixedTimeStep; steps++; }
+  return { accumulatorBefore, frameDt, steps, accumulatorAfter: acc };
+}
+// Independent check of recorded frame->steps evidence: consecutive
+// render frames must each contain exactly one physics step and the
+// step numbers must strictly increase by 1 across frames.
+export function validateFrameStep11(frames:
+    { renderFrame: number; steps: number[] }[]): string[] {
+  const bad: string[] = [];
+  if (!frames.length) return ['no frame records'];
+  for (let i = 0; i < frames.length; i++) {
+    const f = frames[i];
+    if (f.steps.length !== 1)
+      bad.push(`renderFrame=${f.renderFrame} steps=${f.steps.length} != 1`);
+    if (i > 0) {
+      if (f.renderFrame !== frames[i - 1].renderFrame + 1)
+        bad.push(`renderFrame gap ${frames[i - 1].renderFrame}->${f.renderFrame}`);
+      if (f.steps.length === 1 && frames[i - 1].steps.length === 1
+          && f.steps[0] !== frames[i - 1].steps[0] + 1)
+        bad.push(`physicsStep ${frames[i - 1].steps[0]}->${f.steps[0]} != +1`);
+    }
+  }
+  return bad;
+}
 export function separationDistance(charPos: V3, platformPos: V3): number {
   const gap = (a: number, b: number, ha: number, hb: number) =>
     Math.max(0, Math.abs(a - b) - (ha + hb));
