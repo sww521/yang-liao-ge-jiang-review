@@ -1,0 +1,86 @@
+报告38定点返修原始核验记录 YLJ-L1-EVIDENCE-CLOSEOUT-004
+基线 74ea22e1d7d1361f07e2437af0d1b6b79f97e9c5
+
+== P5六轮逐轮提取 ==
+LN重构: cat raw/31-E3-LN-log.gz.b64.part* | base64 -d | gzip -dc > /tmp/p5j9/ln.txt
+$ wc -c /tmp/p5j9/ln.txt && sha256sum /tmp/p5j9/ln.txt
+46286233 /tmp/p5j9/ln.txt
+9415380cca44e54df6f0c8fefa0cc6ebc27ccce57d024c986fc75d5aef6b55ed  /tmp/p5j9/ln.txt
+exit=0
+清单登记: 46286233 sha256=9415380cca44e54df6f0c8fefa0cc6ebc27ccce57d024c986fc75d5aef6b55ed 一致
+方法: 每runId取首次导出RUN块; Wall enter取type=L1-COLLISION,otherName=Wall,kind=enter的physicsStep/eventSeq; 速度下降首现步=首个满足samples[i-1].s2.x-samples[i].s2.x>=1的samples[i].physicsStep(L1-SAMPLE); 差值=eventStep-firstDropStep。
+$ python3 parse.py(逻辑见上)
+L1-L1-P5-001-A-r1-YLJ-MOTION-A-L1WALL-L1-P5-001-r1-20261219115234
+  beginLine=2079 samples=240 wallLine=3274 eventStep=41 eventSeq=6 renderFrame=397
+  firstDrop>=1: step=41 line=2836 drop=4.014349 s2x 3.888452->-0.125898 diff(event-first)=0
+  maxDrop: step=41 drop=4.014349
+  s2x near: [(38, 3.8884), (39, 3.8884), (40, 3.8885), (41, -0.1259), (42, -0.1007), (43, -0.0806), (44, -0.0645)]
+L1-L1-P5-001-A-r2-YLJ-MOTION-A-L1WALL-L1-P5-001-r2-20261219115250
+  beginLine=6873 samples=240 wallLine=8071 eventStep=41 eventSeq=16 renderFrame=1345
+  firstDrop>=1: step=41 line=7632 drop=4.014349 s2x 3.888452->-0.125898 diff(event-first)=0
+  maxDrop: step=41 drop=4.014349
+  s2x near: [(38, 3.8884), (39, 3.8884), (40, 3.8885), (41, -0.1259), (42, -0.1007), (43, -0.0806), (44, -0.0645)]
+L1-L1-P5-001-A-r3-YLJ-MOTION-A-L1WALL-L1-P5-001-r3-20261219115306
+  beginLine=11676 samples=240 wallLine=12871 eventStep=41 eventSeq=26 renderFrame=2296
+  firstDrop>=1: step=41 line=12433 drop=3.856778 s2x 3.888426->0.031648 diff(event-first)=0
+  maxDrop: step=41 drop=3.856778
+  s2x near: [(38, 3.8884), (39, 3.8885), (40, 3.8884), (41, 0.0316), (42, 0), (43, 0.0), (44, 0.0)]
+L1-L1-P5-001-B-r1-YLJ-MOTION-B-L1WALL-L1-P5-001-r1-20261219115322
+  beginLine=15761 samples=240 wallLine=16482 eventStep=64 eventSeq=36 renderFrame=3267
+  firstDrop>=1: step=64 line=16304 drop=3.182950 s2x 2.900348->-0.282602 diff(event-first)=0
+  maxDrop: step=64 drop=3.182950
+  s2x near: [(61, 2.8995), (62, 2.9), (63, 2.9003), (64, -0.2826), (65, -0.1971), (66, -0.1577), (67, -0.1262)]
+L1-L1-P5-001-B-r2-YLJ-MOTION-B-L1WALL-L1-P5-001-r2-20261219115338
+  beginLine=18661 samples=240 wallLine=19383 eventStep=64 eventSeq=48 renderFrame=4216
+  firstDrop>=1: step=64 line=19205 drop=3.182950 s2x 2.900348->-0.282602 diff(event-first)=0
+  maxDrop: step=64 drop=3.182950
+  s2x near: [(61, 2.8995), (62, 2.9), (63, 2.9003), (64, -0.2826), (65, -0.1971), (66, -0.1577), (67, -0.1262)]
+L1-L1-P5-001-B-r3-YLJ-MOTION-B-L1WALL-L1-P5-001-r3-20261219115354
+  beginLine=21561 samples=240 wallLine=22283 eventStep=64 eventSeq=58 renderFrame=5165
+  firstDrop>=1: step=64 line=22105 drop=3.182950 s2x 2.900348->-0.282602 diff(event-first)=0
+  maxDrop: step=64 drop=3.182950
+  s2x near: [(61, 2.8995), (62, 2.9), (63, 2.9003), (64, -0.2826), (65, -0.1971), (66, -0.1577), (67, -0.1262)]
+exit=0
+
+== J9 METRICS双口径与BEGIN唯一性 ==
+重构: cat raw/35-J9-log.gz.b64.part00..03 | base64 -d > j9.gz; gzip -dc j9.gz > j9.txt
+$ wc -c /tmp/p5j9/j9.gz /tmp/p5j9/j9.txt && sha256sum /tmp/p5j9/j9.gz /tmp/p5j9/j9.txt
+ 703818 /tmp/p5j9/j9.gz
+9099226 /tmp/p5j9/j9.txt
+9803044 total
+e8d2fba82c61d76cc33369ec748c4c25de5c31b7832128e2a2c0b9c4a69276be  /tmp/p5j9/j9.gz
+90749a902f35d81e12f04bda125e99f7f78d3eda678d0110f486b84372e395d1  /tmp/p5j9/j9.txt
+exit=0
+$ grep -c 'METRICS' /tmp/p5j9/j9.txt
+9
+exit=0
+上=控制台文本含METRICS标记行数=9
+$ grep -c '"type":"METRICS"' /tmp/p5j9/j9.txt
+0
+exit=1
+上=JSON事件type=METRICS数量=0(grep无匹配exit=1,非错误); METRICS是[FIXTURE]控制台行标记,其后JSON对象无type字段,故两口径不同。
+$ grep -c '\[FIXTURE\] BEGIN ' /tmp/p5j9/j9.txt
+9
+exit=0
+$ grep -c '"type":"BEGIN"' /tmp/p5j9/j9.txt
+9
+exit=0
+$ grep -c '"type":"END"' /tmp/p5j9/j9.txt
+9
+exit=0
+$ grep '"type":"BEGIN"' /tmp/p5j9/j9.txt | sed -E 's/.*"runId":"([^"]+)".*/\1/' | tee /tmp/p5j9/begin_ids.txt | cat -n
+     1	L1-L1-M7-001-timeline-A-r1-YLJ-MOTION-A-L1M7CELL-L1-M7-001-timeline-r1-20261219131321
+     2	L1-L1-M7-001-timeline-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-timeline-r2-20261219131327
+     3	L1-L1-M7-001-timeline-A-r3-YLJ-MOTION-A-L1M7CELL-L1-M7-001-timeline-r3-20261219131334
+     4	L1-L1-M7-001-A-r1-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r1-20261219131340
+     5	L1-L1-M7-001-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r2-20261219131346
+     6	L1-L1-M7-001-A-r3-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r3-20261219131352
+     7	L1-L1-M7-001-B-r1-YLJ-MOTION-B-L1M7CELL-L1-M7-001-r1-20261219131358
+     8	L1-L1-M7-001-B-r2-YLJ-MOTION-B-L1M7CELL-L1-M7-001-r2-20261219131404
+     9	L1-L1-M7-001-B-r3-YLJ-MOTION-B-L1M7CELL-L1-M7-001-r3-20261219131410
+exit=0
+$ echo begin_total=$(wc -l < /tmp/p5j9/begin_ids.txt) unique=$(sort -u /tmp/p5j9/begin_ids.txt | wc -l) dup=$(sort /tmp/p5j9/begin_ids.txt | uniq -d | wc -l)
+begin_total=9 unique=9 dup=0
+exit=0
+结论: BEGIN记录=9 完整runId=9 唯一runId=9 重复=0 缺失=0(与J9九轮构成timeline-A r1-r3/M7-001 A r1-r3/B r1-r3逐一对应)
+注: raw/37记录中runId后3/4次为整日志出现次数,非BEGIN提取次数,本记录以BEGIN提取为准。

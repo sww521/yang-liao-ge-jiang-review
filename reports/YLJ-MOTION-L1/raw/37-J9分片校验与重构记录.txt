@@ -25,3 +25,7 @@ runId清单(BEGIN行提取,唯一性):
       4 "runId":"L1-L1-M7-001-timeline-A-r3-YLJ-MOTION-A-L1M7CELL-L1-M7-001-timeline-r3-20261219131334"
 judge exit=0
 更正: METRICS为控制台行标记非JSON type字段,grep -c METRICS=9;BEGIN/END各9。BEGIN行JSON解析得9个唯一runId(见报告37清单),与Judge 9轮一致。
+
+--- 报告38定点返修更正(2026-12-19) ---
+METRICS双口径: 控制台文本含METRICS标记行 grep -c 'METRICS'=9; JSON事件type=METRICS grep -c '"type":"METRICS"'=0(exit=1)。上文METRICS count=0指JSON口径,grep -c METRICS=9指控制台口径。
+runId清单后3/4次为整日志出现次数,非BEGIN提取次数。BEGIN唯一性以报告38/raw38为准: BEGIN=9 唯一runId=9 重复=0 缺失=0。
