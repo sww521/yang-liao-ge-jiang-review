@@ -1,0 +1,570 @@
+{"type":"L1-SAMPLE","physicsStep":168,"renderFrame":3658,"s0":{"x":4,"y":-6.407499313354492e-7,"z":0},"s1":{"x":4,"y":-6.407499313354492e-7,"z":0},"s1Kind":"readback","s2":{"x":3.8884615898132324,"y":-0.000020265579223632812,"z":-6.395146101567661e-8},"pos":{"x":4.946837902069092,"y":0.6499999165534973,"z":1.6212236175761063e-7},"posBeforeStep":{"x":4.882030010223389,"y":0.650000274181366,"z":1.6318821849381493e-7},"posAfterStepRaw":{"x":4.946837902069092,"y":0.6499999165534973,"z":1.6212236175761063e-7},"posAfterSync":{"x":4.946837902069092,"y":0.6499999165534973,"z":1.6212236175761063e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":169,"renderFrame":3659,"s0":{"x":4,"y":-0.000020265579223632812,"z":0},"s1":{"x":4,"y":-0.000020265579223632812,"z":0},"s1Kind":"readback","s2":{"x":3.888413667678833,"y":0.000031620264053344727,"z":-4.046315211780893e-7},"pos":{"x":5.0116448402404785,"y":0.6500004529953003,"z":1.5537850117652852e-7},"posBeforeStep":{"x":4.946837902069092,"y":0.6499999165534973,"z":1.6212236175761063e-7},"posAfterStepRaw":{"x":5.0116448402404785,"y":0.6500004529953003,"z":1.5537850117652852e-7},"posAfterSync":{"x":5.0116448402404785,"y":0.6500004529953003,"z":1.5537850117652852e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":170,"renderFrame":3660,"s0":{"x":4,"y":0.000031620264053344727,"z":0},"s1":{"x":4,"y":0.000031620264053344727,"z":0},"s1Kind":"readback","s2":{"x":3.888491630554199,"y":-0.00003454089164733887,"z":2.2606717209328053e-7},"pos":{"x":5.07645320892334,"y":0.6499998569488525,"z":1.5914628193058888e-7},"posBeforeStep":{"x":5.0116448402404785,"y":0.6500004529953003,"z":1.5537850117652852e-7},"posAfterStepRaw":{"x":5.07645320892334,"y":0.6499998569488525,"z":1.5914628193058888e-7},"posAfterSync":{"x":5.07645320892334,"y":0.6499998569488525,"z":1.5914628193058888e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":171,"renderFrame":3661,"s0":{"x":4,"y":-0.00003454089164733887,"z":0},"s1":{"x":4,"y":-0.00003454089164733887,"z":0},"s1Kind":"readback","s2":{"x":3.8884408473968506,"y":-0.000019952654838562012,"z":5.18679087235796e-7},"pos":{"x":5.141260623931885,"y":0.6499994993209839,"z":1.6779092959495756e-7},"posBeforeStep":{"x":5.07645320892334,"y":0.6499998569488525,"z":1.5914628193058888e-7},"posAfterStepRaw":{"x":5.141260623931885,"y":0.6499994993209839,"z":1.6779092959495756e-7},"posAfterSync":{"x":5.141260623931885,"y":0.6499994993209839,"z":1.6779092959495756e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":172,"renderFrame":3662,"s0":{"x":4,"y":-0.000019952654838562012,"z":0},"s1":{"x":4,"y":-0.000019952654838562012,"z":0},"s1Kind":"readback","s2":{"x":3.888437271118164,"y":-0.0000014007091522216797,"z":3.7458545421031886e-7},"pos":{"x":5.20606803894043,"y":0.6499994993209839,"z":1.740340280775854e-7},"posBeforeStep":{"x":5.141260623931885,"y":0.6499994993209839,"z":1.6779092959495756e-7},"posAfterStepRaw":{"x":5.20606803894043,"y":0.6499994993209839,"z":1.740340280775854e-7},"posAfterSync":{"x":5.20606803894043,"y":0.6499994993209839,"z":1.740340280775854e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":173,"renderFrame":3663,"s0":{"x":4,"y":-0.0000014007091522216797,"z":0},"s1":{"x":4,"y":-0.0000014007091522216797,"z":0},"s1Kind":"readback","s2":{"x":3.8884425163269043,"y":0.000008106231689453125,"z":4.730813145670254e-7},"pos":{"x":5.270875453948975,"y":0.6499996185302734,"z":1.819187218643492e-7},"posBeforeStep":{"x":5.20606803894043,"y":0.6499994993209839,"z":1.740340280775854e-7},"posAfterStepRaw":{"x":5.270875453948975,"y":0.6499996185302734,"z":1.819187218643492e-7},"posAfterSync":{"x":5.270875453948975,"y":0.6499996185302734,"z":1.819187218643492e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":174,"renderFrame":3664,"s0":{"x":4,"y":0.000008106231689453125,"z":0},"s1":{"x":4,"y":0.000008106231689453125,"z":0},"s1Kind":"readback","s2":{"x":3.8884246349334717,"y":0.000042319297790527344,"z":-4.978093102181447e-7},"pos":{"x":5.335682392120361,"y":0.6500003337860107,"z":1.7362189907998982e-7},"posBeforeStep":{"x":5.270875453948975,"y":0.6499996185302734,"z":1.819187218643492e-7},"posAfterStepRaw":{"x":5.335682392120361,"y":0.6500003337860107,"z":1.7362189907998982e-7},"posAfterSync":{"x":5.335682392120361,"y":0.6500003337860107,"z":1.7362189907998982e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":175,"renderFrame":3665,"s0":{"x":4,"y":0.000042319297790527344,"z":0},"s1":{"x":4,"y":0.000042319297790527344,"z":0},"s1Kind":"readback","s2":{"x":3.8884780406951904,"y":-0.000004813075065612793,"z":-6.181414136108287e-8},"pos":{"x":5.4004902839660645,"y":0.650000274181366,"z":1.7259166895655653e-7},"posBeforeStep":{"x":5.335682392120361,"y":0.6500003337860107,"z":1.7362189907998982e-7},"posAfterStepRaw":{"x":5.4004902839660645,"y":0.650000274181366,"z":1.7259166895655653e-7},"posAfterSync":{"x":5.4004902839660645,"y":0.650000274181366,"z":1.7259166895655653e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":176,"renderFrame":3666,"s0":{"x":4,"y":-0.000004813075065612793,"z":0},"s1":{"x":4,"y":-0.000004813075065612793,"z":0},"s1Kind":"readback","s2":{"x":3.88845157623291,"y":-0.000010162591934204102,"z":-6.20395397277207e-8},"pos":{"x":5.465297698974609,"y":0.6500000953674316,"z":1.7155767295662372e-7},"posBeforeStep":{"x":5.4004902839660645,"y":0.650000274181366,"z":1.7259166895655653e-7},"posAfterStepRaw":{"x":5.465297698974609,"y":0.6500000953674316,"z":1.7155767295662372e-7},"posAfterSync":{"x":5.465297698974609,"y":0.6500000953674316,"z":1.7155767295662372e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":177,"renderFrame":3667,"s0":{"x":4,"y":-0.000010162591934204102,"z":0},"s1":{"x":4,"y":-0.000010162591934204102,"z":0},"s1Kind":"readback","s2":{"x":3.8884363174438477,"y":0.000008314847946166992,"z":-1.3635773399300888e-8},"pos":{"x":5.530105113983154,"y":0.6500002145767212,"z":1.713304129680182e-7},"posBeforeStep":{"x":5.465297698974609,"y":0.6500000953674316,"z":1.7155767295662372e-7},"posAfterStepRaw":{"x":5.530105113983154,"y":0.6500002145767212,"z":1.713304129680182e-7},"posAfterSync":{"x":5.530105113983154,"y":0.6500002145767212,"z":1.713304129680182e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":178,"renderFrame":3668,"s0":{"x":4,"y":0.000008314847946166992,"z":0},"s1":{"x":4,"y":0.000008314847946166992,"z":0},"s1Kind":"readback","s2":{"x":3.8884732723236084,"y":-0.000028565526008605957,"z":5.210030167290824e-7},"pos":{"x":5.594913005828857,"y":0.649999737739563,"z":1.8001379942234053e-7},"posBeforeStep":{"x":5.530105113983154,"y":0.6500002145767212,"z":1.713304129680182e-7},"posAfterStepRaw":{"x":5.594913005828857,"y":0.649999737739563,"z":1.8001379942234053e-7},"posAfterSync":{"x":5.594913005828857,"y":0.649999737739563,"z":1.8001379942234053e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-SAMPLE","physicsStep":179,"renderFrame":3669,"s0":{"x":4,"y":-0.000028565526008605957,"z":0},"s1":{"x":4,"y":-0.000028565526008605957,"z":0},"s1Kind":"readback","s2":{"x":3.8884503841400146,"y":-0.00002804398536682129,"z":3.770358034671517e-7},"pos":{"x":5.659720420837402,"y":0.6499992609024048,"z":1.8629772569056513e-7},"posBeforeStep":{"x":5.594913005828857,"y":0.649999737739563,"z":1.8001379942234053e-7},"posAfterStepRaw":{"x":5.659720420837402,"y":0.6499992609024048,"z":1.8629772569056513e-7},"posAfterSync":{"x":5.659720420837402,"y":0.6499992609024048,"z":1.8629772569056513e-7},"emitEventsResult":"called","syncAfterResult":"api-missing-UNVERIFIED","writerId":"none","force":null,"dt":0.016666666666666666,"massConfig":5,"massReadback":5,"theoreticalDeltaV":null,"unseparatedResidual":null,"grounded":true,"penetrationMm":0,"tunnel":false,"boxPos":null,"platformPos":null,"boxVel":null,"platformVel":null,"platformProfileVel":null,"relX":null,"contacts":1,"supportId":null,"supportSource":"none","supportVel":{"x":0,"z":0},"supportVelStep":-1,"relVel":null,"contactGap":null,"supportEvidence":{"rayHitId":null,"collisionEvents":0,"geometry":{"contactGap":null,"horizontalInRange":false,"relVy":null}},"jumpInput":false,"leaveState":"ground","heightAbovePlatform":null,"relDrift":null}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3493,"overwriteSeq":1,"nextPhysicsStep":0,"s3":{"x":0,"y":0,"z":0},"overwriteTarget":{"x":4,"y":0,"z":0},"overwriteReadback":{"x":4,"y":0,"z":0},"steps":[]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3494,"overwriteSeq":2,"nextPhysicsStep":0,"s3":{"x":4,"y":0,"z":0},"overwriteTarget":{"x":4,"y":0,"z":0},"overwriteReadback":{"x":4,"y":0,"z":0},"steps":[0,1]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3495,"overwriteSeq":3,"nextPhysicsStep":2,"s3":{"x":3.9859766960144043,"y":-0.3263801336288452,"z":0},"overwriteTarget":{"x":4,"y":-0.3263801336288452,"z":0},"overwriteReadback":{"x":4,"y":-0.3263801336288452,"z":0},"steps":[2]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3496,"overwriteSeq":4,"nextPhysicsStep":3,"s3":{"x":3.9929821491241455,"y":-0.4891408681869507,"z":0},"overwriteTarget":{"x":4,"y":-0.4891408681869507,"z":0},"overwriteReadback":{"x":4,"y":-0.4891408681869507,"z":0},"steps":[3]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3497,"overwriteSeq":5,"nextPhysicsStep":4,"s3":{"x":3.9929821491241455,"y":-0.6516160368919373,"z":0},"overwriteTarget":{"x":4,"y":-0.6516160368919373,"z":0},"overwriteReadback":{"x":4,"y":-0.6516160368919373,"z":0},"steps":[4]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3498,"overwriteSeq":6,"nextPhysicsStep":5,"s3":{"x":3.9929821491241455,"y":-0.8138061761856079,"z":0},"overwriteTarget":{"x":4,"y":-0.8138061761856079,"z":0},"overwriteReadback":{"x":4,"y":-0.8138061761856079,"z":0},"steps":[5]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3499,"overwriteSeq":7,"nextPhysicsStep":6,"s3":{"x":3.7189881801605225,"y":-0.5475950241088867,"z":0.0000017253495343538816},"overwriteTarget":{"x":4,"y":-0.5475950241088867,"z":0},"overwriteReadback":{"x":4,"y":-0.5475950241088867,"z":0},"steps":[6]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3500,"overwriteSeq":8,"nextPhysicsStep":7,"s3":{"x":3.5402824878692627,"y":-0.002634868025779724,"z":0.000003279230895714136},"overwriteTarget":{"x":4,"y":-0.002634868025779724,"z":0},"overwriteReadback":{"x":4,"y":-0.002634868025779724,"z":0},"steps":[7]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3501,"overwriteSeq":9,"nextPhysicsStep":8,"s3":{"x":3.890294075012207,"y":-0.005510956048965454,"z":6.849024316579744e-7},"overwriteTarget":{"x":4,"y":-0.005510956048965454,"z":0},"overwriteReadback":{"x":4,"y":-0.005510956048965454,"z":0},"steps":[8]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3502,"overwriteSeq":10,"nextPhysicsStep":9,"s3":{"x":3.8849053382873535,"y":0.00003279745578765869,"z":-6.831073733337689e-7},"overwriteTarget":{"x":4,"y":0.00003279745578765869,"z":0},"overwriteReadback":{"x":4,"y":0.00003279745578765869,"z":0},"steps":[9]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3503,"overwriteSeq":11,"nextPhysicsStep":10,"s3":{"x":3.888472080230713,"y":-0.0000035762786865234375,"z":6.975191695346439e-7},"overwriteTarget":{"x":4,"y":-0.0000035762786865234375,"z":0},"overwriteReadback":{"x":4,"y":-0.0000035762786865234375,"z":0},"steps":[10]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3504,"overwriteSeq":12,"nextPhysicsStep":11,"s3":{"x":3.8884620666503906,"y":-0.000022605061531066895,"z":-1.2645435276681383e-7},"overwriteTarget":{"x":4,"y":-0.000022605061531066895,"z":0},"overwriteReadback":{"x":4,"y":-0.000022605061531066895,"z":0},"steps":[11]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3505,"overwriteSeq":13,"nextPhysicsStep":12,"s3":{"x":3.8884525299072266,"y":-0.000025674700736999512,"z":0.0000015747053794257226},"overwriteTarget":{"x":4,"y":-0.000025674700736999512,"z":0},"overwriteReadback":{"x":4,"y":-0.000025674700736999512,"z":0},"steps":[12]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3506,"overwriteSeq":14,"nextPhysicsStep":13,"s3":{"x":3.888432264328003,"y":7.450580596923828e-7,"z":-1.7019230824644183e-7},"overwriteTarget":{"x":4,"y":7.450580596923828e-7,"z":0},"overwriteReadback":{"x":4,"y":7.450580596923828e-7,"z":0},"steps":[13]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3507,"overwriteSeq":15,"nextPhysicsStep":14,"s3":{"x":3.888434410095215,"y":0.000021770596504211426,"z":2.3732399156983774e-8},"overwriteTarget":{"x":4,"y":0.000021770596504211426,"z":0},"overwriteReadback":{"x":4,"y":0.000021770596504211426,"z":0},"steps":[14]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3508,"overwriteSeq":16,"nextPhysicsStep":15,"s3":{"x":3.8884384632110596,"y":0.000035196542739868164,"z":-7.343291485994996e-8},"overwriteTarget":{"x":4,"y":0.000035196542739868164,"z":0},"overwriteReadback":{"x":4,"y":0.000035196542739868164,"z":0},"steps":[15]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3509,"overwriteSeq":17,"nextPhysicsStep":16,"s3":{"x":3.8884856700897217,"y":-0.00002205371856689453,"z":7.039728302515869e-7},"overwriteTarget":{"x":4,"y":-0.00002205371856689453,"z":0},"overwriteReadback":{"x":4,"y":-0.00002205371856689453,"z":0},"steps":[16]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3510,"overwriteSeq":18,"nextPhysicsStep":17,"s3":{"x":3.8884499073028564,"y":-0.00002162158489227295,"z":9.010810231302457e-7},"overwriteTarget":{"x":4,"y":-0.00002162158489227295,"z":0},"overwriteReadback":{"x":4,"y":-0.00002162158489227295,"z":0},"steps":[17]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3511,"overwriteSeq":19,"nextPhysicsStep":18,"s3":{"x":3.888420343399048,"y":0.0000212937593460083,"z":-1.9607929502285515e-8},"overwriteTarget":{"x":4,"y":0.0000212937593460083,"z":0},"overwriteReadback":{"x":4,"y":0.0000212937593460083,"z":0},"steps":[18]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3512,"overwriteSeq":20,"nextPhysicsStep":19,"s3":{"x":3.8884499073028564,"y":0.000018075108528137207,"z":7.756582931506273e-8},"overwriteTarget":{"x":4,"y":0.000018075108528137207,"z":0},"overwriteReadback":{"x":4,"y":0.000018075108528137207,"z":0},"steps":[19]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3513,"overwriteSeq":21,"nextPhysicsStep":20,"s3":{"x":3.8884756565093994,"y":-0.000022619962692260742,"z":2.9205207141558276e-8},"overwriteTarget":{"x":4,"y":-0.000022619962692260742,"z":0},"overwriteReadback":{"x":4,"y":-0.000022619962692260742,"z":0},"steps":[20]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3514,"overwriteSeq":22,"nextPhysicsStep":21,"s3":{"x":3.8884384632110596,"y":-0.000005692243576049805,"z":2.9314593419371704e-8},"overwriteTarget":{"x":4,"y":-0.000005692243576049805,"z":0},"overwriteReadback":{"x":4,"y":-0.000005692243576049805,"z":0},"steps":[21]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3515,"overwriteSeq":23,"nextPhysicsStep":22,"s3":{"x":3.8884449005126953,"y":4.76837158203125e-7,"z":8.559537150176766e-7},"overwriteTarget":{"x":4,"y":4.76837158203125e-7,"z":0},"overwriteReadback":{"x":4,"y":4.76837158203125e-7,"z":0},"steps":[22]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3516,"overwriteSeq":24,"nextPhysicsStep":23,"s3":{"x":3.8884506225585938,"y":-0.0000018924474716186523,"z":-6.491523407703426e-8},"overwriteTarget":{"x":4,"y":-0.0000018924474716186523,"z":0},"overwriteReadback":{"x":4,"y":-0.0000018924474716186523,"z":0},"steps":[23]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3517,"overwriteSeq":25,"nextPhysicsStep":24,"s3":{"x":3.8884177207946777,"y":0.00004303455352783203,"z":7.615833510499215e-7},"overwriteTarget":{"x":4,"y":0.00004303455352783203,"z":0},"overwriteReadback":{"x":4,"y":0.00004303455352783203,"z":0},"steps":[24]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3518,"overwriteSeq":26,"nextPhysicsStep":25,"s3":{"x":3.888474464416504,"y":0.0000011473894119262695,"z":-6.253274875689385e-8},"overwriteTarget":{"x":4,"y":0.0000011473894119262695,"z":0},"overwriteReadback":{"x":4,"y":0.0000011473894119262695,"z":0},"steps":[25]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3519,"overwriteSeq":27,"nextPhysicsStep":26,"s3":{"x":3.8884809017181396,"y":-0.00004641711711883545,"z":-1.4138527681950563e-8},"overwriteTarget":{"x":4,"y":-0.00004641711711883545,"z":0},"overwriteReadback":{"x":4,"y":-0.00004641711711883545,"z":0},"steps":[26]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3520,"overwriteSeq":28,"nextPhysicsStep":27,"s3":{"x":3.8884031772613525,"y":0.000023320317268371582,"z":-7.437766385010036e-7},"overwriteTarget":{"x":4,"y":0.000023320317268371582,"z":0},"overwriteReadback":{"x":4,"y":0.000023320317268371582,"z":0},"steps":[27]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3521,"overwriteSeq":29,"nextPhysicsStep":28,"s3":{"x":3.88844895362854,"y":0.00002078711986541748,"z":-7.946013056425727e-7},"overwriteTarget":{"x":4,"y":0.00002078711986541748,"z":0},"overwriteReadback":{"x":4,"y":0.00002078711986541748,"z":0},"steps":[28]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3522,"overwriteSeq":30,"nextPhysicsStep":29,"s3":{"x":3.888475179672241,"y":-0.000020265579223632812,"z":-2.138390016170888e-7},"overwriteTarget":{"x":4,"y":-0.000020265579223632812,"z":0},"overwriteReadback":{"x":4,"y":-0.000020265579223632812,"z":0},"steps":[29]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3523,"overwriteSeq":31,"nextPhysicsStep":30,"s3":{"x":3.8884408473968506,"y":-0.000007748603820800781,"z":1.2571803154060035e-7},"overwriteTarget":{"x":4,"y":-0.000007748603820800781,"z":0},"overwriteReadback":{"x":4,"y":-0.000007748603820800781,"z":0},"steps":[30]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3524,"overwriteSeq":32,"nextPhysicsStep":31,"s3":{"x":3.8884739875793457,"y":-0.000043019652366638184,"z":0.0000015357327356468886},"overwriteTarget":{"x":4,"y":-0.000043019652366638184,"z":0},"overwriteReadback":{"x":4,"y":-0.000043019652366638184,"z":0},"steps":[31]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3525,"overwriteSeq":33,"nextPhysicsStep":32,"s3":{"x":3.888436794281006,"y":-0.00002136826515197754,"z":7.878023211560503e-7},"overwriteTarget":{"x":4,"y":-0.00002136826515197754,"z":0},"overwriteReadback":{"x":4,"y":-0.00002136826515197754,"z":0},"steps":[32]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3526,"overwriteSeq":34,"nextPhysicsStep":33,"s3":{"x":3.8884286880493164,"y":0.000010132789611816406,"z":7.662173970857111e-7},"overwriteTarget":{"x":4,"y":0.000010132789611816406,"z":0},"overwriteReadback":{"x":4,"y":0.000010132789611816406,"z":0},"steps":[33]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3527,"overwriteSeq":35,"nextPhysicsStep":34,"s3":{"x":3.888458728790283,"y":-0.0000040084123611450195,"z":0.0000015464393072761595},"overwriteTarget":{"x":4,"y":-0.0000040084123611450195,"z":0},"overwriteReadback":{"x":4,"y":-0.0000040084123611450195,"z":0},"steps":[34]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3528,"overwriteSeq":36,"nextPhysicsStep":35,"s3":{"x":3.888463020324707,"y":-0.000022783875465393066,"z":0.0000017217926142620854},"overwriteTarget":{"x":4,"y":-0.000022783875465393066,"z":0},"overwriteReadback":{"x":4,"y":-0.000022783875465393066,"z":0},"steps":[35]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3529,"overwriteSeq":37,"nextPhysicsStep":36,"s3":{"x":3.8884265422821045,"y":0.000012516975402832031,"z":9.015221280606056e-7},"overwriteTarget":{"x":4,"y":0.000012516975402832031,"z":0},"overwriteReadback":{"x":4,"y":0.000012516975402832031,"z":0},"steps":[36]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3530,"overwriteSeq":38,"nextPhysicsStep":37,"s3":{"x":3.888472080230713,"y":-0.000020757317543029785,"z":0.000001390298166370485},"overwriteTarget":{"x":4,"y":-0.000020757317543029785,"z":0},"overwriteReadback":{"x":4,"y":-0.000020757317543029785,"z":0},"steps":[37]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3531,"overwriteSeq":39,"nextPhysicsStep":38,"s3":{"x":3.8884389400482178,"y":-0.0000032633543014526367,"z":-1.4631560851796621e-8},"overwriteTarget":{"x":4,"y":-0.0000032633543014526367,"z":0},"overwriteReadback":{"x":4,"y":-0.0000032633543014526367,"z":0},"steps":[38]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3532,"overwriteSeq":40,"nextPhysicsStep":39,"s3":{"x":3.888455629348755,"y":-0.000011116266250610352,"z":7.631784342265746e-7},"overwriteTarget":{"x":4,"y":-0.000011116266250610352,"z":0},"overwriteReadback":{"x":4,"y":-0.000011116266250610352,"z":0},"steps":[39]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3533,"overwriteSeq":41,"nextPhysicsStep":40,"s3":{"x":3.8884615898132324,"y":-0.000026553869247436523,"z":6.928152629370743e-7},"overwriteTarget":{"x":4,"y":-0.000026553869247436523,"z":0},"overwriteReadback":{"x":4,"y":-0.000026553869247436523,"z":0},"steps":[40]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3534,"overwriteSeq":42,"nextPhysicsStep":41,"s3":{"x":3.8884294033050537,"y":0.000005543231964111328,"z":7.439986688950739e-7},"overwriteTarget":{"x":4,"y":0.000005543231964111328,"z":0},"overwriteReadback":{"x":4,"y":0.000005543231964111328,"z":0},"steps":[41]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3535,"overwriteSeq":43,"nextPhysicsStep":42,"s3":{"x":3.888413429260254,"y":0.00005759298801422119,"z":-0.000001247373234036786},"overwriteTarget":{"x":4,"y":0.00005759298801422119,"z":0},"overwriteReadback":{"x":4,"y":0.00005759298801422119,"z":0},"steps":[42,43]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3536,"overwriteSeq":44,"nextPhysicsStep":44,"s3":{"x":3.777117967605591,"y":0.000017374753952026367,"z":-0.0000014301934925242676},"overwriteTarget":{"x":4,"y":0.000017374753952026367,"z":0},"overwriteReadback":{"x":4,"y":0.000017374753952026367,"z":0},"steps":[44]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3537,"overwriteSeq":45,"nextPhysicsStep":45,"s3":{"x":3.888467788696289,"y":-0.00001080334186553955,"z":-4.0809162271671084e-8},"overwriteTarget":{"x":4,"y":-0.00001080334186553955,"z":0},"overwriteReadback":{"x":4,"y":-0.00001080334186553955,"z":0},"steps":[45]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3538,"overwriteSeq":46,"nextPhysicsStep":46,"s3":{"x":3.8884549140930176,"y":-0.00001780688762664795,"z":-8.956912722624111e-8},"overwriteTarget":{"x":4,"y":-0.00001780688762664795,"z":0},"overwriteReadback":{"x":4,"y":-0.00001780688762664795,"z":0},"steps":[46]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3539,"overwriteSeq":47,"nextPhysicsStep":47,"s3":{"x":3.8884174823760986,"y":0.000029399991035461426,"z":-0.0000011111808362329612},"overwriteTarget":{"x":4,"y":0.000029399991035461426,"z":0},"overwriteReadback":{"x":4,"y":0.000029399991035461426,"z":0},"steps":[47]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3540,"overwriteSeq":48,"nextPhysicsStep":48,"s3":{"x":3.888460397720337,"y":0.000010594725608825684,"z":-0.0000013575805724030943},"overwriteTarget":{"x":4,"y":0.000010594725608825684,"z":0},"overwriteReadback":{"x":4,"y":0.000010594725608825684,"z":0},"steps":[48]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3541,"overwriteSeq":49,"nextPhysicsStep":49,"s3":{"x":3.888415575027466,"y":0.0000575333833694458,"z":-6.575683073606342e-7},"overwriteTarget":{"x":4,"y":0.0000575333833694458,"z":0},"overwriteReadback":{"x":4,"y":0.0000575333833694458,"z":0},"steps":[49]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3542,"overwriteSeq":50,"nextPhysicsStep":50,"s3":{"x":3.888512134552002,"y":-0.00004172325134277344,"z":4.532483899311046e-8},"overwriteTarget":{"x":4,"y":-0.00004172325134277344,"z":0},"overwriteReadback":{"x":4,"y":-0.00004172325134277344,"z":0},"steps":[50]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3543,"overwriteSeq":51,"nextPhysicsStep":51,"s3":{"x":3.8884313106536865,"y":-0.000013068318367004395,"z":8.478498898512044e-7},"overwriteTarget":{"x":4,"y":-0.000013068318367004395,"z":0},"overwriteReadback":{"x":4,"y":-0.000013068318367004395,"z":0},"steps":[51]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3544,"overwriteSeq":52,"nextPhysicsStep":52,"s3":{"x":3.888432025909424,"y":0.000012367963790893555,"z":2.4082211780296348e-8},"overwriteTarget":{"x":4,"y":0.000012367963790893555,"z":0},"overwriteReadback":{"x":4,"y":0.000012367963790893555,"z":0},"steps":[52]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3545,"overwriteSeq":53,"nextPhysicsStep":53,"s3":{"x":3.888451099395752,"y":0.000008091330528259277,"z":-7.050966814858839e-7},"overwriteTarget":{"x":4,"y":0.000008091330528259277,"z":0},"overwriteReadback":{"x":4,"y":0.000008091330528259277,"z":0},"steps":[53]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3546,"overwriteSeq":54,"nextPhysicsStep":54,"s3":{"x":3.8884308338165283,"y":0.00003266334533691406,"z":-6.589913823518145e-7},"overwriteTarget":{"x":4,"y":0.00003266334533691406,"z":0},"overwriteReadback":{"x":4,"y":0.00003266334533691406,"z":0},"steps":[54]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3547,"overwriteSeq":55,"nextPhysicsStep":55,"s3":{"x":3.888500928878784,"y":-0.000047653913497924805,"z":8.213250453081855e-7},"overwriteTarget":{"x":4,"y":-0.000047653913497924805,"z":0},"overwriteReadback":{"x":4,"y":-0.000047653913497924805,"z":0},"steps":[55]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3548,"overwriteSeq":56,"nextPhysicsStep":56,"s3":{"x":3.8884341716766357,"y":-0.00002269446849822998,"z":7.760110634080775e-7},"overwriteTarget":{"x":4,"y":-0.00002269446849822998,"z":0},"overwriteReadback":{"x":4,"y":-0.00002269446849822998,"z":0},"steps":[56]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3549,"overwriteSeq":57,"nextPhysicsStep":57,"s3":{"x":3.8884525299072266,"y":-0.000025406479835510254,"z":0.000001556398729007924},"overwriteTarget":{"x":4,"y":-0.000025406479835510254,"z":0},"overwriteReadback":{"x":4,"y":-0.000025406479835510254,"z":0},"steps":[57]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3550,"overwriteSeq":58,"nextPhysicsStep":58,"s3":{"x":3.888432741165161,"y":7.450580596923828e-7,"z":7.59636805014452e-7},"overwriteTarget":{"x":4,"y":7.450580596923828e-7,"z":0},"overwriteReadback":{"x":4,"y":7.450580596923828e-7,"z":0},"steps":[58]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3551,"overwriteSeq":59,"nextPhysicsStep":59,"s3":{"x":3.8884286880493164,"y":0.000030472874641418457,"z":7.865526754358143e-7},"overwriteTarget":{"x":4,"y":0.000030472874641418457,"z":0},"overwriteReadback":{"x":4,"y":0.000030472874641418457,"z":0},"steps":[59]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3552,"overwriteSeq":60,"nextPhysicsStep":60,"s3":{"x":3.8884785175323486,"y":-0.000014379620552062988,"z":8.374744311367976e-7},"overwriteTarget":{"x":4,"y":-0.000014379620552062988,"z":0},"overwriteReadback":{"x":4,"y":-0.000014379620552062988,"z":0},"steps":[60]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3553,"overwriteSeq":61,"nextPhysicsStep":61,"s3":{"x":3.8884172439575195,"y":0.00003246963024139404,"z":6.267105590040956e-8},"overwriteTarget":{"x":4,"y":0.00003246963024139404,"z":0},"overwriteReadback":{"x":4,"y":0.00003246963024139404,"z":0},"steps":[61]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3554,"overwriteSeq":62,"nextPhysicsStep":62,"s3":{"x":3.888475179672241,"y":-0.00000807642936706543,"z":-3.4362052758751815e-8},"overwriteTarget":{"x":4,"y":-0.00000807642936706543,"z":0},"overwriteReadback":{"x":4,"y":-0.00000807642936706543,"z":0},"steps":[62]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3555,"overwriteSeq":63,"nextPhysicsStep":63,"s3":{"x":3.888456344604492,"y":-0.00001792609691619873,"z":7.676672453271749e-7},"overwriteTarget":{"x":4,"y":-0.00001792609691619873,"z":0},"overwriteReadback":{"x":4,"y":-0.00001792609691619873,"z":0},"steps":[63]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3556,"overwriteSeq":64,"nextPhysicsStep":64,"s3":{"x":3.8884339332580566,"y":0.0000054836273193359375,"z":-8.05077675636312e-8},"overwriteTarget":{"x":4,"y":0.0000054836273193359375,"z":0},"overwriteReadback":{"x":4,"y":0.0000054836273193359375,"z":0},"steps":[64]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3557,"overwriteSeq":65,"nextPhysicsStep":65,"s3":{"x":3.8884575366973877,"y":-0.000007241964340209961,"z":-9.291750302509172e-8},"overwriteTarget":{"x":4,"y":-0.000007241964340209961,"z":0},"overwriteReadback":{"x":4,"y":-0.000007241964340209961,"z":0},"steps":[65]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3558,"overwriteSeq":66,"nextPhysicsStep":66,"s3":{"x":3.8884124755859375,"y":0.00004589557647705078,"z":-0.0000012969640010851435},"overwriteTarget":{"x":4,"y":0.00004589557647705078,"z":0},"overwriteReadback":{"x":4,"y":0.00004589557647705078,"z":0},"steps":[66]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3559,"overwriteSeq":67,"nextPhysicsStep":67,"s3":{"x":3.8884682655334473,"y":0.0000130385160446167,"z":-0.0000013614588851851295},"overwriteTarget":{"x":4,"y":0.0000130385160446167,"z":0},"overwriteReadback":{"x":4,"y":0.0000130385160446167,"z":0},"steps":[67]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3560,"overwriteSeq":68,"nextPhysicsStep":68,"s3":{"x":3.8884758949279785,"y":-0.000029206275939941406,"z":-0.0000012201808203826658},"overwriteTarget":{"x":4,"y":-0.000029206275939941406,"z":0},"overwriteReadback":{"x":4,"y":-0.000029206275939941406,"z":0},"steps":[68]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3561,"overwriteSeq":69,"nextPhysicsStep":69,"s3":{"x":3.8884053230285645,"y":0.00003565847873687744,"z":-0.0000013953530242361012},"overwriteTarget":{"x":4,"y":0.00003565847873687744,"z":0},"overwriteReadback":{"x":4,"y":0.00003565847873687744,"z":0},"steps":[69]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3562,"overwriteSeq":70,"nextPhysicsStep":70,"s3":{"x":3.888481616973877,"y":-0.000017330050468444824,"z":-0.0000017271694332521292},"overwriteTarget":{"x":4,"y":-0.000017330050468444824,"z":0},"overwriteReadback":{"x":4,"y":-0.000017330050468444824,"z":0},"steps":[70]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3563,"overwriteSeq":71,"nextPhysicsStep":71,"s3":{"x":3.8884329795837402,"y":0.000005289912223815918,"z":-0.00000133267019464256},"overwriteTarget":{"x":4,"y":0.000005289912223815918,"z":0},"overwriteReadback":{"x":4,"y":0.000005289912223815918,"z":0},"steps":[71]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3564,"overwriteSeq":72,"nextPhysicsStep":72,"s3":{"x":3.888446807861328,"y":0.000005885958671569824,"z":-0.000001567962840454129},"overwriteTarget":{"x":4,"y":0.000005885958671569824,"z":0},"overwriteReadback":{"x":4,"y":0.000005885958671569824,"z":0},"steps":[72]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3565,"overwriteSeq":73,"nextPhysicsStep":73,"s3":{"x":3.888455390930176,"y":-0.0000060051679611206055,"z":-7.710287377449276e-7},"overwriteTarget":{"x":4,"y":-0.0000060051679611206055,"z":0},"overwriteReadback":{"x":4,"y":-0.0000060051679611206055,"z":0},"steps":[73]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3566,"overwriteSeq":74,"nextPhysicsStep":74,"s3":{"x":3.888458251953125,"y":-0.00002086162567138672,"z":-6.399458243322442e-7},"overwriteTarget":{"x":4,"y":-0.00002086162567138672,"z":0},"overwriteReadback":{"x":4,"y":-0.00002086162567138672,"z":0},"steps":[74]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3567,"overwriteSeq":75,"nextPhysicsStep":75,"s3":{"x":3.8884334564208984,"y":0.0000029802322387695312,"z":8.164838618540671e-7},"overwriteTarget":{"x":4,"y":0.0000029802322387695312,"z":0},"overwriteReadback":{"x":4,"y":0.0000029802322387695312,"z":0},"steps":[75]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3568,"overwriteSeq":76,"nextPhysicsStep":76,"s3":{"x":3.8884449005126953,"y":0.000007703900337219238,"z":-6.637337719439529e-7},"overwriteTarget":{"x":4,"y":0.000007703900337219238,"z":0},"overwriteReadback":{"x":4,"y":0.000007703900337219238,"z":0},"steps":[76]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3569,"overwriteSeq":77,"nextPhysicsStep":77,"s3":{"x":3.8884270191192627,"y":0.00003802776336669922,"z":-6.4178078673649e-7},"overwriteTarget":{"x":4,"y":0.00003802776336669922,"z":0},"overwriteReadback":{"x":4,"y":0.00003802776336669922,"z":0},"steps":[77]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3570,"overwriteSeq":78,"nextPhysicsStep":78,"s3":{"x":3.8885011672973633,"y":-0.00004410743713378906,"z":-7.893034990047454e-7},"overwriteTarget":{"x":4,"y":-0.00004410743713378906,"z":0},"overwriteReadback":{"x":4,"y":-0.00004410743713378906,"z":0},"steps":[78]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3571,"overwriteSeq":79,"nextPhysicsStep":79,"s3":{"x":3.8884360790252686,"y":-0.000022292137145996094,"z":6.540957429024274e-7},"overwriteTarget":{"x":4,"y":-0.000022292137145996094,"z":0},"overwriteReadback":{"x":4,"y":-0.000022292137145996094,"z":0},"steps":[79]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3572,"overwriteSeq":80,"nextPhysicsStep":80,"s3":{"x":3.888444423675537,"y":-0.000013783574104309082,"z":7.838977467145014e-7},"overwriteTarget":{"x":4,"y":-0.000013783574104309082,"z":0},"overwriteReadback":{"x":4,"y":-0.000013783574104309082,"z":0},"steps":[80]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3573,"overwriteSeq":81,"nextPhysicsStep":81,"s3":{"x":3.8884568214416504,"y":-0.00002339482307434082,"z":7.378612849606725e-7},"overwriteTarget":{"x":4,"y":-0.00002339482307434082,"z":0},"overwriteReadback":{"x":4,"y":-0.00002339482307434082,"z":0},"steps":[81]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3574,"overwriteSeq":82,"nextPhysicsStep":82,"s3":{"x":3.888458251953125,"y":-0.00003390014171600342,"z":0.0000015364358887381968},"overwriteTarget":{"x":4,"y":-0.00003390014171600342,"z":0},"overwriteReadback":{"x":4,"y":-0.00003390014171600342,"z":0},"steps":[82]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3575,"overwriteSeq":83,"nextPhysicsStep":83,"s3":{"x":3.888429880142212,"y":-0.0000024437904357910156,"z":7.214632660179632e-7},"overwriteTarget":{"x":4,"y":-0.0000024437904357910156,"z":0},"overwriteReadback":{"x":4,"y":-0.0000024437904357910156,"z":0},"steps":[83]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3576,"overwriteSeq":84,"nextPhysicsStep":84,"s3":{"x":3.8884506225585938,"y":-0.0000032633543014526367,"z":0.0000015259772681019967},"overwriteTarget":{"x":4,"y":-0.0000032633543014526367,"z":0},"overwriteReadback":{"x":4,"y":-0.0000032633543014526367,"z":0},"steps":[84]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3577,"overwriteSeq":85,"nextPhysicsStep":85,"s3":{"x":3.8884694576263428,"y":-0.00003102421760559082,"z":8.078346809270442e-7},"overwriteTarget":{"x":4,"y":-0.00003102421760559082,"z":0},"overwriteReadback":{"x":4,"y":-0.00003102421760559082,"z":0},"steps":[85]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3578,"overwriteSeq":86,"nextPhysicsStep":86,"s3":{"x":3.888399600982666,"y":0.00004416704177856445,"z":5.715772033454414e-8},"overwriteTarget":{"x":4,"y":0.00004416704177856445,"z":0},"overwriteReadback":{"x":4,"y":0.00004416704177856445,"z":0},"steps":[86]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3579,"overwriteSeq":87,"nextPhysicsStep":87,"s3":{"x":3.8884854316711426,"y":-0.000010505318641662598,"z":7.863451401135535e-7},"overwriteTarget":{"x":4,"y":-0.000010505318641662598,"z":0},"overwriteReadback":{"x":4,"y":-0.000010505318641662598,"z":0},"steps":[87]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3580,"overwriteSeq":88,"nextPhysicsStep":88,"s3":{"x":3.8884339332580566,"y":0.00001309812068939209,"z":8.197788474717527e-7},"overwriteTarget":{"x":4,"y":0.00001309812068939209,"z":0},"overwriteReadback":{"x":4,"y":0.00001309812068939209,"z":0},"steps":[88,89]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3581,"overwriteSeq":89,"nextPhysicsStep":90,"s3":{"x":3.77709698677063,"y":0.000007763504981994629,"z":-0.0000011066215392929735},"overwriteTarget":{"x":4,"y":0.000007763504981994629,"z":0},"overwriteReadback":{"x":4,"y":0.000007763504981994629,"z":0},"steps":[90]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3582,"overwriteSeq":90,"nextPhysicsStep":91,"s3":{"x":3.888423442840576,"y":0.0000444948673248291,"z":-0.000001419262616764172},"overwriteTarget":{"x":4,"y":0.0000444948673248291,"z":0},"overwriteReadback":{"x":4,"y":0.0000444948673248291,"z":0},"steps":[91]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3583,"overwriteSeq":91,"nextPhysicsStep":92,"s3":{"x":3.888450860977173,"y":0.00003796815872192383,"z":-0.0000012854628721470363},"overwriteTarget":{"x":4,"y":0.00003796815872192383,"z":0},"overwriteReadback":{"x":4,"y":0.00003796815872192383,"z":0},"steps":[92]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3584,"overwriteSeq":92,"nextPhysicsStep":93,"s3":{"x":3.88847017288208,"y":0.0000025779008865356445,"z":-0.0000013469425539369695},"overwriteTarget":{"x":4,"y":0.0000025779008865356445,"z":0},"overwriteReadback":{"x":4,"y":0.0000025779008865356445,"z":0},"steps":[93]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3585,"overwriteSeq":93,"nextPhysicsStep":94,"s3":{"x":3.888481378555298,"y":-0.0000467151403427124,"z":4.695287145750626e-7},"overwriteTarget":{"x":4,"y":-0.0000467151403427124,"z":0},"overwriteReadback":{"x":4,"y":-0.0000467151403427124,"z":0},"steps":[94]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3586,"overwriteSeq":94,"nextPhysicsStep":95,"s3":{"x":3.8884191513061523,"y":3.129243850708008e-7,"z":1.4522312596909615e-7},"overwriteTarget":{"x":4,"y":3.129243850708008e-7,"z":0},"overwriteReadback":{"x":4,"y":3.129243850708008e-7,"z":0},"steps":[95]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3587,"overwriteSeq":95,"nextPhysicsStep":96,"s3":{"x":3.8884353637695312,"y":0.000019937753677368164,"z":-6.323831769350363e-8},"overwriteTarget":{"x":4,"y":0.000019937753677368164,"z":0},"overwriteReadback":{"x":4,"y":0.000019937753677368164,"z":0},"steps":[96]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3588,"overwriteSeq":96,"nextPhysicsStep":97,"s3":{"x":3.888479709625244,"y":-0.000026538968086242676,"z":4.6362825401047303e-7},"overwriteTarget":{"x":4,"y":-0.000026538968086242676,"z":0},"overwriteReadback":{"x":4,"y":-0.000026538968086242676,"z":0},"steps":[97]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3589,"overwriteSeq":97,"nextPhysicsStep":98,"s3":{"x":3.8884072303771973,"y":0.000035628676414489746,"z":-5.254605639493093e-7},"overwriteTarget":{"x":4,"y":0.000035628676414489746,"z":0},"overwriteReadback":{"x":4,"y":0.000035628676414489746,"z":0},"steps":[98]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3590,"overwriteSeq":98,"nextPhysicsStep":99,"s3":{"x":3.8884541988372803,"y":0.00002372264862060547,"z":-5.391665922616085e-7},"overwriteTarget":{"x":4,"y":0.00002372264862060547,"z":0},"overwriteReadback":{"x":4,"y":0.00002372264862060547,"z":0},"steps":[99]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3591,"overwriteSeq":99,"nextPhysicsStep":100,"s3":{"x":3.88848614692688,"y":-0.00003457069396972656,"z":4.1902657699210977e-7},"overwriteTarget":{"x":4,"y":-0.00003457069396972656,"z":0},"overwriteReadback":{"x":4,"y":-0.00003457069396972656,"z":0},"steps":[100]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3592,"overwriteSeq":100,"nextPhysicsStep":101,"s3":{"x":3.8884265422821045,"y":-3.129243850708008e-7,"z":-2.3047086017413676e-8},"overwriteTarget":{"x":4,"y":-3.129243850708008e-7,"z":0},"overwriteReadback":{"x":4,"y":-3.129243850708008e-7,"z":0},"steps":[101]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3593,"overwriteSeq":101,"nextPhysicsStep":102,"s3":{"x":3.888458728790283,"y":-0.000015184283256530762,"z":1.1360773299884386e-7},"overwriteTarget":{"x":4,"y":-0.000015184283256530762,"z":0},"overwriteReadback":{"x":4,"y":-0.000015184283256530762,"z":0},"steps":[102]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3594,"overwriteSeq":102,"nextPhysicsStep":103,"s3":{"x":3.8884286880493164,"y":0.000014856457710266113,"z":-5.242055749477004e-7},"overwriteTarget":{"x":4,"y":0.000014856457710266113,"z":0},"overwriteReadback":{"x":4,"y":0.000014856457710266113,"z":0},"steps":[103]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3595,"overwriteSeq":103,"nextPhysicsStep":104,"s3":{"x":3.888469934463501,"y":-0.000016957521438598633,"z":-7.008235058947321e-8},"overwriteTarget":{"x":4,"y":-0.000016957521438598633,"z":0},"overwriteReadback":{"x":4,"y":-0.000016957521438598633,"z":0},"steps":[104]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3596,"overwriteSeq":104,"nextPhysicsStep":105,"s3":{"x":3.888460397720337,"y":-0.00003190338611602783,"z":3.79349359036496e-7},"overwriteTarget":{"x":4,"y":-0.00003190338611602783,"z":0},"overwriteReadback":{"x":4,"y":-0.00003190338611602783,"z":0},"steps":[105]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3597,"overwriteSeq":105,"nextPhysicsStep":106,"s3":{"x":3.888434410095215,"y":-0.000007703900337219238,"z":1.7407177210770897e-7},"overwriteTarget":{"x":4,"y":-0.000007703900337219238,"z":0},"overwriteReadback":{"x":4,"y":-0.000007703900337219238,"z":0},"steps":[106]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3598,"overwriteSeq":106,"nextPhysicsStep":107,"s3":{"x":3.888453960418701,"y":-0.000013396143913269043,"z":3.569445823359274e-7},"overwriteTarget":{"x":4,"y":-0.000013396143913269043,"z":0},"overwriteReadback":{"x":4,"y":-0.000013396143913269043,"z":0},"steps":[107]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3599,"overwriteSeq":107,"nextPhysicsStep":108,"s3":{"x":3.8884437084198,"y":-0.0000036954879760742188,"z":3.278029794273607e-7},"overwriteTarget":{"x":4,"y":-0.0000036954879760742188,"z":0},"overwriteReadback":{"x":4,"y":-0.0000036954879760742188,"z":0},"steps":[108]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3600,"overwriteSeq":108,"nextPhysicsStep":109,"s3":{"x":3.888439655303955,"y":0.000010728836059570312,"z":3.289273422524275e-7},"overwriteTarget":{"x":4,"y":0.000010728836059570312,"z":0},"overwriteReadback":{"x":4,"y":0.000010728836059570312,"z":0},"steps":[109]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3601,"overwriteSeq":109,"nextPhysicsStep":110,"s3":{"x":3.8884353637695312,"y":0.000030115246772766113,"z":-2.1696678231819533e-7},"overwriteTarget":{"x":4,"y":0.000030115246772766113,"z":0},"overwriteReadback":{"x":4,"y":0.000030115246772766113,"z":0},"steps":[110]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3602,"overwriteSeq":110,"nextPhysicsStep":111,"s3":{"x":3.888479709625244,"y":-0.00001589953899383545,"z":6.086657435844245e-7},"overwriteTarget":{"x":4,"y":-0.00001589953899383545,"z":0},"overwriteReadback":{"x":4,"y":-0.00001589953899383545,"z":0},"steps":[111]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3603,"overwriteSeq":111,"nextPhysicsStep":112,"s3":{"x":3.888396978378296,"y":0.0000604093074798584,"z":-0.000001103406134461693},"overwriteTarget":{"x":4,"y":0.0000604093074798584,"z":0},"overwriteReadback":{"x":4,"y":0.0000604093074798584,"z":0},"steps":[112]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3604,"overwriteSeq":112,"nextPhysicsStep":113,"s3":{"x":3.8884990215301514,"y":-0.000017881393432617188,"z":-6.132076180165313e-8},"overwriteTarget":{"x":4,"y":-0.000017881393432617188,"z":0},"overwriteReadback":{"x":4,"y":-0.000017881393432617188,"z":0},"steps":[113]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3605,"overwriteSeq":113,"nextPhysicsStep":114,"s3":{"x":3.888442277908325,"y":-0.000006765127182006836,"z":1.3292374489992653e-7},"overwriteTarget":{"x":4,"y":-0.000006765127182006836,"z":0},"overwriteReadback":{"x":4,"y":-0.000006765127182006836,"z":0},"steps":[114]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3606,"overwriteSeq":114,"nextPhysicsStep":115,"s3":{"x":3.888435125350952,"y":0.000013679265975952148,"z":-9.75820100279634e-8},"overwriteTarget":{"x":4,"y":0.000013679265975952148,"z":0},"overwriteReadback":{"x":4,"y":0.000013679265975952148,"z":0},"steps":[115]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3607,"overwriteSeq":115,"nextPhysicsStep":116,"s3":{"x":3.8884453773498535,"y":0.000017210841178894043,"z":-1.1005872124769667e-7},"overwriteTarget":{"x":4,"y":0.000017210841178894043,"z":0},"overwriteReadback":{"x":4,"y":0.000017210841178894043,"z":0},"steps":[116]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3608,"overwriteSeq":116,"nextPhysicsStep":117,"s3":{"x":3.888463020324707,"y":-0.000006601214408874512,"z":2.7847588057738903e-7},"overwriteTarget":{"x":4,"y":-0.000006601214408874512,"z":0},"overwriteReadback":{"x":4,"y":-0.000006601214408874512,"z":0},"steps":[117]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3609,"overwriteSeq":117,"nextPhysicsStep":118,"s3":{"x":3.8884425163269043,"y":0.0000017434358596801758,"z":1.4576932017007493e-7},"overwriteTarget":{"x":4,"y":0.0000017434358596801758,"z":0},"overwriteReadback":{"x":4,"y":0.0000017434358596801758,"z":0},"steps":[118]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3610,"overwriteSeq":118,"nextPhysicsStep":119,"s3":{"x":3.8884196281433105,"y":0.00004215538501739502,"z":-6.682631692456198e-7},"overwriteTarget":{"x":4,"y":0.00004215538501739502,"z":0},"overwriteReadback":{"x":4,"y":0.00004215538501739502,"z":0},"steps":[119]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3611,"overwriteSeq":119,"nextPhysicsStep":120,"s3":{"x":3.8885276317596436,"y":-0.00007860362529754639,"z":3.5035651535508805e-7},"overwriteTarget":{"x":4,"y":-0.00007860362529754639,"z":0},"overwriteReadback":{"x":4,"y":-0.00007860362529754639,"z":0},"steps":[120]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3612,"overwriteSeq":120,"nextPhysicsStep":121,"s3":{"x":3.888385772705078,"y":0.000018671154975891113,"z":-1.587794855595348e-7},"overwriteTarget":{"x":4,"y":0.000018671154975891113,"z":0},"overwriteReadback":{"x":4,"y":0.000018671154975891113,"z":0},"steps":[121]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3613,"overwriteSeq":121,"nextPhysicsStep":122,"s3":{"x":3.8884730339050293,"y":-0.000017464160919189453,"z":4.7390642521349946e-8},"overwriteTarget":{"x":4,"y":-0.000017464160919189453,"z":0},"overwriteReadback":{"x":4,"y":-0.000017464160919189453,"z":0},"steps":[122]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3614,"overwriteSeq":122,"nextPhysicsStep":123,"s3":{"x":3.888418197631836,"y":0.000028058886528015137,"z":-4.6305768819365767e-7},"overwriteTarget":{"x":4,"y":0.000028058886528015137,"z":0},"overwriteReadback":{"x":4,"y":0.000028058886528015137,"z":0},"steps":[123]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3615,"overwriteSeq":123,"nextPhysicsStep":124,"s3":{"x":3.8884477615356445,"y":0.000026732683181762695,"z":-5.738924073739327e-7},"overwriteTarget":{"x":4,"y":0.000026732683181762695,"z":0},"overwriteReadback":{"x":4,"y":0.000026732683181762695,"z":0},"steps":[124]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3616,"overwriteSeq":124,"nextPhysicsStep":125,"s3":{"x":3.888509750366211,"y":-0.00006608664989471436,"z":4.6918231078052486e-7},"overwriteTarget":{"x":4,"y":-0.00006608664989471436,"z":0},"overwriteReadback":{"x":4,"y":-0.00006608664989471436,"z":0},"steps":[125]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3617,"overwriteSeq":125,"nextPhysicsStep":126,"s3":{"x":3.888410806655884,"y":-0.000005200505256652832,"z":-6.378184025379596e-8},"overwriteTarget":{"x":4,"y":-0.000005200505256652832,"z":0},"overwriteReadback":{"x":4,"y":-0.000005200505256652832,"z":0},"steps":[126]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3618,"overwriteSeq":126,"nextPhysicsStep":127,"s3":{"x":3.8884496688842773,"y":-0.000005200505256652832,"z":8.951909435950256e-9},"overwriteTarget":{"x":4,"y":-0.000005200505256652832,"z":0},"overwriteReadback":{"x":4,"y":-0.000005200505256652832,"z":0},"steps":[127]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3619,"overwriteSeq":127,"nextPhysicsStep":128,"s3":{"x":3.888442277908325,"y":0.000005125999450683594,"z":8.982900645548852e-9},"overwriteTarget":{"x":4,"y":0.000005125999450683594,"z":0},"overwriteReadback":{"x":4,"y":0.000005125999450683594,"z":0},"steps":[128]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3620,"overwriteSeq":128,"nextPhysicsStep":129,"s3":{"x":3.8884449005126953,"y":0.000010728836059570312,"z":-1.3684694977200706e-7},"overwriteTarget":{"x":4,"y":0.000010728836059570312,"z":0},"overwriteReadback":{"x":4,"y":0.000010728836059570312,"z":0},"steps":[129]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3621,"overwriteSeq":129,"nextPhysicsStep":130,"s3":{"x":3.88846755027771,"y":-0.000016734004020690918,"z":7.376997359642701e-7},"overwriteTarget":{"x":4,"y":-0.000016734004020690918,"z":0},"overwriteReadback":{"x":4,"y":-0.000016734004020690918,"z":0},"steps":[130]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3622,"overwriteSeq":130,"nextPhysicsStep":131,"s3":{"x":3.8884429931640625,"y":-0.000006154179573059082,"z":4.000265789727564e-7},"overwriteTarget":{"x":4,"y":-0.000006154179573059082,"z":0},"overwriteReadback":{"x":4,"y":-0.000006154179573059082,"z":0},"steps":[131]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3623,"overwriteSeq":131,"nextPhysicsStep":132,"s3":{"x":3.8884618282318115,"y":-0.00002326071262359619,"z":6.443851816584356e-7},"overwriteTarget":{"x":4,"y":-0.00002326071262359619,"z":0},"overwriteReadback":{"x":4,"y":-0.00002326071262359619,"z":0},"steps":[132]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3624,"overwriteSeq":132,"nextPhysicsStep":133,"s3":{"x":3.8884363174438477,"y":-0.0000021010637283325195,"z":1.118554919798953e-7},"overwriteTarget":{"x":4,"y":-0.0000021010637283325195,"z":0},"overwriteReadback":{"x":4,"y":-0.0000021010637283325195,"z":0},"steps":[133]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3625,"overwriteSeq":133,"nextPhysicsStep":134,"s3":{"x":3.888446569442749,"y":0.0000026673078536987305,"z":-9.324713445835187e-9},"overwriteTarget":{"x":4,"y":0.0000026673078536987305,"z":0},"overwriteReadback":{"x":4,"y":0.0000026673078536987305,"z":0},"steps":[134]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3626,"overwriteSeq":134,"nextPhysicsStep":135,"s3":{"x":3.8884241580963135,"y":0.00003902614116668701,"z":-1.552460275888734e-7},"overwriteTarget":{"x":4,"y":0.00003902614116668701,"z":0},"overwriteReadback":{"x":4,"y":0.00003902614116668701,"z":0},"steps":[135]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3627,"overwriteSeq":135,"nextPhysicsStep":136,"s3":{"x":3.8884546756744385,"y":0.000027820467948913574,"z":-5.68959421798354e-7},"overwriteTarget":{"x":4,"y":0.000027820467948913574,"z":0},"overwriteReadback":{"x":4,"y":0.000027820467948913574,"z":0},"steps":[136]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3628,"overwriteSeq":136,"nextPhysicsStep":137,"s3":{"x":3.88847017288208,"y":-0.000004976987838745117,"z":3.5275053278382984e-7},"overwriteTarget":{"x":4,"y":-0.000004976987838745117,"z":0},"overwriteReadback":{"x":4,"y":-0.000004976987838745117,"z":0},"steps":[137]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3629,"overwriteSeq":137,"nextPhysicsStep":138,"s3":{"x":3.888462543487549,"y":-0.000024005770683288574,"z":5.970398433419177e-7},"overwriteTarget":{"x":4,"y":-0.000024005770683288574,"z":0},"overwriteReadback":{"x":4,"y":-0.000024005770683288574,"z":0},"steps":[138]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3630,"overwriteSeq":138,"nextPhysicsStep":139,"s3":{"x":3.888389825820923,"y":0.00006301701068878174,"z":-7.139321951399324e-7},"overwriteTarget":{"x":4,"y":0.00006301701068878174,"z":0},"overwriteReadback":{"x":4,"y":0.00006301701068878174,"z":0},"steps":[139]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3631,"overwriteSeq":139,"nextPhysicsStep":140,"s3":{"x":3.888503313064575,"y":-0.000022664666175842285,"z":-1.3249325547803892e-7},"overwriteTarget":{"x":4,"y":-0.000022664666175842285,"z":0},"overwriteReadback":{"x":4,"y":-0.000022664666175842285,"z":0},"steps":[140]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3632,"overwriteSeq":140,"nextPhysicsStep":141,"s3":{"x":3.888423204421997,"y":0.00001545250415802002,"z":-2.546157134020177e-7},"overwriteTarget":{"x":4,"y":0.00001545250415802002,"z":0},"overwriteReadback":{"x":4,"y":0.00001545250415802002,"z":0},"steps":[141]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3633,"overwriteSeq":141,"nextPhysicsStep":142,"s3":{"x":3.8884689807891846,"y":-0.000016704201698303223,"z":3.6279686810303247e-8},"overwriteTarget":{"x":4,"y":-0.000016704201698303223,"z":0},"overwriteReadback":{"x":4,"y":-0.000016704201698303223,"z":0},"steps":[142]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3634,"overwriteSeq":142,"nextPhysicsStep":143,"s3":{"x":3.888439893722534,"y":-0.0000029802322387695312,"z":1.3365739448545355e-7},"overwriteTarget":{"x":4,"y":-0.0000029802322387695312,"z":0},"overwriteReadback":{"x":4,"y":-0.0000029802322387695312,"z":0},"steps":[143]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3635,"overwriteSeq":143,"nextPhysicsStep":144,"s3":{"x":3.888444423675537,"y":0.0000035762786865234375,"z":-3.606449183735094e-8},"overwriteTarget":{"x":4,"y":0.0000035762786865234375,"z":0},"overwriteReadback":{"x":4,"y":0.0000035762786865234375,"z":0},"steps":[144]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3636,"overwriteSeq":144,"nextPhysicsStep":145,"s3":{"x":3.888465404510498,"y":-0.000020816922187805176,"z":4.4992995640313893e-7},"overwriteTarget":{"x":4,"y":-0.000020816922187805176,"z":0},"overwriteReadback":{"x":4,"y":-0.000020816922187805176,"z":0},"steps":[145]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3637,"overwriteSeq":145,"nextPhysicsStep":146,"s3":{"x":3.8884310722351074,"y":0.0000069141387939453125,"z":2.0846967174747988e-7},"overwriteTarget":{"x":4,"y":0.0000069141387939453125,"z":0},"overwriteReadback":{"x":4,"y":0.0000069141387939453125,"z":0},"steps":[146]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3638,"overwriteSeq":146,"nextPhysicsStep":147,"s3":{"x":3.8884451389312744,"y":0.000011652708053588867,"z":-1.068786090741014e-7},"overwriteTarget":{"x":4,"y":0.000011652708053588867,"z":0},"overwriteReadback":{"x":4,"y":0.000011652708053588867,"z":0},"steps":[147]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3639,"overwriteSeq":147,"nextPhysicsStep":148,"s3":{"x":3.888441324234009,"y":0.000021383166313171387,"z":-1.0002683126231204e-8},"overwriteTarget":{"x":4,"y":0.000021383166313171387,"z":0},"overwriteReadback":{"x":4,"y":0.000021383166313171387,"z":0},"steps":[148]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3640,"overwriteSeq":148,"nextPhysicsStep":149,"s3":{"x":3.888462781906128,"y":-0.000002428889274597168,"z":-3.503137406823953e-7},"overwriteTarget":{"x":4,"y":-0.000002428889274597168,"z":0},"overwriteReadback":{"x":4,"y":-0.000002428889274597168,"z":0},"steps":[149]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3641,"overwriteSeq":149,"nextPhysicsStep":150,"s3":{"x":3.8884847164154053,"y":-0.00005532801151275635,"z":4.505003516896977e-7},"overwriteTarget":{"x":4,"y":-0.00005532801151275635,"z":0},"overwriteReadback":{"x":4,"y":-0.00005532801151275635,"z":0},"steps":[150]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3642,"overwriteSeq":150,"nextPhysicsStep":151,"s3":{"x":3.8883919715881348,"y":0.00003139674663543701,"z":-3.9884992020233767e-7},"overwriteTarget":{"x":4,"y":0.00003139674663543701,"z":0},"overwriteReadback":{"x":4,"y":0.00003139674663543701,"z":0},"steps":[151]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3643,"overwriteSeq":151,"nextPhysicsStep":152,"s3":{"x":3.888484477996826,"y":-0.000022336840629577637,"z":-3.534882608846601e-8},"overwriteTarget":{"x":4,"y":-0.000022336840629577637,"z":0},"overwriteReadback":{"x":4,"y":-0.000022336840629577637,"z":0},"steps":[152]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3644,"overwriteSeq":152,"nextPhysicsStep":153,"s3":{"x":3.8884315490722656,"y":0.000004649162292480469,"z":-1.3273842114358558e-7},"overwriteTarget":{"x":4,"y":0.000004649162292480469,"z":0},"overwriteReadback":{"x":4,"y":0.000004649162292480469,"z":0},"steps":[153]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3645,"overwriteSeq":153,"nextPhysicsStep":154,"s3":{"x":3.8884432315826416,"y":0.000012606382369995117,"z":-5.46450678484689e-7},"overwriteTarget":{"x":4,"y":0.000012606382369995117,"z":0},"overwriteReadback":{"x":4,"y":0.000012606382369995117,"z":0},"steps":[154]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3646,"overwriteSeq":154,"nextPhysicsStep":155,"s3":{"x":3.8884377479553223,"y":0.000027582049369812012,"z":-4.510863504947338e-7},"overwriteTarget":{"x":4,"y":0.000027582049369812012,"z":0},"overwriteReadback":{"x":4,"y":0.000027582049369812012,"z":0},"steps":[155]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3647,"overwriteSeq":155,"nextPhysicsStep":156,"s3":{"x":3.888460159301758,"y":0.000007078051567077637,"z":-6.469713298429269e-7},"overwriteTarget":{"x":4,"y":0.000007078051567077637,"z":0},"overwriteReadback":{"x":4,"y":0.000007078051567077637,"z":0},"steps":[156]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3648,"overwriteSeq":156,"nextPhysicsStep":157,"s3":{"x":3.8884775638580322,"y":-0.00003692507743835449,"z":2.7442416694611893e-7},"overwriteTarget":{"x":4,"y":-0.00003692507743835449,"z":0},"overwriteReadback":{"x":4,"y":-0.00003692507743835449,"z":0},"steps":[157]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3649,"overwriteSeq":157,"nextPhysicsStep":158,"s3":{"x":3.8884193897247314,"y":0.000008553266525268555,"z":-6.491477932968337e-8},"overwriteTarget":{"x":4,"y":0.000008553266525268555,"z":0},"overwriteReadback":{"x":4,"y":0.000008553266525268555,"z":0},"steps":[158]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3650,"overwriteSeq":158,"nextPhysicsStep":159,"s3":{"x":3.888474225997925,"y":-0.000028535723686218262,"z":7.61220917411265e-7},"overwriteTarget":{"x":4,"y":-0.000028535723686218262,"z":0},"overwriteReadback":{"x":4,"y":-0.000028535723686218262,"z":0},"steps":[159]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3651,"overwriteSeq":159,"nextPhysicsStep":160,"s3":{"x":3.8884265422821045,"y":0.0000064373016357421875,"z":5.209981850384793e-7},"overwriteTarget":{"x":4,"y":0.0000064373016357421875,"z":0},"overwriteReadback":{"x":4,"y":0.0000064373016357421875,"z":0},"steps":[160,161]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3652,"overwriteSeq":160,"nextPhysicsStep":162,"s3":{"x":3.7770731449127197,"y":0.00003573298454284668,"z":-1.2476624533519498e-7},"overwriteTarget":{"x":4,"y":0.00003573298454284668,"z":0},"overwriteReadback":{"x":4,"y":0.00003573298454284668,"z":0},"steps":[162]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3653,"overwriteSeq":161,"nextPhysicsStep":163,"s3":{"x":3.8884756565093994,"y":-0.0000059604644775390625,"z":-1.0932051708323343e-7},"overwriteTarget":{"x":4,"y":-0.0000059604644775390625,"z":0},"overwriteReadback":{"x":4,"y":-0.0000059604644775390625,"z":0},"steps":[163]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3654,"overwriteSeq":162,"nextPhysicsStep":164,"s3":{"x":3.888441801071167,"y":0.0000041425228118896484,"z":-1.5834716293738893e-7},"overwriteTarget":{"x":4,"y":0.0000041425228118896484,"z":0},"overwriteReadback":{"x":4,"y":0.0000041425228118896484,"z":0},"steps":[164]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3655,"overwriteSeq":163,"nextPhysicsStep":165,"s3":{"x":3.8884670734405518,"y":-0.000022605061531066895,"z":7.16136014489166e-7},"overwriteTarget":{"x":4,"y":-0.000022605061531066895,"z":0},"overwriteReadback":{"x":4,"y":-0.000022605061531066895,"z":0},"steps":[165]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3656,"overwriteSeq":164,"nextPhysicsStep":166,"s3":{"x":3.888404369354248,"y":0.000043272972106933594,"z":-5.942436018813169e-7},"overwriteTarget":{"x":4,"y":0.000043272972106933594,"z":0},"overwriteReadback":{"x":4,"y":0.000043272972106933594,"z":0},"steps":[166]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3657,"overwriteSeq":165,"nextPhysicsStep":167,"s3":{"x":3.888481378555298,"y":-0.000009581446647644043,"z":-4.5002812498751155e-7},"overwriteTarget":{"x":4,"y":-0.000009581446647644043,"z":0},"overwriteReadback":{"x":4,"y":-0.000009581446647644043,"z":0},"steps":[167]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3658,"overwriteSeq":166,"nextPhysicsStep":168,"s3":{"x":3.888442039489746,"y":-6.407499313354492e-7,"z":-3.544823812262621e-7},"overwriteTarget":{"x":4,"y":-6.407499313354492e-7,"z":0},"overwriteReadback":{"x":4,"y":-6.407499313354492e-7,"z":0},"steps":[168]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3659,"overwriteSeq":167,"nextPhysicsStep":169,"s3":{"x":3.8884615898132324,"y":-0.000020265579223632812,"z":-6.395146101567661e-8},"overwriteTarget":{"x":4,"y":-0.000020265579223632812,"z":0},"overwriteReadback":{"x":4,"y":-0.000020265579223632812,"z":0},"steps":[169]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3660,"overwriteSeq":168,"nextPhysicsStep":170,"s3":{"x":3.888413667678833,"y":0.000031620264053344727,"z":-4.046315211780893e-7},"overwriteTarget":{"x":4,"y":0.000031620264053344727,"z":0},"overwriteReadback":{"x":4,"y":0.000031620264053344727,"z":0},"steps":[170]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3661,"overwriteSeq":169,"nextPhysicsStep":171,"s3":{"x":3.888491630554199,"y":-0.00003454089164733887,"z":2.2606717209328053e-7},"overwriteTarget":{"x":4,"y":-0.00003454089164733887,"z":0},"overwriteReadback":{"x":4,"y":-0.00003454089164733887,"z":0},"steps":[171]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3662,"overwriteSeq":170,"nextPhysicsStep":172,"s3":{"x":3.8884408473968506,"y":-0.000019952654838562012,"z":5.18679087235796e-7},"overwriteTarget":{"x":4,"y":-0.000019952654838562012,"z":0},"overwriteReadback":{"x":4,"y":-0.000019952654838562012,"z":0},"steps":[172]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3663,"overwriteSeq":171,"nextPhysicsStep":173,"s3":{"x":3.888437271118164,"y":-0.0000014007091522216797,"z":3.7458545421031886e-7},"overwriteTarget":{"x":4,"y":-0.0000014007091522216797,"z":0},"overwriteReadback":{"x":4,"y":-0.0000014007091522216797,"z":0},"steps":[173]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3664,"overwriteSeq":172,"nextPhysicsStep":174,"s3":{"x":3.8884425163269043,"y":0.000008106231689453125,"z":4.730813145670254e-7},"overwriteTarget":{"x":4,"y":0.000008106231689453125,"z":0},"overwriteReadback":{"x":4,"y":0.000008106231689453125,"z":0},"steps":[174]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3665,"overwriteSeq":173,"nextPhysicsStep":175,"s3":{"x":3.8884246349334717,"y":0.000042319297790527344,"z":-4.978093102181447e-7},"overwriteTarget":{"x":4,"y":0.000042319297790527344,"z":0},"overwriteReadback":{"x":4,"y":0.000042319297790527344,"z":0},"steps":[175]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3666,"overwriteSeq":174,"nextPhysicsStep":176,"s3":{"x":3.8884780406951904,"y":-0.000004813075065612793,"z":-6.181414136108287e-8},"overwriteTarget":{"x":4,"y":-0.000004813075065612793,"z":0},"overwriteReadback":{"x":4,"y":-0.000004813075065612793,"z":0},"steps":[176]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3667,"overwriteSeq":175,"nextPhysicsStep":177,"s3":{"x":3.88845157623291,"y":-0.000010162591934204102,"z":-6.20395397277207e-8},"overwriteTarget":{"x":4,"y":-0.000010162591934204102,"z":0},"overwriteReadback":{"x":4,"y":-0.000010162591934204102,"z":0},"steps":[177]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3668,"overwriteSeq":176,"nextPhysicsStep":178,"s3":{"x":3.8884363174438477,"y":0.000008314847946166992,"z":-1.3635773399300888e-8},"overwriteTarget":{"x":4,"y":0.000008314847946166992,"z":0},"overwriteReadback":{"x":4,"y":0.000008314847946166992,"z":0},"steps":[178]}
+{"type":"L1-FRAME-SAMPLE","renderFrame":3669,"overwriteSeq":177,"nextPhysicsStep":179,"s3":{"x":3.8884732723236084,"y":-0.000028565526008605957,"z":5.210030167290824e-7},"overwriteTarget":{"x":4,"y":-0.000028565526008605957,"z":0},"overwriteReadback":{"x":4,"y":-0.000028565526008605957,"z":0},"steps":[179]}
+{"type":"L1-COLLISION","eventSeq":1,"kind":"exit","physicsStep":0,"renderFrame":3494,"otherId":"e0bKdF6kNMqIQIHFW8aFPw","otherIdSource":"collider.uuid","otherName":"Ground"}
+{"type":"L1-COLLISION","eventSeq":2,"kind":"enter","physicsStep":5,"renderFrame":3498,"otherId":"e0bKdF6kNMqIQIHFW8aFPw","otherIdSource":"collider.uuid","otherName":"Ground"}
+{"type":"L1-EVENT","kind":"l1-summary","cellId":"L1-P7-001","sync":true,"recorderMode":"full","samples":180,"rows":180,"frameMaps":177,"lightRows":0,"offStepCount":0,"burstRejected":0,"structuredEvents":0,"wakeUpCalls":181,"collisions":2}
+{"type":"END","runId":"L1-L1-P7-001-A-r3-YLJ-MOTION-A-L1MOVE-L1-P7-001-r3-20261219074340","rows":180,"status":"END"}
+{"type":"BEGIN","runId":"L1-L1-M7-002-A-r3-YLJ-MOTION-A-L1M7JUMP-L1-M7-002-r3-20261219074343","arch":"A","test":"L1M7JUMP","variant":"L1-M7-002","repeat":3,"fixed":{"capsuleRadius":0.35,"capsuleCylinderHeight":0.6,"mass":5,"targetSpeed":4,"jumpVy":5.6,"maxFall":-18,"fixedTimeStep":0.016666666666666666,"gravityY":-9.8},"bParams":{"accelGround":24,"accelAir":10,"dampInput":6,"dampIdle":8,"dampBrace":14,"impulseMask":0.85},"cParams":{"accelGround":24,"accelAir":10,"extDecayPerSec":2.2,"burstDecayPerSec":3,"braceClamp":0.85,"externalThreshold":1.5,"recoverSteps":18},"setup":{"charPos":{"x":0,"y":1.05,"z":0},"platform":{"axis":"x","distance":4,"vmax":1.2,"accel":1.2,"dwellSec":1}},"input":{"segments":[],"triggers":[{"step":180,"kind":"jump"}]},"forces":[],"note":"fixture conditions only, not formal game params; UNVERIFIED until E3","l1":{"cellId":"L1-M7-002","sync":true,"recorderMode":"full","syncResult":"called:PhysicsSystem.instance.syncSceneToPhysics","syncEvidence":{"apiPresent":true,"syncResult":"called:PhysicsSystem.instance.syncSceneToPhysics","nodePos":{"x":0,"y":1.05,"z":0},"velBefore":{"x":0,"y":0,"z":0},"velAfter":{"x":0,"y":0,"z":0},"wakeUpCalls":1},"resetTrace":{"diag":null,"probe":null,"prevRun":{"cellId":"L1-P7-001","arch":"A","variant":"L1-P7-001","finalPos":{"x":5.659720420837402,"y":0.6499992609024048,"z":1.8629772569056513e-7},"finalVel":{"x":3.8884503841400146,"y":-0.00002804398536682129,"z":3.770358034671517e-7}},"prevFinalPos":{"x":5.659720420837402,"y":0.6499992609024048,"z":1.8629772569056513e-7},"beforeResetNodePos":{"x":5.659720420837402,"y":0.6499992609024048,"z":1.8629772569056513e-7},"targetPos":{"x":0,"y":1.05,"z":0},"afterSetPositionNodePos":{"x":0,"y":1.05,"z":0},"afterSetVelocityNodePos":{"x":0,"y":1.05,"z":0},"afterSetVelocityVel":{"x":0,"y":0,"z":0},"wakeResult":"called","charEvidence":{"name":"FixtureChar","active":true,"worldPos":{"x":0,"y":1.05,"z":0},"group":2,"mask":5,"colliderEnabled":true,"isTrigger":false,"rbEnabled":true,"rbType":1,"rbMass":5,"materialFriction":null,"materialRestitution":null,"vel":{"x":0,"y":0,"z":0}},"afterWakeNodePos":{"x":0,"y":1.05,"z":0},"afterWakeVel":{"x":0,"y":0,"z":0},"rbState":{"type":1,"mass":5,"isSleeping":null},"afterSyncNodePos":{"x":0,"y":1.05,"z":0},"afterSyncVel":{"x":0,"y":0,"z":0}},"prevFinalPos":{"x":5.659720420837402,"y":0.6499992609024048,"z":1.8629772569056513e-7},"wallEvidence":null,"charEvidence":{"name":"FixtureChar","active":true,"worldPos":{"x":0,"y":1.05,"z":0},"group":2,"mask":5,"colliderEnabled":true,"isTrigger":false,"rbEnabled":true,"rbType":1,"rbMass":5,"materialFriction":null,"materialRestitution":null,"vel":{"x":0,"y":0,"z":0}},"boxEvidence":null,"platformEvidence":{"name":"Platform","active":true,"worldPos":{"x":0,"y":0.20000000298023224,"z":0},"group":"PROP","mask":7,"colliderEnabled":true,"isTrigger":false,"rbEnabled":true,"rbType":4,"rbMass":1,"materialFriction":null,"materialRestitution":null,"vel":{"x":0,"y":0,"z":0},"drive":"base","probe":null,"origin":{"x":0,"y":0.2,"z":0},"size":{"x":3,"y":0.4,"z":3},"charStartY":1.05,"capsuleHalfHeight":0.65,"platformTopY":0.4,"componentOrder":"RigidBody-before-BoxCollider"},"massConfig":5,"massReadback":5}}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3670 nextPhysicsStep=0 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3671 nextPhysicsStep=1 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3672 nextPhysicsStep=2 vel=0.000,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3673 nextPhysicsStep=3 vel=0.010,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3674 nextPhysicsStep=4 vel=0.030,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3675 nextPhysicsStep=5 vel=0.050,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3676 nextPhysicsStep=6 vel=0.070,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3677 nextPhysicsStep=7 vel=0.090,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3678 nextPhysicsStep=8 vel=0.110,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3679 nextPhysicsStep=9 vel=0.130,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3680 nextPhysicsStep=10 vel=0.150,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3681 nextPhysicsStep=11 vel=0.170,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3682 nextPhysicsStep=12 vel=0.190,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3683 nextPhysicsStep=13 vel=0.210,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3684 nextPhysicsStep=14 vel=0.230,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3685 nextPhysicsStep=15 vel=0.250,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3686 nextPhysicsStep=16 vel=0.270,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3687 nextPhysicsStep=17 vel=0.290,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3688 nextPhysicsStep=18 vel=0.310,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3689 nextPhysicsStep=19 vel=0.330,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3690 nextPhysicsStep=20 vel=0.350,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3691 nextPhysicsStep=21 vel=0.370,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3692 nextPhysicsStep=22 vel=0.390,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3693 nextPhysicsStep=23 vel=0.410,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3694 nextPhysicsStep=24 vel=0.430,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3695 nextPhysicsStep=25 vel=0.450,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3696 nextPhysicsStep=26 vel=0.470,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3697 nextPhysicsStep=27 vel=0.490,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3698 nextPhysicsStep=28 vel=0.510,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3699 nextPhysicsStep=29 vel=0.530,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3700 nextPhysicsStep=30 vel=0.550,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3701 nextPhysicsStep=31 vel=0.570,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3702 nextPhysicsStep=32 vel=0.590,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3703 nextPhysicsStep=33 vel=0.610,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3704 nextPhysicsStep=34 vel=0.630,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3705 nextPhysicsStep=35 vel=0.650,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3706 nextPhysicsStep=36 vel=0.670,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3707 nextPhysicsStep=37 vel=0.690,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3708 nextPhysicsStep=38 vel=0.710,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3709 nextPhysicsStep=39 vel=0.730,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3710 nextPhysicsStep=40 vel=0.750,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3711 nextPhysicsStep=41 vel=0.770,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3712 nextPhysicsStep=42 vel=0.790,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3713 nextPhysicsStep=43 vel=0.810,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3714 nextPhysicsStep=44 vel=0.830,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3715 nextPhysicsStep=45 vel=0.850,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3716 nextPhysicsStep=46 vel=0.870,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3717 nextPhysicsStep=47 vel=0.890,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3718 nextPhysicsStep=48 vel=0.910,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3719 nextPhysicsStep=49 vel=0.930,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3720 nextPhysicsStep=50 vel=0.950,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3721 nextPhysicsStep=51 vel=0.970,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3722 nextPhysicsStep=52 vel=0.990,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3723 nextPhysicsStep=53 vel=1.010,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3724 nextPhysicsStep=54 vel=1.030,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3725 nextPhysicsStep=55 vel=1.050,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3726 nextPhysicsStep=56 vel=1.070,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3727 nextPhysicsStep=57 vel=1.090,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3728 nextPhysicsStep=58 vel=1.110,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3729 nextPhysicsStep=59 vel=1.130,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3730 nextPhysicsStep=60 vel=1.150,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3731 nextPhysicsStep=61 vel=1.170,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3732 nextPhysicsStep=62 vel=1.190,-0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3733 nextPhysicsStep=63 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3734 nextPhysicsStep=64 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3735 nextPhysicsStep=65 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3736 nextPhysicsStep=66 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3737 nextPhysicsStep=67 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3738 nextPhysicsStep=68 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3739 nextPhysicsStep=69 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3740 nextPhysicsStep=70 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3741 nextPhysicsStep=71 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3742 nextPhysicsStep=72 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3743 nextPhysicsStep=73 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3744 nextPhysicsStep=74 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3745 nextPhysicsStep=75 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3746 nextPhysicsStep=76 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3747 nextPhysicsStep=77 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3748 nextPhysicsStep=78 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3749 nextPhysicsStep=79 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3750 nextPhysicsStep=80 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3751 nextPhysicsStep=82 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3752 nextPhysicsStep=83 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3753 nextPhysicsStep=84 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3754 nextPhysicsStep=85 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3755 nextPhysicsStep=86 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3756 nextPhysicsStep=87 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3757 nextPhysicsStep=88 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3758 nextPhysicsStep=89 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3759 nextPhysicsStep=90 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3760 nextPhysicsStep=91 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3761 nextPhysicsStep=92 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3762 nextPhysicsStep=93 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3763 nextPhysicsStep=94 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3764 nextPhysicsStep=95 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3765 nextPhysicsStep=96 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3766 nextPhysicsStep=97 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3767 nextPhysicsStep=98 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3768 nextPhysicsStep=99 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3769 nextPhysicsStep=100 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3770 nextPhysicsStep=101 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3771 nextPhysicsStep=102 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3772 nextPhysicsStep=103 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3773 nextPhysicsStep=104 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3774 nextPhysicsStep=105 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3775 nextPhysicsStep=106 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3776 nextPhysicsStep=107 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3777 nextPhysicsStep=108 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3778 nextPhysicsStep=109 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3779 nextPhysicsStep=110 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3780 nextPhysicsStep=111 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3781 nextPhysicsStep=112 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3782 nextPhysicsStep=113 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3783 nextPhysicsStep=114 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3784 nextPhysicsStep=115 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3785 nextPhysicsStep=116 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3786 nextPhysicsStep=117 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3787 nextPhysicsStep=118 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3788 nextPhysicsStep=119 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3789 nextPhysicsStep=120 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3790 nextPhysicsStep=121 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3791 nextPhysicsStep=122 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3792 nextPhysicsStep=123 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3793 nextPhysicsStep=124 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3794 nextPhysicsStep=125 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3795 nextPhysicsStep=126 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3796 nextPhysicsStep=127 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3797 nextPhysicsStep=128 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3798 nextPhysicsStep=129 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3799 nextPhysicsStep=130 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3800 nextPhysicsStep=131 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3801 nextPhysicsStep=132 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3802 nextPhysicsStep=134 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3803 nextPhysicsStep=135 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3804 nextPhysicsStep=136 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3805 nextPhysicsStep=137 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3806 nextPhysicsStep=138 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3807 nextPhysicsStep=139 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3808 nextPhysicsStep=140 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3809 nextPhysicsStep=141 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3810 nextPhysicsStep=142 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3811 nextPhysicsStep=143 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3812 nextPhysicsStep=144 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3813 nextPhysicsStep=145 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3814 nextPhysicsStep=146 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3815 nextPhysicsStep=147 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3816 nextPhysicsStep=148 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3817 nextPhysicsStep=149 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3818 nextPhysicsStep=150 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3819 nextPhysicsStep=151 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3820 nextPhysicsStep=152 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3821 nextPhysicsStep=153 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3822 nextPhysicsStep=154 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3823 nextPhysicsStep=155 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3824 nextPhysicsStep=156 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3825 nextPhysicsStep=157 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3826 nextPhysicsStep=158 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3827 nextPhysicsStep=159 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3828 nextPhysicsStep=160 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3829 nextPhysicsStep=161 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3830 nextPhysicsStep=162 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3831 nextPhysicsStep=163 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3832 nextPhysicsStep=164 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3833 nextPhysicsStep=165 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3834 nextPhysicsStep=166 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3835 nextPhysicsStep=167 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3836 nextPhysicsStep=168 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3837 nextPhysicsStep=169 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3838 nextPhysicsStep=170 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3839 nextPhysicsStep=171 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3840 nextPhysicsStep=172 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3841 nextPhysicsStep=173 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3842 nextPhysicsStep=174 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3843 nextPhysicsStep=175 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3844 nextPhysicsStep=176 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3845 nextPhysicsStep=177 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3846 nextPhysicsStep=178 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3847 nextPhysicsStep=179 vel=1.200,0.000,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3848 nextPhysicsStep=180 vel=1.200,5.600,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3849 nextPhysicsStep=181 vel=0.000,5.427,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3850 nextPhysicsStep=182 vel=0.000,5.254,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3851 nextPhysicsStep=183 vel=0.000,5.081,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3852 nextPhysicsStep=184 vel=0.000,4.909,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3853 nextPhysicsStep=185 vel=0.000,4.737,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3854 nextPhysicsStep=186 vel=0.000,4.566,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3855 nextPhysicsStep=187 vel=0.000,4.394,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3856 nextPhysicsStep=188 vel=0.000,4.223,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3857 nextPhysicsStep=189 vel=0.000,4.052,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3858 nextPhysicsStep=190 vel=0.000,3.882,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3859 nextPhysicsStep=191 vel=0.000,3.712,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3860 nextPhysicsStep=192 vel=0.000,3.542,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3861 nextPhysicsStep=193 vel=0.000,3.372,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3862 nextPhysicsStep=194 vel=0.000,3.203,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3863 nextPhysicsStep=195 vel=0.000,3.034,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3864 nextPhysicsStep=196 vel=0.000,2.866,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3865 nextPhysicsStep=197 vel=0.000,2.697,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3866 nextPhysicsStep=198 vel=0.000,2.529,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3867 nextPhysicsStep=199 vel=0.000,2.361,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3868 nextPhysicsStep=200 vel=0.000,2.194,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3869 nextPhysicsStep=201 vel=0.000,2.027,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3870 nextPhysicsStep=202 vel=0.000,1.860,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3871 nextPhysicsStep=203 vel=0.000,1.693,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3872 nextPhysicsStep=204 vel=0.000,1.527,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3873 nextPhysicsStep=205 vel=0.000,1.361,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3874 nextPhysicsStep=206 vel=0.000,1.195,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3875 nextPhysicsStep=207 vel=0.000,1.030,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3876 nextPhysicsStep=209 vel=0.000,0.700,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3877 nextPhysicsStep=210 vel=0.000,0.535,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3878 nextPhysicsStep=211 vel=0.000,0.371,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3879 nextPhysicsStep=212 vel=0.000,0.207,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3880 nextPhysicsStep=213 vel=0.000,0.043,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3881 nextPhysicsStep=214 vel=0.000,-0.120,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3882 nextPhysicsStep=215 vel=0.000,-0.283,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3883 nextPhysicsStep=216 vel=0.000,-0.446,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3884 nextPhysicsStep=217 vel=0.000,-0.609,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3885 nextPhysicsStep=218 vel=0.000,-0.771,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3886 nextPhysicsStep=219 vel=0.000,-0.933,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3887 nextPhysicsStep=220 vel=0.000,-1.095,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3888 nextPhysicsStep=221 vel=0.000,-1.256,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3889 nextPhysicsStep=222 vel=0.000,-1.417,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3890 nextPhysicsStep=223 vel=0.000,-1.578,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3891 nextPhysicsStep=224 vel=0.000,-1.739,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3892 nextPhysicsStep=225 vel=0.000,-1.899,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3893 nextPhysicsStep=226 vel=0.000,-2.059,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3894 nextPhysicsStep=227 vel=0.000,-2.219,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3895 nextPhysicsStep=228 vel=0.000,-2.378,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3896 nextPhysicsStep=229 vel=0.000,-2.537,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3897 nextPhysicsStep=230 vel=0.000,-2.696,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3898 nextPhysicsStep=231 vel=0.000,-2.855,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3899 nextPhysicsStep=232 vel=0.000,-3.013,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3900 nextPhysicsStep=233 vel=0.000,-3.171,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3901 nextPhysicsStep=234 vel=0.000,-3.329,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3902 nextPhysicsStep=235 vel=0.000,-3.486,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3903 nextPhysicsStep=236 vel=0.000,-3.643,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3904 nextPhysicsStep=237 vel=0.000,-3.800,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3905 nextPhysicsStep=238 vel=0.000,-3.957,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3906 nextPhysicsStep=239 vel=0.000,-4.113,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3907 nextPhysicsStep=240 vel=0.000,-4.270,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3908 nextPhysicsStep=241 vel=0.000,-4.425,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3909 nextPhysicsStep=242 vel=0.000,-4.581,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3910 nextPhysicsStep=243 vel=0.000,-4.736,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3911 nextPhysicsStep=244 vel=0.000,-4.891,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3912 nextPhysicsStep=245 vel=0.000,-5.046,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3913 nextPhysicsStep=246 vel=0.000,-5.201,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3914 nextPhysicsStep=247 vel=0.000,-4.092,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3915 nextPhysicsStep=248 vel=0.000,-3.064,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3916 nextPhysicsStep=249 vel=0.000,-2.338,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3917 nextPhysicsStep=250 vel=0.000,-1.820,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3918 nextPhysicsStep=251 vel=0.000,-1.447,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3919 nextPhysicsStep=252 vel=0.000,-1.176,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3920 nextPhysicsStep=253 vel=0.000,-0.978,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3921 nextPhysicsStep=254 vel=0.000,-0.833,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3922 nextPhysicsStep=255 vel=0.000,-0.724,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3923 nextPhysicsStep=256 vel=0.000,-0.643,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3924 nextPhysicsStep=257 vel=0.000,-0.581,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3925 nextPhysicsStep=258 vel=0.000,-0.533,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3926 nextPhysicsStep=259 vel=0.000,-0.496,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3927 nextPhysicsStep=260 vel=0.000,-0.467,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3928 nextPhysicsStep=261 vel=0.000,-0.443,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3929 nextPhysicsStep=262 vel=0.000,-0.426,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3930 nextPhysicsStep=263 vel=0.000,-0.414,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3931 nextPhysicsStep=264 vel=0.000,-0.406,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3932 nextPhysicsStep=265 vel=0.000,-0.401,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3933 nextPhysicsStep=266 vel=0.000,-0.397,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3934 nextPhysicsStep=267 vel=0.000,-0.395,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3935 nextPhysicsStep=268 vel=0.000,-0.394,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3936 nextPhysicsStep=269 vel=0.000,-0.393,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3937 nextPhysicsStep=270 vel=0.000,-0.393,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3938 nextPhysicsStep=271 vel=0.000,-0.394,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3939 nextPhysicsStep=272 vel=0.000,-0.394,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3940 nextPhysicsStep=273 vel=0.000,-0.395,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3941 nextPhysicsStep=274 vel=0.000,-0.396,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3942 nextPhysicsStep=275 vel=0.000,-0.397,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3943 nextPhysicsStep=276 vel=0.000,-0.397,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3944 nextPhysicsStep=277 vel=0.000,-0.398,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3945 nextPhysicsStep=278 vel=0.000,-0.399,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3946 nextPhysicsStep=279 vel=0.000,-0.400,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3947 nextPhysicsStep=280 vel=0.000,-0.401,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3948 nextPhysicsStep=281 vel=0.000,-0.402,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3949 nextPhysicsStep=282 vel=0.000,-0.404,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3950 nextPhysicsStep=283 vel=0.000,-0.405,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3951 nextPhysicsStep=284 vel=0.000,-0.406,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3952 nextPhysicsStep=285 vel=0.000,-0.407,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3953 nextPhysicsStep=286 vel=0.000,-0.408,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3954 nextPhysicsStep=287 vel=0.000,-0.409,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3955 nextPhysicsStep=288 vel=0.000,-0.410,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3956 nextPhysicsStep=289 vel=0.000,-0.411,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3957 nextPhysicsStep=290 vel=0.000,-0.412,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3958 nextPhysicsStep=291 vel=0.000,-0.413,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3959 nextPhysicsStep=292 vel=0.000,-0.414,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3960 nextPhysicsStep=293 vel=0.000,-0.415,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3961 nextPhysicsStep=294 vel=0.000,-0.416,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3962 nextPhysicsStep=295 vel=0.000,-0.418,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3963 nextPhysicsStep=296 vel=0.000,-0.419,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3964 nextPhysicsStep=297 vel=0.000,-0.420,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3965 nextPhysicsStep=298 vel=0.000,-0.421,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3966 nextPhysicsStep=299 vel=0.000,-0.422,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3967 nextPhysicsStep=301 vel=0.000,-0.437,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3968 nextPhysicsStep=302 vel=0.000,-0.434,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3969 nextPhysicsStep=303 vel=0.000,-0.433,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3970 nextPhysicsStep=304 vel=0.000,-0.432,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3971 nextPhysicsStep=305 vel=0.000,-0.432,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3972 nextPhysicsStep=306 vel=0.000,-0.432,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3973 nextPhysicsStep=307 vel=0.000,-0.433,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3974 nextPhysicsStep=308 vel=0.000,-0.433,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3975 nextPhysicsStep=309 vel=0.000,-0.434,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3976 nextPhysicsStep=310 vel=0.000,-0.435,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3977 nextPhysicsStep=311 vel=0.000,-0.436,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3978 nextPhysicsStep=312 vel=0.000,-0.437,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3979 nextPhysicsStep=313 vel=0.000,-0.438,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3980 nextPhysicsStep=314 vel=0.000,-0.439,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3981 nextPhysicsStep=315 vel=0.000,-0.440,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3982 nextPhysicsStep=316 vel=0.000,-0.442,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3983 nextPhysicsStep=317 vel=0.000,-0.443,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3984 nextPhysicsStep=318 vel=0.000,-0.444,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3985 nextPhysicsStep=319 vel=0.000,-0.445,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3986 nextPhysicsStep=320 vel=0.000,-0.446,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3987 nextPhysicsStep=321 vel=0.000,-0.447,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3988 nextPhysicsStep=322 vel=0.000,-0.447,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3989 nextPhysicsStep=323 vel=0.000,-0.445,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3990 nextPhysicsStep=324 vel=0.000,-0.443,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3991 nextPhysicsStep=325 vel=0.000,-0.442,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3992 nextPhysicsStep=326 vel=0.000,-0.442,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3993 nextPhysicsStep=327 vel=0.000,-0.441,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3994 nextPhysicsStep=328 vel=0.000,-0.441,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3995 nextPhysicsStep=329 vel=0.000,-0.440,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3996 nextPhysicsStep=331 vel=0.000,-0.439,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3997 nextPhysicsStep=332 vel=0.000,-0.438,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3998 nextPhysicsStep=333 vel=0.000,-0.437,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=3999 nextPhysicsStep=334 vel=0.000,-0.436,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4000 nextPhysicsStep=335 vel=0.000,-0.434,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4001 nextPhysicsStep=336 vel=0.000,-0.432,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4002 nextPhysicsStep=337 vel=0.000,-0.430,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4003 nextPhysicsStep=338 vel=0.000,-0.427,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4004 nextPhysicsStep=339 vel=0.000,-0.424,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4005 nextPhysicsStep=340 vel=0.000,-0.421,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4006 nextPhysicsStep=341 vel=0.000,-0.417,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4007 nextPhysicsStep=342 vel=0.000,-0.414,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4008 nextPhysicsStep=343 vel=0.000,-0.409,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4009 nextPhysicsStep=344 vel=0.000,-0.405,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4010 nextPhysicsStep=345 vel=0.000,-0.400,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4011 nextPhysicsStep=346 vel=0.000,-0.395,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4012 nextPhysicsStep=347 vel=0.000,-0.390,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4013 nextPhysicsStep=348 vel=0.000,-0.384,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4014 nextPhysicsStep=349 vel=0.000,-0.378,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4015 nextPhysicsStep=350 vel=0.000,-0.372,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4016 nextPhysicsStep=351 vel=0.000,-0.366,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4017 nextPhysicsStep=352 vel=0.000,-0.359,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4018 nextPhysicsStep=353 vel=0.000,-0.352,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4019 nextPhysicsStep=354 vel=0.000,-0.345,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4020 nextPhysicsStep=355 vel=0.000,-0.338,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4021 nextPhysicsStep=356 vel=0.000,-0.330,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4022 nextPhysicsStep=358 vel=0.000,-0.314,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4023 nextPhysicsStep=359 vel=0.000,-0.306,0.000"}
+{"type":"EVENT","line":"A-OVERWRITE renderFrame=4024 nextPhysicsStep=359 vel=0.000,-0.306,0.000"}
+{"type":"FRAME","renderFrame":3670,"steps":[0],"actualFps":59.3,"dtMs":17.800000000745058,"substeps":1}
+{"type":"FRAME","renderFrame":3671,"steps":[1],"actualFps":59.2,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":3672,"steps":[2],"actualFps":59.3,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":3673,"steps":[3],"actualFps":59.3,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":3674,"steps":[4],"actualFps":59.4,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":3675,"steps":[5],"actualFps":59.5,"dtMs":16.200000002980232,"substeps":1}
+{"type":"FRAME","renderFrame":3676,"steps":[6],"actualFps":59.5,"dtMs":16.899999998509884,"substeps":1}
+{"type":"FRAME","renderFrame":3677,"steps":[7],"actualFps":59.5,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":3678,"steps":[8],"actualFps":59.5,"dtMs":16.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":3679,"steps":[9],"actualFps":59.5,"dtMs":17.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":3680,"steps":[10],"actualFps":59.4,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":3681,"steps":[11],"actualFps":59.4,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":3682,"steps":[12],"actualFps":59.4,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":3683,"steps":[13],"actualFps":59.4,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":3684,"steps":[14],"actualFps":59.5,"dtMs":16.600000001490116,"substeps":1}
+{"type":"FRAME","renderFrame":3685,"steps":[15],"actualFps":59.3,"dtMs":17.699999999254942,"substeps":1}
+{"type":"FRAME","renderFrame":3686,"steps":[16],"actualFps":59.3,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":3687,"steps":[17],"actualFps":59.3,"dtMs":17,"substeps":1}
+{"type":"FRAME","renderFrame":3688,"steps":[18],"actualFps":59.1,"dtMs":18.099999997764826,"substeps":1}
+{"type":"FRAME","renderFrame":3689,"steps":[19],"actualFps":59.1,"dtMs":16.5,"substeps":1}
+{"type":"FRAME","renderFrame":3690,"steps":[20],"actualFps":59.2,"dtMs":16.400000002235174,"substeps":1}
