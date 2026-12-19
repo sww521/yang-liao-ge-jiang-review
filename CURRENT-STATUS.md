@@ -149,7 +149,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等ChatGPT复审报告44表格补正、用户批准P9 friction/restitution数值与回归范围后再实施项3；项2维持BLOCKED；阈值冻结待裁决。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
+- 下一步（当前最重要待办）：报告44正文及进度记录补正均已通过复审；当前等待用户批准P9 friction/restitution候选数值及回归范围，批准前不得实施P9；项2历史174因mask原始值缺失而BLOCKED；阈值冻结待裁决。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
