@@ -149,55 +149,99 @@ export function variantDefs(test: TestDef): VariantDef[] {
   return variants;
 }
 
-// ---- First-layer (L1) pre-registered matrix, 2026-12-19 ----
+// ---- First-layer (L1) pre-registered matrix, 2026-12-19; per-cell split
+// 2026-12-19 (matrix fix): one row per cellId, no merged semantics.
 // Architecture-agnostic definitions only: A/B cells, no C-prime fields,
 // no C-prime implementation. Primary metric per module is pre-registered
-// (validation matrix sec.5); observation metrics never decide PASS/FAIL.
-// Threshold classes: jia = hard line frozen now; yi = calibration value
-// frozen after L1 acceptance; bing = distribution value frozen after
-// pre-experiment, before formal comparison. No yi/bing numeric value is
-// invented here.
+// (validation matrix sec.5); auxMetrics are observation-only and never
+// decide PASS/FAIL. Threshold classes: jia = hard line frozen now;
+// yi = calibration value frozen after L1 acceptance; bing = distribution
+// value frozen after pre-experiment, before formal comparison. No yi/bing
+// numeric value is invented here. Validation cells use expectation
+// 'validate' (tool/evidence capability), never disguised as motion cells;
+// P1 still / P7 move keep their real motion expectation.
 export interface L1MatrixRow {
-  module: string; cellIds: string[]; kind: 'compare' | 'validation' | 'calibration';
-  expectation: 'move' | 'still' | 'reject' | 'decay';
+  cellId: string; module: string;
+  kind: 'compare' | 'validation' | 'calibration';
+  expectation: 'move' | 'still' | 'reject' | 'decay' | 'validate' | 'calibrate';
   archs: string; repeats: number;
-  primaryMetric: string; thresholdClass: 'jia' | 'yi' | 'bing';
+  primaryMetric: string; auxMetrics: string[];
+  thresholdClass: 'jia' | 'yi' | 'bing';
   note: string;
 }
 export const L1_MATRIX: L1MatrixRow[] = [
-  { module: 'M1', cellIds: ['L1-M1-001'], kind: 'compare', expectation: 'move',
-    archs: 'A/B', repeats: 3, primaryMetric: '急停距离/尾速', thresholdClass: 'bing',
-    note: '无墙无箱；满幅格同口径，模拟量格只记录' },
-  { module: 'M2', cellIds: ['L1-M2-001'], kind: 'compare', expectation: 'move',
-    archs: 'A/B', repeats: 3, primaryMetric: '落地步水平速度跳变', thresholdClass: 'bing',
-    note: 'vy写入权差异为混杂变量，报告须注明' },
-  { module: 'M3', cellIds: ['L1-M3-001'], kind: 'compare', expectation: 'move',
+  { cellId: 'L1-M1-001', module: 'M1', kind: 'compare', expectation: 'move',
+    archs: 'A/B', repeats: 3, primaryMetric: '急停距离', auxMetrics: ['尾速', '到达步数', '反向过冲'],
+    thresholdClass: 'bing', note: '无墙无箱；满幅格同口径，模拟量格只记录；尾速仅辅助观察' },
+  { cellId: 'L1-M2-001', module: 'M2', kind: 'compare', expectation: 'move',
+    archs: 'A/B', repeats: 3, primaryMetric: '落地步水平速度跳变', auxMetrics: ['vy曲线', 'grounded边沿'],
+    thresholdClass: 'bing', note: 'vy写入权差异为混杂变量，报告须注明' },
+  { cellId: 'L1-M3-001', module: 'M3', kind: 'compare', expectation: 'move',
     archs: 'A/B', repeats: 3, primaryMetric: '穿墙事件=0（步末穿透+segmentCrossesWall）',
-    thresholdClass: 'jia', note: '步内穿透再弹回测不到，UNVERIFIED' },
-  { module: 'M4', cellIds: ['L1-M4-001'], kind: 'compare', expectation: 'decay',
-    archs: 'A/B', repeats: 3, primaryMetric: '注销后残留注入=0', thresholdClass: 'jia',
-    note: '存活/恢复走丙类两层' },
-  { module: 'M5', cellIds: ['L1-M5-001', 'L1-M5-002'], kind: 'compare',
-    expectation: 'reject', archs: 'A/B', repeats: 3,
-    primaryMetric: '空中Burst拒绝（FL-02）', thresholdClass: 'jia',
-    note: '地面单次触发为预期运动格' },
-  { module: 'M6', cellIds: ['L1-M6-001'], kind: 'compare', expectation: 'still',
-    archs: 'A/B', repeats: 3, primaryMetric: '松开后恢复步数', thresholdClass: 'bing',
-    note: 'A无Brace只作参照不判FAIL；650ms仅候选未冻结' },
-  { module: 'M7', cellIds: ['L1-M7-001', 'L1-M7-002', 'L1-M7-003'],
-    kind: 'compare', expectation: 'move', archs: 'A/B', repeats: 3,
-    primaryMetric: '离地边沿步误差/相对漂移', thresholdClass: 'bing',
-    note: '正式M7证据层仍UNVERIFIED，不因本矩阵宣布通过' },
-  { module: 'M8', cellIds: ['L1-M8-001'], kind: 'compare', expectation: 'move',
+    auxMetrics: ['箱位移', '贴墙抖动'], thresholdClass: 'jia',
+    note: '步内穿透再弹回测不到，UNVERIFIED' },
+  { cellId: 'L1-M4-001', module: 'M4', kind: 'compare', expectation: 'decay',
+    archs: 'A/B', repeats: 3, primaryMetric: '注销后残留注入=0', auxMetrics: ['存活比例', '恢复步数'],
+    thresholdClass: 'jia', note: '存活/恢复走丙类两层' },
+  { cellId: 'L1-M5-001', module: 'M5', kind: 'compare', expectation: 'move',
+    archs: 'A/B', repeats: 3, primaryMetric: '地面Burst单次触发且结束无残余叠加',
+    auxMetrics: ['衰减曲线', '结束步速度连续性'], thresholdClass: 'bing',
+    note: '地面单次触发为预期运动格，与空中拒绝格独立判定' },
+  { cellId: 'L1-M5-002', module: 'M5', kind: 'compare', expectation: 'reject',
+    archs: 'A/B', repeats: 3, primaryMetric: '空中Burst拒绝（FL-02）',
+    auxMetrics: ['空中峰值速度阶跃'], thresholdClass: 'jia',
+    note: '空中门控拒绝格，与地面触发格独立判定' },
+  { cellId: 'L1-M6-001', module: 'M6', kind: 'compare', expectation: 'still',
+    archs: 'A/B', repeats: 3, primaryMetric: '松开后恢复步数', auxMetrics: ['位移抑制量', '峰值位移'],
+    thresholdClass: 'bing', note: 'A无Brace只作参照不判FAIL；650ms仅候选未冻结' },
+  { cellId: 'L1-M7-001', module: 'M7', kind: 'compare', expectation: 'move',
+    archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差',
+    auxMetrics: ['相对漂移', '相对平台位移', 'vy突变延迟'], thresholdClass: 'bing',
+    note: '平台承载边缘格；相对漂移仅辅助观察，1.0m冻结规则不变；正式M7证据层仍UNVERIFIED' },
+  { cellId: 'L1-M7-002', module: 'M7', kind: 'compare', expectation: 'move',
+    archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差',
+    auxMetrics: ['相对漂移', '离台后速度连续性'], thresholdClass: 'bing',
+    note: '承载中跳跃离台格：解除支撑不叠加，独立判定' },
+  { cellId: 'L1-M7-003', module: 'M7', kind: 'compare', expectation: 'move',
+    archs: 'A/B', repeats: 3, primaryMetric: '离地边沿步误差',
+    auxMetrics: ['相对漂移', '三阶段支撑状态'], thresholdClass: 'bing',
+    note: '支撑距离三阶段格：空中接近/落地承载/起跳，独立判定' },
+  { cellId: 'L1-M8-001', module: 'M8', kind: 'compare', expectation: 'move',
     archs: 'A/B', repeats: 3, primaryMetric: '30/60/120判定一致性',
-    thresholdClass: 'bing', note: '位移极差只报告散布' },
-  { module: 'P1-P9', cellIds: ['L1-P1-001', 'L1-P2-001', 'L1-P3-001',
-      'L1-P4-001', 'L1-P5-001', 'L1-P6-001', 'L1-P7-001', 'L1-P8-001'],
-    kind: 'validation', expectation: 'move', archs: 'A/B', repeats: 3,
-    primaryMetric: '采样完整性/S1读回/回调归属/Recorder三组/174复验',
-    thresholdClass: 'jia', note: 'P8 sync单变量+负对照，每条件>=3轮' },
-  { module: 'P9', cellIds: ['L1-P9-001'], kind: 'calibration',
-    expectation: 'move', archs: 'B', repeats: 3,
-    primaryMetric: '乙类采集能力（摩擦/质量读回工具）', thresholdClass: 'yi',
-    note: '只验采集工具，乙类数值验收后标定冻结' },
+    auxMetrics: ['位移极差', '采样步号散布'], thresholdClass: 'bing',
+    note: '位移极差只报告散布' },
+  { cellId: 'L1-P1-001', module: 'P1', kind: 'validation', expectation: 'still',
+    archs: 'A/B', repeats: 3, primaryMetric: '静止基线位移≈0且步进完整',
+    auxMetrics: ['步号连续性'], thresholdClass: 'jia', note: '基础物理步进/静止基线，无输入无墙无箱' },
+  { cellId: 'L1-P2-001', module: 'P2', kind: 'validation', expectation: 'validate',
+    archs: 'A/B', repeats: 3, primaryMetric: 'FrameMap零/单/多子步归属完整',
+    auxMetrics: ['renderFrame/physicsStep对应'], thresholdClass: 'jia',
+    note: '时间线验证格，只验采样归属不判运动胜负' },
+  { cellId: 'L1-P3-001', module: 'P3', kind: 'validation', expectation: 'validate',
+    archs: 'A', repeats: 3, primaryMetric: 'S1读回与写入一致性',
+    auxMetrics: ['读回来源标记'], thresholdClass: 'jia',
+    note: 'S1读回验证格；读回不成立降级write-target标UNVERIFIED' },
+  { cellId: 'L1-P4-001', module: 'P4', kind: 'validation', expectation: 'validate',
+    archs: 'B', repeats: 3, primaryMetric: '力驱动采样字段完整（合力/dt/质量来源）',
+    auxMetrics: ['理论Δv', '未分离合残差'], thresholdClass: 'jia',
+    note: '力驱动采样验证格；理论量与残差分开命名不冒充冲量' },
+  { cellId: 'L1-P5-001', module: 'P5', kind: 'validation', expectation: 'validate',
+    archs: 'A/B', repeats: 3, primaryMetric: '已知撞墙回调步归属双证据',
+    auxMetrics: ['eventSeq', '法向速度变化'], thresholdClass: 'jia',
+    note: '回调归属验证格；单证据不足标UNVERIFIED' },
+  { cellId: 'L1-P6-001', module: 'P6', kind: 'validation', expectation: 'validate',
+    archs: 'B', repeats: 3, primaryMetric: 'Recorder三组轨迹一致性（预登记容差0.001）',
+    auxMetrics: ['full/light/off完成记录'], thresholdClass: 'jia',
+    note: 'Recorder对照验证格；不能区分影响标UNVERIFIED' },
+  { cellId: 'L1-P7-001', module: 'P7', kind: 'validation', expectation: 'move',
+    archs: 'A/B', repeats: 3, primaryMetric: '基础运动位移恢复',
+    auxMetrics: ['终点位置'], thresholdClass: 'jia', note: '基础运动格M1同口径，无墙无箱' },
+  { cellId: 'L1-P8-001', module: 'P8', kind: 'validation', expectation: 'validate',
+    archs: 'A/B', repeats: 3, primaryMetric: '174复验sync单变量对照（syncON恢复/syncOFF负对照）',
+    auxMetrics: ['每条件轮次完整性'], thresholdClass: 'jia',
+    note: '174受控排查格；sync位置预登记，每条件>=3轮，不外推M3/M7' },
+  { cellId: 'L1-P9-001', module: 'P9', kind: 'calibration', expectation: 'calibrate',
+    archs: 'B', repeats: 3, primaryMetric: '乙类采集能力（摩擦/质量读回工具）',
+    auxMetrics: ['读回成功率'], thresholdClass: 'yi',
+    note: '标定格只验采集工具，乙类数值验收后标定冻结' },
 ];

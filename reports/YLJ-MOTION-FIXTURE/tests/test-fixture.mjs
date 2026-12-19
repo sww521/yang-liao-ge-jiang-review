@@ -255,17 +255,99 @@ const inp = (x, z, extra = {}) => ({ ...idleInput(), move: { x, z }, ...extra })
 }
 
 
-// --- L1 pre-registered matrix (2026-12-19 first layer) ---
+// --- L1 pre-registered matrix (2026-12-19 first layer; per-cell split fix) ---
 {
+  const validateMatrix = (rows) => {
+    const errs = [];
+    const byId = new Map();
+    for (const r of rows) {
+      if (!r.cellId || typeof r.cellId !== 'string') errs.push('row without single cellId');
+      else if (byId.has(r.cellId)) errs.push(`duplicate cellId ${r.cellId}`);
+      else byId.set(r.cellId, r);
+      if (!r.primaryMetric) errs.push(`${r.cellId} primaryMetric empty`);
+      if (!['jia','yi','bing'].includes(r.thresholdClass)) errs.push(`${r.cellId} thresholdClass`);
+      if (!(r.repeats >= 3)) errs.push(`${r.cellId} repeats<3`);
+      if (!Array.isArray(r.auxMetrics)) errs.push(`${r.cellId} auxMetrics missing`);
+    }
+    const need = ['L1-M1-001','L1-M2-001','L1-M3-001','L1-M4-001','L1-M5-001',
+      'L1-M5-002','L1-M6-001','L1-M7-001','L1-M7-002','L1-M7-003','L1-M8-001',
+      'L1-P1-001','L1-P2-001','L1-P3-001','L1-P4-001','L1-P5-001','L1-P6-001',
+      'L1-P7-001','L1-P8-001','L1-P9-001'];
+    for (const id of need) if (!byId.has(id)) errs.push(`missing cell ${id}`);
+    const m5a = byId.get('L1-M5-001'), m5b = byId.get('L1-M5-002');
+    if (m5a && m5a.expectation !== 'move') errs.push('M5-001 ground burst must expect move');
+    if (m5b && m5b.expectation !== 'reject') errs.push('M5-002 air burst must expect reject');
+    if (m5a && m5b && m5a.expectation === m5b.expectation) errs.push('M5 cells share expectation');
+    const pExpect = { 'L1-P1-001':'still','L1-P2-001':'validate','L1-P3-001':'validate',
+      'L1-P4-001':'validate','L1-P5-001':'validate','L1-P6-001':'validate',
+      'L1-P7-001':'move','L1-P8-001':'validate','L1-P9-001':'calibrate' };
+    for (const [id, exp] of Object.entries(pExpect)) {
+      const r = byId.get(id);
+      if (r && r.expectation !== exp) errs.push(`${id} expectation ${r.expectation}!=${exp}`);
+    }
+    const pRows = need.filter(id => id.startsWith('L1-P')).map(id => byId.get(id)).filter(Boolean);
+    if (pRows.length && pRows.every(r => r.expectation === 'move'))
+      errs.push('P cells uniformly move');
+    for (const id of ['L1-M7-001','L1-M7-002','L1-M7-003']) {
+      const r = byId.get(id);
+      if (r && r.primaryMetric !== '离地边沿步误差') errs.push(`${id} primaryMetric!=离地边沿步误差`);
+      if (r && !r.auxMetrics.includes('相对漂移')) errs.push(`${id} 相对漂移 not aux`);
+    }
+    const m1 = byId.get('L1-M1-001');
+    if (m1 && m1.primaryMetric !== '急停距离') errs.push('M1 primaryMetric!=急停距离');
+    if (m1 && !m1.auxMetrics.includes('尾速')) errs.push('M1 尾速 not aux');
+    for (const r of rows)
+      if (/尾速|相对漂移/.test(r.primaryMetric || ''))
+        errs.push(`${r.cellId} aux metric leaked into primaryMetric`);
+    return errs;
+  };
   const mods = L1_MATRIX.map(r => r.module);
   ok('L1 matrix covers M1-M8', ['M1','M2','M3','M4','M5','M6','M7','M8']
     .every(m => mods.includes(m)), mods.join(','));
-  ok('L1 matrix primary metric + threshold class each row',
-    L1_MATRIX.every(r => r.primaryMetric && ['jia','yi','bing'].includes(r.thresholdClass)
-      && r.repeats >= 3 && r.cellIds.length >= 1));
-  ok('L1 matrix validation+calibration rows present',
-    L1_MATRIX.some(r => r.kind === 'validation')
-    && L1_MATRIX.some(r => r.kind === 'calibration'));
+  ok('L1 matrix one row per cellId (20 cells, unique)',
+    L1_MATRIX.length === 20
+    && new Set(L1_MATRIX.map(r => r.cellId)).size === 20
+    && L1_MATRIX.every(r => typeof r.cellId === 'string'));
+  const errs = validateMatrix(L1_MATRIX);
+  ok('L1 matrix per-cell semantics valid', errs.length === 0, errs.join(';'));
+  const byId = Object.fromEntries(L1_MATRIX.map(r => [r.cellId, r]));
+  ok('M5 ground move vs air reject split',
+    byId['L1-M5-001'].expectation === 'move'
+    && byId['L1-M5-002'].expectation === 'reject');
+  ok('P1-P8 not uniformly move (validate/still/move by purpose)',
+    !['L1-P1-001','L1-P2-001','L1-P3-001','L1-P4-001','L1-P5-001',
+       'L1-P6-001','L1-P7-001','L1-P8-001']
+      .every(id => byId[id].expectation === 'move')
+    && byId['L1-P1-001'].expectation === 'still'
+    && byId['L1-P7-001'].expectation === 'move');
+  ok('M7 three cells separately registered',
+    ['L1-M7-001','L1-M7-002','L1-M7-003'].every(id => byId[id]?.module === 'M7'));
+  ok('M1 primaryMetric strictly 急停距离, 尾速 aux only',
+    byId['L1-M1-001'].primaryMetric === '急停距离'
+    && byId['L1-M1-001'].auxMetrics.includes('尾速'));
+  ok('M7 primaryMetric strictly 离地边沿步误差, 相对漂移 aux only',
+    ['L1-M7-001','L1-M7-002','L1-M7-003'].every(id =>
+      byId[id].primaryMetric === '离地边沿步误差'
+      && byId[id].auxMetrics.includes('相对漂移')));
+  // Negative tests: restoring each old merged/wrong definition must fail.
+  const clone = () => L1_MATRIX.map(r => ({ ...r, auxMetrics: [...r.auxMetrics] }));
+  const neg1 = clone(); neg1.find(r => r.cellId === 'L1-M5-001').expectation = 'reject';
+  ok('NEG old M5 merged reject intercepted', validateMatrix(neg1).length > 0,
+    validateMatrix(neg1).join(';'));
+  const neg2 = clone();
+  for (const r of neg2) if (r.cellId.startsWith('L1-P')) r.expectation = 'move';
+  ok('NEG old P1-P8 uniform move intercepted', validateMatrix(neg2).length > 0,
+    validateMatrix(neg2).join(';'));
+  const neg3 = clone(); neg3.find(r => r.cellId === 'L1-M1-001').primaryMetric = '急停距离/尾速';
+  ok('NEG old M1 dual primary intercepted', validateMatrix(neg3).length > 0,
+    validateMatrix(neg3).join(';'));
+  const neg4 = clone();
+  for (const r of neg4) if (r.module === 'M7') r.primaryMetric = '离地边沿步误差/相对漂移';
+  ok('NEG old M7 dual primary intercepted', validateMatrix(neg4).length > 0,
+    validateMatrix(neg4).join(';'));
+  const neg5 = clone().filter(r => r.cellId !== 'L1-M7-002' && r.cellId !== 'L1-M7-003');
+  ok('NEG old M7 merged single row intercepted', validateMatrix(neg5).length > 0,
+    validateMatrix(neg5).join(';'));
   const src = readFileSync(new URL('../assets/scripts/fixture/TestDefinitions.ts', import.meta.url), 'utf8');
   ok('L1 matrix no C-prime fields', !/MotionCPrime|accelCmd|guardId/.test(src));
 }

@@ -54,3 +54,46 @@ E2 断言核查）、不进第二层、不接 Charge/Sprint、不改 B1/B2a/Q12�
 174 根因复验 Creator 实测、S1 读回真实性、回调求解步归属、乙类数值标定、
 丙类数值冻结、Recorder 三组 Creator 对照、正式 M7、六门闭合——全部未因本轮改变。
 停等 ChatGPT 独立复审；Creator E3 是否授权由用户另行决定。
+
+## 矩阵两项集中修复（2026-12-19，基线 eaa0c645）
+
+ChatGPT 独立复审两项问题已修复，只改测试定义、E2 断言与本报告，未改
+Metrics/L1Core/KinematicPlatform、冻结参数（M7 相对漂移 1.0m、contactGap、
+N=2/M=2 不变），未实施 C′、不进第二层、未启动 Creator E3。用户当次点名
+Gemini，已实际调用 gemini-3.8-flash（未降级）：采纳验证格独立标记、不伪装
+运动格的建议；未采纳其自创指标与枚举命名（与已批准方案 §5 口径冲突）。
+
+### 问题1 逐格拆分
+
+`L1_MATRIX` 由 10 行合并定义改为 20 行逐格定义，一行一个 `cellId`
+（字段：cellId/module/kind/expectation/archs/repeats/primaryMetric/
+auxMetrics/thresholdClass/note）：
+
+- M5 拆分：`L1-M5-001` 地面 Burst `expectation=move`（主指标：单次触发
+  且结束无残余叠加，丙类）；`L1-M5-002` 空中 Burst `expectation=reject`
+  （主指标：空中 Burst 拒绝 FL-02，甲类）。两者独立判定。
+- P1–P8 逐格按目的定义，不再统一 `move`：P1 `still`（静止基线）、
+  P2/P3/P4/P5/P6/P8 `validate`（FrameMap 归属/S1 读回/力驱动采样/
+  回调归属/Recorder 三组/174 sync 对照，只验工具与证据能力）、
+  P7 `move`（基础运动）；P9 `calibrate`（乙类采集能力）。
+- M7 三格分别登记：`L1-M7-001` 承载边缘、`L1-M7-002` 跳跃离台、
+  `L1-M7-003` 支撑三阶段，各自独立追溯目的与判定依据。
+
+### 问题2 主指标恢复
+
+- M1 `primaryMetric` 严格等于「急停距离」；尾速移入 `auxMetrics` 仅辅助观察。
+- M7 三格 `primaryMetric` 严格等于「离地边沿步误差」；相对漂移移入
+  `auxMetrics` 仅辅助观察，1.0m 冻结规则不变。
+
+### E2 断言补强与负向证据
+
+`test-fixture.mjs` 新增 `validateMatrix` 校验器与 13 项矩阵断言
+（覆盖 M1–M8、20 格唯一、逐格语义、M5 分离、P 格非统一 move、
+M7 三格独立、M1/M7 主指标严格相等、辅助指标不入主字段、无 C′ 字段），
+其中 5 项负向测试故意恢复旧错误定义并全部被拦截：
+旧 M5 合并 reject、旧 P1–P8 统一 move、旧 M1 双主指标、旧 M7 双主指标、
+旧 M7 合并单行。
+
+E2 原始输出 `raw/30-MATRIXFIX-E2-raw.txt`：test-l1 234/234、
+test-fixture 76/76（原 66，净增 10）、static 32/32，exit 均为 0。
+证据等级 E2；正式 M7 仍未通过、六门未闭合，Creator E3 待用户另行授权。
