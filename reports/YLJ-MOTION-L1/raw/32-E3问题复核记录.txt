@@ -1,0 +1,92 @@
+32 E3问题复核记录 2026-12-19 基线 4e4efc80e28f1046d0853b73534a31eb2f4fa7b5 只读离线复算 python3
+
+== 7 重构核验 ==
+方法: 分片按文件名序拼接 -> base64 -d -> gzip -d -> sha256 与原文件逐字节比较
+LN gzipBytes 3908098 gzipSha 84d0bef6f0c9c9af154cf76ff2e8ed3f8f7c38c4bb7c7b63062439487d813a2c
+LN reconBytes 46286233 reconSha 9415380cca44e54df6f0c8fefa0cc6ebc27ccce57d024c986fc75d5aef6b55ed origBytes 46286233 origSha 9415380cca44e54df6f0c8fefa0cc6ebc27ccce57d024c986fc75d5aef6b55ed identical True
+VM gzipBytes 8380632 gzipSha 35c297677a4d74b38e7f5a0dc4fcac476751b768ddd830374e019465edd88c11
+VM reconBytes 104685939 reconSha 36fed6a8c593871591ef075941278f7c8f94d0e9de48c4d965815d4804022fdb origBytes 104685939 origSha 36fed6a8c593871591ef075941278f7c8f94d0e9de48c4d965815d4804022fdb identical True
+
+== Judge 去重 ==
+json lines 289
+run rows 282 unique 207 Counter({'PASS': 162, 'UNVERIFIED': 45})
+conflicts []
+recorder 9 9 9 [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)]
+classify174 {"classify174": {"conclusion": "A-OFF未回位但位移相同-负对照有效,同步只影响起点", "reasons": ["A-OFF startOffsets=11.72,11.72,11.72,11.72,11.72,11.72"]}, "stats": {"A-synctrue": {"n": 6, "median": 11.591196537017835, "min": 11.585891723632825, "max": 11.591429710388205, "range": 0.0055379867553799755, "mean": 11.589505990346288}, "A-syncfalse": {"n": 6, "median": 11.591266632080083, "min": 11.585700511932378, "max": 11.593117713928224, "range": 0.007417201995846057, "mean": 11.59002828598023}, "B-synctrue": {"n": 6, "median": 8.277839899063146, "min": 8.277839899063146, "max": 8.277839899063146, "range": 0, "mean": 8.277839899063146}, "B-syncfalse": {"n": 6, "median": 8.2790162563324, "min": 8.277839899063146, "max": 8.2790162563324, "range": 0.0011763572692533586, "mean": 8.278624137242646}}}
+
+== 1 M7异常轮逐步 ==
+0 pos {'x': -0.0017422300297766924, 'y': 1.0499999523162842, 'z': 0} platVel {'x': -224.7899932861328, 'y': 0, 'z': 0} support None {'x': 0, 'z': 0} supStep -1 grounded True
+1 pos {'x': -0.0015756066422909498, 'y': 1.0499999523162842, 'z': -4.207295319427762e-14} platVel {'x': 0.009999998845160007, 'y': 0, 'z': 0} support Platform {'x': -224.7899932861328, 'z': 0} supStep 0 grounded True
+2 pos {'x': -3.7397608757019043, 'y': 1.049999713897705, 'z': -1.532706322970867e-10} platVel {'x': 0.029999995604157448, 'y': 0, 'z': 0} support Platform {'x': 0.009999998845160007, 'z': 0} supStep 1 grounded True
+3 pos {'x': -3.7395944595336914, 'y': 1.0472772121429443, 'z': -1.532706322970867e-10} platVel {'x': 0.04999999701976776, 'y': 0, 'z': 0} support Platform {'x': 0.029999995604157448, 'z': 0} supStep 2 grounded False
+4 pos {'x': -3.739095449447632, 'y': 1.0418373346328735, 'z': -1.532706322970867e-10} platVel {'x': 0.06999999284744263, 'y': 0, 'z': 0} support None {'x': 0, 'z': 0} supStep 3 grounded False
+{'type': 'L1-COLLISION', 'eventSeq': 150, 'kind': 'exit', 'physicsStep': -2, 'renderFrame': 15534, 'otherId': '5c9yssXfpMQrsZ8JoHe2pH', 'otherIdSource': 'collider.uuid', 'otherName': 'Ground', 'runId': 'L1-L1-M7-001-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r2-20261219121438', 'phase': 'reset', 'runSeq': 1, 'orphan': False}
+{'type': 'L1-COLLISION', 'eventSeq': 151, 'kind': 'enter', 'physicsStep': 0, 'renderFrame': 15534, 'otherId': 'e0b/DRvhJAEL0IVrcBoFo2', 'otherIdSource': 'collider.uuid', 'otherName': 'Platform', 'runId': 'L1-L1-M7-001-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r2-20261219121438', 'phase': 'formal', 'runSeq': 2, 'orphan': False}
+{'type': 'L1-COLLISION', 'eventSeq': 152, 'kind': 'exit', 'physicsStep': 3, 'renderFrame': 15537, 'otherId': 'e0b/DRvhJAEL0IVrcBoFo2', 'otherIdSource': 'collider.uuid', 'otherName': 'Platform', 'runId': 'L1-L1-M7-001-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r2-20261219121438', 'phase': 'formal', 'runSeq': 3, 'orphan': False}
+{'type': 'L1-COLLISION', 'eventSeq': 153, 'kind': 'enter', 'physicsStep': 20, 'renderFrame': 15554, 'otherId': '5c9yssXfpMQrsZ8JoHe2pH', 'otherIdSource': 'collider.uuid', 'otherName': 'Ground', 'runId': 'L1-L1-M7-001-A-r2-YLJ-MOTION-A-L1M7CELL-L1-M7-001-r2-20261219121438', 'phase': 'formal', 'runSeq': 4, 'orphan': False}
+['A-OVERWRITE renderFrame=15534 nextPhysicsStep=0 vel=0.000,0.000,0.000', 'A-OVERWRITE renderFrame=15535 nextPhysicsStep=1 vel=0.000,0.000,0.000', 'A-OVERWRITE renderFrame=15536 nextPhysicsStep=2 vel=-224.790,0.000,0.000', 'A-OVERWRITE renderFrame=15537 nextPhysicsStep=3 vel=0.010,-0.000,0.000', 'A-OVERWRITE renderFrame=15538 nextPhysicsStep=4 vel=0.030,-0.163,0.000']
+
+== M7各轮 step0/1/2 对照 ==
+LL-L1-M7-001-r1-20261219121002 step0 platVel -157.2 support None step1 supportVel 0 step2 posx -0.0011 s0vel2 0.01
+001-timeline-r1-20261219121020 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0124 s0vel2 -0.4
+LL-L1-M7-001-r2-20261219121033 step0 platVel -157.2 support None step1 supportVel 0 step2 posx -0.0011 s0vel2 0.01
+001-timeline-r2-20261219121051 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0124 s0vel2 -0.4
+LL-L1-M7-001-r3-20261219121103 step0 platVel -157.2 support None step1 supportVel 0 step2 posx -0.0011 s0vel2 0.01
+001-timeline-r3-20261219121121 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0124 s0vel2 -0.4
+LL-L1-M7-001-r1-20261219121345 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0011 s0vel2 0.01
+LL-L1-M7-001-r2-20261219121438 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -3.7398 s0vel2 -224.79
+LL-L1-M7-001-r3-20261219121532 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0011 s0vel2 0.01
+LL-L1-M7-001-r1-20261219121625 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0124 s0vel2 -0.4
+LL-L1-M7-001-r2-20261219121719 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0124 s0vel2 -0.4
+LL-L1-M7-001-r3-20261219121812 step0 platVel -224.79 support None step1 supportVel -224.79 step2 posx -0.0124 s0vel2 -0.4
+
+== 2/3 统计 ==
+L1-M7-001 12
+  A 20261219120831 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=358/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  A 20261219120901 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=358/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  A 20261219120932 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=358/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121002 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=358/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121033 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=358/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121103 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=358/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  A 20261219121345 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  A 20261219121438 ['M7 platformTravel=4.00 relX -0.00->-7.49 yRange=0.637..1.050 supportSteps=3/360', 'M7 primary 离地边沿步误差=1 steps physicalLeave=3 supportClear=4', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  A 20261219121532 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121625 ['M7 platformTravel=4.00 relX -0.00->-0.02 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121719 ['M7 platformTravel=4.00 relX -0.00->-0.02 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121812 ['M7 platformTravel=4.00 relX -0.00->-0.02 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+L1-M7-001-timeline 6
+  A 20261219120849 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  A 20261219120919 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  A 20261219120950 ['M7 platformTravel=4.00 relX -0.00->-0.00 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121020 ['M7 platformTravel=4.00 relX -0.00->-0.02 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121051 ['M7 platformTravel=4.00 relX -0.00->-0.02 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+  B 20261219121121 ['M7 platformTravel=4.00 relX -0.00->-0.02 yRange=1.050..1.050 supportSteps=359/360', 'M7 primary 离地边沿步误差 evidence missing: physicalLeave=null supportClear=null errorSteps=null (both edges required) -> UNVERIFIED']
+L1-M7-002 6
+  A 20261219120837 ['M7 primary 离地边沿步误差=1 steps physicalLeave=181 supportClear=180 jumpStep=180', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  A 20261219120907 ['M7 primary 离地边沿步误差=1 steps physicalLeave=181 supportClear=180 jumpStep=180', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  A 20261219120938 ['M7 primary 离地边沿步误差=1 steps physicalLeave=181 supportClear=180 jumpStep=180', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  B 20261219121008 ['M7 primary 离地边沿步误差=1 steps physicalLeave=181 supportClear=180 jumpStep=180', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  B 20261219121039 ['M7 primary 离地边沿步误差=1 steps physicalLeave=181 supportClear=180 jumpStep=180', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  B 20261219121109 ['M7 primary 离地边沿步误差=1 steps physicalLeave=181 supportClear=180 jumpStep=180', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+L1-M7-003 6
+  A 20261219120824 ['M7 primary 离地边沿步误差=1 steps physicalLeave=241 supportClear=240 jumpStep=240', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  A 20261219120854 ['M7 primary 离地边沿步误差=1 steps physicalLeave=241 supportClear=240 jumpStep=240', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  A 20261219120925 ['M7 primary 离地边沿步误差=1 steps physicalLeave=241 supportClear=240 jumpStep=240', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  B 20261219120955 ['M7 primary 离地边沿步误差=1 steps physicalLeave=241 supportClear=240 jumpStep=240', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  B 20261219121026 ['M7 primary 离地边沿步误差=1 steps physicalLeave=241 supportClear=240 jumpStep=240', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+  B 20261219121056 ['M7 primary 离地边沿步误差=1 steps physicalLeave=241 supportClear=240 jumpStep=240', 'M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED']
+L1-P8-001-syncON A disp 11.5912 startOffset 0.06654977798461914 sync True called:PhysicsSystem.instance.syncSceneToPhysics
+L1-P8-001-syncON A disp 11.5859 startOffset 0.06654977798461914 sync True called:PhysicsSystem.instance.syncSceneToPhysics
+L1-P8-001-syncON A disp 11.5914 startOffset 0.06654977798461914 sync True called:PhysicsSystem.instance.syncSceneToPhysics
+L1-P8-001-syncON B disp 8.2778 startOffset 0.006666660308837891 sync True called:PhysicsSystem.instance.syncSceneToPhysics
+L1-P8-001-syncON B disp 8.2778 startOffset 0.006666660308837891 sync True called:PhysicsSystem.instance.syncSceneToPhysics
+L1-P8-001-syncON B disp 8.2778 startOffset 0.006666660308837891 sync True called:PhysicsSystem.instance.syncSceneToPhysics
+L1-P8-001-syncOFF A disp 11.5857 startOffset 11.722553730010986 sync False negative-control-off
+L1-P8-001-syncOFF A disp 11.5913 startOffset 11.717248916625977 sync False negative-control-off
+L1-P8-001-syncOFF A disp 11.5931 startOffset 11.722786903381348 sync False negative-control-off
+L1-P8-001-syncOFF B disp 8.2778 startOffset 0.006666660308837891 sync False negative-control-off
+L1-P8-001-syncOFF B disp 8.279 startOffset 8.289430856704712 sync False negative-control-off
+L1-P8-001-syncOFF B disp 8.279 startOffset 8.289430856704712 sync False negative-control-off
+
+== Gemini ==
+用户点名实际调用 gemini-3.8-flash 未降级, 采纳/不采纳见报告32开头
