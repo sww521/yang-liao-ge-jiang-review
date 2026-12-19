@@ -1,0 +1,334 @@
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/l1-m7fix-2026-12-19/YLJ-MOTION-FIXTURE-M7FIX/assets/scripts/l1/L1Core.ts	2026-12-19 13:03:22.186104831 +0000
++++ /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-MOTION-FIXTURE/assets/scripts/l1/L1Core.ts	2026-12-19 14:19:51.272638300 +0000
+@@ -127,6 +127,67 @@
+     return { vel: { x: 0, z: 0 }, rejected: true, reason: 'pseudo-magnitude' };
+   return { vel: { x: pv.x, z: pv.z }, rejected: false, reason: null };
+ }
++// Item1 (report41): guard evaluation is NEVER gated by supportId.
++// J9 root cause: pseudo velocity appeared while supportId=null, so the
++// old caller skipped guardSupportVel entirely and no structured event
++// could exist. This evaluator always runs the guard, keeps supportVel
++// at 0 while unsupported (R4 channel unchanged), and classifies the
++// write block into exactly one of three event semantics:
++//  - reset-window: captureStep<2 and readback beyond window line;
++//  - pseudo-magnitude: |pv|>vmax+0.5 or non-finite readback;
++//  - no-support-gate: no support object and abnormal readback that the
++//    guard itself did not reject (guardEvaluated=true, rejected=false;
++//    the block is the no-support gate, NOT a guard interception).
++export type SupportGuardEventType =
++  'no-support-gate' | 'reset-window' | 'pseudo-magnitude';
++export interface SupportGuardEval {
++  vel: { x: number; z: number }; guardEvaluated: true;
++  guardRejected: boolean; reason: string | null;
++  eventType: SupportGuardEventType | null;
++  supportVelWriteBlocked: boolean;
++  supportVelWriteBlockedBy: SupportGuardEventType | null;
++}
++export function evaluateSupportGuard(
++    supportId: string | null, pv: { x: number; z: number },
++    vmax: number, captureStep: number): SupportGuardEval {
++  const g = guardSupportVel(pv, vmax, captureStep);
++  const mag = Math.hypot(pv.x, pv.z);
++  const abnormal = !Number.isFinite(mag) || mag > 0.01;
++  let eventType: SupportGuardEventType | null = null;
++  if (g.reason === 'pseudo-magnitude' || g.reason === 'non-finite-readback')
++    eventType = 'pseudo-magnitude';
++  else if (g.reason === 'reset-window' && g.rejected)
++    eventType = 'reset-window';
++  else if (!supportId && abnormal)
++    eventType = 'no-support-gate';
++  const blocked = !supportId || g.rejected;
++  return { vel: supportId ? g.vel : { x: 0, z: 0 },
++    guardEvaluated: true, guardRejected: g.rejected, reason: g.reason,
++    eventType, supportVelWriteBlocked: blocked,
++    supportVelWriteBlockedBy: blocked ? eventType : null };
++}
++// Structured-event consistency (Judge input): a rejected event must
++// prove real guard evaluation; blockedBy must match eventType;
++// captureStep must equal step (current口径); vmax must be recorded.
++export function validateGuardEvents(events: Record<string, any>[]): string[] {
++  const bad: string[] = [];
++  for (const e of events) {
++    if (!['no-support-gate', 'reset-window', 'pseudo-magnitude']
++        .includes(e.eventType)) bad.push(`bad eventType ${e.eventType}`);
++    if (e.guardRejected === true && e.guardEvaluated !== true)
++      bad.push(`step ${e.step} rejected without guardEvaluated`);
++    if (e.supportVelWriteBlocked === true
++        && e.supportVelWriteBlockedBy !== e.eventType)
++      bad.push(`step ${e.step} blockedBy!=eventType`);
++    if (e.captureStep !== e.step)
++      bad.push(`step ${e.step} captureStep=${e.captureStep}`);
++    if (typeof e.vmax !== 'number' || !Number.isFinite(e.vmax))
++      bad.push(`step ${e.step} vmax missing`);
++    if (e.eventType === 'no-support-gate' && e.supportId !== null)
++      bad.push(`step ${e.step} no-support-gate with supportId=${e.supportId}`);
++  }
++  return bad;
++}
+ // M7-FIX-002 true 1:1 frame/step mode: every render frame advances
+ // exactly one physics step. The planner is the single source used by
+ // FixtureMain.update: in one-to-one mode any accumulator carry-over is
+@@ -276,7 +337,10 @@
+   interRun?: { converged?: boolean; status?: string } | null;
+   stages?: { stage?: string; stepResult?: string; emit?: string;
+     syncAfter?: string; syncScene?: string; separation?: number;
+-    resetStep?: number }[];
++    resetStep?: number; converged?: boolean;
++    emitSecondNewEvents?: number;
++    syncReadback?: { ok?: boolean; maxErr?: number } | null;
++    after?: { charPos?: V3; platformPos?: V3 } }[];
+ }
+ // Isolation is proven only by the full chain, never final geometry
+ // alone (report26 R1): present + enabled + separation gate + every
+@@ -336,7 +400,17 @@
+       bad.push(`${name} resetStep=${st.resetStep ?? 'null'} != ${-RESET_ISOLATION_STEPS + i}`);
+     if (st.stepResult !== 'called') bad.push(`${name} step=${st.stepResult}`);
+     if (st.emit !== 'called') bad.push(`${name} emit=${st.emit}`);
+-    if (st.syncAfter !== 'called') bad.push(`${name} syncAfter=${st.syncAfter}`);
++    // Item1: syncAfterEvents is not a public 3.8.6 API (api-missing in
++    // E3). Alternative proof = differential convergence: a second
++    // no-step emitEvents adds 0 events AND post-step readback positions
++    // are finite. api-missing/converged=false without this stays
++    // UNVERIFIED; it is never silently upgraded.
++    const diffOk = st.converged === true
++      && st.emitSecondNewEvents === 0
++      && finite3(st.after?.charPos ?? null)
++      && finite3(st.after?.platformPos ?? null);
++    if (st.syncAfter !== 'called' && !diffOk)
++      bad.push(`${name} syncAfter=${st.syncAfter} converged=${st.converged} emitSecondNew=${st.emitSecondNewEvents}`);
+     if (!sepOk(st.separation))
+       bad.push(`${name} separation=${st.separation ?? 'null'} below frozen gate`);
+   }
+@@ -344,6 +418,10 @@
+     const st = stages.find(x => x.stage === name);
+     if (!st) continue;
+     if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
++    // Item1 sync readback: when recorded it must prove ok; a recorded
++    // failed readback is unproven isolation, never ignored.
++    if (st.syncReadback != null && st.syncReadback.ok !== true)
++      bad.push(`${name} syncReadback ok=${st.syncReadback.ok} maxErr=${st.syncReadback.maxErr}`);
+     // S1/S3 char is still separated from platform; S4 is formal start
+     // (re-contact), so no separation gate there.
+     if (name !== 'S4-formal-start' && !sepOk(st.separation))
+@@ -747,6 +825,7 @@
+   resetIsolation?: ResetIsolationEvidence | null;
+   releaseStep?: number | null; // M1 input-release step (pre-registered)
+   sync?: boolean; syncResult?: string | null; // P8 sync evidence
++  guardEvents?: Record<string, any>[]; // item1 structured guard events
+ }
+ export function judgeCell(samples: StepSample[], frames: FrameSample[],
+   collisions: CollisionEvent[], cellId: string, arch: string,
+@@ -800,6 +879,11 @@
+     else if (Math.max(...guard) > tol)
+       fail.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} > tolerance ${tol} (evidence contaminated)`);
+     else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
++    if (opts.guardEvents !== undefined) {
++      const gBad = validateGuardEvents(opts.guardEvents);
++      if (gBad.length) unv.push(`guard structured events inconsistent: ${gBad.slice(0, 3).join('; ')}`);
++      else reasons.push(`guard structured events consistent n=${opts.guardEvents.length} types=${[...new Set(opts.guardEvents.map(e => e.eventType))].join(',') || 'none'}`);
++    }
+     const isoJudge = judgeResetIsolation(opts.resetIsolation);
+     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
+     else unv.push(...isoJudge.reasons);
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/l1-m7fix-2026-12-19/YLJ-MOTION-FIXTURE-M7FIX/assets/scripts/fixture/FixtureMain.ts	2026-12-19 13:03:22.183555617 +0000
++++ /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-MOTION-FIXTURE/assets/scripts/fixture/FixtureMain.ts	2026-12-19 14:20:01.215139556 +0000
+@@ -37,7 +37,7 @@
+ import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
+   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
+   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
+-  PSEUDO_VEL_TOLERANCE, guardSupportVel, planFrameSteps,
++  PSEUDO_VEL_TOLERANCE, evaluateSupportGuard, planFrameSteps,
+   validateFrameStep11 } from '../l1/L1Core';
+ import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
+ import type { V3 } from '../l1/L1Core';
+@@ -107,7 +107,7 @@
+   // R4 support-relative velocity state (fixture layer owns it).
+   private supportTracker = new SupportTracker();
+   private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
+-  private supportGuardLogged = false;
++  private supportGuardEventCount = 0; private supportGuardEventsEmitted = 0;
+   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
+     { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
+       collisionExit: 0,
+@@ -578,10 +578,10 @@
+     this.phase = 'running';
+     console.log(`[L1-MATRIX-V] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+   }
+-  // Report33 directed retest (J): 9 runs max. M7-FIX-002: first
+-  // three A runs use TRUE 1:1 frame/step mode (every render frame
+-  // advances exactly one physics step, the anomaly alignment),
+-  // then M7-001 A/B x3 normal-rate regression. Export B when done.
++  // Item1 directed retest (J): 12 runs max. 1:1 A x3 (true frame/step,
++  // anomaly alignment, guard event chain), timeline multi-substep
++  // A/B x3 each (valid multi-substep frames >=10 per run), then
++  // M7-001 A/B x3 normal regression. Export B when done.
+   private startM7FixQueue(): void {
+     if (this.phase === 'running' || this.phase === 'paused') return;
+     this.queue = [];
+@@ -596,9 +596,12 @@
+     for (let r = 1; r <= 3; r++) push('A', 'L1-M7-001-timeline', r,
+       { frameStep11: true });
+     for (const arch of ['A', 'B'] as ArchId[])
++      for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001-timeline', r,
++        { timeline: true });
++    for (const arch of ['A', 'B'] as ArchId[])
+       for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001', r);
+     this.phase = 'running';
+-    console.log(`[L1-M7FIX-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
++    console.log(`[L1-ITEM1-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+   }
+   private startQueue(): void {
+     if (this.phase === 'running' || this.phase === 'paused') return;
+@@ -710,6 +713,23 @@
+     if (typeof ps?.syncSceneToPhysics !== 'function') return 'api-missing-UNVERIFIED';
+     try { ps.syncSceneToPhysics(); return 'called'; }
+     catch (e) { return `error:${String(e)}`; } }
++  // Item1 sync readback: after syncSceneToPhysics, read back node
++  // positions + rigidbody velocities and compare with expected targets.
++  // Recorded per stage; a failed readback stays explicit (ok=false).
++  private syncReadback(expectedChar: V3, expectedPlatform: V3 | null):
++      Record<string, unknown> {
++    const charPos = this.wp3(this.char);
++    const platformPos = this.wp3(this.platform.node);
++    const err = (a: V3, b: V3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
++    const maxErr = Math.max(err(charPos, expectedChar),
++      expectedPlatform ? err(platformPos, expectedPlatform) : 0);
++    const charVel = this.rbVel3(this.charRb);
++    const platformVel = this.rbVel3(this.platform.rb);
++    const finite = [charPos, platformPos, charVel, platformVel]
++      .every(v => [v.x, v.y, v.z].every(Number.isFinite));
++    return { expectedChar, expectedPlatform, charPos, platformPos,
++      charVel, platformVel, maxErr, ok: finite && maxErr <= 0.001 };
++  }
+   private callEmitSync(): { emit: string; syncAfter: string } {
+     const ps: any = PhysicsSystem.instance;
+     const one = (fn: any) => typeof fn !== 'function' ? 'api-missing-UNVERIFIED'
+@@ -744,7 +764,7 @@
+     const test = job.mutate ? job.mutate(job.test) : job.test;
+     this.job = { ...job, test };
+     this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
+-    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardLogged = false;
++    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0;
+     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
+     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
+     this.fixtureInput = new FixtureInput(test.input);
+@@ -790,7 +810,8 @@
+       let sep = separationDistance(wp(), this.wp3(this.platform.node));
+       stages.push({ stage: 'S1-separated', charPos: wp(),
+         platformPos: this.wp3(this.platform.node), separation: sep,
+-        syncScene: s1Sync });
++        syncScene: s1Sync,
++        syncReadback: this.syncReadback({ ...RESET_SEPARATION_TARGET }, null) });
+       // 2) Isolation steps: expect old contact manifold destroyed (exit).
+       const ps: any = PhysicsSystem.instance;
+       for (let i = 0; i < RESET_ISOLATION_STEPS; i++) {
+@@ -803,11 +824,19 @@
+           try { ps.step(FIXED.fixedTimeStep); stepResult = 'called'; }
+           catch (e) { stepResult = `error:${String(e)}`; }
+         }
++        const evBefore = this.runEvents.length;
+         const emitSync = this.callEmitSync();
++        const emitNewEvents = this.runEvents.length - evBefore;
++        const emitSecond = this.callEmitSync();
++        const emitSecondNewEvents = this.runEvents.length - evBefore - emitNewEvents;
+         sep = separationDistance(wp(), this.wp3(this.platform.node));
+         stages.push({ stage: `S2-isolation-step-${i}`,
+           resetStep: this.eventCtx.physicsStep, dt: FIXED.fixedTimeStep,
+-          stepResult, ...emitSync, before,
++          stepResult, ...emitSync, emitNewEvents,
++          emitSecond: emitSecond.emit, syncAfterSecond: emitSecond.syncAfter,
++          emitSecondNewEvents,
++          converged: emitSync.emit === 'called' && emitSecondNewEvents === 0,
++          before,
+           after: { charPos: wp(), charVel: this.rbVel3(this.charRb),
+             platformPos: this.wp3(this.platform.node),
+             platformVel: this.rbVel3(this.platform.rb) },
+@@ -852,19 +881,26 @@
+       // 3) Platform already teleported/configured while char separated.
+       // 4) History rebuild + 5) char back to formal start for re-contact.
+       const stages = this.resetIsolation.stages as Record<string, unknown>[];
++      const s3Sync = this.callSyncScene();
+       stages.push({ stage: 'S3-platform-placed', charPos: wp(),
+         platformPos: this.wp3(this.platform.node),
+         platformVel: this.rbVel3(this.platform.rb),
+         separation: separationDistance(wp(), this.wp3(this.platform.node)),
+-        syncScene: this.callSyncScene() });
++        syncScene: s3Sync,
++        syncReadback: this.syncReadback({ ...RESET_SEPARATION_TARGET },
++          { x: 0, y: 0.2, z: 0 }) });
+       this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
+       this.char.setRotationFromEuler(0, 0, 0);
+       this.charRb.setLinearVelocity(new Vec3(0, 0, 0));
+       this.charRb.setAngularVelocity(new Vec3(0, 0, 0));
+       this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 };
++      const s4Sync = this.callSyncScene();
+       stages.push({ stage: 'S4-formal-start', charPos: wp(),
+         platformPos: this.wp3(this.platform.node),
+-        charVel: this.rbVel3(this.charRb), syncScene: this.callSyncScene() });
++        charVel: this.rbVel3(this.charRb), syncScene: s4Sync,
++        syncReadback: this.syncReadback(
++          { x: s.charPos.x, y: s.charPos.y, z: s.charPos.z },
++          s.platform ? { x: 0, y: 0.2, z: 0 } : null) });
+     }
+     if (s.targetFps) { try { (game as any).frameRate = s.targetFps; } catch (e) { /* probe */ } }
+     let syncResult = 'not-applicable';
+@@ -967,8 +1003,20 @@
+       rows: this.recorder.rows.length, frameMaps: this.recorder.frameMaps.length,
+       lightRows: this.lightSampler.rows.length, offStepCount: this.offStepCount,
+       burstRejected: this.burstRejected, structuredEvents: this.recorder.structuredEvents.length,
++      guardEventCount: this.supportGuardEventCount,
++      guardEventsEmitted: this.supportGuardEventsEmitted,
++      guardEventsTruncated: this.supportGuardEventCount > this.supportGuardEventsEmitted,
+       wakeUpCalls: this.wakeUpCalls,
+       collisions: this.recorder.collisionEvents.length });
++    if (this.job.l1?.timeline) {
++      const multi = this.recorder.frameMaps.filter(f => f.steps.length >= 2).length;
++      const maxSub = Math.max(0, ...this.recorder.frameMaps.map(f => f.steps.length));
++      this.recorder.structured({ kind: 'multi-substep-check',
++        frames: this.recorder.frameMaps.length, multiFrames: multi,
++        maxSubsteps: maxSub, requiredMultiFrames: 10,
++        ok: multi >= 10 });
++      console.log(`[FIXTURE] MULTI-SUBSTEP frames=${this.recorder.frameMaps.length} multi=${multi} max=${maxSub}`);
++    }
+     if (this.job.l1?.frameStep11) {
+       const frames = this.recorder.frameMaps.map(
+         f => ({ renderFrame: f.renderFrame, steps: f.steps }));
+@@ -1031,17 +1079,28 @@
+     const ray = this.groundedRay();
+     this.supportTracker.update({ rayHitId: ray.rayHitId, contactGap: gap,
+       horizontalInRange: inRange, relVy: cv.y - pv.y, vy: cv.y });
+-    // Report33 guard: reset pseudo-velocity never enters A/B channel.
++    // Item1 guard: evaluation is never gated by supportId (J9 break
++    // point). Three event semantics stay distinct; guardEvaluated is
++    // always true here because evaluateSupportGuard really ran.
+     const vmax = this.job?.test.setup.platform?.vmax ?? 0;
+-    const guarded = this.supportTracker.supportId
+-      ? guardSupportVel({ x: pv.x, z: pv.z }, vmax, this.step)
+-      : { vel: { x: 0, z: 0 }, rejected: false, reason: null };
+-    if (guarded.rejected && !this.supportGuardLogged) {
+-      this.supportGuardLogged = true;
+-      this.recorder?.structured({ kind: 'support-vel-guard',
+-        physicsStep: this.step, readback: { x: pv.x, z: pv.z },
+-        vmax, reason: guarded.reason });
+-      console.log(`[L1-SUPPORT-GUARD] step=${this.step} pv=${pv.x.toFixed(3)},${pv.z.toFixed(3)} reason=${guarded.reason}`);
++    const supportId = this.supportTracker.supportId;
++    const guarded = evaluateSupportGuard(supportId,
++      { x: pv.x, z: pv.z }, vmax, this.step);
++    if (guarded.eventType) {
++      this.supportGuardEventCount++;
++      if (this.supportGuardEventsEmitted < 20) {
++        this.supportGuardEventsEmitted++;
++        this.recorder?.structured({ kind: 'support-vel-guard',
++          runId: this.recorder?.runId ?? null, step: this.step,
++          physicsStep: this.step, eventType: guarded.eventType,
++          supportId, pseudoVel: { x: pv.x, z: pv.z },
++          guardEvaluated: guarded.guardEvaluated,
++          guardRejected: guarded.guardRejected, reason: guarded.reason,
++          supportVelWriteBlocked: guarded.supportVelWriteBlocked,
++          supportVelWriteBlockedBy: guarded.supportVelWriteBlockedBy,
++          captureStep: this.step, vmax });
++        console.log(`[L1-SUPPORT-GUARD] step=${this.step} type=${guarded.eventType} supportId=${supportId} pv=${pv.x.toFixed(3)},${pv.z.toFixed(3)} rejected=${guarded.guardRejected}`);
++      }
+     }
+     this.supportVel = guarded.vel;
+     this.supportVelStep = this.step - 1;

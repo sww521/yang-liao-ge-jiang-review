@@ -11,7 +11,8 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   pseudoVelocity, validateEventAttribution, judgeContactEvidence, judgeResetIsolation,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
   PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
-  planFrameSteps, validateFrameStep11 } from '../assets/scripts/l1/L1Core.ts';
+  planFrameSteps, validateFrameStep11, evaluateSupportGuard,
+  validateGuardEvents } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
@@ -1245,6 +1246,71 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     && validateFrameStep11([{ renderFrame: 1, steps: [0] },
       { renderFrame: 3, steps: [1] }]).length > 0
     && validateFrameStep11([]).length > 0);
+}
+
+// ===== Item1: guard gate fix + isolation differential evidence =====
+{
+  const pseudo = { x: -224.79, z: 0 };
+  const e1 = evaluateSupportGuard(null, pseudo, 1.2, 0);
+  ok('ITEM1 supportId=null pseudo: guard evaluated, reset-window event, vel 0',
+    e1.guardEvaluated === true && e1.guardRejected === true
+    && e1.eventType === 'reset-window' && e1.vel.x === 0
+    && e1.supportVelWriteBlocked === true
+    && e1.supportVelWriteBlockedBy === 'reset-window');
+  const e2 = evaluateSupportGuard('Platform', { x: 0.5, z: 0 }, 1.2, 1);
+  ok('ITEM1 window-line interception with support',
+    e2.eventType === 'reset-window' && e2.guardRejected && e2.vel.x === 0);
+  const e3 = evaluateSupportGuard('Platform', pseudo, 1.2, 10);
+  ok('ITEM1 magnitude-line interception with support',
+    e3.eventType === 'pseudo-magnitude' && e3.guardRejected && e3.vel.x === 0);
+  const e4 = evaluateSupportGuard(null, { x: 1.0, z: 0 }, 1.2, 10);
+  ok('ITEM1 no-support-gate distinct: evaluated, not rejected, blocked by gate',
+    e4.eventType === 'no-support-gate' && e4.guardEvaluated === true
+    && e4.guardRejected === false && e4.vel.x === 0
+    && e4.supportVelWriteBlockedBy === 'no-support-gate');
+  const e5 = evaluateSupportGuard('Platform', { x: 1.2, z: 0 }, 1.2, 10);
+  ok('ITEM1 legal profile velocity passes untouched, no event',
+    e5.vel.x === 1.2 && e5.eventType === null && !e5.guardRejected
+    && !e5.supportVelWriteBlocked);
+  const e6 = evaluateSupportGuard(null, { x: NaN, z: 0 }, 1.2, 10);
+  ok('ITEM1 non-finite readback rejected as pseudo-magnitude',
+    e6.eventType === 'pseudo-magnitude' && e6.guardRejected && e6.vel.x === 0);
+  const e7 = evaluateSupportGuard(null, { x: 0.005, z: 0 }, 1.2, 10);
+  ok('ITEM1 quiet no-support step: no event, vel 0',
+    e7.eventType === null && e7.vel.x === 0);
+  const goodEv = [{ runId:'r', step:0, eventType:'reset-window', supportId:null,
+    pseudoVel:pseudo, guardEvaluated:true, guardRejected:true,
+    supportVelWriteBlocked:true, supportVelWriteBlockedBy:'reset-window',
+    captureStep:0, vmax:1.2 }];
+  ok('ITEM1 validateGuardEvents accepts consistent event',
+    validateGuardEvents(goodEv).length === 0);
+  ok('ITEM1 validateGuardEvents catches rejected-without-evaluated + blockedBy mismatch',
+    validateGuardEvents([{...goodEv[0], guardEvaluated:false}]).length > 0
+    && validateGuardEvents([{...goodEv[0],
+      supportVelWriteBlockedBy:'no-support-gate'}]).length > 0
+    && validateGuardEvents([{...goodEv[0], captureStep:1}]).length > 0);
+  // Isolation: syncAfter api-missing + differential convergence proof.
+  const isoDiff = JSON.parse(JSON.stringify(isoOk));
+  for (const st of isoDiff.stages) {
+    if (st.stage.startsWith('S2-')) { st.syncAfter = 'api-missing-UNVERIFIED';
+      st.converged = true; st.emitSecondNewEvents = 0;
+      st.after = { charPos:{x:0,y:2.05,z:0}, platformPos:{x:0,y:0.2,z:0} }; }
+    else st.syncReadback = { ok:true, maxErr:0 };
+  }
+  ok('ITEM1 isolation api-missing + differential convergence PASS',
+    judgeResetIsolation(isoDiff).verdict === 'PASS');
+  const isoNoConv = JSON.parse(JSON.stringify(isoDiff));
+  isoNoConv.stages[1].converged = false; isoNoConv.stages[1].emitSecondNewEvents = 2;
+  ok('ITEM1 isolation converged=false stays UNVERIFIED (not packaged)',
+    judgeResetIsolation(isoNoConv).verdict === 'UNVERIFIED');
+  const isoBadRb = JSON.parse(JSON.stringify(isoDiff));
+  isoBadRb.stages[0].syncReadback = { ok:false, maxErr:0.5 };
+  ok('ITEM1 isolation failed sync readback UNVERIFIED',
+    judgeResetIsolation(isoBadRb).verdict === 'UNVERIFIED');
+  const isoApiOnly = JSON.parse(JSON.stringify(isoOk));
+  isoApiOnly.stages[1].syncAfter = 'api-missing-UNVERIFIED';
+  ok('ITEM1 isolation api-missing without differential proof UNVERIFIED',
+    judgeResetIsolation(isoApiOnly).verdict === 'UNVERIFIED');
 }
 
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);

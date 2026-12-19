@@ -54,12 +54,14 @@ export function judgeJSONL(text) {
           pseudoVelTolerance: r.header.l1?.pseudoVelTolerance ?? null,
           resetIsolation: r.header.l1?.resetIsolation ?? null,
           releaseStep: r.header.l1?.releaseStep ?? null,
-          sync: r.header.l1?.sync, syncResult: r.header.l1?.syncResult ?? null });
+          sync: r.header.l1?.sync, syncResult: r.header.l1?.syncResult ?? null,
+          guardEvents: r.events.filter(e => e.kind === 'support-vel-guard') });
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,
       l1: r.header.l1 ?? null, samples: r.samples.length, frames: r.frames.length, frameMaps: r.frameMaps.length,
       collisions: r.collisions.length, lightRows: r.lightRows.length,
       structuredEvents: r.events.length, endStatus: r.end?.status ?? null,
+      guardEvents: r.events.filter(e => e.kind === 'support-vel-guard'),
       ...judged, timing: judgeTiming(r.samples),
       startOffset: r.samples.length
         ? r.samples[0].pos.x - (r.header.setup?.charPos?.x ?? r.samples[0].pos.x) : null };

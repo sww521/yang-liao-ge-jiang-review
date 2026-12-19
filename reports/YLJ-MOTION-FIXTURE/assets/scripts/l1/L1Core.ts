@@ -127,6 +127,67 @@ export function guardSupportVel(pv: { x: number; z: number }, vmax: number,
     return { vel: { x: 0, z: 0 }, rejected: true, reason: 'pseudo-magnitude' };
   return { vel: { x: pv.x, z: pv.z }, rejected: false, reason: null };
 }
+// Item1 (report41): guard evaluation is NEVER gated by supportId.
+// J9 root cause: pseudo velocity appeared while supportId=null, so the
+// old caller skipped guardSupportVel entirely and no structured event
+// could exist. This evaluator always runs the guard, keeps supportVel
+// at 0 while unsupported (R4 channel unchanged), and classifies the
+// write block into exactly one of three event semantics:
+//  - reset-window: captureStep<2 and readback beyond window line;
+//  - pseudo-magnitude: |pv|>vmax+0.5 or non-finite readback;
+//  - no-support-gate: no support object and abnormal readback that the
+//    guard itself did not reject (guardEvaluated=true, rejected=false;
+//    the block is the no-support gate, NOT a guard interception).
+export type SupportGuardEventType =
+  'no-support-gate' | 'reset-window' | 'pseudo-magnitude';
+export interface SupportGuardEval {
+  vel: { x: number; z: number }; guardEvaluated: true;
+  guardRejected: boolean; reason: string | null;
+  eventType: SupportGuardEventType | null;
+  supportVelWriteBlocked: boolean;
+  supportVelWriteBlockedBy: SupportGuardEventType | null;
+}
+export function evaluateSupportGuard(
+    supportId: string | null, pv: { x: number; z: number },
+    vmax: number, captureStep: number): SupportGuardEval {
+  const g = guardSupportVel(pv, vmax, captureStep);
+  const mag = Math.hypot(pv.x, pv.z);
+  const abnormal = !Number.isFinite(mag) || mag > 0.01;
+  let eventType: SupportGuardEventType | null = null;
+  if (g.reason === 'pseudo-magnitude' || g.reason === 'non-finite-readback')
+    eventType = 'pseudo-magnitude';
+  else if (g.reason === 'reset-window' && g.rejected)
+    eventType = 'reset-window';
+  else if (!supportId && abnormal)
+    eventType = 'no-support-gate';
+  const blocked = !supportId || g.rejected;
+  return { vel: supportId ? g.vel : { x: 0, z: 0 },
+    guardEvaluated: true, guardRejected: g.rejected, reason: g.reason,
+    eventType, supportVelWriteBlocked: blocked,
+    supportVelWriteBlockedBy: blocked ? eventType : null };
+}
+// Structured-event consistency (Judge input): a rejected event must
+// prove real guard evaluation; blockedBy must match eventType;
+// captureStep must equal step (current口径); vmax must be recorded.
+export function validateGuardEvents(events: Record<string, any>[]): string[] {
+  const bad: string[] = [];
+  for (const e of events) {
+    if (!['no-support-gate', 'reset-window', 'pseudo-magnitude']
+        .includes(e.eventType)) bad.push(`bad eventType ${e.eventType}`);
+    if (e.guardRejected === true && e.guardEvaluated !== true)
+      bad.push(`step ${e.step} rejected without guardEvaluated`);
+    if (e.supportVelWriteBlocked === true
+        && e.supportVelWriteBlockedBy !== e.eventType)
+      bad.push(`step ${e.step} blockedBy!=eventType`);
+    if (e.captureStep !== e.step)
+      bad.push(`step ${e.step} captureStep=${e.captureStep}`);
+    if (typeof e.vmax !== 'number' || !Number.isFinite(e.vmax))
+      bad.push(`step ${e.step} vmax missing`);
+    if (e.eventType === 'no-support-gate' && e.supportId !== null)
+      bad.push(`step ${e.step} no-support-gate with supportId=${e.supportId}`);
+  }
+  return bad;
+}
 // M7-FIX-002 true 1:1 frame/step mode: every render frame advances
 // exactly one physics step. The planner is the single source used by
 // FixtureMain.update: in one-to-one mode any accumulator carry-over is
@@ -276,7 +337,10 @@ export interface ResetIsolationEvidence {
   interRun?: { converged?: boolean; status?: string } | null;
   stages?: { stage?: string; stepResult?: string; emit?: string;
     syncAfter?: string; syncScene?: string; separation?: number;
-    resetStep?: number }[];
+    resetStep?: number; converged?: boolean;
+    emitSecondNewEvents?: number;
+    syncReadback?: { ok?: boolean; maxErr?: number } | null;
+    after?: { charPos?: V3; platformPos?: V3 } }[];
 }
 // Isolation is proven only by the full chain, never final geometry
 // alone (report26 R1): present + enabled + separation gate + every
@@ -336,7 +400,17 @@ export function judgeResetIsolation(
       bad.push(`${name} resetStep=${st.resetStep ?? 'null'} != ${-RESET_ISOLATION_STEPS + i}`);
     if (st.stepResult !== 'called') bad.push(`${name} step=${st.stepResult}`);
     if (st.emit !== 'called') bad.push(`${name} emit=${st.emit}`);
-    if (st.syncAfter !== 'called') bad.push(`${name} syncAfter=${st.syncAfter}`);
+    // Item1: syncAfterEvents is not a public 3.8.6 API (api-missing in
+    // E3). Alternative proof = differential convergence: a second
+    // no-step emitEvents adds 0 events AND post-step readback positions
+    // are finite. api-missing/converged=false without this stays
+    // UNVERIFIED; it is never silently upgraded.
+    const diffOk = st.converged === true
+      && st.emitSecondNewEvents === 0
+      && finite3(st.after?.charPos ?? null)
+      && finite3(st.after?.platformPos ?? null);
+    if (st.syncAfter !== 'called' && !diffOk)
+      bad.push(`${name} syncAfter=${st.syncAfter} converged=${st.converged} emitSecondNew=${st.emitSecondNewEvents}`);
     if (!sepOk(st.separation))
       bad.push(`${name} separation=${st.separation ?? 'null'} below frozen gate`);
   }
@@ -344,6 +418,10 @@ export function judgeResetIsolation(
     const st = stages.find(x => x.stage === name);
     if (!st) continue;
     if (st.syncScene !== 'called') bad.push(`${name} syncScene=${st.syncScene}`);
+    // Item1 sync readback: when recorded it must prove ok; a recorded
+    // failed readback is unproven isolation, never ignored.
+    if (st.syncReadback != null && st.syncReadback.ok !== true)
+      bad.push(`${name} syncReadback ok=${st.syncReadback.ok} maxErr=${st.syncReadback.maxErr}`);
     // S1/S3 char is still separated from platform; S4 is formal start
     // (re-contact), so no separation gate there.
     if (name !== 'S4-formal-start' && !sepOk(st.separation))
@@ -747,6 +825,7 @@ export interface JudgeCellOpts {
   resetIsolation?: ResetIsolationEvidence | null;
   releaseStep?: number | null; // M1 input-release step (pre-registered)
   sync?: boolean; syncResult?: string | null; // P8 sync evidence
+  guardEvents?: Record<string, any>[]; // item1 structured guard events
 }
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
@@ -800,6 +879,11 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     else if (Math.max(...guard) > tol)
       fail.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} > tolerance ${tol} (evidence contaminated)`);
     else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
+    if (opts.guardEvents !== undefined) {
+      const gBad = validateGuardEvents(opts.guardEvents);
+      if (gBad.length) unv.push(`guard structured events inconsistent: ${gBad.slice(0, 3).join('; ')}`);
+      else reasons.push(`guard structured events consistent n=${opts.guardEvents.length} types=${[...new Set(opts.guardEvents.map(e => e.eventType))].join(',') || 'none'}`);
+    }
     const isoJudge = judgeResetIsolation(opts.resetIsolation);
     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
     else unv.push(...isoJudge.reasons);

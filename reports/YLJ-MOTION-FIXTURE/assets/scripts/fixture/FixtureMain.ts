@@ -37,7 +37,7 @@ import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
 import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
-  PSEUDO_VEL_TOLERANCE, guardSupportVel, planFrameSteps,
+  PSEUDO_VEL_TOLERANCE, evaluateSupportGuard, planFrameSteps,
   validateFrameStep11 } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
@@ -107,7 +107,7 @@ export class FixtureMain extends Component {
   // R4 support-relative velocity state (fixture layer owns it).
   private supportTracker = new SupportTracker();
   private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
-  private supportGuardLogged = false;
+  private supportGuardEventCount = 0; private supportGuardEventsEmitted = 0;
   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
     { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
       collisionExit: 0,
@@ -578,10 +578,10 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-MATRIX-V] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
-  // Report33 directed retest (J): 9 runs max. M7-FIX-002: first
-  // three A runs use TRUE 1:1 frame/step mode (every render frame
-  // advances exactly one physics step, the anomaly alignment),
-  // then M7-001 A/B x3 normal-rate regression. Export B when done.
+  // Item1 directed retest (J): 12 runs max. 1:1 A x3 (true frame/step,
+  // anomaly alignment, guard event chain), timeline multi-substep
+  // A/B x3 each (valid multi-substep frames >=10 per run), then
+  // M7-001 A/B x3 normal regression. Export B when done.
   private startM7FixQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.queue = [];
@@ -596,9 +596,12 @@ export class FixtureMain extends Component {
     for (let r = 1; r <= 3; r++) push('A', 'L1-M7-001-timeline', r,
       { frameStep11: true });
     for (const arch of ['A', 'B'] as ArchId[])
+      for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001-timeline', r,
+        { timeline: true });
+    for (const arch of ['A', 'B'] as ArchId[])
       for (let r = 1; r <= 3; r++) push(arch, 'L1-M7-001', r);
     this.phase = 'running';
-    console.log(`[L1-M7FIX-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
+    console.log(`[L1-ITEM1-J] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
@@ -710,6 +713,23 @@ export class FixtureMain extends Component {
     if (typeof ps?.syncSceneToPhysics !== 'function') return 'api-missing-UNVERIFIED';
     try { ps.syncSceneToPhysics(); return 'called'; }
     catch (e) { return `error:${String(e)}`; } }
+  // Item1 sync readback: after syncSceneToPhysics, read back node
+  // positions + rigidbody velocities and compare with expected targets.
+  // Recorded per stage; a failed readback stays explicit (ok=false).
+  private syncReadback(expectedChar: V3, expectedPlatform: V3 | null):
+      Record<string, unknown> {
+    const charPos = this.wp3(this.char);
+    const platformPos = this.wp3(this.platform.node);
+    const err = (a: V3, b: V3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const maxErr = Math.max(err(charPos, expectedChar),
+      expectedPlatform ? err(platformPos, expectedPlatform) : 0);
+    const charVel = this.rbVel3(this.charRb);
+    const platformVel = this.rbVel3(this.platform.rb);
+    const finite = [charPos, platformPos, charVel, platformVel]
+      .every(v => [v.x, v.y, v.z].every(Number.isFinite));
+    return { expectedChar, expectedPlatform, charPos, platformPos,
+      charVel, platformVel, maxErr, ok: finite && maxErr <= 0.001 };
+  }
   private callEmitSync(): { emit: string; syncAfter: string } {
     const ps: any = PhysicsSystem.instance;
     const one = (fn: any) => typeof fn !== 'function' ? 'api-missing-UNVERIFIED'
@@ -744,7 +764,7 @@ export class FixtureMain extends Component {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
     this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
-    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardLogged = false;
+    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0;
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
@@ -790,7 +810,8 @@ export class FixtureMain extends Component {
       let sep = separationDistance(wp(), this.wp3(this.platform.node));
       stages.push({ stage: 'S1-separated', charPos: wp(),
         platformPos: this.wp3(this.platform.node), separation: sep,
-        syncScene: s1Sync });
+        syncScene: s1Sync,
+        syncReadback: this.syncReadback({ ...RESET_SEPARATION_TARGET }, null) });
       // 2) Isolation steps: expect old contact manifold destroyed (exit).
       const ps: any = PhysicsSystem.instance;
       for (let i = 0; i < RESET_ISOLATION_STEPS; i++) {
@@ -803,11 +824,19 @@ export class FixtureMain extends Component {
           try { ps.step(FIXED.fixedTimeStep); stepResult = 'called'; }
           catch (e) { stepResult = `error:${String(e)}`; }
         }
+        const evBefore = this.runEvents.length;
         const emitSync = this.callEmitSync();
+        const emitNewEvents = this.runEvents.length - evBefore;
+        const emitSecond = this.callEmitSync();
+        const emitSecondNewEvents = this.runEvents.length - evBefore - emitNewEvents;
         sep = separationDistance(wp(), this.wp3(this.platform.node));
         stages.push({ stage: `S2-isolation-step-${i}`,
           resetStep: this.eventCtx.physicsStep, dt: FIXED.fixedTimeStep,
-          stepResult, ...emitSync, before,
+          stepResult, ...emitSync, emitNewEvents,
+          emitSecond: emitSecond.emit, syncAfterSecond: emitSecond.syncAfter,
+          emitSecondNewEvents,
+          converged: emitSync.emit === 'called' && emitSecondNewEvents === 0,
+          before,
           after: { charPos: wp(), charVel: this.rbVel3(this.charRb),
             platformPos: this.wp3(this.platform.node),
             platformVel: this.rbVel3(this.platform.rb) },
@@ -852,19 +881,26 @@ export class FixtureMain extends Component {
       // 3) Platform already teleported/configured while char separated.
       // 4) History rebuild + 5) char back to formal start for re-contact.
       const stages = this.resetIsolation.stages as Record<string, unknown>[];
+      const s3Sync = this.callSyncScene();
       stages.push({ stage: 'S3-platform-placed', charPos: wp(),
         platformPos: this.wp3(this.platform.node),
         platformVel: this.rbVel3(this.platform.rb),
         separation: separationDistance(wp(), this.wp3(this.platform.node)),
-        syncScene: this.callSyncScene() });
+        syncScene: s3Sync,
+        syncReadback: this.syncReadback({ ...RESET_SEPARATION_TARGET },
+          { x: 0, y: 0.2, z: 0 }) });
       this.char.setPosition(s.charPos.x, s.charPos.y, s.charPos.z);
       this.char.setRotationFromEuler(0, 0, 0);
       this.charRb.setLinearVelocity(new Vec3(0, 0, 0));
       this.charRb.setAngularVelocity(new Vec3(0, 0, 0));
       this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 };
+      const s4Sync = this.callSyncScene();
       stages.push({ stage: 'S4-formal-start', charPos: wp(),
         platformPos: this.wp3(this.platform.node),
-        charVel: this.rbVel3(this.charRb), syncScene: this.callSyncScene() });
+        charVel: this.rbVel3(this.charRb), syncScene: s4Sync,
+        syncReadback: this.syncReadback(
+          { x: s.charPos.x, y: s.charPos.y, z: s.charPos.z },
+          s.platform ? { x: 0, y: 0.2, z: 0 } : null) });
     }
     if (s.targetFps) { try { (game as any).frameRate = s.targetFps; } catch (e) { /* probe */ } }
     let syncResult = 'not-applicable';
@@ -967,8 +1003,20 @@ export class FixtureMain extends Component {
       rows: this.recorder.rows.length, frameMaps: this.recorder.frameMaps.length,
       lightRows: this.lightSampler.rows.length, offStepCount: this.offStepCount,
       burstRejected: this.burstRejected, structuredEvents: this.recorder.structuredEvents.length,
+      guardEventCount: this.supportGuardEventCount,
+      guardEventsEmitted: this.supportGuardEventsEmitted,
+      guardEventsTruncated: this.supportGuardEventCount > this.supportGuardEventsEmitted,
       wakeUpCalls: this.wakeUpCalls,
       collisions: this.recorder.collisionEvents.length });
+    if (this.job.l1?.timeline) {
+      const multi = this.recorder.frameMaps.filter(f => f.steps.length >= 2).length;
+      const maxSub = Math.max(0, ...this.recorder.frameMaps.map(f => f.steps.length));
+      this.recorder.structured({ kind: 'multi-substep-check',
+        frames: this.recorder.frameMaps.length, multiFrames: multi,
+        maxSubsteps: maxSub, requiredMultiFrames: 10,
+        ok: multi >= 10 });
+      console.log(`[FIXTURE] MULTI-SUBSTEP frames=${this.recorder.frameMaps.length} multi=${multi} max=${maxSub}`);
+    }
     if (this.job.l1?.frameStep11) {
       const frames = this.recorder.frameMaps.map(
         f => ({ renderFrame: f.renderFrame, steps: f.steps }));
@@ -1031,17 +1079,28 @@ export class FixtureMain extends Component {
     const ray = this.groundedRay();
     this.supportTracker.update({ rayHitId: ray.rayHitId, contactGap: gap,
       horizontalInRange: inRange, relVy: cv.y - pv.y, vy: cv.y });
-    // Report33 guard: reset pseudo-velocity never enters A/B channel.
+    // Item1 guard: evaluation is never gated by supportId (J9 break
+    // point). Three event semantics stay distinct; guardEvaluated is
+    // always true here because evaluateSupportGuard really ran.
     const vmax = this.job?.test.setup.platform?.vmax ?? 0;
-    const guarded = this.supportTracker.supportId
-      ? guardSupportVel({ x: pv.x, z: pv.z }, vmax, this.step)
-      : { vel: { x: 0, z: 0 }, rejected: false, reason: null };
-    if (guarded.rejected && !this.supportGuardLogged) {
-      this.supportGuardLogged = true;
-      this.recorder?.structured({ kind: 'support-vel-guard',
-        physicsStep: this.step, readback: { x: pv.x, z: pv.z },
-        vmax, reason: guarded.reason });
-      console.log(`[L1-SUPPORT-GUARD] step=${this.step} pv=${pv.x.toFixed(3)},${pv.z.toFixed(3)} reason=${guarded.reason}`);
+    const supportId = this.supportTracker.supportId;
+    const guarded = evaluateSupportGuard(supportId,
+      { x: pv.x, z: pv.z }, vmax, this.step);
+    if (guarded.eventType) {
+      this.supportGuardEventCount++;
+      if (this.supportGuardEventsEmitted < 20) {
+        this.supportGuardEventsEmitted++;
+        this.recorder?.structured({ kind: 'support-vel-guard',
+          runId: this.recorder?.runId ?? null, step: this.step,
+          physicsStep: this.step, eventType: guarded.eventType,
+          supportId, pseudoVel: { x: pv.x, z: pv.z },
+          guardEvaluated: guarded.guardEvaluated,
+          guardRejected: guarded.guardRejected, reason: guarded.reason,
+          supportVelWriteBlocked: guarded.supportVelWriteBlocked,
+          supportVelWriteBlockedBy: guarded.supportVelWriteBlockedBy,
+          captureStep: this.step, vmax });
+        console.log(`[L1-SUPPORT-GUARD] step=${this.step} type=${guarded.eventType} supportId=${supportId} pv=${pv.x.toFixed(3)},${pv.z.toFixed(3)} rejected=${guarded.guardRejected}`);
+      }
     }
     this.supportVel = guarded.vel;
     this.supportVelStep = this.step - 1;

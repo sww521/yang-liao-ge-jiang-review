@@ -85,7 +85,7 @@ ok('R5 pseudo guard + unavailable fields + relVel redefined',
   && !/group: 'PROP'/.test(fm));
 ok('R5 storage get/keys + backup key Y + matrix queue V',
   /get: \(k\) => sys\.localStorage\.getItem/.test(fm)
-  && /KEY_Y/.test(fm) && /KEY_V/.test(fm) && /startMatrixQueue/.test(fm) && /KEY_J/.test(fm) && /startM7FixQueue/.test(fm) && /guardSupportVel/.test(fm)
+  && /KEY_Y/.test(fm) && /KEY_V/.test(fm) && /startMatrixQueue/.test(fm) && /KEY_J/.test(fm) && /startM7FixQueue/.test(fm) && /evaluateSupportGuard/.test(fm)
   && /frameStep11: true/.test(fm) && /planFrameSteps/.test(fm) && /validateFrameStep11/.test(fm)
   && /backupHistory/.test(read('assets/scripts/core/Metrics.ts')));
 ok('R5 frozen support constants unchanged in L1Core',
@@ -131,5 +131,21 @@ ok('P9 friction runtime readback wiring FixtureMain->StepSample->judge',
   && /collider\.sharedMaterial\.friction/.test(read('assets/scripts/fixture/FixtureMain.ts'))
   && /frictionReadback/.test(read('assets/scripts/l1/L1Core.ts'))
   && /massSource/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ok('ITEM1 guard gate fix wiring: evaluate always, 3 semantics, fields',
+  /evaluateSupportGuard\(supportId/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && !/supportId\s*\?\s*guardSupportVel/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /no-support-gate/.test(read('assets/scripts/l1/L1Core.ts'))
+  && /guardEvaluated/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /supportVelWriteBlockedBy/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /captureStep: this\.step/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ok('ITEM1 isolation differential + sync readback wiring',
+  /emitSecondNewEvents/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /syncReadback/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /converged:/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+ok('ITEM1 J queue 12: 1:1x3 + timeline A/Bx3 + M7-001 A/Bx3',
+  /L1-ITEM1-J/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /timeline: true/.test(read('assets/scripts/fixture/FixtureMain.ts'))
+  && /multi-substep-check/.test(read('assets/scripts/fixture/FixtureMain.ts')));
+
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
