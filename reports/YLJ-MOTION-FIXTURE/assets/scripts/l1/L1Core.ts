@@ -9,7 +9,7 @@ export interface StepSample {
   theoreticalDeltaV: V3 | null; // unconstrained theory, NOT actual contribution
   unseparatedResidual: V3 | null; // NOT collision impulse
   grounded: boolean; penetrationMm: number; tunnel: boolean;
-  posAfterStepRaw?: V3; posAfterSync?: V3;
+  posBeforeStep?: V3; posAfterStepRaw?: V3; posAfterSync?: V3;
   emitEventsResult?: string; syncAfterResult?: string;
 }
 export interface FrameSample {
@@ -115,9 +115,39 @@ export function repeatStats(values: number[]): { n: number; median: number;
     mean: values.reduce((a, b) => a + b, 0) / n };
 }
 
+// Timing evidence (pre-registered 2026-12-19, applies to NEXT run only;
+// previous short run stays UNVERIFIED, no retroactive pass):
+// syncAfterEvents is NOT a public PhysicsSystem API (probe plan 01) and
+// is not the node writeback path, so it is no longer required. Timing is
+// proven iff every step: emitEvents called, posAfterStepRaw == pos
+// (writeback already done by step, emit changes nothing), and for
+// step>=1 |posRaw-prevPosRaw - s2*dt| <= 1mm on x/z (semi-implicit
+// integration consistency). Step0 excluded: it carries start offset.
+export function judgeTiming(samples: StepSample[]): JudgeResult & { maxDeltaErrMm: number } {
+  if (!samples.length) return { verdict: 'UNVERIFIED', reasons: ['no samples'], maxDeltaErrMm: NaN };
+  const reasons: string[] = []; let maxErr = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    if (s.emitEventsResult !== 'called') reasons.push(`step ${s.physicsStep} emitEvents=${s.emitEventsResult}`);
+    if (!finite3(s.posAfterStepRaw ?? null)) { reasons.push(`step ${s.physicsStep} no posAfterStepRaw`); continue; }
+    const raw = s.posAfterStepRaw!;
+    if (Math.hypot(raw.x - s.pos.x, raw.z - s.pos.z) > 1e-6)
+      reasons.push(`step ${s.physicsStep} raw!=pos (emit changed position)`);
+    if (i > 0 && finite3(samples[i-1].posAfterStepRaw ?? null)) {
+      const p = samples[i-1].posAfterStepRaw!;
+      const err = Math.hypot((raw.x-p.x) - s.s2.x*s.dt, (raw.z-p.z) - s.s2.z*s.dt);
+      maxErr = Math.max(maxErr, err * 1000);
+      if (err > 0.001) reasons.push(`step ${s.physicsStep} delta err ${(err*1000).toFixed(2)}mm > 1mm`);
+    }
+  }
+  return { verdict: reasons.length ? 'UNVERIFIED' : 'PASS',
+    reasons: reasons.length ? reasons.slice(0, 5) : ['emit called all steps, raw==pos, delta=s2*dt within 1mm'],
+    maxDeltaErrMm: maxErr };
+}
+
 // 174 BLOCKED controlled investigation classification (plan section 10).
 export interface SyncCell { arch: 'A' | 'B'; sync: boolean; displacements: number[];
-  syncResults?: string[] }
+  syncResults?: string[]; startOffsets?: number[] }
 export function findFirstNonFinite(samples: StepSample[]):
   { physicsStep: number; field: string } | null {
   for (const s of samples) for (const f of ['s0','s1','s2','pos'] as const) {
@@ -142,6 +172,23 @@ export function classify174(cells: SyncCell[]): { conclusion: string; reasons: s
       reasons: [`${k} sync not verified executed: ${rs.join(',')}`] };
   }
   const moved = (c: SyncCell) => c.displacements.every(d => d > 0.1);
+  // Start-offset discrimination: displacement alone misjudges OFF cells
+  // that start at previous job's end position (A-OFF) or auto-reset
+  // without sync (B-OFF). Require offsets when provided.
+  const offNotes: string[] = []; const offReasons: string[] = [];
+  for (const arch of ['A','B'] as const) {
+    const off = by.get(`${arch}-false`)!;
+    if (off.startOffsets && off.startOffsets.length >= 3 && moved(off)) {
+      if (off.startOffsets.every(o => Math.abs(o) <= 0.1)) {
+        offNotes.push(`${arch}-OFF自动回位-同步非该路径必要条件,机制UNVERIFIED`);
+        offReasons.push(`${arch}-OFF startOffsets~0 despite no sync call`);
+      } else if (off.startOffsets.every(o => Math.abs(o) > 1)) {
+        offNotes.push(`${arch}-OFF未回位但位移相同-负对照有效,同步只影响起点`);
+        offReasons.push(`${arch}-OFF startOffsets=${off.startOffsets.map(o=>o.toFixed(2)).join(',')}`);
+      }
+    }
+  }
+  if (offNotes.length) return { conclusion: offNotes.join('; '), reasons: offReasons };
   const stuck = (c: SyncCell) => c.displacements.every(d => d <= 0.1);
   const syncMoved = moved(by.get('A-true')!) && moved(by.get('B-true')!);
   const negStuck = stuck(by.get('A-false')!) && stuck(by.get('B-false')!);

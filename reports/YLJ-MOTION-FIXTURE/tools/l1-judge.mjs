@@ -3,7 +3,7 @@
 //   node --import ./tests/register-hook.mjs tools/l1-judge.mjs <file.jsonl> [expectation]
 // E2 PASS here means judge logic only, never E3 physics PASS.
 import { readFileSync } from 'node:fs';
-import { judgeRun, classify174, repeatStats } from '../assets/scripts/l1/L1Core.ts';
+import { judgeRun, classify174, repeatStats, judgeTiming } from '../assets/scripts/l1/L1Core.ts';
 
 export function parseJSONL(text) {
   const runs = []; let cur = null;
@@ -23,6 +23,8 @@ export function judgeJSONL(text, expectation = 'move') {
     samples: r.samples.length, collisions: r.collisions.length,
     ...judgeRun(r.samples, r.frames, expectation,
       { expectOverwrite: r.header.arch === 'A' && r.frames.length > 0 }),
+    timing: judgeTiming(r.samples),
+    startOffset: r.samples.length ? r.samples[0].pos.x - (r.header.setup?.charPos?.x ?? r.samples[0].pos.x) : null,
     displacement: r.samples.length > 1
       ? Math.hypot(r.samples.at(-1).pos.x - r.samples[0].pos.x,
                    r.samples.at(-1).pos.z - r.samples[0].pos.z) : null,
@@ -39,7 +41,8 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1
       && String(r.l1?.cellId).includes('P8') && r.displacement !== null);
     if (rs.length) cells.push({ arch, sync,
       displacements: rs.map(r => r.displacement),
-      syncResults: rs.map(r => String(r.l1?.syncResult ?? 'missing')) });
+      syncResults: rs.map(r => String(r.l1?.syncResult ?? 'missing')),
+      startOffsets: rs.map(r => r.startOffset) });
   }
   if (cells.length) console.log(JSON.stringify({ classify174: classify174(cells),
     stats: Object.fromEntries(cells.map(c => [`${c.arch}-sync${c.sync}`, repeatStats(c.displacements)])) }));

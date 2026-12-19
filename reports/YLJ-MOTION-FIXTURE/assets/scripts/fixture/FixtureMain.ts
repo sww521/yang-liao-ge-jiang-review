@@ -70,6 +70,7 @@ export class FixtureMain extends Component {
   private firstNaN: Record<string, unknown> | null = null;
   private prevFinite: Record<string, unknown> | null = null;
   private wakeUpCalls = 0;
+  private lastFinalPos: V3 | null = null;
   private pendingS3: { s3: V3; target: V3; readback: V3 | null } | null = null;
 
   onLoad(): void {
@@ -121,9 +122,12 @@ export class FixtureMain extends Component {
     const mr = n.addComponent(MeshRenderer);
     mr.mesh = this.boxMesh(size.x, size.y, size.z);
     mr.setMaterial(this.mat(...color), 0);
-    const col = n.addComponent(BoxCollider); col.size = size.clone();
+    // B7 proven order: RigidBody BEFORE Collider (collider-first static
+    // bodies failed to block in probe E3). Wall group=GROUND: char mask
+    // readback anomaly (write5/read1) excluded PROP wall, ground blocked.
     const rb = n.addComponent(RigidBody);
     rb.type = ERigidBodyType.STATIC; rb.useGravity = false;
+    const col = n.addComponent(BoxCollider); col.size = size.clone();
     try { col.setGroup(group); col.setMask(CHAR | PROP | GROUND); } catch (e) { /* probe */ }
     return n;
   }
@@ -142,7 +146,7 @@ export class FixtureMain extends Component {
     this.staticBox('Ground', new Vec3(0, -0.5, 0), new Vec3(60, 1, 30),
       [110, 160, 110], GROUND);
     this.wallNode = this.staticBox('Wall', new Vec3(0.5, 1.5, 0),
-      new Vec3(1, 3, 12), [170, 170, 178], PROP);
+      new Vec3(1, 3, 12), [170, 170, 178], GROUND);
     this.stepNode = this.staticBox('StepBlock', new Vec3(2, 0.25, 0),
       new Vec3(4, 0.5, 4), [140, 190, 120], GROUND);
     const boxNode = new Node('TestBox'); this.node.addChild(boxNode);
@@ -386,7 +390,20 @@ export class FixtureMain extends Component {
       fixed: FIXED, bParams: B_PARAMS, cParams: C_PARAMS,
       setup: s, input: test.input, forces: test.forces,
       note: 'fixture conditions only, not formal game params; UNVERIFIED until E3',
-      l1: job.l1 ? { ...job.l1, syncResult, syncEvidence, massConfig: FIXED.mass,
+      l1: job.l1 ? { ...job.l1, syncResult, syncEvidence,
+        prevFinalPos: this.lastFinalPos,
+        wallEvidence: s.wall ? (() => { const wc: any = this.wallNode.getComponent(BoxCollider);
+          const cc: any = this.char.getComponent(CapsuleCollider);
+          const rb2: any = this.wallNode.getComponent(RigidBody);
+          return { active: this.wallNode.active,
+            worldPos: { x: this.wallNode.worldPosition.x, y: this.wallNode.worldPosition.y, z: this.wallNode.worldPosition.z },
+            sizeReadback: wc?.size ? { x: wc.size.x, y: wc.size.y, z: wc.size.z } : null,
+            wallGroup: typeof wc?.getGroup === 'function' ? wc.getGroup() : null,
+            wallMask: typeof wc?.getMask === 'function' ? wc.getMask() : null,
+            charGroup: typeof cc?.getGroup === 'function' ? cc.getGroup() : null,
+            charMask: typeof cc?.getMask === 'function' ? cc.getMask() : null,
+            wallRbType: rb2?.type ?? null, componentOrder: 'RigidBody-before-BoxCollider' }; })() : null,
+        massConfig: FIXED.mass,
         massReadback: typeof (this.charRb as any).mass === 'number' ? (this.charRb as any).mass : null } : null,
     }, job.l1?.recorderMode ?? 'full');
     console.log(`[FIXTURE] BEGIN ${runId}`);
@@ -410,6 +427,7 @@ export class FixtureMain extends Component {
       lightRows: this.lightRows.length, offRows: this.offRows.length,
       wakeUpCalls: this.wakeUpCalls,
       collisions: this.recorder.collisionEvents.length });
+    this.lastFinalPos = { x: this.char.worldPosition.x, y: this.char.worldPosition.y, z: this.char.worldPosition.z };
     this.recorder.end(summary);
     this.saveRun();
     console.log(`[FIXTURE] END ${this.recorder.runId} ${summary} rows=${this.recorder.rows.length}`);
@@ -568,6 +586,7 @@ export class FixtureMain extends Component {
       this.platform.driveAt(this.step * FIXED.fixedTimeStep);
     const s1v = this.vel(); const s1: V3 = { x: s1v.x, y: s1v.y, z: s1v.z };
     if (!this.checkFinite('s1', s1)) return false;
+    const posBeforeStep: V3 = { x: this.char.worldPosition.x, y: this.char.worldPosition.y, z: this.char.worldPosition.z };
     const ps: any = PhysicsSystem.instance;
     ps?.step(FIXED.fixedTimeStep);
     // Fix item 2: manual step only forwards to world; node transform sync
@@ -595,7 +614,7 @@ export class FixtureMain extends Component {
         physicsStep: this.step, renderFrame: this.renderFrame, s0,
         s1: arch === 'B' ? null : s1,
         s1Kind: arch === 'B' ? 'force-command' : 'readback', s2,
-        pos: posSynced, posAfterStepRaw: posRaw, posAfterSync: posSynced,
+        pos: posSynced, posBeforeStep, posAfterStepRaw: posRaw, posAfterSync: posSynced,
         emitEventsResult, syncAfterResult,
         writerId, force: forceVec, dt: FIXED.fixedTimeStep,
         massConfig: FIXED.mass,

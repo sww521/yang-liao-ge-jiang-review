@@ -1,7 +1,7 @@
 // L1 E2 self-check: judge tool known PASS/FAIL/UNVERIFIED + core logic.
 // Synthetic samples in real Recorder JSONL format; E2 only, never E3.
 import { theoreticalDeltaV, unseparatedResidual, judgeRun, compareTrajectories,
-  repeatStats, classify174, findFirstNonFinite, L1_CELLS } from '../assets/scripts/l1/L1Core.ts';
+  repeatStats, classify174, findFirstNonFinite, judgeTiming, L1_CELLS } from '../assets/scripts/l1/L1Core.ts';
 import { Recorder } from '../assets/scripts/recorder/Recorder.ts';
 import { judgeJSONL } from '../tools/l1-judge.mjs';
 let pass = 0, fail = 0;
@@ -62,5 +62,16 @@ for (const mode of ['light','off']) {
 }
 const rf = new Recorder('iso-full', {}, 'full'); moving.forEach(s=>rf.sample(s));
 ok('recorder full collects', rf.samples.length===60);
+const timed = moving.map(s=>({...s, posAfterStepRaw:{...s.pos}, emitEventsResult:'called', syncAfterResult:'api-missing-UNVERIFIED'}));
+// moving dx=0.066 vs vx*dt=0.0667 err 0.67mm <1mm
+ok('timing PASS without syncAfterEvents', judgeTiming(timed).verdict==='PASS', JSON.stringify(judgeTiming(timed)));
+ok('timing UNVERIFIED emit missing', judgeTiming(timed.map(s=>({...s,emitEventsResult:'api-missing-UNVERIFIED'}))).verdict==='UNVERIFIED');
+ok('timing UNVERIFIED delta jump', judgeTiming(timed.map((s,i)=>i===30?{...s,pos:{...s.pos,x:s.pos.x+1},posAfterStepRaw:{...s.pos,x:s.pos.x+1}}:s)).verdict==='UNVERIFIED');
+const offCells = cells([4,4,4],[4,4,4],[3,3,3],[3,3,3]);
+offCells[3].startOffsets=[0,0,0];
+ok('B-OFF auto-reset classified', classify174(offCells).conclusion.includes('自动回位'));
+const offCells2 = cells([4,4,4],[4,4,4],[3,3,3],[0,0,0]);
+offCells2[1].startOffsets=[11.7,11.7,11.7];
+ok('A-OFF not-reset classified', classify174(offCells2).conclusion.includes('未回位'));
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
