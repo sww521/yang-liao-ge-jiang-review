@@ -4,12 +4,12 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-19（报告26 R2.2一次性最终整改完成：备份产物实际保存+独立读回核验绑定backupId/SHA才可清理，AUTO/MANUAL分开标注，confirmBackupSaved/exported:true/内存哈希不再授权，20负例+真实文件正例，E2 212/62/29；停等ChatGPT独立最终复审，E3未授权未启动，不进第二层）
+- 更新日期：2026-12-19（报告26 R2.3最终收口修订完成：配额淘汰当场重核验导出产物、cleanupHistory removed/notRemoved/unknown三分、MANUAL真实临时文件读回，20负例保留+新增9断言，E2 221/62/29；停等ChatGPT独立最终复审，E3未授权未启动，不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告26 R2.2最终整改（基线020c5fa0，报告26 §10）。saveAndVerifyBackup经独立artifact适配器写后读回核验（AUTO）或人工保存读回核验（MANUAL，清理须新鲜读回），凭据私有绑定backupId/artifactId/SHA/字节且单次消费；cleanup当场重读产物+逐键重读存储，失败零删除、部分删除精确报告；导出淘汰同链；20负例全覆盖。正式M7仍FAIL/UNVERIFIED、六门未闭合；停等ChatGPT复审，E3未授权，不进第二层。
+- 最新成果：报告26 R2.3收口（基线d29dc6d，报告26 §10 R2.3段）。save()配额淘汰前重读导出产物核对batchId/artifactId/SHA/字节/内容，产物失效或MANUAL无新鲜读回禁止淘汰零删除；cleanupHistory删除状态三分unknown停删不冒充；MANUAL正例真实临时文件写入+独立读回（Creator人工未实测UNVERIFIED）。正式M7仍FAIL/UNVERIFIED、六门未闭合；停等ChatGPT复审，E3未授权，不进第二层。
 - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合；停等ChatGPT独立复审，E3未授权，不进第二层。
-- 当前停点：**报告26 R2.2最终整改已完成并交付E2（212/62/29，报告26 §10），停等ChatGPT独立最终复审；E3未授权未启动，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+- 当前停点：**报告26 R2.3收口已完成并交付E2（221/62/29，报告26 §10），停等ChatGPT独立最终复审；E3未授权未启动，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
 
@@ -136,7 +136,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等ChatGPT独立复审报告26实施（代码/Diff/E2原始输出/冻结核对，含伪速度步后采样口径披露）；复审通过且用户明确授权后才启动E3（V队列36轮+A/B冷启动各3独立加载+Y历史备份探针，伪速度容差须先预登记）。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
+- 下一步（当前最重要待办）：等ChatGPT独立最终复审报告26 R2.3（配额重核验/unknown三分/MANUAL真实文件读回，E2 221/62/29）；复审通过且用户明确授权后才启动E3。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 

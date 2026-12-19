@@ -1,0 +1,328 @@
+--- /tmp/r23-base/Metrics.ts	2026-12-19 08:40:35.119159863 +0000
++++ reports/YLJ-MOTION-FIXTURE/assets/scripts/core/Metrics.ts	2026-12-19 08:40:45.975563904 +0000
+@@ -187,6 +187,11 @@
+   readonly evictionLedger: { key: string; bytes: number; exported: boolean }[] = [];
+   private persistedKeys: string[] = [];
+   private exportedRunIds = new Set<string>(); // artifact-verified only
++  // R2.3: quota eviction must re-verify the saved export artifact at
++  // deletion time; the credential (batch/artifact/SHA/bytes/text) is
++  // retained per run, exportedRunIds alone never authorises eviction.
++  private exportCredentials = new Map<string,
++    ArtifactCredential & { batchId: string; text: string }>();
+   private pendingExport: { batchId: string; runIds: string[]; bytes: number;
+     sha256: string; text: string } | null = null;
+   private exportCredential: (ArtifactCredential & { batchId: string }) | null = null;
+@@ -224,16 +229,37 @@
+       if (!this.persistedKeys.includes(key)) this.persistedKeys.push(key);
+       return { persisted: true }; }
+     catch (err) {
+-      // Evict ONLY runs whose export artifact was independently verified.
+-      if (this.adapter.remove) {
++      // Evict ONLY runs whose export artifact is re-verified right now
++      // (R2.3): re-read the artifact and check batchId/artifactId/
++      // SHA256/bytes/content binding. Missing/modified/unreadable
++      // artifact, or MANUAL mode (no fresh read-back available inside
++      // save()), forbids eviction; exportedRunIds alone is not proof.
++      if (this.adapter.remove && this.adapter.get) {
+         for (const k of [...this.persistedKeys]) {
+           const id = k.slice('fixture:'.length);
+           if (!this.runs.has(id) || !this.exportedRunIds.has(id)) continue;
+-          try { this.adapter.remove(k); this.evictions++;
+-            this.evictionLedger.push({ key: k,
+-              bytes: utf8Bytes(this.runs.get(id) ?? ''), exported: true });
+-            this.persistedKeys = this.persistedKeys.filter(x => x !== k);
+-          } catch (e) { continue; }
++          const cred = this.exportCredentials.get(id);
++          if (!cred || cred.mode !== 'AUTO' || !this.artifacts?.read
++              || this.usedArtifactIds.get(cred.artifactId) !== cred.batchId)
++            continue;
++          let back: string | null;
++          try { back = this.artifacts.read(cred.artifactId); }
++          catch (e) { continue; }
++          if (back !== cred.text || utf8Bytes(back) !== cred.bytes
++              || sha256Hex(back) !== cred.sha256) continue;
++          let before: string | null;
++          try { before = this.adapter.get(k); } catch (e) { continue; }
++          if (before !== this.runs.get(id)) continue;
++          let removedProven = false;
++          try { this.adapter.remove(k); } catch (e) { /* may have acted */ }
++          try { removedProven = this.adapter.get(k) === null; }
++          catch (e) { break; } // unknown state: stop evicting, claim nothing
++          if (!removedProven) continue;
++          this.evictions++;
++          this.evictionLedger.push({ key: k,
++            bytes: utf8Bytes(this.runs.get(id) ?? ''), exported: true });
++          this.persistedKeys = this.persistedKeys.filter(x => x !== k);
++          this.exportCredentials.delete(id); this.exportedRunIds.delete(id);
+           try { this.adapter.set(key, jsonl); this.persistedKeys.push(key);
+             return { persisted: true }; } catch (e) { /* try next evictable */ }
+         }
+@@ -335,7 +361,8 @@
+     if (!cred || cred.batchId !== batchId || cred.sha256 !== pend.sha256
+         || cred.bytes !== pend.bytes)
+       return { ok: false, reason: 'export artifact not independently saved+verified; memory SHA256 alone cannot authorise eviction; UNVERIFIED' };
+-    for (const id of pend.runIds) this.exportedRunIds.add(id);
++    for (const id of pend.runIds) { this.exportedRunIds.add(id);
++      this.exportCredentials.set(id, { ...cred, text: pend.text }); }
+     this.exportLedger.push(Object.freeze({ batchId, runIds: [...pend.runIds],
+       bytes: pend.bytes, sha256: pend.sha256, confirmed: true,
+       mode: cred.mode, artifactId: cred.artifactId }));
+@@ -455,11 +482,15 @@
+       confirmation?: { exported?: boolean; sha256?: string; backupId?: string;
+         manualReadBackText?: string } | boolean):
+       { ok: boolean; reason?: string; removed: string[];
+-        notRemoved: string[]; mode?: ArtifactVerifyMode } {
++        notRemoved: string[]; unknown: string[]; mode?: ArtifactVerifyMode } {
+     const allKeys = Array.isArray(backup?.entries)
+       ? backup.entries.map(e => e?.key).filter(k => typeof k === 'string') : [];
+-    const refuse = (reason: string) => ({ ok: false, reason,
+-      removed: [] as string[], notRemoved: allKeys });
++    // R2.3: removed / notRemoved / unknown are disjoint. A read-back
++    // failure never proves absence or presence; unknown stops deletion
++    // and is never folded into notRemoved or whole-batch success.
++    const refuse = (reason: string, unknown: string[] = []) =>
++      ({ ok: false, reason, removed: [] as string[],
++        notRemoved: allKeys.filter(k => !unknown.includes(k)), unknown });
+     const v = this.validateBackup(backup);
+     if (!v.ok || !v.rec) return refuse(v.reason ?? 'invalid backup');
+     const cred = this.backupCredentials.get(backup.backupId!);
+@@ -489,36 +520,46 @@
+     for (const e of v.rec.entries) {
+       let current: string | null;
+       try { current = this.adapter.get(e.key); }
+-      catch (err) { return refuse(`re-read ${e.key} failed error=${this.errText(err)}; deletion forbidden`); }
++      catch (err) { return refuse(`re-read ${e.key} failed error=${this.errText(err)}; state unknown, deletion forbidden`, [e.key]); }
+       if (current !== e.value)
+         return refuse(`storage ${e.key} changed since backup; deletion forbidden`);
+     }
+     cred.consumed = true; // any deletion attempt consumes the credential
+     const removed: string[] = []; const notRemoved: string[] = [];
++    const unknown: string[] = [];
++    const rest = (i: number) => v.rec!.entries.slice(i + 1).map(x => x.key);
+     for (let i = 0; i < v.rec.entries.length; i++) {
+       const e = v.rec.entries[i];
+       let before: string | null;
+-      try { before = this.adapter.get(e.key); } catch { before = null; }
+-      if (before !== e.value) { notRemoved.push(e.key,
+-          ...v.rec.entries.slice(i + 1).map(x => x.key));
+-        return { ok: false, removed, notRemoved, mode: cred.mode,
++      try { before = this.adapter.get(e.key); }
++      catch (err) { unknown.push(e.key); notRemoved.push(...rest(i));
++        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
++          reason: `pre-delete read-back ${e.key} failed error=${this.errText(err)}; state unknown (not absent), stopped` }; }
++      if (before !== e.value) { notRemoved.push(e.key, ...rest(i));
++        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
+           reason: `storage ${e.key} changed during cleanup; stopped, partial deletion reported exactly` }; }
+-      try { this.adapter.remove(e.key);
+-        let after: string | null;
+-        try { after = this.adapter.get(e.key); } catch { after = 'UNREADABLE'; }
+-        if (after !== null) { notRemoved.push(e.key,
+-          ...v.rec.entries.slice(i + 1).map(x => x.key));
+-          return { ok: false, removed, notRemoved, mode: cred.mode,
+-            reason: `remove ${e.key} did not take effect; partial deletion reported exactly` }; }
+-        removed.push(e.key);
++      let removeErr: unknown = null;
++      try { this.adapter.remove(e.key); } catch (err) { removeErr = err; }
++      // remove() may have taken effect before throwing: only an
++      // independent read-back proves the outcome.
++      let after: string | null;
++      try { after = this.adapter.get(e.key); }
++      catch (err) { unknown.push(e.key); notRemoved.push(...rest(i));
++        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
++          reason: `post-delete read-back ${e.key} failed error=${this.errText(err)}; state unknown, stopped, not whole-batch success` }; }
++      if (after === null) { removed.push(e.key);
+         this.persistedKeys = this.persistedKeys.filter(k => k !== e.key);
+-      } catch (err) {
+-        notRemoved.push(e.key, ...v.rec.entries.slice(i + 1).map(x => x.key));
+-        return { ok: false, removed, notRemoved, mode: cred.mode,
+-          reason: `remove ${e.key} failed error=${this.errText(err)}; partial deletion reported exactly, not whole-batch success` };
+-      }
++        continue; }
++      if (after === e.value) { notRemoved.push(e.key, ...rest(i));
++        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
++          reason: removeErr
++            ? `remove ${e.key} failed error=${this.errText(removeErr)} and key proven still present; partial deletion reported exactly`
++            : `remove ${e.key} did not take effect; partial deletion reported exactly` }; }
++      unknown.push(e.key); notRemoved.push(...rest(i));
++      return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
++        reason: `storage ${e.key} holds unexpected value after remove; state unknown, stopped` };
+     }
+-    return { ok: true, removed, notRemoved, mode: cred.mode };
++    return { ok: true, removed, notRemoved, unknown, mode: cred.mode };
+   }
+   restoreHistory(backup: HistoryBackup,
+       confirmation?: { manualReadBackText?: string }):
+--- /tmp/r23-base/test-l1.mjs	2026-12-19 08:40:35.120277075 +0000
++++ reports/YLJ-MOTION-FIXTURE/tests/test-l1.mjs	2026-12-19 08:40:53.427344735 +0000
+@@ -132,8 +132,9 @@
+ ok('M5 air burst rejected PASS', judgeCell(moving, [], [], 'L1-M5-002', 'B').verdict === 'PASS');
+ // RunStore quota eviction
+ const quota = { data: new Map(), set(k, v) { if (this.data.size >= 1 && !this.data.has(k)) throw new Error('QuotaExceeded'); this.data.set(k, v); },
+-  remove(k) { this.data.delete(k); } };
+-const store = new RunStore(quota);
++  remove(k) { this.data.delete(k); }, get(k) { return this.data.get(k) ?? null; } };
++const quotaArt = mkArt();
++const store = new RunStore(quota, quotaArt);
+ store.save('r1', 'x'.repeat(10));
+ const blocked = store.save('r2', 'y'.repeat(10));
+ ok('R5 storage no evict before export (history protected)',
+@@ -154,7 +155,7 @@
+ ok('R22 confirmExportSaved memory-hash alone rejected (no artifact verify)',
+   store.confirmExportSaved(exportHash1, exportBatch1).ok === false && store.evictions === 0);
+ ok('R26 confirm saved+content SHA256+batchId ok',
+-  store.verifyManualExportArtifact(exportBatch1,'file:export1',exportText1).mode==='MANUAL'
++  store.saveAndVerifyExport(exportBatch1,'file:export1').mode==='AUTO'
+   && store.confirmExportSaved(exportHash1, exportBatch1).ok === true);
+ const second = store.save('r3', 'z'.repeat(10));
+ ok('storage quota evict-after-export+retry persisted',
+@@ -636,11 +637,18 @@
+ // MANUAL positive: human-saved file read back, labelled MANUAL, fresh
+ // read-back required again at cleanup
+ const mp=mkHist([['fixture:m1','vm']]); const mpBk=mp.store.backupHistory();
+-ok('R22 P MANUAL verify labelled MANUAL + cleanup with fresh readback',
+-  mp.store.verifyManualBackupArtifact(mpBk.backupId,'file:manual.txt',mpBk.backupText).mode==='MANUAL'
++const mpTmp=mkdtempSync(join(tmpdir(),'ylj-r23-manual-'));
++const mpFile=join(mpTmp,'manual-backup.txt');
++writeFileSync(mpFile,mpBk.backupText,'utf8'); // human saves the text
++const mpReadBack=readFileSync(mpFile,'utf8'); // independent file read
++const mpFresh=readFileSync(mpFile,'utf8');    // fresh read at cleanup
++ok('R23 P MANUAL real temp-file write+independent readback, mode=MANUAL',
++  mpReadBack!==undefined && hashOf(mpReadBack)===mpBk.sha256
++  && mp.store.verifyManualBackupArtifact(mpBk.backupId,'file:manual.txt',mpReadBack).mode==='MANUAL'
+   && mp.store.cleanupHistory(mpBk).ok===false && mp.fake.data.has('fixture:m1')
+-  && mp.store.cleanupHistory(mpBk,{manualReadBackText:mpBk.backupText}).ok===true
++  && mp.store.cleanupHistory(mpBk,{manualReadBackText:mpFresh}).ok===true
+   && !mp.fake.data.has('fixture:m1'));
++rmSync(mpTmp,{recursive:true,force:true});
+ // N1 generated, never saved, correct memory SHA -> refuse
+ const g1=mkHist([['fixture:g1','v']]); const g1Bk=g1.store.backupHistory();
+ ok('R22 N1 unsaved backup + correct memory SHA refused, zero deletion',
+@@ -740,6 +748,7 @@
+ ok('R22 N16 partial deletion exact removed/notRemoved, not success',
+   g11Res.ok===false && JSON.stringify(g11Res.removed)==='["fixture:p1"]'
+   && JSON.stringify(g11Res.notRemoved)==='["fixture:p2","fixture:p3"]'
++  && g11Res.unknown.length===0
+   && g11.fake.data.has('fixture:p2') && g11.fake.data.has('fixture:p3'));
+ ok('R22 N17 repeat cleanup does not claim full success again',
+   g11.store.cleanupHistory(g11Bk).ok===false
+@@ -793,5 +802,75 @@
+   g16.store.saveAndVerifyBackup(g16Bk.backupId,'fixture:g16').ok===false
+   && g16.fake.data.get('fixture:g16')==='v'
+   && !g16.art.files.has('fixture:g16'));
++// ===== Report26 R2.3: quota re-verify + unknown state =====
++// Quota eviction re-reads the export artifact at deletion time.
++const mkQuota=()=>{const data=new Map();
++  const fake={data,set(k,v){if(data.size>=1&&!data.has(k))throw new Error('QuotaExceeded');data.set(k,v)},
++    remove(k){data.delete(k)},get(k){return data.get(k)??null},
++    keys(){return [...data.keys()]}};
++  const art=mkArt(); const store=new RunStore(fake,art);
++  store.save('old','o'.repeat(8));
++  const text=store.exportBatch(); const batch=store.pendingExportBatchId;
++  return {fake,art,store,text,batch};};
++for (const [name,breakIt] of [
++    ['artifact deleted',q=>q.art.files.delete('file:exp')],
++    ['artifact modified',q=>q.art.files.set('file:exp',q.text+'TAMPER')],
++    ['artifact read throws',q=>{q.art.read=()=>{throw new Error('disk gone')}}]]) {
++  const q=mkQuota();
++  q.store.saveAndVerifyExport(q.batch,'file:exp');
++  q.store.confirmExportSaved(hashOf(q.text),q.batch);
++  breakIt(q);
++  const res=q.store.save('new','n'.repeat(8));
++  ok('R23 quota eviction refused when '+name+', zero deletion',
++    res.persisted===false && q.store.evictions===0
++    && q.fake.data.get('fixture:old')==='o'.repeat(8));
++}
++const qm=mkQuota();
++qm.store.verifyManualExportArtifact(qm.batch,'file:manual-exp',qm.text);
++qm.store.confirmExportSaved(hashOf(qm.text),qm.batch);
++ok('R23 quota eviction MANUAL export not auto-evicted (no fresh readback in save)',
++  qm.store.save('new','n'.repeat(8)).persisted===false && qm.store.evictions===0
++  && qm.fake.data.has('fixture:old'));
++const qp=mkQuota();
++qp.store.saveAndVerifyExport(qp.batch,'file:exp');
++qp.store.confirmExportSaved(hashOf(qp.text),qp.batch);
++ok('R23 quota eviction AUTO artifact intact re-verified then evicts',
++  qp.store.save('new','n'.repeat(8)).persisted===true && qp.store.evictions===1
++  && !qp.fake.data.has('fixture:old') && qp.fake.data.has('fixture:new'));
++// cleanup unknown classification (removed/notRemoved/unknown disjoint)
++const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
++  const bk=h.store.backupHistory();
++  h.store.saveAndVerifyBackup(bk.backupId,'file:u'); return {...h,bk};};
++{ const h=mkTwo(); const origGet=h.fake.get.bind(h.fake); let reads=0;
++  h.fake.get=(k)=>{ if(++reads>2) throw new Error('pre-read fail'); return origGet(k); };
++  const r=h.store.cleanupHistory(h.bk);
++  ok('R23 unknown pre-delete read failure: unknown, stopped, data intact',
++    r.ok===false && JSON.stringify(r.unknown)==='["fixture:u1"]'
++    && r.removed.length===0 && JSON.stringify(r.notRemoved)==='["fixture:u2"]'
++    && h.fake.data.has('fixture:u1') && h.fake.data.has('fixture:u2')); }
++{ const h=mkTwo(); const origRemove=h.fake.remove.bind(h.fake);
++  h.fake.remove=(k)=>{ origRemove(k); if(k==='fixture:u1') throw new Error('after-effect'); };
++  const r=h.store.cleanupHistory(h.bk);
++  ok('R23 remove throws after effect, readback proves removed',
++    r.ok===true && JSON.stringify(r.removed)==='["fixture:u1","fixture:u2"]'
++    && r.unknown.length===0 && !h.fake.data.has('fixture:u1')); }
++{ const h=mkTwo(); const origRemove=h.fake.remove.bind(h.fake);
++  const origGet=h.fake.get.bind(h.fake); let removed=false;
++  h.fake.remove=(k)=>{ origRemove(k); removed=true; throw new Error('after-effect'); };
++  h.fake.get=(k)=>{ if(removed) throw new Error('post-read fail'); return origGet(k); };
++  const r=h.store.cleanupHistory(h.bk);
++  ok('R23 unknown remove effected but post-read fails: unknown not notRemoved',
++    r.ok===false && JSON.stringify(r.unknown)==='["fixture:u1"]'
++    && JSON.stringify(r.notRemoved)==='["fixture:u2"]' && r.removed.length===0
++    && !h.fake.data.has('fixture:u1') && h.fake.data.has('fixture:u2')); }
++{ const h=mkTwo(); const origGet=h.fake.get.bind(h.fake); let reads=0;
++  h.fake.get=(k)=>{ if(++reads>3) throw new Error('post-read fail'); return origGet(k); };
++  const r=h.store.cleanupHistory(h.bk);
++  ok('R23 unknown remove ok but post-read fails: unknown, stopped',
++    r.ok===false && JSON.stringify(r.unknown)==='["fixture:u1"]'
++    && JSON.stringify(r.notRemoved)==='["fixture:u2"]'
++    && !h.fake.data.has('fixture:u1') && h.fake.data.has('fixture:u2')); }
++
++
+ console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
+ process.exit(fail ? 1 : 0);
+--- /tmp/r23-base/report26.md	2026-12-19 08:40:35.124458652 +0000
++++ "reports/YLJ-MOTION-L1/26-R4-R3\347\247\273\345\212\250\345\271\263\345\217\260\344\277\256\345\244\215\345\256\236\346\226\275\344\270\216E2\346\212\245\345\221\212.md"	2026-12-19 08:41:06.708278420 +0000
+@@ -157,3 +157,15 @@
+ - UNVERIFIED：Creator 3.8.6 内 artifact 适配器不存在（无文件 API），AUTO 在 Creator 不可用；localStorage get/keys 枚举可用性仍待 E3 探针；宿主若把 artifact 适配器接回同一 localStorage 则独立性不成立，须宿主保证产物在历史存储之外。正式 M7 仍 FAIL/UNVERIFIED，六门未闭合，停等 ChatGPT 独立最终复审；复审通过后仍须用户授权才启动 E3。
+ 
+ 修订后文件 SHA256：Metrics.ts `b538b1ce3a8d9028348b1ac5f7be5b5a04f61a35d28db5329f4b54461ed4a6e2`；FixtureMain.ts `59ce4d7cb43d6bfae910efa2c16fe68502375d2275fc3917003dff854ea1ff91`；test-l1.mjs `7b9de34852eaeceb9265e7118555836f81dcc3c5c1304c18a5da7beb8fdff868`；static-check.mjs `e7dedbdab40c26c15620340a93d06cde88618705ee5951a386517dab9af61458`。与基线 020c5fa0 变更文件仅此 4 个 + 本报告 §10 + raw/26-R22-* + CURRENT-STATUS；冻结项（R4 相对速度、contactGap [-0.03,+0.02]、N=2/M=2、漂移阈值 1.0、平台驱动/摩擦/profile、MotionC/C′、M3/M8、报告24/25 结论与原始证据）未改。
++
++### R2.3 最终收口修订（基线 d29dc6dffe4f891ee977e723171def997e912e61）
++
++独立复审三项全部修复；冻结项未改，未进 E3，正式工程零访问。§10.4/§10.6 中配额淘汰与删除结果表述以本段为准。
++
++1. **配额淘汰重新核验**（Metrics.ts `save()`）：导出凭据按 run 私有保留（batchId/artifactId/SHA256/字节/文本/mode）。淘汰前当场重读导出产物，核对 artifactId 归属 batchId、内容逐字、字节与 SHA256 全等，且存储现值与内存 run 一致，才允许 remove；remove 后读回确认消失才记 eviction。产物删除/被改/读取异常、适配器缺 get、MANUAL 导出（`save()` 内无新鲜人工读回，无法当场核验）一律禁止淘汰、零删除；`exportedRunIds` 单独不再授权。remove 抛异常但读回证明已消失才记淘汰；读回异常则停止淘汰、不作声明。
++2. **删除结果 unknown 状态**（`cleanupHistory`）：返回 `removed/notRemoved/unknown` 三分且互斥。删前读回异常记 unknown（不当作不存在）；remove 抛异常后以独立读回定性——证明消失记 removed、证明仍在记 notRemoved、读回异常或现值意外记 unknown；remove 成功但删后读回异常记 unknown。出现 unknown 立即停止后续删除，unknown 不混入 notRemoved，整批 ok=false 不宣称成功。清理前逐键重读异常同样记该键 unknown、零删除。
++3. **MANUAL 真实文件读回**（test-l1）：MANUAL 正例改走真实临时文件——备份文本写入临时文件、独立 `readFileSync` 读回后传 `verifyManualBackupArtifact`，清理时再次独立读文件提供新鲜读回；全程 mode=MANUAL，不称 AUTO。Creator 内人工操作未执行，仍 UNVERIFIED。
++
++测试：原 20 负例全部保留通过；新增 R23 断言 9 条——配额产物删除/被改/读异常三负例零删除、MANUAL 导出不自动淘汰、AUTO 产物完好重核验后淘汰正例、删前读回异常 unknown、remove 生效后抛异常读回证明 removed、remove 生效但删后读回异常 unknown、remove 成功但删后读回异常 unknown，均核对实际数据与分类。E2 原始输出 `raw/26-R23-E2-raw.txt`（13988 字节，SHA256 `1150fa8f05f9426397e2da8be81fa4646374fb1092384230ddf5dd7906d20122`，含三组完整命令与 exit）：test-l1 **221/221**、test-fixture **62/62**、static **29/29**，exit 均 0。完整 Diff（对基线 d29dc6d 逐文件）`raw/26-R23-diff.txt`。
++
++修订后文件 SHA256：Metrics.ts `aa0c2a60b48f441206b174855ae3ddffb837aa3fb23a5487806f2aff20fd2719`；test-l1.mjs `c85c1aa520c843e681ecbc308c55d634884e7a17e9b6d9d34475929f2a2d213e`。与基线 d29dc6d 变更文件仅此 2 个 + 本报告 §10 R2.3 段 + raw/26-R23-* + CURRENT-STATUS；冻结项（R4 相对速度、contactGap [-0.03,+0.02]、N=2/M=2、漂移阈值 1.0、平台驱动/摩擦/profile、MotionC/C′、M3/M8、报告24/25 结论与原始证据）未改。正式 M7 仍 FAIL/UNVERIFIED，六门未闭合，停等 ChatGPT 独立最终复审；复审通过后仍须用户授权才启动 E3。
+--- /tmp/r23-base/CURRENT-STATUS.md	2026-12-19 08:40:35.126128541 +0000
++++ CURRENT-STATUS.md	2026-12-19 08:41:09.188626510 +0000
+@@ -4,12 +4,12 @@
+ > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
+ > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
+ 
+-- 更新日期：2026-12-19（报告26 R2.2一次性最终整改完成：备份产物实际保存+独立读回核验绑定backupId/SHA才可清理，AUTO/MANUAL分开标注，confirmBackupSaved/exported:true/内存哈希不再授权，20负例+真实文件正例，E2 212/62/29；停等ChatGPT独立最终复审，E3未授权未启动，不进第二层）
++- 更新日期：2026-12-19（报告26 R2.3最终收口修订完成：配额淘汰当场重核验导出产物、cleanupHistory removed/notRemoved/unknown三分、MANUAL真实临时文件读回，20负例保留+新增9断言，E2 221/62/29；停等ChatGPT独立最终复审，E3未授权未启动，不进第二层）
+ - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
+ - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
+-- 最新成果：报告26 R2.2最终整改（基线020c5fa0，报告26 §10）。saveAndVerifyBackup经独立artifact适配器写后读回核验（AUTO）或人工保存读回核验（MANUAL，清理须新鲜读回），凭据私有绑定backupId/artifactId/SHA/字节且单次消费；cleanup当场重读产物+逐键重读存储，失败零删除、部分删除精确报告；导出淘汰同链；20负例全覆盖。正式M7仍FAIL/UNVERIFIED、六门未闭合；停等ChatGPT复审，E3未授权，不进第二层。
++- 最新成果：报告26 R2.3收口（基线d29dc6d，报告26 §10 R2.3段）。save()配额淘汰前重读导出产物核对batchId/artifactId/SHA/字节/内容，产物失效或MANUAL无新鲜读回禁止淘汰零删除；cleanupHistory删除状态三分unknown停删不冒充；MANUAL正例真实临时文件写入+独立读回（Creator人工未实测UNVERIFIED）。正式M7仍FAIL/UNVERIFIED、六门未闭合；停等ChatGPT复审，E3未授权，不进第二层。
+ - 前序成果：报告25隔离夹具修复实施（基线92c963c9，报告26）。复位隔离五步（分离(0,2.05,0)/≥0.50m门/2隔离步/S0-S4记录，平台构建即origin）、事件归属（eventCtx快照/eventSeq会话单调/inter-run差分收敛/五校验/formal enter须reset exit或冷启动否则UNVERIFIED）、伪速度守卫（容差未预登记只记录判UNVERIFIED）、penetrationMm/tunnel/contacts标UNAVAILABLE、relVel重定义、StorageAdapter get/keys+备份禁删/清理/恢复+淘汰受导出约束+错误原文、V矩阵队列36轮备E3。E2 test-l1 148/148、test-fixture 62/62、static 26/26，原始输出与Diff归档raw/26-*。正式M7仍FAIL/UNVERIFIED、free六轮UNVERIFIED、B-OFF UNVERIFIED、六门未闭合；停等ChatGPT独立复审，E3未授权，不进第二层。
+-- 当前停点：**报告26 R2.2最终整改已完成并交付E2（212/62/29，报告26 §10），停等ChatGPT独立最终复审；E3未授权未启动，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
++- 当前停点：**报告26 R2.3收口已完成并交付E2（221/62/29，报告26 §10），停等ChatGPT独立最终复审；E3未授权未启动，正式M7未通过，六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
+ 
+ ## 一句话现状
+ 
+@@ -136,7 +136,7 @@
+ ## 待裁决与下一步
+ 
+ - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
+-- 下一步（当前最重要待办）：等ChatGPT独立复审报告26实施（代码/Diff/E2原始输出/冻结核对，含伪速度步后采样口径披露）；复审通过且用户明确授权后才启动E3（V队列36轮+A/B冷启动各3独立加载+Y历史备份探针，伪速度容差须先预登记）。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
++- 下一步（当前最重要待办）：等ChatGPT独立最终复审报告26 R2.3（配额重核验/unknown三分/MANUAL真实文件读回，E2 221/62/29）；复审通过且用户明确授权后才启动E3。正式M7未通过、free六轮仍UNVERIFIED、B-OFF仍UNVERIFIED、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权、未开始；微信E4 NOT STARTED。
+ - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
+ 
+ 

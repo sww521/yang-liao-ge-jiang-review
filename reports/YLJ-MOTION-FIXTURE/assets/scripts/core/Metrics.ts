@@ -187,6 +187,11 @@ export class RunStore {
   readonly evictionLedger: { key: string; bytes: number; exported: boolean }[] = [];
   private persistedKeys: string[] = [];
   private exportedRunIds = new Set<string>(); // artifact-verified only
+  // R2.3: quota eviction must re-verify the saved export artifact at
+  // deletion time; the credential (batch/artifact/SHA/bytes/text) is
+  // retained per run, exportedRunIds alone never authorises eviction.
+  private exportCredentials = new Map<string,
+    ArtifactCredential & { batchId: string; text: string }>();
   private pendingExport: { batchId: string; runIds: string[]; bytes: number;
     sha256: string; text: string } | null = null;
   private exportCredential: (ArtifactCredential & { batchId: string }) | null = null;
@@ -224,16 +229,37 @@ export class RunStore {
       if (!this.persistedKeys.includes(key)) this.persistedKeys.push(key);
       return { persisted: true }; }
     catch (err) {
-      // Evict ONLY runs whose export artifact was independently verified.
-      if (this.adapter.remove) {
+      // Evict ONLY runs whose export artifact is re-verified right now
+      // (R2.3): re-read the artifact and check batchId/artifactId/
+      // SHA256/bytes/content binding. Missing/modified/unreadable
+      // artifact, or MANUAL mode (no fresh read-back available inside
+      // save()), forbids eviction; exportedRunIds alone is not proof.
+      if (this.adapter.remove && this.adapter.get) {
         for (const k of [...this.persistedKeys]) {
           const id = k.slice('fixture:'.length);
           if (!this.runs.has(id) || !this.exportedRunIds.has(id)) continue;
-          try { this.adapter.remove(k); this.evictions++;
-            this.evictionLedger.push({ key: k,
-              bytes: utf8Bytes(this.runs.get(id) ?? ''), exported: true });
-            this.persistedKeys = this.persistedKeys.filter(x => x !== k);
-          } catch (e) { continue; }
+          const cred = this.exportCredentials.get(id);
+          if (!cred || cred.mode !== 'AUTO' || !this.artifacts?.read
+              || this.usedArtifactIds.get(cred.artifactId) !== cred.batchId)
+            continue;
+          let back: string | null;
+          try { back = this.artifacts.read(cred.artifactId); }
+          catch (e) { continue; }
+          if (back !== cred.text || utf8Bytes(back) !== cred.bytes
+              || sha256Hex(back) !== cred.sha256) continue;
+          let before: string | null;
+          try { before = this.adapter.get(k); } catch (e) { continue; }
+          if (before !== this.runs.get(id)) continue;
+          let removedProven = false;
+          try { this.adapter.remove(k); } catch (e) { /* may have acted */ }
+          try { removedProven = this.adapter.get(k) === null; }
+          catch (e) { break; } // unknown state: stop evicting, claim nothing
+          if (!removedProven) continue;
+          this.evictions++;
+          this.evictionLedger.push({ key: k,
+            bytes: utf8Bytes(this.runs.get(id) ?? ''), exported: true });
+          this.persistedKeys = this.persistedKeys.filter(x => x !== k);
+          this.exportCredentials.delete(id); this.exportedRunIds.delete(id);
           try { this.adapter.set(key, jsonl); this.persistedKeys.push(key);
             return { persisted: true }; } catch (e) { /* try next evictable */ }
         }
@@ -335,7 +361,8 @@ export class RunStore {
     if (!cred || cred.batchId !== batchId || cred.sha256 !== pend.sha256
         || cred.bytes !== pend.bytes)
       return { ok: false, reason: 'export artifact not independently saved+verified; memory SHA256 alone cannot authorise eviction; UNVERIFIED' };
-    for (const id of pend.runIds) this.exportedRunIds.add(id);
+    for (const id of pend.runIds) { this.exportedRunIds.add(id);
+      this.exportCredentials.set(id, { ...cred, text: pend.text }); }
     this.exportLedger.push(Object.freeze({ batchId, runIds: [...pend.runIds],
       bytes: pend.bytes, sha256: pend.sha256, confirmed: true,
       mode: cred.mode, artifactId: cred.artifactId }));
@@ -455,11 +482,15 @@ export class RunStore {
       confirmation?: { exported?: boolean; sha256?: string; backupId?: string;
         manualReadBackText?: string } | boolean):
       { ok: boolean; reason?: string; removed: string[];
-        notRemoved: string[]; mode?: ArtifactVerifyMode } {
+        notRemoved: string[]; unknown: string[]; mode?: ArtifactVerifyMode } {
     const allKeys = Array.isArray(backup?.entries)
       ? backup.entries.map(e => e?.key).filter(k => typeof k === 'string') : [];
-    const refuse = (reason: string) => ({ ok: false, reason,
-      removed: [] as string[], notRemoved: allKeys });
+    // R2.3: removed / notRemoved / unknown are disjoint. A read-back
+    // failure never proves absence or presence; unknown stops deletion
+    // and is never folded into notRemoved or whole-batch success.
+    const refuse = (reason: string, unknown: string[] = []) =>
+      ({ ok: false, reason, removed: [] as string[],
+        notRemoved: allKeys.filter(k => !unknown.includes(k)), unknown });
     const v = this.validateBackup(backup);
     if (!v.ok || !v.rec) return refuse(v.reason ?? 'invalid backup');
     const cred = this.backupCredentials.get(backup.backupId!);
@@ -489,36 +520,46 @@ export class RunStore {
     for (const e of v.rec.entries) {
       let current: string | null;
       try { current = this.adapter.get(e.key); }
-      catch (err) { return refuse(`re-read ${e.key} failed error=${this.errText(err)}; deletion forbidden`); }
+      catch (err) { return refuse(`re-read ${e.key} failed error=${this.errText(err)}; state unknown, deletion forbidden`, [e.key]); }
       if (current !== e.value)
         return refuse(`storage ${e.key} changed since backup; deletion forbidden`);
     }
     cred.consumed = true; // any deletion attempt consumes the credential
     const removed: string[] = []; const notRemoved: string[] = [];
+    const unknown: string[] = [];
+    const rest = (i: number) => v.rec!.entries.slice(i + 1).map(x => x.key);
     for (let i = 0; i < v.rec.entries.length; i++) {
       const e = v.rec.entries[i];
       let before: string | null;
-      try { before = this.adapter.get(e.key); } catch { before = null; }
-      if (before !== e.value) { notRemoved.push(e.key,
-          ...v.rec.entries.slice(i + 1).map(x => x.key));
-        return { ok: false, removed, notRemoved, mode: cred.mode,
+      try { before = this.adapter.get(e.key); }
+      catch (err) { unknown.push(e.key); notRemoved.push(...rest(i));
+        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
+          reason: `pre-delete read-back ${e.key} failed error=${this.errText(err)}; state unknown (not absent), stopped` }; }
+      if (before !== e.value) { notRemoved.push(e.key, ...rest(i));
+        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
           reason: `storage ${e.key} changed during cleanup; stopped, partial deletion reported exactly` }; }
-      try { this.adapter.remove(e.key);
-        let after: string | null;
-        try { after = this.adapter.get(e.key); } catch { after = 'UNREADABLE'; }
-        if (after !== null) { notRemoved.push(e.key,
-          ...v.rec.entries.slice(i + 1).map(x => x.key));
-          return { ok: false, removed, notRemoved, mode: cred.mode,
-            reason: `remove ${e.key} did not take effect; partial deletion reported exactly` }; }
-        removed.push(e.key);
+      let removeErr: unknown = null;
+      try { this.adapter.remove(e.key); } catch (err) { removeErr = err; }
+      // remove() may have taken effect before throwing: only an
+      // independent read-back proves the outcome.
+      let after: string | null;
+      try { after = this.adapter.get(e.key); }
+      catch (err) { unknown.push(e.key); notRemoved.push(...rest(i));
+        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
+          reason: `post-delete read-back ${e.key} failed error=${this.errText(err)}; state unknown, stopped, not whole-batch success` }; }
+      if (after === null) { removed.push(e.key);
         this.persistedKeys = this.persistedKeys.filter(k => k !== e.key);
-      } catch (err) {
-        notRemoved.push(e.key, ...v.rec.entries.slice(i + 1).map(x => x.key));
-        return { ok: false, removed, notRemoved, mode: cred.mode,
-          reason: `remove ${e.key} failed error=${this.errText(err)}; partial deletion reported exactly, not whole-batch success` };
-      }
+        continue; }
+      if (after === e.value) { notRemoved.push(e.key, ...rest(i));
+        return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
+          reason: removeErr
+            ? `remove ${e.key} failed error=${this.errText(removeErr)} and key proven still present; partial deletion reported exactly`
+            : `remove ${e.key} did not take effect; partial deletion reported exactly` }; }
+      unknown.push(e.key); notRemoved.push(...rest(i));
+      return { ok: false, removed, notRemoved, unknown, mode: cred.mode,
+        reason: `storage ${e.key} holds unexpected value after remove; state unknown, stopped` };
     }
-    return { ok: true, removed, notRemoved, mode: cred.mode };
+    return { ok: true, removed, notRemoved, unknown, mode: cred.mode };
   }
   restoreHistory(backup: HistoryBackup,
       confirmation?: { manualReadBackText?: string }):

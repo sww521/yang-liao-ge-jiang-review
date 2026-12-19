@@ -132,8 +132,9 @@ ok('M5 air burst executed FAIL', judgeCell(m5airBad, [], [], 'L1-M5-002', 'B').v
 ok('M5 air burst rejected PASS', judgeCell(moving, [], [], 'L1-M5-002', 'B').verdict === 'PASS');
 // RunStore quota eviction
 const quota = { data: new Map(), set(k, v) { if (this.data.size >= 1 && !this.data.has(k)) throw new Error('QuotaExceeded'); this.data.set(k, v); },
-  remove(k) { this.data.delete(k); } };
-const store = new RunStore(quota);
+  remove(k) { this.data.delete(k); }, get(k) { return this.data.get(k) ?? null; } };
+const quotaArt = mkArt();
+const store = new RunStore(quota, quotaArt);
 store.save('r1', 'x'.repeat(10));
 const blocked = store.save('r2', 'y'.repeat(10));
 ok('R5 storage no evict before export (history protected)',
@@ -154,7 +155,7 @@ ok('R26R2 confirm fake 64hex rejected',
 ok('R22 confirmExportSaved memory-hash alone rejected (no artifact verify)',
   store.confirmExportSaved(exportHash1, exportBatch1).ok === false && store.evictions === 0);
 ok('R26 confirm saved+content SHA256+batchId ok',
-  store.verifyManualExportArtifact(exportBatch1,'file:export1',exportText1).mode==='MANUAL'
+  store.saveAndVerifyExport(exportBatch1,'file:export1').mode==='AUTO'
   && store.confirmExportSaved(exportHash1, exportBatch1).ok === true);
 const second = store.save('r3', 'z'.repeat(10));
 ok('storage quota evict-after-export+retry persisted',
@@ -636,11 +637,18 @@ rmSync(tmp,{recursive:true,force:true});
 // MANUAL positive: human-saved file read back, labelled MANUAL, fresh
 // read-back required again at cleanup
 const mp=mkHist([['fixture:m1','vm']]); const mpBk=mp.store.backupHistory();
-ok('R22 P MANUAL verify labelled MANUAL + cleanup with fresh readback',
-  mp.store.verifyManualBackupArtifact(mpBk.backupId,'file:manual.txt',mpBk.backupText).mode==='MANUAL'
+const mpTmp=mkdtempSync(join(tmpdir(),'ylj-r23-manual-'));
+const mpFile=join(mpTmp,'manual-backup.txt');
+writeFileSync(mpFile,mpBk.backupText,'utf8'); // human saves the text
+const mpReadBack=readFileSync(mpFile,'utf8'); // independent file read
+const mpFresh=readFileSync(mpFile,'utf8');    // fresh read at cleanup
+ok('R23 P MANUAL real temp-file write+independent readback, mode=MANUAL',
+  mpReadBack!==undefined && hashOf(mpReadBack)===mpBk.sha256
+  && mp.store.verifyManualBackupArtifact(mpBk.backupId,'file:manual.txt',mpReadBack).mode==='MANUAL'
   && mp.store.cleanupHistory(mpBk).ok===false && mp.fake.data.has('fixture:m1')
-  && mp.store.cleanupHistory(mpBk,{manualReadBackText:mpBk.backupText}).ok===true
+  && mp.store.cleanupHistory(mpBk,{manualReadBackText:mpFresh}).ok===true
   && !mp.fake.data.has('fixture:m1'));
+rmSync(mpTmp,{recursive:true,force:true});
 // N1 generated, never saved, correct memory SHA -> refuse
 const g1=mkHist([['fixture:g1','v']]); const g1Bk=g1.store.backupHistory();
 ok('R22 N1 unsaved backup + correct memory SHA refused, zero deletion',
@@ -740,6 +748,7 @@ const g11Res=g11.store.cleanupHistory(g11Bk);
 ok('R22 N16 partial deletion exact removed/notRemoved, not success',
   g11Res.ok===false && JSON.stringify(g11Res.removed)==='["fixture:p1"]'
   && JSON.stringify(g11Res.notRemoved)==='["fixture:p2","fixture:p3"]'
+  && g11Res.unknown.length===0
   && g11.fake.data.has('fixture:p2') && g11.fake.data.has('fixture:p3'));
 ok('R22 N17 repeat cleanup does not claim full success again',
   g11.store.cleanupHistory(g11Bk).ok===false
@@ -793,5 +802,75 @@ ok('R22 artifactId colliding with history key refused, zero deletion',
   g16.store.saveAndVerifyBackup(g16Bk.backupId,'fixture:g16').ok===false
   && g16.fake.data.get('fixture:g16')==='v'
   && !g16.art.files.has('fixture:g16'));
+// ===== Report26 R2.3: quota re-verify + unknown state =====
+// Quota eviction re-reads the export artifact at deletion time.
+const mkQuota=()=>{const data=new Map();
+  const fake={data,set(k,v){if(data.size>=1&&!data.has(k))throw new Error('QuotaExceeded');data.set(k,v)},
+    remove(k){data.delete(k)},get(k){return data.get(k)??null},
+    keys(){return [...data.keys()]}};
+  const art=mkArt(); const store=new RunStore(fake,art);
+  store.save('old','o'.repeat(8));
+  const text=store.exportBatch(); const batch=store.pendingExportBatchId;
+  return {fake,art,store,text,batch};};
+for (const [name,breakIt] of [
+    ['artifact deleted',q=>q.art.files.delete('file:exp')],
+    ['artifact modified',q=>q.art.files.set('file:exp',q.text+'TAMPER')],
+    ['artifact read throws',q=>{q.art.read=()=>{throw new Error('disk gone')}}]]) {
+  const q=mkQuota();
+  q.store.saveAndVerifyExport(q.batch,'file:exp');
+  q.store.confirmExportSaved(hashOf(q.text),q.batch);
+  breakIt(q);
+  const res=q.store.save('new','n'.repeat(8));
+  ok('R23 quota eviction refused when '+name+', zero deletion',
+    res.persisted===false && q.store.evictions===0
+    && q.fake.data.get('fixture:old')==='o'.repeat(8));
+}
+const qm=mkQuota();
+qm.store.verifyManualExportArtifact(qm.batch,'file:manual-exp',qm.text);
+qm.store.confirmExportSaved(hashOf(qm.text),qm.batch);
+ok('R23 quota eviction MANUAL export not auto-evicted (no fresh readback in save)',
+  qm.store.save('new','n'.repeat(8)).persisted===false && qm.store.evictions===0
+  && qm.fake.data.has('fixture:old'));
+const qp=mkQuota();
+qp.store.saveAndVerifyExport(qp.batch,'file:exp');
+qp.store.confirmExportSaved(hashOf(qp.text),qp.batch);
+ok('R23 quota eviction AUTO artifact intact re-verified then evicts',
+  qp.store.save('new','n'.repeat(8)).persisted===true && qp.store.evictions===1
+  && !qp.fake.data.has('fixture:old') && qp.fake.data.has('fixture:new'));
+// cleanup unknown classification (removed/notRemoved/unknown disjoint)
+const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
+  const bk=h.store.backupHistory();
+  h.store.saveAndVerifyBackup(bk.backupId,'file:u'); return {...h,bk};};
+{ const h=mkTwo(); const origGet=h.fake.get.bind(h.fake); let reads=0;
+  h.fake.get=(k)=>{ if(++reads>2) throw new Error('pre-read fail'); return origGet(k); };
+  const r=h.store.cleanupHistory(h.bk);
+  ok('R23 unknown pre-delete read failure: unknown, stopped, data intact',
+    r.ok===false && JSON.stringify(r.unknown)==='["fixture:u1"]'
+    && r.removed.length===0 && JSON.stringify(r.notRemoved)==='["fixture:u2"]'
+    && h.fake.data.has('fixture:u1') && h.fake.data.has('fixture:u2')); }
+{ const h=mkTwo(); const origRemove=h.fake.remove.bind(h.fake);
+  h.fake.remove=(k)=>{ origRemove(k); if(k==='fixture:u1') throw new Error('after-effect'); };
+  const r=h.store.cleanupHistory(h.bk);
+  ok('R23 remove throws after effect, readback proves removed',
+    r.ok===true && JSON.stringify(r.removed)==='["fixture:u1","fixture:u2"]'
+    && r.unknown.length===0 && !h.fake.data.has('fixture:u1')); }
+{ const h=mkTwo(); const origRemove=h.fake.remove.bind(h.fake);
+  const origGet=h.fake.get.bind(h.fake); let removed=false;
+  h.fake.remove=(k)=>{ origRemove(k); removed=true; throw new Error('after-effect'); };
+  h.fake.get=(k)=>{ if(removed) throw new Error('post-read fail'); return origGet(k); };
+  const r=h.store.cleanupHistory(h.bk);
+  ok('R23 unknown remove effected but post-read fails: unknown not notRemoved',
+    r.ok===false && JSON.stringify(r.unknown)==='["fixture:u1"]'
+    && JSON.stringify(r.notRemoved)==='["fixture:u2"]' && r.removed.length===0
+    && !h.fake.data.has('fixture:u1') && h.fake.data.has('fixture:u2')); }
+{ const h=mkTwo(); const origGet=h.fake.get.bind(h.fake); let reads=0;
+  h.fake.get=(k)=>{ if(++reads>3) throw new Error('post-read fail'); return origGet(k); };
+  const r=h.store.cleanupHistory(h.bk);
+  ok('R23 unknown remove ok but post-read fails: unknown, stopped',
+    r.ok===false && JSON.stringify(r.unknown)==='["fixture:u1"]'
+    && JSON.stringify(r.notRemoved)==='["fixture:u2"]'
+    && !h.fake.data.has('fixture:u1') && h.fake.data.has('fixture:u2')); }
+
+
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
