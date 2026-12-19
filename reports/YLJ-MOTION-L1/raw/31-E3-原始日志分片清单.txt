@@ -1,0 +1,3 @@
+重构: cat parts | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+LN originalBytes=46286233 sha256=9415380cca44e54df6f0c8fefa0cc6ebc27ccce57d024c986fc75d5aef6b55ed gzipBytes=3908098 gzipSha256=84d0bef6f0c9c9af154cf76ff2e8ed3f8f7c38c4bb7c7b63062439487d813a2c parts=31-E3-LN-log.gz.b64.part01,31-E3-LN-log.gz.b64.part02,31-E3-LN-log.gz.b64.part03
+VM originalBytes=104685939 sha256=36fed6a8c593871591ef075941278f7c8f94d0e9de48c4d965815d4804022fdb gzipBytes=8380632 gzipSha256=35c297677a4d74b38e7f5a0dc4fcac476751b768ddd830374e019465edd88c11 parts=31-E3-VM-log.gz.b64.part01,31-E3-VM-log.gz.b64.part02,31-E3-VM-log.gz.b64.part03,31-E3-VM-log.gz.b64.part04,31-E3-VM-log.gz.b64.part05,31-E3-VM-log.gz.b64.part06
