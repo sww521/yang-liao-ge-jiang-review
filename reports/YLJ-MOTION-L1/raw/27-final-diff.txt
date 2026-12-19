@@ -1,0 +1,162 @@
+--- a/assets/scripts/fixture/FixtureMain.ts
++++ b/assets/scripts/fixture/FixtureMain.ts
+@@ -32,7 +32,7 @@
+ import type { PlatformDriveMode } from '../platform/KinematicPlatform';
+ import { FixtureHUD } from '../ui/FixtureHUD';
+ import { runApiProbe } from './ApiProbe';
+-import { runStorageE3Probe } from './StorageE3Probe';
++import { runStorageE3Probe, storageE3EndSummary } from './StorageE3Probe';
+ import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
+ import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
+   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
+@@ -640,7 +640,7 @@
+         console.log('[E3STORE-MANUAL-BACKUP-BEGIN]');
+         console.log(r.manualBackupText);
+         console.log('[E3STORE-MANUAL-BACKUP-END]');
+-        console.log(`[E3STORE-END] residualRemoved=${r.residualKeys.length} ` +
++        console.log(`[E3STORE-END] ${storageE3EndSummary(r.rows)} ` +
+           'save MANUAL backup text to a file and return file+full log; press B to export');
+       } catch (err) { console.log(`[E3STORE-ERROR] ${String(err)}`); }
+     }
+--- a/assets/scripts/fixture/StorageE3Probe.ts
++++ b/assets/scripts/fixture/StorageE3Probe.ts
+@@ -19,6 +19,28 @@
+ const err = (e: unknown) => { const x = e as { name?: string; message?: string };
+   return x && (x.name || x.message) ? `${x.name ?? 'Error'}: ${x.message ?? ''}` : String(e); };
+ 
++// M1: end-log summary derived ONLY from the E3-RESIDUAL-CLEANUP row
++// evidence (removed/residual/unknown), never from residualKeys length
++// relabelled as removed. Missing/invalid evidence stays UNVERIFIED
++// with unknown counts, never compressed into 0/success.
++export function storageE3EndSummary(rows: ProbeRow[]): string {
++  const row = rows.find(r => r.item === 'E3-RESIDUAL-CLEANUP');
++  const ev = (row?.evidence ?? {}) as Record<string, unknown>;
++  const arr = (v: unknown) => Array.isArray(v) ? v.length : null;
++  const removed = arr(ev.removed), residual = arr(ev.residual),
++    unknown = arr(ev.unknown);
++  if (!row || removed === null || residual === null || unknown === null)
++    return 'cleanupVerdict=UNVERIFIED removed=unknown residual=unknown ' +
++      'unknown=unknown residualOrUnknown=unknown ' +
++      'enumerationError=missing-or-invalid-cleanup-evidence';
++  const enumErr = typeof ev.enumerationError === 'string'
++    ? ev.enumerationError : 'none';
++  return `cleanupVerdict=${row.verdict} removed=${removed} ` +
++    `residual=${residual} unknown=${unknown} ` +
++    `residualOrUnknown=${residual + unknown} ` +
++    `enumerationError=${JSON.stringify(enumErr)}`;
++}
++
+ export function runStorageE3Probe(ls: LsLike, sessionId: string):
+     { rows: ProbeRow[]; manualBackupText: string; residualKeys: string[] } {
+   const rows: ProbeRow[] = [];
+@@ -27,19 +49,27 @@
+     evidence: Record<string, unknown>) => rows.push({ item, verdict, evidence });
+ 
+   // History snapshot (read-only): fixture: keys + value hashes.
++  // O1 audit: key(i) returning null/non-string inside [0,length) is an
++  // enumeration anomaly (index+kind recorded, never history content);
++  // any anomaly makes the snapshot incomplete -> UNVERIFIED downstream.
++  interface EnumAnomaly { index: number; kind: string }
+   const snapHistory = (): { keys: string[]; hashes: Record<string, string>;
+-      error?: string } => {
++      anomalies: EnumAnomaly[]; error?: string } => {
+     const hashes: Record<string, string> = {}; const keys: string[] = [];
++    const anomalies: EnumAnomaly[] = [];
+     try {
+       if (typeof ls.length !== 'number' || typeof ls.key !== 'function')
+-        return { keys, hashes, error: 'length/key(i) unavailable' };
++        return { keys, hashes, anomalies, error: 'length/key(i) unavailable' };
+       for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
+-        if (typeof k === 'string' && k.startsWith('fixture:')) keys.push(k); }
++        if (k === null) anomalies.push({ index: i, kind: 'null' });
++        else if (typeof k !== 'string')
++          anomalies.push({ index: i, kind: `non-string:${typeof k}` });
++        else if (k.startsWith('fixture:')) keys.push(k); }
+       keys.sort();
+       for (const k of keys) { const v = ls.getItem(k);
+         hashes[k] = typeof v === 'string' ? sha256Hex(v) : `non-string:${typeof v}`; }
+-    } catch (e) { return { keys, hashes, error: err(e) }; }
+-    return { keys, hashes };
++    } catch (e) { return { keys, hashes, anomalies, error: err(e) }; }
++    return { keys, hashes, anomalies };
+   };
+   const histBefore = snapHistory();
+ 
+@@ -110,14 +140,19 @@
+   interface ClearResult { removed: string[]; residual: string[];
+     unknown: string[]; errors: Record<string, string>;
+     enumerationError?: string }
+-  const enumerateNs = (): { keys: string[]; error?: string } => {
++  const enumerateNs = (): { keys: string[]; error?: string;
++      anomalyError?: string } => {
+     if (typeof ls.length !== 'number' || typeof ls.key !== 'function')
+       return { keys: [], error: 'length/key(i) unavailable' };
+-    const ks: string[] = [];
++    const ks: string[] = []; const anomalies: string[] = [];
+     try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i);
+-        if (typeof k === 'string' && k.startsWith(ns)) ks.push(k); } }
++        if (k === null) anomalies.push(`${i}:null`);
++        else if (typeof k !== 'string') anomalies.push(`${i}:non-string:${typeof k}`);
++        else if (k.startsWith(ns)) ks.push(k); } }
+     catch (e) { return { keys: ks, error: err(e) }; }
+-    return { keys: ks.sort() };
++    return { keys: ks.sort(),
++      anomalyError: anomalies.length
++        ? `enumeration anomalies at ${anomalies.join(',')}` : undefined };
+   };
+   const clearNsVerified = (): ClearResult => {
+     const before = enumerateNs();
+@@ -133,11 +168,13 @@
+       let v: string | null;
+       try { v = ls.getItem(k); }
+       catch (e) { unknown.push(k); errors[k] = errors[k] ?? err(e); continue; }
+-      if (v === null && !after.keys.includes(k) && !after.error) removed.push(k);
++      if (v === null && !after.keys.includes(k) && !after.error
++        && !after.anomalyError) removed.push(k);
+       else if (v !== null || after.keys.includes(k)) residual.push(k);
+       else unknown.push(k); }
+     return { removed, residual, unknown, errors,
+-      enumerationError: after.error };
++      enumerationError: [before.anomalyError, after.anomalyError, after.error]
++        .filter(Boolean).join('; ') || undefined };
+   };
+   const interCaseClearFailures: ClearResult[] = [];
+   const clearNs = () => { const r = clearNsVerified();
+@@ -158,12 +195,14 @@
+       && b.entries.every(e => e.bytes === utf8Bytes(e.value))
+       && !b.backupText.includes('decoy');
+     manualBackupText = b.ok ? b.backupText : '';
+-    push('E3-02', ok && !histBefore.error ? 'PASS' : 'FAIL', {
++    push('E3-02', !ok ? 'FAIL'
++      : histBefore.error || histBefore.anomalies.length ? 'UNVERIFIED' : 'PASS', {
+       dedicatedBackupOk: b.ok, backupId: b.backupId ?? null,
+       entries: b.entries.map(e => ({ key: e.key, bytes: e.bytes })),
+       sha256: b.sha256 ?? null, decoyExcluded: !b.backupText.includes('decoy'),
+       historyKeysEnumeratedReadOnly: histBefore.keys.length,
+-      historyEnumerationError: histBefore.error ?? null });
++      historyEnumerationError: histBefore.error ?? null,
++      historyEnumerationAnomalies: histBefore.anomalies });
+     // E3-03 MANUAL: text emitted for human file save; in-Creator
+     // read-back verification cannot be proven here.
+     push('E3-03', 'UNVERIFIED', { mode: 'MANUAL',
+@@ -318,6 +357,7 @@
+       interCaseClearFailures });
+   const histAfter = snapHistory();
+   const histUnchanged = !histBefore.error && !histAfter.error
++    && histBefore.anomalies.length === 0 && histAfter.anomalies.length === 0
+     && histBefore.keys.join() === histAfter.keys.join()
+     && histBefore.keys.every(k => histBefore.hashes[k] === histAfter.hashes[k]);
+   push('E3-HISTORY-UNCHANGED', histUnchanged ? 'PASS' : 'UNVERIFIED', {
+@@ -326,6 +366,10 @@
+     historyKeyHashesBefore: histBefore.hashes,
+     historyKeyHashesAfter: histAfter.hashes,
+     hashesEqual: histUnchanged,
++    historyEnumerationAnomaliesBefore: histBefore.anomalies,
++    historyEnumerationAnomaliesAfter: histAfter.anomalies,
++    historySnapshotComplete: !histBefore.error && !histAfter.error
++      && histBefore.anomalies.length === 0 && histAfter.anomalies.length === 0,
+     residualDedicatedKeysRemoved: finalClear.removed,
+     residualDedicatedKeysRemaining: residualKeys });
+   return { rows, manualBackupText, residualKeys };
+
+# tests/test-l1.mjs + tests/static-check.mjs: added M1 (4) + O1 (2) assertions and static wiring (1); no assertion removed or relaxed (228->234, 31->32). Full new assertion text in test files.

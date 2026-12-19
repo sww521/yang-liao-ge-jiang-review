@@ -14,7 +14,7 @@ import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
 import { idleInput, FIXED, B_PARAMS } from '../assets/scripts/core/types.ts';
 import { RunStore, sha256Hex } from '../assets/scripts/core/Metrics.ts';
-import { runStorageE3Probe } from '../assets/scripts/fixture/StorageE3Probe.ts';
+import { runStorageE3Probe, storageE3EndSummary } from '../assets/scripts/fixture/StorageE3Probe.ts';
 let pass = 0, fail = 0;
 const mkArt=()=>{const files=new Map();return{files,
   write(id,t){files.set(id,t)},read(id){return files.get(id)??null}};};
@@ -943,5 +943,65 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     rc.verdict==='UNVERIFIED' && rc.evidence.unknown.length>0
     && rc.evidence.removed.length===0
     && data.get('fixture:history-1')==='HISTORY-KEEP', JSON.stringify(rc)); }
+{ // M1 end-log semantics: summary must match E3-RESIDUAL-CLEANUP evidence
+  const mkLs=(removeItem)=>{ const data=new Map([['fixture:history-1','HISTORY-KEEP']]);
+    return { data, ls:{get length(){return data.size},
+      key:i=>[...data.keys()][i]??null,
+      getItem:k=>data.has(k)?data.get(k):null,
+      setItem:(k,v)=>data.set(k,String(v)), removeItem:removeItem(data)} }; };
+  const check=(name,r)=>{ const rc=r.rows.find(x=>x.item==='E3-RESIDUAL-CLEANUP');
+    const sum=storageE3EndSummary(r.rows);
+    return sum.includes(`cleanupVerdict=${rc.verdict}`)
+      && sum.includes(`removed=${rc.evidence.removed.length} `)
+      && sum.includes(`residual=${rc.evidence.residual.length} `)
+      && sum.includes(`unknown=${rc.evidence.unknown.length} `)
+      && sum.includes(`residualOrUnknown=${rc.evidence.residual.length+rc.evidence.unknown.length} `)
+      && !sum.includes('residualRemoved'); };
+  const a=mkLs(d=>k=>d.delete(k)); const ra=runStorageE3Probe(a.ls,'m1ok');
+  ok('M1 end summary normal cleanup PASS counts match evidence',
+    check('ok',ra) && storageE3EndSummary(ra.rows).includes('cleanupVerdict=PASS')
+    && storageE3EndSummary(ra.rows).includes('residualOrUnknown=0 ')
+    && a.data.get('fixture:history-1')==='HISTORY-KEEP');
+  const b=mkLs(d=>k=>{ if(!k.startsWith('e3store-')) d.delete(k); });
+  const rb=runStorageE3Probe(b.ls,'m1res');
+  ok('M1 end summary residual FAIL not labelled removed',
+    check('res',rb) && storageE3EndSummary(rb.rows).includes('cleanupVerdict=FAIL')
+    && !storageE3EndSummary(rb.rows).includes('residualOrUnknown=0 ')
+    && b.data.get('fixture:history-1')==='HISTORY-KEEP');
+  const c=mkLs(d=>k=>d.delete(k));
+  c.ls.getItem=k=>{ if(k.startsWith('e3store-')&&!c.data.has(k))
+      throw new Error('post-delete read boom');
+    return c.data.has(k)?c.data.get(k):null; };
+  const rc2=runStorageE3Probe(c.ls,'m1unk');
+  ok('M1 end summary unknown UNVERIFIED not compressed to success',
+    check('unk',rc2)
+    && storageE3EndSummary(rc2.rows).includes('cleanupVerdict=UNVERIFIED')
+    && !storageE3EndSummary(rc2.rows).includes('residualOrUnknown=0 ')
+    && c.data.get('fixture:history-1')==='HISTORY-KEEP');
+  ok('M1 end summary missing cleanup row UNVERIFIED unknown counts',
+    storageE3EndSummary([]).includes('cleanupVerdict=UNVERIFIED')
+    && storageE3EndSummary([]).includes('removed=unknown')
+    && !storageE3EndSummary([]).includes('residualRemoved')); }
+{ // O1 enumeration anomalies: null / non-string key(i) audited, snapshot
+  // incomplete -> UNVERIFIED, history content never leaked or touched.
+  for (const [name,bad] of [['null',null],['nonstring',42]]) {
+    const data=new Map([['fixture:history-1','HISTORY-KEEP'],['other','x']]);
+    const ls={get length(){return data.size},
+      key:i=>{ const k=[...data.keys()][i]; return k==='other'?bad:(k??null); },
+      getItem:k=>data.has(k)?data.get(k):null,
+      setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+    const r=runStorageE3Probe(ls,'o1'+name);
+    const hu=r.rows.find(x=>x.item==='E3-HISTORY-UNCHANGED');
+    const e302=r.rows.find(x=>x.item==='E3-02');
+    ok(`O1 enumeration anomaly ${name} audited UNVERIFIED, history intact`,
+      hu.verdict==='UNVERIFIED' && hu.evidence.historySnapshotComplete===false
+      && hu.evidence.historyEnumerationAnomaliesBefore.length>0
+      && hu.evidence.historyEnumerationAnomaliesAfter.length>0
+      && e302.verdict==='UNVERIFIED'
+      && e302.evidence.historyEnumerationAnomalies.length>0
+      && data.get('fixture:history-1')==='HISTORY-KEEP'
+      && !JSON.stringify(hu.evidence).includes('HISTORY-KEEP'),
+      JSON.stringify({hu,e302})); } }
+
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

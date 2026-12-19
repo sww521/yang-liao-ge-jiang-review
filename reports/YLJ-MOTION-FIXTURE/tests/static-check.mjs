@@ -119,5 +119,11 @@ ok('R23R1 residual cleanup verification + postDeleteReadFail wiring',
   && /clearNsVerified/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
   && /postDeleteReadFail/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
   && /failGetAfterRemoveKey/.test(read('assets/scripts/fixture/StorageE3Probe.ts')));
+ok('R23 final M1 end-log semantics + O1 enumeration audit wiring',
+  /storageE3EndSummary\(r\.rows\)/.test(fm)
+  && !/residualRemoved/.test(fm)
+  && /residualOrUnknown/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
+  && /historyEnumerationAnomalies/.test(read('assets/scripts/fixture/StorageE3Probe.ts'))
+  && /historySnapshotComplete/.test(read('assets/scripts/fixture/StorageE3Probe.ts')));
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

@@ -32,7 +32,7 @@ import { KinematicPlatform } from '../platform/KinematicPlatform';
 import type { PlatformDriveMode } from '../platform/KinematicPlatform';
 import { FixtureHUD } from '../ui/FixtureHUD';
 import { runApiProbe } from './ApiProbe';
-import { runStorageE3Probe } from './StorageE3Probe';
+import { runStorageE3Probe, storageE3EndSummary } from './StorageE3Probe';
 import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
 import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
@@ -640,7 +640,7 @@ export class FixtureMain extends Component {
         console.log('[E3STORE-MANUAL-BACKUP-BEGIN]');
         console.log(r.manualBackupText);
         console.log('[E3STORE-MANUAL-BACKUP-END]');
-        console.log(`[E3STORE-END] residualRemoved=${r.residualKeys.length} ` +
+        console.log(`[E3STORE-END] ${storageE3EndSummary(r.rows)} ` +
           'save MANUAL backup text to a file and return file+full log; press B to export');
       } catch (err) { console.log(`[E3STORE-ERROR] ${String(err)}`); }
     }

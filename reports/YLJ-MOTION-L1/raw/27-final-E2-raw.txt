@@ -1,0 +1,340 @@
+$ node --import ./tests/register-hook.mjs tests/test-l1.mjs
+PASS judge move PASS 
+PASS judge still-as-move FAIL 
+PASS judge still PASS (zero disp not auto-fail) 
+PASS judge empty UNVERIFIED 
+PASS judge gap UNVERIFIED 
+PASS judge tunnel FAIL 
+PASS theory dv naming/value 
+PASS residual vs wall cancels theory 
+PASS trajectory identical PASS 
+PASS trajectory diff FAIL 
+PASS trajectory length UNVERIFIED 
+PASS stats median/range 
+PASS 174 sync strong support 
+PASS 174 sync excluded 
+PASS 174 insufficient 
+PASS 174 not reproduced 
+PASS L1 cells cover P1-P9 
+PASS judgeJSONL round-trip PASS 
+PASS judgeJSONL stuck FAIL by cellId 
+PASS 174 api-missing invalid not excluded 
+PASS 174 missing sync evidence invalid 
+PASS first NaN located step13 s2 
+PASS no NaN null 
+PASS recorder light collects nothing 
+PASS recorder off collects nothing 
+PASS recorder full collects 
+PASS timing PASS without syncAfterEvents 
+PASS timing UNVERIFIED emit missing 
+PASS timing UNVERIFIED delta jump 
+PASS B-OFF auto-reset classified 
+PASS A-OFF not-reset classified 
+PASS cellDef still from P1 
+PASS baseCellId strips suffixes 
+PASS judge still cell PASS not FAIL (cellId expectation) 
+PASS judge unknown cell UNVERIFIED 
+PASS recorder light structured blocked 
+PASS recorder off structured blocked 
+PASS light sampler independent rows 
+PASS recorder full-vs-light PASS tol 
+PASS recorder off isolation counts only 
+PASS judge off PASS isolation 
+PASS judge light PASS independent 
+PASS M2 jump PASS 
+PASS M3 box PASS 
+PASS M3 no box UNVERIFIED 
+PASS M5 air burst executed FAIL 
+PASS M5 air burst rejected PASS 
+PASS R5 storage no evict before export (history protected) 
+PASS R26 export text alone does not allow eviction 
+PASS R26 confirm without SHA256 rejected 
+PASS R26R2 confirm without batchId rejected 
+PASS R26R2 confirm fake 64hex rejected 
+PASS R22 confirmExportSaved memory-hash alone rejected (no artifact verify) 
+PASS R26 confirm saved+content SHA256+batchId ok 
+PASS storage quota evict-after-export+retry persisted 
+PASS baseCellId strips m8 layer 
+PASS P2 B PASS via FrameMap 
+PASS P2 no FrameMap UNVERIFIED 
+PASS M3 box NaN FAIL located 
+PASS M7 carried PASS 
+PASS R5 M7 legacy unattributed enter UNVERIFIED 
+PASS R5 M7 enter w/o reset-exit/cold UNVERIFIED 
+PASS R5 M7 cold-start enter PASS 
+PASS R5 M7 pseudo tolerance unregistered UNVERIFIED 
+PASS R5 M7 pseudo guard over tolerance FAIL 
+PASS M7 platform drive FAIL distinguished 
+PASS M7 no contact UNVERIFIED 
+PASS P5 dual evidence PASS 
+PASS P5 single evidence UNVERIFIED downgrade 
+PASS M8 wall timer fps30 2s from zero 
+PASS M8 wall timer fps30 resets next job 
+PASS M8 wall timer fps60 2s from zero 
+PASS M8 wall timer fps60 resets next job 
+PASS M8 wall timer fps120 2s from zero 
+PASS M8 wall timer fps120 resets next job 
+PASS M7 probe-base baseCellId 
+PASS M7 probe-free baseCellId 
+PASS M7 probe-velonly baseCellId 
+PASS M7 probe-posonly baseCellId 
+PASS M7 probe-syncfirst baseCellId 
+PASS M7 probe-vel2x baseCellId 
+PASS M7 probe-free carried PASS 
+PASS M7 probe drift FAIL 
+PASS R4 A idle on platform target=supportVel 
+PASS R4 A input target=support+dir*speed 
+PASS R4 A supportVel=0 equals legacy 
+PASS R4 B vel=supportVel force~0 
+PASS R4 B idle force=dampIdle*1.2*mass +x 
+PASS R4 B supportVel=0 equals legacy 
+PASS R4 B brace target includes supportVel 
+PASS R4 A 120 frames no stacking 
+PASS R4 tracker N=2 establishes 
+PASS R4 jump frame contains supportVel, cleared after 
+PASS R4 single-step jitter no support 
+PASS R4 streak resets on miss 
+PASS R4 establishes after N consecutive 
+PASS R4 one miss keeps support (M=2) 
+PASS R4 M misses clear 
+PASS R4 cross-run reset clears 
+PASS R4 walk-off clears, no follow 
+PASS R4 A substeps=0 one copy 
+PASS R4 A substeps=1 one copy 
+PASS R4 A substeps=3 one copy 
+PASS R4 fps30 injection per step not frame 
+PASS R4 fps60 injection per step not frame 
+PASS R4 fps120 injection per step not frame 
+PASS R4 A supportVel=1.2 target follows 
+PASS R4 B supportVel=1.2 rel target zero 
+PASS R4 A supportVel=0 target follows 
+PASS R4 B supportVel=0 rel target zero 
+PASS R4 A supportVel=-1.2 target follows 
+PASS R4 B supportVel=-1.2 rel target zero 
+PASS R4 stop/reverse keeps supportId 
+PASS R4 airborne ray hit never establishes 
+PASS R4 airborne steps not counted toward N 
+PASS R4 establishes after landing N steps 
+PASS R4 gap=0.02 candidate=true 
+PASS R4 gap=0.021 candidate=false 
+PASS R4 gap=-0.03 candidate=true 
+PASS R4 gap=-0.031 candidate=false 
+PASS R4 contactGap calc M7 setup =0 
+PASS R4 geometry fallback control source 
+PASS R4 geometry evidence alone UNVERIFIED 
+PASS R4 ray identity alone UNVERIFIED 
+PASS R4 collision event evidence PASS 
+PASS R4 frozen params unchanged 
+PASS M7-002 jump-leave PASS 
+PASS R5 M7-002 no enter UNVERIFIED (unified standard) 
+PASS M7-002 sustained injection FAIL 
+PASS M7-003 three-stage PASS 
+PASS M7-003 early support FAIL 
+PASS M7-002/003 registered 
+PASS R5 separation target/gate/steps pre-registered 
+PASS R5 separation distance platform at origin =1.0 
+PASS R5 separation distance prev-end x=2.62 >=0.5 
+PASS R5 separation contact distance =0 
+PASS R5 pseudoVel first-run ejection =12 
+PASS R5 pseudoVel normal profile =0 
+PASS R5 attribution clean reset->formal 
+PASS R5 attribution orphan exit flagged 
+PASS R5 attribution inter-run flagged 
+PASS R5 attribution seq non-increasing flagged 
+PASS R5 attribution reset-after-formal flagged 
+PASS R5 contact evidence emit incomplete UNVERIFIED 
+PASS R5 timeline baseCellId 
+PASS R5 timeline multi-substep covered PASS 
+PASS R5 timeline no multi-substep UNVERIFIED 
+PASS R5 history backup fixture-only + bytes 
+PASS R5 history backup hash registrable analysis-side 
+PASS R5 cleanup forbidden before export/hash 
+PASS R5 cleanup after backup removes fixture only 
+PASS R5 restore verifies readback 
+PASS R5 backup without get/keys UNVERIFIED + no delete 
+PASS R5 persist error original name/message/key/bytes 
+PASS R26 confirm wrong batch rejected 
+PASS R26 cleanup boolean-only / no hash forbidden 
+PASS R26 M7 resetIsolation missing UNVERIFIED 
+PASS R26 M7 resetIsolation enabled=false UNVERIFIED 
+PASS R26 judgeResetIsolation geometry-only UNVERIFIED 
+PASS R26 M7 isolation stepResult failure UNVERIFIED 
+PASS R26 M7 isolation emit failure UNVERIFIED 
+PASS R26 M7 isolation syncAfter failure UNVERIFIED 
+PASS R26 boundary unproven contact UNVERIFIED 
+PASS R26 M7 interRun not converged UNVERIFIED 
+PASS R26 name-fallback enter UNVERIFIED 
+PASS R26 runSeq duplicate flagged 
+PASS R26 runSeq regress M7 UNVERIFIED 
+PASS R26 pseudoVel missing UNVERIFIED 
+PASS R26 pseudoVel NaN UNVERIFIED 
+PASS R26 pseudoVel Infinity UNVERIFIED 
+PASS R26 full-chain M7 still PASS (positive control) 
+PASS R26R2 sha256Hex matches node:crypto incl UTF-8 
+PASS R26R2 other-batch hash/id rejected 
+PASS R26R2 cleanup fake hash rejected, data kept 
+PASS R26R2 cleanup after storage change rejected, nothing deleted 
+PASS R26R2 S2 duplicate/missing/order UNVERIFIED 
+PASS R26R2 isolationSteps lowered UNVERIFIED 
+PASS R26R2 minSeparation lowered UNVERIFIED 
+PASS R26R2 full-chain M7 still PASS (positive control) 
+PASS R26R21 cleanup without save confirmation rejected, zero deletion 
+PASS R26R21 backup A confirmation cannot clean backup B 
+PASS R26R21 content changed after confirmation rejected, zero deletion 
+PASS R26R21 confirmBackupSaved wrong hash / unknown id rejected 
+PASS R26R21 confirmed backup cleanup positive control 
+PASS R26R21 confirmExportSaved missing batchId rejected at runtime 
+PASS R22 P AUTO real-file save+independent readback bytes/SHA match 
+PASS R22 P cleanup after verified artifact, unrelated key kept 
+PASS R22 P restore from verified artifact readback-equal 
+PASS R23 P MANUAL real temp-file write+independent readback, mode=MANUAL 
+PASS R22 N1 unsaved backup + correct memory SHA refused, zero deletion 
+PASS R22 N2 confirmBackupSaved alone refused, zero deletion 
+PASS R22 N3 forged exported:true/boolean refused 
+PASS R22 N4 forged ids/credential fields refused 
+PASS R22 N5 saved artifact missing at cleanup refused, zero deletion 
+PASS R22 N6 artifact read failure refused, zero deletion 
+PASS R22 N7/N8 artifact modified/hash mismatch refused, zero deletion 
+PASS R22 N9/N10 A credential/artifact cannot authorise B, zero deletion 
+PASS R22 N11 content changed after verification refused, zero deletion 
+PASS R22 N12 storage changed after verification refused, zero deletion 
+PASS R22 N13 cleanup re-read failure refused, zero deletion 
+PASS R22 N14 duplicate/non-fixture/wrong-bytes refused, zero deletion 
+PASS R22 N15 no artifact adapter AUTO UNVERIFIED, cleanup refused 
+PASS R22 N15b adapter lacks remove refused 
+PASS R22 N16 partial deletion exact removed/notRemoved, not success 
+PASS R22 N17 repeat cleanup does not claim full success again 
+PASS R22 N17b successful cleanup repeat refused 
+PASS R22 N18 empty/failed/unknown/empty-id backup cannot bypass 
+PASS R22 N19 export confirm missing/wrong batch+hash+unverified refused 
+PASS R22 N20 forged ledger entry does not authorise, zero deletion 
+PASS R22 restore unverified refused 
+PASS R22 restore artifact modified refused 
+PASS R22 artifactId colliding with history key refused, zero deletion 
+PASS R23 quota eviction refused when artifact deleted, zero deletion 
+PASS R23 quota eviction refused when artifact modified, zero deletion 
+PASS R23 quota eviction refused when artifact read throws, zero deletion 
+PASS R23 quota eviction MANUAL export not auto-evicted (no fresh readback in save) 
+PASS R23 quota eviction AUTO artifact intact re-verified then evicts 
+PASS R23 unknown pre-delete read failure: unknown, stopped, data intact 
+PASS R23 remove throws after effect, readback proves removed 
+PASS R23 unknown remove effected but post-read fails: unknown not notRemoved 
+PASS R23 unknown remove ok but post-read fails: unknown, stopped 
+PASS E3STORE probe E3-01/02/04/05/06/07 PASS on fake ls 
+PASS E3STORE E3-03 MANUAL UNVERIFIED + history unchanged + no residual 
+PASS E3STORE postDeleteReadFail unknown+stopped+batch fail, actual data checked 
+PASS E3STORE residual cleanup independently verified removed/residual/unknown 
+PASS E3STORE residual noop remove classified residual, not success 
+PASS E3STORE residual remove throws, read-back proves residual/FAIL 
+PASS E3STORE residual post-delete read fails classified unknown/UNVERIFIED 
+PASS M1 end summary normal cleanup PASS counts match evidence 
+PASS M1 end summary residual FAIL not labelled removed 
+PASS M1 end summary unknown UNVERIFIED not compressed to success 
+PASS M1 end summary missing cleanup row UNVERIFIED unknown counts 
+PASS O1 enumeration anomaly null audited UNVERIFIED, history intact 
+PASS O1 enumeration anomaly nonstring audited UNVERIFIED, history intact 
+
+L1 E2 RESULT: 234 PASS, 0 FAIL
+exit=0
+$ node --import ./tests/register-hook.mjs tests/test-fixture.mjs
+PASS A analog normalized to full speed (greybox behaviour)
+PASS A preserves vy
+PASS A zero input overwrites horizontal, clamps fall
+PASS A jump vy
+PASS A impulse erased by next render-frame overwrite
+PASS B reaches ~target speed in 2s
+PASS B impulse kept with mask
+PASS B impulse decays over many steps, not 1
+PASS B no hard zero on stop
+PASS C ground move reaches target
+PASS C air burst rejected (gating observation)
+PASS C ground burst accepted
+PASS C burst peak above target then recovers
+PASS C returns to GroundMove
+PASS C large impulse enters External
+PASS C brace reduces opposing ext push
+PASS input segment+single burst trigger
+PASS input validate clean
+PASS input validate catches bad segment
+PASS force due/active windows
+PASS recorder JSONL BEGIN/STEP/END
+PASS recorder CSV header+row
+PASS platform starts at 0
+PASS platform mid-leg moving
+PASS platform dwell at far end
+PASS platform returns to 0
+PASS penetration geometric
+PASS segment crossing tunnelling
+PASS T1-T10 all defined
+PASS every test repeats>=3, metrics+criteria present
+PASS every test input validates
+PASS T5 burst single trigger, 1.5s window in metrics
+PASS T3 box explicit DYNAMIC + mass
+PASS ExternalForceSource never writes rigidbody
+PASS core has no cc import (Node-testable, no engine coupling)
+PASS no formal-project references in core
+PASS R1 wall45 normal is 45deg unit
+PASS R1 wall45 face point on plane
+PASS R1 wall45 penetration 0.35-0.1
+PASS R1 wall45 segment crossing
+PASS R1 T4 wall45 variant yaw=45, base retained
+PASS R1 T7 vertical platform variant
+PASS R1 B continuous vy accel
+PASS R1 B impulse vy applied
+PASS R1 C impulse vy consumed once
+PASS R1 C continuous vy accel*dt
+PASS R1 C transitions full fields
+PASS R1 recorder TRANSITION + ABORTED not END
+PASS R1 fps per-second mean/min + substep hist
+PASS R1.1 fps 1s complete = 1 bucket
+PASS R1.1 fps 2s complete = 2 buckets
+PASS R1.1 fps 3s complete = 3 buckets (last not dropped)
+PASS R1.1 fps 2.5s = 2 complete + partial kept separate
+PASS R1.1 fps min taken from last complete second
+PASS R1.1 fps variable rate by actual frames/duration
+PASS R1.1 fps second boundary: no double count, no漏 count
+PASS R1.1 fps <1s and empty: no complete bucket, min UNVERIFIED
+PASS R1.1 fps long-frame gap second counts as 0, not skipped
+PASS R1 store quota explicit, memory kept, batch has both
+PASS R1 metrics unverified when no data
+PASS R1 start gate: standby + Enter + abort, no auto-start
+PASS R1 runtime uses shared Geometry wall functions
+
+E2 RESULT: 62 PASS, 0 FAIL
+exit=0
+$ node --import ./tests/register-hook.mjs tests/static-check.mjs
+PASS all scripts have .meta imported=false 
+PASS script uuids unique 
+PASS scene parses, named MotionFixture 
+PASS scene mounts FixtureMain by compressed uuid 
+PASS package.json Creator 3.8.6 
+PASS no YLJ-001/YLJ-006/formal asset references in code 
+PASS ExternalForceSource holds no rigidbody writes 
+PASS MotionA overwrites per render frame, no retention channel 
+PASS only FixtureMain/TestBox/Platform touch cc physics writes 
+PASS manual stepping + autoSimulation off declared 
+PASS UNVERIFIED markers present for API capabilities 
+PASS braces balanced in every ts file 
+PASS R1 start gate standby/Enter/abort in FixtureMain 
+PASS R1 wall45 + platformY variants defined 
+PASS manual stepping equivalence UNVERIFIED documented 
+PASS R2 char RB before capsule 
+PASS R2 wall input uses jobRenderFrame reset in startJob 
+PASS R2 queue key R + bodyEvidence readback 
+PASS R3 probe queue T + drive modes + free skip 
+PASS R4 supportVel wiring A/B + tracker + sampling 
+PASS R4 no hardcoded profile speed in MotionA/B 
+PASS R4-E3 U queue 30 runs cells 
+PASS R5 reset isolation + event attribution wiring 
+PASS R5 pseudo guard + unavailable fields + relVel redefined 
+PASS R5 storage get/keys + backup key Y + matrix queue V 
+PASS R5 frozen support constants unchanged in L1Core 
+PASS R26 export-confirm + isolation-chain + boundary wiring 
+PASS R26R2 credential binding + frozen isolation gates wiring 
+PASS R22 saved-artifact independent verification wiring 
+PASS R23 storage E3 probe W wiring + dedicated namespace 
+PASS R23R1 residual cleanup verification + postDeleteReadFail wiring 
+PASS R23 final M1 end-log semantics + O1 enumeration audit wiring 
+
+STATIC RESULT: 32 PASS, 0 FAIL
+exit=0
