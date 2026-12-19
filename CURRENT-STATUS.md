@@ -7,7 +7,7 @@
 - 更新日期：2026-12-19（L1-R4-R3相对速度修复实施+E2：MotionA/B目标合成supportVel、SupportTracker接触门槛生命周期、L1Core support字段，报告21 §6 E2全过 test-l1 114/114、test-fixture 62/62、static 21/21，报告22；E2≠E3，正式M7仍FAIL待E3，停等ChatGPT复审，不进第二层）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：YLJ-MOTION-VALIDATION-MATRIX-001 阈值冻结顺序处理（01 方案 §8/§9.1 修订 + `07-阈值冻结顺序处理记录.md`，本次提交，最终 HEAD 以交付报告为准）；此前最终问题集中处理 `8db6321038c77349dd107c9a8c40ec26024fe5d0`、最终集中修订 `9b5227784622fab5366b878faf0de3963a218fad`、第三方复审 `dfc65dfea01f75da41a19f2a0d5cb1a3ed67a1e2`、第二方复审 `edbd64ca7949e2ed6d468d38f30dca887f75965c`、独立复审 `89534c8fd88107e9305bc047654dbcdcd08c7ae6`、准备方案 `b8f392a33fef999f097fe74047f00583b80453d6`、ARCH-REVIEW-002 第十九轮 `f4dec884a3558df322d3319d21800f483124035e`。文件内无法自引用自身 SHA，最终 HEAD 以交付报告为准。
+- 最新成果：YLJ-MOTION-L1-R4-R3 相对速度修复实施与 E2 交付（MotionA/B 目标合成 supportVel、SupportTracker 接触距离门槛与支撑生命周期、L1Core support 采样字段；报告21 §6 E2 全过 test-l1 114/114、test-fixture 62/62、static 21/21，报告22）`190539c7b74d312b01e0451d06981bb6547150f7`；E2≠E3，正式 M7 仍 FAIL、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，停等 ChatGPT 复审，E3 未授权未启动，不进第二层。此前 R4-R2 方案修订 `0d092e5ad43201dbb1e6727c116052b22e799602`、R4-R1 `5c25989834961821ee7dda7934a2d36638749c68`、R4 方案 `4074eb6238db0e178f8de5873b1ab4ce2b4a7aaf`、T 队列 60 轮 `94aa43d10c24ea04c20294d558560a2e9523b24b`。VALIDATION-MATRIX-001 阈值冻结顺序处理为历史记录 `be639449292499bfe1edee0b4ffa479e7afe50ed`，不再是当前停点。
 - 当前停点：**L1-R4-R3实施与E2已交付（报告22），停等ChatGPT复审；E3未授权未启动，正式M7仍FAIL、free六轮UNVERIFIED、六门未闭合，不进第二层。**B2b E3仍未获授权；微信E4 NOT STARTED。
 
 ## 一句话现状
@@ -126,14 +126,15 @@
 | VALIDATION-MATRIX-001 第三方复审（九项逐项判断/六项反方挑战/F/m·dt边界/散布两层口径/Recorder轨迹一致性/数据隔离/02勘误建议；和Gemini一起，只审查未实施） | `dfc65dfea01f75da41a19f2a0d5cb1a3ed67a1e2` |
 | VALIDATION-MATRIX-001 最终集中修订（综合三方意见完整修订01方案：M3力驱动采样/S0-S3重定义/丙类两层/contacts双证据/六混杂/Recorder轨迹一致性/两层隔离/判定E2自检/174轮复验/02勘误；新增05处理记录；只改文档未改代码未运行测试，停等ChatGPT集中复审与用户授权） | `9b5227784622fab5366b878faf0de3963a218fad` |
 | VALIDATION-MATRIX-001 最终问题集中处理（五问题：S0-S3两时间线多子步/丙类重复性取消跨架构散布比/验收门按预期行为/F/m·dt质量三标记/Recorder三组对照；八项未验证保留；新增06处理记录；只改文档未改代码未运行测试） | `8db6321038c77349dd107c9a8c40ec26024fe5d0` |
-| VALIDATION-MATRIX-001 阈值冻结顺序处理（唯一剩余问题：§8四阶段统一§9.1验收门③/第一层验收不要求提前冻结乙丙数值/无循环依赖/四问已答；新增07处理记录；只改文档未改代码未运行测试，停等ChatGPT复审与用户授权） | 本次提交 |
+| VALIDATION-MATRIX-001 阈值冻结顺序处理（唯一剩余问题：§8四阶段统一§9.1验收门③/第一层验收不要求提前冻结乙丙数值/无循环依赖/四问已答；新增07处理记录；只改文档未改代码未运行测试） | `be639449292499bfe1edee0b4ffa479e7afe50ed` |
+| YLJ-MOTION-L1-R4-R3 相对速度修复实施与 E2 交付（MotionA/B supportVel 目标合成、SupportTracker 接触门槛/生命周期、L1Core support 字段；E2 test-l1 114/114、test-fixture 62/62、static 21/21，报告22；E2≠E3，正式 M7 仍 FAIL、free 六轮 UNVERIFIED、B-OFF UNVERIFIED、六门未闭合，停等 ChatGPT 复审，E3 未授权未启动） | `190539c7b74d312b01e0451d06981bb6547150f7` |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：等 ChatGPT 复审 VALIDATION-MATRIX-001 阈值冻结顺序处理（01 §8/§9.1 修订+07 处理记录）与用户明确授权；授权后先第一层（夹具/Recorder/TestDefinitions/判定工具，L1- 数据隔离），C′ 单独审查单独授权；授权前不进隔离夹具实施、不写 C′、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。未验证项保留：174轮根因、S1读回、回调步归属、AUTO子步、mask读回、A5、微信E4、全部运动架构实测。B2b E3 仍未获授权、未开始。
+- 下一步（当前最重要待办）：等 ChatGPT 复审 YLJ-MOTION-L1-R4-R3 实施与 E2 交付（报告22，`190539c7b74d312b01e0451d06981bb6547150f7`）；E3 未授权、未启动，复审通过后仍须用户明确授权才可定向 E3。正式 M7 仍 FAIL、free 六轮仍 UNVERIFIED、B-OFF 仍 UNVERIFIED、六门未闭合，不进第二层、不实施 C′、不改正式工程、不接入 Charge/Sprint、不宣布 C′ 胜出。B2b E3 仍未获授权、未开始；微信 E4 NOT STARTED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
