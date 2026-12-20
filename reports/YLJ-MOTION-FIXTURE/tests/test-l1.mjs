@@ -16,7 +16,7 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   judgeInterRunBoundary, runSentinelLifecycle, runBootstrapDrain, judgeBootstrap, judgePseudoVelTolerance, pseudoVelToleranceStats,
   pseudoInjectionVerdict, PSEUDO_TOL_CANDIDATES, PSEUDO_TOL_INJECTIONS,
   chainGuardEvents, validateGuardChain, judgeM7001Window, m7001StartY,
-  M7001_START_GAP } from '../assets/scripts/l1/L1Core.ts';
+  M7001_START_GAP, M1_STOP_MAX_A, M1_STOP_MAX_B } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
@@ -1104,9 +1104,9 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     sample(i, -6 + Math.min(i, 120) * 0.066 + Math.max(0, i - 120) * 0.01,
       i < 120 ? 4 : 2)); // tail speed 2 > old 0.5 hard gate
   const m1judged = judgeCell(m1run, [], [], 'L1-M1-001', 'B', [], { releaseStep: 120 });
-  ok('M1 tail>0.5 aux only, stopping distance recorded, threshold unfrozen UNVERIFIED',
-    m1judged.verdict === 'UNVERIFIED'
-    && m1judged.reasons.join().includes('threshold not frozen')
+  ok('M1 tail>0.5 aux only, stopping 1.19>frozen0.2 FAIL (R68)',
+    m1judged.verdict === 'FAIL'
+    && m1judged.reasons.join().includes('frozenMax=0.2')
     && m1judged.reasons.join().includes('急停距离=')
     && m1judged.reasons.join().includes('aux-warning'), JSON.stringify(m1judged));
   ok('M1 missing releaseStep UNVERIFIED (primary evidence missing)',
@@ -1167,8 +1167,8 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   const m1still = Array.from({ length: 240 }, (_, i) =>
     sample(i, -6 + Math.min(i, 120) * 0.0005, i < 120 ? 4 : 0));
   const m1stillJ = judgeCell(m1still, [], [], 'L1-M1-001', 'B', [], { releaseStep: 120 });
-  ok('NEG M1 tiny displacement not generic-move FAIL (primary recorded, UNVERIFIED)',
-    m1stillJ.verdict === 'UNVERIFIED'
+  ok('NEG M1 tiny displacement not generic-move FAIL (primary 0<=frozen PASS R68)',
+    m1stillJ.verdict === 'PASS'
     && m1stillJ.reasons.join().includes('急停距离=')
     && !m1stillJ.reasons.join().includes('expected move'), JSON.stringify(m1stillJ));
   // M7-001 physical leave edge present, support signal never clears.
@@ -1890,6 +1890,27 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     && decideJumpDelivery({jump:true,grounded:true,step:240,renderAppliedStep:240,deliveredStep:-1}).deliver===false
     && decideJumpDelivery({jump:false,grounded:true,step:240,renderAppliedStep:-1,deliveredStep:-1}).deliver===false
     && decideJumpDelivery({jump:true,grounded:false,step:240,renderAppliedStep:-1,deliveredStep:-1}).deliver===false);
+}
+
+// ===== R68 M1 frozen thresholds in judgeCell main flow + JSONL =====
+{
+  const m1run=(dist)=>Array.from({length:240},(_,i)=>sample(i, i<=120? i*0.066 : 120*0.066+dist, i<=120?4:0));
+  const m1=(dist,arch,opts={releaseStep:120})=>judgeCell(m1run(dist),[],[],'L1-M1-001',arch,[],opts);
+  ok('R68 M1 A 0.009 PASS', m1(0.009,'A').verdict==='PASS', JSON.stringify(m1(0.009,'A')));
+  ok('R68 M1 A 0.010 equal PASS', m1(0.01,'A').verdict==='PASS');
+  ok('R68 M1 A >0.010 FAIL', m1(0.010001,'A').verdict==='FAIL');
+  ok('R68 M1 B 0.199 PASS', m1(0.199,'B').verdict==='PASS');
+  ok('R68 M1 B 0.200 equal PASS', m1(0.20,'B').verdict==='PASS');
+  ok('R68 M1 B >0.200 FAIL', m1(0.200001,'B').verdict==='FAIL');
+  ok('R68 M1 no cross-use A0.15 FAIL B0.15 PASS', m1(0.15,'A').verdict==='FAIL' && m1(0.15,'B').verdict==='PASS');
+  ok('R68 M1 missing releaseStep UNVERIFIED', m1(0.005,'A',{}).verdict==='UNVERIFIED');
+  ok('R68 M1 NaN pos UNVERIFIED', judgeCell(m1run(0.005).map((x,i)=>i===239?{...x,pos:{x:NaN,y:0.7,z:0}}:x),[],[],'L1-M1-001','A',[],{releaseStep:120}).verdict!=='PASS');
+  ok('R68 M1 unknown arch UNVERIFIED', m1(0.005,'C').verdict==='UNVERIFIED');
+  ok('R68 frozen constants', M1_STOP_MAX_A===0.01 && M1_STOP_MAX_B===0.20);
+  const recM1=new Recorder('L1-m1-jsonl',{arch:'B',l1:{cellId:'L1-M1-001',releaseStep:120}});
+  m1run(0.131).forEach(x=>recM1.sample(x)); recM1.end('x');
+  const jM1=judgeJSONL(recM1.toJSONL());
+  ok('R68 M1 JSONL main-flow PASS', jM1[0]?.verdict==='PASS' && jM1[0].reasons.join().includes('frozenMax=0.2'), JSON.stringify(jM1));
 }
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

@@ -121,6 +121,9 @@ export const PSEUDO_VEL_TOLERANCE = 0.02;
 export const M7_LEAVE_EDGE_MAX_STEPS = 2;
 export const GUARD_WINDOW_LINE = 0.10;
 export const GUARD_MAG_MARGIN = 1.0;
+// Report68: M1 frozen stopping thresholds (report53) wired into judgeCell.
+export const M1_STOP_MAX_A = 0.01;
+export const M1_STOP_MAX_B = 0.20;
 // M7 isolation fix (report33): reset-teleport pseudo support velocity
 // must never enter the A overwrite / B damp channel. Semantic window:
 // capture steps 0..1 read the teleport differential (step0 readback
@@ -881,9 +884,9 @@ export function computeStoppingDistance(samples: StepSample[],
   { distance: number; releaseStep: number; tailSpeed: number } | null {
   if (releaseStep === null || releaseStep === undefined) return null;
   const rel = samples.find(s => s.physicsStep === releaseStep);
-  if (!rel || samples.length < 2) return null;
+  if (!rel || samples.length < 2 || !finite3(rel.pos)) return null;
   const last = samples[samples.length - 1];
-  if (last.physicsStep <= releaseStep) return null;
+  if (last.physicsStep <= releaseStep || !finite3(last.pos)) return null;
   return { distance: Math.hypot(last.pos.x - rel.pos.x, last.pos.z - rel.pos.z),
     releaseStep,
     tailSpeed: Math.hypot(last.s2.x, last.s2.z) };
@@ -1236,10 +1239,11 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       // 尾速 is aux observation only, never decides PASS/FAIL.
       // 丙类 numeric line not frozen: value recorded, no invented gate.
       const stop = computeStoppingDistance(samples, opts.releaseStep);
-      if (!stop)
-        unv.push('M1 primary 急停距离 evidence missing: releaseStep not registered/sample absent');
-      else { reasons.push(`M1 primary 急停距离=${stop.distance.toFixed(3)}m releaseStep=${stop.releaseStep} aux尾速=${stop.tailSpeed.toFixed(2)}${stop.tailSpeed > 0.5 ? ' aux-warning>0.5' : ''}`);
-        unv.push('M1 primary 急停距离 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED'); }
+      const m1Max = arch === 'A' ? M1_STOP_MAX_A : arch === 'B' ? M1_STOP_MAX_B : null;
+      if (!stop || m1Max === null || !Number.isFinite(stop.distance))
+        unv.push(`M1 primary 急停距离 evidence missing/non-finite/unknown-arch arch=${arch} releaseStep=${opts.releaseStep ?? 'missing'}`);
+      else { reasons.push(`M1 primary 急停距离=${stop.distance.toFixed(6)}m arch=${arch} frozenMax=${m1Max}m releaseStep=${stop.releaseStep} aux尾速=${stop.tailSpeed.toFixed(2)}${stop.tailSpeed > 0.5 ? ' aux-warning>0.5' : ''}`);
+        if (stop.distance > m1Max) fail.push(`M1 急停距离 ${stop.distance.toFixed(6)}m > frozen ${m1Max}m (arch ${arch})`); }
       break; }
     case 'L1-M2-001': {
       const ys = samples.map(s => s.pos.y); const peak = Math.max(...ys);
