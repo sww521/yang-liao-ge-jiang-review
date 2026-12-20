@@ -1404,6 +1404,19 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     guardVelWritten:{x:0,z:0}} : x);
   ok('FIX guard legal profile velocity: no event required, Judge consistent',
     judgeG(legal2, []).reasons.join().includes('guard structured events consistent n=0'));
+  // Report49 R1: declared truncation = incomplete evidence, not
+  // inconsistency; verdict stays UNVERIFIED, subset still validated.
+  const judgeT = (evs,total) => judgeCell(gSamples, [], platCol,
+    'L1-M7-001', 'B', [], {...gOpts, guardEvents:evs, guardEventCount:total});
+  ok('R49 guard truncated declared: UNVERIFIED truncated not inconsistent',
+    judgeT([],1).verdict === 'UNVERIFIED'
+    && judgeT([],1).reasons.join().includes('truncated emitted=0/total=1')
+    && !judgeT([],1).reasons.join().includes('guard structured events inconsistent'));
+  ok('R49 guard truncation count mismatch still inconsistent',
+    judgeT([],5).reasons.join().includes('truncation count mismatch'));
+  ok('R49 guard truncated subset mismatch still inconsistent',
+    judgeT([{...gEv[0], pseudoVel:{x:-1,z:0}}],2).reasons.join()
+      .includes('guard structured events inconsistent'));
   // S2 strict negatives through judgeResetIsolation
   const s2neg = (name, mut) => { const iso = clone(isoOk); mut(iso.stages[1]);
     ok(`FIX S2 ${name} -> Judge UNVERIFIED`,

@@ -212,7 +212,15 @@ export function validateGuardEvents(events: Record<string, any>[]): string[] {
 // no event and must not have one fabricated for them.
 export function validateGuardEventsAgainstSamples(
     samples: StepSample[], events: Record<string, any>[],
-    runId: string | null, vmaxFallback?: number | null): string[] {
+    runId: string | null, vmaxFallback?: number | null,
+    expectedTotal?: number | null): string[] {
+  // Report49 R1: export caps emitted guard events (20); when the run
+  // summary declares a larger total, missing triggered steps are
+  // truncated evidence, not inconsistency. Emitted subset is still
+  // fully validated; caller keeps verdict UNVERIFIED for completeness.
+  const truncated = typeof expectedTotal === 'number'
+    && expectedTotal > events.length;
+  let missing = 0;
   const bad: string[] = [...validateGuardEvents(events)];
   const byStep = new Map<number, Record<string, any>[]>();
   for (const e of events) {
@@ -241,6 +249,7 @@ export function validateGuardEventsAgainstSamples(
       continue;
     }
     if (evs.length !== 1) {
+      if (evs.length === 0 && truncated) { missing++; continue; }
       bad.push(`step ${sm.physicsStep} triggered ${exp.eventType} but guard events=${evs.length} (missing/duplicate)`);
       continue;
     }
@@ -266,6 +275,8 @@ export function validateGuardEventsAgainstSamples(
   for (const e of events)
     if (!sampleSteps.has(e.step))
       bad.push(`guard event step ${e.step} has no same-step sample`);
+  if (truncated && missing !== (expectedTotal as number) - events.length)
+    bad.push(`guard truncation count mismatch missing=${missing} total=${expectedTotal} emitted=${events.length}`);
   return bad;
 }
 // M7-FIX-002 true 1:1 frame/step mode: every render frame advances
@@ -994,6 +1005,7 @@ export interface JudgeCellOpts {
   releaseStep?: number | null; // M1 input-release step (pre-registered)
   sync?: boolean; syncResult?: string | null; // P8 sync evidence
   guardEvents?: Record<string, any>[]; // item1 structured guard events
+  guardEventCount?: number | null; // declared total incl. truncated
   guardVmax?: number | null;
   timeline?: boolean; // true timeline run only: multi>=10 gate
   frameStep11?: boolean; // 1:1 mode: never multi-gated
@@ -1053,8 +1065,12 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
     if (opts.guardEvents !== undefined) {
       const gBad = validateGuardEventsAgainstSamples(samples,
-        opts.guardEvents, opts.runId ?? null, opts.guardVmax ?? null);
+        opts.guardEvents, opts.runId ?? null, opts.guardVmax ?? null,
+        opts.guardEventCount ?? null);
+      const gTotal = opts.guardEventCount ?? opts.guardEvents.length;
       if (gBad.length) unv.push(`guard structured events inconsistent: ${gBad.slice(0, 3).join('; ')}`);
+      else if (gTotal > opts.guardEvents.length)
+        unv.push(`guard structured events truncated emitted=${opts.guardEvents.length}/total=${gTotal}; emitted subset consistent, completeness UNVERIFIED`);
       else reasons.push(`guard structured events consistent n=${opts.guardEvents.length} types=${[...new Set(opts.guardEvents.map(e => e.eventType))].join(',') || 'none'}`);
     }
     const isoJudge = judgeResetIsolation(opts.resetIsolation);

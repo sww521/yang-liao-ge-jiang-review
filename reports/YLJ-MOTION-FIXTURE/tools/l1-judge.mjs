@@ -61,6 +61,8 @@ export function judgeJSONL(text) {
           // judgeCell dual-checks it against cellId identity.
           frameStep11: r.header.l1?.frameStep11,
           guardEvents: r.events.filter(e => e.kind === 'support-vel-guard'),
+          guardEventCount: r.events.find(e => e.kind === 'l1-summary')
+            ?.guardEventCount ?? null,
           frameStep11Events: r.events.filter(e => e.kind === 'frame-step-11-check') });
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,
