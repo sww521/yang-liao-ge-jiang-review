@@ -244,6 +244,8 @@ export class MotionCPrime {
       const items=this.guardFadeItems.filter(f=>f.fadeItemId===old.guardFadeItemId);
       if(items.length!==1||!oldItem||oldItem.ownerId!==oldId||oldItem.runId!==this.runId||oldItem.epochId!==this.epochId)
         return {ok:false,reason:'fading-guard-item-invalid'};
+      if(step<oldItem.createStep||step>oldItem.plannedEndStep)
+        return {ok:false,reason:'fading-guard-cover-step-invalid'};
     } else {
       this.clearGuardInternal(old,step,null);
       oldItem=this.guardFadeItems.find(f=>f.ownerId===oldId&&f.actualEndStep===null);
@@ -259,7 +261,10 @@ export class MotionCPrime {
     const nc=this.guardEvents.filter(e=>e.guardId===neu.guardId&&e.type==='guard-clear').pop()!;
     const nf=this.guardEvents.filter(e=>e.guardId===neu.guardId&&e.type==='guard-fade-create').pop();
     if(!nf) return {ok:false,reason:'new-guard-fade-create-missing'};
-    const oldWeight=old.weight;
+    // 终止权重按覆盖步重算（报告75）：绑定权威fadeR/planned/wbc，不用上一步缓存old.weight，
+    // 不用全局cfg.fadeSteps。active路径oldItem同步创建，公式给出wbc，与旧行为一致。
+    const fadeR=oldItem.plannedEndStep-oldItem.createStep-1;
+    const oldWeight=step>=oldItem.plannedEndStep?0:oldItem.weightBeforeClear*(oldItem.plannedEndStep-step)/(fadeR+1);
     this.sampleGuard(old,step,oldWeight,'fade-end');
     old.state='superseded'; old.supersededBy=neu.guardId; old.cancelReason='superseded'; old.terminalReason='superseded';
     old.endStep=step; old.fadeEndStep=step; old.weight=0; old.fadeLeft=0;
@@ -441,7 +446,8 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
       if (seenC.has(c.sourceId)) reasons.push('contribution-duplicate:' + c.sourceId); seenC.add(c.sourceId);
       if (c.kind==='guard') { const g=guards.find(x=>x.guardId===c.sourceId);
         if(!g) reasons.push('contribution-unknown-guard:'+c.sourceId);
-        else if(g.runId!==e.runId||g.configVersion!==e.configVersion) reasons.push('contribution-identity-mismatch:'+c.sourceId); }
+        else if(g.runId!==e.runId||g.configVersion!==e.configVersion) reasons.push('contribution-identity-mismatch:'+c.sourceId);
+        else if(g.endStep!==null&&e.physicsStep>g.endStep) reasons.push('guard-contrib-after-terminal:'+c.sourceId); }
       else { const src = srcById.get(c.sourceId);
         if (!src) reasons.push('contribution-unknown-source:' + c.sourceId);
         else if (src.runId !== e.runId || src.configVersion !== e.configVersion) reasons.push('contribution-identity-mismatch:' + c.sourceId); }
@@ -595,6 +601,22 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
           reasons.push('guard-fade-curve-incomplete:'+it.fadeItemId);
         if(it.terminalReason==='superseded'&&steps.some(s=>s>(it.actualEndStep??Infinity)))
           reasons.push('guard-fade-curve-after-supersede:'+it.fadeItemId);
+        // fade-end终止采样独立重算（报告75）：superseded恰一条、步=actualEndStep、
+        // 权重=覆盖步曲线重算值（防采样/事件/finalWeight三字段同篡改），序号早于结束事件；
+        // weight-zero不得有fade-end采样。finalWeight亦须等于重算值。
+        const fe=evs.find(e=>e.type==='guard-fade-end');
+        const endSamples=gws.filter(x=>x.ownerId===g.guardId&&x.sampleReason==='fade-end');
+        if(it.actualEndStep!==null&&Math.abs((it.finalWeight??NaN)-expectW(it.actualEndStep))>1e-12)
+          reasons.push('guard-fade-end-weight-recompute:'+it.fadeItemId);
+        if(it.terminalReason==='superseded'){
+          const es=endSamples[0];
+          if(endSamples.length!==1||!es||es.physicsStep!==it.actualEndStep
+            ||Math.abs(es.weight-expectW(it.actualEndStep??-1))>1e-12
+            ||es.runId!==runId||es.configVersion!==cfg||es.epochId!==epoch
+            ||!fe||!(es.eventSeq<fe.eventSeq)
+            ||!ge.some(e=>e.type==='guard-weight-sample'&&e.eventSeq===es.eventSeq&&e.guardId===g.guardId&&e.physicsStep===es.physicsStep))
+            reasons.push('guard-fade-end-sample:'+it.fadeItemId);
+        } else if(endSamples.length!==0) reasons.push('guard-fade-end-sample-ghost:'+it.fadeItemId);
       } }
     { const termSeq=evs.find(e=>e.type==='guard-terminal')?.eventSeq??Infinity;
       if(gws.some(x=>x.ownerId===g.guardId&&x.eventSeq>termSeq)) reasons.push('guard-sample-after-terminal:'+g.guardId); }

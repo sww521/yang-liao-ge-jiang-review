@@ -400,5 +400,66 @@ const stepN=(c,a,b)=>{for(let i=a;i<=b;i++)c.step({physicsStep:i,inputVec:{x:0,y
   stepN(c,51,54);
   t('r74-bound-config-not-global',c.guardFadeItems[0].actualEndStep===54&&valid(bundleOf(c))); }
 
+// ===== 报告75第六轮：淡出中途覆盖终止采样对应覆盖步 =====
+DEFAULT_CONFIG.fadeSteps=3; // r74绑定配置测试改了共享cfg，恢复基线
+const coverScenario=()=>{const c=mk();c.setGuard({x:-1,y:0},3,50);c.clearGuard(50);
+  c.step({physicsStep:51,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  c.replaceGuard({x:0,y:-1},2,52); stepN(c,53,56); return c;};
+{ const c=coverScenario(); const old=c.guards[0],oi=c.guardFadeItems.find(f=>f.ownerId===old.guardId);
+  const es=c.guardWeightSamples.filter(x=>x.ownerId===old.guardId&&x.sampleReason==='fade-end');
+  t('r75-cover52-end-sample-0.5',es.length===1&&es[0].physicsStep===52&&es[0].weight===0.5);
+  t('r75-cover52-item-event-consistent',oi.actualEndStep===52&&oi.finalWeight===0.5&&old.state==='superseded'
+    &&c.guardEvents.find(e=>e.guardId===old.guardId&&e.type==='guard-fade-end').data.finalWeight===0.5);
+  t('r75-cover-valid',valid(bundleOf(c)));
+  const e=c.step({physicsStep:57,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r75-no-contrib-after-cover',!e.contributions.some(x=>x.sourceId===old.guardId)&&valid(bundleOf(c)));
+  const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
+  const endS=v=>v.b.guardWeightSamples.find(x=>x.ownerId===old.guardId&&x.sampleReason==='fade-end');
+  mut('r75-neg-prev-step-weight-0.75',v=>{endS(v).weight=0.75;});
+  mut('r75-neg-end-weight-wrong',v=>{endS(v).weight=0.4;});
+  mut('r75-neg-triple-tamper-same-wrong',v=>{endS(v).weight=0.75;
+    v.b.guardEvents.find(e=>e.guardId===old.guardId&&e.type==='guard-fade-end').data.finalWeight=0.75;
+    v.b.guardFadeItems.find(f=>f.ownerId===old.guardId).finalWeight=0.75;});
+  mut('r75-neg-cover-step-tamper',v=>{endS(v).physicsStep=51;});
+  mut('r75-neg-fadeR-tamper',v=>{v.b.guardEvents.find(e=>e.guardId===old.guardId&&e.type==='guard-clear').data.fadeR=2;});
+  mut('r75-neg-planned-tamper',v=>{v.b.guardFadeItems.find(f=>f.ownerId===old.guardId).plannedEndStep=55;});
+  mut('r75-neg-end-sample-deleted',v=>{v.b.guardWeightSamples=v.b.guardWeightSamples.filter(x=>x!==endS(v));v.sum.guardWeightSamples=v.b.guardWeightSamples.length;});
+  mut('r75-neg-end-sample-duplicated',v=>{v.b.guardWeightSamples.push({...endS(v)});v.sum.guardWeightSamples++;});
+  mut('r75-neg-sample-after-cover',v=>{v.b.guardWeightSamples.push({ownerId:old.guardId,kind:'guard',runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:53,eventSeq:999,weight:0.25,sampleReason:'fade'});v.sum.guardWeightSamples++;});
+  mut('r75-neg-contrib-after-cover',v=>{v.e.push({...v.e[v.e.length-1],seq:v.e.length+1,physicsStep:99,contributions:[{sourceId:old.guardId,vec:{x:0,y:0},status:'superseded',kind:'guard'}]});v.sum.entries++;v.sum.contributions++;});
+  mut('r75-neg-end-sample-run',v=>{endS(v).runId='other';});
+  mut('r75-neg-end-sample-cfg',v=>{endS(v).configVersion='other';});
+  mut('r75-neg-end-sample-epoch',v=>{endS(v).epochId='other';});
+  mut('r75-neg-end-sample-seq-order',v=>{endS(v).eventSeq=9999;});
+}
+{ // 同步重合：52步先step采样fade=.5，再replaceGuard(52)，fade-end唯一且=.5
+  const c=mk(); c.setGuard({x:-1,y:0},3,50); c.clearGuard(50); stepN(c,51,52);
+  t('r75-same-step-cover-ok',c.replaceGuard({x:0,y:-1},2,52).ok);
+  const old=c.guards[0];
+  const fs=c.guardWeightSamples.filter(x=>x.ownerId===old.guardId&&x.physicsStep===52);
+  t('r75-same-step-unique-end',fs.filter(x=>x.sampleReason==='fade-end').length===1
+    &&fs.every(x=>x.weight===0.5)&&fs.find(x=>x.sampleReason==='fade').eventSeq<fs.find(x=>x.sampleReason==='fade-end').eventSeq);
+  stepN(c,53,56); t('r75-same-step-valid',valid(bundleOf(c))); }
+{ // 配置中途变化仍按绑定fadeR；覆盖步=planned步终止0；逾期/逆序拒绝
+  const c=new MotionCPrime('run1','cfg1',{...DEFAULT_CONFIG,fadeSteps:3}); c.setGuard({x:-1,y:0},3,50); c.clearGuard(50);
+  c.cfg.fadeSteps=9; c.fadeConfigRegistry.push({runId:'run1',configVersion:1,fadeR:9,effectiveFromStep:51,eventSeq:0});
+  c.step({physicsStep:51,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r75-bound-config-cover',c.replaceGuard({x:0,y:-1},2,52).ok
+    &&c.guardFadeItems[0].finalWeight===0.5);
+  stepN(c,53,62); t('r75-bound-config-valid',valid(bundleOf(c))); }
+{ const c=mk(); c.setGuard({x:-1,y:0},3,50); c.clearGuard(50); stepN(c,51,53);
+  t('r75-cover-at-planned',c.replaceGuard({x:0,y:-1},2,54).ok&&c.guardFadeItems[0].finalWeight===0);
+  stepN(c,55,58); t('r75-cover-at-planned-valid',valid(bundleOf(c))); }
+{ const c=mk(); c.setGuard({x:-1,y:0},3,50); c.clearGuard(50);
+  t('r75-overdue-cover-reject',!c.replaceGuard({x:0,y:-1},2,55).ok&&c.guards[0].state==='fading');
+  t('r75-backward-cover-reject',!c.replaceGuard({x:0,y:-1},2,49).ok&&c.guards[0].state==='fading'); }
+{ // wbc≠1：权重0.5的Guard淡出中途覆盖（mag非零weight=1，构造wbc经clear前采样改不了，
+  // 用fadeR=1、clear10、11步覆盖：终止=.5且无ghost）
+  const c=new MotionCPrime('run1','cfg1',{...DEFAULT_CONFIG,fadeSteps:1});
+  c.setGuard({x:-1,y:0},3,10); c.clearGuard(10);
+  t('r75-fadeR1-cover11',c.replaceGuard({x:0,y:-1},2,11).ok&&c.guardFadeItems[0].finalWeight===0.5);
+  stepN(c,12,14); t('r75-fadeR1-cover-valid',valid(bundleOf(c))
+    &&!c.guardWeightSamples.some(x=>x.ownerId===c.guards[0].guardId&&x.physicsStep>=12)); }
+
 console.log(`test-cprime: ${pass} pass, ${fail} fail` + (fails.length ? ' FAILS=' + fails.join(',') : ''));
 process.exit(fail ? 1 : 0);
