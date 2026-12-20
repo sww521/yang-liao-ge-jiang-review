@@ -66,7 +66,7 @@ const mk = () => new MotionCPrime('run1', 'cfg1');
   t('guard-dup-reject', !c.setGuard({ x: -1, y: 0 }, 3, 0).ok);
   c.clearGuard();
   for (let i = 1; i <= 5; i++) c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 0, y: 0 } });
-  t('guard-terminal', c.sources[0].status === 'completed'); }
+  t('guard-terminal', c.guards[0].state === 'completed' && c.sources.length===0); } // r71分账
 // 外部权威调制：err∥ 降档
 { const plain = mk(); const e0 = plain.step({ physicsStep: 1, inputVec: { x: 1, y: 0 }, velReal: { x: 10, y: 0 } });
   const c = mk(); c.registerSource({ sourceId: 'a', type: 'impulse', dir: { x: 1, y: 0 }, mag: 3, ttlSteps: 100, step: 0 });
@@ -148,11 +148,71 @@ const valid=(v)=>validateLedger(v.e,v.s,v.sum,v.b).complete;
 { const c=mk(); c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
   c.tryExternalWrite('x');
   t('r70-seal-complete',c.sealState==='fail-sealed'&&c.sealed&&c.ledger.length===1&&!!c.sealEvidence);
-  t('r70-seal-can-new-run',c.canStartNewRun()); }
+  t('r70-seal-can-new-run',!c.canStartNewRun()&&c.authorizeNewRun({approved:true,reviewer:'chatgpt',prevRunId:'run1'})&&c.canStartNewRun()); } // r71封存不等于授权
 { const c=mk();
   const st=c.sealWithEvidence('boom',{runId:'run1'});
   t('r70-seal-incomplete',st==='fail-seal-incomplete'&&!c.canStartNewRun());
   t('r70-seal-incomplete-no-overwrite',c.sealWithEvidence('boom2',null)==='fail-seal-incomplete'&&c.sealReason==='boom'); }
+
+// ===== 报告71第二轮：分账/四事件链/配置采样对账/封存六证据 =====
+const guardScenario=()=>{const c=mk();c.setGuard({x:-1,y:0},3,0);
+  c.step({physicsStep:1,inputVec:{x:1,y:0},velReal:{x:0,y:0}});
+  c.replaceGuard({x:0,y:-1},2,1);
+  for(let i=2;i<=5;i++)c.step({physicsStep:i,inputVec:{x:0,y:0},velReal:{x:0,y:0}});return c;};
+{ const c=guardScenario();
+  t('r71-G05-replace-chain-valid',valid(bundleOf(c)));
+  t('r71-G-split-ledger',c.sources.length===0&&c.guards.length===2);
+  const mut=(name,fn)=>{const v=bundleOf(c);fn(v);t(name,!valid(v));};
+  mut('r71-G08-no-new-clear',v=>{v.b.guardEvents=v.b.guardEvents.filter(e=>!(e.type==='guard-clear'));v.sum.guardEvents=v.b.guardEvents.length;});
+  mut('r71-G09-no-new-fade-create',v=>{v.b.guardEvents=v.b.guardEvents.filter(e=>!(e.type==='guard-fade-create'));v.sum.guardEvents=v.b.guardEvents.length;});
+  mut('r71-G10-no-old-fade-end',v=>{v.b.guardEvents=v.b.guardEvents.filter(e=>!(e.type==='guard-fade-end'&&e.data?.endReason==='superseded'));v.sum.guardEvents=v.b.guardEvents.length;});
+  mut('r71-G11-backref-clear',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.supersededByClearEventSeq=999;});
+  mut('r71-G12-backref-fade',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.supersededByFadeCreateEventSeq=999;});
+  mut('r71-G13-supersedes-wrong',v=>{v.b.guardEvents.find(e=>e.type==='guard-clear').data.supersedesGuardId='ghost';});
+  mut('r71-G14-supersedes-fade-ghost',v=>{v.b.guardEvents.find(e=>e.type==='guard-fade-create').data.supersedesFadeItemId='ghost';});
+  mut('r71-G15-register-late',v=>{v.b.guardEvents.filter(e=>e.type==='guard-register')[1].data.registerStep=99;});
+  mut('r71-G17-cover-step',v=>{v.b.guardEvents.find(e=>e.type==='guard-fade-create').physicsStep=9;});
+  mut('r71-G18-cross-run',v=>{v.b.guardEvents[0].runId='other';});
+  mut('r71-G19-cross-epoch',v=>{v.b.guardEvents[0].epochId='other';});
+  mut('r71-G20-seq-dup',v=>{v.b.guardEvents[1].eventSeq=v.b.guardEvents[0].eventSeq;});
+  mut('r71-G22-fade-end-dup',v=>{const e=v.b.guardEvents.find(x=>x.type==='guard-fade-end');v.b.guardEvents.push({...e,eventSeq:v.b.guardEvents.length+1});v.sum.guardEvents=v.b.guardEvents.length;});
+  mut('r71-L03-no-fade-config',v=>{v.b.fadeConfigRegistry=[];v.sum.fadeConfigRegistry=0;});
+  mut('r71-L06-no-guard-fade-items',v=>{delete v.b.guardFadeItems;});
+  mut('r71-L24-summary-mismatch',v=>{v.sum.fadeItems=99;});
+}
+const sourceScenario=()=>{const c=mk();
+  c.registerSource({sourceId:'a',type:'continuous',dir:{x:1,y:0},mag:3,ttlSteps:100,step:0});
+  c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});c.cancelSource('a');
+  for(let i=2;i<=5;i++)c.step({physicsStep:i,inputVec:{x:0,y:0},velReal:{x:0,y:0}});return c;};
+{ const c=sourceScenario();
+  t('r71-S04-fade-item-valid',valid(bundleOf(c))&&c.fadeItems.length===1&&c.fadeItems[0].actualEndStep===c.fadeItems[0].plannedEndStep);
+  const mut=(name,fn)=>{const v=bundleOf(c);fn(v);t(name,!valid(v));};
+  mut('r71-S09-config-missing',v=>{v.b.fadeConfigRegistry=[];v.sum.fadeConfigRegistry=0;});
+  mut('r71-S10-config-run',v=>{v.b.fadeConfigRegistry[0].runId='other';});
+  mut('r71-S12-sample-missing',v=>{v.b.sourceWeightSamples=v.b.sourceWeightSamples.filter(x=>x.sampleReason!=='before-clear');v.sum.sourceWeightSamples=v.b.sourceWeightSamples.length;});
+  mut('r71-S13-sample-wrong-owner',v=>{v.b.sourceWeightSamples.find(x=>x.sampleReason==='before-clear').ownerId='ghost';});
+  mut('r71-S15-fade-item-dup',v=>{v.b.fadeItems.push({...v.b.fadeItems[0]});v.sum.fadeItems=2;v.sum.fadeCreated=2;v.sum.fadeEnded=2;});
+  mut('r71-S17-fade-item-missing',v=>{v.b.fadeItems=[];v.sum.fadeItems=0;v.sum.fadeCreated=0;v.sum.fadeEnded=0;});
+  mut('r71-S19-fade-item-wrong-owner',v=>{v.b.fadeItems[0].ownerId='ghost';});
+  mut('r71-S20-planned-wrong',v=>{v.b.fadeItems[0].plannedEndStep+=1;});
+  mut('r71-S21-final-weight',v=>{v.b.fadeItems[0].finalWeight=0.5;});
+  mut('r71-L01-no-source-events',v=>{delete v.b.sourceEvents;});
+  mut('r71-L04-no-samples',v=>{delete v.b.sourceWeightSamples;});
+  mut('r71-L05-no-fade-items',v=>{delete v.b.fadeItems;});
+  mut('r71-L17-sample-mismatch',v=>{v.b.sourceWeightSamples.find(x=>x.sampleReason==='before-clear').weight=0;});
+  mut('r71-L19-expected-tamper',v=>{v.b.sourceEvents.find(e=>e.type==='source-cancel').data.fadeCreateExpected=0;});
+}
+// 封存六证据
+{ const c=mk();c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});c.tryExternalWrite('x');
+  t('r71-F02-six-evidence',c.sealState==='fail-sealed'&&c.sealEvidence.evidenceItems.length===6&&!!c.sealStore);
+  t('r71-F16-no-auth-no-new-run',!c.canStartNewRun());
+  t('r71-F17-auth-new-run',c.authorizeNewRun({approved:true,reviewer:'chatgpt',prevRunId:'run1'})&&c.canStartNewRun()); }
+{ const c=mk();c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  const ev={runId:'run1',configVersion:'cfg1',physicsStep:1,intent:'Move',target:{x:0,y:0},output:{x:0,y:0},writerId:'w',sources:[],guards:[],ledgerComplete:false,lastEventSeq:0,failReason:'boom',evidenceItems:[]};
+  t('r71-F04-ledger-incomplete-not-sealed',c.sealWithEvidence('boom',ev)==='fail-seal-incomplete'&&!c.canStartNewRun()); }
+{ const c=mk();const ev={runId:'run1',configVersion:'cfg1',physicsStep:0,target:null,output:{x:0,y:0},writerId:'w',sources:[],guards:[],ledgerComplete:true,lastEventSeq:0,failReason:'boom',evidenceItems:[]};
+  t('r71-F05-no-target-incomplete',c.sealWithEvidence('boom',ev)==='fail-seal-incomplete'); }
+
 
 console.log(`test-cprime: ${pass} pass, ${fail} fail` + (fails.length ? ' FAILS=' + fails.join(',') : ''));
 process.exit(fail ? 1 : 0);

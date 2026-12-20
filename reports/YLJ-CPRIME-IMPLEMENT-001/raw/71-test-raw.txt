@@ -1,0 +1,11 @@
+perf 100src x1000step ms=313
+test-cprime: 103 pass, 0 fail
+cprime-exit=0
+L1 E2 RESULT: 510 PASS, 0 FAIL
+test-l1-exit=0
+E2 RESULT: 78 PASS, 0 FAIL
+test-fixture-exit=0
+STATIC RESULT: 58 PASS, 0 FAIL
+static-check-exit=0
+GUARD-ISO E2 RESULT: 14 PASS, 0 FAIL
+test-guard-isolation-exit=0

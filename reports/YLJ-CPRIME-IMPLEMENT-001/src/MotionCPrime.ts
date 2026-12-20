@@ -3,7 +3,7 @@
 // 不依赖 Cocos/Bullet，不接入夹具；数值档位为待标定候选，不冻结。
 export interface Vec2 { x: number; y: number }
 export type IntentState = 'Move' | 'Burst' | 'Brace' | 'Recover';
-export type SourceType = 'impulse' | 'continuous' | 'guard';
+export type SourceType = 'impulse' | 'continuous';
 export type SourceStatus = 'registered' | 'active' | 'fading' | 'superseded' | 'cancelled' | 'expired' | 'completed';
 export interface CPrimeConfig {
   gain: Record<IntentState, number>; cap: Record<IntentState, number>;
@@ -25,18 +25,23 @@ export interface SourceRecord {
   fadeLeft: number; weight: number; deferLeft: number;
 }
 export interface SourceEvent { eventSeq:number; type:string; sourceId:string; runId:string; configVersion:string; epochId:string; physicsStep:number; data?:Record<string,unknown> }
-export interface GuardRecord { guardId:string; runId:string; configVersion:string; epochId:string; createStep:number; startStep:number|null; endStep:number|null; direction:Vec2; strength:number; state:string; supersededBy:string|null; cancelReason:string|null; fadeStartStep:number|null; fadeEndStep:number|null; weight:number; terminalReason:string|null }
+export interface GuardRecord { guardId:string; runId:string; configVersion:string; epochId:string; createStep:number; startStep:number|null; endStep:number|null; direction:Vec2; strength:number; state:string; supersededBy:string|null; cancelReason:string|null; fadeStartStep:number|null; fadeEndStep:number|null; weight:number; terminalReason:string|null; guardFadeItemId:string; fadeLeft:number; supersedesGuardId:string|null; supersedesFadeItemId:string|null }
+export interface FadeItem { fadeItemId:string; ownerId:string; kind:'source'|'guard'; runId:string; configVersion:string; epochId:string; createStep:number; plannedEndStep:number; actualEndStep:number|null; weightBeforeClear:number; fadeStartWeight:number; finalWeight:number|null; fadeStartStep:number; fadeEndStep:number|null; clearEventSeq:number; fadeCreateEventSeq:number; fadeEndEventSeq:number|null; terminalReason:string|null; supersedesGuardId?:string|null; supersedesFadeItemId?:string|null }
+export interface WeightSample { ownerId:string; kind:'source'|'guard'; runId:string; configVersion:string; epochId:string; physicsStep:number; eventSeq:number; weight:number; sampleReason:string }
+export interface FadeConfigEntry { runId:string; configVersion:number; fadeR:number; effectiveFromStep:number; eventSeq:number }
 export interface GuardEvent { eventSeq:number; type:string; guardId:string; runId:string; configVersion:string; epochId:string; physicsStep:number; data?:Record<string,unknown> }
 export type SealState='running'|'fail-pending-seal'|'fail-sealed'|'fail-seal-incomplete';
 export interface LedgerEntry {
   seq: number; runId: string; configVersion: string; physicsStep: number;
   intent: IntentState; target: Vec2; output: Vec2; writerId: string;
-  epochId: string; contributions: { sourceId: string; vec: Vec2; status: SourceStatus }[];
+  epochId: string; contributions: { sourceId: string; vec: Vec2; status: string; kind?: 'source'|'guard' }[];
   externalNet: Vec2; capApplied: boolean; complete: boolean; failReason: string | null;
 }
 const finite2 = (v: Vec2): boolean => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
 const len = (v: Vec2): number => Math.hypot(v.x, v.y);
-const TYPE_ORDER: Record<SourceType, number> = { guard: 0, impulse: 1, continuous: 2 };
+const TYPE_ORDER: Record<SourceType, number> = { impulse: 1, continuous: 2 };
+const checksum=(txt:string):string=>{let h=0x811c9dc5;for(let i=0;i<txt.length;i++){h^=txt.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return 'fnv1a:'+h.toString(16).padStart(8,'0');};
+export const sealChecksum=checksum;
 
 export class MotionCPrime {
   readonly runId: string; readonly configVersion: string; readonly cfg: CPrimeConfig;
@@ -45,11 +50,15 @@ export class MotionCPrime {
   sealed = false; sealReason: string | null = null;
   readonly epochId: string; sourceEvents: SourceEvent[] = []; guardEvents: GuardEvent[] = []; guards: GuardRecord[] = [];
   sealState: SealState = 'running'; sealEvidence: Record<string, unknown> | null = null;
+  fadeConfigRegistry: FadeConfigEntry[] = []; fadeItems: FadeItem[] = []; guardFadeItems: FadeItem[] = [];
+  sourceWeightSamples: WeightSample[] = []; guardWeightSamples: WeightSample[] = [];
+  sealStore: string | null = null; newRunAuthorization: Record<string,unknown> | null = null;
   private sSeq = 0; private gSeq = 0; private guardCounter = 0;
   private lastStep = -1; private seq = 0; private guardId: string | null = null;
   constructor(runId: string, configVersion: string, cfg: CPrimeConfig = DEFAULT_CONFIG) {
     if (!runId || !configVersion) throw new Error('runId/configVersion required');
     this.runId = runId; this.configVersion = configVersion; this.cfg = cfg; this.epochId = runId + ':epoch1';
+    this.fadeConfigRegistry.push({runId,configVersion:0,fadeR:cfg.fadeSteps,effectiveFromStep:0,eventSeq:0});
   }
   private emitSource(type:string, r:SourceRecord, step:number, data?:Record<string,unknown>):void{
     this.sourceEvents.push({eventSeq:++this.sSeq,type,sourceId:r.sourceId,runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,data});}
@@ -59,17 +68,41 @@ export class MotionCPrime {
   sealWithEvidence(reason:string, evidence:Record<string,unknown>|null):SealState{
     if(this.sealState==='fail-sealed'||this.sealState==='fail-seal-incomplete') return this.sealState;
     this.sealed=true; this.sealReason=reason; this.sealState='fail-pending-seal';
-    const required=['runId','configVersion','physicsStep','intent','target','output','writerId','sources','guards','ledgerComplete','lastEventSeq','failReason'];
-    const ok=!!evidence && required.every(k=>k in evidence && evidence[k]!==null && evidence[k]!==undefined && evidence[k]!=='')
-      && evidence.runId===this.runId && evidence.configVersion===this.configVersion && evidence.failReason===reason;
-    this.sealEvidence=evidence; this.sealState=ok?'fail-sealed':'fail-seal-incomplete'; return this.sealState; }
+    const six=['log','ledgerSnapshot','parameterSnapshot','failRecord','runEpochEventRef','integrityRefs'];
+    const items=(evidence as any)?.evidenceItems;
+    const itemsOk=Array.isArray(items)&&six.every(n=>{const it=items.find((x:any)=>x?.name===n);
+      return it&&it.complete===true&&typeof it.ref==='string'&&it.ref&&typeof it.checksum==='string'
+        &&it.checksum===checksum(JSON.stringify(it.payload??null));});
+    const ok=!!evidence && evidence.runId===this.runId && evidence.configVersion===this.configVersion
+      && evidence.failReason===reason && evidence.ledgerComplete===true
+      && !!evidence.target && finite2(evidence.target as Vec2) && !!evidence.output && finite2(evidence.output as Vec2)
+      && typeof evidence.writerId==='string' && !!evidence.writerId
+      && Array.isArray(evidence.sources) && Array.isArray(evidence.guards)
+      && Number.isFinite(evidence.physicsStep as number) && Number.isFinite(evidence.lastEventSeq as number) && itemsOk;
+    // 独立读回：序列化保存后重新解析并核对校验值（纯逻辑存储，不冒充文件持久化）
+    let readbackOk=false;
+    if(ok){ try{ this.sealStore=JSON.stringify(evidence); const back=JSON.parse(this.sealStore);
+      readbackOk=checksum(this.sealStore)===checksum(JSON.stringify(back)) && back.failReason===reason
+        && Array.isArray(back.evidenceItems)&&back.evidenceItems.length===6; }catch{ readbackOk=false; } }
+    this.sealEvidence=evidence; this.sealState=(ok&&readbackOk)?'fail-sealed':'fail-seal-incomplete'; return this.sealState; }
   private seal(reason: string): void {
     const last=this.ledger[this.ledger.length-1];
-    this.sealWithEvidence(reason,{runId:this.runId,configVersion:this.configVersion,physicsStep:Math.max(0,this.lastStep),
-      intent:this.intent,target:last?last.target:{x:0,y:0},output:last?last.output:{x:0,y:0},writerId:'cprime-controller',
+    const snap=(name:string,payload:unknown)=>({name,ref:'mem://'+this.runId+'/'+name,payload,checksum:checksum(JSON.stringify(payload??null)),complete:true});
+    const ledgerComplete=validateLedger(this.ledger,this.sources,this.summary(),this.eventBundle()).complete;
+    this.sealWithEvidence(reason,{runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:Math.max(0,this.lastStep),
+      intent:this.intent,target:last?last.target:null,output:last?last.output:null,writerId:last?last.writerId:null,
       sources:JSON.parse(JSON.stringify(this.sources)),guards:JSON.parse(JSON.stringify(this.guards)),
-      ledgerComplete:false,lastEventSeq:this.sSeq,failReason:reason}); }
-  canStartNewRun():boolean{ return this.sealState!=='fail-seal-incomplete' && this.sealState!=='fail-pending-seal'; }
+      ledgerComplete,lastEventSeq:this.sSeq+this.gSeq,failReason:reason,
+      evidenceItems:[snap('log',this.ledger),snap('ledgerSnapshot',{sources:this.sources,guards:this.guards,sourceEvents:this.sourceEvents,guardEvents:this.guardEvents}),
+        snap('parameterSnapshot',{cfg:this.cfg,fadeConfigRegistry:this.fadeConfigRegistry}),
+        snap('failRecord',{failReason:reason,physicsStep:Math.max(0,this.lastStep)}),
+        snap('runEpochEventRef',{runId:this.runId,epochId:this.epochId,lastEventSeq:this.sSeq+this.gSeq}),
+        snap('integrityRefs',{ledgerComplete})]}); }
+  authorizeNewRun(auth:Record<string,unknown>):boolean{
+    if(this.sealState!=='fail-sealed'||!auth||auth.approved!==true||!auth.reviewer||auth.prevRunId!==this.runId) return false;
+    this.newRunAuthorization=auth; return true; }
+  canStartNewRun():boolean{ return this.sealState==='running'
+    || (this.sealState==='fail-sealed' && !!this.newRunAuthorization); }
   // 外部模块绕过控制器直写：一律封存失败证据，不清零
   tryExternalWrite(writerId: string): boolean { this.seal('external-write:' + writerId); return false; }
 
@@ -117,10 +150,17 @@ export class MotionCPrime {
     const r = this.sources.find((x) => x.sourceId === sourceId);
     if (!r) return { ok: false, reason: 'not-found' };
     if (r.status !== 'active' && r.status !== 'registered') return { ok: false, reason: 'not-active' };
-    r.cancelReason = reason;
-    this.emitSource('source-cancel',r,Math.max(0,this.lastStep),{reason});
-    if (r.weight <= 0 || this.cfg.fadeSteps <= 0) { r.status = 'cancelled'; r.weight = 0; this.terminalSource(r,Math.max(0,this.lastStep)); }
-    else { r.status = 'fading'; r.fadeLeft = this.cfg.fadeSteps; this.emitSource('source-fade-create',r,Math.max(0,this.lastStep),{fadeSteps:this.cfg.fadeSteps}); }
+    r.cancelReason = reason; const st=Math.max(0,this.lastStep);
+    const cfgE=this.fadeConfigRegistry.filter(e=>e.runId===this.runId&&e.effectiveFromStep<=st).sort((a,b)=>b.configVersion-a.configVersion)[0];
+    const fadeR=cfgE?cfgE.fadeR:0; const wbc=r.weight;
+    this.sourceWeightSamples.push({ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:st,eventSeq:this.sSeq+1,weight:wbc,sampleReason:'before-clear'});
+    const expected=(fadeR>0&&wbc>0)?1:0;
+    this.emitSource('source-cancel',r,st,{reason,weightBeforeClear:wbc,fadeR,fadeConfigVersion:cfgE?cfgE.configVersion:null,fadeCreateExpected:expected,fadeCreateActual:expected,clearStep:st,terminalKind:'normal-clear'});
+    const clearSeq=this.sSeq;
+    if (expected===0) { r.status = 'cancelled'; r.weight = 0; this.terminalSource(r,st); }
+    else { r.status = 'fading'; r.fadeLeft = fadeR;
+      this.emitSource('source-fade-create',r,st,{fadeSteps:fadeR});
+      this.fadeItems.push({fadeItemId:r.sourceId+':fade',ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,createStep:st,plannedEndStep:st+fadeR,actualEndStep:null,weightBeforeClear:wbc,fadeStartWeight:wbc,finalWeight:null,fadeStartStep:st,fadeEndStep:null,clearEventSeq:clearSeq,fadeCreateEventSeq:this.sSeq,fadeEndEventSeq:null,terminalReason:null}); }
     return { ok: true, reason: 'ok' };
   }
 
@@ -130,32 +170,72 @@ export class MotionCPrime {
     if(!Number.isFinite(ttlSteps)||ttlSteps<=0) return {ok:false,reason:'invalid-fields'};
     r.ttlSteps=ttlSteps; r.age=0; this.emitSource('source-refresh',r,step,{ttlSteps}); return {ok:true,reason:'ok'}; }
   setGuard(dir: Vec2, mag: number, step: number): { ok: boolean; reason: string } {
+    if (this.sealed) return { ok: false, reason: 'sealed' };
     if (this.guardId) return { ok: false, reason: 'guard-already-registered' };
-    const id = 'guard-' + this.runId + '-' + (++this.guardCounter);
-    const r = this.registerSource({ sourceId: id, type: 'guard', dir, mag, ttlSteps: 100000, step });
-    if (!r.ok) return r;
-    this.guardId = id;
-    const d=len(dir); const g:GuardRecord={guardId:id,runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,
-      createStep:step,startStep:step,endStep:null,direction:{x:dir.x/d,y:dir.y/d},strength:mag,state:'active',
-      supersededBy:null,cancelReason:null,fadeStartStep:null,fadeEndStep:null,weight:1,terminalReason:null};
-    this.guards.push(g); this.emitGuard('guard-register',g,step); this.emitGuard('guard-activate',g,step);
-    return r;
+    if (!finite2(dir) || !Number.isFinite(mag)) return { ok: false, reason: 'invalid-fields' };
+    const d=len(dir); if(d===0) return {ok:false,reason:'zero-dir'};
+    const id = this.runId + ':guard:' + (++this.guardCounter);
+    const g:GuardRecord={guardId:id,runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,
+      createStep:step,startStep:step,endStep:null,direction:{x:dir.x/d,y:dir.y/d},strength:Math.min(Math.abs(mag),this.cfg.singleSourceCap),state:'active',
+      supersededBy:null,cancelReason:null,fadeStartStep:null,fadeEndStep:null,weight:1,terminalReason:null,
+      guardFadeItemId:id+':fade',fadeLeft:0,supersedesGuardId:null,supersedesFadeItemId:null};
+    this.guards.push(g); this.guardId=id;
+    this.emitGuard('guard-register',g,step,{registerStep:step}); this.emitGuard('guard-activate',g,step);
+    this.guardWeightSamples.push({ownerId:id,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq,weight:1,sampleReason:'activate'});
+    return { ok: true, reason: 'ok' };
+  }
+  private clearGuardInternal(g:GuardRecord, step:number, supersedes:{guardId:string;fadeItemId:string}|null):void{
+    const cfgE=this.fadeConfigRegistry.filter(e=>e.runId===this.runId&&e.effectiveFromStep<=step).sort((a,b)=>b.configVersion-a.configVersion)[0];
+    const fadeR=cfgE?cfgE.fadeR:0; const wbc=g.weight;
+    this.guardWeightSamples.push({ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq+1,weight:wbc,sampleReason:'before-clear'});
+    const expected=(fadeR>0&&wbc>0)?1:0;
+    g.cancelReason='guard-clear'; g.fadeStartStep=step; g.supersedesGuardId=supersedes?.guardId??null; g.supersedesFadeItemId=supersedes?.fadeItemId??null;
+    this.emitGuard('guard-clear',g,step,{clearStep:step,weightBeforeClear:wbc,fadeR,fadeConfigVersion:cfgE?cfgE.configVersion:null,
+      fadeCreateExpected:expected,fadeCreateActual:expected,supersedesGuardId:g.supersedesGuardId,supersedesFadeItemId:g.supersedesFadeItemId});
+    const clearSeq=this.gSeq;
+    if(expected===0){ g.state='completed'; g.weight=0; g.endStep=step; g.terminalReason='guard-clear';
+      this.emitGuard('guard-terminal',g,step,{reason:'guard-clear'}); }
+    else { g.state='fading'; g.fadeLeft=fadeR;
+      this.emitGuard('guard-fade-create',g,step,{guardFadeItemId:g.guardFadeItemId,clearStep:step,plannedFadeSteps:fadeR,
+        supersedesGuardId:g.supersedesGuardId,supersedesFadeItemId:g.supersedesFadeItemId});
+      this.guardFadeItems.push({fadeItemId:g.guardFadeItemId,ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,
+        createStep:step,plannedEndStep:step+fadeR,actualEndStep:null,weightBeforeClear:wbc,fadeStartWeight:wbc,finalWeight:null,
+        fadeStartStep:step,fadeEndStep:null,clearEventSeq:clearSeq,fadeCreateEventSeq:this.gSeq,fadeEndEventSeq:null,terminalReason:null,
+        supersedesGuardId:g.supersedesGuardId,supersedesFadeItemId:g.supersedesFadeItemId}); }
+    if(this.guardId===g.guardId) this.guardId=null;
   }
   replaceGuard(dir:Vec2, mag:number, step:number):{ok:boolean;reason:string}{
     if(!this.guardId) return this.setGuard(dir,mag,step);
     const old=this.guards.find(g=>g.guardId===this.guardId)!; const oldId=this.guardId; this.guardId=null;
     const r=this.setGuard(dir,mag,step); if(!r.ok){this.guardId=oldId;return r;}
-    old.state='superseded'; old.supersededBy=this.guardId; old.cancelReason='superseded'; old.terminalReason='superseded'; old.endStep=step; old.weight=0;
-    this.emitGuard('guard-supersede',old,step,{supersededBy:this.guardId}); this.emitGuard('guard-terminal',old,step,{reason:'superseded'});
-    const src=this.sources.find(x=>x.sourceId===oldId);
-    if(src&&(src.status==='active'||src.status==='fading')){src.status='superseded';src.supersededBy=this.guardId;src.cancelReason='superseded';src.weight=0;
-      this.emitSource('source-replace',src,step,{supersededBy:this.guardId}); this.terminalSource(src,step);}
+    const neu=this.guards.find(g=>g.guardId===this.guardId)!;
+    // 四事件链：新register(已发) → 新clear → 新fade-create → 旧fade-end(superseded)，后三同coverStep
+    this.clearGuardInternal(neu,step,{guardId:oldId,fadeItemId:old.guardFadeItemId});
+    const nc=this.guardEvents.filter(e=>e.guardId===neu.guardId&&e.type==='guard-clear').pop()!;
+    const nf=this.guardEvents.filter(e=>e.guardId===neu.guardId&&e.type==='guard-fade-create').pop();
+    const oldWeight=old.weight;
+    old.state='superseded'; old.supersededBy=neu.guardId; old.cancelReason='superseded'; old.terminalReason='superseded';
+    old.endStep=step; old.fadeEndStep=step; old.weight=0; old.fadeLeft=0;
+    this.emitGuard('guard-supersede',old,step,{supersededBy:neu.guardId});
+    this.emitGuard('guard-fade-end',old,step,{guardFadeItemId:old.guardFadeItemId,endStep:step,plannedEndStep:step,
+      endReason:'superseded',finalWeight:oldWeight,supersededBy:neu.guardId,
+      supersededByClearEventSeq:nc.eventSeq,supersededByFadeCreateEventSeq:nf?nf.eventSeq:null});
+    this.emitGuard('guard-terminal',old,step,{reason:'superseded'});
     return r; }
   clearGuard(step?:number): void { if (this.guardId) { const st=step??Math.max(0,this.lastStep);
-    const g=this.guards.find(x=>x.guardId===this.guardId)!;
-    this.emitGuard('guard-clear',g,st); g.cancelReason='guard-clear'; g.fadeStartStep=st; g.state='fading';
-    this.emitGuard('guard-fade-create',g,st,{fadeSteps:this.cfg.fadeSteps});
-    this.cancelSource(this.guardId, 'guard-clear'); this.guardId = null; } }
+    const g=this.guards.find(x=>x.guardId===this.guardId)!; this.clearGuardInternal(g,st,null); } }
+  private ageGuards(step:number):void{
+    for(const g of this.guards){ if(g.state!=='fading') continue;
+      g.fadeLeft--; g.weight=Math.max(0,g.fadeLeft/this.cfg.fadeSteps);
+      this.guardWeightSamples.push({ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq+1,weight:g.weight,sampleReason:'fade'});
+      this.emitGuard('guard-sample',g,step,{weight:g.weight});
+      if(g.fadeLeft<=0){ g.state='completed'; g.weight=0; g.fadeEndStep=step; g.endStep=step; g.terminalReason=g.cancelReason??'completed';
+        const item=this.guardFadeItems.find(f=>f.ownerId===g.guardId&&f.actualEndStep===null);
+        this.emitGuard('guard-fade-end',g,step,{guardFadeItemId:g.guardFadeItemId,endStep:step,
+          plannedEndStep:item?item.plannedEndStep:step,endReason:'weight-zero',finalWeight:0,supersededBy:null,
+          supersededByClearEventSeq:null,supersededByFadeCreateEventSeq:null});
+        if(item){item.actualEndStep=step;item.fadeEndStep=step;item.finalWeight=0;item.fadeEndEventSeq=this.gSeq;item.terminalReason='weight-zero';}
+        this.emitGuard('guard-terminal',g,step,{reason:g.terminalReason}); } } }
 
   // 顺延：来源存活超 ttl 时消耗有限预算，预算耗尽强制过期（不无限顺延）
   private ageSources(): void {
@@ -164,17 +244,17 @@ export class MotionCPrime {
         r.age++;
         if (r.age > r.ttlSteps) {
           if (r.deferLeft > 0 && r.type === 'continuous') r.deferLeft--;
-          else { r.status = 'expired'; r.cancelReason = 'ttl'; r.weight = 0; this.emitSource('source-cancel',r,Math.max(0,this.lastStep),{reason:'ttl'}); this.terminalSource(r,Math.max(0,this.lastStep)); }
+          else { r.status = 'expired'; r.cancelReason = 'ttl'; r.weight = 0; this.sourceWeightSamples.push({ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:Math.max(0,this.lastStep),eventSeq:this.sSeq+1,weight:0,sampleReason:'before-clear'}); this.emitSource('source-cancel',r,Math.max(0,this.lastStep),{reason:'ttl',weightBeforeClear:0,fadeR:this.cfg.fadeSteps,fadeConfigVersion:0,fadeCreateExpected:0,fadeCreateActual:0,clearStep:Math.max(0,this.lastStep),terminalKind:'timeout'}); this.terminalSource(r,Math.max(0,this.lastStep)); }
         }
       } else if (r.status === 'fading') {
         r.fadeLeft--; r.weight = Math.max(0, r.fadeLeft / this.cfg.fadeSteps);
         this.emitSource('source-fade-sample',r,Math.max(0,this.lastStep),{weight:r.weight});
-        if (r.type==='guard'){ const g=this.guards.find(x=>x.guardId===r.sourceId); if(g){g.weight=r.weight; this.emitGuard('guard-sample',g,Math.max(0,this.lastStep),{weight:r.weight});} }
-        if (r.fadeLeft <= 0) { r.status = 'completed'; r.weight = 0;
-          this.emitSource('source-fade-end',r,Math.max(0,this.lastStep)); this.terminalSource(r,Math.max(0,this.lastStep));
-          if (r.type==='guard'){ const g=this.guards.find(x=>x.guardId===r.sourceId);
-            if(g&&g.state!=='completed'){ g.state='completed'; g.fadeEndStep=Math.max(0,this.lastStep); g.endStep=g.fadeEndStep; g.terminalReason=g.cancelReason??'completed';
-              this.emitGuard('guard-fade-end',g,g.fadeEndStep); this.emitGuard('guard-terminal',g,g.fadeEndStep,{reason:g.terminalReason}); } } }
+        this.sourceWeightSamples.push({ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:Math.max(0,this.lastStep),eventSeq:this.sSeq,weight:r.weight,sampleReason:'fade'});
+        if (r.fadeLeft <= 0) { r.status = 'completed'; r.weight = 0; const st=Math.max(0,this.lastStep);
+          const item=this.fadeItems.find(f=>f.ownerId===r.sourceId&&f.actualEndStep===null);
+          this.emitSource('source-fade-end',r,st,{fadeItemId:r.sourceId+':fade',endStep:st,plannedEndStep:item?item.plannedEndStep:st,finalWeight:0});
+          if(item){item.actualEndStep=st;item.fadeEndStep=st;item.finalWeight=0;item.fadeEndEventSeq=this.sSeq;item.terminalReason='weight-zero';}
+          this.terminalSource(r,st); }
       }
     }
   }
@@ -186,7 +266,7 @@ export class MotionCPrime {
     }
     if (input.physicsStep <= this.lastStep) { this.seal('duplicate-step'); throw new Error('duplicate-step'); }
     this.lastStep = input.physicsStep;
-    this.ageSources();
+    this.ageSources(); this.ageGuards(input.physicsStep);
     // 确定性合成：类型优先级 → 创建步 → sourceId 字典序；单源 cap 已在登记钳制，组 cap 部分截断
     const active = this.sources
       .filter((r) => r.status === 'active' || r.status === 'fading')
@@ -199,10 +279,16 @@ export class MotionCPrime {
       if (used + m > this.cfg.groupCap) m = Math.max(0, this.cfg.groupCap - used);
       groupUsed.set(r.group, used + m);
       const vec = { x: r.dir.x * m, y: r.dir.y * m };
-      contributions.push({ sourceId: r.sourceId, vec, status: r.status });
+      contributions.push({ sourceId: r.sourceId, vec, status: r.status, kind: 'source' });
       this.emitSource('source-contribution',r,input.physicsStep,{vec});
-      if(r.type==='guard'){const g=this.guards.find(x=>x.guardId===r.sourceId); if(g) this.emitGuard('guard-sample',g,input.physicsStep,{weight:r.weight,vec});}
       net = { x: net.x + vec.x, y: net.y + vec.y };
+    }
+    for (const g of this.guards.filter(x=>x.state==='active'||x.state==='fading')) {
+      const vec={x:g.direction.x*g.strength*g.weight,y:g.direction.y*g.strength*g.weight};
+      contributions.push({sourceId:g.guardId,vec,status:g.state,kind:'guard'});
+      this.guardWeightSamples.push({ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:input.physicsStep,eventSeq:this.gSeq+1,weight:g.weight,sampleReason:'contribution'});
+      this.emitGuard('guard-sample',g,input.physicsStep,{weight:g.weight,vec});
+      net={x:net.x+vec.x,y:net.y+vec.y};
     }
     if (len(net) < this.cfg.cancelEps) net = { x: 0, y: 0 }; // 近反向相消残余截断
     // 唯一 target（意图维度）+ 外部维度只调制 err∥ 权威（正交合成）
@@ -240,23 +326,39 @@ export class MotionCPrime {
       contributions:this.ledger.reduce((a,e)=>a+e.contributions.length,0),
       fadeCreate:this.sourceEvents.filter(e=>e.type==='source-fade-create').length,
       fadeEnd:this.sourceEvents.filter(e=>e.type==='source-fade-end').length,
-      replaces:this.sourceEvents.filter(e=>e.type==='source-replace').length };
+      replaces:this.sourceEvents.filter(e=>e.type==='source-replace').length,
+      sourceWeightSamples:this.sourceWeightSamples.length, guardWeightSamples:this.guardWeightSamples.length,
+      fadeConfigRegistry:this.fadeConfigRegistry.length, fadeItems:this.fadeItems.length,
+      guardFadeItems:this.guardFadeItems.length,
+      fadeExpected:this.sourceEvents.filter(e=>e.type==='source-cancel'&&(e.data as any)?.fadeCreateExpected===1).length,
+      fadeCreated:this.fadeItems.length, fadeEnded:this.fadeItems.filter(f=>f.actualEndStep!==null).length };
   }
-  eventBundle(){ return { sourceEvents:this.sourceEvents, guardEvents:this.guardEvents, guards:this.guards }; }
+  eventBundle(){ return { sourceEvents:this.sourceEvents, guardEvents:this.guardEvents, guards:this.guards, sourceWeightSamples:this.sourceWeightSamples, guardWeightSamples:this.guardWeightSamples, fadeConfigRegistry:this.fadeConfigRegistry, fadeItems:this.fadeItems, guardFadeItems:this.guardFadeItems }; }
 }
 
 // 字段级账本核验主入口（报告70严格化）：缺字段不补默认、complete强制、身份逐项、
 // 逐源/逐Guard事件链闭合、supersededBy真实事件、summary由原始记录重算逐字段核对。
 export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
   summary: Record<string, unknown>,
-  bundle?: { sourceEvents: SourceEvent[]; guardEvents: GuardEvent[]; guards: GuardRecord[] }): { complete: boolean; reasons: string[] } {
+  bundle?: { sourceEvents: SourceEvent[]; guardEvents: GuardEvent[]; guards: GuardRecord[];
+    sourceWeightSamples?: WeightSample[]; guardWeightSamples?: WeightSample[];
+    fadeConfigRegistry?: FadeConfigEntry[]; fadeItems?: FadeItem[]; guardFadeItems?: FadeItem[] }): { complete: boolean; reasons: string[] } {
   const reasons: string[] = [];
   if (!Array.isArray(entries) || !Array.isArray(sources) || !summary || typeof summary !== 'object')
     return { complete: false, reasons: ['missing-input'] };
-  if (!bundle || !Array.isArray(bundle.sourceEvents) || !Array.isArray(bundle.guardEvents) || !Array.isArray(bundle.guards))
+  if (!bundle || !Array.isArray(bundle.sourceEvents) || !Array.isArray(bundle.guardEvents) || !Array.isArray(bundle.guards)
+    || !Array.isArray(bundle.sourceWeightSamples) || !Array.isArray(bundle.guardWeightSamples)
+    || !Array.isArray(bundle.fadeConfigRegistry) || !Array.isArray(bundle.fadeItems) || !Array.isArray(bundle.guardFadeItems))
     reasons.push('events-missing');
-  const se = bundle?.sourceEvents ?? [], ge = bundle?.guardEvents ?? [], guards = bundle?.guards ?? [];
   const runId = entries[0]?.runId, cfg = entries[0]?.configVersion, epoch = entries[0]?.epochId;
+  const se = bundle?.sourceEvents ?? [], ge = bundle?.guardEvents ?? [], guards = bundle?.guards ?? [];
+  const sws = bundle?.sourceWeightSamples ?? [], gws = bundle?.guardWeightSamples ?? [];
+  const fcr = bundle?.fadeConfigRegistry ?? [], fis = bundle?.fadeItems ?? [], gfis = bundle?.guardFadeItems ?? [];
+  // fadeConfigRegistry: 本run独立登记、version单调、初始version0
+  if (!fcr.length || fcr[0].configVersion!==0) reasons.push('fade-config-missing');
+  fcr.forEach((e,i)=>{ if(!e||e.runId!==runId||!Number.isFinite(e.fadeR)||e.fadeR<0||!Number.isFinite(e.effectiveFromStep)) reasons.push('fade-config-fields');
+    if(i>0&&e.configVersion<=fcr[i-1].configVersion) reasons.push('fade-config-version'); });
+  const cfgAt=(step:number)=>fcr.filter(e=>e.runId===runId&&e.effectiveFromStep<=step).sort((a,b)=>b.configVersion-a.configVersion)[0];
   const srcById = new Map<string, SourceRecord>();
   for (const src of sources) {
     if (!src || typeof src.sourceId !== 'string' || !src.sourceId || !src.runId || !src.configVersion
@@ -282,9 +384,12 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
       contribCount++;
       if (!c || typeof c.sourceId !== 'string' || !c.sourceId || !finite2(c.vec)) { reasons.push('contribution-fields'); continue; }
       if (seenC.has(c.sourceId)) reasons.push('contribution-duplicate:' + c.sourceId); seenC.add(c.sourceId);
-      const src = srcById.get(c.sourceId);
-      if (!src) reasons.push('contribution-unknown-source:' + c.sourceId);
-      else if (src.runId !== e.runId || src.configVersion !== e.configVersion) reasons.push('contribution-identity-mismatch:' + c.sourceId);
+      if (c.kind==='guard') { const g=guards.find(x=>x.guardId===c.sourceId);
+        if(!g) reasons.push('contribution-unknown-guard:'+c.sourceId);
+        else if(g.runId!==e.runId||g.configVersion!==e.configVersion) reasons.push('contribution-identity-mismatch:'+c.sourceId); }
+      else { const src = srcById.get(c.sourceId);
+        if (!src) reasons.push('contribution-unknown-source:' + c.sourceId);
+        else if (src.runId !== e.runId || src.configVersion !== e.configVersion) reasons.push('contribution-identity-mismatch:' + c.sourceId); }
       sx += c.vec.x; sy += c.vec.y;
     }
     const zero = Math.abs(sx) < 1e-4 && Math.abs(sy) < 1e-4;
@@ -316,8 +421,24 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
       else if (!evs.some(e => e.type === 'source-replace' && (e.data as any)?.supersededBy === src.supersededBy))
         reasons.push('supersede-event-missing:' + src.sourceId);
     }
+    // 注销对账：独立配置+注销前采样推导expected，逐fadeItem匹配
+    for (const ce of evs.filter(e=>e.type==='source-cancel')) {
+      const d:any=ce.data??{}; const cfgE=cfgAt(ce.physicsStep);
+      if(!cfgE||d.fadeR!==cfgE.fadeR||d.fadeConfigVersion!==cfgE.configVersion) reasons.push('source-fade-config:'+src.sourceId);
+      const sample=sws.filter(x=>x.ownerId===src.sourceId&&x.sampleReason==='before-clear'&&x.physicsStep===ce.physicsStep).pop();
+      if(!sample||sample.weight!==d.weightBeforeClear||sample.runId!==runId) reasons.push('source-weight-sample:'+src.sourceId);
+      const exp=(cfgE&&cfgE.fadeR>0&&sample&&sample.weight>0)?1:0;
+      if(d.fadeCreateExpected!==exp||d.fadeCreateActual!==exp) reasons.push('source-fade-expected:'+src.sourceId);
+      const items=fis.filter(f=>f.ownerId===src.sourceId);
+      if(items.length!==exp) reasons.push('source-fade-item-count:'+src.sourceId);
+      for(const it of items){ if(it.clearEventSeq!==ce.eventSeq||it.actualEndStep===null||it.finalWeight!==0
+        ||it.actualEndStep!==it.plannedEndStep||it.runId!==runId||it.configVersion!==cfg) reasons.push('source-fade-item:'+it.fadeItemId); }
+    }
   }
   for (const ev of se) if (!srcById.has(ev.sourceId)) reasons.push('source-event-unknown:' + ev.sourceId);
+  for (const it of fis) if (!srcById.has(it.ownerId)) reasons.push('fade-item-orphan:'+it.fadeItemId);
+  if (new Set(fis.map(f=>f.fadeItemId)).size!==fis.length) reasons.push('fade-item-duplicate');
+  for (const x of sws) if (!srcById.has(x.ownerId)||x.runId!==runId||!Number.isFinite(x.weight)) reasons.push('source-sample-orphan:'+x.ownerId);
   // 逐 Guard 闭合
   const guardIds = new Set<string>();
   for (const g of guards) {
@@ -329,14 +450,48 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
     if (count('guard-register') !== 1) reasons.push('guard-register-count:' + g.guardId);
     if (count('guard-activate') !== 1) reasons.push('guard-activate-count:' + g.guardId);
     if (count('guard-terminal') !== 1) reasons.push('guard-terminal-count:' + g.guardId);
-    if (count('guard-fade-create') !== count('guard-fade-end')) reasons.push('guard-fade-unclosed:' + g.guardId);
+    if (count('guard-fade-create') !== evs.filter(e=>e.type==='guard-fade-end'&&(e.data as any)?.endReason==='weight-zero').length) reasons.push('guard-fade-unclosed:' + g.guardId);
     if (count('guard-clear') > 1) reasons.push('guard-clear-duplicate:' + g.guardId);
+    if (count('guard-fade-end') > 1) reasons.push('guard-fade-end-duplicate:' + g.guardId);
+    for(const e of evs.filter(x=>x.type==='guard-supersede')) if((e.data as any)?.supersededBy!==g.supersededBy) reasons.push('guard-supersede-ghost:'+g.guardId);
     if (!['completed','superseded'].includes(g.state)) reasons.push('guard-no-terminal:' + g.guardId);
-    if (g.state === 'superseded' && (!g.supersededBy || !guards.some(x => x.guardId === g.supersededBy)
-      || !evs.some(e => e.type === 'guard-supersede' && (e.data as any)?.supersededBy === g.supersededBy)))
-      reasons.push('guard-supersede-event-missing:' + g.guardId);
+    // Guard clear 对账（独立配置+采样+expected）
+    for (const ce of evs.filter(e=>e.type==='guard-clear')) { const d:any=ce.data??{}; const cfgE=cfgAt(ce.physicsStep);
+      if(!cfgE||d.fadeR!==cfgE.fadeR||d.fadeConfigVersion!==cfgE.configVersion) reasons.push('guard-fade-config:'+g.guardId);
+      const sample=gws.filter(x=>x.ownerId===g.guardId&&x.sampleReason==='before-clear'&&x.physicsStep===ce.physicsStep).pop();
+      if(!sample||sample.weight!==d.weightBeforeClear) reasons.push('guard-weight-sample:'+g.guardId);
+      const exp=(cfgE&&cfgE.fadeR>0&&sample&&sample.weight>0)?1:0;
+      if(d.fadeCreateExpected!==exp||d.fadeCreateActual!==exp) reasons.push('guard-fade-expected:'+g.guardId); }
+    if (g.state==='completed') { const items=gfis.filter(f=>f.ownerId===g.guardId);
+      const clears=evs.filter(e=>e.type==='guard-clear');
+      if(clears.length&&((clears[0].data as any)?.fadeCreateExpected===1)){
+        if(items.length!==1||items[0].actualEndStep!==items[0].plannedEndStep||items[0].finalWeight!==0) reasons.push('guard-fade-item:'+g.guardId); } }
+    if (g.state === 'superseded') {
+      const end=evs.find(e=>e.type==='guard-fade-end'&&(e.data as any)?.endReason==='superseded');
+      const neu=guards.find(x=>x.guardId===g.supersededBy);
+      if(!end||!neu) reasons.push('guard-supersede-chain:'+g.guardId);
+      else { const d:any=end.data; const nevs=ge.filter(e=>e.guardId===neu.guardId);
+        const nr=nevs.find(e=>e.type==='guard-register'), nc=nevs.find(e=>e.type==='guard-clear'), nf=nevs.find(e=>e.type==='guard-fade-create');
+        if(!nr||!nc||!nf) reasons.push('guard-supersede-chain-missing:'+g.guardId);
+        else {
+          if((nc.data as any)?.supersedesGuardId!==g.guardId||(nc.data as any)?.supersedesFadeItemId!==g.guardFadeItemId
+            ||(nf.data as any)?.supersedesGuardId!==g.guardId||(nf.data as any)?.supersedesFadeItemId!==g.guardFadeItemId)
+            reasons.push('guard-supersedes-fields:'+g.guardId);
+          if(d.supersededBy!==neu.guardId||d.supersededByClearEventSeq!==nc.eventSeq||d.supersededByFadeCreateEventSeq!==nf.eventSeq)
+            reasons.push('guard-supersede-backref:'+g.guardId);
+          if(nc.physicsStep!==nf.physicsStep||nf.physicsStep!==end.physicsStep) reasons.push('guard-cover-step:'+g.guardId);
+          if((nr.data as any)?.registerStep>end.physicsStep||!(nr.eventSeq<nc.eventSeq&&nc.eventSeq<nf.eventSeq&&nf.eventSeq<end.eventSeq))
+            reasons.push('guard-supersede-order:'+g.guardId);
+          if(nr.runId!==runId||nr.epochId!==epoch||nc.epochId!==epoch||nf.epochId!==epoch||end.epochId!==epoch)
+            reasons.push('guard-supersede-identity:'+g.guardId);
+          if(ge.filter(e=>(e.data as any)?.supersedesGuardId===g.guardId&&e.type==='guard-clear').length!==1)
+            reasons.push('guard-supersede-not-unique:'+g.guardId);
+        } } }
   }
   for (const ev of ge) if (!guardIds.has(ev.guardId)) reasons.push('guard-event-unknown:' + ev.guardId);
+  for (const it of gfis) if (!guardIds.has(it.ownerId)) reasons.push('guard-fade-item-orphan:'+it.fadeItemId);
+  if (new Set(gfis.map(f=>f.fadeItemId)).size!==gfis.length) reasons.push('guard-fade-item-duplicate');
+  for (const x of gws) if (!guardIds.has(x.ownerId)||x.runId!==runId||!Number.isFinite(x.weight)) reasons.push('guard-sample-orphan:'+x.ownerId);
   // summary 由原始记录重算逐字段核对（缺字段/类型错一律拒绝）
   const term = ['superseded','cancelled','expired','completed'];
   const expect: Record<string, number> = {
@@ -348,6 +503,10 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
     fadeCreate: se.filter(e => e.type === 'source-fade-create').length,
     fadeEnd: se.filter(e => e.type === 'source-fade-end').length,
     replaces: se.filter(e => e.type === 'source-replace').length,
+    sourceWeightSamples: sws.length, guardWeightSamples: gws.length,
+    fadeConfigRegistry: fcr.length, fadeItems: fis.length, guardFadeItems: gfis.length,
+    fadeExpected: se.filter(e=>e.type==='source-cancel'&&(e.data as any)?.fadeCreateExpected===1).length,
+    fadeCreated: fis.length, fadeEnded: fis.filter(f=>f.actualEndStep!==null).length,
   };
   for (const k of Object.keys(expect)) {
     if (typeof summary[k] !== 'number' || !Number.isFinite(summary[k] as number)) reasons.push('summary-field:' + k);
