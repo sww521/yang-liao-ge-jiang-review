@@ -1,0 +1,204 @@
+--- /tmp/cprime-before90/PlatformGate.ts	2026-12-20 12:40:51.979957760 +0000
++++ hidden_files/cprime-e3-2026-12-20/YLJ-CPRIME-E3/assets/scripts/cprime/PlatformGate.ts	2026-12-20 12:42:19.486942452 +0000
+@@ -2,7 +2,23 @@
+ // No new numeric PASS threshold is frozen here; slip metrics are recorded
+ // and any future slip PASS line stays PROPOSED pending approval.
+ export interface PlatStep { step: number; platX: number; charX: number;
+-  contact: boolean; overlap: boolean; }
++  contact: boolean; overlap: boolean; supportedReal?: boolean; }
++// Report90: geometry candidate is diagnostic only and must never inject
++// supportVel or count as contact. supportedReal requires a real platform
++// collision contact whose normal points up (normal.y>0; the normal sign
++// convention itself is verified by the 1-round diagnostic, not assumed PASS).
++export function supportDecision(contactPlat: boolean,
++  contactNormal: number[] | null, platVel: { x: number; z: number }): {
++  supportedReal: boolean; supportVel: { x: number; z: number }; reason: string } {
++  if (!contactPlat) return { supportedReal: false, supportVel: { x: 0, z: 0 },
++    reason: 'no-real-contact' };
++  if (!contactNormal) return { supportedReal: false, supportVel: { x: 0, z: 0 },
++    reason: 'contact-without-normal' };
++  if (!(contactNormal[1] > 0)) return { supportedReal: false,
++    supportVel: { x: 0, z: 0 }, reason: 'contact-normal-not-up' };
++  return { supportedReal: true, supportVel: { x: platVel.x, z: platVel.z },
++    reason: 'real-contact-normal-up' };
++}
+ export function evaluatePlatform(steps: PlatStep[]): {
+   validPlatform: boolean; reasons: string[]; platTravel: number;
+   charTravel: number; slip: number; contactSteps: number;
+--- /tmp/cprime-before90/CPrimeE3Main.ts	2026-12-20 12:40:51.979797830 +0000
++++ hidden_files/cprime-e3-2026-12-20/YLJ-CPRIME-E3/assets/scripts/cprime/CPrimeE3Main.ts	2026-12-20 12:42:19.487725329 +0000
+@@ -10,7 +10,7 @@
+ import { MotionCPrime, DEFAULT_CONFIG, validateLedger } from './MotionCPrime';
+ import { MotionB } from '../motion/MotionB';
+ import { sha256HexAsync } from './Sha256';
+-import { evaluatePlatform } from './PlatformGate';
++import { evaluatePlatform, supportDecision } from './PlatformGate';
+ import type { PlatStep } from './PlatformGate';
+ import { FIXED } from '../core/types';
+ import type { InputSignal } from '../core/types';
+@@ -83,17 +83,18 @@
+   private runSeq = 0; private burstDone = false;
+   private platSteps: PlatStep[] = []; private contactPlat = false;
+   private contactNormal: number[] | null = null; private contactHooked = false;
++  private currentRunId = ''; private pendingContactEvents: Record<string, unknown>[] = [];
+   private charStartX = 0;
+   onLoad(): void {
+     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
+-    console.log('[E3] STANDBY G=auto补测6轮(M7-platform-B/CPrime各3) B=Blob导出 X=abort D/F禁用 (no auto-run)');
++    console.log('[E3] STANDBY G=auto诊断1轮(M7-platform-B-r1,不计有效) B=Blob导出 X=abort D/F禁用 (no auto-run)');
+   }
+   private nodeBy(name: string): Node | null {
+     return this.node.getChildByName(name) ?? this.node.parent?.getChildByName(name) ?? null;
+   }
+   private onKey(e: EventKeyboard): void {
+     if (e.keyCode === KeyCode.KEY_D || e.keyCode === KeyCode.KEY_F)
+-      console.log('[E3] D/F在本补测包禁用，只按G跑6轮');
++      console.log('[E3] D/F在本包禁用，只按G跑诊断1轮');
+     else if (e.keyCode === KeyCode.KEY_G) {
+       if (this.startedOnce || this.job) { console.log('[E3] G忽略：队列已启动过/运行中，单次按键只启动一次'); return; }
+       this.startQueue(true, true);
+@@ -108,12 +109,12 @@
+   private startQueue(auto: boolean,supplement = false): void {
+     this.startedOnce = true; CPrimeE3Main.e3Active = true;
+     this.auto = auto;
+-    this.queue = supplement ? cells().filter(j => j.cell === 'M7-platform')
+-      : cells(); // 最后6轮:M7-platform B/C'各3；原114有效轮保留不重跑
++    this.queue = supplement ? cells().filter(j => j.cell === 'M7-platform' && j.arch === 'B' && j.repeat === 1)
++      : cells(); // 报告90阶段3诊断1轮(B,不计有效);正式6轮须诊断复审+再授权后另行切换
+     (PhysicsSystem.instance as any).autoSimulation = auto;
+     (PhysicsSystem.instance as any).fixedTimeStep = FIXED.fixedTimeStep;
+     this.emit({ kind: 'E3-BEGIN', mode: auto ? 'auto' : 'manual', jobs: this.queue.length,
+-      fixed: FIXED, cprimeCfg: DEFAULT_CONFIG, baseline: '9422270e6123a3b7bf513eccb33c664c32538720', fix: 'YLJ-CPRIME-E3-FIX-003-R1+report87-sleeping-api-fix',
++      fixed: FIXED, cprimeCfg: DEFAULT_CONFIG, baseline: '0bcbe46d7b84a539155cdf5088def44dfc63fa39', fix: 'YLJ-CPRIME-E3-FIX-005-report90-stage1-2-diag1',
+       cprimeInputContract: 'support-local-velocity (velReal minus support velocity when supported); algorithm unchanged',
+       keyCheck: 'oldFixtureGDisabled+e3ActiveGuard+singleStartLock', platDrive: 'const1ms-perStep-vel+pos+sync(L1-order)' });
+     this.nextJob();
+@@ -148,11 +149,11 @@
+         throw new Error('download-api-unavailable-in-preview');
+       const a = doc.createElement('a');
+       a.href = urlApi.createObjectURL(blob);
+-      a.download = 'E3-m7-final6.txt';
++      a.download = 'E3-m7-diag1.txt';
+       doc.body.appendChild(a); a.click(); a.remove();
+       setTimeout(() => urlApi.revokeObjectURL(a.href), 5000);
+       console.log(shaLine); console.log(readbackLine);
+-      console.log('[E3] EXPORT-DOWNLOAD triggered file=E3-m7-final6.txt 请把下载文件原样回传(无需手动另存控制台)');
++      console.log('[E3] EXPORT-DOWNLOAD triggered file=E3-m7-diag1.txt 请把下载文件原样回传(无需手动另存控制台)');
+     } catch (err) {
+       console.log('[E3] EXPORT-FAILED ' + String(err) + ' 持久化UNVERIFIED');
+     }
+@@ -170,7 +171,15 @@
+         if (e?.otherCollider?.node?.name !== 'Platform') return;
+         this.contactPlat = kind !== 'exit';
+         const n = e?.contacts?.[0]?.normal;
+-        this.contactNormal = n ? [n.x, n.y, n.z] : null;
++        this.contactNormal = kind === 'exit' ? null : (n ? [n.x, n.y, n.z] : null);
++        const pt = e?.contacts?.[0]?.worldPoint ?? e?.contacts?.[0]?.point ?? null;
++        this.pendingContactEvents.push({ kind: 'CONTACT-EVENT', event: kind,
++          runId: this.currentRunId, step: this.step,
++          self: e?.selfCollider?.node?.name ?? null,
++          other: e?.otherCollider?.node?.name ?? null,
++          otherId: e?.otherCollider?.node?.uuid ?? null,
++          normal: this.contactNormal,
++          point: pt ? [pt.x, pt.y, pt.z] : null });
+       };
+       cap?.on('onCollisionEnter', onC('enter'));
+       cap?.on('onCollisionStay', onC('stay'));
+@@ -188,12 +197,28 @@
+     if (plat) { plat.active = j.plat; plat.setPosition(0, 0.2, 0);
+       plat.getComponent(RigidBody)?.setLinearVelocity(new Vec3(0, 0, 0));
+       if (j.plat) this.platStartX = 0; }
++    // 报告90: M7(T7定义无stepBlock)必须停用常驻StepBlock并读回;非M7保持原状不改114轮条件。
++    const stepNode = this.nodeBy('StepBlock');
++    if (stepNode) stepNode.active = j.cell !== 'M7-platform';
++    const colliderInventory = ['Ground', 'Wall', 'StepBlock', 'TestBox', 'Platform', 'FixtureChar']
++      .map(name => { const nd = this.nodeBy(name); if (!nd) return { name, present: false };
++        const box: any = nd.getComponent(BoxCollider); const cap: any = nd.getComponent(CapsuleCollider);
++        const col: any = box ?? cap;
++        const grp = callIfFn(col, 'getGroup') ?? col?.group ?? null;
++        const msk = callIfFn(col, 'getMask') ?? col?.mask ?? null;
++        return { name, present: true, active: nd.active,
++          pos: [nd.worldPosition.x, nd.worldPosition.y, nd.worldPosition.z],
++          size: box?.size ? [box.size.x, box.size.y, box.size.z] : null,
++          capsule: cap ? { radius: cap.radius ?? null, cylinderHeight: cap.cylinderHeight ?? null } : null,
++          group: grp, mask: msk, colliderEnabled: col?.enabled ?? null }; });
+     const runId = `e3-${this.auto ? 'auto' : 'man'}-${++this.runSeq}-${j.cell}-${j.arch}-r${j.repeat}`;
++    this.currentRunId = runId; this.pendingContactEvents = [];
+     this.cp = j.arch === 'CPrime' ? new MotionCPrime(runId, 'e3cfg1') : null;
+     this.mb.reset();
+     try { (PhysicsSystem.instance as any).syncSceneToPhysics?.(); } catch (e) { /* recorded */ }
+     this.emit({ kind: 'RUN-BEGIN', runId, cell: j.cell, arch: j.arch, repeat: j.repeat,
+       mode: this.auto ? 'auto' : 'manual', charPos: j.charPos, wallX: j.wallX, box: j.box, plat: j.plat,
++      stepBlockActive: stepNode?.active ?? null, colliderInventory,
+       platDriveCheck: j.plat ? { driver: 'perStep-vel+pos+sync(L1-order)', profileVel: 1,
+         platNode: !!plat, platActive: plat?.active ?? false,
+         platRb: !!plat?.getComponent(RigidBody),
+@@ -216,10 +241,10 @@
+     const char = this.nodeBy('FixtureChar')!, rb = char.getComponent(RigidBody)!;
+     const v = new Vec3(); rb.getLinearVelocity(v);
+     const platNode0 = this.nodeBy('Platform');
+-    const supportGap0 = j.plat && platNode0 ? char.worldPosition.y - (platNode0.worldPosition.y + 0.2) - 0.65 : null;
+-    const overlap0 = j.plat && platNode0 ? Math.abs(char.worldPosition.x - platNode0.worldPosition.x) <= 1.5 + FIXED.capsuleRadius : false;
+-    const supported = !!(j.plat && overlap0 && supportGap0 !== null && Math.abs(supportGap0) < 0.1);
+-    const grounded = char.worldPosition.y < 1.0 || supported || this.contactPlat;
++    const geomGap = j.plat && platNode0 ? char.worldPosition.y - (platNode0.worldPosition.y + 0.2) - 0.65 : null;
++    const geomOverlap = !!(j.plat && platNode0 && Math.abs(char.worldPosition.x - platNode0.worldPosition.x) <= 1.5 + FIXED.capsuleRadius);
++    const geomSupportedCandidate = !!(geomOverlap && geomGap !== null && Math.abs(geomGap) < 0.1); // 仅诊断,不得注入/计数
++    const grounded = char.worldPosition.y < 1.0 || this.contactPlat;
+     const [mx, mz] = j.move(s);
+     const cont = j.contFrom !== undefined && s >= j.contFrom && s < (j.contTo ?? 0)
+       ? [{ id: 'cont1', kind: 'continuous' as const, dir: { x: j.contDir![0], z: j.contDir![1] },
+@@ -271,7 +296,10 @@
+     const vv = new Vec3(); rb.getLinearVelocity(vv);
+     const platVelNow = new Vec3();
+     if (j.plat) this.nodeBy('Platform')?.getComponent(RigidBody)?.getLinearVelocity(platVelNow);
+-    const supportVel = supported ? { x: platVelNow.x, z: platVelNow.z } : { x: 0, z: 0 };
++    const decision = supportDecision(j.plat && this.contactPlat, this.contactNormal,
++      { x: platVelNow.x, z: platVelNow.z });
++    const supportedReal = decision.supportedReal;
++    const supportVel = decision.supportVel; // 无真实接触恒零,几何候选不注入
+     if (this.cp) { const e = this.cp.step({ physicsStep: s, inputVec: { x: mx, y: mz },
+         velReal: { x: vv.x - supportVel.x, y: vv.z - supportVel.z } }); // 支撑局部系速度契约,算法不改
+       out = { x: e.output.x, z: e.output.y }; intent = e.intent; target = e.target; ext = e.externalNet;
+@@ -286,6 +314,7 @@
+     const va = new Vec3(); rb.getLinearVelocity(va);
+     const box = this.nodeBy('TestBox'); const bv = new Vec3();
+     if (box?.active) box.getComponent(RigidBody)?.getLinearVelocity(bv);
++    for (const ev of this.pendingContactEvents.splice(0)) this.emit(ev);
+     this.emit({ kind: 'STEP', cell: j.cell, arch: j.arch, repeat: j.repeat, step: s,
+       input: [mx, mz], velReal: [vv.x, vv.y, vv.z], velAfter: [va.x, va.y, va.z],
+       pos: [char.worldPosition.x, char.worldPosition.y, char.worldPosition.z],
+@@ -299,10 +328,10 @@
+         const pv = new Vec3(); pl.getComponent(RigidBody)?.getLinearVelocity(pv);
+         return [pv.x, pv.y, pv.z]; })(),
+       platOffset, platProfileVel: j.plat ? 1 : null,
+-      supportGap: j.plat ? char.worldPosition.y - (0.2 + 0.2) - 0.65 : null,
+-      supportOverlap: j.plat ? Math.abs(char.worldPosition.x -
+-        (this.nodeBy('Platform')?.worldPosition.x ?? 0)) <= 1.5 + FIXED.capsuleRadius : null,
+-      supported, supportVel: [supportVel.x, supportVel.z],
++      geomGap, geomOverlap, geomSupportedCandidate, supportedReal,
++      supportVel: [supportVel.x, supportVel.z], supportVelReason: decision.reason,
++      controllerVelInput: this.cp ? [vv.x - supportVel.x, vv.z - supportVel.z] : [vv.x, vv.z],
++      stepBlockActive: this.nodeBy('StepBlock')?.active ?? null,
+       contactPlat: this.contactPlat, contactNormal: this.contactNormal,
+       relPos: j.plat ? [char.worldPosition.x - (this.nodeBy('Platform')?.worldPosition.x ?? 0),
+         char.worldPosition.y - (this.nodeBy('Platform')?.worldPosition.y ?? 0)] : null,
+@@ -313,7 +342,7 @@
+       platSleepingSource: j.plat ? sleepingOf(this.nodeBy('Platform')?.getComponent(RigidBody)).source : null });
+     if (j.plat) this.platSteps.push({ step: s,
+       platX: this.nodeBy('Platform')?.worldPosition.x ?? 0, charX: char.worldPosition.x,
+-      contact: this.contactPlat || supported,
++      contact: this.contactPlat, supportedReal,
+       overlap: Math.abs(char.worldPosition.x - (this.nodeBy('Platform')?.worldPosition.x ?? 0)) <= 1.5 + FIXED.capsuleRadius });
+     this.step++;
+     if (this.step >= j.steps) {
+@@ -327,6 +356,9 @@
+       this.emit({ kind: 'RUN-END', cell: j.cell, arch: j.arch, repeat: j.repeat,
+         steps: this.step, ledger, sealState: this.cp?.sealState ?? null,
+         platTravel, validPlatform: gate ? gate.validPlatform : null, platformGate: gate,
++        contactSteps: gate ? gate.contactSteps : null,
++        lastContactStep: gate ? gate.lastContactStep : null,
++        endContactPlat: this.contactPlat,
+         charEnd: [char.worldPosition.x, char.worldPosition.y, char.worldPosition.z] });
+       this.nextJob();
+     }
