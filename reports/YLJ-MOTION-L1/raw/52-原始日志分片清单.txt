@@ -1,0 +1,4 @@
+重构: cat 52-M7003-log.gz.b64.part* | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+M7003-retest originalBytes=1318519 sha256=b4051f2cb6e640d752013b3b862d306c1669839ea1365c88dd4b509cc9f8c78c gzipBytes=93767 gzipSha256=7e05b2f8dbae1436914a029af3e9ac86f535e90cb74353d6395cf81558850053 parts=1
+judge: 52-M7003-judge.txt (l1-judge.mjs 离线复算, exit 0)
+本地重构与原文件逐字节一致: True
