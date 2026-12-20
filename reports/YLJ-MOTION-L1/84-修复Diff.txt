@@ -1,0 +1,235 @@
+--- /tmp/CPrimeE3Main.before.ts	2026-12-20 11:42:19.977994716 +0000
++++ hidden_files/cprime-e3-2026-12-20/YLJ-CPRIME-E3/assets/scripts/cprime/CPrimeE3Main.ts	2026-12-20 11:43:35.897627751 +0000
+@@ -1,12 +1,12 @@
+-// CPrimeE3Main — E3 隔离实测驱动（准备版，未经 Creator 验证）
+-// 按键：D=手动全队列 F=自动全队列 G=auto补测31轮(M6b-C′r3+M6c/d/M7/M8) B=导出 X=中止
+-// 待机不自动跑。逐物理步记录 JSON 行 console + localStorage 分片保存。
++// CPrimeE3Main — E3 最后7轮补测驱动（报告84 / YLJ-CPRIME-E3-FIX-002-R1，未经 Creator 验证）
++// 按键：G=auto补测7轮(M6b-C′r3 + M7-platform B/C′×3) B=Blob文件导出 X=中止；D/F本包禁用。
++// 待机不自动跑。逐物理步记录 JSON 行 console；导出走Blob下载，不再用localStorage存全量日志。
+ // C′: MotionCPrime 输出 accel(m/s^2) -> applyForce(mass*accel)，不写水平速度；
+ // vy 独立：跳跃 grounded 时单次设 vy=jumpVy，下落钳 maxFall（只改 vy 分量）。
+ // B: MotionB.stepForce 同场景同输入。外部冲量/持续源对两组同等施加
+ // (impulse=setLinearVelocity 加 dv；C′另登记 source/guard 账本，B 无账本如实记)。
+ import { _decorator, Component, Node, Vec3, RigidBody, PhysicsSystem,
+-  input, Input, EventKeyboard, KeyCode, sys } from 'cc';
++  input, Input, EventKeyboard, KeyCode } from 'cc';
+ import { MotionCPrime, DEFAULT_CONFIG, validateLedger } from './MotionCPrime';
+ import { MotionB } from '../motion/MotionB';
+ import { FIXED } from '../core/types';
+@@ -53,79 +53,117 @@
+ }
+ @ccclass('CPrimeE3Main')
+ export class CPrimeE3Main extends Component {
++  // FixtureMain据此在E3运行期忽略全部旧夹具按键（G/B/X双监听根除，报告83异常1）
++  static e3Active = false;
+   private queue: Job[] = []; private job: Job | null = null;
++  private startedOnce = false; private platStartX: number | null = null;
+   private step = 0; private auto = false; private log: string[] = [];
+   private cp: MotionCPrime | null = null; private mb = new MotionB();
+   private runSeq = 0; private burstDone = false;
+   onLoad(): void {
+     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
+-    console.log('[E3] STANDBY D=manual120 F=auto120 G=auto补测31 B=export X=abort (no auto-run)');
++    console.log('[E3] STANDBY G=auto补测7轮(M6b-CPrime-r3+M7-platform-B/CPrime各3) B=Blob导出 X=abort D/F禁用 (no auto-run)');
+   }
+   private nodeBy(name: string): Node | null {
+     return this.node.getChildByName(name) ?? this.node.parent?.getChildByName(name) ?? null;
+   }
+   private onKey(e: EventKeyboard): void {
+-    if (e.keyCode === KeyCode.KEY_D && !this.job) this.startQueue(false);
+-    else if (e.keyCode === KeyCode.KEY_F && !this.job) this.startQueue(true);
+-    else if (e.keyCode === KeyCode.KEY_G && !this.job) this.startQueue(true, true);
++    if (e.keyCode === KeyCode.KEY_D || e.keyCode === KeyCode.KEY_F)
++      console.log('[E3] D/F在本补测包禁用，只按G跑7轮');
++    else if (e.keyCode === KeyCode.KEY_G) {
++      if (this.startedOnce || this.job) { console.log('[E3] G忽略：队列已启动过/运行中，单次按键只启动一次'); return; }
++      this.startQueue(true, true);
++    }
+     else if (e.keyCode === KeyCode.KEY_X) { this.queue = []; this.job = null;
++      CPrimeE3Main.e3Active = false;
+       (PhysicsSystem.instance as any).autoSimulation = false;
+       this.emit({ kind: 'E3-ABORTED' }); }
+-    else if (e.keyCode === KeyCode.KEY_B) this.exportLog();
++    else if (e.keyCode === KeyCode.KEY_B) void this.exportLog();
+   }
+   // 禁止命名为 start：Cocos Component 生命周期会自动无参调用（2026-12-18 探针同因、2026-12-20 E3 复发）
+   private startQueue(auto: boolean,supplement = false): void {
++    this.startedOnce = true; CPrimeE3Main.e3Active = true;
+     this.auto = auto;
+     this.queue = supplement ? cells().filter(j =>
+       (j.cell === 'M6b-brace-imp-fwd' && j.arch === 'CPrime' && j.repeat === 3) ||
+-      ['M6c-brace-imp-rev','M6d-brace-imp-side','M7-cont','M7-platform','M8-jump'].includes(j.cell))
+-      : cells(); // 补测31轮:1+5格x2x3
++      j.cell === 'M7-platform')
++      : cells(); // 最后7轮:1+1格x2x3；原113有效轮保留不重跑
+     (PhysicsSystem.instance as any).autoSimulation = auto;
+     (PhysicsSystem.instance as any).fixedTimeStep = FIXED.fixedTimeStep;
+     this.emit({ kind: 'E3-BEGIN', mode: auto ? 'auto' : 'manual', jobs: this.queue.length,
+-      fixed: FIXED, cprimeCfg: DEFAULT_CONFIG, baseline: 'fbff6b0e428b3822d5e7ebf89b5f324a36ce0577' });
++      fixed: FIXED, cprimeCfg: DEFAULT_CONFIG, baseline: '00943881fb41f4d2b04a5cdb6471d690fd9c6cfb', fix: 'YLJ-CPRIME-E3-FIX-002-R1',
++      keyCheck: 'oldFixtureGDisabled+e3ActiveGuard+singleStartLock', platDrive: 'const1ms-perStep-pos+vel+sync' });
+     this.nextJob();
+   }
+   private emit(o: Record<string, unknown>): void {
+     const line = '[E3] ' + JSON.stringify(o); this.log.push(line); console.log(line);
+   }
+-  private exportLog(): void {
+-    const text = this.log.join('\n');
+-    let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+-    const hash = (h >>> 0).toString(16);
++  // Blob文件下载导出（报告83：localStorage全量必超限，已弃用）。
++  // 文件 = 原始日志payload + 末行EXPORT-SHA256(sha256 of payload UTF-8 bytes)。
++  // 同进程blob读回只证明Blob内容一致；真实持久化须用户回传下载文件后
++  // 独立重算SHA256并与控制台日志逐字节比对，未回传前UNVERIFIED。
++  private async exportLog(): Promise<void> {
++    const payload = this.log.join('\n');
+     try {
+-      for (let i = 0; i < 200; i++) sys.localStorage.removeItem(`E3LOG-${i}`);
+-      sys.localStorage.removeItem('E3LOG-META');
+-      const n = Math.ceil(text.length / 100000);
+-      for (let i = 0; i < n; i++) sys.localStorage.setItem(`E3LOG-${i}`, text.slice(i * 100000, (i + 1) * 100000));
+-      sys.localStorage.setItem('E3LOG-META', JSON.stringify({ chunks: n, chars: text.length, hash }));
+-      let back = ''; for (let i = 0; i < n; i++) back += sys.localStorage.getItem(`E3LOG-${i}`) ?? '';
+-      let h2 = 2166136261; for (let i = 0; i < back.length; i++) { h2 ^= back.charCodeAt(i); h2 = Math.imul(h2, 16777619); }
+-      const ok = back.length === text.length && (h2 >>> 0).toString(16) === hash;
+-      console.log(`[E3] EXPORT-READBACK ok=${ok} chunks=${n} chars=${text.length} hash=${hash} 请全选Console另存txt回传`);
+-    } catch (err) { console.log('[E3] EXPORT-FAILED ' + String(err) + ' hash=' + hash); }
++      const bytes = new TextEncoder().encode(payload);
++      let hash = ''; let hashKind = 'sha256';
++      const subtle = (globalThis as any).crypto?.subtle;
++      if (subtle?.digest) {
++        const dig = await subtle.digest('SHA-256', bytes);
++        hash = [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, '0')).join('');
++      } else { // 环境无SubtleCrypto时如实降级标注，不冒充SHA256
++        hashKind = 'fnv1a32-NOT-sha256';
++        let h = 2166136261;
++        for (const b of bytes) { h ^= b; h = Math.imul(h, 16777619); }
++        hash = (h >>> 0).toString(16);
++      }
++      const fileText = payload + `\n[E3] EXPORT-SHA256 kind=${hashKind} hash=${hash} payloadBytes=${bytes.length}`;
++      const blob = new Blob([fileText], { type: 'text/plain;charset=utf-8' });
++      const back = await blob.text();
++      const backPayload = back.slice(0, back.lastIndexOf('\n[E3] EXPORT-SHA256'));
++      console.log(`[E3] EXPORT-BLOB-READBACK sameProcess=true ok=${backPayload === payload} ` +
++        `kind=${hashKind} hash=${hash} payloadBytes=${bytes.length} fileBytes=${new TextEncoder().encode(fileText).length}`);
++      const doc: any = (globalThis as any).document;
++      const urlApi: any = (globalThis as any).URL;
++      if (!doc?.createElement || !urlApi?.createObjectURL)
++        throw new Error('download-api-unavailable-in-preview');
++      const a = doc.createElement('a');
++      a.href = urlApi.createObjectURL(blob);
++      a.download = 'E3-auto-final7.txt';
++      doc.body.appendChild(a); a.click(); a.remove();
++      setTimeout(() => urlApi.revokeObjectURL(a.href), 5000);
++      console.log('[E3] EXPORT-DOWNLOAD triggered file=E3-auto-final7.txt 请把下载文件原样回传，控制台日志也另存回传');
++    } catch (err) {
++      console.log('[E3] EXPORT-FAILED ' + String(err) + ' 持久化UNVERIFIED，请控制台全选另存txt回传');
++    }
+   }
+   private nextJob(): void {
+     const j = this.queue.shift(); this.job = j ?? null; this.step = 0; this.burstDone = false;
+     if (!j) { (PhysicsSystem.instance as any).autoSimulation = false;
+-      this.emit({ kind: 'E3-DONE', mode: this.auto ? 'auto' : 'manual' }); this.exportLog(); return; }
++      CPrimeE3Main.e3Active = false;
++      this.emit({ kind: 'E3-DONE', mode: this.auto ? 'auto' : 'manual' }); void this.exportLog(); return; }
+     const char = this.nodeBy('FixtureChar')!, rb = char.getComponent(RigidBody)!;
+     char.setPosition(...j.charPos); rb.setLinearVelocity(new Vec3(0, 0, 0));
+-    rb.setAngularVelocity(new Vec3(0, 0, 0)); (rb as any).wakeUp?.();
++    rb.setAngularVelocity(new Vec3(0, 0, 0)); (rb as any).clearForces?.(); (rb as any).wakeUp?.();
+     const wall = this.nodeBy('Wall'); if (wall) wall.setPosition(j.wallX, 1.5, 0);
+     const box = this.nodeBy('TestBox');
+     if (box) { box.active = !!j.box; if (j.box) { const brb = box.getComponent(RigidBody)!;
+       brb.mass = j.box[0]; box.setPosition(j.box[1], 0.45, 0);
+       brb.setLinearVelocity(new Vec3(0, 0, 0)); (brb as any).wakeUp?.(); } }
+     const plat = this.nodeBy('Platform');
++    this.platStartX = null;
+     if (plat) { plat.active = j.plat; plat.setPosition(0, 0.2, 0);
+-      plat.getComponent(RigidBody)?.setLinearVelocity(new Vec3(j.plat ? 1 : 0, 0, 0)); }
++      plat.getComponent(RigidBody)?.setLinearVelocity(new Vec3(0, 0, 0));
++      if (j.plat) this.platStartX = 0; }
+     const runId = `e3-${this.auto ? 'auto' : 'man'}-${++this.runSeq}-${j.cell}-${j.arch}-r${j.repeat}`;
+     this.cp = j.arch === 'CPrime' ? new MotionCPrime(runId, 'e3cfg1') : null;
+     this.mb.reset();
+     try { (PhysicsSystem.instance as any).syncSceneToPhysics?.(); } catch (e) { /* recorded */ }
+     this.emit({ kind: 'RUN-BEGIN', runId, cell: j.cell, arch: j.arch, repeat: j.repeat,
+-      mode: this.auto ? 'auto' : 'manual', charPos: j.charPos, wallX: j.wallX, box: j.box, plat: j.plat });
++      mode: this.auto ? 'auto' : 'manual', charPos: j.charPos, wallX: j.wallX, box: j.box, plat: j.plat,
++      platDriveCheck: j.plat ? { driver: 'perStep-pos+vel+sync', profileVel: 1,
++        platNode: !!plat, platActive: plat?.active ?? false,
++        platRb: !!plat?.getComponent(RigidBody) } : null });
+   }
+   update(): void { // manual: 每渲染帧推4物理步；auto: 每帧记1步(回调关系如实记录)
+     if (!this.job) return;
+@@ -165,6 +203,24 @@
+     if (j.jumpAt === s && grounded) { const vv = new Vec3(); rb.getLinearVelocity(vv);
+       rb.setLinearVelocity(new Vec3(vv.x, FIXED.jumpVy, vv.z));
+       this.emit({ kind: 'JUMP', step: s }); }
++    // M7平台逐歩驱动（报告83异常2根因：此前只轮始设一次速度，kinematic不移动）。
++    // 预登记恒速1m/s不变：位置x=s*dt*1与速度(1,0,0)一致，sync后交Bullet求解；
++    // 不改角色位置、不伪造速度。auto模式update在引擎物理步前执行。
++    let platOffset: number | null = null;
++    if (j.plat) {
++      const plat = this.nodeBy('Platform')!;
++      platOffset = s * FIXED.fixedTimeStep * 1;
++      plat.setPosition(platOffset, 0.2, 0);
++      try { (PhysicsSystem.instance as any).syncSceneToPhysics?.(); } catch (e) { /* STEP platPos为证据 */ }
++      plat.getComponent(RigidBody)?.setLinearVelocity(new Vec3(1, 0, 0)); // sync后赋速，防motion state覆写(Gemini)
++      if (s === 60 && Math.abs(plat.worldPosition.x - (this.platStartX ?? 0)) < 0.1) {
++        this.emit({ kind: 'E3-BLOCKED', reason: 'platform-not-moving-at-step60',
++          platPos: [plat.worldPosition.x, plat.worldPosition.y, plat.worldPosition.z] });
++        this.queue = []; this.job = null; CPrimeE3Main.e3Active = false;
++        (PhysicsSystem.instance as any).autoSimulation = false;
++        return;
++      }
++    }
+     // 控制输出
+     let out = { x: 0, z: 0 }, intent = 'B', target: unknown = null, ext: unknown = null;
+     const vv = new Vec3(); rb.getLinearVelocity(vv);
+@@ -193,14 +249,23 @@
+         [pl.worldPosition.x, pl.worldPosition.y, pl.worldPosition.z] : null; })(),
+       platVel: (() => { const pl = this.nodeBy('Platform'); if (!pl?.active) return null;
+         const pv = new Vec3(); pl.getComponent(RigidBody)?.getLinearVelocity(pv);
+-        return [pv.x, pv.y, pv.z]; })() });
++        return [pv.x, pv.y, pv.z]; })(),
++      platOffset, platProfileVel: j.plat ? 1 : null,
++      supportGap: j.plat ? char.worldPosition.y - (0.2 + 0.2) - 0.65 : null,
++      supportOverlap: j.plat ? Math.abs(char.worldPosition.x -
++        (this.nodeBy('Platform')?.worldPosition.x ?? 0)) <= 1.5 + FIXED.capsuleRadius : null });
+     this.step++;
+     if (this.step >= j.steps) {
+       let ledger: unknown = null;
+       if (this.cp) { const c = this.cp;
+         ledger = validateLedger(c.ledger, c.sources, c.summary(), c.eventBundle()); }
++      const platEnd = this.nodeBy('Platform');
++      const platTravel = j.plat && platEnd && this.platStartX !== null
++        ? platEnd.worldPosition.x - this.platStartX : null;
+       this.emit({ kind: 'RUN-END', cell: j.cell, arch: j.arch, repeat: j.repeat,
+-        steps: this.step, ledger, sealState: this.cp?.sealState ?? null });
++        steps: this.step, ledger, sealState: this.cp?.sealState ?? null,
++        platTravel, validPlatform: j.plat ? (platTravel !== null && platTravel > 0.5) : null,
++        charEnd: [char.worldPosition.x, char.worldPosition.y, char.worldPosition.z] });
+       this.nextJob();
+     }
+   }
+--- /tmp/FixtureMain.before.ts	2026-12-20 11:42:19.981994716 +0000
++++ hidden_files/cprime-e3-2026-12-20/YLJ-CPRIME-E3/assets/scripts/fixture/FixtureMain.ts	2026-12-20 11:42:32.287642475 +0000
+@@ -830,6 +830,8 @@
+     }
+   }
+   private onKey(e: EventKeyboard): void {
++    // 报告84：E3补测运行期旧夹具忽略全部按键，根除G/B/X双监听污染。
++    if (CPrimeE3Main.e3Active) return;
+     if (e.keyCode === KeyCode.DIGIT_1) this.selectedArchs = ['A'];
+     else if (e.keyCode === KeyCode.DIGIT_2) this.selectedArchs = ['B'];
+     else if (e.keyCode === KeyCode.DIGIT_3) this.selectedArchs = ['C'];
+@@ -847,7 +849,8 @@
+     else if (e.keyCode === KeyCode.KEY_J) this.startM7FixQueue();
+     else if (e.keyCode === KeyCode.KEY_P) this.startP9Queue();
+     else if (e.keyCode === KeyCode.KEY_Q) this.startResampleQueue();
+-    else if (e.keyCode === KeyCode.KEY_G) this.startM7003RetestQueue();
++    else if (e.keyCode === KeyCode.KEY_G)
++      console.log('[FIXTURE] G旧夹具入口在本E3补测包禁用（报告83冲突根除），G只启动E3补测7轮');
+     else if (e.keyCode === KeyCode.KEY_H) this.startM7GapQueue();
+     else if (e.keyCode === KeyCode.KEY_O) this.startM7003FrozenQueue();
+     else if (e.keyCode === KeyCode.KEY_W) {
