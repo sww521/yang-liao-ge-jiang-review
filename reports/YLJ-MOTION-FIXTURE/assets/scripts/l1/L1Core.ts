@@ -128,14 +128,18 @@ export const PSEUDO_VEL_TOLERANCE: number | null = null;
 // beyond vmax+0.5 can only be a teleport differential in this fixture.
 export const SUPPORT_CAPTURE_FIRST_STEP = 2;
 export function guardSupportVel(pv: { x: number; z: number }, vmax: number,
-    captureStep: number): { vel: { x: number; z: number };
+    captureStep: number, windowLine = 0.01, magMargin = 0.5):
+    { vel: { x: number; z: number };
     rejected: boolean; reason: string | null } {
+  // Defaults are the current frozen-in-code lines (0.01 / vmax+0.5);
+  // candidate params exist ONLY for report40 E2 isolation injection,
+  // production callers never pass them.
   if (!Number.isFinite(pv.x) || !Number.isFinite(pv.z))
     return { vel: { x: 0, z: 0 }, rejected: true, reason: 'non-finite-readback' };
   if (captureStep < SUPPORT_CAPTURE_FIRST_STEP)
-    return { vel: { x: 0, z: 0 }, rejected: Math.hypot(pv.x, pv.z) > 0.01,
+    return { vel: { x: 0, z: 0 }, rejected: Math.hypot(pv.x, pv.z) > windowLine,
       reason: 'reset-window' };
-  if (Math.hypot(pv.x, pv.z) > vmax + 0.5)
+  if (Math.hypot(pv.x, pv.z) > vmax + magMargin)
     return { vel: { x: 0, z: 0 }, rejected: true, reason: 'pseudo-magnitude' };
   return { vel: { x: pv.x, z: pv.z }, rejected: false, reason: null };
 }
@@ -330,14 +334,16 @@ export function validateFrameStep11Event(
   const recomputed = validateFrameStep11(frameMaps);
   if (recomputed.length)
     bad.push(`frame-step-11 recomputed violations=${recomputed.length} ${recomputed[0]}`);
-  if (e.frames !== 360 || frameMaps.length !== 360)
-    bad.push(`frame-step-11 frames event=${e.frames} frameMaps=${frameMaps.length} != 360`);
+  // Generalized 2026-12-20 (24-run resample): frame count = run steps
+  // (M1 240 / M7-002 360 / M7-003 420); 360 case unchanged.
+  if (e.frames !== frameMaps.length || frameMaps.length === 0)
+    bad.push(`frame-step-11 frames event=${e.frames} frameMaps=${frameMaps.length} mismatch`);
   const first = frameMaps[0]?.steps[0] ?? null;
   const last = frameMaps[frameMaps.length - 1]?.steps[0] ?? null;
   if (e.firstStep !== 0 || first !== 0)
     bad.push(`frame-step-11 firstStep event=${e.firstStep} frameMaps=${first} != 0`);
-  if (e.lastStep !== 359 || last !== 359)
-    bad.push(`frame-step-11 lastStep event=${e.lastStep} frameMaps=${last} != 359`);
+  if (e.lastStep !== frameMaps.length - 1 || last !== frameMaps.length - 1)
+    bad.push(`frame-step-11 lastStep event=${e.lastStep} frameMaps=${last} != ${frameMaps.length - 1}`);
   if (!Array.isArray(e.violations) || e.violations.length !== 0)
     bad.push(`frame-step-11 violations=${JSON.stringify(e.violations)} != []`);
   return bad;
@@ -1066,18 +1072,17 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
   // alone forces the check even if the marker was deleted/false;
   // marker true on a non-1:1 identity is metadata inconsistency.
   // Neither side alone can bypass or self-certify the check.
-  const frame11Identity = def.id === 'L1-M7-001'
-    && String(cellId).endsWith('-frame11');
+  const frame11Identity = String(cellId).endsWith('-frame11');
   if (frame11Identity && opts.frameStep11 !== true)
     unv.push(`frame-step-11 metadata inconsistent: cellId=${cellId} is 1:1 identity but frameStep11=${opts.frameStep11 ?? 'missing'} (check forced)`);
   if (!frame11Identity && opts.frameStep11 === true)
-    unv.push(`frame-step-11 metadata inconsistent: frameStep11=true but cellId=${cellId} is not L1-M7-001-frame11 identity`);
+    unv.push(`frame-step-11 metadata inconsistent: frameStep11=true but cellId=${cellId} is not a -frame11 identity`);
   if (frame11Identity) {
     const fBad = validateFrameStep11Event(opts.frameStep11Events,
       opts.runId ?? null, frameMaps);
     if (fBad.length) unv.push(`frame-step-11-check invalid: ${fBad.slice(0, 3).join('; ')}`);
     else if (opts.frameStep11 === true)
-      reasons.push('frame-step-11-check consistent frames=360 firstStep=0 lastStep=359 violations=0');
+      reasons.push(`frame-step-11-check consistent frames=${frameMaps.length} firstStep=0 lastStep=${frameMaps.length - 1} violations=0`);
   }
   switch (def.id) {
     case 'L1-P2-001': {
@@ -1279,4 +1284,45 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
   if (unv.length) return { verdict: 'UNVERIFIED', reasons: [...reasons, ...unv],
     expectation: def.expectation, displacement: disp };
   return { verdict: 'PASS', reasons, expectation: def.expectation, displacement: disp };
+}
+
+// ---- Report40 sec2.4/4.3 guard candidate mechanical verdicts ----
+// Pure recompute over RAW injected magnitudes (copy before real guard
+// call). Strictly-greater rule, no epsilon widening. A sample only
+// counts if the real evaluateSupportGuard path ran (guardEvaluated).
+export interface GuardIsoSample { label: 'legal' | 'pseudo' | 'extreme';
+  mag: number; guardEvaluated: boolean;
+  rejectedByCandidate: boolean[]; }
+export function guardCandidateVerdicts(samples: GuardIsoSample[],
+    candidates: number[]) {
+  const usable = samples.filter(x => x.label !== 'extreme');
+  const patterns = candidates.map((T, i) => usable
+    .filter((x) => x.label === 'pseudo' && x.rejectedByCandidate[i])
+    .map(x => x.mag));
+  const rows = candidates.map((T, i) => {
+    const legalFalseReject = usable.filter(x =>
+      x.label === 'legal' && x.rejectedByCandidate[i]).length;
+    const pseudoAbove = usable.filter(x =>
+      x.label === 'pseudo' && x.mag > T);
+    const pseudoAboveIntercepted = pseudoAbove.filter(x =>
+      x.rejectedByCandidate[i]).length;
+    const pseudoAtOrBelowRejected = usable.filter(x =>
+      x.label === 'pseudo' && x.mag <= T
+      && x.rejectedByCandidate[i]).length;
+    const allEvaluated = samples.every(x => x.guardEvaluated === true);
+    return { T, legalFalseReject,
+      pseudoAboveCount: pseudoAbove.length, pseudoAboveIntercepted,
+      pseudoAtOrBelowRejected, allEvaluated,
+      feasible: legalFalseReject === 0 && allEvaluated
+        && pseudoAboveIntercepted === pseudoAbove.length
+        && pseudoAtOrBelowRejected === 0 };
+  });
+  const distinguishable = new Set(patterns.map(p => p.join(','))).size
+    === candidates.length;
+  const feasible = rows.filter(r => r.feasible);
+  const recommended = distinguishable && feasible.length
+    ? Math.max(...feasible.map(r => r.T)) : null;
+  return { rows, distinguishable, recommended,
+    stopReason: !distinguishable ? 'candidates-indistinguishable'
+      : !feasible.length ? 'no-feasible-candidate' : null };
 }

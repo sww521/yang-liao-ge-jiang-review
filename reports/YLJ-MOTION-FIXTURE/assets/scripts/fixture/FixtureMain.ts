@@ -647,6 +647,53 @@ export class FixtureMain extends Component {
     this.phase = 'running';
     console.log(`[L1-P9] START queue=${this.queue.length} E3 UNVERIFIED until run, export B when done`);
   }
+
+  // Report40/47 resample queue (Q): 24 runs, user-authorized
+  // 2026-12-20. M1 A/B + M7-002/003 (arch A, single-arch per group,
+  // no mixing; ambiguity flagged in report48 for review), each
+  // 1:1 frame11 x3 then timeline x3. Invalid runs are NOT rerun.
+  private startResampleQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    const seg = (a: number, b: number) =>
+      ({ fromStep: a, toStep: b, move: { x: 1, z: 0 }, brace: false });
+    const m1: TestDef = { ...this.l1Base('L1M1CELL', 240, -6),
+      input: { segments: [seg(0, 120)], triggers: [] } };
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const m7base: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [] } };
+    const jump: TestDef = { ...m7base, id: 'L1M7JUMP',
+      input: { segments: [], triggers: [{ step: 180, kind: 'jump' }] } };
+    const stages: TestDef = { ...this.l1Base('L1M7STAGE', 420, 0),
+      setup: { charPos: { x: 0, y: 1.20, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [{ step: 240, kind: 'jump' }] } };
+    const groups: { arch: ArchId; test: TestDef; cellId: string;
+      extra: Partial<NonNullable<RunJob['l1']>> }[] = [];
+    for (const arch of ['A', 'B'] as ArchId[]) {
+      groups.push({ arch, test: m1, cellId: 'L1-M1-001-frame11',
+        extra: { frameStep11: true, releaseStep: 120 } });
+      groups.push({ arch, test: m1, cellId: 'L1-M1-001-timeline',
+        extra: { timeline: true, releaseStep: 120 } });
+    }
+    for (const [test, base] of [[jump, 'L1-M7-002'], [stages, 'L1-M7-003']] as const) {
+      groups.push({ arch: 'A', test, cellId: `${base}-frame11`,
+        extra: { frameStep11: true } });
+      groups.push({ arch: 'A', test, cellId: `${base}-timeline`,
+        extra: { timeline: true } });
+    }
+    const queue: RunJob[] = [];
+    for (const g of groups)
+      for (let r = 1; r <= 3; r++)
+        queue.push({ arch: g.arch, test: g.test, variant: g.cellId, repeat: r,
+          l1: { cellId: g.cellId, sync: true, recorderMode: 'full', ...g.extra } });
+    if (queue.length !== 24) {
+      console.log(`[L1-RESAMPLE-Q] BLOCKED queue=${queue.length} != 24; not queued`);
+      this.hud.show(`RESAMPLE queue ${queue.length} != 24: stopped. Do not run.`);
+      return;
+    }
+    this.queue = queue; this.phase = 'running';
+    console.log(`[L1-RESAMPLE-Q] START queue=${queue.length} E3 UNVERIFIED until run, export B when done, do not rerun invalid runs`);
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -703,6 +750,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_V) this.startMatrixQueue();
     else if (e.keyCode === KeyCode.KEY_J) this.startM7FixQueue();
     else if (e.keyCode === KeyCode.KEY_P) this.startP9Queue();
+    else if (e.keyCode === KeyCode.KEY_Q) this.startResampleQueue();
     else if (e.keyCode === KeyCode.KEY_W) {
       // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
       // history read-only hash snapshot. Export B afterwards.

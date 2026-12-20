@@ -179,7 +179,7 @@ ok('R43 S3 baseline is S2 end, frame11 event judged offline',
   && /kind: 'frame-step-11-check', runId:/.test(read('assets/scripts/fixture/FixtureMain.ts')));
 
 ok('R43 frame11 identity x marker dual check, raw marker passed offline',
-  /frame11Identity = def\.id === 'L1-M7-001'/.test(read('assets/scripts/l1/L1Core.ts'))
+  /frame11Identity = String\(cellId\)/.test(read('assets/scripts/l1/L1Core.ts'))
   && /endsWith\('-frame11'\)/.test(read('assets/scripts/l1/L1Core.ts'))
   && /frame11Identity && opts\.frameStep11 !== true/.test(read('assets/scripts/l1/L1Core.ts'))
   && /!frame11Identity && opts\.frameStep11 === true/.test(read('assets/scripts/l1/L1Core.ts'))
@@ -216,6 +216,19 @@ function checkP9Assignment(f) {
   console.log(`P9-STATIC negative-B wrong-collider-target: ok=${negB.ok} reasons=[${negB.reasons.join(';')}]`);
   ok('P9 negative B wrong collider intercepted', !negB.ok
     && negB.reasons.some(r => r.startsWith('wrong-collider-target')), JSON.stringify(negB));
+}
+
+{ // Report48 resample Q queue 24 + guard candidate defaults frozen
+  const f = read('assets/scripts/fixture/FixtureMain.ts');
+  const core = read('assets/scripts/l1/L1Core.ts');
+  ok('RESAMPLE Q queue 24 groups frame11+timeline',
+    /KEY_Q\) this\.startResampleQueue/.test(f)
+    && /queue\.length !== 24/.test(f)
+    && /L1-M1-001-frame11/.test(f) && /L1-M1-001-timeline/.test(f)
+    && /frame11/.test(f) && /L1-M7-002/.test(f) && /L1-M7-003/.test(f));
+  ok('guard defaults unchanged 0.01/vmax+0.5, candidates injection only',
+    /windowLine = 0\.01, magMargin = 0\.5/.test(core)
+    && !/guardSupportVel\([^)]*,[^)]*,[^)]*,/.test(f));
 }
 
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
