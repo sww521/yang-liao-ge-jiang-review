@@ -13,7 +13,7 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
   planFrameSteps, validateFrameStep11, evaluateSupportGuard,
   validateGuardEvents, validateFrameStep11Event, decideJumpDelivery,
-  judgeInterRunBoundary, judgePseudoVelTolerance, pseudoVelToleranceStats,
+  judgeInterRunBoundary, runSentinelLifecycle, judgePseudoVelTolerance, pseudoVelToleranceStats,
   pseudoInjectionVerdict, PSEUDO_TOL_CANDIDATES, PSEUDO_TOL_INJECTIONS,
   chainGuardEvents, validateGuardChain, judgeM7001Window, m7001StartY,
   M7001_START_GAP } from '../assets/scripts/l1/L1Core.ts';
@@ -1596,18 +1596,62 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
 
 // ===== Report56 A-D =====
 {
+  // Report59 sentinel lifecycle through shared runSentinelLifecycle +
+  // judgeInterRunBoundary (same path FixtureMain uses with real
+  // PhysicsSystem; here a dispatch-queue fake models enter/exit).
   const sent=(o={})=>({eventSeq:10,kind:'enter',physicsStep:-1000,renderFrame:0,
     otherId:'t',otherIdSource:'collider.uuid',otherName:'InterRunSentinelTarget',
     runId:'run-1',phase:'inter-run',runSeq:1,sentinel:true,...o});
-  const J=(o={})=>judgeInterRunBoundary({runId:'run-1',firstEvents:[sent()],
-    secondNewCount:0,firstEmit:'called',secondEmit:'called',
-    prevEventSeqWatermark:9,...o});
-  ok('R56 A sentinel normal converged', J().converged);
-  ok('R56 A residual old runId negative', !J({firstEvents:[sent(),sent({eventSeq:11,runId:'old'})]}).converged);
-  ok('R56 A emit noop no sentinel negative', !J({firstEvents:[]}).converged);
-  ok('R56 A wrong runId sentinel negative', !J({firstEvents:[sent({runId:'x'})]}).converged);
-  ok('R56 A sentinel missing negative', !J({firstEvents:[sent({sentinel:false,otherName:'Platform'})]}).converged);
-  ok('R56 A second emit new negative', !J({secondNewCount:1}).converged);
+  // Fake dispatch: overlap state changes queue enter/exit on next
+  // stepAndEmit; opts inject faults (noop/delay/residual/identity...).
+  const mkDriver=(o={})=>{ let overlap=false, queued=[], seq=10;
+    const ev=kind=>sent({eventSeq:seq++,kind,runSeq:seq,
+      ...(o.evPatch?o.evPatch(kind):{})});
+    return { state:()=>overlap,
+      setOverlapping(b){ if(b!==overlap){ overlap=b;
+        if(!o.noop && !(b&&o.noEnter) && !(!b&&o.noExit))
+          queued.push(ev(b?'enter':'exit')); } },
+      stepAndEmit(){ if(o.delayExitSteps>0 && queued.some(e=>e.kind==='exit')
+          && --o.delayExitSteps>=0 && o.delayExitSteps>0)
+          return {events:[],emit:'called',step:'called'};
+        const events=queued.splice(0);
+        if(o.residualOnce){ events.unshift(sent({eventSeq:5,runId:'old',runSeq:1})); o.residualOnce=false; }
+        if(o.finalExtra && events.some(e=>e.kind==='exit') && !o._fx){o._fx=true;queued.push(ev('exit'));}
+        return {events,emit:o.emit??'called',step:'called'}; },
+      emitOnly(){ const events=queued.splice(0);
+        return {events,emit:o.emit??'called',step:'no-step'}; } }; };
+  const runLC=(o={},runId='run-1')=>{ const d=mkDriver(o);
+    const lc=runSentinelLifecycle(d);
+    return {lc,d,j:judgeInterRunBoundary({runId,lifecycle:lc,
+      prevEventSeqWatermark:9})}; };
+  { const {j,d,lc}=runLC();
+    ok('R59 sentinel lifecycle pair converged', j.converged, j.reasons.join(';'));
+    ok('R59 lifecycle ends separated', d.state()===false);
+    ok('R59 lifecycle final drain zero', lc.finalEvents.length===0); }
+  { // continuous multi-round, no dependence on previous overlap state
+    let all=true; for(let i=0;i<5;i++) all=all&&runLC({},'run-'+i).j.converged;
+    // note runId mismatch in fake (events run-1) only first; use same id:
+    all=true; for(let i=0;i<5;i++) all=all&&runLC().j.converged;
+    ok('R59 sentinel lifecycle 5 rounds repeatable', all); }
+  ok('R59 delayed exit within attempts converged', runLC({delayExitSteps:2}).j.converged);
+  ok('R59 missing enter negative', !runLC({noEnter:true}).j.converged);
+  ok('R59 missing exit negative', !runLC({noExit:true}).j.converged);
+  ok('R59 emit noop negative', !runLC({noop:true}).j.converged);
+  ok('R59 delayed exit beyond attempts negative',
+    !runLC({delayExitSteps:99}).j.converged);
+  ok('R59 residual old runId negative', !runLC({residualOnce:true}).j.converged);
+  ok('R59 name fallback identity negative',
+    !runLC({evPatch:()=>({otherIdSource:'node.name-FALLBACK-UNVERIFIED'})}).j.converged);
+  ok('R59 enter/exit identity mismatch negative',
+    !runLC({evPatch:k=>k==='exit'?{otherId:'other'}:{}}).j.converged);
+  ok('R59 final drain extra event negative', !runLC({finalExtra:true}).j.converged);
+  ok('R59 wrong runId negative', !runLC({},'run-2').j.converged);
+  { // exit delayed to formal: lifecycle unclosed + formal pollution
+    const {j}=runLC({noExit:true});
+    const formal=judgeContactEvidence([ev(1,'exit',-1,'reset'),ev(2,'enter',0),
+      {...ev(3,'exit',20),sentinel:true,otherName:'InterRunSentinelTarget'}],
+      {runId:'run-1',durationSteps:60,emitComplete:true,boundaryConverged:j.converged});
+    ok('R59 exit leaked to formal UNVERIFIED', !j.converged && formal.verdict==='UNVERIFIED'); }
   ok('R56 A formal sentinel pollution UNVERIFIED',
     judgeContactEvidence([ev(1,'exit',-1,'reset'),ev(2,'enter',0),
       {...ev(3,'enter',5),sentinel:true,otherName:'InterRunSentinelTarget'}],

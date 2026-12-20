@@ -257,5 +257,12 @@ function checkP9Assignment(f) {
     /five summary fields mandatory/.test(core)
     && /guard summary guardChainHead missing/.test(core));
 }
+{ const f=read('assets/scripts/fixture/FixtureMain.ts');
+  const core=read('assets/scripts/l1/L1Core.ts');
+  ok('R59 sentinel lifecycle no toggle, pair+drain wiring',
+    !/sentinelOverlapping = !/.test(f) && /runSentinelLifecycle\(driver\)/.test(f)
+    && /runSentinelLifecycle/.test(core) && /final drain/.test(core)
+    && /SENTINEL_MAX_ATTEMPTS = 4/.test(core));
+}
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

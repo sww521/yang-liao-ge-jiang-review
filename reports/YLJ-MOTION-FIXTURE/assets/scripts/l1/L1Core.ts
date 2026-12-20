@@ -1386,38 +1386,103 @@ export function guardCandidateVerdicts(samples: GuardIsoSample[],
       : !feasible.length ? 'no-feasible-candidate' : null };
 }
 
-// ---- Report56 A: inter-run sentinel boundary (report55 A) ----
-// Converged iff first emit really dispatched this boundary's sentinel
-// event (proves emitEvents is not a no-op) AND second emit added 0.
-// Any residual/wrong-runId/missing sentinel => not converged.
+// ---- Report59: inter-run sentinel lifecycle (fixes report58 leak) ----
+// Report58 root cause: the old toggle left the dynamic probe overlapping
+// for the whole formal run; Bullet depenetration separated it mid-run
+// (exit leaked at formal step20) and the next boundary toggled to an
+// already-separated state (no event). Lifecycle now closes inside
+// inter-run every boundary: deterministic separated initial state ->
+// overlap (real enter) -> separate (real exit) -> final drain step+emit
+// must add 0. Bounded attempts; unclosed => UNVERIFIED, never forged.
+export const SENTINEL_MAX_ATTEMPTS = 4;
+export interface SentinelStepResult { events: AttributedEvent[];
+  emit: string; step: string; sync?: string }
+export interface SentinelDriver {
+  setOverlapping(overlap: boolean): void;
+  stepAndEmit(): SentinelStepResult;
+  emitOnly(): SentinelStepResult;
+}
+export interface SentinelLifecycle {
+  cleanupEvents: AttributedEvent[]; enterEvents: AttributedEvent[];
+  exitEvents: AttributedEvent[]; finalEvents: AttributedEvent[];
+  emits: string[]; steps: string[]; attempts: { enter: number; exit: number };
+}
+const isSentinelKind = (e: AttributedEvent, kind: string) =>
+  e.sentinel === true && e.kind === kind;
+export function runSentinelLifecycle(driver: SentinelDriver): SentinelLifecycle {
+  const emits: string[] = []; const steps: string[] = [];
+  const collect = (r: SentinelStepResult) => {
+    emits.push(r.emit); steps.push(r.step); return r.events; };
+  // Deterministic separated initial state, independent of previous run.
+  // Any event here is residual contamination, recorded not hidden.
+  driver.setOverlapping(false);
+  const cleanupEvents = collect(driver.stepAndEmit());
+  driver.setOverlapping(true);
+  const enterEvents: AttributedEvent[] = []; let enterAttempts = 0;
+  while (enterAttempts < SENTINEL_MAX_ATTEMPTS
+      && !enterEvents.some(e => isSentinelKind(e, 'enter'))) {
+    enterAttempts++; enterEvents.push(...collect(driver.stepAndEmit())); }
+  driver.setOverlapping(false);
+  const exitEvents: AttributedEvent[] = []; let exitAttempts = 0;
+  while (exitAttempts < SENTINEL_MAX_ATTEMPTS
+      && !exitEvents.some(e => isSentinelKind(e, 'exit'))) {
+    exitAttempts++; exitEvents.push(...collect(driver.stepAndEmit())); }
+  // Final drain: one more real step + emit, then a no-step emit; both
+  // must add 0 before reset/formal may start.
+  const finalEvents = [...collect(driver.stepAndEmit()),
+    ...collect(driver.emitOnly())];
+  return { cleanupEvents, enterEvents, exitEvents, finalEvents, emits,
+    steps, attempts: { enter: enterAttempts, exit: exitAttempts } };
+}
 export function judgeInterRunBoundary(o: {
-  runId: string; firstEvents: AttributedEvent[];
-  secondNewCount: number; firstEmit: string; secondEmit: string;
+  runId: string; lifecycle: SentinelLifecycle;
   prevEventSeqWatermark?: number;
 }): { converged: boolean; reasons: string[] } {
-  const reasons: string[] = [];
-  if (o.firstEmit !== 'called') reasons.push(`first emit=${o.firstEmit}`);
-  if (o.secondEmit !== 'called') reasons.push(`second emit=${o.secondEmit}`);
-  const sentinel = o.firstEvents.filter(e => e.sentinel === true
-    && e.phase === 'inter-run' && e.runId === o.runId
-    && e.otherName === 'InterRunSentinelTarget'
-    && VERIFIED_ID_SOURCES.includes(e.otherIdSource));
-  if (!sentinel.length)
-    reasons.push('no sentinel event on first emit (emit no-op / sentinel missing not excluded)');
-  for (const e of o.firstEvents) {
+  const reasons: string[] = []; const L = o.lifecycle;
+  for (const [i, e] of L.emits.entries())
+    if (e !== 'called') reasons.push(`emit[${i}]=${e}`);
+  for (const [i, e] of L.steps.entries())
+    if (e !== 'called' && e !== 'no-step') reasons.push(`step[${i}]=${e}`);
+  const check = (e: AttributedEvent, bucket: string) => {
     if (e.runId !== o.runId)
-      reasons.push(`residual event runId=${e.runId} != ${o.runId} eventSeq=${e.eventSeq}`);
+      reasons.push(`${bucket} residual runId=${e.runId} != ${o.runId} eventSeq=${e.eventSeq}`);
+    if (e.phase !== 'inter-run')
+      reasons.push(`${bucket} sentinel phase=${e.phase} != inter-run eventSeq=${e.eventSeq}`);
     if (o.prevEventSeqWatermark !== undefined
         && e.eventSeq <= o.prevEventSeqWatermark)
-      reasons.push(`residual event eventSeq=${e.eventSeq} <= watermark ${o.prevEventSeqWatermark}`);
+      reasons.push(`${bucket} residual eventSeq=${e.eventSeq} <= watermark ${o.prevEventSeqWatermark}`);
     if (!e.sentinel)
-      reasons.push(`non-sentinel inter-run event ${e.otherName} eventSeq=${e.eventSeq}`);
+      reasons.push(`${bucket} non-sentinel inter-run event ${e.otherName} eventSeq=${e.eventSeq}`);
+    else if (e.otherName !== 'InterRunSentinelTarget')
+      reasons.push(`${bucket} sentinel otherName=${e.otherName} eventSeq=${e.eventSeq}`);
+    else if (!VERIFIED_ID_SOURCES.includes(e.otherIdSource))
+      reasons.push(`${bucket} sentinel identity source=${e.otherIdSource} unverified eventSeq=${e.eventSeq}`);
+  };
+  for (const e of L.cleanupEvents) { check(e, 'cleanup');
+    reasons.push(`cleanup residual event kind=${e.kind} eventSeq=${e.eventSeq} (initial state not clean)`); }
+  for (const e of L.enterEvents) check(e, 'enter');
+  for (const e of L.exitEvents) check(e, 'exit');
+  for (const e of L.finalEvents) { check(e, 'final-drain');
+    reasons.push(`final drain added event kind=${e.kind} eventSeq=${e.eventSeq} (not drained)`); }
+  const enters = L.enterEvents.filter(e => isSentinelKind(e, 'enter'));
+  const exits = L.exitEvents.filter(e => isSentinelKind(e, 'exit'));
+  if (enters.length !== 1)
+    reasons.push(`sentinel enter count=${enters.length} != 1 (emit no-op / sentinel missing not excluded)`);
+  if (exits.length !== 1)
+    reasons.push(`sentinel exit count=${exits.length} != 1 (exit missing/delayed beyond inter-run)`);
+  if (L.enterEvents.some(e => isSentinelKind(e, 'exit')))
+    reasons.push('sentinel exit during enter phase (pair out of order)');
+  if (L.exitEvents.some(e => isSentinelKind(e, 'enter')))
+    reasons.push('sentinel enter during exit phase (pair out of order)');
+  if (enters.length === 1 && exits.length === 1) {
+    if (enters[0].otherId !== exits[0].otherId)
+      reasons.push(`sentinel identity mismatch enter=${enters[0].otherId} exit=${exits[0].otherId}`);
+    if (exits[0].eventSeq <= enters[0].eventSeq)
+      reasons.push(`sentinel exit eventSeq=${exits[0].eventSeq} <= enter ${enters[0].eventSeq}`);
   }
-  if (o.secondNewCount !== 0)
-    reasons.push(`second emit added ${o.secondNewCount} events != 0`);
   return { converged: reasons.length === 0,
     reasons: reasons.length ? reasons
-      : [`sentinel received n=${sentinel.length} secondNew=0 boundary converged`] };
+      : [`sentinel enter+exit pair closed in inter-run, final drain 0, boundary converged`] };
 }
 
 // ---- Report56 B: pseudo-velocity tolerance input口径 (report55 B) ----

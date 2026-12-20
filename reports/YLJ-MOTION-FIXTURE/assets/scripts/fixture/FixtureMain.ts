@@ -38,7 +38,7 @@ import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
   PSEUDO_VEL_TOLERANCE, evaluateSupportGuard, planFrameSteps,
-  validateFrameStep11, decideJumpDelivery, judgeInterRunBoundary,
+  validateFrameStep11, decideJumpDelivery, judgeInterRunBoundary, runSentinelLifecycle,
   guardEventHash, GUARD_CHAIN_GENESIS, M7001_START_GAP, m7001StartY } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
@@ -114,7 +114,6 @@ export class FixtureMain extends Component {
   private guardChainPrev = GUARD_CHAIN_GENESIS; private guardSeq = 0;
   private sentinelProbe: Node | null = null;
   private sentinelTarget: Node | null = null;
-  private sentinelOverlapping = false;
   private lastGuardSample: Record<string, unknown> | null = null;
   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
     { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
@@ -906,50 +905,70 @@ export class FixtureMain extends Component {
           catch (e) { return `error:${String(e)}`; } })();
     return { emit: one(ps?.emitEvents), syncAfter: one(ps?.syncAfterEvents) };
   }
-  // Inter-run convergence (report25 6.3): no event queue exists in
-  // 3.8.6; proof is only second no-step emit adding 0 enter/exit.
+  // Inter-run convergence (report59): full sentinel lifecycle inside
+  // inter-run via runSentinelLifecycle (shared with E2): separated
+  // initial -> overlap real enter -> separate real exit -> final drain
+  // step+emit and emit must add 0. Events only from real PhysicsSystem
+  // dispatch; no手工 construction. Unclosed => UNVERIFIED.
   private drainInterRun(runId: string): Record<string, unknown> {
-    // Report56 A: toggle sentinel overlap far away, one manual physics
-    // step so Bullet queues a real enter/exit, then first emit must
-    // dispatch the sentinel event; second emit must add 0. No手工
-    // event construction: if teleport+step yields no real event the
-    // boundary stays UNVERIFIED and is reported as such.
     const watermark = this.eventSeq;
     this.eventCtx = { runId, phase: 'inter-run', physicsStep: -1000 };
-    const before = this.interRunEvents.length;
-    let sentinelStep = 'api-missing-UNVERIFIED';
-    if (this.sentinelProbe) {
-      this.sentinelOverlapping = !this.sentinelOverlapping;
-      this.sentinelProbe.setPosition(this.sentinelOverlapping ? 0 : 5, 50, 0);
-      const rb = this.sentinelProbe.getComponent(RigidBody);
-      rb?.setLinearVelocity(new Vec3(0, 0, 0));
-      rb?.setAngularVelocity(new Vec3(0, 0, 0));
-      try { (rb as any)?.wakeUp?.(); } catch (e) { /* recorded via event */ }
-      this.callSyncScene();
-      const ps: any = PhysicsSystem.instance;
-      if (typeof ps?.step === 'function') {
-        try { ps.step(FIXED.fixedTimeStep); sentinelStep = 'called'; }
-        catch (e) { sentinelStep = `error:${String(e)}`; }
-      }
-    } else sentinelStep = 'sentinel-missing-UNVERIFIED';
-    const first = this.callEmitSync();
-    const firstEvents = this.interRunEvents.slice(before);
-    const afterFirst = this.interRunEvents.length;
-    const second = this.callEmitSync();
-    const secondNew = this.interRunEvents.length - afterFirst;
-    const judged = judgeInterRunBoundary({ runId, firstEvents,
-      secondNewCount: secondNew, firstEmit: first.emit,
-      secondEmit: second.emit, prevEventSeqWatermark: watermark });
-    return { first, second, sentinelStep,
-      sentinelOverlapping: this.sentinelOverlapping,
-      eventsFirstCall: firstEvents.length,
-      sentinelEvents: firstEvents.filter(e => e.sentinel).length,
-      enterExitNewSecondCall: secondNew,
+    if (!this.sentinelProbe) {
+      return { converged: false, sentinelMissing: true,
+        status: 'UNVERIFIED-boundary-unproven-sentinel',
+        reasons: ['sentinel probe missing'],
+        note: 'sentinel via real PhysicsSystem dispatch only' };
+    }
+    const probe = this.sentinelProbe;
+    const sliceFrom = (before: number) => this.interRunEvents.slice(before);
+    const driver = {
+      setOverlapping: (overlap: boolean) => {
+        probe.setPosition(overlap ? 0 : 5, 50, 0);
+        const rb = probe.getComponent(RigidBody);
+        rb?.setLinearVelocity(new Vec3(0, 0, 0));
+        rb?.setAngularVelocity(new Vec3(0, 0, 0));
+        try { (rb as any)?.wakeUp?.(); } catch (e) { /* via event */ }
+        this.callSyncScene();
+      },
+      stepAndEmit: () => {
+        const before = this.interRunEvents.length;
+        const ps: any = PhysicsSystem.instance;
+        let step = 'api-missing-UNVERIFIED';
+        if (typeof ps?.step === 'function') {
+          try { ps.step(FIXED.fixedTimeStep); step = 'called'; }
+          catch (e) { step = `error:${String(e)}`; }
+        }
+        const r = this.callEmitSync();
+        return { events: sliceFrom(before), emit: r.emit, step,
+          sync: r.syncAfter };
+      },
+      emitOnly: () => {
+        const before = this.interRunEvents.length;
+        const r = this.callEmitSync();
+        return { events: sliceFrom(before), emit: r.emit, step: 'no-step',
+          sync: r.syncAfter };
+      },
+    };
+    const lifecycle = runSentinelLifecycle(driver);
+    const judged = judgeInterRunBoundary({ runId, lifecycle,
+      prevEventSeqWatermark: watermark });
+    const seqs = (evs: AttributedEvent[]) => evs.map(e => e.eventSeq);
+    return { lifecycle: {
+        cleanupSeqs: seqs(lifecycle.cleanupEvents),
+        enterSeqs: seqs(lifecycle.enterEvents),
+        exitSeqs: seqs(lifecycle.exitEvents),
+        finalSeqs: seqs(lifecycle.finalEvents),
+        emits: lifecycle.emits, steps: lifecycle.steps,
+        attempts: lifecycle.attempts },
+      sentinelOverlapping: false, // ends separated every boundary
+      sentinelEnter: lifecycle.enterEvents.filter(e => e.sentinel && e.kind === 'enter').length,
+      sentinelExit: lifecycle.exitEvents.filter(e => e.sentinel && e.kind === 'exit').length,
+      enterExitNewSecondCall: lifecycle.finalEvents.length,
       converged: judged.converged,
-      status: judged.converged ? 'converged-proven-sentinel'
+      status: judged.converged ? 'converged-proven-sentinel-lifecycle'
         : 'UNVERIFIED-boundary-unproven-sentinel',
       reasons: judged.reasons,
-      note: 'sentinel via real PhysicsSystem dispatch; syncAfter api-missing recorded, not a blocker' };
+      note: 'sentinel enter+exit via real PhysicsSystem dispatch in inter-run; syncAfter api-missing recorded, not a blocker' };
   }
   private startJob(job: RunJob): void {
     const test = job.mutate ? job.mutate(job.test) : job.test;
