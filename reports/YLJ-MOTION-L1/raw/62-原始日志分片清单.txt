@@ -1,0 +1,5 @@
+重构: cat 62-H6-log.gz.b64.part* | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+H6 originalBytes=7069623 sha256=f03ad7f8e95576b33e26d65333e8fef1c5cb3add4212caad74c00d2399c3de27 gzipBytes=541742 gzipSha256=36542e0997d8e13ef491ed39de288ee30b3acb33724ac36b49524b3d7312c458 parts=5
+judge: 62-H6-judge.txt (l1-judge.mjs 离线复算, exit 0, 精简字段版)
+interRun: 62-H6-interrun.txt (逐轮bootstrap+哨兵生命周期提取)
+本地重构与原文件逐字节一致: True
