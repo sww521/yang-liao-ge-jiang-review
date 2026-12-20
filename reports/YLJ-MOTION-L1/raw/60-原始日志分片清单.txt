@@ -1,0 +1,5 @@
+重构: cat 60-H12-log.gz.b64.part* | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+H12 originalBytes=14119100 sha256=47f42c2b9cd671b2f403af2ca1a96e5444434860fe07962bb01ad09342cb6b07 gzipBytes=1076909 gzipSha256=74e9a263cc192207823096ff66a047538b5ad0b1a53cd20994698eb51d88f79e parts=8
+judge: 60-H12-judge.txt (l1-judge.mjs 离线复算, exit 0, 精简字段版: runId/cellId/arch/samples/collisions/structuredEvents/endStatus/verdict/reasons/displacement/timing)
+interRun: 60-H12-interrun.txt (逐轮哨兵生命周期提取)
+本地重构与原文件逐字节一致: True
