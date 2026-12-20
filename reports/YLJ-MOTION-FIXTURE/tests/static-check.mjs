@@ -264,5 +264,17 @@ function checkP9Assignment(f) {
     && /runSentinelLifecycle/.test(core) && /final drain/.test(core)
     && /SENTINEL_MAX_ATTEMPTS = 4/.test(core));
 }
+{ const f=read('assets/scripts/fixture/FixtureMain.ts');
+  const core=read('assets/scripts/l1/L1Core.ts');
+  ok('R61 bootstrap preflight wiring before inter-run',
+    /runBootstrapDrain/.test(core) && /judgeBootstrap/.test(core)
+    && /BOOTSTRAP_MAX_ATTEMPTS = 4/.test(core)
+    && /phase: 'bootstrap'/.test(f) && /runBootstrap\(\)/.test(f)
+    && /bootstrap\.proven === true/.test(f)
+    && f.indexOf('this.runBootstrap()') > f.indexOf('drainInterRun(runId'));
+  ok('R61 bootstrap events recorded not filtered',
+    /bootstrapEvents\.push\(ev\)/.test(f) && /eventNames/.test(f)
+    && !/cleanupEvents\.filter/.test(f));
+}
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

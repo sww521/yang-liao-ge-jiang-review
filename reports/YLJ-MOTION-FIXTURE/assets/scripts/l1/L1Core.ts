@@ -386,7 +386,7 @@ export function pseudoVelocity(platformVel: V3, profileVelVec: V3):
   return { vec, maxAbs: Math.max(Math.abs(vec.x), Math.abs(vec.y), Math.abs(vec.z)),
     magnitude: Math.hypot(vec.x, vec.y, vec.z) };
 }
-export type EventPhase = 'reset' | 'formal' | 'inter-run';
+export type EventPhase = 'reset' | 'formal' | 'inter-run' | 'bootstrap';
 export interface AttributedEvent extends CollisionEvent {
   runId: string; phase: EventPhase; runSeq: number; orphan?: boolean;
   sentinel?: boolean; // report56 A inter-run sentinel namespace
@@ -416,6 +416,7 @@ export function validateEventAttribution(events: CollisionEvent[],
     if (a.phase === 'formal' && (e.physicsStep < 0 || e.physicsStep >= durationSteps))
       bad.push(`formal event physicsStep=${e.physicsStep} out of range`);
     if (a.phase === 'inter-run') bad.push(`inter-run event in run evidence eventSeq=${e.eventSeq}`);
+    if (a.phase === 'bootstrap') bad.push(`bootstrap event in run evidence eventSeq=${e.eventSeq}`);
     if ((e as AttributedEvent).sentinel) bad.push(`sentinel event in run evidence eventSeq=${e.eventSeq} phase=${a.phase}`);
     // Reset exit closes a contact inherited from the previous run, so
     // it legitimately has no enter in this run. Formal exit requires a
@@ -1483,6 +1484,73 @@ export function judgeInterRunBoundary(o: {
   return { converged: reasons.length === 0,
     reasons: reasons.length ? reasons
       : [`sentinel enter+exit pair closed in inter-run, final drain 0, boundary converged`] };
+}
+
+// ---- Report61: cold-start bootstrap/preflight drain ----
+// Report60 root cause: autoSimulation=false and no physics step runs
+// during standby, while the character is built at the origin already
+// overlapping Ground/Wall/StepBlock/TestBox/Platform. Their initial
+// contact enters therefore dispatch on the FIRST step ever taken,
+// which used to be the first inter-run cleanup step, contaminating
+// that boundary (cleanupSeqs=1..5). Bootstrap runs before the first
+// formal inter-run, in its own phase/runId, really stepping+emitting
+// until a step adds 0 and a following emit adds 0. Events are recorded
+// verbatim, never discarded/filtered/reclassified; report59 cleanup
+// standard is unchanged. Bounded attempts; unproven => UNVERIFIED.
+export const BOOTSTRAP_MAX_ATTEMPTS = 4;
+export interface BootstrapDriver {
+  stepAndEmit(): SentinelStepResult;
+  emitOnly(): SentinelStepResult;
+}
+export interface BootstrapResult {
+  events: AttributedEvent[]; emits: string[]; steps: string[];
+  attempts: number; lastStepNew: number; finalEmitNew: number;
+  drained: boolean;
+}
+export function runBootstrapDrain(driver: BootstrapDriver): BootstrapResult {
+  const events: AttributedEvent[] = []; const emits: string[] = [];
+  const steps: string[] = []; let attempts = 0; let lastStepNew = -1;
+  while (attempts < BOOTSTRAP_MAX_ATTEMPTS && lastStepNew !== 0) {
+    attempts++;
+    const r = driver.stepAndEmit();
+    emits.push(r.emit); steps.push(r.step);
+    lastStepNew = r.events.length; events.push(...r.events);
+  }
+  const fin = driver.emitOnly();
+  emits.push(fin.emit); steps.push(fin.step);
+  events.push(...fin.events);
+  return { events, emits, steps, attempts, lastStepNew,
+    finalEmitNew: fin.events.length,
+    drained: lastStepNew === 0 && fin.events.length === 0 };
+}
+export function judgeBootstrap(o: { bootstrapId: string;
+  result: BootstrapResult; prevEventSeqWatermark?: number;
+}): { proven: boolean; reasons: string[] } {
+  const reasons: string[] = []; const R = o.result;
+  for (const [i, e] of R.emits.entries())
+    if (e !== 'called') reasons.push(`bootstrap emit[${i}]=${e}`);
+  for (const [i, e] of R.steps.entries())
+    if (e !== 'called' && e !== 'no-step')
+      reasons.push(`bootstrap step[${i}]=${e}`);
+  if (R.events.length === 0)
+    reasons.push('bootstrap initial events missing (cold-start dispatch not proven)');
+  if (!R.drained)
+    reasons.push(`bootstrap not drained attempts=${R.attempts} lastStepNew=${R.lastStepNew} finalEmitNew=${R.finalEmitNew}`);
+  let prevSeq = o.prevEventSeqWatermark ?? -Infinity;
+  for (const e of R.events) {
+    if (e.runId !== o.bootstrapId)
+      reasons.push(`bootstrap cross-run runId=${e.runId} != ${o.bootstrapId} eventSeq=${e.eventSeq}`);
+    if (e.phase !== 'bootstrap')
+      reasons.push(`bootstrap phase=${e.phase} != bootstrap eventSeq=${e.eventSeq}`);
+    if (!VERIFIED_ID_SOURCES.includes(e.otherIdSource))
+      reasons.push(`bootstrap identity source=${e.otherIdSource} unverified ${e.otherName} eventSeq=${e.eventSeq}`);
+    if (e.eventSeq <= prevSeq)
+      reasons.push(`bootstrap eventSeq=${e.eventSeq} <= watermark/prev ${prevSeq}`);
+    prevSeq = Math.max(prevSeq, e.eventSeq);
+  }
+  return { proven: reasons.length === 0,
+    reasons: reasons.length ? reasons
+      : [`bootstrap initial events dispatched+drained, queue empty before inter-run`] };
 }
 
 // ---- Report56 B: pseudo-velocity tolerance input口径 (report55 B) ----

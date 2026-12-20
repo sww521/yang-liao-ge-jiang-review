@@ -38,7 +38,7 @@ import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
   PSEUDO_VEL_TOLERANCE, evaluateSupportGuard, planFrameSteps,
-  validateFrameStep11, decideJumpDelivery, judgeInterRunBoundary, runSentinelLifecycle,
+  validateFrameStep11, decideJumpDelivery, judgeInterRunBoundary, runSentinelLifecycle, runBootstrapDrain, judgeBootstrap,
   guardEventHash, GUARD_CHAIN_GENESIS, M7001_START_GAP, m7001StartY } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
@@ -88,6 +88,8 @@ export class FixtureMain extends Component {
     { runId: 'none', phase: 'inter-run', physicsStep: 0 };
   private runEvents: AttributedEvent[] = [];
   private interRunEvents: AttributedEvent[] = [];
+  private bootstrapEvents: AttributedEvent[] = [];
+  private bootstrapProof: Record<string, unknown> | null = null;
   private runSeq = 0; private sessionRunCount = 0;
   private resetIsolation: Record<string, unknown> = { enabled: false };
   private transitionCursor = 0;
@@ -258,6 +260,7 @@ export class FixtureMain extends Component {
         otherId: String(id), otherIdSource: src, otherName,
         runId: ctx.runId, phase: ctx.phase, runSeq: ++this.runSeq, orphan };
       if (ctx.phase === 'inter-run') this.interRunEvents.push(ev);
+      else if (ctx.phase === 'bootstrap') this.bootstrapEvents.push(ev);
       else { this.runEvents.push(ev); this.recorder?.collision(ev); }
     };
     cap.on('onCollisionEnter', onCol('enter'));
@@ -292,6 +295,7 @@ export class FixtureMain extends Component {
           runId: ctx.runId, phase: ctx.phase, runSeq: ++this.runSeq,
           sentinel: true };
         if (ctx.phase === 'inter-run') this.interRunEvents.push(ev);
+      else if (ctx.phase === 'bootstrap') this.bootstrapEvents.push(ev);
         else { this.runEvents.push(ev); this.recorder?.collision(ev); }
       };
       col.on('onCollisionEnter', onSent('enter'));
@@ -910,13 +914,67 @@ export class FixtureMain extends Component {
   // initial -> overlap real enter -> separate real exit -> final drain
   // step+emit and emit must add 0. Events only from real PhysicsSystem
   // dispatch; no手工 construction. Unclosed => UNVERIFIED.
-  private drainInterRun(runId: string): Record<string, unknown> {
+  private physicsDriver(slice: (before: number) => AttributedEvent[],
+      bucketLen: () => number) {
+    return {
+      stepAndEmit: () => {
+        const before = bucketLen();
+        const ps: any = PhysicsSystem.instance;
+        let step = 'api-missing-UNVERIFIED';
+        if (typeof ps?.step === 'function') {
+          try { ps.step(FIXED.fixedTimeStep); step = 'called'; }
+          catch (e) { step = `error:${String(e)}`; }
+        }
+        const r = this.callEmitSync();
+        return { events: slice(before), emit: r.emit, step,
+          sync: r.syncAfter };
+      },
+      emitOnly: () => {
+        const before = bucketLen();
+        const r = this.callEmitSync();
+        return { events: slice(before), emit: r.emit, step: 'no-step',
+          sync: r.syncAfter };
+      },
+    };
+  }
+  // Report61 bootstrap/preflight: once per session, before the first
+  // formal inter-run. Real step+emit in phase='bootstrap' under its
+  // own id drains initial-contact enters (built overlapping at origin,
+  // autoSimulation=false so nothing dispatched during standby).
+  // Recorded verbatim; failure keeps boundary UNVERIFIED.
+  private runBootstrap(): Record<string, unknown> {
+    if (this.bootstrapProof)
+      return { ...this.bootstrapProof, thisRun: 'already-bootstrapped' };
+    const bootstrapId = 'bootstrap-session';
+    const watermark = this.eventSeq;
+    this.eventCtx = { runId: bootstrapId, phase: 'bootstrap',
+      physicsStep: -2000 };
+    const driver = this.physicsDriver(
+      b => this.bootstrapEvents.slice(b), () => this.bootstrapEvents.length);
+    const result = runBootstrapDrain(driver);
+    const judged = judgeBootstrap({ bootstrapId, result,
+      prevEventSeqWatermark: watermark });
+    const events = this.bootstrapEvents.splice(0);
+    this.bootstrapProof = { bootstrapId, proven: judged.proven,
+      reasons: judged.reasons, attempts: result.attempts,
+      lastStepNew: result.lastStepNew, finalEmitNew: result.finalEmitNew,
+      drained: result.drained, emits: result.emits, steps: result.steps,
+      eventSeqs: events.map(e => e.eventSeq),
+      eventNames: events.map(e => `${e.kind}:${e.otherName}`),
+      events, thisRun: 'bootstrapped-now' };
+    console.log(`[BOOTSTRAP] proven=${judged.proven} events=${events.length} ` +
+      `seqs=${(this.bootstrapProof.eventSeqs as number[]).join(',')} ` +
+      `drained=${result.drained}`);
+    return this.bootstrapProof;
+  }
+  private drainInterRun(runId: string,
+      bootstrap: Record<string, unknown>): Record<string, unknown> {
     const watermark = this.eventSeq;
     this.eventCtx = { runId, phase: 'inter-run', physicsStep: -1000 };
     if (!this.sentinelProbe) {
       return { converged: false, sentinelMissing: true,
         status: 'UNVERIFIED-boundary-unproven-sentinel',
-        reasons: ['sentinel probe missing'],
+        reasons: ['sentinel probe missing'], bootstrap,
         note: 'sentinel via real PhysicsSystem dispatch only' };
     }
     const probe = this.sentinelProbe;
@@ -930,24 +988,7 @@ export class FixtureMain extends Component {
         try { (rb as any)?.wakeUp?.(); } catch (e) { /* via event */ }
         this.callSyncScene();
       },
-      stepAndEmit: () => {
-        const before = this.interRunEvents.length;
-        const ps: any = PhysicsSystem.instance;
-        let step = 'api-missing-UNVERIFIED';
-        if (typeof ps?.step === 'function') {
-          try { ps.step(FIXED.fixedTimeStep); step = 'called'; }
-          catch (e) { step = `error:${String(e)}`; }
-        }
-        const r = this.callEmitSync();
-        return { events: sliceFrom(before), emit: r.emit, step,
-          sync: r.syncAfter };
-      },
-      emitOnly: () => {
-        const before = this.interRunEvents.length;
-        const r = this.callEmitSync();
-        return { events: sliceFrom(before), emit: r.emit, step: 'no-step',
-          sync: r.syncAfter };
-      },
+      ...this.physicsDriver(sliceFrom, () => this.interRunEvents.length),
     };
     const lifecycle = runSentinelLifecycle(driver);
     const judged = judgeInterRunBoundary({ runId, lifecycle,
@@ -964,10 +1005,14 @@ export class FixtureMain extends Component {
       sentinelEnter: lifecycle.enterEvents.filter(e => e.sentinel && e.kind === 'enter').length,
       sentinelExit: lifecycle.exitEvents.filter(e => e.sentinel && e.kind === 'exit').length,
       enterExitNewSecondCall: lifecycle.finalEvents.length,
-      converged: judged.converged,
-      status: judged.converged ? 'converged-proven-sentinel-lifecycle'
+      bootstrap,
+      converged: judged.converged && bootstrap.proven === true,
+      status: judged.converged && bootstrap.proven === true
+        ? 'converged-proven-sentinel-lifecycle'
         : 'UNVERIFIED-boundary-unproven-sentinel',
-      reasons: judged.reasons,
+      reasons: [...(bootstrap.proven === true ? []
+          : (bootstrap.reasons as string[]).map(r => `bootstrap: ${r}`)),
+        ...judged.reasons],
       note: 'sentinel enter+exit via real PhysicsSystem dispatch in inter-run; syncAfter api-missing recorded, not a blocker' };
   }
   private startJob(job: RunJob): void {
@@ -992,7 +1037,8 @@ export class FixtureMain extends Component {
     // R5 reset isolation (report25 6.1): only sync L1 jobs; diag and
     // syncOFF negative controls keep legacy reset semantics untouched.
     const isolationEnabled = !!job.l1 && job.l1.sync && !diag;
-    const interRun = isolationEnabled ? this.drainInterRun(runId)
+    const interRun = isolationEnabled
+      ? this.drainInterRun(runId, this.runBootstrap())
       : { skipped: diag ? 'diag-single-variable' : 'sync-off-or-non-l1' };
     const interRunThisBoundary = this.interRunEvents.splice(0);
     this.eventCtx = { runId, phase: 'reset', physicsStep: -RESET_ISOLATION_STEPS };

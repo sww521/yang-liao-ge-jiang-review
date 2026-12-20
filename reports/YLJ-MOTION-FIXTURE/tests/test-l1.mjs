@@ -13,7 +13,7 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
   planFrameSteps, validateFrameStep11, evaluateSupportGuard,
   validateGuardEvents, validateFrameStep11Event, decideJumpDelivery,
-  judgeInterRunBoundary, runSentinelLifecycle, judgePseudoVelTolerance, pseudoVelToleranceStats,
+  judgeInterRunBoundary, runSentinelLifecycle, runBootstrapDrain, judgeBootstrap, judgePseudoVelTolerance, pseudoVelToleranceStats,
   pseudoInjectionVerdict, PSEUDO_TOL_CANDIDATES, PSEUDO_TOL_INJECTIONS,
   chainGuardEvents, validateGuardChain, judgeM7001Window, m7001StartY,
   M7001_START_GAP } from '../assets/scripts/l1/L1Core.ts';
@@ -1656,6 +1656,44 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
     judgeContactEvidence([ev(1,'exit',-1,'reset'),ev(2,'enter',0),
       {...ev(3,'enter',5),sentinel:true,otherName:'InterRunSentinelTarget'}],
       {runId:'run-1',durationSteps:60,emitComplete:true,boundaryConverged:true}).verdict==='UNVERIFIED');
+  // Report61 bootstrap: cold-start initial enters dispatched+drained
+  // in bootstrap phase before formal inter-run; cleanup then empty.
+  const bootEv=(seq,name,o={})=>({eventSeq:seq,kind:'enter',physicsStep:-2000,
+    renderFrame:0,otherId:'id-'+name,otherIdSource:'collider.uuid',
+    otherName:name,runId:'bootstrap-session',phase:'bootstrap',runSeq:seq,...o});
+  const mkBoot=(o={})=>{ let q=o.events??['Ground','Wall','StepBlock','TestBox','Platform']
+      .map((n,i)=>bootEv(i+1,n,o.evPatch?o.evPatch(n,i):{}));
+    return { stepAndEmit(){ if(o.endless) return {events:[bootEv(90+Math.random()*0+ (o._n=(o._n||0)+1),'Ground')],
+        emit:'called',step:'called'};
+      const events=o.perStep? q.splice(0,o.perStep) : q.splice(0);
+      return {events,emit:o.emit??'called',step:'called'}; },
+      emitOnly(){ const events=o.finalExtra? [bootEv(99,'Ground')] : q.splice(0);
+        return {events,emit:o.emit??'called',step:'no-step'}; } }; };
+  const runBoot=(o={})=>{ const r=runBootstrapDrain(mkBoot(o));
+    return {r,j:judgeBootstrap({bootstrapId:'bootstrap-session',result:r,
+      prevEventSeqWatermark:0})}; };
+  { const {r,j}=runBoot();
+    ok('R61 bootstrap cold-start 5 enters dispatched+drained proven',
+      j.proven && r.events.length===5 && r.drained && r.finalEmitNew===0,
+      j.reasons.join(';'));
+    ok('R61 bootstrap then inter-run cleanup empty converged',
+      runLC().lc.cleanupEvents.length===0 && runLC().j.converged); }
+  { // continuous rounds: bootstrap once, sentinel rounds repeat clean
+    let all=runBoot().j.proven;
+    for(let i=0;i<5;i++) all=all&&runLC().j.converged;
+    ok('R61 bootstrap once + 5 rounds unaffected', all); }
+  ok('R61 bootstrap missing events negative', !runBoot({events:[]}).j.proven);
+  ok('R61 bootstrap not drained endless negative', !runBoot({endless:true}).j.proven);
+  ok('R61 bootstrap final emit extra negative', !runBoot({finalExtra:true}).j.proven);
+  ok('R61 bootstrap emit noop negative', !runBoot({emit:'api-missing-UNVERIFIED'}).j.proven);
+  ok('R61 bootstrap name fallback identity negative',
+    !runBoot({evPatch:()=>({otherIdSource:'node.name-FALLBACK-UNVERIFIED'})}).j.proven);
+  ok('R61 bootstrap cross-run negative',
+    !runBoot({evPatch:()=>({runId:'run-1'})}).j.proven);
+  ok('R61 bootstrap wrong phase negative',
+    !runBoot({evPatch:()=>({phase:'inter-run'})}).j.proven);
+  ok('R61 residual into inter-run cleanup still rejected (R59 standard)',
+    !runLC({residualOnce:true}).j.converged);
   // B
   const carry360=Array.from({length:360},(_,i)=>({physicsStep:i,
     supportId:'Platform',phase:'formal',pseudoVelMax:i<2?224.79:0.01,pseudoVel:{x:i<2?224.79:0.01,y:0,z:0}}));
