@@ -64,5 +64,36 @@ const run=(a,steps,input,vel={x:0,y:0,z:0})=>{let v={...vel};const rs=[];
  let e=false;try{a.step({physicsStep:4,input:{x:0,y:0},velReal:{x:0,y:0,z:0}});}catch{e=true;}
  t('e2-neg-sealed-step-reject',e&&a.controller.sealState==='fail-seal-incomplete'&&!a.controller.canStartNewRun());}
 t('e2-dt-fixed',FIXTURE_DT===1/60);
+
+// 报告78 记录完整性：逐字段篡改（只改公开记录一字段，shadow独立预期不变）
+const tamper=(name,mut,setup)=>{const a=mk();if(setup)setup(a);run(a,10,{x:1,y:0});
+  const before=a.validateRun().complete;mut(a.records[4],a);
+  const v=a.validateRun();t(name,before&&!v.complete&&v.reasons.length>0);};
+tamper('e2fix-neg-input-tamper',r=>{r.input.x+=0.5;});
+tamper('e2fix-neg-velReal-tamper',r=>{r.velReal.z+=0.5;});
+tamper('e2fix-neg-intent-tamper',r=>{r.intent='Burst';});
+tamper('e2fix-neg-externalNet-tamper',r=>{r.externalNet.y+=1;},
+  a=>a.controller.registerSource({sourceId:'imp',type:'impulse',dir:{x:0,y:1},mag:3,ttlSteps:5,step:0}));
+tamper('e2fix-neg-guardStates-tamper',r=>{r.guardStates[0].weight=0.123;},
+  a=>{a.controller.setGuard({x:-1,y:0},3,0);a.controller.clearGuard(0);});
+tamper('e2fix-neg-posAfter-tamper',r=>{r.posAfter.x+=0.5;});
+// 结构异常
+{const a=mk();run(a,10,{x:1,y:0});a.records.splice(4,1);
+ t('e2fix-neg-record-deleted',!a.validateRun().complete);}
+{const a=mk();run(a,10,{x:1,y:0});a.records.splice(4,0,structuredClone(a.records[4]));
+ t('e2fix-neg-record-duplicated',!a.validateRun().complete);}
+{const a=mk();run(a,10,{x:1,y:0});[a.records[3],a.records[4]]=[a.records[4],a.records[3]];
+ t('e2fix-neg-record-swapped',!a.validateRun().complete);}
+tamper('e2fix-neg-physicsStep-tamper',r=>{r.physicsStep+=10;});
+tamper('e2fix-neg-runId-tamper',r=>{r.runId='other-run';});
+tamper('e2fix-neg-configVersion-tamper',r=>{r.configVersion='cfgX';});
+tamper('e2fix-neg-epochId-tamper',r=>{r.epochId='other:epoch1';});
+{const a=mk();run(a,10,{x:1,y:0});a.controller.ledger.splice(4,1);
+ t('e2fix-neg-ledger-entry-deleted',!a.validateRun().complete);}
+{const a=mk();run(a,5,{x:1,y:0});
+ t('e2fix-neg-shadow-missing-direct-call',!validateRunRecords(structuredClone(a.records),a.controller).complete);}
+{const a=mk();a.controller.setGuard({x:-1,y:0},3,0);a.controller.clearGuard(0);run(a,10,{x:0,y:0});
+ t('e2fix-guard-run-still-valid',a.validateRun().complete);}
+
 console.log(`\nCPrimeE2: ${pass} PASS, ${fail} FAIL${fails.length?' fails='+fails.join(','):''}`);
 process.exit(fail?1:0);
