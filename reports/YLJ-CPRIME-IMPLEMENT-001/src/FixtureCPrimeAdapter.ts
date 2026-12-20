@@ -9,6 +9,7 @@
 // 并与 ledger intent/externalNet 交叉、posAfter 链式重算（首步基准 initialPos）。
 // shadow 为 E2 运行内一致性证据，非真实持久化/独立存储/防篡改审计。
 import { MotionCPrime, validateLedger, type Vec2, type ActionSnapshotLike, type SupportSnapshotLike } from './MotionCPrime.ts';
+import type { ActionManager } from './ActionManager.ts';
 export const GUARD_STRENGTH_BASELINE = 4; // 既有测试基线，本轮不调整
 export interface BraceInput { held: boolean; dir: Vec2 | null }
 export const FIXTURE_DT = 1 / 60;
@@ -27,9 +28,9 @@ export type ShadowRecord = FixtureStepRecord;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const eq2 = (a: Vec2, b: Vec2) => !!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12;
 const eq3 = (a: Vec3, b: Vec3) => !!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12 && Math.abs(a.z - b.z) <= 1e-12;
-export function createFixtureBranch(name: string, runId: string, configVersion: string): FixtureCPrimeAdapter {
+export function createFixtureBranch(name: string, runId: string, configVersion: string, actionManager?: ActionManager): FixtureCPrimeAdapter {
   if (name !== 'CPrime') throw new Error('unknown-fixture-branch:' + name);
-  return new FixtureCPrimeAdapter(runId, configVersion);
+  return new FixtureCPrimeAdapter(runId, configVersion, actionManager);
 }
 export class FixtureCPrimeAdapter {
   readonly branch = 'CPrime' as const;
@@ -39,54 +40,34 @@ export class FixtureCPrimeAdapter {
   private readonly initialPos: Vec3 = { x: 0, y: 0, z: 0 };
   private shadow: ShadowRecord[] = [];
   private expectedStep: number | null = null;
-  braceEvents: { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }[] = [];
-  private braceSeq = 0;
-  private pending: { sinceStep: number; latestValidDir: Vec2 | null } | null = null;
-  private pendingAvailableStep: number | null = null;
-  private emitBrace(type: string, step: number, data?: Record<string, unknown>): void {
-    this.braceEvents.push({ seq: ++this.braceSeq, type, physicsStep: step, data }); }
-  // M6 犟住驱动（pre-step）：同 Guard 原地更新方向；fading 再按只记 pending，
-  // 旧 Guard terminal 后 T+1 步且仍按住+有效方向才建新 Guard；禁 replaceGuard。
+  // FIX-002 问题1：pending 业务状态机已迁入 ActionManager；本适配器只传输入与
+  // Guard 状态反馈、执行 ActionManager 产出的命令、收集结果，不自实现 pending 规则。
+  readonly actionManager: ActionManager | null;
+  get braceEvents(): { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }[] {
+    return this.actionManager ? this.actionManager.events : [];
+  }
   private driveBrace(step: number, brace: BraceInput): void {
+    if (!this.actionManager) throw new Error('brace-requires-action-manager');
     const c = this.controller;
     const active = c.activeGuard();
     const fading = c.guards.find(g => g.state === 'fading');
-    const dirOk = !!brace.dir && Number.isFinite(brace.dir.x) && Number.isFinite(brace.dir.y)
-      && Math.hypot(brace.dir.x, brace.dir.y) > 0;
-    if (!brace.held) {
-      if (this.pending) { this.emitBrace('pending-cancel', step, { reason: 'released' }); this.pending = null; this.pendingAvailableStep = null; }
-      if (active) { c.clearGuard(step); this.emitBrace('brace-release-clear', step, { guardId: active.guardId }); }
-      return;
+    const term = [...c.guards].reverse().find(g => g.endStep !== null);
+    const cmds = this.actionManager.updateBrace(step, brace, {
+      activeGuardId: active?.guardId ?? null,
+      fadingGuardId: fading?.guardId ?? null,
+      lastTerminalStep: term ? term.endStep : null,
+    });
+    for (const cmd of cmds) {
+      if (cmd.type === 'register-guard') c.setGuard(cmd.dir, cmd.strength, step);
+      else if (cmd.type === 'update-guard-direction') c.updateGuardDirection(cmd.dir, step);
+      else if (cmd.type === 'set-guard-direction-valid') c.setGuardDirectionValid(cmd.valid, step);
+      else if (cmd.type === 'clear-guard') c.clearGuard(step);
     }
-    if (active) {
-      if (dirOk) c.updateGuardDirection(brace.dir!, step);
-      else c.setGuardDirectionValid(false, step);
-      return;
-    }
-    if (fading) {
-      if (!this.pending) { this.pending = { sinceStep: step, latestValidDir: dirOk ? { ...brace.dir! } : null };
-        this.emitBrace('pending-create', step, { fadingGuardId: fading.guardId }); }
-      else if (dirOk) { this.pending.latestValidDir = { ...brace.dir! };
-        this.emitBrace('pending-direction-update', step, { dir: { ...brace.dir! } }); }
-      return;
-    }
-    // 无 active/fading：pending 须等 terminal 后 T+1
-    if (this.pending) {
-      if (this.pendingAvailableStep === null) {
-        const term = [...c.guards].reverse().find(g => g.endStep !== null);
-        this.pendingAvailableStep = term ? term.endStep! + 1 : step;
-      }
-      if (step < this.pendingAvailableStep) return;
-      if (!dirOk) return; // 回中保持 pending，不凭空造方向
-      const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
-      this.emitBrace('pending-activate', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null });
-      if (r.ok) { this.pending = null; this.pendingAvailableStep = null; }
-      return;
-    }
-    if (dirOk) { const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
-      this.emitBrace('brace-register', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null }); }
   }
-  constructor(runId: string, configVersion: string) { this.controller = new MotionCPrime(runId, configVersion); }
+  constructor(runId: string, configVersion: string, actionManager?: ActionManager) {
+    this.controller = new MotionCPrime(runId, configVersion);
+    this.actionManager = actionManager ?? null;
+  }
   step(a: { physicsStep: number; input: Vec2; velReal: Vec3; dt?: number; action?: ActionSnapshotLike; support?: SupportSnapshotLike; brace?: BraceInput }): FixtureStepRecord {
     const dt = a.dt ?? FIXTURE_DT;
     if (dt !== FIXTURE_DT) throw new Error('dt-not-fixed:' + dt);

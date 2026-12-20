@@ -56,7 +56,7 @@ const N = { x: 0, y: 1, z: 0 };
   vels.forEach((v, i) => { const e = c.step({ physicsStep: i + 1, inputVec: { x: 0, y: 0 }, velReal: { x: v, y: 0 }, action: am.snapshot(i + 1) }); counts.push(e.recoverConvergeCount); });
   t('m5-10-converge-count-reset', counts[6] === 2 && counts[7] === 0 && counts[9] === 2); }
 { const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1'); const sup = mkSup();
-  sup.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 6, normal: N, platformVel: { x: 1, y: 0 } });
+  sup.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 5, normal: N, platformVel: { x: 1, y: 0 } }); // FIX-002 pre-step: 回调步<快照步
   am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
   let e; for (let i = 1; i <= 6; i++) e = c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 1.05, y: 0 }, action: am.snapshot(i), support: sup.snapshotFor(i) });
   t('m5-11-support-vel-target', e.target.x === 1 && e.supportValid && Math.abs(e.relativeVel.x - 0.05) < 1e-12); }
@@ -92,7 +92,7 @@ const N = { x: 0, y: 1, z: 0 };
   t('m5-18-snapshot-step-mismatch-reject', threw && c.ledger.length === 0); }
 
 // ---- M6 (20) 经 Fixture brace 驱动 ----
-const braceRun = (script) => { const a = createFixtureBranch('CPrime', 'run1', 'cfg1');
+const braceRun = (script) => { const a = createFixtureBranch('CPrime', 'run1', 'cfg1', mkAM()); // pending 归 ActionManager
   const rs = script.map((b, i) => a.step({ physicsStep: i + 1, input: { x: 0, y: 0 }, velReal: { x: 0, y: 0, z: 0 }, brace: b }));
   return { a, rs }; };
 const H = (x, y) => ({ held: true, dir: { x, y } }), HC = { held: true, dir: null }, R = { held: false, dir: null };
@@ -156,32 +156,32 @@ const H = (x, y) => ({ held: true, dir: { x, y } }), HC = { held: true, dir: nul
 { const a = mkSup(reg('scene-A')), b = mkSup(reg('scene-B'));
   a.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
   b.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
-  t('sup-02-sceneId-distinct', a.snapshotFor(1).sceneId !== b.snapshotFor(1).sceneId
-    && a.snapshotFor(1).platformId === b.snapshotFor(1).platformId); }
+  t('sup-02-sceneId-distinct', a.snapshotFor(2).sceneId !== b.snapshotFor(2).sceneId
+    && a.snapshotFor(2).platformId === b.snapshotFor(2).platformId); }
 { const r2 = reg(); r2.sceneVersion = 'v2'; const s = mkSup(r2);
   const bad = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, sceneVersion: 'v1' });
   t('sup-03-sceneVersion-mismatch', !bad.ok && bad.reason === 'scene-identity-mismatch'); }
 { const s = mkSup(); const bad = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, registryVersion: 'reg-vX' });
   t('sup-04-registryVersion-mismatch', !bad.ok); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-2', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
-  t('sup-05-per-collider-idSource', s.snapshotFor(1).idSource === 'node.uuid'); }
+  t('sup-05-per-collider-idSource', s.snapshotFor(2).idSource === 'node.uuid'); }
 { let threw = false; try { mkSup({ sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
   platforms: [{ platformId: 'p', colliders: [{ colliderId: 'c', idSource: 'node.name' }] }] }); } catch { threw = true; }
   t('sup-06-only-uuid-sources', threw); }
 { const s = mkSup(); const r = s.contactEvent({ type: 'enter', colliderId: 'Platform', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
-  t('sup-07-node-name-not-identity', !r.ok && !s.snapshotFor(1).supportValid); }
+  t('sup-07-node-name-not-identity', !r.ok && !s.snapshotFor(2).supportValid); }
 { let threw = false; try { mkSup({ sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
   platforms: [{ platformId: 'p1', colliders: [{ colliderId: 'c', idSource: 'collider.uuid' }] },
               { platformId: 'p2', colliders: [{ colliderId: 'c', idSource: 'node.uuid' }] }] }); } catch { threw = true; }
   t('sup-08-collider-single-platform', threw); }
 { const s = mkSup(); const r = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
-  t('sup-09-enter-contactId', r.ok && !!r.contactId && s.snapshotFor(1).contactId === r.contactId); }
+  t('sup-09-enter-contactId', r.ok && !!r.contactId && s.snapshotFor(2).contactId === r.contactId); }
 { const s = mkSup(); const r1 = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
   const r2 = s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
   t('sup-10-stay-same-contactId', r2.contactId === r1.contactId); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
   s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 2 });
-  t('sup-11-exit-closes', !s.snapshotFor(2).supportValid && s.snapshotFor(2).supportVel.x === 0); }
+  t('sup-11-exit-closes', s.snapshotFor(2).supportValid && !s.snapshotFor(3).supportValid && s.snapshotFor(3).supportVel.x === 0); } // exit步2 pre-step仍有效,步3清零
 { const s = mkSup(); t('sup-12-orphan-stay', !s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } }).ok); }
 { const s = mkSup(); t('sup-13-orphan-exit', !s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 1 }).ok); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
@@ -192,14 +192,14 @@ const H = (x, y) => ({ held: true, dir: { x, y } }), HC = { held: true, dir: nul
 { const s = mkSup();
   s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
   s.contactEvent({ type: 'enter', colliderId: 'col-3', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
-  const snap = s.snapshotFor(1);
+  const snap = s.snapshotFor(2);
   t('sup-16-ambiguous', snap.reason === 'ambiguous-support' && !snap.supportValid); }
 { const s = mkSup();
   s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
   s.contactEvent({ type: 'enter', colliderId: 'col-3', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
-  t('sup-17-ambiguous-zero-vel', s.snapshotFor(1).supportVel.x === 0); }
+  t('sup-17-ambiguous-zero-vel', s.snapshotFor(2).supportVel.x === 0); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
-  const snap = s.snapshotFor(1);
+  const snap = s.snapshotFor(2);
   t('sup-18-valid-full-identity', snap.supportValid && snap.platformId === 'plat-1' && snap.contactNormal.y === 1); }
 { const s = mkSup(); t('sup-19-geometry-candidate-no-support', !s.snapshotFor(1).supportValid); }
 { const c = new MotionCPrime('run1', 'cfg1');
@@ -207,17 +207,17 @@ const H = (x, y) => ({ held: true, dir: { x, y } }), HC = { held: true, dir: nul
     support: { physicsStep: 1, supportValid: true, supportVel: { x: 9, y: 0 } } });
   t('sup-20-step-mismatch-rejected', !e.supportValid && e.supportVel.x === 0 && e.supportReason === 'support-step-mismatch'); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
-  t('sup-21-stale-rejected', s.snapshotFor(5).reason === 'stale-contact-data' && !s.snapshotFor(5).supportValid); }
+  t('sup-21-multistep-no-callback-valid', s.snapshotFor(5).supportValid && s.snapshotFor(5).lastContactEventStep === 1); } // FIX-002: 未Exit不误判stale
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
   s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
   s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 3 });
-  t('sup-22-exit-next-prestep-zero', s.snapshotFor(3).supportVel.x === 0 && s.snapshotFor(4).supportVel.x === 0); }
+  t('sup-22-exit-next-prestep-zero', s.snapshotFor(3).supportVel.x === 1 && s.snapshotFor(4).supportVel.x === 0); }
 { const s = mkSup(); const snap = s.snapshotFor(1);
   t('sup-23-invalid-zero', !snap.supportValid && snap.supportVel.x === 0 && snap.supportVel.y === 0); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: { x: 0, y: -1, z: 0 }, platformVel: { x: 1, y: 0 } });
-  t('sup-24-invalid-normal-no-inject', !s.snapshotFor(1).supportValid && s.snapshotFor(1).supportVel.x === 0); }
+  t('sup-24-invalid-normal-no-inject', !s.snapshotFor(2).supportValid && s.snapshotFor(2).supportVel.x === 0); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'unknown', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
-  t('sup-25-unknown-platform-no-support', !s.snapshotFor(1).supportValid); }
+  t('sup-25-unknown-platform-no-support', !s.snapshotFor(2).supportValid); }
 { const s = mkSup();
   s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
   s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
@@ -227,9 +227,9 @@ const H = (x, y) => ({ held: true, dir: { x, y } }), HC = { held: true, dir: nul
   const v2 = validateContactLedger(tampered, s.registry);
   t('sup-26-contact-replay-tamper', v.complete && !v2.complete); }
 { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
-  const snap = s.snapshotFor(1);
+  const snap = s.snapshotFor(2);
   t('sup-27-snapshot-fields', snap.identitySchemaVersion === 1 && snap.contactStartStep === 1
-    && snap.physicsStep === 1 && snap.registryVersion === 'reg-v1' && snap.configVersion === 'cfg1'); }
+    && snap.physicsStep === 2 && snap.supportPhysicsStep === 2 && snap.lastContactEventStep === 1 && snap.registryVersion === 'reg-v1' && snap.configVersion === 'cfg1'); }
 
 // ---- 身份兼容 (12) ----
 const newRec = { identitySchemaVersion: 1, sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
@@ -243,7 +243,10 @@ const newRec = { identitySchemaVersion: 1, sceneId: 's', sceneVersion: 'v1', reg
   t('compat-03-legacy-real-violation-fail', r.legacyCheck === 'FAIL' && r.identityReplay === 'UNVERIFIED'); }
 { const r = classifyIdentityRecords({ runHeader: {}, records: [{}], oldRuleCheck: () => 'PASS' });
   t('compat-04-legacy-pass-not-replay-pass', r.legacyCheck === 'PASS' && r.identityReplay !== 'PASS'); }
-{ const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [newRec] });
+{ const sup = mkSup(); sup.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, contactPoint: { x: 0, y: 0, z: 0 } });
+  const snap = sup.snapshotFor(2);
+  const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [{ ...newRec, sceneId: 'scene-A', registryVersion: 'reg-v1', platformId: 'plat-1', contactId: snap.contactId, colliderId: 'col-1' }],
+    replay: { events: sup.events, registry: sup.registry, snapshots: [snap] } });
   t('compat-05-new-replay-pass', r.classification === 'new' && r.identityReplay === 'PASS'); }
 { const bad = { ...newRec }; delete bad.contactId;
   const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [bad] });
@@ -255,7 +258,7 @@ const newRec = { identitySchemaVersion: 1, sceneId: 's', sceneVersion: 'v1', reg
 { const r = classifyIdentityRecords({ runHeader: { configVersion: 'cfg9' }, records: [{ configVersion: 'cfg9' }] });
   t('compat-09-config-upgrade-not-new', r.identityReplay !== 'PASS'); }
 { const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1, configVersion: 'cfg0' }, records: [newRec] });
-  t('compat-10-schema-not-depend-config', r.identityReplay === 'PASS'); }
+  t('compat-10-schema-not-depend-config', r.classification === 'new' && r.identityReplay === 'REJECTED'); } // 无重放证据不PASS(FIX-002)
 { const r = classifyIdentityRecords({ runHeader: {}, records: [{ platformId: 'p' }] });
   t('compat-11-partial-new-not-complete', r.classification === 'schema-unknown'); }
 { const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [{ ...newRec, identitySchemaVersion: 2 }] });

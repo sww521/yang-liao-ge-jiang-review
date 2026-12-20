@@ -1,0 +1,956 @@
+--- /tmp/fix002-base/src/ActionManager.ts	2026-12-20 16:22:37.596649214 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/ActionManager.ts	2026-12-20 16:24:51.580876119 +0000
+@@ -12,12 +12,24 @@
+   velocityEpsilon: number; recoverConvergeSteps: number;
+   testOnly?: boolean;
+ }
++export interface ActionTransition { seq: number; from: IntentState; to: IntentState; physicsStep: number; reason: string; stateStartStep: number }
+ export interface ActionSnapshot {
+   physicsStep: number; state: IntentState;
+   lockedDir: Vec2 | null; dirSource: 'joystick' | 'facing' | null;
+   burstStartStep: number | null; recoverStartStep: number | null;
+   recover: { velocityEpsilon: number; convergeSteps: number; maxSteps: number } | null;
++  stateStartStep: number; cooldownReady: boolean; transitionSeq: number;
++  lastTransition: ActionTransition | null;
+ }
++// M6 pending 归 ActionManager（FIX-002 问题1）：Fixture 只传输入与 Guard 状态反馈、
++// 执行本模块产出的命令，不再自实现 pending 业务状态机。
++export interface BraceGuardStatus { activeGuardId: string | null; fadingGuardId: string | null; lastTerminalStep: number | null }
++export type BraceCommand =
++  | { type: 'register-guard'; dir: Vec2; strength: number }
++  | { type: 'update-guard-direction'; dir: Vec2 }
++  | { type: 'set-guard-direction-valid'; valid: boolean }
++  | { type: 'clear-guard' };
++export const GUARD_STRENGTH_BASELINE = 4; // 既有测试基线，本轮不调整
+ export interface ActionEvent { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }
+ 
+ const finite2 = (v?: Vec2 | null): v is Vec2 => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
+@@ -34,6 +46,16 @@
+   private recoverStartStep: number | null = null;
+   private pendingRecoverExit: { reason: 'converged' | 'timeout'; feedbackStep: number } | null = null;
+   private lastSnapshotStep = -1;
++  transitions: ActionTransition[] = [];
++  private stateStartStep = 0;
++  private cooldownReady = true;
++  // M6 pending 状态（唯一权威在本模块）
++  bracePending: { sinceStep: number; latestValidDir: Vec2 | null } | null = null;
++  private braceHeld = false;
++  private transition(to: IntentState, step: number, reason: string): void {
++    const from = this.state; this.state = to; this.stateStartStep = step;
++    this.transitions.push({ seq: this.transitions.length + 1, from, to, physicsStep: step, reason, stateStartStep: step });
++  }
+   constructor(cfg: ActionConfig) {
+     if (!cfg || !Number.isInteger(cfg.burstMaxSteps) || cfg.burstMaxSteps <= 0
+       || !Number.isInteger(cfg.recoverMaxSteps) || cfg.recoverMaxSteps <= 0
+@@ -51,6 +73,7 @@
+     if (this.state === 'Recover') return reject('recover-no-burst');
+     if (this.state === 'Brace') return reject('brace-must-release-first');
+     if (!opts.grounded) return reject('air-burst-forbidden');
++    this.cooldownReady = !!opts.cooldownReady;
+     if (!opts.cooldownReady) return reject('cooldown');
+     const joy = finite2(opts.joystick) ? norm(opts.joystick) : null;
+     const face = finite2(opts.facing) ? norm(opts.facing) : null;
+@@ -58,7 +81,7 @@
+     if (!dir) return reject('no-valid-direction');
+     this.lockedDir = dir; this.dirSource = joy ? 'joystick' : 'facing';
+     this.burstStartStep = step; this.recoverStartStep = null; this.pendingRecoverExit = null;
+-    this.state = 'Burst';
++    this.transition('Burst', step, 'burst-start');
+     this.emit('burst-start', step, { lockedDir: { ...dir }, dirSource: this.dirSource });
+     return { ok: true, reason: 'ok' };
+   }
+@@ -66,29 +89,93 @@
+     if (this.state === 'Burst') { this.emit('brace-rejected', step, { reason: 'burst-brace-mutex' }); return { ok: false, reason: 'burst-brace-mutex' }; }
+     if (this.state === 'Recover') { this.emit('brace-rejected', step, { reason: 'recover-brace-mutex' }); return { ok: false, reason: 'recover-brace-mutex' }; }
+     if (this.state === 'Brace') return { ok: false, reason: 'brace-already-active' };
+-    this.state = 'Brace'; this.emit('brace-start', step); return { ok: true, reason: 'ok' };
++    this.transition('Brace', step, 'brace-start'); this.emit('brace-start', step); return { ok: true, reason: 'ok' };
+   }
+   releaseBrace(step: number): { ok: boolean; reason: string } {
+     if (this.state !== 'Brace') return { ok: false, reason: 'not-bracing' };
+-    this.state = 'Move'; this.emit('brace-end', step); return { ok: true, reason: 'ok' };
++    this.transition('Move', step, 'brace-end'); this.emit('brace-end', step); return { ok: true, reason: 'ok' };
+   }
+   // C′ 反馈只是谓词：本步记录，下一物理步 snapshot 才确认 Recover→Move，
+   // 避免同一步既 Recover 又 Move 双重状态。
+-  feedback(step: number, fb: { converged?: boolean; timeout?: boolean }): void {
+-    if (this.state !== 'Recover' || this.pendingRecoverExit) return;
+-    if (fb.converged) { this.pendingRecoverExit = { reason: 'converged', feedbackStep: step }; this.emit('recover-converged-feedback', step); }
+-    else if (fb.timeout) { this.pendingRecoverExit = { reason: 'timeout', feedbackStep: step }; this.emit('recover-timeout-feedback', step); }
++  feedback(step: number, fb: { converged?: boolean; timeout?: boolean }): boolean {
++    if (this.state !== 'Recover' || this.pendingRecoverExit) return false;
++    if (step !== this.lastSnapshotStep) { this.emit('recover-feedback-rejected', step, { reason: 'feedback-step-mismatch', lastSnapshotStep: this.lastSnapshotStep }); return false; }
++    if (fb.converged) { this.pendingRecoverExit = { reason: 'converged', feedbackStep: step }; this.emit('recover-converged-feedback', step); return true; }
++    if (fb.timeout) { this.pendingRecoverExit = { reason: 'timeout', feedbackStep: step }; this.emit('recover-timeout-feedback', step); return true; }
++    return false;
++  }
++  setCooldownReady(ready: boolean): void { this.cooldownReady = !!ready; }
++  // M6 犟住驱动（pre-step，唯一权威）：输入=玩家 held/dir + C′ Guard 状态反馈；
++  // 输出=命令列表，Fixture 只执行命令。fading 再按只登记 pending；回中 latestValidDir
++  // 置空继续等待；松开取消；旧 Guard terminal 后 T+1 且仍按住+有效方向才 register。
++  updateBrace(step: number, input: { held: boolean; dir: Vec2 | null }, guard: BraceGuardStatus): BraceCommand[] {
++    const cmds: BraceCommand[] = [];
++    const dir = finite2(input.dir) ? norm(input.dir) : null;
++    if (!input.held) {
++      if (this.bracePending) { this.emit('pending-cancel', step, { reason: 'released' }); this.bracePending = null; }
++      if (guard.activeGuardId) cmds.push({ type: 'clear-guard' });
++      if (this.braceHeld && this.state === 'Brace') this.transition('Move', step, 'brace-release');
++      this.braceHeld = false;
++      return cmds;
++    }
++    if (this.state === 'Burst' || this.state === 'Recover') {
++      this.emit('brace-rejected', step, { reason: this.state === 'Burst' ? 'burst-brace-mutex' : 'recover-brace-mutex' });
++      return cmds;
++    }
++    if (!this.braceHeld && this.state === 'Move') this.transition('Brace', step, 'brace-hold');
++    this.braceHeld = true;
++    if (guard.activeGuardId) {
++      if (dir) cmds.push({ type: 'update-guard-direction', dir });
++      else cmds.push({ type: 'set-guard-direction-valid', valid: false });
++      return cmds;
++    }
++    if (guard.fadingGuardId) {
++      if (!this.bracePending) {
++        this.bracePending = { sinceStep: step, latestValidDir: dir };
++        this.emit('pending-create', step, { fadingGuardId: guard.fadingGuardId });
++      } else if (dir) {
++        this.bracePending.latestValidDir = dir;
++        this.emit('pending-direction-update', step, { dir: { ...dir } });
++      } else if (this.bracePending.latestValidDir) {
++        this.bracePending.latestValidDir = null;
++        this.emit('pending-direction-invalid', step, { reason: 'joystick-centered' });
++      }
++      return cmds;
++    }
++    // 无 active/fading
++    if (this.bracePending) {
++      const available = guard.lastTerminalStep !== null ? guard.lastTerminalStep + 1 : step;
++      if (!dir) { // 当前回中：清最新方向继续等待，不用旧方向激活
++        if (this.bracePending.latestValidDir) {
++          this.bracePending.latestValidDir = null;
++          this.emit('pending-direction-invalid', step, { reason: 'joystick-centered' });
++        }
++        return cmds;
++      }
++      this.bracePending.latestValidDir = dir;
++      if (step < available) return cmds; // terminal 当步不激活，T+1 才允许
++      const useDir = dir;
++      cmds.push({ type: 'register-guard', dir: useDir, strength: GUARD_STRENGTH_BASELINE });
++      this.emit('pending-activate', step, { dir: { ...useDir } });
++      this.bracePending = null;
++      return cmds;
++    }
++    if (dir) {
++      cmds.push({ type: 'register-guard', dir, strength: GUARD_STRENGTH_BASELINE });
++      this.emit('brace-register', step, { dir: { ...dir } });
++    }
++    return cmds;
+   }
+   snapshot(step: number): ActionSnapshot {
+     if (!Number.isInteger(step) || step <= this.lastSnapshotStep) throw new Error('action-snapshot-step-not-increasing');
+     this.lastSnapshotStep = step;
+     if (this.state === 'Recover' && this.pendingRecoverExit && step > this.pendingRecoverExit.feedbackStep) {
+       this.emit('recover-exit', step, { reason: this.pendingRecoverExit.reason, feedbackStep: this.pendingRecoverExit.feedbackStep });
+-      this.state = 'Move'; this.pendingRecoverExit = null;
++      this.transition('Move', step, 'recover-exit-' + this.pendingRecoverExit.reason); this.pendingRecoverExit = null;
+       this.lockedDir = null; this.dirSource = null; this.burstStartStep = null; this.recoverStartStep = null;
+     }
+     if (this.state === 'Burst' && this.burstStartStep !== null && step - this.burstStartStep >= this.cfg.burstMaxSteps) {
+-      this.state = 'Recover'; this.recoverStartStep = step;
++      this.transition('Recover', step, 'burst-max-steps'); this.recoverStartStep = step;
+       this.emit('burst-end', step, { reason: 'burst-max-steps', burstStartStep: this.burstStartStep });
+       this.emit('recover-start', step, { lockedDir: this.lockedDir ? { ...this.lockedDir } : null });
+     }
+@@ -99,6 +186,9 @@
+       recover: this.state === 'Recover'
+         ? { velocityEpsilon: this.cfg.velocityEpsilon, convergeSteps: this.cfg.recoverConvergeSteps, maxSteps: this.cfg.recoverMaxSteps }
+         : null,
++      stateStartStep: this.stateStartStep, cooldownReady: this.cooldownReady,
++      transitionSeq: this.transitions.length,
++      lastTransition: this.transitions.length ? { ...this.transitions[this.transitions.length - 1] } : null,
+     };
+     return Object.freeze(snap);
+   }
+--- /tmp/fix002-base/src/SupportContactAdapter.ts	2026-12-20 16:22:37.596704888 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/SupportContactAdapter.ts	2026-12-20 16:23:11.329915435 +0000
+@@ -1,8 +1,12 @@
+ // SupportContactAdapter — 真实接触身份/平台注册/contactId 生命周期/SupportSnapshot
+-// （YLJ-CPRIME-M5M6-IMPLEMENT-001，规格报告102 BATCH-005~008）
++// （YLJ-CPRIME-M5M6-IMPLEMENT-001，规格报告102 BATCH-005~008；FIX-002 问题2/3/4）
+ // 平台组合身份 sceneId+sceneVersion+platformId；每 collider 独立 idSource，
+ // 只许 collider.uuid/node.uuid，node.name 禁作最终身份；几何候选禁冒充真实接触；
+ // 多平台歧义 ambiguous-support → supportValid=false、supportVel=(0,0)。
++// 时序（FIX-002 问题2）：接触回调发生在物理求解中（callbackStep），pre-step 快照
++// 读取此前（callbackStep < supportPhysicsStep）最近一次有效接触状态；Enter 前一物理步
++// 下一 pre-step 可读，连续多步无新回调但未 Exit 仍有效（不误判 stale），Exit 后
++// 下一 pre-step 清零。callbackStep 与 supportPhysicsStep 分离记录。
+ import type { Vec2 } from './MotionCPrime.ts';
+ 
+ export interface Vec3 { x: number; y: number; z: number }
+@@ -11,37 +15,50 @@
+   sceneId: string; sceneVersion: string; registryVersion: string;
+   platforms: { platformId: string; colliders: { colliderId: string; idSource: IdSource }[] }[];
+ }
++export interface CoContact {
++  contactId: string; colliderId: string; platformId: string; idSource: IdSource;
++  contactNormal: Vec3 | null; contactPoint: Vec3 | null;
++}
+ export interface SupportSnapshot {
+   runId: string; epochId: string; configVersion: string; identitySchemaVersion: number;
+   sceneId: string; sceneVersion: string; registryVersion: string;
+   platformId: string | null; colliderId: string | null; idSource: IdSource | null;
+   contactId: string | null; contactState: 'enter' | 'stay' | 'exit' | 'none';
+-  contactStartStep: number | null; physicsStep: number;
+-  contactNormal: Vec3 | null; platformVel: Vec2; supportVel: Vec2;
+-  supportValid: boolean; reason: string; coContactIds: string[];
++  contactStartStep: number | null; physicsStep: number; supportPhysicsStep: number;
++  contactNormal: Vec3 | null; contactPoint: Vec3 | null;
++  platformVel: Vec2; supportVel: Vec2;
++  supportValid: boolean; reason: string;
++  coContactIds: string[]; coContacts: CoContact[];
++  lastContactEventStep: number | null; lastContactEventKind: 'enter' | 'stay' | 'exit' | 'anomaly' | null;
+ }
+ export interface ContactEventRecord {
+-  seq: number; type: 'enter' | 'stay' | 'exit' | 'anomaly'; physicsStep: number;
++  seq: number; type: 'enter' | 'stay' | 'exit' | 'anomaly'; physicsStep: number; callbackStep: number;
+   colliderId: string; idSource: string | null; platformId: string | null;
+-  contactId: string | null; normal: Vec3 | null; platformVel: Vec2 | null; reason: string;
++  contactId: string | null; normal: Vec3 | null; contactPoint: Vec3 | null; platformVel: Vec2 | null; reason: string;
+   sceneId: string; sceneVersion: string; registryVersion: string; identitySchemaVersion: number;
+   runId: string; epochId: string; configVersion: string;
+ }
++interface ContactHistoryEntry {
++  step: number; kind: 'enter' | 'stay' | 'exit';
++  normal: Vec3 | null; contactPoint: Vec3 | null; platformVel: Vec2 | null;
++}
+ interface ActiveContact {
+   contactId: string; platformId: string; colliderId: string; idSource: IdSource;
+-  startStep: number; lastStep: number; state: 'enter' | 'stay';
+-  normal: Vec3 | null; platformVel: Vec2 | null;
++  startStep: number; history: ContactHistoryEntry[];
+ }
+ export const IDENTITY_SCHEMA_VERSION = 1;
+ const finite2 = (v?: Vec2 | null): v is Vec2 => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
+ const finite3 = (v?: Vec3 | null): v is Vec3 => !!v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
++const clone3 = (v?: Vec3 | null): Vec3 | null => finite3(v) ? { ...v } : null;
++const clone2 = (v?: Vec2 | null): Vec2 | null => finite2(v) ? { ...v } : null;
+ 
+ export class SupportContactAdapter {
+   readonly registry: PlatformRegistry;
+   readonly runId: string; readonly epochId: string; readonly configVersion: string;
+   events: ContactEventRecord[] = [];
+   private seq = 0; private contactCounter = 0;
+-  private active = new Map<string, ActiveContact>(); // colliderId -> contact
++  private active = new Map<string, ActiveContact>(); // colliderId -> 当前生命周期
++  private allContacts: ActiveContact[] = []; // 含已关闭，供 pre-step as-of 读取
+   private closed = new Set<string>();
+   private colliderMap = new Map<string, { platformId: string; idSource: IdSource }>();
+   constructor(registry: PlatformRegistry, ids: { runId: string; epochId: string; configVersion: string }) {
+@@ -64,21 +81,21 @@
+   }
+   private record(type: ContactEventRecord['type'], step: number, colliderId: string,
+     idSource: string | null, platformId: string | null, contactId: string | null,
+-    normal: Vec3 | null, platformVel: Vec2 | null, reason: string): void {
+-    this.events.push({ seq: ++this.seq, type, physicsStep: step, colliderId, idSource, platformId,
+-      contactId, normal: normal ? { ...normal } : null, platformVel: platformVel ? { ...platformVel } : null,
++    normal: Vec3 | null, contactPoint: Vec3 | null, platformVel: Vec2 | null, reason: string): void {
++    this.events.push({ seq: ++this.seq, type, physicsStep: step, callbackStep: step, colliderId, idSource, platformId,
++      contactId, normal: clone3(normal), contactPoint: clone3(contactPoint), platformVel: clone2(platformVel),
+       reason, sceneId: this.registry.sceneId, sceneVersion: this.registry.sceneVersion,
+       registryVersion: this.registry.registryVersion, identitySchemaVersion: IDENTITY_SCHEMA_VERSION,
+       runId: this.runId, epochId: this.epochId, configVersion: this.configVersion });
+   }
+   contactEvent(e: { type: 'enter' | 'stay' | 'exit'; colliderId: string; idSource?: string;
+-    physicsStep: number; normal?: Vec3 | null; platformVel?: Vec2 | null;
++    physicsStep: number; normal?: Vec3 | null; contactPoint?: Vec3 | null; platformVel?: Vec2 | null;
+     sceneId?: string; sceneVersion?: string; registryVersion?: string }): { ok: boolean; reason: string; contactId: string | null } {
+     const step = e.physicsStep;
+     const reg = this.colliderMap.get(e.colliderId);
+     const anomaly = (reason: string, contactId: string | null = null) => {
+       this.record('anomaly', step, e.colliderId, e.idSource ?? null, reg?.platformId ?? null,
+-        contactId, finite3(e.normal) ? e.normal : null, finite2(e.platformVel) ? e.platformVel : null, reason);
++        contactId, e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, reason);
+       return { ok: false, reason, contactId };
+     };
+     if (!Number.isInteger(step)) return anomaly('step-not-integer');
+@@ -92,85 +109,116 @@
+     if (e.type === 'enter') {
+       if (cur) return anomaly('duplicate-enter', cur.contactId);
+       const contactId = `${this.runId}:contact:${++this.contactCounter}`;
+-      this.active.set(e.colliderId, { contactId, platformId: reg.platformId, colliderId: e.colliderId,
+-        idSource: reg.idSource, startStep: step, lastStep: step, state: 'enter',
+-        normal: finite3(e.normal) ? { ...e.normal } : null,
+-        platformVel: finite2(e.platformVel) ? { ...e.platformVel } : null });
++      const contact: ActiveContact = { contactId, platformId: reg.platformId, colliderId: e.colliderId,
++        idSource: reg.idSource, startStep: step,
++        history: [{ step, kind: 'enter', normal: clone3(e.normal), contactPoint: clone3(e.contactPoint), platformVel: clone2(e.platformVel) }] };
++      this.active.set(e.colliderId, contact); this.allContacts.push(contact);
+       this.record('enter', step, e.colliderId, reg.idSource, reg.platformId, contactId,
+-        finite3(e.normal) ? e.normal : null, finite2(e.platformVel) ? e.platformVel : null, 'ok');
++        e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok');
+       return { ok: true, reason: 'ok', contactId };
+     }
+     if (e.type === 'stay') {
+       if (!cur) return anomaly('orphan-stay');
+-      cur.lastStep = step; cur.state = 'stay';
+-      cur.normal = finite3(e.normal) ? { ...e.normal } : null;
+-      cur.platformVel = finite2(e.platformVel) ? { ...e.platformVel } : null;
++      cur.history.push({ step, kind: 'stay', normal: clone3(e.normal), contactPoint: clone3(e.contactPoint), platformVel: clone2(e.platformVel) });
+       this.record('stay', step, e.colliderId, reg.idSource, reg.platformId, cur.contactId,
+-        cur.normal, cur.platformVel, 'ok');
++        e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok');
+       return { ok: true, reason: 'ok', contactId: cur.contactId };
+     }
+     // exit
+     if (!cur) return anomaly('orphan-exit');
++    cur.history.push({ step, kind: 'exit', normal: clone3(e.normal), contactPoint: clone3(e.contactPoint), platformVel: clone2(e.platformVel) });
+     this.active.delete(e.colliderId); this.closed.add(cur.contactId);
+     this.record('exit', step, e.colliderId, reg.idSource, reg.platformId, cur.contactId,
+-      finite3(e.normal) ? e.normal : null, finite2(e.platformVel) ? e.platformVel : null, 'ok');
++      e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok');
+     return { ok: true, reason: 'ok', contactId: cur.contactId };
+   }
++  // pre-step 快照：只读 callbackStep < step 的回调（此前最近有效接触状态）。
+   snapshotFor(step: number): SupportSnapshot {
++    const prior = this.events.filter(e => e.callbackStep < step);
++    const last = prior.length ? prior[prior.length - 1] : null;
+     const base: SupportSnapshot = {
+       runId: this.runId, epochId: this.epochId, configVersion: this.configVersion,
+       identitySchemaVersion: IDENTITY_SCHEMA_VERSION,
+       sceneId: this.registry.sceneId, sceneVersion: this.registry.sceneVersion,
+       registryVersion: this.registry.registryVersion,
+       platformId: null, colliderId: null, idSource: null, contactId: null,
+-      contactState: 'none', contactStartStep: null, physicsStep: step,
+-      contactNormal: null, platformVel: { x: 0, y: 0 }, supportVel: { x: 0, y: 0 },
+-      supportValid: false, reason: 'no-real-contact', coContactIds: [],
++      contactState: 'none', contactStartStep: null, physicsStep: step, supportPhysicsStep: step,
++      contactNormal: null, contactPoint: null, platformVel: { x: 0, y: 0 }, supportVel: { x: 0, y: 0 },
++      supportValid: false, reason: 'no-real-contact', coContactIds: [], coContacts: [],
++      lastContactEventStep: last ? last.callbackStep : null,
++      lastContactEventKind: last ? last.type : null,
+     };
+-    const cands = [...this.active.values()];
++    type Cand = { c: ActiveContact; h: ContactHistoryEntry };
++    const cands: Cand[] = [];
++    for (const c of this.allContacts) {
++      const hist = c.history.filter(h => h.step < step);
++      if (!hist.length) continue;
++      const h = hist[hist.length - 1];
++      if (h.kind === 'exit') continue; // Exit 后下一 pre-step 清零
++      cands.push({ c, h });
++    }
+     if (!cands.length) return Object.freeze(base);
+-    const fresh = cands.filter(c => c.lastStep === step);
+-    if (!fresh.length) return Object.freeze({ ...base, reason: 'stale-contact-data' });
+-    const platformIds = [...new Set(fresh.map(c => c.platformId))];
++    const toCo = (x: Cand): CoContact => ({ contactId: x.c.contactId, colliderId: x.c.colliderId,
++      platformId: x.c.platformId, idSource: x.c.idSource,
++      contactNormal: clone3(x.h.normal), contactPoint: clone3(x.h.contactPoint) });
++    const platformIds = [...new Set(cands.map(x => x.c.platformId))];
+     if (platformIds.length > 1)
+-      return Object.freeze({ ...base, reason: 'ambiguous-support', coContactIds: fresh.map(c => c.contactId) });
++      return Object.freeze({ ...base, reason: 'ambiguous-support',
++        coContactIds: cands.map(x => x.c.contactId), coContacts: cands.map(toCo) });
+     // 同平台多碰撞体：法线 y 最大，并列 colliderId 字典序（确定性，不依赖遍历顺序）
+-    const sorted = [...fresh].sort((a, b) =>
+-      ((b.normal?.y ?? -Infinity) - (a.normal?.y ?? -Infinity))
+-      || (a.colliderId < b.colliderId ? -1 : 1));
+-    const c = sorted[0];
++    const sorted = [...cands].sort((a, b) =>
++      ((b.h.normal?.y ?? -Infinity) - (a.h.normal?.y ?? -Infinity))
++      || (a.c.colliderId < b.c.colliderId ? -1 : 1));
++    const { c, h } = sorted[0];
+     const snap: SupportSnapshot = { ...base, platformId: c.platformId, colliderId: c.colliderId,
+-      idSource: c.idSource, contactId: c.contactId, contactState: c.state,
+-      contactStartStep: c.startStep, contactNormal: c.normal ? { ...c.normal } : null,
+-      coContactIds: sorted.slice(1).map(x => x.contactId) };
+-    if (!c.normal || !(c.normal.y > 0)) return Object.freeze({ ...snap, reason: 'invalid-contact-normal' });
+-    if (!c.platformVel) return Object.freeze({ ...snap, reason: 'platform-vel-missing' });
+-    snap.platformVel = { ...c.platformVel }; snap.supportVel = { ...c.platformVel };
++      idSource: c.idSource, contactId: c.contactId, contactState: h.kind,
++      contactStartStep: c.startStep, contactNormal: clone3(h.normal), contactPoint: clone3(h.contactPoint),
++      coContactIds: sorted.slice(1).map(x => x.c.contactId), coContacts: sorted.slice(1).map(toCo) };
++    if (!h.normal || !(h.normal.y > 0)) return Object.freeze({ ...snap, reason: 'invalid-contact-normal' });
++    if (!h.platformVel) return Object.freeze({ ...snap, reason: 'platform-vel-missing' });
++    snap.platformVel = { ...h.platformVel }; snap.supportVel = { ...h.platformVel };
+     snap.supportValid = true; snap.reason = 'ok';
+     return Object.freeze(snap);
+   }
+ }
+ 
+-// 独立身份重放：从原始 CONTACT 事件流+注册表重建活跃表，拒绝 orphan/重复 enter/
+-// contactId 复用/关闭后供速/platformId 中途变/未登记/步号乱序。
++// 独立身份重放（FIX-002 问题3）：anomaly 不得静默跳过；orphan/重复 enter/contactId
++// 复用或重复激活/Exit 不匹配/未注册/映射错/版本不一致/seq 与步号乱序一律拒绝完整通过。
+ export function validateContactLedger(events: ContactEventRecord[], registry: PlatformRegistry): { complete: boolean; reasons: string[] } {
+   const reasons: string[] = [];
++  if (!Array.isArray(events)) return { complete: false, reasons: ['events-not-array'] };
+   const cmap = new Map<string, { platformId: string; idSource: string }>();
+   for (const p of registry.platforms) for (const c of p.colliders) cmap.set(c.colliderId, { platformId: p.platformId, idSource: c.idSource });
+   const active = new Map<string, string>(); const seenContact = new Set<string>(); const closed = new Set<string>();
+-  let prevSeq = 0;
++  let prevSeq = 0; let prevStep: number | null = null;
++  let refRun: string | null = null, refEpoch: string | null = null, refCfg: string | null = null, refSchema: number | null = null;
+   for (const e of events) {
+-    if (e.seq !== prevSeq + 1) reasons.push('eventSeq-gap@' + e.seq); prevSeq = e.seq;
++    if (!e || typeof e !== 'object') { reasons.push('event-malformed'); continue; }
++    if (e.seq !== prevSeq + 1) reasons.push('eventSeq-gap-or-disorder@' + e.seq);
++    if (Number.isInteger(e.seq)) prevSeq = e.seq;
++    if (!Number.isInteger(e.physicsStep)) reasons.push('physicsStep-not-integer@' + e.seq);
++    else {
++      if (prevStep !== null && e.physicsStep < prevStep) reasons.push('physicsStep-disorder@' + e.seq);
++      prevStep = e.physicsStep;
++    }
++    if (e.callbackStep !== undefined && e.callbackStep !== e.physicsStep) reasons.push('callbackStep-mismatch@' + e.seq);
+     if (e.sceneId !== registry.sceneId || e.sceneVersion !== registry.sceneVersion || e.registryVersion !== registry.registryVersion)
+       reasons.push('scene-identity-mismatch@' + e.seq);
+-    if (e.type === 'anomaly') continue;
++    if (refRun === null) { refRun = e.runId; refEpoch = e.epochId; refCfg = e.configVersion; refSchema = e.identitySchemaVersion; }
++    else {
++      if (e.runId !== refRun) reasons.push('runId-mismatch@' + e.seq);
++      if (e.epochId !== refEpoch) reasons.push('epochId-mismatch@' + e.seq);
++      if (e.configVersion !== refCfg) reasons.push('configVersion-mismatch@' + e.seq);
++      if (e.identitySchemaVersion !== refSchema) reasons.push('identitySchemaVersion-mismatch@' + e.seq);
++    }
++    if (e.type === 'anomaly') { reasons.push('anomaly:' + (e.reason ?? 'unknown') + '@' + e.seq); continue; }
+     const reg = cmap.get(e.colliderId);
+     if (!reg) { reasons.push('unregistered-collider@' + e.seq); continue; }
+     if (e.platformId !== reg.platformId || e.idSource !== reg.idSource) reasons.push('identity-mismatch@' + e.seq);
+     if (!e.contactId) { reasons.push('contactId-missing@' + e.seq); continue; }
+     if (e.type === 'enter') {
+       if (active.has(e.colliderId)) reasons.push('duplicate-enter@' + e.seq);
+-      if (seenContact.has(e.contactId)) reasons.push('contactId-reused@' + e.seq);
++      if (seenContact.has(e.contactId)) reasons.push('contactId-reused-or-reactivated@' + e.seq);
+       seenContact.add(e.contactId); active.set(e.colliderId, e.contactId);
+     } else if (e.type === 'stay') {
+       if (active.get(e.colliderId) !== e.contactId) reasons.push('orphan-or-mismatched-stay@' + e.seq);
+@@ -178,38 +226,135 @@
+     } else if (e.type === 'exit') {
+       if (active.get(e.colliderId) !== e.contactId) reasons.push('orphan-or-mismatched-exit@' + e.seq);
+       active.delete(e.colliderId); closed.add(e.contactId);
++    } else reasons.push('event-type-unknown@' + e.seq);
++  }
++  return { complete: reasons.length === 0, reasons };
++}
++
++// 完整身份重放（FIX-002 问题4）：原始 CONTACT + 注册表 + 逐步 SupportSnapshot 独立重建
++// 每步活跃接触/主支撑/coContacts/supportValid/supportVel/Exit 清零并逐项比对。
++export function validateSupportReplay(events: ContactEventRecord[], registry: PlatformRegistry,
++  snapshots: SupportSnapshot[]): { complete: boolean; reasons: string[] } {
++  const reasons: string[] = [];
++  const led = validateContactLedger(events, registry);
++  if (!led.complete) reasons.push(...led.reasons.map(r => 'ledger:' + r));
++  if (!Array.isArray(snapshots) || snapshots.length === 0) reasons.push('snapshots-empty');
++  const cmap = new Map<string, { platformId: string; idSource: string }>();
++  for (const p of registry.platforms) for (const c of p.colliders) cmap.set(c.colliderId, { platformId: p.platformId, idSource: c.idSource });
++  const eq2 = (a: Vec2, b: Vec2) => !!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12;
++  const eq3 = (a: Vec3 | null, b: Vec3 | null) => (a === null && b === null)
++    || (!!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12 && Math.abs(a.z - b.z) <= 1e-12);
++  let prevSnapStep: number | null = null;
++  for (const [i, snap] of (snapshots ?? []).entries()) {
++    const tag = '@snap' + i;
++    if (!snap || typeof snap !== 'object') { reasons.push('snapshot-malformed' + tag); continue; }
++    if (snap.supportPhysicsStep !== snap.physicsStep) reasons.push('supportPhysicsStep-mismatch' + tag);
++    if (prevSnapStep !== null && snap.supportPhysicsStep <= prevSnapStep) reasons.push('snapshot-step-disorder' + tag);
++    prevSnapStep = snap.supportPhysicsStep;
++    if (snap.sceneId !== registry.sceneId || snap.sceneVersion !== registry.sceneVersion
++      || snap.registryVersion !== registry.registryVersion) reasons.push('snapshot-scene-identity-mismatch' + tag);
++    if (snap.identitySchemaVersion !== IDENTITY_SCHEMA_VERSION) reasons.push('snapshot-schema-mismatch' + tag);
++    // 重建：callbackStep < supportPhysicsStep 的事件（pre-step 语义）
++    type RC = { contactId: string; colliderId: string; platformId: string; idSource: string;
++      startStep: number; kind: string; normal: Vec3 | null; contactPoint: Vec3 | null; platformVel: Vec2 | null };
++    const byCollider = new Map<string, RC>();
++    let lastEv: ContactEventRecord | null = null;
++    for (const e of events) {
++      if (e.callbackStep >= snap.supportPhysicsStep) continue;
++      lastEv = e;
++      if (e.type === 'anomaly' || !e.contactId) continue;
++      const reg = cmap.get(e.colliderId); if (!reg) continue;
++      if (e.type === 'enter') byCollider.set(e.colliderId, { contactId: e.contactId, colliderId: e.colliderId,
++        platformId: reg.platformId, idSource: reg.idSource, startStep: e.callbackStep, kind: 'enter',
++        normal: clone3(e.normal), contactPoint: clone3(e.contactPoint), platformVel: clone2(e.platformVel) });
++      else if (e.type === 'stay') { const cur = byCollider.get(e.colliderId);
++        if (cur && cur.contactId === e.contactId) { cur.kind = 'stay'; cur.normal = clone3(e.normal);
++          cur.contactPoint = clone3(e.contactPoint); cur.platformVel = clone2(e.platformVel); } }
++      else if (e.type === 'exit') { const cur = byCollider.get(e.colliderId);
++        if (cur && cur.contactId === e.contactId) byCollider.delete(e.colliderId); }
++    }
++    const cands = [...byCollider.values()];
++    const expLastStep = lastEv ? lastEv.callbackStep : null;
++    const expLastKind = lastEv ? lastEv.type : null;
++    if (snap.lastContactEventStep !== expLastStep || snap.lastContactEventKind !== expLastKind)
++      reasons.push('lastContactEvent-mismatch' + tag);
++    const platformIds = [...new Set(cands.map(c => c.platformId))];
++    if (platformIds.length > 1) {
++      if (snap.supportValid || snap.reason !== 'ambiguous-support' || !eq2(snap.supportVel, { x: 0, y: 0 }))
++        reasons.push('ambiguous-not-rejected' + tag);
++      const expCo = cands.map(c => c.contactId).sort();
++      const gotCo = (snap.coContacts ?? []).map(c => c.contactId).sort();
++      if (JSON.stringify(expCo) !== JSON.stringify(gotCo)) reasons.push('coContacts-mismatch' + tag);
++      continue;
+     }
++    if (!cands.length) {
++      if (snap.supportValid || !eq2(snap.supportVel, { x: 0, y: 0 }) || snap.contactId !== null)
++        reasons.push('no-contact-but-support' + tag);
++      continue;
++    }
++    const sorted = [...cands].sort((a, b) =>
++      ((b.normal?.y ?? -Infinity) - (a.normal?.y ?? -Infinity))
++      || (a.colliderId < b.colliderId ? -1 : 1));
++    const main = sorted[0];
++    if (snap.contactId !== main.contactId || snap.colliderId !== main.colliderId
++      || snap.platformId !== main.platformId || snap.idSource !== main.idSource
++      || snap.contactStartStep !== main.startStep || snap.contactState !== main.kind)
++      reasons.push('main-support-identity-mismatch' + tag);
++    if (!eq3(snap.contactNormal, main.normal)) reasons.push('contactNormal-mismatch' + tag);
++    if (!eq3(snap.contactPoint, main.contactPoint)) reasons.push('contactPoint-mismatch' + tag);
++    const expCo = sorted.slice(1);
++    const gotCo = snap.coContacts ?? [];
++    if (gotCo.length !== expCo.length || expCo.some((c, j) => !gotCo[j]
++      || gotCo[j].contactId !== c.contactId || gotCo[j].colliderId !== c.colliderId
++      || gotCo[j].platformId !== c.platformId || gotCo[j].idSource !== c.idSource
++      || !eq3(gotCo[j].contactNormal, c.normal) || !eq3(gotCo[j].contactPoint, c.contactPoint)))
++      reasons.push('coContacts-mismatch' + tag);
++    const expValid = !!main.normal && main.normal.y > 0 && !!main.platformVel;
++    if (snap.supportValid !== expValid) reasons.push('supportValid-mismatch' + tag);
++    const expVel = expValid ? main.platformVel! : { x: 0, y: 0 };
++    if (!eq2(snap.supportVel, expVel)) reasons.push('supportVel-mismatch' + tag);
++    if (expValid && !eq2(snap.platformVel, main.platformVel!)) reasons.push('platformVel-mismatch' + tag);
+   }
+   return { complete: reasons.length === 0, reasons };
+ }
+ 
+ // 身份账本结构版本兼容（BATCH-007/008）：只按 identitySchemaVersion 分流，
+ // configVersion 不参与结构判断；legacy 缺新字段本身不 FAIL，旧规则违规可 FAIL。
++// FIX-002 问题4：空 records / 缺字段不得 identityReplay=PASS；字段齐全也不等于
++// 身份链成立——新结构 PASS 必须经 validateSupportReplay 完整重放（replay 入参）。
+ const NEW_IDENTITY_FIELDS = ['sceneId', 'sceneVersion', 'registryVersion', 'platformId', 'contactId', 'colliderId', 'idSource'];
+ export function classifyIdentityRecords(input: {
+   runHeader?: Record<string, unknown> | null;
+   records: Record<string, unknown>[];
+   oldRuleCheck?: (records: Record<string, unknown>[]) => 'PASS' | 'FAIL' | 'UNVERIFIED';
++  replay?: { events: ContactEventRecord[]; registry: PlatformRegistry; snapshots: SupportSnapshot[] };
+ }): { classification: 'legacy/incomplete' | 'new' | 'schema-unknown';
+   identityReplay: 'PASS' | 'UNVERIFIED' | 'REJECTED';
+   legacyCheck: 'PASS' | 'FAIL' | 'UNVERIFIED' | null; reasons: string[] } {
+   const reasons: string[] = [];
++  const records = Array.isArray(input.records) ? input.records : [];
+   const headerVer = input.runHeader?.identitySchemaVersion;
+-  const recVers = input.records.map(r => r.identitySchemaVersion);
+-  const anyNewField = input.records.some(r => NEW_IDENTITY_FIELDS.some(f => r[f] !== undefined && r[f] !== null));
++  const recVers = records.map(r => r.identitySchemaVersion);
++  const anyNewField = records.some(r => NEW_IDENTITY_FIELDS.some(f => r[f] !== undefined && r[f] !== null));
+   if (headerVer === undefined && recVers.every(v => v === undefined)) {
+     if (anyNewField) return { classification: 'schema-unknown', identityReplay: 'REJECTED', legacyCheck: null,
+       reasons: ['partial-new-fields-without-schema-version'] };
+-    const legacyCheck = input.oldRuleCheck ? input.oldRuleCheck(input.records) : 'UNVERIFIED';
++    const legacyCheck = input.oldRuleCheck ? input.oldRuleCheck(records) : 'UNVERIFIED';
+     return { classification: 'legacy/incomplete', identityReplay: 'UNVERIFIED', legacyCheck,
+       reasons: ['legacy-no-identity-fields'] };
+   }
+   if (headerVer !== IDENTITY_SCHEMA_VERSION || recVers.some(v => v !== headerVer))
+     return { classification: 'schema-unknown', identityReplay: 'REJECTED', legacyCheck: null,
+       reasons: ['identitySchemaVersion-unknown-or-inconsistent'] };
+-  for (const [i, r] of input.records.entries())
++  if (records.length === 0) reasons.push('new-records-empty');
++  for (const [i, r] of records.entries())
+     for (const f of NEW_IDENTITY_FIELDS)
+       if (r[f] === undefined || r[f] === null || r[f] === '') reasons.push(`new-record-missing-${f}@${i}`);
++  if (!input.replay) reasons.push('identity-replay-evidence-missing');
++  else {
++    const v = validateSupportReplay(input.replay.events, input.replay.registry, input.replay.snapshots);
++    if (!v.complete) reasons.push(...v.reasons.map(r => 'replay:' + r));
++  }
+   return { classification: 'new', identityReplay: reasons.length ? 'REJECTED' : 'PASS',
+     legacyCheck: null, reasons };
+ }
+--- /tmp/fix002-base/src/MotionCPrime.ts	2026-12-20 16:22:37.596404767 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/MotionCPrime.ts	2026-12-20 16:23:27.048592734 +0000
+@@ -42,7 +42,9 @@
+ }
+ export interface ActionSnapshotLike { physicsStep:number; state:IntentState; lockedDir:Vec2|null; dirSource?:string|null;
+   burstStartStep?:number|null; recoverStartStep?:number|null;
+-  recover?:{velocityEpsilon:number;convergeSteps:number;maxSteps:number}|null }
++  recover?:{velocityEpsilon:number;convergeSteps:number;maxSteps:number}|null;
++  stateStartStep?:number; cooldownReady?:boolean; transitionSeq?:number;
++  lastTransition?:{seq:number;from:IntentState;to:IntentState;physicsStep:number;reason:string;stateStartStep:number}|null }
+ export interface SupportSnapshotLike { physicsStep:number; supportValid:boolean; supportVel:Vec2; reason?:string }
+ const finite2 = (v: Vec2): boolean => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
+ const len = (v: Vec2): number => Math.hypot(v.x, v.y);
+@@ -63,6 +65,8 @@
+   private sSeq = 0; private gSeq = 0; private guardCounter = 0;
+   private lastStep = -1; private seq = 0; private guardId: string | null = null;
+   private recoverConvergeCount = 0; private recoverStartSeen: number | null = null;
++  private lastAction: { step:number; state:IntentState; stateStartStep:number|null;
++    lockedDir:Vec2|null; transitionSeq:number|null } | null = null;
+   constructor(runId: string, configVersion: string, cfg: CPrimeConfig = DEFAULT_CONFIG) {
+     if (!runId || !configVersion) throw new Error('runId/configVersion required');
+     this.runId = runId; this.configVersion = configVersion; this.cfg = cfg; this.epochId = runId + ':epoch1';
+@@ -357,6 +361,37 @@
+     if (input.action && !['Move','Burst','Brace','Recover'].includes(input.action.state)) throw new Error('action-state-invalid');
+     if (input.action?.state==='Burst' && (!input.action.lockedDir || !finite2(input.action.lockedDir) || len(input.action.lockedDir)===0))
+       throw new Error('burst-locked-dir-invalid');
++    // FIX-002 问题5：ActionSnapshot 状态连续性与合法转移验证（不自维护生命周期，
++    // 只拒绝非法/篡改快照）。步必须连续；同状态 stateStartStep/lockedDir/transitionSeq
++    // 不变；转移须合法且 lastTransition 与 from/to/step/reason 一致。
++    if (input.action) {
++      const a=input.action, prev=this.lastAction;
++      const sss=a.stateStartStep ?? (a.state==='Burst'?a.burstStartStep??null:a.state==='Recover'?a.recoverStartStep??null:null);
++      if (prev) {
++        if (a.physicsStep !== prev.step+1) throw new Error('action-step-not-consecutive');
++        const legal: Record<string,string[]>={Move:['Move','Burst','Brace'],Burst:['Burst','Recover'],
++          Recover:['Recover','Move'],Brace:['Brace','Move']};
++        if (!legal[prev.state].includes(a.state)) throw new Error('action-transition-illegal:'+prev.state+'->'+a.state);
++        if (a.state===prev.state) {
++          if (sss!==prev.stateStartStep) throw new Error('action-stateStartStep-tamper');
++          if ((a.transitionSeq??null)!==prev.transitionSeq) throw new Error('action-transitionSeq-tamper');
++          const ld=a.lockedDir??null, pld=prev.lockedDir;
++          if ((ld===null)!==(pld===null)||(ld&&pld&&(Math.abs(ld.x-pld.x)>1e-12||Math.abs(ld.y-pld.y)>1e-12)))
++            throw new Error('action-lockedDir-tamper');
++        } else {
++          const tr=a.lastTransition;
++          if (!tr||tr.from!==prev.state||tr.to!==a.state||!tr.reason
++            ||tr.physicsStep!==sss||tr.stateStartStep!==sss
++            ||sss===null||sss>a.physicsStep)
++            throw new Error('action-transition-ledger-mismatch');
++          if (prev.transitionSeq!==null&&a.transitionSeq!==prev.transitionSeq+1)
++            throw new Error('action-transitionSeq-mismatch');
++          if (tr.seq!==a.transitionSeq) throw new Error('action-transitionSeq-mismatch');
++        }
++      } else if (sss!==null && sss>a.physicsStep) throw new Error('action-stateStartStep-future');
++      this.lastAction={step:a.physicsStep,state:a.state,stateStartStep:sss,
++        lockedDir:a.lockedDir?{...a.lockedDir}:null,transitionSeq:a.transitionSeq??null};
++    }
+     if (input.action) this.intent = input.action.state; // 镜像上层快照，不自维护生命周期
+     this.lastStep = input.physicsStep;
+     this.ageSources(); this.ageGuards(input.physicsStep);
+@@ -735,30 +770,77 @@
+           reasons.push('guard-sample-event-vec:'+x.ownerId+'@'+x.eventSeq); } }
+     for(const ev of sampleEvents){ const ms=gws.filter(x=>x.eventSeq===ev.eventSeq);
+       if(ms.length!==1) reasons.push('guard-sample-event-orphan:'+ev.guardId+'@'+ev.eventSeq); } }
+-  // Guard 方向账本独立重放（M6）：register 初始方向→direction-update 链→sample 贡献重算。
++  // Guard 方向账本真正独立重放（FIX-002 问题6）：从 register 独立维护
++  // direction/directionValid/strength/weight/生命周期，sample 逐字段与重放状态比对，
++  // 不用 sample 自带 direction/strength/weight 证明自身。weight 由 fade 曲线重建
++  // （planned=clearStep+fadeR+1，wbc*(planned-step)/(fadeR+1)）。
+   for (const g of guards) { if(!g?.guardId) continue;
+     const evs=ge.filter(e=>e.guardId===g.guardId);
+     const reg=evs.find(e=>e.type==='guard-register'); const rd:any=reg?.data??{};
+-    if (rd.direction!==undefined) {
+-      if(!finite2(rd.direction)||Math.abs(len(rd.direction)-1)>1e-9||!Number.isFinite(rd.strength))
+-        reasons.push('guard-register-direction:'+g.guardId);
+-      let cur=rd.direction; let valid=rd.directionValid!==false;
+-      for(const e of evs){ const d:any=e.data??{};
+-        if(e.type==='guard-direction-update'){
+-          if(!finite2(d.oldDirection)||!finite2(d.newDirection)
+-            ||Math.abs(d.oldDirection.x-cur.x)>1e-12||Math.abs(d.oldDirection.y-cur.y)>1e-12
+-            ||Math.abs(len(d.newDirection)-1)>1e-9) reasons.push('guard-direction-chain:'+g.guardId+'@'+e.eventSeq);
+-          else cur=d.newDirection; valid=true; }
+-        if(e.type==='guard-direction-valid-change') valid=d.directionValid===true;
+-        if(e.type==='guard-sample'&&d.direction!==undefined){
+-          const expectValid=d.directionValid!==false;
+-          const exp=expectValid?{x:d.direction.x*d.strength*d.weight,y:d.direction.y*d.strength*d.weight}:{x:0,y:0};
++    if (rd.direction===undefined) continue; // 历史账本无方向字段：不冒充已重放
++    if(!finite2(rd.direction)||Math.abs(len(rd.direction)-1)>1e-9||!Number.isFinite(rd.strength))
++      reasons.push('guard-register-direction:'+g.guardId);
++    let cur:Vec2=finite2(rd.direction)?{...rd.direction}:{x:0,y:0};
++    let valid=rd.directionValid!==false;
++    const strength=rd.strength;
++    let lifecycle:'active'|'fading'|'terminal'='active';
++    let clearStep:number|null=null, fadeR=0, wbc=strength===0?0:1, validAtClear:boolean|null=null;
++    let prevStep:number|null=null, prevSeq=0;
++    const expectedWeight=(step:number):number=>{
++      if(lifecycle==='active') return wbc;
++      if(clearStep===null) return wbc;
++      const planned=clearStep+fadeR+1;
++      return step>=planned?0:wbc*(planned-step)/(fadeR+1);
++    };
++    for(const e of evs){ const d:any=e.data??{};
++      if(e.eventSeq<=prevSeq) reasons.push('guard-eventSeq-disorder:'+g.guardId+'@'+e.eventSeq);
++      prevSeq=e.eventSeq;
++      if(prevStep!==null&&e.physicsStep<prevStep) reasons.push('guard-step-disorder:'+g.guardId+'@'+e.eventSeq);
++      prevStep=e.physicsStep;
++      if(lifecycle==='terminal'&&(e.type==='guard-direction-update'||e.type==='guard-sample'
++        ||e.type==='guard-direction-valid-change'))
++        reasons.push('guard-after-terminal:'+g.guardId+'@'+e.eventSeq);
++      if(e.type==='guard-direction-update'){
++        if(lifecycle!=='active') reasons.push('guard-direction-after-clear:'+g.guardId+'@'+e.eventSeq);
++        if(!finite2(d.oldDirection)||!finite2(d.newDirection)
++          ||Math.abs(d.oldDirection.x-cur.x)>1e-12||Math.abs(d.oldDirection.y-cur.y)>1e-12
++          ||Math.abs(len(d.newDirection)-1)>1e-9) reasons.push('guard-direction-chain:'+g.guardId+'@'+e.eventSeq);
++        else cur={...d.newDirection};
++        valid=true;
++      } else if(e.type==='guard-direction-valid-change'){
++        if(typeof d.directionValid!=='boolean') reasons.push('guard-valid-change-malformed:'+g.guardId+'@'+e.eventSeq);
++        else valid=d.directionValid;
++        if(d.direction!==undefined&&(!finite2(d.direction)
++          ||Math.abs(d.direction.x-cur.x)>1e-12||Math.abs(d.direction.y-cur.y)>1e-12))
++          reasons.push('guard-valid-change-direction:'+g.guardId+'@'+e.eventSeq);
++      } else if(e.type==='guard-clear'){
++        clearStep=e.physicsStep; fadeR=Number.isFinite(d.fadeR)?d.fadeR:0;
++        wbc=Number.isFinite(d.weightBeforeClear)?d.weightBeforeClear:1;
++        validAtClear=valid; lifecycle=(fadeR>0&&wbc>0)?'fading':'terminal';
++      } else if(e.type==='guard-terminal'){
++        lifecycle='terminal';
++      } else if(e.type==='guard-sample'||e.type==='guard-weight-sample'){
++        const expW=e.type==='guard-sample'?expectedWeight(e.physicsStep)
++          : d.sampleReason==='activate'?wbc
++          : d.sampleReason==='before-clear'?wbc
++          : (d.sampleReason==='fade'||d.sampleReason==='fade-end')?expectedWeight(e.physicsStep)
++          : null;
++        const expValid=lifecycle==='active'?valid:(validAtClear??valid);
++        if(d.direction===undefined||!finite2(d.direction)
++          ||Math.abs(d.direction.x-cur.x)>1e-12||Math.abs(d.direction.y-cur.y)>1e-12)
++          reasons.push('guard-sample-direction-replay:'+g.guardId+'@'+e.eventSeq);
++        if(d.strength!==strength) reasons.push('guard-sample-strength-replay:'+g.guardId+'@'+e.eventSeq);
++        if((d.directionValid!==false)!==expValid) reasons.push('guard-sample-valid-replay:'+g.guardId+'@'+e.eventSeq);
++        if(expW===null||!Number.isFinite(d.weight)||Math.abs(d.weight-expW)>1e-12)
++          reasons.push('guard-sample-weight-replay:'+g.guardId+'@'+e.eventSeq);
++        if(e.type==='guard-sample'){
++          const exp=expValid&&expW!==null?{x:cur.x*strength*expW,y:cur.y*strength*expW}:{x:0,y:0};
+           if(!finite2(d.vec)||Math.abs(d.vec.x-exp.x)>1e-12||Math.abs(d.vec.y-exp.y)>1e-12)
+-            reasons.push('guard-sample-vec-recompute:'+g.guardId+'@'+e.eventSeq); }
+-        if((e.type==='guard-direction-update')&&evs.some(x=>x.type==='guard-clear'&&x.eventSeq<e.eventSeq))
+-          reasons.push('guard-direction-after-clear:'+g.guardId+'@'+e.eventSeq);
++            reasons.push('guard-sample-vec-recompute:'+g.guardId+'@'+e.eventSeq);
++        }
+       }
+-    } }
++    }
++  }
+   // summary 由原始记录重算逐字段核对（缺字段/类型错一律拒绝）
+   const term = ['superseded','cancelled','expired','completed'];
+   const expect: Record<string, number> = {
+--- /tmp/fix002-base/src/FixtureCPrimeAdapter.ts	2026-12-20 16:22:37.596589945 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/FixtureCPrimeAdapter.ts	2026-12-20 16:22:52.054067580 +0000
+@@ -9,6 +9,7 @@
+ // 并与 ledger intent/externalNet 交叉、posAfter 链式重算（首步基准 initialPos）。
+ // shadow 为 E2 运行内一致性证据，非真实持久化/独立存储/防篡改审计。
+ import { MotionCPrime, validateLedger, type Vec2, type ActionSnapshotLike, type SupportSnapshotLike } from './MotionCPrime.ts';
++import type { ActionManager } from './ActionManager.ts';
+ export const GUARD_STRENGTH_BASELINE = 4; // 既有测试基线，本轮不调整
+ export interface BraceInput { held: boolean; dir: Vec2 | null }
+ export const FIXTURE_DT = 1 / 60;
+@@ -27,9 +28,9 @@
+ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+ const eq2 = (a: Vec2, b: Vec2) => !!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12;
+ const eq3 = (a: Vec3, b: Vec3) => !!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12 && Math.abs(a.z - b.z) <= 1e-12;
+-export function createFixtureBranch(name: string, runId: string, configVersion: string): FixtureCPrimeAdapter {
++export function createFixtureBranch(name: string, runId: string, configVersion: string, actionManager?: ActionManager): FixtureCPrimeAdapter {
+   if (name !== 'CPrime') throw new Error('unknown-fixture-branch:' + name);
+-  return new FixtureCPrimeAdapter(runId, configVersion);
++  return new FixtureCPrimeAdapter(runId, configVersion, actionManager);
+ }
+ export class FixtureCPrimeAdapter {
+   readonly branch = 'CPrime' as const;
+@@ -39,54 +40,34 @@
+   private readonly initialPos: Vec3 = { x: 0, y: 0, z: 0 };
+   private shadow: ShadowRecord[] = [];
+   private expectedStep: number | null = null;
+-  braceEvents: { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }[] = [];
+-  private braceSeq = 0;
+-  private pending: { sinceStep: number; latestValidDir: Vec2 | null } | null = null;
+-  private pendingAvailableStep: number | null = null;
+-  private emitBrace(type: string, step: number, data?: Record<string, unknown>): void {
+-    this.braceEvents.push({ seq: ++this.braceSeq, type, physicsStep: step, data }); }
+-  // M6 犟住驱动（pre-step）：同 Guard 原地更新方向；fading 再按只记 pending，
+-  // 旧 Guard terminal 后 T+1 步且仍按住+有效方向才建新 Guard；禁 replaceGuard。
++  // FIX-002 问题1：pending 业务状态机已迁入 ActionManager；本适配器只传输入与
++  // Guard 状态反馈、执行 ActionManager 产出的命令、收集结果，不自实现 pending 规则。
++  readonly actionManager: ActionManager | null;
++  get braceEvents(): { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }[] {
++    return this.actionManager ? this.actionManager.events : [];
++  }
+   private driveBrace(step: number, brace: BraceInput): void {
++    if (!this.actionManager) throw new Error('brace-requires-action-manager');
+     const c = this.controller;
+     const active = c.activeGuard();
+     const fading = c.guards.find(g => g.state === 'fading');
+-    const dirOk = !!brace.dir && Number.isFinite(brace.dir.x) && Number.isFinite(brace.dir.y)
+-      && Math.hypot(brace.dir.x, brace.dir.y) > 0;
+-    if (!brace.held) {
+-      if (this.pending) { this.emitBrace('pending-cancel', step, { reason: 'released' }); this.pending = null; this.pendingAvailableStep = null; }
+-      if (active) { c.clearGuard(step); this.emitBrace('brace-release-clear', step, { guardId: active.guardId }); }
+-      return;
+-    }
+-    if (active) {
+-      if (dirOk) c.updateGuardDirection(brace.dir!, step);
+-      else c.setGuardDirectionValid(false, step);
+-      return;
+-    }
+-    if (fading) {
+-      if (!this.pending) { this.pending = { sinceStep: step, latestValidDir: dirOk ? { ...brace.dir! } : null };
+-        this.emitBrace('pending-create', step, { fadingGuardId: fading.guardId }); }
+-      else if (dirOk) { this.pending.latestValidDir = { ...brace.dir! };
+-        this.emitBrace('pending-direction-update', step, { dir: { ...brace.dir! } }); }
+-      return;
++    const term = [...c.guards].reverse().find(g => g.endStep !== null);
++    const cmds = this.actionManager.updateBrace(step, brace, {
++      activeGuardId: active?.guardId ?? null,
++      fadingGuardId: fading?.guardId ?? null,
++      lastTerminalStep: term ? term.endStep : null,
++    });
++    for (const cmd of cmds) {
++      if (cmd.type === 'register-guard') c.setGuard(cmd.dir, cmd.strength, step);
++      else if (cmd.type === 'update-guard-direction') c.updateGuardDirection(cmd.dir, step);
++      else if (cmd.type === 'set-guard-direction-valid') c.setGuardDirectionValid(cmd.valid, step);
++      else if (cmd.type === 'clear-guard') c.clearGuard(step);
+     }
+-    // 无 active/fading：pending 须等 terminal 后 T+1
+-    if (this.pending) {
+-      if (this.pendingAvailableStep === null) {
+-        const term = [...c.guards].reverse().find(g => g.endStep !== null);
+-        this.pendingAvailableStep = term ? term.endStep! + 1 : step;
+-      }
+-      if (step < this.pendingAvailableStep) return;
+-      if (!dirOk) return; // 回中保持 pending，不凭空造方向
+-      const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
+-      this.emitBrace('pending-activate', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null });
+-      if (r.ok) { this.pending = null; this.pendingAvailableStep = null; }
+-      return;
+-    }
+-    if (dirOk) { const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
+-      this.emitBrace('brace-register', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null }); }
+   }
+-  constructor(runId: string, configVersion: string) { this.controller = new MotionCPrime(runId, configVersion); }
++  constructor(runId: string, configVersion: string, actionManager?: ActionManager) {
++    this.controller = new MotionCPrime(runId, configVersion);
++    this.actionManager = actionManager ?? null;
++  }
+   step(a: { physicsStep: number; input: Vec2; velReal: Vec3; dt?: number; action?: ActionSnapshotLike; support?: SupportSnapshotLike; brace?: BraceInput }): FixtureStepRecord {
+     const dt = a.dt ?? FIXTURE_DT;
+     if (dt !== FIXTURE_DT) throw new Error('dt-not-fixed:' + dt);
+--- /tmp/fix002-base/tests/test-m5m6.mjs	2026-12-20 16:22:37.598758369 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-m5m6.mjs	2026-12-20 16:23:44.181935474 +0000
+@@ -56,7 +56,7 @@
+   vels.forEach((v, i) => { const e = c.step({ physicsStep: i + 1, inputVec: { x: 0, y: 0 }, velReal: { x: v, y: 0 }, action: am.snapshot(i + 1) }); counts.push(e.recoverConvergeCount); });
+   t('m5-10-converge-count-reset', counts[6] === 2 && counts[7] === 0 && counts[9] === 2); }
+ { const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1'); const sup = mkSup();
+-  sup.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 6, normal: N, platformVel: { x: 1, y: 0 } });
++  sup.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 5, normal: N, platformVel: { x: 1, y: 0 } }); // FIX-002 pre-step: 回调步<快照步
+   am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
+   let e; for (let i = 1; i <= 6; i++) e = c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 1.05, y: 0 }, action: am.snapshot(i), support: sup.snapshotFor(i) });
+   t('m5-11-support-vel-target', e.target.x === 1 && e.supportValid && Math.abs(e.relativeVel.x - 0.05) < 1e-12); }
+@@ -92,7 +92,7 @@
+   t('m5-18-snapshot-step-mismatch-reject', threw && c.ledger.length === 0); }
+ 
+ // ---- M6 (20) 经 Fixture brace 驱动 ----
+-const braceRun = (script) => { const a = createFixtureBranch('CPrime', 'run1', 'cfg1');
++const braceRun = (script) => { const a = createFixtureBranch('CPrime', 'run1', 'cfg1', mkAM()); // pending 归 ActionManager
+   const rs = script.map((b, i) => a.step({ physicsStep: i + 1, input: { x: 0, y: 0 }, velReal: { x: 0, y: 0, z: 0 }, brace: b }));
+   return { a, rs }; };
+ const H = (x, y) => ({ held: true, dir: { x, y } }), HC = { held: true, dir: null }, R = { held: false, dir: null };
+@@ -156,32 +156,32 @@
+ { const a = mkSup(reg('scene-A')), b = mkSup(reg('scene-B'));
+   a.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+   b.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
+-  t('sup-02-sceneId-distinct', a.snapshotFor(1).sceneId !== b.snapshotFor(1).sceneId
+-    && a.snapshotFor(1).platformId === b.snapshotFor(1).platformId); }
++  t('sup-02-sceneId-distinct', a.snapshotFor(2).sceneId !== b.snapshotFor(2).sceneId
++    && a.snapshotFor(2).platformId === b.snapshotFor(2).platformId); }
+ { const r2 = reg(); r2.sceneVersion = 'v2'; const s = mkSup(r2);
+   const bad = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, sceneVersion: 'v1' });
+   t('sup-03-sceneVersion-mismatch', !bad.ok && bad.reason === 'scene-identity-mismatch'); }
+ { const s = mkSup(); const bad = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, registryVersion: 'reg-vX' });
+   t('sup-04-registryVersion-mismatch', !bad.ok); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-2', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+-  t('sup-05-per-collider-idSource', s.snapshotFor(1).idSource === 'node.uuid'); }
++  t('sup-05-per-collider-idSource', s.snapshotFor(2).idSource === 'node.uuid'); }
+ { let threw = false; try { mkSup({ sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
+   platforms: [{ platformId: 'p', colliders: [{ colliderId: 'c', idSource: 'node.name' }] }] }); } catch { threw = true; }
+   t('sup-06-only-uuid-sources', threw); }
+ { const s = mkSup(); const r = s.contactEvent({ type: 'enter', colliderId: 'Platform', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+-  t('sup-07-node-name-not-identity', !r.ok && !s.snapshotFor(1).supportValid); }
++  t('sup-07-node-name-not-identity', !r.ok && !s.snapshotFor(2).supportValid); }
+ { let threw = false; try { mkSup({ sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
+   platforms: [{ platformId: 'p1', colliders: [{ colliderId: 'c', idSource: 'collider.uuid' }] },
+               { platformId: 'p2', colliders: [{ colliderId: 'c', idSource: 'node.uuid' }] }] }); } catch { threw = true; }
+   t('sup-08-collider-single-platform', threw); }
+ { const s = mkSup(); const r = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+-  t('sup-09-enter-contactId', r.ok && !!r.contactId && s.snapshotFor(1).contactId === r.contactId); }
++  t('sup-09-enter-contactId', r.ok && !!r.contactId && s.snapshotFor(2).contactId === r.contactId); }
+ { const s = mkSup(); const r1 = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+   const r2 = s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
+   t('sup-10-stay-same-contactId', r2.contactId === r1.contactId); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+   s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 2 });
+-  t('sup-11-exit-closes', !s.snapshotFor(2).supportValid && s.snapshotFor(2).supportVel.x === 0); }
++  t('sup-11-exit-closes', s.snapshotFor(2).supportValid && !s.snapshotFor(3).supportValid && s.snapshotFor(3).supportVel.x === 0); } // exit步2 pre-step仍有效,步3清零
+ { const s = mkSup(); t('sup-12-orphan-stay', !s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } }).ok); }
+ { const s = mkSup(); t('sup-13-orphan-exit', !s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 1 }).ok); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+@@ -192,14 +192,14 @@
+ { const s = mkSup();
+   s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+   s.contactEvent({ type: 'enter', colliderId: 'col-3', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
+-  const snap = s.snapshotFor(1);
++  const snap = s.snapshotFor(2);
+   t('sup-16-ambiguous', snap.reason === 'ambiguous-support' && !snap.supportValid); }
+ { const s = mkSup();
+   s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+   s.contactEvent({ type: 'enter', colliderId: 'col-3', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
+-  t('sup-17-ambiguous-zero-vel', s.snapshotFor(1).supportVel.x === 0); }
++  t('sup-17-ambiguous-zero-vel', s.snapshotFor(2).supportVel.x === 0); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+-  const snap = s.snapshotFor(1);
++  const snap = s.snapshotFor(2);
+   t('sup-18-valid-full-identity', snap.supportValid && snap.platformId === 'plat-1' && snap.contactNormal.y === 1); }
+ { const s = mkSup(); t('sup-19-geometry-candidate-no-support', !s.snapshotFor(1).supportValid); }
+ { const c = new MotionCPrime('run1', 'cfg1');
+@@ -207,17 +207,17 @@
+     support: { physicsStep: 1, supportValid: true, supportVel: { x: 9, y: 0 } } });
+   t('sup-20-step-mismatch-rejected', !e.supportValid && e.supportVel.x === 0 && e.supportReason === 'support-step-mismatch'); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+-  t('sup-21-stale-rejected', s.snapshotFor(5).reason === 'stale-contact-data' && !s.snapshotFor(5).supportValid); }
++  t('sup-21-multistep-no-callback-valid', s.snapshotFor(5).supportValid && s.snapshotFor(5).lastContactEventStep === 1); } // FIX-002: 未Exit不误判stale
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+   s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
+   s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 3 });
+-  t('sup-22-exit-next-prestep-zero', s.snapshotFor(3).supportVel.x === 0 && s.snapshotFor(4).supportVel.x === 0); }
++  t('sup-22-exit-next-prestep-zero', s.snapshotFor(3).supportVel.x === 1 && s.snapshotFor(4).supportVel.x === 0); }
+ { const s = mkSup(); const snap = s.snapshotFor(1);
+   t('sup-23-invalid-zero', !snap.supportValid && snap.supportVel.x === 0 && snap.supportVel.y === 0); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: { x: 0, y: -1, z: 0 }, platformVel: { x: 1, y: 0 } });
+-  t('sup-24-invalid-normal-no-inject', !s.snapshotFor(1).supportValid && s.snapshotFor(1).supportVel.x === 0); }
++  t('sup-24-invalid-normal-no-inject', !s.snapshotFor(2).supportValid && s.snapshotFor(2).supportVel.x === 0); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'unknown', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+-  t('sup-25-unknown-platform-no-support', !s.snapshotFor(1).supportValid); }
++  t('sup-25-unknown-platform-no-support', !s.snapshotFor(2).supportValid); }
+ { const s = mkSup();
+   s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+   s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
+@@ -227,9 +227,9 @@
+   const v2 = validateContactLedger(tampered, s.registry);
+   t('sup-26-contact-replay-tamper', v.complete && !v2.complete); }
+ { const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
+-  const snap = s.snapshotFor(1);
++  const snap = s.snapshotFor(2);
+   t('sup-27-snapshot-fields', snap.identitySchemaVersion === 1 && snap.contactStartStep === 1
+-    && snap.physicsStep === 1 && snap.registryVersion === 'reg-v1' && snap.configVersion === 'cfg1'); }
++    && snap.physicsStep === 2 && snap.supportPhysicsStep === 2 && snap.lastContactEventStep === 1 && snap.registryVersion === 'reg-v1' && snap.configVersion === 'cfg1'); }
+ 
+ // ---- 身份兼容 (12) ----
+ const newRec = { identitySchemaVersion: 1, sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
+@@ -243,7 +243,10 @@
+   t('compat-03-legacy-real-violation-fail', r.legacyCheck === 'FAIL' && r.identityReplay === 'UNVERIFIED'); }
+ { const r = classifyIdentityRecords({ runHeader: {}, records: [{}], oldRuleCheck: () => 'PASS' });
+   t('compat-04-legacy-pass-not-replay-pass', r.legacyCheck === 'PASS' && r.identityReplay !== 'PASS'); }
+-{ const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [newRec] });
++{ const sup = mkSup(); sup.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, contactPoint: { x: 0, y: 0, z: 0 } });
++  const snap = sup.snapshotFor(2);
++  const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [{ ...newRec, sceneId: 'scene-A', registryVersion: 'reg-v1', platformId: 'plat-1', contactId: snap.contactId, colliderId: 'col-1' }],
++    replay: { events: sup.events, registry: sup.registry, snapshots: [snap] } });
+   t('compat-05-new-replay-pass', r.classification === 'new' && r.identityReplay === 'PASS'); }
+ { const bad = { ...newRec }; delete bad.contactId;
+   const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [bad] });
+@@ -255,7 +258,7 @@
+ { const r = classifyIdentityRecords({ runHeader: { configVersion: 'cfg9' }, records: [{ configVersion: 'cfg9' }] });
+   t('compat-09-config-upgrade-not-new', r.identityReplay !== 'PASS'); }
+ { const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1, configVersion: 'cfg0' }, records: [newRec] });
+-  t('compat-10-schema-not-depend-config', r.identityReplay === 'PASS'); }
++  t('compat-10-schema-not-depend-config', r.classification === 'new' && r.identityReplay === 'REJECTED'); } // 无重放证据不PASS(FIX-002)
+ { const r = classifyIdentityRecords({ runHeader: {}, records: [{ platformId: 'p' }] });
+   t('compat-11-partial-new-not-complete', r.classification === 'schema-unknown'); }
+ { const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [{ ...newRec, identitySchemaVersion: 2 }] });
+== new file tests/test-fix002.mjs
+229 reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-fix002.mjs
