@@ -9,15 +9,17 @@
 
 预登记判定（报告79）：PASS仅限轮次完整+记录齐全+无硬FAIL（穿墙/NaN/卡死/ledger incomplete/Guard续贡献/空中Burst施加）+账本完整；急停/过冲/抖动/箱动量/冲量存活/滑移/轨迹差/收益指标仅采集，无阈值不裁决胜负。20格×B/C′×3=120轮/模式，manual与auto各120。
 
+M5、M6、M7-cont均已有Creator E3实测数据和对应记录。这里的UNVERIFIED不是指未执行测试，而是指已有实测中发现的异常、性能差异或结果可接受性尚未完成原因裁决、处置和最终阶段判定。已有实测数据及异常必须保留，不得因状态标记而被理解为没有测试。
+
 |项|子格|有效E3轮次(B/C′)|状态|要点|
 |---|---|---|---|---|
 |M1基础移动|move/diag/analog|各3/3 manual+auto|PASS(硬判据)|maxV B2.90/C′3.17未达target4.0，响应口径待裁决；急停仅采集|
 |M2贴墙|wall|3/3+3/3|PASS(硬判据)|disp B0.81/C′0.83，无穿墙硬FAIL记录；抖动仅采集|
 |M3推箱|box5/box20/box-burst|各3/3+3/3|PASS(硬判据)|boxV C′高于B(1.75/0.66/1.76 vs 1.42/0.53/1.49)，仅观察无阈值|
 |M4外部冲量|imp-fwd/rev/side|各3/3+3/3|PASS(硬判据)|disp基本一致；冲量存活/Δaccel仅采集；B impulseMask未启用差异已记录|
-|M5爆发|burst/burst-rev/burst-wall|各3/3+3/3|UNVERIFIED(异常未销账)|burst-rev C′ disp12.77 vs B3.71，Burst intent持续180步无Recover、target=-9、终速-7.24（报告82逐步核查）；空中门控/冷却无独立格证据|
-|M6犟住|a持续/b顺/c逆/d侧|a 3/3+3/3；b/c/d补齐后3/3|UNVERIFIED(不利未销账)|C′位移0.34>B0.14（b/c）、d 0.20且x漂移-0.06 Guard耦合；M6c B r1离群0.0415保留；a两组disp0|
-|M7持续机关+平台|cont/platform|cont 3/3+3/3；platform正式6轮|platform PASS；cont UNVERIFIED|platform经报告96/97裁决6/6有效；cont manual终点x=-0.35 vs auto B6.58-6.61/C′2.37-2.40轨迹差异大，仅采集未裁决|
+|M5爆发|burst/burst-rev/burst-wall|各3/3+3/3|UNVERIFIED(已实测，异常未销账)|burst-rev C′ disp12.77 vs B3.71，Burst intent持续180步无Recover、target=-9、终速-7.24（报告82逐步核查）；空中门控/冷却无独立格证据|
+|M6犟住|a持续/b顺/c逆/d侧|a 3/3+3/3；b/c/d补齐后3/3|UNVERIFIED(已实测，不利未销账)|C′位移0.34>B0.14（b/c）、d 0.20且x漂移-0.06 Guard耦合；M6c B r1离群0.0415保留；a两组disp0|
+|M7持续机关+平台|cont/platform|cont 3/3+3/3；platform正式6轮|platform PASS；cont UNVERIFIED(已实测，差异未裁决)|platform经报告96/97裁决6/6有效；cont manual终点x=-0.35 vs auto B6.58-6.61/C′2.37-2.40轨迹差异大，仅采集未裁决|
 |M8跳跃|jump|3/3+3/3|PASS(硬判据)|disp B9.16/C′10.01；空中转向/最大下落/落地突变无独立阈值判定|
 |M9a物理步进|变渲染帧率|0|UNVERIFIED|报告79明示驱动未实现改帧率，只采集标UNVERIFIED|
 |M9b输入采样|墙钟注入变帧率|0|UNVERIFIED|未实施|
@@ -76,4 +78,4 @@ E4微信真机、E5玩家、M9c触摸、真实持久化独立读回、接触解�
 
 ## 停点
 
-报告98完成即停，交ChatGPT独立复审阶段裁决；不自宣胜B/整体E3通过，不自行补测。
+报告98经ChatGPT独立复审，文档审查通过、可以归档；C′整体E3仍未验证，不具备正式合并或进入E4/E5的放行条件，C′胜B未裁决。下一步等待用户决定是否授权编制补测任务书；未经授权不自行补测。
