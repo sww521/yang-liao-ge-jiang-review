@@ -64,7 +64,13 @@ export function judgeJSONL(text) {
           guardEventCount: r.events.find(e => e.kind === 'l1-summary')
             ?.guardEventCount ?? null,
           guardSummary: r.events.find(e => e.kind === 'l1-summary') ?? null,
-          frameStep11Events: r.events.filter(e => e.kind === 'frame-step-11-check') });
+          frameStep11Events: r.events.filter(e => e.kind === 'frame-step-11-check'),
+          // Report57 D: window evidence from l1-summary into main flow.
+          m7001Window: (() => { const sm = r.events.find(e => e.kind === 'l1-summary');
+            return sm ? { windowStartStep: sm.windowStartStep ?? null,
+              startGap: sm.m7001StartGap ?? null,
+              supportStepsInWindow: sm.supportStepsInWindow ?? null,
+              windowSteps: sm.windowSteps ?? null } : null; })() });
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,
       l1: r.header.l1 ?? null, samples: r.samples.length, frames: r.frames.length, frameMaps: r.frameMaps.length,

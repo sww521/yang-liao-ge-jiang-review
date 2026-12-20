@@ -246,5 +246,16 @@ function checkP9Assignment(f) {
   ok('R56 D gap queue H 6 runs', /KEY_H\) this\.startM7GapQueue/.test(f)
     && /m7001StartY\(\)/.test(f) && /queue\.length !== 6/.test(f));
 }
+{
+  const core=read('assets/scripts/l1/L1Core.ts');
+  const judge=read('tools/l1-judge.mjs');
+  ok('R57 D window in judgeCell main flow + JSONL wiring',
+    /judgeM7001Window\(collisions/.test(core) && /m7001Window/.test(judge));
+  ok('R57 B pseudoVel vector mandatory completeness',
+    /!finite3\(x\.pseudoVel\)/.test(core));
+  ok('R57 C summary five fields mandatory',
+    /five summary fields mandatory/.test(core)
+    && /guard summary guardChainHead missing/.test(core));
+}
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

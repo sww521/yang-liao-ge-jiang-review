@@ -1025,6 +1025,11 @@ export interface JudgeCellOpts {
   timeline?: boolean; // true timeline run only: multi>=10 gate
   frameStep11?: boolean; // 1:1 mode: never multi-gated
   frameStep11Events?: Record<string, any>[]; // report43 structured check
+  // Report57 D: M7-001 window evidence from l1-summary; missing =>
+  // UNVERIFIED in judgeCell main flow (never helper-only).
+  m7001Window?: { windowStartStep?: number | null;
+    startGap?: number | null; supportStepsInWindow?: number | null;
+    windowSteps?: number | null } | null;
 }
 export function judgeCell(samples: StepSample[], frames: FrameSample[],
   collisions: CollisionEvent[], cellId: string, arch: string,
@@ -1073,6 +1078,8 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         opts.guardEvents, opts.runId ?? null, opts.guardVmax ?? null,
         opts.guardEventCount ?? null);
       const gTotal = opts.guardEventCount ?? opts.guardEvents.length;
+      if (!opts.guardSummary)
+        unv.push('guard hash chain summary missing (five fields mandatory, report57 C)');
       if (opts.guardSummary) {
         const cBad = validateGuardChain(opts.guardEvents, opts.guardSummary,
           opts.runId ?? null);
@@ -1087,6 +1094,31 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
     const isoJudge = judgeResetIsolation(opts.resetIsolation);
     if (isoJudge.verdict === 'PASS') reasons.push(...isoJudge.reasons);
     else unv.push(...isoJudge.reasons);
+    // Report57 D: real-enter window check in MAIN judge flow.
+    if (def.id === 'L1-M7-001') {
+      const w = opts.m7001Window ?? null;
+      const enter = (collisions as AttributedEvent[]).find(e =>
+        e.phase === 'formal' && e.kind === 'enter'
+        && e.otherName === 'Platform'
+        && (opts.runId == null || e.runId === opts.runId));
+      const actualSupport = enter ? samples.filter(x =>
+        x.physicsStep >= enter.physicsStep
+        && x.supportId === 'Platform').length : null;
+      const actualWindow = enter ? samples.filter(x =>
+        x.physicsStep >= enter.physicsStep).length : null;
+      const win = judgeM7001Window(collisions,
+        { windowStartStep: w?.windowStartStep ?? null,
+          startGap: w?.startGap ?? null,
+          supportStepsInWindow: actualSupport,
+          windowSteps: actualWindow, runId: opts.runId ?? null });
+      if (win.verdict === 'PASS') {
+        if ((w?.supportStepsInWindow != null
+              && w.supportStepsInWindow !== actualSupport)
+            || (w?.windowSteps != null && w.windowSteps !== actualWindow))
+          unv.push(`M7-001 window counts summary support=${w?.supportStepsInWindow}/${w?.windowSteps} != samples ${actualSupport}/${actualWindow}`);
+        else reasons.push(...win.reasons);
+      } else unv.push(...win.reasons);
+    }
     if (opts.timeline === true) {
       const multi = frameMaps.filter(f => f.steps.length >= 2).length;
       if (multi < 10)
@@ -1397,9 +1429,12 @@ export const PSEUDO_TOL_CANDIDATES = [0.02, 0.05, 0.10];
 export const PSEUDO_TOL_INJECTIONS = [0.03, 0.08, 0.15];
 export const PSEUDO_TOL_MIN_CARRY_SAMPLES = 100;
 export function pseudoVelToleranceStats(samples: StepSample[]) {
+  // Report57 B: pseudoVel vector itself mandatory finite 3-axis on
+  // EVERY sample (null/missing/missing-axis/non-finite = bad), reset
+  // steps included; carry filtering below never excuses completeness.
   const badFull = samples.filter(x =>
     typeof x.pseudoVelMax !== 'number' || !Number.isFinite(x.pseudoVelMax)
-    || (x.pseudoVel != null && !finite3(x.pseudoVel))).length;
+    || !finite3(x.pseudoVel)).length;
   const carry = samples.filter(x => x.physicsStep >= 2
     && x.supportId === 'Platform'
     && (x.phase === undefined || x.phase === 'formal'));
@@ -1489,18 +1524,33 @@ export function validateGuardChain(events: Record<string, any>[],
       bad.push(`guard seq=${e.seq} hash mismatch (field tampered)`);
     prev = typeof e.hash === 'string' ? e.hash : prev;
   });
-  if (summary.guardEventCount != null
-      && summary.guardEventCount !== events.length)
+  // Report57 C: five summary fields mandatory + typed + consistent.
+  // Missing/null/wrong-type never skips a comparison.
+  const cntOk = (v: any) => Number.isInteger(v) && v >= 0;
+  if (!cntOk(summary.guardEventCount))
+    bad.push(`guard summary guardEventCount missing/invalid=${summary.guardEventCount}`);
+  else if (summary.guardEventCount !== events.length)
     bad.push(`guard count summary=${summary.guardEventCount} != events=${events.length}`);
-  if (summary.guardEventsEmitted != null
-      && summary.guardEventsEmitted !== events.length)
+  if (!cntOk(summary.guardEventsEmitted))
+    bad.push(`guard summary guardEventsEmitted missing/invalid=${summary.guardEventsEmitted}`);
+  else if (summary.guardEventsEmitted !== events.length)
     bad.push(`guard emitted summary=${summary.guardEventsEmitted} != events=${events.length}`);
-  if (summary.guardEventsTruncated === true)
+  if (typeof summary.guardEventsTruncated !== 'boolean')
+    bad.push(`guard summary guardEventsTruncated missing/invalid=${summary.guardEventsTruncated}`);
+  else if (summary.guardEventsTruncated === true)
     bad.push('guardEventsTruncated=true completeness UNVERIFIED');
-  if (summary.guardChainHead != null && summary.guardChainHead !== prev)
+  else if (cntOk(summary.guardEventCount)
+      && cntOk(summary.guardEventsEmitted)
+      && summary.guardEventCount !== summary.guardEventsEmitted)
+    bad.push('guard truncated=false but count != emitted (inconsistent)');
+  if (typeof summary.guardChainHead !== 'string'
+      || !/^[0-9a-f]{64}$/.test(summary.guardChainHead))
+    bad.push(`guard summary guardChainHead missing/invalid=${summary.guardChainHead}`);
+  else if (summary.guardChainHead !== prev)
     bad.push(`guard chainHead summary != recomputed ${prev}`);
-  if (summary.guardLastSeq != null
-      && summary.guardLastSeq !== events.length - 1)
+  if (!Number.isInteger(summary.guardLastSeq))
+    bad.push(`guard summary guardLastSeq missing/invalid=${summary.guardLastSeq}`);
+  else if (summary.guardLastSeq !== events.length - 1)
     bad.push(`guard lastSeq summary=${summary.guardLastSeq} != ${events.length - 1}`);
   return bad;
 }
@@ -1514,9 +1564,10 @@ export const m7001StartY = () =>
 export function judgeM7001Window(events: CollisionEvent[],
     o: { windowStartStep?: number | null; startGap?: number | null;
       supportStepsInWindow?: number | null;
-      windowSteps?: number | null }): JudgeResult {
+      windowSteps?: number | null; runId?: string | null }): JudgeResult {
   const enter = (events as AttributedEvent[]).find(e =>
-    e.phase === 'formal' && e.kind === 'enter' && e.otherName === 'Platform');
+    e.phase === 'formal' && e.kind === 'enter' && e.otherName === 'Platform'
+    && (o.runId == null || e.runId === o.runId));
   if (!enter) return { verdict: 'UNVERIFIED',
     reasons: ['M7-001 no formal Platform enter (gap fall did not contact)'] };
   if (!VERIFIED_ID_SOURCES.includes(enter.otherIdSource))
