@@ -8,9 +8,9 @@
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告46 R1证据口径修正（2340样本表述修正，只改文档，停等ChatGPT复审）；报告46 P9补测9轮E3（P9三轮PASS、P5三轮PASS、M7三轮UNVERIFIED无FAIL未掉台，正式M7仍未通过、六门未闭合，第二层/C′未授权；报告46整体不写全部通过）；此前报告45 R1静态负例补齐已通过ChatGPT最终裁决（`d9a1ce4521c459fb5b48c64c01cf8f6d0815bb8d`，E2 369/78/43），授权Creator E3 9轮待用户亲测；报告45 P9候选A实施与E2（文本段 `a1365db65fe6c097443a9bf113bca5a2edc2a883`、ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，远端取回98,859字节SHA一致）；此前报告44项3 P9摩擦读回方案与数值提案（报告44方案已通过、候选A数值已获用户批准并在报告45实施）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），进度记录与表格归属补正完成（`65ae3e05997d915c03c3b139703b4deced1de247`、`021b203b453f818d62f9f136b2c2c81980e1b30d`），报告44正文及表格归属补正均已通过ChatGPT复审，P9数值已由用户批准候选A并已实施（报告45）；方案通过不等于P9实测通过。
+- 最新成果：报告47历史样本资格核验与阈值机械计算（`reports/YLJ-MOTION-L1/47-历史样本资格核验与阈值机械计算.md`，最终Commit `c54355e62ec4d416f3a9eca69cd51b48c00b99f5`；历史样本不进报告40阈值选择公式、无指标可直接冻结，阈值仍OPEN/PROPOSED，正式M7仍FAIL；报告47只完成历史样本资格核验与补采缺口整理，不代表补采完成，停等ChatGPT独立复审）；此前报告46 R1证据口径修正（2340样本表述修正，只改文档，停等ChatGPT复审）；报告46 P9补测9轮E3（P9三轮PASS、P5三轮PASS、M7三轮UNVERIFIED无FAIL未掉台，正式M7仍未通过、六门未闭合，第二层/C′未授权；报告46整体不写全部通过）；此前报告45 R1静态负例补齐已通过ChatGPT最终裁决（`d9a1ce4521c459fb5b48c64c01cf8f6d0815bb8d`，E2 369/78/43），授权Creator E3 9轮待用户亲测；报告45 P9候选A实施与E2（文本段 `a1365db65fe6c097443a9bf113bca5a2edc2a883`、ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，远端取回98,859字节SHA一致）；此前报告44项3 P9摩擦读回方案与数值提案（报告44方案已通过、候选A数值已获用户批准并在报告45实施）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），进度记录与表格归属补正完成（`65ae3e05997d915c03c3b139703b4deced1de247`、`021b203b453f818d62f9f136b2c2c81980e1b30d`），报告44正文及表格归属补正均已通过ChatGPT复审，P9数值已由用户批准候选A并已实施（报告45）；方案通过不等于P9实测通过。
 - 前序成果：报告42项1 M7补测12轮E3（12/12未掉台、守卫事件11/12真实拦截、Timeline multi=80，Judge 12 UNVERIFIED/0 FAIL，最终HEAD `a0a422b890719628827a044a1adb2e0e67270b57`）；报告43定点修正S3基准与frame-step-11进离线Judge（最终HEAD `0808f78de500a4c25da06a84c18731d8ac4d3509`）。
-- 当前停点：**报告46 R1证据口径修正完成，停等ChatGPT复审（P9/P5 PASS、M7 UNVERIFIED无FAIL未掉台，正式M7仍FAIL、六门未闭合，第二层/C′未授权）。项2历史174因mask原始值缺失保持BLOCKED。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
+- 当前停点：**报告47历史样本资格核验与阈值机械计算已提交（最终Commit `c54355e62ec4d416f3a9eca69cd51b48c00b99f5`），等待ChatGPT独立复审。旧样本不能直接作为报告40阈值选择公式的输入；M1 A、M1 B、M7-002、M7-003各需补采6轮，补采总量24轮，每组固定为1:1帧率层3轮、Timeline多子步层3轮；24轮补采尚未授权、尚未实施。伪速度守卫隔离样本仍需按报告40预登记方案独立提供证据，不属于24轮Creator补采。报告42的12轮Judge结果为12 UNVERIFIED、0 FAIL，报告43 R1没有将历史12轮改判为PASS；报告46 R1原有结论保持不变。正式M7仍FAIL、六门尚未闭合，阈值仍OPEN/PROPOSED尚未冻结，第二层/C′未授权。项2历史174因mask原始值缺失保持BLOCKED。**
 
 ## 一句话现状
 
@@ -148,13 +148,14 @@
 | 2026-12-20 报告44过期表述修正（最新成果中数值OPEN待用户批准改为方案已通过、候选A已批准并在报告45实施；只改CURRENT-STATUS一处） | `8428c0e40d3ef08f64d67359be5707539bcf5a9f` |
 | 2026-12-20 报告46 P9候选A补测9轮Creator E3（P9 B×3 PASS 180/180读回0.5/0.1、P5 A×3 PASS、M7-001 A×3 UNVERIFIED未掉台无FAIL；原始日志6,392,985字节分片归档重构一致，Judge复算exit 0；停等复审，正式M7仍FAIL） | `fc0292f6311725519dcad27e3bf30b330fcfe435` |
 | 2026-12-20 报告46 R1证据口径修正（2340样本不再统称读回全对；只改报告46与CURRENT-STATUS，未改代码/参数/原始日志/Judge/测试包；停等ChatGPT复审） | 修正目标Commit `0d74cdaed94be131d17069fe3a8b283b8061038d` |
+| 2026-12-20 报告47历史样本资格核验与阈值机械计算（`reports/YLJ-MOTION-L1/47-历史样本资格核验与阈值机械计算.md`；历史样本不进公式、无指标可直接冻结，M1 A/M1 B/M7-002/M7-003各需补采6轮共24轮尚未授权尚未实施，守卫隔离样本独立提供；停等ChatGPT独立复审，正式M7仍FAIL） | `c54355e62ec4d416f3a9eca69cd51b48c00b99f5` |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：报告46 R1证据口径修正停等ChatGPT复审（P9/P5 PASS、M7 UNVERIFIED无FAIL未掉台，正式M7仍未通过）；项2历史174因mask原始值缺失而BLOCKED；阈值冻结待裁决。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
+- 下一步（当前最重要待办）：报告47已提交等待ChatGPT独立复审；复审通过后才编制24轮补采及守卫E2隔离样本实施任务书，补采实施仍须用户单独授权（24轮尚未授权、尚未实施）。项2历史174因mask原始值缺失而BLOCKED；阈值仍OPEN/PROPOSED尚未冻结。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门尚未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
