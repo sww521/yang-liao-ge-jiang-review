@@ -1,0 +1,5 @@
+重构: cat 66-O3-log.gz.b64.part* | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+O3 originalBytes=3977881 sha256=f699b8fac5b4a2283b938e6f3ca40e34ed3aeecc168e65f17b35052a430c6dea gzipBytes=272872 gzipSha256=a2f31a527db485684c0079f7afc46cd29950aa390b732464c6ef56acc22859f1 parts=4
+judge: 66-O3-judge.txt (l1-judge.mjs 离线复算, exit 0, 精简字段版)
+interRun: 66-O3-interrun.txt (逐轮bootstrap+哨兵+跳跃交付提取)
+本地重构与原文件逐字节一致: True
