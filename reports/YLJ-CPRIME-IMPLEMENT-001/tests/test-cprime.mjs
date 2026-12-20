@@ -77,17 +77,17 @@ const mk = () => new MotionCPrime('run1', 'cfg1');
   c.registerSource({ sourceId: 'a', type: 'impulse', dir: { x: 1, y: 0 }, mag: 3, ttlSteps: 1, step: 0 });
   for (let i = 1; i <= 3; i++) c.step({ physicsStep: i, inputVec: { x: 1, y: 0 }, velReal: { x: 0, y: 0 } });
   const sum = c.summary();
-  t('ledger-complete', validateLedger(c.ledger, c.sources, sum).complete);
-  const clone = () => JSON.parse(JSON.stringify({ e: c.ledger, s: c.sources, sum }));
-  let v = clone(); v.e[0].writerId = ''; t('neg-missing-writer', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); v.e[1].seq = 99; t('neg-seq-gap', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); v.e.push({ ...v.e[0], seq: 4 }); v.sum.entries = 4; t('neg-dup-step', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); v.s[0].status = 'active'; v.sum.terminal = 0; t('neg-no-terminal', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); v.s[0].status = 'superseded'; v.s[0].supersededBy = 'ghost'; t('neg-supersededBy', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); v.sum.entries = 999; t('neg-summary', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); v.e[0].externalNet.x += 1; t('neg-recompute', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); delete v.e[0].runId; t('neg-missing-runId', !validateLedger(v.e, v.s, v.sum).complete);
-  v = clone(); v.e[0].output.x = NaN; t('neg-nan-output', !validateLedger(v.e, v.s, v.sum).complete); }
+  t('ledger-complete', validateLedger(c.ledger, c.sources, sum, c.eventBundle()).complete);
+  const clone = () => JSON.parse(JSON.stringify({ e: c.ledger, s: c.sources, sum, b: c.eventBundle() }));
+  let v = clone(); v.e[0].writerId = ''; t('neg-missing-writer', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); v.e[1].seq = 99; t('neg-seq-gap', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); v.e.push({ ...v.e[0], seq: 4 }); v.sum.entries = 4; t('neg-dup-step', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); v.s[0].status = 'active'; v.sum.terminal = 0; t('neg-no-terminal', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); v.s[0].status = 'superseded'; v.s[0].supersededBy = 'ghost'; t('neg-supersededBy', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); v.sum.entries = 999; t('neg-summary', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); v.e[0].externalNet.x += 1; t('neg-recompute', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); delete v.e[0].runId; t('neg-missing-runId', !validateLedger(v.e, v.s, v.sum, v.b).complete);
+  v = clone(); v.e[0].output.x = NaN; t('neg-nan-output', !validateLedger(v.e, v.s, v.sum, v.b).complete); }
 // runId 隔离：两实例互不污染
 { const a = new MotionCPrime('rA', 'cfg1'), b = new MotionCPrime('rB', 'cfg1');
   a.registerSource({ sourceId: 'x', type: 'impulse', dir: { x: 1, y: 0 }, mag: 3, ttlSteps: 9, step: 0 });
@@ -100,5 +100,59 @@ const mk = () => new MotionCPrime('run1', 'cfg1');
   const ms = Date.now() - t0;
   console.log('perf 100src x1000step ms=' + ms);
   t('perf-smoke', ms < 5000 && c.ledger.length === 1000); }
+
+// ===== 报告70集中修正：Guard/来源事件账本、validateLedger严格化、封存状态机 =====
+const bundleOf=(c)=>JSON.parse(JSON.stringify({e:c.ledger,s:c.sources,sum:c.summary(),b:c.eventBundle()}));
+const valid=(v)=>validateLedger(v.e,v.s,v.sum,v.b).complete;
+// Guard 独立生命周期正例：登记/生效/采样/注销/淡出/终态 + 替换
+{ const c=mk(); c.setGuard({x:-1,y:0},3,0);
+  c.step({physicsStep:1,inputVec:{x:1,y:0},velReal:{x:0,y:0}});
+  c.replaceGuard({x:0,y:-1},2,1);
+  c.step({physicsStep:2,inputVec:{x:1,y:0},velReal:{x:0,y:0}});
+  c.clearGuard(2);
+  for(let i=3;i<=6;i++) c.step({physicsStep:i,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  const types=c.guardEvents.map(e=>e.type);
+  t('r70-guard-events',['guard-register','guard-activate','guard-sample','guard-supersede','guard-clear','guard-fade-create','guard-fade-end','guard-terminal'].every(x=>types.includes(x)));
+  t('r70-guard-ledger-valid',valid(bundleOf(c)));
+  let v=bundleOf(c); v.b.guardEvents=v.b.guardEvents.filter(e=>e.type!=='guard-clear'); v.sum.guardEvents=v.b.guardEvents.length;
+  t('r70-neg-guard-clear-missing-seq',!valid(v));
+  v=bundleOf(c); const ge=v.b.guardEvents.find(e=>e.type==='guard-supersede'); ge.data.supersededBy='ghost';
+  t('r70-neg-guard-supersede-ghost',!valid(v));
+  v=bundleOf(c); v.b.guardEvents[0].epochId='other'; t('r70-neg-guard-epoch',!valid(v));
+  v=bundleOf(c); v.b.guards[0].state='active'; v.sum.guardTerminal--; t('r70-neg-guard-no-terminal',!valid(v)); }
+// 来源逐源账本：刷新/替换/淡出/零权重 + 负例
+{ const c=mk();
+  c.registerSource({sourceId:'a',type:'continuous',dir:{x:1,y:0},mag:3,ttlSteps:100,step:0});
+  t('r70-refresh',c.refreshSource('a',100,0).ok);
+  c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  c.registerSource({sourceId:'b',type:'impulse',dir:{x:0,y:1},mag:2,ttlSteps:100,step:1,supersedes:'a'});
+  c.cancelSource('b');
+  for(let i=2;i<=5;i++) c.step({physicsStep:i,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r70-source-ledger-valid',valid(bundleOf(c)));
+  let v=bundleOf(c); v.b.sourceEvents=v.b.sourceEvents.filter(e=>!(e.type==='source-replace')); v.sum.sourceEvents=v.b.sourceEvents.length; v.sum.replaces=0;
+  t('r70-neg-replace-event-missing',!valid(v));
+  v=bundleOf(c); delete v.e[0].contributions; t('r70-neg-contributions-missing',!valid(v));
+  v=bundleOf(c); v.e[0].contributions=null; t('r70-neg-contributions-null',!valid(v));
+  v=bundleOf(c); v.e[0].complete=false; t('r70-neg-complete-false',!valid(v));
+  v=bundleOf(c); delete v.e[0].complete; t('r70-neg-complete-missing',!valid(v));
+  v=bundleOf(c); v.e[0].runId='other'; t('r70-neg-entry-run',!valid(v));
+  v=bundleOf(c); v.e[0].configVersion='other'; t('r70-neg-entry-cfg',!valid(v));
+  v=bundleOf(c); if(v.e[0].contributions[0]) v.e[0].contributions[0].sourceId='ghost'; t('r70-neg-contrib-ghost',!valid(v));
+  v=bundleOf(c); delete v.sum.sourceEvents; t('r70-neg-summary-field',!valid(v));
+  v=bundleOf(c); v.sum.contributions+=1; t('r70-neg-summary-count',!valid(v));
+  v=bundleOf(c); t('r70-neg-events-missing',!validateLedger(v.e,v.s,v.sum).complete);
+  v=bundleOf(c); const te=v.b.sourceEvents.find(e=>e.type==='source-terminal'&&e.sourceId==='b');
+  v.b.sourceEvents.push({eventSeq:v.b.sourceEvents.length+1,type:'source-contribution',sourceId:'b',runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:9,data:{}});
+  v.sum.sourceEvents=v.b.sourceEvents.length; t('r70-neg-contrib-after-terminal',!valid(v)); }
+// 封存状态机
+{ const c=mk(); c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  c.tryExternalWrite('x');
+  t('r70-seal-complete',c.sealState==='fail-sealed'&&c.sealed&&c.ledger.length===1&&!!c.sealEvidence);
+  t('r70-seal-can-new-run',c.canStartNewRun()); }
+{ const c=mk();
+  const st=c.sealWithEvidence('boom',{runId:'run1'});
+  t('r70-seal-incomplete',st==='fail-seal-incomplete'&&!c.canStartNewRun());
+  t('r70-seal-incomplete-no-overwrite',c.sealWithEvidence('boom2',null)==='fail-seal-incomplete'&&c.sealReason==='boom'); }
+
 console.log(`test-cprime: ${pass} pass, ${fail} fail` + (fails.length ? ' FAILS=' + fails.join(',') : ''));
 process.exit(fail ? 1 : 0);
