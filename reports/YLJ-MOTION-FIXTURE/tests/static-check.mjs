@@ -282,5 +282,10 @@ function checkP9Assignment(f) {
     && /guardWindowLine: GUARD_WINDOW_LINE/.test(f)
     && /pseudoVelTolerance: PSEUDO_VEL_TOLERANCE/.test(f));
 }
+{ const f=read('assets/scripts/fixture/FixtureMain.ts');
+  ok('R65 M7-003 frozen queue O 3 timeline rounds', /KEY_O\) this\.startM7003FrozenQueue/.test(f)
+    && /L1-M7-003-frozen/.test(f) && /queue\.length !== 3/.test(f)
+    && /jumpDeliveredStep/.test(f) && /jumpRenderAppliedStep/.test(f));
+}
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

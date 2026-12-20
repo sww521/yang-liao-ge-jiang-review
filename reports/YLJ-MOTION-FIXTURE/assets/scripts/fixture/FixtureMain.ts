@@ -751,6 +751,23 @@ export class FixtureMain extends Component {
   }
   // Report56 directed E3 queue (H): M7-001 gap-start A x3 + M7-002
   // A x3 = 6. NOT authorized by E2 alone; run only after review+user.
+  // Report65 directed E3 queue (O): M7-003 frozen-value 3 rounds,
+  // Timeline natural multi-substep (physics-step jump delivery may
+  // trigger naturally; never forced). E3 only after review+user.
+  private startM7003FrozenQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const stages: TestDef = { ...this.l1Base('L1M7STAGE', 420, 0),
+      setup: { charPos: { x: 0, y: 1.20, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [{ step: 240, kind: 'jump' }] } };
+    this.queue = [];
+    for (let r = 1; r <= 3; r++)
+      this.queue.push({ arch: 'A', test: stages, variant: 'L1-M7-003-frozen', repeat: r,
+        l1: { cellId: 'L1-M7-003-timeline', sync: true, recorderMode: 'full', timeline: true } });
+    if (this.queue.length !== 3) { this.queue = []; return; }
+    this.phase = 'running';
+    console.log('[L1-M7003-FROZEN-O] START queue=3 E3 only after authorization, export B when done, do not rerun');
+  }
   private startM7GapQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
@@ -830,6 +847,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_Q) this.startResampleQueue();
     else if (e.keyCode === KeyCode.KEY_G) this.startM7003RetestQueue();
     else if (e.keyCode === KeyCode.KEY_H) this.startM7GapQueue();
+    else if (e.keyCode === KeyCode.KEY_O) this.startM7003FrozenQueue();
     else if (e.keyCode === KeyCode.KEY_W) {
       // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
       // history read-only hash snapshot. Export B afterwards.

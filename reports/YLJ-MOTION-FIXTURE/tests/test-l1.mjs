@@ -1873,5 +1873,23 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   ok('R63 M7-001 no edge not UNVERIFIED for edge', !judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts)
     .reasons.join().includes('both edges required'));
 }
+
+// ===== R65 M7-003 frozen directed: edge signs + jump delivery once =====
+{
+  const negRun=(k)=>jumpRun.map((x,i)=> i>60-k&&i<=60
+    ? {...x,supportId:null,contactGap:0,supportVel:{x:0,z:0}} : x);
+  const eM2=judgeCell(negRun(2),[],jumpCol,'L1-M7-003','A',[],m7opts);
+  ok('R65 M7-003 e=-2 signed within frozen', eM2.reasons.join().includes('离地边沿步误差=-2')
+    && eM2.reasons.join().includes('|e|<=2'), JSON.stringify(eM2));
+  const eM3=judgeCell(negRun(3),[],jumpCol,'L1-M7-003','A',[],m7opts);
+  ok('R65 M7-003 e=-3 FAIL', eM3.verdict==='FAIL' && eM3.reasons.join().includes('|e|>2'), JSON.stringify(eM3));
+  const eP2=judgeCell(jumpRun.map((x,i)=> i>60&&i<=62?{...x,supportId:'Platform',supportVel:{x:0,z:0}}:x),[],jumpCol,'L1-M7-003','A',[],m7opts);
+  ok('R65 M7-003 e=+2 within frozen', eP2.reasons.join().includes('|e|<=2') && !eP2.reasons.join().includes('|e|>2'), JSON.stringify(eP2));
+  ok('R65 jump delivery physics-step once', decideJumpDelivery({jump:true,grounded:true,step:240,renderAppliedStep:-1,deliveredStep:-1}).deliver===true
+    && decideJumpDelivery({jump:true,grounded:true,step:240,renderAppliedStep:-1,deliveredStep:240}).deliver===false
+    && decideJumpDelivery({jump:true,grounded:true,step:240,renderAppliedStep:240,deliveredStep:-1}).deliver===false
+    && decideJumpDelivery({jump:false,grounded:true,step:240,renderAppliedStep:-1,deliveredStep:-1}).deliver===false
+    && decideJumpDelivery({jump:true,grounded:false,step:240,renderAppliedStep:-1,deliveredStep:-1}).deliver===false);
+}
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
