@@ -279,8 +279,11 @@ export class MotionCPrime {
     for(const g of this.guards){ if(g.state!=='fading') continue;
       const item=this.guardFadeItems.find(f=>f.ownerId===g.guardId&&f.actualEndStep===null);
       if(!item||step<=item.createStep) continue;
-      if(g.fadeLeft>0) g.fadeLeft--;
-      g.weight=step>=item.plannedEndStep?0:Math.max(0,g.fadeLeft/this.cfg.fadeSteps);
+      // 权威fadeR绑定淡出项（planned=clear+fadeR+1），不用可能已变的cfg.fadeSteps；
+      // 线性曲线 wbc*(planned-step)/(fadeR+1)：planned前恒>0，planned当步才归零。
+      const fadeR=item.plannedEndStep-item.createStep-1;
+      g.fadeLeft=Math.max(0,item.plannedEndStep-step);
+      g.weight=step>=item.plannedEndStep?0:item.weightBeforeClear*(item.plannedEndStep-step)/(fadeR+1);
       this.sampleGuard(g,step,g.weight,'fade');
       if(step>=item.plannedEndStep){ g.state='completed'; g.weight=0; g.fadeEndStep=step; g.endStep=step; g.terminalReason=g.cancelReason??'completed';
         this.emitGuard('guard-fade-end',g,step,{guardFadeItemId:g.guardFadeItemId,endStep:step,
@@ -568,6 +571,31 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
       if(it.actualEndStep===null||it.fadeEndEventSeq===null) reasons.push('guard-fade-item-unended:'+it.fadeItemId);
       if(!evs.some(e=>e.type==='guard-fade-create'&&e.eventSeq===it.fadeCreateEventSeq)) reasons.push('guard-fade-item-create:'+it.fadeItemId);
       if(!evs.some(e=>e.type==='guard-clear'&&e.eventSeq===it.clearEventSeq)) reasons.push('guard-fade-item-clear:'+it.fadeItemId); }
+    // 淡出权重曲线独立重算：权威fadeR取clear事件并与登记簿核对，
+    // 每步fade/contribution采样须等于 wbc*(planned-step)/(fadeR+1)，planned前不得归零。
+    for(const it of gfis.filter(f=>f.ownerId===g.guardId)){
+      const ce=evs.find(e=>e.type==='guard-clear'&&e.eventSeq===it.clearEventSeq); const cd:any=ce?.data??{};
+      const cfgE=ce?cfgAt(ce.physicsStep):undefined;
+      if(!ce||!cfgE||cd.fadeR!==cfgE.fadeR||cd.fadeConfigVersion!==cfgE.configVersion
+        ||it.plannedEndStep!==ce.physicsStep+cd.fadeR+1||it.createStep!==ce.physicsStep
+        ||it.weightBeforeClear!==cd.weightBeforeClear||it.fadeStartWeight!==cd.weightBeforeClear)
+        reasons.push('guard-fade-curve-config:'+it.fadeItemId);
+      else { const fadeR=cd.fadeR, wbc=cd.weightBeforeClear;
+        const expectW=(s:number)=>s>=it.plannedEndStep?0:wbc*(it.plannedEndStep-s)/(fadeR+1);
+        const fadeSamples=gws.filter(x=>x.ownerId===g.guardId&&x.sampleReason==='fade');
+        for(const x of gws.filter(x=>x.ownerId===g.guardId&&(x.sampleReason==='fade'||x.sampleReason==='contribution')
+          &&x.physicsStep>ce.physicsStep&&x.physicsStep<=it.plannedEndStep)){
+          if(Math.abs(x.weight-expectW(x.physicsStep))>1e-12||(x.physicsStep<it.plannedEndStep&&x.weight<=0))
+            reasons.push('guard-fade-curve:'+it.fadeItemId+'@'+x.physicsStep); }
+        // fade采样步连续：自create+1起无跳步；weight-zero须覆盖到planned，superseded至少连续到末次fade采样
+        const steps=fadeSamples.map(x=>x.physicsStep).sort((a,b)=>a-b);
+        if(new Set(steps).size!==steps.length) reasons.push('guard-fade-curve-dup-step:'+it.fadeItemId);
+        steps.forEach((s,i)=>{ if(s!==ce.physicsStep+1+i) reasons.push('guard-fade-curve-gap:'+it.fadeItemId+'@'+s); });
+        if(it.terminalReason==='weight-zero'&&steps[steps.length-1]!==it.plannedEndStep)
+          reasons.push('guard-fade-curve-incomplete:'+it.fadeItemId);
+        if(it.terminalReason==='superseded'&&steps.some(s=>s>(it.actualEndStep??Infinity)))
+          reasons.push('guard-fade-curve-after-supersede:'+it.fadeItemId);
+      } }
     { const termSeq=evs.find(e=>e.type==='guard-terminal')?.eventSeq??Infinity;
       if(gws.some(x=>x.ownerId===g.guardId&&x.eventSeq>termSeq)) reasons.push('guard-sample-after-terminal:'+g.guardId); }
     if (g.state==='completed') { const items=gfis.filter(f=>f.ownerId===g.guardId);
