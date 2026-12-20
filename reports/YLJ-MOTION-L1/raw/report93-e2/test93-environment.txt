@@ -1,0 +1,3 @@
+node v24.22.1
+cmd: node e2-93/test93.mjs && node e2-93/test90-regression.mjs
+baseline d0929d082713d660b02053667314195ce903d90a

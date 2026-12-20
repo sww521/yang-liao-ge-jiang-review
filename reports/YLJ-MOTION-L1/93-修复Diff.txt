@@ -1,0 +1,150 @@
+--- /tmp/PlatformGate.ts.bak	2026-12-20 13:13:54.190190552 +0000
++++ YLJ-CPRIME-E3/assets/scripts/cprime/PlatformGate.ts	2026-12-20 13:13:59.152608466 +0000
+@@ -42,3 +42,55 @@
+   return { validPlatform: reasons.length === 0, reasons, platTravel, charTravel,
+     slip: platTravel - charTravel, contactSteps, lastContactStep, endOverlap };
+ }
++
++// Report93 (YLJ-CPRIME-E3-FIX-006): real Creator 3.8.6 contact normal API.
++// ICollisionEvent.contacts: IContactEquation[]; each contact has NO .normal
++// property (that was the report92 null root cause). Normals are read via
++// getWorldNormalOnA(out)/getWorldNormalOnB(out); isBodyA tells whether
++// selfCollider's body is manifold body0 (bullet-contact-data.ts v3.8.6:
++// getWorldNormalOnB = bt m_normalWorldOnB, getWorldNormalOnA = same value
++// negated when !isBodyA). With self=FixtureChar, other=Platform,
++// getWorldNormalOnA is the other->self (platform->char) direction; standing
++// on the platform top it must read y>0, verified by the diag2 round, never
++// blindly flipped. Any missing/invalid data -> normal=null, no injection.
++export interface ContactNormalResult { normal: number[] | null;
++  rawOnA: number[] | null; rawOnB: number[] | null; point: number[] | null;
++  isBodyA: boolean | null; contactsLen: number; reason: string; }
++function readVec(fn: unknown, self: unknown): number[] | null {
++  if (typeof fn !== 'function') return null;
++  const out = { x: NaN, y: NaN, z: NaN };
++  try { (fn as (o: unknown) => void).call(self, out); } catch (e) { return null; }
++  const v = [out.x, out.y, out.z];
++  return v.every(n => typeof n === 'number' && Number.isFinite(n)) ? v : null;
++}
++export function extractContactNormal(event: unknown,
++  selfName: string, otherName: string): ContactNormalResult {
++  const base: ContactNormalResult = { normal: null, rawOnA: null, rawOnB: null,
++    point: null, isBodyA: null, contactsLen: 0, reason: 'no-event' };
++  const e: any = event as any;
++  if (!e) return base;
++  if (e.selfCollider?.node?.name !== selfName ||
++      e.otherCollider?.node?.name !== otherName)
++    return { ...base, reason: 'not-platform-contact' };
++  const contacts = e.contacts;
++  if (!Array.isArray(contacts)) return { ...base, reason: 'contacts-not-array' };
++  base.contactsLen = contacts.length;
++  if (contacts.length === 0) return { ...base, reason: 'contacts-empty' };
++  // All contacts in this event belong to the self/other pair (event is
++  // per-collider-pair); use the first with a readable finite normal and
++  // record how many were present. Never borrow another pair's normal.
++  for (const c of contacts) {
++    const rawOnA = readVec(c?.getWorldNormalOnA, c);
++    const rawOnB = readVec(c?.getWorldNormalOnB, c);
++    if (!rawOnA) continue;
++    const len = Math.hypot(rawOnA[0], rawOnA[1], rawOnA[2]);
++    if (!(len > 0)) continue;
++    return { normal: rawOnA, rawOnA, rawOnB,
++      point: readVec(c?.getWorldPointOnA, c) ?? readVec(c?.getWorldPointOnB, c),
++      isBodyA: typeof c?.isBodyA === 'boolean' ? c.isBodyA : null,
++      contactsLen: contacts.length, reason: 'ok-getWorldNormalOnA' };
++  }
++  return { ...base, contactsLen: contacts.length,
++    isBodyA: typeof contacts[0]?.isBodyA === 'boolean' ? contacts[0].isBodyA : null,
++    reason: 'normal-unreadable' };
++}
+--- /tmp/CPrimeE3Main.ts.bak	2026-12-20 13:13:54.184608467 +0000
++++ YLJ-CPRIME-E3/assets/scripts/cprime/CPrimeE3Main.ts	2026-12-20 13:14:03.356394209 +0000
+@@ -1,4 +1,4 @@
+-// CPrimeE3Main — E3 M7单轮诊断驱动（报告90/91 / YLJ-CPRIME-E3-FIX-005，未经 Creator 验证）
++// CPrimeE3Main — E3 M7单轮诊断驱动（报告93 / YLJ-CPRIME-E3-FIX-006 diag2，法线真实API，未经 Creator 验证）
+ // 按键：G=auto诊断1轮(M7-platform B r1,不计有效) B=Blob文件导出 X=中止；D/F本包禁用。
+ // 待机不自动跑。逐物理步记录 JSON 行 console；导出走Blob下载，不再用localStorage存全量日志。
+ // C′: MotionCPrime 输出 accel(m/s^2) -> applyForce(mass*accel)，不写水平速度；
+@@ -10,7 +10,7 @@
+ import { MotionCPrime, DEFAULT_CONFIG, validateLedger } from './MotionCPrime';
+ import { MotionB } from '../motion/MotionB';
+ import { sha256HexAsync } from './Sha256';
+-import { evaluatePlatform, supportDecision } from './PlatformGate';
++import { evaluatePlatform, supportDecision, extractContactNormal } from './PlatformGate';
+ import type { PlatStep } from './PlatformGate';
+ import { FIXED } from '../core/types';
+ import type { InputSignal } from '../core/types';
+@@ -84,7 +84,7 @@
+   private platSteps: PlatStep[] = []; private contactPlat = false;
+   private contactNormal: number[] | null = null; private contactHooked = false;
+   private currentRunId = ''; private pendingContactEvents: Record<string, unknown>[] = [];
+-  private charStartX = 0;
++  private charStartX = 0; private contactStructLogged = false;
+   onLoad(): void {
+     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
+     console.log('[E3] STANDBY G=auto诊断1轮(M7-platform-B-r1,不计有效) B=Blob导出 X=abort D/F禁用 (no auto-run)');
+@@ -114,7 +114,7 @@
+     (PhysicsSystem.instance as any).autoSimulation = auto;
+     (PhysicsSystem.instance as any).fixedTimeStep = FIXED.fixedTimeStep;
+     this.emit({ kind: 'E3-BEGIN', mode: auto ? 'auto' : 'manual', jobs: this.queue.length,
+-      fixed: FIXED, cprimeCfg: DEFAULT_CONFIG, baseline: '0bcbe46d7b84a539155cdf5088def44dfc63fa39', fix: 'YLJ-CPRIME-E3-FIX-005-report90-stage1-2-diag1',
++      fixed: FIXED, cprimeCfg: DEFAULT_CONFIG, baseline: 'd0929d082713d660b02053667314195ce903d90a', fix: 'YLJ-CPRIME-E3-FIX-006-report93-diag2-normal-api',
+       cprimeInputContract: 'support-local-velocity (velReal minus support velocity when supported); algorithm unchanged',
+       keyCheck: 'oldFixtureGDisabled+e3ActiveGuard+singleStartLock', platDrive: 'const1ms-perStep-vel+pos+sync(L1-order)' });
+     this.nextJob();
+@@ -149,11 +149,11 @@
+         throw new Error('download-api-unavailable-in-preview');
+       const a = doc.createElement('a');
+       a.href = urlApi.createObjectURL(blob);
+-      a.download = 'E3-m7-diag1.txt';
++      a.download = 'E3-m7-diag2.txt';
+       doc.body.appendChild(a); a.click(); a.remove();
+       setTimeout(() => urlApi.revokeObjectURL(a.href), 5000);
+       console.log(shaLine); console.log(readbackLine);
+-      console.log('[E3] EXPORT-DOWNLOAD triggered file=E3-m7-diag1.txt 请把下载文件原样回传(无需手动另存控制台)');
++      console.log('[E3] EXPORT-DOWNLOAD triggered file=E3-m7-diag2.txt 请把下载文件原样回传(无需手动另存控制台)');
+     } catch (err) {
+       console.log('[E3] EXPORT-FAILED ' + String(err) + ' 持久化UNVERIFIED');
+     }
+@@ -170,16 +170,38 @@
+       const onC = (kind: string) => (e: any) => {
+         if (e?.otherCollider?.node?.name !== 'Platform') return;
+         this.contactPlat = kind !== 'exit';
+-        const n = e?.contacts?.[0]?.normal;
+-        this.contactNormal = kind === 'exit' ? null : (n ? [n.x, n.y, n.z] : null);
+-        const pt = e?.contacts?.[0]?.worldPoint ?? e?.contacts?.[0]?.point ?? null;
++        // Report93: contacts[i] has no .normal property in Creator 3.8.6;
++        // use IContactEquation.getWorldNormalOnA via extractContactNormal.
++        const ext = kind === 'exit' ? null
++          : extractContactNormal(e, 'FixtureChar', 'Platform');
++        this.contactNormal = ext ? ext.normal : null;
++        if (!this.contactStructLogged && kind !== 'exit') {
++          this.contactStructLogged = true;
++          const c0: any = Array.isArray(e?.contacts) ? e.contacts[0] : null;
++          const proto = c0 ? Object.getPrototypeOf(c0) : null;
++          this.pendingContactEvents.push({ kind: 'CONTACT-STRUCT-DIAG',
++            runId: this.currentRunId, step: this.step, event: kind,
++            eventKeys: e ? Object.keys(e) : null,
++            contactsIsArray: Array.isArray(e?.contacts),
++            contactsLen: Array.isArray(e?.contacts) ? e.contacts.length : null,
++            contactKeys: c0 ? Object.keys(c0) : null,
++            contactProtoMethods: proto ? Object.getOwnPropertyNames(proto) : null,
++            isBodyA: typeof c0?.isBodyA === 'boolean' ? c0.isBodyA : null,
++            self: e?.selfCollider?.node?.name ?? null,
++            other: e?.otherCollider?.node?.name ?? null });
++        }
+         this.pendingContactEvents.push({ kind: 'CONTACT-EVENT', event: kind,
+           runId: this.currentRunId, step: this.step,
+           self: e?.selfCollider?.node?.name ?? null,
+           other: e?.otherCollider?.node?.name ?? null,
+           otherId: e?.otherCollider?.node?.uuid ?? null,
+           normal: this.contactNormal,
+-          point: pt ? [pt.x, pt.y, pt.z] : null });
++          rawNormalOnA: ext ? ext.rawOnA : null,
++          rawNormalOnB: ext ? ext.rawOnB : null,
++          isBodyA: ext ? ext.isBodyA : null,
++          contactsLen: ext ? ext.contactsLen : null,
++          normalReason: kind === 'exit' ? 'exit' : (ext ? ext.reason : null),
++          point: ext ? ext.point : null });
+       };
+       cap?.on('onCollisionEnter', onC('enter'));
+       cap?.on('onCollisionStay', onC('stay'));
