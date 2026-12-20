@@ -25,7 +25,7 @@ export interface SourceRecord {
   fadeLeft: number; weight: number; deferLeft: number;
 }
 export interface SourceEvent { eventSeq:number; type:string; sourceId:string; runId:string; configVersion:string; epochId:string; physicsStep:number; data?:Record<string,unknown> }
-export interface GuardRecord { guardId:string; runId:string; configVersion:string; epochId:string; createStep:number; startStep:number|null; endStep:number|null; direction:Vec2; strength:number; state:string; supersededBy:string|null; cancelReason:string|null; fadeStartStep:number|null; fadeEndStep:number|null; weight:number; terminalReason:string|null; guardFadeItemId:string; fadeLeft:number; supersedesGuardId:string|null; supersedesFadeItemId:string|null }
+export interface GuardRecord { guardId:string; runId:string; configVersion:string; epochId:string; createStep:number; startStep:number|null; endStep:number|null; direction:Vec2; strength:number; state:string; supersededBy:string|null; cancelReason:string|null; fadeStartStep:number|null; fadeEndStep:number|null; weight:number; terminalReason:string|null; guardFadeItemId:string; fadeLeft:number; supersedesGuardId:string|null; supersedesFadeItemId:string|null; directionValid:boolean; directionValidAtClear:boolean|null }
 export interface FadeItem { fadeItemId:string; ownerId:string; kind:'source'|'guard'; runId:string; configVersion:string; epochId:string; createStep:number; plannedEndStep:number; actualEndStep:number|null; weightBeforeClear:number; fadeStartWeight:number; finalWeight:number|null; fadeStartStep:number; fadeEndStep:number|null; clearEventSeq:number; fadeCreateEventSeq:number; fadeEndEventSeq:number|null; terminalReason:string|null; supersedesGuardId?:string|null; supersedesFadeItemId?:string|null }
 export interface WeightSample { ownerId:string; kind:'source'|'guard'; runId:string; configVersion:string; epochId:string; physicsStep:number; eventSeq:number; weight:number; sampleReason:string }
 export interface FadeConfigEntry { runId:string; configVersion:number; fadeR:number; effectiveFromStep:number; eventSeq:number }
@@ -36,7 +36,14 @@ export interface LedgerEntry {
   intent: IntentState; target: Vec2; output: Vec2; writerId: string;
   epochId: string; contributions: { sourceId: string; vec: Vec2; status: string; kind?: 'source'|'guard' }[];
   externalNet: Vec2; capApplied: boolean; complete: boolean; failReason: string | null;
+  actionState?: IntentState; lockedDir?: Vec2 | null; dirSource?: string | null;
+  supportValid?: boolean; supportVel?: Vec2; relativeVel?: Vec2; supportReason?: string;
+  recoverConvergeCount?: number; recoverConverged?: boolean; recoverTimeout?: boolean;
 }
+export interface ActionSnapshotLike { physicsStep:number; state:IntentState; lockedDir:Vec2|null; dirSource?:string|null;
+  burstStartStep?:number|null; recoverStartStep?:number|null;
+  recover?:{velocityEpsilon:number;convergeSteps:number;maxSteps:number}|null }
+export interface SupportSnapshotLike { physicsStep:number; supportValid:boolean; supportVel:Vec2; reason?:string }
 const finite2 = (v: Vec2): boolean => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
 const len = (v: Vec2): number => Math.hypot(v.x, v.y);
 const TYPE_ORDER: Record<SourceType, number> = { impulse: 1, continuous: 2 };
@@ -55,6 +62,7 @@ export class MotionCPrime {
   sealStore: string | null = null; newRunAuthorization: Record<string,unknown> | null = null;
   private sSeq = 0; private gSeq = 0; private guardCounter = 0;
   private lastStep = -1; private seq = 0; private guardId: string | null = null;
+  private recoverConvergeCount = 0; private recoverStartSeen: number | null = null;
   constructor(runId: string, configVersion: string, cfg: CPrimeConfig = DEFAULT_CONFIG) {
     if (!runId || !configVersion) throw new Error('runId/configVersion required');
     this.runId = runId; this.configVersion = configVersion; this.cfg = cfg; this.epochId = runId + ':epoch1';
@@ -71,7 +79,7 @@ export class MotionCPrime {
     const sm:WeightSample={ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.sSeq,weight,sampleReason:reason};
     this.sourceWeightSamples.push(sm); return sm; }
   private sampleGuard(g:GuardRecord, step:number, weight:number, reason:string):WeightSample{
-    this.emitGuard('guard-weight-sample',g,step,{weight,sampleReason:reason});
+    this.emitGuard('guard-weight-sample',g,step,{weight,sampleReason:reason,direction:{...g.direction},strength:g.strength,directionValid:g.directionValid});
     const sm:WeightSample={ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq,weight,sampleReason:reason};
     this.guardWeightSamples.push(sm); return sm; }
   // 失败封存（报告72）：纯逻辑模块无真实持久化，六项证据逐项与真实账本交叉核验后
@@ -205,9 +213,9 @@ export class MotionCPrime {
     const g:GuardRecord={guardId:id,runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,
       createStep:step,startStep:step,endStep:null,direction:{x:dir.x/d,y:dir.y/d},strength:Math.min(Math.abs(mag),this.cfg.singleSourceCap),state:'active',
       supersededBy:null,cancelReason:null,fadeStartStep:null,fadeEndStep:null,weight:mag===0?0:1,terminalReason:null,
-      guardFadeItemId:id+':fade',fadeLeft:0,supersedesGuardId:null,supersedesFadeItemId:null};
+      guardFadeItemId:id+':fade',fadeLeft:0,supersedesGuardId:null,supersedesFadeItemId:null,directionValid:true,directionValidAtClear:null};
     this.guards.push(g); this.guardId=id;
-    this.emitGuard('guard-register',g,step,{registerStep:step}); this.emitGuard('guard-activate',g,step);
+    this.emitGuard('guard-register',g,step,{registerStep:step,direction:{...g.direction},strength:g.strength,directionValid:true}); this.emitGuard('guard-activate',g,step);
     this.sampleGuard(g,step,g.weight,'activate');
     return { ok: true, reason: 'ok' };
   }
@@ -216,7 +224,7 @@ export class MotionCPrime {
     const fadeR=cfgE?cfgE.fadeR:0; const wbc=g.weight;
     this.sampleGuard(g,step,wbc,'before-clear');
     const expected=(fadeR>0&&wbc>0)?1:0;
-    g.cancelReason='guard-clear'; g.fadeStartStep=step; g.supersedesGuardId=supersedes?.guardId??null; g.supersedesFadeItemId=supersedes?.fadeItemId??null;
+    g.cancelReason='guard-clear'; g.fadeStartStep=step; g.directionValidAtClear=g.directionValid; g.supersedesGuardId=supersedes?.guardId??null; g.supersedesFadeItemId=supersedes?.fadeItemId??null;
     this.emitGuard('guard-clear',g,step,{clearStep:step,weightBeforeClear:wbc,fadeR,fadeConfigVersion:cfgE?cfgE.configVersion:null,
       fadeCreateExpected:expected,fadeCreateActual:expected,supersedesGuardId:g.supersedesGuardId,supersedesFadeItemId:g.supersedesFadeItemId});
     const clearSeq=this.gSeq;
@@ -280,6 +288,26 @@ export class MotionCPrime {
     return r; }
   clearGuard(step?:number): void { if (this.guardId) { const st=step??Math.max(0,this.lastStep);
     const g=this.guards.find(x=>x.guardId===this.guardId)!; this.clearGuardInternal(g,st,null); } }
+  // M6 实时抵抗方向原地更新（禁 replaceGuard 作方向更新）：同 guardId、强度不变。
+  updateGuardDirection(dir:Vec2, step:number):{ok:boolean;reason:string}{
+    if(this.sealed) return {ok:false,reason:'sealed'};
+    const g=this.guardId?this.guards.find(x=>x.guardId===this.guardId):undefined;
+    if(!g||g.state!=='active') return {ok:false,reason:'no-active-guard'};
+    if(!finite2(dir)||len(dir)===0) return {ok:false,reason:'invalid-direction'};
+    const d=len(dir); const old={...g.direction};
+    g.direction={x:dir.x/d,y:dir.y/d};
+    const wasValid=g.directionValid; g.directionValid=true;
+    this.emitGuard('guard-direction-update',g,step,{oldDirection:old,newDirection:{...g.direction}});
+    if(!wasValid) this.emitGuard('guard-direction-valid-change',g,step,{directionValid:true});
+    return {ok:true,reason:'ok'}; }
+  setGuardDirectionValid(valid:boolean, step:number):{ok:boolean;reason:string}{
+    if(this.sealed) return {ok:false,reason:'sealed'};
+    const g=this.guardId?this.guards.find(x=>x.guardId===this.guardId):undefined;
+    if(!g||g.state!=='active') return {ok:false,reason:'no-active-guard'};
+    if(g.directionValid!==valid){ g.directionValid=valid;
+      this.emitGuard('guard-direction-valid-change',g,step,{directionValid:valid,direction:{...g.direction}}); }
+    return {ok:true,reason:'ok'}; }
+  activeGuard():GuardRecord|null{ return this.guardId?this.guards.find(x=>x.guardId===this.guardId)??null:null; }
   private ageGuards(step:number):void{
     for(const g of this.guards){ if(g.state!=='fading') continue;
       const item=this.guardFadeItems.find(f=>f.ownerId===g.guardId&&f.actualEndStep===null);
@@ -319,12 +347,17 @@ export class MotionCPrime {
     }
   }
 
-  step(input: { physicsStep: number; inputVec: Vec2; velReal: Vec2 }): LedgerEntry {
+  step(input: { physicsStep: number; inputVec: Vec2; velReal: Vec2; action?: ActionSnapshotLike; support?: SupportSnapshotLike }): LedgerEntry {
     if (this.sealed) throw new Error('sealed:' + this.sealReason);
     if (!Number.isFinite(input.physicsStep) || !finite2(input.inputVec) || !finite2(input.velReal)) {
       this.seal('invalid-step-input'); throw new Error('invalid-step-input');
     }
     if (input.physicsStep <= this.lastStep) { this.seal('duplicate-step'); throw new Error('duplicate-step'); }
+    if (input.action && input.action.physicsStep !== input.physicsStep) throw new Error('action-step-mismatch');
+    if (input.action && !['Move','Burst','Brace','Recover'].includes(input.action.state)) throw new Error('action-state-invalid');
+    if (input.action?.state==='Burst' && (!input.action.lockedDir || !finite2(input.action.lockedDir) || len(input.action.lockedDir)===0))
+      throw new Error('burst-locked-dir-invalid');
+    if (input.action) this.intent = input.action.state; // 镜像上层快照，不自维护生命周期
     this.lastStep = input.physicsStep;
     this.ageSources(); this.ageGuards(input.physicsStep);
     // 确定性合成：类型优先级 → 创建步 → sourceId 字典序；单源 cap 已在登记钳制，组 cap 部分截断
@@ -344,17 +377,43 @@ export class MotionCPrime {
       net = { x: net.x + vec.x, y: net.y + vec.y };
     }
     for (const g of this.guards.filter(x=>x.state==='active'||x.state==='fading')) {
-      const vec={x:g.direction.x*g.strength*g.weight,y:g.direction.y*g.strength*g.weight};
+      const contribValid=g.state==='active'?g.directionValid:(g.directionValidAtClear??true);
+      const vec=contribValid?{x:g.direction.x*g.strength*g.weight,y:g.direction.y*g.strength*g.weight}:{x:0,y:0};
       contributions.push({sourceId:g.guardId,vec,status:g.state,kind:'guard'});
       this.guardWeightSamples.push({ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:input.physicsStep,eventSeq:this.gSeq+1,weight:g.weight,sampleReason:'contribution'});
-      this.emitGuard('guard-sample',g,input.physicsStep,{weight:g.weight,vec});
+      this.emitGuard('guard-sample',g,input.physicsStep,{weight:g.weight,vec,direction:{...g.direction},strength:g.strength,directionValid:contribValid});
       net={x:net.x+vec.x,y:net.y+vec.y};
     }
     if (len(net) < this.cfg.cancelEps) net = { x: 0, y: 0 }; // 近反向相消残余截断
     // 唯一 target（意图维度）+ 外部维度只调制 err∥ 权威（正交合成）
     const il = len(input.inputVec);
     const ts = this.cfg.targetSpeed[this.intent];
-    const target: Vec2 = il === 0 ? { x: 0, y: 0 } : { x: (input.inputVec.x / il) * ts * Math.min(1, il), y: (input.inputVec.y / il) * ts * Math.min(1, il) };
+    const supportOk = !!input.support && input.support.physicsStep===input.physicsStep
+      && input.support.supportValid===true && finite2(input.support.supportVel);
+    const supportVel: Vec2 = supportOk ? {...input.support!.supportVel} : {x:0,y:0};
+    const supportReason = !input.support ? 'no-support-snapshot'
+      : input.support.physicsStep!==input.physicsStep ? 'support-step-mismatch'
+      : supportOk ? 'ok' : (input.support.reason ?? 'support-invalid');
+    const relativeVel: Vec2 = { x: input.velReal.x - supportVel.x, y: input.velReal.y - supportVel.y };
+    let target: Vec2;
+    if (this.intent==='Burst' && input.action?.lockedDir) {
+      const ld=input.action.lockedDir, ll=len(ld);
+      target={x:ld.x/ll*ts,y:ld.y/ll*ts}; // 锁定方向，不跟随实时摇杆反转
+    } else if (this.intent==='Recover') {
+      target={...supportVel}; // 相对支撑收敛，不清零 velReal
+    } else {
+      target = il === 0 ? { x: 0, y: 0 } : { x: (input.inputVec.x / il) * ts * Math.min(1, il), y: (input.inputVec.y / il) * ts * Math.min(1, il) };
+    }
+    // Recover 收敛谓词（连续计数，中途超阈清零；退出确认归 ActionManager 下一步）
+    let recoverConverged=false, recoverTimeout=false;
+    if (this.intent==='Recover' && input.action?.recover) {
+      const rs=input.action.recoverStartStep ?? null;
+      if (rs!==this.recoverStartSeen){ this.recoverStartSeen=rs; this.recoverConvergeCount=0; }
+      if (len(relativeVel) <= input.action.recover.velocityEpsilon) this.recoverConvergeCount++;
+      else this.recoverConvergeCount=0;
+      recoverConverged = this.recoverConvergeCount >= input.action.recover.convergeSteps;
+      recoverTimeout = rs!==null && (input.physicsStep - rs + 1) >= input.action.recover.maxSteps && !recoverConverged;
+    } else { this.recoverConvergeCount=0; this.recoverStartSeen=null; }
     let err: Vec2 = { x: target.x - input.velReal.x, y: target.y - input.velReal.y };
     const nl = len(net);
     if (nl > 0) {
@@ -372,6 +431,10 @@ export class MotionCPrime {
       physicsStep: input.physicsStep, intent: this.intent, target, output: out,
       writerId: 'cprime-controller', contributions, externalNet: net, capApplied,
       complete: true, failReason: null,
+      actionState: this.intent, lockedDir: input.action?.lockedDir ? {...input.action.lockedDir} : null,
+      dirSource: input.action?.dirSource ?? null,
+      supportValid: supportOk, supportVel, relativeVel, supportReason,
+      recoverConvergeCount: this.recoverConvergeCount, recoverConverged, recoverTimeout,
     };
     this.ledger.push(entry);
     return entry;
@@ -672,6 +735,30 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
           reasons.push('guard-sample-event-vec:'+x.ownerId+'@'+x.eventSeq); } }
     for(const ev of sampleEvents){ const ms=gws.filter(x=>x.eventSeq===ev.eventSeq);
       if(ms.length!==1) reasons.push('guard-sample-event-orphan:'+ev.guardId+'@'+ev.eventSeq); } }
+  // Guard 方向账本独立重放（M6）：register 初始方向→direction-update 链→sample 贡献重算。
+  for (const g of guards) { if(!g?.guardId) continue;
+    const evs=ge.filter(e=>e.guardId===g.guardId);
+    const reg=evs.find(e=>e.type==='guard-register'); const rd:any=reg?.data??{};
+    if (rd.direction!==undefined) {
+      if(!finite2(rd.direction)||Math.abs(len(rd.direction)-1)>1e-9||!Number.isFinite(rd.strength))
+        reasons.push('guard-register-direction:'+g.guardId);
+      let cur=rd.direction; let valid=rd.directionValid!==false;
+      for(const e of evs){ const d:any=e.data??{};
+        if(e.type==='guard-direction-update'){
+          if(!finite2(d.oldDirection)||!finite2(d.newDirection)
+            ||Math.abs(d.oldDirection.x-cur.x)>1e-12||Math.abs(d.oldDirection.y-cur.y)>1e-12
+            ||Math.abs(len(d.newDirection)-1)>1e-9) reasons.push('guard-direction-chain:'+g.guardId+'@'+e.eventSeq);
+          else cur=d.newDirection; valid=true; }
+        if(e.type==='guard-direction-valid-change') valid=d.directionValid===true;
+        if(e.type==='guard-sample'&&d.direction!==undefined){
+          const expectValid=d.directionValid!==false;
+          const exp=expectValid?{x:d.direction.x*d.strength*d.weight,y:d.direction.y*d.strength*d.weight}:{x:0,y:0};
+          if(!finite2(d.vec)||Math.abs(d.vec.x-exp.x)>1e-12||Math.abs(d.vec.y-exp.y)>1e-12)
+            reasons.push('guard-sample-vec-recompute:'+g.guardId+'@'+e.eventSeq); }
+        if((e.type==='guard-direction-update')&&evs.some(x=>x.type==='guard-clear'&&x.eventSeq<e.eventSeq))
+          reasons.push('guard-direction-after-clear:'+g.guardId+'@'+e.eventSeq);
+      }
+    } }
   // summary 由原始记录重算逐字段核对（缺字段/类型错一律拒绝）
   const term = ['superseded','cancelled','expired','completed'];
   const expect: Record<string, number> = {

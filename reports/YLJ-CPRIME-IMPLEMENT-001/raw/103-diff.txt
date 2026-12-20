@@ -1,0 +1,897 @@
+--- /tmp/m5m6/MotionCPrime.before.ts	2026-12-20 16:08:38.695393597 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/MotionCPrime.ts	2026-12-20 16:08:45.630500092 +0000
+@@ -25,7 +25,7 @@
+   fadeLeft: number; weight: number; deferLeft: number;
+ }
+ export interface SourceEvent { eventSeq:number; type:string; sourceId:string; runId:string; configVersion:string; epochId:string; physicsStep:number; data?:Record<string,unknown> }
+-export interface GuardRecord { guardId:string; runId:string; configVersion:string; epochId:string; createStep:number; startStep:number|null; endStep:number|null; direction:Vec2; strength:number; state:string; supersededBy:string|null; cancelReason:string|null; fadeStartStep:number|null; fadeEndStep:number|null; weight:number; terminalReason:string|null; guardFadeItemId:string; fadeLeft:number; supersedesGuardId:string|null; supersedesFadeItemId:string|null }
++export interface GuardRecord { guardId:string; runId:string; configVersion:string; epochId:string; createStep:number; startStep:number|null; endStep:number|null; direction:Vec2; strength:number; state:string; supersededBy:string|null; cancelReason:string|null; fadeStartStep:number|null; fadeEndStep:number|null; weight:number; terminalReason:string|null; guardFadeItemId:string; fadeLeft:number; supersedesGuardId:string|null; supersedesFadeItemId:string|null; directionValid:boolean; directionValidAtClear:boolean|null }
+ export interface FadeItem { fadeItemId:string; ownerId:string; kind:'source'|'guard'; runId:string; configVersion:string; epochId:string; createStep:number; plannedEndStep:number; actualEndStep:number|null; weightBeforeClear:number; fadeStartWeight:number; finalWeight:number|null; fadeStartStep:number; fadeEndStep:number|null; clearEventSeq:number; fadeCreateEventSeq:number; fadeEndEventSeq:number|null; terminalReason:string|null; supersedesGuardId?:string|null; supersedesFadeItemId?:string|null }
+ export interface WeightSample { ownerId:string; kind:'source'|'guard'; runId:string; configVersion:string; epochId:string; physicsStep:number; eventSeq:number; weight:number; sampleReason:string }
+ export interface FadeConfigEntry { runId:string; configVersion:number; fadeR:number; effectiveFromStep:number; eventSeq:number }
+@@ -36,7 +36,14 @@
+   intent: IntentState; target: Vec2; output: Vec2; writerId: string;
+   epochId: string; contributions: { sourceId: string; vec: Vec2; status: string; kind?: 'source'|'guard' }[];
+   externalNet: Vec2; capApplied: boolean; complete: boolean; failReason: string | null;
++  actionState?: IntentState; lockedDir?: Vec2 | null; dirSource?: string | null;
++  supportValid?: boolean; supportVel?: Vec2; relativeVel?: Vec2; supportReason?: string;
++  recoverConvergeCount?: number; recoverConverged?: boolean; recoverTimeout?: boolean;
+ }
++export interface ActionSnapshotLike { physicsStep:number; state:IntentState; lockedDir:Vec2|null; dirSource?:string|null;
++  burstStartStep?:number|null; recoverStartStep?:number|null;
++  recover?:{velocityEpsilon:number;convergeSteps:number;maxSteps:number}|null }
++export interface SupportSnapshotLike { physicsStep:number; supportValid:boolean; supportVel:Vec2; reason?:string }
+ const finite2 = (v: Vec2): boolean => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
+ const len = (v: Vec2): number => Math.hypot(v.x, v.y);
+ const TYPE_ORDER: Record<SourceType, number> = { impulse: 1, continuous: 2 };
+@@ -55,6 +62,7 @@
+   sealStore: string | null = null; newRunAuthorization: Record<string,unknown> | null = null;
+   private sSeq = 0; private gSeq = 0; private guardCounter = 0;
+   private lastStep = -1; private seq = 0; private guardId: string | null = null;
++  private recoverConvergeCount = 0; private recoverStartSeen: number | null = null;
+   constructor(runId: string, configVersion: string, cfg: CPrimeConfig = DEFAULT_CONFIG) {
+     if (!runId || !configVersion) throw new Error('runId/configVersion required');
+     this.runId = runId; this.configVersion = configVersion; this.cfg = cfg; this.epochId = runId + ':epoch1';
+@@ -71,7 +79,7 @@
+     const sm:WeightSample={ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.sSeq,weight,sampleReason:reason};
+     this.sourceWeightSamples.push(sm); return sm; }
+   private sampleGuard(g:GuardRecord, step:number, weight:number, reason:string):WeightSample{
+-    this.emitGuard('guard-weight-sample',g,step,{weight,sampleReason:reason});
++    this.emitGuard('guard-weight-sample',g,step,{weight,sampleReason:reason,direction:{...g.direction},strength:g.strength,directionValid:g.directionValid});
+     const sm:WeightSample={ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq,weight,sampleReason:reason};
+     this.guardWeightSamples.push(sm); return sm; }
+   // 失败封存（报告72）：纯逻辑模块无真实持久化，六项证据逐项与真实账本交叉核验后
+@@ -205,9 +213,9 @@
+     const g:GuardRecord={guardId:id,runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,
+       createStep:step,startStep:step,endStep:null,direction:{x:dir.x/d,y:dir.y/d},strength:Math.min(Math.abs(mag),this.cfg.singleSourceCap),state:'active',
+       supersededBy:null,cancelReason:null,fadeStartStep:null,fadeEndStep:null,weight:mag===0?0:1,terminalReason:null,
+-      guardFadeItemId:id+':fade',fadeLeft:0,supersedesGuardId:null,supersedesFadeItemId:null};
++      guardFadeItemId:id+':fade',fadeLeft:0,supersedesGuardId:null,supersedesFadeItemId:null,directionValid:true,directionValidAtClear:null};
+     this.guards.push(g); this.guardId=id;
+-    this.emitGuard('guard-register',g,step,{registerStep:step}); this.emitGuard('guard-activate',g,step);
++    this.emitGuard('guard-register',g,step,{registerStep:step,direction:{...g.direction},strength:g.strength,directionValid:true}); this.emitGuard('guard-activate',g,step);
+     this.sampleGuard(g,step,g.weight,'activate');
+     return { ok: true, reason: 'ok' };
+   }
+@@ -216,7 +224,7 @@
+     const fadeR=cfgE?cfgE.fadeR:0; const wbc=g.weight;
+     this.sampleGuard(g,step,wbc,'before-clear');
+     const expected=(fadeR>0&&wbc>0)?1:0;
+-    g.cancelReason='guard-clear'; g.fadeStartStep=step; g.supersedesGuardId=supersedes?.guardId??null; g.supersedesFadeItemId=supersedes?.fadeItemId??null;
++    g.cancelReason='guard-clear'; g.fadeStartStep=step; g.directionValidAtClear=g.directionValid; g.supersedesGuardId=supersedes?.guardId??null; g.supersedesFadeItemId=supersedes?.fadeItemId??null;
+     this.emitGuard('guard-clear',g,step,{clearStep:step,weightBeforeClear:wbc,fadeR,fadeConfigVersion:cfgE?cfgE.configVersion:null,
+       fadeCreateExpected:expected,fadeCreateActual:expected,supersedesGuardId:g.supersedesGuardId,supersedesFadeItemId:g.supersedesFadeItemId});
+     const clearSeq=this.gSeq;
+@@ -280,6 +288,26 @@
+     return r; }
+   clearGuard(step?:number): void { if (this.guardId) { const st=step??Math.max(0,this.lastStep);
+     const g=this.guards.find(x=>x.guardId===this.guardId)!; this.clearGuardInternal(g,st,null); } }
++  // M6 实时抵抗方向原地更新（禁 replaceGuard 作方向更新）：同 guardId、强度不变。
++  updateGuardDirection(dir:Vec2, step:number):{ok:boolean;reason:string}{
++    if(this.sealed) return {ok:false,reason:'sealed'};
++    const g=this.guardId?this.guards.find(x=>x.guardId===this.guardId):undefined;
++    if(!g||g.state!=='active') return {ok:false,reason:'no-active-guard'};
++    if(!finite2(dir)||len(dir)===0) return {ok:false,reason:'invalid-direction'};
++    const d=len(dir); const old={...g.direction};
++    g.direction={x:dir.x/d,y:dir.y/d};
++    const wasValid=g.directionValid; g.directionValid=true;
++    this.emitGuard('guard-direction-update',g,step,{oldDirection:old,newDirection:{...g.direction}});
++    if(!wasValid) this.emitGuard('guard-direction-valid-change',g,step,{directionValid:true});
++    return {ok:true,reason:'ok'}; }
++  setGuardDirectionValid(valid:boolean, step:number):{ok:boolean;reason:string}{
++    if(this.sealed) return {ok:false,reason:'sealed'};
++    const g=this.guardId?this.guards.find(x=>x.guardId===this.guardId):undefined;
++    if(!g||g.state!=='active') return {ok:false,reason:'no-active-guard'};
++    if(g.directionValid!==valid){ g.directionValid=valid;
++      this.emitGuard('guard-direction-valid-change',g,step,{directionValid:valid,direction:{...g.direction}}); }
++    return {ok:true,reason:'ok'}; }
++  activeGuard():GuardRecord|null{ return this.guardId?this.guards.find(x=>x.guardId===this.guardId)??null:null; }
+   private ageGuards(step:number):void{
+     for(const g of this.guards){ if(g.state!=='fading') continue;
+       const item=this.guardFadeItems.find(f=>f.ownerId===g.guardId&&f.actualEndStep===null);
+@@ -319,12 +347,17 @@
+     }
+   }
+ 
+-  step(input: { physicsStep: number; inputVec: Vec2; velReal: Vec2 }): LedgerEntry {
++  step(input: { physicsStep: number; inputVec: Vec2; velReal: Vec2; action?: ActionSnapshotLike; support?: SupportSnapshotLike }): LedgerEntry {
+     if (this.sealed) throw new Error('sealed:' + this.sealReason);
+     if (!Number.isFinite(input.physicsStep) || !finite2(input.inputVec) || !finite2(input.velReal)) {
+       this.seal('invalid-step-input'); throw new Error('invalid-step-input');
+     }
+     if (input.physicsStep <= this.lastStep) { this.seal('duplicate-step'); throw new Error('duplicate-step'); }
++    if (input.action && input.action.physicsStep !== input.physicsStep) throw new Error('action-step-mismatch');
++    if (input.action && !['Move','Burst','Brace','Recover'].includes(input.action.state)) throw new Error('action-state-invalid');
++    if (input.action?.state==='Burst' && (!input.action.lockedDir || !finite2(input.action.lockedDir) || len(input.action.lockedDir)===0))
++      throw new Error('burst-locked-dir-invalid');
++    if (input.action) this.intent = input.action.state; // 镜像上层快照，不自维护生命周期
+     this.lastStep = input.physicsStep;
+     this.ageSources(); this.ageGuards(input.physicsStep);
+     // 确定性合成：类型优先级 → 创建步 → sourceId 字典序；单源 cap 已在登记钳制，组 cap 部分截断
+@@ -344,17 +377,43 @@
+       net = { x: net.x + vec.x, y: net.y + vec.y };
+     }
+     for (const g of this.guards.filter(x=>x.state==='active'||x.state==='fading')) {
+-      const vec={x:g.direction.x*g.strength*g.weight,y:g.direction.y*g.strength*g.weight};
++      const contribValid=g.state==='active'?g.directionValid:(g.directionValidAtClear??true);
++      const vec=contribValid?{x:g.direction.x*g.strength*g.weight,y:g.direction.y*g.strength*g.weight}:{x:0,y:0};
+       contributions.push({sourceId:g.guardId,vec,status:g.state,kind:'guard'});
+       this.guardWeightSamples.push({ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:input.physicsStep,eventSeq:this.gSeq+1,weight:g.weight,sampleReason:'contribution'});
+-      this.emitGuard('guard-sample',g,input.physicsStep,{weight:g.weight,vec});
++      this.emitGuard('guard-sample',g,input.physicsStep,{weight:g.weight,vec,direction:{...g.direction},strength:g.strength,directionValid:contribValid});
+       net={x:net.x+vec.x,y:net.y+vec.y};
+     }
+     if (len(net) < this.cfg.cancelEps) net = { x: 0, y: 0 }; // 近反向相消残余截断
+     // 唯一 target（意图维度）+ 外部维度只调制 err∥ 权威（正交合成）
+     const il = len(input.inputVec);
+     const ts = this.cfg.targetSpeed[this.intent];
+-    const target: Vec2 = il === 0 ? { x: 0, y: 0 } : { x: (input.inputVec.x / il) * ts * Math.min(1, il), y: (input.inputVec.y / il) * ts * Math.min(1, il) };
++    const supportOk = !!input.support && input.support.physicsStep===input.physicsStep
++      && input.support.supportValid===true && finite2(input.support.supportVel);
++    const supportVel: Vec2 = supportOk ? {...input.support!.supportVel} : {x:0,y:0};
++    const supportReason = !input.support ? 'no-support-snapshot'
++      : input.support.physicsStep!==input.physicsStep ? 'support-step-mismatch'
++      : supportOk ? 'ok' : (input.support.reason ?? 'support-invalid');
++    const relativeVel: Vec2 = { x: input.velReal.x - supportVel.x, y: input.velReal.y - supportVel.y };
++    let target: Vec2;
++    if (this.intent==='Burst' && input.action?.lockedDir) {
++      const ld=input.action.lockedDir, ll=len(ld);
++      target={x:ld.x/ll*ts,y:ld.y/ll*ts}; // 锁定方向，不跟随实时摇杆反转
++    } else if (this.intent==='Recover') {
++      target={...supportVel}; // 相对支撑收敛，不清零 velReal
++    } else {
++      target = il === 0 ? { x: 0, y: 0 } : { x: (input.inputVec.x / il) * ts * Math.min(1, il), y: (input.inputVec.y / il) * ts * Math.min(1, il) };
++    }
++    // Recover 收敛谓词（连续计数，中途超阈清零；退出确认归 ActionManager 下一步）
++    let recoverConverged=false, recoverTimeout=false;
++    if (this.intent==='Recover' && input.action?.recover) {
++      const rs=input.action.recoverStartStep ?? null;
++      if (rs!==this.recoverStartSeen){ this.recoverStartSeen=rs; this.recoverConvergeCount=0; }
++      if (len(relativeVel) <= input.action.recover.velocityEpsilon) this.recoverConvergeCount++;
++      else this.recoverConvergeCount=0;
++      recoverConverged = this.recoverConvergeCount >= input.action.recover.convergeSteps;
++      recoverTimeout = rs!==null && (input.physicsStep - rs + 1) >= input.action.recover.maxSteps && !recoverConverged;
++    } else { this.recoverConvergeCount=0; this.recoverStartSeen=null; }
+     let err: Vec2 = { x: target.x - input.velReal.x, y: target.y - input.velReal.y };
+     const nl = len(net);
+     if (nl > 0) {
+@@ -372,6 +431,10 @@
+       physicsStep: input.physicsStep, intent: this.intent, target, output: out,
+       writerId: 'cprime-controller', contributions, externalNet: net, capApplied,
+       complete: true, failReason: null,
++      actionState: this.intent, lockedDir: input.action?.lockedDir ? {...input.action.lockedDir} : null,
++      dirSource: input.action?.dirSource ?? null,
++      supportValid: supportOk, supportVel, relativeVel, supportReason,
++      recoverConvergeCount: this.recoverConvergeCount, recoverConverged, recoverTimeout,
+     };
+     this.ledger.push(entry);
+     return entry;
+@@ -672,6 +735,30 @@
+           reasons.push('guard-sample-event-vec:'+x.ownerId+'@'+x.eventSeq); } }
+     for(const ev of sampleEvents){ const ms=gws.filter(x=>x.eventSeq===ev.eventSeq);
+       if(ms.length!==1) reasons.push('guard-sample-event-orphan:'+ev.guardId+'@'+ev.eventSeq); } }
++  // Guard 方向账本独立重放（M6）：register 初始方向→direction-update 链→sample 贡献重算。
++  for (const g of guards) { if(!g?.guardId) continue;
++    const evs=ge.filter(e=>e.guardId===g.guardId);
++    const reg=evs.find(e=>e.type==='guard-register'); const rd:any=reg?.data??{};
++    if (rd.direction!==undefined) {
++      if(!finite2(rd.direction)||Math.abs(len(rd.direction)-1)>1e-9||!Number.isFinite(rd.strength))
++        reasons.push('guard-register-direction:'+g.guardId);
++      let cur=rd.direction; let valid=rd.directionValid!==false;
++      for(const e of evs){ const d:any=e.data??{};
++        if(e.type==='guard-direction-update'){
++          if(!finite2(d.oldDirection)||!finite2(d.newDirection)
++            ||Math.abs(d.oldDirection.x-cur.x)>1e-12||Math.abs(d.oldDirection.y-cur.y)>1e-12
++            ||Math.abs(len(d.newDirection)-1)>1e-9) reasons.push('guard-direction-chain:'+g.guardId+'@'+e.eventSeq);
++          else cur=d.newDirection; valid=true; }
++        if(e.type==='guard-direction-valid-change') valid=d.directionValid===true;
++        if(e.type==='guard-sample'&&d.direction!==undefined){
++          const expectValid=d.directionValid!==false;
++          const exp=expectValid?{x:d.direction.x*d.strength*d.weight,y:d.direction.y*d.strength*d.weight}:{x:0,y:0};
++          if(!finite2(d.vec)||Math.abs(d.vec.x-exp.x)>1e-12||Math.abs(d.vec.y-exp.y)>1e-12)
++            reasons.push('guard-sample-vec-recompute:'+g.guardId+'@'+e.eventSeq); }
++        if((e.type==='guard-direction-update')&&evs.some(x=>x.type==='guard-clear'&&x.eventSeq<e.eventSeq))
++          reasons.push('guard-direction-after-clear:'+g.guardId+'@'+e.eventSeq);
++      }
++    } }
+   // summary 由原始记录重算逐字段核对（缺字段/类型错一律拒绝）
+   const term = ['superseded','cancelled','expired','completed'];
+   const expect: Record<string, number> = {
+--- /tmp/m5m6/Fixture.before.ts	2026-12-20 16:08:50.108002000 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/FixtureCPrimeAdapter.ts	2026-12-20 16:08:56.015223207 +0000
+@@ -8,7 +8,9 @@
+ // records；shadow 不由公开记录反推。validate 逐字段比对六字段+身份/步序/数量，
+ // 并与 ledger intent/externalNet 交叉、posAfter 链式重算（首步基准 initialPos）。
+ // shadow 为 E2 运行内一致性证据，非真实持久化/独立存储/防篡改审计。
+-import { MotionCPrime, validateLedger, type Vec2 } from './MotionCPrime.ts';
++import { MotionCPrime, validateLedger, type Vec2, type ActionSnapshotLike, type SupportSnapshotLike } from './MotionCPrime.ts';
++export const GUARD_STRENGTH_BASELINE = 4; // 既有测试基线，本轮不调整
++export interface BraceInput { held: boolean; dir: Vec2 | null }
+ export const FIXTURE_DT = 1 / 60;
+ export interface Vec3 { x: number; y: number; z: number }
+ export interface FixtureStepRecord {
+@@ -16,7 +18,9 @@
+   seq: number; physicsStep: number; dt: number;
+   input: Vec2; velReal: Vec3; target: Vec2; err: Vec2; output: Vec2;
+   intent: string; externalNet: Vec2; writerId: string;
+-  guardStates: { guardId: string; state: string; weight: number }[];
++  guardStates: { guardId: string; state: string; weight: number; direction: Vec2; directionValid: boolean }[];
++  actionState?: string; supportValid?: boolean; supportVel?: Vec2; relativeVel?: Vec2;
++  recoverConverged?: boolean; recoverTimeout?: boolean;
+   velAfter: Vec3; posAfter: Vec3;
+ }
+ export type ShadowRecord = FixtureStepRecord;
+@@ -35,8 +39,55 @@
+   private readonly initialPos: Vec3 = { x: 0, y: 0, z: 0 };
+   private shadow: ShadowRecord[] = [];
+   private expectedStep: number | null = null;
++  braceEvents: { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }[] = [];
++  private braceSeq = 0;
++  private pending: { sinceStep: number; latestValidDir: Vec2 | null } | null = null;
++  private pendingAvailableStep: number | null = null;
++  private emitBrace(type: string, step: number, data?: Record<string, unknown>): void {
++    this.braceEvents.push({ seq: ++this.braceSeq, type, physicsStep: step, data }); }
++  // M6 犟住驱动（pre-step）：同 Guard 原地更新方向；fading 再按只记 pending，
++  // 旧 Guard terminal 后 T+1 步且仍按住+有效方向才建新 Guard；禁 replaceGuard。
++  private driveBrace(step: number, brace: BraceInput): void {
++    const c = this.controller;
++    const active = c.activeGuard();
++    const fading = c.guards.find(g => g.state === 'fading');
++    const dirOk = !!brace.dir && Number.isFinite(brace.dir.x) && Number.isFinite(brace.dir.y)
++      && Math.hypot(brace.dir.x, brace.dir.y) > 0;
++    if (!brace.held) {
++      if (this.pending) { this.emitBrace('pending-cancel', step, { reason: 'released' }); this.pending = null; this.pendingAvailableStep = null; }
++      if (active) { c.clearGuard(step); this.emitBrace('brace-release-clear', step, { guardId: active.guardId }); }
++      return;
++    }
++    if (active) {
++      if (dirOk) c.updateGuardDirection(brace.dir!, step);
++      else c.setGuardDirectionValid(false, step);
++      return;
++    }
++    if (fading) {
++      if (!this.pending) { this.pending = { sinceStep: step, latestValidDir: dirOk ? { ...brace.dir! } : null };
++        this.emitBrace('pending-create', step, { fadingGuardId: fading.guardId }); }
++      else if (dirOk) { this.pending.latestValidDir = { ...brace.dir! };
++        this.emitBrace('pending-direction-update', step, { dir: { ...brace.dir! } }); }
++      return;
++    }
++    // 无 active/fading：pending 须等 terminal 后 T+1
++    if (this.pending) {
++      if (this.pendingAvailableStep === null) {
++        const term = [...c.guards].reverse().find(g => g.endStep !== null);
++        this.pendingAvailableStep = term ? term.endStep! + 1 : step;
++      }
++      if (step < this.pendingAvailableStep) return;
++      if (!dirOk) return; // 回中保持 pending，不凭空造方向
++      const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
++      this.emitBrace('pending-activate', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null });
++      if (r.ok) { this.pending = null; this.pendingAvailableStep = null; }
++      return;
++    }
++    if (dirOk) { const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
++      this.emitBrace('brace-register', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null }); }
++  }
+   constructor(runId: string, configVersion: string) { this.controller = new MotionCPrime(runId, configVersion); }
+-  step(a: { physicsStep: number; input: Vec2; velReal: Vec3; dt?: number }): FixtureStepRecord {
++  step(a: { physicsStep: number; input: Vec2; velReal: Vec3; dt?: number; action?: ActionSnapshotLike; support?: SupportSnapshotLike; brace?: BraceInput }): FixtureStepRecord {
+     const dt = a.dt ?? FIXTURE_DT;
+     if (dt !== FIXTURE_DT) throw new Error('dt-not-fixed:' + dt);
+     if (!Number.isInteger(a.physicsStep)) throw new Error('step-not-integer');
+@@ -46,8 +97,9 @@
+       throw new Error('nonfinite-input');
+     // 步前抓原始接入数据（深拷贝，防调用方事后改引用污染）
+     const rawInput = clone(a.input), rawVel = clone(a.velReal);
++    if (a.brace) this.driveBrace(a.physicsStep, a.brace);
+     const e = this.controller.step({ physicsStep: a.physicsStep, inputVec: clone(rawInput),
+-      velReal: { x: rawVel.x, y: rawVel.z } });
++      velReal: { x: rawVel.x, y: rawVel.z }, action: a.action, support: a.support });
+     const velAfter: Vec3 = { x: rawVel.x + e.output.x * dt, y: rawVel.y, z: rawVel.z + e.output.y * dt };
+     const posAfter: Vec3 = { x: this.pos.x + velAfter.x * dt, y: this.pos.y + velAfter.y * dt, z: this.pos.z + velAfter.z * dt };
+     // 步后立即冻结独立预期（ledger entry + guard 快照），在公开记录生成之前
+@@ -58,7 +110,10 @@
+       input: rawInput, velReal: rawVel, target: e.target,
+       err: { x: e.target.x - rawVel.x, y: e.target.y - rawVel.z },
+       output: e.output, intent: e.intent, externalNet: e.externalNet, writerId: e.writerId,
+-      guardStates: this.controller.guards.map(g => ({ guardId: g.guardId, state: g.state, weight: g.weight })),
++      guardStates: this.controller.guards.map(g => ({ guardId: g.guardId, state: g.state, weight: g.weight,
++        direction: { ...g.direction }, directionValid: g.directionValid })),
++      actionState: e.actionState, supportValid: e.supportValid, supportVel: e.supportVel,
++      relativeVel: e.relativeVel, recoverConverged: e.recoverConverged, recoverTimeout: e.recoverTimeout,
+       velAfter, posAfter,
+     }));
+     this.shadow.push(shadow);
+--- /dev/null	2026-12-20 14:19:44.369300531 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/ActionManager.ts	2026-12-20 16:08:16.834392666 +0000
+@@ -0,0 +1,105 @@
++// ActionManager — 上层动作生命周期唯一权威（YLJ-CPRIME-M5M6-IMPLEMENT-001）
++// 职责：Burst 开始/方向锁定/持续上限/转 Recover、Recover 退出确认转 Move、
++// Burst/Recover/Brace 互斥、每物理步产出不可变 ActionSnapshot。
++// MotionCPrime 只镜像快照算 target/output 并反馈 converged 谓词，不维护第二套生命周期。
++// 数值（burstMaxSteps/recoverMaxSteps/velocityEpsilon/recoverConvergeSteps）待标定：
++// 本模块不提供生产默认值，构造必须显式注入；测试注入须标记 testOnly:true。
++// 真实 650ms 冷却计时归上层输入/动作管理层，本模块只接收 cooldownReady 布尔门控结果。
++import type { Vec2, IntentState } from './MotionCPrime.ts';
++
++export interface ActionConfig {
++  burstMaxSteps: number; recoverMaxSteps: number;
++  velocityEpsilon: number; recoverConvergeSteps: number;
++  testOnly?: boolean;
++}
++export interface ActionSnapshot {
++  physicsStep: number; state: IntentState;
++  lockedDir: Vec2 | null; dirSource: 'joystick' | 'facing' | null;
++  burstStartStep: number | null; recoverStartStep: number | null;
++  recover: { velocityEpsilon: number; convergeSteps: number; maxSteps: number } | null;
++}
++export interface ActionEvent { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }
++
++const finite2 = (v?: Vec2 | null): v is Vec2 => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
++const norm = (v: Vec2): Vec2 | null => { const d = Math.hypot(v.x, v.y); return d > 0 && Number.isFinite(d) ? { x: v.x / d, y: v.y / d } : null; };
++
++export class ActionManager {
++  readonly cfg: ActionConfig;
++  state: IntentState = 'Move';
++  events: ActionEvent[] = [];
++  private seq = 0;
++  private lockedDir: Vec2 | null = null;
++  private dirSource: 'joystick' | 'facing' | null = null;
++  private burstStartStep: number | null = null;
++  private recoverStartStep: number | null = null;
++  private pendingRecoverExit: { reason: 'converged' | 'timeout'; feedbackStep: number } | null = null;
++  private lastSnapshotStep = -1;
++  constructor(cfg: ActionConfig) {
++    if (!cfg || !Number.isInteger(cfg.burstMaxSteps) || cfg.burstMaxSteps <= 0
++      || !Number.isInteger(cfg.recoverMaxSteps) || cfg.recoverMaxSteps <= 0
++      || !Number.isFinite(cfg.velocityEpsilon) || cfg.velocityEpsilon < 0
++      || !Number.isInteger(cfg.recoverConvergeSteps) || cfg.recoverConvergeSteps <= 0)
++      throw new Error('action-config-invalid:explicit-params-required');
++    this.cfg = { ...cfg };
++  }
++  private emit(type: string, step: number, data?: Record<string, unknown>): void {
++    this.events.push({ seq: ++this.seq, type, physicsStep: step, data });
++  }
++  tryBurst(step: number, opts: { joystick?: Vec2 | null; facing?: Vec2 | null; grounded?: boolean; cooldownReady?: boolean }): { ok: boolean; reason: string } {
++    const reject = (reason: string) => { this.emit('burst-rejected', step, { reason, state: this.state }); return { ok: false, reason }; };
++    if (this.state === 'Burst') return reject('burst-already-active');
++    if (this.state === 'Recover') return reject('recover-no-burst');
++    if (this.state === 'Brace') return reject('brace-must-release-first');
++    if (!opts.grounded) return reject('air-burst-forbidden');
++    if (!opts.cooldownReady) return reject('cooldown');
++    const joy = finite2(opts.joystick) ? norm(opts.joystick) : null;
++    const face = finite2(opts.facing) ? norm(opts.facing) : null;
++    const dir = joy ?? face;
++    if (!dir) return reject('no-valid-direction');
++    this.lockedDir = dir; this.dirSource = joy ? 'joystick' : 'facing';
++    this.burstStartStep = step; this.recoverStartStep = null; this.pendingRecoverExit = null;
++    this.state = 'Burst';
++    this.emit('burst-start', step, { lockedDir: { ...dir }, dirSource: this.dirSource });
++    return { ok: true, reason: 'ok' };
++  }
++  tryBrace(step: number): { ok: boolean; reason: string } {
++    if (this.state === 'Burst') { this.emit('brace-rejected', step, { reason: 'burst-brace-mutex' }); return { ok: false, reason: 'burst-brace-mutex' }; }
++    if (this.state === 'Recover') { this.emit('brace-rejected', step, { reason: 'recover-brace-mutex' }); return { ok: false, reason: 'recover-brace-mutex' }; }
++    if (this.state === 'Brace') return { ok: false, reason: 'brace-already-active' };
++    this.state = 'Brace'; this.emit('brace-start', step); return { ok: true, reason: 'ok' };
++  }
++  releaseBrace(step: number): { ok: boolean; reason: string } {
++    if (this.state !== 'Brace') return { ok: false, reason: 'not-bracing' };
++    this.state = 'Move'; this.emit('brace-end', step); return { ok: true, reason: 'ok' };
++  }
++  // C′ 反馈只是谓词：本步记录，下一物理步 snapshot 才确认 Recover→Move，
++  // 避免同一步既 Recover 又 Move 双重状态。
++  feedback(step: number, fb: { converged?: boolean; timeout?: boolean }): void {
++    if (this.state !== 'Recover' || this.pendingRecoverExit) return;
++    if (fb.converged) { this.pendingRecoverExit = { reason: 'converged', feedbackStep: step }; this.emit('recover-converged-feedback', step); }
++    else if (fb.timeout) { this.pendingRecoverExit = { reason: 'timeout', feedbackStep: step }; this.emit('recover-timeout-feedback', step); }
++  }
++  snapshot(step: number): ActionSnapshot {
++    if (!Number.isInteger(step) || step <= this.lastSnapshotStep) throw new Error('action-snapshot-step-not-increasing');
++    this.lastSnapshotStep = step;
++    if (this.state === 'Recover' && this.pendingRecoverExit && step > this.pendingRecoverExit.feedbackStep) {
++      this.emit('recover-exit', step, { reason: this.pendingRecoverExit.reason, feedbackStep: this.pendingRecoverExit.feedbackStep });
++      this.state = 'Move'; this.pendingRecoverExit = null;
++      this.lockedDir = null; this.dirSource = null; this.burstStartStep = null; this.recoverStartStep = null;
++    }
++    if (this.state === 'Burst' && this.burstStartStep !== null && step - this.burstStartStep >= this.cfg.burstMaxSteps) {
++      this.state = 'Recover'; this.recoverStartStep = step;
++      this.emit('burst-end', step, { reason: 'burst-max-steps', burstStartStep: this.burstStartStep });
++      this.emit('recover-start', step, { lockedDir: this.lockedDir ? { ...this.lockedDir } : null });
++    }
++    const snap: ActionSnapshot = {
++      physicsStep: step, state: this.state,
++      lockedDir: this.lockedDir ? { ...this.lockedDir } : null, dirSource: this.dirSource,
++      burstStartStep: this.burstStartStep, recoverStartStep: this.recoverStartStep,
++      recover: this.state === 'Recover'
++        ? { velocityEpsilon: this.cfg.velocityEpsilon, convergeSteps: this.cfg.recoverConvergeSteps, maxSteps: this.cfg.recoverMaxSteps }
++        : null,
++    };
++    return Object.freeze(snap);
++  }
++}
+--- /dev/null	2026-12-20 14:19:44.369300531 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/SupportContactAdapter.ts	2026-12-20 16:08:28.763393174 +0000
+@@ -0,0 +1,215 @@
++// SupportContactAdapter — 真实接触身份/平台注册/contactId 生命周期/SupportSnapshot
++// （YLJ-CPRIME-M5M6-IMPLEMENT-001，规格报告102 BATCH-005~008）
++// 平台组合身份 sceneId+sceneVersion+platformId；每 collider 独立 idSource，
++// 只许 collider.uuid/node.uuid，node.name 禁作最终身份；几何候选禁冒充真实接触；
++// 多平台歧义 ambiguous-support → supportValid=false、supportVel=(0,0)。
++import type { Vec2 } from './MotionCPrime.ts';
++
++export interface Vec3 { x: number; y: number; z: number }
++export type IdSource = 'collider.uuid' | 'node.uuid';
++export interface PlatformRegistry {
++  sceneId: string; sceneVersion: string; registryVersion: string;
++  platforms: { platformId: string; colliders: { colliderId: string; idSource: IdSource }[] }[];
++}
++export interface SupportSnapshot {
++  runId: string; epochId: string; configVersion: string; identitySchemaVersion: number;
++  sceneId: string; sceneVersion: string; registryVersion: string;
++  platformId: string | null; colliderId: string | null; idSource: IdSource | null;
++  contactId: string | null; contactState: 'enter' | 'stay' | 'exit' | 'none';
++  contactStartStep: number | null; physicsStep: number;
++  contactNormal: Vec3 | null; platformVel: Vec2; supportVel: Vec2;
++  supportValid: boolean; reason: string; coContactIds: string[];
++}
++export interface ContactEventRecord {
++  seq: number; type: 'enter' | 'stay' | 'exit' | 'anomaly'; physicsStep: number;
++  colliderId: string; idSource: string | null; platformId: string | null;
++  contactId: string | null; normal: Vec3 | null; platformVel: Vec2 | null; reason: string;
++  sceneId: string; sceneVersion: string; registryVersion: string; identitySchemaVersion: number;
++  runId: string; epochId: string; configVersion: string;
++}
++interface ActiveContact {
++  contactId: string; platformId: string; colliderId: string; idSource: IdSource;
++  startStep: number; lastStep: number; state: 'enter' | 'stay';
++  normal: Vec3 | null; platformVel: Vec2 | null;
++}
++export const IDENTITY_SCHEMA_VERSION = 1;
++const finite2 = (v?: Vec2 | null): v is Vec2 => !!v && Number.isFinite(v.x) && Number.isFinite(v.y);
++const finite3 = (v?: Vec3 | null): v is Vec3 => !!v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
++
++export class SupportContactAdapter {
++  readonly registry: PlatformRegistry;
++  readonly runId: string; readonly epochId: string; readonly configVersion: string;
++  events: ContactEventRecord[] = [];
++  private seq = 0; private contactCounter = 0;
++  private active = new Map<string, ActiveContact>(); // colliderId -> contact
++  private closed = new Set<string>();
++  private colliderMap = new Map<string, { platformId: string; idSource: IdSource }>();
++  constructor(registry: PlatformRegistry, ids: { runId: string; epochId: string; configVersion: string }) {
++    if (!registry?.sceneId || !registry.sceneVersion || !registry.registryVersion || !Array.isArray(registry.platforms))
++      throw new Error('registry-identity-incomplete');
++    const platformIds = new Set<string>();
++    for (const p of registry.platforms) {
++      if (!p.platformId || platformIds.has(p.platformId)) throw new Error('platformId-duplicate-or-missing:' + p.platformId);
++      platformIds.add(p.platformId);
++      for (const c of p.colliders ?? []) {
++        if (!c.colliderId) throw new Error('colliderId-missing');
++        if (c.idSource !== 'collider.uuid' && c.idSource !== 'node.uuid')
++          throw new Error('idSource-not-allowed:' + c.idSource);
++        if (this.colliderMap.has(c.colliderId)) throw new Error('colliderId-maps-multiple-platforms:' + c.colliderId);
++        this.colliderMap.set(c.colliderId, { platformId: p.platformId, idSource: c.idSource });
++      }
++    }
++    this.registry = JSON.parse(JSON.stringify(registry));
++    this.runId = ids.runId; this.epochId = ids.epochId; this.configVersion = ids.configVersion;
++  }
++  private record(type: ContactEventRecord['type'], step: number, colliderId: string,
++    idSource: string | null, platformId: string | null, contactId: string | null,
++    normal: Vec3 | null, platformVel: Vec2 | null, reason: string): void {
++    this.events.push({ seq: ++this.seq, type, physicsStep: step, colliderId, idSource, platformId,
++      contactId, normal: normal ? { ...normal } : null, platformVel: platformVel ? { ...platformVel } : null,
++      reason, sceneId: this.registry.sceneId, sceneVersion: this.registry.sceneVersion,
++      registryVersion: this.registry.registryVersion, identitySchemaVersion: IDENTITY_SCHEMA_VERSION,
++      runId: this.runId, epochId: this.epochId, configVersion: this.configVersion });
++  }
++  contactEvent(e: { type: 'enter' | 'stay' | 'exit'; colliderId: string; idSource?: string;
++    physicsStep: number; normal?: Vec3 | null; platformVel?: Vec2 | null;
++    sceneId?: string; sceneVersion?: string; registryVersion?: string }): { ok: boolean; reason: string; contactId: string | null } {
++    const step = e.physicsStep;
++    const reg = this.colliderMap.get(e.colliderId);
++    const anomaly = (reason: string, contactId: string | null = null) => {
++      this.record('anomaly', step, e.colliderId, e.idSource ?? null, reg?.platformId ?? null,
++        contactId, finite3(e.normal) ? e.normal : null, finite2(e.platformVel) ? e.platformVel : null, reason);
++      return { ok: false, reason, contactId };
++    };
++    if (!Number.isInteger(step)) return anomaly('step-not-integer');
++    if ((e.sceneId !== undefined && e.sceneId !== this.registry.sceneId)
++      || (e.sceneVersion !== undefined && e.sceneVersion !== this.registry.sceneVersion)
++      || (e.registryVersion !== undefined && e.registryVersion !== this.registry.registryVersion))
++      return anomaly('scene-identity-mismatch');
++    if (!reg) return anomaly('collider-not-registered');
++    if (e.idSource !== undefined && e.idSource !== reg.idSource) return anomaly('idSource-mismatch');
++    const cur = this.active.get(e.colliderId);
++    if (e.type === 'enter') {
++      if (cur) return anomaly('duplicate-enter', cur.contactId);
++      const contactId = `${this.runId}:contact:${++this.contactCounter}`;
++      this.active.set(e.colliderId, { contactId, platformId: reg.platformId, colliderId: e.colliderId,
++        idSource: reg.idSource, startStep: step, lastStep: step, state: 'enter',
++        normal: finite3(e.normal) ? { ...e.normal } : null,
++        platformVel: finite2(e.platformVel) ? { ...e.platformVel } : null });
++      this.record('enter', step, e.colliderId, reg.idSource, reg.platformId, contactId,
++        finite3(e.normal) ? e.normal : null, finite2(e.platformVel) ? e.platformVel : null, 'ok');
++      return { ok: true, reason: 'ok', contactId };
++    }
++    if (e.type === 'stay') {
++      if (!cur) return anomaly('orphan-stay');
++      cur.lastStep = step; cur.state = 'stay';
++      cur.normal = finite3(e.normal) ? { ...e.normal } : null;
++      cur.platformVel = finite2(e.platformVel) ? { ...e.platformVel } : null;
++      this.record('stay', step, e.colliderId, reg.idSource, reg.platformId, cur.contactId,
++        cur.normal, cur.platformVel, 'ok');
++      return { ok: true, reason: 'ok', contactId: cur.contactId };
++    }
++    // exit
++    if (!cur) return anomaly('orphan-exit');
++    this.active.delete(e.colliderId); this.closed.add(cur.contactId);
++    this.record('exit', step, e.colliderId, reg.idSource, reg.platformId, cur.contactId,
++      finite3(e.normal) ? e.normal : null, finite2(e.platformVel) ? e.platformVel : null, 'ok');
++    return { ok: true, reason: 'ok', contactId: cur.contactId };
++  }
++  snapshotFor(step: number): SupportSnapshot {
++    const base: SupportSnapshot = {
++      runId: this.runId, epochId: this.epochId, configVersion: this.configVersion,
++      identitySchemaVersion: IDENTITY_SCHEMA_VERSION,
++      sceneId: this.registry.sceneId, sceneVersion: this.registry.sceneVersion,
++      registryVersion: this.registry.registryVersion,
++      platformId: null, colliderId: null, idSource: null, contactId: null,
++      contactState: 'none', contactStartStep: null, physicsStep: step,
++      contactNormal: null, platformVel: { x: 0, y: 0 }, supportVel: { x: 0, y: 0 },
++      supportValid: false, reason: 'no-real-contact', coContactIds: [],
++    };
++    const cands = [...this.active.values()];
++    if (!cands.length) return Object.freeze(base);
++    const fresh = cands.filter(c => c.lastStep === step);
++    if (!fresh.length) return Object.freeze({ ...base, reason: 'stale-contact-data' });
++    const platformIds = [...new Set(fresh.map(c => c.platformId))];
++    if (platformIds.length > 1)
++      return Object.freeze({ ...base, reason: 'ambiguous-support', coContactIds: fresh.map(c => c.contactId) });
++    // 同平台多碰撞体：法线 y 最大，并列 colliderId 字典序（确定性，不依赖遍历顺序）
++    const sorted = [...fresh].sort((a, b) =>
++      ((b.normal?.y ?? -Infinity) - (a.normal?.y ?? -Infinity))
++      || (a.colliderId < b.colliderId ? -1 : 1));
++    const c = sorted[0];
++    const snap: SupportSnapshot = { ...base, platformId: c.platformId, colliderId: c.colliderId,
++      idSource: c.idSource, contactId: c.contactId, contactState: c.state,
++      contactStartStep: c.startStep, contactNormal: c.normal ? { ...c.normal } : null,
++      coContactIds: sorted.slice(1).map(x => x.contactId) };
++    if (!c.normal || !(c.normal.y > 0)) return Object.freeze({ ...snap, reason: 'invalid-contact-normal' });
++    if (!c.platformVel) return Object.freeze({ ...snap, reason: 'platform-vel-missing' });
++    snap.platformVel = { ...c.platformVel }; snap.supportVel = { ...c.platformVel };
++    snap.supportValid = true; snap.reason = 'ok';
++    return Object.freeze(snap);
++  }
++}
++
++// 独立身份重放：从原始 CONTACT 事件流+注册表重建活跃表，拒绝 orphan/重复 enter/
++// contactId 复用/关闭后供速/platformId 中途变/未登记/步号乱序。
++export function validateContactLedger(events: ContactEventRecord[], registry: PlatformRegistry): { complete: boolean; reasons: string[] } {
++  const reasons: string[] = [];
++  const cmap = new Map<string, { platformId: string; idSource: string }>();
++  for (const p of registry.platforms) for (const c of p.colliders) cmap.set(c.colliderId, { platformId: p.platformId, idSource: c.idSource });
++  const active = new Map<string, string>(); const seenContact = new Set<string>(); const closed = new Set<string>();
++  let prevSeq = 0;
++  for (const e of events) {
++    if (e.seq !== prevSeq + 1) reasons.push('eventSeq-gap@' + e.seq); prevSeq = e.seq;
++    if (e.sceneId !== registry.sceneId || e.sceneVersion !== registry.sceneVersion || e.registryVersion !== registry.registryVersion)
++      reasons.push('scene-identity-mismatch@' + e.seq);
++    if (e.type === 'anomaly') continue;
++    const reg = cmap.get(e.colliderId);
++    if (!reg) { reasons.push('unregistered-collider@' + e.seq); continue; }
++    if (e.platformId !== reg.platformId || e.idSource !== reg.idSource) reasons.push('identity-mismatch@' + e.seq);
++    if (!e.contactId) { reasons.push('contactId-missing@' + e.seq); continue; }
++    if (e.type === 'enter') {
++      if (active.has(e.colliderId)) reasons.push('duplicate-enter@' + e.seq);
++      if (seenContact.has(e.contactId)) reasons.push('contactId-reused@' + e.seq);
++      seenContact.add(e.contactId); active.set(e.colliderId, e.contactId);
++    } else if (e.type === 'stay') {
++      if (active.get(e.colliderId) !== e.contactId) reasons.push('orphan-or-mismatched-stay@' + e.seq);
++      if (closed.has(e.contactId)) reasons.push('stay-after-exit@' + e.seq);
++    } else if (e.type === 'exit') {
++      if (active.get(e.colliderId) !== e.contactId) reasons.push('orphan-or-mismatched-exit@' + e.seq);
++      active.delete(e.colliderId); closed.add(e.contactId);
++    }
++  }
++  return { complete: reasons.length === 0, reasons };
++}
++
++// 身份账本结构版本兼容（BATCH-007/008）：只按 identitySchemaVersion 分流，
++// configVersion 不参与结构判断；legacy 缺新字段本身不 FAIL，旧规则违规可 FAIL。
++const NEW_IDENTITY_FIELDS = ['sceneId', 'sceneVersion', 'registryVersion', 'platformId', 'contactId', 'colliderId', 'idSource'];
++export function classifyIdentityRecords(input: {
++  runHeader?: Record<string, unknown> | null;
++  records: Record<string, unknown>[];
++  oldRuleCheck?: (records: Record<string, unknown>[]) => 'PASS' | 'FAIL' | 'UNVERIFIED';
++}): { classification: 'legacy/incomplete' | 'new' | 'schema-unknown';
++  identityReplay: 'PASS' | 'UNVERIFIED' | 'REJECTED';
++  legacyCheck: 'PASS' | 'FAIL' | 'UNVERIFIED' | null; reasons: string[] } {
++  const reasons: string[] = [];
++  const headerVer = input.runHeader?.identitySchemaVersion;
++  const recVers = input.records.map(r => r.identitySchemaVersion);
++  const anyNewField = input.records.some(r => NEW_IDENTITY_FIELDS.some(f => r[f] !== undefined && r[f] !== null));
++  if (headerVer === undefined && recVers.every(v => v === undefined)) {
++    if (anyNewField) return { classification: 'schema-unknown', identityReplay: 'REJECTED', legacyCheck: null,
++      reasons: ['partial-new-fields-without-schema-version'] };
++    const legacyCheck = input.oldRuleCheck ? input.oldRuleCheck(input.records) : 'UNVERIFIED';
++    return { classification: 'legacy/incomplete', identityReplay: 'UNVERIFIED', legacyCheck,
++      reasons: ['legacy-no-identity-fields'] };
++  }
++  if (headerVer !== IDENTITY_SCHEMA_VERSION || recVers.some(v => v !== headerVer))
++    return { classification: 'schema-unknown', identityReplay: 'REJECTED', legacyCheck: null,
++      reasons: ['identitySchemaVersion-unknown-or-inconsistent'] };
++  for (const [i, r] of input.records.entries())
++    for (const f of NEW_IDENTITY_FIELDS)
++      if (r[f] === undefined || r[f] === null || r[f] === '') reasons.push(`new-record-missing-${f}@${i}`);
++  return { classification: 'new', identityReplay: reasons.length ? 'REJECTED' : 'PASS',
++    legacyCheck: null, reasons };
++}
+--- /dev/null	2026-12-20 14:19:44.369300531 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-m5m6.mjs	2026-12-20 16:09:20.395395372 +0000
+@@ -0,0 +1,265 @@
++// M5/M6/Support/身份兼容 E2（YLJ-CPRIME-M5M6-IMPLEMENT-001）Node 纯逻辑，非 Creator/Bullet。
++// 数值均为 TEST-ONLY 注入（待标定），不代表生产参数。
++import { MotionCPrime, validateLedger } from '../src/MotionCPrime.ts';
++import { ActionManager } from '../src/ActionManager.ts';
++import { SupportContactAdapter, validateContactLedger, classifyIdentityRecords } from '../src/SupportContactAdapter.ts';
++import { createFixtureBranch, GUARD_STRENGTH_BASELINE } from '../src/FixtureCPrimeAdapter.ts';
++let pass = 0, fail = 0; const fails = [];
++const t = (n, c) => { if (c) pass++; else { fail++; fails.push(n); } console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
++const CFG = { burstMaxSteps: 5, recoverMaxSteps: 10, velocityEpsilon: 0.1, recoverConvergeSteps: 3, testOnly: true };
++const mkAM = () => new ActionManager({ ...CFG });
++const reg = (sceneId = 'scene-A') => ({ sceneId, sceneVersion: 'v1', registryVersion: 'reg-v1',
++  platforms: [{ platformId: 'plat-1', colliders: [{ colliderId: 'col-1', idSource: 'collider.uuid' }, { colliderId: 'col-2', idSource: 'node.uuid' }] },
++              { platformId: 'plat-2', colliders: [{ colliderId: 'col-3', idSource: 'collider.uuid' }] }] });
++const mkSup = (r = reg()) => new SupportContactAdapter(r, { runId: 'run1', epochId: 'run1:epoch1', configVersion: 'cfg1' });
++const N = { x: 0, y: 1, z: 0 };
++
++// ---- M5 (18) ----
++{ const am = mkAM(); t('m5-01-joy-burst', am.tryBurst(1, { joystick: { x: 0, y: 2 }, facing: { x: 1, y: 0 }, grounded: true, cooldownReady: true }).ok
++  && am.snapshot(1).lockedDir.y === 1 && am.snapshot(2).dirSource === 'joystick'); }
++{ const am = mkAM(); const r = am.tryBurst(1, { joystick: { x: 0, y: 0 }, facing: { x: -3, y: 0 }, grounded: true, cooldownReady: true });
++  t('m5-02-facing-fallback', r.ok && am.snapshot(1).lockedDir.x === -1 && am.snapshot(2).dirSource === 'facing'); }
++{ const am = mkAM(); t('m5-03-no-dir-reject', !am.tryBurst(1, { joystick: null, facing: null, grounded: true, cooldownReady: true }).ok && am.state === 'Move'); }
++{ const am = mkAM(); am.tryBurst(1, { joystick: null, facing: { x: 0, y: -1 }, grounded: true, cooldownReady: true });
++  t('m5-04-no-default-plusx', am.snapshot(1).lockedDir.x === 0 && am.snapshot(2).lockedDir.y === -1); }
++{ // 反向摇杆不改锁定方向（经 C′ target 核验）
++  const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  const e1 = c.step({ physicsStep: 1, inputVec: { x: 1, y: 0 }, velReal: { x: 0, y: 0 }, action: am.snapshot(1) });
++  const e2 = c.step({ physicsStep: 2, inputVec: { x: -1, y: 0 }, velReal: { x: 5, y: 0 }, action: am.snapshot(2) });
++  t('m5-05-reverse-joy-locked', e1.target.x === 9 && e2.target.x === 9 && e2.lockedDir.x === 1); }
++{ const am = mkAM(); am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  let s; for (let i = 1; i <= 6; i++) s = am.snapshot(i);
++  t('m5-06-burst-max-steps', s.state === 'Recover' && s.recoverStartStep === 6); }
++{ const am = mkAM(); am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  for (let i = 1; i <= 6; i++) am.snapshot(i);
++  t('m5-07-timeout-to-recover', am.state === 'Recover' && am.events.some(e => e.type === 'burst-end')); }
++{ // Recover 正常收敛：velReal 逐步贴近 supportVel=0，连续3步
++  const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  for (let i = 1; i <= 6; i++) { const s = am.snapshot(i); c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 0.05, y: 0 }, action: s }); }
++  let conv = false;
++  for (let i = 7; i <= 9; i++) { const e = c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 0.05, y: 0 }, action: am.snapshot(i) }); conv = e.recoverConverged; }
++  am.feedback(9, { converged: conv });
++  t('m5-08-recover-converge', conv && am.snapshot(10).state === 'Move'); }
++{ const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  let to = false;
++  for (let i = 1; i <= 16; i++) { const e = c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 5, y: 0 }, action: am.snapshot(i) }); to = e.recoverTimeout; }
++  am.feedback(16, { timeout: to });
++  t('m5-09-recover-timeout-exit', to && am.snapshot(17).state === 'Move'
++    && am.events.some(e => e.type === 'recover-exit' && e.data.reason === 'timeout')); }
++{ const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  const vels = [5, 5, 5, 5, 5, 0.05, 0.05, 5, 0.05, 0.05];
++  let counts = [];
++  vels.forEach((v, i) => { const e = c.step({ physicsStep: i + 1, inputVec: { x: 0, y: 0 }, velReal: { x: v, y: 0 }, action: am.snapshot(i + 1) }); counts.push(e.recoverConvergeCount); });
++  t('m5-10-converge-count-reset', counts[6] === 2 && counts[7] === 0 && counts[9] === 2); }
++{ const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1'); const sup = mkSup();
++  sup.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 6, normal: N, platformVel: { x: 1, y: 0 } });
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  let e; for (let i = 1; i <= 6; i++) e = c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 1.05, y: 0 }, action: am.snapshot(i), support: sup.snapshotFor(i) });
++  t('m5-11-support-vel-target', e.target.x === 1 && e.supportValid && Math.abs(e.relativeVel.x - 0.05) < 1e-12); }
++{ const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  let e; for (let i = 1; i <= 6; i++) e = c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 2, y: 0 }, action: am.snapshot(i) });
++  t('m5-12-no-support-zero', e.target.x === 0 && e.supportVel.x === 0 && !e.supportValid); }
++{ const c = new MotionCPrime('run1', 'cfg1');
++  const e = c.step({ physicsStep: 1, inputVec: { x: 0, y: 0 }, velReal: { x: 3, y: -1 },
++    support: { physicsStep: 1, supportValid: true, supportVel: { x: 1, y: 0.5 } } });
++  t('m5-13-relative-vel', e.relativeVel.x === 2 && e.relativeVel.y === -1.5); }
++{ const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  let e; for (let i = 1; i <= 6; i++) e = c.step({ physicsStep: i, inputVec: { x: 0, y: 0 }, velReal: { x: 5, y: 0 }, action: am.snapshot(i) });
++  t('m5-14-no-vel-clear', e.output.x !== 0 && Math.abs(e.output.x) <= 15 && e.relativeVel.x === 5); }
++{ const am = mkAM();
++  t('m5-15-illegal-rejects', !am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: false, cooldownReady: true }).ok
++    && !am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: false }).ok
++    && am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true }).ok
++    && !am.tryBurst(2, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true }).ok
++    && !am.tryBrace(2).ok); }
++{ const am = mkAM(); am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  for (let i = 1; i <= 6; i++) am.snapshot(i);
++  am.feedback(6, { converged: true });
++  t('m5-16-no-same-step-double', am.state === 'Recover' && am.snapshot(7).state === 'Move'); }
++{ const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
++  am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
++  const e = c.step({ physicsStep: 1, inputVec: { x: -1, y: 0 }, velReal: { x: 0, y: 0 }, action: am.snapshot(1) });
++  t('m5-17-authority-boundary', am.state === 'Burst' && e.intent === 'Burst' && e.target.x === 9); }
++{ const c = new MotionCPrime('run1', 'cfg1'); let threw = false;
++  try { c.step({ physicsStep: 1, inputVec: { x: 0, y: 0 }, velReal: { x: 0, y: 0 },
++    action: { physicsStep: 2, state: 'Move', lockedDir: null } }); } catch { threw = true; }
++  t('m5-18-snapshot-step-mismatch-reject', threw && c.ledger.length === 0); }
++
++// ---- M6 (20) 经 Fixture brace 驱动 ----
++const braceRun = (script) => { const a = createFixtureBranch('CPrime', 'run1', 'cfg1');
++  const rs = script.map((b, i) => a.step({ physicsStep: i + 1, input: { x: 0, y: 0 }, velReal: { x: 0, y: 0, z: 0 }, brace: b }));
++  return { a, rs }; };
++const H = (x, y) => ({ held: true, dir: { x, y } }), HC = { held: true, dir: null }, R = { held: false, dir: null };
++{ const { a } = braceRun([H(-1, 0)]); t('m6-01-register', a.controller.guards.length === 1 && a.controller.guards[0].state === 'active'); }
++{ const { a } = braceRun([H(-1, 0), H(0, 1), H(1, 0)]);
++  t('m6-02-realtime-turn', a.controller.guards[0].direction.x === 1); }
++{ const { a } = braceRun([H(-1, 0), H(1, 0)]);
++  t('m6-03-same-guardId', a.controller.guards.length === 1); }
++{ const { a } = braceRun([H(-1, 0), HC]);
++  const g = a.controller.guards[0];
++  t('m6-04-center-keep-dir-invalid', g.direction.x === -1 && g.directionValid === false); }
++{ const { rs } = braceRun([H(-1, 0), HC]);
++  t('m6-05-center-zero-contrib', rs[1].externalNet.x === 0 && rs[1].externalNet.y === 0); }
++{ const { a, rs } = braceRun([H(-1, 0), HC, H(0, 1)]);
++  t('m6-06-repush-restore', a.controller.guards[0].directionValid && rs[2].externalNet.y === GUARD_STRENGTH_BASELINE); }
++{ const { a } = braceRun([H(-1, 0), R]);
++  t('m6-07-release-fading', a.controller.guards[0].state === 'fading'); }
++{ const c = new MotionCPrime('run1', 'cfg1'); c.setGuard({ x: -1, y: 0 }, 4, 0); c.clearGuard(0);
++  t('m6-08-fading-no-update', !c.updateGuardDirection({ x: 1, y: 0 }, 1).ok); }
++{ const { a } = braceRun([H(-1, 0), R, H(1, 0)]);
++  t('m6-09-fading-rehold-pending-only', a.controller.guards.length === 1
++    && a.braceEvents.some(e => e.type === 'pending-create')); }
++{ const { a } = braceRun([H(-1, 0), R, H(1, 0), H(0, 1), H(0, 1), H(0, 1), H(0, 1), H(0, 1), H(0, 1)]);
++  const g2 = a.controller.guards[1];
++  t('m6-10-pending-latest-dir', !!g2 && g2.direction.y === 1); }
++{ const { a } = braceRun([H(-1, 0), R, HC, HC, HC, HC, HC, HC, H(1, 0)]);
++  t('m6-11-pending-center-waits', a.controller.guards.length === 2 && a.controller.guards[1].direction.x === 1); }
++{ const { a } = braceRun([H(-1, 0), R, H(1, 0), R, R, R, R, R, R]);
++  t('m6-12-pending-cancel', a.controller.guards.length === 1
++    && a.braceEvents.some(e => e.type === 'pending-cancel')); }
++{ const { a } = braceRun([H(-1, 0), R, H(1, 0), H(1, 0), H(1, 0), H(1, 0), H(1, 0), H(1, 0)]);
++  const [g1, g2] = a.controller.guards;
++  t('m6-13-new-after-terminal', !!g2 && g1.endStep !== null && g2.createStep > g1.endStep); }
++{ const { a } = braceRun([H(-1, 0), R, H(1, 0), H(1, 0), H(1, 0), H(1, 0), H(1, 0), H(1, 0)]);
++  const [g1, g2] = a.controller.guards;
++  t('m6-14-t-plus-1', !!g2 && g2.createStep === g1.endStep + 1); }
++{ const { a } = braceRun([H(-1, 0), H(1, 0), H(0, 1)]);
++  t('m6-15-no-replace-for-turn', !a.controller.guardEvents.some(e => e.type === 'guard-supersede')); }
++{ const { a } = braceRun([H(-1, 0), R, H(1, 0), H(1, 0), H(1, 0), H(1, 0), H(1, 0), H(1, 0)]);
++  t('m6-16-no-replace-for-pending', !a.controller.guardEvents.some(e => e.type === 'guard-supersede')
++    && a.controller.guards[0].state === 'completed'); }
++{ const { rs } = braceRun([H(-1, 0), H(1, 0), R, H(0, 1), H(0, 1), H(0, 1), H(0, 1), H(0, 1), H(0, 1), R, R, R, R, R]);
++  t('m6-17-max-one-active', rs.every(r => r.guardStates.filter(g => g.state === 'active').length <= 1)); }
++{ const { a, rs } = braceRun([H(-1, 0), R, R, R, R, R, R]);
++  const g = a.controller.guards[0];
++  t('m6-18-terminal-no-contrib', g.state === 'completed' && rs.at(-1).externalNet.x === 0
++    && !a.controller.updateGuardDirection({ x: 1, y: 0 }, 99).ok); }
++{ const { a } = braceRun([H(-1, 0)]);
++  t('m6-19-strength-baseline-4', a.controller.guards[0].strength === 4); }
++{ const { a } = braceRun([H(-1, 0), H(1, 0), HC, H(0, 1), R, R, R, R, R, R]);
++  const v = validateLedger(a.controller.ledger, a.controller.sources, a.controller.summary(), a.controller.eventBundle());
++  // 篡改方向更新事件载荷须被独立重放拒绝
++  const bundle = JSON.parse(JSON.stringify(a.controller.eventBundle()));
++  const ev = bundle.guardEvents.find(e => e.type === 'guard-direction-update');
++  if (ev) ev.data.newDirection = { x: 0, y: -1 };
++  const v2 = validateLedger(a.controller.ledger, a.controller.sources, a.controller.summary(), bundle);
++  t('m6-20-ledger-replay-and-tamper', v.complete && !v2.complete); }
++
++// ---- Support (27) ----
++{ const s = mkSup(); t('sup-01-register-ok', s.registry.platforms.length === 2); }
++{ const a = mkSup(reg('scene-A')), b = mkSup(reg('scene-B'));
++  a.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  b.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
++  t('sup-02-sceneId-distinct', a.snapshotFor(1).sceneId !== b.snapshotFor(1).sceneId
++    && a.snapshotFor(1).platformId === b.snapshotFor(1).platformId); }
++{ const r2 = reg(); r2.sceneVersion = 'v2'; const s = mkSup(r2);
++  const bad = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, sceneVersion: 'v1' });
++  t('sup-03-sceneVersion-mismatch', !bad.ok && bad.reason === 'scene-identity-mismatch'); }
++{ const s = mkSup(); const bad = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 }, registryVersion: 'reg-vX' });
++  t('sup-04-registryVersion-mismatch', !bad.ok); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-2', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  t('sup-05-per-collider-idSource', s.snapshotFor(1).idSource === 'node.uuid'); }
++{ let threw = false; try { mkSup({ sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
++  platforms: [{ platformId: 'p', colliders: [{ colliderId: 'c', idSource: 'node.name' }] }] }); } catch { threw = true; }
++  t('sup-06-only-uuid-sources', threw); }
++{ const s = mkSup(); const r = s.contactEvent({ type: 'enter', colliderId: 'Platform', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  t('sup-07-node-name-not-identity', !r.ok && !s.snapshotFor(1).supportValid); }
++{ let threw = false; try { mkSup({ sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
++  platforms: [{ platformId: 'p1', colliders: [{ colliderId: 'c', idSource: 'collider.uuid' }] },
++              { platformId: 'p2', colliders: [{ colliderId: 'c', idSource: 'node.uuid' }] }] }); } catch { threw = true; }
++  t('sup-08-collider-single-platform', threw); }
++{ const s = mkSup(); const r = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  t('sup-09-enter-contactId', r.ok && !!r.contactId && s.snapshotFor(1).contactId === r.contactId); }
++{ const s = mkSup(); const r1 = s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  const r2 = s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
++  t('sup-10-stay-same-contactId', r2.contactId === r1.contactId); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 2 });
++  t('sup-11-exit-closes', !s.snapshotFor(2).supportValid && s.snapshotFor(2).supportVel.x === 0); }
++{ const s = mkSup(); t('sup-12-orphan-stay', !s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } }).ok); }
++{ const s = mkSup(); t('sup-13-orphan-exit', !s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 1 }).ok); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  t('sup-14-duplicate-enter', !s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } }).ok); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 2 });
++  t('sup-15-stay-after-exit', !s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 3, normal: N, platformVel: { x: 1, y: 0 } }).ok); }
++{ const s = mkSup();
++  s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'enter', colliderId: 'col-3', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
++  const snap = s.snapshotFor(1);
++  t('sup-16-ambiguous', snap.reason === 'ambiguous-support' && !snap.supportValid); }
++{ const s = mkSup();
++  s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'enter', colliderId: 'col-3', physicsStep: 1, normal: N, platformVel: { x: 2, y: 0 } });
++  t('sup-17-ambiguous-zero-vel', s.snapshotFor(1).supportVel.x === 0); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  const snap = s.snapshotFor(1);
++  t('sup-18-valid-full-identity', snap.supportValid && snap.platformId === 'plat-1' && snap.contactNormal.y === 1); }
++{ const s = mkSup(); t('sup-19-geometry-candidate-no-support', !s.snapshotFor(1).supportValid); }
++{ const c = new MotionCPrime('run1', 'cfg1');
++  const e = c.step({ physicsStep: 2, inputVec: { x: 0, y: 0 }, velReal: { x: 0, y: 0 },
++    support: { physicsStep: 1, supportValid: true, supportVel: { x: 9, y: 0 } } });
++  t('sup-20-step-mismatch-rejected', !e.supportValid && e.supportVel.x === 0 && e.supportReason === 'support-step-mismatch'); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  t('sup-21-stale-rejected', s.snapshotFor(5).reason === 'stale-contact-data' && !s.snapshotFor(5).supportValid); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 3 });
++  t('sup-22-exit-next-prestep-zero', s.snapshotFor(3).supportVel.x === 0 && s.snapshotFor(4).supportVel.x === 0); }
++{ const s = mkSup(); const snap = s.snapshotFor(1);
++  t('sup-23-invalid-zero', !snap.supportValid && snap.supportVel.x === 0 && snap.supportVel.y === 0); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: { x: 0, y: -1, z: 0 }, platformVel: { x: 1, y: 0 } });
++  t('sup-24-invalid-normal-no-inject', !s.snapshotFor(1).supportValid && s.snapshotFor(1).supportVel.x === 0); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'unknown', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  t('sup-25-unknown-platform-no-support', !s.snapshotFor(1).supportValid); }
++{ const s = mkSup();
++  s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'stay', colliderId: 'col-1', physicsStep: 2, normal: N, platformVel: { x: 1, y: 0 } });
++  s.contactEvent({ type: 'exit', colliderId: 'col-1', physicsStep: 3 });
++  const v = validateContactLedger(s.events, s.registry);
++  const tampered = JSON.parse(JSON.stringify(s.events)); tampered[1].contactId = 'forged';
++  const v2 = validateContactLedger(tampered, s.registry);
++  t('sup-26-contact-replay-tamper', v.complete && !v2.complete); }
++{ const s = mkSup(); s.contactEvent({ type: 'enter', colliderId: 'col-1', physicsStep: 1, normal: N, platformVel: { x: 1, y: 0 } });
++  const snap = s.snapshotFor(1);
++  t('sup-27-snapshot-fields', snap.identitySchemaVersion === 1 && snap.contactStartStep === 1
++    && snap.physicsStep === 1 && snap.registryVersion === 'reg-v1' && snap.configVersion === 'cfg1'); }
++
++// ---- 身份兼容 (12) ----
++const newRec = { identitySchemaVersion: 1, sceneId: 's', sceneVersion: 'v1', registryVersion: 'r',
++  platformId: 'p', contactId: 'c1', colliderId: 'col', idSource: 'collider.uuid', configVersion: 'cfg1' };
++{ const r = classifyIdentityRecords({ runHeader: {}, records: [{ configVersion: 'cfg0' }] });
++  t('compat-01-legacy-no-fail', r.classification === 'legacy/incomplete' && r.identityReplay === 'UNVERIFIED'); }
++{ let checked = false; const r = classifyIdentityRecords({ runHeader: {}, records: [{}],
++  oldRuleCheck: () => { checked = true; return 'PASS'; } });
++  t('compat-02-legacy-old-rules-checked', checked && r.legacyCheck === 'PASS'); }
++{ const r = classifyIdentityRecords({ runHeader: {}, records: [{}], oldRuleCheck: () => 'FAIL' });
++  t('compat-03-legacy-real-violation-fail', r.legacyCheck === 'FAIL' && r.identityReplay === 'UNVERIFIED'); }
++{ const r = classifyIdentityRecords({ runHeader: {}, records: [{}], oldRuleCheck: () => 'PASS' });
++  t('compat-04-legacy-pass-not-replay-pass', r.legacyCheck === 'PASS' && r.identityReplay !== 'PASS'); }
++{ const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [newRec] });
++  t('compat-05-new-replay-pass', r.classification === 'new' && r.identityReplay === 'PASS'); }
++{ const bad = { ...newRec }; delete bad.contactId;
++  const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [bad] });
++  t('compat-06-new-missing-field-reject', r.identityReplay === 'REJECTED'); }
++{ const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 99 }, records: [{ ...newRec, identitySchemaVersion: 99 }] });
++  t('compat-07-schema-unknown-no-guess', r.classification === 'schema-unknown' && r.identityReplay === 'REJECTED'); }
++{ const r = classifyIdentityRecords({ runHeader: { configVersion: 'cfg9' }, records: [{ configVersion: 'cfg9' }] });
++  t('compat-08-config-independent', r.classification === 'legacy/incomplete'); }
++{ const r = classifyIdentityRecords({ runHeader: { configVersion: 'cfg9' }, records: [{ configVersion: 'cfg9' }] });
++  t('compat-09-config-upgrade-not-new', r.identityReplay !== 'PASS'); }
++{ const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1, configVersion: 'cfg0' }, records: [newRec] });
++  t('compat-10-schema-not-depend-config', r.identityReplay === 'PASS'); }
++{ const r = classifyIdentityRecords({ runHeader: {}, records: [{ platformId: 'p' }] });
++  t('compat-11-partial-new-not-complete', r.classification === 'schema-unknown'); }
++{ const r = classifyIdentityRecords({ runHeader: { identitySchemaVersion: 1 }, records: [{ ...newRec, identitySchemaVersion: 2 }] });
++  t('compat-12-header-record-mismatch', r.identityReplay === 'REJECTED'); }
++
++console.log(`\nM5M6 E2: ${pass} PASS, ${fail} FAIL${fails.length ? ' fails=' + fails.join(',') : ''}`);
++process.exit(fail ? 1 : 0);

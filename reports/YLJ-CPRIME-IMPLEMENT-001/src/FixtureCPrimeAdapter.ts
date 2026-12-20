@@ -8,7 +8,9 @@
 // records；shadow 不由公开记录反推。validate 逐字段比对六字段+身份/步序/数量，
 // 并与 ledger intent/externalNet 交叉、posAfter 链式重算（首步基准 initialPos）。
 // shadow 为 E2 运行内一致性证据，非真实持久化/独立存储/防篡改审计。
-import { MotionCPrime, validateLedger, type Vec2 } from './MotionCPrime.ts';
+import { MotionCPrime, validateLedger, type Vec2, type ActionSnapshotLike, type SupportSnapshotLike } from './MotionCPrime.ts';
+export const GUARD_STRENGTH_BASELINE = 4; // 既有测试基线，本轮不调整
+export interface BraceInput { held: boolean; dir: Vec2 | null }
 export const FIXTURE_DT = 1 / 60;
 export interface Vec3 { x: number; y: number; z: number }
 export interface FixtureStepRecord {
@@ -16,7 +18,9 @@ export interface FixtureStepRecord {
   seq: number; physicsStep: number; dt: number;
   input: Vec2; velReal: Vec3; target: Vec2; err: Vec2; output: Vec2;
   intent: string; externalNet: Vec2; writerId: string;
-  guardStates: { guardId: string; state: string; weight: number }[];
+  guardStates: { guardId: string; state: string; weight: number; direction: Vec2; directionValid: boolean }[];
+  actionState?: string; supportValid?: boolean; supportVel?: Vec2; relativeVel?: Vec2;
+  recoverConverged?: boolean; recoverTimeout?: boolean;
   velAfter: Vec3; posAfter: Vec3;
 }
 export type ShadowRecord = FixtureStepRecord;
@@ -35,8 +39,55 @@ export class FixtureCPrimeAdapter {
   private readonly initialPos: Vec3 = { x: 0, y: 0, z: 0 };
   private shadow: ShadowRecord[] = [];
   private expectedStep: number | null = null;
+  braceEvents: { seq: number; type: string; physicsStep: number; data?: Record<string, unknown> }[] = [];
+  private braceSeq = 0;
+  private pending: { sinceStep: number; latestValidDir: Vec2 | null } | null = null;
+  private pendingAvailableStep: number | null = null;
+  private emitBrace(type: string, step: number, data?: Record<string, unknown>): void {
+    this.braceEvents.push({ seq: ++this.braceSeq, type, physicsStep: step, data }); }
+  // M6 犟住驱动（pre-step）：同 Guard 原地更新方向；fading 再按只记 pending，
+  // 旧 Guard terminal 后 T+1 步且仍按住+有效方向才建新 Guard；禁 replaceGuard。
+  private driveBrace(step: number, brace: BraceInput): void {
+    const c = this.controller;
+    const active = c.activeGuard();
+    const fading = c.guards.find(g => g.state === 'fading');
+    const dirOk = !!brace.dir && Number.isFinite(brace.dir.x) && Number.isFinite(brace.dir.y)
+      && Math.hypot(brace.dir.x, brace.dir.y) > 0;
+    if (!brace.held) {
+      if (this.pending) { this.emitBrace('pending-cancel', step, { reason: 'released' }); this.pending = null; this.pendingAvailableStep = null; }
+      if (active) { c.clearGuard(step); this.emitBrace('brace-release-clear', step, { guardId: active.guardId }); }
+      return;
+    }
+    if (active) {
+      if (dirOk) c.updateGuardDirection(brace.dir!, step);
+      else c.setGuardDirectionValid(false, step);
+      return;
+    }
+    if (fading) {
+      if (!this.pending) { this.pending = { sinceStep: step, latestValidDir: dirOk ? { ...brace.dir! } : null };
+        this.emitBrace('pending-create', step, { fadingGuardId: fading.guardId }); }
+      else if (dirOk) { this.pending.latestValidDir = { ...brace.dir! };
+        this.emitBrace('pending-direction-update', step, { dir: { ...brace.dir! } }); }
+      return;
+    }
+    // 无 active/fading：pending 须等 terminal 后 T+1
+    if (this.pending) {
+      if (this.pendingAvailableStep === null) {
+        const term = [...c.guards].reverse().find(g => g.endStep !== null);
+        this.pendingAvailableStep = term ? term.endStep! + 1 : step;
+      }
+      if (step < this.pendingAvailableStep) return;
+      if (!dirOk) return; // 回中保持 pending，不凭空造方向
+      const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
+      this.emitBrace('pending-activate', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null });
+      if (r.ok) { this.pending = null; this.pendingAvailableStep = null; }
+      return;
+    }
+    if (dirOk) { const r = c.setGuard(brace.dir!, GUARD_STRENGTH_BASELINE, step);
+      this.emitBrace('brace-register', step, { ok: r.ok, guardId: c.activeGuard()?.guardId ?? null }); }
+  }
   constructor(runId: string, configVersion: string) { this.controller = new MotionCPrime(runId, configVersion); }
-  step(a: { physicsStep: number; input: Vec2; velReal: Vec3; dt?: number }): FixtureStepRecord {
+  step(a: { physicsStep: number; input: Vec2; velReal: Vec3; dt?: number; action?: ActionSnapshotLike; support?: SupportSnapshotLike; brace?: BraceInput }): FixtureStepRecord {
     const dt = a.dt ?? FIXTURE_DT;
     if (dt !== FIXTURE_DT) throw new Error('dt-not-fixed:' + dt);
     if (!Number.isInteger(a.physicsStep)) throw new Error('step-not-integer');
@@ -46,8 +97,9 @@ export class FixtureCPrimeAdapter {
       throw new Error('nonfinite-input');
     // 步前抓原始接入数据（深拷贝，防调用方事后改引用污染）
     const rawInput = clone(a.input), rawVel = clone(a.velReal);
+    if (a.brace) this.driveBrace(a.physicsStep, a.brace);
     const e = this.controller.step({ physicsStep: a.physicsStep, inputVec: clone(rawInput),
-      velReal: { x: rawVel.x, y: rawVel.z } });
+      velReal: { x: rawVel.x, y: rawVel.z }, action: a.action, support: a.support });
     const velAfter: Vec3 = { x: rawVel.x + e.output.x * dt, y: rawVel.y, z: rawVel.z + e.output.y * dt };
     const posAfter: Vec3 = { x: this.pos.x + velAfter.x * dt, y: this.pos.y + velAfter.y * dt, z: this.pos.z + velAfter.z * dt };
     // 步后立即冻结独立预期（ledger entry + guard 快照），在公开记录生成之前
@@ -58,7 +110,10 @@ export class FixtureCPrimeAdapter {
       input: rawInput, velReal: rawVel, target: e.target,
       err: { x: e.target.x - rawVel.x, y: e.target.y - rawVel.z },
       output: e.output, intent: e.intent, externalNet: e.externalNet, writerId: e.writerId,
-      guardStates: this.controller.guards.map(g => ({ guardId: g.guardId, state: g.state, weight: g.weight })),
+      guardStates: this.controller.guards.map(g => ({ guardId: g.guardId, state: g.state, weight: g.weight,
+        direction: { ...g.direction }, directionValid: g.directionValid })),
+      actionState: e.actionState, supportValid: e.supportValid, supportVel: e.supportVel,
+      relativeVel: e.relativeVel, recoverConverged: e.recoverConverged, recoverTimeout: e.recoverTimeout,
       velAfter, posAfter,
     }));
     this.shadow.push(shadow);

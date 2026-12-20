@@ -1,0 +1,840 @@
+node v24.22.1 2026-12-20T16:09:25+00:00
+== node reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-m5m6.mjs
+PASS m5-01-joy-burst
+PASS m5-02-facing-fallback
+PASS m5-03-no-dir-reject
+PASS m5-04-no-default-plusx
+PASS m5-05-reverse-joy-locked
+PASS m5-06-burst-max-steps
+PASS m5-07-timeout-to-recover
+PASS m5-08-recover-converge
+PASS m5-09-recover-timeout-exit
+PASS m5-10-converge-count-reset
+PASS m5-11-support-vel-target
+PASS m5-12-no-support-zero
+PASS m5-13-relative-vel
+PASS m5-14-no-vel-clear
+PASS m5-15-illegal-rejects
+PASS m5-16-no-same-step-double
+PASS m5-17-authority-boundary
+PASS m5-18-snapshot-step-mismatch-reject
+PASS m6-01-register
+PASS m6-02-realtime-turn
+PASS m6-03-same-guardId
+PASS m6-04-center-keep-dir-invalid
+PASS m6-05-center-zero-contrib
+PASS m6-06-repush-restore
+PASS m6-07-release-fading
+PASS m6-08-fading-no-update
+PASS m6-09-fading-rehold-pending-only
+PASS m6-10-pending-latest-dir
+PASS m6-11-pending-center-waits
+PASS m6-12-pending-cancel
+PASS m6-13-new-after-terminal
+PASS m6-14-t-plus-1
+PASS m6-15-no-replace-for-turn
+PASS m6-16-no-replace-for-pending
+PASS m6-17-max-one-active
+PASS m6-18-terminal-no-contrib
+PASS m6-19-strength-baseline-4
+PASS m6-20-ledger-replay-and-tamper
+PASS sup-01-register-ok
+PASS sup-02-sceneId-distinct
+PASS sup-03-sceneVersion-mismatch
+PASS sup-04-registryVersion-mismatch
+PASS sup-05-per-collider-idSource
+PASS sup-06-only-uuid-sources
+PASS sup-07-node-name-not-identity
+PASS sup-08-collider-single-platform
+PASS sup-09-enter-contactId
+PASS sup-10-stay-same-contactId
+PASS sup-11-exit-closes
+PASS sup-12-orphan-stay
+PASS sup-13-orphan-exit
+PASS sup-14-duplicate-enter
+PASS sup-15-stay-after-exit
+PASS sup-16-ambiguous
+PASS sup-17-ambiguous-zero-vel
+PASS sup-18-valid-full-identity
+PASS sup-19-geometry-candidate-no-support
+PASS sup-20-step-mismatch-rejected
+PASS sup-21-stale-rejected
+PASS sup-22-exit-next-prestep-zero
+PASS sup-23-invalid-zero
+PASS sup-24-invalid-normal-no-inject
+PASS sup-25-unknown-platform-no-support
+PASS sup-26-contact-replay-tamper
+PASS sup-27-snapshot-fields
+PASS compat-01-legacy-no-fail
+PASS compat-02-legacy-old-rules-checked
+PASS compat-03-legacy-real-violation-fail
+PASS compat-04-legacy-pass-not-replay-pass
+PASS compat-05-new-replay-pass
+PASS compat-06-new-missing-field-reject
+PASS compat-07-schema-unknown-no-guess
+PASS compat-08-config-independent
+PASS compat-09-config-upgrade-not-new
+PASS compat-10-schema-not-depend-config
+PASS compat-11-partial-new-not-complete
+PASS compat-12-header-record-mismatch
+
+M5M6 E2: 77 PASS, 0 FAIL
+exit=0
+== node reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-cprime.mjs
+perf 100src x1000step ms=271
+test-cprime: 272 pass, 0 fail
+exit=0
+== node reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-cprime-e2.mjs
+PASS e2-m1-reach-target
+PASS e2-m1-vy-passthrough
+PASS e2-m1-records-valid
+PASS e2-m1-stop-converge
+PASS e2-m1-reverse
+PASS e2-m1-diagonal
+PASS e2-m1-analog
+PASS e2-m4-external-present
+PASS e2-m4-recover
+PASS e2-m5-air-reject
+PASS e2-m5-ground-ok
+PASS e2-m5-burst-target
+PASS e2-m6a-brace-ok
+PASS e2-m6a-brace-target
+PASS e2-m7a-group-cap
+PASS e2-guard-fade-terminal
+PASS e2-guard-recorded
+PASS e2-neg-wrong-branch
+PASS e2-neg-b-branch
+PASS e2-neg-dt
+PASS e2-neg-nan-vel
+PASS e2-neg-dup-reverse-skip-step
+PASS e2-neg-record-tamper
+PASS e2-neg-writer-ab-mix
+PASS e2-neg-record-missing
+PASS e2-neg-ledger-tamper
+PASS e2-neg-bypass-adapter-detected
+PASS e2-neg-sealed-step-reject
+PASS e2-dt-fixed
+PASS e2fix-neg-input-tamper
+PASS e2fix-neg-velReal-tamper
+PASS e2fix-neg-intent-tamper
+PASS e2fix-neg-externalNet-tamper
+PASS e2fix-neg-guardStates-tamper
+PASS e2fix-neg-posAfter-tamper
+PASS e2fix-neg-record-deleted
+PASS e2fix-neg-record-duplicated
+PASS e2fix-neg-record-swapped
+PASS e2fix-neg-physicsStep-tamper
+PASS e2fix-neg-runId-tamper
+PASS e2fix-neg-configVersion-tamper
+PASS e2fix-neg-epochId-tamper
+PASS e2fix-neg-ledger-entry-deleted
+PASS e2fix-neg-shadow-missing-direct-call
+PASS e2fix-guard-run-still-valid
+
+CPrimeE2: 45 PASS, 0 FAIL
+exit=0
+== node --import ./tests/register-hook.mjs tests/test-l1.mjs
+PASS judge move PASS 
+PASS judge still-as-move FAIL 
+PASS judge still PASS (zero disp not auto-fail) 
+PASS judge empty UNVERIFIED 
+PASS judge gap UNVERIFIED 
+PASS judge tunnel FAIL 
+PASS theory dv naming/value 
+PASS residual vs wall cancels theory 
+PASS trajectory identical PASS 
+PASS trajectory diff FAIL 
+PASS trajectory length UNVERIFIED 
+PASS stats median/range 
+PASS 174 sync strong support 
+PASS 174 sync excluded 
+PASS 174 insufficient 
+PASS 174 not reproduced 
+PASS L1 cells cover P1-P9+M1-M8 (20, three-layer registry) 
+PASS judgeJSONL round-trip PASS 
+PASS judgeJSONL P8 syncOFF stuck not move-FAIL (validate, sync evidence missing UNVERIFIED) 
+PASS 174 api-missing invalid not excluded 
+PASS 174 missing sync evidence invalid 
+PASS first NaN located step13 s2 
+PASS no NaN null 
+PASS recorder light collects nothing 
+PASS recorder off collects nothing 
+PASS recorder full collects 
+PASS timing PASS without syncAfterEvents 
+PASS timing UNVERIFIED emit missing 
+PASS timing UNVERIFIED delta jump 
+PASS B-OFF auto-reset classified 
+PASS A-OFF not-reset classified 
+PASS cellDef still from P1 
+PASS baseCellId strips suffixes 
+PASS judge still cell PASS not FAIL (cellId expectation) 
+PASS judge unknown cell UNVERIFIED 
+PASS recorder light structured blocked 
+PASS recorder off structured blocked 
+PASS light sampler independent rows 
+PASS recorder full-vs-light PASS tol 
+PASS recorder off isolation counts only 
+PASS judge off PASS isolation 
+PASS judge light PASS independent 
+PASS M2 jump PASS 
+PASS M3 box PASS 
+PASS M3 no box UNVERIFIED 
+PASS M5 air burst executed FAIL 
+PASS M5 air burst rejected PASS 
+PASS R5 storage no evict before export (history protected) 
+PASS R26 export text alone does not allow eviction 
+PASS R26 confirm without SHA256 rejected 
+PASS R26R2 confirm without batchId rejected 
+PASS R26R2 confirm fake 64hex rejected 
+PASS R22 confirmExportSaved memory-hash alone rejected (no artifact verify) 
+PASS R26 confirm saved+content SHA256+batchId ok 
+PASS storage quota evict-after-export+retry persisted 
+PASS baseCellId strips m8 layer 
+PASS P2 B PASS via FrameMap 
+PASS P2 no FrameMap UNVERIFIED 
+PASS M3 box NaN FAIL located 
+PASS R63 M7-001 leave-edge n/a, other gates still UNVERIFIED (not PASS) 
+PASS R5 M7 legacy unattributed enter UNVERIFIED 
+PASS R5 M7 enter w/o reset-exit/cold UNVERIFIED 
+PASS R5 M7 cold-start enter evidence ok, primary edge missing UNVERIFIED 
+PASS R63 M7 pseudo tolerance null opt falls back frozen 0.02 (still other gates) 
+PASS R56 M7 reset-step pseudo excluded from tolerance (not FAIL) 
+PASS R56 M7 carrying pseudo over tolerance FAIL (360 samples) 
+PASS M7 platform drive FAIL distinguished 
+PASS M7 no contact UNVERIFIED 
+PASS P5 dual evidence PASS 
+PASS P5 single evidence UNVERIFIED downgrade 
+PASS M8 wall timer fps30 2s from zero 
+PASS M8 wall timer fps30 resets next job 
+PASS M8 wall timer fps60 2s from zero 
+PASS M8 wall timer fps60 resets next job 
+PASS M8 wall timer fps120 2s from zero 
+PASS M8 wall timer fps120 resets next job 
+PASS M7 probe-base baseCellId 
+PASS M7 probe-free baseCellId 
+PASS M7 probe-velonly baseCellId 
+PASS M7 probe-posonly baseCellId 
+PASS M7 probe-syncfirst baseCellId 
+PASS M7 probe-vel2x baseCellId 
+PASS M7 probe-free carried UNVERIFIED (no leave edge, threshold unfrozen) 
+PASS M7 probe drift not generic-move FAIL (primary decides, edge missing UNVERIFIED) 
+PASS R4 A idle on platform target=supportVel 
+PASS R4 A input target=support+dir*speed 
+PASS R4 A supportVel=0 equals legacy 
+PASS R4 B vel=supportVel force~0 
+PASS R4 B idle force=dampIdle*1.2*mass +x 
+PASS R4 B supportVel=0 equals legacy 
+PASS R4 B brace target includes supportVel 
+PASS R4 A 120 frames no stacking 
+PASS R4 tracker N=2 establishes 
+PASS R4 jump frame contains supportVel, cleared after 
+PASS R4 single-step jitter no support 
+PASS R4 streak resets on miss 
+PASS R4 establishes after N consecutive 
+PASS R4 one miss keeps support (M=2) 
+PASS R4 M misses clear 
+PASS R4 cross-run reset clears 
+PASS R4 walk-off clears, no follow 
+PASS R4 A substeps=0 one copy 
+PASS R4 A substeps=1 one copy 
+PASS R4 A substeps=3 one copy 
+PASS R4 fps30 injection per step not frame 
+PASS R4 fps60 injection per step not frame 
+PASS R4 fps120 injection per step not frame 
+PASS R4 A supportVel=1.2 target follows 
+PASS R4 B supportVel=1.2 rel target zero 
+PASS R4 A supportVel=0 target follows 
+PASS R4 B supportVel=0 rel target zero 
+PASS R4 A supportVel=-1.2 target follows 
+PASS R4 B supportVel=-1.2 rel target zero 
+PASS R4 stop/reverse keeps supportId 
+PASS R4 airborne ray hit never establishes 
+PASS R4 airborne steps not counted toward N 
+PASS R4 establishes after landing N steps 
+PASS R4 gap=0.02 candidate=true 
+PASS R4 gap=0.021 candidate=false 
+PASS R4 gap=-0.03 candidate=true 
+PASS R4 gap=-0.031 candidate=false 
+PASS R4 contactGap calc M7 setup =0 
+PASS R4 geometry fallback control source 
+PASS R4 geometry evidence alone UNVERIFIED 
+PASS R4 ray identity alone UNVERIFIED 
+PASS R4 collision event evidence PASS 
+PASS R4 frozen params unchanged 
+PASS R63 M7-002 edge |e|<=2 frozen pass reason (other gates UNVERIFIED) 
+PASS R5 M7-002 no enter UNVERIFIED (unified standard) 
+PASS M7-002 sustained injection FAIL 
+PASS M7-003 three-stage errorSteps recorded, threshold unfrozen UNVERIFIED 
+PASS M7-003 early support FAIL 
+PASS M7-002/003 registered 
+PASS R5 separation target/gate/steps pre-registered 
+PASS R5 separation distance platform at origin =1.0 
+PASS R5 separation distance prev-end x=2.62 >=0.5 
+PASS R5 separation contact distance =0 
+PASS R5 pseudoVel first-run ejection =12 
+PASS R5 pseudoVel normal profile =0 
+PASS R5 attribution clean reset->formal 
+PASS R5 attribution orphan exit flagged 
+PASS R5 attribution inter-run flagged 
+PASS R5 attribution seq non-increasing flagged 
+PASS R5 attribution reset-after-formal flagged 
+PASS R5 contact evidence emit incomplete UNVERIFIED 
+PASS R5 timeline baseCellId 
+PASS R5 timeline multi-substep covered (evidence ok, primary UNVERIFIED) 
+PASS R5 timeline no multi-substep UNVERIFIED 
+PASS ITEM1 frame11 baseCellId strips to M7-001 
+PASS ITEM1 1:1 frame11 not required multi>=10 
+PASS ITEM1 timeline suffix without timeline:true not multi-gated 
+PASS R5 history backup fixture-only + bytes 
+PASS R5 history backup hash registrable analysis-side 
+PASS R5 cleanup forbidden before export/hash 
+PASS R5 cleanup after backup removes fixture only 
+PASS R5 restore verifies readback 
+PASS R5 backup without get/keys UNVERIFIED + no delete 
+PASS R5 persist error original name/message/key/bytes 
+PASS R26 confirm wrong batch rejected 
+PASS R26 cleanup boolean-only / no hash forbidden 
+PASS R26 M7 resetIsolation missing UNVERIFIED 
+PASS R26 M7 resetIsolation enabled=false UNVERIFIED 
+PASS R26 judgeResetIsolation geometry-only UNVERIFIED 
+PASS R26 M7 isolation stepResult failure UNVERIFIED 
+PASS R26 M7 isolation emit failure UNVERIFIED 
+PASS R26 M7 isolation syncAfter failure UNVERIFIED 
+PASS R26 boundary unproven contact UNVERIFIED 
+PASS R26 M7 interRun not converged UNVERIFIED 
+PASS R26 name-fallback enter UNVERIFIED 
+PASS R26 runSeq duplicate flagged 
+PASS R26 runSeq regress M7 UNVERIFIED 
+PASS R26 pseudoVel missing UNVERIFIED 
+PASS R26 pseudoVel NaN UNVERIFIED 
+PASS R26 pseudoVel Infinity UNVERIFIED 
+PASS R26 full-chain M7 evidence complete, primary edge missing UNVERIFIED 
+PASS R26R2 sha256Hex matches node:crypto incl UTF-8 
+PASS R26R2 other-batch hash/id rejected 
+PASS R26R2 cleanup fake hash rejected, data kept 
+PASS R26R2 cleanup after storage change rejected, nothing deleted 
+PASS R26R2 S2 duplicate/missing/order UNVERIFIED 
+PASS R26R2 isolationSteps lowered UNVERIFIED 
+PASS R26R2 minSeparation lowered UNVERIFIED 
+PASS R26R2 full-chain M7 evidence complete, primary UNVERIFIED; isolation PASS 
+PASS R26R21 cleanup without save confirmation rejected, zero deletion 
+PASS R26R21 backup A confirmation cannot clean backup B 
+PASS R26R21 content changed after confirmation rejected, zero deletion 
+PASS R26R21 confirmBackupSaved wrong hash / unknown id rejected 
+PASS R26R21 confirmed backup cleanup positive control 
+PASS R26R21 confirmExportSaved missing batchId rejected at runtime 
+PASS R22 P AUTO real-file save+independent readback bytes/SHA match 
+PASS R22 P cleanup after verified artifact, unrelated key kept 
+PASS R22 P restore from verified artifact readback-equal 
+PASS R23 P MANUAL real temp-file write+independent readback, mode=MANUAL 
+PASS R22 N1 unsaved backup + correct memory SHA refused, zero deletion 
+PASS R22 N2 confirmBackupSaved alone refused, zero deletion 
+PASS R22 N3 forged exported:true/boolean refused 
+PASS R22 N4 forged ids/credential fields refused 
+PASS R22 N5 saved artifact missing at cleanup refused, zero deletion 
+PASS R22 N6 artifact read failure refused, zero deletion 
+PASS R22 N7/N8 artifact modified/hash mismatch refused, zero deletion 
+PASS R22 N9/N10 A credential/artifact cannot authorise B, zero deletion 
+PASS R22 N11 content changed after verification refused, zero deletion 
+PASS R22 N12 storage changed after verification refused, zero deletion 
+PASS R22 N13 cleanup re-read failure refused, zero deletion 
+PASS R22 N14 duplicate/non-fixture/wrong-bytes refused, zero deletion 
+PASS R22 N15 no artifact adapter AUTO UNVERIFIED, cleanup refused 
+PASS R22 N15b adapter lacks remove refused 
+PASS R22 N16 partial deletion exact removed/notRemoved, not success 
+PASS R22 N17 repeat cleanup does not claim full success again 
+PASS R22 N17b successful cleanup repeat refused 
+PASS R22 N18 empty/failed/unknown/empty-id backup cannot bypass 
+PASS R22 N19 export confirm missing/wrong batch+hash+unverified refused 
+PASS R22 N20 forged ledger entry does not authorise, zero deletion 
+PASS R22 restore unverified refused 
+PASS R22 restore artifact modified refused 
+PASS R22 artifactId colliding with history key refused, zero deletion 
+PASS R23 quota eviction refused when artifact deleted, zero deletion 
+PASS R23 quota eviction refused when artifact modified, zero deletion 
+PASS R23 quota eviction refused when artifact read throws, zero deletion 
+PASS R23 quota eviction MANUAL export not auto-evicted (no fresh readback in save) 
+PASS R23 quota eviction AUTO artifact intact re-verified then evicts 
+PASS R23 unknown pre-delete read failure: unknown, stopped, data intact 
+PASS R23 remove throws after effect, readback proves removed 
+PASS R23 unknown remove effected but post-read fails: unknown not notRemoved 
+PASS R23 unknown remove ok but post-read fails: unknown, stopped 
+PASS E3STORE probe E3-01/02/04/05/06/07 PASS on fake ls 
+PASS E3STORE E3-03 MANUAL UNVERIFIED + history unchanged + no residual 
+PASS E3STORE postDeleteReadFail unknown+stopped+batch fail, actual data checked 
+PASS E3STORE residual cleanup independently verified removed/residual/unknown 
+PASS E3STORE residual noop remove classified residual, not success 
+PASS E3STORE residual remove throws, read-back proves residual/FAIL 
+PASS E3STORE residual post-delete read fails classified unknown/UNVERIFIED 
+PASS M1 end summary normal cleanup PASS counts match evidence 
+PASS M1 end summary residual FAIL not labelled removed 
+PASS M1 end summary unknown UNVERIFIED not compressed to success 
+PASS M1 end summary missing cleanup row UNVERIFIED unknown counts 
+PASS O1 enumeration anomaly null audited UNVERIFIED, history intact 
+PASS O1 enumeration anomaly nonstring audited UNVERIFIED, history intact 
+PASS runtime registry == matrix (20 cells expectation/kind/primary) 
+PASS P1 still not move, P2-P6/P8 validate, P9 calibrate, P7 move 
+PASS M5 ground move / air reject independent in runtime 
+PASS M7 three cells independent, primary edge-error, drift aux 
+PASS M1 primary stopping-distance, tail aux; drift ref 1.0 retained 
+PASS NEG P2 restored to move intercepted 
+PASS NEG P9 restored to move intercepted 
+PASS NEG M1 tail-speed as primary/hard gate intercepted 
+PASS NEG M7 drift as primary (1.0m hard gate) intercepted 
+PASS NEG deleted M5/M7 independent cells intercepted 
+PASS M1 tail>0.5 aux only, stopping 1.19>frozen0.2 FAIL (R68) 
+PASS M1 missing releaseStep UNVERIFIED (primary evidence missing) 
+PASS computeStoppingDistance value/null 
+PASS M7 drift>1.0 aux only not FAIL, edge missing UNVERIFIED (user-approved change) 
+PASS computeLeaveEdgeError determinable/no-edge 
+PASS P6 single run UNVERIFIED (cross-run compare required) 
+PASS P8 syncOFF negative control PASS as validate 
+PASS P8 syncON called PASS as validate, displacement aux 
+PASS validate cell still samples not move-FAIL (P5 evidence decides) 
+PASS NEG L1_CELLS P2 expectation=move intercepted 
+PASS NEG L1_CELLS P9 expectation=validate intercepted 
+PASS NEG L1_CELLS M7 primaryMetric=相对漂移 intercepted 
+PASS NEG L1_CELLS deleted cell intercepted 
+PASS NEG L1_CELLS duplicate cell intercepted 
+PASS NEG L1_CELLS kind changed intercepted 
+PASS NEG L1_CELLS auxMetrics changed intercepted 
+PASS NEG L1_CELLS extra unknown cell intercepted 
+PASS three-layer registry exact 20/20/20 zero errors 
+PASS NEG M1 tiny displacement not generic-move FAIL (primary 0<=frozen PASS R68) 
+PASS NEG M7-001 physical edge w/o support-clear UNVERIFIED not PASS 
+PASS NEG M7-002 errorSteps null UNVERIFIED not PASS 
+PASS P9 friction+mass runtime readback PASS (tool capability) 
+PASS NEG P9 missing friction readback UNVERIFIED 
+PASS NEG P9 mass-only readback cannot substitute friction UNVERIFIED 
+PASS NEG P9 static frictionConfig only UNVERIFIED 
+PASS NEG P9 friction static-source marker UNVERIFIED 
+PASS NEG P9 friction present but mass source missing UNVERIFIED 
+PASS P9 friction fields survive Recorder JSONL 
+PASS M7 guard reset-window step1 rejects pseudo (anomaly replay) 
+PASS M7 guard step0 zero 
+PASS M7 guard magnitude rejects pseudo after window 
+PASS M7 guard real platform vel passes at vmax 
+PASS M7 guard dwell vel passes 
+PASS M7 guard non-finite rejected 
+PASS M7 guard first capture step is 2 
+PASS M7 A overwrite bounded after guard 
+PASS M7-FIX-002 1:1 every frame exactly one step (360 frames) 
+PASS M7-FIX-002 1:1 physicsStep strict +1 across frames 
+PASS M7-FIX-002 1:1 plan discards carry-over, forces fixed dt 
+PASS M7-FIX-002 accumulator mode unchanged (timeline pattern) 
+PASS M7-FIX-002 validator catches 0/2-step and jump frames 
+PASS ITEM1 supportId=null pseudo: guard evaluated, reset-window event, vel 0 
+PASS ITEM1 window-line interception with support 
+PASS ITEM1 magnitude-line interception with support 
+PASS ITEM1 no-support-gate distinct: evaluated, not rejected, blocked by gate 
+PASS ITEM1 legal profile velocity passes untouched, no event 
+PASS ITEM1 non-finite readback rejected as pseudo-magnitude 
+PASS ITEM1 quiet no-support step: no event, vel 0 
+PASS ITEM1 validateGuardEvents accepts consistent event 
+PASS ITEM1 validateGuardEvents catches rejected-without-evaluated + blockedBy mismatch 
+PASS ITEM1 isolation api-missing + differential convergence PASS 
+PASS ITEM1 isolation converged=false stays UNVERIFIED (not packaged) 
+PASS ITEM1 isolation failed sync readback UNVERIFIED 
+PASS ITEM1 isolation api-missing without differential proof UNVERIFIED 
+PASS FIX guard positive: triggered sample + matching event accepted by Judge 
+PASS FIX guard negative: triggered sample, event deleted -> Judge UNVERIFIED 
+PASS FIX guard negative: event runId mismatch -> UNVERIFIED 
+PASS FIX guard negative: event step mismatch -> UNVERIFIED 
+PASS FIX guard negative: pseudoVel mismatch -> UNVERIFIED 
+PASS FIX guard negative: rejected without evaluated -> UNVERIFIED 
+PASS FIX guard negative: claimed block but write not blocked -> UNVERIFIED 
+PASS FIX guard negative: fabricated event on quiet sample -> UNVERIFIED 
+PASS FIX guard positive semantics window (reset-window) Judge consistent 
+PASS FIX guard positive semantics magnitude (pseudo-magnitude) Judge consistent 
+PASS FIX guard positive semantics gate (no-support-gate) Judge consistent 
+PASS FIX guard legal profile velocity: no event required, Judge consistent 
+PASS R49 guard truncated declared: UNVERIFIED truncated not inconsistent 
+PASS R49 guard truncation count mismatch still inconsistent 
+PASS R49 guard truncated subset mismatch still inconsistent 
+PASS FIX S2 positive both emits called +0 new PASS 
+PASS FIX S2 first emit failed -> Judge UNVERIFIED 
+PASS FIX S2 second emit api-missing -> Judge UNVERIFIED 
+PASS FIX S2 second emit error -> Judge UNVERIFIED 
+PASS FIX S2 second emit new events -> Judge UNVERIFIED 
+PASS FIX S2 after charPos non-finite -> Judge UNVERIFIED 
+PASS FIX S2 after platformPos non-finite -> Judge UNVERIFIED 
+PASS FIX S2 converged false despite calls -> Judge UNVERIFIED 
+PASS FIX readback missing stage idx0 -> UNVERIFIED 
+PASS FIX readback missing stage idx3 -> UNVERIFIED 
+PASS FIX readback missing stage idx4 -> UNVERIFIED 
+PASS FIX readback ok=false -> UNVERIFIED 
+PASS FIX readback maxErr NaN -> UNVERIFIED 
+PASS FIX readback maxErr Infinity -> UNVERIFIED 
+PASS FIX readback charPos missing field -> UNVERIFIED 
+PASS FIX readback charVel non-finite -> UNVERIFIED 
+PASS FIX readback target mismatch -> UNVERIFIED 
+PASS FIX readback expectedChar missing -> UNVERIFIED 
+PASS R43 S3 legacy stale expected, readback==S2 end -> isolation PASS 
+PASS R43 S3 expected==S2 end ok=true -> isolation PASS 
+PASS R43 S3 readback drifts >0.001 from S2 end -> UNVERIFIED 
+PASS R43 S3 expected==readback self-certify, S2 end differs -> UNVERIFIED 
+PASS R43 S3 S2 end missing -> UNVERIFIED 
+PASS R43 S3 ok=false despite expected==S2 end -> UNVERIFIED 
+PASS R43 S3 maxErr inconsistent with recorded expected -> UNVERIFIED 
+PASS R43 S3 platform readback off target -> UNVERIFIED 
+PASS R43 frame11 positive event+frameMaps consistent in Judge 
+PASS R43 frame11 missing event -> UNVERIFIED 
+PASS R43 frame11 events undefined -> UNVERIFIED 
+PASS R43 frame11 wrong runId -> UNVERIFIED 
+PASS R43 frame11 frames wrong -> UNVERIFIED 
+PASS R43 frame11 firstStep missing -> UNVERIFIED 
+PASS R43 frame11 lastStep wrong -> UNVERIFIED 
+PASS R43 frame11 violations non-empty -> UNVERIFIED 
+PASS R43 frame11 duplicate events -> UNVERIFIED 
+PASS R43 frame11 frameMaps truncated -> UNVERIFIED 
+PASS R43 frame11 frameMaps two-step frame -> UNVERIFIED 
+PASS R43 frame11 legacy event without runId attributed by run block 
+PASS R43 frame11 meta identity + marker deleted, valid event -> UNVERIFIED 
+PASS R43 frame11 meta identity + marker false, valid event -> UNVERIFIED 
+PASS R43 frame11 meta marker true + plain M7-001 identity -> UNVERIFIED 
+PASS R43 frame11 meta marker true + timeline identity -> UNVERIFIED 
+PASS R43 frame11 identity + marker deleted + missing event forced check 
+PASS R43 frame11 identity + marker false + bad event forced check 
+PASS R43 non-identity + no marker: no frame11 gate (control) 
+PASS R43 non-identity + marker false: no frame11 gate (control) 
+PASS P9 approved readback PASS 
+PASS P9 material fallback source recorded PASS 
+PASS P9 NEG missing field UNVERIFIED 
+PASS P9 NEG null readback UNVERIFIED 
+PASS P9 NEG static config source UNVERIFIED 
+PASS P9 NEG wrong friction value UNVERIFIED 
+PASS P9 NEG wrong restitution value UNVERIFIED 
+PASS P9 NEG missing restitution UNVERIFIED 
+PASS P9 NEG missing material object UNVERIFIED 
+PASS P9 NEG one bad step of 60 UNVERIFIED 
+PASS R51 jump normal physics-step delivery 
+PASS R51 jump multi-substep frame238-240 delivered at240 
+PASS R51 jump boundary render-applied no double 
+PASS R51 jump repeat same step no double 
+PASS R51 jump airborne negative 
+PASS R51 no jump negative 
+PASS R59 sentinel lifecycle pair converged 
+PASS R59 lifecycle ends separated 
+PASS R59 lifecycle final drain zero 
+PASS R59 sentinel lifecycle 5 rounds repeatable 
+PASS R59 delayed exit within attempts converged 
+PASS R59 missing enter negative 
+PASS R59 missing exit negative 
+PASS R59 emit noop negative 
+PASS R59 delayed exit beyond attempts negative 
+PASS R59 residual old runId negative 
+PASS R59 name fallback identity negative 
+PASS R59 enter/exit identity mismatch negative 
+PASS R59 final drain extra event negative 
+PASS R59 wrong runId negative 
+PASS R59 exit leaked to formal UNVERIFIED 
+PASS R56 A formal sentinel pollution UNVERIFIED 
+PASS R61 bootstrap cold-start 5 enters dispatched+drained proven 
+PASS R61 bootstrap then inter-run cleanup empty converged 
+PASS R61 bootstrap once + 5 rounds unaffected 
+PASS R61 bootstrap missing events negative 
+PASS R61 bootstrap not drained endless negative 
+PASS R61 bootstrap final emit extra negative 
+PASS R61 bootstrap emit noop negative 
+PASS R61 bootstrap name fallback identity negative 
+PASS R61 bootstrap cross-run negative 
+PASS R61 bootstrap wrong phase negative 
+PASS R61 residual into inter-run cleanup still rejected (R59 standard) 
+PASS R56 B reset teleport not pollute carryMax 
+PASS R56 B tol null UNVERIFIED 
+PASS R56 B carry within tol PASS 
+PASS R56 B non-finite full completeness UNVERIFIED 
+PASS R56 B carry missing UNVERIFIED 
+PASS R56 B injection cand=0.02 inj=0.03 
+PASS R56 B injection cand=0.02 inj=0.08 
+PASS R56 B injection cand=0.02 inj=0.15 
+PASS R56 B injection cand=0.05 inj=0.03 
+PASS R56 B injection cand=0.05 inj=0.08 
+PASS R56 B injection cand=0.05 inj=0.15 
+PASS R56 B injection cand=0.1 inj=0.03 
+PASS R56 B injection cand=0.1 inj=0.08 
+PASS R56 B injection cand=0.1 inj=0.15 
+PASS R56 B injection at reset step UNVERIFIED 
+PASS R56 B injection non-carry UNVERIFIED 
+PASS R56 B injection non-finite UNVERIFIED 
+PASS R56 C full chain 30 (>20 cap) valid 
+PASS R56 C delete one negative 
+PASS R56 C duplicate one negative 
+PASS R56 C reorder negative 
+PASS R56 C tamper field negative 
+PASS R56 C fake total negative 
+PASS R56 C truncated flag negative 
+PASS R56 C hash break negative 
+PASS R56 C seq skip negative 
+PASS R56 C runId mismatch negative 
+PASS R56 D startY=1.10 gap0.05 
+PASS R56 D window from enter PASS 
+PASS R56 D no enter UNVERIFIED 
+PASS R56 D ghost enter step0 UNVERIFIED 
+PASS R56 D name fallback UNVERIFIED 
+PASS R56 D window mismatch UNVERIFIED 
+PASS R57 B complete vectors carry PASS 
+PASS R57 B pseudoVel null carry UNVERIFIED 
+PASS R57 B pseudoVel missing carry UNVERIFIED 
+PASS R57 B pseudoVel missing z UNVERIFIED 
+PASS R57 B pseudoVel x NaN UNVERIFIED 
+PASS R57 B pseudoVel y Infinity UNVERIFIED 
+PASS R57 B pseudoVel z undefined UNVERIFIED 
+PASS R57 B pseudoVel null reset step0 UNVERIFIED 
+PASS R57 B pseudoVel missing reset step1 UNVERIFIED 
+PASS R57 C complete summary valid 
+PASS R57 C missing guardEventCount rejected 
+PASS R57 C null guardEventCount rejected 
+PASS R57 C wrong-type guardEventCount rejected 
+PASS R57 C missing guardEventsEmitted rejected 
+PASS R57 C null guardEventsEmitted rejected 
+PASS R57 C wrong-type guardEventsEmitted rejected 
+PASS R57 C missing guardEventsTruncated rejected 
+PASS R57 C null guardEventsTruncated rejected 
+PASS R57 C wrong-type guardEventsTruncated rejected 
+PASS R57 C missing guardChainHead rejected 
+PASS R57 C null guardChainHead rejected 
+PASS R57 C wrong-type guardChainHead rejected 
+PASS R57 C missing guardLastSeq rejected 
+PASS R57 C null guardLastSeq rejected 
+PASS R57 C wrong-type guardLastSeq rejected 
+PASS R57 C fake emitted rejected 
+PASS R57 C wrong chainHead rejected 
+PASS R57 C wrong lastSeq rejected 
+PASS R57 C trunc flag false but count!=emitted rejected 
+PASS R57 C empty chain genesis valid 
+PASS R57 C empty chain null head rejected 
+PASS R57 D JSONL main-flow window PASS reason present 
+PASS R57 D JSONL no enter UNVERIFIED 
+PASS R57 D JSONL name fallback UNVERIFIED 
+PASS R57 D JSONL window0 vs enter6 UNVERIFIED 
+PASS R57 D JSONL gap wrong UNVERIFIED 
+PASS R57 D JSONL other runId enter UNVERIFIED 
+PASS R57 D JSONL window counts forged UNVERIFIED 
+PASS R57 D JSONL summary missing window fields UNVERIFIED 
+PASS R63 frozen constants 
+PASS R63 tol below 0.02 PASS 
+PASS R63 tol equal 0.02 PASS 
+PASS R63 tol above 0.02 FAIL 
+PASS R63 reset teleport not pollute tol PASS 
+PASS R63 tol missing pseudoVel UNVERIFIED 
+PASS R63 guard window equal 0.10 not rejected 
+PASS R63 guard window above 0.10 rejected 
+PASS R63 guard mag equal vmax+1.0 not rejected 
+PASS R63 guard mag above vmax+1.0 rejected 
+PASS R63 guard legal not rejected 
+PASS R63 M7-002 e=+2 signed within frozen 
+PASS R63 M7-002 e=+3 FAIL 
+PASS R63 signed e retained negative 
+PASS R63 M7-002 missing edge UNVERIFIED/FAIL not PASS 
+PASS R63 M7-001 no edge not UNVERIFIED for edge 
+PASS R65 M7-003 e=-2 signed within frozen 
+PASS R65 M7-003 e=-3 FAIL 
+PASS R65 M7-003 e=+2 within frozen 
+PASS R65 jump delivery physics-step once 
+PASS R68 M1 A 0.009 PASS 
+PASS R68 M1 A 0.010 equal PASS 
+PASS R68 M1 A >0.010 FAIL 
+PASS R68 M1 B 0.199 PASS 
+PASS R68 M1 B 0.200 equal PASS 
+PASS R68 M1 B >0.200 FAIL 
+PASS R68 M1 no cross-use A0.15 FAIL B0.15 PASS 
+PASS R68 M1 missing releaseStep UNVERIFIED 
+PASS R68 M1 NaN pos UNVERIFIED 
+PASS R68 M1 unknown arch UNVERIFIED 
+PASS R68 frozen constants 
+PASS R68 M1 JSONL main-flow PASS 
+
+L1 E2 RESULT: 510 PASS, 0 FAIL
+exit=0
+== node --import ./tests/register-hook.mjs tests/test-fixture.mjs
+PASS A analog normalized to full speed (greybox behaviour)
+PASS A preserves vy
+PASS A zero input overwrites horizontal, clamps fall
+PASS A jump vy
+PASS A impulse erased by next render-frame overwrite
+PASS B reaches ~target speed in 2s
+PASS B impulse kept with mask
+PASS B impulse decays over many steps, not 1
+PASS B no hard zero on stop
+PASS C ground move reaches target
+PASS C air burst rejected (gating observation)
+PASS C ground burst accepted
+PASS C burst peak above target then recovers
+PASS C returns to GroundMove
+PASS C large impulse enters External
+PASS C brace reduces opposing ext push
+PASS input segment+single burst trigger
+PASS input validate clean
+PASS input validate catches bad segment
+PASS force due/active windows
+PASS recorder JSONL BEGIN/STEP/END
+PASS recorder CSV header+row
+PASS platform starts at 0
+PASS platform mid-leg moving
+PASS platform dwell at far end
+PASS platform returns to 0
+PASS penetration geometric
+PASS segment crossing tunnelling
+PASS T1-T10 all defined
+PASS every test repeats>=3, metrics+criteria present
+PASS every test input validates
+PASS T5 burst single trigger, 1.5s window in metrics
+PASS T3 box explicit DYNAMIC + mass
+PASS ExternalForceSource never writes rigidbody
+PASS core has no cc import (Node-testable, no engine coupling)
+PASS no formal-project references in core
+PASS R1 wall45 normal is 45deg unit
+PASS R1 wall45 face point on plane
+PASS R1 wall45 penetration 0.35-0.1
+PASS R1 wall45 segment crossing
+PASS R1 T4 wall45 variant yaw=45, base retained
+PASS R1 T7 vertical platform variant
+PASS R1 B continuous vy accel
+PASS R1 B impulse vy applied
+PASS R1 C impulse vy consumed once
+PASS R1 C continuous vy accel*dt
+PASS R1 C transitions full fields
+PASS R1 recorder TRANSITION + ABORTED not END
+PASS R1 fps per-second mean/min + substep hist
+PASS R1.1 fps 1s complete = 1 bucket
+PASS R1.1 fps 2s complete = 2 buckets
+PASS R1.1 fps 3s complete = 3 buckets (last not dropped)
+PASS R1.1 fps 2.5s = 2 complete + partial kept separate
+PASS R1.1 fps min taken from last complete second
+PASS R1.1 fps variable rate by actual frames/duration
+PASS R1.1 fps second boundary: no double count, no漏 count
+PASS R1.1 fps <1s and empty: no complete bucket, min UNVERIFIED
+PASS R1.1 fps long-frame gap second counts as 0, not skipped
+PASS R1 store quota explicit, memory kept, batch has both
+PASS R1 metrics unverified when no data
+PASS R1 start gate: standby + Enter + abort, no auto-start
+PASS R1 runtime uses shared Geometry wall functions
+PASS L1 matrix covers M1-M8
+PASS L1 matrix one row per cellId (20 cells, unique)
+PASS L1 matrix per-cell semantics valid
+PASS M5 ground move vs air reject split
+PASS P1-P8 not uniformly move (validate/still/move by purpose)
+PASS M7 three cells separately registered
+PASS M1 primaryMetric strictly 急停距离, 尾速 aux only
+PASS M7 primaryMetric strictly 离地边沿步误差, 相对漂移 aux only
+PASS NEG old M5 merged reject intercepted
+PASS NEG old P1-P8 uniform move intercepted
+PASS NEG old M1 dual primary intercepted
+PASS NEG old M7 dual primary intercepted
+PASS NEG old M7 merged single row intercepted
+PASS runtime registry aligned with matrix (expectation/kind/primary)
+PASS NEG runtime P2=move intercepted by registry validator
+PASS L1 matrix no C-prime fields
+
+E2 RESULT: 78 PASS, 0 FAIL
+exit=0
+== node --import ./tests/register-hook.mjs tests/static-check.mjs
+PASS all scripts have .meta imported=false 
+PASS script uuids unique 
+PASS scene parses, named MotionFixture 
+PASS scene mounts FixtureMain by compressed uuid 
+PASS package.json Creator 3.8.6 
+PASS no YLJ-001/YLJ-006/formal asset references in code 
+PASS ExternalForceSource holds no rigidbody writes 
+PASS MotionA overwrites per render frame, no retention channel 
+PASS only FixtureMain/TestBox/Platform touch cc physics writes 
+PASS manual stepping + autoSimulation off declared 
+PASS UNVERIFIED markers present for API capabilities 
+PASS braces balanced in every ts file 
+PASS R1 start gate standby/Enter/abort in FixtureMain 
+PASS R1 wall45 + platformY variants defined 
+PASS manual stepping equivalence UNVERIFIED documented 
+PASS R2 char RB before capsule 
+PASS R2 wall input uses jobRenderFrame reset in startJob 
+PASS R2 queue key R + bodyEvidence readback 
+PASS R3 probe queue T + drive modes + free skip 
+PASS R4 supportVel wiring A/B + tracker + sampling 
+PASS R4 no hardcoded profile speed in MotionA/B 
+PASS R4-E3 U queue 30 runs cells 
+PASS R5 reset isolation + event attribution wiring 
+PASS R5 pseudo guard + unavailable fields + relVel redefined 
+PASS R5 storage get/keys + backup key Y + matrix queue V 
+PASS R5 frozen support constants unchanged in L1Core 
+PASS R26 export-confirm + isolation-chain + boundary wiring 
+PASS R26R2 credential binding + frozen isolation gates wiring 
+PASS R22 saved-artifact independent verification wiring 
+PASS R23 storage E3 probe W wiring + dedicated namespace 
+PASS R23R1 residual cleanup verification + postDeleteReadFail wiring 
+PASS R23 final M1 end-log semantics + O1 enumeration audit wiring 
+PASS P9 friction runtime readback wiring FixtureMain->StepSample->judge 
+PASS ITEM1 guard gate fix wiring: evaluate always, 3 semantics, fields 
+PASS ITEM1 isolation differential + sync readback wiring 
+PASS ITEM1-FIX guard/isolation judge wiring retained 
+PASS ITEM1 J queue spec 2+2+2+3+3=12 generated and validated in code 
+PASS ITEM1 multi gate only on timeline:true, frame11 suffix stripped 
+PASS R43 S3 baseline is S2 end, frame11 event judged offline 
+PASS R43 frame11 identity x marker dual check, raw marker passed offline 
+P9-STATIC positive: ok=true reasons=[]
+PASS P9 candidate A assignment on character cap only, P queue 3+3+3=9 
+P9-STATIC negative-A missing-character-assignment: ok=false reasons=[missing-character-assignment: count=0]
+PASS P9 negative A deleted assignment intercepted 
+P9-STATIC negative-B wrong-collider-target: ok=false reasons=[wrong-collider-target: groundCol]
+PASS P9 negative B wrong collider intercepted 
+PASS RESAMPLE Q queue 24 groups frame11+timeline 
+PASS R63 guard defaults frozen 0.10/vmax+1.0, candidates injection only 
+PASS R51 jump alignment + G single retest queue 
+PASS R56 A sentinel real dispatch wiring 
+PASS R63 B tolerance 0.02 wired + carry filter 
+PASS R56 C guard full export no 20 cap + chain 
+PASS R56 D gap queue H 6 runs 
+PASS R57 D window in judgeCell main flow + JSONL wiring 
+PASS R57 B pseudoVel vector mandatory completeness 
+PASS R57 C summary five fields mandatory 
+PASS R59 sentinel lifecycle no toggle, pair+drain wiring 
+PASS R61 bootstrap preflight wiring before inter-run 
+PASS R61 bootstrap events recorded not filtered 
+PASS R63 frozen edge + M7-001 n/a + header thresholds 
+PASS R65 M7-003 frozen queue O 3 timeline rounds 
+
+STATIC RESULT: 58 PASS, 0 FAIL
+exit=0
+== node --import ./tests/register-hook.mjs tests/test-guard-isolation.mjs
+[GUARD-ISO] window label=legal mag=0 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=false reason=reset-window eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[false,false,false]
+[GUARD-ISO] window label=legal mag=0.005 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=false reason=reset-window eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[false,false,false]
+[GUARD-ISO] window label=legal mag=0.01 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=false reason=reset-window eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[false,false,false]
+[GUARD-ISO] window label=pseudo mag=0.03 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=false reason=reset-window eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,false,false]
+[GUARD-ISO] window label=pseudo mag=0.05 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=false reason=reset-window eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,false,false]
+[GUARD-ISO] window label=pseudo mag=0.08 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=false reason=reset-window eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,true,false]
+[GUARD-ISO] window label=pseudo mag=0.1 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=false reason=reset-window eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,true,false]
+[GUARD-ISO] window label=pseudo mag=0.15 vmax=1.2 captureStep=1 guardEvaluated=true currentRejected=true reason=reset-window eventType=reset-window writeBlocked=true blockedBy=reset-window rejectedByCandidate=[true,true,true]
+[GUARD-ISO] window candidate T=0.01 legalFalseReject=0 pseudoAbove=5/5 atOrBelowRejected=0 allEvaluated=true feasible=true
+[GUARD-ISO] window candidate T=0.05 legalFalseReject=0 pseudoAbove=3/3 atOrBelowRejected=0 allEvaluated=true feasible=true
+[GUARD-ISO] window candidate T=0.1 legalFalseReject=0 pseudoAbove=1/1 atOrBelowRejected=0 allEvaluated=true feasible=true
+[GUARD-ISO] window distinguishable=true recommended=0.1 stopReason=null
+PASS window all guardEvaluated 
+PASS window legal zero false reject all candidates 
+PASS window patterns 5/3/1 distinguishable 
+PASS window all feasible, widest recommended 0.10 
+PASS window equal-to-T not rejected (0.050@0.05, 0.100@0.10) 
+[GUARD-ISO] magnitude label=legal mag=0.6 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[false,false,false]
+[GUARD-ISO] magnitude label=legal mag=1.2 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[false,false,false]
+[GUARD-ISO] magnitude label=pseudo mag=1.4 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[false,false,false]
+[GUARD-ISO] magnitude label=pseudo mag=1.5 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[false,false,false]
+[GUARD-ISO] magnitude label=pseudo mag=1.6 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,false,false]
+[GUARD-ISO] magnitude label=pseudo mag=1.7 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,false,false]
+[GUARD-ISO] magnitude label=pseudo mag=1.95 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,true,false]
+[GUARD-ISO] magnitude label=pseudo mag=2.2 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=false reason=null eventType=null writeBlocked=false blockedBy=null rejectedByCandidate=[true,true,false]
+[GUARD-ISO] magnitude label=pseudo mag=2.7 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=true reason=pseudo-magnitude eventType=pseudo-magnitude writeBlocked=true blockedBy=pseudo-magnitude rejectedByCandidate=[true,true,true]
+[GUARD-ISO] magnitude label=extreme mag=12 vmax=1.2 captureStep=5 guardEvaluated=true currentRejected=true reason=pseudo-magnitude eventType=pseudo-magnitude writeBlocked=true blockedBy=pseudo-magnitude rejectedByCandidate=[true,true,true]
+[GUARD-ISO] magnitude candidate T=1.5 legalFalseReject=0 pseudoAbove=5/5 atOrBelowRejected=0 allEvaluated=true feasible=true
+[GUARD-ISO] magnitude candidate T=1.7 legalFalseReject=0 pseudoAbove=3/3 atOrBelowRejected=0 allEvaluated=true feasible=true
+[GUARD-ISO] magnitude candidate T=2.2 legalFalseReject=0 pseudoAbove=1/1 atOrBelowRejected=0 allEvaluated=true feasible=true
+[GUARD-ISO] magnitude distinguishable=true recommended=2.2 stopReason=null
+PASS magnitude all guardEvaluated incl extreme 
+PASS magnitude legal zero false reject 
+PASS magnitude patterns 5/3/1 distinguishable 
+PASS magnitude all feasible, widest recommended vmax+1.0 
+PASS magnitude equal-to-T not rejected (+0.30/+0.50/+1.00) 
+PASS extreme >=10vmax rejected by current guard (sanity only) 
+PASS NEG indistinguishable stops recommendation 
+PASS NEG guardEvaluated=false infeasible 
+PASS NEG legal false reject infeasible 
+
+GUARD-ISO E2 RESULT: 14 PASS, 0 FAIL
+exit=0
