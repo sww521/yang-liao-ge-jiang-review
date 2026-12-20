@@ -359,6 +359,16 @@ export function validateFrameStep11Event(
     bad.push(`frame-step-11 violations=${JSON.stringify(e.violations)} != []`);
   return bad;
 }
+// Report51 jump delivery alignment: A render-frame overwrite samples
+// input only at frame-start step; a jump trigger inside a multi-substep
+// frame must be delivered at its own physics step exactly once.
+export function decideJumpDelivery(o:{jump:boolean;grounded:boolean;step:number;renderAppliedStep:number;deliveredStep:number}):{deliver:boolean;reason:string}{
+  if(!o.jump) return {deliver:false,reason:'no-jump-input'};
+  if(!o.grounded) return {deliver:false,reason:'not-grounded'};
+  if(o.renderAppliedStep===o.step) return {deliver:false,reason:'already-render-applied'};
+  if(o.deliveredStep===o.step) return {deliver:false,reason:'already-delivered'};
+  return {deliver:true,reason:'physics-step-delivery'};
+}
 export function separationDistance(charPos: V3, platformPos: V3): number {
   const gap = (a: number, b: number, ha: number, hb: number) =>
     Math.max(0, Math.abs(a - b) - (ha + hb));

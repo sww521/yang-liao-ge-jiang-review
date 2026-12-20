@@ -38,7 +38,7 @@ import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
   PSEUDO_VEL_TOLERANCE, evaluateSupportGuard, planFrameSteps,
-  validateFrameStep11 } from '../l1/L1Core';
+  validateFrameStep11, decideJumpDelivery } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
 import type { ArchId, InputSignal } from '../core/types';
@@ -103,6 +103,7 @@ export class FixtureMain extends Component {
   private prevFinite: Record<string, unknown> | null = null;
   private wakeUpCalls = 0;
   private lastFinalPos: V3 | null = null;
+  private aJumpRenderAppliedStep=-1; private aJumpDeliveredStep=-1;
   private pendingS3: { s3: V3; target: V3; readback: V3 | null } | null = null;
   // R4 support-relative velocity state (fixture layer owns it).
   private supportTracker = new SupportTracker();
@@ -694,6 +695,17 @@ export class FixtureMain extends Component {
     this.queue = queue; this.phase = 'running';
     console.log(`[L1-RESAMPLE-Q] START queue=${queue.length} E3 UNVERIFIED until run, export B when done, do not rerun invalid runs`);
   }
+  private startM7003RetestQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const stages: TestDef = { ...this.l1Base('L1M7STAGE', 420, 0),
+      setup: { charPos: { x: 0, y: 1.20, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [{ step: 240, kind: 'jump' }] } };
+    this.queue = [{ arch:'A', test:stages, variant:'L1-M7-003-timeline-retest', repeat:2,
+      l1:{cellId:'L1-M7-003-timeline',sync:true,recorderMode:'full',timeline:true} }];
+    this.phase='running';
+    console.log('[L1-M7003-RETEST-G] START queue=1 E3 UNVERIFIED until run, export B when done, do not rerun');
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -751,6 +763,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_J) this.startM7FixQueue();
     else if (e.keyCode === KeyCode.KEY_P) this.startP9Queue();
     else if (e.keyCode === KeyCode.KEY_Q) this.startResampleQueue();
+    else if (e.keyCode === KeyCode.KEY_G) this.startM7003RetestQueue();
     else if (e.keyCode === KeyCode.KEY_W) {
       // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
       // history read-only hash snapshot. Export B afterwards.
@@ -857,7 +870,7 @@ export class FixtureMain extends Component {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
     this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
-    this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0; this.lastGuardSample = null;
+    this.aJumpRenderAppliedStep=-1; this.aJumpDeliveredStep=-1; this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0; this.lastGuardSample = null;
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
@@ -1269,7 +1282,7 @@ export class FixtureMain extends Component {
       if (!this.checkFinite('A-overwrite-input-vel', s3)) { this.abortJobNaN(); return; }
       const gA = this.grounded();
       const v = this.motionA.onRenderFrame(input, this.vel(), gA, this.supportVel);
-      if (input.jump && gA) { this.supportTracker.clearNow(); this.supportVel = { x: 0, z: 0 }; }
+      if (input.jump && gA) { this.aJumpRenderAppliedStep=this.step; this.supportTracker.clearNow(); this.supportVel = { x: 0, z: 0 }; }
       if (!this.checkFinite('A-overwrite-target', v)) { this.abortJobNaN(); return; }
       this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z));
       this.pendingS3 = { s3: { x: s3.x, y: s3.y, z: s3.z },
@@ -1373,6 +1386,8 @@ export class FixtureMain extends Component {
     }
     // Per-step architecture drive.
     if (arch === 'A') {
+      const jd = decideJumpDelivery({jump:!!input.jump,grounded,step:this.step,renderAppliedStep:this.aJumpRenderAppliedStep,deliveredStep:this.aJumpDeliveredStep});
+      if (jd.deliver) { const v=this.vel(); this.charRb.setLinearVelocity(new Vec3(v.x,FIXED.jumpVy,v.z)); this.aJumpDeliveredStep=this.step; this.supportTracker.clearNow(); this.supportVel={x:0,z:0}; this.recorder?.structured({kind:'jump-delivery',physicsStep:this.step,renderFrame:this.renderFrame,reason:jd.reason,jumpVy:FIXED.jumpVy}); this.recorder?.event(`JUMP-DELIVERY step=${this.step} renderFrame=${this.renderFrame} reason=${jd.reason}`); }
       for (const ev of continuous) {
         const v = this.motionA.onContinuous(ev, this.vel(), FIXED.fixedTimeStep);
         this.charRb.setLinearVelocity(new Vec3(v.x, v.y, v.z)); writerId = 'A-continuous';
@@ -1506,7 +1521,7 @@ export class FixtureMain extends Component {
               : { x: 0, y: platProfileVel, z: 0 }).maxAbs : null,
         contactGap: this.supportInfo.contactGap,
         supportEvidence: this.supportInfo.evidence,
-        jumpInput: !!input.jump,
+        jumpInput: !!input.jump, jumpDeliveredStep: this.aJumpDeliveredStep, jumpRenderAppliedStep: this.aJumpRenderAppliedStep,
         leaveState: this.supportTracker.supportId ? 'supported'
           : this.platform.node.active && (this.supportInfo.contactGap ?? 1) > 0.02
             ? 'airborne' : 'ground',

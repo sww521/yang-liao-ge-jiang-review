@@ -12,7 +12,7 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
   PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
   planFrameSteps, validateFrameStep11, evaluateSupportGuard,
-  validateGuardEvents, validateFrameStep11Event } from '../assets/scripts/l1/L1Core.ts';
+  validateGuardEvents, validateFrameStep11Event, decideJumpDelivery } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
@@ -1575,5 +1575,14 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   neg('one bad step of 60', (x, i) => i === 30 ? { ...x, frictionReadback: null } : x);
 }
 
+{
+  const D=o=>decideJumpDelivery({jump:true,grounded:true,step:240,renderAppliedStep:-1,deliveredStep:-1,...o});
+  ok('R51 jump normal physics-step delivery', D({}).deliver);
+  ok('R51 jump multi-substep frame238-240 delivered at240', D({renderAppliedStep:238}).deliver);
+  ok('R51 jump boundary render-applied no double', !D({renderAppliedStep:240}).deliver);
+  ok('R51 jump repeat same step no double', !D({deliveredStep:240}).deliver);
+  ok('R51 jump airborne negative', !D({grounded:false}).deliver);
+  ok('R51 no jump negative', !D({jump:false}).deliver);
+}
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

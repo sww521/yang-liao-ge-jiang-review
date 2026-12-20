@@ -231,5 +231,8 @@ function checkP9Assignment(f) {
     && !/guardSupportVel\([^)]*,[^)]*,[^)]*,/.test(f));
 }
 
+{ const f=read('assets/scripts/fixture/FixtureMain.ts');
+  ok('R51 jump alignment + G single retest queue', /decideJumpDelivery/.test(f)&&/JUMP-DELIVERY/.test(f)&&/KEY_G\) this\.startM7003RetestQueue/.test(f)&&/queue=1/.test(f));
+}
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
