@@ -1,0 +1,5 @@
+新增 reports/YLJ-CPRIME-IMPLEMENT-001/src/FixtureCPrimeAdapter.ts（独立适配器，不调用A/B/L1Core）
+新增 reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-cprime-e2.mjs（29项）
+新增 reports/YLJ-MOTION-L1/77-Cprime单独E2隔离接入报告.md
+更新 CURRENT-STATUS.md（报告77登记）
+未改 MotionCPrime.ts / MotionA / MotionB / L1Core / FixtureMain / 正式工程
