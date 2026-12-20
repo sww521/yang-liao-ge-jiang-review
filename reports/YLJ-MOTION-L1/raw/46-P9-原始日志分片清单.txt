@@ -1,0 +1,4 @@
+重构: cat 46-P9-log.gz.b64.part00 46-P9-log.gz.b64.part01 | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+P9 originalBytes=6392985 sha256=91e0447dd9d30601183454fab4a1fbc3a73fa1a846991fd1d1126c1103c576f5 gzipBytes=447939 gzipSha256=77f924ac19b0b679004b42f6c7f247da1df3038019fad629a31b852635390b34 parts=2x300000max
+judge: 46-P9-judge.txt (l1-judge.mjs 离线复算, exit 0)
+本地重构与原文件逐字节一致: True

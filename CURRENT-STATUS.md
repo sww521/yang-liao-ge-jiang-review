@@ -4,13 +4,13 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 更新日期：2026-12-20（报告45 R1已通过ChatGPT最终裁决、任务结束，授权Creator E3 9轮待用户亲测；报告45 P9候选A实施与E2完成：角色Collider赋sharedMaterial friction=0.5/restitution=0.1、Judge容差1e-6预登记、E2 369/78/43（R1静态负例补齐）、P键9轮补测包已入仓核对（ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，98,859字节、SHA256 `6d56cde02f84ce99775d49b6bafd77c01f84addb34de08ee27cd8b051f501648`，远端取回与本地逐字节一致）；Creator E3已授权未实测，待用户亲测P键9轮（P9 B×3+P5 A×3+M7-001 A×3）回传日志；报告44过期表述（数值OPEN待用户批准）已修正（`8428c0e40d3ef08f64d67359be5707539bcf5a9f`），进度文件与工作台已对齐。正式M7仍FAIL、六门未闭合，第二层未授权）
+- 更新日期：2026-12-20（报告46 P9补测9轮E3完成停等复审：P9 B×3 PASS（180/180读回friction=0.5/restitution=0.1来源sharedMaterial）、P5 A×3 PASS、M7-001 A×3 UNVERIFIED未掉台无FAIL；报告45 P9候选A实施与E2完成：角色Collider赋sharedMaterial friction=0.5/restitution=0.1、Judge容差1e-6预登记、E2 369/78/43（R1静态负例补齐）、P键9轮补测包已入仓核对（ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，98,859字节、SHA256 `6d56cde02f84ce99775d49b6bafd77c01f84addb34de08ee27cd8b051f501648`，远端取回与本地逐字节一致）；Creator E3已实测9轮、日志已归档（报告46），停等ChatGPT复审；报告44过期表述（数值OPEN待用户批准）已修正（`8428c0e40d3ef08f64d67359be5707539bcf5a9f`），进度文件与工作台已对齐。正式M7仍FAIL、六门未闭合，第二层未授权）
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：报告45 R1静态负例补齐已通过ChatGPT最终裁决（`d9a1ce4521c459fb5b48c64c01cf8f6d0815bb8d`，E2 369/78/43），授权Creator E3 9轮待用户亲测；报告45 P9候选A实施与E2（文本段 `a1365db65fe6c097443a9bf113bca5a2edc2a883`、ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，远端取回98,859字节SHA一致）；此前报告44项3 P9摩擦读回方案与数值提案（报告44方案已通过、候选A数值已获用户批准并在报告45实施）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），进度记录与表格归属补正完成（`65ae3e05997d915c03c3b139703b4deced1de247`、`021b203b453f818d62f9f136b2c2c81980e1b30d`），报告44正文及表格归属补正均已通过ChatGPT复审，P9数值已由用户批准候选A并已实施（报告45）；方案通过不等于P9实测通过。
+- 最新成果：报告46 P9补测9轮E3（P9/P5 PASS、M7 UNVERIFIED未掉台，停等复审）；此前报告45 R1静态负例补齐已通过ChatGPT最终裁决（`d9a1ce4521c459fb5b48c64c01cf8f6d0815bb8d`，E2 369/78/43），授权Creator E3 9轮待用户亲测；报告45 P9候选A实施与E2（文本段 `a1365db65fe6c097443a9bf113bca5a2edc2a883`、ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`，远端取回98,859字节SHA一致）；此前报告44项3 P9摩擦读回方案与数值提案（报告44方案已通过、候选A数值已获用户批准并在报告45实施）；此前报告40已通过（`95230965a6b27a0c6c219213e904fb19eb22e3f9`）、报告43 R1已通过结束报告43、P4/G两批57轮Creator E3因果验证已完成禁止重跑。报告44已按最终修订任务书完成 H1/H2/O1/O2 修订（默认值分组、静态赋值断言方案、候选区间口径、候选A行为验证注记），进度记录与表格归属补正完成（`65ae3e05997d915c03c3b139703b4deced1de247`、`021b203b453f818d62f9f136b2c2c81980e1b30d`），报告44正文及表格归属补正均已通过ChatGPT复审，P9数值已由用户批准候选A并已实施（报告45）；方案通过不等于P9实测通过。
 - 前序成果：报告42项1 M7补测12轮E3（12/12未掉台、守卫事件11/12真实拦截、Timeline multi=80，Judge 12 UNVERIFIED/0 FAIL，最终HEAD `a0a422b890719628827a044a1adb2e0e67270b57`）；报告43定点修正S3基准与frame-step-11进离线Judge（最终HEAD `0808f78de500a4c25da06a84c18731d8ac4d3509`）。
-- 当前停点：**报告45 R1已通过、任务结束；已授权Creator E3，用户亲测P键9轮（P9 B×3+P5 A×3+M7-001 A×3）。项2历史174因mask原始值缺失保持BLOCKED。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
+- 当前停点：**报告46 P9补测9轮E3完成，停等ChatGPT复审（P9/P5 PASS、M7 UNVERIFIED）。项2历史174因mask原始值缺失保持BLOCKED。正式M7仍FAIL、六门未闭合，C′未定案，第二层未授权。**
 
 ## 一句话现状
 
@@ -146,13 +146,14 @@
 | 2026-12-19 报告45 P9候选A实施与E2（friction=0.5/restitution=0.1、容差1e-6预登记、E2 369/78/41、P键9轮包98,859字节远端取回SHA一致；Creator E3未实测） | ZIP上传 `b5d86c2b77b146c28127c2db5345c1d136ac9c5d`（文本段 `a1365db65fe6c097443a9bf113bca5a2edc2a883`） |
 | 2026-12-19 报告45 R1静态赋值负例补齐并通过ChatGPT最终裁决（删除赋值/错误Collider两负例真实拦截，E2 369/78/43；授权Creator E3 9轮待用户亲测，P9通过不等于正式M7通过） | `d9a1ce4521c459fb5b48c64c01cf8f6d0815bb8d` |
 | 2026-12-20 报告44过期表述修正（最新成果中数值OPEN待用户批准改为方案已通过、候选A已批准并在报告45实施；只改CURRENT-STATUS一处） | `8428c0e40d3ef08f64d67359be5707539bcf5a9f` |
+| 2026-12-20 报告46 P9候选A补测9轮Creator E3（P9 B×3 PASS 180/180读回0.5/0.1、P5 A×3 PASS、M7-001 A×3 UNVERIFIED未掉台无FAIL；原始日志6,392,985字节分片归档重构一致，Judge复算exit 0；停等复审，正式M7仍FAIL） | 本次提交 |
 
 设计清理口径：全仓设计类 198 份，保留 55、可删 63、暂留 80；经逐份核对后实际删除精确 40 份（D1-A 10、D1-B 3、D1-C 4、D4 23），D2 17 份原件保留待补承接或裁决，D3 6 份与 80 份暂留未误删，`graybox-v031` 整目录保留。Git 历史不删。
 
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：报告45 R1已通过、已授权Creator E3，用户亲测P键9轮（P9 B×3+P5 A×3+M7-001 A×3）回传日志；项2历史174因mask原始值缺失而BLOCKED；阈值冻结待裁决。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
+- 下一步（当前最重要待办）：报告46 P9补测9轮E3停等ChatGPT复审（P9/P5 PASS、M7 UNVERIFIED未掉台）；项2历史174因mask原始值缺失而BLOCKED；阈值冻结待裁决。interRun、伪速度容差、physicalLeave/supportClear继续UNVERIFIED；正式M7仍FAIL、六门未闭合，不进第二层、不实施C′、不改正式工程。B2b E3仍未获授权；微信E4 NOT STARTED。E3-03 MANUAL仍UNVERIFIED。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 
