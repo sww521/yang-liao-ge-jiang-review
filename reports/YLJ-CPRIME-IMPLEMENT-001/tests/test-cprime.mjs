@@ -311,5 +311,61 @@ const sourceScenario=()=>{const c=mk();
   t('r72-F16-no-auth',forged(()=>{}));
 }
 
+// ===== 报告73第四轮：fading覆盖/零淡出/结束步公式/结束事件字段 =====
+const stepN=(c,a,b)=>{for(let i=a;i<=b;i++)c.step({physicsStep:i,inputVec:{x:0,y:0},velReal:{x:0,y:0}});};
+{ const c=mk(); c.setGuard({x:-1,y:0},3,50); c.clearGuard(50);
+  t('r73-planned-formula-54',c.guardFadeItems[0].plannedEndStep===54);
+  stepN(c,51,54);
+  t('r73-actual-end-54',c.guardFadeItems[0].actualEndStep===54&&c.guardFadeItems[0].finalWeight===0&&c.guards[0].state==='completed');
+  const e=c.step({physicsStep:55,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r73-no-contrib-after-end',!e.contributions.some(x=>x.kind==='guard')&&valid(bundleOf(c))); }
+{ const c=new MotionCPrime('run1','cfg1',{...DEFAULT_CONFIG,fadeSteps:1});
+  c.setGuard({x:-1,y:0},3,10); c.clearGuard(10); stepN(c,11,12);
+  t('r73-fadeR1-end12',c.guardFadeItems[0].plannedEndStep===12&&c.guardFadeItems[0].actualEndStep===12&&valid(bundleOf(c))); }
+{ const c=mk(); c.setGuard({x:-1,y:0},3,0); stepN(c,1,1); c.clearGuard(1); stepN(c,2,2);
+  t('r73-setguard-fading-reject',!c.setGuard({x:1,y:0},2,2).ok);
+  const w=c.guards[0].weight;
+  t('r73-fading-replace-ok',c.replaceGuard({x:0,y:-1},2,2).ok);
+  const old=c.guards[0],neu=c.guards[1],oi=c.guardFadeItems.find(f=>f.ownerId===old.guardId);
+  t('r73-fading-old-ended-real-item',old.state==='superseded'&&oi.actualEndStep===2&&Math.abs(oi.finalWeight-w)<1e-12&&oi.supersedesGuardId===neu.guardId);
+  t('r73-fading-one-effective',c.guards.filter(g=>g.state==='fading').length===1);
+  stepN(c,3,6);
+  t('r73-fading-replace-valid',valid(bundleOf(c))&&neu.state==='completed');
+  const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
+  mut('r73-neg-endStep-missing',v=>{delete v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.endStep;});
+  mut('r73-neg-endStep-early',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.endStep-=1;});
+  mut('r73-neg-endStep-late',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.endStep+=1;});
+  mut('r73-neg-finalWeight-missing',v=>{delete v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.finalWeight;});
+  mut('r73-neg-finalWeight-tamper',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.finalWeight=0.99;});
+  mut('r73-neg-fadeEndSeq-wrong',v=>{v.b.guardFadeItems[0].fadeEndEventSeq=999;});
+  mut('r73-neg-end-item-ghost',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.guardFadeItemId='ghost';});
+  mut('r73-neg-end-guard-wrong',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').guardId=neu.guardId;});
+  mut('r73-neg-end-run',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').runId='other';});
+  mut('r73-neg-end-epoch',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').epochId='other';});
+  mut('r73-neg-sample-after-end',v=>{v.b.guardWeightSamples.push({ownerId:old.guardId,kind:'guard',runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:9,eventSeq:999,weight:0.1,sampleReason:'fade'});v.sum.guardWeightSamples++;});
+  mut('r73-neg-superseded-no-new-link',v=>{delete v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.supersededBy;});
+  mut('r73-neg-bidirectional-mismatch',v=>{v.b.guardFadeItems[0].supersedesFadeItemId='ghost';});
+  mut('r73-neg-planned-formula',v=>{const it=v.b.guardFadeItems[0];it.plannedEndStep-=1;v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.plannedEndStep-=1;});
+}
+{ const c=new MotionCPrime('run1','cfg1',{...DEFAULT_CONFIG,fadeSteps:0});
+  c.setGuard({x:-1,y:0},3,0); stepN(c,1,1);
+  t('r73-zero-fade-replace-ok',c.replaceGuard({x:0,y:-1},2,1).ok);
+  t('r73-zero-fade-no-ghost-events',!c.guardEvents.some(e=>e.type==='guard-fade-create'||e.type==='guard-fade-end')&&c.guardFadeItems.length===0);
+  stepN(c,2,2);
+  t('r73-zero-fade-valid',valid(bundleOf(c))&&c.guards.every(g=>g.state==='completed'));
+  const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
+  mut('r73-neg-zero-ghost-end',v=>{v.b.guardEvents.push({eventSeq:v.b.guardEvents.length+1,type:'guard-fade-end',guardId:v.b.guards[0].guardId,runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:1,data:{guardFadeItemId:'ghost',endStep:1,plannedEndStep:1,endReason:'weight-zero',finalWeight:0}});v.sum.guardEvents++;});
+  mut('r73-neg-zero-ghost-create',v=>{v.b.guardEvents.push({eventSeq:v.b.guardEvents.length+1,type:'guard-fade-create',guardId:v.b.guards[0].guardId,runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:1,data:{guardFadeItemId:'ghost'}});v.sum.guardEvents++;});
+}
+{ const c=mk(); c.setGuard({x:-1,y:0},0,0); stepN(c,1,1); c.clearGuard(1); stepN(c,2,2);
+  t('r73-zero-weight-no-fade',c.guardFadeItems.length===0&&!c.guardEvents.some(e=>e.type.startsWith('guard-fade'))&&valid(bundleOf(c))); }
+{ const c=mk(); c.setGuard({x:-1,y:0},3,0); c.clearGuard(0); stepN(c,1,4);
+  t('r73-ended-then-new-ok',c.setGuard({x:1,y:0},2,4).ok); }
+{ const c=guardScenario(); const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
+  mut('r73-neg-weightzero-end-early',v=>{const fe=v.b.guardEvents.find(e=>e.data?.endReason==='weight-zero');fe.physicsStep-=1;fe.data.endStep-=1;const it=v.b.guardFadeItems.find(f=>f.fadeItemId===fe.data.guardFadeItemId);it.actualEndStep-=1;it.fadeEndStep-=1;});
+  mut('r73-neg-weightzero-final-nonzero',v=>{const fe=v.b.guardEvents.find(e=>e.data?.endReason==='weight-zero');fe.data.finalWeight=0.5;v.b.guardFadeItems.find(f=>f.fadeItemId===fe.data.guardFadeItemId).finalWeight=0.5;});
+  mut('r73-neg-expected-count-mismatch',v=>{v.b.guardEvents.find(e=>e.type==='guard-clear').data.fadeCreateExpected=0;});
+}
+
 console.log(`test-cprime: ${pass} pass, ${fail} fail` + (fails.length ? ' FAILS=' + fails.join(',') : ''));
 process.exit(fail ? 1 : 0);
