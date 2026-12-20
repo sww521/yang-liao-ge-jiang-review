@@ -10,7 +10,7 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   judgeSupportEvidence, SUPPORT_N, SUPPORT_M, separationDistance,
   pseudoVelocity, validateEventAttribution, judgeContactEvidence, judgeResetIsolation,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
-  PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
+  PSEUDO_VEL_TOLERANCE, GUARD_WINDOW_LINE, GUARD_MAG_MARGIN, M7_LEAVE_EDGE_MAX_STEPS, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
   planFrameSteps, validateFrameStep11, evaluateSupportGuard,
   validateGuardEvents, validateFrameStep11Event, decideJumpDelivery,
   judgeInterRunBoundary, runSentinelLifecycle, runBootstrapDrain, judgeBootstrap, judgePseudoVelTolerance, pseudoVelToleranceStats,
@@ -215,10 +215,10 @@ const isoOk = { enabled:true, separationGatePass:true, separationDistance:1.0,
         charPos:{x:0,y:1.05,z:0},platformPos:{x:0,y:0.2,z:0},
         charVel:{x:0,y:0,z:0},platformVel:{x:0,y:0,z:0}}}] };
 const m7opts = { runId:'run-1', pseudoVelTolerance:0.1, resetIsolation:isoOk };
-ok('M7 carried evidence chain ok but no leave edge UNVERIFIED (not PASS)',
+ok('R63 M7-001 leave-edge n/a, other gates still UNVERIFIED (not PASS)',
   judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).verdict === 'UNVERIFIED'
   && judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).reasons.join().includes('formal Platform enter')
-  && judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).reasons.join().includes('both edges required'),
+  && judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts).reasons.join().includes('leave-edge n/a'),
   JSON.stringify(judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [], m7opts)));
 ok('R5 M7 legacy unattributed enter UNVERIFIED',
   judgeCell(m7ok, [], [{eventSeq:1,kind:'enter',physicsStep:0,renderFrame:0,
@@ -232,7 +232,7 @@ ok('R5 M7 cold-start enter evidence ok, primary edge missing UNVERIFIED',
     {...m7opts, coldStart:true}).verdict === 'UNVERIFIED'
   && judgeCell(m7ok, [], [ev(2,'enter',0)], 'L1-M7-001', 'B', [],
     {...m7opts, coldStart:true}).reasons.join().includes('cold start'));
-ok('R5 M7 pseudo tolerance unregistered UNVERIFIED',
+ok('R63 M7 pseudo tolerance null opt falls back frozen 0.02 (still other gates)',
   judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [],
     {...m7opts, pseudoVelTolerance:null}).verdict === 'UNVERIFIED');
 ok('R56 M7 reset-step pseudo excluded from tolerance (not FAIL)',
@@ -378,10 +378,10 @@ const jumpRun=Array.from({length:120},(_,i)=> i<60?platSample(i)
       supportVel:i===60?{x:1.2,z:0}:{x:0,z:0},
       contactGap:i===60?0:0.5, pos:{x:i*0.02,y:1.05+Math.max(0,0.8-Math.abs(i-90)*0.03),z:0}}));
 const jumpCol=[ev(1,'exit',-1,'reset'),ev(2,'enter',0),ev(3,'exit',61)];
-ok('M7-002 jump-leave errorSteps recorded, threshold unfrozen UNVERIFIED',
+ok('R63 M7-002 edge |e|<=2 frozen pass reason (other gates UNVERIFIED)',
   judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).verdict==='UNVERIFIED'
   && judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).reasons.join().includes('离地边沿步误差=0')
-  && judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).reasons.join().includes('threshold not frozen'),
+  && judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts).reasons.join().includes('|e|<=2'),
   JSON.stringify(judgeCell(jumpRun,[],jumpCol,'L1-M7-002','B',[],m7opts)));
 ok('R5 M7-002 no enter UNVERIFIED (unified standard)',
   judgeCell(jumpRun,[],[],'L1-M7-002','B',[],m7opts).verdict==='UNVERIFIED');
@@ -406,7 +406,7 @@ ok('M7-002/003 registered', !!cellDef('L1-M7-002') && !!cellDef('L1-M7-003'));
 // ===== R5 report25 implementation E2 =====
 ok('R5 separation target/gate/steps pre-registered',
   RESET_SEPARATION_TARGET.y===2.05 && RESET_MIN_SEPARATION===0.5
-  && RESET_ISOLATION_STEPS===2 && PSEUDO_VEL_TOLERANCE===null);
+  && RESET_ISOLATION_STEPS===2 && PSEUDO_VEL_TOLERANCE===0.02);
 ok('R5 separation distance platform at origin =1.0',
   Math.abs(separationDistance({x:0,y:2.05,z:0},{x:0,y:0.2,z:0})-1.0)<1e-9);
 ok('R5 separation distance prev-end x=2.62 >=0.5',
@@ -1837,6 +1837,41 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   dneg('summary missing window fields',dCols,
     {guardEventCount:0,guardEventsEmitted:0,guardEventsTruncated:false,
      guardChainHead:'0'.repeat(64),guardLastSeq:-1},'startGap=null');
+}
+
+// ===== R63 frozen values wired =====
+{
+  const carry=(v,resetV=0.01)=>Array.from({length:360},(_,i)=>({physicsStep:i,
+    supportId:'Platform',phase:'formal',pseudoVelMax:i<2?resetV:(i===100?v:0.01),
+    pseudoVel:{x:i<2?resetV:(i===100?v:0.01),y:0,z:0}}));
+  ok('R63 frozen constants', PSEUDO_VEL_TOLERANCE===0.02 && GUARD_WINDOW_LINE===0.10
+    && GUARD_MAG_MARGIN===1.0 && M7_LEAVE_EDGE_MAX_STEPS===2);
+  ok('R63 tol below 0.02 PASS', judgePseudoVelTolerance(carry(0.019),PSEUDO_VEL_TOLERANCE).verdict==='PASS');
+  ok('R63 tol equal 0.02 PASS', judgePseudoVelTolerance(carry(0.02),PSEUDO_VEL_TOLERANCE).verdict==='PASS');
+  ok('R63 tol above 0.02 FAIL', judgePseudoVelTolerance(carry(0.020001),PSEUDO_VEL_TOLERANCE).verdict==='FAIL');
+  ok('R63 reset teleport not pollute tol PASS', judgePseudoVelTolerance(carry(0.01,224.79),PSEUDO_VEL_TOLERANCE).verdict==='PASS');
+  ok('R63 tol missing pseudoVel UNVERIFIED', judgePseudoVelTolerance(
+    carry(0.01).map((x,i)=>i===100?{...x,pseudoVel:null}:x),PSEUDO_VEL_TOLERANCE).verdict==='UNVERIFIED');
+  ok('R63 guard window equal 0.10 not rejected', guardSupportVel({x:0.10,z:0},1.2,1).rejected===false);
+  ok('R63 guard window above 0.10 rejected', guardSupportVel({x:0.100001,z:0},1.2,1).rejected===true);
+  ok('R63 guard mag equal vmax+1.0 not rejected', guardSupportVel({x:2.2,z:0},1.2,5).rejected===false);
+  ok('R63 guard mag above vmax+1.0 rejected', guardSupportVel({x:2.200001,z:0},1.2,5).rejected===true);
+  ok('R63 guard legal not rejected', guardSupportVel({x:1.2,z:0},1.2,5).rejected===false
+    && evaluateSupportGuard('Platform',{x:0.05,z:0},1.2,1).guardRejected===false);
+  // edge variants: delay support clear by k steps after physical leave (61)
+  const edgeRun=(k)=>jumpRun.map((x,i)=> i>60&&i<=60+k
+    ? {...x,supportId:'Platform',supportVel:{x:0,z:0}} : x);
+  const e2=judgeCell(edgeRun(2),[],jumpCol,'L1-M7-002','B',[],m7opts);
+  ok('R63 M7-002 e=+2 signed within frozen', e2.reasons.join().includes('离地边沿步误差=2')
+    && e2.reasons.join().includes('|e|<=2') && !e2.reasons.join().includes('|e|>2'), JSON.stringify(e2)); // FAIL only from airborne-injection gate
+  const e3=judgeCell(edgeRun(3),[],jumpCol,'L1-M7-002','B',[],m7opts);
+  ok('R63 M7-002 e=+3 FAIL', e3.verdict==='FAIL' && e3.reasons.join().includes('|e|>2'), JSON.stringify(e3));
+  const eNeg=computeLeaveEdgeError(jumpRun.map((x,i)=> i===60?{...x,supportId:null,contactGap:0}:x));
+  ok('R63 signed e retained negative', eNeg.errorSteps===-1, JSON.stringify(eNeg));
+  const eMiss=judgeCell(jumpRun.map(x=>({...x,supportId:'Platform'})),[],jumpCol,'L1-M7-002','B',[],m7opts);
+  ok('R63 M7-002 missing edge UNVERIFIED/FAIL not PASS', eMiss.verdict!=='PASS');
+  ok('R63 M7-001 no edge not UNVERIFIED for edge', !judgeCell(m7ok,[],platCol,'L1-M7-001','B',[],m7opts)
+    .reasons.join().includes('both edges required'));
 }
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

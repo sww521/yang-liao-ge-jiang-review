@@ -116,10 +116,11 @@ export const RESET_MIN_SEPARATION = 0.50;
 export const RESET_ISOLATION_STEPS = 2;
 export const CAPSULE_HALF_EXTENTS: V3 = { x: 0.35, y: 0.65, z: 0.35 };
 export const PLATFORM_HALF_EXTENTS: V3 = { x: 1.5, y: 0.2, z: 1.5 };
-// Pseudo-velocity tolerance is NOT pre-registered yet (report25 6.2):
-// null = record only, M7 guard verdict UNVERIFIED. Register from
-// no-teleport control distribution + margin before E3; 0.1 is candidate.
-export const PSEUDO_VEL_TOLERANCE: number | null = null;
+// Report63: frozen pseudo-velocity tolerance wired into runtime/Judge.
+export const PSEUDO_VEL_TOLERANCE = 0.02;
+export const M7_LEAVE_EDGE_MAX_STEPS = 2;
+export const GUARD_WINDOW_LINE = 0.10;
+export const GUARD_MAG_MARGIN = 1.0;
 // M7 isolation fix (report33): reset-teleport pseudo support velocity
 // must never enter the A overwrite / B damp channel. Semantic window:
 // capture steps 0..1 read the teleport differential (step0 readback
@@ -127,13 +128,13 @@ export const PSEUDO_VEL_TOLERANCE: number | null = null;
 // zero there regardless of frame/step alignment. Magnitude guard is
 // defence-in-depth: profile velocity is bounded by vmax by
 // construction (trapezoidal profile, exact drive), so a readback
-// beyond vmax+0.5 can only be a teleport differential in this fixture.
+// beyond vmax+1.0 can only be a teleport differential in this fixture.
 export const SUPPORT_CAPTURE_FIRST_STEP = 2;
 export function guardSupportVel(pv: { x: number; z: number }, vmax: number,
-    captureStep: number, windowLine = 0.01, magMargin = 0.5):
+    captureStep: number, windowLine = GUARD_WINDOW_LINE, magMargin = GUARD_MAG_MARGIN):
     { vel: { x: number; z: number };
     rejected: boolean; reason: string | null } {
-  // Defaults are the current frozen-in-code lines (0.01 / vmax+0.5);
+  // Defaults are report53 frozen lines (0.10 / vmax+1.0, report63);
   // candidate params exist ONLY for report40 E2 isolation injection,
   // production callers never pass them.
   if (!Number.isFinite(pv.x) || !Number.isFinite(pv.z))
@@ -152,7 +153,7 @@ export function guardSupportVel(pv: { x: number; z: number }, vmax: number,
 // at 0 while unsupported (R4 channel unchanged), and classifies the
 // write block into exactly one of three event semantics:
 //  - reset-window: captureStep<2 and readback beyond window line;
-//  - pseudo-magnitude: |pv|>vmax+0.5 or non-finite readback;
+//  - pseudo-magnitude: |pv|>vmax+1.0 or non-finite readback;
 //  - no-support-gate: no support object and abnormal readback that the
 //    guard itself did not reject (guardEvaluated=true, rejected=false;
 //    the block is the no-support gate, NOT a guard interception).
@@ -170,7 +171,7 @@ export function evaluateSupportGuard(
     vmax: number, captureStep: number): SupportGuardEval {
   const g = guardSupportVel(pv, vmax, captureStep);
   const mag = Math.hypot(pv.x, pv.z);
-  const abnormal = !Number.isFinite(mag) || mag > 0.01;
+  const abnormal = !Number.isFinite(mag) || mag > GUARD_WINDOW_LINE;
   let eventType: SupportGuardEventType | null = null;
   if (g.reason === 'pseudo-magnitude' || g.reason === 'non-finite-readback')
     eventType = 'pseudo-magnitude';
@@ -892,7 +893,7 @@ export function computeLeaveEdgeError(samples: StepSample[]):
     supportClearStep: number | null; determinable: boolean } {
   // Physical leave edge: first grounded true->false (or gap crossing
   // above tolerance) after being supported/grounded. Signal edge:
-  // supportId Platform -> cleared. Error = |signal - physical| steps.
+  // supportId Platform -> cleared. Signed e = signal - physical; judge |e|.
   let physical: number | null = null, signal: number | null = null;
   let wasGrounded = false, wasSupported = false, determinable = false;
   for (const s of samples) {
@@ -909,7 +910,7 @@ export function computeLeaveEdgeError(samples: StepSample[]):
     else if (wasSupported && signal === null) signal = s.physicsStep;
   }
   const errorSteps = physical !== null && signal !== null
-    ? Math.abs(signal - physical) : null;
+    ? signal - physical : null; // signed e retained (report63)
   return { errorSteps, physicalLeaveStep: physical,
     supportClearStep: signal, determinable };
 }
@@ -1290,11 +1291,7 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         const drift = Math.abs(rel1 - rel0);
         reasons.push(`M7 aux 相对漂移=${drift.toFixed(3)}m (historical ref ${M7_REL_DRIFT_AUX_REF}m, aux only${drift > M7_REL_DRIFT_AUX_REF ? ', exceeds ref - observation only, not FAIL' : ''})`);
         const edge = computeLeaveEdgeError(samples);
-        if (!edge.determinable || edge.physicalLeaveStep === null
-            || edge.supportClearStep === null || edge.errorSteps === null)
-          unv.push(`M7 primary 离地边沿步误差 evidence missing: physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep} errorSteps=${edge.errorSteps} (both edges required) -> UNVERIFIED`);
-        else { reasons.push(`M7 primary 离地边沿步误差=${edge.errorSteps} steps physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep}`);
-          unv.push('M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED'); } }
+        reasons.push(`M7-001 leave-edge n/a (sustained carry; signed errorSteps=${edge.errorSteps} physicalLeave=${edge.physicalLeaveStep} supportClear=${edge.supportClearStep} recorded only)`); }
       break; }
     case 'L1-M7-002': case 'L1-M7-003': {
       const ji = samples.findIndex(s => s.jumpInput);
@@ -1323,8 +1320,9 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
       if (!edge2.determinable || edge2.physicalLeaveStep === null
           || edge2.supportClearStep === null || edge2.errorSteps === null)
         unv.push(`M7 primary 离地边沿步误差 evidence missing: physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} errorSteps=${edge2.errorSteps} jumpStep=${jumpStep} (both edges required) -> UNVERIFIED`);
-      else { reasons.push(`M7 primary 离地边沿步误差=${edge2.errorSteps} steps physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} jumpStep=${jumpStep}`);
-        unv.push('M7 primary 离地边沿步误差 numeric threshold not frozen (丙类): value recorded, PASS/FAIL not decidable -> UNVERIFIED'); }
+      else if (Math.abs(edge2.errorSteps) > M7_LEAVE_EDGE_MAX_STEPS)
+        fail.push(`M7 primary 离地边沿步误差=${edge2.errorSteps} steps |e|>${M7_LEAVE_EDGE_MAX_STEPS} physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} jumpStep=${jumpStep}`);
+      else reasons.push(`M7 primary 离地边沿步误差=${edge2.errorSteps} steps |e|<=${M7_LEAVE_EDGE_MAX_STEPS} physicalLeave=${edge2.physicalLeaveStep} supportClear=${edge2.supportClearStep} jumpStep=${jumpStep}`);
       if (def.id === 'L1-M7-003') {
         const air = samples.filter(s => s.physicsStep < jumpStep
           && s.contactGap !== null && s.contactGap !== undefined

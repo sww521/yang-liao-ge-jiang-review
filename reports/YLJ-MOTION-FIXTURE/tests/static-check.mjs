@@ -91,7 +91,7 @@ ok('R5 storage get/keys + backup key Y + matrix queue V',
 ok('R5 frozen support constants unchanged in L1Core',
   /SUPPORT_N = 2, SUPPORT_M = 2/.test(read('assets/scripts/l1/L1Core.ts'))
   && /CONTACT_GAP_MIN = -0\.03, CONTACT_GAP_MAX = 0\.02/.test(read('assets/scripts/l1/L1Core.ts'))
-  && /PSEUDO_VEL_TOLERANCE: number \| null = null/.test(read('assets/scripts/l1/L1Core.ts')));
+  && /PSEUDO_VEL_TOLERANCE = 0\.02/.test(read('assets/scripts/l1/L1Core.ts')));
 ok('R26 export-confirm + isolation-chain + boundary wiring',
   /confirmExportSaved/.test(read('assets/scripts/core/Metrics.ts'))
   && /judgeResetIsolation/.test(read('assets/scripts/l1/L1Core.ts'))
@@ -226,8 +226,8 @@ function checkP9Assignment(f) {
     && /queue\.length !== 24/.test(f)
     && /L1-M1-001-frame11/.test(f) && /L1-M1-001-timeline/.test(f)
     && /frame11/.test(f) && /L1-M7-002/.test(f) && /L1-M7-003/.test(f));
-  ok('guard defaults unchanged 0.01/vmax+0.5, candidates injection only',
-    /windowLine = 0\.01, magMargin = 0\.5/.test(core)
+  ok('R63 guard defaults frozen 0.10/vmax+1.0, candidates injection only',
+    /GUARD_WINDOW_LINE = 0\.10/.test(core) && /GUARD_MAG_MARGIN = 1\.0/.test(core) && /windowLine = GUARD_WINDOW_LINE, magMargin = GUARD_MAG_MARGIN/.test(core)
     && !/guardSupportVel\([^)]*,[^)]*,[^)]*,/.test(f));
 }
 
@@ -239,7 +239,7 @@ function checkP9Assignment(f) {
   ok('R56 A sentinel real dispatch wiring', /InterRunSentinelTarget/.test(f)
     && /judgeInterRunBoundary/.test(f) && /sentinel: true/.test(f)
     && /SENTINEL_PROBE = 8/.test(f));
-  ok('R56 B tolerance null + carry filter', /PSEUDO_VEL_TOLERANCE: number \| null = null/.test(core)
+  ok('R63 B tolerance 0.02 wired + carry filter', /PSEUDO_VEL_TOLERANCE = 0\.02/.test(core)
     && /judgePseudoVelTolerance/.test(core));
   ok('R56 C guard full export no 20 cap + chain', !/supportGuardEventsEmitted < 20/.test(f)
     && /guardEventHash/.test(f) && /guardChainHead/.test(f));
@@ -275,6 +275,12 @@ function checkP9Assignment(f) {
   ok('R61 bootstrap events recorded not filtered',
     /bootstrapEvents\.push\(ev\)/.test(f) && /eventNames/.test(f)
     && !/cleanupEvents\.filter/.test(f));
+}
+{ const core=read('assets/scripts/l1/L1Core.ts'); const f=read('assets/scripts/fixture/FixtureMain.ts');
+  ok('R63 frozen edge + M7-001 n/a + header thresholds',
+    /M7_LEAVE_EDGE_MAX_STEPS = 2/.test(core) && /leave-edge n\/a/.test(core)
+    && /guardWindowLine: GUARD_WINDOW_LINE/.test(f)
+    && /pseudoVelTolerance: PSEUDO_VEL_TOLERANCE/.test(f));
 }
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

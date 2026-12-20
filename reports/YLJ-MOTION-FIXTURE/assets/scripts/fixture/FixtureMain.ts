@@ -37,7 +37,7 @@ import { FIXED, B_PARAMS, C_PARAMS } from '../core/types';
 import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
-  PSEUDO_VEL_TOLERANCE, evaluateSupportGuard, planFrameSteps,
+  PSEUDO_VEL_TOLERANCE, GUARD_WINDOW_LINE, GUARD_MAG_MARGIN, M7_LEAVE_EDGE_MAX_STEPS, evaluateSupportGuard, planFrameSteps,
   validateFrameStep11, decideJumpDelivery, judgeInterRunBoundary, runSentinelLifecycle, runBootstrapDrain, judgeBootstrap,
   guardEventHash, GUARD_CHAIN_GENESIS, M7001_START_GAP, m7001StartY } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
@@ -1222,7 +1222,7 @@ export class FixtureMain extends Component {
       l1: job.l1 ? { ...job.l1, syncResult, syncEvidence, resetTrace: this.resetTrace,
         coldStart: this.resetIsolation.coldStart,
         resetIsolation: this.resetIsolation,
-        pseudoVelTolerance: PSEUDO_VEL_TOLERANCE,
+        pseudoVelTolerance: PSEUDO_VEL_TOLERANCE, guardWindowLine: GUARD_WINDOW_LINE, guardMagMargin: GUARD_MAG_MARGIN, m7LeaveEdgeMaxSteps: M7_LEAVE_EDGE_MAX_STEPS,
         prevFinalPos: this.lastFinalPos,
         wallEvidence: s.wall ? (() => { const wc: any = this.wallNode.getComponent(BoxCollider);
           const cc: any = this.char.getComponent(CapsuleCollider);
