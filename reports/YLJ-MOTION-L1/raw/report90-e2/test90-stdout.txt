@@ -1,0 +1,16 @@
+ok 1 geom-only/no-contact: no inject
+ok 2 contact without normal: no inject
+ok 3 normal not up: no inject
+ok 4 real contact normal up: inject platVel
+ok 5 contact released: supportVel zero
+ok 6 report88 pattern rejected, contactSteps real-only=0
+ok 7 true carrying positive, contactSteps/last consistent
+ok 8 M7 disables StepBlock
+ok 9 readback+inventory logged
+ok 10 no geom-supported contact/inject path
+ok 11 fields split
+ok 12 diag queue = B r1 only
+ok 13 T8 stepBlock retained
+ok 14 T7 has no stepBlock
+ok 15 sha module present (report86 regression surface)
+test90 PASS 15/15

@@ -1,0 +1,11 @@
+报告90 E2补证执行环境（情况B：原始脚本存在、原始输出缺失，本次补证重新执行）
+基线HEAD（GitHub API list_commits首条核对）: 8efe74c2a33168f3da61b710bbf0c861b8759723
+执行时间: 2026-12-20T12:51:09+00:00 (20:51 CST)
+Node: v24.22.1 (/usr/bin/node)
+OS: Linux htch-runtime 7.0.0-58-generic x86_64
+原始脚本来源: hidden_files/cprime-e3-2026-12-20/e2-90/test90.mjs（原样复制，未改动；与归档副本SHA256一致，见SHA256SUMS.txt）
+执行命令（在hidden_files/cprime-e3-2026-12-20目录）: node e2-90/test90.mjs > stdout 2> stderr
+退出码: 0
+stderr: 空（0字节）
+说明: 脚本相对路径读取 ../YLJ-CPRIME-E3/assets/scripts/ 下源码，故在原始位置执行；归档副本单独放置于仓库内不能直接运行（源码不在审查仓库），此为证据限制，如实标注。
+工作区: review-repo非git工作副本，HEAD以GitHub API核对；业务代码零改动。

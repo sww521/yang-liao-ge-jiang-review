@@ -19,3 +19,7 @@
 ## 停点与下一步（须复审+授权）
 
 停等ChatGPT复审本Diff+E2。复审通过且用户授权后：制作诊断包（自动下载标配），用户只跑M7-platform B 1轮诊断（不计有效），核StepBlock active=false、落点y≈1.05、contactPlat/normal真实触发、接触前supportVel=0、接触后注入、离开清零。诊断成立再复审申请正式6轮（B/C′各3）；诊断失败保留日志定点修复，不进6轮。M5逆向爆发、M6犟住不利、M6c B离群、M7-cont差异继续独立保留。
+
+## E2证据归档说明（补证 YLJ-CPRIME-E3-FIX-005-E2-EVIDENCE，2026-12-20）
+
+情况B：原始脚本存在（hidden_files/cprime-e3-2026-12-20/e2-90/test90.mjs，SHA256 `1691ad72fb2cc591257d31cac2edcca4b18f20e84183bcb63b0d18370617381d`），原始输出缺失。本次在基线HEAD `8efe74c2a33168f3da61b710bbf0c861b8759723`（GitHub API核对）补证重新执行：`node e2-90/test90.mjs`，Node v24.22.1，exit 0，stderr空，`test90 PASS 15/15`。证据目录 `reports/YLJ-MOTION-L1/raw/report90-e2/`（脚本/stdout/stderr/环境/manifest/SHA256SUMS）。manifest含15项逐项与任务书枚举N:M映射：任务10/11/13/14为部分或隐含覆盖、脚本15为Sha回归额外项，不得以15/15宣称任务书全量显式覆盖；静态断言不证明运行时。业务代码零改动，未做包未Creator。Gemini带背景3.8未降级，采纳诚实映射标注。停等ChatGPT复审，复审通过后申请诊断包授权。
