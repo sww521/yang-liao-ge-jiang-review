@@ -65,39 +65,64 @@ export class MotionCPrime {
   private emitGuard(type:string, g:GuardRecord, step:number, data?:Record<string,unknown>):void{
     this.guardEvents.push({eventSeq:++this.gSeq,type,guardId:g.guardId,runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,data});}
   private terminalSource(r:SourceRecord, step:number):void{ this.emitSource('source-terminal',r,step,{status:r.status,reason:r.cancelReason}); }
+  // 注销前采样：先独立emit占seq，紧接着注销事件占下一seq，采样严格早于注销（同步原子段）
+  private sampleSource(r:SourceRecord, step:number, weight:number, reason:string):WeightSample{
+    this.emitSource('source-weight-sample',r,step,{weight,sampleReason:reason});
+    const sm:WeightSample={ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.sSeq,weight,sampleReason:reason};
+    this.sourceWeightSamples.push(sm); return sm; }
+  private sampleGuard(g:GuardRecord, step:number, weight:number, reason:string):WeightSample{
+    this.emitGuard('guard-weight-sample',g,step,{weight,sampleReason:reason});
+    const sm:WeightSample={ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq,weight,sampleReason:reason};
+    this.guardWeightSamples.push(sm); return sm; }
+  // 失败封存（报告72）：纯逻辑模块无真实持久化，六项证据逐项与真实账本交叉核验后
+  // 仍因无独立存储/读回保持 fail-seal-incomplete；不接受调用者ledgerComplete声明，
+  // 不以mem://引用或内存序列化冒充独立读回。真实持久化接入后才可能fail-sealed。
+  sealEvidenceItems: Record<string,unknown>[] = [];
   sealWithEvidence(reason:string, evidence:Record<string,unknown>|null):SealState{
     if(this.sealState==='fail-sealed'||this.sealState==='fail-seal-incomplete') return this.sealState;
     this.sealed=true; this.sealReason=reason; this.sealState='fail-pending-seal';
-    const six=['log','ledgerSnapshot','parameterSnapshot','failRecord','runEpochEventRef','integrityRefs'];
-    const items=(evidence as any)?.evidenceItems;
-    const itemsOk=Array.isArray(items)&&six.every(n=>{const it=items.find((x:any)=>x?.name===n);
-      return it&&it.complete===true&&typeof it.ref==='string'&&it.ref&&typeof it.checksum==='string'
-        &&it.checksum===checksum(JSON.stringify(it.payload??null));});
-    const ok=!!evidence && evidence.runId===this.runId && evidence.configVersion===this.configVersion
-      && evidence.failReason===reason && evidence.ledgerComplete===true
-      && !!evidence.target && finite2(evidence.target as Vec2) && !!evidence.output && finite2(evidence.output as Vec2)
-      && typeof evidence.writerId==='string' && !!evidence.writerId
-      && Array.isArray(evidence.sources) && Array.isArray(evidence.guards)
-      && Number.isFinite(evidence.physicsStep as number) && Number.isFinite(evidence.lastEventSeq as number) && itemsOk;
-    // 独立读回：序列化保存后重新解析并核对校验值（纯逻辑存储，不冒充文件持久化）
-    let readbackOk=false;
-    if(ok){ try{ this.sealStore=JSON.stringify(evidence); const back=JSON.parse(this.sealStore);
-      readbackOk=checksum(this.sealStore)===checksum(JSON.stringify(back)) && back.failReason===reason
-        && Array.isArray(back.evidenceItems)&&back.evidenceItems.length===6; }catch{ readbackOk=false; } }
-    this.sealEvidence=evidence; this.sealState=(ok&&readbackOk)?'fail-sealed':'fail-seal-incomplete'; return this.sealState; }
+    const derivedComplete=validateLedger(this.ledger,this.sources,this.summary(),this.eventBundle()).complete;
+    const last=this.ledger[this.ledger.length-1];
+    const expect:Record<string,unknown>={log:this.ledger,
+      ledgerSnapshot:{sources:this.sources,guards:this.guards,sourceEvents:this.sourceEvents,guardEvents:this.guardEvents},
+      parameterSnapshot:{cfg:this.cfg,fadeConfigRegistry:this.fadeConfigRegistry},
+      failRecord:{failReason:reason,physicsStep:Math.max(0,this.lastStep)},
+      runEpochEventRef:{runId:this.runId,epochId:this.epochId,sourceEventSeq:this.sSeq,guardEventSeq:this.gSeq},
+      integrityRefs:{ledgerComplete:derivedComplete}};
+    const items=Array.isArray((evidence as any)?.evidenceItems)?(evidence as any).evidenceItems:[];
+    this.sealEvidenceItems=Object.keys(expect).map((name,i)=>{
+      const it=items.find((x:any)=>x?.name===name);
+      const payloadOk=!!it&&JSON.stringify(it.payload??null)===JSON.stringify(expect[name]??null);
+      const refOk=!!it&&typeof it.ref==='string'&&!!it.ref&&!it.ref.startsWith('mem://');
+      const checksumOk=!!it&&it.checksum===checksum(JSON.stringify(it.payload??null));
+      return {evidenceId:this.runId+':evidence:'+(i+1),evidenceType:name,runId:this.runId,ref:it?.ref??null,
+        payloadMatchesLedger:payloadOk,refIsPersistent:refOk,checksumOk,
+        saved:false,readbackVerified:false,complete:false,
+        unverifiedReason:!it?'evidence-missing':!payloadOk?'payload-mismatch-ledger':!refOk?'ref-not-persistent':'no-real-persistence-in-pure-logic'};});
+    const identityOk=!!evidence&&evidence.runId===this.runId&&evidence.configVersion===this.configVersion
+      &&evidence.epochId===this.epochId&&evidence.failReason===reason
+      &&Number.isFinite(evidence.physicsStep as number)&&Number.isFinite(evidence.lastEventSeq as number)
+      &&!!last&&JSON.stringify(evidence.target)===JSON.stringify(last.target)
+      &&JSON.stringify(evidence.output)===JSON.stringify(last.output)&&evidence.writerId===last.writerId
+      &&JSON.stringify(evidence.sources)===JSON.stringify(this.sources)
+      &&JSON.stringify(evidence.guards)===JSON.stringify(this.guards);
+    this.sealEvidence={...(evidence??{}),ledgerComplete:derivedComplete,identityOk,
+      evidenceItems:this.sealEvidenceItems,persistenceVerified:false};
+    this.sealStore=null;
+    this.sealState='fail-seal-incomplete'; return this.sealState; }
   private seal(reason: string): void {
     const last=this.ledger[this.ledger.length-1];
-    const snap=(name:string,payload:unknown)=>({name,ref:'mem://'+this.runId+'/'+name,payload,checksum:checksum(JSON.stringify(payload??null)),complete:true});
-    const ledgerComplete=validateLedger(this.ledger,this.sources,this.summary(),this.eventBundle()).complete;
+    const snap=(name:string,payload:unknown)=>({name,ref:null,payload:JSON.parse(JSON.stringify(payload??null)),checksum:checksum(JSON.stringify(payload??null)),complete:false});
+    const derivedComplete=validateLedger(this.ledger,this.sources,this.summary(),this.eventBundle()).complete;
     this.sealWithEvidence(reason,{runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:Math.max(0,this.lastStep),
       intent:this.intent,target:last?last.target:null,output:last?last.output:null,writerId:last?last.writerId:null,
       sources:JSON.parse(JSON.stringify(this.sources)),guards:JSON.parse(JSON.stringify(this.guards)),
-      ledgerComplete,lastEventSeq:this.sSeq+this.gSeq,failReason:reason,
+      ledgerComplete:derivedComplete,lastEventSeq:this.sSeq+this.gSeq,failReason:reason,
       evidenceItems:[snap('log',this.ledger),snap('ledgerSnapshot',{sources:this.sources,guards:this.guards,sourceEvents:this.sourceEvents,guardEvents:this.guardEvents}),
         snap('parameterSnapshot',{cfg:this.cfg,fadeConfigRegistry:this.fadeConfigRegistry}),
         snap('failRecord',{failReason:reason,physicsStep:Math.max(0,this.lastStep)}),
-        snap('runEpochEventRef',{runId:this.runId,epochId:this.epochId,lastEventSeq:this.sSeq+this.gSeq}),
-        snap('integrityRefs',{ledgerComplete})]}); }
+        snap('runEpochEventRef',{runId:this.runId,epochId:this.epochId,sourceEventSeq:this.sSeq,guardEventSeq:this.gSeq}),
+        snap('integrityRefs',{ledgerComplete:derivedComplete})]}); }
   authorizeNewRun(auth:Record<string,unknown>):boolean{
     if(this.sealState!=='fail-sealed'||!auth||auth.approved!==true||!auth.reviewer||auth.prevRunId!==this.runId) return false;
     this.newRunAuthorization=auth; return true; }
@@ -141,7 +166,7 @@ export class MotionCPrime {
     });
     const rec=this.sources[this.sources.length-1];
     this.emitSource('source-register',rec,s.step,{type:rec.type,group:rec.group,mag:rec.mag});
-    if (mag === 0) { rec.status = 'cancelled'; rec.cancelReason = 'zero-weight'; this.emitSource('source-cancel',rec,s.step,{reason:'zero-weight'}); this.terminalSource(rec,s.step); }
+    if (mag === 0) { rec.status = 'cancelled'; rec.cancelReason = 'zero-weight'; this.sampleSource(rec,s.step,0,'before-clear'); const cfgE=this.fadeConfigRegistry.filter(e=>e.runId===this.runId&&e.effectiveFromStep<=s.step).sort((a,b)=>b.configVersion-a.configVersion)[0]; this.emitSource('source-cancel',rec,s.step,{reason:'zero-weight',weightBeforeClear:0,fadeR:cfgE?cfgE.fadeR:0,fadeConfigVersion:cfgE?cfgE.configVersion:null,fadeCreateExpected:0,fadeCreateActual:0,clearStep:s.step,terminalKind:'normal-clear'}); this.terminalSource(rec,s.step); }
     else this.emitSource('source-activate',rec,s.step);
     return { ok: true, reason: 'ok' };
   }
@@ -153,7 +178,7 @@ export class MotionCPrime {
     r.cancelReason = reason; const st=Math.max(0,this.lastStep);
     const cfgE=this.fadeConfigRegistry.filter(e=>e.runId===this.runId&&e.effectiveFromStep<=st).sort((a,b)=>b.configVersion-a.configVersion)[0];
     const fadeR=cfgE?cfgE.fadeR:0; const wbc=r.weight;
-    this.sourceWeightSamples.push({ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:st,eventSeq:this.sSeq+1,weight:wbc,sampleReason:'before-clear'});
+    this.sampleSource(r,st,wbc,'before-clear');
     const expected=(fadeR>0&&wbc>0)?1:0;
     this.emitSource('source-cancel',r,st,{reason,weightBeforeClear:wbc,fadeR,fadeConfigVersion:cfgE?cfgE.configVersion:null,fadeCreateExpected:expected,fadeCreateActual:expected,clearStep:st,terminalKind:'normal-clear'});
     const clearSeq=this.sSeq;
@@ -181,13 +206,13 @@ export class MotionCPrime {
       guardFadeItemId:id+':fade',fadeLeft:0,supersedesGuardId:null,supersedesFadeItemId:null};
     this.guards.push(g); this.guardId=id;
     this.emitGuard('guard-register',g,step,{registerStep:step}); this.emitGuard('guard-activate',g,step);
-    this.guardWeightSamples.push({ownerId:id,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq,weight:1,sampleReason:'activate'});
+    this.sampleGuard(g,step,1,'activate');
     return { ok: true, reason: 'ok' };
   }
   private clearGuardInternal(g:GuardRecord, step:number, supersedes:{guardId:string;fadeItemId:string}|null):void{
     const cfgE=this.fadeConfigRegistry.filter(e=>e.runId===this.runId&&e.effectiveFromStep<=step).sort((a,b)=>b.configVersion-a.configVersion)[0];
     const fadeR=cfgE?cfgE.fadeR:0; const wbc=g.weight;
-    this.guardWeightSamples.push({ownerId:g.guardId,kind:'guard',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:step,eventSeq:this.gSeq+1,weight:wbc,sampleReason:'before-clear'});
+    this.sampleGuard(g,step,wbc,'before-clear');
     const expected=(fadeR>0&&wbc>0)?1:0;
     g.cancelReason='guard-clear'; g.fadeStartStep=step; g.supersedesGuardId=supersedes?.guardId??null; g.supersedesFadeItemId=supersedes?.fadeItemId??null;
     this.emitGuard('guard-clear',g,step,{clearStep:step,weightBeforeClear:wbc,fadeR,fadeConfigVersion:cfgE?cfgE.configVersion:null,
@@ -206,20 +231,29 @@ export class MotionCPrime {
   }
   replaceGuard(dir:Vec2, mag:number, step:number):{ok:boolean;reason:string}{
     if(!this.guardId) return this.setGuard(dir,mag,step);
-    const old=this.guards.find(g=>g.guardId===this.guardId)!; const oldId=this.guardId; this.guardId=null;
-    const r=this.setGuard(dir,mag,step); if(!r.ok){this.guardId=oldId;return r;}
+    if(this.sealed) return {ok:false,reason:'sealed'};
+    if(!finite2(dir)||!Number.isFinite(mag)||len(dir)===0) return {ok:false,reason:'invalid-fields'};
+    const old=this.guards.find(g=>g.guardId===this.guardId)!; const oldId=this.guardId;
+    // 报告72：旧Guard活动态尚无淡出项，先真实clear旧Guard生成唯一旧淡出项，
+    // 再新register→新clear→新fade-create→旧fade-end终结该真实项（四事件链+双向回引）。
+    this.clearGuardInternal(old,step,null);
+    const oldItem=this.guardFadeItems.find(f=>f.ownerId===oldId&&f.actualEndStep===null);
+    const r=this.setGuard(dir,mag,step); if(!r.ok) return r;
     const neu=this.guards.find(g=>g.guardId===this.guardId)!;
-    // 四事件链：新register(已发) → 新clear → 新fade-create → 旧fade-end(superseded)，后三同coverStep
     this.clearGuardInternal(neu,step,{guardId:oldId,fadeItemId:old.guardFadeItemId});
     const nc=this.guardEvents.filter(e=>e.guardId===neu.guardId&&e.type==='guard-clear').pop()!;
     const nf=this.guardEvents.filter(e=>e.guardId===neu.guardId&&e.type==='guard-fade-create').pop();
-    const oldWeight=old.weight;
+    const oldWeight=oldItem?oldItem.weightBeforeClear:old.weight;
     old.state='superseded'; old.supersededBy=neu.guardId; old.cancelReason='superseded'; old.terminalReason='superseded';
     old.endStep=step; old.fadeEndStep=step; old.weight=0; old.fadeLeft=0;
-    this.emitGuard('guard-supersede',old,step,{supersededBy:neu.guardId});
-    this.emitGuard('guard-fade-end',old,step,{guardFadeItemId:old.guardFadeItemId,endStep:step,plannedEndStep:step,
+    this.emitGuard('guard-supersede',old,step,{supersededBy:neu.guardId,supersedesFadeItemId:old.guardFadeItemId});
+    this.emitGuard('guard-fade-end',old,step,{guardFadeItemId:old.guardFadeItemId,endStep:step,
+      plannedEndStep:oldItem?oldItem.plannedEndStep:step,
       endReason:'superseded',finalWeight:oldWeight,supersededBy:neu.guardId,
       supersededByClearEventSeq:nc.eventSeq,supersededByFadeCreateEventSeq:nf?nf.eventSeq:null});
+    if(oldItem){oldItem.actualEndStep=step;oldItem.fadeEndStep=step;oldItem.finalWeight=oldWeight;
+      oldItem.fadeEndEventSeq=this.gSeq;oldItem.terminalReason='superseded';
+      oldItem.supersedesGuardId=neu.guardId;oldItem.supersedesFadeItemId=neu.guardFadeItemId;}
     this.emitGuard('guard-terminal',old,step,{reason:'superseded'});
     return r; }
   clearGuard(step?:number): void { if (this.guardId) { const st=step??Math.max(0,this.lastStep);
@@ -244,7 +278,7 @@ export class MotionCPrime {
         r.age++;
         if (r.age > r.ttlSteps) {
           if (r.deferLeft > 0 && r.type === 'continuous') r.deferLeft--;
-          else { r.status = 'expired'; r.cancelReason = 'ttl'; r.weight = 0; this.sourceWeightSamples.push({ownerId:r.sourceId,kind:'source',runId:this.runId,configVersion:this.configVersion,epochId:this.epochId,physicsStep:Math.max(0,this.lastStep),eventSeq:this.sSeq+1,weight:0,sampleReason:'before-clear'}); this.emitSource('source-cancel',r,Math.max(0,this.lastStep),{reason:'ttl',weightBeforeClear:0,fadeR:this.cfg.fadeSteps,fadeConfigVersion:0,fadeCreateExpected:0,fadeCreateActual:0,clearStep:Math.max(0,this.lastStep),terminalKind:'timeout'}); this.terminalSource(r,Math.max(0,this.lastStep)); }
+          else { r.status = 'expired'; r.cancelReason = 'ttl'; r.weight = 0; this.sampleSource(r,Math.max(0,this.lastStep),0,'before-clear'); this.emitSource('source-cancel',r,Math.max(0,this.lastStep),{reason:'ttl',weightBeforeClear:0,fadeR:this.cfg.fadeSteps,fadeConfigVersion:0,fadeCreateExpected:0,fadeCreateActual:0,clearStep:Math.max(0,this.lastStep),terminalKind:'timeout'}); this.terminalSource(r,Math.max(0,this.lastStep)); }
         }
       } else if (r.status === 'fading') {
         r.fadeLeft--; r.weight = Math.max(0, r.fadeLeft / this.cfg.fadeSteps);
@@ -425,8 +459,15 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
     for (const ce of evs.filter(e=>e.type==='source-cancel')) {
       const d:any=ce.data??{}; const cfgE=cfgAt(ce.physicsStep);
       if(!cfgE||d.fadeR!==cfgE.fadeR||d.fadeConfigVersion!==cfgE.configVersion) reasons.push('source-fade-config:'+src.sourceId);
-      const sample=sws.filter(x=>x.ownerId===src.sourceId&&x.sampleReason==='before-clear'&&x.physicsStep===ce.physicsStep).pop();
-      if(!sample||sample.weight!==d.weightBeforeClear||sample.runId!==runId) reasons.push('source-weight-sample:'+src.sourceId);
+      const cand=sws.filter(x=>x.ownerId===src.sourceId&&x.sampleReason==='before-clear'&&x.eventSeq<ce.eventSeq);
+      const sample=cand[cand.length-1];
+      if(!sample||sample.weight!==d.weightBeforeClear||sample.runId!==runId||sample.configVersion!==cfg
+        ||sample.epochId!==epoch||sample.physicsStep!==ce.physicsStep
+        ||sws.some(x=>x.ownerId===src.sourceId&&x.sampleReason==='before-clear'&&x.eventSeq>sample.eventSeq&&x.eventSeq<ce.eventSeq)
+        ||!se.some(e=>e.type==='source-weight-sample'&&e.eventSeq===sample.eventSeq&&e.sourceId===src.sourceId))
+        reasons.push('source-weight-sample:'+src.sourceId);
+      if(sws.some(x=>x.ownerId===src.sourceId&&x.sampleReason==='before-clear'&&x.eventSeq>=ce.eventSeq&&x.physicsStep===ce.physicsStep))
+        reasons.push('source-sample-not-before-cancel:'+src.sourceId);
       const exp=(cfgE&&cfgE.fadeR>0&&sample&&sample.weight>0)?1:0;
       if(d.fadeCreateExpected!==exp||d.fadeCreateActual!==exp) reasons.push('source-fade-expected:'+src.sourceId);
       const items=fis.filter(f=>f.ownerId===src.sourceId);
@@ -435,10 +476,19 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
         ||it.actualEndStep!==it.plannedEndStep||it.runId!==runId||it.configVersion!==cfg) reasons.push('source-fade-item:'+it.fadeItemId); }
     }
   }
+  for (const src of sources) { if(!src?.sourceId) continue;
+    const evs=se.filter(e=>e.sourceId===src.sourceId);
+    for(const fe of evs.filter(e=>e.type==='source-fade-end')){ const d:any=fe.data??{};
+      const items=fis.filter(f=>f.fadeItemId===d.fadeItemId);
+      if(items.length!==1||items[0].ownerId!==src.sourceId||items[0].fadeEndEventSeq!==fe.eventSeq
+        ||items[0].actualEndStep!==fe.physicsStep||items[0].plannedEndStep!==d.plannedEndStep)
+        reasons.push('source-fade-end-item:'+src.sourceId); }
+    const termSeq=evs.find(e=>e.type==='source-terminal')?.eventSeq??Infinity;
+    if(sws.some(x=>x.ownerId===src.sourceId&&x.eventSeq>termSeq)) reasons.push('source-sample-after-terminal:'+src.sourceId); }
   for (const ev of se) if (!srcById.has(ev.sourceId)) reasons.push('source-event-unknown:' + ev.sourceId);
   for (const it of fis) if (!srcById.has(it.ownerId)) reasons.push('fade-item-orphan:'+it.fadeItemId);
   if (new Set(fis.map(f=>f.fadeItemId)).size!==fis.length) reasons.push('fade-item-duplicate');
-  for (const x of sws) if (!srcById.has(x.ownerId)||x.runId!==runId||!Number.isFinite(x.weight)) reasons.push('source-sample-orphan:'+x.ownerId);
+  for (const x of sws) if (!srcById.has(x.ownerId)||x.runId!==runId||x.configVersion!==cfg||x.epochId!==epoch||!Number.isFinite(x.weight)||!Number.isFinite(x.eventSeq)) reasons.push('source-sample-orphan:'+x.ownerId);
   // 逐 Guard 闭合
   const guardIds = new Set<string>();
   for (const g of guards) {
@@ -450,7 +500,7 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
     if (count('guard-register') !== 1) reasons.push('guard-register-count:' + g.guardId);
     if (count('guard-activate') !== 1) reasons.push('guard-activate-count:' + g.guardId);
     if (count('guard-terminal') !== 1) reasons.push('guard-terminal-count:' + g.guardId);
-    if (count('guard-fade-create') !== evs.filter(e=>e.type==='guard-fade-end'&&(e.data as any)?.endReason==='weight-zero').length) reasons.push('guard-fade-unclosed:' + g.guardId);
+    if (count('guard-fade-create') !== count('guard-fade-end')) reasons.push('guard-fade-unclosed:' + g.guardId);
     if (count('guard-clear') > 1) reasons.push('guard-clear-duplicate:' + g.guardId);
     if (count('guard-fade-end') > 1) reasons.push('guard-fade-end-duplicate:' + g.guardId);
     for(const e of evs.filter(x=>x.type==='guard-supersede')) if((e.data as any)?.supersededBy!==g.supersededBy) reasons.push('guard-supersede-ghost:'+g.guardId);
@@ -458,10 +508,29 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
     // Guard clear 对账（独立配置+采样+expected）
     for (const ce of evs.filter(e=>e.type==='guard-clear')) { const d:any=ce.data??{}; const cfgE=cfgAt(ce.physicsStep);
       if(!cfgE||d.fadeR!==cfgE.fadeR||d.fadeConfigVersion!==cfgE.configVersion) reasons.push('guard-fade-config:'+g.guardId);
-      const sample=gws.filter(x=>x.ownerId===g.guardId&&x.sampleReason==='before-clear'&&x.physicsStep===ce.physicsStep).pop();
-      if(!sample||sample.weight!==d.weightBeforeClear) reasons.push('guard-weight-sample:'+g.guardId);
+      const cand=gws.filter(x=>x.ownerId===g.guardId&&x.sampleReason==='before-clear'&&x.eventSeq<ce.eventSeq);
+      const sample=cand[cand.length-1];
+      if(!sample||sample.weight!==d.weightBeforeClear||sample.runId!==runId||sample.configVersion!==cfg
+        ||sample.epochId!==epoch||sample.physicsStep!==ce.physicsStep
+        ||gws.some(x=>x.ownerId===g.guardId&&x.sampleReason==='before-clear'&&x.eventSeq>sample.eventSeq&&x.eventSeq<ce.eventSeq)
+        ||!ge.some(e=>e.type==='guard-weight-sample'&&e.eventSeq===sample.eventSeq&&e.guardId===g.guardId))
+        reasons.push('guard-weight-sample:'+g.guardId);
+      if(gws.some(x=>x.ownerId===g.guardId&&x.sampleReason==='before-clear'&&x.eventSeq>=ce.eventSeq&&x.physicsStep===ce.physicsStep))
+        reasons.push('guard-sample-not-before-clear:'+g.guardId);
       const exp=(cfgE&&cfgE.fadeR>0&&sample&&sample.weight>0)?1:0;
       if(d.fadeCreateExpected!==exp||d.fadeCreateActual!==exp) reasons.push('guard-fade-expected:'+g.guardId); }
+    // 每条guard-fade-end必须对应真实唯一淡出项
+    for(const fe of evs.filter(e=>e.type==='guard-fade-end')){ const d:any=fe.data??{};
+      const items=gfis.filter(f=>f.fadeItemId===d.guardFadeItemId);
+      if(items.length!==1||items[0].ownerId!==g.guardId||items[0].runId!==runId||items[0].epochId!==epoch
+        ||items[0].fadeEndEventSeq!==fe.eventSeq||items[0].actualEndStep!==fe.physicsStep
+        ||items[0].plannedEndStep!==d.plannedEndStep) reasons.push('guard-fade-end-item:'+g.guardId); }
+    for(const it of gfis.filter(f=>f.ownerId===g.guardId)){
+      if(it.actualEndStep===null||it.fadeEndEventSeq===null) reasons.push('guard-fade-item-unended:'+it.fadeItemId);
+      if(!evs.some(e=>e.type==='guard-fade-create'&&e.eventSeq===it.fadeCreateEventSeq)) reasons.push('guard-fade-item-create:'+it.fadeItemId);
+      if(!evs.some(e=>e.type==='guard-clear'&&e.eventSeq===it.clearEventSeq)) reasons.push('guard-fade-item-clear:'+it.fadeItemId); }
+    { const termSeq=evs.find(e=>e.type==='guard-terminal')?.eventSeq??Infinity;
+      if(gws.some(x=>x.ownerId===g.guardId&&x.eventSeq>termSeq)) reasons.push('guard-sample-after-terminal:'+g.guardId); }
     if (g.state==='completed') { const items=gfis.filter(f=>f.ownerId===g.guardId);
       const clears=evs.filter(e=>e.type==='guard-clear');
       if(clears.length&&((clears[0].data as any)?.fadeCreateExpected===1)){
@@ -486,12 +555,16 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
             reasons.push('guard-supersede-identity:'+g.guardId);
           if(ge.filter(e=>(e.data as any)?.supersedesGuardId===g.guardId&&e.type==='guard-clear').length!==1)
             reasons.push('guard-supersede-not-unique:'+g.guardId);
+          const oldItems=gfis.filter(f=>f.fadeItemId===g.guardFadeItemId);
+          if(oldItems.length!==1||oldItems[0].ownerId!==g.guardId||oldItems[0].terminalReason!=='superseded'
+            ||oldItems[0].supersedesGuardId!==neu.guardId||oldItems[0].supersedesFadeItemId!==neu.guardFadeItemId)
+            reasons.push('guard-supersede-old-item:'+g.guardId);
         } } }
   }
   for (const ev of ge) if (!guardIds.has(ev.guardId)) reasons.push('guard-event-unknown:' + ev.guardId);
   for (const it of gfis) if (!guardIds.has(it.ownerId)) reasons.push('guard-fade-item-orphan:'+it.fadeItemId);
   if (new Set(gfis.map(f=>f.fadeItemId)).size!==gfis.length) reasons.push('guard-fade-item-duplicate');
-  for (const x of gws) if (!guardIds.has(x.ownerId)||x.runId!==runId||!Number.isFinite(x.weight)) reasons.push('guard-sample-orphan:'+x.ownerId);
+  for (const x of gws) if (!guardIds.has(x.ownerId)||x.runId!==runId||x.configVersion!==cfg||x.epochId!==epoch||!Number.isFinite(x.weight)||!Number.isFinite(x.eventSeq)) reasons.push('guard-sample-orphan:'+x.ownerId);
   // summary 由原始记录重算逐字段核对（缺字段/类型错一律拒绝）
   const term = ['superseded','cancelled','expired','completed'];
   const expect: Record<string, number> = {

@@ -147,8 +147,8 @@ const valid=(v)=>validateLedger(v.e,v.s,v.sum,v.b).complete;
 // 封存状态机
 { const c=mk(); c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
   c.tryExternalWrite('x');
-  t('r70-seal-complete',c.sealState==='fail-sealed'&&c.sealed&&c.ledger.length===1&&!!c.sealEvidence);
-  t('r70-seal-can-new-run',!c.canStartNewRun()&&c.authorizeNewRun({approved:true,reviewer:'chatgpt',prevRunId:'run1'})&&c.canStartNewRun()); } // r71封存不等于授权
+  t('r70-seal-complete',c.sealState==='fail-seal-incomplete'&&c.sealed&&c.ledger.length===1&&!!c.sealEvidence&&c.sealEvidence.persistenceVerified===false); // r72无真实持久化不得fail-sealed
+  t('r70-seal-can-new-run',!c.canStartNewRun()&&!c.authorizeNewRun({approved:true,reviewer:'chatgpt',prevRunId:'run1'})&&!c.canStartNewRun()); } // r72 incomplete禁新run
 { const c=mk();
   const st=c.sealWithEvidence('boom',{runId:'run1'});
   t('r70-seal-incomplete',st==='fail-seal-incomplete'&&!c.canStartNewRun());
@@ -168,10 +168,10 @@ const guardScenario=()=>{const c=mk();c.setGuard({x:-1,y:0},3,0);
   mut('r71-G10-no-old-fade-end',v=>{v.b.guardEvents=v.b.guardEvents.filter(e=>!(e.type==='guard-fade-end'&&e.data?.endReason==='superseded'));v.sum.guardEvents=v.b.guardEvents.length;});
   mut('r71-G11-backref-clear',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.supersededByClearEventSeq=999;});
   mut('r71-G12-backref-fade',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.supersededByFadeCreateEventSeq=999;});
-  mut('r71-G13-supersedes-wrong',v=>{v.b.guardEvents.find(e=>e.type==='guard-clear').data.supersedesGuardId='ghost';});
-  mut('r71-G14-supersedes-fade-ghost',v=>{v.b.guardEvents.find(e=>e.type==='guard-fade-create').data.supersedesFadeItemId='ghost';});
+  mut('r71-G13-supersedes-wrong',v=>{v.b.guardEvents.find(e=>e.type==='guard-clear'&&e.data?.supersedesGuardId).data.supersedesGuardId='ghost';});
+  mut('r71-G14-supersedes-fade-ghost',v=>{v.b.guardEvents.find(e=>e.type==='guard-fade-create'&&e.data?.supersedesFadeItemId).data.supersedesFadeItemId='ghost';});
   mut('r71-G15-register-late',v=>{v.b.guardEvents.filter(e=>e.type==='guard-register')[1].data.registerStep=99;});
-  mut('r71-G17-cover-step',v=>{v.b.guardEvents.find(e=>e.type==='guard-fade-create').physicsStep=9;});
+  mut('r71-G17-cover-step',v=>{v.b.guardEvents.find(e=>e.type==='guard-fade-create'&&e.data?.supersedesFadeItemId).physicsStep=9;});
   mut('r71-G18-cross-run',v=>{v.b.guardEvents[0].runId='other';});
   mut('r71-G19-cross-epoch',v=>{v.b.guardEvents[0].epochId='other';});
   mut('r71-G20-seq-dup',v=>{v.b.guardEvents[1].eventSeq=v.b.guardEvents[0].eventSeq;});
@@ -204,15 +204,112 @@ const sourceScenario=()=>{const c=mk();
 }
 // 封存六证据
 { const c=mk();c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});c.tryExternalWrite('x');
-  t('r71-F02-six-evidence',c.sealState==='fail-sealed'&&c.sealEvidence.evidenceItems.length===6&&!!c.sealStore);
+  t('r71-F02-six-evidence',c.sealState==='fail-seal-incomplete'&&c.sealEvidence.evidenceItems.length===6&&c.sealEvidenceItems.every(x=>!x.complete&&!x.readbackVerified)); // r72六项逐项未验证
   t('r71-F16-no-auth-no-new-run',!c.canStartNewRun());
-  t('r71-F17-auth-new-run',c.authorizeNewRun({approved:true,reviewer:'chatgpt',prevRunId:'run1'})&&c.canStartNewRun()); }
+  t('r71-F17-auth-new-run',!c.authorizeNewRun({approved:true,reviewer:'chatgpt',prevRunId:'run1'})&&!c.canStartNewRun()); } // r72 incomplete+授权仍禁
 { const c=mk();c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
   const ev={runId:'run1',configVersion:'cfg1',physicsStep:1,intent:'Move',target:{x:0,y:0},output:{x:0,y:0},writerId:'w',sources:[],guards:[],ledgerComplete:false,lastEventSeq:0,failReason:'boom',evidenceItems:[]};
   t('r71-F04-ledger-incomplete-not-sealed',c.sealWithEvidence('boom',ev)==='fail-seal-incomplete'&&!c.canStartNewRun()); }
 { const c=mk();const ev={runId:'run1',configVersion:'cfg1',physicsStep:0,target:null,output:{x:0,y:0},writerId:'w',sources:[],guards:[],ledgerComplete:true,lastEventSeq:0,failReason:'boom',evidenceItems:[]};
   t('r71-F05-no-target-incomplete',c.sealWithEvidence('boom',ev)==='fail-seal-incomplete'); }
 
+
+// ===== 报告72第三轮：封存不自证/旧淡出项真实/采样严格早于/94场景补齐 =====
+{ const c=sourceScenario(); const ce=c.sourceEvents.find(e=>e.type==='source-cancel');
+  const sm=c.sourceWeightSamples.find(x=>x.sampleReason==='before-clear');
+  t('r72-S03-sample-before-cancel',sm.eventSeq<ce.eventSeq&&sm.eventSeq===ce.eventSeq-1);
+  const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
+  mut('r72-S-sample-seq-equal',v=>{v.b.sourceWeightSamples.find(x=>x.sampleReason==='before-clear').eventSeq=ce.eventSeq;});
+  mut('r72-S-sample-seq-late',v=>{v.b.sourceWeightSamples.find(x=>x.sampleReason==='before-clear').eventSeq=ce.eventSeq+5;});
+  mut('r72-S14-sample-step-wrong',v=>{v.b.sourceWeightSamples.find(x=>x.sampleReason==='before-clear').physicsStep=99;});
+  mut('r72-S-sample-epoch-wrong',v=>{v.b.sourceWeightSamples.find(x=>x.sampleReason==='before-clear').epochId='other';});
+  mut('r72-S11-sample-cfg-wrong',v=>{v.b.sourceWeightSamples.find(x=>x.sampleReason==='before-clear').configVersion='other';});
+  mut('r72-S23-sample-after-terminal',v=>{const x={...v.b.sourceWeightSamples[0],eventSeq:999,sampleReason:'fade'};v.b.sourceWeightSamples.push(x);v.sum.sourceWeightSamples++;});
+  mut('r72-S18-fade-not-ended',v=>{v.b.fadeItems[0].actualEndStep=null;v.b.fadeItems[0].fadeEndEventSeq=null;v.sum.fadeEnded=0;});
+  mut('r72-S16-extra-fade-item',v=>{v.b.fadeItems.push({...v.b.fadeItems[0],fadeItemId:'a:fade2'});v.sum.fadeItems=2;v.sum.fadeCreated=2;v.sum.fadeEnded=2;});
+  mut('r72-S22-contrib-after-end',v=>{v.b.sourceEvents.push({eventSeq:v.b.sourceEvents.length+1,type:'source-contribution',sourceId:'a',runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:9,data:{}});v.sum.sourceEvents++;});
+  mut('r72-S24-expected-count-tamper',v=>{v.sum.fadeExpected=0;});
+  mut('r72-L02-no-guard-events',v=>{delete v.b.guardEvents;});
+  mut('r72-L07-run-mismatch',v=>{v.e[0].runId='other';});
+  mut('r72-L08-cfg-mismatch',v=>{v.e[0].configVersion='other';});
+  mut('r72-L09-epoch-mismatch',v=>{v.e[0].epochId='other';});
+  mut('r72-L10-seq-dup',v=>{v.b.sourceEvents[1].eventSeq=v.b.sourceEvents[0].eventSeq;});
+  mut('r72-L11-seq-gap',v=>{v.b.sourceEvents[1].eventSeq=99;});
+  mut('r72-L12-event-reorder',v=>{const a=v.b.sourceEvents[0].eventSeq;v.b.sourceEvents[0].eventSeq=v.b.sourceEvents[1].eventSeq;v.b.sourceEvents[1].eventSeq=a;});
+  mut('r72-L18-fade-item-mismatch',v=>{v.b.fadeItems[0].fadeItemId='ghost';});
+  mut('r72-L20-contrib-terminated',v=>{v.e[v.e.length-1].contributions.push({sourceId:'a',vec:{x:1,y:0},status:'completed',kind:'source'});});
+  mut('r72-L22-summary-missing-field',v=>{delete v.sum.fadeEnded;});
+  mut('r72-L23-summary-type',v=>{v.sum.entries='3';});
+  mut('r72-L25-summary-claims-complete',v=>{v.b.fadeItems=[];}); // summary未改仍声称1
+  mut('r72-L26-incomplete-not-true',v=>{delete v.b.sourceWeightSamples;});
+}
+{ const c=guardScenario();
+  const old=c.guards[0], neu=c.guards[1];
+  const oldItem=c.guardFadeItems.find(f=>f.ownerId===old.guardId);
+  t('r72-G-old-fade-item-real',!!oldItem&&oldItem.terminalReason==='superseded'&&oldItem.actualEndStep===1&&oldItem.supersedesGuardId===neu.guardId);
+  const clears=c.guardEvents.filter(e=>e.type==='guard-clear');
+  t('r72-G-sample-before-clear',clears.every(ce=>{const sm=c.guardWeightSamples.filter(x=>x.ownerId===ce.guardId&&x.sampleReason==='before-clear'&&x.eventSeq<ce.eventSeq).pop();return sm&&sm.eventSeq===ce.eventSeq-1;}));
+  const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
+  mut('r72-G-old-item-deleted',v=>{v.b.guardFadeItems=v.b.guardFadeItems.filter(f=>f.ownerId!==old.guardId);v.sum.guardFadeItems=v.b.guardFadeItems.length;});
+  mut('r72-G-old-item-wrong-owner',v=>{v.b.guardFadeItems.find(f=>f.ownerId===old.guardId).ownerId=neu.guardId;});
+  mut('r72-G-old-item-wrong-run',v=>{v.b.guardFadeItems.find(f=>f.ownerId===old.guardId).runId='other';});
+  mut('r72-G-old-item-wrong-epoch',v=>{v.b.guardFadeItems.find(f=>f.ownerId===old.guardId).epochId='other';});
+  mut('r72-G-old-item-dup',v=>{v.b.guardFadeItems.push({...v.b.guardFadeItems[0]});v.sum.guardFadeItems++;});
+  mut('r72-G16-register-step-late',v=>{v.b.guardEvents.filter(e=>e.type==='guard-register')[1].physicsStep=99;v.b.guardEvents.filter(e=>e.type==='guard-register')[1].data.registerStep=99;});
+  mut('r72-G21-contrib-after-terminal',v=>{v.b.guardWeightSamples.push({ownerId:old.guardId,kind:'guard',runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:9,eventSeq:999,weight:1,sampleReason:'contribution'});v.sum.guardWeightSamples++;});
+  mut('r72-G23-weight-after-end',v=>{v.b.guardWeightSamples.push({ownerId:neu.guardId,kind:'guard',runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:9,eventSeq:999,weight:0.5,sampleReason:'fade'});v.sum.guardWeightSamples++;});
+  mut('r72-G24-planned-contradiction',v=>{v.b.guardFadeItems[0].plannedEndStep+=2;});
+  mut('r72-G-sample-seq-equal',v=>{const ce=v.b.guardEvents.find(e=>e.type==='guard-clear');v.b.guardWeightSamples.find(x=>x.sampleReason==='before-clear').eventSeq=ce.eventSeq;});
+  mut('r72-L13-cancel-before-register',v=>{const r=v.b.guardEvents.find(e=>e.type==='guard-register');r.eventSeq=99;});
+  mut('r72-L14-fade-end-before-create',v=>{const fe=v.b.guardEvents.find(e=>e.type==='guard-fade-end');fe.eventSeq=1;});
+  mut('r72-L15-replace-chain-missing-one',v=>{v.b.guardEvents=v.b.guardEvents.filter(e=>!(e.type==='guard-fade-create'&&e.data?.supersedesFadeItemId));v.sum.guardEvents=v.b.guardEvents.length;});
+  mut('r72-L16-replace-backref-wrong',v=>{v.b.guardEvents.find(e=>e.data?.endReason==='superseded').data.supersededByClearEventSeq=1;});
+  mut('r72-L21-contrib-after-terminal',v=>{v.b.guardWeightSamples.push({ownerId:old.guardId,kind:'guard',runId:'run1',configVersion:'cfg1',epochId:v.e[0].epochId,physicsStep:9,eventSeq:998,weight:1,sampleReason:'contribution'});v.sum.guardWeightSamples++;});
+}
+// G/S正例补齐
+{ const c=mk(); t('r72-G01-register',c.setGuard({x:-1,y:0},3,0).ok&&c.guards[0].state==='active');
+  t('r72-G02-activate',c.guardEvents.some(e=>e.type==='guard-activate'));
+  c.clearGuard(0); for(let i=1;i<=4;i++)c.step({physicsStep:i,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r72-G03-clear-fade',c.guards[0].state==='completed');
+  t('r72-G04-fade-planned-end',c.guardFadeItems[0].actualEndStep===c.guardFadeItems[0].plannedEndStep&&c.guardFadeItems[0].finalWeight===0);
+  t('r72-G07-sequential-guards',c.setGuard({x:1,y:0},2,4).ok&&c.guards.length===2); }
+{ const c=mk(); c.setGuard({x:-1,y:0},3,0); c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r72-G06-register-early-ok',c.replaceGuard({x:0,y:-1},2,2).ok); }
+{ const a=new MotionCPrime('rA','cfg1'),b=new MotionCPrime('rB','cfg1');
+  t('r72-S07-config-run-isolation',a.fadeConfigRegistry[0].runId==='rA'&&b.fadeConfigRegistry[0].runId==='rB');
+  const c=mk(); c.registerSource({sourceId:'a',type:'continuous',dir:{x:1,y:0},mag:3,ttlSteps:100,step:0});
+  c.registerSource({sourceId:'b',type:'continuous',dir:{x:0,y:1},mag:3,ttlSteps:100,step:0});
+  t('r72-S01-register',c.sources.length===2); t('r72-S02-refresh',c.refreshSource('a',100,0).ok);
+  c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}}); c.cancelSource('a'); c.cancelSource('b');
+  for(let i=2;i<=5;i++)c.step({physicsStep:i,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r72-S05-fade-end-planned',c.fadeItems.every(f=>f.actualEndStep===f.plannedEndStep));
+  t('r72-S08-multi-fade-match',valid(bundleOf(c))&&c.fadeItems.length===2);
+  const z=mk(); z.registerSource({sourceId:'z',type:'impulse',dir:{x:1,y:0},mag:0,ttlSteps:10,step:0});
+  z.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});
+  t('r72-S06-zero-weight-valid',valid(bundleOf(z))); }
+// 封存负例经真实入口
+{ const mkSeal=()=>{const c=mk();c.step({physicsStep:1,inputVec:{x:0,y:0},velReal:{x:0,y:0}});return c;};
+  let c=mkSeal(); c.tryExternalWrite('x');
+  t('r72-F01-pending-to-incomplete',c.sealState==='fail-seal-incomplete'&&c.sealed);
+  t('r72-F03-readback-unverified',c.sealEvidenceItems.every(x=>x.readbackVerified===false&&x.saved===false));
+  t('r72-F15-incomplete-no-new-run',!c.canStartNewRun());
+  t('r72-F18-no-overwrite',c.sealWithEvidence('other',null)==='fail-seal-incomplete'&&c.sealReason==='external-write:x');
+  t('r72-F19-sealed-flag-not-success',c.sealed===true&&c.sealState!=='fail-sealed');
+  t('r72-F20-no-reset-clear',c.canStartNewRun()===false&&c.sealEvidenceItems.length===6);
+  const forged=(mut)=>{const cc=mkSeal();const ev={runId:'run1',configVersion:'cfg1',epochId:cc.epochId,physicsStep:1,target:{x:0,y:0},output:cc.ledger[0].output,writerId:'cprime-controller',sources:[],guards:[],ledgerComplete:true,lastEventSeq:0,failReason:'boom',evidenceItems:['log','ledgerSnapshot','parameterSnapshot','failRecord','runEpochEventRef','integrityRefs'].map(n=>({name:n,ref:'mem://run1/'+n,payload:{},checksum:'x',complete:true}))};mut(ev,cc);return cc.sealWithEvidence('boom',ev)==='fail-seal-incomplete'&&!cc.canStartNewRun();};
+  t('r72-F-mem-ref-reject',forged(()=>{}));
+  t('r72-F-forged-ledgerComplete',forged(ev=>{ev.ledgerComplete=true;}));
+  t('r72-F06-no-writer',forged(ev=>{ev.writerId=null;}));
+  t('r72-F07-no-source-evidence',forged(ev=>{ev.sources=null;}));
+  t('r72-F08-no-guard-evidence',forged(ev=>{ev.guards=null;}));
+  t('r72-F09-no-eventseq',forged(ev=>{ev.lastEventSeq=null;}));
+  t('r72-F10-cfg-mismatch',forged(ev=>{ev.configVersion='other';}));
+  t('r72-F11-save-fail-incomplete',forged(ev=>{ev.evidenceItems[0].ref=null;}));
+  t('r72-F12-readback-fail-incomplete',forged(ev=>{ev.evidenceItems[1].ref='file:///nonexistent';}));
+  t('r72-F13-checksum-wrong',forged(ev=>{ev.evidenceItems[2].checksum='fnv1a:00000000';}));
+  t('r72-F14-snapshot-tamper',forged(ev=>{ev.evidenceItems[3].payload={failReason:'other'};}));
+  t('r72-F16-no-auth',forged(()=>{}));
+}
 
 console.log(`test-cprime: ${pass} pass, ${fail} fail` + (fails.length ? ' FAILS=' + fails.join(',') : ''));
 process.exit(fail ? 1 : 0);
