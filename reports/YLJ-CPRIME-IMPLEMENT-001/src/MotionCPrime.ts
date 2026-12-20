@@ -654,6 +654,24 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
   for (const it of gfis) if (!guardIds.has(it.ownerId)) reasons.push('guard-fade-item-orphan:'+it.fadeItemId);
   if (new Set(gfis.map(f=>f.fadeItemId)).size!==gfis.length) reasons.push('guard-fade-item-duplicate');
   for (const x of gws) if (!guardIds.has(x.ownerId)||x.runId!==runId||x.configVersion!==cfg||x.epochId!==epoch||!Number.isFinite(x.weight)||!Number.isFinite(x.eventSeq)) reasons.push('guard-sample-orphan:'+x.ownerId);
+  // Guard采样记录↔事件载荷逐字段双向唯一对应（报告76）：contribution采样对应
+  // guard-sample事件（data{weight,vec}，reason由type隐含），其余对应guard-weight-sample
+  // （data{weight,sampleReason}）。只篡改事件载荷、删/复制事件、身份/step/seq错配均拒绝；
+  // 曲线独立重算仍保留，双篡改等值但权重错仍被曲线核验拒绝。
+  { const sampleEvents=ge.filter(e=>e.type==='guard-weight-sample'||e.type==='guard-sample');
+    for(const x of gws){ const evs2=ge.filter(e=>e.eventSeq===x.eventSeq); const ev=evs2[0]; const d:any=ev?.data??{};
+      const wantType=x.sampleReason==='contribution'?'guard-sample':'guard-weight-sample';
+      if(x.kind!=='guard'||evs2.length!==1||!ev||ev.type!==wantType||ev.guardId!==x.ownerId
+        ||ev.runId!==x.runId||ev.configVersion!==x.configVersion||ev.epochId!==x.epochId
+        ||ev.physicsStep!==x.physicsStep||!Number.isFinite(d.weight)||Math.abs(d.weight-x.weight)>1e-12
+        ||(wantType==='guard-weight-sample'&&d.sampleReason!==x.sampleReason))
+        reasons.push('guard-sample-event-payload:'+x.ownerId+'@'+x.eventSeq);
+      if(wantType==='guard-sample'){ const ent=entries.find(e=>e.physicsStep===x.physicsStep);
+        const con=ent?.contributions.find(c=>c.kind==='guard'&&c.sourceId===x.ownerId);
+        if(!con||!finite2(d.vec)||Math.abs(d.vec.x-con.vec.x)>1e-12||Math.abs(d.vec.y-con.vec.y)>1e-12)
+          reasons.push('guard-sample-event-vec:'+x.ownerId+'@'+x.eventSeq); } }
+    for(const ev of sampleEvents){ const ms=gws.filter(x=>x.eventSeq===ev.eventSeq);
+      if(ms.length!==1) reasons.push('guard-sample-event-orphan:'+ev.guardId+'@'+ev.eventSeq); } }
   // summary 由原始记录重算逐字段核对（缺字段/类型错一律拒绝）
   const term = ['superseded','cancelled','expired','completed'];
   const expect: Record<string, number> = {

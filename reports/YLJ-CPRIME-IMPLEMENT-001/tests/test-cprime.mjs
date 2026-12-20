@@ -461,5 +461,38 @@ const coverScenario=()=>{const c=mk();c.setGuard({x:-1,y:0},3,50);c.clearGuard(5
   stepN(c,12,14); t('r75-fadeR1-cover-valid',valid(bundleOf(c))
     &&!c.guardWeightSamples.some(x=>x.ownerId===c.guards[0].guardId&&x.physicsStep>=12)); }
 
+
+// ===== 报告76第七轮：Guard采样记录↔事件载荷逐字段一致性 =====
+{ const c=coverScenario(); const old=c.guards[0];
+  t('r76-baseline-valid',valid(bundleOf(c)));
+  const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
+  const endS=v=>v.b.guardWeightSamples.find(x=>x.ownerId===old.guardId&&x.sampleReason==='fade-end');
+  const endE=v=>v.b.guardEvents.find(e=>e.eventSeq===endS(v).eventSeq);
+  const fadeS=v=>v.b.guardWeightSamples.find(x=>x.ownerId===old.guardId&&x.sampleReason==='fade');
+  const fadeE=v=>v.b.guardEvents.find(e=>e.eventSeq===fadeS(v).eventSeq);
+  const conS=v=>v.b.guardWeightSamples.find(x=>x.ownerId===old.guardId&&x.sampleReason==='contribution');
+  const conE=v=>v.b.guardEvents.find(e=>e.eventSeq===conS(v).eventSeq);
+  mut('r76-neg-fade-end-event-weight',v=>{endE(v).data.weight=0.75;});
+  mut('r76-neg-fade-end-event-reason',v=>{endE(v).data.sampleReason='fade';});
+  mut('r76-neg-fade-event-weight',v=>{fadeE(v).data.weight=0.9;});
+  mut('r76-neg-fade-event-reason',v=>{fadeE(v).data.sampleReason='activate';});
+  mut('r76-neg-contribution-event-weight',v=>{conE(v).data.weight=0.1;});
+  mut('r76-neg-contribution-event-vec',v=>{conE(v).data.vec={x:9,y:9};});
+  mut('r76-neg-event-deleted',v=>{v.b.guardEvents=v.b.guardEvents.filter(e=>e!==endE(v));v.sum.guardEvents=v.b.guardEvents.length;});
+  mut('r76-neg-event-duplicated',v=>{v.b.guardEvents.push({...endE(v)});v.sum.guardEvents++;});
+  mut('r76-neg-event-guardId',v=>{endE(v).guardId=c.guards[1].guardId;});
+  mut('r76-neg-event-runId',v=>{endE(v).runId='other';});
+  mut('r76-neg-event-configVersion',v=>{endE(v).configVersion='other';});
+  mut('r76-neg-event-epochId',v=>{endE(v).epochId='other';});
+  mut('r76-neg-event-physicsStep',v=>{endE(v).physicsStep=51;});
+  mut('r76-neg-event-eventSeq',v=>{endE(v).eventSeq=9999;});
+  mut('r76-neg-double-tamper-equal-wrong',v=>{endS(v).weight=0.75;endE(v).data.weight=0.75;});
+  mut('r76-neg-sample-kind',v=>{endS(v).kind='source';});
+  mut('r76-neg-orphan-sample-event',v=>{const e={...fadeE(v)};v.b.guardEvents.splice(v.b.guardEvents.indexOf(fadeE(v))+1,0,e);
+    v.b.guardEvents.forEach((x,i)=>{x.eventSeq=i+1;});
+    v.b.guardWeightSamples.forEach(x=>{const m=v.b.guardEvents.find(y=>y.guardId===x.ownerId&&(y.type==='guard-weight-sample'||y.type==='guard-sample')&&y.physicsStep===x.physicsStep&&Math.abs((y.data?.weight??NaN)-x.weight)<1e-12);});
+    v.sum.guardEvents=v.b.guardEvents.length;});
+}
+
 console.log(`test-cprime: ${pass} pass, ${fail} fail` + (fails.length ? ' FAILS=' + fails.join(',') : ''));
 process.exit(fail ? 1 : 0);

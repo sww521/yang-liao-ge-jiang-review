@@ -1,0 +1,68 @@
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/cprime76-2026-12-20/MotionCPrime.ts.orig	2026-12-20 09:31:55.278742910 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/MotionCPrime.ts	2026-12-20 09:33:43.487954720 +0000
+@@ -654,6 +654,24 @@
+   for (const it of gfis) if (!guardIds.has(it.ownerId)) reasons.push('guard-fade-item-orphan:'+it.fadeItemId);
+   if (new Set(gfis.map(f=>f.fadeItemId)).size!==gfis.length) reasons.push('guard-fade-item-duplicate');
+   for (const x of gws) if (!guardIds.has(x.ownerId)||x.runId!==runId||x.configVersion!==cfg||x.epochId!==epoch||!Number.isFinite(x.weight)||!Number.isFinite(x.eventSeq)) reasons.push('guard-sample-orphan:'+x.ownerId);
++  // Guard采样记录↔事件载荷逐字段双向唯一对应（报告76）：contribution采样对应
++  // guard-sample事件（data{weight,vec}，reason由type隐含），其余对应guard-weight-sample
++  // （data{weight,sampleReason}）。只篡改事件载荷、删/复制事件、身份/step/seq错配均拒绝；
++  // 曲线独立重算仍保留，双篡改等值但权重错仍被曲线核验拒绝。
++  { const sampleEvents=ge.filter(e=>e.type==='guard-weight-sample'||e.type==='guard-sample');
++    for(const x of gws){ const evs2=ge.filter(e=>e.eventSeq===x.eventSeq); const ev=evs2[0]; const d:any=ev?.data??{};
++      const wantType=x.sampleReason==='contribution'?'guard-sample':'guard-weight-sample';
++      if(x.kind!=='guard'||evs2.length!==1||!ev||ev.type!==wantType||ev.guardId!==x.ownerId
++        ||ev.runId!==x.runId||ev.configVersion!==x.configVersion||ev.epochId!==x.epochId
++        ||ev.physicsStep!==x.physicsStep||!Number.isFinite(d.weight)||Math.abs(d.weight-x.weight)>1e-12
++        ||(wantType==='guard-weight-sample'&&d.sampleReason!==x.sampleReason))
++        reasons.push('guard-sample-event-payload:'+x.ownerId+'@'+x.eventSeq);
++      if(wantType==='guard-sample'){ const ent=entries.find(e=>e.physicsStep===x.physicsStep);
++        const con=ent?.contributions.find(c=>c.kind==='guard'&&c.sourceId===x.ownerId);
++        if(!con||!finite2(d.vec)||Math.abs(d.vec.x-con.vec.x)>1e-12||Math.abs(d.vec.y-con.vec.y)>1e-12)
++          reasons.push('guard-sample-event-vec:'+x.ownerId+'@'+x.eventSeq); } }
++    for(const ev of sampleEvents){ const ms=gws.filter(x=>x.eventSeq===ev.eventSeq);
++      if(ms.length!==1) reasons.push('guard-sample-event-orphan:'+ev.guardId+'@'+ev.eventSeq); } }
+   // summary 由原始记录重算逐字段核对（缺字段/类型错一律拒绝）
+   const term = ['superseded','cancelled','expired','completed'];
+   const expect: Record<string, number> = {
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/cprime76-2026-12-20/test-cprime.mjs.orig	2026-12-20 09:31:55.281059317 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-cprime.mjs	2026-12-20 09:33:47.418306805 +0000
+@@ -461,5 +461,38 @@
+   stepN(c,12,14); t('r75-fadeR1-cover-valid',valid(bundleOf(c))
+     &&!c.guardWeightSamples.some(x=>x.ownerId===c.guards[0].guardId&&x.physicsStep>=12)); }
+ 
++
++// ===== 报告76第七轮：Guard采样记录↔事件载荷逐字段一致性 =====
++{ const c=coverScenario(); const old=c.guards[0];
++  t('r76-baseline-valid',valid(bundleOf(c)));
++  const mut=(n,f)=>{const v=bundleOf(c);f(v);t(n,!valid(v));};
++  const endS=v=>v.b.guardWeightSamples.find(x=>x.ownerId===old.guardId&&x.sampleReason==='fade-end');
++  const endE=v=>v.b.guardEvents.find(e=>e.eventSeq===endS(v).eventSeq);
++  const fadeS=v=>v.b.guardWeightSamples.find(x=>x.ownerId===old.guardId&&x.sampleReason==='fade');
++  const fadeE=v=>v.b.guardEvents.find(e=>e.eventSeq===fadeS(v).eventSeq);
++  const conS=v=>v.b.guardWeightSamples.find(x=>x.ownerId===old.guardId&&x.sampleReason==='contribution');
++  const conE=v=>v.b.guardEvents.find(e=>e.eventSeq===conS(v).eventSeq);
++  mut('r76-neg-fade-end-event-weight',v=>{endE(v).data.weight=0.75;});
++  mut('r76-neg-fade-end-event-reason',v=>{endE(v).data.sampleReason='fade';});
++  mut('r76-neg-fade-event-weight',v=>{fadeE(v).data.weight=0.9;});
++  mut('r76-neg-fade-event-reason',v=>{fadeE(v).data.sampleReason='activate';});
++  mut('r76-neg-contribution-event-weight',v=>{conE(v).data.weight=0.1;});
++  mut('r76-neg-contribution-event-vec',v=>{conE(v).data.vec={x:9,y:9};});
++  mut('r76-neg-event-deleted',v=>{v.b.guardEvents=v.b.guardEvents.filter(e=>e!==endE(v));v.sum.guardEvents=v.b.guardEvents.length;});
++  mut('r76-neg-event-duplicated',v=>{v.b.guardEvents.push({...endE(v)});v.sum.guardEvents++;});
++  mut('r76-neg-event-guardId',v=>{endE(v).guardId=c.guards[1].guardId;});
++  mut('r76-neg-event-runId',v=>{endE(v).runId='other';});
++  mut('r76-neg-event-configVersion',v=>{endE(v).configVersion='other';});
++  mut('r76-neg-event-epochId',v=>{endE(v).epochId='other';});
++  mut('r76-neg-event-physicsStep',v=>{endE(v).physicsStep=51;});
++  mut('r76-neg-event-eventSeq',v=>{endE(v).eventSeq=9999;});
++  mut('r76-neg-double-tamper-equal-wrong',v=>{endS(v).weight=0.75;endE(v).data.weight=0.75;});
++  mut('r76-neg-sample-kind',v=>{endS(v).kind='source';});
++  mut('r76-neg-orphan-sample-event',v=>{const e={...fadeE(v)};v.b.guardEvents.splice(v.b.guardEvents.indexOf(fadeE(v))+1,0,e);
++    v.b.guardEvents.forEach((x,i)=>{x.eventSeq=i+1;});
++    v.b.guardWeightSamples.forEach(x=>{const m=v.b.guardEvents.find(y=>y.guardId===x.ownerId&&(y.type==='guard-weight-sample'||y.type==='guard-sample')&&y.physicsStep===x.physicsStep&&Math.abs((y.data?.weight??NaN)-x.weight)<1e-12);});
++    v.sum.guardEvents=v.b.guardEvents.length;});
++}
++
+ console.log(`test-cprime: ${pass} pass, ${fail} fail` + (fails.length ? ' FAILS=' + fails.join(',') : ''));
+ process.exit(fail ? 1 : 0);
