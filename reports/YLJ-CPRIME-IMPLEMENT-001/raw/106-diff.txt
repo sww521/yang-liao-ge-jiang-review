@@ -1,0 +1,119 @@
+--- a/reports/YLJ-CPRIME-IMPLEMENT-001/src/MotionCPrime.ts (baseline 90cddefe)
++++ b/reports/YLJ-CPRIME-IMPLEMENT-001/src/MotionCPrime.ts
+@@ -66,7 +66,8 @@
+   private lastStep = -1; private seq = 0; private guardId: string | null = null;
+   private recoverConvergeCount = 0; private recoverStartSeen: number | null = null;
+   private lastAction: { step:number; state:IntentState; stateStartStep:number|null;
+-    lockedDir:Vec2|null; transitionSeq:number|null; burstStartStep:number|null } | null = null;
++    lockedDir:Vec2|null; transitionSeq:number|null; burstStartStep:number|null;
++    transition:{seq:number;from:IntentState;to:IntentState;physicsStep:number;reason:string;stateStartStep:number}|null } | null = null;
+   constructor(runId: string, configVersion: string, cfg: CPrimeConfig = DEFAULT_CONFIG) {
+     if (!runId || !configVersion) throw new Error('runId/configVersion required');
+     this.runId = runId; this.configVersion = configVersion; this.cfg = cfg; this.epochId = runId + ':epoch1';
+@@ -387,10 +388,10 @@
+           const ld=a.lockedDir??null, pld=prev.lockedDir;
+           if ((ld===null)!==(pld===null)||(ld&&pld&&(Math.abs(ld.x-pld.x)>1e-12||Math.abs(ld.y-pld.y)>1e-12)))
+             throw new Error('action-lockedDir-tamper');
+-          if ((a.transitionSeq as number)>0 && (!tr||tr.seq!==a.transitionSeq||tr.to!==a.state
+-            ||tr.physicsStep!==sss||tr.stateStartStep!==sss||!tr.reason))
++          const pt=prev.transition;
++          if ((tr===null)!==(pt===null)||(tr&&pt&&(tr.from!==pt.from||tr.to!==pt.to||tr.reason!==pt.reason
++            ||tr.seq!==pt.seq||tr.physicsStep!==pt.physicsStep||tr.stateStartStep!==pt.stateStartStep)))
+             throw new Error('action-transition-ledger-mismatch');
+-          if (a.transitionSeq===0 && tr!==null) throw new Error('action-transition-ledger-mismatch');
+         } else {
+           if (!tr||tr.from!==prev.state||tr.to!==a.state||!tr.reason
+             ||tr.physicsStep!==sss||tr.stateStartStep!==sss||sss!==a.physicsStep)
+@@ -413,7 +414,7 @@
+         } else throw new Error('action-initial-state-invalid');
+       }
+       this.lastAction={step:a.physicsStep,state:a.state,stateStartStep:sss,
+-        lockedDir:a.lockedDir?{...a.lockedDir}:null,transitionSeq:a.transitionSeq??null,burstStartStep:bss};
++        lockedDir:a.lockedDir?{...a.lockedDir}:null,transitionSeq:a.transitionSeq??null,burstStartStep:bss,transition:tr?{...tr}:null};
+     }
+     if (input.action) this.intent = input.action.state; // 镜像上层快照，不自维护生命周期
+     this.lastStep = input.physicsStep;
+@@ -800,13 +801,19 @@
+   for (const g of guards) { if(!g?.guardId) continue;
+     const evs=ge.filter(e=>e.guardId===g.guardId);
+     const reg=evs.find(e=>e.type==='guard-register'); const rd:any=reg?.data??{};
+-    if (rd.direction===undefined) continue; // 历史账本无方向字段：不冒充已重放
++    // FIX-004: directionValid 类型检查先于 direction 缺失的 continue，存在即严格布尔
++    if(rd.directionValid!==undefined&&typeof rd.directionValid!=='boolean')
++      reasons.push('guard-register-valid-malformed:'+g.guardId);
++    if (rd.direction===undefined) {
++      if(rd.directionValid!==undefined) reasons.push('guard-register-direction-missing:'+g.guardId);
++      continue; // 历史账本无方向字段：不冒充已重放
++    }
++    if(typeof rd.directionValid!=='boolean')
++      reasons.push('guard-register-valid-malformed:'+g.guardId);
+     if(!finite2(rd.direction)||Math.abs(len(rd.direction)-1)>1e-9||!Number.isFinite(rd.strength))
+       reasons.push('guard-register-direction:'+g.guardId);
+     let cur:Vec2=finite2(rd.direction)?{...rd.direction}:{x:0,y:0};
+-    if(rd.directionValid!==undefined&&typeof rd.directionValid!=='boolean')
+-      reasons.push('guard-register-valid-malformed:'+g.guardId);
+-    let valid=rd.directionValid!==false;
++    let valid=rd.directionValid===true;
+     const strength=rd.strength;
+     let lifecycle:'active'|'fading'|'terminal'='active';
+     let clearStep:number|null=null, fadeR=0, wbc=strength===0?0:1, validAtClear:boolean|null=null;
+
+--- /dev/null
++++ b/reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-fix004.mjs (new)
++// FIX-004 两项定点补修专项 E2（YLJ-CPRIME-M5M6-FIX-004）Node 纯逻辑，非 Creator/Bullet。
++// 负例真调 MotionCPrime.step 连续性验证 / validateLedger 独立重放。
++import { MotionCPrime, validateLedger } from '../src/MotionCPrime.ts';
++import { ActionManager } from '../src/ActionManager.ts';
++import { createFixtureBranch } from '../src/FixtureCPrimeAdapter.ts';
++let pass=0,fail=0;const fails=[];
++const t=(n,c)=>{if(c)pass++;else{fail++;fails.push(n);}console.log(`${c?'PASS':'FAIL'} ${n}`);};
++const clone=v=>JSON.parse(JSON.stringify(v));
++const throws=fn=>{try{fn();return false;}catch{return true;}};
++const CFG={burstMaxSteps:5,recoverMaxSteps:10,velocityEpsilon:0.1,recoverConvergeSteps:3,testOnly:true};
++const mkAM=()=>new ActionManager({...CFG});
++const stepC=(c,step,action)=>c.step({physicsStep:step,inputVec:{x:0,y:0},velReal:{x:0,y:0},action});
++const burstRun=()=>{const am=mkAM(),c=new MotionCPrime('run1','cfg1');
++  stepC(c,1,am.snapshot(1));
++  am.tryBurst(2,{joystick:{x:1,y:0},grounded:true,cooldownReady:true});
++  stepC(c,2,am.snapshot(2)); return{am,c};};
++// 问题1 正例
++{const{am,c}=burstRun();t('f4-1p1-legal-burst-continue',!throws(()=>{stepC(c,3,am.snapshot(3));stepC(c,4,am.snapshot(4));}));}
++{const am=mkAM(),c=new MotionCPrime('run1','cfg1');stepC(c,1,am.snapshot(1));
++  am.tryBurst(2,{joystick:{x:1,y:0},grounded:true,cooldownReady:true});
++  for(let i=2;i<=8;i++)stepC(c,i,am.snapshot(i)); // Burst->Recover at 7, continue 8
++  const s9=am.snapshot(9);t('f4-1p2-legal-recover-continue',s9.state==='Recover'&&!throws(()=>stepC(c,9,s9)));}
++// 问题1 负例：同状态单字段篡改
++const tamper=(name,mut)=>{const{am,c}=burstRun();const bad=clone(am.snapshot(3));mut(bad.lastTransition);
++  t(name,throws(()=>stepC(c,3,bad)));};
++tamper('f4-1n1-from-only-tamper',tr=>{tr.from='Recover';});
++tamper('f4-1n2-to-tamper',tr=>{tr.to='Recover';});
++tamper('f4-1n3-reason-tamper',tr=>{tr.reason='forged';});
++tamper('f4-1n4-seq-tamper',tr=>{tr.seq=99;});
++tamper('f4-1n5-physicsStep-tamper',tr=>{tr.physicsStep=1;});
++tamper('f4-1n6-stateStartStep-tamper',tr=>{tr.stateStartStep=1;});
++{const{am,c}=burstRun();const good=am.snapshot(3);const bad=clone(good);bad.lastTransition.from='Recover';
++  const rejected=throws(()=>stepC(c,3,bad));
++  t('f4-1n7-mirror-not-polluted',rejected&&!throws(()=>stepC(c,3,good)));}
++// 问题2 Guard register directionValid
++const guardRun=()=>{const a=createFixtureBranch('CPrime','run1','cfg1',mkAM());
++  const H=(x,y)=>({held:true,dir:{x,y}}),HC={held:true,dir:null},R={held:false,dir:null};
++  [H(-1,0),H(1,0),HC,H(0,1),R,R,R,R,R,R].forEach((b,i)=>a.step({physicsStep:i+1,input:{x:0,y:0},velReal:{x:0,y:0,z:0},brace:b}));
++  return a;};
++{const a=guardRun();t('f4-2p1-legal-register-replay-pass',
++  validateLedger(a.controller.ledger,a.controller.sources,a.controller.summary(),a.controller.eventBundle()).complete);}
++{const a=guardRun();t('f4-2p2-center-valid-false-replay-pass',
++  a.controller.guardEvents.some(e=>e.type==='guard-sample'&&e.data.directionValid===false)
++  &&validateLedger(a.controller.ledger,a.controller.sources,a.controller.summary(),a.controller.eventBundle()).complete);}
++const neg=(name,mut)=>{const a=guardRun();const bundle=clone(a.controller.eventBundle());
++  const reg=bundle.guardEvents.find(e=>e.type==='guard-register');mut(reg.data);
++  t(name,!validateLedger(clone(a.controller.ledger),a.controller.sources,a.controller.summary(),bundle).complete);};
++neg('f4-2n1-no-direction-valid-string',d=>{delete d.direction;d.directionValid='true';});
++neg('f4-2n2-no-direction-valid-null',d=>{delete d.direction;d.directionValid=null;});
++neg('f4-2n3-no-direction-valid-number',d=>{delete d.direction;d.directionValid=1;});
++neg('f4-2n4-direction-valid-string',d=>{d.directionValid='true';});
++neg('f4-2n5-direction-valid-null',d=>{d.directionValid=null;});
++neg('f4-2n6-direction-valid-number',d=>{d.directionValid=1;});
++neg('f4-2n7-directionValid-missing',d=>{delete d.directionValid;});
++neg('f4-2n8-valid-value-vs-replay',d=>{d.directionValid=false;});
++console.log(`\nFIX004 E2: ${pass} PASS, ${fail} FAIL${fails.length?' fails='+fails.join(','):''}`);
++process.exit(fail?1:0);

@@ -66,7 +66,8 @@ export class MotionCPrime {
   private lastStep = -1; private seq = 0; private guardId: string | null = null;
   private recoverConvergeCount = 0; private recoverStartSeen: number | null = null;
   private lastAction: { step:number; state:IntentState; stateStartStep:number|null;
-    lockedDir:Vec2|null; transitionSeq:number|null; burstStartStep:number|null } | null = null;
+    lockedDir:Vec2|null; transitionSeq:number|null; burstStartStep:number|null;
+    transition:{seq:number;from:IntentState;to:IntentState;physicsStep:number;reason:string;stateStartStep:number}|null } | null = null;
   constructor(runId: string, configVersion: string, cfg: CPrimeConfig = DEFAULT_CONFIG) {
     if (!runId || !configVersion) throw new Error('runId/configVersion required');
     this.runId = runId; this.configVersion = configVersion; this.cfg = cfg; this.epochId = runId + ':epoch1';
@@ -387,10 +388,10 @@ export class MotionCPrime {
           const ld=a.lockedDir??null, pld=prev.lockedDir;
           if ((ld===null)!==(pld===null)||(ld&&pld&&(Math.abs(ld.x-pld.x)>1e-12||Math.abs(ld.y-pld.y)>1e-12)))
             throw new Error('action-lockedDir-tamper');
-          if ((a.transitionSeq as number)>0 && (!tr||tr.seq!==a.transitionSeq||tr.to!==a.state
-            ||tr.physicsStep!==sss||tr.stateStartStep!==sss||!tr.reason))
+          const pt=prev.transition;
+          if ((tr===null)!==(pt===null)||(tr&&pt&&(tr.from!==pt.from||tr.to!==pt.to||tr.reason!==pt.reason
+            ||tr.seq!==pt.seq||tr.physicsStep!==pt.physicsStep||tr.stateStartStep!==pt.stateStartStep)))
             throw new Error('action-transition-ledger-mismatch');
-          if (a.transitionSeq===0 && tr!==null) throw new Error('action-transition-ledger-mismatch');
         } else {
           if (!tr||tr.from!==prev.state||tr.to!==a.state||!tr.reason
             ||tr.physicsStep!==sss||tr.stateStartStep!==sss||sss!==a.physicsStep)
@@ -413,7 +414,7 @@ export class MotionCPrime {
         } else throw new Error('action-initial-state-invalid');
       }
       this.lastAction={step:a.physicsStep,state:a.state,stateStartStep:sss,
-        lockedDir:a.lockedDir?{...a.lockedDir}:null,transitionSeq:a.transitionSeq??null,burstStartStep:bss};
+        lockedDir:a.lockedDir?{...a.lockedDir}:null,transitionSeq:a.transitionSeq??null,burstStartStep:bss,transition:tr?{...tr}:null};
     }
     if (input.action) this.intent = input.action.state; // 镜像上层快照，不自维护生命周期
     this.lastStep = input.physicsStep;
@@ -800,13 +801,19 @@ export function validateLedger(entries: LedgerEntry[], sources: SourceRecord[],
   for (const g of guards) { if(!g?.guardId) continue;
     const evs=ge.filter(e=>e.guardId===g.guardId);
     const reg=evs.find(e=>e.type==='guard-register'); const rd:any=reg?.data??{};
-    if (rd.direction===undefined) continue; // 历史账本无方向字段：不冒充已重放
+    // FIX-004: directionValid 类型检查先于 direction 缺失的 continue，存在即严格布尔
+    if(rd.directionValid!==undefined&&typeof rd.directionValid!=='boolean')
+      reasons.push('guard-register-valid-malformed:'+g.guardId);
+    if (rd.direction===undefined) {
+      if(rd.directionValid!==undefined) reasons.push('guard-register-direction-missing:'+g.guardId);
+      continue; // 历史账本无方向字段：不冒充已重放
+    }
+    if(typeof rd.directionValid!=='boolean')
+      reasons.push('guard-register-valid-malformed:'+g.guardId);
     if(!finite2(rd.direction)||Math.abs(len(rd.direction)-1)>1e-9||!Number.isFinite(rd.strength))
       reasons.push('guard-register-direction:'+g.guardId);
     let cur:Vec2=finite2(rd.direction)?{...rd.direction}:{x:0,y:0};
-    if(rd.directionValid!==undefined&&typeof rd.directionValid!=='boolean')
-      reasons.push('guard-register-valid-malformed:'+g.guardId);
-    let valid=rd.directionValid!==false;
+    let valid=rd.directionValid===true;
     const strength=rd.strength;
     let lifecycle:'active'|'fading'|'terminal'='active';
     let clearStep:number|null=null, fadeR=0, wbc=strength===0?0:1, validAtClear:boolean|null=null;
