@@ -160,8 +160,9 @@ const throws = fn => { try { fn(); return false; } catch { return true; } };
   t('fix5-02-move-to-recover-illegal', throws(() => stepC(c, 2, snapLike(2, 'Recover',
     { transitionSeq: 1, lastTransition: { seq: 1, from: 'Move', to: 'Recover', physicsStep: 2, reason: 'x', stateStartStep: 2 } })))); }
 { const c = new MotionCPrime('run1', 'cfg1');
-  stepC(c, 1, snapLike(1, 'Recover', { lockedDir: { x: 1, y: 0 }, recoverStartStep: 1 }));
-  t('fix5-03-recover-to-burst-illegal', throws(() => stepC(c, 2, snapLike(2, 'Burst',
+  // FIX-003：首次 Recover 无合法来源即拒绝（原用例前置已不成立，改断言拒绝本身）
+  t('fix5-03-recover-to-burst-illegal', throws(() => stepC(c, 1, snapLike(1, 'Recover', { lockedDir: { x: 1, y: 0 }, recoverStartStep: 1 })))
+    && throws(() => stepC(c, 2, snapLike(2, 'Burst',
     { lockedDir: { x: 1, y: 0 }, transitionSeq: 1, lastTransition: { seq: 1, from: 'Recover', to: 'Burst', physicsStep: 2, reason: 'x', stateStartStep: 2 } })))); }
 { const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
   am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });

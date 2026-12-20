@@ -1,0 +1,202 @@
+--- /tmp/fix003-base/SupportContactAdapter.ts	2026-12-20 16:34:52.803923034 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/SupportContactAdapter.ts	2026-12-20 16:33:33.783079736 +0000
+@@ -1,5 +1,5 @@
+ // SupportContactAdapter — 真实接触身份/平台注册/contactId 生命周期/SupportSnapshot
+-// （YLJ-CPRIME-M5M6-IMPLEMENT-001，规格报告102 BATCH-005~008；FIX-002 问题2/3/4）
++// （YLJ-CPRIME-M5M6-IMPLEMENT-001，规格报告102 BATCH-005~008；FIX-002 问题2/3/4；FIX-003 问题1）
+ // 平台组合身份 sceneId+sceneVersion+platformId；每 collider 独立 idSource，
+ // 只许 collider.uuid/node.uuid，node.name 禁作最终身份；几何候选禁冒充真实接触；
+ // 多平台歧义 ambiguous-support → supportValid=false、supportVel=(0,0)。
+@@ -245,9 +245,23 @@
+   const eq3 = (a: Vec3 | null, b: Vec3 | null) => (a === null && b === null)
+     || (!!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12 && Math.abs(a.z - b.z) <= 1e-12);
+   let prevSnapStep: number | null = null;
++  // FIX-003 问题1：run 身份以原始事件为据（无事件时以首快照为参照且须非空），
++  // 逐快照核对实际值，不只查字段存在。
++  const refEv = events.find(e => e && typeof e === 'object');
++  const refSnap = (snapshots ?? []).find(x => x && typeof x === 'object');
++  const refRun = refEv?.runId ?? refSnap?.runId;
++  const refEpoch = refEv?.epochId ?? refSnap?.epochId;
++  const refCfg = refEv?.configVersion ?? refSnap?.configVersion;
++  const coEq = (got: any, exp: any[]) => Array.isArray(got) && got.length === exp.length
++    && exp.every((c, j) => got[j] && got[j].contactId === c.contactId && got[j].colliderId === c.colliderId
++      && got[j].platformId === c.platformId && got[j].idSource === c.idSource
++      && eq3(got[j].contactNormal ?? null, c.normal) && eq3(got[j].contactPoint ?? null, c.contactPoint));
+   for (const [i, snap] of (snapshots ?? []).entries()) {
+     const tag = '@snap' + i;
+     if (!snap || typeof snap !== 'object') { reasons.push('snapshot-malformed' + tag); continue; }
++    if (!snap.runId || snap.runId !== refRun) reasons.push('snapshot-runId-mismatch' + tag);
++    if (!snap.epochId || snap.epochId !== refEpoch) reasons.push('snapshot-epochId-mismatch' + tag);
++    if (!snap.configVersion || snap.configVersion !== refCfg) reasons.push('snapshot-configVersion-mismatch' + tag);
+     if (snap.supportPhysicsStep !== snap.physicsStep) reasons.push('supportPhysicsStep-mismatch' + tag);
+     if (prevSnapStep !== null && snap.supportPhysicsStep <= prevSnapStep) reasons.push('snapshot-step-disorder' + tag);
+     prevSnapStep = snap.supportPhysicsStep;
+@@ -280,15 +294,24 @@
+       reasons.push('lastContactEvent-mismatch' + tag);
+     const platformIds = [...new Set(cands.map(c => c.platformId))];
+     if (platformIds.length > 1) {
+-      if (snap.supportValid || snap.reason !== 'ambiguous-support' || !eq2(snap.supportVel, { x: 0, y: 0 }))
++      if (snap.supportValid || snap.reason !== 'ambiguous-support' || !eq2(snap.supportVel, { x: 0, y: 0 })
++        || !eq2(snap.platformVel, { x: 0, y: 0 })
++        || snap.platformId !== null || snap.colliderId !== null || snap.contactId !== null
++        || snap.idSource !== null || snap.contactStartStep !== null || snap.contactState !== 'none'
++        || snap.contactNormal !== null || snap.contactPoint !== null)
+         reasons.push('ambiguous-not-rejected' + tag);
+-      const expCo = cands.map(c => c.contactId).sort();
+-      const gotCo = (snap.coContacts ?? []).map(c => c.contactId).sort();
+-      if (JSON.stringify(expCo) !== JSON.stringify(gotCo)) reasons.push('coContacts-mismatch' + tag);
++      if (!coEq(snap.coContacts, cands)) reasons.push('coContacts-mismatch' + tag);
++      if (JSON.stringify(snap.coContactIds ?? null) !== JSON.stringify(cands.map(c => c.contactId)))
++        reasons.push('coContactIds-mismatch' + tag);
+       continue;
+     }
+     if (!cands.length) {
+-      if (snap.supportValid || !eq2(snap.supportVel, { x: 0, y: 0 }) || snap.contactId !== null)
++      if (snap.supportValid || !eq2(snap.supportVel, { x: 0, y: 0 }) || !eq2(snap.platformVel, { x: 0, y: 0 })
++        || snap.platformId !== null || snap.colliderId !== null || snap.contactId !== null
++        || snap.idSource !== null || snap.contactStartStep !== null || snap.contactState !== 'none'
++        || snap.contactNormal !== null || snap.contactPoint !== null
++        || !Array.isArray(snap.coContacts) || snap.coContacts.length !== 0
++        || !Array.isArray(snap.coContactIds) || snap.coContactIds.length !== 0)
+         reasons.push('no-contact-but-support' + tag);
+       continue;
+     }
+@@ -303,17 +326,14 @@
+     if (!eq3(snap.contactNormal, main.normal)) reasons.push('contactNormal-mismatch' + tag);
+     if (!eq3(snap.contactPoint, main.contactPoint)) reasons.push('contactPoint-mismatch' + tag);
+     const expCo = sorted.slice(1);
+-    const gotCo = snap.coContacts ?? [];
+-    if (gotCo.length !== expCo.length || expCo.some((c, j) => !gotCo[j]
+-      || gotCo[j].contactId !== c.contactId || gotCo[j].colliderId !== c.colliderId
+-      || gotCo[j].platformId !== c.platformId || gotCo[j].idSource !== c.idSource
+-      || !eq3(gotCo[j].contactNormal, c.normal) || !eq3(gotCo[j].contactPoint, c.contactPoint)))
+-      reasons.push('coContacts-mismatch' + tag);
++    if (!coEq(snap.coContacts, expCo)) reasons.push('coContacts-mismatch' + tag);
++    if (JSON.stringify(snap.coContactIds ?? null) !== JSON.stringify(expCo.map(c => c.contactId)))
++      reasons.push('coContactIds-mismatch' + tag);
+     const expValid = !!main.normal && main.normal.y > 0 && !!main.platformVel;
+     if (snap.supportValid !== expValid) reasons.push('supportValid-mismatch' + tag);
+     const expVel = expValid ? main.platformVel! : { x: 0, y: 0 };
+     if (!eq2(snap.supportVel, expVel)) reasons.push('supportVel-mismatch' + tag);
+-    if (expValid && !eq2(snap.platformVel, main.platformVel!)) reasons.push('platformVel-mismatch' + tag);
++    if (!eq2(snap.platformVel, expValid ? main.platformVel! : { x: 0, y: 0 })) reasons.push('platformVel-mismatch' + tag);
+   }
+   return { complete: reasons.length === 0, reasons };
+ }
+--- /tmp/fix003-base/MotionCPrime.ts	2026-12-20 16:34:52.808658180 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/src/MotionCPrime.ts	2026-12-20 16:33:39.767142071 +0000
+@@ -66,7 +66,7 @@
+   private lastStep = -1; private seq = 0; private guardId: string | null = null;
+   private recoverConvergeCount = 0; private recoverStartSeen: number | null = null;
+   private lastAction: { step:number; state:IntentState; stateStartStep:number|null;
+-    lockedDir:Vec2|null; transitionSeq:number|null } | null = null;
++    lockedDir:Vec2|null; transitionSeq:number|null; burstStartStep:number|null } | null = null;
+   constructor(runId: string, configVersion: string, cfg: CPrimeConfig = DEFAULT_CONFIG) {
+     if (!runId || !configVersion) throw new Error('runId/configVersion required');
+     this.runId = runId; this.configVersion = configVersion; this.cfg = cfg; this.epochId = runId + ':epoch1';
+@@ -361,12 +361,20 @@
+     if (input.action && !['Move','Burst','Brace','Recover'].includes(input.action.state)) throw new Error('action-state-invalid');
+     if (input.action?.state==='Burst' && (!input.action.lockedDir || !finite2(input.action.lockedDir) || len(input.action.lockedDir)===0))
+       throw new Error('burst-locked-dir-invalid');
+-    // FIX-002 问题5：ActionSnapshot 状态连续性与合法转移验证（不自维护生命周期，
+-    // 只拒绝非法/篡改快照）。步必须连续；同状态 stateStartStep/lockedDir/transitionSeq
+-    // 不变；转移须合法且 lastTransition 与 from/to/step/reason 一致。
++    // FIX-002 问题5 + FIX-003 问题2：ActionSnapshot 状态连续性与合法转移验证
++    // （不自维护生命周期，只拒绝非法/篡改快照）。首次快照须为合法初始 Move，
++    // 或带 Move→Burst/Brace 转移记录且当步进入（可验证来源）；无依据非 Move 拒绝。
++    // Burst 期间 burstStartStep=stateStartStep 且不变；Recover 保留原 burstStartStep。
+     if (input.action) {
+       const a=input.action, prev=this.lastAction;
+-      const sss=a.stateStartStep ?? (a.state==='Burst'?a.burstStartStep??null:a.state==='Recover'?a.recoverStartStep??null:null);
++      const sss=a.stateStartStep ?? null;
++      const bss=a.burstStartStep ?? null;
++      if (!Number.isInteger(sss) || (sss as number)>a.physicsStep) throw new Error('action-stateStartStep-invalid');
++      if (!Number.isInteger(a.transitionSeq) || (a.transitionSeq as number)<0) throw new Error('action-transitionSeq-invalid');
++      if (typeof a.cooldownReady!=='boolean') throw new Error('action-cooldownReady-invalid');
++      if (a.state==='Burst' && bss!==sss) throw new Error('action-burstStartStep-mismatch');
++      if ((a.state==='Move'||a.state==='Brace') && bss!==null) throw new Error('action-burstStartStep-unexpected');
++      const tr=a.lastTransition ?? null;
+       if (prev) {
+         if (a.physicsStep !== prev.step+1) throw new Error('action-step-not-consecutive');
+         const legal: Record<string,string[]>={Move:['Move','Burst','Brace'],Burst:['Burst','Recover'],
+@@ -374,23 +382,38 @@
+         if (!legal[prev.state].includes(a.state)) throw new Error('action-transition-illegal:'+prev.state+'->'+a.state);
+         if (a.state===prev.state) {
+           if (sss!==prev.stateStartStep) throw new Error('action-stateStartStep-tamper');
+-          if ((a.transitionSeq??null)!==prev.transitionSeq) throw new Error('action-transitionSeq-tamper');
++          if (bss!==prev.burstStartStep) throw new Error('action-burstStartStep-tamper');
++          if (a.transitionSeq!==prev.transitionSeq) throw new Error('action-transitionSeq-tamper');
+           const ld=a.lockedDir??null, pld=prev.lockedDir;
+           if ((ld===null)!==(pld===null)||(ld&&pld&&(Math.abs(ld.x-pld.x)>1e-12||Math.abs(ld.y-pld.y)>1e-12)))
+             throw new Error('action-lockedDir-tamper');
++          if ((a.transitionSeq as number)>0 && (!tr||tr.seq!==a.transitionSeq||tr.to!==a.state
++            ||tr.physicsStep!==sss||tr.stateStartStep!==sss||!tr.reason))
++            throw new Error('action-transition-ledger-mismatch');
++          if (a.transitionSeq===0 && tr!==null) throw new Error('action-transition-ledger-mismatch');
+         } else {
+-          const tr=a.lastTransition;
+           if (!tr||tr.from!==prev.state||tr.to!==a.state||!tr.reason
+-            ||tr.physicsStep!==sss||tr.stateStartStep!==sss
+-            ||sss===null||sss>a.physicsStep)
++            ||tr.physicsStep!==sss||tr.stateStartStep!==sss||sss!==a.physicsStep)
+             throw new Error('action-transition-ledger-mismatch');
+-          if (prev.transitionSeq!==null&&a.transitionSeq!==prev.transitionSeq+1)
++          if (a.transitionSeq!==(prev.transitionSeq as number)+1 || tr.seq!==a.transitionSeq)
+             throw new Error('action-transitionSeq-mismatch');
+-          if (tr.seq!==a.transitionSeq) throw new Error('action-transitionSeq-mismatch');
++          if (a.state==='Recover' && bss!==prev.burstStartStep)
++            throw new Error('action-burstStartStep-tamper');
++          if (a.state==='Move' && (a.lockedDir??null)!==null) throw new Error('action-lockedDir-unexpected');
+         }
+-      } else if (sss!==null && sss>a.physicsStep) throw new Error('action-stateStartStep-future');
++      } else {
++        // 首次快照：合法初始 Move，或当步由 Move 合法转入 Burst/Brace（转移记录为据）
++        if (a.state==='Move') {
++          if (a.transitionSeq!==0 || tr!==null || (a.lockedDir??null)!==null)
++            throw new Error('action-initial-state-invalid');
++        } else if (a.state==='Burst' || a.state==='Brace') {
++          if (!tr||tr.from!=='Move'||tr.to!==a.state||!tr.reason||tr.seq!==1||a.transitionSeq!==1
++            ||tr.physicsStep!==sss||tr.stateStartStep!==sss||sss!==a.physicsStep)
++            throw new Error('action-initial-state-invalid');
++        } else throw new Error('action-initial-state-invalid');
++      }
+       this.lastAction={step:a.physicsStep,state:a.state,stateStartStep:sss,
+-        lockedDir:a.lockedDir?{...a.lockedDir}:null,transitionSeq:a.transitionSeq??null};
++        lockedDir:a.lockedDir?{...a.lockedDir}:null,transitionSeq:a.transitionSeq??null,burstStartStep:bss};
+     }
+     if (input.action) this.intent = input.action.state; // 镜像上层快照，不自维护生命周期
+     this.lastStep = input.physicsStep;
+@@ -781,6 +804,8 @@
+     if(!finite2(rd.direction)||Math.abs(len(rd.direction)-1)>1e-9||!Number.isFinite(rd.strength))
+       reasons.push('guard-register-direction:'+g.guardId);
+     let cur:Vec2=finite2(rd.direction)?{...rd.direction}:{x:0,y:0};
++    if(rd.directionValid!==undefined&&typeof rd.directionValid!=='boolean')
++      reasons.push('guard-register-valid-malformed:'+g.guardId);
+     let valid=rd.directionValid!==false;
+     const strength=rd.strength;
+     let lifecycle:'active'|'fading'|'terminal'='active';
+@@ -830,7 +855,7 @@
+           ||Math.abs(d.direction.x-cur.x)>1e-12||Math.abs(d.direction.y-cur.y)>1e-12)
+           reasons.push('guard-sample-direction-replay:'+g.guardId+'@'+e.eventSeq);
+         if(d.strength!==strength) reasons.push('guard-sample-strength-replay:'+g.guardId+'@'+e.eventSeq);
+-        if((d.directionValid!==false)!==expValid) reasons.push('guard-sample-valid-replay:'+g.guardId+'@'+e.eventSeq);
++        if(typeof d.directionValid!=='boolean'||d.directionValid!==expValid) reasons.push('guard-sample-valid-replay:'+g.guardId+'@'+e.eventSeq);
+         if(expW===null||!Number.isFinite(d.weight)||Math.abs(d.weight-expW)>1e-12)
+           reasons.push('guard-sample-weight-replay:'+g.guardId+'@'+e.eventSeq);
+         if(e.type==='guard-sample'){
+--- /tmp/fix003-base/test-fix002.mjs	2026-12-20 16:34:52.811375488 +0000
++++ reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-fix002.mjs	2026-12-20 16:33:42.150441481 +0000
+@@ -160,8 +160,9 @@
+   t('fix5-02-move-to-recover-illegal', throws(() => stepC(c, 2, snapLike(2, 'Recover',
+     { transitionSeq: 1, lastTransition: { seq: 1, from: 'Move', to: 'Recover', physicsStep: 2, reason: 'x', stateStartStep: 2 } })))); }
+ { const c = new MotionCPrime('run1', 'cfg1');
+-  stepC(c, 1, snapLike(1, 'Recover', { lockedDir: { x: 1, y: 0 }, recoverStartStep: 1 }));
+-  t('fix5-03-recover-to-burst-illegal', throws(() => stepC(c, 2, snapLike(2, 'Burst',
++  // FIX-003：首次 Recover 无合法来源即拒绝（原用例前置已不成立，改断言拒绝本身）
++  t('fix5-03-recover-to-burst-illegal', throws(() => stepC(c, 1, snapLike(1, 'Recover', { lockedDir: { x: 1, y: 0 }, recoverStartStep: 1 })))
++    && throws(() => stepC(c, 2, snapLike(2, 'Burst',
+     { lockedDir: { x: 1, y: 0 }, transitionSeq: 1, lastTransition: { seq: 1, from: 'Recover', to: 'Burst', physicsStep: 2, reason: 'x', stateStartStep: 2 } })))); }
+ { const am = mkAM(); const c = new MotionCPrime('run1', 'cfg1');
+   am.tryBurst(1, { joystick: { x: 1, y: 0 }, grounded: true, cooldownReady: true });
+--- /dev/null
++++ reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-fix003.mjs (new file, see repo)

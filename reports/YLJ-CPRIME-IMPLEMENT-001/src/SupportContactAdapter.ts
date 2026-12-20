@@ -1,5 +1,5 @@
 // SupportContactAdapter — 真实接触身份/平台注册/contactId 生命周期/SupportSnapshot
-// （YLJ-CPRIME-M5M6-IMPLEMENT-001，规格报告102 BATCH-005~008；FIX-002 问题2/3/4）
+// （YLJ-CPRIME-M5M6-IMPLEMENT-001，规格报告102 BATCH-005~008；FIX-002 问题2/3/4；FIX-003 问题1）
 // 平台组合身份 sceneId+sceneVersion+platformId；每 collider 独立 idSource，
 // 只许 collider.uuid/node.uuid，node.name 禁作最终身份；几何候选禁冒充真实接触；
 // 多平台歧义 ambiguous-support → supportValid=false、supportVel=(0,0)。
@@ -245,9 +245,23 @@ export function validateSupportReplay(events: ContactEventRecord[], registry: Pl
   const eq3 = (a: Vec3 | null, b: Vec3 | null) => (a === null && b === null)
     || (!!a && !!b && Math.abs(a.x - b.x) <= 1e-12 && Math.abs(a.y - b.y) <= 1e-12 && Math.abs(a.z - b.z) <= 1e-12);
   let prevSnapStep: number | null = null;
+  // FIX-003 问题1：run 身份以原始事件为据（无事件时以首快照为参照且须非空），
+  // 逐快照核对实际值，不只查字段存在。
+  const refEv = events.find(e => e && typeof e === 'object');
+  const refSnap = (snapshots ?? []).find(x => x && typeof x === 'object');
+  const refRun = refEv?.runId ?? refSnap?.runId;
+  const refEpoch = refEv?.epochId ?? refSnap?.epochId;
+  const refCfg = refEv?.configVersion ?? refSnap?.configVersion;
+  const coEq = (got: any, exp: any[]) => Array.isArray(got) && got.length === exp.length
+    && exp.every((c, j) => got[j] && got[j].contactId === c.contactId && got[j].colliderId === c.colliderId
+      && got[j].platformId === c.platformId && got[j].idSource === c.idSource
+      && eq3(got[j].contactNormal ?? null, c.normal) && eq3(got[j].contactPoint ?? null, c.contactPoint));
   for (const [i, snap] of (snapshots ?? []).entries()) {
     const tag = '@snap' + i;
     if (!snap || typeof snap !== 'object') { reasons.push('snapshot-malformed' + tag); continue; }
+    if (!snap.runId || snap.runId !== refRun) reasons.push('snapshot-runId-mismatch' + tag);
+    if (!snap.epochId || snap.epochId !== refEpoch) reasons.push('snapshot-epochId-mismatch' + tag);
+    if (!snap.configVersion || snap.configVersion !== refCfg) reasons.push('snapshot-configVersion-mismatch' + tag);
     if (snap.supportPhysicsStep !== snap.physicsStep) reasons.push('supportPhysicsStep-mismatch' + tag);
     if (prevSnapStep !== null && snap.supportPhysicsStep <= prevSnapStep) reasons.push('snapshot-step-disorder' + tag);
     prevSnapStep = snap.supportPhysicsStep;
@@ -280,15 +294,24 @@ export function validateSupportReplay(events: ContactEventRecord[], registry: Pl
       reasons.push('lastContactEvent-mismatch' + tag);
     const platformIds = [...new Set(cands.map(c => c.platformId))];
     if (platformIds.length > 1) {
-      if (snap.supportValid || snap.reason !== 'ambiguous-support' || !eq2(snap.supportVel, { x: 0, y: 0 }))
+      if (snap.supportValid || snap.reason !== 'ambiguous-support' || !eq2(snap.supportVel, { x: 0, y: 0 })
+        || !eq2(snap.platformVel, { x: 0, y: 0 })
+        || snap.platformId !== null || snap.colliderId !== null || snap.contactId !== null
+        || snap.idSource !== null || snap.contactStartStep !== null || snap.contactState !== 'none'
+        || snap.contactNormal !== null || snap.contactPoint !== null)
         reasons.push('ambiguous-not-rejected' + tag);
-      const expCo = cands.map(c => c.contactId).sort();
-      const gotCo = (snap.coContacts ?? []).map(c => c.contactId).sort();
-      if (JSON.stringify(expCo) !== JSON.stringify(gotCo)) reasons.push('coContacts-mismatch' + tag);
+      if (!coEq(snap.coContacts, cands)) reasons.push('coContacts-mismatch' + tag);
+      if (JSON.stringify(snap.coContactIds ?? null) !== JSON.stringify(cands.map(c => c.contactId)))
+        reasons.push('coContactIds-mismatch' + tag);
       continue;
     }
     if (!cands.length) {
-      if (snap.supportValid || !eq2(snap.supportVel, { x: 0, y: 0 }) || snap.contactId !== null)
+      if (snap.supportValid || !eq2(snap.supportVel, { x: 0, y: 0 }) || !eq2(snap.platformVel, { x: 0, y: 0 })
+        || snap.platformId !== null || snap.colliderId !== null || snap.contactId !== null
+        || snap.idSource !== null || snap.contactStartStep !== null || snap.contactState !== 'none'
+        || snap.contactNormal !== null || snap.contactPoint !== null
+        || !Array.isArray(snap.coContacts) || snap.coContacts.length !== 0
+        || !Array.isArray(snap.coContactIds) || snap.coContactIds.length !== 0)
         reasons.push('no-contact-but-support' + tag);
       continue;
     }
@@ -303,17 +326,14 @@ export function validateSupportReplay(events: ContactEventRecord[], registry: Pl
     if (!eq3(snap.contactNormal, main.normal)) reasons.push('contactNormal-mismatch' + tag);
     if (!eq3(snap.contactPoint, main.contactPoint)) reasons.push('contactPoint-mismatch' + tag);
     const expCo = sorted.slice(1);
-    const gotCo = snap.coContacts ?? [];
-    if (gotCo.length !== expCo.length || expCo.some((c, j) => !gotCo[j]
-      || gotCo[j].contactId !== c.contactId || gotCo[j].colliderId !== c.colliderId
-      || gotCo[j].platformId !== c.platformId || gotCo[j].idSource !== c.idSource
-      || !eq3(gotCo[j].contactNormal, c.normal) || !eq3(gotCo[j].contactPoint, c.contactPoint)))
-      reasons.push('coContacts-mismatch' + tag);
+    if (!coEq(snap.coContacts, expCo)) reasons.push('coContacts-mismatch' + tag);
+    if (JSON.stringify(snap.coContactIds ?? null) !== JSON.stringify(expCo.map(c => c.contactId)))
+      reasons.push('coContactIds-mismatch' + tag);
     const expValid = !!main.normal && main.normal.y > 0 && !!main.platformVel;
     if (snap.supportValid !== expValid) reasons.push('supportValid-mismatch' + tag);
     const expVel = expValid ? main.platformVel! : { x: 0, y: 0 };
     if (!eq2(snap.supportVel, expVel)) reasons.push('supportVel-mismatch' + tag);
-    if (expValid && !eq2(snap.platformVel, main.platformVel!)) reasons.push('platformVel-mismatch' + tag);
+    if (!eq2(snap.platformVel, expValid ? main.platformVel! : { x: 0, y: 0 })) reasons.push('platformVel-mismatch' + tag);
   }
   return { complete: reasons.length === 0, reasons };
 }
