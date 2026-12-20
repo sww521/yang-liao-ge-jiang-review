@@ -1,0 +1,25 @@
+// PREP-001 静态检查：核心三模块与基线逐字节一致、工程结构、禁止项扫描
+import fs from 'node:fs'; import crypto from 'node:crypto';
+let pass=0,fail=0; const t=(n,c)=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}`);};
+const R='reports/YLJ-CPRIME-E3-PREP-001/', B='reports/YLJ-CPRIME-IMPLEMENT-001/src/';
+const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+for (const f of ['ActionManager.ts','MotionCPrime.ts','SupportContactAdapter.ts'])
+  t('core-identical-'+f, sha(R+'project/assets/scripts/core/'+f)===sha(B+f));
+const adapter=fs.readFileSync(R+'project/assets/scripts/adapter/CocosBulletCPrimeAdapter.ts','utf8');
+const driver=fs.readFileSync(R+'project/assets/scripts/adapter/PrepDriver.ts','utf8');
+t('no-requestIntent', !adapter.includes('requestIntent') && !driver.includes('requestIntent'));
+t('no-replaceGuard', !adapter.includes('replaceGuard') && !driver.includes('replaceGuard'));
+t('no-setLinearVelocity-char', !/charRb\.setLinearVelocity\(new Vec3\(9/.test(adapter));
+t('single-applyForce-site', (adapter.match(/charRb.applyForce/g)||[]).length===1);
+t('real-contact-api', adapter.includes('getWorldNormalOnA') && adapter.includes('onCollisionStay'));
+t('no-node-name-identity', !adapter.includes("node.name ===") && adapter.includes("'collider.uuid'"));
+t('auto-download', adapter.includes('a.download') && adapter.includes('EXPORT-SHA256'));
+t('manual-step', adapter.includes('autoSimulation = false') && adapter.includes('PhysicsSystem.instance.step(1 / 60)'));
+t('test-only-cfg', driver.includes('testOnly: true') && driver.includes('burstMaxSteps: 5'));
+const pkg=JSON.parse(fs.readFileSync(R+'project/package.json','utf8'));
+t('creator-386', pkg.creator.version==='3.8.6');
+const scene=JSON.parse(fs.readFileSync(R+'project/assets/scenes/CPrimePrep.scene','utf8'));
+t('scene-parse', Array.isArray(scene) && scene.length>10);
+for (const f of ['ActionManager','MotionCPrime','SupportContactAdapter','PrepDriver','CocosBulletCPrimeAdapter','Sha256'])
+  t('meta-'+f, fs.existsSync(R+`project/assets/scripts/${f==='PrepDriver'||f==='CocosBulletCPrimeAdapter'||f==='Sha256'?'adapter':'core'}/${f}.ts.meta`));
+console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

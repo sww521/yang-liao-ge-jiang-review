@@ -1,0 +1,162 @@
+// CocosBulletCPrimeAdapter — Creator 3.8.6 + Bullet 真实物理接线（YLJ-CPRIME-E3-PREP-001）
+// 只接线不含算法：建场景、真实接触回调→SupportContactAdapter、PhysicsPort 真实实现、
+// 日志自动下载（真实 SHA256 + Blob 同进程读回）。本轮只准备，未运行 Creator，全部 UNVERIFIED。
+import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
+  CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
+import { PrepDriver, type StepInput } from './PrepDriver.ts';
+import { sha256HexAsync } from './Sha256.ts';
+const { ccclass } = _decorator;
+
+const GROUND = 1, CHAR = 2, PROP = 4;
+type Scenario = 'A-m5' | 'B-m6' | 'C-support';
+const SCENARIOS: { id: Scenario; steps: number }[] = [
+  { id: 'A-m5', steps: 140 }, { id: 'B-m6', steps: 220 }, { id: 'C-support', steps: 300 }];
+
+@ccclass('CocosBulletCPrimeAdapter')
+export class CocosBulletCPrimeAdapter extends Component {
+  private log: string[] = [];
+  private started = false; private aborted = false;
+  private charRb!: RigidBody; private platRb!: RigidBody; private platNode!: Node;
+  private plat2Rb: RigidBody | null = null;
+  private driver: PrepDriver | null = null;
+  private registered = new Map<string, { platformId: string; rb: RigidBody }>();
+  private currentStep = 0; private scenario: Scenario = 'A-m5';
+
+  onLoad() {
+    const ps = PhysicsSystem.instance;
+    ps.autoSimulation = false; ps.fixedTimeStep = 1 / 60;
+    ps.maxSubSteps = 1; ps.gravity = new Vec3(0, -9.8, 0);
+    this.buildScene();
+    input.on(Input.EventType.KEY_DOWN, this.onKey, this);
+    this.emit({ t: 'PREP-STANDBY', note: '按 G 开始 A/B/C 三场景；B 导出；X 中止。未自动运行。',
+      physicsReadback: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
+        maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
+      bulletBackend: 'UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录' });
+  }
+  private emit(o: unknown) { const s = '[PREP] ' + JSON.stringify(o); this.log.push(s); console.log(s); }
+  private onKey(e: EventKeyboard) {
+    if (e.keyCode === KeyCode.KEY_G && !this.started) { this.started = true; void this.runAll(); }
+    else if (e.keyCode === KeyCode.KEY_B) void this.exportLog();
+    else if (e.keyCode === KeyCode.KEY_X) this.aborted = true;
+  }
+  private box(name: string, pos: Vec3, size: Vec3, type: RigidBody['type'], group: number) {
+    const n = new Node(name); n.setPosition(pos); this.node.addChild(n);
+    n.addComponent(MeshRenderer);
+    const rb = n.addComponent(RigidBody); rb.type = type; // RB 先于 Collider（B7 顺序）
+    rb.useGravity = type === RigidBody.Type.DYNAMIC; rb.allowSleep = false;
+    const col = n.addComponent(BoxCollider); col.size = size;
+    col.setGroup(group); col.setMask(GROUND | CHAR | PROP);
+    return { n, rb, col };
+  }
+  private buildScene() {
+    this.box('Ground', new Vec3(0, -0.5, 0), new Vec3(60, 1, 30), RigidBody.Type.STATIC, GROUND);
+    const plat = this.box('Platform', new Vec3(0, 0.2, 0), new Vec3(3, 0.4, 3), RigidBody.Type.KINEMATIC, PROP);
+    this.platNode = plat.n; this.platRb = plat.rb;
+    const plat2 = this.box('Platform2', new Vec3(6, 0.2, 0), new Vec3(3, 0.4, 3), RigidBody.Type.KINEMATIC, PROP);
+    this.plat2Rb = plat2.rb;
+    const char = new Node('FixtureChar'); char.setPosition(0, 1.05, 0); this.node.addChild(char);
+    char.addComponent(MeshRenderer);
+    this.charRb = char.addComponent(RigidBody);
+    this.charRb.type = RigidBody.Type.DYNAMIC; this.charRb.mass = 5;
+    this.charRb.useGravity = true; this.charRb.allowSleep = false;
+    this.charRb.angularFactor = new Vec3(0, 0, 0);
+    const cap = char.addComponent(CapsuleCollider);
+    cap.radius = 0.35; cap.cylinderHeight = 0.6;
+    const mat = new PhysicsMaterial(); mat.friction = 0.5; mat.restitution = 0.1;
+    cap.sharedMaterial = mat; cap.setGroup(CHAR); cap.setMask(GROUND | PROP);
+    // 平台注册表：colliderId 实读 uuid，idSource=collider.uuid；node.name 不作身份
+    this.registered.set(plat.col.uuid, { platformId: 'platform-1', rb: plat.rb });
+    this.registered.set(plat2.col.uuid, { platformId: 'platform-2', rb: plat2.rb });
+    for (const kind of ['onCollisionEnter', 'onCollisionStay', 'onCollisionExit'] as const)
+      cap.on(kind, (e: any) => this.onContact(kind, e));
+  }
+  private onContact(kind: string, e: any) {
+    const other = e?.otherCollider; if (!other) return;
+    const reg = this.registered.get(other.uuid);
+    if (!reg) { this.emit({ t: 'CONTACT-UNREGISTERED', kind, step: this.currentStep,
+      otherUuid: other.uuid, otherName: other.node?.name }); return; } // 不喂适配器，防 anomaly 毒化
+    let normal = null, point = null;
+    const c = e.contacts?.[0]; // IContactEquation 无 .normal，须 getWorldNormalOnA（报告93实证）
+    if (c?.getWorldNormalOnA) { const o = new Vec3(); c.getWorldNormalOnA(o);
+      normal = { x: o.x, y: o.y, z: o.z }; }
+    if (c?.getWorldPointOnA) { const o = new Vec3(); c.getWorldPointOnA(o);
+      point = { x: o.x, y: o.y, z: o.z }; }
+    const pv = reg.rb.getLinearVelocity(new Vec3());
+    const type = kind === 'onCollisionEnter' ? 'enter' : kind === 'onCollisionStay' ? 'stay' : 'exit';
+    const r = this.driver?.support.contactEvent({ type, colliderId: other.uuid,
+      idSource: 'collider.uuid', physicsStep: this.currentStep, normal,
+      contactPoint: point, platformVel: { x: pv.x, y: pv.z } });
+    this.emit({ t: 'CONTACT', kind: type, step: this.currentStep, platformId: reg.platformId,
+      normal, point, platformVel: { x: pv.x, z: pv.z }, result: r });
+  }
+  private inputFor(s: number): StepInput {
+    if (this.scenario === 'A-m5') // 移动→30步爆发(期间反向摇杆)→Recover→再移动
+      return { move: s < 30 ? { x: 1, y: 0 } : s < 60 ? { x: -1, y: 0 } : { x: 0.5, y: 0 },
+        burst: s === 30, facing: { x: 1, y: 0 } };
+    if (this.scenario === 'B-m6') // 犟住变向→回中→恢复→松开淡出→fading再按pending→T+1激活→松开
+      return { move: { x: 0, y: 0 }, braceHeld: s >= 10 && s < 90 || s >= 95 && s < 160,
+        braceDir: s < 40 ? { x: -1, y: 0 } : s < 60 ? null : s < 90 ? { x: 1, y: 0 }
+          : s < 120 ? { x: 0, y: -1 } : { x: 0, y: 1 } };
+    return { move: { x: 0, y: 0 } }; // C：站平台随行，平台驶离后接触解除
+  }
+  private async runAll() {
+    for (const sc of SCENARIOS) {
+      if (this.aborted) break;
+      this.scenario = sc.id;
+      const runId = 'prep-' + sc.id;
+      const registry = { sceneId: 'cprime-prep-scene', sceneVersion: 'v1', registryVersion: 'registry-v1',
+        platforms: [...this.registered.entries()].map(([colliderId, r]) =>
+          ({ platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] })) };
+      this.platNode.setPosition(0, 0.2, 0);
+      this.charRb.node.setPosition(0, 1.05, 0);
+      this.charRb.setLinearVelocity(new Vec3(0, 0, 0)); this.charRb.wakeUp();
+      PhysicsSystem.instance.syncSceneToPhysics();
+      const port = {
+        readVelocity: () => { const v = this.charRb.getLinearVelocity(new Vec3());
+          return { x: v.x, y: v.y, z: v.z }; },
+        readPosition: () => { const p = this.charRb.node.worldPosition;
+          return { x: p.x, y: p.y, z: p.z }; },
+        applyForce: (f: { x: number; y: number; z: number }) =>
+          this.charRb.applyForce(new Vec3(f.x, f.y, f.z)),
+        drivePlatform: (s: number) => { // C 场景平台恒速1m/s，位置速度一致后 sync
+          if (this.scenario !== 'C-support') return;
+          this.platRb.setLinearVelocity(new Vec3(1, 0, 0));
+          this.platNode.setPosition(s / 60, 0.2, 0);
+          PhysicsSystem.instance.syncSceneToPhysics();
+          this.platRb.setLinearVelocity(new Vec3(1, 0, 0));
+        },
+        stepPhysics: (s: number) => { this.currentStep = s; PhysicsSystem.instance.step(1 / 60); },
+      };
+      this.driver = new PrepDriver(runId, 'prep-cfg1', registry, port, o => this.emit(o));
+      this.emit({ t: 'RUN-BEGIN', runId, scenario: sc.id, steps: sc.steps, registry,
+        testOnlyCfg: 'burstMaxSteps=5,recoverMaxSteps=10,velocityEpsilon=0.1,recoverConvergeSteps=3,guardStrength=4',
+        cooldown650ms: 'UNVERIFIED-布尔门控恒真' });
+      try {
+        let s = 0;
+        for (; s < sc.steps && !this.aborted; s++) this.driver.step(s + 1, this.inputFor(s + 1));
+        const end = this.driver.drain(s);
+        this.emit({ t: 'RUN-END', runId, endStep: end, validate: this.driver.validate() });
+      } catch (err) {
+        this.emit({ t: 'RUN-FAILED', runId, error: String(err) }); break;
+      }
+      await new Promise(r => setTimeout(r, 50));
+    }
+    this.emit({ t: 'PREP-DONE', aborted: this.aborted });
+    await this.exportLog(); // 自动下载，不让用户手动另存
+  }
+  private async exportLog() {
+    try {
+      const payload = this.log.join('\n');
+      const sha = (await sha256HexAsync(new TextEncoder().encode(payload))).hash;
+      const fileText = payload + '\n[PREP] ' + JSON.stringify({ t: 'EXPORT-SHA256', sha256: sha });
+      const blob = new Blob([fileText], { type: 'text/plain;charset=utf-8' });
+      const back = await blob.text(); // Blob 同进程读回 ≠ 真实持久化独立读回（仍 UNVERIFIED）
+      const backSha = (await sha256HexAsync(new TextEncoder().encode(back.split('\n[PREP] {"t":"EXPORT-SHA256"')[0]))).hash;
+      if (backSha !== sha) { console.error('EXPORT-FAILED blob-readback-mismatch'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'CPRIME-E3-PREP-001-log.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { console.error('EXPORT-FAILED', e); }
+  }
+}

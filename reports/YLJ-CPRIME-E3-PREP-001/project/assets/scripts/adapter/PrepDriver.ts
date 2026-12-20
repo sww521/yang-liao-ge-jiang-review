@@ -1,0 +1,115 @@
+// PrepDriver — Creator/Bullet 隔离实测的纯逻辑步进编排（YLJ-CPRIME-E3-PREP-001）
+// 不 import 'cc'：物理读写经 PhysicsPort 注入，Node E2 可测编排逻辑；
+// Creator 侧由 CocosBulletCPrimeAdapter 提供真实 Bullet 实现。E2 通过 ≠ Creator 实测。
+// 时序（报告102）：读输入 → tryBurst/updateBrace（同一步 snapshot 前）→
+// Support pre-step 快照（callbackStep<supportPhysicsStep）→ ActionSnapshot →
+// 读真实速度（世界系）→ MotionCPrime.step → Recover 反馈 → 唯一 applyForce →
+// 平台驱动 → 物理求解（接触回调在此期间登记，callbackStep=本步）。
+import { ActionManager } from '../core/ActionManager.ts';
+import { MotionCPrime, validateLedger } from '../core/MotionCPrime.ts';
+import { SupportContactAdapter, validateContactLedger, validateSupportReplay } from '../core/SupportContactAdapter.ts';
+
+export interface Vec3Like { x: number; y: number; z: number }
+export interface PhysicsPort {
+  readVelocity(): Vec3Like;              // Rigidbody 真实世界系速度
+  readPosition(): Vec3Like;
+  applyForce(f: Vec3Like): void;         // 唯一控制输出写入点
+  drivePlatform(step: number): void;     // 平台运动学驱动（求解前）
+  stepPhysics(step: number): void;       // Bullet 求解一步；接触回调在此期间触发
+}
+export interface StepInput {
+  move: { x: number; y: number };        // 左摇杆（y:=世界 z）
+  burst?: boolean;
+  braceHeld?: boolean;
+  braceDir?: { x: number; y: number } | null;
+  facing?: { x: number; y: number } | null;
+}
+export const TEST_ONLY_ACTION_CFG = { burstMaxSteps: 5, recoverMaxSteps: 10, velocityEpsilon: 0.1, recoverConvergeSteps: 3, testOnly: true };
+export const CHAR_MASS = 5; // 既有夹具基线（FixtureMain FIXED.mass）
+
+export class PrepDriver {
+  readonly am: ActionManager;
+  readonly cp: MotionCPrime;
+  readonly support: SupportContactAdapter;
+  readonly snapshots: unknown[] = [];
+  readonly lines: string[] = [];
+  failed: string | null = null;
+  private lastSupportValid = false;
+  readonly runId: string; readonly configVersion: string;
+  private port: PhysicsPort; private emit: (o: unknown) => void;
+  constructor(runId: string, configVersion: string,
+    registry: ConstructorParameters<typeof SupportContactAdapter>[0],
+    port: PhysicsPort, emit: (o: unknown) => void) {
+    this.runId = runId; this.configVersion = configVersion; this.port = port; this.emit = emit;
+    this.am = new ActionManager({ ...TEST_ONLY_ACTION_CFG });
+    this.cp = new MotionCPrime(runId, configVersion);
+    this.support = new SupportContactAdapter(registry,
+      { runId, epochId: runId + ':epoch1', configVersion });
+  }
+  private guardStatus() {
+    const fading = this.cp.guards.find(g => g.state === 'fading');
+    const terminal = [...this.cp.guards].reverse().find(g => g.endStep !== null);
+    return { activeGuardId: this.cp.activeGuard()?.guardId ?? null,
+      fadingGuardId: fading?.guardId ?? null, lastTerminalStep: terminal?.endStep ?? null };
+  }
+  step(s: number, input: StepInput): void {
+    if (this.failed) throw new Error('run-sealed:' + this.failed);
+    try {
+      // 1 输入 → ActionManager（唯一生命周期权威；tryBurst/updateBrace 在 snapshot 前）
+      if (input.burst) this.am.tryBurst(s, { joystick: input.move, facing: input.facing ?? null,
+        grounded: this.lastSupportValid, cooldownReady: true }); // 650ms 真实计时未实施，布尔门控恒真并记录
+      const cmds = this.am.updateBrace(s,
+        { held: !!input.braceHeld, dir: input.braceDir ?? null }, this.guardStatus());
+      for (const c of cmds) {
+        if (c.type === 'register-guard') this.cp.setGuard(c.dir, c.strength, s);
+        else if (c.type === 'update-guard-direction') this.cp.updateGuardDirection(c.dir, s);
+        else if (c.type === 'set-guard-direction-valid') this.cp.setGuardDirectionValid(c.valid, s);
+        else if (c.type === 'clear-guard') this.cp.clearGuard(s);
+      }
+      // 2 Support pre-step 快照 + ActionSnapshot
+      const sup = this.support.snapshotFor(s);
+      this.snapshots.push(sup);
+      this.lastSupportValid = sup.supportValid;
+      const action = this.am.snapshot(s);
+      // 3 真实速度（世界系，不预减 supportVel）→ MotionCPrime 唯一输出
+      const v = this.port.readVelocity();
+      const entry = this.cp.step({ physicsStep: s, inputVec: input.move,
+        velReal: { x: v.x, y: v.z }, action,
+        support: { physicsStep: s, supportValid: sup.supportValid,
+          supportVel: { x: sup.supportVel.x, y: sup.supportVel.y }, reason: sup.reason } });
+      if (entry.recoverConverged || entry.recoverTimeout)
+        this.am.feedback(s, { converged: !!entry.recoverConverged, timeout: !!entry.recoverTimeout });
+      // 4 唯一写入点 → 平台驱动 → 求解（回调登记 callbackStep=s，下一步 pre-step 可见）
+      this.port.applyForce({ x: entry.output.x * CHAR_MASS, y: 0, z: entry.output.y * CHAR_MASS });
+      this.port.drivePlatform(s);
+      this.port.stepPhysics(s);
+      const pos = this.port.readPosition();
+      this.emit({ t: 'STEP', runId: this.runId, step: s, input, action, support: sup,
+        velReal: v, pos, entry, braceCmds: cmds });
+    } catch (e) {
+      this.failed = String((e as Error)?.message ?? e);
+      const seal = this.cp.sealWithEvidence(this.failed, { runId: this.runId, step: s });
+      this.emit({ t: 'FAIL-SEAL', runId: this.runId, step: s, reason: this.failed, sealState: seal });
+      throw e;
+    }
+  }
+  // drain：松开犟住后继续步进至 Guard 全终态，validateLedger 才可能 complete
+  drain(fromStep: number, maxSteps = 30): number {
+    let s = fromStep;
+    while (s < fromStep + maxSteps &&
+      this.cp.guards.some(g => g.state !== 'completed' && g.state !== 'superseded')) {
+      this.step(++s, { move: { x: 0, y: 0 }, braceHeld: false });
+    }
+    return s;
+  }
+  validate() {
+    return {
+      ledger: validateLedger(this.cp.ledger, this.cp.sources, this.cp.summary(), this.cp.eventBundle()),
+      contact: validateContactLedger(this.support.events, this.support.registry),
+      supportReplay: validateSupportReplay(this.support.events, this.support.registry,
+        this.snapshots as never[]),
+      transitions: this.am.transitions, actionEvents: this.am.events,
+      summary: this.cp.summary(),
+    };
+  }
+}
