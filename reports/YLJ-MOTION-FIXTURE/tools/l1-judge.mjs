@@ -63,6 +63,7 @@ export function judgeJSONL(text) {
           guardEvents: r.events.filter(e => e.kind === 'support-vel-guard'),
           guardEventCount: r.events.find(e => e.kind === 'l1-summary')
             ?.guardEventCount ?? null,
+          guardSummary: r.events.find(e => e.kind === 'l1-summary') ?? null,
           frameStep11Events: r.events.filter(e => e.kind === 'frame-step-11-check') });
     }
     return { runId: r.header.runId, arch: r.header.arch, cellId, recorderMode: mode,

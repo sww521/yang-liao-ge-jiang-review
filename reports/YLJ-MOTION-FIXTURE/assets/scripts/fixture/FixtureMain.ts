@@ -38,13 +38,15 @@ import { theoreticalDeltaV, unseparatedResidual, L1_CELLS, SupportTracker,
   contactGapOf, RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION,
   RESET_ISOLATION_STEPS, separationDistance, pseudoVelocity,
   PSEUDO_VEL_TOLERANCE, evaluateSupportGuard, planFrameSteps,
-  validateFrameStep11, decideJumpDelivery } from '../l1/L1Core';
+  validateFrameStep11, decideJumpDelivery, judgeInterRunBoundary,
+  guardEventHash, GUARD_CHAIN_GENESIS, M7001_START_GAP, m7001StartY } from '../l1/L1Core';
 import type { SupportEvidence, AttributedEvent, EventPhase } from '../l1/L1Core';
 import type { V3 } from '../l1/L1Core';
 import type { ArchId, InputSignal } from '../core/types';
 
 const { ccclass } = _decorator;
 const GROUND = 1, CHAR = 2, PROP = 4;
+const SENTINEL_PROBE = 8, SENTINEL_TARGET = 16; // report56 A namespace
 
 interface RunJob { arch: ArchId; test: TestDef; variant: string; repeat: number;
   mutate?: (t: TestDef) => TestDef;
@@ -109,6 +111,10 @@ export class FixtureMain extends Component {
   private supportTracker = new SupportTracker();
   private supportVel = { x: 0, z: 0 }; private supportVelStep = -1;
   private supportGuardEventCount = 0; private supportGuardEventsEmitted = 0;
+  private guardChainPrev = GUARD_CHAIN_GENESIS; private guardSeq = 0;
+  private sentinelProbe: Node | null = null;
+  private sentinelTarget: Node | null = null;
+  private sentinelOverlapping = false;
   private lastGuardSample: Record<string, unknown> | null = null;
   private supportInfo: { contactGap: number | null; evidence: SupportEvidence } =
     { contactGap: null, evidence: { rayHitId: null, collisionEnter: 0,
@@ -257,6 +263,40 @@ export class FixtureMain extends Component {
     };
     cap.on('onCollisionEnter', onCol('enter'));
     cap.on('onCollisionExit', onCol('exit'));
+    // Report56 A sentinel pair far from playfield (y=50): probe dynamic
+    // gravity-off, target static, exclusive groups so char/platform
+    // never interact. Events only via PhysicsSystem dispatch.
+    this.sentinelTarget = new Node('InterRunSentinelTarget');
+    this.sentinelTarget.setPosition(0, 50, 0); this.node.addChild(this.sentinelTarget);
+    { const rb = this.sentinelTarget.addComponent(RigidBody);
+      rb.type = ERigidBodyType.STATIC; rb.useGravity = false;
+      const col = this.sentinelTarget.addComponent(BoxCollider);
+      col.size = new Vec3(1, 1, 1);
+      try { col.setGroup(SENTINEL_TARGET); col.setMask(SENTINEL_PROBE); } catch (e) { /* probe */ } }
+    this.sentinelProbe = new Node('InterRunSentinel');
+    this.sentinelProbe.setPosition(5, 50, 0); this.node.addChild(this.sentinelProbe);
+    { const rb = this.sentinelProbe.addComponent(RigidBody);
+      rb.type = ERigidBodyType.DYNAMIC; rb.mass = 1; rb.useGravity = false;
+      rb.angularFactor = new Vec3(0, 0, 0); (rb as any).allowSleep = false;
+      const col = this.sentinelProbe.addComponent(BoxCollider);
+      col.size = new Vec3(1, 1, 1);
+      try { col.setGroup(SENTINEL_PROBE); col.setMask(SENTINEL_TARGET); } catch (e) { /* probe */ }
+      const onSent = (kind: 'enter' | 'exit') => (e: any) => {
+        const oc: any = e.otherCollider;
+        const id = oc?.uuid ?? oc?.node?.uuid ?? oc?.node?.name ?? '?';
+        const src = oc?.uuid ? 'collider.uuid' : oc?.node?.uuid ? 'node.uuid' : 'node.name-FALLBACK-UNVERIFIED';
+        const ctx = { ...this.eventCtx };
+        const ev: AttributedEvent = { eventSeq: ++this.eventSeq, kind,
+          physicsStep: ctx.physicsStep, renderFrame: this.renderFrame,
+          otherId: String(id), otherIdSource: src,
+          otherName: String(oc?.node?.name ?? '?'),
+          runId: ctx.runId, phase: ctx.phase, runSeq: ++this.runSeq,
+          sentinel: true };
+        if (ctx.phase === 'inter-run') this.interRunEvents.push(ev);
+        else { this.runEvents.push(ev); this.recorder?.collision(ev); }
+      };
+      col.on('onCollisionEnter', onSent('enter'));
+      col.on('onCollisionExit', onSent('exit')); }
     this.hud = new FixtureHUD(this.node);
   }
 
@@ -706,6 +746,28 @@ export class FixtureMain extends Component {
     this.phase='running';
     console.log('[L1-M7003-RETEST-G] START queue=1 E3 UNVERIFIED until run, export B when done, do not rerun');
   }
+  // Report56 directed E3 queue (H): M7-001 gap-start A x3 + M7-002
+  // A x3 = 6. NOT authorized by E2 alone; run only after review+user.
+  private startM7GapQueue(): void {
+    if (this.phase === 'running' || this.phase === 'paused') return;
+    const plat = { axis: 'x' as const, distance: 4, vmax: 1.2, accel: 1.2, dwellSec: 1 };
+    const m7gap: TestDef = { ...this.l1Base('L1M7CELL', 360, 0),
+      setup: { charPos: { x: 0, y: m7001StartY(), z: 0 }, platform: plat },
+      input: { segments: [], triggers: [] } };
+    const jump: TestDef = { ...this.l1Base('L1M7JUMP', 360, 0),
+      setup: { charPos: { x: 0, y: 1.05, z: 0 }, platform: plat },
+      input: { segments: [], triggers: [{ step: 180, kind: 'jump' }] } };
+    this.queue = [];
+    for (let r = 1; r <= 3; r++)
+      this.queue.push({ arch: 'A', test: m7gap, variant: 'L1-M7-001-gap', repeat: r,
+        l1: { cellId: 'L1-M7-001', sync: true, recorderMode: 'full' } });
+    for (let r = 1; r <= 3; r++)
+      this.queue.push({ arch: 'A', test: jump, variant: 'L1-M7-002', repeat: r,
+        l1: { cellId: 'L1-M7-002', sync: true, recorderMode: 'full' } });
+    if (this.queue.length !== 6) { this.queue = []; return; }
+    this.phase = 'running';
+    console.log('[L1-M7GAP-H] START queue=6 E3 only after authorization, export B when done, do not rerun');
+  }
   private startQueue(): void {
     if (this.phase === 'running' || this.phase === 'paused') return;
     this.buildQueue(this.selectedArchs);
@@ -764,6 +826,7 @@ export class FixtureMain extends Component {
     else if (e.keyCode === KeyCode.KEY_P) this.startP9Queue();
     else if (e.keyCode === KeyCode.KEY_Q) this.startResampleQueue();
     else if (e.keyCode === KeyCode.KEY_G) this.startM7003RetestQueue();
+    else if (e.keyCode === KeyCode.KEY_H) this.startM7GapQueue();
     else if (e.keyCode === KeyCode.KEY_W) {
       // R2.3 storage E3 probe (E3-01..07): dedicated namespace only,
       // history read-only hash snapshot. Export B afterwards.
@@ -845,32 +908,54 @@ export class FixtureMain extends Component {
   }
   // Inter-run convergence (report25 6.3): no event queue exists in
   // 3.8.6; proof is only second no-step emit adding 0 enter/exit.
-  private drainInterRun(): Record<string, unknown> {
+  private drainInterRun(runId: string): Record<string, unknown> {
+    // Report56 A: toggle sentinel overlap far away, one manual physics
+    // step so Bullet queues a real enter/exit, then first emit must
+    // dispatch the sentinel event; second emit must add 0. No手工
+    // event construction: if teleport+step yields no real event the
+    // boundary stays UNVERIFIED and is reported as such.
+    const watermark = this.eventSeq;
+    this.eventCtx = { runId, phase: 'inter-run', physicsStep: -1000 };
     const before = this.interRunEvents.length;
+    let sentinelStep = 'api-missing-UNVERIFIED';
+    if (this.sentinelProbe) {
+      this.sentinelOverlapping = !this.sentinelOverlapping;
+      this.sentinelProbe.setPosition(this.sentinelOverlapping ? 0 : 5, 50, 0);
+      const rb = this.sentinelProbe.getComponent(RigidBody);
+      rb?.setLinearVelocity(new Vec3(0, 0, 0));
+      rb?.setAngularVelocity(new Vec3(0, 0, 0));
+      try { (rb as any)?.wakeUp?.(); } catch (e) { /* recorded via event */ }
+      this.callSyncScene();
+      const ps: any = PhysicsSystem.instance;
+      if (typeof ps?.step === 'function') {
+        try { ps.step(FIXED.fixedTimeStep); sentinelStep = 'called'; }
+        catch (e) { sentinelStep = `error:${String(e)}`; }
+      }
+    } else sentinelStep = 'sentinel-missing-UNVERIFIED';
     const first = this.callEmitSync();
+    const firstEvents = this.interRunEvents.slice(before);
     const afterFirst = this.interRunEvents.length;
     const second = this.callEmitSync();
     const secondNew = this.interRunEvents.length - afterFirst;
-    // No-op exclusion (report26 R1): if the first call dispatched
-    // nothing, _needEmitEvents=false skip cannot be excluded, so the
-    // boundary is UNVERIFIED even when the second call adds 0. Only a
-    // first call that demonstrably processed events + second adding 0
-    // proves differential convergence.
-    const firstEvents = afterFirst - before;
-    const proven = first.emit === 'called' && second.emit === 'called'
-      && secondNew === 0 && firstEvents > 0;
-    return { first, second, eventsFirstCall: firstEvents,
+    const judged = judgeInterRunBoundary({ runId, firstEvents,
+      secondNewCount: secondNew, firstEmit: first.emit,
+      secondEmit: second.emit, prevEventSeqWatermark: watermark });
+    return { first, second, sentinelStep,
+      sentinelOverlapping: this.sentinelOverlapping,
+      eventsFirstCall: firstEvents.length,
+      sentinelEvents: firstEvents.filter(e => e.sentinel).length,
       enterExitNewSecondCall: secondNew,
-      converged: proven,
-      status: proven ? 'converged-proven'
-        : 'UNVERIFIED-boundary-unproven-emit-noop-not-excluded',
-      note: 'call success/eventSeq watermark/second-call-zero alone do not prove convergence' };
+      converged: judged.converged,
+      status: judged.converged ? 'converged-proven-sentinel'
+        : 'UNVERIFIED-boundary-unproven-sentinel',
+      reasons: judged.reasons,
+      note: 'sentinel via real PhysicsSystem dispatch; syncAfter api-missing recorded, not a blocker' };
   }
   private startJob(job: RunJob): void {
     const test = job.mutate ? job.mutate(job.test) : job.test;
     this.job = { ...job, test };
     this.step = 0; this.accumulator = 0; this.jobRenderFrame = 0; this.contacts.clear();
-    this.aJumpRenderAppliedStep=-1; this.aJumpDeliveredStep=-1; this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0; this.lastGuardSample = null;
+    this.aJumpRenderAppliedStep=-1; this.aJumpDeliveredStep=-1; this.supportTracker.reset(); this.supportVel = { x: 0, z: 0 }; this.supportVelStep = -1; this.supportGuardEventCount = 0; this.supportGuardEventsEmitted = 0; this.guardChainPrev = GUARD_CHAIN_GENESIS; this.guardSeq = 0; this.lastGuardSample = null;
     this.maxPenetrationMm = 0; this.tunnelEvents = 0; this.prevPos = null;
     this.motionA.reset(); this.motionB.reset(); this.motionC.reset(); this.transitionCursor = 0;
     this.fixtureInput = new FixtureInput(test.input);
@@ -888,7 +973,7 @@ export class FixtureMain extends Component {
     // R5 reset isolation (report25 6.1): only sync L1 jobs; diag and
     // syncOFF negative controls keep legacy reset semantics untouched.
     const isolationEnabled = !!job.l1 && job.l1.sync && !diag;
-    const interRun = isolationEnabled ? this.drainInterRun()
+    const interRun = isolationEnabled ? this.drainInterRun(runId)
       : { skipped: diag ? 'diag-single-variable' : 'sync-off-or-non-l1' };
     const interRunThisBoundary = this.interRunEvents.splice(0);
     this.eventCtx = { runId, phase: 'reset', physicsStep: -RESET_ISOLATION_STEPS };
@@ -1124,7 +1209,21 @@ export class FixtureMain extends Component {
       burstRejected: this.burstRejected, structuredEvents: this.recorder.structuredEvents.length,
       guardEventCount: this.supportGuardEventCount,
       guardEventsEmitted: this.supportGuardEventsEmitted,
-      guardEventsTruncated: this.supportGuardEventCount > this.supportGuardEventsEmitted,
+      guardEventsTruncated: false,
+      guardChainHead: this.guardChainPrev,
+      guardLastSeq: this.guardSeq - 1,
+      m7001StartGap: this.job.l1.cellId.startsWith('L1-M7-001') ? M7001_START_GAP : null,
+      windowStartStep: (() => { const en = this.runEvents.find(e =>
+        e.phase === 'formal' && e.kind === 'enter' && e.otherName === 'Platform');
+        return en ? en.physicsStep : null; })(),
+      supportStepsInWindow: (() => { const en = this.runEvents.find(e =>
+        e.phase === 'formal' && e.kind === 'enter' && e.otherName === 'Platform');
+        return en ? this.recorder!.samples.filter(x =>
+          x.physicsStep >= en.physicsStep && x.supportId === 'Platform').length : null; })(),
+      windowSteps: (() => { const en = this.runEvents.find(e =>
+        e.phase === 'formal' && e.kind === 'enter' && e.otherName === 'Platform');
+        return en ? this.recorder!.samples.filter(x =>
+          x.physicsStep >= en.physicsStep).length : null; })(),
       wakeUpCalls: this.wakeUpCalls,
       collisions: this.recorder.collisionEvents.length });
     if (this.job.l1?.timeline) {
@@ -1207,19 +1306,22 @@ export class FixtureMain extends Component {
       { x: pv.x, z: pv.z }, vmax, this.step);
     if (guarded.eventType) {
       this.supportGuardEventCount++;
-      if (this.supportGuardEventsEmitted < 20) {
-        this.supportGuardEventsEmitted++;
-        this.recorder?.structured({ kind: 'support-vel-guard',
-          runId: this.recorder?.runId ?? null, step: this.step,
-          physicsStep: this.step, eventType: guarded.eventType,
-          supportId, pseudoVel: { x: pv.x, z: pv.z },
-          guardEvaluated: guarded.guardEvaluated,
-          guardRejected: guarded.guardRejected, reason: guarded.reason,
-          supportVelWriteBlocked: guarded.supportVelWriteBlocked,
-          supportVelWriteBlockedBy: guarded.supportVelWriteBlockedBy,
-          captureStep: this.step, vmax });
-        console.log(`[L1-SUPPORT-GUARD] step=${this.step} type=${guarded.eventType} supportId=${supportId} pv=${pv.x.toFixed(3)},${pv.z.toFixed(3)} rejected=${guarded.guardRejected}`);
-      }
+      // Report56 C: full export, no 20 cap; seq + SHA-256 hash chain.
+      const ev: Record<string, unknown> = { kind: 'support-vel-guard',
+        seq: this.guardSeq, runId: this.recorder?.runId ?? null,
+        step: this.step, physicsStep: this.step,
+        eventType: guarded.eventType, supportId,
+        pseudoVel: { x: pv.x, z: pv.z },
+        guardEvaluated: guarded.guardEvaluated,
+        guardRejected: guarded.guardRejected, reason: guarded.reason,
+        supportVelWriteBlocked: guarded.supportVelWriteBlocked,
+        supportVelWriteBlockedBy: guarded.supportVelWriteBlockedBy,
+        captureStep: this.step, vmax, prevHash: this.guardChainPrev };
+      ev.hash = guardEventHash(ev);
+      this.guardChainPrev = ev.hash as string; this.guardSeq++;
+      this.supportGuardEventsEmitted++;
+      this.recorder?.structured(ev);
+      console.log(`[L1-SUPPORT-GUARD] step=${this.step} type=${guarded.eventType} supportId=${supportId} pv=${pv.x.toFixed(3)},${pv.z.toFixed(3)} rejected=${guarded.guardRejected}`);
     }
     this.supportVel = guarded.vel;
     this.supportVelStep = this.step - 1;
@@ -1521,6 +1623,7 @@ export class FixtureMain extends Component {
               : { x: 0, y: platProfileVel, z: 0 }).maxAbs : null,
         contactGap: this.supportInfo.contactGap,
         supportEvidence: this.supportInfo.evidence,
+        phase: 'formal',
         jumpInput: !!input.jump, jumpDeliveredStep: this.aJumpDeliveredStep, jumpRenderAppliedStep: this.aJumpRenderAppliedStep,
         leaveState: this.supportTracker.supportId ? 'supported'
           : this.platform.node.active && (this.supportInfo.contactGap ?? 1) > 0.02

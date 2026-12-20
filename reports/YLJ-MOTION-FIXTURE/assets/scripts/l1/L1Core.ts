@@ -1,3 +1,4 @@
+import { sha256Hex } from '../core/Metrics';
 // YLJ L1 pure logic: sampling integrity, judging, statistics.
 // No 'cc' import: runs in Node E2 and Creator. E2 PASS != E3 PASS.
 // P9 candidate A approved values + pre-registered tolerance (report44,
@@ -48,6 +49,7 @@ export interface StepSample {
   relVel?: { x: number; z: number } | null; contactGap?: number | null;
   supportEvidence?: SupportEvidence;
   // R4-R3 E3: jump/leave + height evidence per step.
+  phase?: string; // 'formal' for run samples (report55 B)
   jumpInput?: boolean; leaveState?: 'supported' | 'airborne' | 'ground';
   heightAbovePlatform?: number | null; relDrift?: number | null;
 }
@@ -387,6 +389,7 @@ export function pseudoVelocity(platformVel: V3, profileVelVec: V3):
 export type EventPhase = 'reset' | 'formal' | 'inter-run';
 export interface AttributedEvent extends CollisionEvent {
   runId: string; phase: EventPhase; runSeq: number; orphan?: boolean;
+  sentinel?: boolean; // report56 A inter-run sentinel namespace
 }
 // Five consistency checks (report25 6.3). Legacy events without
 // attribution fail check 0 and can never prove contact.
@@ -413,6 +416,7 @@ export function validateEventAttribution(events: CollisionEvent[],
     if (a.phase === 'formal' && (e.physicsStep < 0 || e.physicsStep >= durationSteps))
       bad.push(`formal event physicsStep=${e.physicsStep} out of range`);
     if (a.phase === 'inter-run') bad.push(`inter-run event in run evidence eventSeq=${e.eventSeq}`);
+    if ((e as AttributedEvent).sentinel) bad.push(`sentinel event in run evidence eventSeq=${e.eventSeq} phase=${a.phase}`);
     // Reset exit closes a contact inherited from the previous run, so
     // it legitimately has no enter in this run. Formal exit requires a
     // prior formal enter.
@@ -1017,6 +1021,7 @@ export interface JudgeCellOpts {
   guardEvents?: Record<string, any>[]; // item1 structured guard events
   guardEventCount?: number | null; // declared total incl. truncated
   guardVmax?: number | null;
+  guardSummary?: Record<string, any> | null; // report56 C chain summary
   timeline?: boolean; // true timeline run only: multi>=10 gate
   frameStep11?: boolean; // 1:1 mode: never multi-gated
   frameStep11Events?: Record<string, any>[]; // report43 structured check
@@ -1057,27 +1062,23 @@ export function judgeCell(samples: StepSample[], frames: FrameSample[],
         boundaryConverged: opts.resetIsolation?.interRun?.converged === true });
     if (contact.verdict === 'PASS') reasons.push(...contact.reasons);
     else unv.push(...contact.reasons);
-    // Completeness: every step must carry a finite pseudoVelMax;
-    // missing/NaN/Infinity anywhere downgrades the whole run.
-    const guardAll = samples.map(x => x.pseudoVelMax);
-    const guardBad = guardAll.filter(v =>
-      typeof v !== 'number' || !Number.isFinite(v)).length
-      + samples.filter(x => x.pseudoVel != null && !finite3(x.pseudoVel)).length;
-    const guard = guardAll.filter(
-      (v): v is number => typeof v === 'number' && Number.isFinite(v));
+    // Report56 B口径: full completeness + carrying-sample tolerance.
     const tol = opts.pseudoVelTolerance ?? PSEUDO_VEL_TOLERANCE;
-    if (guardBad > 0 || guard.length !== samples.length)
-      unv.push(`pseudo-velocity samples incomplete/non-finite ${guard.length}/${samples.length} bad=${guardBad}; whole run UNVERIFIED`);
-    else if (tol === null)
-      unv.push(`pseudo-velocity recorded max=${Math.max(...guard).toFixed(3)} but tolerance not pre-registered (report25 6.2)`);
-    else if (Math.max(...guard) > tol)
-      fail.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} > tolerance ${tol} (evidence contaminated)`);
-    else reasons.push(`pseudo-velocity guard max=${Math.max(...guard).toFixed(3)} <= tolerance ${tol}`);
+    const pvJudge = judgePseudoVelTolerance(samples, tol);
+    if (pvJudge.verdict === 'FAIL') fail.push(...pvJudge.reasons);
+    else if (pvJudge.verdict === 'UNVERIFIED') unv.push(...pvJudge.reasons);
+    else reasons.push(...pvJudge.reasons);
     if (opts.guardEvents !== undefined) {
       const gBad = validateGuardEventsAgainstSamples(samples,
         opts.guardEvents, opts.runId ?? null, opts.guardVmax ?? null,
         opts.guardEventCount ?? null);
       const gTotal = opts.guardEventCount ?? opts.guardEvents.length;
+      if (opts.guardSummary) {
+        const cBad = validateGuardChain(opts.guardEvents, opts.guardSummary,
+          opts.runId ?? null);
+        if (cBad.length) unv.push(`guard hash chain invalid: ${cBad.slice(0, 3).join('; ')}`);
+        else reasons.push(`guard hash chain consistent n=${opts.guardEvents.length} chainHead=${String(opts.guardSummary.guardChainHead).slice(0, 12)}`);
+      }
       if (gBad.length) unv.push(`guard structured events inconsistent: ${gBad.slice(0, 3).join('; ')}`);
       else if (gTotal > opts.guardEvents.length)
         unv.push(`guard structured events truncated emitted=${opts.guardEvents.length}/total=${gTotal}; emitted subset consistent, completeness UNVERIFIED`);
@@ -1351,4 +1352,185 @@ export function guardCandidateVerdicts(samples: GuardIsoSample[],
   return { rows, distinguishable, recommended,
     stopReason: !distinguishable ? 'candidates-indistinguishable'
       : !feasible.length ? 'no-feasible-candidate' : null };
+}
+
+// ---- Report56 A: inter-run sentinel boundary (report55 A) ----
+// Converged iff first emit really dispatched this boundary's sentinel
+// event (proves emitEvents is not a no-op) AND second emit added 0.
+// Any residual/wrong-runId/missing sentinel => not converged.
+export function judgeInterRunBoundary(o: {
+  runId: string; firstEvents: AttributedEvent[];
+  secondNewCount: number; firstEmit: string; secondEmit: string;
+  prevEventSeqWatermark?: number;
+}): { converged: boolean; reasons: string[] } {
+  const reasons: string[] = [];
+  if (o.firstEmit !== 'called') reasons.push(`first emit=${o.firstEmit}`);
+  if (o.secondEmit !== 'called') reasons.push(`second emit=${o.secondEmit}`);
+  const sentinel = o.firstEvents.filter(e => e.sentinel === true
+    && e.phase === 'inter-run' && e.runId === o.runId
+    && e.otherName === 'InterRunSentinelTarget'
+    && VERIFIED_ID_SOURCES.includes(e.otherIdSource));
+  if (!sentinel.length)
+    reasons.push('no sentinel event on first emit (emit no-op / sentinel missing not excluded)');
+  for (const e of o.firstEvents) {
+    if (e.runId !== o.runId)
+      reasons.push(`residual event runId=${e.runId} != ${o.runId} eventSeq=${e.eventSeq}`);
+    if (o.prevEventSeqWatermark !== undefined
+        && e.eventSeq <= o.prevEventSeqWatermark)
+      reasons.push(`residual event eventSeq=${e.eventSeq} <= watermark ${o.prevEventSeqWatermark}`);
+    if (!e.sentinel)
+      reasons.push(`non-sentinel inter-run event ${e.otherName} eventSeq=${e.eventSeq}`);
+  }
+  if (o.secondNewCount !== 0)
+    reasons.push(`second emit added ${o.secondNewCount} events != 0`);
+  return { converged: reasons.length === 0,
+    reasons: reasons.length ? reasons
+      : [`sentinel received n=${sentinel.length} secondNew=0 boundary converged`] };
+}
+
+// ---- Report56 B: pseudo-velocity tolerance input口径 (report55 B) ----
+// Full completeness (no filtering) + tolerance stats only on normal
+// carrying samples step>=2, supportId=Platform, phase=formal (legacy
+// samples without phase are treated as formal run samples; an explicit
+// non-formal phase is excluded and recorded, never silently dropped).
+export const PSEUDO_TOL_CANDIDATES = [0.02, 0.05, 0.10];
+export const PSEUDO_TOL_INJECTIONS = [0.03, 0.08, 0.15];
+export const PSEUDO_TOL_MIN_CARRY_SAMPLES = 100;
+export function pseudoVelToleranceStats(samples: StepSample[]) {
+  const badFull = samples.filter(x =>
+    typeof x.pseudoVelMax !== 'number' || !Number.isFinite(x.pseudoVelMax)
+    || (x.pseudoVel != null && !finite3(x.pseudoVel))).length;
+  const carry = samples.filter(x => x.physicsStep >= 2
+    && x.supportId === 'Platform'
+    && (x.phase === undefined || x.phase === 'formal'));
+  const reset = samples.filter(x => x.physicsStep < 2);
+  const nonCarry = samples.filter(x => x.physicsStep >= 2
+    && !(x.supportId === 'Platform'
+      && (x.phase === undefined || x.phase === 'formal')));
+  const maxOf = (a: StepSample[]) => a.length
+    ? Math.max(...a.map(x => x.pseudoVelMax as number)) : null;
+  return { total: samples.length, badFull, carryCount: carry.length,
+    carryMax: maxOf(carry), resetCount: reset.length,
+    resetMax: maxOf(reset), nonCarryCount: nonCarry.length,
+    maxNonCarry: maxOf(nonCarry) };
+}
+export function judgePseudoVelTolerance(samples: StepSample[],
+    tol: number | null): JudgeResult {
+  const st = pseudoVelToleranceStats(samples);
+  if (st.badFull > 0 || st.total === 0)
+    return { verdict: 'UNVERIFIED', reasons: [
+      `pseudo-velocity full completeness bad=${st.badFull}/${st.total}; whole run UNVERIFIED`] };
+  if (st.carryCount < PSEUDO_TOL_MIN_CARRY_SAMPLES)
+    return { verdict: 'UNVERIFIED', reasons: [
+      `pseudo-velocity carrying samples=${st.carryCount} < ${PSEUDO_TOL_MIN_CARRY_SAMPLES} (missing/identity); UNVERIFIED carryMax=${st.carryMax} resetMax=${st.resetMax} nonCarry=${st.nonCarryCount}`] };
+  if (tol === null)
+    return { verdict: 'UNVERIFIED', reasons: [
+      `pseudo-velocity carryMax=${(st.carryMax as number).toFixed(6)} carry=${st.carryCount} resetMax=${st.resetMax?.toFixed(3)} excluded-from-tolerance but tolerance not frozen (PSEUDO_VEL_TOLERANCE=null)`] };
+  if ((st.carryMax as number) > tol)
+    return { verdict: 'FAIL', reasons: [
+      `pseudo-velocity carryMax=${(st.carryMax as number).toFixed(6)} > tolerance ${tol} (normal carrying sample)`] };
+  return { verdict: 'PASS', reasons: [
+    `pseudo-velocity carryMax=${(st.carryMax as number).toFixed(6)} <= tolerance ${tol} carry=${st.carryCount} resetMax=${st.resetMax?.toFixed(3)} excluded`] };
+}
+// Injection matrix: injected deviation must sit in carrying interval;
+// >candidate must FAIL, <=candidate must not be rejected by tolerance.
+export function pseudoInjectionVerdict(candidate: number, injected: number,
+    atStep: number, supportId: string | null, phase = 'formal'): string {
+  if (!Number.isFinite(injected) || !Number.isFinite(candidate))
+    return 'UNVERIFIED-non-finite';
+  if (atStep < 2 || supportId !== 'Platform' || phase !== 'formal')
+    return 'UNVERIFIED-injection-location';
+  return injected > candidate ? 'FAIL' : 'PASS';
+}
+
+// ---- Report56 C: guard event full export + SHA-256 hash chain ----
+// Canonical: fixed field order, floats toFixed(6), -0 normalized,
+// null as 'null', '|' separator. Chain proves archive integrity only,
+// never that runtime itself could not fabricate.
+export const GUARD_CHAIN_GENESIS = '0'.repeat(64);
+const canonNum = (v: any) => typeof v === 'number' && Number.isFinite(v)
+  ? (Object.is(v, -0) || v === 0 ? '0.000000' : v.toFixed(6)) : 'null';
+const canonStr = (v: any) => v === null || v === undefined ? 'null' : String(v);
+export function guardEventCanonical(e: Record<string, any>): string {
+  return [canonStr(e.seq), canonStr(e.runId), canonStr(e.step),
+    canonStr(e.physicsStep), canonStr(e.eventType), canonStr(e.supportId),
+    canonNum(e.pseudoVel?.x), canonNum(e.pseudoVel?.z),
+    canonStr(e.guardEvaluated), canonStr(e.guardRejected),
+    canonStr(e.reason), canonStr(e.supportVelWriteBlocked),
+    canonStr(e.supportVelWriteBlockedBy), canonStr(e.captureStep),
+    canonNum(e.vmax), canonStr(e.prevHash)].join('|');
+}
+export function guardEventHash(e: Record<string, any>): string {
+  return sha256Hex(guardEventCanonical(e));
+}
+export function chainGuardEvents(events: Record<string, any>[],
+    runId: string): Record<string, any>[] {
+  let prev = GUARD_CHAIN_GENESIS;
+  return events.map((e, i) => {
+    const ev = { ...e, seq: i, runId, prevHash: prev };
+    ev.hash = guardEventHash(ev); prev = ev.hash; return ev;
+  });
+}
+export function validateGuardChain(events: Record<string, any>[],
+    summary: { guardEventCount?: number | null;
+      guardEventsEmitted?: number | null;
+      guardEventsTruncated?: boolean | null;
+      guardChainHead?: string | null; guardLastSeq?: number | null },
+    runId: string | null): string[] {
+  const bad: string[] = [];
+  let prev = GUARD_CHAIN_GENESIS;
+  events.forEach((e, i) => {
+    if (e.seq !== i) bad.push(`guard seq=${e.seq} != ${i} (skip/dup/reorder)`);
+    if (runId && e.runId !== runId)
+      bad.push(`guard seq=${e.seq} runId=${e.runId} != ${runId}`);
+    if (e.prevHash !== prev)
+      bad.push(`guard seq=${e.seq} prevHash broken`);
+    if (e.hash !== guardEventHash(e))
+      bad.push(`guard seq=${e.seq} hash mismatch (field tampered)`);
+    prev = typeof e.hash === 'string' ? e.hash : prev;
+  });
+  if (summary.guardEventCount != null
+      && summary.guardEventCount !== events.length)
+    bad.push(`guard count summary=${summary.guardEventCount} != events=${events.length}`);
+  if (summary.guardEventsEmitted != null
+      && summary.guardEventsEmitted !== events.length)
+    bad.push(`guard emitted summary=${summary.guardEventsEmitted} != events=${events.length}`);
+  if (summary.guardEventsTruncated === true)
+    bad.push('guardEventsTruncated=true completeness UNVERIFIED');
+  if (summary.guardChainHead != null && summary.guardChainHead !== prev)
+    bad.push(`guard chainHead summary != recomputed ${prev}`);
+  if (summary.guardLastSeq != null
+      && summary.guardLastSeq !== events.length - 1)
+    bad.push(`guard lastSeq summary=${summary.guardLastSeq} != ${events.length - 1}`);
+  return bad;
+}
+
+// ---- Report56 D: M7-001 start gap + carry window (report55 D) ----
+export const M7001_START_GAP = 0.05;
+export const M7001_PLATFORM_TOP_Y = 0.4;
+export const M7001_CAPSULE_HALF = 0.65;
+export const m7001StartY = () =>
+  M7001_PLATFORM_TOP_Y + M7001_CAPSULE_HALF + M7001_START_GAP; // 1.10
+export function judgeM7001Window(events: CollisionEvent[],
+    o: { windowStartStep?: number | null; startGap?: number | null;
+      supportStepsInWindow?: number | null;
+      windowSteps?: number | null }): JudgeResult {
+  const enter = (events as AttributedEvent[]).find(e =>
+    e.phase === 'formal' && e.kind === 'enter' && e.otherName === 'Platform');
+  if (!enter) return { verdict: 'UNVERIFIED',
+    reasons: ['M7-001 no formal Platform enter (gap fall did not contact)'] };
+  if (!VERIFIED_ID_SOURCES.includes(enter.otherIdSource))
+    return { verdict: 'UNVERIFIED', reasons: [
+      `M7-001 enter identity=${enter.otherIdSource} unverified`] };
+  if (o.startGap == null || Math.abs(o.startGap - M7001_START_GAP) > 1e-9)
+    return { verdict: 'UNVERIFIED', reasons: [
+      `M7-001 startGap=${o.startGap} != ${M7001_START_GAP}`] };
+  if (enter.physicsStep <= 0)
+    return { verdict: 'UNVERIFIED', reasons: [
+      `M7-001 ghost enter step=${enter.physicsStep} before fall`] };
+  if (o.windowStartStep !== enter.physicsStep)
+    return { verdict: 'UNVERIFIED', reasons: [
+      `M7-001 windowStartStep=${o.windowStartStep} != enterStep=${enter.physicsStep}`] };
+  return { verdict: 'PASS', reasons: [
+    `M7-001 gap=${o.startGap} enterStep=${enter.physicsStep} windowStart=${o.windowStartStep} supportInWindow=${o.supportStepsInWindow}/${o.windowSteps}`] };
 }

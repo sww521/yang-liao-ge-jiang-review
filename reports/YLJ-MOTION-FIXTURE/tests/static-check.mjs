@@ -234,5 +234,17 @@ function checkP9Assignment(f) {
 { const f=read('assets/scripts/fixture/FixtureMain.ts');
   ok('R51 jump alignment + G single retest queue', /decideJumpDelivery/.test(f)&&/JUMP-DELIVERY/.test(f)&&/KEY_G\) this\.startM7003RetestQueue/.test(f)&&/queue=1/.test(f));
 }
+{ const f=read('assets/scripts/fixture/FixtureMain.ts');
+  const core=read('assets/scripts/l1/L1Core.ts');
+  ok('R56 A sentinel real dispatch wiring', /InterRunSentinelTarget/.test(f)
+    && /judgeInterRunBoundary/.test(f) && /sentinel: true/.test(f)
+    && /SENTINEL_PROBE = 8/.test(f));
+  ok('R56 B tolerance null + carry filter', /PSEUDO_VEL_TOLERANCE: number \| null = null/.test(core)
+    && /judgePseudoVelTolerance/.test(core));
+  ok('R56 C guard full export no 20 cap + chain', !/supportGuardEventsEmitted < 20/.test(f)
+    && /guardEventHash/.test(f) && /guardChainHead/.test(f));
+  ok('R56 D gap queue H 6 runs', /KEY_H\) this\.startM7GapQueue/.test(f)
+    && /m7001StartY\(\)/.test(f) && /queue\.length !== 6/.test(f));
+}
 console.log(`\nSTATIC RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

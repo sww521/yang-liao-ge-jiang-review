@@ -12,7 +12,11 @@ import { judgeCell, cellDef, baseCellId, CELL_DEFS, validateRuntimeRegistry,
   RESET_SEPARATION_TARGET, RESET_MIN_SEPARATION, RESET_ISOLATION_STEPS,
   PSEUDO_VEL_TOLERANCE, guardSupportVel, SUPPORT_CAPTURE_FIRST_STEP,
   planFrameSteps, validateFrameStep11, evaluateSupportGuard,
-  validateGuardEvents, validateFrameStep11Event, decideJumpDelivery } from '../assets/scripts/l1/L1Core.ts';
+  validateGuardEvents, validateFrameStep11Event, decideJumpDelivery,
+  judgeInterRunBoundary, judgePseudoVelTolerance, pseudoVelToleranceStats,
+  pseudoInjectionVerdict, PSEUDO_TOL_CANDIDATES, PSEUDO_TOL_INJECTIONS,
+  chainGuardEvents, validateGuardChain, judgeM7001Window, m7001StartY,
+  M7001_START_GAP } from '../assets/scripts/l1/L1Core.ts';
 import { createHash } from 'node:crypto';
 import { MotionA } from '../assets/scripts/motion/MotionA.ts';
 import { MotionB } from '../assets/scripts/motion/MotionB.ts';
@@ -185,7 +189,8 @@ ok('M3 box NaN FAIL located', judgeCell(m3nan, [], [], 'L1-M3-001', 'A').verdict
   && judgeCell(m3nan, [], [], 'L1-M3-001', 'A').reasons.join().includes('step 0'));
 // M7 platform drive vs carry
 const m7ok = moving.map((s,i)=>({...s, platformPos:{x:i*0.05,y:0.2,z:0},
-  emitEventsResult:'called', pseudoVelMax:0.01}));
+  emitEventsResult:'called', pseudoVelMax:0.01, supportId:'Platform',
+  phase:'formal'}));
 const ev = (seq,kind,step,phase='formal',name='Platform') => ({eventSeq:seq,kind,
   physicsStep:step,renderFrame:0,otherId:'p',otherIdSource:'collider.uuid',
   otherName:name,runId:'run-1',phase,runSeq:seq});
@@ -230,9 +235,13 @@ ok('R5 M7 cold-start enter evidence ok, primary edge missing UNVERIFIED',
 ok('R5 M7 pseudo tolerance unregistered UNVERIFIED',
   judgeCell(m7ok, [], platCol, 'L1-M7-001', 'B', [],
     {...m7opts, pseudoVelTolerance:null}).verdict === 'UNVERIFIED');
-ok('R5 M7 pseudo guard over tolerance FAIL',
-  judgeCell(m7ok.map((x,i)=> i===0?{...x,pseudoVelMax:12}:x), [], platCol,
-    'L1-M7-001', 'B', [], m7opts).verdict === 'FAIL');
+ok('R56 M7 reset-step pseudo excluded from tolerance (not FAIL)',
+  judgeCell(m7ok.map((x,i)=> i===0?{...x,pseudoVelMax:224.79}:x), [], platCol,
+    'L1-M7-001', 'B', [], m7opts).verdict !== 'FAIL');
+ok('R56 M7 carrying pseudo over tolerance FAIL (360 samples)',
+  judgePseudoVelTolerance(Array.from({length:360},(_,i)=>({physicsStep:i,
+    supportId:'Platform', phase:'formal',
+    pseudoVelMax:i===100?0.08:0.01})), 0.05).verdict === 'FAIL');
 const m7dead = moving.map(s=>({...s, platformPos:{x:0,y:0.2,z:0}}));
 ok('M7 platform drive FAIL distinguished',
   judgeCell(m7dead, [], platCol, 'L1-M7-001', 'B').reasons.join().includes('platform drive failure'));
@@ -1583,6 +1592,82 @@ const mkTwo=()=>{const h=mkHist([['fixture:u1','1'],['fixture:u2','2']]);
   ok('R51 jump repeat same step no double', !D({deliveredStep:240}).deliver);
   ok('R51 jump airborne negative', !D({grounded:false}).deliver);
   ok('R51 no jump negative', !D({jump:false}).deliver);
+}
+
+// ===== Report56 A-D =====
+{
+  const sent=(o={})=>({eventSeq:10,kind:'enter',physicsStep:-1000,renderFrame:0,
+    otherId:'t',otherIdSource:'collider.uuid',otherName:'InterRunSentinelTarget',
+    runId:'run-1',phase:'inter-run',runSeq:1,sentinel:true,...o});
+  const J=(o={})=>judgeInterRunBoundary({runId:'run-1',firstEvents:[sent()],
+    secondNewCount:0,firstEmit:'called',secondEmit:'called',
+    prevEventSeqWatermark:9,...o});
+  ok('R56 A sentinel normal converged', J().converged);
+  ok('R56 A residual old runId negative', !J({firstEvents:[sent(),sent({eventSeq:11,runId:'old'})]}).converged);
+  ok('R56 A emit noop no sentinel negative', !J({firstEvents:[]}).converged);
+  ok('R56 A wrong runId sentinel negative', !J({firstEvents:[sent({runId:'x'})]}).converged);
+  ok('R56 A sentinel missing negative', !J({firstEvents:[sent({sentinel:false,otherName:'Platform'})]}).converged);
+  ok('R56 A second emit new negative', !J({secondNewCount:1}).converged);
+  ok('R56 A formal sentinel pollution UNVERIFIED',
+    judgeContactEvidence([ev(1,'exit',-1,'reset'),ev(2,'enter',0),
+      {...ev(3,'enter',5),sentinel:true,otherName:'InterRunSentinelTarget'}],
+      {runId:'run-1',durationSteps:60,emitComplete:true,boundaryConverged:true}).verdict==='UNVERIFIED');
+  // B
+  const carry360=Array.from({length:360},(_,i)=>({physicsStep:i,
+    supportId:'Platform',phase:'formal',pseudoVelMax:i<2?224.79:0.01}));
+  const st=pseudoVelToleranceStats(carry360);
+  ok('R56 B reset teleport not pollute carryMax', st.carryMax===0.01 && st.resetMax===224.79);
+  ok('R56 B tol null UNVERIFIED', judgePseudoVelTolerance(carry360,null).verdict==='UNVERIFIED');
+  ok('R56 B carry within tol PASS', judgePseudoVelTolerance(carry360,0.05).verdict==='PASS');
+  ok('R56 B non-finite full completeness UNVERIFIED',
+    judgePseudoVelTolerance(carry360.map((x,i)=>i===0?{...x,pseudoVelMax:NaN}:x),0.05).verdict==='UNVERIFIED');
+  ok('R56 B carry missing UNVERIFIED',
+    judgePseudoVelTolerance(carry360.map(x=>({...x,supportId:null})),0.05).verdict==='UNVERIFIED');
+  for (const c of PSEUDO_TOL_CANDIDATES) for (const inj of PSEUDO_TOL_INJECTIONS)
+    ok(`R56 B injection cand=${c} inj=${inj}`,
+      pseudoInjectionVerdict(c,inj,100,'Platform')===(inj>c?'FAIL':'PASS'));
+  ok('R56 B injection at reset step UNVERIFIED',
+    pseudoInjectionVerdict(0.05,0.15,0,'Platform').startsWith('UNVERIFIED'));
+  ok('R56 B injection non-carry UNVERIFIED',
+    pseudoInjectionVerdict(0.05,0.15,100,null).startsWith('UNVERIFIED'));
+  ok('R56 B injection non-finite UNVERIFIED',
+    pseudoInjectionVerdict(0.05,NaN,100,'Platform').startsWith('UNVERIFIED'));
+  // C
+  const raw=Array.from({length:30},(_,i)=>({step:i,physicsStep:i,
+    eventType:'reset-window',supportId:null,pseudoVel:{x:-1,z:0},
+    guardEvaluated:true,guardRejected:true,reason:'reset-window',
+    supportVelWriteBlocked:true,supportVelWriteBlockedBy:'reset-window',
+    captureStep:i,vmax:1.2}));
+  const chained=chainGuardEvents(raw,'run-1');
+  const summ={guardEventCount:30,guardEventsEmitted:30,guardEventsTruncated:false,
+    guardChainHead:chained.at(-1).hash,guardLastSeq:29};
+  ok('R56 C full chain 30 (>20 cap) valid', validateGuardChain(chained,summ,'run-1').length===0,
+    validateGuardChain(chained,summ,'run-1').join());
+  const cneg=(n,evs,sm=summ)=>ok('R56 C '+n+' negative',
+    validateGuardChain(evs,sm,'run-1').length>0);
+  cneg('delete one',chained.filter((_,i)=>i!==5));
+  cneg('duplicate one',[...chained.slice(0,6),chained[5],...chained.slice(6)]);
+  cneg('reorder',chained.map((e,i)=>i===5?chained[6]:i===6?chained[5]:e));
+  cneg('tamper field',chained.map((e,i)=>i===5?{...e,vmax:9}:e));
+  cneg('fake total',chained,{...summ,guardEventCount:31});
+  cneg('truncated flag',chained,{...summ,guardEventsTruncated:true});
+  cneg('hash break',chained.map((e,i)=>i===5?{...e,prevHash:'f'.repeat(64)}:e));
+  cneg('seq skip',chained.map((e,i)=>i===5?{...e,seq:99}:e));
+  cneg('runId mismatch',chained.map(e=>({...e,runId:'x'})));
+  // D
+  ok('R56 D startY=1.10 gap0.05', Math.abs(m7001StartY()-1.10)<1e-9 && M7001_START_GAP===0.05);
+  const dEv=[ev(1,'exit',-1,'reset'),ev(2,'enter',6)];
+  ok('R56 D window from enter PASS',
+    judgeM7001Window(dEv,{windowStartStep:6,startGap:0.05,supportStepsInWindow:340,windowSteps:354}).verdict==='PASS');
+  ok('R56 D no enter UNVERIFIED',
+    judgeM7001Window([ev(1,'exit',-1,'reset')],{windowStartStep:null,startGap:0.05}).verdict==='UNVERIFIED');
+  ok('R56 D ghost enter step0 UNVERIFIED',
+    judgeM7001Window([ev(2,'enter',0)],{windowStartStep:0,startGap:0.05}).verdict==='UNVERIFIED');
+  ok('R56 D name fallback UNVERIFIED',
+    judgeM7001Window([{...ev(2,'enter',6),otherIdSource:'node.name-FALLBACK-UNVERIFIED'}],
+      {windowStartStep:6,startGap:0.05}).verdict==='UNVERIFIED');
+  ok('R56 D window mismatch UNVERIFIED',
+    judgeM7001Window(dEv,{windowStartStep:0,startGap:0.05}).verdict==='UNVERIFIED');
 }
 console.log(`\nL1 E2 RESULT: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
