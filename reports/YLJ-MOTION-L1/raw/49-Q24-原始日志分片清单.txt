@@ -1,0 +1,4 @@
+重构: cat 49-Q24-log.gz.b64.part* | base64 -d | gzip -d > log.txt ; 核对下方SHA256
+Q24 originalBytes=21302482 sha256=ec3e458ba64bcc2fb77f76e2b909c8958803167334930c4455fd8d0ae57241bf gzipBytes=1559056 gzipSha256=c3b4ff8df253b12c24f3def69068513c1d82729c3c289d3b46f83658e7fbacbc parts=7x300000max
+judge: 49-Q24-judge.txt (l1-judge.mjs 离线复算, exit 0)
+本地重构与原文件逐字节一致: True
