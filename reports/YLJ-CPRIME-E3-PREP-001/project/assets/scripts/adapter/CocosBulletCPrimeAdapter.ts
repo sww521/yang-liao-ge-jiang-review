@@ -4,6 +4,7 @@
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
 import { PrepDriver, type StepInput } from './PrepDriver.ts';
+import { prepAInput } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 const { ccclass } = _decorator;
 
@@ -90,11 +91,9 @@ export class CocosBulletCPrimeAdapter extends Component {
       normal, point, platformVel: { x: pv.x, z: pv.z }, result: r });
   }
   private inputFor(s: number): StepInput {
-    if (this.scenario === 'A-m5') // 移动→30步爆发(期间反向摇杆)→Recover→再移动
-      return { move: s < 30 ? { x: 1, y: 0 } : s < 60 ? { x: -1, y: 0 } : { x: 0.5, y: 0 },
-        burst: s === 30, facing: { x: 1, y: 0 } };
+    if (this.scenario === 'A-m5') return prepAInput(s); // 纯输入序列与 Node E2 共用同一份（FIX-001 H1）
     if (this.scenario === 'B-m6') // 犟住变向→回中→恢复→松开淡出→fading再按pending→T+1激活→松开
-      return { move: { x: 0, y: 0 }, braceHeld: s >= 10 && s < 90 || s >= 95 && s < 160,
+      return { move: { x: 0, y: 0 }, braceHeld: s >= 10 && s < 90 || s >= 92 && s < 160,
         braceDir: s < 40 ? { x: -1, y: 0 } : s < 60 ? null : s < 90 ? { x: 1, y: 0 }
           : s < 120 ? { x: 0, y: -1 } : { x: 0, y: 1 } };
     return { move: { x: 0, y: 0 } }; // C：站平台随行，平台驶离后接触解除

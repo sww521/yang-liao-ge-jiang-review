@@ -20,6 +20,9 @@ const pkg=JSON.parse(fs.readFileSync(R+'project/package.json','utf8'));
 t('creator-386', pkg.creator.version==='3.8.6');
 const scene=JSON.parse(fs.readFileSync(R+'project/assets/scenes/CPrimePrep.scene','utf8'));
 t('scene-parse', Array.isArray(scene) && scene.length>10);
-for (const f of ['ActionManager','MotionCPrime','SupportContactAdapter','PrepDriver','CocosBulletCPrimeAdapter','Sha256'])
-  t('meta-'+f, fs.existsSync(R+`project/assets/scripts/${f==='PrepDriver'||f==='CocosBulletCPrimeAdapter'||f==='Sha256'?'adapter':'core'}/${f}.ts.meta`));
+for (const f of ['ActionManager','MotionCPrime','SupportContactAdapter','PrepDriver','CocosBulletCPrimeAdapter','Sha256','PrepSceneInput'])
+  t('meta-'+f, fs.existsSync(R+`project/assets/scripts/${['PrepDriver','CocosBulletCPrimeAdapter','Sha256','PrepSceneInput'].includes(f)?'adapter':'core'}/${f}.ts.meta`));
+const sceneInput=fs.readFileSync(R+'project/assets/scripts/adapter/PrepSceneInput.ts','utf8');
+t('prep-input-no-cc', !sceneInput.includes("from 'cc'"));
+t('adapter-uses-prep-input', adapter.includes('prepAInput(s)'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

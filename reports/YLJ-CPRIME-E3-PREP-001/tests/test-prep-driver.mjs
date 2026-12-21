@@ -1,5 +1,6 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver } from '../project/assets/scripts/adapter/PrepDriver.ts';
+import { prepAInput } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
   platforms: [{ platformId: 'platform-1', colliders: [{ colliderId: 'col-1', idSource: 'collider.uuid' }] },
@@ -22,23 +23,39 @@ function mk(contactScript) {
   return { d: ref.d, port, lines };
 }
 // A: Burst 锁定（期间反向摇杆不改 lockedDir）→ Recover → Move
-{ const { d, lines } = mk({ 1: [{ type: 'enter', colliderId: 'col-1', idSource: 'collider.uuid' }] });
+{ const { d, port, lines } = mk({ 1: [{ type: 'enter', colliderId: 'col-1', idSource: 'collider.uuid' }] });
   for (let s = 1; s <= 80; s++) d.step(s, { move: s <= 10 ? { x: 1, y: 0 } : { x: -1, y: 0 },
     burst: s === 10, facing: { x: 1, y: 0 } });
   const states = lines.filter(l => l.t === 'STEP').map(l => l.action.state);
   t('prep-A-burst-locked', lines.filter(l => l.action?.state === 'Burst')
     .every(l => l.action.lockedDir.x === 1 && l.action.lockedDir.y === 0));
   t('prep-A-recover-then-move', states.includes('Recover') && states[states.length - 1] === 'Move');
-  t('prep-A-single-force-per-step', true); }
+  t('prep-A-single-force-per-step', port.st.forces.length === 80); }
+// A 场景输入时序 FIX-001 H1：30步正向触发、31步反向；同函数驱动 PrepDriver 全程
+{ const i29 = prepAInput(29), i30 = prepAInput(30), i31 = prepAInput(31), i60 = prepAInput(60);
+  t('prep-A-scene-input-timing', i29.move.x > 0 && !i29.burst &&
+    i30.burst === true && i30.move.x > 0 && i31.burst === false && i31.move.x < 0 && i60.move.x > 0); }
+{ const { d, lines } = mk({ 1: [{ type: 'enter', colliderId: 'col-1', idSource: 'collider.uuid' }] });
+  for (let s = 1; s <= 140; s++) d.step(s, prepAInput(s));
+  const burst = lines.filter(l => l.action?.state === 'Burst');
+  const states = lines.filter(l => l.t === 'STEP').map(l => l.action.state);
+  t('prep-A-scene-input-locked-recover', burst.length > 0 &&
+    burst.every(l => l.action.lockedDir.x === 1 && l.action.lockedDir.y === 0) &&
+    burst.some(l => l.step > 30 && l.input.move.x < 0) &&
+    states.includes('Recover') && states[states.length - 1] === 'Move'); }
 // B: Guard 变向/回中零贡献/pending T+1
 { const { d, lines } = mk({ 1: [{ type: 'enter', colliderId: 'col-1', idSource: 'collider.uuid' }] });
   for (let s = 1; s <= 160; s++) d.step(s, { move: { x: 0, y: 0 },
-    braceHeld: (s >= 10 && s < 90) || (s >= 95 && s < 150),
+    braceHeld: (s >= 10 && s < 90) || (s >= 92 && s < 150),
     braceDir: s < 40 ? { x: -1, y: 0 } : s < 60 ? null : s < 90 ? { x: 1, y: 0 } : { x: 0, y: 1 } });
   const end = d.drain(160);
   const guards = d.cp.guards;
+  const oldEnd = guards[0]?.endStep, newCreate = guards[1]?.createStep;
+  const act = d.am.events.filter(e => e.type === 'pending-activate');
   t('prep-B-two-guards-pending-t1', guards.length === 2 &&
-    guards[1].createStep > (guards[0].endStep ?? 0));
+    Number.isInteger(oldEnd) && newCreate === oldEnd + 1 &&
+    act.some(e => e.physicsStep === newCreate) &&
+    !act.some(e => e.physicsStep === oldEnd));
   t('prep-B-center-zero-contrib', d.cp.guardEvents.some(e => e.type === 'guard-sample' &&
     e.data.directionValid === false && e.data.vec.x === 0 && e.data.vec.y === 0));
   t('prep-B-validate-complete', d.validate().ledger.complete === true); }
