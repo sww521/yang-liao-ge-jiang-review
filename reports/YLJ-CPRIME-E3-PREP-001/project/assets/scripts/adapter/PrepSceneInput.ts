@@ -74,3 +74,12 @@ export function buildFormalQueue(): FormalRun[] {
   return q; // M5=18 + M6=21 = 39，每轮240步
 }
 export const FORMAL_QUEUE: FormalRun[] = buildFormalQueue();
+
+// ===== 正式运行授权门（阶段A复审FIX-001）：默认未授权，阶段B须用户另行明确授权后
+// 才可由授权任务将此开关改为 true；当前禁止按 F 启动39轮正式队列。=====
+export const FORMAL_RUN_AUTHORIZED = false;
+export type FormalStartDecision = 'FORMAL-BLOCKED' | 'start' | 'ignore-started';
+export function formalStartDecision(authorized: boolean, started: boolean): FormalStartDecision {
+  if (started) return 'ignore-started';
+  return authorized ? 'start' : 'FORMAL-BLOCKED';
+}

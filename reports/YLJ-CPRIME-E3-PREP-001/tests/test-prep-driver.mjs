@@ -1,6 +1,6 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
-import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 import { MotionB } from '../project/assets/scripts/adapter/MotionB.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
@@ -184,10 +184,30 @@ t('stageA-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
     extra.every(r=>r.scenario==='M6c'&&r.architecture==='B'&&r.runId.includes('-extra-')) &&
     JSON.stringify(extra.map(r=>r.runId))===JSON.stringify(
       ['M5M6-M6c-B-extra-01','M5M6-M6c-B-extra-02','M5M6-M6c-B-extra-03']));
-  // B/C' 同场景输入逐歩全等（同一 formalInput 函数）
-  t('stageA-input-identical-b-cprime', FORMAL_SCENARIO_IDS.every(sc =>
-    Array.from({length:240},(_,i)=>JSON.stringify(formalInput(sc,i+1))).join() ===
-    Array.from({length:240},(_,i)=>JSON.stringify(formalInput(sc,i+1))).join()));
+  // B/C' 输入一致真对照（FIX-002删恒真自比）：遍历正式队列，按 scenario+trial+kind
+  // 配对 B/CPrime，核 steps=240 且经同一 formalInput 的240步序列逐歩全等；
+  // M6c-B-extra 为独立 kind 无 CPrime 同 kind 对应轮，单独核其与同 trial CPrime 输入全等。
+  const seqOf = r => Array.from({length:r.steps},(_,i)=>JSON.stringify(formalInput(r.scenario,i+1))).join();
+  const byKey = new Map(FORMAL_QUEUE.map(r=>[`${r.scenario}|${r.trial}|${r.kind}|${r.architecture}`, r]));
+  const formalB = FORMAL_QUEUE.filter(r=>r.kind==='formal'&&r.architecture==='B');
+  const formalC = FORMAL_QUEUE.filter(r=>r.kind==='formal'&&r.architecture==='CPrime');
+  t('stageA-input-identical-b-cprime',
+    formalB.length===18 && formalC.length===18 &&
+    formalB.every(b=>{ const c=byKey.get(`${b.scenario}|${b.trial}|formal|CPrime`);
+      return c && c.scenario===b.scenario && c.trial===b.trial && c.kind===b.kind &&
+        b.steps===240 && c.steps===240 && seqOf(b)===seqOf(c); }) &&
+    formalC.every(c=>byKey.has(`${c.scenario}|${c.trial}|formal|B`)));
+  const extraB = FORMAL_QUEUE.filter(r=>r.kind==='extra-outlier');
+  t('stageA-extra-input-matches-cprime-trial', extraB.length===3 &&
+    extraB.every(b=>{ const c=byKey.get(`${b.scenario}|${b.trial}|formal|CPrime`);
+      return b.architecture==='B' && !byKey.has(`${b.scenario}|${b.trial}|extra-outlier|CPrime`) &&
+        c && b.steps===240 && seqOf(b)===seqOf(c); }));
+  // 授权门负例（FIX-001）：默认未授权→FORMAL-BLOCKED，已启动忽略，授权后才 start
+  t('fix001-formal-gate-default-closed', FORMAL_RUN_AUTHORIZED===false &&
+    formalStartDecision(FORMAL_RUN_AUTHORIZED,false)==='FORMAL-BLOCKED');
+  t('fix001-formal-gate-decisions', formalStartDecision(true,false)==='start' &&
+    formalStartDecision(true,true)==='ignore-started' &&
+    formalStartDecision(false,true)==='ignore-started');
   // A2 输入定义：30跳、45 burst、其余无burst/jump
   t('stageA-A2-input-def', formalInput('99-A2',29).jump!==true &&
     formalInput('99-A2',30).jump===true && formalInput('99-A2',44).burst!==true &&

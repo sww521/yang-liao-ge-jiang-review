@@ -72,4 +72,15 @@ t('stageA-queue-builder', sceneInput.includes('buildFormalQueue') &&
 t('stageA-formal-no-drain-over-240', adapter.includes('sc.formal ? s : this.driver.drain(s)'));
 t('stageA-run-begin-fields', adapter.includes('queueIndex') && adapter.includes('initialState') &&
   adapter.includes('stepsExecuted'));
+// 阶段A复审FIX-001/002：授权门默认关、未授权不置started不runAll、恒真断言已删
+t('fix001-gate-default-false', sceneInput.includes('export const FORMAL_RUN_AUTHORIZED = false') &&
+  sceneInput.includes('formalStartDecision'));
+t('fix001-adapter-gate-wired', adapter.includes('formalStartDecision(FORMAL_RUN_AUTHORIZED, this.started)') &&
+  adapter.includes("t: 'FORMAL-BLOCKED'"));
+t('fix001-blocked-no-start', (()=>{ const i=adapter.indexOf("decision === 'FORMAL-BLOCKED'");
+  const j=adapter.indexOf("decision === 'start'");
+  const seg=adapter.slice(i,j); return i>0 && j>i && !seg.includes('this.started = true') && !seg.includes('runAll'); })());
+t('fix002-no-tautology', (()=>{ const tst=fs.readFileSync(R+'tests/test-prep-driver.mjs','utf8');
+  return tst.includes('stageA-input-identical-b-cprime') && tst.includes('byKey') &&
+    !tst.includes('FORMAL_SCENARIO_IDS.every(sc =>'); })());
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

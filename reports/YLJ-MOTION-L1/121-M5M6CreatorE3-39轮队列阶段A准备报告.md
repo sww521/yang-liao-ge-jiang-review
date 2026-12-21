@@ -62,3 +62,10 @@
 
 ## 未验证/边界
 Creator/Bullet实际运行未验证、正式轮次0、阶段B须ChatGPT复审通过+用户另行授权；真实650ms/uuid跨运行/持久化独立读回/GAP-M5-01专项/胜B裁决/E4/E5仍UNVERIFIED；120/120与M10 CLOSED保留；未改核心三模块/冻结语义/TEST-ONLY参数/39轮矩阵，未触正式工程，玩家可玩内容无新增。不自宣通过。
+
+## 阶段A复审两项定点修正（基线 `9b9b08c33948424bfd6f2c309b66e660addb357d`）
+ChatGPT复审：阶段A主体通过核查、两项必须修正暂不通过。本轮只修两项：
+1. **FIX-001 正式运行授权保护**：`PrepSceneInput.ts` 新增 `FORMAL_RUN_AUTHORIZED=false`（默认未授权）与纯逻辑 `formalStartDecision(authorized,started)`；`CocosBulletCPrimeAdapter.onKey` 按F先过授权门，未授权只 `emit FORMAL-BLOCKED`，不设置 `started=true`、不调用 `runAll(true)`；已启动忽略；授权后才置 started 并启动。39轮队列/冻结参数不变，阶段B仍未授权、未运行Creator。开启授权须阶段B授权任务改此开关。
+2. **FIX-002 无效E2断言**：删除 `stageA-input-identical-b-cprime` 同一表达式自比恒真断言，改为遍历 `FORMAL_QUEUE` 按 scenario+trial+kind 配对 B/CPrime（formal 各18轮、18对），核 steps=240 且经统一 `formalInput` 的240步序列逐歩全等；M6c-B-extra 3轮独立 kind 无 CPrime 同 kind 对应轮，另核与同 trial CPrime 输入全等。
+证据：PREP E2 **44/44**（+extra对照/授权门负例3项）、静态 **54/54**（+授权门/无恒真4项）、回归 19/37/62/77/272/45 全绿 exit=0，原始输出 `reports/YLJ-CPRIME-E3-PREP-001/raw/121-fix001-fix002-e2-raw.txt`（380行，含核心三模块SHA256对照与基线逐字节一致）。
+新包57665字节，SHA256 `df6017d335fea970393f9bcf380d2d07c7460afe852f5133882ce33346a299af`，29条目，待浏览器上传覆盖入仓核对后才是最终HEAD。未改核心三模块/冻结语义/TEST-ONLY参数/39轮矩阵，未触正式工程，未按F/G、未启动Creator、正式轮次0；整体E3未验证、胜B未裁决，玩家可玩内容无新增。不自宣通过，停等ChatGPT复审。

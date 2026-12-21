@@ -4,7 +4,7 @@
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
 import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
-import { prepAInput, formalInput, FORMAL_QUEUE, type FormalScenario } from './PrepSceneInput.ts';
+import { prepAInput, formalInput, FORMAL_QUEUE, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 const { ccclass } = _decorator;
 
@@ -38,7 +38,7 @@ export class CocosBulletCPrimeAdapter extends Component {
     ps.maxSubSteps = 1; ps.gravity = new Vec3(0, -9.8, 0);
     this.buildScene();
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    this.emit({ t: 'PREP-STANDBY', note: '按 G 开始旧准备 A/B/C 三场景；按 F 开始39轮正式队列(M5=18+M6=21,含99-A2/M6c-B-extra,阶段B须用户另行授权)；B 导出；X 中止。未自动运行。',
+    this.emit({ t: 'PREP-STANDBY', note: '按 G 开始旧准备 A/B/C 三场景；按 F 尝试39轮正式队列(M5=18+M6=21,含99-A2/M6c-B-extra;授权门默认关,未授权只输出FORMAL-BLOCKED,阶段B须用户另行授权)；B 导出；X 中止。未自动运行。',
       physicsReadback: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
         maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
       bulletBackend: 'UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录' });
@@ -46,7 +46,14 @@ export class CocosBulletCPrimeAdapter extends Component {
   private emit(o: unknown) { const s = '[PREP] ' + JSON.stringify(o); this.log.push(s); console.log(s); }
   private onKey(e: EventKeyboard) {
     if (e.keyCode === KeyCode.KEY_G && !this.started) { this.started = true; void this.runAll(false); }
-    else if (e.keyCode === KeyCode.KEY_F && !this.started) { this.started = true; void this.runAll(true); }
+    else if (e.keyCode === KeyCode.KEY_F) {
+      // 授权门（FIX-001）：未授权只输出 FORMAL-BLOCKED，不置 started、不调用 runAll(true)
+      const decision = formalStartDecision(FORMAL_RUN_AUTHORIZED, this.started);
+      if (decision === 'FORMAL-BLOCKED')
+        this.emit({ t: 'FORMAL-BLOCKED', authorized: FORMAL_RUN_AUTHORIZED,
+          note: '阶段B未授权：39轮正式队列禁止启动，须用户另行明确授权' });
+      else if (decision === 'start') { this.started = true; void this.runAll(true); }
+    }
     else if (e.keyCode === KeyCode.KEY_B) void this.exportLog();
     else if (e.keyCode === KeyCode.KEY_X) this.aborted = true;
   }
