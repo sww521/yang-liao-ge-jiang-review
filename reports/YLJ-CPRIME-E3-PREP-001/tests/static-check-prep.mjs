@@ -72,8 +72,8 @@ t('stageA-queue-builder', sceneInput.includes('buildFormalQueue') &&
 t('stageA-formal-no-drain-over-240', adapter.includes('sc.formal ? s : this.driver.drain(s)'));
 t('stageA-run-begin-fields', adapter.includes('queueIndex') && adapter.includes('initialState') &&
   adapter.includes('stepsExecuted'));
-// 阶段A复审FIX-001/002：授权门默认关、未授权不置started不runAll、恒真断言已删
-t('fix001-gate-default-false', sceneInput.includes('export const FORMAL_RUN_AUTHORIZED = false') &&
+// 阶段B授权开启：开关true；未授权分支仍不置started不runAll、恒真断言已删
+t('stageB-gate-authorized-true', sceneInput.includes('export const FORMAL_RUN_AUTHORIZED = true') &&
   sceneInput.includes('formalStartDecision'));
 t('fix001-adapter-gate-wired', adapter.includes('formalStartDecision(FORMAL_RUN_AUTHORIZED, this.started)') &&
   adapter.includes("t: 'FORMAL-BLOCKED'"));

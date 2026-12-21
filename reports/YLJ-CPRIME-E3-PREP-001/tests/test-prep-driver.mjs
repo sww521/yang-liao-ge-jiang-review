@@ -202,9 +202,10 @@ t('stageA-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
     extraB.every(b=>{ const c=byKey.get(`${b.scenario}|${b.trial}|formal|CPrime`);
       return b.architecture==='B' && !byKey.has(`${b.scenario}|${b.trial}|extra-outlier|CPrime`) &&
         c && b.steps===240 && seqOf(b)===seqOf(c); }));
-  // 授权门负例（FIX-001）：默认未授权→FORMAL-BLOCKED，已启动忽略，授权后才 start
-  t('fix001-formal-gate-default-closed', FORMAL_RUN_AUTHORIZED===false &&
-    formalStartDecision(FORMAL_RUN_AUTHORIZED,false)==='FORMAL-BLOCKED');
+  // 阶段B授权（2026-12-21用户授权）：开关已开启→start；未授权负例仍保留
+  t('stageB-formal-gate-authorized-open', FORMAL_RUN_AUTHORIZED===true &&
+    formalStartDecision(FORMAL_RUN_AUTHORIZED,false)==='start' &&
+    formalStartDecision(false,false)==='FORMAL-BLOCKED');
   t('fix001-formal-gate-decisions', formalStartDecision(true,false)==='start' &&
     formalStartDecision(true,true)==='ignore-started' &&
     formalStartDecision(false,true)==='ignore-started');
