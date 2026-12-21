@@ -40,6 +40,10 @@ Node v24.22.1 实跑，全部 exit=0、FAIL 0：
 
 `reports/yang-liao-ge-jiang-CPRIME-E3-PREP-001.zip` 49368 字节，
 SHA256 `20f690011a208ac00a5e4928267ffb2c2635ffb47bcf21d026ad67a711bedc28`，25 条目。
+ZIP 已入仓核对：文本段 `4f5340710d6937a2b2686aeaa48bc8432de763de`、ZIP 入仓
+`4ecfa89cb36d68f0908ef4a0dc61cfd62df87458`，远端 blob
+`d2fe0f100fec9e1745eff336b86687bb26199efe` 与本地 `git hash-object` 一致、逐字节一致；
+最终 HEAD 以状态同步提交为准。
 用户亲测：删旧工程文件夹→新建解压→Creator 导入→CPrimePrep 编辑器预览→
 STANDBY 按一次 G→自动下载日志回传。日志应含每步 APPLY-FORCE 与三组
 RUN-END applyForceSummary（预期 A total=endStep、B/C 同理，duplicate/missing 为空）。
