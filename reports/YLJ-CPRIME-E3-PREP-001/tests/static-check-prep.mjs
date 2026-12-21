@@ -38,4 +38,22 @@ t('force-record-fields', adapter.includes('runId, scenario: sc.id') &&
 t('force-summary-in-run-end', adapter.includes('applyForceSummary: summarizeApplyForce(forceCalls, end)'));
 t('driver-passes-step-to-force', driver.includes('}, s);') &&
   driver.includes('applyForce(f: Vec3Like, step: number)'));
+// FIXTURE-001 五项
+const motionB=fs.readFileSync(R+'project/assets/scripts/adapter/MotionB.ts','utf8');
+const motionBorig=fs.readFileSync('reports/YLJ-MOTION-FIXTURE/assets/scripts/motion/MotionB.ts','utf8');
+t('fx-B-provenance-only-import-ext-diff',
+  motionB.replaceAll("types.ts'","types'")===motionBorig);
+t('fx-B-types-identical', sha(R+'project/assets/scripts/core/types.ts')===
+  sha('reports/YLJ-MOTION-FIXTURE/assets/scripts/core/types.ts'));
+t('fx-no-cooldown-hardcode', !driver.includes('cooldownReady: true') &&
+  driver.includes('input.cooldownReady ?? true'));
+t('fx-real-impulse-api', adapter.includes('this.charRb.applyImpulse(j)') &&
+  adapter.includes('mass * imp.dv') && adapter.includes('APPLY-IMPULSE'));
+t('fx-no-setvel-impulse', !/applyImpulse[\s\S]{0,200}setLinearVelocity/.test(adapter));
+t('fx-formal-input-shared', sceneInput.includes('export function formalInput') &&
+  sceneInput.includes('A2_PROPOSAL') && sceneInput.includes('PROPOSED'));
+t('fx-grounded-evidence', driver.includes('groundedEvidence') &&
+  !driver.includes('lastSupportValid'));
+t('fx-arch-option', driver.includes("architecture: 'B' | 'CPrime'") &&
+  driver.includes('new MotionB()'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

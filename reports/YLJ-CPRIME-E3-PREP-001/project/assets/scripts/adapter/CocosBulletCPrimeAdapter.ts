@@ -134,6 +134,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       this.resetContacts(); // 场景间物理分离，防跨场景残留接触 orphan-stay（报告111）
       // FIX-002：真实 Rigidbody.applyForce 逐歩账本（本 run 独立，seq 从 1 起）
       const forceCalls: { seq: number; physicsStep: number }[] = [];
+      const impulseCalls: unknown[] = []; // FIXTURE-001 真实冲量逐次账本
       const port = {
         readVelocity: () => { const v = new Vec3(); this.charRb.getLinearVelocity(v);
           return { x: v.x, y: v.y, z: v.z }; },
@@ -146,6 +147,22 @@ export class CocosBulletCPrimeAdapter extends Component {
           const rec = { seq: forceCalls.length + 1, physicsStep: step };
           forceCalls.push(rec);
           this.emit({ t: 'APPLY-FORCE', runId, scenario: sc.id, ...rec, force: f });
+        },
+        readMass: () => this.charRb.mass,
+        // 真实刚体冲量：J=m*dv（m 实读防质量漂移），API 成功后记账前后速度
+        applyImpulse: (imp: { dir: { x: number; y: number }; dv: number; kind: string }, step: number) => {
+          const mass = this.charRb.mass;
+          const before = new Vec3(); this.charRb.getLinearVelocity(before);
+          const j = imp.kind === 'jump' ? new Vec3(0, mass * imp.dv, 0)
+            : new Vec3(imp.dir.x * mass * imp.dv, 0, imp.dir.y * mass * imp.dv);
+          this.charRb.applyImpulse(j);
+          const after = new Vec3(); this.charRb.getLinearVelocity(after);
+          const rec = { seq: impulseCalls.length + 1, physicsStep: step, kind: imp.kind,
+            dir: imp.dir, dvTarget: imp.dv, mass, impulse: { x: j.x, y: j.y, z: j.z },
+            velBefore: { x: before.x, y: before.y, z: before.z },
+            velAfter: { x: after.x, y: after.y, z: after.z } };
+          impulseCalls.push(rec);
+          this.emit({ t: 'APPLY-IMPULSE', runId, scenario: sc.id, ...rec });
         },
         drivePlatform: (s: number) => { // C 场景平台恒速1m/s，位置速度一致后 sync
           if (this.scenario !== 'C-support') return;
@@ -165,7 +182,7 @@ export class CocosBulletCPrimeAdapter extends Component {
         for (; s < sc.steps && !this.aborted; s++) this.driver.step(s + 1, this.inputFor(s + 1));
         const end = this.driver.drain(s);
         this.emit({ t: 'RUN-END', runId, endStep: end, validate: this.driver.validate(),
-          applyForceSummary: summarizeApplyForce(forceCalls, end) });
+          applyForceSummary: summarizeApplyForce(forceCalls, end), impulseTotal: impulseCalls.length });
       } catch (err) {
         this.emit({ t: 'RUN-FAILED', runId, error: String(err),
           applyForceSummary: summarizeApplyForce(forceCalls,

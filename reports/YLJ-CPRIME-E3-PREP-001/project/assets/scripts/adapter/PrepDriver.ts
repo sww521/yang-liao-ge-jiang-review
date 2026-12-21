@@ -8,12 +8,16 @@
 import { ActionManager } from '../core/ActionManager.ts';
 import { MotionCPrime, validateLedger } from '../core/MotionCPrime.ts';
 import { SupportContactAdapter, validateContactLedger, validateSupportReplay } from '../core/SupportContactAdapter.ts';
+import { MotionB } from './MotionB.ts'; // 历史B原始实现逐字节迁入（FIXTURE-001阻断1）
 
 export interface Vec3Like { x: number; y: number; z: number }
 export interface PhysicsPort {
   readVelocity(): Vec3Like;              // Rigidbody 真实世界系速度
   readPosition(): Vec3Like;
   applyForce(f: Vec3Like, step: number): void; // 唯一控制输出写入点；step=本物理步（FIX-002 真实计数归属）
+  // 真实刚体冲量口（FIXTURE-001阻断3）：Creator侧 charRb.applyImpulse(J=m*dv)，记录前后速度/质量/次数
+  applyImpulse?(imp: { dir: { x: number; y: number }; dv: number; kind: string }, step: number): void;
+  readMass?(): number;
   drivePlatform(step: number): void;     // 平台运动学驱动（求解前）
   stepPhysics(step: number): void;       // Bullet 求解一步；接触回调在此期间触发
 }
@@ -23,6 +27,9 @@ export interface StepInput {
   braceHeld?: boolean;
   braceDir?: { x: number; y: number } | null;
   facing?: { x: number; y: number } | null;
+  cooldownReady?: boolean; // 输入驱动布尔门控（缺省true兼容旧场景；非真实650ms）
+  jump?: boolean;
+  impulse?: { dir: { x: number; y: number }; dv: number } | null;
 }
 export const TEST_ONLY_ACTION_CFG = { burstMaxSteps: 5, recoverMaxSteps: 10, velocityEpsilon: 0.1, recoverConvergeSteps: 3, testOnly: true };
 export const CHAR_MASS = 5; // 既有夹具基线（FixtureMain FIXED.mass）
@@ -49,12 +56,22 @@ export class PrepDriver {
   readonly snapshots: unknown[] = [];
   readonly lines: string[] = [];
   failed: string | null = null;
-  private lastSupportValid = false;
+  readonly architecture: 'B' | 'CPrime';
+  private motionB = new MotionB();
+  // grounded 真实接触证据（FIXTURE-001阻断5）：上一 pre-step SupportSnapshot，
+  // 含 contactState/normal/platformId/步号，不再是裸布尔代理。
+  private groundedEvidence: { grounded: boolean; supportValid: boolean;
+    contactState: string; normalY: number | null; platformId: string | null;
+    snapshotStep: number | null; reason: string } =
+    { grounded: false, supportValid: false, contactState: 'none', normalY: null,
+      platformId: null, snapshotStep: null, reason: 'no-snapshot-yet' };
   readonly runId: string; readonly configVersion: string;
   private port: PhysicsPort; private emit: (o: unknown) => void;
   constructor(runId: string, configVersion: string,
     registry: ConstructorParameters<typeof SupportContactAdapter>[0],
-    port: PhysicsPort, emit: (o: unknown) => void) {
+    port: PhysicsPort, emit: (o: unknown) => void,
+    opts?: { architecture?: 'B' | 'CPrime' }) {
+    this.architecture = opts?.architecture ?? 'CPrime';
     this.runId = runId; this.configVersion = configVersion; this.port = port; this.emit = emit;
     this.am = new ActionManager({ ...TEST_ONLY_ACTION_CFG });
     this.cp = new MotionCPrime(runId, configVersion);
@@ -71,8 +88,9 @@ export class PrepDriver {
     if (this.failed) throw new Error('run-sealed:' + this.failed);
     try {
       // 1 输入 → ActionManager（唯一生命周期权威；tryBurst/updateBrace 在 snapshot 前）
-      if (input.burst) this.am.tryBurst(s, { joystick: input.move, facing: input.facing ?? null,
-        grounded: this.lastSupportValid, cooldownReady: true }); // 650ms 真实计时未实施，布尔门控恒真并记录
+      const burstResult = input.burst ? this.am.tryBurst(s, { joystick: input.move,
+        facing: input.facing ?? null, grounded: this.groundedEvidence.grounded,
+        cooldownReady: input.cooldownReady ?? true }) : null; // 布尔门控由输入驱动；650ms真实计时仍UNVERIFIED
       const cmds = this.am.updateBrace(s,
         { held: !!input.braceHeld, dir: input.braceDir ?? null }, this.guardStatus());
       for (const c of cmds) {
@@ -84,22 +102,52 @@ export class PrepDriver {
       // 2 Support pre-step 快照 + ActionSnapshot
       const sup = this.support.snapshotFor(s);
       this.snapshots.push(sup);
-      this.lastSupportValid = sup.supportValid;
+      this.groundedEvidence = { grounded: sup.supportValid && (sup.contactNormal?.y ?? 0) > 0,
+        supportValid: sup.supportValid, contactState: sup.contactState,
+        normalY: sup.contactNormal?.y ?? null, platformId: sup.platformId,
+        snapshotStep: s, reason: sup.reason };
       const action = this.am.snapshot(s);
-      // 3 真实速度（世界系，不预减 supportVel）→ MotionCPrime 唯一输出
+      // 3 外部冲量/跳跃：真实刚体冲量口，输出计算前注入使本步可见（Gemini参谋采纳）
+      if (input.impulse) { if (!this.port.applyImpulse) throw new Error('impulse-port-missing');
+        this.port.applyImpulse({ ...input.impulse, kind: 'external' }, s); }
+      if (input.jump && this.groundedEvidence.grounded) {
+        if (!this.port.applyImpulse) throw new Error('impulse-port-missing');
+        this.port.applyImpulse({ dir: { x: 0, y: 0 }, dv: 5.6, kind: 'jump' }, s); }
+      // 4 真实速度（世界系，不预减 supportVel）→ 架构唯一输出
       const v = this.port.readVelocity();
-      const entry = this.cp.step({ physicsStep: s, inputVec: input.move,
-        velReal: { x: v.x, y: v.z }, action,
-        support: { physicsStep: s, supportValid: sup.supportValid,
-          supportVel: { x: sup.supportVel.x, y: sup.supportVel.y }, reason: sup.reason } });
-      if (entry.recoverConverged || entry.recoverTimeout)
-        this.am.feedback(s, { converged: !!entry.recoverConverged, timeout: !!entry.recoverTimeout });
-      // 4 唯一写入点 → 平台驱动 → 求解（回调登记 callbackStep=s，下一步 pre-step 可见）
-      this.port.applyForce({ x: entry.output.x * CHAR_MASS, y: 0, z: entry.output.y * CHAR_MASS }, s);
+      let entry: any; let force: Vec3Like;
+      if (this.architecture === 'B') {
+        // B原始实现：stepForce 阻尼力；Burst delta-v 经真实冲量口（不用setLinearVelocity）
+        if (burstResult?.ok) { const after = this.motionB.onBurst(
+            { move: { x: input.move.x, z: input.move.y }, jump: false, burst: true,
+              burstDir: { x: action.lockedDir?.x ?? 1, z: action.lockedDir?.y ?? 0 },
+              burstSpeed: 9, brace: false }, v);
+          const dvx = after.x - v.x, dvz = after.z - v.z, dv = Math.hypot(dvx, dvz);
+          if (dv > 0 && this.port.applyImpulse)
+            this.port.applyImpulse({ dir: { x: dvx / dv, y: dvz / dv }, dv, kind: 'b-burst' }, s); }
+        const f = this.motionB.stepForce(
+          { move: { x: input.move.x, z: input.move.y }, jump: !!input.jump, burst: false,
+            burstDir: { x: 1, z: 0 }, burstSpeed: 0, brace: !!input.braceHeld },
+          v, this.groundedEvidence.grounded, [],
+          { x: sup.supportVel.x, z: sup.supportVel.y });
+        entry = { architecture: 'B', output: { x: f.x / CHAR_MASS, y: f.z / CHAR_MASS },
+          bState: this.motionB.state, bParams: this.motionB.params() };
+        force = { x: f.x, y: 0, z: f.z };
+      } else {
+        entry = this.cp.step({ physicsStep: s, inputVec: input.move,
+          velReal: { x: v.x, y: v.z }, action,
+          support: { physicsStep: s, supportValid: sup.supportValid,
+            supportVel: { x: sup.supportVel.x, y: sup.supportVel.y }, reason: sup.reason } });
+        if (entry.recoverConverged || entry.recoverTimeout)
+          this.am.feedback(s, { converged: !!entry.recoverConverged, timeout: !!entry.recoverTimeout });
+        force = { x: entry.output.x * CHAR_MASS, y: 0, z: entry.output.y * CHAR_MASS };
+      }
+      // 5 唯一写入点 → 平台驱动 → 求解（回调登记 callbackStep=s，下一步 pre-step 可见）
+      this.port.applyForce(force, s);
       this.port.drivePlatform(s);
       this.port.stepPhysics(s);
       const pos = this.port.readPosition();
-      this.emit({ t: 'STEP', runId: this.runId, step: s, input, action, support: sup,
+      this.emit({ t: 'STEP', runId: this.runId, architecture: this.architecture, step: s, input, burstResult, groundedEvidence: this.groundedEvidence, action, support: sup,
         velReal: v, pos, entry, braceCmds: cmds });
     } catch (e) {
       this.failed = String((e as Error)?.message ?? e);
@@ -111,7 +159,7 @@ export class PrepDriver {
   // drain：松开犟住后继续步进至 Guard 全终态，validateLedger 才可能 complete
   drain(fromStep: number, maxSteps = 30): number {
     let s = fromStep;
-    while (s < fromStep + maxSteps &&
+    while (this.architecture === 'CPrime' && s < fromStep + maxSteps &&
       this.cp.guards.some(g => g.state !== 'completed' && g.state !== 'superseded')) {
       this.step(++s, { move: { x: 0, y: 0 }, braceHeld: false });
     }
