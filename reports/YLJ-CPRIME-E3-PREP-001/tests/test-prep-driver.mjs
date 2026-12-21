@@ -1,6 +1,6 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
-import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, RETEST009_QUEUE, buildRetest009Queue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, RETEST009_QUEUE, buildRetest009Queue, BURSTFIX_QUEUE, buildBurstFixQueue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 import { MotionB } from '../project/assets/scripts/adapter/MotionB.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
@@ -236,10 +236,17 @@ t('stageA-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
     after.action.state === 'Move' && after.entry.recoverConvergeCount === 0 &&
     after.entry.recoverStartSeen === null);
   t('r009-A1B-recover-duration-bounded', rec.length <= 10 && rec[0].step === 35);
-  // Burst运动目标差异如实留证：step31-34 B目标反向（本次不修，不判完整PASS依据）
-  const burstT = b.lines.filter(l => l.step >= 31 && l.step <= 34);
-  t('r009-A1B-burst-target-diff-registered', burstT.every(l =>
-    l.action.state === 'Burst' && l.action.lockedDir.x === 1 && l.entry.bTarget.x < 0));
+  // BURST-TARGET-FIX-001：step30-34原始反向输入保留，有效方向与目标锁正向
+  const burstT = b.lines.filter(l => l.step >= 30 && l.step <= 34);
+  t('bf001-A1B-burst-target-locked', burstT.length === 5 && burstT.every(l =>
+    l.action.state === 'Burst' && l.action.lockedDir.x === 1 && l.action.lockedDir.y === 0 &&
+    l.entry.burstEffectiveMove.x === 1 && l.entry.burstEffectiveMove.y === 0 &&
+    l.entry.effectiveMove.x === 1 && l.entry.bTarget.x > 0) &&
+    burstT.filter(l => l.step >= 31).every(l =>
+      l.input.move.x === -1 && l.entry.rawMove.x === -1));
+  t('bf001-A1B-burst-impulse-once-step30',
+    b.port.st.impulses.filter(i => i.imp.kind === 'b-burst').length === 1 &&
+    b.port.st.impulses.find(i => i.imp.kind === 'b-burst').step === 30);
   // 计数可复算：超阈清零、达阈+1
   let okCount = true, prev = 0;
   for (const l of rec) { const mag = Math.hypot(l.entry.relativeVel.x, l.entry.relativeVel.y);
@@ -268,6 +275,15 @@ for (const arch of ['B', 'CPrime']) {
   t('r009-runid-namespace-isolated', new Set(q.map(r=>r.runId)).size===9 &&
     q.every(r=>r.runId.startsWith('M5M6-R009-')) &&
     !q.some(r=>FORMAL_QUEUE.some(f=>f.runId===r.runId)));
+}
+
+{ const q = BURSTFIX_QUEUE;
+  t('bf001-queue-3-a1b-only', q.length === 3 && buildBurstFixQueue().length === 3 &&
+    q.every((r,i)=>r.scenario==='99-A1'&&r.architecture==='B'&&r.trial===i+1&&
+      r.queueIndex===i+1&&r.steps===240&&r.kind==='burstfix001'&&
+      r.runId.startsWith('M5M6-BF001-')) &&
+    new Set(q.map(r=>r.runId)).size===3 &&
+    !q.some(r=>FORMAL_QUEUE.some(f=>f.runId===r.runId)||RETEST009_QUEUE.some(f=>f.runId===r.runId)));
 }
 
 console.log(`PREP E2: ${pass} PASS, ${fail} FAIL`);

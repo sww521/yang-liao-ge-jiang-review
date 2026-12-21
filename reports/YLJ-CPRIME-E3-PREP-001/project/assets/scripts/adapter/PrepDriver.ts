@@ -145,11 +145,18 @@ export class PrepDriver {
         const effectiveSupportVel = inRecover
           ? (supportOk ? { x: sup.supportVel.x, y: sup.supportVel.y } : { x: 0, y: 0 })
           : { x: sup.supportVel.x, y: sup.supportVel.y }; // 非Recover行为不变
-        const effectiveMove = inRecover ? { x: 0, y: 0 } : { ...input.move };
+        // BURST-TARGET-FIX-001：Burst期有效运动方向用ActionManager.lockedDir，
+        // 忽略反向摇杆（原始input.move照常入STEP日志，不篡改输入证据）；
+        // Recover期继续effectiveMove=(0,0)，普通Move保持原输入。
+        const inBurst = action.state === 'Burst' && !!action.lockedDir;
+        const burstEffectiveMove = inBurst
+          ? { x: action.lockedDir!.x, y: action.lockedDir!.y } : null;
+        const effectiveMove = inRecover ? { x: 0, y: 0 }
+          : burstEffectiveMove ? { ...burstEffectiveMove } : { ...input.move };
         const recoverTarget = inRecover ? { ...effectiveSupportVel } : null;
         const relativeVel = { x: v.x - effectiveSupportVel.x, y: v.z - effectiveSupportVel.y };
-        // B运动目标留证（targetSpeed=4.0，MotionB.stepForce同公式）：Burst期目标单独验收，
-        // 本次不修Burst目标锁向差异（报告124 §6.1/§6.3）。
+        // B运动目标留证（targetSpeed=4.0，MotionB.stepForce同公式）：原始输入、
+        // Burst有效方向与最终bTarget分字段记录，逐步可复算锁向。
         const bTarget = { x: effectiveSupportVel.x + effectiveMove.x * 4.0,
           y: effectiveSupportVel.y + effectiveMove.y * 4.0 };
         const f = this.motionB.stepForce(
@@ -185,6 +192,8 @@ export class PrepDriver {
         }
         entry = { architecture: 'B', output: { x: f.x / CHAR_MASS, y: f.z / CHAR_MASS },
           bState: this.motionB.state, bParams: this.motionB.params(),
+          rawMove: { ...input.move }, burstEffectiveMove,
+          lockedDir: action.lockedDir ? { ...action.lockedDir } : null,
           effectiveMove, bTarget, supportOk, supportReason, effectiveSupportVel,
           recoverTarget, relativeVel,
           recoverConvergeCount: this.recoverConvergeCount,

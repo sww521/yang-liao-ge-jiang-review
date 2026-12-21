@@ -53,7 +53,7 @@ export function a2ProposalInput(s: number): PrepSceneStepInput {
 
 // ===== 阶段A 39轮正式队列（唯一清单，Creator 与 E2 共用；阶段B未授权不得启动）=====
 export interface FormalRun { runId: string; scenario: FormalScenario;
-  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier' | 'retest009';
+  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier' | 'retest009' | 'burstfix001';
   steps: number; queueIndex: number }
 export function buildFormalQueue(): FormalRun[] {
   const q: FormalRun[] = [];
@@ -100,3 +100,15 @@ export function buildRetest009Queue(): FormalRun[] {
   return q;
 }
 export const RETEST009_QUEUE: FormalRun[] = buildRetest009Queue();
+
+// ===== BURST-TARGET-FIX-001 三轮定向复测队列（99-A1 B x3，每轮240步）=====
+// runId独立命名空间防覆盖原39轮与RETEST-009九轮；不重测A3、不追加轮次。
+export function buildBurstFixQueue(): FormalRun[] {
+  const q: FormalRun[] = [];
+  for (let t = 1; t <= 3; t++)
+    q.push({ runId: `M5M6-BF001-99-A1-B-${String(t).padStart(2,'0')}`,
+      scenario: '99-A1', architecture: 'B', trial: t, kind: 'burstfix001',
+      steps: FORMAL_STEPS, queueIndex: q.length + 1 });
+  return q;
+}
+export const BURSTFIX_QUEUE: FormalRun[] = buildBurstFixQueue();
