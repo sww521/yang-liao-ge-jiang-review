@@ -1,0 +1,60 @@
+# 报告135 C′隔离接入验证设计（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-001 B部分）
+
+- 基线 HEAD：`e39604644b3df094061291b472d445e59c86c9b3`；配套报告134修订版。
+- 性质：验证设计（E0 文档）。未改代码、未启动 Creator、未新增测试、未触正式工程（含只读）。实施须另行授权；本设计不构成接入批准。
+- 目标：在隔离工程内证明「按报告134 §3.1 时序把 C′ 核心接上真实输入链/场景注册」成立，不重跑已通过的 99-A1/A2/A3、M6、GAP-M5-01、REMAINING 9轮。
+
+## 1 依赖与每物理步调用流程
+
+依赖方向（单向，禁止反向 import）：
+上层输入层（摇杆/按钮/650ms计时器）→ ActionManager（生命周期权威）→ MotionCPrime（力计算）→ 唯一 applyForce 写入点 → Bullet；Bullet 接触回调 → SupportContactAdapter → SupportSnapshot → MotionCPrime；Recover feedback → ActionManager。
+
+每物理步 s（与 PREP 实证一致，报告134 §3.1）：
+读输入+门控 tryBurst/updateBrace（grounded=上一步快照证据，cooldownReady=计时器请求时刻计算）
+→ snapshotFor(s)（只读 callbackStep<s）→ ActionManager.snapshot(s)
+→ 冲量注入 → 读 velReal → MotionCPrime.step → feedback(s)
+→ applyForce → 平台驱动 → stepPhysics(s)（本步回调 callbackStep=s，下一步可见）→ 日志。
+
+## 2 身份注册与映射验证方案
+
+| 用例 | 输入/操作 | 预期 | 验收证据 |
+|---|---|---|---|
+| 注册唯一性 | 注册表含重复 platformId / 同 colliderId 映射两平台 | 构造期抛错，禁止启动 | 异常记录+注册表原文 |
+| 正常注册 | 两平台各一 collider，角色站平台A | supportValid=true、platformId=A、supportVel 与平台刚体速度一致 | STEP.support + CONTACT 平台速度复算 |
+| 映射重建 | 停预览→重启预览（collider.uuid 预期变化）→同场景重注册 | 逻辑身份 sceneId+sceneVersion+platformId 不变，支撑判定恢复；不要求 uuid 不变（历史 FAIL 保留） | 重启前后 registry 对照、uuid 变化如实记录 |
+| 旧映射失效 | 重载后用旧 colliderId 注入接触事件（隔离夹具模拟注入，仅验证拒绝路径） | 未注册拒绝、不喂适配器、不产生支撑 | CONTACT-UNREGISTERED 记录，supportValid 不被污染 |
+| 歧义支撑拒绝 | 角色同时接触两不同 platformId | ambiguous-support、supportValid=false、supportVel=(0,0)，禁止就近猜测；脱离其一后下一步快照恢复单支撑 | STEP.support.reason 序列 |
+| 歧义抖动 | 边界反复进出双接触 | 每步判定确定、无同一步翻转（一步可见延迟口径） | 逐歩 reason 序列可复算 |
+
+命名/版本按报告134 §1.4 PROPOSED 执行验证机制；命名本身未批准前不冻结。
+
+## 3 650ms 真实输入链验证方案
+
+- 链路：真实按钮/键盘事件 → 上层计时器（单调时钟）→ cooldownReady 布尔 → tryBurst。PREP 60 事件已证计时逻辑，不重跑；本验证只验新接入链。
+- 用例：①接受后 <650ms 再请求：拒绝、原因 cooldown、无 Burst、无冲量；②≥650ms 请求：放行恰一次（连按/重入不产生第二次 Burst，幂等）；③拒绝不刷新接受时刻（拒绝后到点仍可放行）；④日志 actualElapsedMs、cooldownReady、拒绝/放行原因齐全可复算。
+- 后台暂停：策略 OPEN（报告134 §2 A/B/C），裁决前不实施、不判 PASS/FAIL；裁决后按预登记预期补 1 用例（E4 微信 onHide/onShow 另行）。
+- 轮次建议：隔离 Creator 3 轮（每轮含①②③序列），失败停该项归因、不追加凑数。
+
+## 4 ActionManager × MotionCPrime 契约验证
+
+- ActionSnapshot 为唯一生命周期输入；MotionCPrime 不得自建状态机。验：Burst 锁向、Recover 计数/超时、feedback 步号匹配且返回 false 判 FAIL、退出下一步生效、Guard 回中/淡出 pending T+1——均为已冻结语义，本验证只验接入后调用顺序不破坏之（各 1 条冒烟序列，不重跑历史矩阵）。
+- SupportSnapshot 四项判断任一无效 → 无支撑处理，禁止沿用旧 supportVel（接触清零已 PASS，本验只查接入层不缓存旧快照）。
+
+## 5 TEST-ONLY 与生产参数隔离
+
+- TEST-ONLY 5/10/0.1/3/4 在隔离验证中继续使用并显式标注 testOnly；生产标定门槛：正式场景+真机帧率（E4）+手感试玩（E5）逐项预登记后才可改值，改值须重跑受影响冒烟序列。代码/配置中 TEST-ONLY 命名不得去掉，评审门禁拦截误升生产。
+
+## 6 Bullet 证据与 E3/E4/E5 状态表
+
+- Bullet 环境证据引用报告112截图（独立环境证据）；新验证日志 bulletBackend 字段如仍 UNVERIFIED 如实标注，不冒充当轮确认，须另附当轮项目设置截图才可升级。
+- E3：C′ 核心语义已通过范围见报告134 §4 表（分架构/场景）；本设计实施后新增的只是接入链 E3。
+- E4 微信环境：未验证（包体、真机帧率、触控多点、onHide/onShow 计时）。
+- E5 玩家体验：未验证（手感、乐趣、生产参数）。不得跨级宣称。
+
+## 7 日志与验收条件
+
+每轮：独立 runId、STEP/APPLY-FORCE 步号连续无重复漏步、CONTACT 账本、原始日志 SHA256 与 payload 校验、自动下载日志（标配）。判定只用 PASS/FAIL/INVALID/UNVERIFIED，失败保留不覆盖、不追加凑数。
+
+## 8 停止点
+
+设计完成停等 ChatGPT 复审；实施（隔离接入代码+Creator 验证）须用户另行明确授权，正式工程集成再另行授权。

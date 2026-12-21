@@ -3,6 +3,7 @@
 - 基线 HEAD：`fc371d18a5572705dad62212d3498677bab97559`
 - 性质：规格收口（E0 文档）。未改代码、未启动 Creator、未新增测试、未触正式工程 `D:\桌面文件\yang-liao-ge-jiang-v2`（隔离纪律下未进入读取，正式输入链结构以 PREP 实证 + 详细设计为准，接入时须在授权下核对正式工程现状）。
 - 结论：C′ 具备进入「隔离接入验证设计」的规格条件；**不等于正式工程集成批准**，集成须 ChatGPT 复审 + 用户另行明确授权。
+- 修订记录（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-001，基线 `e39604644b3df094061291b472d445e59c86c9b3`）：修正 §3.1 调用时序（与 PREP 实际编排对齐）、§2 后台计时改 OPEN、新增 §1.4 身份命名/版本生命周期（PROPOSED）、§4 E3 范围按架构/场景拆分。历史判定不变，UUID 跨运行 FAIL 保留。隔离接入验证设计见报告135。
 
 ## 1 身份契约收口
 
@@ -24,22 +25,33 @@
 - idSource 仅 `collider.uuid|node.uuid`，node.name 禁作最终身份（:4,73-74）；
 - UUID 变化不再误判平台身份：同一 platformId 在重启前后逻辑等同。
 
+### 1.4 命名与版本生命周期（PROPOSED，未批准不得实施）
+- `sceneId`：场景逻辑名，kebab-case、关卡内唯一（如 `level1-ring-island`，PREP 实证值 `cprime-prep-scene`）；场景改名须走变更记录，不得静默改。
+- `sceneVersion`：字符串版本（如 `v1`，PREP 实证）；平台布局/注册表增删平台或改 platformId 时递增；仅文案/美术不递增。旧版本注册表与新场景混用须构造期报错，禁止自动迁移猜测。
+- `platformId`：场景内平台逻辑名（如 `platform-main`），同一 sceneId+sceneVersion 内唯一；是支撑平台身份，**不是**渠道/设备标识。平台删除后 id 不得复用给另一平台（防旧存档/日志误认）。
+- 生命周期：注册表随场景加载构建、随场景销毁整体失效；colliderId 映射只活在当次运行，场景重载从当前 Collider 重建，旧映射查询须返回未注册而非残留命中。
+- 以上为 PROPOSED，须 ChatGPT 复审 + 用户批准后才冻结；批准前隔离验证只验机制（唯一性/重建/失效/歧义拒绝），不验命名本身。
+
 ## 2 650ms 输入层接入方案
 
 - 责任层：**上层输入/动作管理层**（ActionManager.ts:7 明示：真实计时归上层，本模块只收 cooldownReady 布尔）。计时器不进 MotionCPrime、不进核心算法。
 - 调用链：输入层单调时钟（performance.now 同类）记录上次 Burst 接受时刻 → 请求时计算 elapsed≥650 → `tryBurst(step,{joystick,facing,grounded,cooldownReady})`（:70-77，false 以 cooldown 拒绝）→ 接受后更新接受时刻。`setCooldownReady`（:107）仅供状态同步，不得绕过 tryBurst 门控。
-- 证据边界：PREP 60 事件（3轮×20）已证计时逻辑本身（报告133：拒绝≤615.8ms、放行≥701.9ms）；**不重跑**。新接入只验新链：隔离接入工程中以真实输入事件驱动，验 ①未满650拒绝且不产生 Burst ②满650放行恰一次 ③切后台/暂停恢复后计时口径（单调时钟含后台时长，须预登记预期，防竞态）④日志记录 actualElapsedMs 与拒绝原因。
+- 证据边界：PREP 60 事件（3轮×20）已证计时逻辑本身（报告133：拒绝≤615.8ms、放行≥701.9ms）；**不重跑**。新接入只验新链：隔离接入工程中以真实输入事件驱动，验 ①未满650拒绝且不产生 Burst ②满650放行恰一次 ③切后台/暂停恢复后计时口径——**OPEN，未冻结**，见下表，验证前须先裁决并预登记预期 ④日志记录 actualElapsedMs 与拒绝原因。
+- 后台计时可选策略（OPEN，禁止擅自选定实施）：A 单调时钟含后台时长（实现最简、与 PREP 133 口径一致；切后台回来大概率已就绪，体验割裂但无刷冷却空间）／B 暂停冻结（后台时长不计、恢复续算；符合休闲游戏直觉，但须处理暂停/恢复事件对齐与微信 onHide/onShow 时序，E4 才能实证）／C 后台直接就绪（实现最简，但可被切后台刷冷却，不推荐）。Gemini 参谋推荐 B，仅作参谋；裁决归 ChatGPT+用户。裁决前隔离验证只验前台链，后台用例标 OPEN 不判 PASS/FAIL。
 - 冻结语义不变：650ms 为既有规则，布尔接口不变。
 
 ## 3 C′核心接入规格
 
-### 3.1 依赖与调用顺序（每物理步）
-1. 接触回调（Bullet enter/stay/exit）→ SupportContactAdapter.contactEvent 路由（按 colliderId 查注册表，:91-133）；
-2. pre-step 取 SupportSnapshot（sceneId/sceneVersion/platformId/supportValid/supportVel/physicsStep，:24-26,142-144）；
-3. ActionManager.snapshot(step)（生命周期唯一权威，状态转移/Recover 退出下一步生效，:172-180）；
-4. MotionCPrime.step（支撑四项判断 supportValid+physicsStep 匹配+supportVel 有限，MotionCPrime.ts:451-452；relativeVel=velReal-supportVel :456；Recover 计数/超时 :468-475）；
-5. 输出力经唯一写入点 applyForce 进 Bullet；Recover feedback 回 ActionManager.feedback（步号须匹配，拒绝须判 FAIL，ActionManager.ts:100-104）；
-6. 日志 STEP/APPLY-FORCE/接触账本连续记录（沿用 PREP 证据格式）。
+### 3.1 依赖与调用顺序（每物理步 s，与 PREP 实际编排一致）
+依据 `PrepDriver.ts:4-7,94-116,204-220` 与 `CocosBulletCPrimeAdapter.ts:126-130` 实证，**上一物理步接触回调与本步求解回调严格分离**：
+1. 读本步输入 → 输入门控：`tryBurst/updateBrace` 在 snapshot 前执行；tryBurst 的 grounded 用**上一步** pre-step 快照的 groundedEvidence（一步延迟，冻结口径，不得改用本步未求解的接触猜测），cooldownReady 由上层计时器在请求时刻计算注入；
+2. Support pre-step 快照 `snapshotFor(s)`：只读 `callbackStep < s` 的接触回调（即上一物理步及更早求解产生的 enter/stay/exit），本步求解将产生的回调此时不可见；
+3. `ActionManager.snapshot(s)` → ActionSnapshot（生命周期唯一权威，Recover 退出下一步生效）；
+4. 外部冲量/跳跃注入（真实刚体冲量口，输出计算前）；
+5. 读真实速度 velReal → `MotionCPrime.step`（支撑四项判断：快照存在+physicsStep 匹配+supportValid+supportVel 有限，MotionCPrime.ts:451-452；relativeVel=velReal-supportVel）→ Recover feedback 回 `ActionManager.feedback(s)`（步号匹配，返回 false 判 FAIL 不重发）；
+6. 唯一写入点 applyForce → 平台驱动 → `stepPhysics(s)` 求解（step→emitEvents→syncAfterEvents）；**本步接触回调 callbackStep=s 在此登记，下一步 s+1 的 pre-step 快照才可见**——接触解除清零、支撑切换均有一物理步可见延迟，验收断言须按此口径写，禁止要求同一步清零；
+7. STEP/APPLY-FORCE/CONTACT 日志连续记录。
+时序要点：输入门控（步1）早于 SupportSnapshot（步2）与 ActionSnapshot（步3）；三者同属本步 pre-step 阶段，接触证据来自上一步求解。正式接入若改此顺序（如先快照后门控、或同一步消费本步回调），属冻结语义变更，须另行提案批准。
 
 ### 3.2 数据契约
 - SupportSnapshot 无效（缺失/步号不匹配/supportValid=false/supportVel 非有限）→ supportVel=(0,0) 按无支撑，禁止沿用旧支撑速度；
@@ -59,7 +71,17 @@
 
 ## 4 Bullet 证据与验证边界
 - Bullet 环境证据：报告112 项目设置截图 `raw/112-bullet-backend-settings.jpg`（503382字节，SHA256 `206fbc73…`），3D 物理系统为「基于 Bullet 的物理系统」，H1 闭合。报告133 日志内 bulletBackend 字段 UNVERIFIED 不冒充当轮确认，以截图为独立环境证据引用。
-- E3 已通过范围：M5/M6 核心语义（报告123/126/128/130/133 逐项，历史 FAIL/INVALID 保留：39轮 PASS18/FAIL15/INVALID6、RETEST-009 PASS6/FAIL3、UUID FAIL）。
+- E3 已通过范围（按架构×场景拆分，不跨架构、不跨场景扩大）：
+  | 场景 | C′ | B | 证据 |
+  |---|---|---|---|
+  | 99-A1 Burst锁向+Recover | PASS×3（39轮） | 39轮 FAIL×3→夹具修正后 RETEST-009 Recover子项PASS/整体FAIL×3→BURSTFIX PASS×3 | 123/126/128 |
+  | 99-A2 空中Burst拒绝 | PASS×3 | PASS×3 | 123 |
+  | 99-A3 冷却布尔门控 | 39轮 INVALID×3→修正输入 PASS×3 | 同左 PASS×3 | 123/126 |
+  | M6b/c/d 犟住抵抗 | PASS×9 | FAIL×9（+extra FAIL×3，架构语义差异，停新增） | 123 |
+  | GAP-M5-01 正常Recover收敛 | PASS（正常3+反向1，正式关闭） | 未测（不适用扩大） | 130 |
+  | 真实650ms/移动平台Recover/接触清零 | 各 PASS×3 | 未测 | 133 |
+  | UUID跨运行/持久化读回 | FAIL / PASS | — | 133 |
+  C′ 通过项不得写成 B 通过，B 的 A1 修正后 PASS 不得回写 39 轮原始 FAIL；未测格不得默认通过。
 - 未验证：E4 微信环境（包体/真机帧率/触控多点）、E5 玩家体验（手感/乐趣）、生产参数、正式场景依赖。不得跨级宣称。
 
 ## 5 风险清单
@@ -72,7 +94,7 @@
 7. 参数：TEST-ONLY 误用为生产值的流程风险（代码标注+评审门禁）。
 
 ## 6 Gemini 参谋记录
-带完整背景实际调用（3.8/3.6/3.5 不可用，降级 3.5-flash-lite）。采纳：逻辑身份复合主键、colliderId 禁落盘、歧义禁止猜测兜底、映射表清理、切后台竞态风险。未采纳：计时归 MotionCPrime 层（与 ActionManager.ts:7 冻结口径冲突）、TEST-ONLY 参数含义猜测（与报告119 不符）。Gemini 只作参谋，不作审批依据。
+带完整背景实际调用（3.8/3.6/3.5 不可用，降级 3.5-flash-lite）。采纳：逻辑身份复合主键、colliderId 禁落盘、歧义禁止猜测兜底、映射表清理、切后台竞态风险。未采纳：计时归 MotionCPrime 层（与 ActionManager.ts:7 冻结口径冲突）、TEST-ONLY 参数含义猜测（与报告119 不符）。Gemini 只作参谋，不作审批依据。修订轮再次带完整背景调用（降级 3.5-flash-lite）：采纳后台冻结列为可选策略、歧义抖动/旧映射残留/恰一次幂等反例；未采纳 platformId 作渠道标识（与支撑平台身份定义冲突）、未擅自选定后台策略（保持 OPEN）。
 
 ## 7 停止点
-规格收口完成，停等 ChatGPT 一次性复审；复审通过后由用户决定是否授权隔离接入验证设计。正式工程集成另行授权。
+134 修订 + 报告135 隔离接入验证设计完成，停等 ChatGPT 一次性复审；实际代码接入、Creator 测试、正式工程集成均另行授权。
