@@ -1,6 +1,6 @@
 # 报告135 C′隔离接入验证设计（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-001 B部分）
 
-- 基线 HEAD：`e39604644b3df094061291b472d445e59c86c9b3`；配套报告134修订版。
+- 基线 HEAD：`e39604644b3df094061291b472d445e59c86c9b3`；配套报告134修订版。最终定点修订 REVISE-002（基线 `87a57f9b6f386cf95c53458d6d5c02be270e4b6f`）：补 Burst 门控两步延迟边界用例与预登记字段（§1.1）、身份生命周期负例（§2）；只改文档，未改源码、未启动 Creator、未新增实测。
 - 性质：验证设计（E0 文档）。未改代码、未启动 Creator、未新增测试、未触正式工程（含只读）。实施须另行授权；本设计不构成接入批准。
 - 目标：在隔离工程内证明「按报告134 §3.1 时序把 C′ 核心接上真实输入链/场景注册」成立，不重跑已通过的 99-A1/A2/A3、M6、GAP-M5-01、REMAINING 9轮。
 
@@ -10,10 +10,18 @@
 上层输入层（摇杆/按钮/650ms计时器）→ ActionManager（生命周期权威）→ MotionCPrime（力计算）→ 唯一 applyForce 写入点 → Bullet；Bullet 接触回调 → SupportContactAdapter → SupportSnapshot → MotionCPrime；Recover feedback → ActionManager。
 
 每物理步 s（与 PREP 实证一致，报告134 §3.1）：
-读输入+门控 tryBurst/updateBrace（grounded=上一步快照证据，cooldownReady=计时器请求时刻计算）
+读输入+门控 tryBurst/updateBrace（grounded=两步前接触回调经上一步快照写入的 groundedEvidence，见 §1.1；cooldownReady=计时器请求时刻计算）
 → snapshotFor(s)（只读 callbackStep<s）→ ActionManager.snapshot(s)
 → 冲量注入 → 读 velReal → MotionCPrime.step → feedback(s)
 → applyForce → 平台驱动 → stepPhysics(s)（本步回调 callbackStep=s，下一步可见）→ 日志。
+
+### 1.1 Burst 接地门控边界用例（两步延迟，报告134 §3.1）
+预登记字段（每步 STEP 新增，实施时）：`gateGrounded`、`gateSnapshotStep`、`gateSourceCallbackStep`、`burstResult`。判定只认 gate* 字段复算门控，禁止用同行 groundedEvidence（本步新证据）复算本步 burstResult。
+| 用例 | 刺激 | 预期（现行两步延迟口径） | 验收证据 |
+|---|---|---|---|
+| 落地边界 | 空中下落，第 k 步求解产生 enter 回调；k、k+1、k+2 步各请求 Burst（冷却就绪） | k 与 k+1 步 gateGrounded=false 以 air-burst-forbidden 拒绝；k+2 步 gateGrounded=true 放行（其余条件满足时） | 逐歩 gateGrounded/gateSnapshotStep=k+1/gateSourceCallbackStep=k/burstResult 对照 |
+| 离台边界 | 站立接地，第 k 步求解产生 exit 回调（跳跃/走离）；k、k+1、k+2 步各请求 Burst | k 与 k+1 步 gateGrounded 仍为旧 true（门控尚未感知离台，如实记录不判机制 FAIL）；k+2 步 gateGrounded=false 拒绝 | 同上字段序列；明确标注两步延迟为现行行为，是否接受/改一步延迟（PROPOSED）交复审裁决 |
+两用例只验门控证据时序，不重跑 99-A2 历史矩阵；若复审批准一步延迟方案，预期表须在实施前按新口径重新预登记，不得事后改判本表结果。
 
 ## 2 身份注册与映射验证方案
 
@@ -25,8 +33,13 @@
 | 旧映射失效 | 重载后用旧 colliderId 注入接触事件（隔离夹具模拟注入，仅验证拒绝路径） | 未注册拒绝、不喂适配器、不产生支撑 | CONTACT-UNREGISTERED 记录，supportValid 不被污染 |
 | 歧义支撑拒绝 | 角色同时接触两不同 platformId | ambiguous-support、supportValid=false、supportVel=(0,0)，禁止就近猜测；脱离其一后下一步快照恢复单支撑 | STEP.support.reason 序列 |
 | 歧义抖动 | 边界反复进出双接触 | 每步判定确定、无同一步翻转（一步可见延迟口径） | 逐歩 reason 序列可复算 |
+| 迟到回调 | 场景卸载后注入旧场景接触事件（隔离夹具模拟） | 拒绝、不喂适配器、支撑不被污染；拒绝原因入日志 | CONTACT 拒绝记录+supportValid 序列 |
+| 旧映射查询 | 重载后以旧 colliderId 查询/注入 | 返回未注册，不残留命中旧 platformId | 未注册记录 |
+| 旧 registryVersion | 事件携带上一加载代次 registryVersion（sceneId/sceneVersion 相同） | 必须拒绝（报告134 §1.5），不产生/不清除支撑 | 拒绝记录含新旧 registryVersion 对照 |
+| 同 colliderId 跨场景复用 | 新场景 colliderId 字符串与旧场景相同但 platformId 不同 | 只认新注册表映射，旧归属不继承 | STEP.support.platformId=新值 |
+| 卸载顺序 | 按报告134 §1.5 顺序卸载后立即重载 | 旧回调无接收者、旧映射失效、新注册表 registryVersion 已更新 | 卸载/重载事件日志顺序可复算 |
 
-命名/版本按报告134 §1.4 PROPOSED 执行验证机制；命名本身未批准前不冻结。
+命名/版本按报告134 §1.4/§1.5 PROPOSED 执行验证机制；命名与 registryVersion 生成格式未批准前不冻结，只验拒绝/失效机制。
 
 ## 3 650ms 真实输入链验证方案
 
@@ -57,4 +70,4 @@
 
 ## 8 停止点
 
-设计完成停等 ChatGPT 复审；实施（隔离接入代码+Creator 验证）须用户另行明确授权，正式工程集成再另行授权。
+设计最终修订完成停等 ChatGPT 最终复审；实施（隔离接入代码+Creator 验证）须用户另行明确授权，正式工程集成再另行授权。

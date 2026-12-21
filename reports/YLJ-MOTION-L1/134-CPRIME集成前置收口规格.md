@@ -4,6 +4,7 @@
 - 性质：规格收口（E0 文档）。未改代码、未启动 Creator、未新增测试、未触正式工程 `D:\桌面文件\yang-liao-ge-jiang-v2`（隔离纪律下未进入读取，正式输入链结构以 PREP 实证 + 详细设计为准，接入时须在授权下核对正式工程现状）。
 - 结论：C′ 具备进入「隔离接入验证设计」的规格条件；**不等于正式工程集成批准**，集成须 ChatGPT 复审 + 用户另行明确授权。
 - 修订记录（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-001，基线 `e39604644b3df094061291b472d445e59c86c9b3`）：修正 §3.1 调用时序（与 PREP 实际编排对齐）、§2 后台计时改 OPEN、新增 §1.4 身份命名/版本生命周期（PROPOSED）、§4 E3 范围按架构/场景拆分。历史判定不变，UUID 跨运行 FAIL 保留。隔离接入验证设计见报告135。
+- 最终定点修订（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-002，基线 `87a57f9b6f386cf95c53458d6d5c02be270e4b6f`）：修正 Burst 接地门控实际两步延迟（§3.1）、补场景卸载/旧映射失效/registryVersion 生命周期（§1.5，PROPOSED）；只改报告134/135与 CURRENT-STATUS，未改源码、未启动 Creator、未新增测试、未触正式工程（含只读），历史判定与 UUID FAIL 保留。
 
 ## 1 身份契约收口
 
@@ -32,6 +33,15 @@
 - 生命周期：注册表随场景加载构建、随场景销毁整体失效；colliderId 映射只活在当次运行，场景重载从当前 Collider 重建，旧映射查询须返回未注册而非残留命中。
 - 以上为 PROPOSED，须 ChatGPT 复审 + 用户批准后才冻结；批准前隔离验证只验机制（唯一性/重建/失效/歧义拒绝），不验命名本身。
 
+### 1.5 场景卸载、旧映射失效与 registryVersion 生命周期（PROPOSED，未批准不得冻结）
+- 现状证据：`SupportContactAdapter` 注册表已含 `registryVersion`（:15,24,38），接触事件携带 sceneId/sceneVersion/registryVersion 且与当前注册表不一致时拒绝（:93,102-104）；但卸载顺序与版本生成/更新规则此前未定义，本节补齐为 PROPOSED。
+- 用途：`registryVersion` 标识「某次场景加载所建注册表实例的版本」，与 sceneId+sceneVersion（逻辑场景身份）分工——前者区分同场景多次加载/重载的注册表代次，后者区分场景内容版本；旧代次回调不得污染新代次支撑判定。
+- 生成规则（PROPOSED）：每次场景加载构建注册表时生成新值（单调递增序号或加载实例唯一串，二选一待批准时定版）；同一加载周期内不变；禁止跨加载复用旧值，禁止以 collider.uuid 充当 registryVersion。
+- 重载更新（PROPOSED）：场景重载→新 registryVersion + 从当前 Collider 重建 colliderId 映射；逻辑身份 sceneId+sceneVersion+platformId 不变（sceneVersion 仅内容变更时递增，§1.4），registryVersion 每次重载必变。
+- 卸载顺序（PROPOSED，顺序不可交换）：①停止旧场景物理步进与接触回调派发（先断事件源）；②销毁旧 Driver/Adapter（其后旧回调即使迟到也无接收者）；③旧 colliderId 映射与旧 registryVersion 整体失效（查询返回未注册）；④新场景加载才建新注册表。禁止新旧注册表并存期间共享映射表。
+- 迟到/旧回调拒绝：事件携带旧 registryVersion（或旧 sceneId/sceneVersion）必须拒绝并记录拒绝原因，不喂适配器、不产生/不清除支撑；同 colliderId 字符串在新场景复用时，只认新注册表映射，旧 platformId 归属不得继承。
+- 以上命名与版本规则继续 PROPOSED，须 ChatGPT 复审 + 用户批准后冻结；批准前隔离验证只验拒绝/失效机制（报告135 §2 负例），不验命名与生成格式本身。
+
 ## 2 650ms 输入层接入方案
 
 - 责任层：**上层输入/动作管理层**（ActionManager.ts:7 明示：真实计时归上层，本模块只收 cooldownReady 布尔）。计时器不进 MotionCPrime、不进核心算法。
@@ -44,13 +54,19 @@
 
 ### 3.1 依赖与调用顺序（每物理步 s，与 PREP 实际编排一致）
 依据 `PrepDriver.ts:4-7,94-116,204-220` 与 `CocosBulletCPrimeAdapter.ts:126-130` 实证，**上一物理步接触回调与本步求解回调严格分离**：
-1. 读本步输入 → 输入门控：`tryBurst/updateBrace` 在 snapshot 前执行；tryBurst 的 grounded 用**上一步** pre-step 快照的 groundedEvidence（一步延迟，冻结口径，不得改用本步未求解的接触猜测），cooldownReady 由上层计时器在请求时刻计算注入；
+1. 读本步输入 → 输入门控：`tryBurst/updateBrace` 在 snapshot 前执行（PrepDriver.ts:97-100）；tryBurst 的 grounded 用 `this.groundedEvidence.grounded`——该字段在**上一步** snapshotFor 之后才被赋值（:110-116），故实际门控延迟为**两步**（见下「接地证据时序」），不是一步；cooldownReady 由上层计时器在请求时刻计算注入；
 2. Support pre-step 快照 `snapshotFor(s)`：只读 `callbackStep < s` 的接触回调（即上一物理步及更早求解产生的 enter/stay/exit），本步求解将产生的回调此时不可见；
 3. `ActionManager.snapshot(s)` → ActionSnapshot（生命周期唯一权威，Recover 退出下一步生效）；
 4. 外部冲量/跳跃注入（真实刚体冲量口，输出计算前）；
 5. 读真实速度 velReal → `MotionCPrime.step`（支撑四项判断：快照存在+physicsStep 匹配+supportValid+supportVel 有限，MotionCPrime.ts:451-452；relativeVel=velReal-supportVel）→ Recover feedback 回 `ActionManager.feedback(s)`（步号匹配，返回 false 判 FAIL 不重发）；
 6. 唯一写入点 applyForce → 平台驱动 → `stepPhysics(s)` 求解（step→emitEvents→syncAfterEvents）；**本步接触回调 callbackStep=s 在此登记，下一步 s+1 的 pre-step 快照才可见**——接触解除清零、支撑切换均有一物理步可见延迟，验收断言须按此口径写，禁止要求同一步清零；
 7. STEP/APPLY-FORCE/CONTACT 日志连续记录。
+接地证据时序（REVISE-002 修正，源码 PrepDriver.ts:69-73,97-116,223）：
+- `groundedEvidence` 初始为 grounded=false/snapshotStep=null/reason=no-snapshot-yet；每步在 snapshotFor(s) 之后由本步快照 sup 赋值（grounded=supportValid 且 contactNormal.y>0，snapshotStep=s）。
+- 接触回调在第 k 步 stepPhysics(k) 期间登记（callbackStep=k）；snapshotFor 只读 callbackStep<s，故该回调最早进入第 k+1 步快照并在 tryBurst(k+1) **之后**写入 groundedEvidence；**tryBurst 实际首次受其影响是第 k+2 步**。落地（enter）与离台（exit）同理：门控看到的接地状态比真实接触变化晚两步。
+- STEP 日志记录的 groundedEvidence 是本步 snapshotFor 后更新的新证据（:223 在步末 emit），**不是**本步 tryBurst 实际使用的旧证据；用 STEP.groundedEvidence 复算本步 burstResult 会错位一步，验收不得如此判定。burstResult 与 groundedEvidence 同行出现不代表同源。
+- 预登记日志字段（隔离接入验证实施时新增，本轮不改源码）：`gateGrounded`（tryBurst 实际入参）、`gateSnapshotStep`（该证据的 snapshotStep）、`gateSourceCallbackStep`（产生该证据的最新接触回调步号，无则 null）、`burstResult`；四者齐全才可独立判断门控用了哪份证据。
+- 恢复一步延迟的方案（如门控前先 snapshotFor 再 tryBurst、或门控直接读上一步快照）只能标 **PROPOSED**：改变门控/快照相对顺序属时序语义变更，须提案+ChatGPT 复审+用户批准后才可实施与冻结，本轮不改源码、不直接冻结。现行两步延迟为既有实证行为，历史判定（99-A2 空中拒绝等）按此行为成立，不回写。
 时序要点：输入门控（步1）早于 SupportSnapshot（步2）与 ActionSnapshot（步3）；三者同属本步 pre-step 阶段，接触证据来自上一步求解。正式接入若改此顺序（如先快照后门控、或同一步消费本步回调），属冻结语义变更，须另行提案批准。
 
 ### 3.2 数据契约
@@ -97,4 +113,4 @@
 带完整背景实际调用（3.8/3.6/3.5 不可用，降级 3.5-flash-lite）。采纳：逻辑身份复合主键、colliderId 禁落盘、歧义禁止猜测兜底、映射表清理、切后台竞态风险。未采纳：计时归 MotionCPrime 层（与 ActionManager.ts:7 冻结口径冲突）、TEST-ONLY 参数含义猜测（与报告119 不符）。Gemini 只作参谋，不作审批依据。修订轮再次带完整背景调用（降级 3.5-flash-lite）：采纳后台冻结列为可选策略、歧义抖动/旧映射残留/恰一次幂等反例；未采纳 platformId 作渠道标识（与支撑平台身份定义冲突）、未擅自选定后台策略（保持 OPEN）。
 
 ## 7 停止点
-134 修订 + 报告135 隔离接入验证设计完成，停等 ChatGPT 一次性复审；实际代码接入、Creator 测试、正式工程集成均另行授权。
+134/135 最终定点修订（REVISE-002）完成，停等 ChatGPT 最终复审；实际代码接入、Creator 测试、正式工程集成均另行授权。
