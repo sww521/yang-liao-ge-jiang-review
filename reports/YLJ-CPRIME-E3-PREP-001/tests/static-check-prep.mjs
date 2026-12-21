@@ -140,7 +140,7 @@ t('r136r1-g-diff-evidence', (()=>{ const tst=fs.readFileSync(R+'tests/test-callb
 // E3回调链J键入口静态门（YLJ-CPRIME-CREATOR-BULLET-CALLBACK-E3-001）
 t('cb-j-entry', adapter.includes('KEY_J') && adapter.includes('runCallbackE3'));
 t('cb-scenarios-abcd', ['CB-CYCLE','CB-INJECT','CB-BEGIN','CB-END','controlled-injection','mock-mismatched-support'].every(x=>adapter.includes(x)));
-t('cb-log-name', adapter.includes('CPRIME-CALLBACK-E3-log.txt'));
+t('cb-log-name', adapter.includes('CPRIME-CALLBACK-E4-log.txt'));
 t('cb-no-formal-change', sceneInput.includes('export const FORMAL_RUN_AUTHORIZED = true'));
 t('cb-real-cycle-wait-caps', adapter.includes('waited < 90') && adapter.includes('waitedExit < 30'));
 // 报告139：getter与字段同名在Creator赋值语义转译下构造即抛错（Node define语义测不出）
@@ -151,4 +151,10 @@ t('cb-no-getter-field-collision', (()=>{ const walk=d=>fs.readdirSync(d,{withFil
     const getters=new Set([...s.matchAll(/^\s*get\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(m=>m[1]));
     const fields=new Set([...s.matchAll(/^\s*(?:private|protected|public)\s+(?:readonly\s+)?([A-Za-z_$][\w$]*)\s*(?::|=|;)/gm)].map(m=>m[1]));
     return ![...getters].some(g=>fields.has(g)); }); })());
+// E4微信适配静态门（YLJ-CPRIME-WECHAT-E4-001）
+t('e4-touch-entry', adapter.includes('TOUCH_START') && adapter.includes('onTouch') && adapter.includes('KEY_J'));
+t('e4-env-info', adapter.includes('getSystemInfoSync') && adapter.includes('E4-ENV'));
+t('e4-lifecycle', adapter.includes('EVENT_HIDE') && adapter.includes('EVENT_SHOW') && adapter.includes('E4-WAIT-BACKGROUND'));
+t('e4-export-wechat', adapter.includes('setClipboardData') && adapter.includes('YLJ-CPRIME-E4-LOG'));
+t('e4-phase-debounce', adapter.includes("e4Phase === 'standby'") && adapter.includes("e4Phase === 'wait-bg'"));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

@@ -2,7 +2,7 @@
 // 只接线不含算法：建场景、真实接触回调→SupportContactAdapter、PhysicsPort 真实实现、
 // 日志自动下载（真实 SHA256 + Blob 同进程读回）。本轮只准备，未运行 Creator，全部 UNVERIFIED。
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
-  CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard, sys, VERSION } from 'cc';
+  CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard, sys, VERSION, game, Game } from 'cc';
 import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
 import { prepAInput, formalInput, gapInput, remainingInput, REMAINING_QUEUE, COOLDOWN650_EVENTS, Cooldown650Tracker, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario, type GapScenario, type RemainingScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
@@ -45,6 +45,10 @@ export class CocosBulletCPrimeAdapter extends Component {
   private cbSupport: SupportContactAdapter | null = null;
   private boundHandlers: { kind: string; handler: (ev: any) => any }[] = [];
   private cbRunning = false; private logFileName: string | null = null;
+  // E4微信验证（YLJ-CPRIME-WECHAT-E4-001）：触摸启动/前后台/环境/剪贴板导出，
+  // 只加适配层，不改核心运动与身份链语义。phase: standby->running->wait-bg->done
+  private e4Phase: 'standby' | 'running' | 'wait-bg' | 'done' = 'standby';
+  private e4HideSeen = false; private e4ShowAfterHide = false; private e4Verdicts: Record<string,string> = {};
   private currentStep = 0; private scenario: string = 'A-m5';
   private resetting = false; private flowReadMode = false; // 场景间物理分离复位期：接触事件只记录不喂任何 driver（报告111）
 
@@ -54,12 +58,42 @@ export class CocosBulletCPrimeAdapter extends Component {
     ps.maxSubSteps = 1; ps.gravity = new Vec3(0, -9.8, 0);
     this.buildScene();
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    this.emit({ t: 'PREP-STANDBY', note: 'E3回调验证：只按一次J键自动跑A-D场景(约十几秒)，不要按F(39轮正式矩阵)/G/H；跑完自动下载CPRIME-CALLBACK-E3-log.txt；B重新导出；X中止。',
+    input.on(Input.EventType.TOUCH_START, this.onTouch, this);
+    game.on(Game.EVENT_HIDE, this.onGameHide, this);
+    game.on(Game.EVENT_SHOW, this.onGameShow, this);
+    this.emit({ t: 'E4-ENV', ...this.envInfo() });
+    this.emit({ t: 'PREP-STANDBY', note: 'E4微信回调验证：点一下屏幕(或按J)自动跑A-D；跑完切后台再回来再点一下屏幕收尾并复制日志；不要按F/G/H。',
       physicsReadback: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
         maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
       bulletBackend: 'UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录' });
   }
   private emit(o: unknown) { const s = '[PREP] ' + JSON.stringify(o); this.log.push(s); console.log(s); }
+  private wxApi(): any { return (globalThis as any).wx ?? null; }
+  private envInfo() {
+    const wx = this.wxApi(); let wxInfo: any = null, account: any = null;
+    try { wxInfo = wx?.getSystemInfoSync?.() ?? null; } catch (e) { wxInfo = { error: String(e) }; }
+    try { account = wx?.getAccountInfoSync?.() ?? null; } catch (e) { account = { error: String(e) }; }
+    return { creatorVersion: VERSION, sysPlatform: sys.platform, sysOS: sys.os,
+      sysOSVersion: (sys as any).osVersion ?? null, isNative: sys.isNative,
+      isBrowser: sys.isBrowser, language: sys.language,
+      wxPresent: !!wx, wxSystemInfo: wxInfo, wxAccountInfo: account,
+      note: 'wxSystemInfo含model/system/version/SDKVersion；无wx即Creator/浏览器环境' };
+  }
+  private onTouch() { // 防抖：phase状态机，运行中点屏不重入（Gemini采纳）
+    if (this.e4Phase === 'standby' && !this.started) { this.started = true; void this.runCallbackE3(); }
+    else if (this.e4Phase === 'wait-bg') { void this.finishE4(); }
+    else if (this.e4Phase === 'done') { void this.exportLog(); }
+  }
+  private onGameHide() { if (this.e4Phase === 'wait-bg' || this.e4Phase === 'running') this.e4HideSeen = true;
+    this.emit({ t: 'E4-LIFECYCLE', event: 'hide', phase: this.e4Phase, atMs: Date.now(),
+      state: this.cbSupport ? { ...this.cbSupport.stateSnapshot(this.currentStep + 1), physicsStep: this.currentStep } : null }); }
+  private onGameShow() { if (this.e4HideSeen) this.e4ShowAfterHide = true;
+    this.emit({ t: 'E4-LIFECYCLE', event: 'show', phase: this.e4Phase, atMs: Date.now(),
+      hideSeen: this.e4HideSeen,
+      state: this.cbSupport ? { ...this.cbSupport.stateSnapshot(this.currentStep + 1), physicsStep: this.currentStep } : null }); }
+  private wxModal(title: string, content: string) {
+    try { this.wxApi()?.showModal?.({ title, content, showCancel: false }); } catch (e) { /* 非微信环境忽略 */ }
+  }
   private onKey(e: EventKeyboard) {
     if (e.keyCode === KeyCode.KEY_J && !this.started) { this.started = true; void this.runCallbackE3(); }
     else if (e.keyCode === KeyCode.KEY_G && !this.started) { this.started = true; void this.runAll(false); }
@@ -116,7 +150,10 @@ export class CocosBulletCPrimeAdapter extends Component {
     this.cbSupport?.deactivate(); this.cbSupport = null;
     this.driver = null; this.gate = null;
   }
-  onDestroy() { this.teardownGeneration(); input.off(Input.EventType.KEY_DOWN, this.onKey, this); }
+  onDestroy() { this.teardownGeneration(); input.off(Input.EventType.KEY_DOWN, this.onKey, this);
+    input.off(Input.EventType.TOUCH_START, this.onTouch, this);
+    game.off(Game.EVENT_HIDE, this.onGameHide, this);
+    game.off(Game.EVENT_SHOW, this.onGameShow, this); }
   // 建新代次：新 registryVersion→注册表→绑定捕获新身份回调→最后 active。
   private beginGeneration(identity: GenerationIdentity) {
     const gate = new CallbackSourceGate<{ x: number; y: number }>(identity);
@@ -456,16 +493,16 @@ export class CocosBulletCPrimeAdapter extends Component {
     return { result, flags, stateUnchanged };
   }
   private async runCallbackE3() {
-    this.cbRunning = true; this.logFileName = 'CPRIME-CALLBACK-E3-log.txt';
+    this.cbRunning = true; this.e4Phase = 'running'; this.logFileName = 'CPRIME-CALLBACK-E4-log.txt';
     const verdicts: Record<string, string> = {};
     try {
       const ps = PhysicsSystem.instance;
-      this.emit({ t: 'CB-BEGIN', task: 'YLJ-CPRIME-CREATOR-BULLET-CALLBACK-E3-001',
-        runId: 'CB-E3-' + Date.now(), creatorVersion: VERSION,
+      this.emit({ t: 'CB-BEGIN', task: 'YLJ-CPRIME-WECHAT-E4-001',
+        runId: 'CB-E4-' + Date.now(), creatorVersion: VERSION, env: this.envInfo(),
         physics: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
           maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
         bulletBackend: 'UNVERIFIED-须项目设置截图确认物理引擎=Bullet',
-        entry: 'KEY_J', forbidden: 'F=39轮正式矩阵禁按,G/H不属于本任务' });
+        entry: 'TOUCH_OR_KEY_J', forbidden: 'F=39轮正式矩阵禁按,G/H不属于本任务' });
       // A：当前代次真实接触3循环
       const a = this.cbNewGeneration('A');
       const aResults = [1, 2, 3].map(trial => this.cbDropCycle('A', trial, a.support));
@@ -521,17 +558,45 @@ export class CocosBulletCPrimeAdapter extends Component {
     } catch (err) {
       this.emit({ t: 'CB-FAILED', error: String(err), verdicts });
     }
+    this.e4Verdicts = verdicts;
     this.emit({ t: 'CB-END', verdicts, aborted: this.aborted,
-      evidenceBoundary: 'A/B合法/D为真实物理回调；B旧闭包与C为受控注入，不等于Bullet真实排队迟到回调；E4微信/E5玩家未验证',
+      evidenceBoundary: 'A/B合法/D为真实物理回调；B旧闭包与C为受控注入，不等于Bullet真实排队迟到回调；E5玩家未验证',
       bulletBackend: 'UNVERIFIED-须项目设置截图确认' });
-    this.cbRunning = false;
-    await this.exportLog(); // 自动下载，不让用户手动另存
+    this.cbRunning = false; this.e4Phase = 'wait-bg';
+    this.emit({ t: 'E4-WAIT-BACKGROUND', verdicts,
+      note: '请切到后台(按Home/切微信)等2秒再切回来，然后点一下屏幕收尾' });
+    this.wxModal('A-D跑完', '判定 ' + JSON.stringify(verdicts) + '。请切后台等2秒再回来，点屏幕收尾复制日志。');
+    await this.exportLog(); // 先存一份，收尾再导完整版
+  }
+  private async finishE4() {
+    if (this.e4Phase !== 'wait-bg') return; this.e4Phase = 'done';
+    const lifecycle = this.e4HideSeen && this.e4ShowAfterHide ? 'PASS' : 'UNVERIFIED';
+    this.emit({ t: 'E4-END', verdicts: this.e4Verdicts, lifecycle,
+      hideSeen: this.e4HideSeen, showAfterHide: this.e4ShowAfterHide, env: this.envInfo(),
+      note: lifecycle === 'PASS' ? '前后台切换已观测' : '未观测到完整hide->show，lifecycle不判PASS' });
+    await this.exportLog();
+    this.wxModal('E4收尾', 'A-D ' + JSON.stringify(this.e4Verdicts) + ' 前后台 ' + lifecycle + '。日志已复制，粘贴发回；没复制成功再点屏幕重试。');
   }
   private async exportLog() {
     try {
       const payload = this.log.join('\n');
       const sha = (await sha256HexAsync(new TextEncoder().encode(payload))).hash;
       const fileText = payload + '\n[PREP] ' + JSON.stringify({ t: 'EXPORT-SHA256', sha256: sha });
+      const wx = this.wxApi();
+      if (wx) { // 微信环境：全量存storage+剪贴板复制（失败降级摘要），console全量
+        let clip = 'not-tried';
+        try { sys.localStorage.setItem('YLJ-CPRIME-E4-LOG', fileText); } catch (e) { /* 记录于下行 */ }
+        try { await new Promise<void>((res, rej) => wx.setClipboardData({ data: fileText,
+          success: () => res(), fail: (e: any) => rej(e) })); clip = 'full-ok'; }
+        catch (e) { clip = 'full-fail:' + JSON.stringify(e);
+          try { await new Promise<void>((res, rej) => wx.setClipboardData({
+            data: 'E4日志摘要 sha256=' + sha + ' bytes=' + fileText.length + ' verdicts=' + JSON.stringify(this.e4Verdicts),
+            success: () => res(), fail: (e2: any) => rej(e2) })); clip += '|summary-ok'; }
+          catch (e2) { clip += '|summary-fail'; } }
+        console.log('[PREP] ' + JSON.stringify({ t: 'E4-LOG-EXPORT', sha256: sha,
+          bytes: fileText.length, clipboard: clip, storageKey: 'YLJ-CPRIME-E4-LOG' }));
+        return;
+      }
       const blob = new Blob([fileText], { type: 'text/plain;charset=utf-8' });
       const back = await blob.text(); // Blob 同进程读回 ≠ 真实持久化独立读回（仍 UNVERIFIED）
       const backSha = (await sha256HexAsync(new TextEncoder().encode(back.split('\n[PREP] {"t":"EXPORT-SHA256"')[0]))).hash;
