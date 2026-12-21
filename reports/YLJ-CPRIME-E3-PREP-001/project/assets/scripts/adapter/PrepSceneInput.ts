@@ -52,8 +52,8 @@ export function a2ProposalInput(s: number): PrepSceneStepInput {
 }
 
 // ===== 阶段A 39轮正式队列（唯一清单，Creator 与 E2 共用；阶段B未授权不得启动）=====
-export interface FormalRun { runId: string; scenario: FormalScenario | GapScenario;
-  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier' | 'retest009' | 'burstfix001' | 'gap-m5-01';
+export interface FormalRun { runId: string; scenario: FormalScenario | GapScenario | RemainingScenario;
+  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier' | 'retest009' | 'burstfix001' | 'gap-m5-01' | 'remaining-validation';
   steps: number; queueIndex: number }
 export function buildFormalQueue(): FormalRun[] {
   const q: FormalRun[] = [];
@@ -134,3 +134,63 @@ export function buildGapM501Queue(): FormalRun[] {
   return q; // 正常3+反向1=4轮，每轮240步，runId独立命名空间
 }
 export const GAP_M5_01_QUEUE: FormalRun[] = buildGapM501Queue();
+
+// ===== REMAINING-VALIDATION-001 剩余9轮（YLJ-CPrime-REMAINING-VALIDATION-001）=====
+// C′首选候选剩余验证：真实650ms冷却x3 + 移动平台支撑Recover x3 + 接触解除清零x3，
+// 每轮240步；UUID/持久化2流程由适配器F写入+H重启读回。B停新增。
+export type RemainingScenario = 'RV-COOLDOWN650' | 'RV-MOVING-RECOVER' | 'RV-CONTACT-CLEAR';
+// 20事件探针表（预登记）：offsetMs为相对首个接受事件的真实单调时间目标；
+// 600ms拒绝/700ms放行留余量，判定以实际elapsed为准（<650拒绝、>=650放行）。
+// 接受事件后Burst5+Recover<=10步，探针步均落在Move态；方向交替防跑出平台。
+export const COOLDOWN650_EVENTS = [
+  { id:'E01', step:30, offsetMs:0, expect:'accept' },
+  { id:'E02', step:46, offsetMs:100, expect:'cooldown' },
+  { id:'E03', step:47, offsetMs:200, expect:'cooldown' },
+  { id:'E04', step:48, offsetMs:300, expect:'cooldown' },
+  { id:'E05', step:49, offsetMs:400, expect:'cooldown' },
+  { id:'E06', step:50, offsetMs:500, expect:'cooldown' },
+  { id:'E07', step:51, offsetMs:600, expect:'cooldown' },
+  { id:'E08', step:52, offsetMs:700, expect:'accept' },
+  { id:'E09', step:68, offsetMs:800, expect:'cooldown' },
+  { id:'E10', step:69, offsetMs:900, expect:'cooldown' },
+  { id:'E11', step:70, offsetMs:1000, expect:'cooldown' },
+  { id:'E12', step:71, offsetMs:1100, expect:'cooldown' },
+  { id:'E13', step:72, offsetMs:1200, expect:'cooldown' },
+  { id:'E14', step:73, offsetMs:1300, expect:'cooldown' },
+  { id:'E15', step:74, offsetMs:1400, expect:'accept' },
+  { id:'E16', step:90, offsetMs:1500, expect:'cooldown' },
+  { id:'E17', step:91, offsetMs:1600, expect:'cooldown' },
+  { id:'E18', step:92, offsetMs:1700, expect:'cooldown' },
+  { id:'E19', step:93, offsetMs:1800, expect:'cooldown' },
+  { id:'E20', step:94, offsetMs:1900, expect:'cooldown' },
+] as const;
+export class Cooldown650Tracker {
+  lastAcceptedMs: number | null = null;
+  ready(nowMs: number): boolean {
+    return this.lastAcceptedMs === null || nowMs - this.lastAcceptedMs >= 650; }
+  elapsedSinceAccept(nowMs: number): number | null {
+    return this.lastAcceptedMs === null ? null : nowMs - this.lastAcceptedMs; }
+  noteAccepted(nowMs: number): void { this.lastAcceptedMs = nowMs; }
+}
+export function remainingInput(sc: RemainingScenario, s: number): PrepSceneStepInput {
+  if (sc === 'RV-COOLDOWN650') {
+    const ev = COOLDOWN650_EVENTS.find(e => e.step === s);
+    const cycle = s < 52 ? 1 : s < 74 ? -1 : 1; // 接受方向交替，防离台
+    return { move: {x:0,y:0}, burst: !!ev, facing: {x:cycle,y:0} };
+    // cooldownReady由适配器真实单调计时注入，不在此写死
+  }
+  if (sc === 'RV-MOVING-RECOVER') // 平台恒速1m/s由适配器驱动；静止(相对平台)起爆发
+    return { move: {x:0,y:0}, burst: s === 30, facing: {x:1,y:0}, cooldownReady: true };
+  // RV-CONTACT-CLEAR：平台恒速1m/s随行，step60真实跳跃离台，验支撑清零无幽灵残留
+  return { move: {x:0,y:0}, jump: s === 60, facing: {x:1,y:0}, cooldownReady: true };
+}
+export function buildRemainingQueue(): FormalRun[] {
+  const q: FormalRun[] = [];
+  for (const sc of ['RV-COOLDOWN650','RV-MOVING-RECOVER','RV-CONTACT-CLEAR'] as RemainingScenario[])
+    for (let t = 1; t <= 3; t++)
+      q.push({ runId: `RV001-${sc}-CPrime-${String(t).padStart(2,'0')}`,
+        scenario: sc as never, architecture: 'CPrime', trial: t,
+        kind: 'remaining-validation', steps: FORMAL_STEPS, queueIndex: q.length + 1 });
+  return q; // 9轮，每轮240步
+}
+export const REMAINING_QUEUE: FormalRun[] = buildRemainingQueue();

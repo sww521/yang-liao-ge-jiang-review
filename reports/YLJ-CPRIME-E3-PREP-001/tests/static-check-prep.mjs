@@ -66,8 +66,8 @@ t('fix001-old-scenes-distinguished', adapter.includes("'A-m5'") &&
   adapter.includes('旧准备场景'));
 t('fix001-impulseMask-registered', adapter.includes('impulseMask') &&
   driver.includes('未启用') && !driver.includes('motionB.onImpulse'));
-t('gap-queue-in-adapter', adapter.includes('GAP_M5_01_QUEUE') && adapter.includes('gapInput') &&
-  adapter.includes('CPRIME-GAPM501-log.txt'));
+t('rv-queue-in-adapter', adapter.includes('REMAINING_QUEUE') && adapter.includes('remainingInput') &&
+  adapter.includes('CPRIME-REMAINING001-log.txt'));
 t('stageA-queue-builder', sceneInput.includes('buildFormalQueue') &&
   sceneInput.includes('extra-outlier') && sceneInput.includes('M5M6-'));
 t('stageA-formal-no-drain-over-240', adapter.includes('sc.formal ? s : this.driver.drain(s)'));
@@ -107,4 +107,8 @@ t('gap-scene-input-builder', sceneInput.includes('buildGapM501Queue') &&
   sceneInput.includes('GAP-M5-01-NORMAL') && sceneInput.includes('GAP-M5-01-REVERSE'));
 t('gap-normal-move-zero-burst30', sceneInput.includes("burst: s === 30, facing: {x:1,y:0}, cooldownReady: true"));
 
+t('rv-real-monotonic-timer', adapter.includes('performance.now()') && adapter.includes('COOLDOWN-EVENT') && adapter.includes('Cooldown650Tracker'));
+t('rv-flow-write-read', adapter.includes('FLOW-WRITE') && adapter.includes('FLOW-READ') && adapter.includes('sys.localStorage') && adapter.includes('KEY_H'));
+t('rv-moving-platform-drive', adapter.includes('RV-MOVING-RECOVER') && adapter.includes('RV-CONTACT-CLEAR'));
+t('rv-queue-builder', sceneInput.includes('buildRemainingQueue') && sceneInput.includes('COOLDOWN650_EVENTS') && sceneInput.includes('RV001-'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

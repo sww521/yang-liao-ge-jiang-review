@@ -2,9 +2,9 @@
 // 只接线不含算法：建场景、真实接触回调→SupportContactAdapter、PhysicsPort 真实实现、
 // 日志自动下载（真实 SHA256 + Blob 同进程读回）。本轮只准备，未运行 Creator，全部 UNVERIFIED。
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
-  CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
+  CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard, sys } from 'cc';
 import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
-import { prepAInput, formalInput, gapInput, GAP_M5_01_QUEUE, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario, type GapScenario } from './PrepSceneInput.ts';
+import { prepAInput, formalInput, gapInput, remainingInput, REMAINING_QUEUE, COOLDOWN650_EVENTS, Cooldown650Tracker, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario, type GapScenario, type RemainingScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 const { ccclass } = _decorator;
 
@@ -12,13 +12,13 @@ const GROUND = 1, CHAR = 2, PROP = 4;
 type Scenario = 'A-m5' | 'B-m6' | 'C-support'; // 旧准备场景（FIX-001：与正式场景明确区分）
 const SCENARIOS: { id: Scenario; steps: number }[] = [
   { id: 'A-m5', steps: 140 }, { id: 'B-m6', steps: 220 }, { id: 'C-support', steps: 300 }];
-// GAP-M5-01 正常Recover收敛专项四轮队列（正常3+反向1，CPrime，每轮240步，
-// runId独立命名空间GAP-M5-01-*）。用户已授权夹具实施，按 F 启动4轮；
-// 按 G 跑旧准备场景（勿按）。历史队列定义保留在PrepSceneInput供对照。
+// REMAINING-VALIDATION-001 剩余9轮队列（650ms冷却x3+移动平台Recover x3+
+// 接触清零x3，CPrime，每轮240步，runId RV001-*）。按 F 启动9轮并写入
+// UUID/持久化流程记录；停预览重启后按 H 独立读回。按 G 旧场景勿按。
 interface RunItem { id: string; steps: number; architecture: 'B' | 'CPrime';
-  formal?: FormalScenario | GapScenario; runId?: string; trial?: number;
+  formal?: FormalScenario | GapScenario | RemainingScenario; runId?: string; trial?: number;
   kind?: string; queueIndex?: number }
-const FORMAL_RUNS: RunItem[] = GAP_M5_01_QUEUE.map(r => ({ id: r.scenario, steps: r.steps,
+const FORMAL_RUNS: RunItem[] = REMAINING_QUEUE.map(r => ({ id: r.scenario, steps: r.steps,
   architecture: r.architecture, formal: r.scenario, runId: r.runId,
   trial: r.trial, kind: r.kind, queueIndex: r.queueIndex }));
 
@@ -31,7 +31,7 @@ export class CocosBulletCPrimeAdapter extends Component {
   private driver: PrepDriver | null = null;
   private registered = new Map<string, { platformId: string; rb: RigidBody }>();
   private currentStep = 0; private scenario: string = 'A-m5';
-  private resetting = false; // 场景间物理分离复位期：接触事件只记录不喂任何 driver（报告111）
+  private resetting = false; private flowReadMode = false; // 场景间物理分离复位期：接触事件只记录不喂任何 driver（报告111）
 
   onLoad() {
     const ps = PhysicsSystem.instance;
@@ -39,7 +39,7 @@ export class CocosBulletCPrimeAdapter extends Component {
     ps.maxSubSteps = 1; ps.gravity = new Vec3(0, -9.8, 0);
     this.buildScene();
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    this.emit({ t: 'PREP-STANDBY', note: 'GAP-M5-01专项：按 F 只按一次启动4轮(正常收敛x3+反向超阈x1,CPrime,每轮240步)；不要按G；B 导出；X 中止。未自动运行，日志自动下载。',
+    this.emit({ t: 'PREP-STANDBY', note: '剩余验证9轮：按 F 只按一次启动(650ms冷却x3+移动平台Recover x3+接触清零x3,每轮240步,约半分钟含真实计时等待)；不要按G；跑完自动下载日志并写入流程记录，停预览重启后按H读回；B导出；X中止。',
       physicsReadback: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
         maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
       bulletBackend: 'UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录' });
@@ -52,9 +52,10 @@ export class CocosBulletCPrimeAdapter extends Component {
       const decision = formalStartDecision(FORMAL_RUN_AUTHORIZED, this.started);
       if (decision === 'FORMAL-BLOCKED')
         this.emit({ t: 'FORMAL-BLOCKED', authorized: FORMAL_RUN_AUTHORIZED,
-          note: '未授权：GAP-M5-01四轮队列禁止启动，须用户另行明确授权' });
+          note: '未授权：剩余9轮队列禁止启动，须用户另行明确授权' });
       else if (decision === 'start') { this.started = true; void this.runAll(true); }
     }
+    else if (e.keyCode === KeyCode.KEY_H && !this.started) { this.started = true; void this.flowRead(); }
     else if (e.keyCode === KeyCode.KEY_B) void this.exportLog();
     else if (e.keyCode === KeyCode.KEY_X) this.aborted = true;
   }
@@ -71,7 +72,7 @@ export class CocosBulletCPrimeAdapter extends Component {
     this.box('Ground', new Vec3(0, -0.5, 0), new Vec3(60, 1, 30), RigidBody.Type.STATIC, GROUND);
     const plat = this.box('Platform', new Vec3(0, 0.2, 0), new Vec3(3, 0.4, 3), RigidBody.Type.KINEMATIC, PROP);
     this.platNode = plat.n; this.platRb = plat.rb;
-    const plat2 = this.box('Platform2', new Vec3(6, 0.2, 0), new Vec3(3, 0.4, 3), RigidBody.Type.KINEMATIC, PROP);
+    const plat2 = this.box('Platform2', new Vec3(20, 0.2, 0), new Vec3(3, 0.4, 3), RigidBody.Type.KINEMATIC, PROP);
     this.plat2Rb = plat2.rb;
     const char = new Node('FixtureChar'); char.setPosition(0, 1.05, 0); this.node.addChild(char);
     char.addComponent(MeshRenderer);
@@ -110,7 +111,9 @@ export class CocosBulletCPrimeAdapter extends Component {
     this.emit({ t: 'CONTACT', kind: type, step: this.currentStep, platformId: reg.platformId,
       normal, point, platformVel: { x: pv.x, z: pv.z }, result: r });
   }
-  private inputFor(s: number, formal?: FormalScenario | GapScenario): StepInput {
+  private inputFor(s: number, formal?: FormalScenario | GapScenario | RemainingScenario): StepInput {
+    if (formal === 'RV-COOLDOWN650' || formal === 'RV-MOVING-RECOVER' || formal === 'RV-CONTACT-CLEAR')
+      return remainingInput(formal, s);
     if (formal === 'GAP-M5-01-NORMAL' || formal === 'GAP-M5-01-REVERSE') return gapInput(formal, s);
     if (formal) return formalInput(formal, s); // FIX-001：Creator 正式输入链与 E2 共用同一函数
     if (this.scenario === 'A-m5') return prepAInput(s); // 纯输入序列与 Node E2 共用同一份（FIX-001 H1）
@@ -185,8 +188,9 @@ export class CocosBulletCPrimeAdapter extends Component {
           impulseCalls.push(rec);
           this.emit({ t: 'APPLY-IMPULSE', runId, scenario: sc.id, architecture: sc.architecture, ...rec });
         },
-        drivePlatform: (s: number) => { // C 场景平台恒速1m/s，位置速度一致后 sync
-          if (this.scenario !== 'C-support') return;
+        drivePlatform: (s: number) => { // 平台恒速1m/s，位置速度一致后 sync
+          if (this.scenario !== 'C-support' && this.scenario !== 'RV-MOVING-RECOVER'
+            && this.scenario !== 'RV-CONTACT-CLEAR') return;
           this.platRb.setLinearVelocity(new Vec3(1, 0, 0));
           this.platNode.setPosition(s / 60, 0.2, 0);
           PhysicsSystem.instance.syncSceneToPhysics();
@@ -204,10 +208,34 @@ export class CocosBulletCPrimeAdapter extends Component {
         config: { fixedTimeStep: 1 / 60, gravityY: -9.8, configVersion: 'prep-cfg1' }, registry,
         impulseMask: 'B历史0.85未启用-报告79预登记/99登记架构差异,外部冲量B/C同dv直加',
         testOnlyCfg: 'burstMaxSteps=5,recoverMaxSteps=10,velocityEpsilon=0.1,recoverConvergeSteps=3,guardStrength=4',
-        cooldown650ms: 'UNVERIFIED-布尔门控输入驱动,非真实650ms计时' });
+        cooldown650ms: sc.id === 'RV-COOLDOWN650' ? 'REAL-performance.now-650ms-tracker' : 'n/a' });
       try {
         let s = 0;
-        for (; s < sc.steps && !this.aborted; s++) this.driver.step(s + 1, this.inputFor(s + 1, sc.formal));
+        const cd = sc.id === 'RV-COOLDOWN650' ? new Cooldown650Tracker() : null;
+        let cdT0: number | null = null;
+        for (; s < sc.steps && !this.aborted; s++) {
+          const inp = this.inputFor(s + 1, sc.formal);
+          if (cd && inp.burst) { // 真实单调计时：等到预登记offset，判定以实际elapsed为准
+            const ev = COOLDOWN650_EVENTS.find(e => e.step === s + 1)!;
+            if (cdT0 !== null) { const wait = cdT0 + ev.offsetMs - performance.now();
+              if (wait > 0) await new Promise(r => setTimeout(r, wait)); }
+            const now = performance.now();
+            inp.cooldownReady = cd.ready(now);
+            const before = this.driver.am.events.length;
+            this.driver.step(s + 1, inp);
+            const stepEv = this.driver.am.events.slice(before);
+            const accepted = stepEv.some(e => e.type === 'burst-start');
+            if (accepted) { cd.noteAccepted(now); if (cdT0 === null) cdT0 = now; }
+            this.emit({ t: 'COOLDOWN-EVENT', runId, eventId: ev.id, step: s + 1,
+              scheduledOffsetMs: ev.offsetMs, expect: ev.expect,
+              actualElapsedMs: cdT0 === null ? 0 : now - cdT0,
+              elapsedSinceAcceptMs: accepted ? 0 : cd.elapsedSinceAccept(now),
+              cooldownReady: inp.cooldownReady, accepted,
+              monotonicNowMs: now, timer: 'performance.now' });
+            continue;
+          }
+          this.driver.step(s + 1, inp);
+        }
         const end = sc.formal ? s : this.driver.drain(s); // 正式轮严格240步不drain超步
         this.emit({ t: 'RUN-END', runId, scenario: sc.id, architecture: sc.architecture, trial: sc.trial ?? null, kind: sc.kind ?? 'prep', stepsExecuted: s, endStep: end, validate: this.driver.validate(),
           applyForceSummary: summarizeApplyForce(forceCalls, end), impulseTotal: impulseCalls.length });
@@ -221,7 +249,40 @@ export class CocosBulletCPrimeAdapter extends Component {
     }
     this.emit({ t: 'PREP-DONE', aborted: this.aborted, formalMode,
       queueTotal: runs.length });
+    if (formalMode) this.flowWrite();
     await this.exportLog(); // 自动下载，不让用户手动另存
+  }
+  private identityRecord() {
+    return [...this.registered.entries()].map(([colliderId, r]) =>
+      ({ platformId: r.platformId, colliderId, idSource: 'collider.uuid' }));
+  }
+  private flowWrite() { // UUID/持久化流程写入：sys.localStorage，重启后H读回比对
+    try {
+      const payload = { task: 'YLJ-CPrime-REMAINING-VALIDATION-001',
+        writtenAtIso: new Date().toISOString(), identities: this.identityRecord(),
+        marker: 'RV001-PERSIST-' + Math.floor(performance.now()) };
+      const text = JSON.stringify(payload);
+      sys.localStorage.setItem('YLJ-REMAINING-VALIDATION-001', text);
+      const back = sys.localStorage.getItem('YLJ-REMAINING-VALIDATION-001');
+      this.emit({ t: 'FLOW-WRITE', storage: 'sys.localStorage',
+        key: 'YLJ-REMAINING-VALIDATION-001', payload,
+        sameProcessReadbackMatch: back === text,
+        note: '同进程读回不算独立验证；停预览重启后按H读回才算' });
+    } catch (e) { this.emit({ t: 'FLOW-WRITE-FAILED', error: String(e) }); }
+  }
+  private async flowRead() { // 独立运行读回（新预览进程）：不写入，只读比对
+    this.flowReadMode = true;
+    try {
+      const text = sys.localStorage.getItem('YLJ-REMAINING-VALIDATION-001');
+      const payload = text ? JSON.parse(text) : null;
+      const nowIds = this.identityRecord();
+      const uuidStable = !!payload && JSON.stringify(payload.identities) === JSON.stringify(nowIds);
+      this.emit({ t: 'FLOW-READ', storage: 'sys.localStorage',
+        key: 'YLJ-REMAINING-VALIDATION-001', found: !!text, payload,
+        currentIdentities: nowIds, uuidStable,
+        note: '持久化以payload完整读回为准；UUID稳定性以identities逐项一致为准，运行时生成uuid可能变化如实判定' });
+    } catch (e) { this.emit({ t: 'FLOW-READ-FAILED', error: String(e) }); }
+    await this.exportLog();
   }
   private async exportLog() {
     try {
@@ -233,7 +294,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       const backSha = (await sha256HexAsync(new TextEncoder().encode(back.split('\n[PREP] {"t":"EXPORT-SHA256"')[0]))).hash;
       if (backSha !== sha) { console.error('EXPORT-FAILED blob-readback-mismatch'); return; }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'CPRIME-GAPM501-log.txt';
+      a.href = URL.createObjectURL(blob); a.download = this.flowReadMode ? 'CPRIME-REMAINING-READ-log.txt' : 'CPRIME-REMAINING001-log.txt';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) { console.error('EXPORT-FAILED', e); }

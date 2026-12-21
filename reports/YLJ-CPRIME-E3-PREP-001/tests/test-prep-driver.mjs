@@ -1,6 +1,6 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
-import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, RETEST009_QUEUE, buildRetest009Queue, BURSTFIX_QUEUE, buildBurstFixQueue, gapInput, GAP_M5_01_QUEUE, buildGapM501Queue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, RETEST009_QUEUE, buildRetest009Queue, BURSTFIX_QUEUE, buildBurstFixQueue, gapInput, GAP_M5_01_QUEUE, buildGapM501Queue, remainingInput, REMAINING_QUEUE, buildRemainingQueue, COOLDOWN650_EVENTS, Cooldown650Tracker, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 import { MotionB } from '../project/assets/scripts/adapter/MotionB.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
@@ -322,6 +322,46 @@ function runGap(sc){ const {d,port,lines}=mk({1:[{type:'enter',colliderId:'col-1
     q.every((r,i)=>r.architecture==='CPrime'&&r.queueIndex===i+1&&r.steps===240&&r.kind==='gap-m5-01') &&
     new Set(q.map(r=>r.runId)).size===4 &&
     !q.some(r=>FORMAL_QUEUE.some(f=>f.runId===r.runId))); }
+
+// REMAINING-VALIDATION-001：9轮队列+650ms tracker纯逻辑+三场景输入
+{ const q=REMAINING_QUEUE;
+  t('rv-queue-9-distribution', q.length===9 && buildRemainingQueue().length===9 &&
+    ['RV-COOLDOWN650','RV-MOVING-RECOVER','RV-CONTACT-CLEAR'].every(sc=>q.filter(r=>r.scenario===sc).length===3) &&
+    q.every((r,i)=>r.architecture==='CPrime'&&r.queueIndex===i+1&&r.steps===240&&r.kind==='remaining-validation') &&
+    new Set(q.map(r=>r.runId)).size===9 && q.every(r=>r.runId.startsWith('RV001-'))); }
+{ const cd=new Cooldown650Tracker();
+  t('rv-cooldown650-tracker', cd.ready(1000)===true && (cd.noteAccepted(1000),true) &&
+    cd.ready(1600)===false && cd.ready(1649)===false && cd.ready(1650)===true &&
+    cd.elapsedSinceAccept(1700)===700); }
+t('rv-cooldown20-events', COOLDOWN650_EVENTS.length===20 &&
+  COOLDOWN650_EVENTS.filter(e=>e.expect==='accept').length===3 &&
+  COOLDOWN650_EVENTS.every((e,i)=>i===0||e.offsetMs>COOLDOWN650_EVENTS[i-1].offsetMs) &&
+  COOLDOWN650_EVENTS.every(e=>remainingInput('RV-COOLDOWN650',e.step).burst===true) &&
+  remainingInput('RV-COOLDOWN650',31).burst!==true);
+{ // 模拟时钟注入走完整探针：接受/拒绝原因与事件表一致（E2模拟，非真实计时）
+  const {d,lines}=mk({1:[{type:'enter',colliderId:'col-1',idSource:'collider.uuid',platformVel:{x:0,y:0}}]},'CPrime','RV-COOLDOWN650');
+  const cd=new Cooldown650Tracker(); let t0=null; const results=[];
+  for(let s=1;s<=240;s++){ const inp=remainingInput('RV-COOLDOWN650',s);
+    const ev=COOLDOWN650_EVENTS.find(e=>e.step===s);
+    if(ev){ const now=(t0??0)+ev.offsetMs; inp.cooldownReady=cd.ready(now);
+      d.step(s,inp); const r=lines[lines.length-1].burstResult;
+      if(r.ok){ cd.noteAccepted(now); if(t0===null)t0=now; }
+      results.push([ev.id,r.ok,r.reason]); }
+    else d.step(s,inp); }
+  t('rv-cooldown-probes-simulated', results.length===20 &&
+    results.filter(r=>r[1]).length===3 &&
+    results.filter(r=>!r[1]).every(r=>r[2]==='cooldown')); }
+{ const {lines}=(()=>{ const m=mk({1:[{type:'enter',colliderId:'col-1',idSource:'collider.uuid'}]},'CPrime','RV-MOVING-RECOVER');
+    for(let s=1;s<=240;s++) m.d.step(s,remainingInput('RV-MOVING-RECOVER',s)); return m; })();
+  t('rv-moving-recover35-supportvel1', lines.find(l=>l.step===30).burstResult.ok===true &&
+    lines.find(l=>l.step===35).action.state==='Recover' &&
+    lines.find(l=>l.step===35).support.supportVel.x===1); }
+{ const m=mk({1:[{type:'enter',colliderId:'col-1',idSource:'collider.uuid'}],
+    61:[{type:'exit',colliderId:'col-1',idSource:'collider.uuid'}]},'CPrime','RV-CONTACT-CLEAR');
+  for(let s=1;s<=240;s++) m.d.step(s,remainingInput('RV-CONTACT-CLEAR',s));
+  t('rv-contact-clear-jump60-exit-clears', m.port.st.impulses.some(i=>i.imp.kind==='jump'&&i.step===60) &&
+    m.lines.find(l=>l.step===62).support.supportValid===false &&
+    m.lines.find(l=>l.step===62).support.supportVel.x===0); }
 
 console.log(`PREP E2: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
