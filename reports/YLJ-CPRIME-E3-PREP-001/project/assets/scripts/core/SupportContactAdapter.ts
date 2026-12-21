@@ -64,11 +64,11 @@ export class SupportContactAdapter {
   private activeFlag = true;
   get active() { return this.activeFlag; }
   // 卸载失效：清 active/allContacts/closed，迟到事件入口拒绝（报告134 §1.7）。
-  deactivate() { this.activeFlag = false; this.active.clear();
+  deactivate() { this.activeFlag = false; this.activeContacts.clear();
     this.allContacts = []; this.closed.clear(); }
   // 状态快照（报告135 不污染证据）：support* 为 step 步 pre-step 语义 snapshotFor(step)。
   stateSnapshot(step: number) { const snap = this.snapshotFor(step);
-    return { active: [...this.active.values()].map(c => ({ contactId: c.contactId,
+    return { active: [...this.activeContacts.values()].map(c => ({ contactId: c.contactId,
         colliderId: c.colliderId, platformId: c.platformId })),
       allContacts: this.allContacts.map(c => ({ contactId: c.contactId,
         colliderId: c.colliderId, platformId: c.platformId })),
@@ -76,7 +76,7 @@ export class SupportContactAdapter {
       platformId: snap.platformId, registryVersion: this.registry.registryVersion,
       physicsStep: step }; }
   private seq = 0; private contactCounter = 0;
-  private active = new Map<string, ActiveContact>(); // colliderId -> 当前生命周期
+  private activeContacts = new Map<string, ActiveContact>(); // colliderId -> 当前生命周期
   private allContacts: ActiveContact[] = []; // 含已关闭，供 pre-step as-of 读取
   private closed = new Set<string>();
   private colliderMap = new Map<string, { platformId: string; idSource: IdSource }>();
@@ -134,14 +134,14 @@ export class SupportContactAdapter {
     if (!reg) return anomaly('collider-not-registered');
     this.diagnostics.platformIdMappings++; // 真实映射成功点（REVISE-001 问题二）
     if (e.idSource !== undefined && e.idSource !== reg.idSource) return anomaly('idSource-mismatch', null, reg.platformId);
-    const cur = this.active.get(e.colliderId);
+    const cur = this.activeContacts.get(e.colliderId);
     if (e.type === 'enter') {
       if (cur) return anomaly('duplicate-enter', cur.contactId, reg.platformId);
       const contactId = `${this.runId}:contact:${++this.contactCounter}`;
       const contact: ActiveContact = { contactId, platformId: reg.platformId, colliderId: e.colliderId,
         idSource: reg.idSource, startStep: step,
         history: [{ step, kind: 'enter', normal: clone3(e.normal), contactPoint: clone3(e.contactPoint), platformVel: clone2(e.platformVel) }] };
-      this.active.set(e.colliderId, contact); this.allContacts.push(contact);
+      this.activeContacts.set(e.colliderId, contact); this.allContacts.push(contact);
       this.record('enter', step, e.colliderId, reg.idSource, reg.platformId, contactId,
         e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok', identity);
       this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId, platformId: reg.platformId };
@@ -156,7 +156,7 @@ export class SupportContactAdapter {
     // exit
     if (!cur) return anomaly('orphan-exit', null, reg.platformId);
     cur.history.push({ step, kind: 'exit', normal: clone3(e.normal), contactPoint: clone3(e.contactPoint), platformVel: clone2(e.platformVel) });
-    this.active.delete(e.colliderId); this.closed.add(cur.contactId);
+    this.activeContacts.delete(e.colliderId); this.closed.add(cur.contactId);
     this.record('exit', step, e.colliderId, reg.idSource, reg.platformId, cur.contactId,
       e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok', identity);
     this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId: cur.contactId, platformId: reg.platformId };

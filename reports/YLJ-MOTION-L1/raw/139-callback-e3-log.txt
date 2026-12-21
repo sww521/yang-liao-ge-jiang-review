@@ -1,0 +1,5 @@
+[PREP] {"t":"PREP-STANDBY","note":"E3回调验证：只按一次J键自动跑A-D场景(约十几秒)，不要按F(39轮正式矩阵)/G/H；跑完自动下载CPRIME-CALLBACK-E3-log.txt；B重新导出；X中止。","physicsReadback":{"autoSimulation":false,"fixedTimeStep":0.016666666666666666,"maxSubSteps":1,"gravity":{"x":0,"y":-9.8,"z":0}},"bulletBackend":"UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录"}
+[PREP] {"t":"CB-BEGIN","task":"YLJ-CPRIME-CREATOR-BULLET-CALLBACK-E3-001","runId":"CB-E3-1797856991234","creatorVersion":"3.8.6","physics":{"autoSimulation":false,"fixedTimeStep":0.016666666666666666,"maxSubSteps":1,"gravity":{"x":0,"y":-9.8,"z":0}},"bulletBackend":"UNVERIFIED-须项目设置截图确认物理引擎=Bullet","entry":"KEY_J","forbidden":"F=39轮正式矩阵禁按,G/H不属于本任务"}
+[PREP] {"t":"CB-FAILED","error":"TypeError: Cannot set property active of #<SupportContactAdapter> which has only a getter","verdicts":{}}
+[PREP] {"t":"CB-END","verdicts":{},"aborted":false,"evidenceBoundary":"A/B合法/D为真实物理回调；B旧闭包与C为受控注入，不等于Bullet真实排队迟到回调；E4微信/E5玩家未验证","bulletBackend":"UNVERIFIED-须项目设置截图确认"}
+[PREP] {"t":"EXPORT-SHA256","sha256":"f562d432859c04742263f45d45670e5109d7650ba6881276eac712703321efca"}

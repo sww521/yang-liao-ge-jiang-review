@@ -143,4 +143,12 @@ t('cb-scenarios-abcd', ['CB-CYCLE','CB-INJECT','CB-BEGIN','CB-END','controlled-i
 t('cb-log-name', adapter.includes('CPRIME-CALLBACK-E3-log.txt'));
 t('cb-no-formal-change', sceneInput.includes('export const FORMAL_RUN_AUTHORIZED = true'));
 t('cb-real-cycle-wait-caps', adapter.includes('waited < 90') && adapter.includes('waitedExit < 30'));
+// 报告139：getter与字段同名在Creator赋值语义转译下构造即抛错（Node define语义测不出）
+// 全工程扫描：任一文件 getter 名与 private/protected/public 字段名不得重叠。
+t('cb-no-getter-field-collision', (()=>{ const walk=d=>fs.readdirSync(d,{withFileTypes:true})
+    .flatMap(e=>e.isDirectory()?walk(d+e.name+'/'):[d+e.name]);
+  return walk(R+'project/assets/scripts/').filter(p=>p.endsWith('.ts')).every(p=>{ const s=fs.readFileSync(p,'utf8');
+    const getters=new Set([...s.matchAll(/^\s*get\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(m=>m[1]));
+    const fields=new Set([...s.matchAll(/^\s*(?:private|protected|public)\s+(?:readonly\s+)?([A-Za-z_$][\w$]*)\s*(?::|=|;)/gm)].map(m=>m[1]));
+    return ![...getters].some(g=>fields.has(g)); }); })());
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);
