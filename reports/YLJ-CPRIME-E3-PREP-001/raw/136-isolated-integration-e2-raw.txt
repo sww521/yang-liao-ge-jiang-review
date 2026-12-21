@@ -1,0 +1,44 @@
+$ node test-callback-identity.mjs
+PASS B-new-legal-maps-platform-B {"r":{"ok":true,"reason":"ok","contactId":"run-registry-2:contact:1"},"s":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS B-flags-all-true-path 
+PASS A-old-enter-same-collider-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null}
+PASS A-old-enter-same-collider-four-flags-false {"registeredQueried":false,"colliderMapQueried":false,"platformVelRead":false,"platformIdMapped":false}
+PASS A-old-enter-same-collider-state-unchanged {"before":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2},"after":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS A-old-enter-same-collider-then-new-stay-ok 
+PASS D-old-enter-late-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null}
+PASS D-old-enter-late-four-flags-false {"registeredQueried":false,"colliderMapQueried":false,"platformVelRead":false,"platformIdMapped":false}
+PASS D-old-enter-late-state-unchanged {"before":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2},"after":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS D-old-enter-late-then-new-stay-ok 
+PASS E-old-exit-late-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null}
+PASS E-old-exit-late-four-flags-false {"registeredQueried":false,"colliderMapQueried":false,"platformVelRead":false,"platformIdMapped":false}
+PASS E-old-exit-late-state-unchanged {"before":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2},"after":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS E-old-exit-late-then-new-stay-ok 
+PASS C-missing-sceneId-source-rejected 
+PASS C-missing-sceneId-no-query 
+PASS C-missing-sceneId-receiver-rejected-no-collidermap 
+PASS C-missing-sceneVersion-source-rejected 
+PASS C-missing-sceneVersion-no-query 
+PASS C-missing-sceneVersion-receiver-rejected-no-collidermap 
+PASS C-missing-registryVersion-source-rejected 
+PASS C-missing-registryVersion-no-query 
+PASS C-missing-registryVersion-receiver-rejected-no-collidermap 
+PASS F-inactive-rejected {"ok":false,"reason":"adapter-inactive","contactId":null}
+PASS F-inactive-no-registered-query 
+PASS F-deactivate-clears-state 
+PASS F-receiver-inactive-rejected 
+PASS G-forged-new-identity-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null}
+PASS G-state-unchanged 
+PASS G-record-keeps-original-identity {"seq":1,"type":"enter","physicsStep":1,"callbackStep":1,"colliderId":"col-shared","idSource":"collider.uuid","platformId":"platform-B","contactId":"run-registry-2:contact:1","normal":{"x":0,"y":1,"z":0},"contactPoint":{"x":0,"y":0.4,"z":0},"platformVel":{"x":1,"y":0},"reason":"ok","sceneId":"scene-1","sceneVersion":"v1","registryVersion":"registry-2","identitySchemaVersion":1,"runId":"run-registry-2","epochId":"e1","configVersion":"cfg1"}
+PASS H-partial-old-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null}
+PASS H-partial-future-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null}
+PASS H-partial-malformed-rejected {"ok":false,"reason":"identity-missing:registryVersion","contactId":null}
+PASS H-partial-malformed-type-rejected {"ok":false,"reason":"identity-missing:registryVersion","contactId":null}
+PASS receiver-mismatch-no-collidermap 
+PASS receiver-record-original-identity {"seq":2,"type":"anomaly","physicsStep":2,"callbackStep":2,"colliderId":"col-shared","idSource":"collider.uuid","platformId":null,"contactId":null,"normal":{"x":0,"y":1,"z":0},"contactPoint":{"x":0,"y":0.4,"z":0},"platformVel":{"x":9,"y":0},"reason":"identity-mismatch:registryVersion","sceneId":"scene-1","sceneVersion":"v1","registryVersion":"registry-1","identitySchemaVersion":1,"runId":"run-registry-2","epochId":"e1","configVersion":"cfg1"}
+PASS lifecycle-new-maps-B-old-late-rejected 
+CALLBACK-IDENTITY E2: 37 PASS, 0 FAIL
+EXIT=0
+$ node test-prep-driver.mjs | tail
+PREP E2: 73 PASS, 0 FAIL
+$ node static-check-prep.mjs | tail
+PREP STATIC: 75 PASS, 0 FAIL

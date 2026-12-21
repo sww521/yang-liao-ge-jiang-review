@@ -6,6 +6,7 @@ import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider
 import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
 import { prepAInput, formalInput, gapInput, remainingInput, REMAINING_QUEUE, COOLDOWN650_EVENTS, Cooldown650Tracker, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario, type GapScenario, type RemainingScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
+import { CallbackSourceGate, type GenerationIdentity } from '../core/CallbackIdentityGate.ts';
 const { ccclass } = _decorator;
 
 const GROUND = 1, CHAR = 2, PROP = 4;
@@ -30,6 +31,12 @@ export class CocosBulletCPrimeAdapter extends Component {
   private plat2Rb: RigidBody | null = null;
   private driver: PrepDriver | null = null;
   private registered = new Map<string, { platformId: string; rb: RigidBody }>();
+  // 代次身份门（YLJ-CPRIME-ISOLATED-INTEGRATION-001）：每 run 一代次，
+  // 回调闭包捕获三字段，身份校验先于 registered 查询/读速/platformId/状态变更。
+  private gate: CallbackSourceGate<{ x: number; y: number }> | null = null;
+  private capCollider: CapsuleCollider | null = null;
+  private contactHandlers: { kind: string; fn: (e: any) => void }[] = [];
+  private generationSeq = 0;
   private currentStep = 0; private scenario: string = 'A-m5';
   private resetting = false; private flowReadMode = false; // 场景间物理分离复位期：接触事件只记录不喂任何 driver（报告111）
 
@@ -80,36 +87,73 @@ export class CocosBulletCPrimeAdapter extends Component {
     this.charRb.type = RigidBody.Type.DYNAMIC; this.charRb.mass = 5;
     this.charRb.useGravity = true; this.charRb.allowSleep = false;
     this.charRb.angularFactor = new Vec3(0, 0, 0);
-    const cap = char.addComponent(CapsuleCollider);
+    const cap = char.addComponent(CapsuleCollider); this.capCollider = cap;
     cap.radius = 0.35; cap.cylinderHeight = 0.6;
     const mat = new PhysicsMaterial(); mat.friction = 0.5; mat.restitution = 0.1;
     cap.sharedMaterial = mat; cap.setGroup(CHAR); cap.setMask(GROUND | PROP);
     // 平台注册表：colliderId 实读 uuid，idSource=collider.uuid；node.name 不作身份
     this.registered.set(plat.col.uuid, { platformId: 'platform-1', rb: plat.rb });
     this.registered.set(plat2.col.uuid, { platformId: 'platform-2', rb: plat2.rb });
-    for (const kind of ['onCollisionEnter', 'onCollisionStay', 'onCollisionExit'] as const)
-      cap.on(kind, (e: any) => this.onContact(kind, e));
+    // 不在此绑定回调：每 run beginGeneration 绑定捕获本代次身份的闭包（报告134 §1.6）。
   }
-  private onContact(kind: string, e: any) {
-    const other = e?.otherCollider; if (!other) return;
-    if (this.resetting) { this.emit({ t: 'RESET-CONTACT', kind,
-      otherUuid: other.uuid, otherName: other.node?.name }); return; }
-    const reg = this.registered.get(other.uuid);
-    if (!reg) { this.emit({ t: 'CONTACT-UNREGISTERED', kind, step: this.currentStep,
-      otherUuid: other.uuid, otherName: other.node?.name }); return; } // 不喂适配器，防 anomaly 毒化
+  // 卸载旧代次（报告134 §1.7）：inactive 硬拦截→解绑→清 Driver 引用→清映射；
+  // 排队旧回调靠 inactive+旧身份拒绝，不靠解绑假设。
+  private teardownGeneration() {
+    this.gate?.deactivate();
+    if (this.capCollider) for (const h of this.contactHandlers)
+      (this.capCollider as any).off(h.kind, h.fn);
+    this.contactHandlers = [];
+    this.driver?.support.deactivate();
+    this.driver = null; this.gate = null;
+  }
+  onDestroy() { this.teardownGeneration(); input.off(Input.EventType.KEY_DOWN, this.onKey, this); }
+  // 建新代次：新 registryVersion→注册表→绑定捕获新身份回调→最后 active。
+  private beginGeneration(identity: GenerationIdentity) {
+    const gate = new CallbackSourceGate<{ x: number; y: number }>(identity);
+    for (const [colliderId, r] of this.registered)
+      gate.register(colliderId, { platformId: r.platformId, readVel: () => {
+        const pv = new Vec3(); r.rb.getLinearVelocity(pv); // 出参写法（报告109）
+        return { x: pv.x, y: pv.z }; } });
+    this.gate = gate;
+    for (const kind of ['onCollisionEnter', 'onCollisionStay', 'onCollisionExit'] as const) {
+      const handler = gate.bindHandler(identity, (ev: any) => this.deliverContact(kind, ev));
+      const fn = (e: any) => { const other = e?.otherCollider; if (!other) return;
+        if (this.resetting) { this.emit({ t: 'RESET-CONTACT', kind,
+          otherUuid: other.uuid, otherName: other.node?.name }); return; }
+        const type = kind === 'onCollisionEnter' ? 'enter'
+          : kind === 'onCollisionStay' ? 'stay' : 'exit';
+        const r: any = handler({ type, colliderId: other.uuid,
+          idSource: 'collider.uuid', physicsStep: this.currentStep, rawEvent: e });
+        if (!r?.ok) this.emit({ t: 'CONTACT-REJECTED', kind: type, step: this.currentStep,
+          otherUuid: other.uuid, reason: r?.reason ?? 'no-driver',
+          callbackIdentity: identity, gateDiagnostics: { ...gate.diagnostics },
+          supportDiagnostics: this.driver ? { ...this.driver.support.diagnostics } : null });
+      };
+      this.contactHandlers.push({ kind, fn });
+      this.capCollider!.on(kind as any, fn);
+    }
+    gate.activate();
+  }
+  // 身份已通过源头门后才执行：提取法线/接触点→接收端再验→查 colliderMap 改状态。
+  private deliverContact(kind: string, ev: any) {
+    if (!this.driver) return { ok: false, reason: 'no-driver', contactId: null };
     let normal = null, point = null;
-    const c = e.contacts?.[0]; // IContactEquation 无 .normal，须 getWorldNormalOnA（报告93实证）
+    const c = ev.rawEvent?.contacts?.[0]; // IContactEquation 无 .normal，须 getWorldNormalOnA（报告93）
     if (c?.getWorldNormalOnA) { const o = new Vec3(); c.getWorldNormalOnA(o);
       normal = { x: o.x, y: o.y, z: o.z }; }
     if (c?.getWorldPointOnA) { const o = new Vec3(); c.getWorldPointOnA(o);
       point = { x: o.x, y: o.y, z: o.z }; }
-    const pv = new Vec3(); reg.rb.getLinearVelocity(pv); // 出参写法：getLinearVelocity 无返回值（报告109实测）
-    const type = kind === 'onCollisionEnter' ? 'enter' : kind === 'onCollisionStay' ? 'stay' : 'exit';
-    const r = this.driver?.support.contactEvent({ type, colliderId: other.uuid,
-      idSource: 'collider.uuid', physicsStep: this.currentStep, normal,
-      contactPoint: point, platformVel: { x: pv.x, y: pv.z } });
-    this.emit({ t: 'CONTACT', kind: type, step: this.currentStep, platformId: reg.platformId,
-      normal, point, platformVel: { x: pv.x, z: pv.z }, result: r });
+    const r = this.driver.support.contactEvent({ type: ev.type, colliderId: ev.colliderId,
+      idSource: ev.idSource, physicsStep: ev.physicsStep, normal, contactPoint: point,
+      platformVel: ev.platformVel, sceneId: ev.sceneId, sceneVersion: ev.sceneVersion,
+      registryVersion: ev.registryVersion });
+    const reg = this.registered.get(ev.colliderId);
+    this.emit({ t: 'CONTACT', kind: ev.type, step: ev.physicsStep,
+      platformId: reg?.platformId ?? null, normal, point,
+      platformVel: { x: ev.platformVel.x, z: ev.platformVel.y }, result: r,
+      callbackIdentity: { sceneId: ev.sceneId, sceneVersion: ev.sceneVersion,
+        registryVersion: ev.registryVersion } });
+    return r;
   }
   private inputFor(s: number, formal?: FormalScenario | GapScenario | RemainingScenario): StepInput {
     if (formal === 'RV-COOLDOWN650' || formal === 'RV-MOVING-RECOVER' || formal === 'RV-CONTACT-CLEAR')
@@ -152,9 +196,11 @@ export class CocosBulletCPrimeAdapter extends Component {
       if (this.aborted) break;
       this.scenario = sc.id;
       const runId = sc.runId ?? ('prep-' + sc.id + '-' + sc.architecture);
-      const registry = { sceneId: 'cprime-prep-scene', sceneVersion: 'v1', registryVersion: 'registry-v1',
+      const registry = { sceneId: 'cprime-prep-scene', sceneVersion: 'v1',
+        registryVersion: 'registry-' + (++this.generationSeq),
         platforms: [...this.registered.entries()].map(([colliderId, r]) =>
           ({ platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] })) };
+      this.teardownGeneration(); // 旧代次失效：inactive+解绑+清 Driver/映射（报告134 §1.7）
       this.resetContacts(); // 场景间物理分离，防跨场景残留接触 orphan-stay（报告111）
       // FIX-002：真实 Rigidbody.applyForce 逐歩账本（本 run 独立，seq 从 1 起）
       const forceCalls: { seq: number; physicsStep: number }[] = [];
@@ -200,6 +246,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       };
       this.driver = new PrepDriver(runId, 'prep-cfg1', registry, port, o => this.emit(o),
         { architecture: sc.architecture, scenario: sc.id });
+      this.beginGeneration(registry); // 绑定捕获本代次身份回调，注册完成才 active
       this.emit({ t: 'RUN-BEGIN', runId, scenario: sc.id, architecture: sc.architecture,
         formal: !!sc.formal, steps: sc.steps, trial: sc.trial ?? null,
         kind: sc.kind ?? 'prep', queueIndex: sc.queueIndex ?? null,

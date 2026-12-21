@@ -21,7 +21,9 @@ function fakePort(driverRef, contactScript = {}) {
     drivePlatform: () => {},
     stepPhysics: s => { st.p.x += st.v.x / 60; st.p.z += st.v.z / 60;
       for (const ev of contactScript[s] ?? [])
-        driverRef.d.support.contactEvent({ physicsStep: s, normal: { x: 0, y: 1, z: 0 },
+        driverRef.d.support.contactEvent({ physicsStep: s, sceneId: REG.sceneId,
+          sceneVersion: REG.sceneVersion, registryVersion: REG.registryVersion,
+          normal: { x: 0, y: 1, z: 0 },
           contactPoint: { x: 0, y: 0.4, z: 0 }, platformVel: { x: 1, y: 0 }, ...ev }); } };
 }
 function mk(contactScript, arch, scenario) {

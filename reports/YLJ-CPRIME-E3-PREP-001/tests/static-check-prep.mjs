@@ -3,8 +3,10 @@ import fs from 'node:fs'; import crypto from 'node:crypto';
 let pass=0,fail=0; const t=(n,c)=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}`);};
 const R='reports/YLJ-CPRIME-E3-PREP-001/', B='reports/YLJ-CPRIME-IMPLEMENT-001/src/';
 const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-for (const f of ['ActionManager.ts','MotionCPrime.ts','SupportContactAdapter.ts'])
+for (const f of ['ActionManager.ts','MotionCPrime.ts'])
   t('core-identical-'+f, sha(R+'project/assets/scripts/core/'+f)===sha(B+f));
+// ISOLATED-INTEGRATION-001：SupportContactAdapter 已按报告134接入身份门，与 IMPLEMENT 基线有意分叉
+t('support-diverged-identity-gate', sha(R+'project/assets/scripts/core/SupportContactAdapter.ts')!==sha(B+'SupportContactAdapter.ts'));
 const adapter=fs.readFileSync(R+'project/assets/scripts/adapter/CocosBulletCPrimeAdapter.ts','utf8');
 const driver=fs.readFileSync(R+'project/assets/scripts/adapter/PrepDriver.ts','utf8');
 t('no-requestIntent', !adapter.includes('requestIntent') && !driver.includes('requestIntent'));
@@ -111,4 +113,14 @@ t('rv-real-monotonic-timer', adapter.includes('performance.now()') && adapter.in
 t('rv-flow-write-read', adapter.includes('FLOW-WRITE') && adapter.includes('FLOW-READ') && adapter.includes('sys.localStorage') && adapter.includes('KEY_H'));
 t('rv-moving-platform-drive', adapter.includes('RV-MOVING-RECOVER') && adapter.includes('RV-CONTACT-CLEAR'));
 t('rv-queue-builder', sceneInput.includes('buildRemainingQueue') && sceneInput.includes('COOLDOWN650_EVENTS') && sceneInput.includes('RV001-'));
+// ISOLATED-INTEGRATION-001 身份门静态门
+const gate=fs.readFileSync(R+'project/assets/scripts/core/CallbackIdentityGate.ts','utf8');
+const support=fs.readFileSync(R+'project/assets/scripts/core/SupportContactAdapter.ts','utf8');
+t('gate-no-cc', !gate.includes("from 'cc'") && gate.includes('checkGenerationIdentity'));
+t('gate-order-active-identity-registered', gate.indexOf('adapter-inactive') < gate.indexOf('const chk = checkGenerationIdentity(captured') && gate.indexOf('const chk = checkGenerationIdentity(captured') < gate.indexOf('this.registered.get'));
+t('gate-meta', fs.existsSync(R+'project/assets/scripts/core/CallbackIdentityGate.ts.meta'));
+t('support-identity-before-collidermap', support.indexOf('checkGenerationIdentity(identity') < support.indexOf('this.colliderMap.get'));
+t('support-identity-required', support.includes('sceneId: string; sceneVersion: string; registryVersion: string }'));
+t('adapter-generation-lifecycle', adapter.includes('beginGeneration(registry)') && adapter.includes('teardownGeneration()') && adapter.includes('bindHandler(identity'));
+t('adapter-no-direct-contactEvent-identityless', adapter.includes('registryVersion: ev.registryVersion'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);
