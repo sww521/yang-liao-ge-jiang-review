@@ -7,6 +7,7 @@ import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts
 import { prepAInput, formalInput, gapInput, remainingInput, REMAINING_QUEUE, COOLDOWN650_EVENTS, Cooldown650Tracker, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario, type GapScenario, type RemainingScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 import { CallbackSourceGate, type GenerationIdentity } from '../core/CallbackIdentityGate.ts';
+import { deliverContactEvent } from '../core/ContactDelivery.ts';
 const { ccclass } = _decorator;
 
 const GROUND = 1, CHAR = 2, PROP = 4;
@@ -116,17 +117,38 @@ export class CocosBulletCPrimeAdapter extends Component {
         return { x: pv.x, y: pv.z }; } });
     this.gate = gate;
     for (const kind of ['onCollisionEnter', 'onCollisionStay', 'onCollisionExit'] as const) {
-      const handler = gate.bindHandler(identity, (ev: any) => this.deliverContact(kind, ev));
+      const handler = gate.bindHandler(identity, (ev: any) => this.deliverContact(kind, ev, gate));
       const fn = (e: any) => { const other = e?.otherCollider; if (!other) return;
         if (this.resetting) { this.emit({ t: 'RESET-CONTACT', kind,
           otherUuid: other.uuid, otherName: other.node?.name }); return; }
         const type = kind === 'onCollisionEnter' ? 'enter'
           : kind === 'onCollisionStay' ? 'stay' : 'exit';
+        // 拒绝日志标志位以真实计数差为准，不写死（REVISE-001 问题二/日志）。
+        const g0 = { ...gate.diagnostics };
+        const s0 = this.driver ? { ...this.driver.support.diagnostics } : null;
+        const stateBefore = this.driver ? { ...this.driver.support.stateSnapshot(this.currentStep + 1),
+          physicsStep: this.currentStep } : null;
         const r: any = handler({ type, colliderId: other.uuid,
           idSource: 'collider.uuid', physicsStep: this.currentStep, rawEvent: e });
-        if (!r?.ok) this.emit({ t: 'CONTACT-REJECTED', kind: type, step: this.currentStep,
-          otherUuid: other.uuid, reason: r?.reason ?? 'no-driver',
-          callbackIdentity: identity, gateDiagnostics: { ...gate.diagnostics },
+        // 源头门拒绝（未进 deliverContact）在此记；接收端拒绝已由
+        // deliverContactEvent 记 CONTACT-REJECTED（delivered=true），不重复记。
+        if (!r?.ok && !r?.delivered) this.emit({ t: 'CONTACT-REJECTED',
+          kind: type, step: this.currentStep, colliderId: other.uuid, platformId: null,
+          callbackIdentity: identity,
+          currentIdentity: this.driver ? { sceneId: this.driver.support.registry.sceneId,
+            sceneVersion: this.driver.support.registry.sceneVersion,
+            registryVersion: this.driver.support.registry.registryVersion } : { ...gate.identity },
+          rejectReason: r?.reason ?? 'no-driver',
+          flags: { registeredQueried: gate.diagnostics.registeredQueries > g0.registeredQueries,
+            platformVelRead: gate.diagnostics.platformVelReads > g0.platformVelReads,
+            colliderMapQueried: !!s0 && !!this.driver
+              && this.driver.support.diagnostics.colliderMapQueries > s0.colliderMapQueries,
+            platformIdMapped: !!s0 && !!this.driver
+              && this.driver.support.diagnostics.platformIdMappings > s0.platformIdMappings },
+          stateBefore,
+          stateAfter: this.driver ? { ...this.driver.support.stateSnapshot(this.currentStep + 1),
+            physicsStep: this.currentStep } : null,
+          gateDiagnostics: { ...gate.diagnostics },
           supportDiagnostics: this.driver ? { ...this.driver.support.diagnostics } : null });
       };
       this.contactHandlers.push({ kind, fn });
@@ -134,26 +156,25 @@ export class CocosBulletCPrimeAdapter extends Component {
     }
     gate.activate();
   }
-  // 身份已通过源头门后才执行：提取法线/接触点→接收端再验→查 colliderMap 改状态。
-  private deliverContact(kind: string, ev: any) {
-    if (!this.driver) return { ok: false, reason: 'no-driver', contactId: null };
+  // 身份已通过源头门后才执行：提取法线/接触点→deliverContactEvent 接收端再验。
+  // REVISE-001 问题一：接收端拒绝即终点，本函数不查 this.registered、
+  // platformId 只取接收端真实映射返回值，拒绝日志由 ContactDelivery 统一记。
+  private deliverContact(kind: string, ev: any, gate: CallbackSourceGate<{ x: number; y: number }>) {
+    if (!this.driver) return { ok: false, reason: 'no-driver', contactId: null, platformId: null };
     let normal = null, point = null;
     const c = ev.rawEvent?.contacts?.[0]; // IContactEquation 无 .normal，须 getWorldNormalOnA（报告93）
     if (c?.getWorldNormalOnA) { const o = new Vec3(); c.getWorldNormalOnA(o);
       normal = { x: o.x, y: o.y, z: o.z }; }
     if (c?.getWorldPointOnA) { const o = new Vec3(); c.getWorldPointOnA(o);
       point = { x: o.x, y: o.y, z: o.z }; }
-    const r = this.driver.support.contactEvent({ type: ev.type, colliderId: ev.colliderId,
-      idSource: ev.idSource, physicsStep: ev.physicsStep, normal, contactPoint: point,
-      platformVel: ev.platformVel, sceneId: ev.sceneId, sceneVersion: ev.sceneVersion,
-      registryVersion: ev.registryVersion });
-    const reg = this.registered.get(ev.colliderId);
-    this.emit({ t: 'CONTACT', kind: ev.type, step: ev.physicsStep,
-      platformId: reg?.platformId ?? null, normal, point,
-      platformVel: { x: ev.platformVel.x, z: ev.platformVel.y }, result: r,
-      callbackIdentity: { sceneId: ev.sceneId, sceneVersion: ev.sceneVersion,
-        registryVersion: ev.registryVersion } });
-    return r;
+    const { result, log } = deliverContactEvent(this.driver.support,
+      { type: ev.type, colliderId: ev.colliderId, idSource: ev.idSource,
+        physicsStep: ev.physicsStep, normal, contactPoint: point,
+        platformVel: ev.platformVel, sceneId: ev.sceneId, sceneVersion: ev.sceneVersion,
+        registryVersion: ev.registryVersion, sourceDiagnosticsBefore: ev.sourceDiagnosticsBefore },
+      () => gate.diagnostics);
+    this.emit(log);
+    return { ...result, delivered: true };
   }
   private inputFor(s: number, formal?: FormalScenario | GapScenario | RemainingScenario): StepInput {
     if (formal === 'RV-COOLDOWN650' || formal === 'RV-MOVING-RECOVER' || formal === 'RV-CONTACT-CLEAR')

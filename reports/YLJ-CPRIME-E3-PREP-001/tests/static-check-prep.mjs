@@ -123,4 +123,18 @@ t('support-identity-before-collidermap', support.indexOf('checkGenerationIdentit
 t('support-identity-required', support.includes('sceneId: string; sceneVersion: string; registryVersion: string }'));
 t('adapter-generation-lifecycle', adapter.includes('beginGeneration(registry)') && adapter.includes('teardownGeneration()') && adapter.includes('bindHandler(identity'));
 t('adapter-no-direct-contactEvent-identityless', adapter.includes('registryVersion: ev.registryVersion'));
+// REVISE-001 三处修正静态门
+const delivery=fs.readFileSync(R+'project/assets/scripts/core/ContactDelivery.ts','utf8');
+t('r136r1-deliver-no-registered-query', (()=>{ const i=adapter.indexOf('private deliverContact');
+  const j=adapter.indexOf('private inputFor'); const seg=adapter.slice(i,j);
+  return i>0 && j>i && !seg.includes('this.registered') && seg.includes('deliverContactEvent'); })());
+t('r136r1-gate-no-platformIdMappings', !gate.includes('platformIdMappings++') && !gate.includes('platformIdMappings:'));
+t('r136r1-mapping-counter-real-point', support.indexOf('this.colliderMap.get') < support.indexOf('this.diagnostics.platformIdMappings++'));
+t('r136r1-delivery-dual-identity-flags', delivery.includes('callbackIdentity') && delivery.includes('currentIdentity')
+  && delivery.includes('registeredQueried') && delivery.includes('platformIdMapped')
+  && delivery.includes('stateBefore') && delivery.includes('stateAfter') && !delivery.includes("from 'cc'"));
+t('r136r1-delivery-meta', fs.existsSync(R+'project/assets/scripts/core/ContactDelivery.ts.meta'));
+t('r136r1-g-diff-evidence', (()=>{ const tst=fs.readFileSync(R+'tests/test-callback-identity.mjs','utf8');
+  return tst.includes('G-sink-not-executed') && tst.includes('G-receiver-events-unchanged')
+    && tst.includes('R1-source-pass-receiver-rejects'); })());
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

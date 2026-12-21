@@ -2,6 +2,7 @@
 // Node 纯逻辑模拟注入：证明接收端+源头门逻辑顺序，不证明 Cocos 真实回调链（E4 待 Creator）。
 import { SupportContactAdapter } from '../project/assets/scripts/core/SupportContactAdapter.ts';
 import { CallbackSourceGate } from '../project/assets/scripts/core/CallbackIdentityGate.ts';
+import { deliverContactEvent } from '../project/assets/scripts/core/ContactDelivery.ts';
 let pass = 0, fail = 0; const t = (n, c, extra='') => { c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${extra}`); };
 const N = { x: 0, y: 1, z: 0 }, PT = { x: 0, y: 0.4, z: 0 };
@@ -23,7 +24,7 @@ const ev = (type, step) => ({ type, colliderId: 'col-shared', idSource: 'collide
   physicsStep: step, normal: N, contactPoint: PT });
 const flags = (g, s, vel) => ({ registeredQueried: g.diagnostics.registeredQueries > 0,
   colliderMapQueried: s.diagnostics.colliderMapQueries > 0,
-  platformVelRead: vel > 0, platformIdMapped: g.diagnostics.platformIdMappings > 0 });
+  platformVelRead: vel > 0, platformIdMapped: g.support.diagnostics.platformIdMappings > 0 });
 const allFalse = f => !f.registeredQueried && !f.colliderMapQueried && !f.platformVelRead && !f.platformIdMapped;
 function snap(gen, step) { const s = gen.support.stateSnapshot(step);
   return { active: s.active, allContacts: s.allContacts, supportValid: s.supportValid,
@@ -41,7 +42,7 @@ function established() { const g = mkGen(NEW, 'platform-B');
     && s.supportVel.x === 1, JSON.stringify({ r, s }));
   t('B-flags-all-true-path', g.gate.diagnostics.registeredQueries === 1
     && g.support.diagnostics.colliderMapQueries === 1 && g.velReads() === 1
-    && g.gate.diagnostics.platformIdMappings === 1); }
+    && g.support.diagnostics.platformIdMappings === 1); }
 
 // A 旧回调+同 colliderId：旧 handler 闭包带旧身份打进新代次 gate/support 必须拒绝
 // 模拟：新 gate 已 active，旧闭包 handler 仍引用旧 gate 已 deactivate；
@@ -49,12 +50,12 @@ function established() { const g = mkGen(NEW, 'platform-B');
 for (const [name, type] of [['A-old-enter-same-collider', 'enter'], ['D-old-enter-late', 'enter'], ['E-old-exit-late', 'exit']]) {
   const { g } = established(); const before = snap(g, 2);
   const rq0 = g.gate.diagnostics.registeredQueries, cq0 = g.support.diagnostics.colliderMapQueries;
-  const v0 = g.velReads(), m0 = g.gate.diagnostics.platformIdMappings;
+  const v0 = g.velReads(), m0 = g.support.diagnostics.platformIdMappings;
   const r = g.gate.dispatch(OLD, ev(type, 2), e => g.support.contactEvent(e));
   const after = snap(g, 2);
   const f = { registeredQueried: g.gate.diagnostics.registeredQueries > rq0,
     colliderMapQueried: g.support.diagnostics.colliderMapQueries > cq0,
-    platformVelRead: g.velReads() > v0, platformIdMapped: g.gate.diagnostics.platformIdMappings > m0 };
+    platformVelRead: g.velReads() > v0, platformIdMapped: g.support.diagnostics.platformIdMappings > m0 };
   t(name + '-rejected', !r.ok, JSON.stringify(r));
   t(name + '-four-flags-false', allFalse(f), JSON.stringify(f));
   t(name + '-state-unchanged', sameSnap(before, after), JSON.stringify({ before, after }));
@@ -86,17 +87,25 @@ for (const field of ['sceneId', 'sceneVersion', 'registryVersion']) {
   t('F-deactivate-clears-state', snap(old, 3).active.length === 0 && snap(old, 3).allContacts.length === 0);
   const r2 = old.support.contactEvent({ ...ev('enter', 3), ...OLD, platformVel: { x: 1, y: 0 } });
   t('F-receiver-inactive-rejected', !r2.ok && r2.reason.includes('inactive')); }
-// G 伪造：旧闭包只能带旧身份——旧 handler 触发时事件身份恒为 OLD，
-// 即使调用方在 ev 里塞入 NEW 身份字段也必须被闭包捕获值覆盖/拒绝，不得盖章成新。
+// G 伪造（REVISE-001 差异证据）：旧闭包塞入新身份，须以调用前后差异证明
+// sink 未执行、接收端事件未新增，不得借此前记录判定。
 { const { g } = established(); const before = snap(g, 2);
-  // 旧代次 handler 绑定在新 gate 的 sink 上（模拟残留监听未解绑成功的最坏情况）：
-  const staleHandler = g.gate.bindHandler(OLD, e => g.support.contactEvent(e));
+  let sinkCalls = 0;
+  const staleHandler = g.gate.bindHandler(OLD, e => { sinkCalls++; return g.support.contactEvent(e); });
+  const evLen0 = g.support.events.length;
+  const cq0 = g.support.diagnostics.colliderMapQueries, m0 = g.support.diagnostics.platformIdMappings;
+  const rq0 = g.gate.diagnostics.registeredQueries, v0 = g.velReads();
+  const rej0 = g.gate.diagnostics.rejected;
   const r = staleHandler({ ...ev('exit', 2), ...NEW }); // 试图伪造新身份
-  t('G-forged-new-identity-rejected', !r.ok, JSON.stringify(r));
+  t('G-forged-new-identity-rejected', !r.ok && r.reason.includes('identity-mismatch'), JSON.stringify(r));
+  t('G-sink-not-executed', sinkCalls === 0, 'sinkCalls=' + sinkCalls);
+  t('G-receiver-events-unchanged', g.support.events.length === evLen0,
+    evLen0 + '->' + g.support.events.length);
+  t('G-four-flags-false', g.gate.diagnostics.registeredQueries === rq0 && g.velReads() === v0
+    && g.support.diagnostics.colliderMapQueries === cq0
+    && g.support.diagnostics.platformIdMappings === m0);
   t('G-state-unchanged', sameSnap(before, snap(g, 2)));
-  const rec = g.support.events[g.support.events.length - 1];
-  t('G-record-keeps-original-identity', !rec || rec.registryVersion !== 'registry-2'
-    || rec.type !== 'exit' || rec.reason !== 'ok', JSON.stringify(rec)); }
+  t('G-rejected-counter-plus-one', g.gate.diagnostics.rejected === rej0 + 1); }
 // H 部分匹配：sceneId/sceneVersion 同、registryVersion 旧/未来/畸形均拒
 for (const [label, rv] of [['old', 'registry-1'], ['future', 'registry-99'], ['malformed', ''], ['malformed-type', 42]]) {
   const { g } = established(); const before = snap(g, 2);
@@ -120,5 +129,51 @@ for (const [label, rv] of [['old', 'registry-1'], ['future', 'registry-99'], ['m
   const rOld = old.handler(ev('exit', 2));
   t('lifecycle-new-maps-B-old-late-rejected', rB.ok && snap(nw, 2).platformId === 'platform-B'
     && !rOld.ok && snap(nw, 2).supportValid === true); }
+// REVISE-001 问题一/二：源头门通过、接收端拒绝——拒绝后零后续查询/映射，
+// 日志双身份+四标志+前后快照；随后合法代次仍成功。
+{ const CUR = { sceneId: 'scene-1', sceneVersion: 'v1', registryVersion: 'registry-3' };
+  const support = new SupportContactAdapter(
+    { ...CUR, platforms: [{ platformId: 'platform-B', colliders: [{ colliderId: 'col-shared', idSource: 'collider.uuid' }] }] },
+    { runId: 'run-registry-3', epochId: 'e1', configVersion: 'cfg1' });
+  support.contactEvent({ ...ev('enter', 1), ...CUR, platformVel: { x: 1, y: 0 } });
+  const before = { ...support.stateSnapshot(2), physicsStep: 2 };
+  const gate = new CallbackSourceGate(NEW); let velReads = 0;
+  gate.register('col-shared', { platformId: 'platform-B', readVel: () => { velReads++; return { x: 9, y: 0 }; } });
+  gate.activate();
+  let rqAtDeliver = -1, vAtDeliver = -1, delivered = null;
+  const handler = gate.bindHandler(NEW, e => { rqAtDeliver = gate.diagnostics.registeredQueries;
+    vAtDeliver = velReads;
+    delivered = deliverContactEvent(support, e, () => gate.diagnostics); return delivered.result; });
+  const cq0 = support.diagnostics.colliderMapQueries, m0 = support.diagnostics.platformIdMappings;
+  const evLen0 = support.events.length;
+  const r = handler(ev('exit', 2));
+  const after = { ...support.stateSnapshot(2), physicsStep: 2 };
+  t('R1-source-pass-receiver-rejects', !r.ok && r.reason.includes('identity-mismatch'), JSON.stringify(r));
+  t('R1-source-queried-and-readvel-once', rqAtDeliver === 1 && vAtDeliver === 1);
+  t('R1-no-post-reject-registered-query-or-velread',
+    gate.diagnostics.registeredQueries === rqAtDeliver && velReads === vAtDeliver);
+  t('R1-no-collidermap-no-mapping', support.diagnostics.colliderMapQueries === cq0
+    && support.diagnostics.platformIdMappings === m0 && delivered.log.platformId === null);
+  t('R1-log-dual-identity-flags', delivered.log.t === 'CONTACT-REJECTED'
+    && delivered.log.callbackIdentity.registryVersion === 'registry-2'
+    && delivered.log.currentIdentity.registryVersion === 'registry-3'
+    && delivered.log.colliderId === 'col-shared' && !!delivered.log.rejectReason
+    && delivered.log.flags.registeredQueried === true && delivered.log.flags.platformVelRead === true
+    && delivered.log.flags.colliderMapQueried === false && delivered.log.flags.platformIdMapped === false,
+    JSON.stringify(delivered.log));
+  t('R1-state-unchanged', sameSnap(before, after) && after.supportValid === true);
+  t('R1-log-snapshots-match', sameSnap(delivered.log.stateBefore, delivered.log.stateAfter));
+  // 拒绝后合法代次（与接收端同代次）仍成功建立/延续支撑且映射计数只在真实映射点+1
+  const gate2 = new CallbackSourceGate(CUR);
+  gate2.register('col-shared', { platformId: 'platform-B', readVel: () => ({ x: 1, y: 0 }) });
+  gate2.activate();
+  let delivered2 = null;
+  const h2 = gate2.bindHandler(CUR, e => { delivered2 = deliverContactEvent(support, e, () => gate2.diagnostics); return delivered2.result; });
+  const m1 = support.diagnostics.platformIdMappings;
+  const r2 = h2(ev('stay', 3));
+  t('R1-then-legal-ok-maps-B', r2.ok && delivered2.log.t === 'CONTACT'
+    && delivered2.log.platformId === 'platform-B'
+    && support.diagnostics.platformIdMappings === m1 + 1
+    && support.stateSnapshot(4).supportValid === true, JSON.stringify(delivered2.log)); }
 console.log(`CALLBACK-IDENTITY E2: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

@@ -8,8 +8,11 @@
 export interface GenerationIdentity {
   sceneId: string; sceneVersion: string; registryVersion: string;
 }
+// 计数语义（REVISE-001 问题二）：每计数只对应一个真实动作点。
+// registeredQueries=实际 registered.get；platformVelReads=实际 readVel()。
+// platformIdMappings 不在此层：真实映射在 SupportContactAdapter colliderMap 命中点。
 export interface GateDiagnostics {
-  registeredQueries: number; platformVelReads: number; platformIdMappings: number;
+  registeredQueries: number; platformVelReads: number;
   accepted: number; rejected: number;
 }
 export type IdentityCheck = { ok: true } | { ok: false; reason: string };
@@ -29,7 +32,7 @@ export interface RegisteredPlatform<V> { platformId: string; readVel: () => V }
 export class CallbackSourceGate<V> {
   readonly identity: Readonly<GenerationIdentity>;
   readonly diagnostics: GateDiagnostics = { registeredQueries: 0, platformVelReads: 0,
-    platformIdMappings: 0, accepted: 0, rejected: 0 };
+    accepted: 0, rejected: 0 };
   private registered = new Map<string, RegisteredPlatform<V>>();
   private activeFlag = false;
   constructor(identity: GenerationIdentity) {
@@ -48,17 +51,21 @@ export class CallbackSourceGate<V> {
   deactivate() { this.activeFlag = false; this.registered.clear(); }
   // 绑定回调：捕获身份冻结进闭包。handler 入参事件的身份字段不可信，恒以捕获值为准。
   bindHandler<E extends object, R>(captured: GenerationIdentity,
-    sink: (ev: E & GenerationIdentity & { platformVel: V }) => R) {
+    sink: (ev: E & GenerationIdentity & { platformVel: V;
+      sourceDiagnosticsBefore: GateDiagnostics }) => R) {
     const frozen = Object.freeze({ ...captured });
-    return (ev: E & { colliderId: string }): R | { ok: false; reason: string; contactId: null } =>
+    return (ev: E & { colliderId: string }):
+      R | { ok: false; reason: string; contactId: null; platformId: null } =>
       this.dispatch(frozen, ev, sink);
   }
   dispatch<E extends object, R>(captured: Partial<GenerationIdentity> | null | undefined,
     ev: E & { colliderId: string },
-    sink: (ev: E & GenerationIdentity & { platformVel: V }) => R):
-    R | { ok: false; reason: string; contactId: null } {
+    sink: (ev: E & GenerationIdentity & { platformVel: V;
+      sourceDiagnosticsBefore: GateDiagnostics }) => R):
+    R | { ok: false; reason: string; contactId: null; platformId: null } {
+    const sourceDiagnosticsBefore = { ...this.diagnostics };
     const reject = (reason: string) => { this.diagnostics.rejected++;
-      return { ok: false as const, reason, contactId: null }; };
+      return { ok: false as const, reason, contactId: null, platformId: null }; };
     if (!this.activeFlag) return reject('adapter-inactive');
     const chk = checkGenerationIdentity(captured, this.identity);
     if (!chk.ok) return reject(chk.reason);
@@ -68,9 +75,11 @@ export class CallbackSourceGate<V> {
     if (!reg) return reject('collider-not-registered');
     this.diagnostics.platformVelReads++;
     const platformVel = reg.readVel();
-    this.diagnostics.platformIdMappings++;
-    this.diagnostics.accepted++;
-    return sink({ ...ev, sceneId: captured!.sceneId!, sceneVersion: captured!.sceneVersion!,
-      registryVersion: captured!.registryVersion!, platformVel });
+    // accepted 只在接收端也接受后计；源头通过≠整链接受（REVISE-001 问题一）。
+    const result = sink({ ...ev, sceneId: captured!.sceneId!, sceneVersion: captured!.sceneVersion!,
+      registryVersion: captured!.registryVersion!, platformVel, sourceDiagnosticsBefore });
+    if ((result as { ok?: boolean })?.ok) this.diagnostics.accepted++;
+    else this.diagnostics.rejected++;
+    return result;
   }
 }

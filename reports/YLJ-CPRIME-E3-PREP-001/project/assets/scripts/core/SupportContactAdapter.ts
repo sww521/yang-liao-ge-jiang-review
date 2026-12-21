@@ -57,8 +57,10 @@ export class SupportContactAdapter {
   readonly registry: PlatformRegistry;
   readonly runId: string; readonly epochId: string; readonly configVersion: string;
   events: ContactEventRecord[] = [];
-  // 四标志位证据（报告135）：colliderMap 查询计数在真实查询点递增，身份拒绝路径不触碰。
-  readonly diagnostics = { colliderMapQueries: 0, accepted: 0, rejected: 0 };
+  // 四标志位证据（报告135/REVISE-001 问题二）：colliderMapQueries 在真实
+  // colliderMap.get 点递增；platformIdMappings 在 colliderMap 命中、platformId
+  // 真正用于接触归属点递增。身份拒绝路径两者均不触碰。
+  readonly diagnostics = { colliderMapQueries: 0, platformIdMappings: 0, accepted: 0, rejected: 0 };
   private activeFlag = true;
   get active() { return this.activeFlag; }
   // 卸载失效：清 active/allContacts/closed，迟到事件入口拒绝（报告134 §1.7）。
@@ -109,7 +111,8 @@ export class SupportContactAdapter {
   }
   contactEvent(e: { type: 'enter' | 'stay' | 'exit'; colliderId: string; idSource?: string;
     physicsStep: number; normal?: Vec3 | null; contactPoint?: Vec3 | null; platformVel?: Vec2 | null;
-    sceneId: string; sceneVersion: string; registryVersion: string }): { ok: boolean; reason: string; contactId: string | null } {
+    sceneId: string; sceneVersion: string; registryVersion: string }):
+    { ok: boolean; reason: string; contactId: string | null; platformId: string | null } {
     const step = e.physicsStep;
     const identity = { sceneId: e.sceneId, sceneVersion: e.sceneVersion,
       registryVersion: e.registryVersion };
@@ -120,7 +123,7 @@ export class SupportContactAdapter {
       this.diagnostics.rejected++;
       this.record('anomaly', step, e.colliderId, e.idSource ?? null, platformId,
         contactId, e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, reason, identity);
-      return { ok: false, reason, contactId };
+      return { ok: false, reason, contactId, platformId };
     };
     if (!this.activeFlag) return anomaly('adapter-inactive');
     const chk = checkGenerationIdentity(identity, this.registry);
@@ -129,6 +132,7 @@ export class SupportContactAdapter {
     this.diagnostics.colliderMapQueries++;
     const reg = this.colliderMap.get(e.colliderId);
     if (!reg) return anomaly('collider-not-registered');
+    this.diagnostics.platformIdMappings++; // 真实映射成功点（REVISE-001 问题二）
     if (e.idSource !== undefined && e.idSource !== reg.idSource) return anomaly('idSource-mismatch', null, reg.platformId);
     const cur = this.active.get(e.colliderId);
     if (e.type === 'enter') {
@@ -140,14 +144,14 @@ export class SupportContactAdapter {
       this.active.set(e.colliderId, contact); this.allContacts.push(contact);
       this.record('enter', step, e.colliderId, reg.idSource, reg.platformId, contactId,
         e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok', identity);
-      this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId };
+      this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId, platformId: reg.platformId };
     }
     if (e.type === 'stay') {
       if (!cur) return anomaly('orphan-stay', null, reg.platformId);
       cur.history.push({ step, kind: 'stay', normal: clone3(e.normal), contactPoint: clone3(e.contactPoint), platformVel: clone2(e.platformVel) });
       this.record('stay', step, e.colliderId, reg.idSource, reg.platformId, cur.contactId,
         e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok', identity);
-      this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId: cur.contactId };
+      this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId: cur.contactId, platformId: reg.platformId };
     }
     // exit
     if (!cur) return anomaly('orphan-exit', null, reg.platformId);
@@ -155,7 +159,7 @@ export class SupportContactAdapter {
     this.active.delete(e.colliderId); this.closed.add(cur.contactId);
     this.record('exit', step, e.colliderId, reg.idSource, reg.platformId, cur.contactId,
       e.normal ?? null, e.contactPoint ?? null, e.platformVel ?? null, 'ok', identity);
-    this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId: cur.contactId };
+    this.diagnostics.accepted++; return { ok: true, reason: 'ok', contactId: cur.contactId, platformId: reg.platformId };
   }
   // pre-step 快照：只读 callbackStep < step 的回调（此前最近有效接触状态）。
   snapshotFor(step: number): SupportSnapshot {
