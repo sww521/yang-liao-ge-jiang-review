@@ -124,7 +124,13 @@ export class CocosBulletCPrimeAdapter extends Component {
           PhysicsSystem.instance.syncSceneToPhysics();
           this.platRb.setLinearVelocity(new Vec3(1, 0, 0));
         },
-        stepPhysics: (s: number) => { this.currentStep = s; PhysicsSystem.instance.step(1 / 60); },
+        stepPhysics: (s: number) => { this.currentStep = s;
+          const ps: any = PhysicsSystem.instance;
+          ps.step(1 / 60);
+          // 手动步进不自动派发接触回调：须 emitEvents+syncAfterEvents（FixtureMain 先例，报告110）
+          if (typeof ps.emitEvents === 'function') ps.emitEvents();
+          if (typeof ps.syncAfterEvents === 'function') ps.syncAfterEvents();
+        },
       };
       this.driver = new PrepDriver(runId, 'prep-cfg1', registry, port, o => this.emit(o));
       this.emit({ t: 'RUN-BEGIN', runId, scenario: sc.id, steps: sc.steps, registry,

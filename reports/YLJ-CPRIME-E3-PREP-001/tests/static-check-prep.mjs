@@ -14,7 +14,7 @@ t('single-applyForce-site', (adapter.match(/charRb.applyForce/g)||[]).length===1
 t('real-contact-api', adapter.includes('getWorldNormalOnA') && adapter.includes('onCollisionStay'));
 t('no-node-name-identity', !adapter.includes("node.name ===") && adapter.includes("'collider.uuid'"));
 t('auto-download', adapter.includes('a.download') && adapter.includes('EXPORT-SHA256'));
-t('manual-step', adapter.includes('autoSimulation = false') && adapter.includes('PhysicsSystem.instance.step(1 / 60)'));
+t('manual-step', adapter.includes('autoSimulation = false') && adapter.includes('ps.step(1 / 60)'));
 t('test-only-cfg', driver.includes('testOnly: true') && driver.includes('burstMaxSteps: 5'));
 const pkg=JSON.parse(fs.readFileSync(R+'project/package.json','utf8'));
 t('creator-386', pkg.creator.version==='3.8.6');
@@ -27,4 +27,6 @@ t('prep-input-no-cc', !sceneInput.includes("from 'cc'"));
 t('adapter-uses-prep-input', adapter.includes('prepAInput(s)'));
 t('no-getLinearVelocity-return-value', !/=\s*[\w.]+\.getLinearVelocity\(/.test(adapter));
 t('getLinearVelocity-out-param-x2', (adapter.match(/\.getLinearVelocity\((pv|v)\)/g)||[]).length===2);
+t('emit-events-after-manual-step', adapter.includes('ps.emitEvents()'));
+t('sync-after-events', adapter.includes('ps.syncAfterEvents()'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);
