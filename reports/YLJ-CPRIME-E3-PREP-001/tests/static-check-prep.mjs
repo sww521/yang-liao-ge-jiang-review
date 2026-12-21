@@ -29,4 +29,6 @@ t('no-getLinearVelocity-return-value', !/=\s*[\w.]+\.getLinearVelocity\(/.test(a
 t('getLinearVelocity-out-param-x2', (adapter.match(/\.getLinearVelocity\((pv|v)\)/g)||[]).length===2);
 t('emit-events-after-manual-step', adapter.includes('ps.emitEvents()'));
 t('sync-after-events', adapter.includes('ps.syncAfterEvents()'));
+t('reset-separation', adapter.includes('resetContacts()') && adapter.includes('setPosition(0, 3, 0)'));
+t('reset-events-not-fed', adapter.includes('RESET-CONTACT') && adapter.includes('this.driver = null'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

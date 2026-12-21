@@ -22,6 +22,7 @@ export class CocosBulletCPrimeAdapter extends Component {
   private driver: PrepDriver | null = null;
   private registered = new Map<string, { platformId: string; rb: RigidBody }>();
   private currentStep = 0; private scenario: Scenario = 'A-m5';
+  private resetting = false; // 场景间物理分离复位期：接触事件只记录不喂任何 driver（报告111）
 
   onLoad() {
     const ps = PhysicsSystem.instance;
@@ -73,6 +74,8 @@ export class CocosBulletCPrimeAdapter extends Component {
   }
   private onContact(kind: string, e: any) {
     const other = e?.otherCollider; if (!other) return;
+    if (this.resetting) { this.emit({ t: 'RESET-CONTACT', kind,
+      otherUuid: other.uuid, otherName: other.node?.name }); return; }
     const reg = this.registered.get(other.uuid);
     if (!reg) { this.emit({ t: 'CONTACT-UNREGISTERED', kind, step: this.currentStep,
       otherUuid: other.uuid, otherName: other.node?.name }); return; } // 不喂适配器，防 anomaly 毒化
@@ -98,6 +101,28 @@ export class CocosBulletCPrimeAdapter extends Component {
           : s < 120 ? { x: 0, y: -1 } : { x: 0, y: 1 } };
     return { move: { x: 0, y: 0 } }; // C：站平台随行，平台驶离后接触解除
   }
+  private rawStep() { // 手动步进三件套：step→emitEvents→syncAfterEvents（报告110）
+    const ps: any = PhysicsSystem.instance;
+    ps.step(1 / 60);
+    if (typeof ps.emitEvents === 'function') ps.emitEvents();
+    if (typeof ps.syncAfterEvents === 'function') ps.syncAfterEvents();
+  }
+  private resetContacts() {
+    // 报告111：上一场景结束时角色可能仍与平台接触（如 B 站平台），新 driver 若直接
+    // 开始只会收到 stay 无 enter → orphan-stay 全程、supportValid 恒 false。
+    // 先把角色物理抬离接触面步进两步让旧接触真实 exit，再放回起始位，
+    // 使新场景 step1 产生真实 enter。复位期事件只记 RESET-CONTACT，不喂 driver。
+    this.driver = null; this.resetting = true; this.currentStep = 0;
+    this.platNode.setPosition(0, 0.2, 0);
+    this.charRb.node.setPosition(0, 3, 0);
+    this.charRb.setLinearVelocity(new Vec3(0, 0, 0)); this.charRb.wakeUp();
+    PhysicsSystem.instance.syncSceneToPhysics();
+    this.rawStep(); this.rawStep();
+    this.charRb.node.setPosition(0, 1.05, 0);
+    this.charRb.setLinearVelocity(new Vec3(0, 0, 0)); this.charRb.wakeUp();
+    PhysicsSystem.instance.syncSceneToPhysics();
+    this.resetting = false;
+  }
   private async runAll() {
     for (const sc of SCENARIOS) {
       if (this.aborted) break;
@@ -106,10 +131,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       const registry = { sceneId: 'cprime-prep-scene', sceneVersion: 'v1', registryVersion: 'registry-v1',
         platforms: [...this.registered.entries()].map(([colliderId, r]) =>
           ({ platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] })) };
-      this.platNode.setPosition(0, 0.2, 0);
-      this.charRb.node.setPosition(0, 1.05, 0);
-      this.charRb.setLinearVelocity(new Vec3(0, 0, 0)); this.charRb.wakeUp();
-      PhysicsSystem.instance.syncSceneToPhysics();
+      this.resetContacts(); // 场景间物理分离，防跨场景残留接触 orphan-stay（报告111）
       const port = {
         readVelocity: () => { const v = new Vec3(); this.charRb.getLinearVelocity(v);
           return { x: v.x, y: v.y, z: v.z }; },
@@ -124,13 +146,7 @@ export class CocosBulletCPrimeAdapter extends Component {
           PhysicsSystem.instance.syncSceneToPhysics();
           this.platRb.setLinearVelocity(new Vec3(1, 0, 0));
         },
-        stepPhysics: (s: number) => { this.currentStep = s;
-          const ps: any = PhysicsSystem.instance;
-          ps.step(1 / 60);
-          // 手动步进不自动派发接触回调：须 emitEvents+syncAfterEvents（FixtureMain 先例，报告110）
-          if (typeof ps.emitEvents === 'function') ps.emitEvents();
-          if (typeof ps.syncAfterEvents === 'function') ps.syncAfterEvents();
-        },
+        stepPhysics: (s: number) => { this.currentStep = s; this.rawStep(); },
       };
       this.driver = new PrepDriver(runId, 'prep-cfg1', registry, port, o => this.emit(o));
       this.emit({ t: 'RUN-BEGIN', runId, scenario: sc.id, steps: sc.steps, registry,
