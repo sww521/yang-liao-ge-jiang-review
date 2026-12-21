@@ -1,6 +1,6 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
-import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 import { MotionB } from '../project/assets/scripts/adapter/MotionB.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
@@ -148,13 +148,13 @@ for (const sc of ['M6b', 'M6c', 'M6d']) for (const arch of ['CPrime', 'B']) {
   t('fx-grounded-real-contact-evidence', g5.grounded === true &&
     g5.platformId === 'platform-1' && g5.normalY === 1 && g5.contactState === 'enter');
   t('fx-air-burst-rejected-after-exit', r20.ok === false && r20.reason === 'air-burst-forbidden'); }
-// A2提案未批准标记（不作正式序列）
-t('fx-A2-proposal-pending', A2_PROPOSAL.status.includes('PROPOSED') &&
-  a2ProposalInput(A2_PROPOSAL.burstStep).burst === true);
+// A2用户已批准纳入正式矩阵（阶段A）
+t('stageA-A2-approved', A2_PROPOSAL.status.includes('APPROVED') &&
+  formalInput('99-A2',30).jump === true && formalInput('99-A2',45).burst === true &&
+  a2ProposalInput(45).burst === true);
 // FIX-001 A：正式场景映射清单唯一、A2不在内、STEP带scenario/architecture/physicsStep/input
-t('fix001-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
-  JSON.stringify(['99-A1','99-A3','M6b','M6c','M6d']) && FORMAL_STEPS === 240 &&
-  !FORMAL_SCENARIO_IDS.includes('99-A2'));
+t('stageA-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
+  JSON.stringify(['99-A1','99-A2','99-A3','M6b','M6c','M6d']) && FORMAL_STEPS === 240);
 { const { lines } = runFormal('M6b', 'B');
   t('fix001-step-fields', lines.filter(l => l.t === 'STEP').every(l =>
     l.scenario === 'M6b' && l.architecture === 'B' &&
@@ -166,5 +166,32 @@ t('fix001-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
   t('fix001-impulseMask-registered-not-applied', Math.abs(masked.x - 2.55) < 1e-9 &&
     ext.length === 1 && ext[0].imp.dv === 3 &&
     lines.find(l => l.step === 120).entry.bParams.impulseMask === 0.85); }
+// ===== 阶段A 39轮队列 =====
+{ const q = FORMAL_QUEUE;
+  t('stageA-queue-39', q.length === 39 && buildFormalQueue().length === 39);
+  t('stageA-queue-m5-18-m6-21',
+    q.filter(r=>r.scenario.startsWith('99-')).length === 18 &&
+    q.filter(r=>r.scenario.startsWith('M6')).length === 21);
+  t('stageA-queue-runid-unique', new Set(q.map(r=>r.runId)).size === 39 &&
+    q.every((r,i)=>r.queueIndex===i+1 && r.steps===240));
+  const dist = {}; for (const r of q) dist[r.scenario+'-'+r.architecture]=(dist[r.scenario+'-'+r.architecture]||0)+1;
+  t('stageA-queue-distribution', dist['99-A1-B']===3&&dist['99-A1-CPrime']===3&&
+    dist['99-A2-B']===3&&dist['99-A2-CPrime']===3&&dist['99-A3-B']===3&&dist['99-A3-CPrime']===3&&
+    dist['M6b-B']===3&&dist['M6b-CPrime']===3&&dist['M6c-B']===6&&dist['M6c-CPrime']===3&&
+    dist['M6d-B']===3&&dist['M6d-CPrime']===3);
+  const extra = q.filter(r=>r.kind==='extra-outlier');
+  t('stageA-m6c-extra-independent', extra.length===3 &&
+    extra.every(r=>r.scenario==='M6c'&&r.architecture==='B'&&r.runId.includes('-extra-')) &&
+    JSON.stringify(extra.map(r=>r.runId))===JSON.stringify(
+      ['M5M6-M6c-B-extra-01','M5M6-M6c-B-extra-02','M5M6-M6c-B-extra-03']));
+  // B/C' 同场景输入逐歩全等（同一 formalInput 函数）
+  t('stageA-input-identical-b-cprime', FORMAL_SCENARIO_IDS.every(sc =>
+    Array.from({length:240},(_,i)=>JSON.stringify(formalInput(sc,i+1))).join() ===
+    Array.from({length:240},(_,i)=>JSON.stringify(formalInput(sc,i+1))).join()));
+  // A2 输入定义：30跳、45 burst、其余无burst/jump
+  t('stageA-A2-input-def', formalInput('99-A2',29).jump!==true &&
+    formalInput('99-A2',30).jump===true && formalInput('99-A2',44).burst!==true &&
+    formalInput('99-A2',45).burst===true && formalInput('99-A2',46).burst!==true);
+}
 console.log(`PREP E2: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

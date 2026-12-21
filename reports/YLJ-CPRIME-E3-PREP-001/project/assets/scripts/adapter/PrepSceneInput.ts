@@ -17,10 +17,10 @@ export function prepAInput(s: number): PrepSceneStepInput {
 }
 
 // ===== FIXTURE-001 统一正式输入（E2 与 Creator 共用同一函数；报告119冻结语义）=====
-export type FormalScenario = '99-A1' | '99-A3' | 'M6b' | 'M6c' | 'M6d';
+export type FormalScenario = '99-A1' | '99-A2' | '99-A3' | 'M6b' | 'M6c' | 'M6d';
 export const FORMAL_STEPS = 240;
-// FIX-001：正式场景映射唯一清单（Creator 与 E2 共用）；99-A2 不在此列，保持 PROPOSED。
-export const FORMAL_SCENARIO_IDS: FormalScenario[] = ['99-A1','99-A3','M6b','M6c','M6d'];
+// 阶段A（YLJ-CPRIME-M5M6-CREATOR-E3-039）：99-A2 用户已批准纳入正式矩阵。
+export const FORMAL_SCENARIO_IDS: FormalScenario[] = ['99-A1','99-A2','99-A3','M6b','M6c','M6d'];
 const M6: Record<string, { imp: {x:number;y:number}; res: {x:number;y:number} }> = {
   M6b: { imp: {x:1,y:0}, res: {x:-1,y:0} },
   M6c: { imp: {x:-1,y:0}, res: {x:1,y:0} },
@@ -30,6 +30,9 @@ export function formalInput(sc: FormalScenario, s: number): PrepSceneStepInput {
   if (sc === '99-A1') // step30正向触发锁向，31起反向，35进Recover（burstMaxSteps=5）
     return { move: s <= 30 ? {x:1,y:0} : s < 60 ? {x:-1,y:0} : {x:0,y:0},
       burst: s === 30, facing: {x:1,y:0}, cooldownReady: true };
+  if (sc === '99-A2') // 用户批准：step30跳跃dv=5.6，step45空中请求Burst应拒绝air-burst-forbidden
+    return { move: {x:0,y:0}, jump: s === 30, burst: s === 45,
+      facing: {x:1,y:0}, cooldownReady: true };
   if (sc === '99-A3') // 布尔冷却门控：30步未就绪应拒绝，60步就绪放行（非650ms计时）
     return { move: {x:1,y:0}, burst: s === 30 || s === 60, facing: {x:1,y:0},
       cooldownReady: s >= 60 };
@@ -38,12 +41,36 @@ export function formalInput(sc: FormalScenario, s: number): PrepSceneStepInput {
     braceDir: held ? { ...m.res } : null, facing: { ...m.res },
     impulse: s === 120 ? { dir: { ...m.imp }, dv: 3 } : null };
 }
-// 99-A2：报告99只写「跳跃升空后step定点请求Burst」未给具体步数——
-// 以下仅为拟议补充方案（PROPOSED，待ChatGPT+用户批准），不得作为正式序列执行。
-export const A2_PROPOSAL = { status: 'PROPOSED-pending-approval',
+// 99-A2 批准记录：原拟议 step30跳跃/step45空中Burst，用户2026-12-21正式批准纳入39轮矩阵。
+export const A2_PROPOSAL = { status: 'APPROVED-user-2026-12-21',
   jumpStep: 30, burstStep: 45, steps: 240,
   note: 'jumpVy=5.6升空，45步空中请求Burst应拒绝air-burst-forbidden，落地后接触恢复' };
 export function a2ProposalInput(s: number): PrepSceneStepInput {
   return { move: {x:0,y:0}, jump: s === A2_PROPOSAL.jumpStep,
     burst: s === A2_PROPOSAL.burstStep, facing: {x:1,y:0}, cooldownReady: true };
 }
+
+// ===== 阶段A 39轮正式队列（唯一清单，Creator 与 E2 共用；阶段B未授权不得启动）=====
+export interface FormalRun { runId: string; scenario: FormalScenario;
+  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier';
+  steps: number; queueIndex: number }
+export function buildFormalQueue(): FormalRun[] {
+  const q: FormalRun[] = [];
+  const add = (scenario: FormalScenario, architecture: 'B'|'CPrime', trial: number,
+    kind: 'formal'|'extra-outlier' = 'formal') => {
+    const runId = kind === 'extra-outlier'
+      ? `M5M6-${scenario}-${architecture}-extra-${String(trial).padStart(2,'0')}`
+      : `M5M6-${scenario}-${architecture}-${String(trial).padStart(2,'0')}`;
+    q.push({ runId, scenario, architecture, trial, kind,
+      steps: FORMAL_STEPS, queueIndex: q.length + 1 });
+  };
+  for (const sc of ['99-A1','99-A2','99-A3'] as FormalScenario[])
+    for (const arch of ['B','CPrime'] as const) for (let t = 1; t <= 3; t++) add(sc, arch, t);
+  for (const sc of ['M6b','M6c','M6d'] as FormalScenario[]) {
+    for (let t = 1; t <= 3; t++) add(sc, 'B', t);
+    if (sc === 'M6c') for (let t = 1; t <= 3; t++) add(sc, 'B', t, 'extra-outlier');
+    for (let t = 1; t <= 3; t++) add(sc, 'CPrime', t);
+  }
+  return q; // M5=18 + M6=21 = 39，每轮240步
+}
+export const FORMAL_QUEUE: FormalRun[] = buildFormalQueue();

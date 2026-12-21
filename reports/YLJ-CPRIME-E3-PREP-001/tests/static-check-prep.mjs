@@ -51,7 +51,7 @@ t('fx-real-impulse-api', adapter.includes('this.charRb.applyImpulse(j)') &&
   adapter.includes('mass * imp.dv') && adapter.includes('APPLY-IMPULSE'));
 t('fx-no-setvel-impulse', !/applyImpulse[\s\S]{0,200}setLinearVelocity/.test(adapter));
 t('fx-formal-input-shared', sceneInput.includes('export function formalInput') &&
-  sceneInput.includes('A2_PROPOSAL') && sceneInput.includes('PROPOSED'));
+  sceneInput.includes('A2_PROPOSAL') && sceneInput.includes('APPROVED'));
 t('fx-grounded-evidence', driver.includes('groundedEvidence') &&
   !driver.includes('lastSupportValid'));
 t('fx-arch-option', driver.includes("architecture: 'B' | 'CPrime'") &&
@@ -59,12 +59,17 @@ t('fx-arch-option', driver.includes("architecture: 'B' | 'CPrime'") &&
 // FIX-001 三项
 t('fix001-creator-formal-input', adapter.includes('formalInput(formal, s)') &&
   adapter.includes('FORMAL_RUNS') && adapter.includes('KEY_F'));
-t('fix001-formal-ids-no-a2', sceneInput.includes("['99-A1','99-A3','M6b','M6c','M6d']") &&
-  !sceneInput.includes("'99-A2'"));
+t('stageA-formal-ids-with-a2', sceneInput.includes("['99-A1','99-A2','99-A3','M6b','M6c','M6d']"));
 t('fix001-arch-scenario-logged', adapter.includes('architecture: sc.architecture') &&
   driver.includes('scenario: this.scenario') && driver.includes('physicsStep: s'));
 t('fix001-old-scenes-distinguished', adapter.includes("'A-m5'") &&
   adapter.includes('旧准备场景'));
 t('fix001-impulseMask-registered', adapter.includes('impulseMask') &&
   driver.includes('未启用') && !driver.includes('motionB.onImpulse'));
+t('stageA-queue-in-adapter', adapter.includes('FORMAL_QUEUE') && adapter.includes('39轮正式队列'));
+t('stageA-queue-builder', sceneInput.includes('buildFormalQueue') &&
+  sceneInput.includes('extra-outlier') && sceneInput.includes('M5M6-'));
+t('stageA-formal-no-drain-over-240', adapter.includes('sc.formal ? s : this.driver.drain(s)'));
+t('stageA-run-begin-fields', adapter.includes('queueIndex') && adapter.includes('initialState') &&
+  adapter.includes('stepsExecuted'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);
