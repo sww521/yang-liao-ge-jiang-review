@@ -55,7 +55,7 @@
 ## 证据（E2层，非Creator实测）
 - PREP E2 41/41、静态50/50、回归19/37/62/77/272/45全绿exit=0，原始输出 `reports/YLJ-CPRIME-E3-PREP-001/raw/121-stageA-e2-raw.txt`（114行）。
 - 核心三模块SHA256与基线逐字节一致（raw内对照）。
-- 新包57230字节，SHA256 `9e595bafb814b8d52a581710cd0c8d67b3020ce1e1dcf754d2252e0da4ae6b86`，29条目（ZIP入仓状态以CURRENT-STATUS为准）。
+- 新包57230字节，SHA256 `9e595bafb814b8d52a581710cd0c8d67b3020ce1e1dcf754d2252e0da4ae6b86`，29条目，已入仓核对：文本段 `4cdd385addd18f05d7aea3752aedcf983c6e8c49`、ZIP入仓 `b1a58b077c9b7c2a5e06782cbda0af41d62db1ba`，远端blob `047cf01b95855d82521950295afaab8b8535ee9d`与本地git hash-object一致，取回57230字节、SHA256一致、逐字节一致；最终HEAD以状态同步提交为准。
 
 ## Gemini参谋
 带完整背景实际调用（首试远端断连后重试成功，降级gemini-3.5-flash-lite）：采纳M6c-extra独立编号防统计混入、A2 step45物理计算仍空中（v≈+3.15m/s）但判定强依赖真实接触证据、drain不超240正式步、每轮独立复位防污染；与本轮实施一致。
