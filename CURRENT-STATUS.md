@@ -8,9 +8,9 @@
 - 前序更新：2026-12-19（报告43定点修正：S3期望改S2末步实际结束位置、Judge独立复算门槛0.001不变，frame-step-11-check进离线Judge强制校验；E2 351/78/39全过，12轮旧日志复算isolation 12/12 chain complete、1:1两轮frame11 consistent，总判定仍12 UNVERIFIED/0 FAIL（interRun/伪速度容差/双边沿未闭合）；162/0/45不变，正式M7仍FAIL、六门未闭合，停等ChatGPT复审）
 - 仓库：https://github.com/sww521/yang-liao-ge-jiang-review （branch `main`）
 - 进度文件建立 Commit：`1196f80adb6f0038cc168f4fd7b301cb6d955b96`；YLJ-IRR-001 最小修订 `c92f92b7`（B2a E2 36/36→37/37）已经 ChatGPT 独立复审通过；基线逐字节一致性继续 UNVERIFIED
-- 最新成果：GAP-M5-01正式关闭（ChatGPT正式裁决，引用报告130 Creator/Bullet E3专项4轮PASS4/FAIL0/INVALID0；关闭范围仅正常Recover收敛出口缺证据问题；反向轮step40–44 supportValid=false边界保留、不追加测试；真实650ms/UUID跨运行/持久化独立读回/移动平台支撑Recover收敛/接触解除清零/M5-M6架构选择/E4/E5仍未验证或待裁决，不宣布C′胜B；下一步M5/M6剩余事项集中收口与架构决策，等待用户后续授权）；前序成果：报告130 GAP-M5-01专项4轮日志判定（PASS4/FAIL0/INVALID0，正常3轮连续收敛converged退出、反向1轮超阈timeout，原始日志3片归档raw/130-*，GAP-M5-01其后经ChatGPT正式裁决关闭（见最新成果））；前序成果：报告129 GAP-M5-01专项夹具实施与4轮包（设计基线856f9eda，正常3静止起爆发facing回退+反向1超阈，PREP E2 67/67静态64/64回归全绿，ZIP 59988字节SHA256 05a60411…入仓核对逐字节一致，4轮正式轮次仍0，待用户亲测只按一次F回传CPRIME-GAPM501-log.txt逐轮判定，GAP-M5-01未关闭）；前序成果：报告128 BURST-TARGET-FIX-001 3轮复测日志判定（PASS3/FAIL0/INVALID0，Burst目标锁向修正成立、Recover无回归，原始日志2片归档raw/128-*）；前序成果：报告124最终收口修正（CLOSEOUT-002，基线f8cf671f，只文档五项落实见报告124，停等复审）；前序成果：报告123阶段B 39轮正式实测日志判定（报告123阶段B 39轮正式实测判定（任务YLJ-CPRIME-M5M6-CREATOR-E3-039-B，用户亲测F键39轮日志回传）：39轮全部真实执行每轮240步、STEP/APPLY-FORCE各9360独立复算重复0漏0、payload SHA256 7e762e20…与日志EXPORT-SHA256一致、原始日志23096600字节SHA256 a3c57510…分片20份归档raw/123-*；逐轮判定PASS 18/FAIL 15/INVALID 6：99-A1 C′PASS×3（锁向+Recover超时step45退出）/B FAIL×3（锁向成立但Recover未退出至240，B分支无Recover反馈归因待裁决），99-A2两架构PASS×6（step45真实离地拒绝air-burst-forbidden），99-A3两架构INVALID×6（step30 cooldown拒绝成立、step60已跑出平台离地被air门拦截、true分支未测到），M6 C′PASS×9（冲量前静止、dv=3恰一次、位移0.239m、账本complete）/B FAIL×12含M6c-extra×3（犟住自推进3.525m/s、终位9.145m或撞墙4.150m、extra与正式轮逐字节一致离群未复现）；B轮ledger恒incomplete为夹具B分支不调用MotionCPrime.step的证据缺陷如实保留；真实650ms/uuid/持久化/GAP-M5-01/胜B/E4/E5仍UNVERIFIED，120/120与M10 CLOSED保留，玩家可玩内容无新增；停等ChatGPT独立复审裁决A3补测与B归因，未授权不重跑不改输入）
+- 最新成果：报告132 REMAINING-VALIDATION-001剩余9轮+2流程夹具包（用户已批准、基线3598f3e2：真实650ms计时x3+移动平台Recover x3+接触清零x3、UUID/持久化F写入H重启读回，E2 73/73静态68/68回归全绿；ZIP 62294字节SHA256 b8e2d7dfb50e78210625f943d93a4018d2e4ea31cf82785dc1d97ff9a6edb369、29条目，ZIP入仓cb70ecc7358dacb8911b3f74ee8625699f25eb45、远端blob 4b7278751f7679d5aa02165dccaf64f65301b115与本地逐字节一致；未改核心/冻结参数、未触正式工程、9轮正式轮次仍0，待用户亲测只按一次F+重启按H回传两日志逐轮判定；历史判定保留、不宣称集成准入/胜B/E4/E5，玩家可玩无新增。前序：报告131建议C′首选候选/B停新增/最小验证9轮+2流程；GAP-M5-01已正式关闭，关闭范围仅正常Recover收敛出口缺证据问题。）
 - 前序成果：报告42项1 M7补测12轮E3（12/12未掉台、守卫事件11/12真实拦截、Timeline multi=80，Judge 12 UNVERIFIED/0 FAIL，最终HEAD `a0a422b890719628827a044a1adb2e0e67270b57`）；报告43定点修正S3基准与frame-step-11进离线Judge（最终HEAD `0808f78de500a4c25da06a84c18731d8ac4d3509`）。
-- 当前停点：**GAP-M5-01已正式关闭（ChatGPT正式裁决，报告130 Creator/Bullet E3专项4轮PASS4/FAIL0/INVALID0）；关闭范围仅M5正常Recover收敛出口缺证据问题。下一步：M5/M6剩余事项集中收口与架构决策，等待用户后续授权；不再回头重复GAP-M5-01，未授权不重跑不追加。真实650ms冷却计时、UUID跨运行稳定性及持久化独立读回、移动平台支撑下的Recover收敛、接触解除清零、M5/M6整体架构选择（不宣布C′胜B）、E4/E5仍未验证或待裁决，120/120与M10 CLOSED保留，历史39轮/RETEST-009/BURSTFIX-001原始判定不变，玩家可玩内容无新增，未触正式工程。**
+- 当前停点：**报告132剩余9轮+2流程夹具包待用户亲测（只按一次F跑9轮自动下载主日志、停预览重启只按一次H自动下载读回日志，两日志原样发回逐轮判定）；9轮正式轮次仍0、未启动Creator、未触正式工程。真实650ms、UUID跨运行、持久化独立读回、移动平台Recover、接触清零仍待本次实测，E4/E5未验证，不宣称集成准入/胜B，玩家可玩无新增。**
 
 ## 一句话现状
 
@@ -176,7 +176,7 @@
 ## 待裁决与下一步
 
 - OPEN 共 24 项原样保留（见 `reports/FIRST-LEVEL-DETAILED-DESIGN/decisions/OPEN-待裁决事项.md`），含晨钟—水闸连接、W1→W2、P1 计时、Reset/犟气经济、检查点、相机、包体、Charge/Sprint 接入等；不得擅自关闭或升级。
-- 下一步（当前最重要待办）：报告131已交，停等ChatGPT复审与用户架构决策（C′首选候选/B停新增/最小验证9轮+2流程）；未批准不实施、不追加轮次。真实650ms、UUID、持久化、移动平台Recover、接触清零、E4/E5仍未验证，历史判定不变，玩家可玩无新增。
+- 下一步（当前最重要待办）：用户亲测报告132包（F跑9轮+重启H读回）回传两日志，逐轮判定归档后停等ChatGPT复审与集成准入裁决；任一FAIL停该项归因、不自动追加轮次。真实650ms、UUID、持久化、移动平台Recover、接触清零待实测，E4/E5仍未验证，历史判定不变，玩家可玩无新增。
 - 未经授权禁止：改 YLJ-001、C11/C12、B1/B2a 冻结代码；正式接入 Charge/Sprint；批量制作/替换正式美术；制作完整第一关正式场景；把灰盒迁入正式工程；要求用户重测 B1/B2a。
 
 

@@ -12,6 +12,6 @@
 PREP E2 73/73、静态68/68、回归272/45/62/37/19/77全绿exit=0，原始输出raw/132-remaining001-e2-raw.txt共407行。
 Gemini带完整背景实际调用（3.8不可用降级3.6-flash）：采纳实际elapsed判定留余量、UUID与持久化分开判定（运行时uuid可能变化不改身份定义）、接触清零以exit后快照为准；未采纳改用自定义persistentID（违反既有身份定义）、物理步累计时间替代真实计时（任务要求真实单调计时）。
 ## 包
-ZIP 62294字节，SHA256 b8e2d7dfb50e78210625f943d93a4018d2e4ea31cf82785dc1d97ff9a6edb369，29条目顶层文件夹。ZIP二进制段待父代理浏览器上传覆盖入仓后取回核对，再报最终HEAD。
+ZIP 62294字节，SHA256 b8e2d7dfb50e78210625f943d93a4018d2e4ea31cf82785dc1d97ff9a6edb369，29条目顶层文件夹。ZIP已浏览器上传覆盖入仓reports/yang-liao-ge-jiang-CPRIME-E3-PREP-001.zip（入仓Commit cb70ecc7358dacb8911b3f74ee8625699f25eb45），远端blob 4b7278751f7679d5aa02165dccaf64f65301b115与本地git hash-object一致、逐字节一致；文本段c9b52a5af36a367cb92818f7de24bf869afe6996。
 ## 边界与亲测
 9轮正式轮次仍0，未启动Creator，未触正式工程；历史判定保留；不宣称集成准入/胜B/E4/E5，玩家可玩无新增。亲测：删旧工程新文件夹解压→Creator导入project→CPrimePrep.scene→确认Bullet→编辑器预览STANDBY只按一次F（约半分钟）→自动下载主日志→停预览重启预览→只按一次H→自动下载读回日志→两日志原样发回逐轮判定。任一FAIL停该项归因不追加。
