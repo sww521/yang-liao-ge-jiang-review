@@ -16,7 +16,7 @@
 
 - 原始输出：`reports/YLJ-CPRIME-E3-PREP-001/raw/120-fixture001-e2-raw.txt`（347行），SHA 清单 `raw/120-SHA256SUMS.txt`（核心三模块与基线一致）。
 - PREP E2 **31/31**（原17+五项14），静态 **41/41**（原33+五项8），回归 FIX004 19/19、FIX003 37/37、FIX002 62/62、M5M6 77/77、CPrime 272/272、CPrimeE2 45/45，全 exit=0。
-- 新包：`yang-liao-ge-jiang-CPRIME-E3-PREP-001.zip` 55636 字节，SHA256 `24a1b45c37245191fbb3ec215bc255a499084de7b844d61536f64fde5122c096`，29 条目（待浏览器上传覆盖入仓核对后为最终 HEAD）。
+- 新包：`yang-liao-ge-jiang-CPRIME-E3-PREP-001.zip` 55636 字节，SHA256 `24a1b45c37245191fbb3ec215bc255a499084de7b844d61536f64fde5122c096`，29 条目，已入仓核对：文本段 `005e41a43ff0ef775f3bd06e04ea78ae8e2d435a`、ZIP入仓 `6c5b80e0af990c3fe228157b0d42154eacc8a6d2`，远端blob `f78a3262ce7d7cc30a9c3f1659849881b99c072a`与本地git hash-object一致、逐字节一致，最终HEAD以状态同步提交为准。
 
 ## 未验证（不跨级）
 
