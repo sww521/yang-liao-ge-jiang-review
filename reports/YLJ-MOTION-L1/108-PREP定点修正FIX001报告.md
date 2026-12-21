@@ -18,7 +18,7 @@ PREP 14/14（原12+新增2）、PREP STATIC 23/23（原20+新增3：meta-PrepSce
 Gemini 带完整背景实际调用降级 gemini-3.6-flash：采纳单一事实源纯函数+.meta+无cc静态检查、T+1事件同步/空值检查；未采纳固定45步位移断言（Recover退出取决于收敛非固定步，超出任务书时序口径）。
 
 ## ZIP
-`reports/yang-liao-ge-jiang-CPRIME-E3-PREP-001.zip` 重新打包（待浏览器上传入仓后取回核对），48104字节，SHA256 `e4fc4876b4a0ad17c65253a5607be0d8d86aeda188bc8022127108c40b91cf74`，顶层文件夹含新增 PrepSceneInput.ts+.meta。
+`reports/yang-liao-ge-jiang-CPRIME-E3-PREP-001.zip` 重新打包并已入仓核对（ZIP入仓 `41c4563b07c63eb6c79badee6e2eb10d6c12700b`，远端blob `fe46637d415cca59894a22dbf697c43018343f9c`与本地git hash-object一致、逐字节一致），48104字节，SHA256 `e4fc4876b4a0ad17c65253a5607be0d8d86aeda188bc8022127108c40b91cf74`，顶层文件夹含新增 PrepSceneInput.ts+.meta。
 
 ## 未验证
 Creator/Bullet 未运行；650ms、uuid跨运行、持久化独立读回、111轮、整体E3、胜B 均 UNVERIFIED/未裁决。120/120、M10 CLOSED 保留。玩家可玩内容无新增。
