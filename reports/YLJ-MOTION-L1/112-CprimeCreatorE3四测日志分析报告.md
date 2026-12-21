@@ -41,7 +41,7 @@
 
 ## 四、未验证与边界（不跨级）
 
-- Bullet 后端：日志 bulletBackend 仍为 UNVERIFIED 标记，须用户项目设置确认+截图，H1 未闭合。
+- Bullet 后端：用户 2026-12-21 回传项目设置截图（归档 `reports/YLJ-MOTION-L1/raw/112-bullet-backend-settings.jpg`，503382 字节，SHA256 `206fbc734526876bc96273772757bb2e2a64624e7f9ad35201d3ad34623c9b32`），功能裁剪 3D「物理系统」勾选且为「基于 Bullet 的物理系统」，H1 Bullet 后端确认闭合（日志内 bulletBackend 字段本身仍为 UNVERIFIED 标记，以截图为环境证据）。
 - 650ms 真实计时、UUID 跨运行稳定性、真实持久化独立重启读回、Recover 收敛出口、B 物理抵抗、C 组接触解除清零：UNVERIFIED。
 - 本轮无代码修改、无新包；被测包即报告111 ZIP（48624 字节，SHA256 `3789189a45a7c205ff212d43ef87bbacf4a9ec8cbd52c68bd2af8dab0c88f984`）。
 - 整体 E3 未验证、胜 B 未裁决、120/120 与 M10 CLOSED 保留；玩家可玩内容无新增（地基验证层）。
