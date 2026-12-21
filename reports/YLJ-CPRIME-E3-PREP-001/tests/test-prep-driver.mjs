@@ -1,5 +1,5 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
-import { PrepDriver } from '../project/assets/scripts/adapter/PrepDriver.ts';
+import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
 import { prepAInput } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
@@ -83,5 +83,14 @@ function mk(contactScript) {
   let threw = false; try { d.step(3, { move: { x: 0, y: 0 } }); } catch { threw = true; }
   t('prep-neg-step-skip-seals', threw && lines.some(l => l.t === 'FAIL-SEAL' &&
     String(l.sealState).includes('incomplete'))); }
+// FIX-002：applyForce 逐歩账本汇总正反例（纯函数；Creator 真实计数须亲测日志，E2 不代替）
+{ const ok = summarizeApplyForce([1, 2, 3].map(physicsStep => ({ physicsStep })), 3);
+  t('prep-force-summary-ok', ok.ok && ok.total === 3 && !ok.duplicateSteps.length && !ok.missingSteps.length); }
+{ const dup = summarizeApplyForce([1, 2, 2, 3].map(physicsStep => ({ physicsStep })), 3);
+  t('prep-force-summary-duplicate-detected', !dup.ok && dup.total === 4 &&
+    JSON.stringify(dup.duplicateSteps) === '[2]' && !dup.missingSteps.length); }
+{ const miss = summarizeApplyForce([1, 3].map(physicsStep => ({ physicsStep })), 3);
+  t('prep-force-summary-missing-detected', !miss.ok && miss.total === 2 &&
+    JSON.stringify(miss.missingSteps) === '[2]' && !miss.duplicateSteps.length); }
 console.log(`PREP E2: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

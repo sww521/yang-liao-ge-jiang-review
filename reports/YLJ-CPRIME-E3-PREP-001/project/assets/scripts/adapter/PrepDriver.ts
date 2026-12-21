@@ -13,7 +13,7 @@ export interface Vec3Like { x: number; y: number; z: number }
 export interface PhysicsPort {
   readVelocity(): Vec3Like;              // Rigidbody 真实世界系速度
   readPosition(): Vec3Like;
-  applyForce(f: Vec3Like): void;         // 唯一控制输出写入点
+  applyForce(f: Vec3Like, step: number): void; // 唯一控制输出写入点；step=本物理步（FIX-002 真实计数归属）
   drivePlatform(step: number): void;     // 平台运动学驱动（求解前）
   stepPhysics(step: number): void;       // Bullet 求解一步；接触回调在此期间触发
 }
@@ -26,6 +26,21 @@ export interface StepInput {
 }
 export const TEST_ONLY_ACTION_CFG = { burstMaxSteps: 5, recoverMaxSteps: 10, velocityEpsilon: 0.1, recoverConvergeSteps: 3, testOnly: true };
 export const CHAR_MASS = 5; // 既有夹具基线（FixtureMain FIXED.mass）
+
+// FIX-002：真实 Rigidbody.applyForce 逐歩账本汇总（纯函数，Creator 适配层与 Node E2 共用）。
+// calls 为真实 API 执行后记录的 {physicsStep} 列表；期望步域 1..endStep（含 drain 步）。
+// 重复/漏调用如实列出，不补齐、不伪装 PASS。
+export function summarizeApplyForce(calls: { physicsStep: number }[], endStep: number) {
+  const count = new Map<number, number>();
+  for (const c of calls) count.set(c.physicsStep, (count.get(c.physicsStep) ?? 0) + 1);
+  const duplicateSteps: number[] = [], missingSteps: number[] = [];
+  for (let s = 1; s <= endStep; s++) {
+    const n = count.get(s) ?? 0;
+    if (n === 0) missingSteps.push(s); else if (n > 1) duplicateSteps.push(s);
+  }
+  return { total: calls.length, endStep, duplicateSteps, missingSteps,
+    ok: duplicateSteps.length === 0 && missingSteps.length === 0 && calls.length === endStep };
+}
 
 export class PrepDriver {
   readonly am: ActionManager;
@@ -80,7 +95,7 @@ export class PrepDriver {
       if (entry.recoverConverged || entry.recoverTimeout)
         this.am.feedback(s, { converged: !!entry.recoverConverged, timeout: !!entry.recoverTimeout });
       // 4 唯一写入点 → 平台驱动 → 求解（回调登记 callbackStep=s，下一步 pre-step 可见）
-      this.port.applyForce({ x: entry.output.x * CHAR_MASS, y: 0, z: entry.output.y * CHAR_MASS });
+      this.port.applyForce({ x: entry.output.x * CHAR_MASS, y: 0, z: entry.output.y * CHAR_MASS }, s);
       this.port.drivePlatform(s);
       this.port.stepPhysics(s);
       const pos = this.port.readPosition();

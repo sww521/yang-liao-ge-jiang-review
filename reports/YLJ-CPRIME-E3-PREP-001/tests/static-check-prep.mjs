@@ -31,4 +31,11 @@ t('emit-events-after-manual-step', adapter.includes('ps.emitEvents()'));
 t('sync-after-events', adapter.includes('ps.syncAfterEvents()'));
 t('reset-separation', adapter.includes('resetContacts()') && adapter.includes('setPosition(0, 3, 0)'));
 t('reset-events-not-fed', adapter.includes('RESET-CONTACT') && adapter.includes('this.driver = null'));
+t('force-record-after-real-api', adapter.indexOf('this.charRb.applyForce') <
+  adapter.indexOf("t: 'APPLY-FORCE'") && adapter.includes('forceCalls.push(rec)'));
+t('force-record-fields', adapter.includes('runId, scenario: sc.id') &&
+  adapter.includes('seq: forceCalls.length + 1') && adapter.includes('physicsStep: step'));
+t('force-summary-in-run-end', adapter.includes('applyForceSummary: summarizeApplyForce(forceCalls, end)'));
+t('driver-passes-step-to-force', driver.includes('}, s);') &&
+  driver.includes('applyForce(f: Vec3Like, step: number)'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

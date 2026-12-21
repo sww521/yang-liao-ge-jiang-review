@@ -3,7 +3,7 @@
 // 日志自动下载（真实 SHA256 + Blob 同进程读回）。本轮只准备，未运行 Creator，全部 UNVERIFIED。
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
-import { PrepDriver, type StepInput } from './PrepDriver.ts';
+import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
 import { prepAInput } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 const { ccclass } = _decorator;
@@ -132,13 +132,21 @@ export class CocosBulletCPrimeAdapter extends Component {
         platforms: [...this.registered.entries()].map(([colliderId, r]) =>
           ({ platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] })) };
       this.resetContacts(); // 场景间物理分离，防跨场景残留接触 orphan-stay（报告111）
+      // FIX-002：真实 Rigidbody.applyForce 逐歩账本（本 run 独立，seq 从 1 起）
+      const forceCalls: { seq: number; physicsStep: number }[] = [];
       const port = {
         readVelocity: () => { const v = new Vec3(); this.charRb.getLinearVelocity(v);
           return { x: v.x, y: v.y, z: v.z }; },
         readPosition: () => { const p = this.charRb.node.worldPosition;
           return { x: p.x, y: p.y, z: p.z }; },
-        applyForce: (f: { x: number; y: number; z: number }) =>
-          this.charRb.applyForce(new Vec3(f.x, f.y, f.z)),
+        // 唯一控制写入点：真实 API 成功执行后才记账（FIX-002 H1/H2），
+        // 不以 PrepDriver 入口次数/writerId/静态搜索代替运行时证据。
+        applyForce: (f: { x: number; y: number; z: number }, step: number) => {
+          this.charRb.applyForce(new Vec3(f.x, f.y, f.z));
+          const rec = { seq: forceCalls.length + 1, physicsStep: step };
+          forceCalls.push(rec);
+          this.emit({ t: 'APPLY-FORCE', runId, scenario: sc.id, ...rec, force: f });
+        },
         drivePlatform: (s: number) => { // C 场景平台恒速1m/s，位置速度一致后 sync
           if (this.scenario !== 'C-support') return;
           this.platRb.setLinearVelocity(new Vec3(1, 0, 0));
@@ -156,9 +164,12 @@ export class CocosBulletCPrimeAdapter extends Component {
         let s = 0;
         for (; s < sc.steps && !this.aborted; s++) this.driver.step(s + 1, this.inputFor(s + 1));
         const end = this.driver.drain(s);
-        this.emit({ t: 'RUN-END', runId, endStep: end, validate: this.driver.validate() });
+        this.emit({ t: 'RUN-END', runId, endStep: end, validate: this.driver.validate(),
+          applyForceSummary: summarizeApplyForce(forceCalls, end) });
       } catch (err) {
-        this.emit({ t: 'RUN-FAILED', runId, error: String(err) }); break;
+        this.emit({ t: 'RUN-FAILED', runId, error: String(err),
+          applyForceSummary: summarizeApplyForce(forceCalls,
+            forceCalls.length ? forceCalls[forceCalls.length - 1].physicsStep : 0) }); break;
       }
       await new Promise(r => setTimeout(r, 50));
     }
