@@ -1,6 +1,6 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
-import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, RETEST009_QUEUE, buildRetest009Queue, BURSTFIX_QUEUE, buildBurstFixQueue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, RETEST009_QUEUE, buildRetest009Queue, BURSTFIX_QUEUE, buildBurstFixQueue, gapInput, GAP_M5_01_QUEUE, buildGapM501Queue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 import { MotionB } from '../project/assets/scripts/adapter/MotionB.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
@@ -285,6 +285,43 @@ for (const arch of ['B', 'CPrime']) {
     new Set(q.map(r=>r.runId)).size===3 &&
     !q.some(r=>FORMAL_QUEUE.some(f=>f.runId===r.runId)||RETEST009_QUEUE.some(f=>f.runId===r.runId)));
 }
+
+// GAP-M5-01 专项：正常静止起爆发facing回退+收敛出口；反向超阈计数恒0走timeout
+function runGap(sc){ const {d,port,lines}=mk({1:[{type:'enter',colliderId:'col-1',idSource:'collider.uuid',platformVel:{x:0,y:0}}]},'CPrime',sc); // 静态支撑supportVel=0，与Creator静止平台一致（模拟）
+  for(let s=1;s<=240;s++) d.step(s,gapInput(sc,s)); return {d,port,lines}; }
+{ const {port,lines}=runGap('GAP-M5-01-NORMAL');
+  const l30=lines.find(l=>l.step===30);
+  t('gap-normal-facing-fallback', l30.burstResult.ok===true && l30.input.move.x===0 &&
+    l30.action.lockedDir.x===1 && l30.action.dirSource==='facing');
+  t('gap-normal-recover35', lines.find(l=>l.step===35).action.state==='Recover');
+  const fb=lines.filter(l=>l.entry?.feedbackAccepted===true);
+  // E2 fakePort无地面摩擦，入Recover相对速度1.667衰减慢于真实Bullet（A3实测1.140且摩擦助收敛），
+  // 模拟层走timeout出口；正常收敛出口待Creator E3验证，E2只断言反馈单发被接受不伪造收敛。
+  t('gap-normal-feedback-once-accepted', fb.length===1 &&
+    (fb[0].entry.feedbackEvent==='recover-converged-feedback' ||
+     fb[0].entry.feedbackEvent==='recover-timeout-feedback'));
+  const after=lines.find(l=>l.step===fb[0].step+1);
+  t('gap-normal-exit-next-step-move', !!after && after.action.state==='Move');
+  t('gap-normal-no-impulse-240force', port.st.impulses.length===0 && port.st.forces.length===240);
+  const rec=lines.filter(l=>l.action.state==='Recover');
+  let ok=true,prev=0;
+  for(const l of rec){ const rv=l.entry.relativeVel;
+    if(!rv) { ok=false; break; }
+    const exp=Math.hypot(rv.x,rv.y)<=0.1?prev+1:0;
+    if(l.entry.recoverConvergeCount!==exp) ok=false; prev=exp; }
+  t('gap-normal-count-recomputable', ok && rec.length>=3); }
+{ const {lines}=runGap('GAP-M5-01-REVERSE');
+  const rec=lines.filter(l=>l.action.state==='Recover');
+  t('gap-reverse-count-zero-timeout', rec.length>0 &&
+    rec.every(l=>l.entry.recoverConvergeCount===0) &&
+    lines.some(l=>l.entry?.feedbackEvent==='recover-timeout-feedback')); }
+{ const q=GAP_M5_01_QUEUE;
+  t('gap-queue-4-distribution', q.length===4 && buildGapM501Queue().length===4 &&
+    q.filter(r=>r.scenario==='GAP-M5-01-NORMAL').length===3 &&
+    q.filter(r=>r.scenario==='GAP-M5-01-REVERSE').length===1 &&
+    q.every((r,i)=>r.architecture==='CPrime'&&r.queueIndex===i+1&&r.steps===240&&r.kind==='gap-m5-01') &&
+    new Set(q.map(r=>r.runId)).size===4 &&
+    !q.some(r=>FORMAL_QUEUE.some(f=>f.runId===r.runId))); }
 
 console.log(`PREP E2: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

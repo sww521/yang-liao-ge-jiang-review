@@ -4,7 +4,7 @@
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
 import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
-import { prepAInput, formalInput, BURSTFIX_QUEUE, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario } from './PrepSceneInput.ts';
+import { prepAInput, formalInput, gapInput, GAP_M5_01_QUEUE, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario, type GapScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 const { ccclass } = _decorator;
 
@@ -12,13 +12,13 @@ const GROUND = 1, CHAR = 2, PROP = 4;
 type Scenario = 'A-m5' | 'B-m6' | 'C-support'; // 旧准备场景（FIX-001：与正式场景明确区分）
 const SCENARIOS: { id: Scenario; steps: number }[] = [
   { id: 'A-m5', steps: 140 }, { id: 'B-m6', steps: 220 }, { id: 'C-support', steps: 300 }];
-// BURST-TARGET-FIX-001 三轮定向复测队列（99-A1 Bx3，每轮240步，
-// runId独立命名空间M5M6-BF001-*防覆盖原39轮/RETEST-009）。用户已授权，按 F 启动3轮；
-// 按 G 跑旧准备场景（勿按）。原39轮队列定义保留在PrepSceneInput供历史对照。
+// GAP-M5-01 正常Recover收敛专项四轮队列（正常3+反向1，CPrime，每轮240步，
+// runId独立命名空间GAP-M5-01-*）。用户已授权夹具实施，按 F 启动4轮；
+// 按 G 跑旧准备场景（勿按）。历史队列定义保留在PrepSceneInput供对照。
 interface RunItem { id: string; steps: number; architecture: 'B' | 'CPrime';
-  formal?: FormalScenario; runId?: string; trial?: number;
+  formal?: FormalScenario | GapScenario; runId?: string; trial?: number;
   kind?: string; queueIndex?: number }
-const FORMAL_RUNS: RunItem[] = BURSTFIX_QUEUE.map(r => ({ id: r.scenario, steps: r.steps,
+const FORMAL_RUNS: RunItem[] = GAP_M5_01_QUEUE.map(r => ({ id: r.scenario, steps: r.steps,
   architecture: r.architecture, formal: r.scenario, runId: r.runId,
   trial: r.trial, kind: r.kind, queueIndex: r.queueIndex }));
 
@@ -39,7 +39,7 @@ export class CocosBulletCPrimeAdapter extends Component {
     ps.maxSubSteps = 1; ps.gravity = new Vec3(0, -9.8, 0);
     this.buildScene();
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    this.emit({ t: 'PREP-STANDBY', note: 'BURST-TARGET-FIX-001：按 F 只按一次启动3轮定向复测(99-A1 Bx3,每轮240步)；不要按G；B 导出；X 中止。未自动运行，日志自动下载。',
+    this.emit({ t: 'PREP-STANDBY', note: 'GAP-M5-01专项：按 F 只按一次启动4轮(正常收敛x3+反向超阈x1,CPrime,每轮240步)；不要按G；B 导出；X 中止。未自动运行，日志自动下载。',
       physicsReadback: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
         maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
       bulletBackend: 'UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录' });
@@ -52,7 +52,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       const decision = formalStartDecision(FORMAL_RUN_AUTHORIZED, this.started);
       if (decision === 'FORMAL-BLOCKED')
         this.emit({ t: 'FORMAL-BLOCKED', authorized: FORMAL_RUN_AUTHORIZED,
-          note: '未授权：3轮复测队列禁止启动，须用户另行明确授权' });
+          note: '未授权：GAP-M5-01四轮队列禁止启动，须用户另行明确授权' });
       else if (decision === 'start') { this.started = true; void this.runAll(true); }
     }
     else if (e.keyCode === KeyCode.KEY_B) void this.exportLog();
@@ -110,7 +110,8 @@ export class CocosBulletCPrimeAdapter extends Component {
     this.emit({ t: 'CONTACT', kind: type, step: this.currentStep, platformId: reg.platformId,
       normal, point, platformVel: { x: pv.x, z: pv.z }, result: r });
   }
-  private inputFor(s: number, formal?: FormalScenario): StepInput {
+  private inputFor(s: number, formal?: FormalScenario | GapScenario): StepInput {
+    if (formal === 'GAP-M5-01-NORMAL' || formal === 'GAP-M5-01-REVERSE') return gapInput(formal, s);
     if (formal) return formalInput(formal, s); // FIX-001：Creator 正式输入链与 E2 共用同一函数
     if (this.scenario === 'A-m5') return prepAInput(s); // 纯输入序列与 Node E2 共用同一份（FIX-001 H1）
     if (this.scenario === 'B-m6') // 犟住变向→回中→恢复→松开淡出→fading再按pending→T+1激活→松开
@@ -232,7 +233,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       const backSha = (await sha256HexAsync(new TextEncoder().encode(back.split('\n[PREP] {"t":"EXPORT-SHA256"')[0]))).hash;
       if (backSha !== sha) { console.error('EXPORT-FAILED blob-readback-mismatch'); return; }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'CPRIME-BURSTFIX001-log.txt';
+      a.href = URL.createObjectURL(blob); a.download = 'CPRIME-GAPM501-log.txt';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) { console.error('EXPORT-FAILED', e); }

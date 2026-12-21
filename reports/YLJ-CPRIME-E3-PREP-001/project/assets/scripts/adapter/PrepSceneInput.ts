@@ -52,8 +52,8 @@ export function a2ProposalInput(s: number): PrepSceneStepInput {
 }
 
 // ===== 阶段A 39轮正式队列（唯一清单，Creator 与 E2 共用；阶段B未授权不得启动）=====
-export interface FormalRun { runId: string; scenario: FormalScenario;
-  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier' | 'retest009' | 'burstfix001';
+export interface FormalRun { runId: string; scenario: FormalScenario | GapScenario;
+  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier' | 'retest009' | 'burstfix001' | 'gap-m5-01';
   steps: number; queueIndex: number }
 export function buildFormalQueue(): FormalRun[] {
   const q: FormalRun[] = [];
@@ -112,3 +112,25 @@ export function buildBurstFixQueue(): FormalRun[] {
   return q;
 }
 export const BURSTFIX_QUEUE: FormalRun[] = buildBurstFixQueue();
+
+// ===== GAP-M5-01 正常Recover收敛专项（YLJ-CPRIME-GAP-M5-01-FIXTURE-001）=====
+// 设计基线856f9eda；正常3轮静止起爆发（move全程归零，step30 burst靠facing回退，
+// ActionManager.tryBurst: dir=joy??face，dirSource=facing）+反向1轮沿用99-A1输入证超阈计数恒0。
+export type GapScenario = 'GAP-M5-01-NORMAL' | 'GAP-M5-01-REVERSE';
+export function gapInput(sc: GapScenario, s: number): PrepSceneStepInput {
+  if (sc === 'GAP-M5-01-NORMAL')
+    return { move: {x:0,y:0}, burst: s === 30, facing: {x:1,y:0}, cooldownReady: true };
+  return formalInput('99-A1', s); // 反向轮：1-30正向、30爆发、31-59反向、其后归零
+}
+export function buildGapM501Queue(): FormalRun[] {
+  const q: FormalRun[] = [];
+  for (let t = 1; t <= 3; t++)
+    q.push({ runId: `GAP-M5-01-NORMAL-CPrime-${String(t).padStart(2,'0')}`,
+      scenario: 'GAP-M5-01-NORMAL', architecture: 'CPrime', trial: t, kind: 'gap-m5-01',
+      steps: FORMAL_STEPS, queueIndex: q.length + 1 });
+  q.push({ runId: 'GAP-M5-01-REVERSE-CPrime-01', scenario: 'GAP-M5-01-REVERSE',
+    architecture: 'CPrime', trial: 1, kind: 'gap-m5-01',
+    steps: FORMAL_STEPS, queueIndex: q.length + 1 });
+  return q; // 正常3+反向1=4轮，每轮240步，runId独立命名空间
+}
+export const GAP_M5_01_QUEUE: FormalRun[] = buildGapM501Queue();
