@@ -1,7 +1,7 @@
 # 报告140 C′真实回调链E3重测判定（YLJ-CPRIME-CREATOR-BULLET-CALLBACK-E3-001）
 
 - 基线：f8ba06af9ffe171f11d81363f46076488681e42f（报告139修复包，ZIP 69564字节 SHA256 996c5edc…）；用户2026-12-21亲测回传日志判定。
-- **判定：A/B/C/D四场景PASS；E3整体挂起（PENDING），不宣称通过——Bullet后端UNVERIFIED，用户未附项目设置截图。** E4微信/E5玩家未验证；正式集成未授权；玩家可玩无新增。
+- **判定（补证后）：A/B/C/D四场景PASS；Bullet项目设置截图已补，E3整体PASS（限本任务验收范围，停等ChatGPT独立复审确认）。** 初判挂起记录保留见文末补证节。 E4微信/E5玩家未验证；正式集成未授权；玩家可玩无新增。
 - 报告139首测FAIL保留不改判。
 
 ## 日志完整性（raw/140-callback-e3-retest-log.txt）
@@ -42,3 +42,10 @@
 
 ## 边界
 - 未改代码/冻结语义/历史判定/UUID FAIL；未触正式工程；停等用户补Bullet截图+ChatGPT复审。
+
+## 补证闭合（2026-12-21 20:52 用户回传截图）
+- 截图归档 `raw/140-bullet-backend-settings.jpg`，797855字节，SHA256 `cc3d47ced597982cb7cbaec54217634cc37c570f5f3733a8b2fea2d5f7a46e3c`，2048×1536 JPEG。
+- 目视核实：标题栏 Cocos Creator 3.8.6、工程 ylj-cprime-e3-prep-001、CPrimePrep.scene；项目设置→功能裁剪→3D「物理系统」已勾选，下拉为「基于 Bullet 的物理系统」，手动加载未勾选。Bullet后端由UNVERIFIED解除，日志内 bulletBackend 自标UNVERIFIED字段不改写、以截图为环境证据（同报告112口径）。
+- 同屏控制台可见 CONTACT stay/exit、CB-CYCLE scenario D、CB-END verdicts={A:PASS,B:PASS,C:PASS,D:PASS}，与归档日志同一运行链一致。
+- **E3整体判定更新：PASS（本任务A-D验收范围内）。** 边界不变：B为旧闭包受控注入、C为受控错位，均非Bullet真实排队迟到回调；E4微信、E5玩家未验证；正式工程集成未授权；玩家可玩无新增。停等ChatGPT独立复审确认，下一步由用户决定。
+- Gemini带完整背景实际调用（auto链降级gemini-3.5-flash-lite）：采纳解除挂起、E3更新为PASS且注明受控注入/错位边界的表述。
