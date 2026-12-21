@@ -45,7 +45,7 @@ PREP E2 14/14、PREP STATIC 29/29、FIX004 19/19、FIX003 37/37、FIX002 62/62�
 
 ## 六、新包与下一步
 
-- 新 ZIP：48624 字节，SHA256 `3789189a45a7c205ff212d43ef87bbacf4a9ec8cbd52c68bd2af8dab0c88f984`，25 条目顶层文件夹；文本段先推仓，ZIP 待浏览器上传覆盖入仓核对后才是最终 HEAD，勿提前转交审查。
+- 新 ZIP：48624 字节，SHA256 `3789189a45a7c205ff212d43ef87bbacf4a9ec8cbd52c68bd2af8dab0c88f984`，25 条目顶层文件夹；ZIP 已入仓核对（文本段 `a6c8072583dbff70efe005ede86d9c43370f1570`、ZIP入仓 `b69276c799e705ab73d6e35f694b589d93f299ea`，远端blob `091255c5a4e51ef9452b32161ea5bf29ae5d45ab`与本地git hash-object一致、逐字节一致，最终HEAD以状态同步提交为准）。
 - 用户重测：删旧工程文件夹、新文件夹解压新包、导入、打开 CPrimePrep 场景、编辑器预览、STANDBY 按一次 G、等自动下载日志回传；另请在项目设置确认物理引擎=Bullet 并截图（H1 仍 UNVERIFIED，本轮日志 bulletBackend 仍为 UNVERIFIED 标记）。
 - 未验证不跨级：Bullet 后端、650ms、UUID 跨运行、真实持久化独立读回、Recover 收敛出口、B 物理抵抗继续 UNVERIFIED；整体 E3 未验证、胜 B 未裁决、120/120 与 M10 CLOSED 保留；玩家可玩内容无新增。
 - 停等 ChatGPT 独立复审与用户重测；不启动 111 轮、不宣称整体 E3/胜 B。
