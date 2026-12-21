@@ -157,4 +157,6 @@ t('e4-env-info', adapter.includes('getSystemInfoSync') && adapter.includes('E4-E
 t('e4-lifecycle', adapter.includes('EVENT_HIDE') && adapter.includes('EVENT_SHOW') && adapter.includes('E4-WAIT-BACKGROUND'));
 t('e4-export-wechat', adapter.includes('setClipboardData') && adapter.includes('YLJ-CPRIME-E4-LOG'));
 t('e4-phase-debounce', adapter.includes("e4Phase === 'standby'") && adapter.includes("e4Phase === 'wait-bg'"));
+t('e4-no-map-destructuring', !adapter.includes('registered.entries') && !adapter.includes('for (const [') && adapter.includes('registered.forEach'));
+t('e4-failed-stack', adapter.includes('CB-REGISTERED') && adapter.includes('stack:'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

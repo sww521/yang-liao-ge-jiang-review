@@ -68,8 +68,10 @@ export class SupportContactAdapter {
     this.allContacts = []; this.closed.clear(); }
   // 状态快照（报告135 不污染证据）：support* 为 step 步 pre-step 语义 snapshotFor(step)。
   stateSnapshot(step: number) { const snap = this.snapshotFor(step);
-    return { active: [...this.activeContacts.values()].map(c => ({ contactId: c.contactId,
-        colliderId: c.colliderId, platformId: c.platformId })),
+    const activeList: { contactId: string; colliderId: string; platformId: string }[] = [];
+    this.activeContacts.forEach(c => activeList.push({ contactId: c.contactId,
+      colliderId: c.colliderId, platformId: c.platformId }));
+    return { active: activeList,
       allContacts: this.allContacts.map(c => ({ contactId: c.contactId,
         colliderId: c.colliderId, platformId: c.platformId })),
       supportValid: snap.supportValid, supportVel: { ...snap.supportVel },

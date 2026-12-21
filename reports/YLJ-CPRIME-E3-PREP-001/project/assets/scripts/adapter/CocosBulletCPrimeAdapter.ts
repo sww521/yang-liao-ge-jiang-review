@@ -157,10 +157,12 @@ export class CocosBulletCPrimeAdapter extends Component {
   // 建新代次：新 registryVersion→注册表→绑定捕获新身份回调→最后 active。
   private beginGeneration(identity: GenerationIdentity) {
     const gate = new CallbackSourceGate<{ x: number; y: number }>(identity);
-    for (const [colliderId, r] of this.registered)
+    // E4修复(报告142)：微信构建下Map解构迭代取到undefined值致platformId抛错，
+    // 全适配层改forEach回调取键值，不用entries解构/for-of解构。
+    this.registered.forEach((r, colliderId) => {
       gate.register(colliderId, { platformId: r.platformId, readVel: () => {
         const pv = new Vec3(); r.rb.getLinearVelocity(pv); // 出参写法（报告109）
-        return { x: pv.x, y: pv.z }; } });
+        return { x: pv.x, y: pv.z }; } }); });
     this.gate = gate; this.boundHandlers = [];
     for (const kind of ['onCollisionEnter', 'onCollisionStay', 'onCollisionExit'] as const) {
       const handler = gate.bindHandler(identity, (ev: any) => this.deliverContact(kind, ev, gate));
@@ -269,8 +271,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       const runId = sc.runId ?? ('prep-' + sc.id + '-' + sc.architecture);
       const registry = { sceneId: 'cprime-prep-scene', sceneVersion: 'v1',
         registryVersion: 'registry-' + (++this.generationSeq),
-        platforms: [...this.registered.entries()].map(([colliderId, r]) =>
-          ({ platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] })) };
+        platforms: this.registeredPlatforms() };
       this.teardownGeneration(); // 旧代次失效：inactive+解绑+清 Driver/映射（报告134 §1.7）
       this.resetContacts(); // 场景间物理分离，防跨场景残留接触 orphan-stay（报告111）
       // FIX-002：真实 Rigidbody.applyForce 逐歩账本（本 run 独立，seq 从 1 起）
@@ -371,8 +372,8 @@ export class CocosBulletCPrimeAdapter extends Component {
     await this.exportLog(); // 自动下载，不让用户手动另存
   }
   private identityRecord() {
-    return [...this.registered.entries()].map(([colliderId, r]) =>
-      ({ platformId: r.platformId, colliderId, idSource: 'collider.uuid' }));
+    return this.registeredPlatforms().map(p =>
+      ({ platformId: p.platformId, colliderId: p.colliders[0].colliderId, idSource: 'collider.uuid' }));
   }
   private flowWrite() { // UUID/持久化流程写入：sys.localStorage，重启后H读回比对
     try {
@@ -408,12 +409,17 @@ export class CocosBulletCPrimeAdapter extends Component {
   // （controlled-injection，非Bullet真实排队迟到回调）拒绝不污染+新合法真实接触；
   // C源头通过接收端拒绝（错位support受控dispatch，标注mock-mismatched-support）；
   // D拒绝后合法真实接触恢复。不用PrepDriver运动，只验接触身份链。
+  private registeredPlatforms() {
+    const out: { platformId: string; colliders: { colliderId: string; idSource: 'collider.uuid' }[] }[] = [];
+    this.registered.forEach((r, colliderId) => out.push(
+      { platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] }));
+    return out; }
   private cbPlatformColliderId() {
-    for (const [id, r] of this.registered) if (r.platformId === 'platform-1') return id;
-    return ''; }
+    let found = '';
+    this.registered.forEach((r, id) => { if (r.platformId === 'platform-1') found = id; });
+    return found; }
   private cbRegistry(identity: GenerationIdentity) {
-    return { ...identity, platforms: [...this.registered.entries()].map(([colliderId, r]) =>
-      ({ platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] })) }; }
+    return { ...identity, platforms: this.registeredPlatforms() }; }
   private cbNewGeneration(scenario: string, mismatchSupport = false) {
     const oldHandlers = this.boundHandlers; const oldIdentity = this.gate ? { ...this.gate.identity } : null;
     this.teardownGeneration(); this.resetContacts();
@@ -425,6 +431,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       registryVersion: 'registry-' + (++this.generationSeq) };
     const supportIdentity = mismatchSupport
       ? { ...identity, registryVersion: identity.registryVersion + '-mismatch' } : identity;
+    this.emit({ t: 'CB-REGISTERED', scenario, size: this.registered.size, platforms: this.registeredPlatforms() });
     this.cbSupport = new SupportContactAdapter(this.cbRegistry(supportIdentity),
       { runId: 'CB-E3-' + scenario, epochId: 'cb-e3', configVersion: 'prep-cfg1' });
     this.beginGeneration(identity);
@@ -556,7 +563,7 @@ export class CocosBulletCPrimeAdapter extends Component {
         identity: c.identity });
       verdicts.D = this.cbDropCycle('D', 1, this.cbSupport) ? 'PASS' : 'FAIL';
     } catch (err) {
-      this.emit({ t: 'CB-FAILED', error: String(err), verdicts });
+      this.emit({ t: 'CB-FAILED', error: String(err), stack: (err as any)?.stack ?? null, verdicts });
     }
     this.e4Verdicts = verdicts;
     this.emit({ t: 'CB-END', verdicts, aborted: this.aborted,

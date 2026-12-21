@@ -1,0 +1,5 @@
+CALLBACK-IDENTITY E2: 48 PASS, 0 FAIL
+PREP E2: 73 PASS, 0 FAIL
+PASS e4-no-map-destructuring
+PASS e4-failed-stack
+PREP STATIC: 94 PASS, 0 FAIL
