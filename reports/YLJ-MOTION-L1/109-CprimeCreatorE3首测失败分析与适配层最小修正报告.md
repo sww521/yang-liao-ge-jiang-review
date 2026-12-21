@@ -51,6 +51,6 @@ PREP E2 14/14、PREP STATIC 25/25、FIX004 19/19、FIX003 37/37、FIX002 62/62�
 
 ## 六、新包与下一步
 
-- 新 ZIP：48320 字节，SHA256 `b4d9ffb376eee212217c1ec0e067e3837d9a3b5d24236470911fa3052e21ac59`，待浏览器上传覆盖入仓取回核对后才是最终 HEAD，勿提前转交审查。
+- 新 ZIP：48320 字节，SHA256 `b4d9ffb376eee212217c1ec0e067e3837d9a3b5d24236470911fa3052e21ac59`，已入仓核对（文本段 `c1c0a800d24436e52a02b7848ebad90d602062fa`、ZIP 入仓 `66b4c6dedb5980b64dc851bf7e7611b0a444ecfd`，远端 blob `ebbf2c4275034cb394167cfc9ca13b50c8c7245a` 与本地 git hash-object 一致、48320 字节逐字节一致，最终 HEAD 以状态同步提交为准）。
 - 用户重测：删旧工程文件夹、新文件夹解压新包、导入、打开 CPrimePrep 场景、编辑器预览、STANDBY 按一次 G、等自动下载日志回传；另请在项目设置确认物理引擎=Bullet 并截图（H1）。
 - 停等 ChatGPT 独立复审与用户重测；不启动 111 轮、不宣称整体 E3/胜 B。
