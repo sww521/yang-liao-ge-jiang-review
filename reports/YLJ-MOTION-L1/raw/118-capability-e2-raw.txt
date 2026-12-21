@@ -1,0 +1,59 @@
+node v24.22.1 2026-12-21T02:47:43+00:00
+PASS prep-A-burst-locked
+PASS prep-A-recover-then-move
+PASS prep-A-single-force-per-step
+PASS prep-A-scene-input-timing
+PASS prep-A-scene-input-locked-recover
+PASS prep-B-two-guards-pending-t1
+PASS prep-B-center-zero-contrib
+PASS prep-B-validate-complete
+PASS prep-C-enter-visible-next-step
+PASS prep-C-exit-clears-next-step
+PASS prep-C-replay-complete
+PASS prep-C-ambiguous-invalid
+PASS prep-neg-unregistered-anomaly-rejected
+PASS prep-neg-step-skip-seals
+PASS prep-force-summary-ok
+PASS prep-force-summary-duplicate-detected
+PASS prep-force-summary-missing-detected
+PREP E2: 17 PASS, 0 FAIL
+exit:0
+PASS core-identical-ActionManager.ts
+PASS core-identical-MotionCPrime.ts
+PASS core-identical-SupportContactAdapter.ts
+PASS no-requestIntent
+PASS no-replaceGuard
+PASS no-setLinearVelocity-char
+PASS single-applyForce-site
+PASS real-contact-api
+PASS no-node-name-identity
+PASS auto-download
+PASS manual-step
+PASS test-only-cfg
+PASS creator-386
+PASS scene-parse
+PASS meta-ActionManager
+PASS meta-MotionCPrime
+PASS meta-SupportContactAdapter
+PASS meta-PrepDriver
+PASS meta-CocosBulletCPrimeAdapter
+PASS meta-Sha256
+PASS meta-PrepSceneInput
+PASS prep-input-no-cc
+PASS adapter-uses-prep-input
+PASS no-getLinearVelocity-return-value
+PASS getLinearVelocity-out-param-x2
+PASS emit-events-after-manual-step
+PASS sync-after-events
+PASS reset-separation
+PASS reset-events-not-fed
+PASS force-record-after-real-api
+PASS force-record-fields
+PASS force-summary-in-run-end
+PASS driver-passes-step-to-force
+PREP STATIC: 33 PASS, 0 FAIL
+exit:0
+b33439504c2a7895852f94f95e0c871fac85b56ae2e847ac9dccea39971cd0da  reports/YLJ-CPRIME-IMPLEMENT-001/src/ActionManager.ts
+587de4000818b2e7c073a490affe91f3482d8a78327a4e248884a17a3c4f76a6  reports/YLJ-CPRIME-IMPLEMENT-001/src/MotionCPrime.ts
+46aa4239d995dbc0b3bd06dace531a594429f719d75c521600fafece1b1cf2ed  reports/YLJ-CPRIME-IMPLEMENT-001/src/SupportContactAdapter.ts
+20f690011a208ac00a5e4928267ffb2c2635ffb47bcf21d026ad67a711bedc28  /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/cprime-e3-prep-001/yang-liao-ge-jiang-CPRIME-E3-PREP-001.zip
