@@ -1,0 +1,6 @@
+[PREP] {"t":"PREP-STANDBY","note":"按 G 开始 A/B/C 三场景；B 导出；X 中止。未自动运行。","physicsReadback":{"autoSimulation":false,"fixedTimeStep":0.016666666666666666,"maxSubSteps":1,"gravity":{"x":0,"y":-9.8,"z":0}},"bulletBackend":"UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录"}
+[PREP] {"t":"RUN-BEGIN","runId":"prep-A-m5","scenario":"A-m5","steps":140,"registry":{"sceneId":"cprime-prep-scene","sceneVersion":"v1","registryVersion":"registry-v1","platforms":[{"platformId":"platform-1","colliders":[{"colliderId":"a7ePjR0gRN05qGIQapxaY6","idSource":"collider.uuid"}]},{"platformId":"platform-2","colliders":[{"colliderId":"51Fcf2VUtKdoHeCm2EIuaS","idSource":"collider.uuid"}]}]},"testOnlyCfg":"burstMaxSteps=5,recoverMaxSteps=10,velocityEpsilon=0.1,recoverConvergeSteps=3,guardStrength=4","cooldown650ms":"UNVERIFIED-布尔门控恒真"}
+[PREP] {"t":"FAIL-SEAL","runId":"prep-A-m5","step":1,"reason":"Cannot read properties of undefined (reading 'x')","sealState":"fail-seal-incomplete"}
+[PREP] {"t":"RUN-FAILED","runId":"prep-A-m5","error":"TypeError: Cannot read properties of undefined (reading 'x')"}
+[PREP] {"t":"PREP-DONE","aborted":false}
+[PREP] {"t":"EXPORT-SHA256","sha256":"360ce09ae7590ea246b1392c4a49a4239b63a349f6969e28d5db1837c159b1eb"}

@@ -82,7 +82,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       normal = { x: o.x, y: o.y, z: o.z }; }
     if (c?.getWorldPointOnA) { const o = new Vec3(); c.getWorldPointOnA(o);
       point = { x: o.x, y: o.y, z: o.z }; }
-    const pv = reg.rb.getLinearVelocity(new Vec3());
+    const pv = new Vec3(); reg.rb.getLinearVelocity(pv); // 出参写法：getLinearVelocity 无返回值（报告109实测）
     const type = kind === 'onCollisionEnter' ? 'enter' : kind === 'onCollisionStay' ? 'stay' : 'exit';
     const r = this.driver?.support.contactEvent({ type, colliderId: other.uuid,
       idSource: 'collider.uuid', physicsStep: this.currentStep, normal,
@@ -111,7 +111,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       this.charRb.setLinearVelocity(new Vec3(0, 0, 0)); this.charRb.wakeUp();
       PhysicsSystem.instance.syncSceneToPhysics();
       const port = {
-        readVelocity: () => { const v = this.charRb.getLinearVelocity(new Vec3());
+        readVelocity: () => { const v = new Vec3(); this.charRb.getLinearVelocity(v);
           return { x: v.x, y: v.y, z: v.z }; },
         readPosition: () => { const p = this.charRb.node.worldPosition;
           return { x: p.x, y: p.y, z: p.z }; },

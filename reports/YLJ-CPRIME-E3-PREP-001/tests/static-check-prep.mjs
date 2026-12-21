@@ -25,4 +25,6 @@ for (const f of ['ActionManager','MotionCPrime','SupportContactAdapter','PrepDri
 const sceneInput=fs.readFileSync(R+'project/assets/scripts/adapter/PrepSceneInput.ts','utf8');
 t('prep-input-no-cc', !sceneInput.includes("from 'cc'"));
 t('adapter-uses-prep-input', adapter.includes('prepAInput(s)'));
+t('no-getLinearVelocity-return-value', !/=\s*[\w.]+\.getLinearVelocity\(/.test(adapter));
+t('getLinearVelocity-out-param-x2', (adapter.match(/\.getLinearVelocity\((pv|v)\)/g)||[]).length===2);
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);
