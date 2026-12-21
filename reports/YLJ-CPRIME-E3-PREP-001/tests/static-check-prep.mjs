@@ -66,7 +66,7 @@ t('fix001-old-scenes-distinguished', adapter.includes("'A-m5'") &&
   adapter.includes('旧准备场景'));
 t('fix001-impulseMask-registered', adapter.includes('impulseMask') &&
   driver.includes('未启用') && !driver.includes('motionB.onImpulse'));
-t('stageA-queue-in-adapter', adapter.includes('FORMAL_QUEUE') && adapter.includes('39轮正式队列'));
+t('r009-queue-in-adapter', adapter.includes('RETEST009_QUEUE') && adapter.includes('9轮定向补测'));
 t('stageA-queue-builder', sceneInput.includes('buildFormalQueue') &&
   sceneInput.includes('extra-outlier') && sceneInput.includes('M5M6-'));
 t('stageA-formal-no-drain-over-240', adapter.includes('sc.formal ? s : this.driver.drain(s)'));
@@ -83,4 +83,18 @@ t('fix001-blocked-no-start', (()=>{ const i=adapter.indexOf("decision === 'FORMA
 t('fix002-no-tautology', (()=>{ const tst=fs.readFileSync(R+'tests/test-prep-driver.mjs','utf8');
   return tst.includes('stageA-input-identical-b-cprime') && tst.includes('byKey') &&
     !tst.includes('FORMAL_SCENARIO_IDS.every(sc =>'); })());
+
+// RETEST-009 静态门
+t('r009-driver-recover-effectiveMove', driver.includes('effectiveMove') &&
+  driver.includes("action.state === 'Recover'") && driver.includes('recoverFeedbackSentFor'));
+t('r009-driver-support-four-conditions', driver.includes('sup.physicsStep === s') &&
+  driver.includes('sup.supportValid === true') && driver.includes('Number.isFinite(sup.supportVel.x)'));
+t('r009-driver-feedback-recorded', driver.includes('feedbackAccepted') &&
+  driver.includes('recover-feedback-rejected-or-no-event'));
+t('r009-a3-move-zero', sceneInput.includes("sc === '99-A3'") &&
+  sceneInput.includes('move: {x:0,y:0}, burst: s === 30 || s === 60'));
+t('r009-queue-builder', sceneInput.includes('buildRetest009Queue') &&
+  sceneInput.includes('M5M6-R009-'));
+t('r009-no-core-touch-marker', !driver.includes('.setLinearVelocity('));
+
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

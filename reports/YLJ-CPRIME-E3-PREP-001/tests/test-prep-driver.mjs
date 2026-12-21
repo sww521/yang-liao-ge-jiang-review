@@ -1,6 +1,6 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
-import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS, FORMAL_QUEUE, buildFormalQueue, RETEST009_QUEUE, buildRetest009Queue, FORMAL_RUN_AUTHORIZED, formalStartDecision } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
 import { MotionB } from '../project/assets/scripts/adapter/MotionB.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
@@ -214,5 +214,61 @@ t('stageA-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
     formalInput('99-A2',30).jump===true && formalInput('99-A2',44).burst!==true &&
     formalInput('99-A2',45).burst===true && formalInput('99-A2',46).burst!==true);
 }
+
+// ===== RETEST-009：B Recover夹具修正 + A3输入修正 + 9轮队列 =====
+{ const b = runFormal('99-A1', 'B');
+  const rec = b.lines.filter(l => l.action?.state === 'Recover');
+  t('r009-A1B-recover-effectiveMove-zero', rec.length > 0 &&
+    rec.every(l => l.entry.effectiveMove.x === 0 && l.entry.effectiveMove.y === 0 &&
+      l.input.move.x === -1)); // 原始输入未篡改，修正来自适配层
+  t('r009-A1B-recover-target-support-relative', rec.every(l =>
+    l.entry.recoverTarget.x === l.entry.effectiveSupportVel.x &&
+    l.entry.recoverTarget.y === l.entry.effectiveSupportVel.y &&
+    Math.abs(l.entry.relativeVel.x - (l.velReal.x - l.entry.effectiveSupportVel.x)) < 1e-9));
+  const fb = b.lines.filter(l => l.entry?.feedbackStep !== null && l.entry?.feedbackStep !== undefined);
+  t('r009-A1B-feedback-single-accepted', fb.length === 1 &&
+    fb[0].entry.feedbackAccepted === true &&
+    (fb[0].entry.feedbackEvent === 'recover-converged-feedback' ||
+     fb[0].entry.feedbackEvent === 'recover-timeout-feedback'));
+  const exitStep = fb.length ? fb[0].entry.feedbackStep + 1 : -1;
+  const after = b.lines.find(l => l.step === exitStep);
+  t('r009-A1B-recover-exit-next-step-cleaned', !!after &&
+    after.action.state === 'Move' && after.entry.recoverConvergeCount === 0 &&
+    after.entry.recoverStartSeen === null);
+  t('r009-A1B-recover-duration-bounded', rec.length <= 10 && rec[0].step === 35);
+  // Burst运动目标差异如实留证：step31-34 B目标反向（本次不修，不判完整PASS依据）
+  const burstT = b.lines.filter(l => l.step >= 31 && l.step <= 34);
+  t('r009-A1B-burst-target-diff-registered', burstT.every(l =>
+    l.action.state === 'Burst' && l.action.lockedDir.x === 1 && l.entry.bTarget.x < 0));
+  // 计数可复算：超阈清零、达阈+1
+  let okCount = true, prev = 0;
+  for (const l of rec) { const mag = Math.hypot(l.entry.relativeVel.x, l.entry.relativeVel.y);
+    const exp = mag <= 0.1 ? prev + 1 : 0;
+    if (l.entry.recoverConvergeCount !== exp) okCount = false; prev = exp; }
+  t('r009-A1B-converge-count-recomputable', okCount);
+}
+for (const arch of ['B', 'CPrime']) {
+  const { lines } = runFormal('99-A3', arch);
+  const r30 = lines.find(l => l.step === 30), r60 = lines.find(l => l.step === 60);
+  t('r009-A3-move-zero-facing-' + arch,
+    [1,29,30,59,60,61,240].every(s => { const i = formalInput('99-A3', s);
+      return i.move.x === 0 && i.move.y === 0 && i.facing.x === 1 && i.facing.y === 0; }));
+  t('r009-A3-cooldown-reject-then-accept-' + arch,
+    r30.burstResult.ok === false && r30.burstResult.reason === 'cooldown' &&
+    r30.input.cooldownReady === false && r30.groundedEvidence.grounded === true &&
+    r60.burstResult.ok === true && r60.input.cooldownReady === true &&
+    r60.groundedEvidence.grounded === true && r60.action.state === 'Burst');
+}
+{ const q = RETEST009_QUEUE;
+  t('r009-queue-9-distribution', q.length === 9 && buildRetest009Queue().length === 9 &&
+    q.filter(r=>r.scenario==='99-A1'&&r.architecture==='B').length===3 &&
+    q.filter(r=>r.scenario==='99-A3'&&r.architecture==='B').length===3 &&
+    q.filter(r=>r.scenario==='99-A3'&&r.architecture==='CPrime').length===3 &&
+    q.every((r,i)=>r.queueIndex===i+1 && r.steps===240 && r.kind==='retest009'));
+  t('r009-runid-namespace-isolated', new Set(q.map(r=>r.runId)).size===9 &&
+    q.every(r=>r.runId.startsWith('M5M6-R009-')) &&
+    !q.some(r=>FORMAL_QUEUE.some(f=>f.runId===r.runId)));
+}
+
 console.log(`PREP E2: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

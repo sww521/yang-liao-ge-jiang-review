@@ -4,7 +4,7 @@
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
 import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
-import { prepAInput, formalInput, FORMAL_QUEUE, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario } from './PrepSceneInput.ts';
+import { prepAInput, formalInput, RETEST009_QUEUE, FORMAL_RUN_AUTHORIZED, formalStartDecision, type FormalScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 const { ccclass } = _decorator;
 
@@ -12,12 +12,13 @@ const GROUND = 1, CHAR = 2, PROP = 4;
 type Scenario = 'A-m5' | 'B-m6' | 'C-support'; // 旧准备场景（FIX-001：与正式场景明确区分）
 const SCENARIOS: { id: Scenario; steps: number }[] = [
   { id: 'A-m5', steps: 140 }, { id: 'B-m6', steps: 220 }, { id: 'C-support', steps: 300 }];
-// 阶段A 39轮正式队列（M5=18+M6=21，含99-A2与M6c-B-extra离群3轮独立编号）。
-// 阶段B未授权：按 F 即启动39轮正式测试，须用户另行明确授权后才可按；按 G 跑旧准备场景。
+// RETEST-009 九轮定向补测队列（A1-Bx3+A3-Bx3+A3-CPrime x3，每轮240步，
+// runId独立命名空间M5M6-R009-*防覆盖原39轮）。用户已授权本任务，按 F 启动9轮；
+// 按 G 跑旧准备场景（勿按）。原39轮队列定义保留在PrepSceneInput供历史对照。
 interface RunItem { id: string; steps: number; architecture: 'B' | 'CPrime';
   formal?: FormalScenario; runId?: string; trial?: number;
   kind?: string; queueIndex?: number }
-const FORMAL_RUNS: RunItem[] = FORMAL_QUEUE.map(r => ({ id: r.scenario, steps: r.steps,
+const FORMAL_RUNS: RunItem[] = RETEST009_QUEUE.map(r => ({ id: r.scenario, steps: r.steps,
   architecture: r.architecture, formal: r.scenario, runId: r.runId,
   trial: r.trial, kind: r.kind, queueIndex: r.queueIndex }));
 
@@ -38,7 +39,7 @@ export class CocosBulletCPrimeAdapter extends Component {
     ps.maxSubSteps = 1; ps.gravity = new Vec3(0, -9.8, 0);
     this.buildScene();
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    this.emit({ t: 'PREP-STANDBY', note: '按 G 开始旧准备 A/B/C 三场景；按 F 尝试39轮正式队列(M5=18+M6=21,含99-A2/M6c-B-extra;授权门默认关,未授权只输出FORMAL-BLOCKED,阶段B须用户另行授权)；B 导出；X 中止。未自动运行。',
+    this.emit({ t: 'PREP-STANDBY', note: 'RETEST-009：按 F 只按一次启动9轮定向补测(A1-Bx3+A3-Bx3+A3-CPrime x3,每轮240步)；不要按G；B 导出；X 中止。未自动运行，日志自动下载。',
       physicsReadback: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
         maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
       bulletBackend: 'UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录' });
@@ -51,7 +52,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       const decision = formalStartDecision(FORMAL_RUN_AUTHORIZED, this.started);
       if (decision === 'FORMAL-BLOCKED')
         this.emit({ t: 'FORMAL-BLOCKED', authorized: FORMAL_RUN_AUTHORIZED,
-          note: '阶段B未授权：39轮正式队列禁止启动，须用户另行明确授权' });
+          note: '未授权：9轮补测队列禁止启动，须用户另行明确授权' });
       else if (decision === 'start') { this.started = true; void this.runAll(true); }
     }
     else if (e.keyCode === KeyCode.KEY_B) void this.exportLog();
@@ -202,7 +203,7 @@ export class CocosBulletCPrimeAdapter extends Component {
         config: { fixedTimeStep: 1 / 60, gravityY: -9.8, configVersion: 'prep-cfg1' }, registry,
         impulseMask: 'B历史0.85未启用-报告79预登记/99登记架构差异,外部冲量B/C同dv直加',
         testOnlyCfg: 'burstMaxSteps=5,recoverMaxSteps=10,velocityEpsilon=0.1,recoverConvergeSteps=3,guardStrength=4',
-        cooldown650ms: 'UNVERIFIED-布尔门控恒真' });
+        cooldown650ms: 'UNVERIFIED-布尔门控输入驱动,非真实650ms计时' });
       try {
         let s = 0;
         for (; s < sc.steps && !this.aborted; s++) this.driver.step(s + 1, this.inputFor(s + 1, sc.formal));
@@ -231,7 +232,7 @@ export class CocosBulletCPrimeAdapter extends Component {
       const backSha = (await sha256HexAsync(new TextEncoder().encode(back.split('\n[PREP] {"t":"EXPORT-SHA256"')[0]))).hash;
       if (backSha !== sha) { console.error('EXPORT-FAILED blob-readback-mismatch'); return; }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'CPRIME-E3-PREP-001-log.txt';
+      a.href = URL.createObjectURL(blob); a.download = 'CPRIME-RETEST009-log.txt';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) { console.error('EXPORT-FAILED', e); }

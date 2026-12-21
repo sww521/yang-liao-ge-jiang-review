@@ -1,0 +1,139 @@
+PASS prep-A-burst-locked
+PASS prep-A-recover-then-move
+PASS prep-A-single-force-per-step
+PASS prep-A-scene-input-timing
+PASS prep-A-scene-input-locked-recover
+PASS prep-B-two-guards-pending-t1
+PASS prep-B-center-zero-contrib
+PASS prep-B-validate-complete
+PASS prep-C-enter-visible-next-step
+PASS prep-C-exit-clears-next-step
+PASS prep-C-replay-complete
+PASS prep-C-ambiguous-invalid
+PASS prep-neg-unregistered-anomaly-rejected
+PASS prep-neg-step-skip-seals
+PASS prep-force-summary-ok
+PASS prep-force-summary-duplicate-detected
+PASS prep-force-summary-missing-detected
+PASS fx-A1-cprime-lock-recover35
+PASS fx-A1-b-runs-identified
+PASS fx-A1-same-input
+PASS fx-A3-cooldown-gate-CPrime
+PASS fx-A3-cooldown-gate-B
+PASS fx-M6b-impulse-once-CPrime
+PASS fx-M6b-impulse-once-B
+PASS fx-M6c-impulse-once-CPrime
+PASS fx-M6c-impulse-once-B
+PASS fx-M6d-impulse-once-CPrime
+PASS fx-M6d-impulse-once-B
+PASS fx-grounded-real-contact-evidence
+PASS fx-air-burst-rejected-after-exit
+PASS stageA-A2-approved
+PASS stageA-formal-scenario-ids
+PASS fix001-step-fields
+PASS fix001-impulseMask-registered-not-applied
+PASS stageA-queue-39
+PASS stageA-queue-m5-18-m6-21
+PASS stageA-queue-runid-unique
+PASS stageA-queue-distribution
+PASS stageA-m6c-extra-independent
+PASS stageA-input-identical-b-cprime
+PASS stageA-extra-input-matches-cprime-trial
+PASS stageB-formal-gate-authorized-open
+PASS fix001-formal-gate-decisions
+PASS stageA-A2-input-def
+PASS r009-A1B-recover-effectiveMove-zero
+PASS r009-A1B-recover-target-support-relative
+PASS r009-A1B-feedback-single-accepted
+PASS r009-A1B-recover-exit-next-step-cleaned
+PASS r009-A1B-recover-duration-bounded
+PASS r009-A1B-burst-target-diff-registered
+PASS r009-A1B-converge-count-recomputable
+PASS r009-A3-move-zero-facing-B
+PASS r009-A3-cooldown-reject-then-accept-B
+PASS r009-A3-move-zero-facing-CPrime
+PASS r009-A3-cooldown-reject-then-accept-CPrime
+PASS r009-queue-9-distribution
+PASS r009-runid-namespace-isolated
+PREP E2: 57 PASS, 0 FAIL
+exit=0
+PASS core-identical-ActionManager.ts
+PASS core-identical-MotionCPrime.ts
+PASS core-identical-SupportContactAdapter.ts
+PASS no-requestIntent
+PASS no-replaceGuard
+PASS no-setLinearVelocity-char
+PASS single-applyForce-site
+PASS real-contact-api
+PASS no-node-name-identity
+PASS auto-download
+PASS manual-step
+PASS test-only-cfg
+PASS creator-386
+PASS scene-parse
+PASS meta-ActionManager
+PASS meta-MotionCPrime
+PASS meta-SupportContactAdapter
+PASS meta-PrepDriver
+PASS meta-CocosBulletCPrimeAdapter
+PASS meta-Sha256
+PASS meta-PrepSceneInput
+PASS prep-input-no-cc
+PASS adapter-uses-prep-input
+PASS no-getLinearVelocity-return-value
+PASS getLinearVelocity-out-param-x2
+PASS emit-events-after-manual-step
+PASS sync-after-events
+PASS reset-separation
+PASS reset-events-not-fed
+PASS force-record-after-real-api
+PASS force-record-fields
+PASS force-summary-in-run-end
+PASS driver-passes-step-to-force
+PASS fx-B-provenance-only-import-ext-diff
+PASS fx-B-types-identical
+PASS fx-no-cooldown-hardcode
+PASS fx-real-impulse-api
+PASS fx-no-setvel-impulse
+PASS fx-formal-input-shared
+PASS fx-grounded-evidence
+PASS fx-arch-option
+PASS fix001-creator-formal-input
+PASS stageA-formal-ids-with-a2
+PASS fix001-arch-scenario-logged
+PASS fix001-old-scenes-distinguished
+PASS fix001-impulseMask-registered
+PASS r009-queue-in-adapter
+PASS stageA-queue-builder
+PASS stageA-formal-no-drain-over-240
+PASS stageA-run-begin-fields
+PASS stageB-gate-authorized-true
+PASS fix001-adapter-gate-wired
+PASS fix001-blocked-no-start
+PASS fix002-no-tautology
+PASS r009-driver-recover-effectiveMove
+PASS r009-driver-support-four-conditions
+PASS r009-driver-feedback-recorded
+PASS r009-a3-move-zero
+PASS r009-queue-builder
+PASS r009-no-core-touch-marker
+PREP STATIC: 60 PASS, 0 FAIL
+exit=0
+== reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-cprime-e2.mjs
+
+CPrimeE2: 45 PASS, 0 FAIL
+== reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-cprime.mjs
+perf 100src x1000step ms=180
+test-cprime: 272 pass, 0 fail
+== reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-fix002.mjs
+
+FIX002 E2: 62 PASS, 0 FAIL
+== reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-fix003.mjs
+
+FIX003 E2: 37 PASS, 0 FAIL
+== reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-fix004.mjs
+
+FIX004 E2: 19 PASS, 0 FAIL
+== reports/YLJ-CPRIME-IMPLEMENT-001/tests/test-m5m6.mjs
+
+M5M6 E2: 77 PASS, 0 FAIL

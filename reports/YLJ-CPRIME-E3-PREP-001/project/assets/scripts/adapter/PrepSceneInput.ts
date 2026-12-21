@@ -33,8 +33,9 @@ export function formalInput(sc: FormalScenario, s: number): PrepSceneStepInput {
   if (sc === '99-A2') // 用户批准：step30跳跃dv=5.6，step45空中请求Burst应拒绝air-burst-forbidden
     return { move: {x:0,y:0}, jump: s === 30, burst: s === 45,
       facing: {x:1,y:0}, cooldownReady: true };
-  if (sc === '99-A3') // 布尔冷却门控：30步未就绪应拒绝，60步就绪放行（非650ms计时）
-    return { move: {x:1,y:0}, burst: s === 30 || s === 60, facing: {x:1,y:0},
+  if (sc === '99-A3') // RETEST-009修正（报告124 §3）：move全程归零防跑出平台，
+    // 只隔离冷却门控：30步未就绪拒绝cooldown，60步就绪放行（非650ms计时）
+    return { move: {x:0,y:0}, burst: s === 30 || s === 60, facing: {x:1,y:0},
       cooldownReady: s >= 60 };
   const m = M6[sc]; const held = s >= 30 && s <= 209; // 210松开，120冲量dv=3
   return { move: held ? { ...m.res } : {x:0,y:0}, braceHeld: held,
@@ -52,7 +53,7 @@ export function a2ProposalInput(s: number): PrepSceneStepInput {
 
 // ===== 阶段A 39轮正式队列（唯一清单，Creator 与 E2 共用；阶段B未授权不得启动）=====
 export interface FormalRun { runId: string; scenario: FormalScenario;
-  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier';
+  architecture: 'B' | 'CPrime'; trial: number; kind: 'formal' | 'extra-outlier' | 'retest009';
   steps: number; queueIndex: number }
 export function buildFormalQueue(): FormalRun[] {
   const q: FormalRun[] = [];
@@ -83,3 +84,19 @@ export function formalStartDecision(authorized: boolean, started: boolean): Form
   if (started) return 'ignore-started';
   return authorized ? 'start' : 'FORMAL-BLOCKED';
 }
+
+// ===== RETEST-009 九轮定向补测队列（YLJ-CPRIME-M5M6-RECOVER-FIX-AND-RETEST-009）=====
+// A1-Bx3 + A3-Bx3 + A3-CPrime x3，每轮240步；runId独立命名空间防覆盖原39轮。
+export function buildRetest009Queue(): FormalRun[] {
+  const q: FormalRun[] = [];
+  const add = (scenario: FormalScenario, architecture: 'B'|'CPrime', trial: number) => {
+    q.push({ runId: `M5M6-R009-${scenario}-${architecture}-${String(trial).padStart(2,'0')}`,
+      scenario, architecture, trial, kind: 'retest009',
+      steps: FORMAL_STEPS, queueIndex: q.length + 1 });
+  };
+  for (let t = 1; t <= 3; t++) add('99-A1', 'B', t);
+  for (let t = 1; t <= 3; t++) add('99-A3', 'B', t);
+  for (let t = 1; t <= 3; t++) add('99-A3', 'CPrime', t);
+  return q;
+}
+export const RETEST009_QUEUE: FormalRun[] = buildRetest009Queue();

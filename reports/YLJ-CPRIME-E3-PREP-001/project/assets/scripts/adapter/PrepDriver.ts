@@ -59,6 +59,11 @@ export class PrepDriver {
   readonly architecture: 'B' | 'CPrime';
   readonly scenario: string; // FIX-001：逐歩日志场景归属（正式/准备场景均必填）
   private motionB = new MotionB();
+  // RETEST-009 B分支Recover夹具状态（报告124 §6.2）：计数/起点/单发守卫，
+  // 离开Recover即清理，不跨轮继承（每轮新PrepDriver亦天然隔离）。
+  private recoverConvergeCount = 0;
+  private recoverStartSeen: number | null = null;
+  private recoverFeedbackSentFor: number | null = null;
   // grounded 真实接触证据（FIXTURE-001阻断5）：上一 pre-step SupportSnapshot，
   // 含 contactState/normal/platformId/步号，不再是裸布尔代理。
   private groundedEvidence: { grounded: boolean; supportValid: boolean;
@@ -129,21 +134,76 @@ export class PrepDriver {
           const dvx = after.x - v.x, dvz = after.z - v.z, dv = Math.hypot(dvx, dvz);
           if (dv > 0 && this.port.applyImpulse)
             this.port.applyImpulse({ dir: { x: dvx / dv, y: dvz / dv }, dv, kind: 'b-burst' }, s); }
+        // RETEST-009（报告124 §6.2）：Recover期effectiveMove归零（原始input照常入日志），
+        // 支撑完整四项判断与MotionCPrime:450-455同口径，否则目标与相对速度均按无支撑。
+        const inRecover = action.state === 'Recover' && !!action.recover;
+        const supportOk = !!sup && sup.physicsStep === s && sup.supportValid === true
+          && Number.isFinite(sup.supportVel.x) && Number.isFinite(sup.supportVel.y);
+        const supportReason = !sup ? 'no-support-snapshot'
+          : sup.physicsStep !== s ? 'support-step-mismatch'
+          : supportOk ? 'ok' : (sup.reason ?? 'support-invalid');
+        const effectiveSupportVel = inRecover
+          ? (supportOk ? { x: sup.supportVel.x, y: sup.supportVel.y } : { x: 0, y: 0 })
+          : { x: sup.supportVel.x, y: sup.supportVel.y }; // 非Recover行为不变
+        const effectiveMove = inRecover ? { x: 0, y: 0 } : { ...input.move };
+        const recoverTarget = inRecover ? { ...effectiveSupportVel } : null;
+        const relativeVel = { x: v.x - effectiveSupportVel.x, y: v.z - effectiveSupportVel.y };
+        // B运动目标留证（targetSpeed=4.0，MotionB.stepForce同公式）：Burst期目标单独验收，
+        // 本次不修Burst目标锁向差异（报告124 §6.1/§6.3）。
+        const bTarget = { x: effectiveSupportVel.x + effectiveMove.x * 4.0,
+          y: effectiveSupportVel.y + effectiveMove.y * 4.0 };
         const f = this.motionB.stepForce(
-          { move: { x: input.move.x, z: input.move.y }, jump: !!input.jump, burst: false,
+          { move: { x: effectiveMove.x, z: effectiveMove.y }, jump: !!input.jump, burst: false,
             burstDir: { x: 1, z: 0 }, burstSpeed: 0, brace: !!input.braceHeld },
           v, this.groundedEvidence.grounded, [],
-          { x: sup.supportVel.x, z: sup.supportVel.y });
+          { x: effectiveSupportVel.x, z: effectiveSupportVel.y });
+        // 生命周期反馈：计数公式与MotionCPrime:468-474逐字一致；单发守卫防重复反馈，
+        // feedback返回false如实记录判FAIL、不重发掩盖（报告124 §6.2第4项）。
+        let recoverConverged = false, recoverTimeout = false;
+        let feedbackAccepted: boolean | null = null, feedbackStep: number | null = null;
+        let feedbackEvent: string | null = null;
+        if (inRecover && action.recover) {
+          const rs = action.recoverStartStep ?? null;
+          if (rs !== this.recoverStartSeen) { this.recoverStartSeen = rs; this.recoverConvergeCount = 0; }
+          if (Math.hypot(relativeVel.x, relativeVel.y) <= action.recover.velocityEpsilon)
+            this.recoverConvergeCount++;
+          else this.recoverConvergeCount = 0;
+          recoverConverged = this.recoverConvergeCount >= action.recover.convergeSteps;
+          recoverTimeout = rs !== null && (s - rs + 1) >= action.recover.maxSteps && !recoverConverged;
+          if ((recoverConverged || recoverTimeout) && this.recoverFeedbackSentFor !== rs) {
+            this.recoverFeedbackSentFor = rs;
+            feedbackStep = s;
+            feedbackAccepted = this.am.feedback(s,
+              { converged: recoverConverged, timeout: recoverTimeout });
+            feedbackEvent = feedbackAccepted
+              ? (recoverConverged ? 'recover-converged-feedback' : 'recover-timeout-feedback')
+              : 'recover-feedback-rejected-or-no-event';
+          }
+        } else { // 离开Recover清理，与MotionCPrime:475一致
+          this.recoverConvergeCount = 0; this.recoverStartSeen = null;
+          this.recoverFeedbackSentFor = null;
+        }
         entry = { architecture: 'B', output: { x: f.x / CHAR_MASS, y: f.z / CHAR_MASS },
-          bState: this.motionB.state, bParams: this.motionB.params() };
+          bState: this.motionB.state, bParams: this.motionB.params(),
+          effectiveMove, bTarget, supportOk, supportReason, effectiveSupportVel,
+          recoverTarget, relativeVel,
+          recoverConvergeCount: this.recoverConvergeCount,
+          recoverStartSeen: this.recoverStartSeen,
+          recoverConverged, recoverTimeout, feedbackAccepted, feedbackStep, feedbackEvent };
         force = { x: f.x, y: 0, z: f.z };
       } else {
         entry = this.cp.step({ physicsStep: s, inputVec: input.move,
           velReal: { x: v.x, y: v.z }, action,
           support: { physicsStep: s, supportValid: sup.supportValid,
             supportVel: { x: sup.supportVel.x, y: sup.supportVel.y }, reason: sup.reason } });
-        if (entry.recoverConverged || entry.recoverTimeout)
-          this.am.feedback(s, { converged: !!entry.recoverConverged, timeout: !!entry.recoverTimeout });
+        if (entry.recoverConverged || entry.recoverTimeout) {
+          entry.feedbackStep = s;
+          entry.feedbackAccepted = this.am.feedback(s,
+            { converged: !!entry.recoverConverged, timeout: !!entry.recoverTimeout });
+          entry.feedbackEvent = entry.feedbackAccepted
+            ? (entry.recoverConverged ? 'recover-converged-feedback' : 'recover-timeout-feedback')
+            : 'recover-feedback-rejected-or-no-event';
+        } else { entry.feedbackAccepted = null; entry.feedbackStep = null; entry.feedbackEvent = null; }
         force = { x: entry.output.x * CHAR_MASS, y: 0, z: entry.output.y * CHAR_MASS };
       }
       // 5 唯一写入点 → 平台驱动 → 求解（回调登记 callbackStep=s，下一步 pre-step 可见）
