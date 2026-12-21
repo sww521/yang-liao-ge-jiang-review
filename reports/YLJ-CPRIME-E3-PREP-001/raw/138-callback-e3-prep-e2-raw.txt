@@ -1,0 +1,218 @@
+(node:12234) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-CPRIME-E3-PREP-001/project/assets/scripts/core/SupportContactAdapter.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-CPRIME-E3-PREP-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS B-new-legal-maps-platform-B {"r":{"ok":true,"reason":"ok","contactId":"run-registry-2:contact:1","platformId":"platform-B"},"s":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS B-flags-all-true-path 
+PASS A-old-enter-same-collider-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}
+PASS A-old-enter-same-collider-four-flags-false {"registeredQueried":false,"colliderMapQueried":false,"platformVelRead":false,"platformIdMapped":false}
+PASS A-old-enter-same-collider-state-unchanged {"before":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2},"after":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS A-old-enter-same-collider-then-new-stay-ok 
+PASS D-old-enter-late-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}
+PASS D-old-enter-late-four-flags-false {"registeredQueried":false,"colliderMapQueried":false,"platformVelRead":false,"platformIdMapped":false}
+PASS D-old-enter-late-state-unchanged {"before":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2},"after":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS D-old-enter-late-then-new-stay-ok 
+PASS E-old-exit-late-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}
+PASS E-old-exit-late-four-flags-false {"registeredQueried":false,"colliderMapQueried":false,"platformVelRead":false,"platformIdMapped":false}
+PASS E-old-exit-late-state-unchanged {"before":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2},"after":{"active":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-2:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-2","physicsStep":2}}
+PASS E-old-exit-late-then-new-stay-ok 
+PASS C-missing-sceneId-source-rejected 
+PASS C-missing-sceneId-no-query 
+PASS C-missing-sceneId-receiver-rejected-no-collidermap 
+PASS C-missing-sceneVersion-source-rejected 
+PASS C-missing-sceneVersion-no-query 
+PASS C-missing-sceneVersion-receiver-rejected-no-collidermap 
+PASS C-missing-registryVersion-source-rejected 
+PASS C-missing-registryVersion-no-query 
+PASS C-missing-registryVersion-receiver-rejected-no-collidermap 
+PASS F-inactive-rejected {"ok":false,"reason":"adapter-inactive","contactId":null,"platformId":null}
+PASS F-inactive-no-registered-query 
+PASS F-deactivate-clears-state 
+PASS F-receiver-inactive-rejected 
+PASS G-forged-new-identity-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}
+PASS G-sink-not-executed sinkCalls=0
+PASS G-receiver-events-unchanged 1->1
+PASS G-four-flags-false 
+PASS G-state-unchanged 
+PASS G-rejected-counter-plus-one 
+PASS H-partial-old-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}
+PASS H-partial-future-rejected {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}
+PASS H-partial-malformed-rejected {"ok":false,"reason":"identity-missing:registryVersion","contactId":null,"platformId":null}
+PASS H-partial-malformed-type-rejected {"ok":false,"reason":"identity-missing:registryVersion","contactId":null,"platformId":null}
+PASS receiver-mismatch-no-collidermap 
+PASS receiver-record-original-identity {"seq":2,"type":"anomaly","physicsStep":2,"callbackStep":2,"colliderId":"col-shared","idSource":"collider.uuid","platformId":null,"contactId":null,"normal":{"x":0,"y":1,"z":0},"contactPoint":{"x":0,"y":0.4,"z":0},"platformVel":{"x":9,"y":0},"reason":"identity-mismatch:registryVersion","sceneId":"scene-1","sceneVersion":"v1","registryVersion":"registry-1","identitySchemaVersion":1,"runId":"run-registry-2","epochId":"e1","configVersion":"cfg1"}
+PASS lifecycle-new-maps-B-old-late-rejected 
+PASS R1-source-pass-receiver-rejects {"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}
+PASS R1-source-queried-and-readvel-once 
+PASS R1-no-post-reject-registered-query-or-velread 
+PASS R1-no-collidermap-no-mapping 
+PASS R1-log-dual-identity-flags {"t":"CONTACT-REJECTED","kind":"exit","step":2,"colliderId":"col-shared","platformId":null,"callbackIdentity":{"sceneId":"scene-1","sceneVersion":"v1","registryVersion":"registry-2"},"currentIdentity":{"sceneId":"scene-1","sceneVersion":"v1","registryVersion":"registry-3"},"rejectReason":"identity-mismatch:registryVersion","flags":{"registeredQueried":true,"platformVelRead":true,"colliderMapQueried":false,"platformIdMapped":false},"stateBefore":{"active":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-3","physicsStep":2},"stateAfter":{"active":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-3","physicsStep":2},"result":{"ok":false,"reason":"identity-mismatch:registryVersion","contactId":null,"platformId":null}}
+PASS R1-state-unchanged 
+PASS R1-log-snapshots-match 
+PASS R1-then-legal-ok-maps-B {"t":"CONTACT","kind":"stay","step":3,"colliderId":"col-shared","platformId":"platform-B","normal":{"x":0,"y":1,"z":0},"point":{"x":0,"y":0.4,"z":0},"platformVel":{"x":1,"z":0},"callbackIdentity":{"sceneId":"scene-1","sceneVersion":"v1","registryVersion":"registry-3"},"currentIdentity":{"sceneId":"scene-1","sceneVersion":"v1","registryVersion":"registry-3"},"flags":{"registeredQueried":true,"platformVelRead":true,"colliderMapQueried":true,"platformIdMapped":true},"stateBefore":{"active":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-3","physicsStep":3},"stateAfter":{"active":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"allContacts":[{"contactId":"run-registry-3:contact:1","colliderId":"col-shared","platformId":"platform-B"}],"supportValid":true,"supportVel":{"x":1,"y":0},"platformId":"platform-B","registryVersion":"registry-3","physicsStep":3},"result":{"ok":true,"reason":"ok","contactId":"run-registry-3:contact:1","platformId":"platform-B"}}
+CALLBACK-IDENTITY E2: 48 PASS, 0 FAIL
+(node:12243) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-CPRIME-E3-PREP-001/project/assets/scripts/adapter/PrepDriver.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/YLJ-CPRIME-E3-PREP-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS prep-A-burst-locked
+PASS prep-A-recover-then-move
+PASS prep-A-single-force-per-step
+PASS prep-A-scene-input-timing
+PASS prep-A-scene-input-locked-recover
+PASS prep-B-two-guards-pending-t1
+PASS prep-B-center-zero-contrib
+PASS prep-B-validate-complete
+PASS prep-C-enter-visible-next-step
+PASS prep-C-exit-clears-next-step
+PASS prep-C-replay-complete
+PASS prep-C-ambiguous-invalid
+PASS prep-neg-unregistered-anomaly-rejected
+PASS prep-neg-step-skip-seals
+PASS prep-force-summary-ok
+PASS prep-force-summary-duplicate-detected
+PASS prep-force-summary-missing-detected
+PASS fx-A1-cprime-lock-recover35
+PASS fx-A1-b-runs-identified
+PASS fx-A1-same-input
+PASS fx-A3-cooldown-gate-CPrime
+PASS fx-A3-cooldown-gate-B
+PASS fx-M6b-impulse-once-CPrime
+PASS fx-M6b-impulse-once-B
+PASS fx-M6c-impulse-once-CPrime
+PASS fx-M6c-impulse-once-B
+PASS fx-M6d-impulse-once-CPrime
+PASS fx-M6d-impulse-once-B
+PASS fx-grounded-real-contact-evidence
+PASS fx-air-burst-rejected-after-exit
+PASS stageA-A2-approved
+PASS stageA-formal-scenario-ids
+PASS fix001-step-fields
+PASS fix001-impulseMask-registered-not-applied
+PASS stageA-queue-39
+PASS stageA-queue-m5-18-m6-21
+PASS stageA-queue-runid-unique
+PASS stageA-queue-distribution
+PASS stageA-m6c-extra-independent
+PASS stageA-input-identical-b-cprime
+PASS stageA-extra-input-matches-cprime-trial
+PASS stageB-formal-gate-authorized-open
+PASS fix001-formal-gate-decisions
+PASS stageA-A2-input-def
+PASS r009-A1B-recover-effectiveMove-zero
+PASS r009-A1B-recover-target-support-relative
+PASS r009-A1B-feedback-single-accepted
+PASS r009-A1B-recover-exit-next-step-cleaned
+PASS r009-A1B-recover-duration-bounded
+PASS bf001-A1B-burst-target-locked
+PASS bf001-A1B-burst-impulse-once-step30
+PASS r009-A1B-converge-count-recomputable
+PASS r009-A3-move-zero-facing-B
+PASS r009-A3-cooldown-reject-then-accept-B
+PASS r009-A3-move-zero-facing-CPrime
+PASS r009-A3-cooldown-reject-then-accept-CPrime
+PASS r009-queue-9-distribution
+PASS r009-runid-namespace-isolated
+PASS bf001-queue-3-a1b-only
+PASS gap-normal-facing-fallback
+PASS gap-normal-recover35
+PASS gap-normal-feedback-once-accepted
+PASS gap-normal-exit-next-step-move
+PASS gap-normal-no-impulse-240force
+PASS gap-normal-count-recomputable
+PASS gap-reverse-count-zero-timeout
+PASS gap-queue-4-distribution
+PASS rv-queue-9-distribution
+PASS rv-cooldown650-tracker
+PASS rv-cooldown20-events
+PASS rv-cooldown-probes-simulated
+PASS rv-moving-recover35-supportvel1
+PASS rv-contact-clear-jump60-exit-clears
+PREP E2: 73 PASS, 0 FAIL
+PASS core-identical-ActionManager.ts
+PASS core-identical-MotionCPrime.ts
+PASS support-diverged-identity-gate
+PASS no-requestIntent
+PASS no-replaceGuard
+PASS no-setLinearVelocity-char
+PASS single-applyForce-site
+PASS real-contact-api
+PASS no-node-name-identity
+PASS auto-download
+PASS manual-step
+PASS test-only-cfg
+PASS creator-386
+PASS scene-parse
+PASS meta-ActionManager
+PASS meta-MotionCPrime
+PASS meta-SupportContactAdapter
+PASS meta-PrepDriver
+PASS meta-CocosBulletCPrimeAdapter
+PASS meta-Sha256
+PASS meta-PrepSceneInput
+PASS prep-input-no-cc
+PASS adapter-uses-prep-input
+PASS no-getLinearVelocity-return-value
+PASS getLinearVelocity-out-param-x2
+PASS emit-events-after-manual-step
+PASS sync-after-events
+PASS reset-separation
+PASS reset-events-not-fed
+PASS force-record-after-real-api
+PASS force-record-fields
+PASS force-summary-in-run-end
+PASS driver-passes-step-to-force
+PASS fx-B-provenance-only-import-ext-diff
+PASS fx-B-types-identical
+PASS fx-no-cooldown-hardcode
+PASS fx-real-impulse-api
+PASS fx-no-setvel-impulse
+PASS fx-formal-input-shared
+PASS fx-grounded-evidence
+PASS fx-arch-option
+PASS fix001-creator-formal-input
+PASS stageA-formal-ids-with-a2
+PASS fix001-arch-scenario-logged
+PASS fix001-old-scenes-distinguished
+PASS fix001-impulseMask-registered
+PASS rv-queue-in-adapter
+PASS stageA-queue-builder
+PASS stageA-formal-no-drain-over-240
+PASS stageA-run-begin-fields
+PASS stageB-gate-authorized-true
+PASS fix001-adapter-gate-wired
+PASS fix001-blocked-no-start
+PASS fix002-no-tautology
+PASS r009-driver-recover-effectiveMove
+PASS r009-driver-support-four-conditions
+PASS r009-driver-feedback-recorded
+PASS r009-a3-move-zero
+PASS r009-queue-builder
+PASS r009-no-core-touch-marker
+PASS bf001-driver-burst-locked-effective
+PASS bf001-driver-raw-input-preserved
+PASS gap-scene-input-builder
+PASS gap-normal-move-zero-burst30
+PASS rv-real-monotonic-timer
+PASS rv-flow-write-read
+PASS rv-moving-platform-drive
+PASS rv-queue-builder
+PASS gate-no-cc
+PASS gate-order-active-identity-registered
+PASS gate-meta
+PASS support-identity-before-collidermap
+PASS support-identity-required
+PASS adapter-generation-lifecycle
+PASS adapter-no-direct-contactEvent-identityless
+PASS r136r1-deliver-no-registered-query
+PASS r136r1-gate-no-platformIdMappings
+PASS r136r1-mapping-counter-real-point
+PASS r136r1-delivery-dual-identity-flags
+PASS r136r1-delivery-meta
+PASS r136r1-g-diff-evidence
+PASS cb-j-entry
+PASS cb-scenarios-abcd
+PASS cb-log-name
+PASS cb-no-formal-change
+PASS cb-real-cycle-wait-caps
+PREP STATIC: 86 PASS, 0 FAIL

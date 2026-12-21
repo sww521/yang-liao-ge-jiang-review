@@ -137,4 +137,10 @@ t('r136r1-delivery-meta', fs.existsSync(R+'project/assets/scripts/core/ContactDe
 t('r136r1-g-diff-evidence', (()=>{ const tst=fs.readFileSync(R+'tests/test-callback-identity.mjs','utf8');
   return tst.includes('G-sink-not-executed') && tst.includes('G-receiver-events-unchanged')
     && tst.includes('R1-source-pass-receiver-rejects'); })());
+// E3回调链J键入口静态门（YLJ-CPRIME-CREATOR-BULLET-CALLBACK-E3-001）
+t('cb-j-entry', adapter.includes('KEY_J') && adapter.includes('runCallbackE3'));
+t('cb-scenarios-abcd', ['CB-CYCLE','CB-INJECT','CB-BEGIN','CB-END','controlled-injection','mock-mismatched-support'].every(x=>adapter.includes(x)));
+t('cb-log-name', adapter.includes('CPRIME-CALLBACK-E3-log.txt'));
+t('cb-no-formal-change', sceneInput.includes('export const FORMAL_RUN_AUTHORIZED = true'));
+t('cb-real-cycle-wait-caps', adapter.includes('waited < 90') && adapter.includes('waitedExit < 30'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);
