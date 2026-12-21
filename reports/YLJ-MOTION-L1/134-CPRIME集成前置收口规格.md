@@ -6,6 +6,7 @@
 - 修订记录（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-001，基线 `e39604644b3df094061291b472d445e59c86c9b3`）：修正 §3.1 调用时序（与 PREP 实际编排对齐）、§2 后台计时改 OPEN、新增 §1.4 身份命名/版本生命周期（PROPOSED）、§4 E3 范围按架构/场景拆分。历史判定不变，UUID 跨运行 FAIL 保留。隔离接入验证设计见报告135。
 - 最终定点修订（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-002，基线 `87a57f9b6f386cf95c53458d6d5c02be270e4b6f`）：修正 Burst 接地门控实际两步延迟（§3.1）、补场景卸载/旧映射失效/registryVersion 生命周期（§1.5，PROPOSED）；只改报告134/135与 CURRENT-STATUS，未改源码、未启动 Creator、未新增测试、未触正式工程（含只读），历史判定与 UUID FAIL 保留。
 - 最终定点修订（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-003，基线 `315223472046363eaa9ddd5352b50cbbd606dc48`）：补真实物理接触回调的场景代次身份传递、旧回调拒绝、注册表重建与支撑状态隔离闭环（§1.6–§1.9）；只改报告134/135与 CURRENT-STATUS，未改源码、未启动 Creator、未新增测试、未触正式工程，历史判定与 UUID FAIL 保留。本节新增机制均为**设计要求/PROPOSED**，不代表当前源码已实现。
+- 定点修订（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-004，基线 `913354e56909de78754fe4e8aeb8eebf443387ec`）：两层映射查询统一纳入代次身份校验（§1.10）——回调源头 `registered` 与接收端 `colliderMap` 均须在身份验证通过后才可查询，平台速度读取/platformId 归属/状态变更同受约束；只改报告134/135与 CURRENT-STATUS，未改源码、未启动 Creator、未新增测试、未触正式工程，历史判定与 UUID FAIL 保留。
 
 ## 1 身份契约收口
 
@@ -35,7 +36,7 @@
 - 以上为 PROPOSED，须 ChatGPT 复审 + 用户批准后才冻结；批准前隔离验证只验机制（唯一性/重建/失效/歧义拒绝），不验命名本身。
 
 ### 1.5 场景卸载、旧映射失效与 registryVersion 生命周期（PROPOSED，未批准不得冻结）
-- 现状证据（源码核实，REVISE-003 纠正旧述）：`SupportContactAdapter` 注册表含 `registryVersion`，但接触事件的 sceneId/sceneVersion/registryVersion 为**可选字段**（SupportContactAdapter.ts:91-93），仅在 `!== undefined` 时才比对（:102-104），且 `colliderMap` 查询在身份检查**之前**（:95）；回调源 `CocosBulletCPrimeAdapter.onContact`（:93-112）调用 `support.contactEvent` 时**根本不传**三字段，只传 colliderId/idSource/physicsStep/normal/contactPoint/platformVel；`record` 还以当前 registry 身份盖章（:85-89）。因此现有可选身份检查**不是**完整的旧回调隔离能力：旧回调迟到且 colliderId 复用时可被新注册表误认。缺口闭环设计见 §1.6–§1.9，均为待实施设计要求。
+- 现状证据（源码核实，REVISE-003 纠正旧述）：`SupportContactAdapter` 注册表含 `registryVersion`，但接触事件的 sceneId/sceneVersion/registryVersion 为**可选字段**（SupportContactAdapter.ts:91-93），仅在 `!== undefined` 时才比对（:102-104），且 `colliderMap` 查询在身份检查**之前**（:95）；回调源 `CocosBulletCPrimeAdapter.onContact`（:93-112）更在身份校验之前先查第一层映射 `this.registered.get(other.uuid)`（:97）、读平台刚体速度（:106 `reg.rb.getLinearVelocity`），再调用 `support.contactEvent`（:108）且**根本不传**三字段，只传 colliderId/idSource/physicsStep/normal/contactPoint/platformVel；即两层映射查询（源头 `registered`、接收端 `colliderMap`）当前都不受代次身份约束，统一规则见 §1.10；`record` 还以当前 registry 身份盖章（:85-89）。因此现有可选身份检查**不是**完整的旧回调隔离能力：旧回调迟到且 colliderId 复用时可被新注册表误认。缺口闭环设计见 §1.6–§1.9，均为待实施设计要求。
 - 用途：`registryVersion` 标识「某次场景加载所建注册表实例的版本」，与 sceneId+sceneVersion（逻辑场景身份）分工——前者区分同场景多次加载/重载的注册表代次，后者区分场景内容版本；旧代次回调不得污染新代次支撑判定。
 - 生成规则（PROPOSED）：每次场景加载构建注册表时生成新值（单调递增序号或加载实例唯一串，二选一待批准时定版）；同一加载周期内不变；禁止跨加载复用旧值，禁止以 collider.uuid 充当 registryVersion。
 - 重载更新（PROPOSED）：场景重载→新 registryVersion + 从当前 Collider 重建 colliderId 映射；逻辑身份 sceneId+sceneVersion+platformId 不变（sceneVersion 仅内容变更时递增，§1.4），registryVersion 每次重载必变。
@@ -46,14 +47,14 @@
 ### 1.6 回调源头捕获代次身份（设计要求，未实施）
 回答「一条物理接触回调属于哪一次场景加载」：只能由回调产生时所属的加载实例回答，不能由接收端事后推断。
 - 场景加载时：①创建本次场景加载实例；②为其确定独立 registryVersion（生成格式 PROPOSED，§1.5）；③创建 Adapter 与注册表；④将本次 sceneId+sceneVersion+registryVersion **固定在回调源闭包/等效上下文**中；⑤本次加载周期内回调始终使用这一组身份。
-- 物理接触发生时数据流：回调源读自己捕获的身份 → 组装事件（原始三字段 + colliderId + 物理步号 + 法线/接触点/平台速度）→ 接收端先验身份（§1.8）→ 通过后才查 colliderMap → collider 已注册才允许改变接触状态。
+- 物理接触发生时数据流：按 §1.10 唯一顺序——active 检查 → 读闭包捕获身份并验证三字段完整匹配 → 通过后才查源头 `registered` → 找到合法注册项后才读平台刚体速度 → 组装事件（原始三字段 + colliderId + 物理步号 + 法线/接触点/平台速度）→ 接收端再验身份（§1.8）→ 通过后才查 colliderMap → collider 已注册才允许改变接触状态。
 - 未来事件三字段为**必填**：缺任一字段必须拒绝并记录原因（identity-missing），不得静默按当前场景身份补齐。
 - 严禁：旧回调进入新 Adapter 后才读新注册表身份盖章；只凭 colliderId 或 collider.uuid 判断所属场景；身份缺失自动补当前 registryVersion；把旧回调重新包装成新场景回调；日志以当前注册表身份冒充回调源身份（现状 record 盖章问题须在实施时改为记录事件原始身份）。
 
 ### 1.7 场景卸载顺序与旧 Adapter 失效（PROPOSED 设计契约，未实施）
-1. 标记旧加载实例 unloading；2. 旧 Adapter 进 inactive，禁止新接触事件改变状态；3. 解绑旧物理回调监听；4. 清理旧 Driver 对 Adapter 的引用；5. 清理旧 Adapter 的 colliderMap/active/allContacts 及 record 缓存；6. 销毁/释放旧加载实例；7. 创建新加载实例；8. 生成新 registryVersion；9. 按新场景 Collider 重建映射；10. 注册新物理回调；11. 新场景进 active。
-- 解绑前已入队的旧回调、销毁后经残留引用迟到的事件，都必须被 §1.8 身份校验拒绝，不得污染新场景；拒绝事件即收即弃、不入暂存队列（防后台/卸载期孤儿回调堆积）。
-- 旧场景接触状态不得被新场景继承；新场景完成注册（步11）前不得接受正常支撑判定。
+1. 标记旧加载实例 unloading；2. 旧 Adapter 立即进 inactive，禁止新接触事件改变状态；3. 解绑旧物理回调监听；4. 清理旧 Adapter 对 Driver 的引用；5. 清理旧 `registered` 映射；6. 清理旧 active/allContacts（及 colliderMap、record 缓存）；7. 释放旧加载实例；8. 创建新加载实例；9. 生成新 registryVersion；10. 建立新注册表（按新场景 Collider 重建两层映射）；11. 绑定捕获新代次身份的物理回调；12. 完成注册后才允许新 Adapter active。
+- 已排队、无法撤回的旧回调到达时，必须靠原始代次身份 + 旧 Adapter inactive 状态按 §1.10 在任何映射查询前拒绝，不能依靠「旧回调应该已经解除绑定」的假设；拒绝事件即收即弃、不入暂存队列（防后台/卸载期孤儿回调堆积）。
+- 旧场景接触状态不得被新场景继承；新场景完成注册（步12）前不得接受正常支撑判定。
 - registryVersion 生命周期：标识一次具体加载的注册表代次；同周期不变；每次重加载/重建注册表必生成新值；同一 sceneId+sceneVersion 可对应不同 registryVersion；不得以 collider.uuid 代替、不得跨周期复用；旧代次事件不得进新代次注册表；生成格式（单调序号/唯一串）继续 PROPOSED 未冻结。三类身份职责：sceneId=逻辑场景、sceneVersion=内容版本、registryVersion=本次加载代次，不可互替。
 
 ### 1.8 接收端校验顺序（设计要求，未实施）
@@ -63,6 +64,22 @@
 
 ### 1.9 证据分级边界
 E2=文档与验证设计完整（本轮）；E3=隔离夹具模拟注入/源码级断言；E4=Creator/微信真实物理回调链；E5=真实玩家。模拟注入只证明接收端处理，不能证明 Cocos 回调源确实捕获传递了正确代次身份；E4 未验证前不得写「旧回调隔离已实测通过」。
+
+### 1.10 两层映射查询统一身份校验（REVISE-004，设计要求，未实施）
+现状事实（源码核实）：第一层 `CocosBulletCPrimeAdapter.registered`（:32 定义、:88-89 注册、:97 `onContact` 内查询）在任何身份校验前查询并据此读平台速度（:106）、确认 platformId 归属；第二层 `SupportContactAdapter.colliderMap` 查询（:95）同样在可选身份检查（:102-104）之前。两层不是同一映射表，任一层的校验不能代替另一层；仅「接收端最终拒绝」不等于回调链完成代次隔离——错误映射与速度读取已在拒绝前发生。
+唯一允许顺序（任何实现不得调换关键步）：
+1. 检查回调所属 Adapter 是否 active（inactive/卸载中在源头入口直接拒绝，不进入后续任何步）；
+2. 读取回调源头闭包捕获的原始代次身份，验证 sceneId/sceneVersion/registryVersion 完整且与当前代次匹配；
+3. 身份通过后才允许查询源头 `registered`；
+4. 找到合法注册项后才允许读取对应平台刚体速度；
+5. 组装携带完整原始身份的接触事件；
+6. 传入 SupportContactAdapter；
+7. 接收端再次执行身份验证（§1.8），通过后才查询 `colliderMap` 并修改接触状态。
+特别禁止（身份验证前一律不得）：查询 `registered`、查询 `colliderMap`、读取平台刚体速度、生成/确认 platformId 归属、创建/更新/清除接触状态。
+拒绝条件（均须在映射查询前拒绝）：Adapter inactive 或卸载中；三字段任一缺失；任一字段与回调所属代次不一致（含部分匹配、未来伪造值）；旧回调/旧 exit 迟到；试图以新场景身份冒充旧事件；身份无法证明来自当前注册的物理回调代次。身份无法可靠取得时拒绝，不得降级为无身份接收。
+拒绝后不得发生：`registered` 查询、`colliderMap` 查询、新平台速度读取、新 platformId 归属确认、active/allContacts/supportValid/supportVel 修改、新场景接触状态清除或重建。诊断日志可记录，但必须记原始回调身份，不得以当前新场景身份覆盖。
+伪造边界（如实标注）：三字段值相等本身不能识别「手工抄入新值」的注入事件；防伪造靠源头闭包捕获——旧回调源实际执行时只能读到其注册时捕获的旧身份，日志原始身份即旧值并被拒。手工填新值的注入不属于旧回调源产生，属模拟注入边界（E3 只能验接收端，见 §1.9），真实源头捕获须 E4 验证。
+修订前后顺序对照：旧（现状）= 触发回调→读 otherCollider→查 registered→读平台速度→组装无身份事件→接收端先查 colliderMap 后可选校验；新（设计要求）= active 检查→源头身份验证→查 registered→读速度→组装带身份事件→接收端再验→查 colliderMap 改状态。
 
 ## 2 650ms 输入层接入方案
 
@@ -132,7 +149,7 @@ E2=文档与验证设计完整（本轮）；E3=隔离夹具模拟注入/源码�
 7. 参数：TEST-ONLY 误用为生产值的流程风险（代码标注+评审门禁）。
 
 ## 6 Gemini 参谋记录
-带完整背景实际调用（3.8/3.6/3.5 不可用，降级 3.5-flash-lite）。采纳：逻辑身份复合主键、colliderId 禁落盘、歧义禁止猜测兜底、映射表清理、切后台竞态风险。未采纳：计时归 MotionCPrime 层（与 ActionManager.ts:7 冻结口径冲突）、TEST-ONLY 参数含义猜测（与报告119 不符）。Gemini 只作参谋，不作审批依据。修订轮再次带完整背景调用（降级 3.5-flash-lite）：采纳后台冻结列为可选策略、歧义抖动/旧映射残留/恰一次幂等反例；未采纳 platformId 作渠道标识（与支撑平台身份定义冲突）、未擅自选定后台策略（保持 OPEN）。REVISE-003 再次带完整背景调用（降级 3.5-flash-lite）：采纳 registryVersion 不等即拒（含未来值）、拒绝事件即收即弃不排队、卸载清理 record 缓存；未采纳原子锁（JS 单线程以同步校验-变更段替代，已写入 §1.8）。
+带完整背景实际调用（3.8/3.6/3.5 不可用，降级 3.5-flash-lite）。采纳：逻辑身份复合主键、colliderId 禁落盘、歧义禁止猜测兜底、映射表清理、切后台竞态风险。未采纳：计时归 MotionCPrime 层（与 ActionManager.ts:7 冻结口径冲突）、TEST-ONLY 参数含义猜测（与报告119 不符）。Gemini 只作参谋，不作审批依据。修订轮再次带完整背景调用（降级 3.5-flash-lite）：采纳后台冻结列为可选策略、歧义抖动/旧映射残留/恰一次幂等反例；未采纳 platformId 作渠道标识（与支撑平台身份定义冲突）、未擅自选定后台策略（保持 OPEN）。REVISE-003 再次带完整背景调用（降级 3.5-flash-lite）：采纳 registryVersion 不等即拒（含未来值）、拒绝事件即收即弃不排队、卸载清理 record 缓存；未采纳原子锁（JS 单线程以同步校验-变更段替代，已写入 §1.8）。REVISE-004 再次带完整背景调用（降级 3.5-flash-lite）：采纳拒绝日志查询/读速标志位、部分匹配反例、inactive 源头入口分层；未采纳 Burst 延迟期/后台临界注入反例（与代次隔离无关、后台策略 OPEN 不得借此冻结）。
 
 ## 7 停止点
-134/135 最终定点修订（REVISE-003）完成，停等 ChatGPT 最终复审；隔离代码接入、Creator 验证、正式工程集成均未授权，须复审通过后由用户另行决定。
+134/135 定点修订（REVISE-004，两层映射统一身份校验）完成，停等 ChatGPT 独立复审；隔离代码接入、Creator 验证、正式工程集成均未授权，须复审通过后由用户另行决定。
