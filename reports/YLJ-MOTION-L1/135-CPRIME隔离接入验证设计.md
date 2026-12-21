@@ -1,6 +1,6 @@
 # 报告135 C′隔离接入验证设计（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-001 B部分）
 
-- 基线 HEAD：`e39604644b3df094061291b472d445e59c86c9b3`；配套报告134修订版。最终定点修订 REVISE-002（基线 `87a57f9b6f386cf95c53458d6d5c02be270e4b6f`）：补 Burst 门控两步延迟边界用例与预登记字段（§1.1）、身份生命周期负例（§2）；只改文档，未改源码、未启动 Creator、未新增实测。
+- 基线 HEAD：`e39604644b3df094061291b472d445e59c86c9b3`；配套报告134修订版。最终定点修订 REVISE-002（基线 `87a57f9b6f386cf95c53458d6d5c02be270e4b6f`）：补 Burst 门控两步延迟边界用例与预登记字段（§1.1）、身份生命周期负例（§2）；只改文档，未改源码、未启动 Creator、未新增实测。最终定点修订 REVISE-003（基线 `315223472046363eaa9ddd5352b50cbbd606dc48`）：补回调代次身份正反对照与不污染状态证据（§2.1）、模拟注入与真实回调链分级（§6）；身份规则对应报告134 §1.6–§1.9。
 - 性质：验证设计（E0 文档）。未改代码、未启动 Creator、未新增测试、未触正式工程（含只读）。实施须另行授权；本设计不构成接入批准。
 - 目标：在隔离工程内证明「按报告134 §3.1 时序把 C′ 核心接上真实输入链/场景注册」成立，不重跑已通过的 99-A1/A2/A3、M6、GAP-M5-01、REMAINING 9轮。
 
@@ -41,6 +41,18 @@
 
 命名/版本按报告134 §1.4/§1.5 PROPOSED 执行验证机制；命名与 registryVersion 生成格式未批准前不冻结，只验拒绝/失效机制。
 
+### 2.1 同 colliderId 跨场景复用正反对照（对应报告134 §1.6–§1.8）
+前提：新旧场景 colliderId 字符串相同；旧映射 platformId=A、新映射 platformId=B；registryVersion 不同。以下均为隔离夹具**模拟注入**（E3 接收端证据），不证明真实 Cocos 回调源捕获身份（E4）。
+| 用例 | 注入 | 预期 |
+|---|---|---|
+| A 旧代次回调 | 旧场景 enter/stay，携带旧 registryVersion | 新 Adapter 拒绝；不映射到 B；不新增/延续/清除新支撑；日志含原始身份与 rejectReason |
+| B 新代次回调 | 新场景 enter，携带新 registryVersion | 正常接受；映射 platformId=B；支撑按正常规则变化 |
+| C 身份缺失 | 缺 sceneId/sceneVersion/registryVersion 任一字段（逐字段各一例） | 拒绝（identity-missing）；不得自动补当前身份 |
+| D 旧 exit 迟到 | 新场景已建立有效支撑后注入旧场景 exit | 拒绝；新 supportValid/supportVel 不被清除或改变 |
+| E 未来 registryVersion | 携带不等于当前值的伪造未来代次 | 拒绝（不等即拒） |
+| F inactive 接收 | 卸载步2后、解绑前注入旧回调 | 拒绝且即收即弃不排队；新场景注册完成前不接受支撑判定 |
+不污染验收（不能只看拒绝日志）：每例注入前后采集完整状态快照——active、allContacts、supportValid、supportVel、当前 platformId、当前 registryVersion、物理步号；断言旧回调前后新场景状态符合预期（A/C/D/E/F 不变、B 按规则变），且其后新代次正常回调仍能建立支撑。日志必填：callbackSceneId/callbackSceneVersion/callbackRegistryVersion、currentSceneId/currentSceneVersion/currentRegistryVersion、colliderId、mappedPlatformId（若有）、rejectReason、状态变更前后快照；禁止以当前注册表身份冒充回调源身份。
+
 ## 3 650ms 真实输入链验证方案
 
 - 链路：真实按钮/键盘事件 → 上层计时器（单调时钟）→ cooldownReady 布尔 → tryBurst。PREP 60 事件已证计时逻辑，不重跑；本验证只验新接入链。
@@ -60,7 +72,7 @@
 ## 6 Bullet 证据与 E3/E4/E5 状态表
 
 - Bullet 环境证据引用报告112截图（独立环境证据）；新验证日志 bulletBackend 字段如仍 UNVERIFIED 如实标注，不冒充当轮确认，须另附当轮项目设置截图才可升级。
-- E3：C′ 核心语义已通过范围见报告134 §4 表（分架构/场景）；本设计实施后新增的只是接入链 E3。
+- E2：文档与验证设计完整（本轮交付）。E3：隔离夹具模拟注入/源码级断言（§2.1 等）+ C′ 核心语义已通过范围（报告134 §4 表，分架构/场景）；模拟注入只证明接收端处理，**不等于**真实 Cocos 回调链通过。E4：Creator/微信真实物理回调链（回调源闭包捕获身份、解绑、迟到事件）未验证，未验证前不得写「旧回调隔离已实测通过」。
 - E4 微信环境：未验证（包体、真机帧率、触控多点、onHide/onShow 计时）。
 - E5 玩家体验：未验证（手感、乐趣、生产参数）。不得跨级宣称。
 
@@ -70,4 +82,4 @@
 
 ## 8 停止点
 
-设计最终修订完成停等 ChatGPT 最终复审；实施（隔离接入代码+Creator 验证）须用户另行明确授权，正式工程集成再另行授权。
+REVISE-003 设计最终修订完成停等 ChatGPT 最终复审；隔离代码接入、Creator 验证、正式工程集成均未授权，须复审通过后由用户另行决定。

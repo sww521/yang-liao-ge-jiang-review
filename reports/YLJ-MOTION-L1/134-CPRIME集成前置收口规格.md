@@ -5,6 +5,7 @@
 - 结论：C′ 具备进入「隔离接入验证设计」的规格条件；**不等于正式工程集成批准**，集成须 ChatGPT 复审 + 用户另行明确授权。
 - 修订记录（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-001，基线 `e39604644b3df094061291b472d445e59c86c9b3`）：修正 §3.1 调用时序（与 PREP 实际编排对齐）、§2 后台计时改 OPEN、新增 §1.4 身份命名/版本生命周期（PROPOSED）、§4 E3 范围按架构/场景拆分。历史判定不变，UUID 跨运行 FAIL 保留。隔离接入验证设计见报告135。
 - 最终定点修订（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-002，基线 `87a57f9b6f386cf95c53458d6d5c02be270e4b6f`）：修正 Burst 接地门控实际两步延迟（§3.1）、补场景卸载/旧映射失效/registryVersion 生命周期（§1.5，PROPOSED）；只改报告134/135与 CURRENT-STATUS，未改源码、未启动 Creator、未新增测试、未触正式工程（含只读），历史判定与 UUID FAIL 保留。
+- 最终定点修订（YLJ-CPRIME-INTEGRATION-PREFLIGHT-REVISE-003，基线 `315223472046363eaa9ddd5352b50cbbd606dc48`）：补真实物理接触回调的场景代次身份传递、旧回调拒绝、注册表重建与支撑状态隔离闭环（§1.6–§1.9）；只改报告134/135与 CURRENT-STATUS，未改源码、未启动 Creator、未新增测试、未触正式工程，历史判定与 UUID FAIL 保留。本节新增机制均为**设计要求/PROPOSED**，不代表当前源码已实现。
 
 ## 1 身份契约收口
 
@@ -34,13 +35,34 @@
 - 以上为 PROPOSED，须 ChatGPT 复审 + 用户批准后才冻结；批准前隔离验证只验机制（唯一性/重建/失效/歧义拒绝），不验命名本身。
 
 ### 1.5 场景卸载、旧映射失效与 registryVersion 生命周期（PROPOSED，未批准不得冻结）
-- 现状证据：`SupportContactAdapter` 注册表已含 `registryVersion`（:15,24,38），接触事件携带 sceneId/sceneVersion/registryVersion 且与当前注册表不一致时拒绝（:93,102-104）；但卸载顺序与版本生成/更新规则此前未定义，本节补齐为 PROPOSED。
+- 现状证据（源码核实，REVISE-003 纠正旧述）：`SupportContactAdapter` 注册表含 `registryVersion`，但接触事件的 sceneId/sceneVersion/registryVersion 为**可选字段**（SupportContactAdapter.ts:91-93），仅在 `!== undefined` 时才比对（:102-104），且 `colliderMap` 查询在身份检查**之前**（:95）；回调源 `CocosBulletCPrimeAdapter.onContact`（:93-112）调用 `support.contactEvent` 时**根本不传**三字段，只传 colliderId/idSource/physicsStep/normal/contactPoint/platformVel；`record` 还以当前 registry 身份盖章（:85-89）。因此现有可选身份检查**不是**完整的旧回调隔离能力：旧回调迟到且 colliderId 复用时可被新注册表误认。缺口闭环设计见 §1.6–§1.9，均为待实施设计要求。
 - 用途：`registryVersion` 标识「某次场景加载所建注册表实例的版本」，与 sceneId+sceneVersion（逻辑场景身份）分工——前者区分同场景多次加载/重载的注册表代次，后者区分场景内容版本；旧代次回调不得污染新代次支撑判定。
 - 生成规则（PROPOSED）：每次场景加载构建注册表时生成新值（单调递增序号或加载实例唯一串，二选一待批准时定版）；同一加载周期内不变；禁止跨加载复用旧值，禁止以 collider.uuid 充当 registryVersion。
 - 重载更新（PROPOSED）：场景重载→新 registryVersion + 从当前 Collider 重建 colliderId 映射；逻辑身份 sceneId+sceneVersion+platformId 不变（sceneVersion 仅内容变更时递增，§1.4），registryVersion 每次重载必变。
-- 卸载顺序（PROPOSED，顺序不可交换）：①停止旧场景物理步进与接触回调派发（先断事件源）；②销毁旧 Driver/Adapter（其后旧回调即使迟到也无接收者）；③旧 colliderId 映射与旧 registryVersion 整体失效（查询返回未注册）；④新场景加载才建新注册表。禁止新旧注册表并存期间共享映射表。
+- 卸载顺序：见 §1.7 十一步（PROPOSED，顺序不可交换）。禁止新旧注册表并存期间共享映射表。
 - 迟到/旧回调拒绝：事件携带旧 registryVersion（或旧 sceneId/sceneVersion）必须拒绝并记录拒绝原因，不喂适配器、不产生/不清除支撑；同 colliderId 字符串在新场景复用时，只认新注册表映射，旧 platformId 归属不得继承。
 - 以上命名与版本规则继续 PROPOSED，须 ChatGPT 复审 + 用户批准后冻结；批准前隔离验证只验拒绝/失效机制（报告135 §2 负例），不验命名与生成格式本身。
+
+### 1.6 回调源头捕获代次身份（设计要求，未实施）
+回答「一条物理接触回调属于哪一次场景加载」：只能由回调产生时所属的加载实例回答，不能由接收端事后推断。
+- 场景加载时：①创建本次场景加载实例；②为其确定独立 registryVersion（生成格式 PROPOSED，§1.5）；③创建 Adapter 与注册表；④将本次 sceneId+sceneVersion+registryVersion **固定在回调源闭包/等效上下文**中；⑤本次加载周期内回调始终使用这一组身份。
+- 物理接触发生时数据流：回调源读自己捕获的身份 → 组装事件（原始三字段 + colliderId + 物理步号 + 法线/接触点/平台速度）→ 接收端先验身份（§1.8）→ 通过后才查 colliderMap → collider 已注册才允许改变接触状态。
+- 未来事件三字段为**必填**：缺任一字段必须拒绝并记录原因（identity-missing），不得静默按当前场景身份补齐。
+- 严禁：旧回调进入新 Adapter 后才读新注册表身份盖章；只凭 colliderId 或 collider.uuid 判断所属场景；身份缺失自动补当前 registryVersion；把旧回调重新包装成新场景回调；日志以当前注册表身份冒充回调源身份（现状 record 盖章问题须在实施时改为记录事件原始身份）。
+
+### 1.7 场景卸载顺序与旧 Adapter 失效（PROPOSED 设计契约，未实施）
+1. 标记旧加载实例 unloading；2. 旧 Adapter 进 inactive，禁止新接触事件改变状态；3. 解绑旧物理回调监听；4. 清理旧 Driver 对 Adapter 的引用；5. 清理旧 Adapter 的 colliderMap/active/allContacts 及 record 缓存；6. 销毁/释放旧加载实例；7. 创建新加载实例；8. 生成新 registryVersion；9. 按新场景 Collider 重建映射；10. 注册新物理回调；11. 新场景进 active。
+- 解绑前已入队的旧回调、销毁后经残留引用迟到的事件，都必须被 §1.8 身份校验拒绝，不得污染新场景；拒绝事件即收即弃、不入暂存队列（防后台/卸载期孤儿回调堆积）。
+- 旧场景接触状态不得被新场景继承；新场景完成注册（步11）前不得接受正常支撑判定。
+- registryVersion 生命周期：标识一次具体加载的注册表代次；同周期不变；每次重加载/重建注册表必生成新值；同一 sceneId+sceneVersion 可对应不同 registryVersion；不得以 collider.uuid 代替、不得跨周期复用；旧代次事件不得进新代次注册表；生成格式（单调序号/唯一串）继续 PROPOSED 未冻结。三类身份职责：sceneId=逻辑场景、sceneVersion=内容版本、registryVersion=本次加载代次，不可互替。
+
+### 1.8 接收端校验顺序（设计要求，未实施）
+1. Adapter 是否 active（inactive 直接拒绝）；2. 事件身份三字段是否齐全（缺失拒绝）；3. sceneId 匹配；4. sceneVersion 匹配；5. registryVersion 匹配（**不等于当前值一律拒绝**，含旧代次与未来伪造值）；6. 任一不匹配立即拒绝并记录原始身份与原因；7. 身份通过后才查 colliderMap；8. collider 未注册拒绝；9. 接触类型与数据校验；10. 最后才允许改 active/allContacts/supportValid/supportVel。
+- 身份拒绝不得产生新接触记录、不得清除当前有效支撑；尤其旧场景迟到 exit 不得清除新场景刚建立的支撑。
+- 校验与状态变更须在同一同步调用内完成、中间不 await/不让出事件循环，避免卸载在校验与变更之间插入的竞态（JS 单线程下以同步原子段实现，不引入锁）。
+
+### 1.9 证据分级边界
+E2=文档与验证设计完整（本轮）；E3=隔离夹具模拟注入/源码级断言；E4=Creator/微信真实物理回调链；E5=真实玩家。模拟注入只证明接收端处理，不能证明 Cocos 回调源确实捕获传递了正确代次身份；E4 未验证前不得写「旧回调隔离已实测通过」。
 
 ## 2 650ms 输入层接入方案
 
@@ -110,7 +132,7 @@
 7. 参数：TEST-ONLY 误用为生产值的流程风险（代码标注+评审门禁）。
 
 ## 6 Gemini 参谋记录
-带完整背景实际调用（3.8/3.6/3.5 不可用，降级 3.5-flash-lite）。采纳：逻辑身份复合主键、colliderId 禁落盘、歧义禁止猜测兜底、映射表清理、切后台竞态风险。未采纳：计时归 MotionCPrime 层（与 ActionManager.ts:7 冻结口径冲突）、TEST-ONLY 参数含义猜测（与报告119 不符）。Gemini 只作参谋，不作审批依据。修订轮再次带完整背景调用（降级 3.5-flash-lite）：采纳后台冻结列为可选策略、歧义抖动/旧映射残留/恰一次幂等反例；未采纳 platformId 作渠道标识（与支撑平台身份定义冲突）、未擅自选定后台策略（保持 OPEN）。
+带完整背景实际调用（3.8/3.6/3.5 不可用，降级 3.5-flash-lite）。采纳：逻辑身份复合主键、colliderId 禁落盘、歧义禁止猜测兜底、映射表清理、切后台竞态风险。未采纳：计时归 MotionCPrime 层（与 ActionManager.ts:7 冻结口径冲突）、TEST-ONLY 参数含义猜测（与报告119 不符）。Gemini 只作参谋，不作审批依据。修订轮再次带完整背景调用（降级 3.5-flash-lite）：采纳后台冻结列为可选策略、歧义抖动/旧映射残留/恰一次幂等反例；未采纳 platformId 作渠道标识（与支撑平台身份定义冲突）、未擅自选定后台策略（保持 OPEN）。REVISE-003 再次带完整背景调用（降级 3.5-flash-lite）：采纳 registryVersion 不等即拒（含未来值）、拒绝事件即收即弃不排队、卸载清理 record 缓存；未采纳原子锁（JS 单线程以同步校验-变更段替代，已写入 §1.8）。
 
 ## 7 停止点
-134/135 最终定点修订（REVISE-002）完成，停等 ChatGPT 最终复审；实际代码接入、Creator 测试、正式工程集成均另行授权。
+134/135 最终定点修订（REVISE-003）完成，停等 ChatGPT 最终复审；隔离代码接入、Creator 验证、正式工程集成均未授权，须复审通过后由用户另行决定。
