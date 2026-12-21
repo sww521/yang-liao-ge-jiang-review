@@ -55,3 +55,8 @@ Muse（及任何执行 Agent）不能只负责“把交代的任务完成”。�
 - 状态标签：`FROZEN`/`APPROVED`/`PROPOSED`/`OPEN`/`RESEARCH`/`HISTORICAL`/`FUTURE-RESERVE`。PROPOSED/OPEN 不得直接实施；内容被整合进现行文件不改变其原状态。
 - 后续关卡储备：`reports/FUTURE-LEVEL-DESIGN-RESERVE/`（FUTURE-RESERVE，非第一关规则、非制作批准）。内容整合记录：`reports/DESIGN-CLEANUP-INTEGRATION/`。
 - 历史研究/旧方案文件（HISTORICAL/RESEARCH）不再与现行设计并列为规则来源；引用须写全路径并标状态。本节不授权删除旧文件或修改工程。
+
+## 第一关阶段1基线（2026-12-21）
+
+- 13号 `reports/design-bible-v1.1/13_第一关完整关卡设计策划书V1.0.md` 为用户已批准总体设计基线；14号衔接表说明与00-10详细设计层级。下背方案已撤销，小羊羔全程趴背；晨钟地标+环境机关、因果OPEN、阶段1仅占位。
+- 阶段1隔离灰盒 `reports/FL-STAGE1-GREYBOX-001/`，仅授权隔离灰盒，不授权正式工程/阶段2。E3须用户Creator亲测，数据渲染不得冒充截图。
