@@ -44,7 +44,7 @@ PREP E2 14/14、PREP STATIC 27/27、FIX004 19/19、FIX003 37/37、FIX002 62/62�
 
 ## 六、新包与下一步
 
-- 新 ZIP：48260 字节，SHA256 `064788ede56c7734a0ad6b6a00a373867bfb52eb43b3af7e708f305474dc23b9`（入仓核对后补记）。
+- 新 ZIP：48260 字节，SHA256 `064788ede56c7734a0ad6b6a00a373867bfb52eb43b3af7e708f305474dc23b9`，已入仓核对：文本段 `6c85db694ade7f67690028ee61cf423128e01e95`、ZIP入仓 `9e9cc34b7da206bbbf6b2cbdef6167bd412df4dc`，远端blob `1fe438f39376306f997e955ede78344a70fae9ad`与本地git hash-object一致、逐字节一致，最终HEAD以状态同步提交为准。
 - 用户重测：删旧工程文件夹、新文件夹解压新包、导入、打开 CPrimePrep 场景、编辑器预览、STANDBY 按一次 G、等自动下载日志回传；另请在项目设置确认物理引擎=Bullet 并截图（H1 仍 UNVERIFIED）。
 - 未验证不跨级：Bullet 后端、650ms、UUID 跨运行、真实持久化独立读回继续 UNVERIFIED；整体 E3 未验证、胜 B 未裁决、120/120 与 M10 CLOSED 保留；玩家可玩内容无新增。
 - 停等 ChatGPT 独立复审与用户重测；不启动 111 轮、不宣称整体 E3/胜 B。
