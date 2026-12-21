@@ -4,14 +4,21 @@
 import { _decorator, Component, Node, Vec3, MeshRenderer, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsMaterial, PhysicsSystem, input, Input, KeyCode, EventKeyboard } from 'cc';
 import { PrepDriver, summarizeApplyForce, type StepInput } from './PrepDriver.ts';
-import { prepAInput } from './PrepSceneInput.ts';
+import { prepAInput, formalInput, FORMAL_SCENARIO_IDS, FORMAL_STEPS, type FormalScenario } from './PrepSceneInput.ts';
 import { sha256HexAsync } from './Sha256.ts';
 const { ccclass } = _decorator;
 
 const GROUND = 1, CHAR = 2, PROP = 4;
-type Scenario = 'A-m5' | 'B-m6' | 'C-support';
+type Scenario = 'A-m5' | 'B-m6' | 'C-support'; // 旧准备场景（FIX-001：与正式场景明确区分）
 const SCENARIOS: { id: Scenario; steps: number }[] = [
   { id: 'A-m5', steps: 140 }, { id: 'B-m6', steps: 220 }, { id: 'C-support', steps: 300 }];
+// FIX-001 正式场景映射：99-A1/99-A3/M6b/M6c/M6d × B/CPrime，统一 formalInput() 240步。
+// 99-A2 保持 PROPOSED，不在此队列。按 F 跑正式队列（须另行授权才可作正式轮次），按 G 跑旧准备场景。
+interface RunItem { id: string; steps: number; architecture: 'B' | 'CPrime';
+  formal?: FormalScenario }
+const FORMAL_RUNS: RunItem[] = FORMAL_SCENARIO_IDS.flatMap(id =>
+  (['B', 'CPrime'] as const).map(architecture =>
+    ({ id, steps: FORMAL_STEPS, architecture, formal: id })));
 
 @ccclass('CocosBulletCPrimeAdapter')
 export class CocosBulletCPrimeAdapter extends Component {
@@ -21,7 +28,7 @@ export class CocosBulletCPrimeAdapter extends Component {
   private plat2Rb: RigidBody | null = null;
   private driver: PrepDriver | null = null;
   private registered = new Map<string, { platformId: string; rb: RigidBody }>();
-  private currentStep = 0; private scenario: Scenario = 'A-m5';
+  private currentStep = 0; private scenario: string = 'A-m5';
   private resetting = false; // 场景间物理分离复位期：接触事件只记录不喂任何 driver（报告111）
 
   onLoad() {
@@ -30,14 +37,15 @@ export class CocosBulletCPrimeAdapter extends Component {
     ps.maxSubSteps = 1; ps.gravity = new Vec3(0, -9.8, 0);
     this.buildScene();
     input.on(Input.EventType.KEY_DOWN, this.onKey, this);
-    this.emit({ t: 'PREP-STANDBY', note: '按 G 开始 A/B/C 三场景；B 导出；X 中止。未自动运行。',
+    this.emit({ t: 'PREP-STANDBY', note: '按 G 开始旧准备 A/B/C 三场景；按 F 开始正式映射队列(99-A1/A3/M6b/c/d×B/CPrime,formalInput)；B 导出；X 中止。未自动运行。',
       physicsReadback: { autoSimulation: ps.autoSimulation, fixedTimeStep: ps.fixedTimeStep,
         maxSubSteps: ps.maxSubSteps, gravity: ps.gravity },
       bulletBackend: 'UNVERIFIED-请在项目设置确认物理引擎=Bullet 并记录' });
   }
   private emit(o: unknown) { const s = '[PREP] ' + JSON.stringify(o); this.log.push(s); console.log(s); }
   private onKey(e: EventKeyboard) {
-    if (e.keyCode === KeyCode.KEY_G && !this.started) { this.started = true; void this.runAll(); }
+    if (e.keyCode === KeyCode.KEY_G && !this.started) { this.started = true; void this.runAll(false); }
+    else if (e.keyCode === KeyCode.KEY_F && !this.started) { this.started = true; void this.runAll(true); }
     else if (e.keyCode === KeyCode.KEY_B) void this.exportLog();
     else if (e.keyCode === KeyCode.KEY_X) this.aborted = true;
   }
@@ -93,7 +101,8 @@ export class CocosBulletCPrimeAdapter extends Component {
     this.emit({ t: 'CONTACT', kind: type, step: this.currentStep, platformId: reg.platformId,
       normal, point, platformVel: { x: pv.x, z: pv.z }, result: r });
   }
-  private inputFor(s: number): StepInput {
+  private inputFor(s: number, formal?: FormalScenario): StepInput {
+    if (formal) return formalInput(formal, s); // FIX-001：Creator 正式输入链与 E2 共用同一函数
     if (this.scenario === 'A-m5') return prepAInput(s); // 纯输入序列与 Node E2 共用同一份（FIX-001 H1）
     if (this.scenario === 'B-m6') // 犟住变向→回中→恢复→松开淡出→fading再按pending→T+1激活→松开
       return { move: { x: 0, y: 0 }, braceHeld: s >= 10 && s < 90 || s >= 92 && s < 160,
@@ -123,11 +132,13 @@ export class CocosBulletCPrimeAdapter extends Component {
     PhysicsSystem.instance.syncSceneToPhysics();
     this.resetting = false;
   }
-  private async runAll() {
-    for (const sc of SCENARIOS) {
+  private async runAll(formalMode: boolean) {
+    const runs: RunItem[] = formalMode ? FORMAL_RUNS
+      : SCENARIOS.map(sc => ({ ...sc, architecture: 'CPrime' as const }));
+    for (const sc of runs) {
       if (this.aborted) break;
       this.scenario = sc.id;
-      const runId = 'prep-' + sc.id;
+      const runId = (sc.formal ? 'formal-' : 'prep-') + sc.id + '-' + sc.architecture;
       const registry = { sceneId: 'cprime-prep-scene', sceneVersion: 'v1', registryVersion: 'registry-v1',
         platforms: [...this.registered.entries()].map(([colliderId, r]) =>
           ({ platformId: r.platformId, colliders: [{ colliderId, idSource: 'collider.uuid' as const }] })) };
@@ -146,7 +157,7 @@ export class CocosBulletCPrimeAdapter extends Component {
           this.charRb.applyForce(new Vec3(f.x, f.y, f.z));
           const rec = { seq: forceCalls.length + 1, physicsStep: step };
           forceCalls.push(rec);
-          this.emit({ t: 'APPLY-FORCE', runId, scenario: sc.id, ...rec, force: f });
+          this.emit({ t: 'APPLY-FORCE', runId, scenario: sc.id, architecture: sc.architecture, ...rec, force: f });
         },
         readMass: () => this.charRb.mass,
         // 真实刚体冲量：J=m*dv（m 实读防质量漂移），API 成功后记账前后速度
@@ -162,7 +173,7 @@ export class CocosBulletCPrimeAdapter extends Component {
             velBefore: { x: before.x, y: before.y, z: before.z },
             velAfter: { x: after.x, y: after.y, z: after.z } };
           impulseCalls.push(rec);
-          this.emit({ t: 'APPLY-IMPULSE', runId, scenario: sc.id, ...rec });
+          this.emit({ t: 'APPLY-IMPULSE', runId, scenario: sc.id, architecture: sc.architecture, ...rec });
         },
         drivePlatform: (s: number) => { // C 场景平台恒速1m/s，位置速度一致后 sync
           if (this.scenario !== 'C-support') return;
@@ -173,15 +184,18 @@ export class CocosBulletCPrimeAdapter extends Component {
         },
         stepPhysics: (s: number) => { this.currentStep = s; this.rawStep(); },
       };
-      this.driver = new PrepDriver(runId, 'prep-cfg1', registry, port, o => this.emit(o));
-      this.emit({ t: 'RUN-BEGIN', runId, scenario: sc.id, steps: sc.steps, registry,
+      this.driver = new PrepDriver(runId, 'prep-cfg1', registry, port, o => this.emit(o),
+        { architecture: sc.architecture, scenario: sc.id });
+      this.emit({ t: 'RUN-BEGIN', runId, scenario: sc.id, architecture: sc.architecture,
+        formal: !!sc.formal, steps: sc.steps, registry,
+        impulseMask: 'B历史0.85未启用-报告79预登记/99登记架构差异,外部冲量B/C同dv直加',
         testOnlyCfg: 'burstMaxSteps=5,recoverMaxSteps=10,velocityEpsilon=0.1,recoverConvergeSteps=3,guardStrength=4',
         cooldown650ms: 'UNVERIFIED-布尔门控恒真' });
       try {
         let s = 0;
-        for (; s < sc.steps && !this.aborted; s++) this.driver.step(s + 1, this.inputFor(s + 1));
+        for (; s < sc.steps && !this.aborted; s++) this.driver.step(s + 1, this.inputFor(s + 1, sc.formal));
         const end = this.driver.drain(s);
-        this.emit({ t: 'RUN-END', runId, endStep: end, validate: this.driver.validate(),
+        this.emit({ t: 'RUN-END', runId, scenario: sc.id, architecture: sc.architecture, endStep: end, validate: this.driver.validate(),
           applyForceSummary: summarizeApplyForce(forceCalls, end), impulseTotal: impulseCalls.length });
       } catch (err) {
         this.emit({ t: 'RUN-FAILED', runId, error: String(err),

@@ -57,6 +57,7 @@ export class PrepDriver {
   readonly lines: string[] = [];
   failed: string | null = null;
   readonly architecture: 'B' | 'CPrime';
+  readonly scenario: string; // FIX-001：逐歩日志场景归属（正式/准备场景均必填）
   private motionB = new MotionB();
   // grounded 真实接触证据（FIXTURE-001阻断5）：上一 pre-step SupportSnapshot，
   // 含 contactState/normal/platformId/步号，不再是裸布尔代理。
@@ -70,8 +71,9 @@ export class PrepDriver {
   constructor(runId: string, configVersion: string,
     registry: ConstructorParameters<typeof SupportContactAdapter>[0],
     port: PhysicsPort, emit: (o: unknown) => void,
-    opts?: { architecture?: 'B' | 'CPrime' }) {
+    opts?: { architecture?: 'B' | 'CPrime'; scenario?: string }) {
     this.architecture = opts?.architecture ?? 'CPrime';
+    this.scenario = opts?.scenario ?? 'unspecified';
     this.runId = runId; this.configVersion = configVersion; this.port = port; this.emit = emit;
     this.am = new ActionManager({ ...TEST_ONLY_ACTION_CFG });
     this.cp = new MotionCPrime(runId, configVersion);
@@ -108,6 +110,8 @@ export class PrepDriver {
         snapshotStep: s, reason: sup.reason };
       const action = this.am.snapshot(s);
       // 3 外部冲量/跳跃：真实刚体冲量口，输出计算前注入使本步可见（Gemini参谋采纳）
+      // 外部冲量同条件直加 dv（报告79预登记/99：B impulseMask=0.85 未启用，登记架构差异，
+      // 不经 MotionB.onImpulse 折减；启用将破坏 B/C′ 同刺激对照，见报告120 FIX-001 说明）
       if (input.impulse) { if (!this.port.applyImpulse) throw new Error('impulse-port-missing');
         this.port.applyImpulse({ ...input.impulse, kind: 'external' }, s); }
       if (input.jump && this.groundedEvidence.grounded) {
@@ -147,7 +151,7 @@ export class PrepDriver {
       this.port.drivePlatform(s);
       this.port.stepPhysics(s);
       const pos = this.port.readPosition();
-      this.emit({ t: 'STEP', runId: this.runId, architecture: this.architecture, step: s, input, burstResult, groundedEvidence: this.groundedEvidence, action, support: sup,
+      this.emit({ t: 'STEP', runId: this.runId, scenario: this.scenario, architecture: this.architecture, physicsStep: s, step: s, input, burstResult, groundedEvidence: this.groundedEvidence, action, support: sup,
         velReal: v, pos, entry, braceCmds: cmds });
     } catch (e) {
       this.failed = String((e as Error)?.message ?? e);

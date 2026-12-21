@@ -1,11 +1,13 @@
 // PREP-001 适配层编排 E2（Node 纯逻辑，假 PhysicsPort 模拟回调时序；非 Creator/Bullet 实测）
 import { PrepDriver, summarizeApplyForce } from '../project/assets/scripts/adapter/PrepDriver.ts';
-import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { prepAInput, formalInput, a2ProposalInput, A2_PROPOSAL, FORMAL_SCENARIO_IDS, FORMAL_STEPS } from '../project/assets/scripts/adapter/PrepSceneInput.ts';
+import { MotionB } from '../project/assets/scripts/adapter/MotionB.ts';
 let pass = 0, fail = 0; const t = (n, c) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const REG = { sceneId: 's1', sceneVersion: 'v1', registryVersion: 'r1',
   platforms: [{ platformId: 'platform-1', colliders: [{ colliderId: 'col-1', idSource: 'collider.uuid' }] },
               { platformId: 'platform-2', colliders: [{ colliderId: 'col-2', idSource: 'node.uuid' }] }] };
-// 假物理：速度由 applyForce 积分（a=F/m），接触事件按脚本在 stepPhysics 内回调
+// fakePort = 模拟物理端口（SIMULATED_ONLY）：速度由 applyForce 积分（a=F/m），冲量 dv 直接加到模拟速度；
+// 本文件一切 Δv 均为模拟计算结果，非真实刚体/Bullet 实测，真实速度变化 UNVERIFIED 待 Creator E3。
 function fakePort(driverRef, contactScript = {}) {
   const st = { v: { x: 0, y: 0, z: 0 }, p: { x: 0, y: 1.05, z: 0 }, forces: [], impulses: [] };
   return { st,
@@ -22,10 +24,10 @@ function fakePort(driverRef, contactScript = {}) {
         driverRef.d.support.contactEvent({ physicsStep: s, normal: { x: 0, y: 1, z: 0 },
           contactPoint: { x: 0, y: 0.4, z: 0 }, platformVel: { x: 1, y: 0 }, ...ev }); } };
 }
-function mk(contactScript, arch) {
+function mk(contactScript, arch, scenario) {
   const ref = {}; const port = fakePort(ref, contactScript); const lines = [];
   ref.d = new PrepDriver('prep-test', 'cfg1', REG, port, o => lines.push(o),
-    arch ? { architecture: arch } : undefined);
+    { architecture: arch ?? 'CPrime', scenario: scenario ?? 'e2' });
   return { d: ref.d, port, lines };
 }
 // A: Burst 锁定（期间反向摇杆不改 lockedDir）→ Recover → Move
@@ -101,7 +103,7 @@ function mk(contactScript, arch) {
 // ===== FIXTURE-001 五项阻断 E2 =====
 const ENTER1 = { 1: [{ type: 'enter', colliderId: 'col-1', idSource: 'collider.uuid' }] };
 function runFormal(sc, arch, contact = ENTER1) {
-  const { d, port, lines } = mk(contact, arch);
+  const { d, port, lines } = mk(contact, arch, sc);
   for (let s = 1; s <= 240; s++) d.step(s, formalInput(sc, s));
   return { d, port, lines };
 }
@@ -127,10 +129,11 @@ for (const arch of ['CPrime', 'B']) {
 for (const sc of ['M6b', 'M6c', 'M6d']) for (const arch of ['CPrime', 'B']) {
   const { port, lines } = runFormal(sc, arch);
   const ext = port.st.impulses.filter(i => i.imp.kind === 'external');
-  const dvMeas = ext.length ? Math.hypot(ext[0].after.x - ext[0].before.x,
+  // dvSimulated = fakePort 模拟 Δv，非真实刚体实测
+  const dvSimulated = ext.length ? Math.hypot(ext[0].after.x - ext[0].before.x,
     ext[0].after.z - ext[0].before.z) : 0;
   t(`fx-${sc}-impulse-once-${arch}`, ext.length === 1 && ext[0].step === 120 &&
-    Math.abs(dvMeas - 3) < 1e-9 &&
+    Math.abs(dvSimulated - 3) < 1e-9 &&
     lines.find(l => l.step === 30).input.braceHeld === true &&
     lines.find(l => l.step === 209).input.braceHeld === true &&
     lines.find(l => l.step === 210).input.braceHeld === false);
@@ -148,5 +151,20 @@ for (const sc of ['M6b', 'M6c', 'M6d']) for (const arch of ['CPrime', 'B']) {
 // A2提案未批准标记（不作正式序列）
 t('fx-A2-proposal-pending', A2_PROPOSAL.status.includes('PROPOSED') &&
   a2ProposalInput(A2_PROPOSAL.burstStep).burst === true);
+// FIX-001 A：正式场景映射清单唯一、A2不在内、STEP带scenario/architecture/physicsStep/input
+t('fix001-formal-scenario-ids', JSON.stringify(FORMAL_SCENARIO_IDS) ===
+  JSON.stringify(['99-A1','99-A3','M6b','M6c','M6d']) && FORMAL_STEPS === 240 &&
+  !FORMAL_SCENARIO_IDS.includes('99-A2'));
+{ const { lines } = runFormal('M6b', 'B');
+  t('fix001-step-fields', lines.filter(l => l.t === 'STEP').every(l =>
+    l.scenario === 'M6b' && l.architecture === 'B' &&
+    l.physicsStep === l.step && l.input && typeof l.input === 'object')); }
+// FIX-001 C：B impulseMask语义——历史onImpulse折减0.85存在，但预登记路径未启用，外部dv同条件直加3
+{ const masked = new MotionB().onImpulse({ id:'x', kind:'impulse', dir:{x:1,z:0}, dv:3, vy:0, atStep:120, durationSteps:1 }, {x:0,y:0,z:0});
+  const { port, lines } = runFormal('M6b', 'B');
+  const ext = port.st.impulses.filter(i => i.imp.kind === 'external');
+  t('fix001-impulseMask-registered-not-applied', Math.abs(masked.x - 2.55) < 1e-9 &&
+    ext.length === 1 && ext[0].imp.dv === 3 &&
+    lines.find(l => l.step === 120).entry.bParams.impulseMask === 0.85); }
 console.log(`PREP E2: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

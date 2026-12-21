@@ -56,4 +56,15 @@ t('fx-grounded-evidence', driver.includes('groundedEvidence') &&
   !driver.includes('lastSupportValid'));
 t('fx-arch-option', driver.includes("architecture: 'B' | 'CPrime'") &&
   driver.includes('new MotionB()'));
+// FIX-001 三项
+t('fix001-creator-formal-input', adapter.includes('formalInput(formal, s)') &&
+  adapter.includes('FORMAL_RUNS') && adapter.includes('KEY_F'));
+t('fix001-formal-ids-no-a2', sceneInput.includes("['99-A1','99-A3','M6b','M6c','M6d']") &&
+  !sceneInput.includes("'99-A2'"));
+t('fix001-arch-scenario-logged', adapter.includes('architecture: sc.architecture') &&
+  driver.includes('scenario: this.scenario') && driver.includes('physicsStep: s'));
+t('fix001-old-scenes-distinguished', adapter.includes("'A-m5'") &&
+  adapter.includes('旧准备场景'));
+t('fix001-impulseMask-registered', adapter.includes('impulseMask') &&
+  driver.includes('未启用') && !driver.includes('motionB.onImpulse'));
 console.log(`PREP STATIC: ${pass} PASS, ${fail} FAIL`); process.exit(fail?1:0);

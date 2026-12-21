@@ -19,6 +19,8 @@ export function prepAInput(s: number): PrepSceneStepInput {
 // ===== FIXTURE-001 统一正式输入（E2 与 Creator 共用同一函数；报告119冻结语义）=====
 export type FormalScenario = '99-A1' | '99-A3' | 'M6b' | 'M6c' | 'M6d';
 export const FORMAL_STEPS = 240;
+// FIX-001：正式场景映射唯一清单（Creator 与 E2 共用）；99-A2 不在此列，保持 PROPOSED。
+export const FORMAL_SCENARIO_IDS: FormalScenario[] = ['99-A1','99-A3','M6b','M6c','M6d'];
 const M6: Record<string, { imp: {x:number;y:number}; res: {x:number;y:number} }> = {
   M6b: { imp: {x:1,y:0}, res: {x:-1,y:0} },
   M6c: { imp: {x:-1,y:0}, res: {x:1,y:0} },
