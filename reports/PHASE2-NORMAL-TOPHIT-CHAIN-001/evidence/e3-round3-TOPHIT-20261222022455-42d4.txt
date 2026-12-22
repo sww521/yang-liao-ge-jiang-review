@@ -1,0 +1,100 @@
+[TOPHIT-20261222022455-42d4] [1] [CORE] t=85539ms #1 RESET contactsCleared=true qiKept=0 note=Reset-rule-OPEN-test-fixture
+[TOPHIT-20261222022455-42d4] [2] [RESET-ALL] t=85539ms fresh-run-T12 sheep/target restored (reset teleport, not a push) qi=0
+[TOPHIT-20261222022455-42d4] [3] [AUTO] t=85539ms SCRIPTED-INPUT sequence T01-T12 started (T06/T12 primarily E2, timestamps in log)
+[TOPHIT-20261222022455-42d4] [4] [PHASE] t=85556ms T01-move-no-contact
+[TOPHIT-20261222022455-42d4] [5] [TEST-BEGIN] t=85556ms T01 qi=0 target=(0.00,0.00)
+[TOPHIT-20261222022455-42d4] [6] [PHASE] t=86764ms T01-end
+[TOPHIT-20261222022455-42d4] [7] [TEST-END] t=86764ms T01 verdict=PASS finite=true qi=0->0 targetMoved=0.00m target=(-0.00,0.45,0.00) targetVel=0.00 
+[TOPHIT-20261222022455-42d4] [8] [PHASE] t=86868ms reset1
+[TOPHIT-20261222022455-42d4] [9] [CORE] t=86868ms #2 RESET contactsCleared=true qiKept=0 note=Reset-rule-OPEN-test-fixture
+[TOPHIT-20261222022455-42d4] [10] [RESET-ALL] t=86868ms before-T02 sheep/target restored (reset teleport, not a push) qi=0
+[TOPHIT-20261222022455-42d4] [11] [PHASE] t=87169ms T02-tophit-push
+[TOPHIT-20261222022455-42d4] [12] [TEST-BEGIN] t=87169ms T02 qi=0 target=(0.00,0.00)
+[TOPHIT-20261222022455-42d4] [13] [CONTACT-ENTER] t=87914ms ep=ep1 sheep=(-0.72,0.65,-0.00) target=(0.06,0.45,0.00) targetVel=3.87 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [14] [CORE] t=87914ms #3 INTENT dirLen=1.00 state=Move ok=true
+[TOPHIT-20261222022455-42d4] [15] [CORE] t=87914ms #4 ENTER target=TargetBox ep=ep1 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [16] [CORE] t=87914ms #5 SETTLE target=TargetBox ep=ep1 count=1 gain=8 qi=0->8 cooldownMs=650
+[TOPHIT-20261222022455-42d4] [17] [CORE] t=87932ms #6 STAY ep=ep1 known=true settle=false (further stays counted, total on EXIT)
+[TOPHIT-20261222022455-42d4] [18] [PHASE] t=89386ms T02-end
+[TOPHIT-20261222022455-42d4] [19] [TEST-END] t=89386ms T02 verdict=PASS finite=true qi=0->8 targetMoved=5.30m target=(5.30,0.45,-0.02) targetVel=0.06 
+[TOPHIT-20261222022455-42d4] [20] [PHASE] t=89490ms T03-stay-keep-pushing
+[TOPHIT-20261222022455-42d4] [21] [TEST-BEGIN] t=89490ms T03 qi=8 target=(5.30,-0.02)
+[TOPHIT-20261222022455-42d4] [22] [PHASE] t=90990ms T03-end
+[TOPHIT-20261222022455-42d4] [23] [TEST-END] t=90990ms T03 verdict=PASS finite=true qi=8->8 targetMoved=0.04m target=(5.30,0.45,-0.06) targetVel=0.01 qi delta in log; stay must not resettle
+[TOPHIT-20261222022455-42d4] [24] [PHASE] t=91092ms T04-back-off
+[TOPHIT-20261222022455-42d4] [25] [TEST-BEGIN] t=91092ms T04 qi=8 target=(5.30,-0.06)
+[TOPHIT-20261222022455-42d4] [26] [CONTACT-EXIT] t=91109ms ep=ep1 target=(5.30,0.45,-0.06)
+[TOPHIT-20261222022455-42d4] [27] [CORE] t=91109ms #7 EXIT ep=ep1 cleared=true stayCount=186
+[TOPHIT-20261222022455-42d4] [28] [PHASE] t=92301ms T04-end
+[TOPHIT-20261222022455-42d4] [29] [TEST-END] t=92301ms T04 verdict=PASS finite=true qi=8->8 targetMoved=0.00m target=(5.30,0.45,-0.06) targetVel=0.00 
+[TOPHIT-20261222022455-42d4] [30] [PHASE] t=92404ms T05-invalid-dir-touch
+[TOPHIT-20261222022455-42d4] [31] [TEST-BEGIN] t=92404ms T05 qi=8 target=(5.30,-0.06)
+[TOPHIT-20261222022455-42d4] [32] [T05-SETUP] t=92404ms sheep west-side offset, move mostly +Z slight +X: real side ENTER, dirDot~0.24<0.5 expected
+[TOPHIT-20261222022455-42d4] [33] [CONTACT-ENTER] t=92539ms ep=ep2 sheep=(4.50,0.65,0.29) target=(5.30,0.45,-0.04) targetVel=1.68 dirDot=0.24 burst=false
+[TOPHIT-20261222022455-42d4] [34] [CORE] t=92539ms #8 INTENT dirLen=1.00 state=Move ok=true
+[TOPHIT-20261222022455-42d4] [35] [CORE] t=92539ms #9 ENTER target=TargetBox ep=ep2 dirDot=0.24 burst=false
+[TOPHIT-20261222022455-42d4] [36] [CORE] t=92539ms #10 SETTLE-SKIP ep=ep2 reason=INVALID_DIR qi=8
+[TOPHIT-20261222022455-42d4] [37] [CORE] t=92556ms #11 STAY ep=ep2 known=true settle=false (further stays counted, total on EXIT)
+[TOPHIT-20261222022455-42d4] [38] [CONTACT-EXIT] t=92797ms ep=ep2 target=(5.07,0.45,0.64)
+[TOPHIT-20261222022455-42d4] [39] [CORE] t=92797ms #12 EXIT ep=ep2 cleared=true stayCount=14
+[TOPHIT-20261222022455-42d4] [40] [PHASE] t=94205ms T05-end
+[TOPHIT-20261222022455-42d4] [41] [TEST-END] t=94205ms T05 verdict=PASS finite=true qi=8->8 targetMoved=1.31m target=(4.96,0.45,1.20) targetVel=0.01 side touch while moving +Z
+[TOPHIT-20261222022455-42d4] [42] [PHASE] t=94307ms reset2
+[TOPHIT-20261222022455-42d4] [43] [CORE] t=94307ms #13 RESET contactsCleared=true qiKept=8 note=Reset-rule-OPEN-test-fixture
+[TOPHIT-20261222022455-42d4] [44] [RESET-ALL] t=94307ms before-T07 sheep/target restored (reset teleport, not a push) qi=8
+[TOPHIT-20261222022455-42d4] [45] [PHASE] t=94616ms T07-burst-push
+[TOPHIT-20261222022455-42d4] [46] [TEST-BEGIN] t=94616ms T07 qi=8 target=(0.00,0.00)
+[TOPHIT-20261222022455-42d4] [47] [T07-SETUP] t=94616ms sheep x=-1.6 gap~0.8m TEST-ONLY calibration so impulse reaches target
+[TOPHIT-20261222022455-42d4] [48] [CORE] t=94616ms #14 BURST-ARM id=burst-T07 pendingImpact=true
+[TOPHIT-20261222022455-42d4] [49] [BURST] t=94616ms scripted burst impulse; pending-impact attribution armed same frame, consumed on ENTER; Q12 no qi
+[TOPHIT-20261222022455-42d4] [50] [CONTACT-ENTER] t=94925ms ep=ep3 sheep=(-0.78,0.65,0.00) target=(0.02,0.45,0.00) targetVel=1.28 dirDot=1.00 burst=true
+[TOPHIT-20261222022455-42d4] [51] [CORE] t=94925ms #15 INTENT burst state=Burst tophitIntent=false reason=BURST
+[TOPHIT-20261222022455-42d4] [52] [CORE] t=94925ms #16 ENTER target=TargetBox ep=ep3 dirDot=1.00 burst=true
+[TOPHIT-20261222022455-42d4] [53] [CORE] t=94925ms #17 SETTLE-SKIP ep=ep3 reason=BURST_Q12 qi=8
+[TOPHIT-20261222022455-42d4] [54] [CORE] t=94941ms #18 STAY ep=ep3 known=true settle=false (further stays counted, total on EXIT)
+[TOPHIT-20261222022455-42d4] [55] [PHASE] t=96420ms T07-end
+[TOPHIT-20261222022455-42d4] [56] [TEST-END] t=96420ms T07 verdict=PASS finite=true qi=8->8 targetMoved=0.14m target=(0.14,0.45,-0.00) targetVel=0.00 requires real ENTER burst=true SETTLE-SKIP in CORE log + targetMoved>0
+[TOPHIT-20261222022455-42d4] [57] [PHASE] t=96522ms reset3
+[TOPHIT-20261222022455-42d4] [58] [CORE] t=96522ms #19 RESET contactsCleared=true qiKept=8 note=Reset-rule-OPEN-test-fixture
+[TOPHIT-20261222022455-42d4] [59] [RESET-ALL] t=96522ms before-T08 sheep/target restored (reset teleport, not a push) qi=8
+[TOPHIT-20261222022455-42d4] [60] [PHASE] t=96830ms T08-second-tophit
+[TOPHIT-20261222022455-42d4] [61] [TEST-BEGIN] t=96830ms T08 qi=8 target=(0.00,0.00)
+[TOPHIT-20261222022455-42d4] [62] [CONTACT-ENTER] t=98373ms ep=ep4 sheep=(-0.72,0.65,-0.00) target=(0.06,0.45,0.00) targetVel=3.87 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [63] [CORE] t=98373ms #20 INTENT dirLen=1.00 state=Move ok=true
+[TOPHIT-20261222022455-42d4] [64] [CORE] t=98373ms #21 ENTER target=TargetBox ep=ep4 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [65] [CORE] t=98373ms #22 SETTLE target=TargetBox ep=ep4 count=2 gain=7.5 qi=8->15.5 cooldownMs=650
+[TOPHIT-20261222022455-42d4] [66] [CORE] t=98389ms #23 STAY ep=ep4 known=true settle=false (further stays counted, total on EXIT)
+[TOPHIT-20261222022455-42d4] [67] [PHASE] t=99031ms T08-end
+[TOPHIT-20261222022455-42d4] [68] [TEST-END] t=99031ms T08 verdict=PASS finite=true qi=8->15.5 targetMoved=2.84m target=(2.84,0.45,-0.00) targetVel=4.37 independent episode settles again (T06 cooldown in E2 + log timestamps)
+[TOPHIT-20261222022455-42d4] [69] [CONTACT-EXIT] t=99048ms ep=ep4 target=(2.98,0.45,-0.00)
+[TOPHIT-20261222022455-42d4] [70] [CORE] t=99048ms #24 EXIT ep=ep4 cleared=true stayCount=39
+[TOPHIT-20261222022455-42d4] [71] [PHASE] t=99131ms T09-blocked
+[TOPHIT-20261222022455-42d4] [72] [TEST-BEGIN] t=99131ms T09 qi=15.5 target=(3.24,-0.00)
+[TOPHIT-20261222022455-42d4] [73] [T09-SETUP] t=99131ms target against BackWall x=6
+[TOPHIT-20261222022455-42d4] [74] [CONTACT-ENTER] t=99384ms ep=ep5 sheep=(4.51,0.65,-0.00) target=(5.31,0.46,0.00) targetVel=0.88 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [75] [CORE] t=99384ms #25 INTENT dirLen=1.00 state=Move ok=true
+[TOPHIT-20261222022455-42d4] [76] [CORE] t=99384ms #26 ENTER target=TargetBox ep=ep5 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [77] [CORE] t=99384ms #27 SETTLE target=TargetBox ep=ep5 count=3 gain=0 qi=15.5->15.5 cooldownMs=650
+[TOPHIT-20261222022455-42d4] [78] [CORE] t=99401ms #28 STAY ep=ep5 known=true settle=false (further stays counted, total on EXIT)
+[TOPHIT-20261222022455-42d4] [79] [PHASE] t=101133ms T09-end
+[TOPHIT-20261222022455-42d4] [80] [TEST-END] t=101133ms T09 verdict=PASS finite=true qi=15.5->15.5 targetMoved=2.08m target=(5.32,0.44,-0.00) targetVel=0.09 targetX=5.32 judge displacement in log
+[TOPHIT-20261222022455-42d4] [81] [PHASE] t=101234ms T10-reset-retest
+[TOPHIT-20261222022455-42d4] [82] [CORE] t=101234ms #29 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[TOPHIT-20261222022455-42d4] [83] [RESET-ALL] t=101234ms T10 sheep/target restored (reset teleport, not a push) qi=15.5
+[TOPHIT-20261222022455-42d4] [84] [TEST-BEGIN] t=101234ms T10 qi=15.5 target=(0.00,0.00)
+[TOPHIT-20261222022455-42d4] [85] [PHASE] t=101540ms T10-push
+[TOPHIT-20261222022455-42d4] [86] [CONTACT-ENTER] t=102290ms ep=ep6 sheep=(-0.72,0.65,-0.00) target=(0.06,0.45,0.00) targetVel=3.87 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [87] [CORE] t=102290ms #30 INTENT dirLen=1.00 state=Move ok=true
+[TOPHIT-20261222022455-42d4] [88] [CORE] t=102290ms #31 ENTER target=TargetBox ep=ep6 dirDot=1.00 burst=false
+[TOPHIT-20261222022455-42d4] [89] [CORE] t=102290ms #32 SETTLE target=TargetBox ep=ep6 count=4 gain=0 qi=15.5->15.5 cooldownMs=650
+[TOPHIT-20261222022455-42d4] [90] [CORE] t=102306ms #33 STAY ep=ep6 known=true settle=false (further stays counted, total on EXIT)
+[TOPHIT-20261222022455-42d4] [91] [PHASE] t=103755ms T10-end
+[TOPHIT-20261222022455-42d4] [92] [TEST-END] t=103755ms T10 verdict=PASS finite=true qi=15.5->15.5 targetMoved=5.30m target=(5.30,0.45,-0.00) targetVel=0.02 
+[TOPHIT-20261222022455-42d4] [93] [PHASE] t=103857ms T11-unload-stale
+[TOPHIT-20261222022455-42d4] [94] [TEST-BEGIN] t=103857ms T11 qi=15.5 target=(5.30,-0.00)
+[TOPHIT-20261222022455-42d4] [95] [CORE] t=103857ms #34 UNLOAD generation=2 contactsCleared=true
+[TOPHIT-20261222022455-42d4] [96] [CORE] t=103857ms #35 ENTER-REJECT target=TargetBox ep=stale-ep reason=STALE_GENERATION gen=1 cur=2
+[TOPHIT-20261222022455-42d4] [97] [TEST-END] t=103857ms T11 verdict=PASS finite=true qi=15.5->15.5 targetMoved=0.00m target=(5.30,0.45,-0.00) targetVel=0.01 controlled stale injection, not real Bullet late callback
+[TOPHIT-20261222022455-42d4] [98] [PHASE] t=104164ms DONE
+[TOPHIT-20261222022455-42d4] [99] [DONE] t=104164ms qi=15.5 auto-exporting log
+[TOPHIT-20261222022455-42d4] [EXPORT] sha256 unavailable: TypeError: Cannot read properties of undefined (reading 'digest')

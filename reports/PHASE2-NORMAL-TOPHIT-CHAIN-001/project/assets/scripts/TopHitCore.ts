@@ -11,10 +11,13 @@ export class TopHitCore {
   qi = 0; generation = 1; seq = 0; events: Ev[] = [];
   private lastSettleMs = -1e9;
   private settleCount = new Map<string, number>();
+  private pendingBurst: { id: string; armedMs: number } | null = null;
   private active = new Map<string, { targetId: string; settled: boolean; stayCount: number }>();
   private cfg: TopHitConfig; private sink?: (e: Ev) => void;
   constructor(cfg: TopHitConfig = TEST_CONFIG, sink?: (e: Ev) => void) { this.cfg = cfg; this.sink = sink; }
   private log(kind: string, detail: string) { const e = { seq: ++this.seq, kind, detail }; this.events.push(e); this.sink?.(e); return e; }
+  armBurst(id: string, nowMs: number) { this.pendingBurst = { id, armedMs: nowMs }; this.log('BURST-ARM', `id=${id} pendingImpact=true`); }
+  hasPendingBurst() { return !!this.pendingBurst; }
   intent(dirLen: number, state: string, burst: boolean) {
     if (burst) { this.log('INTENT', `burst state=${state} tophitIntent=false reason=BURST`); return { ok: false, reason: 'BURST' }; }
     if (dirLen < 0.1) { this.log('INTENT', `dirLen=${dirLen} ok=false reason=NO_INPUT`); return { ok: false, reason: 'NO_INPUT' }; }
@@ -27,6 +30,9 @@ export class TopHitCore {
     if (gen !== this.generation) { this.log('ENTER-REJECT', `target=${o.targetId} ep=${o.episodeId} reason=STALE_GENERATION gen=${gen} cur=${this.generation}`); return { settled: false, gain: 0, reason: 'STALE_GENERATION' }; }
     if (this.active.has(o.episodeId)) { this.log('ENTER-REJECT', `ep=${o.episodeId} reason=DUP_EPISODE`); return { settled: false, gain: 0, reason: 'DUP_EPISODE' }; }
     this.active.set(o.episodeId, { targetId: o.targetId, settled: false, stayCount: 0 });
+    // Burst attribution: pending impact token consumed by THIS enter only,
+    // regardless of elapsed ms (no arbitrary window). Q12: no qi.
+    if (!o.burst && this.pendingBurst) { o = { ...o, burst: true }; this.log('BURST-CONSUME', `id=${this.pendingBurst.id} ep=${o.episodeId} elapsedMs=${o.nowMs - this.pendingBurst.armedMs}`); this.pendingBurst = null; }
     this.log('ENTER', `target=${o.targetId} ep=${o.episodeId} dirDot=${o.dirDot.toFixed(2)} burst=${!!o.burst}`);
     if (o.burst) { this.log('SETTLE-SKIP', `ep=${o.episodeId} reason=BURST_Q12 qi=${this.qi}`); return { settled: false, gain: 0, reason: 'BURST_Q12' }; }
     if (o.dirDot < this.cfg.minDirDot) { this.log('SETTLE-SKIP', `ep=${o.episodeId} reason=INVALID_DIR qi=${this.qi}`); return { settled: false, gain: 0, reason: 'INVALID_DIR' }; }
@@ -57,7 +63,7 @@ export class TopHitCore {
     this.log('EXIT', `ep=${episodeId} cleared=${had} stayCount=${a?.stayCount ?? 0}`);
     return { cleared: had, stayCount: a?.stayCount ?? 0 };
   }
-  reset() { this.active.clear(); this.log('RESET', `contactsCleared=true qiKept=${this.qi} note=Reset-rule-OPEN-test-fixture`); }
-  sceneUnload() { this.active.clear(); this.generation++; this.log('UNLOAD', `generation=${this.generation} contactsCleared=true`); }
+  reset() { this.active.clear(); this.pendingBurst = null; this.log('RESET', `contactsCleared=true qiKept=${this.qi} note=Reset-rule-OPEN-test-fixture`); }
+  sceneUnload() { this.active.clear(); this.pendingBurst = null; this.generation++; this.log('UNLOAD', `generation=${this.generation} contactsCleared=true`); }
   activeCount() { return this.active.size; }
 }

@@ -23,7 +23,7 @@ export class TopHitChain extends Component {
   private moveDir = new Vec3(); private burstUntil = 0; private nowMs = 0;
   private epCounter = 0; private currentEp = '';
   private phase = -1; private phaseT = 0; private running = false; private done = false;
-  private snap: any = {}; private built = false;
+  private snap: any = {}; private built = false; private enterCount=0; private lastEnterBurst=false;
   private mat(r: number, g: number, b: number): Material {
     const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
     m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
@@ -94,7 +94,7 @@ export class TopHitChain extends Component {
     const canvas = new Node('Canvas'); this.node.addChild(canvas); canvas.addComponent(Canvas);
     const lnode = new Node('Status'); canvas.addChild(lnode); lnode.setPosition(-300, 300, 0);
     this.label = lnode.addComponent(Label); this.label.fontSize = 24;
-    this.label.string = 'STANDBY: press G run T01-T12, B export log, WASD manual';
+    this.label.string = 'STANDBY: press G run (auto-download at DONE; G again = T12 rerun)';
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => {
       this.keys.add(e.keyCode);
       if (e.keyCode === KeyCode.KEY_G && !this.running) this.startAuto();
@@ -121,8 +121,8 @@ export class TopHitChain extends Component {
     const other = (ev as any).otherCollider?.node as Node;
     if (!other || other.name !== 'TargetBox') return;
     this.done = false;
-    this.currentEp = 'ep' + (++this.epCounter);
-    const burst = this.nowMs < this.burstUntil;
+    this.currentEp = 'ep' + (++this.epCounter); this.enterCount++;
+    const burst = this.core.hasPendingBurst() || this.nowMs < this.burstUntil; this.lastEnterBurst=burst;
     const dd = this.dirDot(ev);
     const tp = this.target.worldPosition, sp = this.sheep.worldPosition;
     const tv = new Vec3(); this.targetRb.getLinearVelocity(tv);
@@ -157,6 +157,11 @@ export class TopHitChain extends Component {
   // Auto phases: [name, seconds, dirX, dirZ, onStart]
   private phases: any[] = [];
   private startAuto() {
+    // T12: each G run is independent - fresh runId/logs/core, clean state.
+    this.runId = 'TOPHIT-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+    this.logs = []; this.seq = 0; this.epCounter = 0; this.currentEp = ''; this.burstUntil = 0;
+    this.core = new TopHitCore(undefined, e => this.log('CORE', `#${e.seq} ${e.kind} ${e.detail}`));
+    this.resetAll('fresh-run-T12');
     this.running = true; this.done = false; this.phase = -1; this.phaseT = 0;
     const P = (name: string, sec: number, dx: number, dz: number, fn?: () => void) => ({ name, sec, dx, dz, fn });
     this.phases = [
@@ -169,11 +174,11 @@ export class TopHitChain extends Component {
       P('T03-end', 0.1, 0, 0, () => this.endTest('T03', true, 'qi delta in log; stay must not resettle')),
       P('T04-back-off', 1.2, -1, 0, () => this.beginTest('T04')),
       P('T04-end', 0.1, 0, 0, () => this.endTest('T04', this.core.activeCount() === 0)),
-      P('T05-invalid-dir-touch', 1.6, 0, 1, () => { this.beginTest('T05'); this.placeSheepBesideTarget(); }),
+      P('T05-invalid-dir-touch', 1.8, 0.25, 1, () => { this.beginTest('T05'); this.placeSheepBesideTarget(); }),
       P('T05-end', 0.1, 0, 0, () => this.endTest('T05', this.core.qi === this.snap.qi, 'side touch while moving +Z')),
       P('reset2', 0.3, 0, 0, () => this.resetAll('before-T07')),
-      P('T07-burst-push', 1.8, 1, 0, () => { this.beginTest('T07'); this.burstUntil = this.nowMs + 1200; this.sheepRb.applyImpulse(new Vec3(18, 0, 0)); this.log('BURST', 'scripted burst impulse on sheep; Q12 no qi expected'); }),
-      P('T07-end', 0.1, 0, 0, () => this.endTest('T07', this.core.qi === this.snap.qi)),
+      P('T07-burst-push', 1.8, 1, 0, () => { this.sheep.setWorldPosition(-1.6,0.7,0); this.sheepRb.setLinearVelocity(new Vec3(0,0,0)); this.beginTest('T07'); this.log('T07-SETUP','sheep x=-1.6 gap~0.8m TEST-ONLY calibration so impulse reaches target'); this.burstUntil = this.nowMs + 3000; this.core.armBurst('burst-T07', this.nowMs); this.sheepRb.applyImpulse(new Vec3(18, 0, 0)); this.log('BURST', 'scripted burst impulse; pending-impact attribution armed same frame, consumed on ENTER; Q12 no qi'); }),
+      P('T07-end', 0.1, 0, 0, () => this.endTest('T07', this.core.qi === this.snap.qi && this.enterCount>this.snap.enterCount && this.lastEnterBurst && this.targetMoved()>0.05, 'requires real ENTER burst=true SETTLE-SKIP in CORE log + targetMoved>0')),
       P('reset3', 0.3, 0, 0, () => this.resetAll('before-T08')),
       P('T08-second-tophit', 2.2, 1, 0, () => this.beginTest('T08')),
       P('T08-end', 0.1, 0, 0, () => this.endTest('T08', this.core.qi > this.snap.qi, 'independent episode settles again (T06 cooldown in E2 + log timestamps)')),
@@ -187,24 +192,27 @@ export class TopHitChain extends Component {
         this.endTest('T11', r.reason === 'STALE_GENERATION', 'controlled stale injection, not real Bullet late callback'); }),
       P('DONE', 0.1, 0, 0, () => { this.running = false; this.done = true; this.currentEp = '';
         this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
-        this.label.string = 'DONE: press B export log'; this.log('DONE', `qi=${this.core.qi} press B to export log, then stop preview`); }),
+        this.label.string = 'DONE: log auto-downloaded; press G rerun (T12) or stop preview'; this.log('DONE', `qi=${this.core.qi} auto-exporting log`); this.exportLog(); }),
     ];
     this.log('AUTO', 'SCRIPTED-INPUT sequence T01-T12 started (T06/T12 primarily E2, timestamps in log)');
   }
   private placeSheepBesideTarget() {
     const tp = this.target.worldPosition;
-    this.sheep.setWorldPosition(tp.x - 0.85, 0.7, tp.z); this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
-    this.log('T05-SETUP', `sheep beside target, will move +Z (side contact)`);
+    this.sheep.setWorldPosition(tp.x - 0.95, 0.7, tp.z - 0.3); this.targetRb.setLinearVelocity(new Vec3(0,0,0)); this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
+    this.log('T05-SETUP', `sheep west-side offset, move mostly +Z slight +X: real side ENTER, dirDot~0.24<0.5 expected`);
   }
+  private finitePos(n: Node) { const p = n.worldPosition; const ok = [p.x,p.y,p.z].every(Number.isFinite); if (!ok) this.log('READBACK-FAIL', `${n.name} pos=(${p.x},${p.y},${p.z}) NaN/Infinity`); return ok; }
   private beginTest(id: string) {
+    this.snap.finite = this.finitePos(this.target) && this.finitePos(this.sheep);
     const tp = this.target.worldPosition;
-    this.snap = { qi: this.core.qi, tx: tp.x, tz: tp.z };
+    this.snap = { qi: this.core.qi, tx: tp.x, tz: tp.z, enterCount: this.enterCount, finite: this.snap.finite };
     this.log('TEST-BEGIN', `${id} qi=${this.core.qi} target=(${tp.x.toFixed(2)},${tp.z.toFixed(2)})`);
   }
   private targetMoved() { const tp = this.target.worldPosition; return Math.hypot(tp.x - (this.snap.tx ?? tp.x), tp.z - (this.snap.tz ?? tp.z)); }
   private endTest(id: string, ok: boolean, note = '') {
     const tp = this.target.worldPosition; const tv = new Vec3(); this.targetRb.getLinearVelocity(tv);
-    this.log('TEST-END', `${id} verdict=${ok ? 'PASS' : 'FAIL'} qi=${this.snap.qi}->${this.core.qi} targetMoved=${this.targetMoved().toFixed(2)}m target=(${tp.x.toFixed(2)},${tp.y.toFixed(2)},${tp.z.toFixed(2)}) targetVel=${tv.length().toFixed(2)} ${note}`);
+    const fin = this.finitePos(this.target) && this.finitePos(this.sheep) && Number.isFinite(tv.length()); ok = ok && fin && this.snap.finite !== false;
+    this.log('TEST-END', `${id} verdict=${ok ? 'PASS' : 'FAIL'} finite=${fin} qi=${this.snap.qi}->${this.core.qi} targetMoved=${this.targetMoved().toFixed(2)}m target=(${tp.x.toFixed(2)},${tp.y.toFixed(2)},${tp.z.toFixed(2)}) targetVel=${tv.length().toFixed(2)} ${note}`);
   }
   update(dt: number) {
     if (!this.built || !this.sheepRb || !this.targetRb) return;
