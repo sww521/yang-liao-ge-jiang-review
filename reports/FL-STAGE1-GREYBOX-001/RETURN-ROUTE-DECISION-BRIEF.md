@@ -2,7 +2,7 @@
 
 编号：YLJ-FL-STAGE1-CLOSE-002
 日期：2026-12-22
-状态：`OPEN` 待裁决。本文只摆方案、影响与建议，**裁决权在用户**；ChatGPT 独立复审，执行方不自宣通过。本文不构成工程实施授权，不改玩法、不改正式工程、不进阶段2。裁决前不得按任一方案写死正式关卡结构。
+状态：返程B总体方向已由用户选择(R2登记)，具体机制PROPOSED/OPEN。历史OPEN表述保留于下文记录。本文只摆方案、影响与建议，**裁决权在用户**；ChatGPT 独立复审，执行方不自宣通过。本文不构成工程实施授权，不改玩法、不改正式工程、不进阶段2。裁决前不得按任一方案写死正式关卡结构。
 
 基线：审查仓库 HEAD `386d8a98e450593ce25df7fa0cfc8983efb24bfd`（阶段1灰盒 E3 复测走通、二进制两段齐全后的最终 HEAD）。
 依据原件：根 `CURRENT-STATUS.md`、`AGENTS.md`；本目录 `E3-RETEST-JUDGMENT.md`、`MEASUREMENTS.md`、`README.md`、`evidence/e3-first-test-log.txt`、`evidence/e3-retest-log.txt`、`project/assets/scripts/Stage1Greybox.ts`；`../design-bible-v1.1/13_第一关完整关卡设计策划书V1.0.md`、`../design-bible-v1.1/14_第一关设计基线衔接与差异处理表.md`（差异 D-11）；`../FIRST-LEVEL-DETAILED-DESIGN/02-总体地图与路线.md`、`../FIRST-LEVEL-DETAILED-DESIGN/07-回程护送与全关进度系统.md`。
