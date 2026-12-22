@@ -122,7 +122,8 @@ export class TopHitChain extends Component {
     if (!other || other.name !== 'TargetBox') return;
     this.done = false;
     this.currentEp = 'ep' + (++this.epCounter); this.enterCount++;
-    const burst = this.core.hasPendingBurst() || this.nowMs < this.burstUntil; this.lastEnterBurst=burst;
+    // attribution = one-shot token only; burstUntil window only suppresses velocity overwrite, never classifies contact
+    const burst = this.core.hasPendingBurst(); this.lastEnterBurst = burst;
     const dd = this.dirDot(ev);
     const tp = this.target.worldPosition, sp = this.sheep.worldPosition;
     const tv = new Vec3(); this.targetRb.getLinearVelocity(tv);
@@ -178,10 +179,10 @@ export class TopHitChain extends Component {
       P('T05-end', 0.1, 0, 0, () => this.endTest('T05', this.core.qi === this.snap.qi, 'side touch while moving +Z')),
       P('reset2', 0.3, 0, 0, () => this.resetAll('before-T07')),
       P('T07-burst-push', 1.8, 1, 0, () => { this.sheep.setWorldPosition(-1.6,0.7,0); this.sheepRb.setLinearVelocity(new Vec3(0,0,0)); this.beginTest('T07'); this.log('T07-SETUP','sheep x=-1.6 gap~0.8m TEST-ONLY calibration so impulse reaches target'); this.burstUntil = this.nowMs + 3000; this.core.armBurst('burst-T07', this.nowMs); this.sheepRb.applyImpulse(new Vec3(18, 0, 0)); this.log('BURST', 'scripted burst impulse; pending-impact attribution armed same frame, consumed on ENTER; Q12 no qi'); }),
-      P('T07-end', 0.1, 0, 0, () => this.endTest('T07', this.core.qi === this.snap.qi && this.enterCount>this.snap.enterCount && this.lastEnterBurst && this.targetMoved()>0.05, 'requires real ENTER burst=true SETTLE-SKIP in CORE log + targetMoved>0')),
+      P('T07-end', 0.1, 0, 0, () => this.endTest('T07', this.core.qi === this.snap.qi && this.enterCount>this.snap.enterCount && this.lastEnterBurst && this.targetMoved()>0.05 && this.core.events.some(e=>e.kind==='BURST-CONSUME') && !this.core.hasPendingBurst(), 'requires real ENTER burst=true SETTLE-SKIP in CORE log + targetMoved>0')),
       P('reset3', 0.3, 0, 0, () => this.resetAll('before-T08')),
       P('T08-second-tophit', 2.2, 1, 0, () => this.beginTest('T08')),
-      P('T08-end', 0.1, 0, 0, () => this.endTest('T08', this.core.qi > this.snap.qi, 'independent episode settles again (T06 cooldown in E2 + log timestamps)')),
+      P('T08-end', 0.1, 0, 0, () => this.endTest('T08', Math.abs(this.core.qi-(this.snap.qi+7.5))<1e-9 && !this.core.hasPendingBurst(), 'independent episode settles again (T06 cooldown in E2 + log timestamps)')),
       P('T09-blocked', 2.0, 1, 0, () => { this.beginTest('T09'); this.target.setWorldPosition(5.2, 0.45, 0); this.sheep.setWorldPosition(3.4, 0.7, 0); this.log('T09-SETUP', 'target against BackWall x=6'); }),
       P('T09-end', 0.1, 0, 0, () => this.endTest('T09', true, `targetX=${this.target.worldPosition.x.toFixed(2)} judge displacement in log`)),
       P('T10-reset-retest', 0.3, 0, 0, () => { this.resetAll('T10'); this.beginTest('T10'); }),
