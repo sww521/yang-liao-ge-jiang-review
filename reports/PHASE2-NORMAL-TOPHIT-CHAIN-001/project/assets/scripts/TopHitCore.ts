@@ -11,7 +11,7 @@ export class TopHitCore {
   qi = 0; generation = 1; seq = 0; events: Ev[] = [];
   private lastSettleMs = -1e9;
   private settleCount = new Map<string, number>();
-  private active = new Map<string, { targetId: string; settled: boolean }>();
+  private active = new Map<string, { targetId: string; settled: boolean; stayCount: number }>();
   private cfg: TopHitConfig; private sink?: (e: Ev) => void;
   constructor(cfg: TopHitConfig = TEST_CONFIG, sink?: (e: Ev) => void) { this.cfg = cfg; this.sink = sink; }
   private log(kind: string, detail: string) { const e = { seq: ++this.seq, kind, detail }; this.events.push(e); this.sink?.(e); return e; }
@@ -26,7 +26,7 @@ export class TopHitCore {
     const gen = o.generation ?? this.generation;
     if (gen !== this.generation) { this.log('ENTER-REJECT', `target=${o.targetId} ep=${o.episodeId} reason=STALE_GENERATION gen=${gen} cur=${this.generation}`); return { settled: false, gain: 0, reason: 'STALE_GENERATION' }; }
     if (this.active.has(o.episodeId)) { this.log('ENTER-REJECT', `ep=${o.episodeId} reason=DUP_EPISODE`); return { settled: false, gain: 0, reason: 'DUP_EPISODE' }; }
-    this.active.set(o.episodeId, { targetId: o.targetId, settled: false });
+    this.active.set(o.episodeId, { targetId: o.targetId, settled: false, stayCount: 0 });
     this.log('ENTER', `target=${o.targetId} ep=${o.episodeId} dirDot=${o.dirDot.toFixed(2)} burst=${!!o.burst}`);
     if (o.burst) { this.log('SETTLE-SKIP', `ep=${o.episodeId} reason=BURST_Q12 qi=${this.qi}`); return { settled: false, gain: 0, reason: 'BURST_Q12' }; }
     if (o.dirDot < this.cfg.minDirDot) { this.log('SETTLE-SKIP', `ep=${o.episodeId} reason=INVALID_DIR qi=${this.qi}`); return { settled: false, gain: 0, reason: 'INVALID_DIR' }; }
@@ -41,8 +41,22 @@ export class TopHitCore {
     this.log('SETTLE', `target=${o.targetId} ep=${o.episodeId} count=${n + 1} gain=${gain} qi=${before}->${this.qi} cooldownMs=${this.cfg.cooldownMs}`);
     return { settled: true, gain, reason: '' };
   }
-  contactStay(episodeId: string) { this.log('STAY', `ep=${episodeId} known=${this.active.has(episodeId)} settle=false`); return { settled: false }; }
-  contactExit(episodeId: string) { const had = this.active.delete(episodeId); this.log('EXIT', `ep=${episodeId} cleared=${had}`); return { cleared: had }; }
+  // Stay fires every physics step: NEVER log per-step (2026-12-22 E3 spam:
+  // thousands of STAY lines, incl. known=false after reset/unload cleared the
+  // episode while bodies still touched). Count silently; log first stay only,
+  // total reported on EXIT. Unknown episode = stale contact, ignore silently.
+  contactStay(episodeId: string) {
+    const a = this.active.get(episodeId);
+    if (!a) return { settled: false, known: false, stayCount: 0 };
+    a.stayCount++;
+    if (a.stayCount === 1) this.log('STAY', `ep=${episodeId} known=true settle=false (further stays counted, total on EXIT)`);
+    return { settled: false, known: true, stayCount: a.stayCount };
+  }
+  contactExit(episodeId: string) {
+    const a = this.active.get(episodeId); const had = this.active.delete(episodeId);
+    this.log('EXIT', `ep=${episodeId} cleared=${had} stayCount=${a?.stayCount ?? 0}`);
+    return { cleared: had, stayCount: a?.stayCount ?? 0 };
+  }
   reset() { this.active.clear(); this.log('RESET', `contactsCleared=true qiKept=${this.qi} note=Reset-rule-OPEN-test-fixture`); }
   sceneUnload() { this.active.clear(); this.generation++; this.log('UNLOAD', `generation=${this.generation} contactsCleared=true`); }
   activeCount() { return this.active.size; }

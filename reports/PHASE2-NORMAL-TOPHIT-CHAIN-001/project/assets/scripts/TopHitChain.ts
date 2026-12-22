@@ -22,8 +22,31 @@ export class TopHitChain extends Component {
   private label!: Label; private keys = new Set<number>();
   private moveDir = new Vec3(); private burstUntil = 0; private nowMs = 0;
   private epCounter = 0; private currentEp = '';
-  private phase = -1; private phaseT = 0; private running = false;
-  private snap: any = {};
+  private phase = -1; private phaseT = 0; private running = false; private done = false;
+  private snap: any = {}; private built = false;
+  private mat(r: number, g: number, b: number): Material {
+    const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
+    m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
+  }
+  // Box geometry via MeshUtils.createMesh (proven in stage1 greybox E3).
+  // NOTE: utils.MeshUtils.createBox does NOT exist in Creator 3.8.6.
+  private boxMesh(sx: number, sy: number, sz: number): any {
+    const u: any = utils as any; const fn = u?.MeshUtils?.createMesh ?? u?.createMesh;
+    if (typeof fn !== 'function') { this.log('ENV', 'BLOCKED mesh API missing'); return null; }
+    const x = sx / 2, y = sy / 2, z = sz / 2;
+    const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+    const faces: [number[][], number[]][] = [
+      [[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],[0,0,1]], [[[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]],[0,0,-1]],
+      [[[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]],[1,0,0]], [[[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]],[-1,0,0]],
+      [[[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],[0,1,0]], [[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]],[0,-1,0]]];
+    faces.forEach(([verts, n], f) => { verts.forEach(v => { pos.push(v[0],v[1],v[2]); nor.push(n[0],n[1],n[2]); });
+      uv.push(0,0,1,0,1,1,0,1); const b = f * 4; idx.push(b,b+1,b+2,b,b+2,b+3); });
+    return fn.call(u?.MeshUtils ?? u, { positions: pos, normals: nor, uvs: uv, indices: idx,
+      minPos: {x:-x,y:-y,z:-z}, maxPos: {x,y,z} });
+  }
+  private setGM(col: any, group: number, mask: number) {
+    try { col.setGroup(group); col.setMask(mask); } catch (e) { this.log('GM', `setGM threw ${e}`); }
+  }
   private log(tag: string, msg: string) {
     const line = `[${this.runId}] [${++this.seq}] [${tag}] t=${this.nowMs.toFixed(0)}ms ${msg}`;
     this.logs.push(line); console.log(line);
@@ -31,33 +54,33 @@ export class TopHitChain extends Component {
   private box(name: string, x: number, y: number, z: number, sx: number, sy: number, sz: number,
       r: number, g: number, b: number, type: ERigidBodyType, mass: number, group: number, mask: number) {
     const n = new Node(name); n.setPosition(x, y, z); this.node.addChild(n);
-    const mr = n.addComponent(MeshRenderer); mr.mesh = utils.createMesh(utils.MeshUtils.createBox({ width: sx, height: sy, length: sz }));
-    const m = new Material(); m.initialize({ effectName: 'builtin-unlit' });
-    m.setProperty('mainColor', new Color(r, g, b, 255)); mr.material = m;
+    const mr = n.addComponent(MeshRenderer); mr.mesh = this.boxMesh(sx, sy, sz);
+    mr.setMaterial(this.mat(r, g, b), 0);
+    const col = n.addComponent(BoxCollider); col.size = new Vec3(sx, sy, sz);
     const rb = n.addComponent(RigidBody); rb.type = type; rb.mass = mass;
-    rb.group = group; rb.mask = mask; (rb as any).allowSleep = false;
-    const col = n.addComponent(BoxCollider); col.size.set(sx, sy, sz);
-    col.group = group; col.mask = mask;
+    if (type === ERigidBodyType.STATIC) rb.useGravity = false;
+    (rb as any).allowSleep = false;
+    this.setGM(col, group, mask);
     this.log('BUILD', `${name} type=${type} mass=${mass} pos=(${x},${y},${z}) size=(${sx},${sy},${sz}) group=${group} mask=${mask}`);
     return { n, rb, col };
   }
   onLoad() {
-    const ps: any = PhysicsSystem.instance;
+    const ps: any = PhysicsSystem.instance; try { if (ps) ps.enable = true; } catch (e) { this.log('ENV', `physics enable threw ${e}`); }
     this.log('ENV', `creator=3.8.6-expected physicsEnable=${ps?.enable} fixedTimeStep=${ps?.fixedTimeStep} maxSubSteps=${ps?.maxSubSteps} gravity=${ps?.gravity?.y}`);
     this.box('Ground', 0, -0.5, 0, 30, 1, 14, 110, 190, 95, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     this.box('BackWall', 6, 1, 0, 0.5, 2, 6, 150, 150, 160, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     // sheep: dynamic capsule
     this.sheep = new Node('Sheep'); this.sheep.setPosition(-4, 0.7, 0); this.node.addChild(this.sheep);
     const vis = new Node('SheepVisual'); this.sheep.addChild(vis); vis.setPosition(0, 0, 0);
-    const mr = vis.addComponent(MeshRenderer); mr.mesh = utils.createMesh(utils.MeshUtils.createBox({ width: 0.7, height: 0.7, length: 0.9 }));
-    const m = new Material(); m.initialize({ effectName: 'builtin-unlit' }); m.setProperty('mainColor', new Color(250, 246, 230, 255)); mr.material = m;
+    const mr = vis.addComponent(MeshRenderer); mr.mesh = this.boxMesh(0.7, 0.7, 0.9);
+    mr.setMaterial(this.mat(250, 246, 230), 0);
+    this.sheepCol = this.sheep.addComponent(CapsuleCollider);
+    this.sheepCol.radius = 0.35; (this.sheepCol as any).cylinderHeight = 0.6;
     this.sheepRb = this.sheep.addComponent(RigidBody);
     this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = 5; // TEST-ONLY
-    this.sheepRb.group = SHEEP; this.sheepRb.mask = GROUND | PROP;
     (this.sheepRb as any).allowSleep = false;
-    (this.sheepRb as any).linearDamping = 0.05; (this.sheepRb as any).angularFactor = new Vec3(0, 0, 0);
-    this.sheepCol = this.sheep.addComponent(CapsuleCollider);
-    this.sheepCol.radius = 0.35; this.sheepCol.height = 0.6; this.sheepCol.group = SHEEP; this.sheepCol.mask = GROUND | PROP;
+    (this.sheepRb as any).linearDamping = 0.05; this.sheepRb.angularFactor = new Vec3(0, 0, 0);
+    this.setGM(this.sheepCol, SHEEP, GROUND | PROP);
     this.sheepCol.on('onCollisionEnter', this.onEnter, this);
     this.sheepCol.on('onCollisionStay', this.onStay, this);
     this.sheepCol.on('onCollisionExit', this.onExit, this);
@@ -79,6 +102,7 @@ export class TopHitChain extends Component {
       if (e.keyCode === KeyCode.KEY_R) this.resetAll('manual-R');
     });
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.keys.delete(e.keyCode));
+    this.built = true;
     this.log('STANDBY', 'loaded, NOT auto-running. Press G. sheep=(-4,0.7,0) target=(0,0.45,0) qi=0');
   }
   private dirDot(ev: ICollisionEvent): number {
@@ -96,6 +120,7 @@ export class TopHitChain extends Component {
   private onEnter(ev: ICollisionEvent) {
     const other = (ev as any).otherCollider?.node as Node;
     if (!other || other.name !== 'TargetBox') return;
+    this.done = false;
     this.currentEp = 'ep' + (++this.epCounter);
     const burst = this.nowMs < this.burstUntil;
     const dd = this.dirDot(ev);
@@ -106,6 +131,10 @@ export class TopHitChain extends Component {
     this.core.contactEnter({ targetId: 'TargetBox', episodeId: this.currentEp, dirDot: dd, nowMs: this.nowMs, burst });
   }
   private onStay(ev: ICollisionEvent) {
+    // Stay fires every physics step forever while bodies touch (even after
+    // DONE / reset / unload). Core counts silently; here drop it entirely
+    // once DONE so the console stops. Press B to export, stop preview after.
+    if (this.done) return;
     const other = (ev as any).otherCollider?.node as Node;
     if (!other || other.name !== 'TargetBox' || !this.currentEp) return;
     this.core.contactStay(this.currentEp);
@@ -118,6 +147,7 @@ export class TopHitChain extends Component {
     this.core.contactExit(this.currentEp); this.currentEp = '';
   }
   private resetAll(reason: string) {
+    if (!this.built || !this.sheepRb || !this.targetRb) return;
     this.sheep.setWorldPosition(-4, 0.7, 0); this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
     this.target.setWorldPosition(0, 0.45, 0); this.target.setRotationFromEuler(0, 0, 0);
     this.targetRb.setLinearVelocity(new Vec3(0, 0, 0)); this.targetRb.setAngularVelocity(new Vec3(0, 0, 0));
@@ -127,7 +157,7 @@ export class TopHitChain extends Component {
   // Auto phases: [name, seconds, dirX, dirZ, onStart]
   private phases: any[] = [];
   private startAuto() {
-    this.running = true; this.phase = -1; this.phaseT = 0;
+    this.running = true; this.done = false; this.phase = -1; this.phaseT = 0;
     const P = (name: string, sec: number, dx: number, dz: number, fn?: () => void) => ({ name, sec, dx, dz, fn });
     this.phases = [
       P('T01-move-no-contact', 1.2, 0, 1, () => this.beginTest('T01')),
@@ -155,7 +185,9 @@ export class TopHitChain extends Component {
       P('T11-unload-stale', 0.3, 0, 0, () => { this.beginTest('T11'); const g = this.core.generation; this.core.sceneUnload();
         const r = this.core.contactEnter({ targetId: 'TargetBox', episodeId: 'stale-ep', dirDot: 1, nowMs: this.nowMs, generation: g });
         this.endTest('T11', r.reason === 'STALE_GENERATION', 'controlled stale injection, not real Bullet late callback'); }),
-      P('DONE', 0.1, 0, 0, () => { this.running = false; this.label.string = 'DONE: press B export log'; this.log('DONE', `qi=${this.core.qi} press B to export log`); }),
+      P('DONE', 0.1, 0, 0, () => { this.running = false; this.done = true; this.currentEp = '';
+        this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
+        this.label.string = 'DONE: press B export log'; this.log('DONE', `qi=${this.core.qi} press B to export log, then stop preview`); }),
     ];
     this.log('AUTO', 'SCRIPTED-INPUT sequence T01-T12 started (T06/T12 primarily E2, timestamps in log)');
   }
@@ -175,6 +207,7 @@ export class TopHitChain extends Component {
     this.log('TEST-END', `${id} verdict=${ok ? 'PASS' : 'FAIL'} qi=${this.snap.qi}->${this.core.qi} targetMoved=${this.targetMoved().toFixed(2)}m target=(${tp.x.toFixed(2)},${tp.y.toFixed(2)},${tp.z.toFixed(2)}) targetVel=${tv.length().toFixed(2)} ${note}`);
   }
   update(dt: number) {
+    if (!this.built || !this.sheepRb || !this.targetRb) return;
     this.nowMs += dt * 1000;
     let dx = 0, dz = 0;
     if (this.running) {
