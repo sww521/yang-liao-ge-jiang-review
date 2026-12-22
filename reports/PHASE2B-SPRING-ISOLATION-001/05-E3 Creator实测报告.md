@@ -37,3 +37,6 @@ S8分类顺序/ENV重记/Reset状态集每轮清空/每次Reset后普通A重触�
 
 ## V1.4自动Reset辅助准备（基线531edcc932d5e6a95d3e5cd286f6b94c53a35cbb）
 DONE后按T脚本化辅助四状态Reset逐次闭环（真实飞行/落地/普通A重触发，日志SCRIPTED-INPUT标注），见21号报告，E2 25/25。完整E3尚未运行：等ChatGPT独立复审放行后用户同包同一次预览整轮重跑A10+B10+S1-S9（S7/S9手动）+T辅助Reset四状态，不拼接旧日志，不预填PASS。
+
+## V1.4完整实测判定（2026-12-22，基线b0f1f06db30230a986bee6c45e12b925e038c62f）
+自动项29/29 PASS（A10/10、B10/10、S1-S9全部PASS，S7 westDist=3.17/returnSec=33.34、S8 hitTarget=AirObstacle obstacleHitCount=1、S9 s9SequenceOk=true/returnSec=12.53）；DONE后按T辅助Reset四状态READY→COMPRESSING→AIRBORNE（真实飞行pos y=1.500、vel=(4.014,3.694)、sinceManualReleaseMs=186）→COOLDOWN（真实MANUAL-LANDED后17ms、cooldownT=0.483）全部RESET-VALID verified=true，每次后独立普通A重触发normalA=true并真实MANUAL-LANDED落TARGET，无RESET-INVALID，AUTO-RESET-ASSIST-DONE自动导出同一份日志。原始日志evidence/e3-v14-spring-log-SPRING-20261222131310-6fdc.txt（112167字节、859行、SHA256 613303ed23bc43ac97acb0cc2e6101eb269ec4309b6e835e872809ad87dbcc8f），详见22号。执行者不自宣结项，待ChatGPT完整复审裁决；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
