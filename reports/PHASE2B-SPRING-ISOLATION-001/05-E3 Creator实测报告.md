@@ -13,3 +13,6 @@
 
 ## V2.1
 V2.1修正完成，E3仍未运行，等复审放行后用户亲测A10+B10+S1-S9+手动专项+Reset四状态。
+
+## 第二轮E3亲测判定（2026-12-22，基线70b0ee16a0cb76c122f2aaac560b8a15e0bd8d3f）
+**未整体通过，不能结项。** A10/10、B10/10 TARGET，S1-S6、S9 PASS；S7 FAIL（60s内未按A，keyASeen=false、westDist=0）；S8 FAIL（无LAND-REJECT、landRejects=0、落SAFETY x=1.69，需查障碍接触证据）；Reset仅READY有效，缺COMPRESSING/AIRBORNE/COOLDOWN三状态及Reset后重新触发。原始日志evidence/e3-spring-log-SPRING-20261222110206-f95f.txt（92601字节、710行、SHA256 b4f0aa67dbe4d2c87c83c31169231f35b5871b9b458cf72ee3e6059b9d2611ad），详见13-E3亲测判定-20261222.md。待ChatGPT复审裁决补测范围；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
