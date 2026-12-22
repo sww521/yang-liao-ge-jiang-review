@@ -102,35 +102,58 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
   const b = new SpringCore(); b.setScheme('B'); const bv = b.releaseVector(0, 0.7, 0.4);
   t('E2-14 AB isolation', av.kind !== bv.kind && av.vz < 0 && bv.vz === 0
     && Math.abs(bv.vx / SPRING_CONFIG.mass - av.vx) < 1e-9); }
-// E2-15 FINAL write-point inventory guard on ACTUAL code (comments
-// stripped): every sheep rigidbody/node write site must be in the
-// registered allowlist with exact multiplicity. Any extra unconditional,
-// airborne, timer or indirect write fails. Allowed: place() setup/reset
-// (worldPos+linVel0+angVel0), release A setVel once, release B impulse
-// once, READY walk, COMPRESSING brake, S7 manual-return walk (READY/
-// COOLDOWN only), manual WASD (not AIRBORNE/RELEASE). Pad visual only.
+// E2-15 V1.2 structural write-site guard: EVERY sheep physics write in
+// actual code (comments stripped) must classify into exactly one
+// registered site whose enclosing state guard text is present in its
+// immediate context. Weakening READY/COMPRESSING/manual guards, alias /
+// bracket / destructuring indirect writes, helper writes, airborne
+// force or timer writes all fail classification or inventory.
 { const code = fixture.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const lines = code.split('\n');
   const count = re => (code.match(re) || []).length;
   const inv = {
-    setLinearVelocity: count(/sheepRb\.setLinearVelocity\(/g),
-    applyImpulse: count(/sheepRb\.applyImpulse\(/g),
-    applyForce: count(/applyForce\(/g),
-    sheepWorldPos: count(/sheep\.setWorldPosition\(/g),
+    setLinearVelocity: count(/\.setLinearVelocity\(/g),
+    applyImpulse: count(/\.applyImpulse\(/g),
+    applyForce: count(/\.applyForce\(/g),
+    setWorldPosition: count(/\.setWorldPosition\(/g),
     sheepSetPos: count(/sheep\.setPosition\(/g),
-    setAngularVelocity: count(/sheepRb\.setAngularVelocity\(/g),
-    timers: count(/setTimeout|setInterval|\.schedule\(|tween\(/g),
-    directAssign: count(/\.(position|velocity|linearVelocity)\s*=[^=]/g),
+    setAngularVelocity: count(/\.setAngularVelocity\(/g),
+    timers: count(/setTimeout|setInterval|\.schedule\(|tween\(|requestAnimationFrame/g),
+    directAssign: count(/\.(position|velocity|linearVelocity|worldPosition)\s*=[^=]/g),
+    bracketWrite: count(/\[\s*['"](setLinearVelocity|applyImpulse|applyForce|setWorldPosition|setPosition|setAngularVelocity)['"]\s*\]/g),
+    aliasSheep: count(/(?:const|let|var)\s+\w+\s*=\s*this\.(sheep|sheepRb)\s*;/g),
+    destructureSheep: count(/(?:const|let|var)\s*\{[^}]*\}\s*=\s*this\b/g),
   };
   const expect = { setLinearVelocity: 6, applyImpulse: 1, applyForce: 0,
-    sheepWorldPos: 1, sheepSetPos: 1, setAngularVelocity: 1, timers: 0, directAssign: 0 };
+    setWorldPosition: 1, sheepSetPos: 1, setAngularVelocity: 1, timers: 0,
+    directAssign: 0, bracketWrite: 0, aliasSheep: 0, destructureSheep: 0 };
   const invOk = Object.keys(expect).every(k => inv[k] === expect[k]);
-  const guardsOk = code.includes("state === 'READY'") && code.includes("state === 'COMPRESSING'")
-    && code.includes("state !== 'AIRBORNE' && this.core.state !== 'RELEASE'")
-    && code.includes("phase === 'manual-return'");
+  const ctx = (i, n) => lines.slice(Math.max(0, i - n), i + 1).join('\n');
+  const sites = [];
+  lines.forEach((ln, i) => {
+    if (!/\.setLinearVelocity\(/.test(ln)) return;
+    let kind = 'UNREGISTERED';
+    if (/setLinearVelocity\(new Vec3\(0, 0, 0\)\)/.test(ln) && ctx(i, 3).includes('private place(')) kind = 'place-reset';
+    else if (/rel\.vx/.test(ln) && ctx(i, 2).includes("rel.kind === 'SET_VELOCITY_ONCE'")) kind = 'release-A';
+    else if (ctx(i, 10).includes("state === 'READY' || this.core.state === 'COOLDOWN'")
+      && ctx(i, 14).includes("phase === 'manual-return'")) kind = 's7-manual-return';
+    else if (ctx(i, 3).includes("if (this.core.state === 'READY')")) kind = 'ready-walk';
+    else if (ctx(i, 3).includes("else if (this.core.state === 'COMPRESSING')")) kind = 'compressing-brake';
+    else if (ctx(i, 8).includes("state !== 'AIRBORNE' && this.core.state !== 'RELEASE'")) kind = 'manual-wasd';
+    sites.push(kind);
+  });
+  const wantSites = ['place-reset', 'release-A', 's7-manual-return',
+    'ready-walk', 'compressing-brake', 'manual-wasd'];
+  const sitesOk = JSON.stringify([...sites].sort()) === JSON.stringify([...wantSites].sort());
+  const impulseOk = lines.some((ln, i) => /\.applyImpulse\(/.test(ln)
+    && /rel\.vx/.test(ln) && ctx(i, 4).includes("rel.kind === 'SET_VELOCITY_ONCE'"));
+  const worldPosOk = lines.every((ln, i) => !/\.setWorldPosition\(/.test(ln)
+    || ctx(i, 2).includes('private place('));
   const bad = { ...SPRING_CONFIG, target: { ...SPRING_CONFIG.target, x: -5 } };
   const c = new SpringCore(bad); c.enter(0, 0.7, 0); const r = drive(c);
-  t('E2-15 write inventory guard', invOk && guardsOk && SPRING_CONFIG.target.x === 5 && r.vx < 0,
-    `inv=${JSON.stringify(inv)}`);
+  t('E2-15 structural write-site guard', invOk && sitesOk && impulseOk && worldPosOk
+    && SPRING_CONFIG.target.x === 5 && r.vx < 0,
+    `sites=[${sites.join(',')}] inv=${JSON.stringify(inv)}`);
   t('E2-15b geometry+specials same-source', code.includes("SpringBase', 0, 0, 0, 1.2, 0.04, 1.2")
     && code.includes('onTriggerStay') && SPRING_CONFIG.spring.triggerHalfX === 0.95
     && SPRING_CONFIG.spring.halfX === 0.6 && code.includes('LAND-REJECT')

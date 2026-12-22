@@ -41,6 +41,56 @@
       "mutatedE2Result": "E2 RESULT 22/23 FAIL"
     },
     {
+      "id": "ready-guard-weakened",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "90359e0b4fdd4c69c8c5f6ad69c2bb7ca759bf39b5f198fc572b02f8bd8ff82a",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "compressing-guard-weakened",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "e1c386ee758cf82bc110d4d5b8ef05dd34fe73245c80b4400bc4c567ee0d5097",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "manual-guard-weakened",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "dccd714413e8812535117c17551410a03c7aab5119c58169ea7aa9028c97c31c",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "indirect-velocity-alias",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "c4b003206b56a4e4fccc5371cbbfd473ca062264782a54f0c3e33fccc4760830",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "indirect-position-alias",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "4ca8cdbc5837c6d6fefb69b2f32c0fb424de5d94f7b93fce25b25a313fdc99f9",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
       "id": "timer-callback",
       "file": "project/assets/scripts/SpringIsolation.ts",
       "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",

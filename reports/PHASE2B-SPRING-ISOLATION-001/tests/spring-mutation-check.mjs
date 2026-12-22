@@ -1,6 +1,5 @@
-// FINAL negative closure: target + 4 write-guard mutations in isolated temp copy, E2 must FAIL
-// each; restore bytes, hash matches, E2 PASS. (1) target.x 5->-5
-// (2) airborne velocity override injected (3) airborne position write.
+// V1.2 negative closure: target + unconditional + 7 guard mutations in isolated temp copy,
+// E2 must FAIL each; restore bytes, hash matches, E2 PASS.
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -28,6 +27,19 @@ const cases = [
   { id: 'airborne-force', file: 'project/assets/scripts/SpringIsolation.ts',
     from: "if (this.cur && this.core.state === 'AIRBORNE') this.cur.apexY = Math.max(this.cur.apexY, p.y);",
     to: "if (this.cur && this.core.state === 'AIRBORNE') { this.cur.apexY = Math.max(this.cur.apexY, p.y); this.sheepRb.applyForce(new Vec3(0, 50, 0)); }" },
+  { id: 'ready-guard-weakened', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "if (this.core.state === 'READY') {", to: "if (true) {" },
+  { id: 'compressing-guard-weakened', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "} else if (this.core.state === 'COMPRESSING') {", to: "} else if (true) {" },
+  { id: 'manual-guard-weakened', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "if (!this.running && this.core.state !== 'AIRBORNE' && this.core.state !== 'RELEASE') {",
+    to: "if (!this.running) {" },
+  { id: 'indirect-velocity-alias', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); const rb = this.sheepRb; rb.setLinearVelocity(new Vec3(9, 9, 0));" },
+  { id: 'indirect-position-alias', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); const sh = this.sheep; sh.setWorldPosition(5, 1, 0);" },
   { id: 'timer-callback', file: 'project/assets/scripts/SpringIsolation.ts',
     from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
     to: "const rel = this.core.tick(dt, p.x, p.y, p.z); setTimeout(() => this.sheepRb.setLinearVelocity(new Vec3(9, 9, 0)), 10);" },
