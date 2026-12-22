@@ -207,7 +207,7 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     if (/setLinearVelocity\(new Vec3\(0, 0, 0\)\)/.test(ln) && ctx(i, 3).includes('private place(')) kind = 'place-reset';
     else if (/rel\.vx/.test(ln) && ctx(i, 2).includes("rel.kind === 'SET_VELOCITY_ONCE'")) kind = 'release-A';
     else if (ctx(i, 18).includes("state === 'READY' || this.core.state === 'COOLDOWN'")
-      && ctx(i, 26).includes("phase === 'manual-return'")) kind = 's7-manual-return'; // window 22->26: RETURN-TIME/return-clock lines added above the manual block, guard condition itself unchanged
+      && ctx(i, 40).includes("phase === 'manual-return'")) kind = 's7-manual-return'; // window 26->40: FINAL-CLOSURE-002 S9 sequence lines added inside manual block, guard condition itself unchanged
     else if (ctx(i, 3).includes("if (this.core.state === 'READY')")) kind = 'ready-walk';
     else if (ctx(i, 3).includes("else if (this.core.state === 'COMPRESSING')")) kind = 'compressing-brake';
     else if (ctx(i, 8).includes("state !== 'AIRBORNE' && this.core.state !== 'RELEASE'")) kind = 'manual-wasd';
@@ -235,7 +235,16 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     && code.includes('RETURN-TIME') && code.includes('penetrations')
     && code.includes('penetrationAllOk') && code.includes('RESET-VERIFY')
     && code.includes('TRIAL-INVALID-RESET') && code.includes('returnStartMs')
-    && code.includes('normalYB'));
+    && code.includes('normalYB')
+    // FINAL-CLOSURE-002 S9 sequence + Reset-all-paths static evidence
+    && code.includes('S9-WEST-BEGIN') && code.includes('S9-EXIT-CONFIRMED')
+    && code.includes('S9-EAST-BEGIN') && code.includes('S9-REENTER-CONFIRMED')
+    && code.includes('S9-SECOND-RELEASE') && code.includes('S9-TRIAL-END')
+    && code.includes('WAIT_COOLDOWN') && code.includes('EXIT_CONFIRMED')
+    && code.includes('s9WestDist') && code.includes('s9EastDist')
+    && code.includes('curCleared=') && code.includes('specialKind=NONE')
+    && code.includes('RESET-RETRIGGER-CHECK')
+    && /this\.cur = null; this\.trialT = 0;/.test(code));
 }
 // E2-16 rejected per-trial slicing (global retained, trial view isolated)
 { const c = new SpringCore(); c.enter(0, 0.7, 0.8);

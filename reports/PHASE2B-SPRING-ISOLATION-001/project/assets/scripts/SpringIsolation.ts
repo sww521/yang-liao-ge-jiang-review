@@ -27,7 +27,7 @@ export class SpringIsolation extends Component {
   private resetStatesDone = new Set<string>();
   private built = false; private running = false; private done = false;
   private trials: any[] = []; private trialIdx = -1; private trialT = 0;
-  private cur: any = null; private verdicts: string[] = [];
+  private cur: any = null; private verdicts: string[] = []; private pendingResetCheck = false;
   private mat(r: number, g: number, b: number): Material {
     const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
     m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
@@ -133,6 +133,15 @@ export class SpringIsolation extends Component {
     const r = this.core.enter(p.x, p.y, p.z);
     this.log('TRIGGER-ENTER', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) ok=${r.ok} reason=${r.reason} state=${this.core.state}`);
     if (r.ok && this.cur) { this.cur.triggerMs = this.nowMs; this.cur.compressMs = this.nowMs; }
+    // FINAL-CLOSURE-002: real re-entry only counts after a confirmed
+    // EXIT and after D-east movement has begun (log-seq order, same-ms ok).
+    if (this.cur?.kind === 'cooldown' && this.cur.exitAfterCooldown && !this.cur.s9ReenterMs) {
+      this.cur.s9ReenterMs = this.nowMs; this.cur.s9ReenterSeq = this.seq;
+      this.cur.s9ReenterX = p.x; this.cur.s9ReenterState = this.core.state;
+      if (!this.cur.s9EastBeginMs) this.cur.s9OrderFail = (this.cur.s9OrderFail || '') + 'REENTER_BEFORE_EAST;';
+      this.cur.s9Phase = 'REENTER_CONFIRMED';
+      this.log('S9-REENTER-CONFIRMED', `phase=REENTER_CONFIRMED reenterMs=${this.nowMs.toFixed(0)} reenterSeq=${this.seq} exitSeq=${this.cur.s9ExitSeq} eastBeginSeq=${this.cur.s9EastBeginSeq ?? 'NONE'} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) state=${this.core.state} orderFail=${this.cur.s9OrderFail || 'NONE'}`);
+    }
   }
   private onTrigStay(ev: ITriggerEvent) {
     const other = (ev as any).otherCollider?.node as Node;
@@ -148,10 +157,19 @@ export class SpringIsolation extends Component {
   private onTrigExit(ev: ITriggerEvent) {
     const other = (ev as any).otherCollider?.node as Node;
     if (!other || other.name !== 'Sheep') return;
+    const stateBeforeExit = this.core.state;
     this.core.exit();
     this.log('TRIGGER-EXIT', `state=${this.core.state} inside=${this.core.inside}`);
     if (this.cur?.kind === 'cooldown' && this.cur.cooldownChecked && !this.cur.exitAfterCooldown) {
+      const ep = other.worldPosition;
+      this.cur.s9WestMinX = Math.min(this.cur.s9WestMinX ?? ep.x, ep.x);
+      this.cur.s9WestDist = (this.cur.s9WestStartX ?? ep.x) - this.cur.s9WestMinX;
+      const westOk = this.cur.s9Phase === 'MOVE_WEST' && !!this.cur.keyASeen && this.cur.s9WestDist >= 1.0;
+      if (!westOk) this.cur.s9OrderFail = (this.cur.s9OrderFail || '') + 'EXIT_BEFORE_WEST_EVIDENCE;';
       this.cur.exitAfterCooldown = true; this.cur.rearmed = this.core.state === 'READY';
+      this.cur.s9ExitMs = this.nowMs; this.cur.s9ExitSeq = this.seq; this.cur.s9ExitX = ep.x;
+      this.cur.s9Phase = westOk ? 'EXIT_CONFIRMED' : 'EXIT_UNCONFIRMED';
+      this.log('S9-EXIT-CONFIRMED', `phase=${this.cur.s9Phase} westOk=${westOk} keyASeen=${!!this.cur.keyASeen} westStartX=${this.cur.s9WestStartX?.toFixed(2)} westMinX=${this.cur.s9WestMinX.toFixed(2)} s9WestDist=${this.cur.s9WestDist.toFixed(2)} westThreshold=1.0 exitMs=${this.nowMs.toFixed(0)} exitSeq=${this.seq} exitX=${ep.x.toFixed(2)} stateBefore=${stateBeforeExit} stateAfter=${this.core.state} rearmed=${this.cur.rearmed} orderFail=${this.cur.s9OrderFail || 'NONE'}`);
       this.log('COOLDOWN-EXIT-REARM', `exitAfterCooldown=true rearmed=${this.cur.rearmed} state=${this.core.state}`);
     }
   }
@@ -216,6 +234,7 @@ export class SpringIsolation extends Component {
       this.cur.phase = 'manual-return'; this.cur.landing = undefined; this.trialT = 0;
       this.cur.returnStartMs = this.nowMs; this.cur.returnSec = undefined;
       this.cur.cooldownChecked = false; this.cur.cooldownExpiredInside = false;
+      this.cur.s9Phase = 'WAIT_COOLDOWN'; this.cur.s9OrderFail = ''; this.cur.keyASeen = false; this.cur.keysSeen = '';
       this.label.string = 'S9 landed inside trigger: WAIT for prompt, do not move yet';
       this.log('COOLDOWN-HOLD-BEGIN', `landing=${landing} at=(${p.x.toFixed(2)},${p.z.toFixed(2)}) inside=${this.core.inside} wait cooldown expiry inside trigger`);
     }
@@ -254,18 +273,20 @@ export class SpringIsolation extends Component {
       interrupted = this.cur.id;
       this.verdicts.push(`${interrupted}:INVALID-RESET`);
       this.log('TRIAL-INVALID-RESET', `resetId=${resetId} trial=${interrupted} interrupted by Reset, auto sequence stopped, sample INVALID not counted as PASS/FAIL normal trial`);
-      this.running = false; this.cur = null;
     }
+    // FINAL-CLOSURE-002: unified cleanup on EVERY Reset path (running
+    // or already finished): no trial object / special kind can survive
+    // into a later manual trigger. History/audit/verdicts preserved.
+    const specialKindBefore = this.cur?.kind ?? 'NONE';
+    this.running = false; this.cur = null; this.trialT = 0;
+    this.trialIdx = -1; this.trials = []; this.done = false;
+    if (reason === 'manual-R') this.pendingResetCheck = true;
     this.core.reset(); this.place(HOME.x, HOME.y, HOME.z, reason);
     this.padVis.setPosition(0, 0.12, 0);
     if (this.obstacleCol) this.obstacleCol.enabled = false;
     if (this.obstacleNode) this.obstacleNode.active = false;
     this.keys.clear();
-    if (this.cur) { this.cur.landing = undefined; this.cur.phase = undefined;
-      this.cur.safetyLanded = false; this.cur.manualReturn = false;
-      this.cur.firstLanded = false; this.cur.cooldownChecked = false;
-      this.cur.returnStartMs = undefined; this.cur.returnSec = undefined;
-      this.cur.penetrations = []; this.cur.penetrationOk = undefined; }
+    const curCleared = this.cur === null && this.trialT === 0 && !this.running;
     const snapAfter = this.snapFields();
     const eventsAfter = this.core.events.length;
     const auditAfter = `totalTriggers=${this.core.totalTriggers} totalReleases=${this.core.totalReleases}`;
@@ -285,9 +306,9 @@ export class SpringIsolation extends Component {
       && auditAfter === auditBefore
       && eventsAfter === eventsBefore + 1
       && this.core.rejected.length === rejectedBefore
-      && this.logs.length > logsBefore;
+      && this.logs.length > logsBefore && curCleared;
     this.log('RESET-VERIFY', `resetId=${resetId} verified=${verified} auditBefore=[${auditBefore}] auditAfter=[${auditAfter}] eventsHist=${eventsBefore}->${eventsAfter} (delta=${eventsAfter - eventsBefore}, RESET event itself counted) rejectedHist=${rejectedBefore}->${this.core.rejected.length} logsHist=${logsBefore}->${this.logs.length} interruptedTrial=${interrupted || 'NONE'}`);
-    this.log('RESET-ALL', `resetId=${resetId} ${reason} ${snapAfter} auditPreserved=${auditAfter === auditBefore} historyPreserved=${eventsAfter === eventsBefore + 1} retriggerReady=${verified}`);
+    this.log('RESET-ALL', `resetId=${resetId} ${reason} curCleared=${curCleared} trialT=0 specialKind=NONE specialKindBefore=${specialKindBefore} running=false ${snapAfter} auditPreserved=${auditAfter === auditBefore} historyPreserved=${eventsAfter === eventsBefore + 1} retriggerReady=${verified}`);
     if (reason === 'manual-R') {
       if (!verified) {
         this.log('RESET-INVALID', `resetId=${resetId} state=${sb} post-Reset verification FAILED, not counted as a Reset-state sample`);
@@ -355,7 +376,13 @@ export class SpringIsolation extends Component {
       `keyASeen=${!!c.keyASeen} keysSeen=${c.keysSeen || 'NONE'} safetyLandX=${c.safetyLandX?.toFixed(2)} minReturnX=${c.minReturnX?.toFixed(2)} westDist=${westDist.toFixed(2)} manualWest=${manualWest} returnSec=${returnSec?.toFixed(2)} returnLimitSec=60 returnOk=${returnOk}`);
     if (c.expectNoRelease) ok = releases === 0 && finite && this.core.rejectedSince(c.rejectedStart).includes('INVALID_CONTACT');
     else if (c.kind === 'safety') ok = releases === 2 && c.safetyLanded && manualWest && returnOk && c.landing === 'TARGET' && finite && penOk;
-    else if (c.kind === 'cooldown') ok = releases === 2 && c.cooldownExpiredInside && c.exitAfterCooldown && c.rearmed && returnOk && c.landing === 'TARGET' && finite && penOk;
+    else if (c.kind === 'cooldown') { const s9Ok = c.s9Phase === 'SECOND_RELEASE' && !c.s9OrderFail
+        && (c.s9WestDist ?? 0) >= 1.0 && (c.s9EastDist ?? 0) >= 0.5
+        && c.s9WestBeginSeq < c.s9ExitSeq && c.s9ExitSeq < c.s9EastBeginSeq
+        && c.s9EastBeginSeq <= c.s9ReenterSeq && c.s9ReenterSeq < c.s9SecondReleaseSeq;
+      c.s9SequenceOk = s9Ok;
+      this.log('S9-TRIAL-END', `phase=TRIAL_END s9SequenceOk=${s9Ok} orderFail=${c.s9OrderFail || 'NONE'} westStartX=${c.s9WestStartX?.toFixed(2)} westMinX=${c.s9WestMinX?.toFixed(2)} s9WestDist=${c.s9WestDist?.toFixed(2)} exitMs=${c.s9ExitMs?.toFixed(0)} exitX=${c.s9ExitX?.toFixed(2)} eastStartX=${c.s9EastStartX?.toFixed(2)} eastMaxX=${c.s9EastMaxX?.toFixed(2)} s9EastDist=${c.s9EastDist?.toFixed(2)} reenterMs=${c.s9ReenterMs?.toFixed(0)} reenterX=${c.s9ReenterX?.toFixed(2)} reenterState=${c.s9ReenterState} releases=${releases} returnSec=${returnSec?.toFixed(2)} penetrationCount=${pens.length}`);
+      ok = releases === 2 && c.cooldownExpiredInside && c.exitAfterCooldown && c.rearmed && s9Ok && returnOk && c.landing === 'TARGET' && finite && penOk; }
     else if (c.kind === 'obstacle') ok = releases === 1 && c.landRejects >= 1 && !!c.landing && finite && penOk;
     else ok = releases === 1 && c.landing === 'TARGET' && finite && penOk;
     this.verdicts.push(`${c.id}:${ok ? 'PASS' : 'FAIL'}`);
@@ -404,6 +431,18 @@ export class SpringIsolation extends Component {
         this.cur.phase = undefined; this.trialT = 0;
         this.log('RETURN-TIME', `trial=${this.cur.id} returnSec=${this.cur.returnSec?.toFixed(2)} limitSec=60 withinLimit=${(this.cur.returnSec ?? 999) <= 60} flightTimerRestarted=true`);
       }
+      if (this.cur?.kind === 'cooldown' && this.cur.firstLanded) {
+        this.cur.s9EastMaxX = Math.max(this.cur.s9EastMaxX ?? p.x, p.x);
+        this.cur.s9EastDist = this.cur.s9EastMaxX - (this.cur.s9ExitX ?? this.cur.s9EastMaxX);
+        this.cur.s9Phase = 'SECOND_RELEASE'; this.cur.s9SecondReleaseSeq = this.seq + 1;
+        this.log('S9-SECOND-RELEASE', `phase=SECOND_RELEASE eastStartX=${this.cur.s9EastStartX?.toFixed(2)} eastMaxX=${this.cur.s9EastMaxX.toFixed(2)} s9EastDist=${this.cur.s9EastDist.toFixed(2)} eastThreshold=0.5 reenterSeq=${this.cur.s9ReenterSeq} orderFail=${this.cur.s9OrderFail || 'NONE'}`);
+        this.cur.s9SecondReleaseSeq = this.seq;
+      }
+      if (!this.cur && this.pendingResetCheck) {
+        this.pendingResetCheck = false;
+        const expectedVx = (5 - p.x) / SPRING_CONFIG.flightTimeSec;
+        this.log('RESET-RETRIGGER-CHECK', `specialKind=NONE scheme=${this.core.scheme} kind=${rel.kind} vec=(${rel.vx!.toFixed(3)},${rel.vy!.toFixed(3)},${rel.vz!.toFixed(3)}) expectedNormalAVx=${expectedVx.toFixed(3)} normalA=${Math.abs(rel.vx! - expectedVx) < 0.01} weakSpecialVector=false`);
+      }
       this.core.airborne();
       if (this.cur) Object.assign(this.cur, { releaseMs: this.nowMs, relX: p.x, relY: p.y, relZ: p.z, apexY: p.y });
       this.log('RELEASE-APPLIED', `kind=${rel.kind} vec=(${rel.vx!.toFixed(3)},${rel.vy!.toFixed(3)},${rel.vz!.toFixed(3)}) at=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) once-only, airborne uncontrolled`);
@@ -425,10 +464,24 @@ export class SpringIsolation extends Component {
           this.cur.cooldownChecked = true;
           const st = this.core.state;
           this.cur.cooldownExpiredInside = st === 'COOLDOWN' && this.core.inside;
+          this.cur.s9Phase = 'MOVE_WEST'; this.cur.s9WestStartX = p.x; this.cur.s9WestMinX = p.x;
+          this.cur.s9WestBeginSeq = this.seq + 1;
+          this.log('S9-WEST-BEGIN', `phase=MOVE_WEST westStartX=${p.x.toFixed(2)} hold A west at least 1.0 then real EXIT`);
+          this.cur.s9WestBeginSeq = this.seq;
           this.label.string = 'S9 cooldown expired inside: hold A WEST out, then D EAST back in';
           this.log('COOLDOWN-EXPIRED-INSIDE', `state=${st} inside=${this.core.inside} expiredInside=${this.cur.cooldownExpiredInside} pos=(${p.x.toFixed(2)},${p.z.toFixed(2)}) not READY before EXIT`);
         }
         this.cur.minReturnX = Math.min(this.cur.minReturnX ?? p.x, p.x);
+        if (this.cur.kind === 'cooldown' && this.cur.s9Phase === 'MOVE_WEST')
+          this.cur.s9WestMinX = Math.min(this.cur.s9WestMinX ?? p.x, p.x);
+        if (this.cur.kind === 'cooldown' && this.cur.exitAfterCooldown && this.keys.has(KeyCode.KEY_D) && !this.cur.s9EastBeginMs) {
+          this.cur.s9Phase = 'MOVE_EAST'; this.cur.s9EastStartX = p.x; this.cur.s9EastMaxX = p.x;
+          this.cur.s9EastBeginMs = this.nowMs; this.cur.s9EastBeginSeq = this.seq + 1;
+          this.log('S9-EAST-BEGIN', `phase=MOVE_EAST eastStartX=${p.x.toFixed(2)} exitX=${this.cur.s9ExitX?.toFixed(2)} hold D east back in`);
+          this.cur.s9EastBeginSeq = this.seq;
+        }
+        if (this.cur.kind === 'cooldown' && this.cur.s9EastBeginMs)
+          this.cur.s9EastMaxX = Math.max(this.cur.s9EastMaxX ?? p.x, p.x);
         if (this.keys.has(KeyCode.KEY_A)) this.cur.keyASeen = true;
         for (const [kc, ch] of [[KeyCode.KEY_A, 'A'], [KeyCode.KEY_D, 'D'], [KeyCode.KEY_W, 'W'], [KeyCode.KEY_S, 'S']] as const) {
           if (this.keys.has(kc) && !(this.cur.keysSeen || '').includes(ch)) this.cur.keysSeen = (this.cur.keysSeen || '') + ch;
