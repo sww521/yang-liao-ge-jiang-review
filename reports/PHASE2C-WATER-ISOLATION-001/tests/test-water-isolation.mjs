@@ -2,7 +2,7 @@
 // Maps design 07/17 E2-01~14 + Reset-on-platform logic items.
 // NOT Bullet/E3 evidence. Exit 0 only if all pass.
 import { WaterCore, WATER_CONFIG, ResetSequencer, RESET_STEPS,
-  checkPlatformPreconditions } from '../project/assets/scripts/WaterCore.ts';
+  checkPlatformPreconditions, checkStableStand, checkResetSafety } from '../project/assets/scripts/WaterCore.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -114,7 +114,7 @@ t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
 { const base = { progress01: 1, boardedNormally: true, contactNow: true, contactSec: 1.5,
     playerVel: { x: 0.05, y: 0.02, z: 0 }, platformVelY: 0,
     sheepBottomY: WATER_CONFIG.platformHighTopY + 0.01, platformTopY: WATER_CONFIG.platformHighTopY,
-    sheepX: WATER_CONFIG.platform.x, sheepZ: 0, readingsLogged: true };
+    sheepX: WATER_CONFIG.platform.x, sheepZ: 0, contactSteps: 90, readingsLogged: true };
   const good = checkPlatformPreconditions(base);
   const cases = [
     { ...base, progress01: 0.5 }, { ...base, boardedNormally: false },
@@ -183,6 +183,87 @@ t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
     'RESET-FAILED', 'INPUT-BLOCKED'];
   const missing = markers.filter(m => !fixture.includes(m));
   t('E2-17 fixture markers', missing.length === 0, `missing=${missing.join(',') || 'none'}`); }
+
+
+// E2-18 R1 P0-01 gear visual model aligned with trigger zone (coords in config).
+{ const g = WATER_CONFIG.gear;
+  const aligned = g.visualX === g.x && g.visualZ === g.z
+    && Math.abs(g.visualHalfX - 0.55) < 1e-9 && g.triggerHalfX >= g.visualHalfX
+    && g.triggerHalfX <= 0.9 && g.validHalfX <= g.triggerHalfX + WATER_CONFIG.capsuleRadius;
+  const fixtureUsesCfg = fixture.includes('G.visualX') && fixture.includes('G.visualZ')
+    && !fixture.includes('-1.5');
+  const c = new WaterCore();
+  t('E2-18 gear visual/trigger aligned', aligned && fixtureUsesCfg
+    && c.enter(g.visualX, 0.7, g.visualZ).ok
+    && !new WaterCore().enter(g.x, 0.7, 1.0).ok
+    && !new WaterCore().enter(g.x, 1.8, g.z).ok,
+    `visual=(${g.visualX},${g.visualY},${g.visualZ}) trigger=(${g.x},0.8,${g.z})`);
+}
+
+// E2-19 R1 P0-02 stable stand unified判定 + frozen thresholds + negatives.
+{ const top = WATER_CONFIG.platformHighTopY;
+  const base = { contactNow: true, contactSec: 1.5, contactSteps: 90,
+    playerVel: { x: 0.05, y: 0.02, z: 0 }, platformVelY: 0,
+    sheepBottomY: top + 0.01, platformTopY: top,
+    sheepX: WATER_CONFIG.platform.x, sheepZ: 0 };
+  const good = checkStableStand(base);
+  const neg = [
+    ['gap-high', { ...base, sheepBottomY: top + 0.30 }],
+    ['gap-low-penetrate', { ...base, sheepBottomY: top - 0.30 }],
+    ['side-contact', { ...base, sheepX: WATER_CONFIG.platform.x + 1.35, sheepBottomY: top - 0.5 }],
+    ['outside-support', { ...base, sheepX: WATER_CONFIG.platform.x + 1.15 }],
+    ['steps-short', { ...base, contactSteps: 30 }],
+    ['sec-short', { ...base, contactSec: 0.5 }],
+    ['vert-vel-out', { ...base, playerVel: { x: 0, y: -1.5, z: 0 } }],
+    ['horiz-vel-out', { ...base, playerVel: { x: 1.2, y: 0, z: 0 } }],
+    ['no-contact', { ...base, contactNow: false }],
+  ];
+  const negOk = neg.every(([n, o]) => { const r = checkStableStand(o);
+    return !r.ok && r.reasons.length > 0; });
+  const pre = checkPlatformPreconditions({ ...base, progress01: 1,
+    boardedNormally: true, readingsLogged: true });
+  const preNeg = checkPlatformPreconditions({ ...base, progress01: 1,
+    boardedNormally: true, readingsLogged: true, sheepBottomY: top + 0.30 });
+  const unified = fixture.includes('checkStableStand') && fixture.includes('checkPlatformPreconditions')
+    && coreSrc.includes('checkStableStand(o');
+  const frozen = WATER_CONFIG.stableBottomGapMin === -0.08
+    && WATER_CONFIG.stableBottomGapMax === 0.10
+    && WATER_CONFIG.stableSupportMargin === 0.10
+    && WATER_CONFIG.stableMinContactSteps === 60
+    && WATER_CONFIG.stableVelTol === 0.35;
+  t('E2-19 stable stand unified+frozen+negatives', good.ok && negOk && pre.ok
+    && !preNeg.ok && unified && frozen,
+    `neg=${neg.map(([n]) => n).join(',')}`);
+}
+
+// E2-20 R1 P0-03 reset safety: every check enters final判定, any fail => unsafe.
+{ const base = { playerPos: { x: WATER_CONFIG.home.x, y: WATER_CONFIG.home.y, z: 0 },
+    playerVel: { x: 0, y: 0, z: 0 }, playerAngVel: { x: 0, y: 0, z: 0 },
+    groundContact: true, platformCenterY: WATER_CONFIG.platformLowTopY - WATER_CONFIG.platform.thickness / 2,
+    progress01: 0, waterY: WATER_CONFIG.waterLowY, gateOpen01: 0,
+    platformTopY: WATER_CONFIG.platformLowTopY, staleDiscarded: true,
+    generation: 2, oldGeneration: 1, inputOpen: false };
+  const good = checkResetSafety(base);
+  const neg = [
+    ['pos-x', { ...base, playerPos: { ...base.playerPos, x: base.playerPos.x + 1 } }],
+    ['pos-y-fall', { ...base, playerPos: { ...base.playerPos, y: base.playerPos.y - 1 } }],
+    ['pos-z', { ...base, playerPos: { ...base.playerPos, z: 1 } }],
+    ['lin-vel', { ...base, playerVel: { x: 1, y: 0, z: 0 } }],
+    ['ang-vel', { ...base, playerAngVel: { x: 0, y: 2, z: 0 } }],
+    ['no-ground', { ...base, groundContact: false }],
+    ['platform-not-w1', { ...base, platformCenterY: base.platformCenterY + 1 }],
+    ['progress-not-zero', { ...base, progress01: 0.5 }],
+    ['derived-mismatch', { ...base, waterY: 1.8 }],
+    ['stale-not-discarded', { ...base, staleDiscarded: false }],
+    ['input-open-early', { ...base, inputOpen: true }],
+  ];
+  const negOk = neg.every(([n, o]) => { const r = checkResetSafety(o);
+    return !r.safe && r.failedChecks.length > 0; });
+  const fixtureUses = fixture.includes('checkResetSafety')
+    && fixture.includes('RESET-FAILED') && fixture.includes('getAngularVelocity');
+  t('E2-20 reset safety all-checks', good.safe && good.failedChecks.length === 0
+    && negOk && fixtureUses, `neg=${neg.map(([n]) => n).join(',')}`);
+}
 
 console.log(`E2 RESULT ${pass}/${pass + fail} PASS`);
 process.exit(fail ? 1 : 0);

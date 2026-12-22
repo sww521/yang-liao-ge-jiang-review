@@ -11,10 +11,20 @@ export const WATER_CONFIG = {
   waterLowY: -0.2, waterHighY: 1.8, // TEST-ONLY derived water surface Y
   platformLowTopY: 0.3, platformHighTopY: 2.3, // TEST-ONLY platform top Y
   platform: { x: 4, z: 0, halfX: 1.2, halfZ: 1.2, thickness: 0.3 },
+  // R1 P0-01: visual gear centre == trigger centre (x,z); visual half
+  // 0.55 <= trigger half 0.8 (capsule radius 0.35 overlap margin).
   gear: { x: -1, z: 0, validHalfX: 0.9, validHalfZ: 0.9,
-    triggerHalfX: 0.8, triggerHalfZ: 0.8, maxCenterY: 1.2 },
+    triggerHalfX: 0.8, triggerHalfZ: 0.8, maxCenterY: 1.2,
+    visualX: -1, visualY: 0.8, visualZ: 0,
+    visualHalfX: 0.55, visualHalfY: 0.55, visualHalfZ: 0.125 },
   marksY: [0.5, 1.0, 1.5], // TEST-ONLY waterline marks (environment readout)
-  stableSec: 1.0, stableVelTol: 0.35, stableHorizTol: 0.35, // TEST-ONLY frozen for E3
+  // R1 P0-02 stable-stand thresholds, TEST-ONLY frozen before E3:
+  // bottomGap=sheepBottomY-platformTopY in [-0.08,+0.10]m; centre within
+  // platform half minus 0.10m support margin; contact >=1.0s AND >=60
+  // physics steps; relative vertical vel in [-0.35,+0.35]m/s; horiz <=0.35.
+  stableSec: 1.0, stableVelTol: 0.35, stableHorizTol: 0.35,
+  stableBottomGapMin: -0.08, stableBottomGapMax: 0.10,
+  stableSupportMargin: 0.10, stableMinContactSteps: 60,
   capsuleRadius: 0.35, capsuleCylinderHeight: 0.6, // same capsule as 2B fixture
   gravity: 10, mass: 5, walkSpeed: 3, jumpVel: 4.2, // TEST-ONLY isolation controls
   home: { x: -4.5, y: 0.7, z: 0 }, // TEST FIXTURE safe start
@@ -176,25 +186,78 @@ export class ResetSequencer {
     return { ok: false, reason };
   }
 }
+// R1 P0-02: ONE stable-stand判定 used by STABLE-STAND readout and by
+// Reset-on-platform preconditions (no second standard). Geometry:
+// bottom gap bounded both sides + centre inside top-face support area
+// (excludes side contact / edge hang / hover). Failure reasons explicit.
+export function checkStableStand(o: {
+  contactNow: boolean; contactSec: number; contactSteps: number;
+  playerVel: { x: number; y: number; z: number }; platformVelY: number;
+  sheepBottomY: number; platformTopY: number; sheepX: number; sheepZ: number;
+}, cfg: typeof WATER_CONFIG = WATER_CONFIG): { ok: boolean; reasons: string[] } {
+  const reasons: string[] = [];
+  if (!o.contactNow) reasons.push('NO-REAL-CONTACT');
+  if (!(o.contactSec >= cfg.stableSec)) reasons.push('CONTACT-TOO-SHORT');
+  if (!(o.contactSteps >= cfg.stableMinContactSteps)) reasons.push('CONTACT-STEPS-SHORT');
+  if (Math.abs(o.playerVel.y - o.platformVelY) > cfg.stableVelTol) reasons.push('VERTICAL-VEL-UNSTABLE');
+  if (Math.hypot(o.playerVel.x, o.playerVel.z) > cfg.stableHorizTol) reasons.push('HORIZ-VEL-UNSTABLE');
+  const gap = o.sheepBottomY - o.platformTopY;
+  if (!(gap >= cfg.stableBottomGapMin)) reasons.push('BOTTOM-GAP-BELOW-MIN-PENETRATION');
+  if (!(gap <= cfg.stableBottomGapMax)) reasons.push('BOTTOM-GAP-ABOVE-MAX-HOVER');
+  if (Math.abs(o.sheepX - cfg.platform.x) > cfg.platform.halfX - cfg.stableSupportMargin
+    || Math.abs(o.sheepZ - cfg.platform.z) > cfg.platform.halfZ - cfg.stableSupportMargin) {
+    reasons.push('OUTSIDE-TOP-SUPPORT-AREA');
+  }
+  return { ok: reasons.length === 0, reasons };
+}
 // Reset-on-platform five real-boarding preconditions (design 17).
 // Any missing item => INVALID sample, never counted as PASS.
 export function checkPlatformPreconditions(o: {
   progress01: number; boardedNormally: boolean; contactNow: boolean;
-  contactSec: number; playerVel: { x: number; y: number; z: number };
+  contactSec: number; contactSteps: number;
+  playerVel: { x: number; y: number; z: number };
   platformVelY: number; sheepBottomY: number; platformTopY: number;
   sheepX: number; sheepZ: number; readingsLogged: boolean;
 }, cfg: typeof WATER_CONFIG = WATER_CONFIG): { ok: boolean; invalidReasons: string[] } {
   const reasons: string[] = [];
   if (!(o.progress01 >= 1)) reasons.push('NOT-W2');
   if (!o.boardedNormally) reasons.push('NOT-NORMAL-BOARDING');
-  if (!o.contactNow) reasons.push('NO-REAL-CONTACT');
-  if (!(o.contactSec >= cfg.stableSec)) reasons.push('CONTACT-TOO-SHORT');
-  if (Math.abs(o.playerVel.y - o.platformVelY) > cfg.stableVelTol) reasons.push('VERTICAL-VEL-UNSTABLE');
-  if (Math.hypot(o.playerVel.x, o.playerVel.z) > cfg.stableHorizTol) reasons.push('HORIZ-VEL-UNSTABLE');
-  // Geometry: standing ON the top face, not hanging on the side.
-  if (!(o.sheepBottomY >= o.platformTopY - 0.08)) reasons.push('NOT-ON-TOP-FACE');
-  if (Math.abs(o.sheepX - cfg.platform.x) > cfg.platform.halfX
-    || Math.abs(o.sheepZ - cfg.platform.z) > cfg.platform.halfZ) reasons.push('OUTSIDE-PLATFORM-FOOTPRINT');
+  reasons.push(...checkStableStand(o, cfg).reasons);
   if (!o.readingsLogged) reasons.push('NO-PRE-RESET-READINGS');
   return { ok: reasons.length === 0, invalidReasons: reasons };
+}
+// R1 P0-03: Reset final safety判定. EVERY check enters `safe`; any
+// failure => RESET-FAILED, input stays closed. Pure function so E2 can
+// flip each check individually; fixture feeds real Bullet readings.
+export function checkResetSafety(o: {
+  playerPos: { x: number; y: number; z: number };
+  playerVel: { x: number; y: number; z: number };
+  playerAngVel: { x: number; y: number; z: number };
+  groundContact: boolean; platformCenterY: number;
+  progress01: number; waterY: number; gateOpen01: number; platformTopY: number;
+  staleDiscarded: boolean; generation: number; oldGeneration: number;
+  inputOpen: boolean;
+}, cfg: typeof WATER_CONFIG = WATER_CONFIG): { safe: boolean; failedChecks: string[] } {
+  const failed: string[] = [];
+  const bottomY = o.playerPos.y - (cfg.capsuleCylinderHeight / 2 + cfg.capsuleRadius);
+  if (!(Math.abs(o.playerPos.x - cfg.home.x) < 0.15)) failed.push('POS-X');
+  if (!(Math.abs(o.playerPos.z - cfg.home.z) < 0.15)) failed.push('POS-Z');
+  // Y: near safe start, bottom not penetrated below ground (top 0.02)
+  // and not hovering/falling high above it.
+  if (!(Math.abs(o.playerPos.y - cfg.home.y) < 0.25)) failed.push('POS-Y');
+  if (!(bottomY >= -0.08)) failed.push('PENETRATION');
+  if (!(bottomY <= 0.17)) failed.push('HOVER-OR-FALLING');
+  if (!(Math.hypot(o.playerVel.x, o.playerVel.y, o.playerVel.z) < 0.35)) failed.push('LIN-VEL');
+  if (!(o.playerVel.y > -0.5)) failed.push('FALLING-VEL');
+  if (!(Math.hypot(o.playerAngVel.x, o.playerAngVel.y, o.playerAngVel.z) < 0.35)) failed.push('ANG-VEL');
+  if (!o.groundContact) failed.push('NO-GROUND-CONTACT');
+  const derivedCenterY = cfg.platformLowTopY - cfg.platform.thickness / 2;
+  if (!(Math.abs(o.platformCenterY - derivedCenterY) < 0.01)) failed.push('PLATFORM-NOT-W1');
+  if (!(o.progress01 === 0)) failed.push('PROGRESS-NOT-ZERO');
+  if (!(Math.abs(o.waterY - cfg.waterLowY) < 1e-9
+    && o.gateOpen01 === 0
+    && Math.abs(o.platformTopY - cfg.platformLowTopY) < 1e-9)) failed.push('DERIVED-NOT-W1');
+  if (!o.staleDiscarded || !(o.generation > o.oldGeneration)) failed.push('STALE-GEN-ALIVE');
+  if (o.inputOpen) failed.push('INPUT-OPEN-EARLY');
+  return { safe: failed.length === 0, failedChecks: failed };
 }
