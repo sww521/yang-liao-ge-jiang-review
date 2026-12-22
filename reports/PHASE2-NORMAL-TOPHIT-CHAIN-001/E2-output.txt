@@ -1,6 +1,6 @@
-(node:6262) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/normal-tophit-chain/project/assets/scripts/TopHitCore.ts is not specified and it doesn't parse as CommonJS.
+(node:3634) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2-NORMAL-TOPHIT-CHAIN-001/project/assets/scripts/TopHitCore.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/normal-tophit-chain/project/package.json.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2-NORMAL-TOPHIT-CHAIN-001/project/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 PASS T01 move no contact 
 PASS T01b no input no intent 
@@ -16,4 +16,11 @@ PASS T09 blocked target logic note displacement judged in E3, core does not fake
 PASS T10 reset clears contacts 
 PASS T11 stale generation rejected 
 PASS T12 repeatable 
-E2 RESULT 14/14
+PASS T03c 1000 stays = 1 STAY log, qi unchanged stayLogs=1
+PASS T03d exit reports stayCount=1000 
+PASS T03e stale stay silent (exit+unload) events=7
+PASS T07b pending burst consumed after 1742ms, qi unchanged 
+PASS T08b next normal settles 7.5 not mislabeled 
+PASS BURST-TOKEN-01 burst=true contact consumes token, qi unchanged pending=false consumed=true qi=0
+PASS BURST-TOKEN-02 next normal settles, no burst inheritance 
+E2 RESULT 21/21

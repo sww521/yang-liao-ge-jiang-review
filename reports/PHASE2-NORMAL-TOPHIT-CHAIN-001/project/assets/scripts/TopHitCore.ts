@@ -32,7 +32,7 @@ export class TopHitCore {
     this.active.set(o.episodeId, { targetId: o.targetId, settled: false, stayCount: 0 });
     // Burst attribution: pending impact token consumed by THIS enter only,
     // regardless of elapsed ms (no arbitrary window). Q12: no qi.
-    if (!o.burst && this.pendingBurst) { o = { ...o, burst: true }; this.log('BURST-CONSUME', `id=${this.pendingBurst.id} ep=${o.episodeId} elapsedMs=${o.nowMs - this.pendingBurst.armedMs}`); this.pendingBurst = null; }
+    if (this.pendingBurst) { const tok = this.pendingBurst; this.pendingBurst = null; o = { ...o, burst: true }; this.log('BURST-CONSUME', `id=${tok.id} ep=${o.episodeId} elapsedMs=${o.nowMs - tok.armedMs} pendingCleared=true`); }
     this.log('ENTER', `target=${o.targetId} ep=${o.episodeId} dirDot=${o.dirDot.toFixed(2)} burst=${!!o.burst}`);
     if (o.burst) { this.log('SETTLE-SKIP', `ep=${o.episodeId} reason=BURST_Q12 qi=${this.qi}`); return { settled: false, gain: 0, reason: 'BURST_Q12' }; }
     if (o.dirDot < this.cfg.minDirDot) { this.log('SETTLE-SKIP', `ep=${o.episodeId} reason=INVALID_DIR qi=${this.qi}`); return { settled: false, gain: 0, reason: 'INVALID_DIR' }; }

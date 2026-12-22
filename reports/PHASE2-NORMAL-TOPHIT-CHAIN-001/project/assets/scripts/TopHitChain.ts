@@ -13,7 +13,7 @@ const GROUND = 1, SHEEP = 2, PROP = 4;
 const SPEED = 4.5; // TEST-ONLY
 @ccclass('TopHitChain')
 export class TopHitChain extends Component {
-  private runId = 'TOPHIT-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+  private sourceHead = '153ceaa96d1631b3476ed7c3cce404e8e0c75b54+TOPHIT-002-FIX1'; private runId = 'TOPHIT-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
     + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
   private logs: string[] = []; private seq = 0;
   private core = new TopHitCore(undefined, e => this.log('CORE', `#${e.seq} ${e.kind} ${e.detail}`));
@@ -180,7 +180,7 @@ export class TopHitChain extends Component {
       P('reset2', 0.3, 0, 0, () => this.resetAll('before-T07')),
       P('T07-burst-push', 1.8, 1, 0, () => { this.sheep.setWorldPosition(-1.6,0.7,0); this.sheepRb.setLinearVelocity(new Vec3(0,0,0)); this.beginTest('T07'); this.log('T07-SETUP','sheep x=-1.6 gap~0.8m TEST-ONLY calibration so impulse reaches target'); this.burstUntil = this.nowMs + 3000; this.core.armBurst('burst-T07', this.nowMs); this.sheepRb.applyImpulse(new Vec3(18, 0, 0)); this.log('BURST', 'scripted burst impulse; pending-impact attribution armed same frame, consumed on ENTER; Q12 no qi'); }),
       P('T07-end', 0.1, 0, 0, () => this.endTest('T07', this.core.qi === this.snap.qi && this.enterCount>this.snap.enterCount && this.lastEnterBurst && this.targetMoved()>0.05 && this.core.events.some(e=>e.kind==='BURST-CONSUME') && !this.core.hasPendingBurst(), 'requires real ENTER burst=true SETTLE-SKIP in CORE log + targetMoved>0')),
-      P('reset3', 0.3, 0, 0, () => this.resetAll('before-T08')),
+      P('T08-setup-NO-RESET', 0.4, -1, 0, () => { this.burstUntil = 0; this.sheepRb.setLinearVelocity(new Vec3(0,0,0)); this.targetRb.setLinearVelocity(new Vec3(0,0,0)); const tx=this.target.worldPosition.x; this.sheep.setWorldPosition(tx-2.4, 0.7, 0); this.log('T08-SETUP', `NO-RESET after burst: token state carried over, pending=${this.core.hasPendingBurst()} sheep repositioned x=${(tx-2.4).toFixed(2)} targetX=${tx.toFixed(2)} (setup teleport, not a push)`); }),
       P('T08-second-tophit', 2.2, 1, 0, () => this.beginTest('T08')),
       P('T08-end', 0.1, 0, 0, () => this.endTest('T08', Math.abs(this.core.qi-(this.snap.qi+7.5))<1e-9 && !this.core.hasPendingBurst(), 'independent episode settles again (T06 cooldown in E2 + log timestamps)')),
       P('T09-blocked', 2.0, 1, 0, () => { this.beginTest('T09'); this.target.setWorldPosition(5.2, 0.45, 0); this.sheep.setWorldPosition(3.4, 0.7, 0); this.log('T09-SETUP', 'target against BackWall x=6'); }),
@@ -195,7 +195,7 @@ export class TopHitChain extends Component {
         this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
         this.label.string = 'DONE: log auto-downloaded; press G rerun (T12) or stop preview'; this.log('DONE', `qi=${this.core.qi} auto-exporting log`); this.exportLog(); }),
     ];
-    this.log('AUTO', 'SCRIPTED-INPUT sequence T01-T12 started (T06/T12 primarily E2, timestamps in log)');
+    this.log('SOURCE', `gitHeadBase=${this.sourceHead} code=TopHitCore+TopHitChain as archived with this run`); this.log('AUTO', 'SCRIPTED-INPUT sequence T01-T12 started (T06/T12 primarily E2, timestamps in log)');
   }
   private placeSheepBesideTarget() {
     const tp = this.target.worldPosition;
