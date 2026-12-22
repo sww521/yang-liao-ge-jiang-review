@@ -25,3 +25,6 @@ S8分类顺序/ENV重记/Reset状态集每轮清空/每次Reset后普通A重触�
 
 ## V1.3手动落地修复准备（基线4cf805b1639865214083bab3961ce7d5c4213d24）
 手动落地COOLDOWN不可达已修复（manualReleaseMs独立计时、MANUAL-LAND-CONTACT/MANUAL-LANDED、见17号报告），E2 24/24。完整复测尚未运行：等ChatGPT独立复审放行后，用户用新包同一次预览整轮重跑A10+B10+S1-S9+Reset四状态（AIRBORNE须真实飞行中按R、COOLDOWN须MANUAL LAND提示后0.5秒内按R），不拼接旧日志，不预填PASS。
+
+## V1.3完整复测判定（2026-12-22，基线32a53c8bfd7a942cc9e818f8a10b234dda3be7ca）
+自动项29/29 PASS（A10/10、B10/10、S1-S9全部PASS），Reset四状态READY/AIRBORNE/COMPRESSING/COOLDOWN全部RESET-VALID，普通A重触发检查4次normalA=true；AIRBORNE后逐次重触发映射如实标注待ChatGPT裁决（见18号）。原始日志evidence/e3-v13-spring-log-SPRING-20261222120747-a362.txt（110114字节、830行、SHA256 87146a35900d6cac8d950ebad25b43a62830e65e2325bc78a7fba964e0b1a11f）。执行者不自宣结项，待ChatGPT完整复审；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。

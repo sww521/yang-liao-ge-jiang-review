@@ -1,0 +1,830 @@
+[SPRING-20261222120747-a362] [1] [ENV] t=6463ms where=startAuto runId=SPRING-20261222120747-a362 engineVersion=3.8.6 creatorExpected=3.8.6 physicsEnable=true physicsWorld=BulletWorld fixedTimeStep=0.0166667 maxSubSteps=1 autoSimulation=true gravity=-10 scene=SpringIsolation package=ylj-phase2b-spring.zip packageHashRuntime=UNAVAILABLE packageHashRecordedIn=11-E3身份核验+CURRENT-STATUS runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE
+[SPRING-20261222120747-a362] [2] [AUTO] t=6463ms SCRIPTED-INPUT A10+B10+S1-S9 started; S7 manual A-west return; S9 wait prompt then A west out + D east back; identical scene/target both schemes; params frozen within run
+[SPRING-20261222120747-a362] [3] [CORE] t=6463ms RESET READY
+[SPRING-20261222120747-a362] [4] [CORE] t=6463ms SCHEME A
+[SPRING-20261222120747-a362] [5] [SETUP] t=6463ms trial A1 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [6] [TRIAL-BEGIN] t=6463ms A1 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [7] [CORE] t=6907ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [8] [TRIGGER-ENTER] t=6907ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [9] [CORE] t=7142ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [10] [TRIGGER-STAY] t=7142ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [11] [STATE-CHANGE] t=7158ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [12] [CORE] t=7499ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.066,5.527,0.000)
+[SPRING-20261222120747-a362] [13] [CORE] t=7499ms AIRBORNE
+[SPRING-20261222120747-a362] [14] [RELEASE-APPLIED] t=7499ms kind=SET_VELOCITY_ONCE vec=(5.066,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [15] [STATE-CHANGE] t=7515ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [16] [CORE] t=7738ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [17] [TRIGGER-EXIT] t=7738ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [18] [PENETRATION-CHECK] t=8628ms trial=A1 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [19] [LAND-CONTACT] t=8628ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [20] [CORE] t=8628ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [21] [CORE] t=8628ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [22] [LANDED] t=8628ms trial=A1 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.13 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [23] [STATE-CHANGE] t=8645ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [24] [TRIAL-END] t=8645ms A1 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.13 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [25] [CORE] t=8645ms RESET READY
+[SPRING-20261222120747-a362] [26] [CORE] t=8645ms SCHEME A
+[SPRING-20261222120747-a362] [27] [SETUP] t=8645ms trial A2 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [28] [TRIAL-BEGIN] t=8645ms A2 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [29] [STATE-CHANGE] t=8662ms state=READY inside=false
+[SPRING-20261222120747-a362] [30] [CORE] t=9084ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [31] [TRIGGER-ENTER] t=9084ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [32] [CORE] t=9320ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [33] [TRIGGER-STAY] t=9320ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [34] [STATE-CHANGE] t=9337ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [35] [CORE] t=9675ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [36] [CORE] t=9675ms AIRBORNE
+[SPRING-20261222120747-a362] [37] [RELEASE-APPLIED] t=9675ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [38] [STATE-CHANGE] t=9691ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [39] [CORE] t=9912ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [40] [TRIGGER-EXIT] t=9912ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [41] [PENETRATION-CHECK] t=10805ms trial=A2 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [42] [LAND-CONTACT] t=10805ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [43] [CORE] t=10805ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [44] [CORE] t=10805ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [45] [LANDED] t=10805ms trial=A2 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.13 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [46] [STATE-CHANGE] t=10822ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [47] [TRIAL-END] t=10822ms A2 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.13 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [48] [CORE] t=10822ms RESET READY
+[SPRING-20261222120747-a362] [49] [CORE] t=10822ms SCHEME A
+[SPRING-20261222120747-a362] [50] [SETUP] t=10822ms trial A3 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [51] [TRIAL-BEGIN] t=10822ms A3 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [52] [STATE-CHANGE] t=10840ms state=READY inside=false
+[SPRING-20261222120747-a362] [53] [CORE] t=11265ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [54] [TRIGGER-ENTER] t=11265ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [55] [CORE] t=11501ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [56] [TRIGGER-STAY] t=11501ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [57] [STATE-CHANGE] t=11519ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [58] [CORE] t=11859ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [59] [CORE] t=11859ms AIRBORNE
+[SPRING-20261222120747-a362] [60] [RELEASE-APPLIED] t=11859ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [61] [STATE-CHANGE] t=11875ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [62] [CORE] t=12095ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [63] [TRIGGER-EXIT] t=12095ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [64] [PENETRATION-CHECK] t=12981ms trial=A3 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [65] [LAND-CONTACT] t=12981ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [66] [CORE] t=12981ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [67] [CORE] t=12981ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [68] [LANDED] t=12981ms trial=A3 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [69] [STATE-CHANGE] t=12998ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [70] [TRIAL-END] t=12998ms A3 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [71] [CORE] t=12998ms RESET READY
+[SPRING-20261222120747-a362] [72] [CORE] t=12998ms SCHEME A
+[SPRING-20261222120747-a362] [73] [SETUP] t=12998ms trial A4 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [74] [TRIAL-BEGIN] t=12998ms A4 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [75] [STATE-CHANGE] t=13015ms state=READY inside=false
+[SPRING-20261222120747-a362] [76] [CORE] t=13437ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [77] [TRIGGER-ENTER] t=13437ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [78] [CORE] t=13675ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [79] [TRIGGER-STAY] t=13675ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [80] [STATE-CHANGE] t=13692ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [81] [CORE] t=14031ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [82] [CORE] t=14031ms AIRBORNE
+[SPRING-20261222120747-a362] [83] [RELEASE-APPLIED] t=14031ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [84] [STATE-CHANGE] t=14048ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [85] [CORE] t=14268ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [86] [TRIGGER-EXIT] t=14268ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [87] [PENETRATION-CHECK] t=15153ms trial=A4 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [88] [LAND-CONTACT] t=15153ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [89] [CORE] t=15153ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [90] [CORE] t=15153ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [91] [LANDED] t=15153ms trial=A4 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [92] [STATE-CHANGE] t=15169ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [93] [TRIAL-END] t=15169ms A4 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [94] [CORE] t=15169ms RESET READY
+[SPRING-20261222120747-a362] [95] [CORE] t=15169ms SCHEME A
+[SPRING-20261222120747-a362] [96] [SETUP] t=15169ms trial A5 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [97] [TRIAL-BEGIN] t=15169ms A5 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [98] [STATE-CHANGE] t=15186ms state=READY inside=false
+[SPRING-20261222120747-a362] [99] [CORE] t=15612ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [100] [TRIGGER-ENTER] t=15612ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [101] [CORE] t=15851ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [102] [TRIGGER-STAY] t=15851ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [103] [STATE-CHANGE] t=15868ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [104] [CORE] t=16212ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [105] [CORE] t=16212ms AIRBORNE
+[SPRING-20261222120747-a362] [106] [RELEASE-APPLIED] t=16212ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [107] [STATE-CHANGE] t=16229ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [108] [CORE] t=16450ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [109] [TRIGGER-EXIT] t=16450ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [110] [PENETRATION-CHECK] t=17331ms trial=A5 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [111] [LAND-CONTACT] t=17331ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [112] [CORE] t=17331ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [113] [CORE] t=17331ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [114] [LANDED] t=17331ms trial=A5 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [115] [STATE-CHANGE] t=17349ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [116] [TRIAL-END] t=17349ms A5 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [117] [CORE] t=17349ms RESET READY
+[SPRING-20261222120747-a362] [118] [CORE] t=17349ms SCHEME A
+[SPRING-20261222120747-a362] [119] [SETUP] t=17349ms trial A6 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [120] [TRIAL-BEGIN] t=17349ms A6 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [121] [STATE-CHANGE] t=17367ms state=READY inside=false
+[SPRING-20261222120747-a362] [122] [CORE] t=17789ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [123] [TRIGGER-ENTER] t=17789ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [124] [CORE] t=18025ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [125] [TRIGGER-STAY] t=18025ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [126] [STATE-CHANGE] t=18042ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [127] [CORE] t=18379ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [128] [CORE] t=18379ms AIRBORNE
+[SPRING-20261222120747-a362] [129] [RELEASE-APPLIED] t=18379ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [130] [STATE-CHANGE] t=18397ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [131] [CORE] t=18617ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [132] [TRIGGER-EXIT] t=18617ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [133] [PENETRATION-CHECK] t=19502ms trial=A6 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [134] [LAND-CONTACT] t=19502ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [135] [CORE] t=19502ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [136] [CORE] t=19502ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [137] [LANDED] t=19502ms trial=A6 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [138] [STATE-CHANGE] t=19519ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [139] [TRIAL-END] t=19519ms A6 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [140] [CORE] t=19519ms RESET READY
+[SPRING-20261222120747-a362] [141] [CORE] t=19519ms SCHEME A
+[SPRING-20261222120747-a362] [142] [SETUP] t=19519ms trial A7 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [143] [TRIAL-BEGIN] t=19519ms A7 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [144] [STATE-CHANGE] t=19537ms state=READY inside=false
+[SPRING-20261222120747-a362] [145] [CORE] t=19964ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [146] [TRIGGER-ENTER] t=19964ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [147] [CORE] t=20202ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [148] [TRIGGER-STAY] t=20202ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [149] [STATE-CHANGE] t=20219ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [150] [CORE] t=20558ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [151] [CORE] t=20558ms AIRBORNE
+[SPRING-20261222120747-a362] [152] [RELEASE-APPLIED] t=20558ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [153] [STATE-CHANGE] t=20575ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [154] [CORE] t=20795ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [155] [TRIGGER-EXIT] t=20795ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [156] [PENETRATION-CHECK] t=21677ms trial=A7 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [157] [LAND-CONTACT] t=21677ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [158] [CORE] t=21677ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [159] [CORE] t=21677ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [160] [LANDED] t=21677ms trial=A7 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [161] [STATE-CHANGE] t=21694ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [162] [TRIAL-END] t=21694ms A7 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [163] [CORE] t=21694ms RESET READY
+[SPRING-20261222120747-a362] [164] [CORE] t=21694ms SCHEME A
+[SPRING-20261222120747-a362] [165] [SETUP] t=21694ms trial A8 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [166] [TRIAL-BEGIN] t=21694ms A8 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [167] [STATE-CHANGE] t=21711ms state=READY inside=false
+[SPRING-20261222120747-a362] [168] [CORE] t=22135ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [169] [TRIGGER-ENTER] t=22135ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [170] [CORE] t=22371ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [171] [TRIGGER-STAY] t=22371ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [172] [STATE-CHANGE] t=22389ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [173] [CORE] t=22731ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [174] [CORE] t=22731ms AIRBORNE
+[SPRING-20261222120747-a362] [175] [RELEASE-APPLIED] t=22731ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [176] [STATE-CHANGE] t=22748ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [177] [CORE] t=22968ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [178] [TRIGGER-EXIT] t=22968ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [179] [PENETRATION-CHECK] t=23861ms trial=A8 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [180] [LAND-CONTACT] t=23861ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [181] [CORE] t=23861ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [182] [CORE] t=23861ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [183] [LANDED] t=23861ms trial=A8 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.13 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [184] [STATE-CHANGE] t=23878ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [185] [TRIAL-END] t=23878ms A8 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.13 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [186] [CORE] t=23878ms RESET READY
+[SPRING-20261222120747-a362] [187] [CORE] t=23878ms SCHEME A
+[SPRING-20261222120747-a362] [188] [SETUP] t=23878ms trial A9 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [189] [TRIAL-BEGIN] t=23878ms A9 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [190] [STATE-CHANGE] t=23895ms state=READY inside=false
+[SPRING-20261222120747-a362] [191] [CORE] t=24321ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [192] [TRIGGER-ENTER] t=24321ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [193] [CORE] t=24559ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [194] [TRIGGER-STAY] t=24559ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [195] [STATE-CHANGE] t=24576ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [196] [CORE] t=24914ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [197] [CORE] t=24914ms AIRBORNE
+[SPRING-20261222120747-a362] [198] [RELEASE-APPLIED] t=24914ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [199] [STATE-CHANGE] t=24931ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [200] [CORE] t=25154ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [201] [TRIGGER-EXIT] t=25154ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [202] [PENETRATION-CHECK] t=26037ms trial=A9 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [203] [LAND-CONTACT] t=26037ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [204] [CORE] t=26037ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [205] [CORE] t=26037ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [206] [LANDED] t=26037ms trial=A9 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [207] [STATE-CHANGE] t=26053ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [208] [TRIAL-END] t=26053ms A9 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [209] [CORE] t=26053ms RESET READY
+[SPRING-20261222120747-a362] [210] [CORE] t=26053ms SCHEME A
+[SPRING-20261222120747-a362] [211] [SETUP] t=26053ms trial A10 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [212] [TRIAL-BEGIN] t=26053ms A10 scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [213] [STATE-CHANGE] t=26070ms state=READY inside=false
+[SPRING-20261222120747-a362] [214] [CORE] t=26492ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [215] [TRIGGER-ENTER] t=26492ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [216] [CORE] t=26733ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [217] [TRIGGER-STAY] t=26733ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [218] [STATE-CHANGE] t=26750ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [219] [CORE] t=27092ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [220] [CORE] t=27092ms AIRBORNE
+[SPRING-20261222120747-a362] [221] [RELEASE-APPLIED] t=27092ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [222] [STATE-CHANGE] t=27110ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [223] [CORE] t=27332ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [224] [TRIGGER-EXIT] t=27332ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [225] [PENETRATION-CHECK] t=28211ms trial=A10 landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [226] [LAND-CONTACT] t=28211ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [227] [CORE] t=28211ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [228] [CORE] t=28211ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [229] [LANDED] t=28211ms trial=A10 with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [230] [STATE-CHANGE] t=28228ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [231] [TRIAL-END] t=28228ms A10 verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [232] [CORE] t=28228ms RESET READY
+[SPRING-20261222120747-a362] [233] [CORE] t=28228ms SCHEME B
+[SPRING-20261222120747-a362] [234] [SETUP] t=28228ms trial B1 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [235] [TRIAL-BEGIN] t=28228ms B1 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [236] [STATE-CHANGE] t=28245ms state=READY inside=false
+[SPRING-20261222120747-a362] [237] [CORE] t=28672ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [238] [TRIGGER-ENTER] t=28672ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [239] [CORE] t=28909ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [240] [TRIGGER-STAY] t=28909ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [241] [STATE-CHANGE] t=28927ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [242] [CORE] t=29266ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [243] [CORE] t=29266ms AIRBORNE
+[SPRING-20261222120747-a362] [244] [RELEASE-APPLIED] t=29266ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [245] [STATE-CHANGE] t=29283ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [246] [CORE] t=29500ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [247] [TRIGGER-EXIT] t=29500ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [248] [PENETRATION-CHECK] t=30380ms trial=B1 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [249] [LAND-CONTACT] t=30380ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [250] [CORE] t=30380ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [251] [CORE] t=30380ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [252] [LANDED] t=30380ms trial=B1 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.11 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [253] [STATE-CHANGE] t=30396ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [254] [TRIAL-END] t=30396ms B1 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.11 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [255] [CORE] t=30396ms RESET READY
+[SPRING-20261222120747-a362] [256] [CORE] t=30396ms SCHEME B
+[SPRING-20261222120747-a362] [257] [SETUP] t=30396ms trial B2 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [258] [TRIAL-BEGIN] t=30396ms B2 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [259] [STATE-CHANGE] t=30412ms state=READY inside=false
+[SPRING-20261222120747-a362] [260] [CORE] t=30838ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [261] [TRIGGER-ENTER] t=30838ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [262] [CORE] t=31075ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [263] [TRIGGER-STAY] t=31075ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [264] [STATE-CHANGE] t=31092ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [265] [CORE] t=31430ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [266] [CORE] t=31430ms AIRBORNE
+[SPRING-20261222120747-a362] [267] [RELEASE-APPLIED] t=31430ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [268] [STATE-CHANGE] t=31447ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [269] [CORE] t=31668ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [270] [TRIGGER-EXIT] t=31668ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [271] [PENETRATION-CHECK] t=32536ms trial=B2 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [272] [LAND-CONTACT] t=32536ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [273] [CORE] t=32536ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [274] [CORE] t=32536ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [275] [LANDED] t=32536ms trial=B2 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.11 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [276] [STATE-CHANGE] t=32552ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [277] [TRIAL-END] t=32552ms B2 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.11 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [278] [CORE] t=32552ms RESET READY
+[SPRING-20261222120747-a362] [279] [CORE] t=32552ms SCHEME B
+[SPRING-20261222120747-a362] [280] [SETUP] t=32552ms trial B3 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [281] [TRIAL-BEGIN] t=32552ms B3 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [282] [STATE-CHANGE] t=32570ms state=READY inside=false
+[SPRING-20261222120747-a362] [283] [CORE] t=32995ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [284] [TRIGGER-ENTER] t=32995ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [285] [CORE] t=33232ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [286] [TRIGGER-STAY] t=33232ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [287] [STATE-CHANGE] t=33250ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [288] [CORE] t=33590ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [289] [CORE] t=33590ms AIRBORNE
+[SPRING-20261222120747-a362] [290] [RELEASE-APPLIED] t=33590ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [291] [STATE-CHANGE] t=33607ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [292] [CORE] t=33829ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [293] [TRIGGER-EXIT] t=33829ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [294] [PENETRATION-CHECK] t=34696ms trial=B3 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [295] [LAND-CONTACT] t=34696ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [296] [CORE] t=34696ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [297] [CORE] t=34696ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [298] [LANDED] t=34696ms trial=B3 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.11 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [299] [STATE-CHANGE] t=34713ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [300] [TRIAL-END] t=34713ms B3 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.11 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [301] [CORE] t=34713ms RESET READY
+[SPRING-20261222120747-a362] [302] [CORE] t=34713ms SCHEME B
+[SPRING-20261222120747-a362] [303] [SETUP] t=34713ms trial B4 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [304] [TRIAL-BEGIN] t=34713ms B4 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [305] [STATE-CHANGE] t=34729ms state=READY inside=false
+[SPRING-20261222120747-a362] [306] [CORE] t=35156ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [307] [TRIGGER-ENTER] t=35156ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [308] [CORE] t=35396ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [309] [TRIGGER-STAY] t=35396ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [310] [STATE-CHANGE] t=35413ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [311] [CORE] t=35754ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [312] [CORE] t=35754ms AIRBORNE
+[SPRING-20261222120747-a362] [313] [RELEASE-APPLIED] t=35754ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [314] [STATE-CHANGE] t=35771ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [315] [CORE] t=35992ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [316] [TRIGGER-EXIT] t=35992ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [317] [PENETRATION-CHECK] t=36869ms trial=B4 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [318] [LAND-CONTACT] t=36869ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [319] [CORE] t=36869ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [320] [CORE] t=36869ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [321] [LANDED] t=36869ms trial=B4 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.12 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [322] [STATE-CHANGE] t=36887ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [323] [TRIAL-END] t=36887ms B4 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.12 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [324] [CORE] t=36887ms RESET READY
+[SPRING-20261222120747-a362] [325] [CORE] t=36887ms SCHEME B
+[SPRING-20261222120747-a362] [326] [SETUP] t=36887ms trial B5 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [327] [TRIAL-BEGIN] t=36887ms B5 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [328] [STATE-CHANGE] t=36904ms state=READY inside=false
+[SPRING-20261222120747-a362] [329] [CORE] t=37330ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [330] [TRIGGER-ENTER] t=37330ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [331] [CORE] t=37567ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [332] [TRIGGER-STAY] t=37567ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [333] [STATE-CHANGE] t=37585ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [334] [CORE] t=37924ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [335] [CORE] t=37924ms AIRBORNE
+[SPRING-20261222120747-a362] [336] [RELEASE-APPLIED] t=37924ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [337] [STATE-CHANGE] t=37941ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [338] [CORE] t=38162ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [339] [TRIGGER-EXIT] t=38162ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [340] [PENETRATION-CHECK] t=39034ms trial=B5 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [341] [LAND-CONTACT] t=39034ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [342] [CORE] t=39034ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [343] [CORE] t=39034ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [344] [LANDED] t=39034ms trial=B5 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.11 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [345] [STATE-CHANGE] t=39051ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [346] [TRIAL-END] t=39051ms B5 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.11 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [347] [CORE] t=39051ms RESET READY
+[SPRING-20261222120747-a362] [348] [CORE] t=39051ms SCHEME B
+[SPRING-20261222120747-a362] [349] [SETUP] t=39051ms trial B6 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [350] [TRIAL-BEGIN] t=39051ms B6 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [351] [STATE-CHANGE] t=39069ms state=READY inside=false
+[SPRING-20261222120747-a362] [352] [CORE] t=39492ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [353] [TRIGGER-ENTER] t=39492ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [354] [CORE] t=39734ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [355] [TRIGGER-STAY] t=39734ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [356] [STATE-CHANGE] t=39751ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [357] [CORE] t=40089ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [358] [CORE] t=40089ms AIRBORNE
+[SPRING-20261222120747-a362] [359] [RELEASE-APPLIED] t=40089ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [360] [STATE-CHANGE] t=40106ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [361] [CORE] t=40322ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [362] [TRIGGER-EXIT] t=40322ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [363] [PENETRATION-CHECK] t=41192ms trial=B6 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [364] [LAND-CONTACT] t=41192ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [365] [CORE] t=41192ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [366] [CORE] t=41192ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [367] [LANDED] t=41192ms trial=B6 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.10 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [368] [STATE-CHANGE] t=41209ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [369] [TRIAL-END] t=41209ms B6 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.10 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [370] [CORE] t=41209ms RESET READY
+[SPRING-20261222120747-a362] [371] [CORE] t=41209ms SCHEME B
+[SPRING-20261222120747-a362] [372] [SETUP] t=41209ms trial B7 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [373] [TRIAL-BEGIN] t=41209ms B7 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [374] [STATE-CHANGE] t=41225ms state=READY inside=false
+[SPRING-20261222120747-a362] [375] [CORE] t=41654ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [376] [TRIGGER-ENTER] t=41654ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [377] [CORE] t=41891ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [378] [TRIGGER-STAY] t=41891ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [379] [STATE-CHANGE] t=41907ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [380] [CORE] t=42245ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [381] [CORE] t=42245ms AIRBORNE
+[SPRING-20261222120747-a362] [382] [RELEASE-APPLIED] t=42245ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [383] [STATE-CHANGE] t=42262ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [384] [CORE] t=42484ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [385] [TRIGGER-EXIT] t=42484ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [386] [PENETRATION-CHECK] t=43349ms trial=B7 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [387] [LAND-CONTACT] t=43349ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [388] [CORE] t=43349ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [389] [CORE] t=43349ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [390] [LANDED] t=43349ms trial=B7 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.10 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [391] [STATE-CHANGE] t=43366ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [392] [TRIAL-END] t=43366ms B7 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.10 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [393] [CORE] t=43366ms RESET READY
+[SPRING-20261222120747-a362] [394] [CORE] t=43366ms SCHEME B
+[SPRING-20261222120747-a362] [395] [SETUP] t=43366ms trial B8 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [396] [TRIAL-BEGIN] t=43366ms B8 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [397] [STATE-CHANGE] t=43384ms state=READY inside=false
+[SPRING-20261222120747-a362] [398] [CORE] t=43813ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [399] [TRIGGER-ENTER] t=43813ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [400] [CORE] t=44051ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [401] [TRIGGER-STAY] t=44051ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [402] [STATE-CHANGE] t=44067ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [403] [CORE] t=44407ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [404] [CORE] t=44407ms AIRBORNE
+[SPRING-20261222120747-a362] [405] [RELEASE-APPLIED] t=44407ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [406] [STATE-CHANGE] t=44424ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [407] [CORE] t=44645ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [408] [TRIGGER-EXIT] t=44645ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [409] [PENETRATION-CHECK] t=45511ms trial=B8 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [410] [LAND-CONTACT] t=45511ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [411] [CORE] t=45511ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [412] [CORE] t=45511ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [413] [LANDED] t=45511ms trial=B8 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.10 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [414] [STATE-CHANGE] t=45528ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [415] [TRIAL-END] t=45528ms B8 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.10 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [416] [CORE] t=45528ms RESET READY
+[SPRING-20261222120747-a362] [417] [CORE] t=45528ms SCHEME B
+[SPRING-20261222120747-a362] [418] [SETUP] t=45528ms trial B9 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [419] [TRIAL-BEGIN] t=45528ms B9 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [420] [STATE-CHANGE] t=45545ms state=READY inside=false
+[SPRING-20261222120747-a362] [421] [CORE] t=45973ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [422] [TRIGGER-ENTER] t=45973ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [423] [CORE] t=46212ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [424] [TRIGGER-STAY] t=46212ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [425] [STATE-CHANGE] t=46229ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [426] [CORE] t=46574ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [427] [CORE] t=46574ms AIRBORNE
+[SPRING-20261222120747-a362] [428] [RELEASE-APPLIED] t=46574ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [429] [STATE-CHANGE] t=46591ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [430] [CORE] t=46810ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [431] [TRIGGER-EXIT] t=46810ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [432] [PENETRATION-CHECK] t=47682ms trial=B9 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [433] [LAND-CONTACT] t=47682ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [434] [CORE] t=47682ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [435] [CORE] t=47682ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [436] [LANDED] t=47682ms trial=B9 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.11 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [437] [STATE-CHANGE] t=47700ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [438] [TRIAL-END] t=47700ms B9 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.11 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [439] [CORE] t=47700ms RESET READY
+[SPRING-20261222120747-a362] [440] [CORE] t=47700ms SCHEME B
+[SPRING-20261222120747-a362] [441] [SETUP] t=47700ms trial B10 sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [442] [TRIAL-BEGIN] t=47700ms B10 scheme=B z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [443] [STATE-CHANGE] t=47716ms state=READY inside=false
+[SPRING-20261222120747-a362] [444] [CORE] t=48145ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [445] [TRIGGER-ENTER] t=48145ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [446] [CORE] t=48383ms COMPRESSING trigger#1 scheme=B via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [447] [TRIGGER-STAY] t=48383ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [448] [STATE-CHANGE] t=48399ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [449] [CORE] t=48741ms RELEASE #1 scheme=B kind=APPLY_IMPULSE_ONCE v=(22.727,27.500,0.000)
+[SPRING-20261222120747-a362] [450] [CORE] t=48741ms AIRBORNE
+[SPRING-20261222120747-a362] [451] [RELEASE-APPLIED] t=48741ms kind=APPLY_IMPULSE_ONCE vec=(22.727,27.500,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [452] [STATE-CHANGE] t=48759ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [453] [CORE] t=48980ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [454] [TRIGGER-EXIT] t=48980ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [455] [PENETRATION-CHECK] t=49850ms trial=B10 landingIndex=1 support=TargetZone supportTop=0.02 expectedCentreY=0.67 actualCentreY=0.670 depth=0.000 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [456] [LAND-CONTACT] t=49850ms with=TargetZone normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [457] [CORE] t=49850ms LANDED TARGET at (4.37,-0.00)
+[SPRING-20261222120747-a362] [458] [CORE] t=49850ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [459] [LANDED] t=49850ms trial=B10 with=TargetZone pos=(4.37,0.67,-0.00) landing=TARGET airSec=1.11 apexY=2.14 hDisp=4.94
+[SPRING-20261222120747-a362] [460] [STATE-CHANGE] t=49868ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [461] [TRIAL-END] t=49868ms B10 verdict=PASS reason=landed releases=1 landing=TARGET land=(4.37,-0.00) apexY=2.14 airSec=1.11 hDisp=4.94 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[TargetZone:0.000:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [462] [CORE] t=49868ms RESET READY
+[SPRING-20261222120747-a362] [463] [CORE] t=49868ms SCHEME A
+[SPRING-20261222120747-a362] [464] [SETUP] t=49868ms trial S1-left-A sheep->(-2.5,0.7,-0.4) setup teleport, not a launch
+[SPRING-20261222120747-a362] [465] [TRIAL-BEGIN] t=49868ms S1-left-A scheme=A z=-0.4 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [466] [STATE-CHANGE] t=49885ms state=READY inside=false
+[SPRING-20261222120747-a362] [467] [CORE] t=50308ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.40)
+[SPRING-20261222120747-a362] [468] [TRIGGER-ENTER] t=50308ms sheep=(-1.25,0.65,-0.40) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [469] [CORE] t=50547ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.40)
+[SPRING-20261222120747-a362] [470] [TRIGGER-STAY] t=50547ms sheep=(-0.57,0.69,-0.40) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [471] [STATE-CHANGE] t=50564ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [472] [CORE] t=50901ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.364)
+[SPRING-20261222120747-a362] [473] [CORE] t=50901ms AIRBORNE
+[SPRING-20261222120747-a362] [474] [RELEASE-APPLIED] t=50901ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.364) at=(-0.57,0.67,-0.40) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [475] [STATE-CHANGE] t=50919ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [476] [CORE] t=51139ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [477] [TRIGGER-EXIT] t=51139ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [478] [PENETRATION-CHECK] t=52025ms trial=S1-left-A landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [479] [LAND-CONTACT] t=52025ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [480] [CORE] t=52025ms LANDED TARGET at (5.02,0.00)
+[SPRING-20261222120747-a362] [481] [CORE] t=52025ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [482] [LANDED] t=52025ms trial=S1-left-A with=GroundSafety pos=(5.02,0.62,0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.61
+[SPRING-20261222120747-a362] [483] [STATE-CHANGE] t=52042ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [484] [TRIAL-END] t=52042ms S1-left-A verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,0.00) apexY=2.15 airSec=1.12 hDisp=5.61 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [485] [CORE] t=52042ms RESET READY
+[SPRING-20261222120747-a362] [486] [CORE] t=52042ms SCHEME A
+[SPRING-20261222120747-a362] [487] [SETUP] t=52042ms trial S2-right-A sheep->(-2.5,0.7,0.4) setup teleport, not a launch
+[SPRING-20261222120747-a362] [488] [TRIAL-BEGIN] t=52042ms S2-right-A scheme=A z=0.4 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [489] [STATE-CHANGE] t=52059ms state=READY inside=false
+[SPRING-20261222120747-a362] [490] [CORE] t=52485ms REJECT INVALID_CONTACT via=ENTER at (-1.25,0.40)
+[SPRING-20261222120747-a362] [491] [TRIGGER-ENTER] t=52485ms sheep=(-1.25,0.65,0.40) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [492] [CORE] t=52725ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,0.40)
+[SPRING-20261222120747-a362] [493] [TRIGGER-STAY] t=52725ms sheep=(-0.57,0.69,0.40) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [494] [STATE-CHANGE] t=52742ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [495] [CORE] t=53082ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,-0.364)
+[SPRING-20261222120747-a362] [496] [CORE] t=53082ms AIRBORNE
+[SPRING-20261222120747-a362] [497] [RELEASE-APPLIED] t=53082ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,-0.364) at=(-0.57,0.67,0.40) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [498] [STATE-CHANGE] t=53099ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [499] [CORE] t=53323ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [500] [TRIGGER-EXIT] t=53323ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [501] [PENETRATION-CHECK] t=54208ms trial=S2-right-A landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [502] [LAND-CONTACT] t=54208ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=-0.00
+[SPRING-20261222120747-a362] [503] [CORE] t=54208ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [504] [CORE] t=54208ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [505] [LANDED] t=54208ms trial=S2-right-A with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.13 apexY=2.15 hDisp=5.61
+[SPRING-20261222120747-a362] [506] [STATE-CHANGE] t=54225ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [507] [TRIAL-END] t=54225ms S2-right-A verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.13 hDisp=5.61 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [508] [CORE] t=54225ms RESET READY
+[SPRING-20261222120747-a362] [509] [CORE] t=54225ms SCHEME A
+[SPRING-20261222120747-a362] [510] [SETUP] t=54225ms trial S3-lowspeed-A sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [511] [TRIAL-BEGIN] t=54225ms S3-lowspeed-A scheme=A z=0 walkSpeed=1.5 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [512] [STATE-CHANGE] t=54242ms state=READY inside=false
+[SPRING-20261222120747-a362] [513] [CORE] t=55129ms REJECT INVALID_CONTACT via=ENTER at (-1.27,-0.00)
+[SPRING-20261222120747-a362] [514] [TRIGGER-ENTER] t=55129ms sheep=(-1.27,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [515] [CORE] t=55624ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.59,-0.00)
+[SPRING-20261222120747-a362] [516] [TRIGGER-STAY] t=55624ms sheep=(-0.59,0.67,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [517] [STATE-CHANGE] t=55641ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [518] [CORE] t=55980ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.084,5.527,0.000)
+[SPRING-20261222120747-a362] [519] [CORE] t=55980ms AIRBORNE
+[SPRING-20261222120747-a362] [520] [RELEASE-APPLIED] t=55980ms kind=SET_VELOCITY_ONCE vec=(5.084,5.527,0.000) at=(-0.59,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [521] [STATE-CHANGE] t=55996ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [522] [CORE] t=56214ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [523] [TRIGGER-EXIT] t=56214ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [524] [PENETRATION-CHECK] t=57108ms trial=S3-lowspeed-A landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [525] [LAND-CONTACT] t=57108ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [526] [CORE] t=57108ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [527] [CORE] t=57108ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [528] [LANDED] t=57108ms trial=S3-lowspeed-A with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.13 apexY=2.15 hDisp=5.62
+[SPRING-20261222120747-a362] [529] [STATE-CHANGE] t=57125ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [530] [TRIAL-END] t=57125ms S3-lowspeed-A verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.13 hDisp=5.62 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [531] [CORE] t=57125ms RESET READY
+[SPRING-20261222120747-a362] [532] [CORE] t=57125ms SCHEME A
+[SPRING-20261222120747-a362] [533] [SETUP] t=57125ms trial S4-sidegraze-R sheep->(-2.5,0.7,0.8) setup teleport, not a launch
+[SPRING-20261222120747-a362] [534] [TRIAL-BEGIN] t=57125ms S4-sidegraze-R scheme=A z=0.8 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [535] [STATE-CHANGE] t=57141ms state=READY inside=false
+[SPRING-20261222120747-a362] [536] [CORE] t=57565ms REJECT INVALID_CONTACT via=ENTER at (-1.25,0.80)
+[SPRING-20261222120747-a362] [537] [TRIGGER-ENTER] t=57565ms sheep=(-1.25,0.65,0.80) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [538] [CORE] t=58481ms EXIT state=READY
+[SPRING-20261222120747-a362] [539] [TRIGGER-EXIT] t=58481ms state=READY inside=false
+[SPRING-20261222120747-a362] [540] [TRIAL-END] t=58735ms S4-sidegraze-R verdict=PASS reason=walked past, no release releases=0 landing=NONE land=(undefined,undefined) apexY=0.00 airSec=undefined hDisp=undefined finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=0 penetrationResults=[] penetrationAllOk=false returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [541] [CORE] t=58735ms RESET READY
+[SPRING-20261222120747-a362] [542] [CORE] t=58735ms SCHEME A
+[SPRING-20261222120747-a362] [543] [SETUP] t=58735ms trial S5-sidegraze-L sheep->(-2.5,0.7,-0.8) setup teleport, not a launch
+[SPRING-20261222120747-a362] [544] [TRIAL-BEGIN] t=58735ms S5-sidegraze-L scheme=A z=-0.8 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [545] [CORE] t=59175ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.80)
+[SPRING-20261222120747-a362] [546] [TRIGGER-ENTER] t=59175ms sheep=(-1.25,0.65,-0.80) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [547] [CORE] t=60100ms EXIT state=READY
+[SPRING-20261222120747-a362] [548] [TRIGGER-EXIT] t=60100ms state=READY inside=false
+[SPRING-20261222120747-a362] [549] [TRIAL-END] t=60355ms S5-sidegraze-L verdict=PASS reason=walked past, no release releases=0 landing=NONE land=(undefined,undefined) apexY=0.00 airSec=undefined hDisp=undefined finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=0 penetrationResults=[] penetrationAllOk=false returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [550] [CORE] t=60355ms RESET READY
+[SPRING-20261222120747-a362] [551] [CORE] t=60355ms SCHEME A
+[SPRING-20261222120747-a362] [552] [SETUP] t=60355ms trial S6-reset-normal-A sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [553] [TRIAL-BEGIN] t=60355ms S6-reset-normal-A scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [554] [CORE] t=60803ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [555] [TRIGGER-ENTER] t=60803ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [556] [CORE] t=61040ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [557] [TRIGGER-STAY] t=61040ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [558] [STATE-CHANGE] t=61057ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [559] [CORE] t=61397ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [560] [CORE] t=61397ms AIRBORNE
+[SPRING-20261222120747-a362] [561] [RELEASE-APPLIED] t=61397ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [562] [STATE-CHANGE] t=61414ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [563] [CORE] t=61633ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [564] [TRIGGER-EXIT] t=61633ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [565] [PENETRATION-CHECK] t=62523ms trial=S6-reset-normal-A landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [566] [LAND-CONTACT] t=62523ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [567] [CORE] t=62523ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [568] [CORE] t=62523ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [569] [LANDED] t=62523ms trial=S6-reset-normal-A with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.13 apexY=2.15 hDisp=5.60
+[SPRING-20261222120747-a362] [570] [STATE-CHANGE] t=62541ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [571] [TRIAL-END] t=62541ms S6-reset-normal-A verdict=PASS reason=landed releases=1 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.13 hDisp=5.60 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.029:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [572] [CORE] t=62541ms RESET READY
+[SPRING-20261222120747-a362] [573] [CORE] t=62541ms SCHEME A
+[SPRING-20261222120747-a362] [574] [SETUP] t=62541ms trial S7-safety-manual-return sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [575] [TRIAL-BEGIN] t=62541ms S7-safety-manual-return scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [576] [STATE-CHANGE] t=62558ms state=READY inside=false
+[SPRING-20261222120747-a362] [577] [CORE] t=62985ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [578] [TRIGGER-ENTER] t=62985ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [579] [CORE] t=63218ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [580] [TRIGGER-STAY] t=63218ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [581] [STATE-CHANGE] t=63235ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [582] [CORE] t=63572ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [583] [SPECIAL-TRIAL-VECTOR] t=63572ms kind=safety weak launch to x=2.8, not A/B statistics
+[SPRING-20261222120747-a362] [584] [CORE] t=63572ms AIRBORNE
+[SPRING-20261222120747-a362] [585] [RELEASE-APPLIED] t=63572ms kind=SET_VELOCITY_ONCE vec=(3.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [586] [STATE-CHANGE] t=63589ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [587] [CORE] t=63811ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [588] [TRIGGER-EXIT] t=63811ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [589] [PENETRATION-CHECK] t=64697ms trial=S7-safety-manual-return landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.617 depth=0.033 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [590] [LAND-CONTACT] t=64697ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [591] [CORE] t=64697ms LANDED SAFETY at (2.80,-0.00)
+[SPRING-20261222120747-a362] [592] [CORE] t=64697ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [593] [LANDED] t=64697ms trial=S7-safety-manual-return with=GroundSafety pos=(2.80,0.62,-0.00) landing=SAFETY airSec=1.13 apexY=2.15 hDisp=3.37
+[SPRING-20261222120747-a362] [594] [SAFETY-RETURN-BEGIN] t=64697ms landing=SAFETY landX=2.80 manual A-key west return required, no teleport/R; 60s from now
+[SPRING-20261222120747-a362] [595] [STATE-CHANGE] t=64715ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [596] [CORE] t=65211ms REARM READY (left trigger zone)
+[SPRING-20261222120747-a362] [597] [STATE-CHANGE] t=65228ms state=READY inside=false
+[SPRING-20261222120747-a362] [598] [CORE] t=88261ms REJECT INVALID_CONTACT via=ENTER at (1.22,0.00)
+[SPRING-20261222120747-a362] [599] [TRIGGER-ENTER] t=88261ms sheep=(1.22,0.65,0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [600] [CORE] t=88497ms COMPRESSING trigger#2 scheme=A via=STAY at (0.57,0.00)
+[SPRING-20261222120747-a362] [601] [TRIGGER-STAY] t=88497ms sheep=(0.57,0.68,0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [602] [STATE-CHANGE] t=88514ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [603] [CORE] t=88856ms RELEASE #2 scheme=A kind=SET_VELOCITY_ONCE v=(4.765,5.527,-0.000)
+[SPRING-20261222120747-a362] [604] [RETURN-TIME] t=88856ms trial=S7-safety-manual-return returnSec=24.16 limitSec=60 withinLimit=true flightTimerRestarted=true
+[SPRING-20261222120747-a362] [605] [CORE] t=88856ms AIRBORNE
+[SPRING-20261222120747-a362] [606] [RELEASE-APPLIED] t=88856ms kind=SET_VELOCITY_ONCE vec=(4.765,5.527,-0.000) at=(-0.24,0.67,0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [607] [STATE-CHANGE] t=88873ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [608] [CORE] t=89095ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [609] [TRIGGER-EXIT] t=89095ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [610] [PENETRATION-CHECK] t=89979ms trial=S7-safety-manual-return landingIndex=2 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [611] [LAND-CONTACT] t=89979ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [612] [CORE] t=89979ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [613] [CORE] t=89979ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [614] [LANDED] t=89979ms trial=S7-safety-manual-return with=GroundSafety pos=(5.02,0.62,-0.00) landing=TARGET airSec=1.12 apexY=2.15 hDisp=5.26
+[SPRING-20261222120747-a362] [615] [STATE-CHANGE] t=89996ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [616] [SAFETY-RETURN-EVIDENCE] t=89996ms keyASeen=true keysSeen=A safetyLandX=2.80 minReturnX=-0.20 westDist=3.00 manualWest=true returnSec=24.16 returnLimitSec=60 returnOk=true
+[SPRING-20261222120747-a362] [617] [TRIAL-END] t=89996ms S7-safety-manual-return verdict=PASS reason=landed releases=2 landing=TARGET land=(5.02,-0.00) apexY=2.15 airSec=1.12 hDisp=5.26 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=true manualWest=true penetrationCount=2 penetrationResults=[GroundSafety:0.033:OK,GroundSafety:0.029:OK] penetrationAllOk=true returnSec=24.16 returnOk=true cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT,INVALID_CONTACT]
+[SPRING-20261222120747-a362] [618] [CORE] t=89996ms RESET READY
+[SPRING-20261222120747-a362] [619] [CORE] t=89996ms SCHEME A
+[SPRING-20261222120747-a362] [620] [S8-DIAG] t=89996ms trial=S8-airborne-obstacle obstacleActive=true obstacleEnabled=true obstaclePos=(2.5,2.2,0) obstacleSize=0.6 obstacleGroup=1 obstacleMask=2 landRejects=0 obstacleHitCount=0
+[SPRING-20261222120747-a362] [621] [SETUP] t=89996ms trial S8-airborne-obstacle sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [622] [TRIAL-BEGIN] t=89996ms S8-airborne-obstacle scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [623] [STATE-CHANGE] t=90013ms state=READY inside=false
+[SPRING-20261222120747-a362] [624] [CORE] t=90438ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [625] [TRIGGER-ENTER] t=90438ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [626] [CORE] t=90678ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [627] [TRIGGER-STAY] t=90678ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [628] [STATE-CHANGE] t=90695ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [629] [CORE] t=91031ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [630] [CORE] t=91031ms AIRBORNE
+[SPRING-20261222120747-a362] [631] [RELEASE-APPLIED] t=91031ms kind=SET_VELOCITY_ONCE vec=(5.067,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [632] [STATE-CHANGE] t=91048ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [633] [CORE] t=91267ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [634] [TRIGGER-EXIT] t=91267ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [635] [LAND-REJECT] t=91522ms with=AirObstacle normal=UNAVAILABLE-FALLBACK name+height pos=(1.87,2.14,0.00) vel=(-0.30,0.53,0.00) sinceReleaseMs=491 landRejects=1 obstacleHitCount=1 not a supporting surface, flight continues
+[SPRING-20261222120747-a362] [636] [S8-DIAG] t=91522ms trial=S8-airborne-obstacle hitTarget=AirObstacle hitMs=91522 sheepPos=(1.87,2.14,0.00) sheepVel=(-0.30,0.53,0.00) obstacleActive=true obstacleEnabled=true obstaclePos=(2.50,2.20,0.00) obstacleSize=0.6 obstacleGroup=1 obstacleMask=2 collider=AirObstacle landRejects=1 obstacleHitCount=1
+[SPRING-20261222120747-a362] [637] [PENETRATION-CHECK] t=92151ms trial=S8-airborne-obstacle landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.617 depth=0.033 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [638] [LAND-CONTACT] t=92151ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [639] [CORE] t=92151ms LANDED SAFETY at (1.69,0.00)
+[SPRING-20261222120747-a362] [640] [CORE] t=92151ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [641] [LANDED] t=92151ms trial=S8-airborne-obstacle with=GroundSafety pos=(1.69,0.62,0.00) landing=SAFETY airSec=1.12 apexY=2.15 hDisp=2.26
+[SPRING-20261222120747-a362] [642] [STATE-CHANGE] t=92168ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [643] [TRIAL-END] t=92168ms S8-airborne-obstacle verdict=PASS reason=landed releases=1 landing=SAFETY land=(1.69,0.00) apexY=2.15 airSec=1.12 hDisp=2.26 finite=true landRejects=1 obstacleHitCount=1 safetyLanded=false manualWest=false penetrationCount=1 penetrationResults=[GroundSafety:0.033:OK] penetrationAllOk=true returnSec=undefined returnOk=false cooldownExpiredInside=false exitAfterCooldown=false rejectedThisTrial=[INVALID_CONTACT]
+[SPRING-20261222120747-a362] [644] [CORE] t=92168ms RESET READY
+[SPRING-20261222120747-a362] [645] [CORE] t=92168ms SCHEME A
+[SPRING-20261222120747-a362] [646] [SETUP] t=92168ms trial S9-cooldown-inside-trigger sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [647] [TRIAL-BEGIN] t=92168ms S9-cooldown-inside-trigger scheme=A z=0 walkSpeed=3 target=(5,0) half=(1.2,1.2)
+[SPRING-20261222120747-a362] [648] [STATE-CHANGE] t=92184ms state=READY inside=false
+[SPRING-20261222120747-a362] [649] [CORE] t=92609ms REJECT INVALID_CONTACT via=ENTER at (-1.25,-0.00)
+[SPRING-20261222120747-a362] [650] [TRIGGER-ENTER] t=92609ms sheep=(-1.25,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [651] [CORE] t=92846ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [652] [TRIGGER-STAY] t=92846ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [653] [STATE-CHANGE] t=92863ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [654] [CORE] t=93203ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(5.067,5.527,0.000)
+[SPRING-20261222120747-a362] [655] [SPECIAL-TRIAL-VECTOR] t=93203ms kind=cooldown weak launch to x=0.3, not A/B statistics
+[SPRING-20261222120747-a362] [656] [CORE] t=93203ms AIRBORNE
+[SPRING-20261222120747-a362] [657] [RELEASE-APPLIED] t=93203ms kind=SET_VELOCITY_ONCE vec=(0.794,5.527,0.000) at=(-0.57,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [658] [STATE-CHANGE] t=93221ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [659] [CORE] t=93440ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [660] [TRIGGER-EXIT] t=93440ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [661] [TRIGGER-ENTER] t=94087ms sheep=(0.13,1.58,-0.00) ok=false reason=INVALID_CONTACT state=AIRBORNE
+[SPRING-20261222120747-a362] [662] [PENETRATION-CHECK] t=94326ms trial=S9-cooldown-inside-trigger landingIndex=1 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [663] [LAND-CONTACT] t=94326ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [664] [CORE] t=94326ms LANDED SAFETY at (0.30,-0.00)
+[SPRING-20261222120747-a362] [665] [CORE] t=94326ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [666] [LANDED] t=94326ms trial=S9-cooldown-inside-trigger with=GroundSafety pos=(0.30,0.62,-0.00) landing=SAFETY airSec=1.12 apexY=2.15 hDisp=0.87
+[SPRING-20261222120747-a362] [667] [COOLDOWN-HOLD-BEGIN] t=94326ms landing=SAFETY at=(0.30,-0.00) inside=true wait cooldown expiry inside trigger
+[SPRING-20261222120747-a362] [668] [STATE-CHANGE] t=94343ms state=COOLDOWN inside=true
+[SPRING-20261222120747-a362] [669] [S9-WEST-BEGIN] t=95536ms phase=MOVE_WEST westStartX=0.30 hold A west at least 1.0 then real EXIT
+[SPRING-20261222120747-a362] [670] [COOLDOWN-EXPIRED-INSIDE] t=95536ms state=COOLDOWN inside=true expiredInside=true pos=(0.30,-0.00) not READY before EXIT
+[SPRING-20261222120747-a362] [671] [CORE] t=106391ms EXIT state=COOLDOWN
+[SPRING-20261222120747-a362] [672] [CORE] t=106391ms REARM READY (left trigger zone)
+[SPRING-20261222120747-a362] [673] [TRIGGER-EXIT] t=106391ms state=READY inside=false
+[SPRING-20261222120747-a362] [674] [S9-EXIT-CONFIRMED] t=106391ms phase=EXIT_CONFIRMED westOk=true keyASeen=true westStartX=0.30 westMinX=-1.37 s9WestDist=1.67 westThreshold=1.0 exitMs=106391 exitSeq=673 exitX=-1.37 stateBefore=COOLDOWN stateAfter=READY rearmed=true orderFail=NONE
+[SPRING-20261222120747-a362] [675] [COOLDOWN-EXIT-REARM] t=106391ms exitAfterCooldown=true rearmed=true state=READY
+[SPRING-20261222120747-a362] [676] [STATE-CHANGE] t=106408ms state=READY inside=false
+[SPRING-20261222120747-a362] [677] [S9-EAST-BEGIN] t=109901ms phase=MOVE_EAST eastStartX=-3.25 exitX=-1.37 hold D east back in
+[SPRING-20261222120747-a362] [678] [CORE] t=111145ms REJECT INVALID_CONTACT via=ENTER at (-1.29,-0.00)
+[SPRING-20261222120747-a362] [679] [TRIGGER-ENTER] t=111145ms sheep=(-1.29,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [680] [S9-REENTER-CONFIRMED] t=111145ms phase=REENTER_CONFIRMED reenterMs=111145 reenterSeq=679 exitSeq=673 eastBeginSeq=677 pos=(-1.29,0.65,-0.00) state=READY orderFail=NONE
+[SPRING-20261222120747-a362] [681] [CORE] t=112620ms COMPRESSING trigger#2 scheme=A via=STAY at (-0.59,-0.00)
+[SPRING-20261222120747-a362] [682] [TRIGGER-STAY] t=112620ms sheep=(-0.59,0.67,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [683] [STATE-CHANGE] t=112637ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [684] [CORE] t=112974ms RELEASE #2 scheme=A kind=SET_VELOCITY_ONCE v=(4.464,5.527,0.000)
+[SPRING-20261222120747-a362] [685] [RETURN-TIME] t=112974ms trial=S9-cooldown-inside-trigger returnSec=18.65 limitSec=60 withinLimit=true flightTimerRestarted=true
+[SPRING-20261222120747-a362] [686] [S9-SECOND-RELEASE] t=112974ms phase=SECOND_RELEASE eastStartX=-3.25 eastMaxX=0.09 s9EastDist=1.46 eastThreshold=0.5 reenterSeq=679 orderFail=NONE
+[SPRING-20261222120747-a362] [687] [CORE] t=112974ms AIRBORNE
+[SPRING-20261222120747-a362] [688] [RELEASE-APPLIED] t=112974ms kind=SET_VELOCITY_ONCE vec=(4.464,5.527,0.000) at=(0.09,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [689] [STATE-CHANGE] t=112991ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [690] [CORE] t=113211ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [691] [TRIGGER-EXIT] t=113211ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [692] [PENETRATION-CHECK] t=114108ms trial=S9-cooldown-inside-trigger landingIndex=2 support=GroundSafety supportTop=0 expectedCentreY=0.65 actualCentreY=0.621 depth=0.029 tolerance=[-0.15,0.05] ok=true cumulativeOk=true
+[SPRING-20261222120747-a362] [693] [LAND-CONTACT] t=114108ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height vy=0.00
+[SPRING-20261222120747-a362] [694] [CORE] t=114108ms LANDED TARGET at (5.01,-0.00)
+[SPRING-20261222120747-a362] [695] [CORE] t=114108ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [696] [LANDED] t=114108ms trial=S9-cooldown-inside-trigger with=GroundSafety pos=(5.01,0.62,-0.00) landing=TARGET airSec=1.13 apexY=2.15 hDisp=4.92
+[SPRING-20261222120747-a362] [697] [STATE-CHANGE] t=114124ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [698] [S9-TRIAL-END] t=114124ms phase=TRIAL_END s9SequenceOk=true orderFail=NONE westStartX=0.30 westMinX=-1.37 s9WestDist=1.67 exitMs=106391 exitX=-1.37 eastStartX=-3.25 eastMaxX=0.09 s9EastDist=1.46 reenterMs=111145 reenterX=-1.29 reenterState=READY releases=2 returnSec=18.65 penetrationCount=2
+[SPRING-20261222120747-a362] [699] [TRIAL-END] t=114124ms S9-cooldown-inside-trigger verdict=PASS reason=landed releases=2 landing=TARGET land=(5.01,-0.00) apexY=2.15 airSec=1.13 hDisp=4.92 finite=true landRejects=0 obstacleHitCount=0 safetyLanded=false manualWest=true penetrationCount=2 penetrationResults=[GroundSafety:0.029:OK,GroundSafety:0.029:OK] penetrationAllOk=true returnSec=18.65 returnOk=true cooldownExpiredInside=true exitAfterCooldown=true rejectedThisTrial=[INVALID_CONTACT,INVALID_CONTACT]
+[SPRING-20261222120747-a362] [700] [DONE] t=114124ms A target 10/10 B target 10/10 verdicts=[A1:PASS A2:PASS A3:PASS A4:PASS A5:PASS A6:PASS A7:PASS A8:PASS A9:PASS A10:PASS B1:PASS B2:PASS B3:PASS B4:PASS B5:PASS B6:PASS B7:PASS B8:PASS B9:PASS B10:PASS S1-left-A:PASS S2-right-A:PASS S3-lowspeed-A:PASS S4-sidegraze-R:PASS S5-sidegraze-L:PASS S6-reset-normal-A:PASS S7-safety-manual-return:PASS S8-airborne-obstacle:PASS S9-cooldown-inside-trigger:PASS] criterion>=9/10 each, no penetration/stuck/repeat (judge from raw log) auto-exporting
+[SPRING-20261222120747-a362] [701] [CORE] t=114617ms REARM READY (left trigger zone)
+[SPRING-20261222120747-a362] [702] [STATE-CHANGE] t=114635ms state=READY inside=false
+[SPRING-20261222120747-a362] [703] [CORE] t=127266ms SCHEME A
+[SPRING-20261222120747-a362] [704] [RESET-BEGIN] t=127266ms resetId=1 input=manual-R stateBefore=READY running=false trialBefore=S9-cooldown-inside-trigger phase=NONE landing=TARGET penetrations=2 manualReleaseMs=NONE sinceManualReleaseMs=NONE logsHistBefore=703 eventsHistBefore=270 rejectedHistBefore=31 pos=(5.034,0.670,-0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,-0.000) angVel=(0.000,0.000,0.000) padY=0.115 state=READY scheme=A inside=false compressT=-0.004 cooldownT=-0.009 releasedThisContact=true rejectedThisEntry=false triggerCount=2 releaseCount=2 totalTriggers=29 totalReleases=29 lastLanding=TARGET rejectedHist=31 eventsHist=270
+[SPRING-20261222120747-a362] [705] [CORE] t=127266ms RESET READY
+[SPRING-20261222120747-a362] [706] [SETUP] t=127266ms manual-R sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [707] [RESET-VERIFY] t=127266ms resetId=1 verified=true auditBefore=[totalTriggers=29 totalReleases=29] auditAfter=[totalTriggers=29 totalReleases=29] eventsHist=270->271 (delta=1, RESET event itself counted) rejectedHist=31->31 logsHist=703->706 interruptedTrial=NONE
+[SPRING-20261222120747-a362] [708] [RESET-ALL] t=127266ms resetId=1 manual-R curCleared=true trialT=0 specialKind=NONE specialKindBefore=cooldown running=false pos=(-2.500,0.700,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,0.000) angVel=(0.000,0.000,0.000) padY=0.120 state=READY scheme=A inside=false compressT=0.000 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=false triggerCount=0 releaseCount=0 totalTriggers=29 totalReleases=29 lastLanding=NONE rejectedHist=31 eventsHist=271 auditPreserved=true historyPreserved=true retriggerReady=true
+[SPRING-20261222120747-a362] [709] [RESET-VALID] t=127266ms resetId=1 state=READY verified=true validStatesDone=[READY] need READY,COMPRESSING,AIRBORNE,COOLDOWN
+[SPRING-20261222120747-a362] [710] [CORE] t=149269ms REJECT INVALID_CONTACT via=ENTER at (-1.24,0.00)
+[SPRING-20261222120747-a362] [711] [TRIGGER-ENTER] t=149269ms sheep=(-1.24,0.65,0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [712] [CORE] t=150013ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [713] [TRIGGER-STAY] t=150013ms sheep=(-0.57,0.67,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [714] [STATE-CHANGE] t=150030ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [715] [CORE] t=150372ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(4.702,5.527,0.000)
+[SPRING-20261222120747-a362] [716] [RESET-RETRIGGER-CHECK] t=150372ms specialKind=NONE scheme=A kind=SET_VELOCITY_ONCE vec=(4.702,5.527,0.000) expectedNormalAVx=4.702 normalA=true weakSpecialVector=false
+[SPRING-20261222120747-a362] [717] [CORE] t=150372ms AIRBORNE
+[SPRING-20261222120747-a362] [718] [RELEASE-APPLIED] t=150372ms kind=SET_VELOCITY_ONCE vec=(4.702,5.527,0.000) at=(-0.17,0.67,-0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [719] [STATE-CHANGE] t=150390ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [720] [CORE] t=150616ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [721] [TRIGGER-EXIT] t=150616ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [722] [CORE] t=150768ms SCHEME A
+[SPRING-20261222120747-a362] [723] [RESET-BEGIN] t=150768ms resetId=2 input=manual-R stateBefore=AIRBORNE running=false trialBefore=NONE manualReleaseMs=150372.1000000015 sinceManualReleaseMs=396 logsHistBefore=722 eventsHistBefore=277 rejectedHistBefore=32 pos=(1.708,2.048,-0.000) rot=(0.0,0.0,0.0) vel=(4.702,1.527,0.000) angVel=(0.000,0.000,0.000) padY=0.115 state=AIRBORNE scheme=A inside=false compressT=-0.009 cooldownT=0.000 releasedThisContact=true rejectedThisEntry=false triggerCount=1 releaseCount=1 totalTriggers=30 totalReleases=30 lastLanding=NONE rejectedHist=32 eventsHist=277
+[SPRING-20261222120747-a362] [724] [CORE] t=150768ms RESET READY
+[SPRING-20261222120747-a362] [725] [SETUP] t=150768ms manual-R sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [726] [RESET-VERIFY] t=150768ms resetId=2 verified=true auditBefore=[totalTriggers=30 totalReleases=30] auditAfter=[totalTriggers=30 totalReleases=30] eventsHist=277->278 (delta=1, RESET event itself counted) rejectedHist=32->32 logsHist=722->725 interruptedTrial=NONE
+[SPRING-20261222120747-a362] [727] [RESET-ALL] t=150768ms resetId=2 manual-R curCleared=true trialT=0 specialKind=NONE specialKindBefore=NONE running=false pos=(-2.500,0.700,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,0.000) angVel=(0.000,0.000,0.000) padY=0.120 state=READY scheme=A inside=false compressT=0.000 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=false triggerCount=0 releaseCount=0 totalTriggers=30 totalReleases=30 lastLanding=NONE rejectedHist=32 eventsHist=278 auditPreserved=true historyPreserved=true retriggerReady=true
+[SPRING-20261222120747-a362] [728] [RESET-VALID] t=150768ms resetId=2 state=AIRBORNE verified=true validStatesDone=[READY,AIRBORNE] need READY,COMPRESSING,AIRBORNE,COOLDOWN
+[SPRING-20261222120747-a362] [729] [STATE-CHANGE] t=150784ms state=READY inside=false
+[SPRING-20261222120747-a362] [730] [CORE] t=154601ms REJECT INVALID_CONTACT via=ENTER at (-1.25,0.00)
+[SPRING-20261222120747-a362] [731] [TRIGGER-ENTER] t=154601ms sheep=(-1.25,0.65,0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [732] [CORE] t=154995ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,0.00)
+[SPRING-20261222120747-a362] [733] [TRIGGER-STAY] t=154995ms sheep=(-0.57,0.69,0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [734] [STATE-CHANGE] t=155012ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [735] [CORE] t=155317ms SCHEME A
+[SPRING-20261222120747-a362] [736] [RESET-BEGIN] t=155317ms resetId=3 input=manual-R stateBefore=COMPRESSING running=false trialBefore=NONE manualReleaseMs=NONE sinceManualReleaseMs=NONE logsHistBefore=735 eventsHistBefore=281 rejectedHistBefore=33 pos=(-0.172,0.670,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,-0.000) angVel=(0.000,0.000,0.000) padY=0.054 state=COMPRESSING scheme=A inside=true compressT=0.027 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=true triggerCount=1 releaseCount=0 totalTriggers=31 totalReleases=30 lastLanding=NONE rejectedHist=33 eventsHist=281
+[SPRING-20261222120747-a362] [737] [CORE] t=155317ms RESET READY
+[SPRING-20261222120747-a362] [738] [SETUP] t=155317ms manual-R sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [739] [RESET-VERIFY] t=155317ms resetId=3 verified=true auditBefore=[totalTriggers=31 totalReleases=30] auditAfter=[totalTriggers=31 totalReleases=30] eventsHist=281->282 (delta=1, RESET event itself counted) rejectedHist=33->33 logsHist=735->738 interruptedTrial=NONE
+[SPRING-20261222120747-a362] [740] [RESET-ALL] t=155317ms resetId=3 manual-R curCleared=true trialT=0 specialKind=NONE specialKindBefore=NONE running=false pos=(-2.500,0.700,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,0.000) angVel=(0.000,0.000,0.000) padY=0.120 state=READY scheme=A inside=false compressT=0.000 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=false triggerCount=0 releaseCount=0 totalTriggers=31 totalReleases=30 lastLanding=NONE rejectedHist=33 eventsHist=282 auditPreserved=true historyPreserved=true retriggerReady=true
+[SPRING-20261222120747-a362] [741] [RESET-VALID] t=155317ms resetId=3 state=COMPRESSING verified=true validStatesDone=[READY,AIRBORNE,COMPRESSING] need READY,COMPRESSING,AIRBORNE,COOLDOWN
+[SPRING-20261222120747-a362] [742] [STATE-CHANGE] t=155334ms state=READY inside=false
+[SPRING-20261222120747-a362] [743] [CORE] t=155334ms EXIT state=READY
+[SPRING-20261222120747-a362] [744] [TRIGGER-EXIT] t=155334ms state=READY inside=false
+[SPRING-20261222120747-a362] [745] [CORE] t=169822ms REJECT INVALID_CONTACT via=ENTER at (-1.24,0.00)
+[SPRING-20261222120747-a362] [746] [TRIGGER-ENTER] t=169822ms sheep=(-1.24,0.65,0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [747] [CORE] t=170316ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,0.00)
+[SPRING-20261222120747-a362] [748] [TRIGGER-STAY] t=170316ms sheep=(-0.57,0.69,0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [749] [STATE-CHANGE] t=170332ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [750] [CORE] t=170675ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(4.882,5.527,-0.000)
+[SPRING-20261222120747-a362] [751] [RESET-RETRIGGER-CHECK] t=170675ms specialKind=NONE scheme=A kind=SET_VELOCITY_ONCE vec=(4.882,5.527,-0.000) expectedNormalAVx=4.882 normalA=true weakSpecialVector=false
+[SPRING-20261222120747-a362] [752] [CORE] t=170675ms AIRBORNE
+[SPRING-20261222120747-a362] [753] [RELEASE-APPLIED] t=170675ms kind=SET_VELOCITY_ONCE vec=(4.882,5.527,-0.000) at=(-0.37,0.67,0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [754] [STATE-CHANGE] t=170692ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [755] [CORE] t=170912ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [756] [TRIGGER-EXIT] t=170912ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [757] [MANUAL-LAND-CONTACT] t=171798ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height pos=(5.02,0.62,-0.00) vel=(1.27,0.00,-0.00) sinceReleaseMs=1122
+[SPRING-20261222120747-a362] [758] [CORE] t=171798ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [759] [CORE] t=171798ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [760] [MANUAL-LANDED] t=171798ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height pos=(5.02,0.62,-0.00) vel=(1.27,0.00,-0.00) sinceReleaseMs=1122 landing=TARGET state=COOLDOWN state=COOLDOWN scheme=A inside=false compressT=-0.010 cooldownT=0.500 releasedThisContact=true rejectedThisEntry=false triggerCount=1 releaseCount=1 totalTriggers=32 totalReleases=31 lastLanding=TARGET rejectedHist=34 eventsHist=290
+[SPRING-20261222120747-a362] [761] [STATE-CHANGE] t=171814ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [762] [CORE] t=172089ms SCHEME A
+[SPRING-20261222120747-a362] [763] [RESET-BEGIN] t=172089ms resetId=4 input=manual-R stateBefore=COOLDOWN running=false trialBefore=NONE manualReleaseMs=NONE sinceManualReleaseMs=NONE logsHistBefore=762 eventsHistBefore=291 rejectedHistBefore=34 pos=(5.021,0.669,-0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.014,0.000) angVel=(0.000,0.000,0.000) padY=0.115 state=COOLDOWN scheme=A inside=false compressT=-0.010 cooldownT=0.209 releasedThisContact=true rejectedThisEntry=false triggerCount=1 releaseCount=1 totalTriggers=32 totalReleases=31 lastLanding=TARGET rejectedHist=34 eventsHist=291
+[SPRING-20261222120747-a362] [764] [CORE] t=172089ms RESET READY
+[SPRING-20261222120747-a362] [765] [SETUP] t=172089ms manual-R sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [766] [RESET-VERIFY] t=172089ms resetId=4 verified=true auditBefore=[totalTriggers=32 totalReleases=31] auditAfter=[totalTriggers=32 totalReleases=31] eventsHist=291->292 (delta=1, RESET event itself counted) rejectedHist=34->34 logsHist=762->765 interruptedTrial=NONE
+[SPRING-20261222120747-a362] [767] [RESET-ALL] t=172089ms resetId=4 manual-R curCleared=true trialT=0 specialKind=NONE specialKindBefore=NONE running=false pos=(-2.500,0.700,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,0.000) angVel=(0.000,0.000,0.000) padY=0.120 state=READY scheme=A inside=false compressT=0.000 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=false triggerCount=0 releaseCount=0 totalTriggers=32 totalReleases=31 lastLanding=NONE rejectedHist=34 eventsHist=292 auditPreserved=true historyPreserved=true retriggerReady=true
+[SPRING-20261222120747-a362] [768] [RESET-VALID] t=172089ms resetId=4 state=COOLDOWN verified=true validStatesDone=[READY,AIRBORNE,COMPRESSING,COOLDOWN] need READY,COMPRESSING,AIRBORNE,COOLDOWN
+[SPRING-20261222120747-a362] [769] [STATE-CHANGE] t=172105ms state=READY inside=false
+[SPRING-20261222120747-a362] [770] [CORE] t=195019ms REJECT INVALID_CONTACT via=ENTER at (-1.25,0.00)
+[SPRING-20261222120747-a362] [771] [TRIGGER-ENTER] t=195019ms sheep=(-1.25,0.65,0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [772] [CORE] t=195713ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,0.00)
+[SPRING-20261222120747-a362] [773] [TRIGGER-STAY] t=195713ms sheep=(-0.57,0.69,0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [774] [STATE-CHANGE] t=195730ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [775] [CORE] t=196070ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(4.929,5.527,-0.000)
+[SPRING-20261222120747-a362] [776] [RESET-RETRIGGER-CHECK] t=196070ms specialKind=NONE scheme=A kind=SET_VELOCITY_ONCE vec=(4.929,5.527,-0.000) expectedNormalAVx=4.929 normalA=true weakSpecialVector=false
+[SPRING-20261222120747-a362] [777] [CORE] t=196070ms AIRBORNE
+[SPRING-20261222120747-a362] [778] [RELEASE-APPLIED] t=196070ms kind=SET_VELOCITY_ONCE vec=(4.929,5.527,-0.000) at=(-0.42,0.67,0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [779] [STATE-CHANGE] t=196087ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [780] [CORE] t=196222ms SCHEME A
+[SPRING-20261222120747-a362] [781] [RESET-BEGIN] t=196222ms resetId=5 input=manual-R stateBefore=AIRBORNE running=false trialBefore=NONE manualReleaseMs=196069.6000000015 sinceManualReleaseMs=152 logsHistBefore=780 eventsHistBefore=297 rejectedHistBefore=35 pos=(0.399,1.438,0.000) rot=(0.0,0.0,0.0) vel=(4.929,3.861,-0.000) angVel=(0.000,0.000,0.000) padY=0.110 state=AIRBORNE scheme=A inside=true compressT=-0.006 cooldownT=0.000 releasedThisContact=true rejectedThisEntry=true triggerCount=1 releaseCount=1 totalTriggers=33 totalReleases=32 lastLanding=NONE rejectedHist=35 eventsHist=297
+[SPRING-20261222120747-a362] [782] [CORE] t=196222ms RESET READY
+[SPRING-20261222120747-a362] [783] [SETUP] t=196222ms manual-R sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [784] [RESET-VERIFY] t=196222ms resetId=5 verified=true auditBefore=[totalTriggers=33 totalReleases=32] auditAfter=[totalTriggers=33 totalReleases=32] eventsHist=297->298 (delta=1, RESET event itself counted) rejectedHist=35->35 logsHist=780->783 interruptedTrial=NONE
+[SPRING-20261222120747-a362] [785] [RESET-ALL] t=196222ms resetId=5 manual-R curCleared=true trialT=0 specialKind=NONE specialKindBefore=NONE running=false pos=(-2.500,0.700,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,0.000) angVel=(0.000,0.000,0.000) padY=0.120 state=READY scheme=A inside=false compressT=0.000 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=false triggerCount=0 releaseCount=0 totalTriggers=33 totalReleases=32 lastLanding=NONE rejectedHist=35 eventsHist=298 auditPreserved=true historyPreserved=true retriggerReady=true
+[SPRING-20261222120747-a362] [786] [RESET-INVALID] t=196222ms resetId=5 state=AIRBORNE duplicate, not counted as a new Reset-state sample; retry in a missing state
+[SPRING-20261222120747-a362] [787] [STATE-CHANGE] t=196239ms state=READY inside=false
+[SPRING-20261222120747-a362] [788] [CORE] t=196239ms EXIT state=READY
+[SPRING-20261222120747-a362] [789] [TRIGGER-EXIT] t=196239ms state=READY inside=false
+[SPRING-20261222120747-a362] [790] [CORE] t=198603ms REJECT INVALID_CONTACT via=ENTER at (-1.24,-0.00)
+[SPRING-20261222120747-a362] [791] [TRIGGER-ENTER] t=198603ms sheep=(-1.24,0.65,-0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [792] [CORE] t=199079ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,-0.00)
+[SPRING-20261222120747-a362] [793] [TRIGGER-STAY] t=199079ms sheep=(-0.57,0.69,-0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [794] [STATE-CHANGE] t=199097ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [795] [CORE] t=199403ms SCHEME A
+[SPRING-20261222120747-a362] [796] [RESET-BEGIN] t=199403ms resetId=6 input=manual-R stateBefore=COMPRESSING running=false trialBefore=NONE manualReleaseMs=NONE sinceManualReleaseMs=NONE logsHistBefore=795 eventsHistBefore=302 rejectedHistBefore=36 pos=(-0.270,0.670,-0.000) rot=(0.0,0.0,0.0) vel=(-0.000,0.000,-0.000) angVel=(0.000,0.000,0.000) padY=0.054 state=COMPRESSING scheme=A inside=true compressT=0.026 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=true triggerCount=1 releaseCount=0 totalTriggers=34 totalReleases=32 lastLanding=NONE rejectedHist=36 eventsHist=302
+[SPRING-20261222120747-a362] [797] [CORE] t=199403ms RESET READY
+[SPRING-20261222120747-a362] [798] [SETUP] t=199403ms manual-R sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [799] [RESET-VERIFY] t=199403ms resetId=6 verified=true auditBefore=[totalTriggers=34 totalReleases=32] auditAfter=[totalTriggers=34 totalReleases=32] eventsHist=302->303 (delta=1, RESET event itself counted) rejectedHist=36->36 logsHist=795->798 interruptedTrial=NONE
+[SPRING-20261222120747-a362] [800] [RESET-ALL] t=199403ms resetId=6 manual-R curCleared=true trialT=0 specialKind=NONE specialKindBefore=NONE running=false pos=(-2.500,0.700,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,0.000) angVel=(0.000,0.000,0.000) padY=0.120 state=READY scheme=A inside=false compressT=0.000 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=false triggerCount=0 releaseCount=0 totalTriggers=34 totalReleases=32 lastLanding=NONE rejectedHist=36 eventsHist=303 auditPreserved=true historyPreserved=true retriggerReady=true
+[SPRING-20261222120747-a362] [801] [RESET-INVALID] t=199403ms resetId=6 state=COMPRESSING duplicate, not counted as a new Reset-state sample; retry in a missing state
+[SPRING-20261222120747-a362] [802] [STATE-CHANGE] t=199421ms state=READY inside=false
+[SPRING-20261222120747-a362] [803] [CORE] t=199421ms EXIT state=READY
+[SPRING-20261222120747-a362] [804] [TRIGGER-EXIT] t=199421ms state=READY inside=false
+[SPRING-20261222120747-a362] [805] [CORE] t=201515ms REJECT INVALID_CONTACT via=ENTER at (-1.25,0.00)
+[SPRING-20261222120747-a362] [806] [TRIGGER-ENTER] t=201515ms sheep=(-1.25,0.65,0.00) ok=false reason=INVALID_CONTACT state=READY
+[SPRING-20261222120747-a362] [807] [CORE] t=201891ms COMPRESSING trigger#1 scheme=A via=STAY at (-0.57,0.00)
+[SPRING-20261222120747-a362] [808] [TRIGGER-STAY] t=201891ms sheep=(-0.57,0.69,0.00) ok=true reason=COMPRESSING state=COMPRESSING
+[SPRING-20261222120747-a362] [809] [STATE-CHANGE] t=201909ms state=COMPRESSING inside=true
+[SPRING-20261222120747-a362] [810] [CORE] t=202249ms RELEASE #1 scheme=A kind=SET_VELOCITY_ONCE v=(4.975,5.527,-0.000)
+[SPRING-20261222120747-a362] [811] [RESET-RETRIGGER-CHECK] t=202249ms specialKind=NONE scheme=A kind=SET_VELOCITY_ONCE vec=(4.975,5.527,-0.000) expectedNormalAVx=4.975 normalA=true weakSpecialVector=false
+[SPRING-20261222120747-a362] [812] [CORE] t=202249ms AIRBORNE
+[SPRING-20261222120747-a362] [813] [RELEASE-APPLIED] t=202249ms kind=SET_VELOCITY_ONCE vec=(4.975,5.527,-0.000) at=(-0.47,0.67,0.00) once-only, airborne uncontrolled
+[SPRING-20261222120747-a362] [814] [STATE-CHANGE] t=202265ms state=AIRBORNE inside=true
+[SPRING-20261222120747-a362] [815] [CORE] t=202483ms EXIT state=AIRBORNE
+[SPRING-20261222120747-a362] [816] [TRIGGER-EXIT] t=202483ms state=AIRBORNE inside=false
+[SPRING-20261222120747-a362] [817] [MANUAL-LAND-CONTACT] t=203365ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height pos=(5.02,0.62,-0.00) vel=(1.37,0.00,-0.00) sinceReleaseMs=1116
+[SPRING-20261222120747-a362] [818] [CORE] t=203365ms LANDED TARGET at (5.02,-0.00)
+[SPRING-20261222120747-a362] [819] [CORE] t=203365ms COOLDOWN 0.5s rearm requires exit
+[SPRING-20261222120747-a362] [820] [MANUAL-LANDED] t=203365ms with=GroundSafety normal=UNAVAILABLE-FALLBACK name+height pos=(5.02,0.62,-0.00) vel=(1.37,0.00,-0.00) sinceReleaseMs=1116 landing=TARGET state=COOLDOWN state=COOLDOWN scheme=A inside=false compressT=-0.008 cooldownT=0.500 releasedThisContact=true rejectedThisEntry=false triggerCount=1 releaseCount=1 totalTriggers=35 totalReleases=33 lastLanding=TARGET rejectedHist=37 eventsHist=311
+[SPRING-20261222120747-a362] [821] [STATE-CHANGE] t=203382ms state=COOLDOWN inside=false
+[SPRING-20261222120747-a362] [822] [CORE] t=203434ms SCHEME A
+[SPRING-20261222120747-a362] [823] [RESET-BEGIN] t=203434ms resetId=7 input=manual-R stateBefore=COOLDOWN running=false trialBefore=NONE manualReleaseMs=NONE sinceManualReleaseMs=NONE logsHistBefore=822 eventsHistBefore=312 rejectedHistBefore=37 pos=(5.023,0.653,-0.000) rot=(0.0,0.0,0.0) vel=(-0.000,0.258,0.000) angVel=(0.000,0.000,0.000) padY=0.116 state=COOLDOWN scheme=A inside=false compressT=-0.008 cooldownT=0.431 releasedThisContact=true rejectedThisEntry=false triggerCount=1 releaseCount=1 totalTriggers=35 totalReleases=33 lastLanding=TARGET rejectedHist=37 eventsHist=312
+[SPRING-20261222120747-a362] [824] [CORE] t=203434ms RESET READY
+[SPRING-20261222120747-a362] [825] [SETUP] t=203434ms manual-R sheep->(-2.5,0.7,0) setup teleport, not a launch
+[SPRING-20261222120747-a362] [826] [RESET-VERIFY] t=203434ms resetId=7 verified=true auditBefore=[totalTriggers=35 totalReleases=33] auditAfter=[totalTriggers=35 totalReleases=33] eventsHist=312->313 (delta=1, RESET event itself counted) rejectedHist=37->37 logsHist=822->825 interruptedTrial=NONE
+[SPRING-20261222120747-a362] [827] [RESET-ALL] t=203434ms resetId=7 manual-R curCleared=true trialT=0 specialKind=NONE specialKindBefore=NONE running=false pos=(-2.500,0.700,0.000) rot=(0.0,0.0,0.0) vel=(0.000,0.000,0.000) angVel=(0.000,0.000,0.000) padY=0.120 state=READY scheme=A inside=false compressT=0.000 cooldownT=0.000 releasedThisContact=false rejectedThisEntry=false triggerCount=0 releaseCount=0 totalTriggers=35 totalReleases=33 lastLanding=NONE rejectedHist=37 eventsHist=313 auditPreserved=true historyPreserved=true retriggerReady=true
+[SPRING-20261222120747-a362] [828] [RESET-INVALID] t=203434ms resetId=7 state=COOLDOWN duplicate, not counted as a new Reset-state sample; retry in a missing state
+[SPRING-20261222120747-a362] [829] [STATE-CHANGE] t=203451ms state=READY inside=false
+[SPRING-20261222120747-a362] [EXPORT] sha256 unavailable: TypeError: Cannot read properties of undefined (reading 'digest')
