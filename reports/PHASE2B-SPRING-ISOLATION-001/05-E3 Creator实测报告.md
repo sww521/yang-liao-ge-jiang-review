@@ -31,3 +31,6 @@ S8分类顺序/ENV重记/Reset状态集每轮清空/每次Reset后普通A重触�
 
 ## V1.3完整补测判定 RETEST-002（2026-12-22，基线32a53c8bfd7a942cc9e818f8a10b234dda3be7ca）
 **未通过/未验证，不能结项。** 自动项29/29 PASS（A10/10、B10/10、S1-S9全部PASS，S7 returnSec=25.07、S8 obstacleHitCount=1、S9 s9SequenceOk=true），Reset四状态本身RESET-VALID齐；但AIRBORNE resetId=2后仍缺独立普通A触发（下一次即COMPRESSING resetId=3），且READY/COMPRESSING/COOLDOWN各自重触发均未完整落地即被下一次Reset打断，不满足RETEST-002逐次映射。原始日志evidence/e3-retest002-spring-log-SPRING-20261222121957-4269.txt（159589字节、1125行、SHA256 8cd97fe3f071dfac3ac7817c2a2f64de6488aa70d5cc204c48055c2fd7b3e706），详见19号。待ChatGPT复审裁决；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
+
+## V1.3完整重测判定（2026-12-22，RETEST-002后重测，基线32a53c8bfd7a942cc9e818f8a10b234dda3be7ca）
+**未通过/未验证，不能结项。** 自动项29/29 PASS（A10/10、B10/10、S1-S9全部PASS，S7 returnSec=19.73、S8 obstacleHitCount=1、S9 s9SequenceOk=true/returnSec=21.03）；READY、AIRBORNE逐次闭环成立（AIRBORNE resetId=6后独立普通A+落地补齐）；但COOLDOWN Reset样本缺失（11次MANUAL-LANDED进COOLDOWN均未在0.5秒窗口内按R，validStatesDone停在[READY,COMPRESSING,AIRBORNE]），且COMPRESSING重触发17ms后被AIRBORNE Reset打断无完整落地。原始日志evidence/e3-retest003-spring-log-SPRING-20261222122937-f810.txt（175597字节、1213行、SHA256 2ef6d27d05562e879356791ec12832285e18b9bb36721c09ecbe517e5cc83ab6），详见20号。待ChatGPT复审裁决；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
