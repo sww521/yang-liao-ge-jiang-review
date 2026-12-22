@@ -28,3 +28,6 @@ S8分类顺序/ENV重记/Reset状态集每轮清空/每次Reset后普通A重触�
 
 ## V1.3完整复测判定（2026-12-22，基线32a53c8bfd7a942cc9e818f8a10b234dda3be7ca）
 自动项29/29 PASS（A10/10、B10/10、S1-S9全部PASS），Reset四状态READY/AIRBORNE/COMPRESSING/COOLDOWN全部RESET-VALID，普通A重触发检查4次normalA=true；AIRBORNE后逐次重触发映射如实标注待ChatGPT裁决（见18号）。原始日志evidence/e3-v13-spring-log-SPRING-20261222120747-a362.txt（110114字节、830行、SHA256 87146a35900d6cac8d950ebad25b43a62830e65e2325bc78a7fba964e0b1a11f）。执行者不自宣结项，待ChatGPT完整复审；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
+
+## V1.3完整补测判定 RETEST-002（2026-12-22，基线32a53c8bfd7a942cc9e818f8a10b234dda3be7ca）
+**未通过/未验证，不能结项。** 自动项29/29 PASS（A10/10、B10/10、S1-S9全部PASS，S7 returnSec=25.07、S8 obstacleHitCount=1、S9 s9SequenceOk=true），Reset四状态本身RESET-VALID齐；但AIRBORNE resetId=2后仍缺独立普通A触发（下一次即COMPRESSING resetId=3），且READY/COMPRESSING/COOLDOWN各自重触发均未完整落地即被下一次Reset打断，不满足RETEST-002逐次映射。原始日志evidence/e3-retest002-spring-log-SPRING-20261222121957-4269.txt（159589字节、1125行、SHA256 8cd97fe3f071dfac3ac7817c2a2f64de6488aa70d5cc204c48055c2fd7b3e706），详见19号。待ChatGPT复审裁决；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
