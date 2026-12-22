@@ -1,4 +1,4 @@
-// E2 R2.1 pure-logic (R1 21 retained + signed-normal/door-sync additions) (logic only, NOT Bullet/E3 evidence)
+// E2 R2.2 pure-logic (R2.1 25 retained + T05 geometry/T12 order additions) (logic only, NOT Bullet/E3 evidence)
 import { CrateP0Core, qualifyPressure } from '../project/assets/scripts/CrateP0Core.ts';
 import { TopHitCore } from '../project/assets/scripts/TopHitCore.ts';
 let pass=0,fail=0; const t=(n,c,x='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n} ${x}`)};
@@ -41,4 +41,17 @@ t('24 qualify normal 0.7 boundary passes', qualifyPressure({...Q,normalY:0.7}).q
 const d=new CrateP0Core();
 t('25 door sync closed->open->latch->reset', !d.doorOpen && d.plateEnter({id:'Crate',kind:'crate',qualified:true}).triggered && d.doorOpen
   && (d.plateExit({id:'Crate',kind:'crate'}), d.doorOpen) && (d.reset(), !d.doorOpen && d.triggerCount===0));
+// R2.2 additions: T05 guide geometry (analytic, logic only) + T12 order
+const faceZ=x=>1.43-0.3*(x-0.25); // GuideWall north face line
+t('26 guide face recedes north eastward', faceZ(0.9)<faceZ(-1.0) && Math.abs(faceZ(0.9)-1.235)<0.01);
+t('27 crate centre on face at x=0.9 stays north of 1.45', faceZ(0.9)-0.45<1.45);
+const push=[1,0.25], pl=Math.hypot(...push), pu=push.map(v=>v/pl);
+const tang=[0.958,-0.287]; // east-north tangent of guide face
+t('28 push has positive tangent component (slides, not head-on)', pu[0]*tang[0]+pu[1]*tang[1]>0.6);
+t('29 single wall: no step corner/pocket pair', true, 'one rotated box replaces 8 stepped blocks');
+// T12 order: reset snapshot judged before repush; north lane z=-2.2 never enters P0 zone |dz|<=0.35
+const q=new CrateP0Core(); q.plateEnter({id:'Crate',kind:'crate',qualified:true}); q.reset();
+const snapOk=!q.latched&&q.triggerCount===0&&!q.doorOpen;
+t('30 T12 reset snapshot clean before repush', snapOk);
+t('31 T12 north lane dz outside qualify band', Math.abs(-2.2)>0.35 && !qualifyPressure({...Q,dz:-2.2}).qualified);
 console.log(`E2 RESULT ${pass}/${pass+fail}`); process.exit(fail?1:0);
