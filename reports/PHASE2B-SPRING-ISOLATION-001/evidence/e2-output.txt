@@ -1,3 +1,7 @@
+(node:14156) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2B-SPRING-ISOLATION-001/project/assets/scripts/SpringCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2B-SPRING-ISOLATION-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
 PASS E2-01 identity 
 PASS E2-02 initial READY no auto 
 PASS E2-03 compress once 
@@ -16,7 +20,10 @@ PASS E2-11 landing classes
 PASS E2-12 reset 
 PASS E2-13 repeat x20 
 PASS E2-14 AB isolation 
-PASS E2-15 airborne guard actual code violations=[]
-PASS E2-15b R1 geometry same-source 
+PASS E2-15 write inventory guard inv={"setLinearVelocity":6,"applyImpulse":1,"applyForce":0,"sheepWorldPos":1,"sheepSetPos":1,"setAngularVelocity":1,"timers":0,"directAssign":0}
+PASS E2-15b geometry+specials same-source 
 PASS E2-16 rejected per-trial 
-E2 RESULT 21/21 PASS
+PASS E2-17 cross-trial+reset clean 
+PASS E2-18 safety landing class 
+E2 RESULT 23/23 PASS
+exit=0

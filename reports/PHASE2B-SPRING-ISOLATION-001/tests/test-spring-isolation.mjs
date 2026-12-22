@@ -102,41 +102,53 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
   const b = new SpringCore(); b.setScheme('B'); const bv = b.releaseVector(0, 0.7, 0.4);
   t('E2-14 AB isolation', av.kind !== bv.kind && av.vz < 0 && bv.vz === 0
     && Math.abs(bv.vx / SPRING_CONFIG.mass - av.vx) < 1e-9); }
-// E2-15 R1 airborne guard on ACTUAL fixture code (comments stripped):
-// no velocity/impulse/force/position writes inside AIRBORNE-guarded
-// blocks, no timers/schedule indirect paths, single release sites.
+// E2-15 FINAL write-point inventory guard on ACTUAL code (comments
+// stripped): every sheep rigidbody/node write site must be in the
+// registered allowlist with exact multiplicity. Any extra unconditional,
+// airborne, timer or indirect write fails. Allowed: place() setup/reset
+// (worldPos+linVel0+angVel0), release A setVel once, release B impulse
+// once, READY walk, COMPRESSING brake, S7 manual-return walk (READY/
+// COOLDOWN only), manual WASD (not AIRBORNE/RELEASE). Pad visual only.
 { const code = fixture.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  const forbidden = /setLinearVelocity|applyImpulse|applyForce|setWorldPosition|\.setPosition\(|tween\(|\.velocity\s*=|\.position\s*=/;
-  const lines = code.split('\n'); let violations = [];
-  for (let i = 0; i < lines.length; i++) {
-    if (!/state\s*===\s*'AIRBORNE'/.test(lines[i])) continue;
-    // collect guarded statement/block: same line + brace-balanced follow
-    let depth = 0, started = false;
-    for (let j = i; j < lines.length; j++) {
-      if (forbidden.test(lines[j])) violations.push(j + 1);
-      depth += (lines[j].match(/{/g) || []).length - (lines[j].match(/}/g) || []).length;
-      if (lines[j].includes('{')) started = true;
-      if (!started || depth <= 0) break;
-    }
-  }
+  const count = re => (code.match(re) || []).length;
+  const inv = {
+    setLinearVelocity: count(/sheepRb\.setLinearVelocity\(/g),
+    applyImpulse: count(/sheepRb\.applyImpulse\(/g),
+    applyForce: count(/applyForce\(/g),
+    sheepWorldPos: count(/sheep\.setWorldPosition\(/g),
+    sheepSetPos: count(/sheep\.setPosition\(/g),
+    setAngularVelocity: count(/sheepRb\.setAngularVelocity\(/g),
+    timers: count(/setTimeout|setInterval|\.schedule\(|tween\(/g),
+    directAssign: count(/\.(position|velocity|linearVelocity)\s*=[^=]/g),
+  };
+  const expect = { setLinearVelocity: 6, applyImpulse: 1, applyForce: 0,
+    sheepWorldPos: 1, sheepSetPos: 1, setAngularVelocity: 1, timers: 0, directAssign: 0 };
+  const invOk = Object.keys(expect).every(k => inv[k] === expect[k]);
+  const guardsOk = code.includes("state === 'READY'") && code.includes("state === 'COMPRESSING'")
+    && code.includes("state !== 'AIRBORNE' && this.core.state !== 'RELEASE'")
+    && code.includes("phase === 'manual-return'");
   const bad = { ...SPRING_CONFIG, target: { ...SPRING_CONFIG.target, x: -5 } };
   const c = new SpringCore(bad); c.enter(0, 0.7, 0); const r = drive(c);
-  t('E2-15 airborne guard actual code', violations.length === 0
-    && !/setTimeout|setInterval|\.schedule\(/.test(code)
-    && (code.match(/applyImpulse\(/g) || []).length === 1
-    && (code.match(/setWorldPosition/g) || []).length === 1
-    && SPRING_CONFIG.target.x === 5 && r.vx < 0,
-    `violations=[${violations}]`);
-  // geometry same-source: flush base + enlarged trigger + stay handler
-  t('E2-15b R1 geometry same-source', code.includes("SpringBase', 0, 0, 0, 1.2, 0.04, 1.2")
-    && code.includes('triggerHalfX') && code.includes('onTriggerStay')
-    && SPRING_CONFIG.spring.triggerHalfX === 0.95 && SPRING_CONFIG.spring.halfX === 0.6
-    && code.includes('LAND-REJECT') && code.includes('rejectedSince'));
+  t('E2-15 write inventory guard', invOk && guardsOk && SPRING_CONFIG.target.x === 5 && r.vx < 0,
+    `inv=${JSON.stringify(inv)}`);
+  t('E2-15b geometry+specials same-source', code.includes("SpringBase', 0, 0, 0, 1.2, 0.04, 1.2")
+    && code.includes('onTriggerStay') && SPRING_CONFIG.spring.triggerHalfX === 0.95
+    && SPRING_CONFIG.spring.halfX === 0.6 && code.includes('LAND-REJECT')
+    && code.includes('AirObstacle') && code.includes('SAFETY-RETURN-BEGIN')
+    && code.includes('RESET-BEGIN') && code.includes('normalYB'));
 }
 // E2-16 rejected per-trial slicing (global retained, trial view isolated)
 { const c = new SpringCore(); c.enter(0, 0.7, 0.8);
   const start = c.rejected.length; c.exit(); c.enter(0, 0.7, 0);
   t('E2-16 rejected per-trial', c.rejected.length === 1
     && c.rejectedSince(start).length === 0 && c.rejectedSince(0).length === 1); }
+// E2-17 cross-trial rejected isolation + reset no residual
+{ const c = new SpringCore(); c.enter(0, 0.7, 0.8); const start = c.rejected.length;
+  c.exit(); const okEnter = c.enter(0, 0.7, 0).ok; drive(c); c.airborne(); c.reset();
+  t('E2-17 cross-trial+reset clean', okEnter && c.rejectedSince(start).length === 0
+    && c.state === 'READY' && c.lastLanding === '' && c.enter(0, 0.7, 0).ok); }
+// E2-18 safety classification + obstacle reject logic markers
+{ const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne();
+  t('E2-18 safety landing class', c.land(2.8, 0) === 'SAFETY'); }
 console.log(`E2 RESULT ${pass}/${pass + fail} ${fail === 0 ? 'PASS' : 'FAIL'}`);
 process.exit(fail === 0 ? 0 : 1);

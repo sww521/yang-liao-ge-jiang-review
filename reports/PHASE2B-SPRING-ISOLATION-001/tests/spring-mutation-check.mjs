@@ -1,4 +1,4 @@
-// R1 negative closure: 3 mutations in isolated temp copy, E2 must FAIL
+// FINAL negative closure: target + 4 write-guard mutations in isolated temp copy, E2 must FAIL
 // each; restore bytes, hash matches, E2 PASS. (1) target.x 5->-5
 // (2) airborne velocity override injected (3) airborne position write.
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -12,19 +12,25 @@ const root = join(here, '..');
 const evidence = join(root, 'evidence');
 mkdirSync(evidence, { recursive: true });
 const sha = b => createHash('sha256').update(b).digest('hex');
-const tmp = mkdtempSync(join(tmpdir(), 'ylj-2b-spring-r1-'));
+const tmp = mkdtempSync(join(tmpdir(), 'ylj-2b-spring-final-'));
 cpSync(join(root, 'project'), join(tmp, 'project'), { recursive: true });
 cpSync(join(root, 'tests'), join(tmp, 'tests'), { recursive: true });
 const run = () => spawnSync('node', [join(tmp, 'tests/test-spring-isolation.mjs')], { encoding: 'utf8' });
 const cases = [
   { id: 'target', file: 'project/assets/scripts/SpringCore.ts',
     from: 'target: { x: 5,', to: 'target: { x: -5,' },
-  { id: 'airborne-velocity', file: 'project/assets/scripts/SpringIsolation.ts',
+  { id: 'unconditional-velocity', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); this.sheepRb.setLinearVelocity(new Vec3(9, 9, 0));" },
+  { id: 'unconditional-position', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); this.sheep.setWorldPosition(5, 1, 0);" },
+  { id: 'airborne-force', file: 'project/assets/scripts/SpringIsolation.ts',
     from: "if (this.cur && this.core.state === 'AIRBORNE') this.cur.apexY = Math.max(this.cur.apexY, p.y);",
-    to: "if (this.cur && this.core.state === 'AIRBORNE') { this.cur.apexY = Math.max(this.cur.apexY, p.y); this.sheepRb.setLinearVelocity(new Vec3(9, 9, 0)); }" },
-  { id: 'airborne-position', file: 'project/assets/scripts/SpringIsolation.ts',
-    from: "if (this.cur && this.core.state === 'AIRBORNE') this.cur.apexY = Math.max(this.cur.apexY, p.y);",
-    to: "if (this.cur && this.core.state === 'AIRBORNE') { this.cur.apexY = Math.max(this.cur.apexY, p.y); this.sheep.setWorldPosition(5, 1, 0); }" },
+    to: "if (this.cur && this.core.state === 'AIRBORNE') { this.cur.apexY = Math.max(this.cur.apexY, p.y); this.sheepRb.applyForce(new Vec3(0, 50, 0)); }" },
+  { id: 'timer-callback', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); setTimeout(() => this.sheepRb.setLinearVelocity(new Vec3(9, 9, 0)), 10);" },
 ];
 const records = [];
 for (const c of cases) {

@@ -22,7 +22,7 @@ export class SpringIsolation extends Component {
   private logs: string[] = []; private seq = 0; private nowMs = 0;
   private core = new SpringCore(SPRING_CONFIG, s => this.log('CORE', s));
   private sheep!: Node; private sheepRb!: RigidBody; private sheepCol!: CapsuleCollider;
-  private padVis!: Node; private label!: Label; private keys = new Set<number>();
+  private padVis!: Node; private obstacleCol: any = null; private obstacleNode: any = null; private label!: Label; private keys = new Set<number>();
   private built = false; private running = false; private done = false;
   private trials: any[] = []; private trialIdx = -1; private trialT = 0;
   private cur: any = null; private verdicts: string[] = [];
@@ -85,6 +85,9 @@ export class SpringIsolation extends Component {
     tcol.on('onTriggerStay', this.onTrigStay, this);
     tcol.on('onTriggerExit', this.onTrigExit, this);
     this.log('BUILD', `SpringTrigger size=(1.9,1.0,1.9) pos=(0,0.5,0) validHalf=(0.6,0.6) baseFlushTop=0.02 target=(${T.x},${T.z}) half=(${T.halfX},${T.halfZ}) pre-registered TEST-ONLY`);
+    const ob = this.box('AirObstacle', 2.5, 2.2, 0, 0.6, 0.6, 0.6, 200, 60, 60, GROUND, SHEEP, 0);
+    this.obstacleNode = ob.n; this.obstacleCol = ob.col; this.obstacleCol.enabled = false; this.obstacleNode.active = false;
+    this.log('BUILD', 'AirObstacle TEST-ONLY at (2.5,2.2,0) size 0.6 disabled except S8 airborne-contact trial');
     this.sheep = new Node('Sheep'); this.sheep.setPosition(HOME); this.node.addChild(this.sheep);
     const vis = new Node('SheepVisual'); this.sheep.addChild(vis);
     const mr = vis.addComponent(MeshRenderer); mr.mesh = this.boxMesh(0.7, 0.7, 0.9);
@@ -105,7 +108,7 @@ export class SpringIsolation extends Component {
     const canvas = new Node('Canvas'); this.node.addChild(canvas); canvas.addComponent(Canvas);
     const lnode = new Node('Status'); canvas.addChild(lnode); lnode.setPosition(-320, 300, 0);
     this.label = lnode.addComponent(Label); this.label.fontSize = 24;
-    this.label.string = 'STANDBY: G run A10+B10+specials; 1/2 scheme; WASD; R; B';
+    this.label.string = 'STANDBY: G run A10+B10+S1-S8 (S7 manual return); 1/2 scheme; WASD; R; B';
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => {
       this.keys.add(e.keyCode);
       if (e.keyCode === KeyCode.KEY_G && !this.running) this.startAuto();
@@ -152,17 +155,32 @@ export class SpringIsolation extends Component {
     // R1 landing guard: supporting surface only. Contact normal when the
     // engine provides it (|ny|>=0.7); fallback = known ground names +
     // sheep centre near ground height. Side hit on base is not landing.
-    let ny: number | null = null;
-    try { const c = (ev as any).contacts?.[0]; const n = c?.getWorldNormalOnB?.() ?? c?.getWorldNormalOnA?.(); if (n) ny = Math.abs(n.y); } catch (e) { ny = null; }
+    let nyB: number | null = null, nyA: number | null = null;
+    try { const c = (ev as any).contacts?.[0];
+      const nb = c?.getWorldNormalOnB?.(); if (nb) nyB = nb.y;
+      const na = c?.getWorldNormalOnA?.(); if (na) nyA = na.y;
+    } catch (e) { nyB = null; nyA = null; }
     const groundNames = ['GroundSafety', 'StartPlatform', 'TargetZone', 'SpringBase'];
-    const supported = ny !== null ? ny >= 0.7 : (groundNames.includes(other.name) && p.y < 1.0);
-    if (!supported) { this.log('LAND-REJECT', `with=${other.name} normalY=${ny === null ? 'UNAVAILABLE' : ny.toFixed(2)} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) not a supporting surface`); return; }
-    this.log('LAND-CONTACT', `with=${other.name} normalY=${ny === null ? 'UNAVAILABLE-fallback-name+height' : ny.toFixed(2)} vy=${v.y.toFixed(2)}`);
+    // Signed direction: supporting top face normal on B points up (+y);
+    // equivalently normal on A (sheep) points down (-y). No Math.abs.
+    const hasNormal = nyB !== null || nyA !== null;
+    const supported = hasNormal ? ((nyB !== null && nyB >= 0.7) || (nyA !== null && nyA <= -0.7))
+      : (groundNames.includes(other.name) && p.y < 1.0);
+    const ndesc = hasNormal ? `normalYB=${nyB?.toFixed(2)} normalYA=${nyA?.toFixed(2)}` : 'normal=UNAVAILABLE-FALLBACK name+height';
+    if (!supported) { if (this.cur) this.cur.landRejects = (this.cur.landRejects || 0) + 1;
+      this.log('LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) state=${this.core.state} not a supporting surface, flight continues`); return; }
+    this.log('LAND-CONTACT', `with=${other.name} ${ndesc} vy=${v.y.toFixed(2)}`);
     const landing = this.core.land(p.x, p.z);
     Object.assign(this.cur, { landMs: this.nowMs, landX: p.x, landY: p.y, landZ: p.z,
       landing, airSec: (this.nowMs - this.cur.releaseMs) / 1000,
       hDisp: Math.hypot(p.x - this.cur.relX, p.z - this.cur.relZ) });
     this.log('LANDED', `trial=${this.cur.id} with=${other.name} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) landing=${landing} airSec=${this.cur.airSec.toFixed(2)} apexY=${this.cur.apexY.toFixed(2)} hDisp=${this.cur.hDisp.toFixed(2)}`);
+    if (this.cur.kind === 'safety' && !this.cur.safetyLanded) {
+      this.cur.safetyLanded = landing === 'SAFETY'; this.cur.phase = 'manual-return';
+      this.cur.landing = undefined; this.trialT = 0;
+      this.label.string = 'S7 SAFETY landed: WASD walk WEST back onto spring';
+      this.log('SAFETY-RETURN-BEGIN', `landing=${landing} manual WASD return required, no teleport; walk west onto spring to retrigger`);
+    }
   }
   private place(x: number, y: number, z: number, why: string) {
     this.sheep.setWorldPosition(x, y, z); this.sheep.setRotationFromEuler(0, 0, 0);
@@ -173,9 +191,13 @@ export class SpringIsolation extends Component {
   }
   private resetAll(reason: string) {
     if (!this.built) return;
+    const bp = this.sheep.worldPosition; const bv = new Vec3(); this.sheepRb.getLinearVelocity(bv);
+    this.log('RESET-BEGIN', `input=${reason} stateBefore=${this.core.state} posBefore=(${bp.x.toFixed(2)},${bp.y.toFixed(2)},${bp.z.toFixed(2)}) velBefore=(${bv.x.toFixed(2)},${bv.y.toFixed(2)},${bv.z.toFixed(2)}) releases=${this.core.releaseCount}`);
     this.core.reset(); this.place(HOME.x, HOME.y, HOME.z, reason);
     this.padVis.setPosition(0, 0.12, 0);
-    this.log('RESET-ALL', `${reason} state=${this.core.state} releases=${this.core.releaseCount}`);
+    if (this.cur) { this.cur.landing = undefined; this.cur.phase = undefined; }
+    const av = new Vec3(); this.sheepRb.getLinearVelocity(av);
+    this.log('RESET-ALL', `${reason} stateAfter=${this.core.state} posAfter=(${HOME.x},${HOME.y},${HOME.z}) velAfter=(${av.x},${av.y},${av.z}) padY=0.12 releases=${this.core.releaseCount} retriggerReady=true`);
   }
   private startAuto() {
     this.runId = 'SPRING-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
@@ -191,8 +213,10 @@ export class SpringIsolation extends Component {
     this.trials.push({ id: 'S4-sidegraze-R', scheme: 'A', z: 0.8, speed: 3, expectNoRelease: true });
     this.trials.push({ id: 'S5-sidegraze-L', scheme: 'A', z: -0.8, speed: 3, expectNoRelease: true });
     this.trials.push({ id: 'S6-reset-normal-A', scheme: 'A', z: 0, speed: 3 });
+    this.trials.push({ id: 'S7-safety-manual-return', scheme: 'A', z: 0, speed: 3, kind: 'safety' });
+    this.trials.push({ id: 'S8-airborne-obstacle', scheme: 'A', z: 0, speed: 3, kind: 'obstacle' });
     this.trialIdx = -1; this.running = true;
-    this.log('AUTO', 'SCRIPTED-INPUT A10+B10+S1-S6 started; identical scene/target both schemes; params frozen within run');
+    this.log('AUTO', 'SCRIPTED-INPUT A10+B10+S1-S8 started; S7 needs manual WASD return; identical scene/target both schemes; params frozen within run');
     this.nextTrial();
   }
   private nextTrial() {
@@ -200,7 +224,10 @@ export class SpringIsolation extends Component {
     if (this.trialIdx >= this.trials.length) { this.finish(); return; }
     const t = this.trials[this.trialIdx];
     this.core.reset(); this.core.setScheme(t.scheme);
-    this.cur = { ...t, triggerMs: 0, compressMs: 0, releaseMs: 0, apexY: 0,
+    const obOn = t.kind === 'obstacle';
+    if (this.obstacleCol) this.obstacleCol.enabled = obOn;
+    if (this.obstacleNode) this.obstacleNode.active = obOn;
+    this.cur = { ...t, triggerMs: 0, compressMs: 0, releaseMs: 0, apexY: 0, landRejects: 0,
       releasesBefore: this.core.releaseCount, rejectedStart: this.core.rejected.length, landed: false };
     this.place(HOME.x, HOME.y, t.z, `trial ${t.id}`);
     this.trialT = 0;
@@ -213,9 +240,11 @@ export class SpringIsolation extends Component {
     const finite = [p.x, p.y, p.z, c.apexY].every(Number.isFinite);
     let ok: boolean;
     if (c.expectNoRelease) ok = releases === 0 && finite && this.core.rejectedSince(c.rejectedStart).includes('INVALID_CONTACT');
+    else if (c.kind === 'safety') ok = releases === 2 && c.safetyLanded && c.manualReturn && c.landing === 'TARGET' && finite;
+    else if (c.kind === 'obstacle') ok = releases === 1 && c.landRejects >= 1 && !!c.landing && finite && p.y > -1;
     else ok = releases === 1 && c.landing === 'TARGET' && finite && p.y > -1;
     this.verdicts.push(`${c.id}:${ok ? 'PASS' : 'FAIL'}`);
-    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} rejectedThisTrial=[${this.core.rejectedSince(c.rejectedStart).join(',')}]`);
+    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} landRejects=${c.landRejects || 0} safetyLanded=${!!c.safetyLanded} manualReturn=${!!c.manualReturn} rejectedThisTrial=[${this.core.rejectedSince(c.rejectedStart).join(',')}]`);
     this.nextTrial();
   }
   private finish() {
@@ -232,11 +261,18 @@ export class SpringIsolation extends Component {
     const p = this.sheep.worldPosition;
     const rel = this.core.tick(dt, p.x, p.y, p.z);
     if (rel.release) {
+      if (this.cur?.kind === 'safety' && !this.cur.safetyLanded) {
+        // TEST-ONLY recovery trial vector: land x=2.8 SAFETY (outside
+        // target 3.8..6.2); excluded from A/B statistics.
+        rel.vx = (2.8 - p.x) / SPRING_CONFIG.flightTimeSec; rel.vz = (0 - p.z) / SPRING_CONFIG.flightTimeSec;
+        this.log('SAFETY-TRIAL-VECTOR', `weak launch to x=2.8 SAFETY, not A/B statistics`);
+      }
       if (rel.kind === 'SET_VELOCITY_ONCE') {
         this.sheepRb.setLinearVelocity(new Vec3(rel.vx!, rel.vy!, rel.vz!));
       } else {
         this.sheepRb.applyImpulse(new Vec3(rel.vx!, rel.vy!, rel.vz!));
       }
+      if (this.cur?.kind === 'safety' && this.cur.safetyLanded) this.cur.phase = undefined;
       this.core.airborne();
       if (this.cur) Object.assign(this.cur, { releaseMs: this.nowMs, relX: p.x, relY: p.y, relZ: p.z, apexY: p.y });
       this.log('RELEASE-APPLIED', `kind=${rel.kind} vec=(${rel.vx!.toFixed(3)},${rel.vy!.toFixed(3)},${rel.vz!.toFixed(3)}) at=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) once-only, airborne uncontrolled`);
@@ -250,6 +286,20 @@ export class SpringIsolation extends Component {
       this.trialT += dt;
       const landed = this.cur.landing !== undefined;
       if (this.cur.expectNoRelease && p.x > 2) { this.endTrial('walked past, no release'); return; }
+      if (this.cur.phase === 'manual-return') {
+        if (this.trialT > 60) { this.endTrial('TIMEOUT-manual-return-60s'); return; }
+        if (this.core.state === 'READY' || this.core.state === 'COOLDOWN') {
+          let dx = 0, dz = 0;
+          if (this.keys.has(KeyCode.KEY_A)) dx -= 1; if (this.keys.has(KeyCode.KEY_D)) dx += 1;
+          if (this.keys.has(KeyCode.KEY_W)) dz -= 1; if (this.keys.has(KeyCode.KEY_S)) dz += 1;
+          if (dx || dz) { this.cur.manualReturn = true;
+            const v = new Vec3(); this.sheepRb.getLinearVelocity(v);
+            const len = Math.hypot(dx, dz) || 1;
+            this.sheepRb.setLinearVelocity(new Vec3(dx / len * 3, v.y, dz / len * 3));
+          }
+        }
+        return;
+      }
       if (landed && this.trialT > 0.5) { this.endTrial('landed'); return; }
       if (this.trialT > 8) { this.endTrial('TIMEOUT-8s'); return; }
       // walk east only before release; NEVER override airborne velocity
