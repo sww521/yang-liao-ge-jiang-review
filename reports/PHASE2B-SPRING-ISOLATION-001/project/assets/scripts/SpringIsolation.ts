@@ -15,6 +15,7 @@ import { SpringCore, SPRING_CONFIG } from './SpringCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, TRIGGER = 8;
 const HOME = new Vec3(-2.5, 0.7, 0);
+const ASSIST_STATES = ['READY', 'COMPRESSING', 'AIRBORNE', 'COOLDOWN'];
 @ccclass('SpringIsolation')
 export class SpringIsolation extends Component {
   private runId = 'SPRING-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
@@ -32,6 +33,16 @@ export class SpringIsolation extends Component {
   // sequence). Set only on a real manual release, cleared on manual
   // landing settle / Reset / startAuto; never inherited across runs.
   private manualReleaseMs: number | null = null;
+  // V1.4 auto Reset assist: SCRIPTED operator only. It injects WASD
+  // keys (existing manual-walk path) and calls the existing resetAll
+  // entry at real state moments; it never assigns core.state, never
+  // calls core.land/reset directly, never writes physics itself.
+  // Real Bullet flight/landing and ordinary-A retrigger still happen
+  // through the unchanged mechanism. Started explicitly with T after
+  // DONE; manual R or G cancels it.
+  private assistActive = false; private assistStep = 0;
+  private assistPhase = ''; private assistPhaseMs = 0;
+  private assistLandMark = 0; private manualLandSeq = 0;
   private mat(r: number, g: number, b: number): Material {
     const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
     m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
@@ -125,14 +136,15 @@ export class SpringIsolation extends Component {
     const snode = new Node('StateStatus'); canvas.addChild(snode); snode.setPosition(-320, 255, 0);
     this.stateLabel = snode.addComponent(Label); this.stateLabel.fontSize = 28;
     this.stateLabel.string = 'STATE=READY';
-    this.label.string = 'STANDBY: G run A10+B10+S1-S9 (S7 hold A west, S9 A out D back); 1/2 scheme; WASD; R; B';
+    this.label.string = 'STANDBY: G run A10+B10+S1-S9 (S7 hold A west, S9 A out D back); DONE then T auto Reset assist; WASD; R; B';
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => {
       this.keys.add(e.keyCode);
       if (e.keyCode === KeyCode.KEY_G && !this.running) this.startAuto();
       if (e.keyCode === KeyCode.KEY_1) { this.core.setScheme('A'); this.label.string = 'Scheme A controlled launch'; }
       if (e.keyCode === KeyCode.KEY_2) { this.core.setScheme('B'); this.label.string = 'Scheme B impulse launch'; }
       if (e.keyCode === KeyCode.KEY_B) this.exportLog();
-      if (e.keyCode === KeyCode.KEY_R) this.resetAll('manual-R');
+      if (e.keyCode === KeyCode.KEY_T && this.done && !this.running) this.startAssist();
+      if (e.keyCode === KeyCode.KEY_R) { if (this.assistActive) { this.assistActive = false; this.log('AUTO-RESET-ASSIST-CANCEL', 'manual R cancelled assist'); } this.resetAll('manual-R'); }
     });
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.keys.delete(e.keyCode));
     this.built = true;
@@ -232,7 +244,7 @@ export class SpringIsolation extends Component {
       this.log(this.cur ? 'LAND-FILTERED' : 'MANUAL-LAND-FILTERED', `with=${other.name} supported=true sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)} vy=${v.y.toFixed(2)} landing filter, not landed yet`); return; }
     if (!this.cur) { // V1.3 manual landing: real support contact only
       this.log('MANUAL-LAND-CONTACT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)}`);
-      const mLanding = this.core.land(p.x, p.z);
+      const mLanding = this.core.land(p.x, p.z); this.manualLandSeq++;
       this.manualReleaseMs = null; // settle once; state now COOLDOWN
       this.label.string = 'MANUAL LAND: COOLDOWN, press R NOW to verify Reset';
       this.log('MANUAL-LANDED', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)} landing=${mLanding} state=${this.core.state} ${this.core.snapshot()}`);
@@ -300,7 +312,8 @@ export class SpringIsolation extends Component {
     // V1.1 P0-04: every manual Reset is followed by an ordinary
     // scheme-A retrigger check; force scheme A before history capture
     // so its SCHEME event is not miscounted in the Reset delta.
-    if (reason === 'manual-R') { this.core.setScheme('A');
+    const isResetSample = reason === 'manual-R' || reason === 'auto-reset-assist';
+    if (isResetSample) { this.core.setScheme('A');
       this.label.string = 'Reset done: hold D east onto spring, normal A retrigger check'; }
     const resetId = ++this.resetSeq; const sb = this.core.state;
     // V2.1 closure: history/audit lengths captured BEFORE any Reset log
@@ -326,7 +339,7 @@ export class SpringIsolation extends Component {
     const specialKindBefore = this.cur?.kind ?? 'NONE';
     this.running = false; this.cur = null; this.trialT = 0; this.manualReleaseMs = null;
     this.trialIdx = -1; this.trials = []; this.done = false;
-    if (reason === 'manual-R') this.pendingResetCheck = true;
+    if (isResetSample) this.pendingResetCheck = true;
     this.core.reset(); this.place(HOME.x, HOME.y, HOME.z, reason);
     this.padVis.setPosition(0, 0.12, 0);
     if (this.obstacleCol) this.obstacleCol.enabled = false;
@@ -355,7 +368,7 @@ export class SpringIsolation extends Component {
       && this.logs.length > logsBefore && curCleared;
     this.log('RESET-VERIFY', `resetId=${resetId} verified=${verified} auditBefore=[${auditBefore}] auditAfter=[${auditAfter}] eventsHist=${eventsBefore}->${eventsAfter} (delta=${eventsAfter - eventsBefore}, RESET event itself counted) rejectedHist=${rejectedBefore}->${this.core.rejected.length} logsHist=${logsBefore}->${this.logs.length} interruptedTrial=${interrupted || 'NONE'}`);
     this.log('RESET-ALL', `resetId=${resetId} ${reason} curCleared=${curCleared} trialT=0 specialKind=NONE specialKindBefore=${specialKindBefore} running=false ${snapAfter} auditPreserved=${auditAfter === auditBefore} historyPreserved=${eventsAfter === eventsBefore + 1} retriggerReady=${verified}`);
-    if (reason === 'manual-R') {
+    if (isResetSample) {
       if (!verified) {
         this.log('RESET-INVALID', `resetId=${resetId} state=${sb} post-Reset verification FAILED, not counted as a Reset-state sample`);
       } else if (this.resetStatesDone.has(sb)) {
@@ -372,7 +385,7 @@ export class SpringIsolation extends Component {
     this.logs = []; this.seq = 0; this.verdicts = []; this.done = false;
     // V1.1 P0-03: Reset four-state coverage is per-run; a previous
     // run in the same Creator session must not pollute this run.
-    this.resetStatesDone = new Set<string>(); this.pendingResetCheck = false; this.manualReleaseMs = null;
+    this.resetStatesDone = new Set<string>(); this.pendingResetCheck = false; this.manualReleaseMs = null; this.assistActive = false; this.assistPhase = '';
     this.core = new SpringCore(SPRING_CONFIG, s => this.log('CORE', s));
     this.logEnv('startAuto');
     this.trials = [];
@@ -444,7 +457,7 @@ export class SpringIsolation extends Component {
     this.running = false; this.done = true;
     const a = this.verdicts.filter(v => /^A\d+:PASS/.test(v)).length;
     const b = this.verdicts.filter(v => /^B\d+:PASS/.test(v)).length;
-    this.label.string = 'DONE auto: DO NOT stop preview; do Reset 4 states now, then B export final log';
+    this.label.string = 'DONE auto: DO NOT stop preview; press T auto Reset assist (hands off), final log auto-exports';
     this.log('DONE', `A target ${a}/10 B target ${b}/10 verdicts=[${this.verdicts.join(' ')}] criterion>=9/10 each, no penetration/stuck/repeat (judge from raw log) auto-exporting`);
     this.exportLog();
   }
@@ -563,6 +576,7 @@ export class SpringIsolation extends Component {
       }
       return;
     }
+    this.tickAssist(p);
     if (!this.running && this.core.state !== 'AIRBORNE' && this.core.state !== 'RELEASE') {
       let dx = 0, dz = 0;
       if (this.keys.has(KeyCode.KEY_A)) dx -= 1; if (this.keys.has(KeyCode.KEY_D)) dx += 1;
@@ -572,6 +586,77 @@ export class SpringIsolation extends Component {
       this.sheepRb.setLinearVelocity(new Vec3(dx / len * 3, v.y, dz / len * 3));
     }
     if (p.y < -5) { this.log('OUT-OF-BOUNDS', `sheep y=${p.y.toFixed(2)} recovery reset`); this.resetAll('oob'); }
+  }
+  private startAssist() {
+    if (this.assistActive || this.resetStatesDone.size >= ASSIST_STATES.length) { this.log('AUTO-RESET-ASSIST-IGNORED', `alreadyActive=${this.assistActive} validStatesDone=[${[...this.resetStatesDone].join(',')}]`); return; }
+    this.assistActive = true; this.assistStep = 0; this.assistPhase = 'seek';
+    this.assistPhaseMs = this.nowMs; this.assistLandMark = this.manualLandSeq;
+    this.keys.clear();
+    this.label.string = 'AUTO RESET ASSIST running: hands off keyboard/mouse';
+    this.log('AUTO-RESET-ASSIST-BEGIN', `SCRIPTED-INPUT auto-reset-assist order=[${ASSIST_STATES.join(',')}] each: seek real state -> resetAll(auto-reset-assist) -> D ordinary-A retrigger -> real MANUAL-LANDED; no state assignment, no direct core.land/reset, no physics writes by assist`);
+  }
+  private assistFail(why: string) {
+    this.log('AUTO-RESET-ASSIST-FAIL', `step=${ASSIST_STATES[this.assistStep] ?? 'NONE'} phase=${this.assistPhase} why=${why} state=${this.core.state} validStatesDone=[${[...this.resetStatesDone].join(',')}] assist stopped, evidence kept, press B export log`);
+    this.assistActive = false; this.keys.clear();
+    this.label.string = 'AUTO RESET ASSIST FAILED: press B export log, send back';
+  }
+  private assistReset(target: string, p: Vec3) {
+    this.keys.clear();
+    this.log('AUTO-RESET-ASSIST-RESET', `SCRIPTED-INPUT auto-reset-assist target=${target} state=${this.core.state} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) calling existing resetAll entry`);
+    this.resetAll('auto-reset-assist');
+    this.assistPhase = 'retrigger'; this.assistPhaseMs = this.nowMs;
+    this.assistLandMark = this.manualLandSeq;
+  }
+  private tickAssist(p: Vec3) {
+    if (!this.assistActive || this.running) return;
+    if (this.nowMs - this.assistPhaseMs > 20000) { this.assistFail('timeout-20s'); return; }
+    const target = ASSIST_STATES[this.assistStep];
+    if (this.assistPhase === 'seek') {
+      if (target === 'READY') {
+        this.keys.clear();
+        if (this.core.state === 'READY') this.assistReset(target, p);
+      } else if (target === 'COMPRESSING') {
+        if (this.core.state === 'COMPRESSING') this.assistReset(target, p);
+        else { this.keys.delete(KeyCode.KEY_D); this.keys.add(KeyCode.KEY_A); }
+      } else if (target === 'AIRBORNE') {
+        if (this.core.state === 'AIRBORNE' && this.manualReleaseMs !== null
+            && this.nowMs - this.manualReleaseMs >= 180 && p.y > 1.2) this.assistReset(target, p);
+        else if (this.core.state === 'COMPRESSING' || this.core.state === 'RELEASE'
+            || this.core.state === 'AIRBORNE') this.keys.clear();
+        else { this.keys.delete(KeyCode.KEY_D); this.keys.add(KeyCode.KEY_A); }
+      } else if (target === 'COOLDOWN') {
+        if (this.core.state === 'COOLDOWN' && this.manualLandSeq > this.assistLandMark) this.assistReset(target, p);
+        else if (this.core.state === 'COMPRESSING' || this.core.state === 'RELEASE'
+            || this.core.state === 'AIRBORNE') this.keys.clear();
+        else { this.keys.delete(KeyCode.KEY_D); this.keys.add(KeyCode.KEY_A); }
+      }
+      return;
+    }
+    if (this.assistPhase === 'retrigger') {
+      if (this.manualReleaseMs !== null) {
+        this.keys.clear(); this.assistPhase = 'wait-land'; this.assistPhaseMs = this.nowMs;
+        this.log('AUTO-RESET-ASSIST-RETRIGGER-RELEASED', `target=${target} ordinary-A release observed, waiting real MANUAL-LANDED`);
+      } else if (this.core.state === 'COMPRESSING') this.keys.clear();
+      else { this.keys.delete(KeyCode.KEY_A); this.keys.add(KeyCode.KEY_D); }
+      return;
+    }
+    if (this.assistPhase === 'wait-land') {
+      this.keys.clear();
+      if (this.manualLandSeq > this.assistLandMark) {
+        this.log('AUTO-RESET-ASSIST-RETRIGGER-LANDED', `target=${target} real MANUAL-LANDED observed validStatesDone=[${[...this.resetStatesDone].join(',')}]`);
+        this.assistStep++;
+        if (this.assistStep >= ASSIST_STATES.length) {
+          this.assistActive = false;
+          this.label.string = 'AUTO RESET ASSIST DONE: final log exporting';
+          this.log('AUTO-RESET-ASSIST-DONE', `SCRIPTED-INPUT auto-reset-assist all 4 states reset+retrigger+landed validStatesDone=[${[...this.resetStatesDone].join(',')}] exporting final log`);
+          this.exportLog();
+        } else {
+          this.assistPhase = 'seek'; this.assistPhaseMs = this.nowMs;
+          this.assistLandMark = this.manualLandSeq;
+          this.log('AUTO-RESET-ASSIST-STEP', `next target=${ASSIST_STATES[this.assistStep]} seek real state`);
+        }
+      }
+    }
   }
   private async exportLog() {
     let text = this.logs.join('\n') + '\n';

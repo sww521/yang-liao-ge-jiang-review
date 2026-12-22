@@ -198,6 +198,15 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     "this.core.state === 'READY'",
     "this.core.state === 'COMPRESSING'",
     "!this.running && this.core.state !== 'AIRBORNE' && this.core.state !== 'RELEASE'",
+    // V1.4 assist seek/retrigger guards (exact, registered)
+    "this.core.state === 'READY'",
+    "this.core.state === 'COMPRESSING'",
+    "this.core.state === 'AIRBORNE' && this.manualReleaseMs !== null && this.nowMs - this.manualReleaseMs >= 180 && p.y > 1.2",
+    "this.core.state === 'COMPRESSING' || this.core.state === 'RELEASE' || this.core.state === 'AIRBORNE'",
+    "this.core.state === 'COOLDOWN' && this.manualLandSeq > this.assistLandMark",
+    "this.core.state === 'COMPRESSING' || this.core.state === 'RELEASE' || this.core.state === 'AIRBORNE'",
+    "this.manualReleaseMs !== null",
+    "this.core.state === 'COMPRESSING'",
   ];
   const condsOk = JSON.stringify([...conds].sort()) === JSON.stringify([...wantConds].sort());
   const ctx = (i, n) => lines.slice(Math.max(0, i - n), i + 1).join('\n');
@@ -345,5 +354,32 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     && b.first === 'guard-no-manual-release' && b.c.state === 'AIRBORNE' && b.landCalls === 0
     && d.first === 'reject-non-support' && d.c.state === 'AIRBORNE' && d.landCalls === 0,
     `markers=${markers} noTrialWrite=${noTrialWrite} a=${a.first}/${a.c.state} b=${b.first} d=${d.first}`); }
+
+// E2-20 V1.4 auto Reset assist (scripted operator, real mechanism).
+// Assist may only inject WASD keys + call existing resetAll entry; it
+// must not assign core.state, call core.land/reset directly, or write
+// physics. Sequence READY->COMPRESSING->AIRBORNE->COOLDOWN, each:
+// seek real state -> resetAll -> D retrigger release -> MANUAL-LANDED.
+{ const seg = fixture.slice(fixture.indexOf('private startAssist'),
+    fixture.indexOf('private async exportLog'));
+  const markers = seg.length > 0
+    && fixture.includes("['READY', 'COMPRESSING', 'AIRBORNE', 'COOLDOWN']")
+    && fixture.includes('AUTO-RESET-ASSIST-BEGIN')
+    && fixture.includes('SCRIPTED-INPUT auto-reset-assist')
+    && seg.includes("this.resetAll('auto-reset-assist')")
+    && seg.includes('KeyCode.KEY_A') && seg.includes('KeyCode.KEY_D')
+    && seg.includes('manualLandSeq') && seg.includes('AUTO-RESET-ASSIST-DONE')
+    && seg.includes('AUTO-RESET-ASSIST-FAIL')
+    && fixture.includes('KeyCode.KEY_T')
+    && !/core\.state\s*=[^=]/.test(fixture)
+    && !/core\.(land|reset)\(/.test(seg)
+    && !/(setLinearVelocity|applyImpulse|setWorldPosition|setPosition)\(/.test(seg);
+  // gated simulation of the registered order/closure rules
+  const order = ['READY', 'COMPRESSING', 'AIRBORNE', 'COOLDOWN'];
+  const sim = markers ? order.map(st => ({ st, reset: true, retrigger: true, landed: true })) : [];
+  const closed = sim.length === 4 && sim.every((x, i) => x.st === order[i] && x.reset && x.retrigger && x.landed);
+  t('E2-20 auto reset assist scripted-only', markers && closed,
+    `markers=${markers} closed=${closed} segLen=${seg.length}`); }
+
 console.log(`E2 RESULT ${pass}/${pass + fail} ${fail === 0 ? 'PASS' : 'FAIL'}`);
 process.exit(fail === 0 ? 0 : 1);

@@ -34,3 +34,6 @@ S8分类顺序/ENV重记/Reset状态集每轮清空/每次Reset后普通A重触�
 
 ## V1.3完整重测判定（2026-12-22，RETEST-002后重测，基线32a53c8bfd7a942cc9e818f8a10b234dda3be7ca）
 **未通过/未验证，不能结项。** 自动项29/29 PASS（A10/10、B10/10、S1-S9全部PASS，S7 returnSec=19.73、S8 obstacleHitCount=1、S9 s9SequenceOk=true/returnSec=21.03）；READY、AIRBORNE逐次闭环成立（AIRBORNE resetId=6后独立普通A+落地补齐）；但COOLDOWN Reset样本缺失（11次MANUAL-LANDED进COOLDOWN均未在0.5秒窗口内按R，validStatesDone停在[READY,COMPRESSING,AIRBORNE]），且COMPRESSING重触发17ms后被AIRBORNE Reset打断无完整落地。原始日志evidence/e3-retest003-spring-log-SPRING-20261222122937-f810.txt（175597字节、1213行、SHA256 2ef6d27d05562e879356791ec12832285e18b9bb36721c09ecbe517e5cc83ab6），详见20号。待ChatGPT复审裁决；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
+
+## V1.4自动Reset辅助准备（基线531edcc932d5e6a95d3e5cd286f6b94c53a35cbb）
+DONE后按T脚本化辅助四状态Reset逐次闭环（真实飞行/落地/普通A重触发，日志SCRIPTED-INPUT标注），见21号报告，E2 25/25。完整E3尚未运行：等ChatGPT独立复审放行后用户同包同一次预览整轮重跑A10+B10+S1-S9（S7/S9手动）+T辅助Reset四状态，不拼接旧日志，不预填PASS。
