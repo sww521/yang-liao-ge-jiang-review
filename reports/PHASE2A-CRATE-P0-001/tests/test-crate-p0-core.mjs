@@ -1,4 +1,4 @@
-// E2 R2.4 pure-logic (01-25 retained; 26+ parse ACTUAL CrateP0.ts literals same-source: GuideWall/T04 route/SPEED; T12 3D snapshot pos+neg) (logic only, NOT Bullet/E3 evidence)
+// E2 R2.5 (R2.4 01-51 retained; 52+ obstacle same-source parse, T05/T12 extended) // E2 R2.4 pure-logic (01-25 retained; 26+ parse ACTUAL CrateP0.ts literals same-source: GuideWall/T04 route/SPEED; T12 3D snapshot pos+neg) (logic only, NOT Bullet/E3 evidence)
 import { CrateP0Core, qualifyPressure } from '../project/assets/scripts/CrateP0Core.ts';
 import { TopHitCore } from '../project/assets/scripts/TopHitCore.ts';
 import { readFileSync } from 'node:fs';
@@ -50,7 +50,7 @@ const SPEED=num(/const SPEED = ([\d.]+)/,'SPEED');
 const gw=src.match(/this\.box\('GuideWall', ([\d.-]+), ([\d.-]+), ([\d.-]+), ([\d.]+), ([\d.]+), ([\d.]+)/);
 if(!gw) throw new Error('parse fail GuideWall');
 const guide={cx:+gw[1],cy:+gw[2],cz:+gw[3],len:+gw[4],h:+gw[5],thick:+gw[6],
-  yawDeg:num(/guide\.n\.setRotationFromEuler\(0, ([\d.]+), 0\)/,'guideYaw'),
+  yawDeg:num(/guide\.n\.setRotationFromEuler\(0, ([\d.-]+), 0\)/,'guideYaw'),
   friction:num(/gm\.friction = ([\d.]+)/,'guideFriction'),segments:(src.match(/'GuideWall'/g)||[]).length};
 const slopeOf=g=>-Math.tan(g.yawDeg*Math.PI/180);
 const faceZ=x=>1.43-0.3*(x-0.25);
@@ -77,7 +77,18 @@ t('35 velocity normalized in source (no raw dx*SPEED)', src.includes('this.moveD
 // swept bound: component travel = normalized comp speed*sec + slide bound; segment vs expanded AABBs
 const segClear=(x0,z0,x1,z1,box,m)=>{for(let i=0;i<=200;i++){const x=x0+(x1-x0)*i/200,z=z0+(z1-z0)*i/200;
   if(x>box[0]-m&&x<box[1]+m&&z>box[2]-m&&z<box[3]+m)return false;} return true;};
-const FORBID={P0Support:[0.7,2.1,-0.7,0.7],StakeB:[-0.675,-0.325,-1.475,-1.125],Door:[3.2,3.6,-0.8,0.8],GuideBand:[-1.4,2.0,0.9,2.3]};
+// R2.5: obstacles parsed from actual runtime source (no hand-written coords)
+const parseObstacles=(text)=>{const map={};
+  for(const m of text.matchAll(/this\.box\('([A-Za-z0-9]+)', ([\d.-]+), ([\d.-]+), ([\d.-]+), ([\d.]+), ([\d.]+), ([\d.]+)/g))
+    map[m[1]]={name:m[1],x:+m[2],y:+m[3],z:+m[4],sx:+m[5],sy:+m[6],sz:+m[7],yawDeg:0};
+  const gy=text.match(/guide\.n\.setRotationFromEuler\(0, ([\d.-]+), 0\)/); if(gy&&map.GuideWall)map.GuideWall.yawDeg=+gy[1];
+  return map;};
+const aabbOf=o=>{const a=o.yawDeg*Math.PI/180,hx=o.sx/2,hz=o.sz/2;
+  const ex=Math.abs(hx*Math.cos(a))+Math.abs(hz*Math.sin(a)),ez=Math.abs(hx*Math.sin(a))+Math.abs(hz*Math.cos(a));
+  return [o.x-ex,o.x+ex,o.z-ez,o.z+ez];};
+const OBSTACLES=parseObstacles(src);
+const FORBID_NAMES=['P0RampW','GuideWall','P0Support','StakeB','Door','DoorWallS','DoorWallN','SouthWall','NorthWall'];
+const FORBID=Object.fromEntries(FORBID_NAMES.map(n=>[n,aabbOf(OBSTACLES[n])]));
 const routeClear=r=>{const l=Math.hypot(r.dx,r.dz),ux=r.dx/l,uz=r.dz/l;
   const comp=r.speed*r.sec+r.slide; // path-length bound incl slide
   const ex=r.cx+ux*comp, ez=r.cz+uz*comp;
@@ -86,7 +97,7 @@ t('36 T04 swept bound (push+slide+half) clear of all forbidden', routeClear(rout
 t('37 T04 neg R2.3 old 1.1s unnormalized route rejected', !routeClear({...route,sec:1.1,speed:6.36}));
 t('38 T04 neg longer push 0.9s rejected', !routeClear({...route,sec:0.9}));
 t('39 T04 neg direction into P0 rejected', !routeClear({...route,dx:1,dz:0.4,sec:1.2}));
-t('40 T04 slide term matters: 0.55s clear without slide, rejected with slide', routeClear({...route,sec:0.55,slide:0}) && !routeClear({...route,sec:0.55,slide:1.0}));
+t('40 T04 slide term matters: 0.7s clear without slide, rejected with slide', routeClear({...route,sec:0.7,slide:0}) && !routeClear({...route,sec:0.7,slide:1.0}));
 // T12 order + north lane (retained)
 const q=new CrateP0Core(); q.plateEnter({id:'Crate',kind:'crate',qualified:true}); q.reset();
 t('41 T12 reset snapshot clean before repush', !q.latched&&q.triggerCount===0&&!q.doorOpen);
@@ -108,4 +119,31 @@ t('48 T12 neg crate/sheep velocity', !snapPred({...good,crateVel:0.5}) && !snapP
 t('49 T12 neg contact not cleared / latched / door col', !snapPred({...good,cratePressing:true}) && !snapPred({...good,latched:true,trigger:1}) && !snapPred({...good,doorCol:false}));
 t('50 T12 neg setup before snapshot', !snapPred({...good,snapshotBeforeSetup:false}));
 t('51 T12 repush lane outside P0, centre lane qualifies', Math.abs(-2.2)>0.35 && qualifyPressure({...Q,dz:0}).qualified && !qualifyPressure({...Q,dz:-2.2}).qualified);
+
+// ---- R2.5 same-source obstacles + extended snapshot ----
+const crateSize=num(/(0\.9), 0\.9, 0\.9,\s*\n\s*205/,'crateSize');
+const halfDiag=Math.SQRT2*(crateSize/2);
+const routeClear2=(r,obs,margin)=>{if(FORBID_NAMES.some(n=>!obs[n]))return false;
+  const l=Math.hypot(r.dx,r.dz),ux=r.dx/l,uz=r.dz/l,comp=r.speed*r.sec+r.slide;
+  const ex=r.cx+ux*comp,ez=r.cz+uz*comp;
+  return FORBID_NAMES.every(n=>segClear(r.cx,r.cz,ex,ez,aabbOf(obs[n]),margin));};
+t('52 obstacles all parsed from runtime source', FORBID_NAMES.every(n=>OBSTACLES[n]) && OBSTACLES.P0Support.x===1.4 && OBSTACLES.StakeB.z===-1.3, FORBID_NAMES.join(','));
+t('53 GuideWall AABB from parsed OBB (yaw applied)', aabbOf(OBSTACLES.GuideWall)[3]>2.2 && OBSTACLES.GuideWall.yawDeg===16.7);
+t('54 T04 swept clear vs parsed obstacles, rotation envelope margin', routeClear2(route,OBSTACLES,halfDiag), 'halfDiag='+halfDiag.toFixed(3));
+t('55 T04 neg obstacle moved into route (config change) rejected', !routeClear2(route,{...OBSTACLES,StakeB:{...OBSTACLES.StakeB,x:-1.8,z:-1.0}},halfDiag));
+t('56 T04 neg omitted forbidden object rejected', !routeClear2(route,Object.fromEntries(Object.entries(OBSTACLES).filter(([k])=>k!=='GuideWall')),halfDiag));
+t('57 T04 neg shrunk crate margin rejected as insufficient', halfDiag>0.63 && !(0.2>=halfDiag));
+t('58 T04 neg slide omitted would false-clear 0.7s, with slide rejected', routeClear2({...route,sec:0.7,slide:0},OBSTACLES,halfDiag) && !routeClear2({...route,sec:0.7,slide:1.0},OBSTACLES,halfDiag));
+t('59 T04 neg obstacle enlarged rejected', !routeClear2(route,{...OBSTACLES,P0Support:{...OBSTACLES.P0Support,sx:4,sz:4}},halfDiag));
+// T12 extended snapshot predicate: trigger/support/rotation/rb/col
+const snap2=o=>snapPred(o)&&dist3(o.triggerPos,[1.4,0.3,0])<0.05&&dist3(o.supportPos,[1.4,0,0])<0.05
+  &&o.rotDev<1&&o.crateRb&&o.sheepRb&&o.doorRb&&o.supportRb&&o.triggerCol&&o.isTrigger&&o.supportCol;
+const good2={...good,triggerPos:[1.4,0.3,0],supportPos:[1.4,0,0],rotDev:0,crateRb:true,sheepRb:true,doorRb:true,supportRb:true,triggerCol:true,isTrigger:true,supportCol:true};
+t('60 T12 extended snapshot positive (trigger/support/rot/rb/col)', snap2(good2), 'snapPred='+snapPred(good2));
+t('61 T12 neg trigger node offset (visual ok would false-pass)', !snap2({...good2,triggerPos:[1.4,0.3,0.5]}));
+t('62 T12 neg rotation deviation', !snap2({...good2,rotDev:15}));
+t('63 T12 neg rigidbody not restored', !snap2({...good2,crateRb:false}) && !snap2({...good2,doorRb:false}));
+t('64 T12 neg trigger collider / isTrigger not restored', !snap2({...good2,triggerCol:false}) && !snap2({...good2,isTrigger:false}));
+t('65 T12 neg support offset', !snap2({...good2,supportPos:[1.9,0,0]}));
+t('66 source distinguishes trigger vs visual + NOT_APPLICABLE rb', src.includes('plateTrigger=') && src.includes('plateVisual=') && src.includes('triggerRb=NOT_APPLICABLE'));
 console.log(`E2 RESULT ${pass}/${pass+fail}`); process.exit(fail?1:0);

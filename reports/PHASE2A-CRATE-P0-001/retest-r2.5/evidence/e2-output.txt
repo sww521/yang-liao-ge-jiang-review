@@ -1,0 +1,71 @@
+(node:8443) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2A-CRATE-P0-001/project/assets/scripts/CrateP0Core.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2A-CRATE-P0-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS 01 initial closed 
+PASS 02 sheep alone no trigger 
+PASS 03 unqualified crate rejected 
+PASS 04 qualify positive 
+PASS 05 qualify side overlap no support 
+PASS 06 qualify below/side normal 
+PASS 07 qualify edge overlap only 
+PASS 08 qualify airborne 
+PASS 09 qualify falling fast 
+PASS 10 qualify sheep kind 
+PASS 11 qualified crate triggers once 
+PASS 12 stay no retrigger 
+PASS 13 dup enter rejected 
+PASS 14 exit latch door stays open 
+PASS 15 re-enter already latched 
+PASS 16 reset restores + retrigger 
+PASS 17 stale enter rejected 
+PASS 18 stale stay rejected 
+PASS 19 new gen contact + stale exit cannot clear 
+PASS 20 stale stay does not pollute count 
+PASS 21 repeatable + tophit settle Q12 intact 
+PASS 22 qualify downward normal rejected (signed, no abs) 
+PASS 23 qualify normal 0.69 rejected 
+PASS 24 qualify normal 0.7 boundary passes 
+PASS 25 door sync closed->open->latch->reset 
+PASS 26 guide parsed from runtime source, single segment {"cx":0.3,"cy":0.5,"cz":1.6,"len":3.4,"h":1,"thick":0.35,"yawDeg":16.7,"friction":0,"segments":1}
+PASS 27 guide slope matches face line, face recedes north 
+PASS 28 T05 push tangent component slides not head-on 
+PASS 29 guide geometry ok (parsed, computable) 
+PASS 30 T05 neg wrong yaw rejected 
+PASS 31 T05 neg stepped multi-segment rejected 
+PASS 32 T05 neg config mismatch vs runtime baseline detected 
+PASS 33 T05 head-on push neg 
+PASS 34 T04 route parsed from runtime source {"cx":-3,"cz":-2,"sx":-4.1,"sz":-2.75,"sec":0.35,"dx":1,"dz":1,"speed":4.5,"slide":1,"half":0.45}
+PASS 35 velocity normalized in source (no raw dx*SPEED) 
+PASS 36 T04 swept bound (push+slide+half) clear of all forbidden 
+PASS 37 T04 neg R2.3 old 1.1s unnormalized route rejected 
+PASS 38 T04 neg longer push 0.9s rejected 
+PASS 39 T04 neg direction into P0 rejected 
+PASS 40 T04 slide term matters: 0.7s clear without slide, rejected with slide 
+PASS 41 T12 reset snapshot clean before repush 
+PASS 42 T12 north lane dz outside qualify band 
+PASS 43 T12 3D snapshot positive 
+PASS 44 T12 neg crate Y wrong (R2.3 XZ-only would pass) 
+PASS 45 T12 neg sheep Y wrong 
+PASS 46 T12 neg plate XZ offset 
+PASS 47 T12 neg door Y offset 
+PASS 48 T12 neg crate/sheep velocity 
+PASS 49 T12 neg contact not cleared / latched / door col 
+PASS 50 T12 neg setup before snapshot 
+PASS 51 T12 repush lane outside P0, centre lane qualifies 
+PASS 52 obstacles all parsed from runtime source P0RampW,GuideWall,P0Support,StakeB,Door,DoorWallS,DoorWallN,SouthWall,NorthWall
+PASS 53 GuideWall AABB from parsed OBB (yaw applied) 
+PASS 54 T04 swept clear vs parsed obstacles, rotation envelope margin halfDiag=0.636
+PASS 55 T04 neg obstacle moved into route (config change) rejected 
+PASS 56 T04 neg omitted forbidden object rejected 
+PASS 57 T04 neg shrunk crate margin rejected as insufficient 
+PASS 58 T04 neg slide omitted would false-clear 0.7s, with slide rejected 
+PASS 59 T04 neg obstacle enlarged rejected 
+PASS 60 T12 extended snapshot positive (trigger/support/rot/rb/col) snapPred=true
+PASS 61 T12 neg trigger node offset (visual ok would false-pass) 
+PASS 62 T12 neg rotation deviation 
+PASS 63 T12 neg rigidbody not restored 
+PASS 64 T12 neg trigger collider / isTrigger not restored 
+PASS 65 T12 neg support offset 
+PASS 66 source distinguishes trigger vs visual + NOT_APPLICABLE rb 
+E2 RESULT 66/66

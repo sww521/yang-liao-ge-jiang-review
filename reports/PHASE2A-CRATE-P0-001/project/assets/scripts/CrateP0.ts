@@ -17,7 +17,7 @@ const SPEED = 4.5; // TEST-ONLY combined horizontal speed magnitude (R2.4: direc
 const CRATE_HOME = new Vec3(-2, 0.45, 0), SHEEP_HOME = new Vec3(-4.2, 0.7, 0);
 @ccclass('CrateP0')
 export class CrateP0 extends Component {
-  private sourceHead = '87a9421cd9edac2ffda6e11bd040e5937a5db4b3+PHASE2A-CRATE-P0-001-R2.4';
+  private sourceHead = 'd6f49e63c6548f3fa5fa68ef74880c3bbaa75616+PHASE2A-CRATE-P0-001-R2.5';
   private envLine = '';
   private runId = 'CRATEP0-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
     + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
@@ -26,7 +26,9 @@ export class CrateP0 extends Component {
   private p0 = new CrateP0Core(e => this.log('P0CORE', `#${e.seq} ${e.kind} ${e.detail}`));
   private sheep!: Node; private sheepRb!: RigidBody; private sheepCol!: CapsuleCollider;
   private crate!: Node; private crateRb!: RigidBody;
-  private plateVis!: Node; private door!: Node; private doorCol!: BoxCollider;
+  private plateVis!: Node; private door!: Node; private doorCol!: BoxCollider; private doorRb!: RigidBody;
+  private plateTrigger!: Node; private plateTriggerCol!: BoxCollider;
+  private supportNode!: Node; private supportCol!: BoxCollider; private supportRb!: RigidBody;
   private label!: Label; private keys = new Set<number>();
   private moveDir = new Vec3(); private epCounter = 0; private currentEp = '';
   private phase = -1; private phaseT = 0; private running = false; private done = false;
@@ -83,7 +85,7 @@ export class CrateP0 extends Component {
     this.box('DoorWallS', 3.4, 1, 2.1, 0.4, 2, 2.6, 140, 140, 155, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     this.box('DoorWallN', 3.4, 1, -2.1, 0.4, 2, 2.6, 140, 140, 155, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     const door = this.box('Door', 3.4, 1, 0, 0.4, 2, 1.6, 190, 90, 70, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
-    this.door = door.n; this.doorCol = door.col;
+    this.door = door.n; this.doorCol = door.col; this.doorRb = door.rb;
     // R2.1 stakes: StakeB is T13 jam post (north lane); A/C moved to corners
     // out of all push lanes (R1 StakeA+Guide1 pocket wedged the crate).
     this.box('StakeA', -4.5, 0.5, -2.9, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
@@ -102,6 +104,7 @@ export class CrateP0 extends Component {
     // R1 P0 solid support face (top y=0.02, near-flush) + sensor trigger separated.
     // Sensor overlap NEVER triggers; only qualified support contact does.
     const sup = this.box('P0Support', 1.4, 0, 0, 1.4, 0.04, 1.4, 225, 185, 55, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.supportNode = sup.n; this.supportCol = sup.col; this.supportRb = sup.rb;
     sup.col.on('onCollisionEnter', this.onSupportEnter, this);
     sup.col.on('onCollisionStay', this.onSupportStay, this);
     sup.col.on('onCollisionExit', this.onSupportExit, this);
@@ -116,7 +119,8 @@ export class CrateP0 extends Component {
     const pmr = this.plateVis.addComponent(MeshRenderer); pmr.mesh = this.boxMesh(1.4, 0.06, 1.4);
     pmr.setMaterial(this.mat(240, 200, 60), 0);
     const plate = new Node('P0Plate'); plate.setPosition(1.4, 0.3, 0); this.node.addChild(plate);
-    const pcol = plate.addComponent(BoxCollider); pcol.size = new Vec3(1.4, 0.6, 1.4); pcol.isTrigger = true;
+    this.plateTrigger = plate;
+    const pcol = plate.addComponent(BoxCollider); this.plateTriggerCol = pcol; pcol.size = new Vec3(1.4, 0.6, 1.4); pcol.isTrigger = true;
     this.setGM(pcol, PLATE, SHEEP | PROP);
     pcol.on('onTriggerEnter', this.onPlateEnter, this);
     pcol.on('onTriggerStay', this.onPlateStay, this);
@@ -412,13 +416,25 @@ export class CrateP0 extends Component {
         const plateDist = Math.hypot(pp.x - 1.4, pp.y - 0.03, pp.z - 0);
         const doorDist = Math.hypot(dp.x - 3.4, dp.y - 1, dp.z - 0);
         const plateY = pp.y, doorY = dp.y;
+        // R2.5: actual trigger node / support / visual distinguished; rotation
+        // and rigidbody/collider enabled state read for every object.
+        const tp = this.plateTrigger.position, sp = this.supportNode.position;
+        const triggerDist = Math.hypot(tp.x - 1.4, tp.y - 0.3, tp.z - 0);
+        const supportDist = Math.hypot(sp.x - 1.4, sp.y - 0, sp.z - 0);
+        const rotDev = (n: Node) => { const e = n.eulerAngles; return Math.max(Math.abs(e.x), Math.abs(e.y), Math.abs(e.z)); };
+        const rotOk = rotDev(this.crate) < 1 && rotDev(this.sheep) < 1 && rotDev(this.plateTrigger) < 1
+          && rotDev(this.plateVis) < 1 && rotDev(this.door) < 1 && rotDev(this.supportNode) < 1;
+        const rbOk = this.crateRb.enabled && this.sheepRb.enabled && this.doorRb.enabled && this.supportRb.enabled;
+        const colOk = this.crateCol.enabled && this.sheepCol.enabled && this.doorCol.enabled
+          && this.supportCol.enabled && this.plateTriggerCol.enabled && this.plateTriggerCol.isTrigger;
         this.snap.resetOk = crateDist < 0.05 && v.length() < 0.05 && av.length() < 0.05
           && sheepDist < 0.05 && sv.length() < 0.05 && sav.length() < 0.05
-          && this.crateCol.enabled && this.sheepCol.enabled
-          && !this.p0.latched && this.p0.triggerCount === 0 && !this.p0.doorOpen && this.doorCol.enabled
+          && !this.p0.latched && this.p0.triggerCount === 0 && !this.p0.doorOpen
           && !this.p0.cratePressing && !this.p0.sheepPressing && !this.supportContact && !this.qualified
-          && this.currentEp === '' && plateDist < 0.05 && doorDist < 0.05;
-        this.log('T12-RESET-SNAPSHOT', `crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) crateHomeDist3D=${crateDist.toFixed(3)} crateVel=${v.length().toFixed(3)} crateAngVel=${av.length().toFixed(3)} crateColEnabled=${this.crateCol.enabled} sheep=(${sh.x.toFixed(2)},${sh.y.toFixed(2)},${sh.z.toFixed(2)}) sheepHomeDist3D=${sheepDist.toFixed(3)} sheepVel=${sv.length().toFixed(3)} sheepAngVel=${sav.length().toFixed(3)} sheepColEnabled=${this.sheepCol.enabled} plate=(${pp.x.toFixed(2)},${pp.y.toFixed(2)},${pp.z.toFixed(2)}) plateDist3D=${plateDist.toFixed(3)} latched=${this.p0.latched} triggerCount=${this.p0.triggerCount} cratePressing=${this.p0.cratePressing} sheepPressing=${this.p0.sheepPressing} supportContact=${this.supportContact} qualified=${this.qualified} currentEp='${this.currentEp}' contactSets=private-in-frozen-core-judged-via-getters door=(${dp.x.toFixed(2)},${dp.y.toFixed(2)},${dp.z.toFixed(2)}) doorDist3D=${doorDist.toFixed(3)} doorOpen=${this.p0.doorOpen} doorColEnabled=${this.doorCol.enabled} qiBefore=${qiBefore} qiAfter=${this.hit.qi} qiResetRule=OPEN-recorded-only snapshotBeforeSetup=true resetOk=${this.snap.resetOk}`); }),
+          && this.currentEp === '' && plateDist < 0.05 && doorDist < 0.05
+          && triggerDist < 0.05 && supportDist < 0.05 && rotOk && rbOk && colOk;
+        const eul = (n: Node) => { const e = n.eulerAngles; return `(${e.x.toFixed(1)},${e.y.toFixed(1)},${e.z.toFixed(1)})`; };
+        this.log('T12-RESET-SNAPSHOT', `crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) crateHomeDist3D=${crateDist.toFixed(3)} crateRot=${eul(this.crate)} crateVel=${v.length().toFixed(3)} crateAngVel=${av.length().toFixed(3)} crateRbEnabled=${this.crateRb.enabled} crateColEnabled=${this.crateCol.enabled} sheep=(${sh.x.toFixed(2)},${sh.y.toFixed(2)},${sh.z.toFixed(2)}) sheepHomeDist3D=${sheepDist.toFixed(3)} sheepRot=${eul(this.sheep)} sheepVel=${sv.length().toFixed(3)} sheepAngVel=${sav.length().toFixed(3)} sheepRbEnabled=${this.sheepRb.enabled} sheepColEnabled=${this.sheepCol.enabled} plateTrigger=(${tp.x.toFixed(2)},${tp.y.toFixed(2)},${tp.z.toFixed(2)}) triggerDist3D=${triggerDist.toFixed(3)} triggerRot=${eul(this.plateTrigger)} triggerColEnabled=${this.plateTriggerCol.enabled} isTrigger=${this.plateTriggerCol.isTrigger} triggerRb=NOT_APPLICABLE plateVisual=(${pp.x.toFixed(2)},${pp.y.toFixed(2)},${pp.z.toFixed(2)}) plateVisualDist3D=${plateDist.toFixed(3)} plateVisualRot=${eul(this.plateVis)} support=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) supportDist3D=${supportDist.toFixed(3)} supportRot=${eul(this.supportNode)} supportRbEnabled=${this.supportRb.enabled} supportColEnabled=${this.supportCol.enabled} latched=${this.p0.latched} triggerCount=${this.p0.triggerCount} cratePressing=${this.p0.cratePressing} sheepPressing=${this.p0.sheepPressing} supportContact=${this.supportContact} qualified=${this.qualified} currentEp='${this.currentEp}' contactSets=private-in-frozen-core-judged-via-getters door=(${dp.x.toFixed(2)},${dp.y.toFixed(2)},${dp.z.toFixed(2)}) doorDist3D=${doorDist.toFixed(3)} doorRot=${eul(this.door)} doorRbEnabled=${this.doorRb.enabled} doorOpen=${this.p0.doorOpen} doorColEnabled=${this.doorCol.enabled} rotOk=${rotOk} rbOk=${rbOk} colOk=${colOk} qiBefore=${qiBefore} qiAfter=${this.hit.qi} qiResetRule=OPEN-recorded-only snapshotBeforeSetup=true resetOk=${this.snap.resetOk}`); }),
       P('T12-setup-north-lane', 0.3, 0, 0, () => { this.place(this.crate, this.crateRb, -3, 0.45, -2.2, 'T12 TEST SETUP north lane crate (not reset evidence)');
         this.place(this.sheep, this.sheepRb, -4.4, 0.7, -2.2, 'T12 TEST SETUP sheep'); this.snap.repushX = -3; }),
       P('T12-repush', 1.2, 1, 0),
@@ -458,7 +474,7 @@ export class CrateP0 extends Component {
     ];
     this.log('ENV', this.envLine);
     this.log('SOURCE', `gitHeadBase=${this.sourceHead} note=hardcoded-base-not-runtime-head-see-manifest TopHitCoreSha256=17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b`);
-    this.log('AUTO', 'SCRIPTED-INPUT R2.4 T01-T15 started (T08 before T07 latch-clean; T07-T09-T10 continuous; T15 real loadScene reload)');
+    this.log('AUTO', 'SCRIPTED-INPUT R2.5 T01-T15 started (T08 before T07 latch-clean; T07-T09-T10 continuous; T15 real loadScene reload)');
   }
   private donePhase(P: any) {
     return P('DONE', 0.1, 0, 0, () => { this.running = false; this.done = true; this.currentEp = '';
