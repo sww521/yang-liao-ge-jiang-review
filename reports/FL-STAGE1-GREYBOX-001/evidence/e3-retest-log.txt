@@ -1,0 +1,198 @@
+[STAGE1-20261222001604-ff0a] [STAGE1] greybox build start; keyboard WASD+Space is a space-check stand-in, NOT formal D1 touch
+[STAGE1-20261222001604-ff0a] [BUILD] static boxes=103 groups GROUND=1 SHEEP=2 PROP=4 channels=[["rescue-gate",4,"gate post inner faces"],["return-corridor",10,"return platform width"],["spring-terrace-entry",8,"terrace width"]]
+[STAGE1-20261222001604-ff0a] [STAGE1-STANDBY] world built, waiting for player input; follow ORANGE markers east (return gate closed until rescue); WASD/arrows move, Space jump, R reset, B export log
+[STAGE1-20261222001604-ff0a] [GROUND] mode=raycastClosest mask=GROUND|PROP
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=grassland stage=1 pos=(-28.0,1.2,14.0)
+[STAGE1-20261222001604-ff0a] [MODEL] MODEL-MOUNTED fluffy-sheep scale=1 y=-0.65 yaw=180 boxPlaceholderHidden=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-28.00,0.65,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-24.27,0.65,13.05) grounded=true zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-28.37,0.65,15.53) grounded=true zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-31.52,0.65,17.94) grounded=true zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=return-west stage=7 pos=(-31.5,0.6,10.0)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-28.96,0.65,7.65) grounded=true zone=return-west rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=grassland stage=1 pos=(-29.0,0.6,10.1)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-22.23,0.65,14.01) grounded=true zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-19.29,0.65,12.05) grounded=true zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-14.75,1.05,13.36) grounded=true zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-10.05,2.50,13.80) grounded=false zone=grassland rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=crate-field stage=2 pos=(-10.0,2.5,13.8)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-7.80,1.45,15.10) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-5.97,1.45,16.95) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-4.59,1.45,11.76) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-4.45,1.45,11.25) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(1.17,1.45,12.78) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(0.30,1.45,18.24) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-0.95,1.79,18.24) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-7.03,2.35,18.24) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-7.03,1.45,12.10) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-8.42,1.45,10.69) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-4.74,1.45,9.64) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(1.39,1.45,14.54) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(2.90,2.45,11.30) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-0.02,2.34,11.89) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(3.95,1.84,10.86) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(5.07,2.82,12.47) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(4.80,2.98,18.68) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(3.33,2.33,18.83) grounded=false zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(5.67,1.45,13.63) grounded=true zone=crate-field rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=spring-bridge stage=3 pos=(14.1,2.7,12.8)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(15.64,3.31,12.83) grounded=false zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(14.80,2.25,8.18) grounded=true zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(18.67,2.25,11.17) grounded=true zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-SPRING] placeholder spring launch vy=8.6 (not mechanism logic)
+[STAGE1-20261222001604-ff0a] [STAGE1-SPRING] placeholder spring launch vy=8.6 (not mechanism logic)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(19.89,5.99,12.74) grounded=false zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-SPRING] placeholder spring launch vy=8.6 (not mechanism logic)
+[STAGE1-20261222001604-ff0a] [STAGE1-SPRING] placeholder spring launch vy=8.6 (not mechanism logic)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(19.89,3.37,12.74) grounded=false zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-SPRING] placeholder spring launch vy=8.6 (not mechanism logic)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(17.44,2.25,9.45) grounded=true zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(18.02,2.25,8.52) grounded=true zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(24.69,4.14,8.52) grounded=false zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(26.11,4.45,4.23) grounded=false zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(26.11,4.05,5.62) grounded=true zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(26.11,4.05,5.62) grounded=true zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(24.87,4.05,4.52) grounded=true zone=spring-bridge rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=sluice-falls stage=4 pos=(24.7,5.0,-0.0)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(26.55,3.65,-1.16) grounded=true zone=sluice-falls rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(28.90,3.65,-4.37) grounded=true zone=sluice-falls rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(22.47,3.65,-4.96) grounded=true zone=sluice-falls rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(22.83,4.92,-13.79) grounded=false zone=sluice-falls rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(24.30,4.59,-16.05) grounded=false zone=sluice-falls rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(22.62,3.25,-12.91) grounded=true zone=sluice-falls rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(15.01,3.25,-16.63) grounded=true zone=sluice-falls rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=goose-territory stage=5 pos=(14.0,3.2,-16.0)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(10.93,2.85,-13.34) grounded=true zone=goose-territory rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(10.45,3.52,-13.72) grounded=false zone=goose-territory rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(6.25,2.85,-18.70) grounded=true zone=goose-territory rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-1.92,3.53,-19.52) grounded=false zone=goose-territory rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(3.37,3.99,-14.12) grounded=false zone=goose-territory rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(4.81,2.85,-13.10) grounded=true zone=goose-territory rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-1.73,2.85,-15.04) grounded=true zone=goose-territory rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=rescue stage=6 pos=(-6.0,2.8,-15.0)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-7.87,2.45,-15.48) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=goose-territory stage=5 pos=(-6.0,3.9,-15.5)
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=rescue stage=6 pos=(-6.1,2.8,-15.5)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-12.20,2.45,-15.48) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.05,2.45,-19.11) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.05,2.45,-15.25) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.97,4.05,-13.57) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.23,3.51,-15.62) grounded=false zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.66,2.45,-12.45) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-16.64,2.45,-11.94) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.65,3.27,-11.72) grounded=false zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.65,3.02,-12.45) grounded=false zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.09,3.83,-13.55) grounded=false zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.05,3.34,-13.55) grounded=false zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-20.70,2.05,-16.62) grounded=true zone=rescue rescued=false
+[STAGE1-20261222001604-ff0a] [STAGE1-RESCUE] lamb on back (visual placeholder, physics stripped); return gate opened; OUTBOUND-COMPLETE, return escort begins
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-27.28,2.05,-14.35) grounded=true zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-28.06,2.85,-17.78) grounded=false zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-27.46,1.98,-10.50) grounded=false zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=return-west stage=7 pos=(-27.5,1.8,-10.0)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-31.52,1.65,-8.36) grounded=true zone=return-west rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-31.08,1.65,-6.53) grounded=true zone=return-west rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-26.40,1.15,0.86) grounded=true zone=return-west rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-25.46,1.15,1.47) grounded=true zone=return-west rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-30.80,0.65,8.37) grounded=true zone=return-west rescued=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=grassland stage=1 pos=(-26.2,0.6,10.1)
+[STAGE1-20261222001604-ff0a] [STAGE1-RETURN-COMPLETE] back at start grassland with lamb on back; press B to export log
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-26.20,0.65,13.05) grounded=true zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-20.49,0.65,13.56) grounded=true zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-15.36,0.44,7.46) grounded=false zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-16.96,-1.75,-2.41) grounded=true zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-19.61,-1.75,-7.52) grounded=true zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=rescue stage=6 pos=(-18.8,-1.8,-10.0)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-10.41,-1.75,-9.63) grounded=true zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(0.19,-1.35,-6.23) grounded=false zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-4.16,-1.75,4.35) grounded=true zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(9.81,-1.75,4.57) grounded=true zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(11.63,-1.75,-5.01) grounded=true zone=rescue rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=sluice-falls stage=4 pos=(14.0,-1.6,-5.0)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(16.59,-1.75,-2.12) grounded=true zone=sluice-falls rescued=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=spring-bridge stage=3 pos=(16.6,-1.8,0.1)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(16.59,-1.75,6.65) grounded=true zone=spring-bridge rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(5.03,-1.75,4.44) grounded=true zone=spring-bridge rescued=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-12.51,-1.75,4.44) grounded=true zone=spring-bridge rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-20.19,-1.25,5.97) grounded=false zone=spring-bridge rescued=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=grassland stage=1 pos=(-17.0,-1.7,7.0)
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.00,-0.96,8.65) grounded=false zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.65,-1.75,7.69) grounded=true zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.65,-1.75,8.12) grounded=true zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-16.62,-1.75,3.73) grounded=true zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-17.65,-1.44,8.59) grounded=false zone=grassland rescued=true
+[STAGE1-20261222001604-ff0a] [STAGE1-ZONE] enter zone=crate-field stage=2 pos=(-10.0,-1.7,8.6)
+[STAGE1-20261222001604-ff0a] [TICK] pos=(-11.00,-1.75,4.62) grounded=true zone=crate-field rescued=true
+[STAGE1-20261222001604-ff0a] [EXPORT] sha256 unavailable in this runtime: TypeError: Cannot read properties of undefined (reading 'digest')

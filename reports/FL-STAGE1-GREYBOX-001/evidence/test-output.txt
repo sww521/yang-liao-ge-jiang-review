@@ -1,54 +1,4 @@
-$ node tests/test-stage1-layout.mjs  # RED run: data table not yet written
-FAIL data-table-exists Stage1Greybox.ts missing at /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/FL-STAGE1-GREYBOX-001/project/assets/scripts/Stage1Greybox.ts
-RESULT pass=0 fail=1
-exit=1
-
-$ node tests/test-stage1-layout.mjs  # GREEN run
-PASS layout-json-consistent boxes=100
-PASS four-zones rescue,goose-territory,sluice-falls,spring-bridge,crate-field,return-west,grassland
-PASS seven-stages stages=1,2,3,4,5,6,7
-PASS placeholder-water
-PASS placeholder-crate-normal
-PASS placeholder-crate-heavy
-PASS placeholder-crate-mechanism
-PASS placeholder-pedal-p0
-PASS placeholder-spring-pad
-PASS placeholder-spring-bridge
-PASS placeholder-sluice-gate
-PASS placeholder-waterfall
-PASS placeholder-morning-bell
-PASS placeholder-goose
-PASS placeholder-goose-range
-PASS placeholder-rescue-platform
-PASS placeholder-lamb
-PASS placeholder-env-change-reserve
-PASS placeholder-far-hunter-camp
-PASS placeholder-far-cave
-PASS placeholder-far-floating-island
-PASS placeholder-far-cloud
-PASS placeholder-route-marker
-PASS central-water size=30x16 top=-1.2000000000000002
-PASS far-hunter-camp-outside-playable at=(48,-30)
-PASS far-cave-outside-playable at=(-50,-34)
-PASS map-size playable=65.0x42.0m
-PASS outbound-waypoints-on-platform
-PASS outbound-adjacent-distance<=8m len=125.7m
-PASS outbound-height-step<=0.55(spring<=2.2)
-PASS return-waypoints-on-platform
-PASS return-adjacent-distance<=8m len=31.0m
-PASS return-height-step<=0.55(spring<=2.2)
-PASS outbound-starts-at-grassland
-PASS outbound-ends-at-rescue
-PASS return-ends-at-start returnLen=31.0m outboundLen=125.7m
-PASS channels>=2.2m rescue-gate=4m return-corridor=10m spring-terrace-entry=8m
-FAIL no-low-clearance-on-route RescueWallNorth top=3.40 bottom=1.40 at route (-28.0,1.35,-11.3)
-PASS platform-tops-recorded tops=0,0.3999999999999999,0.5,0.8,1,1.2000000000000002,1.4,1.6,1.8,2.1999999999999997,2.6,3,3.4
-RESULT pass=38 fail=1
-exit=1
-
-# fix: RescueWallNorth shortened, 4m return exit gap at x[-30,-26]
-$ node tests/test-stage1-layout.mjs  # GREEN run 2
-PASS layout-json-consistent boxes=100
+PASS layout-json-consistent boxes=103
 PASS four-zones rescue,goose-territory,sluice-falls,spring-bridge,crate-field,return-west,grassland
 PASS seven-stages stages=1,2,3,4,5,6,7
 PASS placeholder-water
@@ -87,48 +37,8 @@ PASS return-ends-at-start returnLen=31.0m outboundLen=125.7m
 PASS channels>=2.2m rescue-gate=4m return-corridor=10m spring-terrace-entry=8m
 PASS no-low-clearance-on-route
 PASS platform-tops-recorded tops=0,0.3999999999999999,0.5,0.8,1,1.2000000000000002,1.4,1.6,1.8,2.1999999999999997,2.6,3,3.4
-RESULT pass=39 fail=0
-exit=0
-
-$ tsc 5.4.5 --noEmit (cc module stubbed any; syntax/type-shape only, NOT Creator compile)
-project/assets/scripts/Stage1Greybox.ts(9,10): error TS2305: Module '"cc"' has no exported member '_decorator'.
-project/assets/scripts/Stage1Greybox.ts(9,22): error TS2305: Module '"cc"' has no exported member 'Component'.
-project/assets/scripts/Stage1Greybox.ts(9,33): error TS2305: Module '"cc"' has no exported member 'Node'.
-project/assets/scripts/Stage1Greybox.ts(9,39): error TS2305: Module '"cc"' has no exported member 'Vec3'.
-project/assets/scripts/Stage1Greybox.ts(9,45): error TS2305: Module '"cc"' has no exported member 'RigidBody'.
-project/assets/scripts/Stage1Greybox.ts(9,56): error TS2305: Module '"cc"' has no exported member 'BoxCollider'.
-project/assets/scripts/Stage1Greybox.ts(10,3): error TS2305: Module '"cc"' has no exported member 'CapsuleCollider'.
-project/assets/scripts/Stage1Greybox.ts(10,20): error TS2305: Module '"cc"' has no exported member 'PhysicsSystem'.
-project/assets/scripts/Stage1Greybox.ts(10,35): error TS2305: Module '"cc"' has no exported member 'ERigidBodyType'.
-project/assets/scripts/Stage1Greybox.ts(10,51): error TS2305: Module '"cc"' has no exported member 'Label'.
-project/assets/scripts/Stage1Greybox.ts(10,58): error TS2305: Module '"cc"' has no exported member 'Canvas'.
-project/assets/scripts/Stage1Greybox.ts(10,66): error TS2305: Module '"cc"' has no exported member 'Camera'.
-project/assets/scripts/Stage1Greybox.ts(11,3): error TS2305: Module '"cc"' has no exported member 'DirectionalLight'.
-project/assets/scripts/Stage1Greybox.ts(11,21): error TS2305: Module '"cc"' has no exported member 'MeshRenderer'.
-project/assets/scripts/Stage1Greybox.ts(11,35): error TS2305: Module '"cc"' has no exported member 'utils'.
-project/assets/scripts/Stage1Greybox.ts(11,42): error TS2305: Module '"cc"' has no exported member 'Material'.
-project/assets/scripts/Stage1Greybox.ts(11,52): error TS2305: Module '"cc"' has no exported member 'Color'.
-project/assets/scripts/Stage1Greybox.ts(11,59): error TS2305: Module '"cc"' has no exported member 'input'.
-project/assets/scripts/Stage1Greybox.ts(11,66): error TS2305: Module '"cc"' has no exported member 'Input'.
-project/assets/scripts/Stage1Greybox.ts(12,3): error TS2305: Module '"cc"' has no exported member 'EventKeyboard'.
-project/assets/scripts/Stage1Greybox.ts(12,18): error TS2305: Module '"cc"' has no exported member 'KeyCode'.
-project/assets/scripts/Stage1Greybox.ts(12,27): error TS2305: Module '"cc"' has no exported member 'geometry'.
-project/assets/scripts/Stage1Greybox.ts(12,37): error TS2305: Module '"cc"' has no exported member 'resources'.
-project/assets/scripts/Stage1Greybox.ts(12,48): error TS2305: Module '"cc"' has no exported member 'Prefab'.
-project/assets/scripts/Stage1Greybox.ts(12,56): error TS2305: Module '"cc"' has no exported member 'instantiate'.
-project/assets/scripts/Stage1Greybox.ts(112,24): error TS2339: Property 'node' does not exist on type 'Stage1Greybox'.
-project/assets/scripts/Stage1Greybox.ts(115,48): error TS2339: Property 'node' does not exist on type 'Stage1Greybox'.
-project/assets/scripts/Stage1Greybox.ts(118,12): error TS2339: Property 'node' does not exist on type 'Stage1Greybox'.
-project/assets/scripts/Stage1Greybox.ts(125,12): error TS2339: Property 'node' does not exist on type 'Stage1Greybox'.
-project/assets/scripts/Stage1Greybox.ts(142,10): error TS2339: Property 'node' does not exist on type 'Stage1Greybox'.
-project/assets/scripts/Stage1Greybox.ts(179,45): error TS2339: Property 'node' does not exist on type 'Stage1Greybox'.
-project/assets/scripts/Stage1Greybox.ts(242,25): error TS2339: Property 'node' does not exist on type 'Stage1Greybox'.
-exit=2
-$ tsc rerun with class stub
-exit=0
-
-# Gemini funnel crates added at return exit; rerun
-PASS no-low-clearance-on-route
-PASS platform-tops-recorded tops=0,0.3999999999999999,0.5,0.8,1,1.2000000000000002,1.4,1.6,1.8,2.1999999999999997,2.6,3,3.4
-RESULT pass=39 fail=0
-exit=0
+PASS return-gate-blocks-shortcut x=-33..-23 z=7 top=2.5
+PASS lamb-physics-stripped-on-rescue
+PASS flat-markers-visual-only
+PASS manual-reset-key
+RESULT pass=43 fail=0

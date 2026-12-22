@@ -1,0 +1,42 @@
+[STAGE1-20261222000451-7ebe] [STAGE1] greybox build start; keyboard WASD+Space is a space-check stand-in, NOT formal D1 touch
+[STAGE1-20261222000451-7ebe] [BUILD] static boxes=102 groups GROUND=1 SHEEP=2 PROP=4 channels=[["rescue-gate",4,"gate post inner faces"],["return-corridor",10,"return platform width"],["spring-terrace-entry",8,"terrace width"]]
+[STAGE1-20261222000451-7ebe] [STAGE1-STANDBY] world built, waiting for player input; WASD/arrows move, Space jump, B export log
+[STAGE1-20261222000451-7ebe] [GROUND] mode=raycastClosest mask=GROUND|PROP
+[STAGE1-20261222000451-7ebe] [STAGE1-ZONE] enter zone=grassland stage=1 pos=(-28.0,1.2,14.0)
+[STAGE1-20261222000451-7ebe] [MODEL] MODEL-MOUNTED fluffy-sheep scale=1 y=-0.65 yaw=180 boxPlaceholderHidden=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,14.00) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.71,12.83) grounded=true zone=grassland rescued=false
+[STAGE1-20261222000451-7ebe] [STAGE1-ZONE] enter zone=return-west stage=7 pos=(-28.0,0.6,10.0)
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,0.65,9.84) grounded=true zone=return-west rescued=false
+[STAGE1-20261222000451-7ebe] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,1.15,3.08) grounded=true zone=return-west rescued=false
+[STAGE1-20261222000451-7ebe] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-28.00,1.65,-3.83) grounded=true zone=return-west rescued=false
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.56,1.65,-7.56) grounded=true zone=return-west rescued=false
+[STAGE1-20261222000451-7ebe] [STAGE1-ZONE] enter zone=rescue stage=6 pos=(-27.5,1.6,-10.1)
+[STAGE1-20261222000451-7ebe] [JUMP] vy=5.6 grounded=true
+[STAGE1-20261222000451-7ebe] [STAGE1-RESCUE] lamb on back (visual placeholder); OUTBOUND-COMPLETE, return escort begins
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.48,1.95,-13.41) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.69) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.60,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.61,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.63,1.95,-13.65) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.65,1.95,-13.68) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.65,1.95,-13.68) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.66,1.95,-13.69) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.66,1.95,-13.69) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [TICK] pos=(-27.66,1.95,-13.69) grounded=true zone=rescue rescued=true
+[STAGE1-20261222000451-7ebe] [EXPORT] sha256 unavailable in this runtime: TypeError: Cannot read properties of undefined (reading 'digest')

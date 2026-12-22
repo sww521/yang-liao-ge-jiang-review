@@ -122,7 +122,7 @@ check('channels>=2.2m', CHANNELS.length >= 2 && CHANNELS.every(c => c[1] >= 2.2)
 // 10. No low-clearance obstruction over the main route:
 // sample both routes; any non-platform box overlapping a sample point must
 // either sit low (top <= routeY+0.35, walkable marker/pad) or clear 2.0m.
-const obstacles = B.filter(b => !['platform','rescue-platform','water','base'].includes(b.kind));
+const obstacles = B.filter(b => !['platform','rescue-platform','water','base','return-gate'].includes(b.kind)); // return-gate blocks shortcut pre-rescue, removed on rescue
 let clearanceOk = true, clearanceWorst = '';
 for (const route of [OUTBOUND, RETURN]) {
   for (let i = 1; i < route.length; i++) {
@@ -145,6 +145,18 @@ check('no-low-clearance-on-route', clearanceOk, clearanceWorst);
 // 11. Adjacent route platform tops differ <= 0.55 except spring terrace
 const tops = [...new Set(platforms.map(p => p.top))].sort((a,b)=>a-b);
 check('platform-tops-recorded', tops.length >= 5, 'tops=' + tops.join(','));
+
+
+// 12. 2026-12-22 E3 stuck regression: return gate spans the west corridor
+// (shortcut closed pre-rescue) and rescue strips lamb physics before reparent.
+const gate = B.find(b => b.kind === 'return-gate');
+check('return-gate-blocks-shortcut', !!gate && gate.minX <= -32 && gate.maxX >= -24
+  && Math.abs(gate.cz - 7) <= 0.5 && gate.top >= 2.2,
+  gate ? `x=${gate.minX}..${gate.maxX} z=${gate.cz} top=${gate.top}` : 'missing');
+check('lamb-physics-stripped-on-rescue',
+  /stripPhysics\(this\.lambNode\)/.test(ts) && /stripPhysics\(this\.returnGate\)/.test(ts));
+check('flat-markers-visual-only', /visualOnly = sy <= 0\.12/.test(ts));
+check('manual-reset-key', /KEY_R/.test(ts) && /resetToSafe/.test(ts));
 
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail ? 1 : 0);
