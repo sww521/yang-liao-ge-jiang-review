@@ -1,4 +1,6 @@
-// V1.2 negative closure: target + unconditional + 7 guard mutations in isolated temp copy,
+// V1.3 negative closure: original 10 + S7-AIRBORNE widening + method-reference
+// bind velocity/position + helper method-ref + scheduleOnce delayed write
+// = 15 mutations in isolated temp copy,
 // E2 must FAIL each; restore bytes, hash matches, E2 PASS.
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -43,6 +45,21 @@ const cases = [
   { id: 'timer-callback', file: 'project/assets/scripts/SpringIsolation.ts',
     from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
     to: "const rel = this.core.tick(dt, p.x, p.y, p.z); setTimeout(() => this.sheepRb.setLinearVelocity(new Vec3(9, 9, 0)), 10);" },
+  { id: 's7-guard-airborne-widened', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "if (this.core.state === 'READY' || this.core.state === 'COOLDOWN') {",
+    to: "if (this.core.state === 'READY' || this.core.state === 'COOLDOWN' || this.core.state === 'AIRBORNE') {" },
+  { id: 'method-ref-bind-velocity', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); const setVel = this.sheepRb.setLinearVelocity.bind(this.sheepRb); setVel(new Vec3(9, 9, 0));" },
+  { id: 'method-ref-bind-position', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); const setPos = this.sheep.setWorldPosition.bind(this.sheep); setPos(5, 1, 0);" },
+  { id: 'helper-method-ref', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); const applyFn = (fn: any) => fn(new Vec3(9, 9, 0)); applyFn(this.sheepRb.setLinearVelocity.bind(this.sheepRb));" },
+  { id: 'delayed-schedule-write', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "const rel = this.core.tick(dt, p.x, p.y, p.z);",
+    to: "const rel = this.core.tick(dt, p.x, p.y, p.z); this.scheduleOnce(() => this.sheepRb.setLinearVelocity(new Vec3(9, 9, 0)), 0);" },
 ];
 const records = [];
 for (const c of cases) {

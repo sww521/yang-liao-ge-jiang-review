@@ -99,6 +99,56 @@
       "restoredMatchesBefore": true,
       "mutatedE2Exit": 1,
       "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "s7-guard-airborne-widened",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "1aba5390e3a1b965e142b208e9a02670b292a1d21ca1e163b0c3f0898e7e972e",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "method-ref-bind-velocity",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "143e04e54ce3d1ca0261b0a1e09c9ddb80a07f00825b6a4d345810b2ad1895cd",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "method-ref-bind-position",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "1d96b0c2db70d22d9adf56a5eb624db5fd0f169478bf8d9968c1a3e153331250",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "helper-method-ref",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "7756f268e69961f74504ff5947dd151f1ba8d641684129d361cfe902c11ca49b",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
+    },
+    {
+      "id": "delayed-schedule-write",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "hashMutated": "1c20b6ffb79b54c5f0409fb6f9bef88224d8aabf6da9403e6060ee449322758b",
+      "hashRestored": "94b38a27b0a9123f5f4b940ad09eee2270c412f6a93702ef67578bab3a4d79dd",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 22/23 FAIL"
     }
   ],
   "restoredE2Exit": 0,

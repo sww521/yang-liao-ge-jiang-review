@@ -102,12 +102,20 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
   const b = new SpringCore(); b.setScheme('B'); const bv = b.releaseVector(0, 0.7, 0.4);
   t('E2-14 AB isolation', av.kind !== bv.kind && av.vz < 0 && bv.vz === 0
     && Math.abs(bv.vx / SPRING_CONFIG.mass - av.vx) < 1e-9); }
-// E2-15 V1.2 structural write-site guard: EVERY sheep physics write in
-// actual code (comments stripped) must classify into exactly one
-// registered site whose enclosing state guard text is present in its
-// immediate context. Weakening READY/COMPRESSING/manual guards, alias /
-// bracket / destructuring indirect writes, helper writes, airborne
-// force or timer writes all fail classification or inventory.
+// E2-15 V1.3 exact write-site guard. Two defects closed:
+// (1) state guards are verified as EXACT if-conditions (paren-balanced
+// extraction, normalized multiset equality), not substring presence:
+// widening S7 READY||COOLDOWN with ||AIRBORNE, weakening READY /
+// COMPRESSING / manual guards, or any unregistered state condition
+// fails. (2) method-reference aliases cannot bypass inventory: every
+// physics method NAME occurrence (call, .bind reference, destructure
+// rename, helper argument, prototype access) counts against the
+// registered call count; bind/eval/Reflect/Proxy/prototype/schedule*
+// and bracket access on sheep/sheepRb are forbidden; this.sheepRb /
+// this.sheep reference counts are exactly registered, so passing the
+// rigid body to a helper also fails. Boundary (documented, not
+// claimed): dynamic names built at runtime from outside this file,
+// native/WASM writes, cross-module prototype pollution.
 { const code = fixture.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const lines = code.split('\n');
   const count = re => (code.match(re) || []).length;
@@ -118,16 +126,57 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     setWorldPosition: count(/\.setWorldPosition\(/g),
     sheepSetPos: count(/sheep\.setPosition\(/g),
     setAngularVelocity: count(/\.setAngularVelocity\(/g),
-    timers: count(/setTimeout|setInterval|\.schedule\(|tween\(|requestAnimationFrame/g),
+    timers: count(/setTimeout|setInterval|\.schedule\(|\.scheduleOnce\(|tween\(|requestAnimationFrame/g),
     directAssign: count(/\.(position|velocity|linearVelocity|worldPosition)\s*=[^=]/g),
     bracketWrite: count(/\[\s*['"](setLinearVelocity|applyImpulse|applyForce|setWorldPosition|setPosition|setAngularVelocity)['"]\s*\]/g),
     aliasSheep: count(/(?:const|let|var)\s+\w+\s*=\s*this\.(sheep|sheepRb)\s*;/g),
     destructureSheep: count(/(?:const|let|var)\s*\{[^}]*\}\s*=\s*this\b/g),
+    // V1.3 method-reference inventory: name occurrences == call sites
+    nameSetLinearVelocity: count(/\bsetLinearVelocity\b/g),
+    nameApplyImpulse: count(/\bapplyImpulse\b/g),
+    nameApplyForce: count(/\bapplyForce\b/g),
+    nameSetWorldPosition: count(/\bsetWorldPosition\b/g),
+    nameSetAngularVelocity: count(/\bsetAngularVelocity\b/g),
+    bindRef: count(/\.bind\s*\(/g),
+    reflectProxyEval: count(/\b(Reflect|Proxy|eval)\b/g),
+    prototypeRef: count(/\bprototype\b/g),
+    sheepBracket: count(/this\.(sheep|sheepRb)\s*\[/g),
+    sheepRbRefs: count(/this\.sheepRb\b/g),
+    sheepRefs: count(/this\.sheep\b/g),
   };
   const expect = { setLinearVelocity: 6, applyImpulse: 1, applyForce: 0,
     setWorldPosition: 1, sheepSetPos: 1, setAngularVelocity: 1, timers: 0,
-    directAssign: 0, bracketWrite: 0, aliasSheep: 0, destructureSheep: 0 };
+    directAssign: 0, bracketWrite: 0, aliasSheep: 0, destructureSheep: 0,
+    nameSetLinearVelocity: 6, nameApplyImpulse: 1, nameApplyForce: 0,
+    nameSetWorldPosition: 1, nameSetAngularVelocity: 1, bindRef: 0,
+    reflectProxyEval: 0, prototypeRef: 0, sheepBracket: 0,
+    sheepRbRefs: 24, sheepRefs: 14 };
   const invOk = Object.keys(expect).every(k => inv[k] === expect[k]);
+  // Exact state-guard conditions: extract every if(...) with balanced
+  // parens; those mentioning core.state / rel.kind / manual-return
+  // phase must equal the registered multiset verbatim (normalized
+  // whitespace). Any widening/narrowing/removal/addition fails.
+  const conds = [];
+  for (const m of code.matchAll(/\bif\s*\(/g)) {
+    let i = m.index + m[0].length, d = 1, j = i;
+    while (j < code.length && d > 0) {
+      if (code[j] === '(') d++; else if (code[j] === ')') d--; j++;
+    }
+    const c = code.slice(i, j - 1).replace(/\s+/g, ' ').trim();
+    if (/core\.state|rel\.kind|phase === 'manual-return'/.test(c)) conds.push(c);
+  }
+  const wantConds = [
+    "r.ok || before !== this.core.state",
+    "!other || this.core.state !== 'AIRBORNE' || !this.cur",
+    "rel.kind === 'SET_VELOCITY_ONCE'",
+    "this.cur && this.core.state === 'AIRBORNE'",
+    "this.cur.phase === 'manual-return'",
+    "this.core.state === 'READY' || this.core.state === 'COOLDOWN'",
+    "this.core.state === 'READY'",
+    "this.core.state === 'COMPRESSING'",
+    "!this.running && this.core.state !== 'AIRBORNE' && this.core.state !== 'RELEASE'",
+  ];
+  const condsOk = JSON.stringify([...conds].sort()) === JSON.stringify([...wantConds].sort());
   const ctx = (i, n) => lines.slice(Math.max(0, i - n), i + 1).join('\n');
   const sites = [];
   lines.forEach((ln, i) => {
@@ -151,9 +200,9 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     || ctx(i, 2).includes('private place('));
   const bad = { ...SPRING_CONFIG, target: { ...SPRING_CONFIG.target, x: -5 } };
   const c = new SpringCore(bad); c.enter(0, 0.7, 0); const r = drive(c);
-  t('E2-15 structural write-site guard', invOk && sitesOk && impulseOk && worldPosOk
+  t('E2-15 exact write-site+guard guard', invOk && condsOk && sitesOk && impulseOk && worldPosOk
     && SPRING_CONFIG.target.x === 5 && r.vx < 0,
-    `sites=[${sites.join(',')}] inv=${JSON.stringify(inv)}`);
+    `sites=[${sites.join(',')}] conds=${conds.length}/${wantConds.length} inv=${JSON.stringify(inv)}`);
   t('E2-15b geometry+specials same-source', code.includes("SpringBase', 0, 0, 0, 1.2, 0.04, 1.2")
     && code.includes('onTriggerStay') && SPRING_CONFIG.spring.triggerHalfX === 0.95
     && SPRING_CONFIG.spring.halfX === 0.6 && code.includes('LAND-REJECT')
