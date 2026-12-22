@@ -89,8 +89,13 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
   t('E2-11 landing classes', mk().land(5, 0) === 'TARGET' && mk().land(8, 3) === 'SAFETY'
     && mk().land(20, 0) === 'OUTSIDE' && new SpringCore().land(5, 0) === 'REJECTED'); }
 // E2-12 reset restores state machine fully
-{ const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne(); c.reset();
-  t('E2-12 reset', c.state === 'READY' && !c.inside && c.enter(0, 0.7, 0).ok); }
+{ const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne();
+  const snapBefore = c.snapshot(); c.reset();
+  t('E2-12 reset counts zero audit kept', c.state === 'READY' && !c.inside
+    && c.releaseCount === 0 && c.triggerCount === 0
+    && c.totalReleases === 1 && c.totalTriggers === 1
+    && snapBefore.includes('releaseCount=1') && c.snapshot().includes('releaseCount=0')
+    && c.enter(0, 0.7, 0).ok); }
 // E2-13 repeat 20 cycles no residual / exactly 20 releases
 { const c = new SpringCore(); let ok = true;
   for (let i = 0; i < 20; i++) { c.setScheme(i % 2 ? 'B' : 'A');
@@ -150,7 +155,7 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     nameSetLinearVelocity: 6, nameApplyImpulse: 1, nameApplyForce: 0,
     nameSetWorldPosition: 1, nameSetAngularVelocity: 1, bindRef: 0,
     reflectProxyEval: 0, prototypeRef: 0, sheepBracket: 0,
-    sheepRbRefs: 24, sheepRefs: 14 };
+    sheepRbRefs: 24, sheepRefs: 15 };
   const invOk = Object.keys(expect).every(k => inv[k] === expect[k]);
   // Exact state-guard conditions: extract every if(...) with balanced
   // parens; those mentioning core.state / rel.kind / manual-return
@@ -167,6 +172,7 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
   }
   const wantConds = [
     "r.ok || before !== this.core.state",
+    "this.core.state !== this.lastStateShown",
     "!other || this.core.state !== 'AIRBORNE' || !this.cur",
     "rel.kind === 'SET_VELOCITY_ONCE'",
     "this.cur && this.core.state === 'AIRBORNE'",
@@ -184,8 +190,8 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     let kind = 'UNREGISTERED';
     if (/setLinearVelocity\(new Vec3\(0, 0, 0\)\)/.test(ln) && ctx(i, 3).includes('private place(')) kind = 'place-reset';
     else if (/rel\.vx/.test(ln) && ctx(i, 2).includes("rel.kind === 'SET_VELOCITY_ONCE'")) kind = 'release-A';
-    else if (ctx(i, 10).includes("state === 'READY' || this.core.state === 'COOLDOWN'")
-      && ctx(i, 14).includes("phase === 'manual-return'")) kind = 's7-manual-return';
+    else if (ctx(i, 18).includes("state === 'READY' || this.core.state === 'COOLDOWN'")
+      && ctx(i, 22).includes("phase === 'manual-return'")) kind = 's7-manual-return';
     else if (ctx(i, 3).includes("if (this.core.state === 'READY')")) kind = 'ready-walk';
     else if (ctx(i, 3).includes("else if (this.core.state === 'COMPRESSING')")) kind = 'compressing-brake';
     else if (ctx(i, 8).includes("state !== 'AIRBORNE' && this.core.state !== 'RELEASE'")) kind = 'manual-wasd';
@@ -207,7 +213,10 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     && code.includes('onTriggerStay') && SPRING_CONFIG.spring.triggerHalfX === 0.95
     && SPRING_CONFIG.spring.halfX === 0.6 && code.includes('LAND-REJECT')
     && code.includes('AirObstacle') && code.includes('SAFETY-RETURN-BEGIN')
-    && code.includes('RESET-BEGIN') && code.includes('normalYB'));
+    && code.includes('RESET-BEGIN') && code.includes('RESET-VALID')
+    && code.includes('COOLDOWN-EXPIRED-INSIDE') && code.includes('PENETRATION-CHECK')
+    && code.includes('SAFETY-RETURN-EVIDENCE') && code.includes('STATE-CHANGE')
+    && code.includes('normalYB'));
 }
 // E2-16 rejected per-trial slicing (global retained, trial view isolated)
 { const c = new SpringCore(); c.enter(0, 0.7, 0.8);

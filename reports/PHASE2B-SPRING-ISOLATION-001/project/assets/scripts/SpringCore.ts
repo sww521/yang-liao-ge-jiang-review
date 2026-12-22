@@ -18,6 +18,8 @@ export class SpringCore {
   scheme: SpringScheme = 'A';
   inside = false;
   triggerCount = 0; releaseCount = 0;
+  // V2.1 audit totals: historical cumulative, NEVER zeroed by reset().
+  totalTriggers = 0; totalReleases = 0;
   rejected: string[] = []; events: string[] = [];
   lastLanding = '';
   private compressT = 0; private cooldownT = 0; private releasedThisContact = false;
@@ -60,7 +62,7 @@ export class SpringCore {
       return { ok: false, reason: `NOT_READY_${this.state}` };
     }
     this.state = 'COMPRESSING'; this.compressT = this.cfg.compressSec;
-    this.releasedThisContact = false; this.triggerCount++;
+    this.releasedThisContact = false; this.triggerCount++; this.totalTriggers++;
     this.log(`COMPRESSING trigger#${this.triggerCount} scheme=${this.scheme} via=${via} at (${x.toFixed(2)},${z.toFixed(2)})`);
     return { ok: true, reason: 'COMPRESSING' };
   }
@@ -80,7 +82,7 @@ export class SpringCore {
     if (this.state === 'COMPRESSING') {
       this.compressT -= dt;
       if (this.compressT <= 0 && !this.releasedThisContact) {
-        this.releasedThisContact = true; this.releaseCount++; this.state = 'RELEASE';
+        this.releasedThisContact = true; this.releaseCount++; this.totalReleases++; this.state = 'RELEASE';
         const v = this.releaseVector(fromX, fromY, fromZ);
         this.log(`RELEASE #${this.releaseCount} scheme=${this.scheme} kind=${v.kind} v=(${v.vx.toFixed(3)},${v.vy.toFixed(3)},${v.vz.toFixed(3)})`);
         return { release: true, ...v };
@@ -114,9 +116,21 @@ export class SpringCore {
     this.maybeRearm();
     return this.lastLanding;
   }
+  // V2.1 full field snapshot for Reset evidence (running + trial state;
+  // audit totals and rejected/events history are preserved, not zeroed).
+  snapshot(): string {
+    return `state=${this.state} scheme=${this.scheme} inside=${this.inside}`
+      + ` compressT=${this.compressT.toFixed(3)} cooldownT=${this.cooldownT.toFixed(3)}`
+      + ` releasedThisContact=${this.releasedThisContact} rejectedThisEntry=${this.rejectedThisEntry}`
+      + ` triggerCount=${this.triggerCount} releaseCount=${this.releaseCount}`
+      + ` totalTriggers=${this.totalTriggers} totalReleases=${this.totalReleases}`
+      + ` lastLanding=${this.lastLanding || 'NONE'} rejectedHist=${this.rejected.length}`;
+  }
   reset() {
     this.state = 'READY'; this.inside = false; this.compressT = 0; this.cooldownT = 0;
     this.releasedThisContact = false; this.rejectedThisEntry = false; this.lastLanding = '';
+    // V2.1: current-cycle counts zeroed per V2.0; audit totals preserved.
+    this.triggerCount = 0; this.releaseCount = 0;
     this.log('RESET READY');
   }
 }
