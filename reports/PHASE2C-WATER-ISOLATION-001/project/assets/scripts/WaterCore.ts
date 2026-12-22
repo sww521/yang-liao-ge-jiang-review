@@ -196,6 +196,13 @@ export function checkStableStand(o: {
   sheepBottomY: number; platformTopY: number; sheepX: number; sheepZ: number;
 }, cfg: typeof WATER_CONFIG = WATER_CONFIG): { ok: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  // R2-1: any non-finite/missing physics reading can never be stable
+  // (NaN comparisons are false and could otherwise slip past bounds).
+  const readings = [o.contactSec, o.contactSteps, o.playerVel?.x, o.playerVel?.y,
+    o.playerVel?.z, o.platformVelY, o.sheepBottomY, o.platformTopY, o.sheepX, o.sheepZ];
+  if (!readings.every(v => typeof v === 'number' && Number.isFinite(v))) {
+    reasons.push('NON-FINITE-READING');
+  }
   if (!o.contactNow) reasons.push('NO-REAL-CONTACT');
   if (!(o.contactSec >= cfg.stableSec)) reasons.push('CONTACT-TOO-SHORT');
   if (!(o.contactSteps >= cfg.stableMinContactSteps)) reasons.push('CONTACT-STEPS-SHORT');
@@ -236,9 +243,19 @@ export function checkResetSafety(o: {
   groundContact: boolean; platformCenterY: number;
   progress01: number; waterY: number; gateOpen01: number; platformTopY: number;
   staleDiscarded: boolean; generation: number; oldGeneration: number;
-  inputOpen: boolean;
+  inputOpen: boolean; stuck: boolean; stuckDetail?: string;
 }, cfg: typeof WATER_CONFIG = WATER_CONFIG): { safe: boolean; failedChecks: string[] } {
   const failed: string[] = [];
+  const readings = [o.playerPos?.x, o.playerPos?.y, o.playerPos?.z,
+    o.playerVel?.x, o.playerVel?.y, o.playerVel?.z,
+    o.playerAngVel?.x, o.playerAngVel?.y, o.playerAngVel?.z,
+    o.platformCenterY, o.progress01, o.waterY, o.gateOpen01, o.platformTopY];
+  if (!readings.every(v => typeof v === 'number' && Number.isFinite(v))) {
+    failed.push('NON-FINITE-READING');
+  }
+  // R2-2: real stuck result (checkStuck geometry vs scene solids)
+  // enters the final判定; log text alone never counts.
+  if (o.stuck) failed.push('STUCK');
   const bottomY = o.playerPos.y - (cfg.capsuleCylinderHeight / 2 + cfg.capsuleRadius);
   if (!(Math.abs(o.playerPos.x - cfg.home.x) < 0.15)) failed.push('POS-X');
   if (!(Math.abs(o.playerPos.z - cfg.home.z) < 0.15)) failed.push('POS-Z');
@@ -260,4 +277,66 @@ export function checkResetSafety(o: {
   if (!o.staleDiscarded || !(o.generation > o.oldGeneration)) failed.push('STALE-GEN-ALIVE');
   if (o.inputOpen) failed.push('INPUT-OPEN-EARLY');
   return { safe: failed.length === 0, failedChecks: failed };
+}
+
+// R2-1: consecutive REAL physics-step contact counter. The fixture
+// disables autoSimulation and manually steps Bullet one fixed step at
+// a time (PhysicsSystem.step(fixedTimeStep)); after each such step it
+// calls onPhysicsStep(contactFlag). Render frames never call this.
+// Contact interruption clears the count (no accumulation across gaps).
+export class ContactStepCounter {
+  steps = 0;
+  onPhysicsStep(contactNow: boolean): number {
+    this.steps = contactNow ? this.steps + 1 : 0;
+    return this.steps;
+  }
+  clear() { this.steps = 0; }
+}
+// R2-2: scene solid boxes (centre + half extents), mirroring the
+// fixture BUILD geometry. Platform Y is runtime (derived), injected.
+export const SCENE_SOLIDS = [
+  { name: 'GroundSafety', x: 0, y: -0.5, z: 0, hx: 12, hy: 0.5, hz: 5 },
+  { name: 'StartPad', x: WATER_CONFIG.home.x, y: 0.01, z: 0, hx: 1, hy: 0.01, hz: 1 },
+  { name: 'DockStep', x: 2.2, y: 0.35, z: 0, hx: 0.6, hy: 0.35, hz: 1.2 },
+  { name: 'HighLedge', x: 7.4, y: 1.15, z: 0, hx: 1.8, hy: 1.15, hz: 1.2 },
+  { name: 'Platform', x: WATER_CONFIG.platform.x, y: 0, z: WATER_CONFIG.platform.z,
+    hx: WATER_CONFIG.platform.halfX, hy: WATER_CONFIG.platform.thickness / 2,
+    hz: WATER_CONFIG.platform.halfZ },
+];
+// Stuck = capsule body abnormally embedded in / blocked by a solid:
+// capsule AABB (radius horizontally, half-height vertically) overlaps
+// a solid box with penetration > tol on the horizontal axes while the
+// capsule centre is below the box top (side embedding), or the centre
+// is inside the box. Normal support contact (bottom resting on a top
+// face, centre above it) is NOT stuck. Non-finite pos => stuck (fail
+// closed). Pure geometry on real node position + real box placement;
+// evaluated at Reset safety time, result feeds checkResetSafety.
+export function checkStuck(playerPos: { x: number; y: number; z: number },
+    platformCenterY: number,
+    cfg: typeof WATER_CONFIG = WATER_CONFIG): { stuck: boolean; detail: string } {
+  if (![playerPos?.x, playerPos?.y, playerPos?.z, platformCenterY]
+    .every(v => typeof v === 'number' && Number.isFinite(v))) {
+    return { stuck: true, detail: 'NON-FINITE-POS' };
+  }
+  const r = cfg.capsuleRadius;
+  const halfH = cfg.capsuleCylinderHeight / 2 + r;
+  const tol = 0.02; // TEST-ONLY contact tolerance, not a frozen parameter
+  for (const b of SCENE_SOLIDS) {
+    const by = b.name === 'Platform' ? platformCenterY : b.y;
+    const top = by + b.hy;
+    const overlapX = (b.hx + r) - Math.abs(playerPos.x - b.x);
+    const overlapZ = (b.hz + r) - Math.abs(playerPos.z - b.z);
+    const overlapY = (b.hy + halfH) - Math.abs(playerPos.y - by);
+    if (overlapX <= tol || overlapZ <= tol || overlapY <= tol) continue;
+    const centreInside = Math.abs(playerPos.x - b.x) < b.hx
+      && Math.abs(playerPos.z - b.z) < b.hz
+      && playerPos.y > by - b.hy && playerPos.y < top;
+    const sideEmbedded = playerPos.y < top - tol
+      && Math.min(overlapX, overlapZ) > tol;
+    if (centreInside || sideEmbedded) {
+      return { stuck: true,
+        detail: `${b.name} overlap=(${overlapX.toFixed(3)},${overlapY.toFixed(3)},${overlapZ.toFixed(3)}) centreY=${playerPos.y.toFixed(3)} boxTop=${top.toFixed(3)}` };
+    }
+  }
+  return { stuck: false, detail: 'none' };
 }

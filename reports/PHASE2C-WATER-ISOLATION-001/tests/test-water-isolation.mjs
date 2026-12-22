@@ -2,7 +2,8 @@
 // Maps design 07/17 E2-01~14 + Reset-on-platform logic items.
 // NOT Bullet/E3 evidence. Exit 0 only if all pass.
 import { WaterCore, WATER_CONFIG, ResetSequencer, RESET_STEPS,
-  checkPlatformPreconditions, checkStableStand, checkResetSafety } from '../project/assets/scripts/WaterCore.ts';
+  checkPlatformPreconditions, checkStableStand, checkResetSafety,
+  ContactStepCounter, checkStuck, SCENE_SOLIDS } from '../project/assets/scripts/WaterCore.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -263,6 +264,72 @@ t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
     && fixture.includes('RESET-FAILED') && fixture.includes('getAngularVelocity');
   t('E2-20 reset safety all-checks', good.safe && good.failedChecks.length === 0
     && negOk && fixtureUses, `neg=${neg.map(([n]) => n).join(',')}`);
+}
+
+// E2-21 R2-1 real physics-step counting + non-finite rejection.
+{ const counter = new ContactStepCounter();
+  for (let i = 0; i < 59; i++) counter.onPhysicsStep(true);
+  const at59 = counter.steps;
+  counter.onPhysicsStep(true);
+  const at60 = counter.steps;
+  counter.onPhysicsStep(false); // contact interrupted: clear, no accumulation
+  const afterBreak = counter.steps;
+  for (let i = 0; i < 10; i++) counter.onPhysicsStep(true);
+  const top = WATER_CONFIG.platformHighTopY;
+  const base = { contactNow: true, contactSec: 1.5, contactSteps: 90,
+    playerVel: { x: 0.05, y: 0.02, z: 0 }, platformVelY: 0,
+    sheepBottomY: top + 0.01, platformTopY: top,
+    sheepX: WATER_CONFIG.platform.x, sheepZ: 0 };
+  const nonFinite = [
+    { ...base, contactSec: NaN }, { ...base, contactSteps: NaN },
+    { ...base, contactSteps: Infinity },
+    { ...base, playerVel: { x: NaN, y: 0, z: 0 } },
+    { ...base, playerVel: { x: 0, y: Infinity, z: 0 } },
+    { ...base, platformVelY: NaN }, { ...base, sheepBottomY: NaN },
+    { ...base, platformTopY: Infinity }, { ...base, sheepX: NaN },
+    { ...base, sheepZ: -Infinity },
+  ];
+  const nfOk = nonFinite.every(o => { const r = checkStableStand(o);
+    return !r.ok && r.reasons.includes('NON-FINITE-READING'); });
+  const preNf = checkPlatformPreconditions({ ...base, progress01: 1,
+    boardedNormally: true, readingsLogged: true, sheepX: NaN });
+  // Static source proof: steps increment ONLY in the manual physics-step
+  // path, never from render update() counting.
+  const manualStep = fixture.includes('autoSimulation = false')
+    && fixture.includes('onPhysicsStep') && fixture.includes('.step(')
+    && !fixture.includes('platformContactSteps++');
+  t('E2-21 physics-step counting+non-finite', at59 === 59 && at60 === 60
+    && afterBreak === 0 && counter.steps === 10 && nfOk && !preNf.ok
+    && manualStep, `at59=${at59} at60=${at60} afterBreak=${afterBreak} nf=${nonFinite.length}`);
+}
+
+// E2-22 R2-2 real stuck check enters Reset safety判定.
+{ const home = { x: WATER_CONFIG.home.x, y: WATER_CONFIG.home.y, z: 0 };
+  const platLowCenterY = WATER_CONFIG.platformLowTopY - WATER_CONFIG.platform.thickness / 2;
+  const normal = checkStuck(home, platLowCenterY);
+  // Player centre embedded inside DockStep solid (x2.2, top0.7): stuck.
+  const embedded = checkStuck({ x: 2.2, y: 0.35, z: 0 }, platLowCenterY);
+  // Capsule side pushed into HighLedge wall (x edge 5.6) below its top.
+  const walled = checkStuck({ x: 5.45, y: 0.7, z: 0 }, platLowCenterY);
+  const nanStuck = checkStuck({ x: NaN, y: 0.7, z: 0 }, platLowCenterY);
+  const base = { playerPos: home, playerVel: { x: 0, y: 0, z: 0 },
+    playerAngVel: { x: 0, y: 0, z: 0 }, groundContact: true,
+    platformCenterY: platLowCenterY, progress01: 0,
+    waterY: WATER_CONFIG.waterLowY, gateOpen01: 0,
+    platformTopY: WATER_CONFIG.platformLowTopY, staleDiscarded: true,
+    generation: 2, oldGeneration: 1, inputOpen: false,
+    stuck: normal.stuck, stuckDetail: normal.detail };
+  const good = checkResetSafety(base);
+  const stuckFail = checkResetSafety({ ...base, stuck: true, stuckDetail: 'DockStep' });
+  const nanFail = checkResetSafety({ ...base,
+    playerVel: { x: NaN, y: 0, z: 0 } });
+  const fixtureUses = fixture.includes('checkStuck')
+    && fixture.includes('stuck:') && !fixture.includes('no penetration/stuck');
+  t('E2-22 stuck check in reset safety', !normal.stuck && embedded.stuck
+    && walled.stuck && nanStuck.stuck && good.safe && !stuckFail.safe
+    && stuckFail.failedChecks.includes('STUCK') && !nanFail.safe
+    && fixtureUses && SCENE_SOLIDS.length >= 5,
+    `normal=${normal.detail} embedded=${embedded.detail} walled=${walled.detail}`);
 }
 
 console.log(`E2 RESULT ${pass}/${pass + fail} PASS`);

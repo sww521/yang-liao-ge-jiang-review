@@ -16,7 +16,8 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
   EventKeyboard, KeyCode, ICollisionEvent, ITriggerEvent, VERSION,
   PhysicsMaterial } from 'cc';
-import { WaterCore, WATER_CONFIG, ResetSequencer, checkPlatformPreconditions, checkStableStand, checkResetSafety } from './WaterCore';
+import { WaterCore, WATER_CONFIG, ResetSequencer, checkPlatformPreconditions, checkStableStand, checkResetSafety,
+  ContactStepCounter, checkStuck } from './WaterCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PLATFORM = 4, TRIGGER = 8;
 const HOME = new Vec3(WATER_CONFIG.home.x, WATER_CONFIG.home.y, WATER_CONFIG.home.z);
@@ -37,7 +38,11 @@ export class WaterIsolation extends Component {
   private autoActive = false; private autoPhase = ''; private autoPhaseMs = 0;
   private autoRepeatDone = false;
   private contactSeen = new Map<string, number>();
-  private platformContactStartMs: number | null = null; private platformContactSteps = 0;
+  private platformContactStartMs: number | null = null;
+  // R2-1: consecutive contact counted ONLY per manual Bullet fixed step.
+  private contactCounter = new ContactStepCounter();
+  private platformContactFlag = false; private physicsAcc = 0;
+  private physicsStepTotal = 0; private manualStepOk = true;
   private boardingSource = 'none'; private stableLogged = false;
   private marksCrossed = new Set<number>();
   private lastSampleMs = 0; private lastBlockedLogMs = 0; private jumpQueued = false;
@@ -95,9 +100,18 @@ export class WaterIsolation extends Component {
   }
   onLoad() {
     const ps: any = PhysicsSystem.instance;
-    try { if (ps) { ps.enable = true; ps.gravity = new Vec3(0, -WATER_CONFIG.gravity, 0); } }
+    try { if (ps) { ps.enable = true; ps.gravity = new Vec3(0, -WATER_CONFIG.gravity, 0);
+      // R2-1 manual fixed stepping: each ps.step(fixed) == one Bullet
+      // physics step, counted exactly. Render frames never count.
+      ps.fixedTimeStep = 1 / 60; ps.autoSimulation = false;
+      this.manualStepOk = typeof ps.step === 'function';
+      if (!this.manualStepOk) { ps.autoSimulation = true; }
+    } }
     catch (e) { this.log('ENV', `physics setup threw ${e}`); }
     this.logEnv('onLoad');
+    this.log('PHYSICS-STEP-MODE', this.manualStepOk
+      ? 'manual fixed stepping autoSimulation=false fixedTimeStep=1/60 maxStepsPerFrame=3 contactSteps counted per Bullet step only'
+      : 'BLOCKED PhysicsSystem.step unavailable: autoSimulation fallback, contactSteps will NOT count, stable判定 fail-closed');
     const P = WATER_CONFIG.platform, G = WATER_CONFIG.gear;
     this.box('GroundSafety', 0, -0.5, 0, 24, 1, 10, 110, 190, 95, GROUND, SHEEP);
     this.box('StartPad', HOME.x, 0.01, 0, 2, 0.02, 2, 150, 200, 140, GROUND, SHEEP);
@@ -208,8 +222,9 @@ export class WaterIsolation extends Component {
     const first = !this.contactSeen.has(other.name)
       || this.nowMs - (this.contactSeen.get(other.name) ?? 0) > 200;
     this.contactSeen.set(other.name, this.nowMs);
+    if (other.name === 'Platform') this.platformContactFlag = true;
     if (other.name === 'Platform' && first && !this.resetting) {
-      this.platformContactStartMs = this.nowMs; this.platformContactSteps = 0;
+      this.platformContactStartMs = this.nowMs; this.contactCounter.clear();
       this.boardingSource = this.autoActive ? 'scripted' : 'manual';
       this.stableLogged = false;
       const p = this.sheep.worldPosition; const v = this.vel();
@@ -220,11 +235,14 @@ export class WaterIsolation extends Component {
     const other = (ev as any).otherCollider?.node as Node;
     if (!other) return;
     this.contactSeen.delete(other.name);
+    if (other.name === 'Platform') {
+      this.platformContactFlag = false; this.contactCounter.clear();
+    }
     if (other.name === 'Platform' && !this.resetting) {
       const dur = this.platformContactStartMs === null ? 0
         : (this.nowMs - this.platformContactStartMs) / 1000;
       this.log('CONTACT-END', `with=Platform contactSec=${dur.toFixed(2)} ${this.core.snapshot()}`);
-      this.platformContactStartMs = null; this.platformContactSteps = 0; this.boardingSource = 'none';
+      this.platformContactStartMs = null; this.contactCounter.clear(); this.boardingSource = 'none';
     }
   }
   private vel(): Vec3 { const v = new Vec3(); this.sheepRb.getLinearVelocity(v); return v; }
@@ -339,13 +357,13 @@ export class WaterIsolation extends Component {
       progress01: this.core.progress01,
       boardedNormally: this.boardingSource === 'manual',
       contactNow: this.platformContactNow(),
-      contactSec: this.platformContactSec(), contactSteps: this.platformContactSteps,
+      contactSec: this.platformContactSec(), contactSteps: this.contactCounter.steps,
       playerVel: { x: v.x, y: v.y, z: v.z },
       platformVelY: this.core.riseSpeed,
       sheepBottomY: bottom, platformTopY: this.core.platformTopY,
       sheepX: p.x, sheepZ: p.z, readingsLogged: true,
     });
-    this.log('PRECONDITIONS', `ok=${check.ok} invalid=[${check.invalidReasons.join(',') || 'none'}] stableSec>=${WATER_CONFIG.stableSec} contactSteps=${this.platformContactSteps}>=${WATER_CONFIG.stableMinContactSteps} bottomGapRange=[${WATER_CONFIG.stableBottomGapMin},${WATER_CONFIG.stableBottomGapMax}] supportMargin=${WATER_CONFIG.stableSupportMargin} velTol=${WATER_CONFIG.stableVelTol} TEST-ONLY frozen`);
+    this.log('PRECONDITIONS', `ok=${check.ok} invalid=[${check.invalidReasons.join(',') || 'none'}] stableSec>=${WATER_CONFIG.stableSec} contactSteps=${this.contactCounter.steps}>=${WATER_CONFIG.stableMinContactSteps} bottomGapRange=[${WATER_CONFIG.stableBottomGapMin},${WATER_CONFIG.stableBottomGapMax}] supportMargin=${WATER_CONFIG.stableSupportMargin} velTol=${WATER_CONFIG.stableVelTol} TEST-ONLY frozen`);
     if (!check.ok) {
       this.log('RESET-ON-PLATFORM-INVALID', `preconditions not met [${check.invalidReasons.join(',')}], sample INVALID not counted, Reset NOT executed; board manually, stand stable on raised platform, press T again`);
       this.label.string = 'INVALID: not stable on raised platform yet; board + stand stable, then T';
@@ -394,7 +412,7 @@ export class WaterIsolation extends Component {
     this.syncDerivedVisuals();
     this.gearVis.setRotationFromEuler(0, 0, 0);
     this.marksCrossed.clear();
-    this.platformContactStartMs = null; this.platformContactSteps = 0; this.boardingSource = 'none';
+    this.platformContactStartMs = null; this.contactCounter.clear(); this.platformContactFlag = false; this.boardingSource = 'none';
     this.contactSeen.clear();
     step('DERIVED-TO-W1', `platformCenterY=${this.platform.worldPosition.y.toFixed(3)} derivedCenterY=${this.core.platformCenterY.toFixed(3)} waterY=${this.core.waterY.toFixed(3)} gateOpen01=${this.core.gateOpen01} RESET-SYNC platform to low (not carrying evidence)`);
     // 7 wait for presentation + Bullet sync: finish after 2 frames so
@@ -422,6 +440,8 @@ export class WaterIsolation extends Component {
       const seen = this.contactSeen.get(n);
       return seen !== undefined && this.nowMs - seen <= 150;
     });
+    const stuckCheck = checkStuck({ x: p.x, y: p.y, z: p.z },
+      this.platform.worldPosition.y);
     const safety = checkResetSafety({
       playerPos: { x: p.x, y: p.y, z: p.z },
       playerVel: { x: v.x, y: v.y, z: v.z },
@@ -433,8 +453,9 @@ export class WaterIsolation extends Component {
       staleDiscarded: probe.discarded,
       generation: this.core.generation, oldGeneration: this.resetOldGen,
       inputOpen: this.inputOpen,
+      stuck: stuckCheck.stuck, stuckDetail: stuckCheck.detail,
     });
-    this.log('RESET-SAFETY', `resetId=${resetId} safe=${safety.safe} failed=[${safety.failedChecks.join(',') || 'none'}] sheep=(${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}) vel=(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}) angVel=(${av.x.toFixed(3)},${av.y.toFixed(3)},${av.z.toFixed(3)}) groundContact=${groundContact} platformCenterY=${this.platform.worldPosition.y.toFixed(3)} inputOpen=${this.inputOpen}`);
+    this.log('RESET-SAFETY', `resetId=${resetId} safe=${safety.safe} failed=[${safety.failedChecks.join(',') || 'none'}] sheep=(${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}) vel=(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}) angVel=(${av.x.toFixed(3)},${av.y.toFixed(3)},${av.z.toFixed(3)}) groundContact=${groundContact} stuck=${stuckCheck.stuck} stuckDetail=${stuckCheck.detail} platformCenterY=${this.platform.worldPosition.y.toFixed(3)} inputOpen=${this.inputOpen}`);
     if (!safety.safe) {
       s.fail('SAFETY-CHECK', `failed=[${safety.failedChecks.join(',')}]`);
       this.resetting = false; this.resetHalted = true; this.inputOpen = false;
@@ -442,7 +463,7 @@ export class WaterIsolation extends Component {
       this.label.string = 'RESET FAILED: stop, press B export log and send back';
       return;
     }
-    step('SAFETY-CHECK', `all checks pass failed=[] sheep=(${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}) groundContact=${groundContact} no penetration/stuck/hover/fall`);
+    step('SAFETY-CHECK', `all checks pass failed=[] sheep=(${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}) groundContact=${groundContact} stuck=${stuckCheck.stuck} stuckDetail=${stuckCheck.detail} penetration/hover/fall checks in checkResetSafety`);
     // 9 open input
     step('OPEN-INPUT', 'input reopened, next W1->W2 round may start');
     this.resetting = false; this.inputOpen = true;
@@ -469,6 +490,25 @@ export class WaterIsolation extends Component {
       a.download = `water-log-${this.runId}.txt`; a.click(); URL.revokeObjectURL(a.href);
     } catch (e) { this.log('EXPORT', `download failed ${e}; copy Console`); }
   }
+  // R2-1: manual Bullet fixed stepping. Accumulator capped at 3 steps
+  // per render frame (spiral guard; excess time dropped, logged in
+  // SAMPLE via physicsStepTotal). Each ps.step(fixed) is exactly one
+  // physics step: core advances per step, platform Y syncs from
+  // derived progress01 before the step, contact counter updates after.
+  private stepPhysics(dt: number) {
+    const ps: any = PhysicsSystem.instance;
+    if (!this.manualStepOk || !ps) { if (!this.resetting) this.core.tick(dt); return; }
+    const fixed = ps.fixedTimeStep > 0 ? ps.fixedTimeStep : 1 / 60;
+    this.physicsAcc = Math.min(this.physicsAcc + dt, fixed * 3);
+    while (this.physicsAcc >= fixed) {
+      this.physicsAcc -= fixed;
+      if (!this.resetting) this.core.tick(fixed);
+      this.syncDerivedVisuals();
+      ps.step(fixed);
+      this.physicsStepTotal++;
+      this.contactCounter.onPhysicsStep(this.platformContactFlag && !this.resetting);
+    }
+  }
   update(dt: number) {
     if (!this.built) return;
     this.nowMs += dt * 1000;
@@ -482,8 +522,7 @@ export class WaterIsolation extends Component {
         this.resetWaitFrames = -1; this.finishReset();
       }
     }
-    if (this.platformContactNow() && !this.resetting) this.platformContactSteps++;
-    if (!this.resetting) this.core.tick(dt);
+    this.stepPhysics(dt);
     this.syncDerivedVisuals();
     // Water marks crossing readout (environment signal vs progress01)
     WATER_CONFIG.marksY.forEach((m, i) => {
@@ -528,14 +567,14 @@ export class WaterIsolation extends Component {
       const bottom = p.y - (WATER_CONFIG.capsuleCylinderHeight / 2 + WATER_CONFIG.capsuleRadius);
       const stableCheck = checkStableStand({
         contactNow: true, contactSec: this.platformContactSec(),
-        contactSteps: this.platformContactSteps,
+        contactSteps: this.contactCounter.steps,
         playerVel: { x: v.x, y: v.y, z: v.z }, platformVelY: this.core.riseSpeed,
         sheepBottomY: bottom, platformTopY: this.core.platformTopY,
         sheepX: p.x, sheepZ: p.z });
       const stable = stableCheck.ok;
       if (stable) {
         this.stableLogged = true;
-        this.log('STABLE-STAND', `contactSec=${this.platformContactSec().toFixed(2)} sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformVelY=${this.core.riseSpeed.toFixed(3)} bottomGap=${(bottom - this.core.platformTopY).toFixed(3)} contactSteps=${this.platformContactSteps} ${this.core.snapshot()}`);
+        this.log('STABLE-STAND', `contactSec=${this.platformContactSec().toFixed(2)} sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformVelY=${this.core.riseSpeed.toFixed(3)} bottomGap=${(bottom - this.core.platformTopY).toFixed(3)} contactSteps=${this.contactCounter.steps} physicsStepTotal=${this.physicsStepTotal} ${this.core.snapshot()}`);
         if (this.core.state === 'W2') this.label.string = 'Stable on raised platform: press T (Reset cycle)';
       }
     }
@@ -544,7 +583,7 @@ export class WaterIsolation extends Component {
       && this.nowMs - this.lastSampleMs >= 500) {
       this.lastSampleMs = this.nowMs;
       const p = this.sheep.worldPosition; const v = this.vel();
-      this.log('SAMPLE', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformNodeY=${this.platform.worldPosition.y.toFixed(3)} contact=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} ${this.core.snapshot()}`);
+      this.log('SAMPLE', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformNodeY=${this.platform.worldPosition.y.toFixed(3)} contact=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} contactSteps=${this.contactCounter.steps} physicsStepTotal=${this.physicsStepTotal} ${this.core.snapshot()}`);
     }
     this.stateLabel.string = `STATE=${this.core.state} progress=${this.core.progress01.toFixed(2)} cycle=${this.cycleCount}/3`;
   }
