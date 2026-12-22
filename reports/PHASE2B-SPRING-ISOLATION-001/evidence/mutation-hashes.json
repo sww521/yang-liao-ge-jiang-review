@@ -1,0 +1,12 @@
+{
+  "target": "project/assets/scripts/SpringCore.ts (isolated temp copy)",
+  "field": "target.x 5 -> -5",
+  "hashBefore": "23ab985abb4e2b4bbba77b07c9bb5a16decedd42f5dae5e4664e039ebaed10df",
+  "hashMutated": "2f7eabdeadeb0dd06a78c0496404f461bde1109f64ee4b6e02cb7f5969fd6ffb",
+  "hashRestored": "23ab985abb4e2b4bbba77b07c9bb5a16decedd42f5dae5e4664e039ebaed10df",
+  "restoredMatchesBefore": true,
+  "mutatedE2Exit": 1,
+  "restoredE2Exit": 0,
+  "mutatedE2Result": "E2 RESULT 12/17 FAIL",
+  "restoredE2Result": "E2 RESULT 17/17 PASS"
+}

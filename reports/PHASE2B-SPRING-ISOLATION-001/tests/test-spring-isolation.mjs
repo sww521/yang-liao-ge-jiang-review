@@ -1,0 +1,95 @@
+// E2 YLJ-PHASE2B-SPRING-ISOLATION-001 round1: pure-logic + same-source
+// fixture parse. NOT Bullet/E3 evidence. Exit 0 only if all pass.
+import { SpringCore, SPRING_CONFIG } from '../project/assets/scripts/SpringCore.ts';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const fixture = readFileSync(join(root, 'project/assets/scripts/SpringIsolation.ts'), 'utf8');
+const pkg = JSON.parse(readFileSync(join(root, 'project/package.json'), 'utf8'));
+let pass = 0, fail = 0;
+const t = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${x}`); };
+const drive = (core, dt = 0.05, from = [0, 0.7, 0]) => {
+  let rel = null;
+  for (let i = 0; i < 40 && !rel; i++) { const r = core.tick(dt, ...from); if (r.release) rel = r; }
+  return rel;
+};
+// E2-01 identity: creator version, scene+scripts exist, fixture Bullet markers
+t('E2-01 identity', pkg.creator.version === '3.8.6'
+  && existsSync(join(root, 'project/assets/scenes/SpringIsolation.scene'))
+  && fixture.includes('PhysicsSystem') && fixture.includes('ERigidBodyType.DYNAMIC')
+  && fixture.includes('CapsuleCollider'));
+// E2-02 initial READY, no auto launch over 5s of ticks
+{ const c = new SpringCore(); let rel = 0;
+  for (let i = 0; i < 100; i++) if (c.tick(0.05, 0, 0.7, 0).release) rel++;
+  t('E2-02 initial READY no auto', c.state === 'READY' && rel === 0 && c.triggerCount === 0); }
+// E2-03 valid contact compresses once; dup enter rejected
+{ const c = new SpringCore(); const r1 = c.enter(0, 0.7, 0); const r2 = c.enter(0, 0.7, 0);
+  t('E2-03 compress once', r1.ok && !r2.ok && c.triggerCount === 1 && c.state === 'COMPRESSING'); }
+// E2-04 one compress -> exactly one release over long ticking
+{ const c = new SpringCore(); c.enter(0, 0.7, 0); let rel = 0;
+  for (let i = 0; i < 200; i++) if (c.tick(0.05, 0, 0.7, 0).release) rel++;
+  t('E2-04 release once', rel === 1 && c.releaseCount === 1); }
+// E2-05 A: velocity inverse-solved to target centre in flightTime
+{ const c = new SpringCore(); c.setScheme('A'); c.enter(0, 0.7, 0.4);
+  const r = drive(c, 0.05, [0, 0.7, 0.4]); const T = SPRING_CONFIG.flightTimeSec;
+  const lx = 0 + r.vx * T, lz = 0.4 + r.vz * T;
+  const ly = 0.7 + r.vy * T - 0.5 * SPRING_CONFIG.gravity * T * T;
+  t('E2-05 A velocity once+inverse', r.kind === 'SET_VELOCITY_ONCE'
+    && Math.abs(lx - 5) < 1e-9 && Math.abs(lz) < 1e-9 && Math.abs(ly - 0.7) < 1e-9,
+    `land=(${lx.toFixed(3)},${ly.toFixed(3)},${lz.toFixed(3)})`);
+  t('E2-05b fixture A single setVelocity site', (fixture.match(/setLinearVelocity\(new Vec3\(rel\.vx/g) || []).length === 1); }
+// E2-06 B: one impulse, magnitude = mass * nominal velocity, vz=0
+{ const c = new SpringCore(); c.setScheme('B'); c.enter(0, 0.7, 0);
+  const r = drive(c); const T = SPRING_CONFIG.flightTimeSec;
+  t('E2-06 B impulse once', r.kind === 'APPLY_IMPULSE_ONCE'
+    && Math.abs(r.vx - 5 * 5 / T) < 1e-9 && Math.abs(r.vy - 5 * 5.5) < 1e-9 && r.vz === 0,
+    `impulse=(${r.vx.toFixed(2)},${r.vy.toFixed(2)},0)`);
+  t('E2-06b fixture single applyImpulse site', (fixture.match(/applyImpulse\(/g) || []).length === 1); }
+// E2-07 staying in zone: no repeat release, rearm blocked while inside
+{ const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne();
+  c.land(5, 0); for (let i = 0; i < 40; i++) c.tick(0.05, 5, 0.7, 0);
+  const r = c.enter(0, 0.7, 0);
+  t('E2-07 stay no repeat', c.releaseCount === 1 && !r.ok && c.state === 'COOLDOWN'); }
+// E2-08 leave + re-enter retriggers
+{ const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne(); c.land(5, 0);
+  c.exit(); for (let i = 0; i < 40; i++) c.tick(0.05, 5, 0.7, 0);
+  const r = c.enter(0, 0.7, 0); const rel = drive(c);
+  t('E2-08 leave-reenter', r.ok && !!rel && c.releaseCount === 2); }
+// E2-09 invalid contacts: side graze, from height, NaN
+{ const c = new SpringCore();
+  t('E2-09 invalid contacts', !c.enter(0, 0.7, 1.0).ok && !c.enter(0, 2.5, 0).ok
+    && !c.enter(NaN, 0.7, 0).ok && c.triggerCount === 0 && c.state === 'READY'); }
+// E2-10 airborne: gravity trajectory finite, apex above release
+{ const c = new SpringCore(); c.enter(0, 0.7, 0); const r = drive(c); c.airborne();
+  let y = 0.7, vy = r.vy, apex = y, finite = true;
+  for (let i = 0; i < 66; i++) { vy -= SPRING_CONFIG.gravity / 60; y += vy / 60; apex = Math.max(apex, y); finite &&= Number.isFinite(y); }
+  t('E2-10 airborne gravity finite', finite && apex > 2.0 && c.state === 'AIRBORNE', `apex~${apex.toFixed(2)}`); }
+// E2-11 landing classification target vs safety vs outside; land only airborne
+{ const mk = () => { const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne(); return c; };
+  t('E2-11 landing classes', mk().land(5, 0) === 'TARGET' && mk().land(8, 3) === 'SAFETY'
+    && mk().land(20, 0) === 'OUTSIDE' && new SpringCore().land(5, 0) === 'REJECTED'); }
+// E2-12 reset restores state machine fully
+{ const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne(); c.reset();
+  t('E2-12 reset', c.state === 'READY' && !c.inside && c.enter(0, 0.7, 0).ok); }
+// E2-13 repeat 20 cycles no residual / exactly 20 releases
+{ const c = new SpringCore(); let ok = true;
+  for (let i = 0; i < 20; i++) { c.setScheme(i % 2 ? 'B' : 'A');
+    ok &&= c.enter(0, 0.7, 0).ok && !!drive(c); c.airborne(); ok &&= c.land(5, 0) === 'TARGET';
+    c.exit(); for (let k = 0; k < 20; k++) c.tick(0.05, 5, 0.7, 0); ok &&= c.state === 'READY'; }
+  t('E2-13 repeat x20', ok && c.releaseCount === 20 && c.triggerCount === 20); }
+// E2-14 A/B config isolation: A corrects lateral, B fixed; params distinct kinds
+{ const a = new SpringCore(); a.setScheme('A'); const av = a.releaseVector(0, 0.7, 0.4);
+  const b = new SpringCore(); b.setScheme('B'); const bv = b.releaseVector(0, 0.7, 0.4);
+  t('E2-14 AB isolation', av.kind !== bv.kind && av.vz < 0 && bv.vz === 0
+    && Math.abs(bv.vx / SPRING_CONFIG.mass - av.vx) < 1e-9); }
+// E2-15 truthfulness: fixture reads SPRING_CONFIG single source, no Tween,
+// no airborne override marker; negative mutated config must be detectable
+{ const bad = { ...SPRING_CONFIG, target: { ...SPRING_CONFIG.target, x: -5 } };
+  const c = new SpringCore(bad); c.enter(0, 0.7, 0); const r = drive(c);
+  const negativeDetected = r.vx < 0; // reversed target => wrong-way launch, assertion catches it
+  t('E2-15 same-source+negative', fixture.includes('SPRING_CONFIG')
+    && !fixture.includes('tween(') && fixture.includes('NEVER override airborne')
+    && SPRING_CONFIG.target.x === 5 && negativeDetected); }
+console.log(`E2 RESULT ${pass}/${pass + fail} ${fail === 0 ? 'PASS' : 'FAIL'}`);
+process.exit(fail === 0 ? 0 : 1);
