@@ -244,7 +244,23 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     && code.includes('s9WestDist') && code.includes('s9EastDist')
     && code.includes('curCleared=') && code.includes('specialKind=NONE')
     && code.includes('RESET-RETRIGGER-CHECK')
-    && /this\.cur = null; this\.trialT = 0;/.test(code));
+    && /this\.cur = null; this\.trialT = 0;/.test(code)
+    // V1.1 P0-01..04: classify before vy/time filter, ENV re-logged
+    // after log clear, reset-state set re-initialised per run
+    && (() => { const seg = code.slice(code.indexOf('private onGroundEnter'),
+        code.indexOf('private place('));
+      const startSeg = code.slice(code.indexOf('private startAuto'),
+        code.indexOf('private nextTrial'));
+      return seg.indexOf('LAND-REJECT') >= 0
+        && seg.indexOf('LAND-REJECT') < seg.indexOf('v.y > 0.5')
+        && seg.includes('S8-DIAG') && seg.includes('obstacleActive=')
+        && seg.includes('landRejects=')
+        && code.includes('private logEnv(')
+        && startSeg.includes('this.logEnv(')
+        && startSeg.indexOf('this.logs = []') < startSeg.indexOf('this.logEnv(')
+        && startSeg.includes('resetStatesDone = new Set')
+        && code.includes('fixedTimeStep=') && code.includes('maxSubSteps=')
+        && code.includes('autoSimulation=') && code.includes('UNAVAILABLE'); })());
 }
 // E2-16 rejected per-trial slicing (global retained, trial view isolated)
 { const c = new SpringCore(); c.enter(0, 0.7, 0.8);

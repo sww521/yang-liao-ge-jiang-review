@@ -65,11 +65,19 @@ export class SpringIsolation extends Component {
     this.log('BUILD', `${name} STATIC pos=(${x},${y},${z}) size=(${sx},${sy},${sz}) friction=${friction} TEST-ONLY`);
     return { n, rb, col };
   }
+  // V1.1 P0-02: real runtime environment, re-logged after every log
+  // clear (startAuto) so the exported log always contains it. Fields
+  // the runtime cannot provide are UNAVAILABLE, never expected values.
+  private logEnv(where: string) {
+    const ps: any = PhysicsSystem.instance;
+    const u = (x: any) => x === undefined || x === null ? 'UNAVAILABLE' : x;
+    this.log('ENV', `where=${where} runId=${this.runId} engineVersion=${u(VERSION)} creatorExpected=3.8.6 physicsEnable=${u(ps?.enable)} physicsWorld=${u(ps?.physicsWorld?.constructor?.name)} fixedTimeStep=${u(ps?.fixedTimeStep)} maxSubSteps=${u(ps?.maxSubSteps)} autoSimulation=${u(ps?.autoSimulation)} gravity=${u(ps?.gravity?.y)} scene=SpringIsolation package=ylj-phase2b-spring.zip packageHashRuntime=UNAVAILABLE packageHashRecordedIn=11-E3身份核验+CURRENT-STATUS runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE`);
+  }
   onLoad() {
     const ps: any = PhysicsSystem.instance;
     try { if (ps) { ps.enable = true; ps.gravity = new Vec3(0, -SPRING_CONFIG.gravity, 0); } }
     catch (e) { this.log('ENV', `physics setup threw ${e}`); }
-    this.log('ENV', `engineVersion=${VERSION} creatorExpected=3.8.6 physicsEnable=${ps?.enable} physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep} maxSubSteps=${ps?.maxSubSteps} autoSimulation=${ps?.autoSimulation} gravity=${ps?.gravity?.y} scene=SpringIsolation runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE`);
+    this.logEnv('onLoad');
     const S = SPRING_CONFIG.safety;
     this.box('GroundSafety', (S.minX + S.maxX) / 2, -0.5, 0, S.maxX - S.minX, 1, S.maxZ - S.minZ, 110, 190, 95, GROUND, SHEEP);
     this.box('StartPlatform', -3.5, 0.01, 0, 3, 0.02, 3, 150, 200, 140, GROUND, SHEEP);
@@ -113,7 +121,7 @@ export class SpringIsolation extends Component {
     const snode = new Node('StateStatus'); canvas.addChild(snode); snode.setPosition(-320, 255, 0);
     this.stateLabel = snode.addComponent(Label); this.stateLabel.fontSize = 28;
     this.stateLabel.string = 'STATE=READY';
-    this.label.string = 'STANDBY: G run A10+B10+S1-S8 (S7 manual return); 1/2 scheme; WASD; R; B';
+    this.label.string = 'STANDBY: G run A10+B10+S1-S9 (S7 hold A west, S9 A out D back); 1/2 scheme; WASD; R; B';
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => {
       this.keys.add(e.keyCode);
       if (e.keyCode === KeyCode.KEY_G && !this.running) this.startAuto();
@@ -177,8 +185,11 @@ export class SpringIsolation extends Component {
     const other = (ev as any).otherCollider?.node as Node;
     if (!other || this.core.state !== 'AIRBORNE' || !this.cur) return;
     const v = new Vec3(); this.sheepRb.getLinearVelocity(v);
-    if (this.nowMs - this.cur.releaseMs < 300 || v.y > 0.5) return;
     const p = this.sheep.worldPosition;
+    // V1.1 P0-01: classify FIRST. Non-supporting collisions (S8 air
+    // obstacle hit at vy~0.75 in round 2) must record LAND-REJECT and
+    // must not be swallowed by the release-time / vy landing filter,
+    // which now constrains only supporting-surface landing below.
     // R1 landing guard: supporting surface only. Contact normal when the
     // engine provides it (|ny|>=0.7); fallback = known ground names +
     // sheep centre near ground height. Side hit on base is not landing.
@@ -191,11 +202,18 @@ export class SpringIsolation extends Component {
     // Signed direction: supporting top face normal on B points up (+y);
     // equivalently normal on A (sheep) points down (-y). No Math.abs.
     const hasNormal = nyB !== null || nyA !== null;
-    const supported = hasNormal ? ((nyB !== null && nyB >= 0.7) || (nyA !== null && nyA <= -0.7))
-      : (groundNames.includes(other.name) && p.y < 1.0);
+    const supported = groundNames.includes(other.name) && (hasNormal
+      ? ((nyB !== null && nyB >= 0.7) || (nyA !== null && nyA <= -0.7))
+      : p.y < 1.0);
     const ndesc = hasNormal ? `normalYB=${nyB?.toFixed(2)} normalYA=${nyA?.toFixed(2)}` : 'normal=UNAVAILABLE-FALLBACK name+height';
-    if (!supported) { if (this.cur) this.cur.landRejects = (this.cur.landRejects || 0) + 1;
-      this.log('LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) state=${this.core.state} not a supporting surface, flight continues`); return; }
+    if (!supported) { this.cur.landRejects = (this.cur.landRejects || 0) + 1;
+      const og = this.obstacleCol?.getGroup?.() ?? 'UNAVAILABLE';
+      const om = this.obstacleCol?.getMask?.() ?? 'UNAVAILABLE';
+      this.log('LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - this.cur.releaseMs).toFixed(0)} landRejects=${this.cur.landRejects} not a supporting surface, flight continues`);
+      this.log('S8-DIAG', `trial=${this.cur.id} obstacleActive=${this.obstacleNode?.active ?? 'UNAVAILABLE'} obstacleEnabled=${this.obstacleCol?.enabled ?? 'UNAVAILABLE'} obstaclePos=(2.5,2.2,0) obstacleSize=0.6 obstacleGroup=${og} obstacleMask=${om} collider=${other.name} landRejects=${this.cur.landRejects}`);
+      return; }
+    if (this.nowMs - this.cur.releaseMs < 300 || v.y > 0.5) {
+      this.log('LAND-FILTERED', `with=${other.name} supported=true sinceReleaseMs=${(this.nowMs - this.cur.releaseMs).toFixed(0)} vy=${v.y.toFixed(2)} landing filter, not landed yet`); return; }
     // V2.1 penetration numeric criterion (pre-registered): capsule half
     // height = cylinderHeight/2 + radius = 0.3+0.35 = 0.65. Support tops:
     // GroundSafety 0, Start/Target/SpringBase 0.02. Expected centre =
@@ -256,6 +274,11 @@ export class SpringIsolation extends Component {
   }
   private resetAll(reason: string) {
     if (!this.built) return;
+    // V1.1 P0-04: every manual Reset is followed by an ordinary
+    // scheme-A retrigger check; force scheme A before history capture
+    // so its SCHEME event is not miscounted in the Reset delta.
+    if (reason === 'manual-R') { this.core.setScheme('A');
+      this.label.string = 'Reset done: hold D east onto spring, normal A retrigger check'; }
     const resetId = ++this.resetSeq; const sb = this.core.state;
     // V2.1 closure: history/audit lengths captured BEFORE any Reset log
     // line, so BEGIN/ALL deltas are exact. core.reset() appends exactly
@@ -324,7 +347,11 @@ export class SpringIsolation extends Component {
     this.runId = 'SPRING-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
       + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
     this.logs = []; this.seq = 0; this.verdicts = []; this.done = false;
+    // V1.1 P0-03: Reset four-state coverage is per-run; a previous
+    // run in the same Creator session must not pollute this run.
+    this.resetStatesDone = new Set<string>(); this.pendingResetCheck = false;
     this.core = new SpringCore(SPRING_CONFIG, s => this.log('CORE', s));
+    this.logEnv('startAuto');
     this.trials = [];
     for (let i = 1; i <= 10; i++) this.trials.push({ id: `A${i}`, scheme: 'A', z: 0, speed: 3 });
     for (let i = 1; i <= 10; i++) this.trials.push({ id: `B${i}`, scheme: 'B', z: 0, speed: 3 });
@@ -349,6 +376,7 @@ export class SpringIsolation extends Component {
     const obOn = t.kind === 'obstacle';
     if (this.obstacleCol) this.obstacleCol.enabled = obOn;
     if (this.obstacleNode) this.obstacleNode.active = obOn;
+    if (obOn) this.log('S8-DIAG', `trial=${t.id} obstacleActive=${this.obstacleNode?.active ?? 'UNAVAILABLE'} obstacleEnabled=${this.obstacleCol?.enabled ?? 'UNAVAILABLE'} obstaclePos=(2.5,2.2,0) obstacleSize=0.6 obstacleGroup=${this.obstacleCol?.getGroup?.() ?? 'UNAVAILABLE'} obstacleMask=${this.obstacleCol?.getMask?.() ?? 'UNAVAILABLE'} landRejects=0`);
     this.cur = { ...t, triggerMs: 0, compressMs: 0, releaseMs: 0, apexY: 0, landRejects: 0,
       releasesBefore: this.core.releaseCount, rejectedStart: this.core.rejected.length, landed: false };
     this.place(HOME.x, HOME.y, t.z, `trial ${t.id}`);
@@ -393,7 +421,7 @@ export class SpringIsolation extends Component {
     this.running = false; this.done = true;
     const a = this.verdicts.filter(v => /^A\d+:PASS/.test(v)).length;
     const b = this.verdicts.filter(v => /^B\d+:PASS/.test(v)).length;
-    this.label.string = 'DONE: log auto-downloaded; stop preview';
+    this.label.string = 'DONE auto: DO NOT stop preview; do Reset 4 states now, then B export final log';
     this.log('DONE', `A target ${a}/10 B target ${b}/10 verdicts=[${this.verdicts.join(' ')}] criterion>=9/10 each, no penetration/stuck/repeat (judge from raw log) auto-exporting`);
     this.exportLog();
   }
