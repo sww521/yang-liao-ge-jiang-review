@@ -28,6 +28,10 @@ export class SpringIsolation extends Component {
   private built = false; private running = false; private done = false;
   private trials: any[] = []; private trialIdx = -1; private trialT = 0;
   private cur: any = null; private verdicts: string[] = []; private pendingResetCheck = false;
+  // V1.3: independent manual-flight release time (cur=null after auto
+  // sequence). Set only on a real manual release, cleared on manual
+  // landing settle / Reset / startAuto; never inherited across runs.
+  private manualReleaseMs: number | null = null;
   private mat(r: number, g: number, b: number): Material {
     const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
     m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
@@ -183,7 +187,11 @@ export class SpringIsolation extends Component {
   }
   private onGroundEnter(ev: ICollisionEvent) {
     const other = (ev as any).otherCollider?.node as Node;
-    if (!other || this.core.state !== 'AIRBORNE' || !this.cur) return;
+    if (!other || this.core.state !== 'AIRBORNE') return;
+    // V1.3 P0-01: auto path (cur exists) keeps trial logic; manual
+    // path (cur=null) requires this flight's real manual release.
+    if (!this.cur && this.manualReleaseMs === null) return;
+    const releaseMs = this.cur ? this.cur.releaseMs : this.manualReleaseMs!;
     const v = new Vec3(); this.sheepRb.getLinearVelocity(v);
     const p = this.sheep.worldPosition;
     // V1.1 P0-01: classify FIRST. Non-supporting collisions (S8 air
@@ -206,18 +214,29 @@ export class SpringIsolation extends Component {
       ? ((nyB !== null && nyB >= 0.7) || (nyA !== null && nyA <= -0.7))
       : p.y < 1.0);
     const ndesc = hasNormal ? `normalYB=${nyB?.toFixed(2)} normalYA=${nyA?.toFixed(2)}` : 'normal=UNAVAILABLE-FALLBACK name+height';
-    if (!supported) { this.cur.landRejects = (this.cur.landRejects || 0) + 1;
+    if (!supported) {
+      if (!this.cur) { // manual: classify+log only, no trial counters
+        this.log('MANUAL-LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)} not a supporting surface, flight continues`);
+        return; }
+      this.cur.landRejects = (this.cur.landRejects || 0) + 1;
       // V1.2 P0-01: only a real AirObstacle collision counts toward S8;
       // other non-supporting hits stay generic LAND-REJECT only.
       if (other.name === 'AirObstacle') this.cur.obstacleHitCount = (this.cur.obstacleHitCount || 0) + 1;
       const og = this.obstacleCol?.getGroup?.() ?? 'UNAVAILABLE';
       const om = this.obstacleCol?.getMask?.() ?? 'UNAVAILABLE';
       const op = this.obstacleNode?.worldPosition;
-      this.log('LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - this.cur.releaseMs).toFixed(0)} landRejects=${this.cur.landRejects} obstacleHitCount=${this.cur.obstacleHitCount || 0} not a supporting surface, flight continues`);
+      this.log('LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)} landRejects=${this.cur.landRejects} obstacleHitCount=${this.cur.obstacleHitCount || 0} not a supporting surface, flight continues`);
       this.log('S8-DIAG', `trial=${this.cur.id} hitTarget=${other.name} hitMs=${this.nowMs.toFixed(0)} sheepPos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) sheepVel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) obstacleActive=${this.obstacleNode?.active ?? 'UNAVAILABLE'} obstacleEnabled=${this.obstacleCol?.enabled ?? 'UNAVAILABLE'} obstaclePos=${op ? `(${op.x.toFixed(2)},${op.y.toFixed(2)},${op.z.toFixed(2)})` : 'UNAVAILABLE'} obstacleSize=0.6 obstacleGroup=${og} obstacleMask=${om} collider=${other.name} landRejects=${this.cur.landRejects} obstacleHitCount=${this.cur.obstacleHitCount || 0}`);
       return; }
-    if (this.nowMs - this.cur.releaseMs < 300 || v.y > 0.5) {
-      this.log('LAND-FILTERED', `with=${other.name} supported=true sinceReleaseMs=${(this.nowMs - this.cur.releaseMs).toFixed(0)} vy=${v.y.toFixed(2)} landing filter, not landed yet`); return; }
+    if (this.nowMs - releaseMs < 300 || v.y > 0.5) {
+      this.log(this.cur ? 'LAND-FILTERED' : 'MANUAL-LAND-FILTERED', `with=${other.name} supported=true sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)} vy=${v.y.toFixed(2)} landing filter, not landed yet`); return; }
+    if (!this.cur) { // V1.3 manual landing: real support contact only
+      this.log('MANUAL-LAND-CONTACT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)}`);
+      const mLanding = this.core.land(p.x, p.z);
+      this.manualReleaseMs = null; // settle once; state now COOLDOWN
+      this.label.string = 'MANUAL LAND: COOLDOWN, press R NOW to verify Reset';
+      this.log('MANUAL-LANDED', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - releaseMs).toFixed(0)} landing=${mLanding} state=${this.core.state} ${this.core.snapshot()}`);
+      return; }
     // V2.1 penetration numeric criterion (pre-registered): capsule half
     // height = cylinderHeight/2 + radius = 0.3+0.35 = 0.65. Support tops:
     // GroundSafety 0, Start/Target/SpringBase 0.02. Expected centre =
@@ -292,7 +311,7 @@ export class SpringIsolation extends Component {
     const rejectedBefore = this.core.rejected.length;
     const auditBefore = `totalTriggers=${this.core.totalTriggers} totalReleases=${this.core.totalReleases}`;
     const trialBefore = this.cur ? `${this.cur.id} phase=${this.cur.phase ?? 'NONE'} landing=${this.cur.landing ?? 'NONE'} penetrations=${(this.cur.penetrations || []).length}` : 'NONE';
-    this.log('RESET-BEGIN', `resetId=${resetId} input=${reason} stateBefore=${sb} running=${this.running} trialBefore=${trialBefore} logsHistBefore=${logsBefore} eventsHistBefore=${eventsBefore} rejectedHistBefore=${rejectedBefore} ${this.snapFields()}`);
+    this.log('RESET-BEGIN', `resetId=${resetId} input=${reason} stateBefore=${sb} running=${this.running} trialBefore=${trialBefore} manualReleaseMs=${this.manualReleaseMs ?? 'NONE'} sinceManualReleaseMs=${this.manualReleaseMs === null ? 'NONE' : (this.nowMs - this.manualReleaseMs).toFixed(0)} logsHistBefore=${logsBefore} eventsHistBefore=${eventsBefore} rejectedHistBefore=${rejectedBefore} ${this.snapFields()}`);
     // A Reset interrupting an auto trial invalidates that trial: it is
     // stopped and recorded INVALID, never continued as a normal sample.
     let interrupted = '';
@@ -305,7 +324,7 @@ export class SpringIsolation extends Component {
     // or already finished): no trial object / special kind can survive
     // into a later manual trigger. History/audit/verdicts preserved.
     const specialKindBefore = this.cur?.kind ?? 'NONE';
-    this.running = false; this.cur = null; this.trialT = 0;
+    this.running = false; this.cur = null; this.trialT = 0; this.manualReleaseMs = null;
     this.trialIdx = -1; this.trials = []; this.done = false;
     if (reason === 'manual-R') this.pendingResetCheck = true;
     this.core.reset(); this.place(HOME.x, HOME.y, HOME.z, reason);
@@ -353,7 +372,7 @@ export class SpringIsolation extends Component {
     this.logs = []; this.seq = 0; this.verdicts = []; this.done = false;
     // V1.1 P0-03: Reset four-state coverage is per-run; a previous
     // run in the same Creator session must not pollute this run.
-    this.resetStatesDone = new Set<string>(); this.pendingResetCheck = false;
+    this.resetStatesDone = new Set<string>(); this.pendingResetCheck = false; this.manualReleaseMs = null;
     this.core = new SpringCore(SPRING_CONFIG, s => this.log('CORE', s));
     this.logEnv('startAuto');
     this.trials = [];
@@ -475,6 +494,7 @@ export class SpringIsolation extends Component {
         const expectedVx = (5 - p.x) / SPRING_CONFIG.flightTimeSec;
         this.log('RESET-RETRIGGER-CHECK', `specialKind=NONE scheme=${this.core.scheme} kind=${rel.kind} vec=(${rel.vx!.toFixed(3)},${rel.vy!.toFixed(3)},${rel.vz!.toFixed(3)}) expectedNormalAVx=${expectedVx.toFixed(3)} normalA=${Math.abs(rel.vx! - expectedVx) < 0.01} weakSpecialVector=false`);
       }
+      if (!this.cur) this.manualReleaseMs = this.nowMs;
       this.core.airborne();
       if (this.cur) Object.assign(this.cur, { releaseMs: this.nowMs, relX: p.x, relY: p.y, relZ: p.z, apexY: p.y });
       this.log('RELEASE-APPLIED', `kind=${rel.kind} vec=(${rel.vx!.toFixed(3)},${rel.vy!.toFixed(3)},${rel.vz!.toFixed(3)}) at=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) once-only, airborne uncontrolled`);

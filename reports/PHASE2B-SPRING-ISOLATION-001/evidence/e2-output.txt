@@ -16,9 +16,10 @@ PASS E2-11 landing classes
 PASS E2-12 reset counts zero audit kept 
 PASS E2-13 repeat x20 
 PASS E2-14 AB isolation 
-PASS E2-15 exact write-site+guard guard sites=[place-reset,release-A,s7-manual-return,ready-walk,compressing-brake,manual-wasd] conds=10/10 inv={"setLinearVelocity":6,"applyImpulse":1,"applyForce":0,"setWorldPosition":1,"sheepSetPos":1,"setAngularVelocity":1,"timers":0,"directAssign":0,"bracketWrite":0,"aliasSheep":0,"destructureSheep":0,"nameSetLinearVelocity":6,"nameApplyImpulse":1,"nameApplyForce":0,"nameSetWorldPosition":1,"nameSetAngularVelocity":1,"bindRef":0,"reflectProxyEval":0,"prototypeRef":0,"sheepBracket":0,"sheepRbRefs":24,"sheepRefs":15}
+PASS E2-15 exact write-site+guard guard sites=[place-reset,release-A,s7-manual-return,ready-walk,compressing-brake,manual-wasd] conds=11/11 inv={"setLinearVelocity":6,"applyImpulse":1,"applyForce":0,"setWorldPosition":1,"sheepSetPos":1,"setAngularVelocity":1,"timers":0,"directAssign":0,"bracketWrite":0,"aliasSheep":0,"destructureSheep":0,"nameSetLinearVelocity":6,"nameApplyImpulse":1,"nameApplyForce":0,"nameSetWorldPosition":1,"nameSetAngularVelocity":1,"bindRef":0,"reflectProxyEval":0,"prototypeRef":0,"sheepBracket":0,"sheepRbRefs":24,"sheepRefs":15}
 PASS E2-15b geometry+specials same-source 
 PASS E2-16 rejected per-trial 
 PASS E2-17 cross-trial+reset clean 
 PASS E2-18 safety landing class 
-E2 RESULT 23/23 PASS
+PASS E2-19 manual landing cur=null branch markers=true noTrialWrite=true a=TARGET/COOLDOWN b=guard-no-manual-release d=reject-non-support
+E2 RESULT 24/24 PASS

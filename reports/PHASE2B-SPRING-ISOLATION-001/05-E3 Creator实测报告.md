@@ -22,3 +22,6 @@ S8分类顺序/ENV重记/Reset状态集每轮清空/每次Reset后普通A重触�
 
 ## V1.2完整复测判定（2026-12-22，基线60f366c2d4d087d99ff9117f780981cae83b6b64）
 **自动项29/29 PASS，Reset只齐3/4，未整体通过不能结项。** A10/10、B10/10、S1-S9全部PASS（S7 returnSec=22.93、S8 obstacleHitCount=1专属命中、S9 s9SequenceOk=true）；Reset有效READY/AIRBORNE/COMPRESSING，缺COOLDOWN。根因：手动阶段cur=null使onGroundEnter守卫直接返回，手动落地永不进COOLDOWN，当前包内该状态不可达，非用户操作问题。原始日志evidence/e3-retest-spring-log-SPRING-20261222114415-ab34.txt（111818字节、845行、SHA256 71dca9afdd4243543127c737b63b3d0bdf5aecb90955d436c280b09a09d82747），详见16-E3完整复测判定-20261222.md。待ChatGPT复审裁决修复与补测范围；未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
+
+## V1.3手动落地修复准备（基线4cf805b1639865214083bab3961ce7d5c4213d24）
+手动落地COOLDOWN不可达已修复（manualReleaseMs独立计时、MANUAL-LAND-CONTACT/MANUAL-LANDED、见17号报告），E2 24/24。完整复测尚未运行：等ChatGPT独立复审放行后，用户用新包同一次预览整轮重跑A10+B10+S1-S9+Reset四状态（AIRBORNE须真实飞行中按R、COOLDOWN须MANUAL LAND提示后0.5秒内按R），不拼接旧日志，不预填PASS。

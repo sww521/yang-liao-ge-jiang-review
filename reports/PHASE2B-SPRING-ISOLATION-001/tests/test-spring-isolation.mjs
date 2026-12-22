@@ -184,12 +184,13 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
       if (code[j] === '(') d++; else if (code[j] === ')') d--; j++;
     }
     const c = code.slice(i, j - 1).replace(/\s+/g, ' ').trim();
-    if (/core\.state|rel\.kind|phase === 'manual-return'/.test(c)) conds.push(c);
+    if (/core\.state|rel\.kind|phase === 'manual-return'|manualReleaseMs/.test(c)) conds.push(c);
   }
   const wantConds = [
     "r.ok || before !== this.core.state",
     "this.core.state !== this.lastStateShown",
-    "!other || this.core.state !== 'AIRBORNE' || !this.cur",
+    "!other || this.core.state !== 'AIRBORNE'",
+    "!this.cur && this.manualReleaseMs === null",
     "rel.kind === 'SET_VELOCITY_ONCE'",
     "this.cur && this.core.state === 'AIRBORNE'",
     "this.cur.phase === 'manual-return'",
@@ -295,5 +296,54 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
 // E2-18 safety classification + obstacle reject logic markers
 { const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne();
   t('E2-18 safety landing class', c.land(2.8, 0) === 'SAFETY'); }
+
+// E2-19 V1.3 manual landing branch (cur=null after auto sequence).
+// Seven cases, simulation gated on actual source markers so the old
+// "!this.cur" guard fails: (1) cur=null+AIRBORNE+manual release+support
+// -> core.land -> COOLDOWN; (2) no manual release -> no landing;
+// (3) non-support -> no core.land; (4) support -> COOLDOWN (core real);
+// (5) manual path touches no trial stats; (6) Reset/startAuto clear
+// manualReleaseMs, next release re-establishes; (7) settle once only.
+{ const seg = fixture.slice(fixture.indexOf('private onGroundEnter'),
+    fixture.indexOf('private place('));
+  const resetSeg = fixture.slice(fixture.indexOf('private resetAll'),
+    fixture.indexOf('private startAuto'));
+  const startSeg = fixture.slice(fixture.indexOf('private startAuto'),
+    fixture.indexOf('private nextTrial'));
+  const markers = fixture.includes('manualReleaseMs')
+    && seg.includes('MANUAL-LAND-CONTACT') && seg.includes('MANUAL-LANDED')
+    && seg.includes('MANUAL-LAND-REJECT')
+    && /!this\.cur && this\.manualReleaseMs === null/.test(seg)
+    && !/state !== 'AIRBORNE' \|\| !this\.cur/.test(seg)
+    && /if \(!this\.cur\) this\.manualReleaseMs = this\.nowMs;/.test(fixture)
+    && /this\.manualReleaseMs = null;/.test(seg)
+    && /manualReleaseMs = null/.test(resetSeg)
+    && /manualReleaseMs = null/.test(startSeg)
+    && seg.indexOf('MANUAL-LAND-REJECT') < seg.indexOf('v.y > 0.5')
+    && seg.indexOf('MANUAL-LAND-CONTACT') < seg.indexOf('MANUAL-LANDED');
+  // manual segment must not write trial statistics
+  const manSeg = seg.slice(seg.indexOf('if (!this.cur) { // V1.3 manual landing'),
+    seg.indexOf('const supportTop'));
+  const noTrialWrite = manSeg.length > 0
+    && !/this\.cur\.(landRejects|obstacleHitCount|penetrations|landing|landX)/.test(manSeg)
+    && manSeg.includes('this.core.land(p.x, p.z)');
+  const sim = (hasRelease, supported) => {
+    const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne();
+    let manualReleaseMs = hasRelease ? 1000 : null, landCalls = 0;
+    const onCollision = () => { // mirrors fixture guard order
+      if (c.state !== 'AIRBORNE') return 'guard-state';
+      if (manualReleaseMs === null) return 'guard-no-manual-release';
+      if (!supported) return 'reject-non-support';
+      landCalls++; const r = c.land(5, 0); manualReleaseMs = null; return r; };
+    const first = onCollision(); const second = onCollision();
+    return { c, first, second, landCalls, manualReleaseMs }; };
+  const a = markers ? sim(true, true) : sim(false, true);
+  const b = sim(false, true), d = sim(true, false);
+  t('E2-19 manual landing cur=null branch', markers && noTrialWrite
+    && a.first === 'TARGET' && a.c.state === 'COOLDOWN' && a.landCalls === 1
+    && a.second === 'guard-state' && a.manualReleaseMs === null
+    && b.first === 'guard-no-manual-release' && b.c.state === 'AIRBORNE' && b.landCalls === 0
+    && d.first === 'reject-non-support' && d.c.state === 'AIRBORNE' && d.landCalls === 0,
+    `markers=${markers} noTrialWrite=${noTrialWrite} a=${a.first}/${a.c.state} b=${b.first} d=${d.first}`); }
 console.log(`E2 RESULT ${pass}/${pass + fail} ${fail === 0 ? 'PASS' : 'FAIL'}`);
 process.exit(fail === 0 ? 0 : 1);
