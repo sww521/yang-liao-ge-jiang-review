@@ -1,8 +1,8 @@
-R2.3 VERSION MANIFEST (TEST-ONLY isolated fixture, no .git metadata in package)
-baseHead=b0a01c504985c57f7193d8ac98fb4b5bf38d8e13
+R2.4 VERSION MANIFEST (TEST-ONLY isolated fixture, no .git metadata in package)
+baseHead=87a9421cd9edac2ffda6e11bd040e5937a5db4b3
 runtimeHead=UNAVAILABLE (hardcoded base label in log SOURCE, not runtime HEAD)
 gitStatus=UNAVAILABLE (local copy has no .git)
-project/assets/scripts/CrateP0.ts bytes=44149 sha256=57f5a2f0eac80a2122c8821ef68ee4dd79ddac72c36d4ef6b24fa4309f828015
+project/assets/scripts/CrateP0.ts bytes=45544 sha256=e544a63f678282932b25b49e9568736d3e20ce0c78b10ce7189a1c12305997f4
 project/assets/scripts/CrateP0.ts.meta bytes=171 sha256=3bd1e98757a141a6c683873aaf7529b8432be1eb1e76399c9b57b503c031af67
 project/assets/scripts/CrateP0Core.ts bytes=5506 sha256=b4be2c0dc14c551fb8a3daeb0bdb4d6958817b273b7de65fb9fde60a951b832c
 project/assets/scripts/CrateP0Core.ts.meta bytes=172 sha256=0da1120c3a4dd9b31d344e07dd41a7893645765c1dda7cc9329793134d666dd1
@@ -11,4 +11,4 @@ project/assets/scripts/TopHitCore.ts.meta bytes=171 sha256=40d731c2dd129451a22e2
 project/assets/scenes/CrateP0.scene bytes=7610 sha256=f9fa20a0bd5eecee6a9dd74685c5b5a42473238e67eb380a3e7771b473441e77
 project/assets/scenes/CrateP0.scene.meta bytes=181 sha256=eb32a8754fb4ea46ebefd44cb9f560a9ea6bb6be6270d211b7f6e17913e4650a
 project/package.json bytes=169 sha256=2d57047b9c8c69fa6a608bd389db61bd0f9b50f73e628386d9e854b0d33fd9e3
-tests/test-crate-p0-core.mjs bytes=8544 sha256=58e58e6eb3dd42638305e4338388031aab8d522c6fc28a4c0d6e276dc2fb9a6f
+tests/test-crate-p0-core.mjs bytes=10541 sha256=e5a69a32279597230772d5b417089675366aad2d2e8871222c1eb8beebf65266

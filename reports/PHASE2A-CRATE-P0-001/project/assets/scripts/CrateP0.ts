@@ -13,11 +13,11 @@ import { TopHitCore } from './TopHitCore';
 import { CrateP0Core, qualifyPressure } from './CrateP0Core';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4, PLATE = 8;
-const SPEED = 4.5; // TEST-ONLY
+const SPEED = 4.5; // TEST-ONLY combined horizontal speed magnitude (R2.4: direction normalized before applying, see update)
 const CRATE_HOME = new Vec3(-2, 0.45, 0), SHEEP_HOME = new Vec3(-4.2, 0.7, 0);
 @ccclass('CrateP0')
 export class CrateP0 extends Component {
-  private sourceHead = 'b0a01c504985c57f7193d8ac98fb4b5bf38d8e13+PHASE2A-CRATE-P0-001-R2.3';
+  private sourceHead = '87a9421cd9edac2ffda6e11bd040e5937a5db4b3+PHASE2A-CRATE-P0-001-R2.4';
   private envLine = '';
   private runId = 'CRATEP0-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
     + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
@@ -347,12 +347,15 @@ export class CrateP0 extends Component {
       // (south z~1.4), P0Support (x0.7..2.1,z-0.7..0.7), StakeB (-0.5,-1.3),
       // door walls (x3.2). Criterion |finalZ-snapZ|>0.15 RETAINED unchanged.
       P('reset-T04', 0.4, 0, 0, () => { this.resetAll('before-T04'); this.place(this.crate, this.crateRb, -3, 0.45, -2.0, 'T04 TEST SETUP crate north open'); this.place(this.sheep, this.sheepRb, -4.1, 0.7, -2.75, 'T04 TEST SETUP sheep NW of crate'); this.snap.maxDx = 0; this.snap.maxDz = 0; this.snap.t04StartMs = this.nowMs; }),
-      P('T04-diagonal-push', 1.1, 1, 1, () => { this.beginTest('T04'); const c = this.crate.worldPosition, sh = this.sheep.worldPosition;
-        this.log('T04-BEGIN', `crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) sheep=(${sh.x.toFixed(2)},${sh.y.toFixed(2)},${sh.z.toFixed(2)}) pushDir=(1,1) route=north-open avoid=GuideWall,P0Support,StakeB,Door`); }),
+      P('T04-diagonal-push', 0.35, 1, 1, () => { this.beginTest('T04'); const c = this.crate.worldPosition, sh = this.sheep.worldPosition;
+        this.snap.t04PushStartMs = this.nowMs;
+        this.log('T04-BEGIN', `crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) sheep=(${sh.x.toFixed(2)},${sh.y.toFixed(2)},${sh.z.toFixed(2)}) rawDir=(1,1) normalizedDir=(0.707,0.707) appliedVel=(3.18,3.18) combinedSpeed=4.50 pushSec=0.35 settleSec=0.6 route=north-open avoid=P0RampW,GuideWall,P0Support,StakeB,Door,Wall criterion=|finalZ-snapZ|>0.15`); }),
+      P('T04-settle-slide', 0.6, 0, 0, () => { const c = this.crate.worldPosition; const v = new Vec3(); this.crateRb.getLinearVelocity(v);
+        this.log('T04-RELEASE', `pushEndedMs=${this.nowMs.toFixed(0)} crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) crateVel=(${v.x.toFixed(2)},${v.z.toFixed(2)}) input released, inertia slide observation, no velocity zeroing`); }),
       P('T04-end', 0.1, 0, 0, () => { const c = this.crate.worldPosition, sh = this.sheep.worldPosition;
         const v = new Vec3(); this.crateRb.getLinearVelocity(v);
         const dx = c.x - this.snap.cx, dz = c.z - this.snap.cz;
-        const bad = this.obstacleContacts.filter(n => /Guide|P0Support|P0Ramp|Door/.test(n));
+        const bad = this.obstacleContacts.filter(n => /Guide|P0Support|P0Ramp|Door|Stake|Wall/.test(n));
         const ok = this.crateMoved() > 0.3 && dx > 0.15 && Math.abs(dz) > 0.15 && bad.length === 0;
         this.log('T04-RESULT', `startMs=${this.snap.t04StartMs?.toFixed(0)} endMs=${this.nowMs.toFixed(0)} crateFinal=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) sheepFinal=(${sh.x.toFixed(2)},${sh.z.toFixed(2)}) dx=${dx.toFixed(2)} dz=${dz.toFixed(2)} maxDx=${(this.snap.maxDx??0).toFixed(2)} maxDz=${(this.snap.maxDz??0).toFixed(2)} hSpeed=${Math.hypot(v.x,v.z).toFixed(2)} obstacleContacts=[${this.obstacleContacts.join(',')}] forbiddenContacts=[${bad.join(',')}] criterion=|dz|>0.15 retained`);
         this.endTest('T04', ok, `dx=${dx.toFixed(2)} dz=${dz.toFixed(2)} forbiddenContacts=${bad.length}`); }),
@@ -402,16 +405,20 @@ export class CrateP0 extends Component {
         const v = new Vec3(), av = new Vec3(), sv = new Vec3(), sav = new Vec3();
         this.crateRb.getLinearVelocity(v); this.crateRb.getAngularVelocity(av);
         this.sheepRb.getLinearVelocity(sv); this.sheepRb.getAngularVelocity(sav);
-        const crateDist = Math.hypot(c.x - CRATE_HOME.x, c.z - CRATE_HOME.z);
-        const sheepDist = Math.hypot(sh.x - SHEEP_HOME.x, sh.z - SHEEP_HOME.z);
-        const plateY = this.plateVis.position.y, doorY = this.door.position.y;
+        // R2.4 full 3D distances (R2.3 checked XZ for crate/sheep, Y only for plate/door)
+        const crateDist = Math.hypot(c.x - CRATE_HOME.x, c.y - CRATE_HOME.y, c.z - CRATE_HOME.z);
+        const sheepDist = Math.hypot(sh.x - SHEEP_HOME.x, sh.y - SHEEP_HOME.y, sh.z - SHEEP_HOME.z);
+        const pp = this.plateVis.position, dp = this.door.position;
+        const plateDist = Math.hypot(pp.x - 1.4, pp.y - 0.03, pp.z - 0);
+        const doorDist = Math.hypot(dp.x - 3.4, dp.y - 1, dp.z - 0);
+        const plateY = pp.y, doorY = dp.y;
         this.snap.resetOk = crateDist < 0.05 && v.length() < 0.05 && av.length() < 0.05
           && sheepDist < 0.05 && sv.length() < 0.05 && sav.length() < 0.05
           && this.crateCol.enabled && this.sheepCol.enabled
           && !this.p0.latched && this.p0.triggerCount === 0 && !this.p0.doorOpen && this.doorCol.enabled
           && !this.p0.cratePressing && !this.p0.sheepPressing && !this.supportContact && !this.qualified
-          && this.currentEp === '' && Math.abs(plateY - 0.03) < 0.01 && Math.abs(doorY - 1) < 0.01;
-        this.log('T12-RESET-SNAPSHOT', `crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) crateHomeDist=${crateDist.toFixed(3)} crateVel=${v.length().toFixed(3)} crateAngVel=${av.length().toFixed(3)} crateColEnabled=${this.crateCol.enabled} sheep=(${sh.x.toFixed(2)},${sh.y.toFixed(2)},${sh.z.toFixed(2)}) sheepHomeDist=${sheepDist.toFixed(3)} sheepVel=${sv.length().toFixed(3)} sheepAngVel=${sav.length().toFixed(3)} sheepColEnabled=${this.sheepCol.enabled} plateY=${plateY.toFixed(3)} latched=${this.p0.latched} triggerCount=${this.p0.triggerCount} cratePressing=${this.p0.cratePressing} sheepPressing=${this.p0.sheepPressing} supportContact=${this.supportContact} qualified=${this.qualified} currentEp='${this.currentEp}' contactSets=private-in-frozen-core-judged-via-getters doorY=${doorY.toFixed(2)} doorOpen=${this.p0.doorOpen} doorColEnabled=${this.doorCol.enabled} qiBefore=${qiBefore} qiAfter=${this.hit.qi} qiResetRule=OPEN-recorded-only snapshotBeforeSetup=true resetOk=${this.snap.resetOk}`); }),
+          && this.currentEp === '' && plateDist < 0.05 && doorDist < 0.05;
+        this.log('T12-RESET-SNAPSHOT', `crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) crateHomeDist3D=${crateDist.toFixed(3)} crateVel=${v.length().toFixed(3)} crateAngVel=${av.length().toFixed(3)} crateColEnabled=${this.crateCol.enabled} sheep=(${sh.x.toFixed(2)},${sh.y.toFixed(2)},${sh.z.toFixed(2)}) sheepHomeDist3D=${sheepDist.toFixed(3)} sheepVel=${sv.length().toFixed(3)} sheepAngVel=${sav.length().toFixed(3)} sheepColEnabled=${this.sheepCol.enabled} plate=(${pp.x.toFixed(2)},${pp.y.toFixed(2)},${pp.z.toFixed(2)}) plateDist3D=${plateDist.toFixed(3)} latched=${this.p0.latched} triggerCount=${this.p0.triggerCount} cratePressing=${this.p0.cratePressing} sheepPressing=${this.p0.sheepPressing} supportContact=${this.supportContact} qualified=${this.qualified} currentEp='${this.currentEp}' contactSets=private-in-frozen-core-judged-via-getters door=(${dp.x.toFixed(2)},${dp.y.toFixed(2)},${dp.z.toFixed(2)}) doorDist3D=${doorDist.toFixed(3)} doorOpen=${this.p0.doorOpen} doorColEnabled=${this.doorCol.enabled} qiBefore=${qiBefore} qiAfter=${this.hit.qi} qiResetRule=OPEN-recorded-only snapshotBeforeSetup=true resetOk=${this.snap.resetOk}`); }),
       P('T12-setup-north-lane', 0.3, 0, 0, () => { this.place(this.crate, this.crateRb, -3, 0.45, -2.2, 'T12 TEST SETUP north lane crate (not reset evidence)');
         this.place(this.sheep, this.sheepRb, -4.4, 0.7, -2.2, 'T12 TEST SETUP sheep'); this.snap.repushX = -3; }),
       P('T12-repush', 1.2, 1, 0),
@@ -451,7 +458,7 @@ export class CrateP0 extends Component {
     ];
     this.log('ENV', this.envLine);
     this.log('SOURCE', `gitHeadBase=${this.sourceHead} note=hardcoded-base-not-runtime-head-see-manifest TopHitCoreSha256=17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b`);
-    this.log('AUTO', 'SCRIPTED-INPUT R2.3 T01-T15 started (T08 before T07 latch-clean; T07-T09-T10 continuous; T15 real loadScene reload)');
+    this.log('AUTO', 'SCRIPTED-INPUT R2.4 T01-T15 started (T08 before T07 latch-clean; T07-T09-T10 continuous; T15 real loadScene reload)');
   }
   private donePhase(P: any) {
     return P('DONE', 0.1, 0, 0, () => { this.running = false; this.done = true; this.currentEp = '';
@@ -480,13 +487,13 @@ export class CrateP0 extends Component {
   update(dt: number) {
     if (!this.built || !this.sheepRb || !this.crateRb) return;
     this.nowMs += dt * 1000;
-    let dx = 0, dz = 0;
+    let dx = 0, dz = 0, speedFactor = 1;
     if (this.running) {
       this.phaseT -= dt;
       const cur = this.phases[this.phase];
       if (cur?.until && cur.until()) this.phaseT = Math.min(this.phaseT, 0);
       if (this.phaseT <= 0) { this.phase++; const p = this.phases[this.phase]; if (p) { this.phaseT = p.sec; this.log('PHASE', p.name); p.fn?.(); } }
-      const p = this.phases[this.phase]; if (p) { dx = p.dx * (p.speed ?? 1); dz = p.dz * (p.speed ?? 1); }
+      const p = this.phases[this.phase]; if (p) { dx = p.dx; dz = p.dz; speedFactor = p.speed ?? 1; }
       if (this.phases[this.phase]?.name?.startsWith('T04') && this.snap.cx !== undefined) { const cc = this.crate.worldPosition; this.snap.maxDx = Math.max(this.snap.maxDx ?? 0, cc.x - this.snap.cx); this.snap.maxDz = Math.max(this.snap.maxDz ?? 0, Math.abs(cc.z - this.snap.cz)); }
       this.trajT += dt;
       if (this.trajT >= 0.5) { this.trajT = 0; const c = this.crate.worldPosition, sh = this.sheep.worldPosition;
@@ -499,9 +506,12 @@ export class CrateP0 extends Component {
       if (this.keys.has(KeyCode.KEY_A)) dx -= 1; if (this.keys.has(KeyCode.KEY_D)) dx += 1;
       if (this.keys.has(KeyCode.KEY_W)) dz -= 1; if (this.keys.has(KeyCode.KEY_S)) dz += 1;
     }
+    // R2.4: SPEED is combined magnitude. Normalize direction first, then
+    // apply SPEED*speedFactor. Axis pushes unchanged; diagonal (1,1) now
+    // 3.18/axis (was 4.5/axis, combined 6.36, R2.3 T04 route overshoot).
     this.moveDir.set(dx, 0, dz); if (this.moveDir.lengthSqr() > 0) this.moveDir.normalize();
     const vel = new Vec3(); this.sheepRb.getLinearVelocity(vel);
-    this.sheepRb.setLinearVelocity(new Vec3(dx * SPEED, vel.y, dz * SPEED));
+    this.sheepRb.setLinearVelocity(new Vec3(this.moveDir.x * SPEED * speedFactor, vel.y, this.moveDir.z * SPEED * speedFactor));
     // door visual sink/rise toward target (visual only; collider already synced)
     const dy = this.door.position.y;
     if (Math.abs(dy - this.doorTargetY) > 0.01) this.door.setPosition(3.4, dy + (this.doorTargetY - dy) * Math.min(1, dt * 4), 0);
