@@ -1,0 +1,27 @@
+exit=1
+PASS E2-01 identity 
+PASS E2-02 initial READY no auto 
+PASS E2-03 compress once 
+PASS E2-04 release once 
+PASS E2-05 A velocity once+inverse land=(5.000,0.700,0.000)
+PASS E2-05b fixture A single setVelocity site 
+PASS E2-06 B impulse once impulse=(22.73,27.50,0)
+PASS E2-06b fixture single applyImpulse site 
+PASS E2-07 stay no repeat 
+PASS E2-08 leave-reenter 
+PASS E2-09 invalid contacts+real graze overlap 
+PASS E2-09b stay walk-in compress once 
+PASS E2-09c graze stay never releases, reject once 
+PASS E2-10 airborne gravity finite apex~2.17
+PASS E2-11 landing classes 
+PASS E2-12 reset 
+PASS E2-13 repeat x20 
+PASS E2-14 AB isolation 
+FAIL E2-15 airborne guard actual code violations=[248]
+PASS E2-15b R1 geometry same-source 
+PASS E2-16 rejected per-trial 
+E2 RESULT 20/21 FAIL
+(node:13040) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/ylj-2b-spring-r1-KJYvRj/project/assets/scripts/SpringCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/ylj-2b-spring-r1-KJYvRj/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

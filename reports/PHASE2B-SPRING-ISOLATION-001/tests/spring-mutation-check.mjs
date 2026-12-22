@@ -1,5 +1,6 @@
-// Negative closure: mutate ACTUAL SpringCore target x 5 -> -5 in an
-// isolated temp copy; E2 must FAIL. Restore bytes; hash matches; E2 PASS.
+// R1 negative closure: 3 mutations in isolated temp copy, E2 must FAIL
+// each; restore bytes, hash matches, E2 PASS. (1) target.x 5->-5
+// (2) airborne velocity override injected (3) airborne position write.
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -11,35 +12,46 @@ const root = join(here, '..');
 const evidence = join(root, 'evidence');
 mkdirSync(evidence, { recursive: true });
 const sha = b => createHash('sha256').update(b).digest('hex');
-const tmp = mkdtempSync(join(tmpdir(), 'ylj-2b-spring-'));
+const tmp = mkdtempSync(join(tmpdir(), 'ylj-2b-spring-r1-'));
 cpSync(join(root, 'project'), join(tmp, 'project'), { recursive: true });
 cpSync(join(root, 'tests'), join(tmp, 'tests'), { recursive: true });
-const target = join(tmp, 'project/assets/scripts/SpringCore.ts');
-const original = readFileSync(target);
-const hashBefore = sha(original);
-const mutated = Buffer.from(original.toString('utf8').replace(
-  'target: { x: 5,', 'target: { x: -5,'));
-if (mutated.equals(original)) throw new Error('mutation anchor not found');
-writeFileSync(target, mutated);
-const hashMutated = sha(readFileSync(target));
 const run = () => spawnSync('node', [join(tmp, 'tests/test-spring-isolation.mjs')], { encoding: 'utf8' });
-const failRun = run();
-writeFileSync(join(evidence, 'mutation-e2-fail-output.txt'),
-  `exit=${failRun.status}\n${failRun.stdout}${failRun.stderr}`);
-writeFileSync(target, original);
-const hashRestored = sha(readFileSync(target));
+const cases = [
+  { id: 'target', file: 'project/assets/scripts/SpringCore.ts',
+    from: 'target: { x: 5,', to: 'target: { x: -5,' },
+  { id: 'airborne-velocity', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "if (this.cur && this.core.state === 'AIRBORNE') this.cur.apexY = Math.max(this.cur.apexY, p.y);",
+    to: "if (this.cur && this.core.state === 'AIRBORNE') { this.cur.apexY = Math.max(this.cur.apexY, p.y); this.sheepRb.setLinearVelocity(new Vec3(9, 9, 0)); }" },
+  { id: 'airborne-position', file: 'project/assets/scripts/SpringIsolation.ts',
+    from: "if (this.cur && this.core.state === 'AIRBORNE') this.cur.apexY = Math.max(this.cur.apexY, p.y);",
+    to: "if (this.cur && this.core.state === 'AIRBORNE') { this.cur.apexY = Math.max(this.cur.apexY, p.y); this.sheep.setWorldPosition(5, 1, 0); }" },
+];
+const records = [];
+for (const c of cases) {
+  const target = join(tmp, c.file);
+  const original = readFileSync(target);
+  const hashBefore = sha(original);
+  const mutated = Buffer.from(original.toString('utf8').replace(c.from, c.to));
+  if (mutated.equals(original)) throw new Error(`mutation anchor not found: ${c.id}`);
+  writeFileSync(target, mutated);
+  const failRun = run();
+  writeFileSync(join(evidence, `mutation-${c.id}-fail-output.txt`),
+    `exit=${failRun.status}\n${failRun.stdout}${failRun.stderr}`);
+  writeFileSync(target, original);
+  const hashRestored = sha(readFileSync(target));
+  records.push({ id: c.id, file: c.file, hashBefore, hashMutated: sha(mutated),
+    hashRestored, restoredMatchesBefore: hashRestored === hashBefore,
+    mutatedE2Exit: failRun.status,
+    mutatedE2Result: (failRun.stdout.match(/E2 RESULT.*/) || [''])[0] });
+}
 const passRun = run();
 writeFileSync(join(evidence, 'mutation-e2-restored-pass-output.txt'),
   `exit=${passRun.status}\n${passRun.stdout}${passRun.stderr}`);
-const record = { target: 'project/assets/scripts/SpringCore.ts (isolated temp copy)',
-  field: 'target.x 5 -> -5', hashBefore, hashMutated, hashRestored,
-  restoredMatchesBefore: hashRestored === hashBefore,
-  mutatedE2Exit: failRun.status, restoredE2Exit: passRun.status,
-  mutatedE2Result: (failRun.stdout.match(/E2 RESULT.*/) || [''])[0],
+const record = { cases: records, restoredE2Exit: passRun.status,
   restoredE2Result: (passRun.stdout.match(/E2 RESULT.*/) || [''])[0] };
 writeFileSync(join(evidence, 'mutation-hashes.json'), JSON.stringify(record, null, 2) + '\n');
 console.log(JSON.stringify(record, null, 2));
-const ok = failRun.status !== 0 && passRun.status === 0 && record.restoredMatchesBefore
-  && hashMutated !== hashBefore;
+const ok = records.every(r => r.mutatedE2Exit !== 0 && r.restoredMatchesBefore
+  && r.hashMutated !== r.hashBefore) && passRun.status === 0;
 console.log(ok ? 'MUTATION CLOSURE PASS' : 'MUTATION CLOSURE FAIL');
 process.exit(ok ? 0 : 1);

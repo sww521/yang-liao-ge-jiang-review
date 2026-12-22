@@ -73,17 +73,18 @@ export class SpringIsolation extends Component {
     this.box('StartPlatform', -3.5, 0.01, 0, 3, 0.02, 3, 150, 200, 140, GROUND, SHEEP);
     const T = SPRING_CONFIG.target;
     this.box('TargetZone', T.x, 0.01, T.z, T.halfX * 2, 0.02, T.halfZ * 2, 240, 200, 60, GROUND, SHEEP);
-    this.box('SpringBase', 0, 0.1, 0, 1.2, 0.2, 1.2, 190, 90, 70, GROUND, SHEEP);
-    this.padVis = new Node('SpringPadVisual'); this.padVis.setPosition(0, 0.28, 0); this.node.addChild(this.padVis);
-    const pmr = this.padVis.addComponent(MeshRenderer); pmr.mesh = this.boxMesh(1.0, 0.16, 1.0);
+    this.box('SpringBase', 0, 0, 0, 1.2, 0.04, 1.2, 190, 90, 70, GROUND, SHEEP, 0); // R1 flush top y=0.02, walk-over, no side block
+    this.padVis = new Node('SpringPadVisual'); this.padVis.setPosition(0, 0.12, 0); this.node.addChild(this.padVis);
+    const pmr = this.padVis.addComponent(MeshRenderer); pmr.mesh = this.boxMesh(1.0, 0.16, 1.0); // visual only, no collider
     pmr.setMaterial(this.mat(230, 120, 80), 0);
     const trig = new Node('SpringTrigger'); trig.setPosition(0, 0.5, 0); this.node.addChild(trig);
     const tcol = trig.addComponent(BoxCollider);
-    tcol.size = new Vec3(SPRING_CONFIG.spring.halfX * 2, 1.0, SPRING_CONFIG.spring.halfZ * 2);
+    tcol.size = new Vec3(SPRING_CONFIG.spring.triggerHalfX * 2, 1.0, SPRING_CONFIG.spring.triggerHalfZ * 2);
     tcol.isTrigger = true; this.setGM(tcol, TRIGGER, SHEEP);
     tcol.on('onTriggerEnter', this.onTrigEnter, this);
+    tcol.on('onTriggerStay', this.onTrigStay, this);
     tcol.on('onTriggerExit', this.onTrigExit, this);
-    this.log('BUILD', `SpringTrigger size=(1.2,1.0,1.2) pos=(0,0.5,0) target=(${T.x},${T.z}) half=(${T.halfX},${T.halfZ}) pre-registered TEST-ONLY`);
+    this.log('BUILD', `SpringTrigger size=(1.9,1.0,1.9) pos=(0,0.5,0) validHalf=(0.6,0.6) baseFlushTop=0.02 target=(${T.x},${T.z}) half=(${T.halfX},${T.halfZ}) pre-registered TEST-ONLY`);
     this.sheep = new Node('Sheep'); this.sheep.setPosition(HOME); this.node.addChild(this.sheep);
     const vis = new Node('SheepVisual'); this.sheep.addChild(vis);
     const mr = vis.addComponent(MeshRenderer); mr.mesh = this.boxMesh(0.7, 0.7, 0.9);
@@ -125,6 +126,17 @@ export class SpringIsolation extends Component {
     this.log('TRIGGER-ENTER', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) ok=${r.ok} reason=${r.reason} state=${this.core.state}`);
     if (r.ok && this.cur) { this.cur.triggerMs = this.nowMs; this.cur.compressMs = this.nowMs; }
   }
+  private onTrigStay(ev: ITriggerEvent) {
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other || other.name !== 'Sheep') return;
+    const p = this.sheep.worldPosition;
+    const before = this.core.state;
+    const r = this.core.stay(p.x, p.y, p.z);
+    if (r.ok || before !== this.core.state) {
+      this.log('TRIGGER-STAY', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) ok=${r.ok} reason=${r.reason} state=${this.core.state}`);
+      if (r.ok && this.cur) { this.cur.triggerMs = this.nowMs; this.cur.compressMs = this.nowMs; }
+    }
+  }
   private onTrigExit(ev: ITriggerEvent) {
     const other = (ev as any).otherCollider?.node as Node;
     if (!other || other.name !== 'Sheep') return;
@@ -137,6 +149,15 @@ export class SpringIsolation extends Component {
     const v = new Vec3(); this.sheepRb.getLinearVelocity(v);
     if (this.nowMs - this.cur.releaseMs < 300 || v.y > 0.5) return;
     const p = this.sheep.worldPosition;
+    // R1 landing guard: supporting surface only. Contact normal when the
+    // engine provides it (|ny|>=0.7); fallback = known ground names +
+    // sheep centre near ground height. Side hit on base is not landing.
+    let ny: number | null = null;
+    try { const c = (ev as any).contacts?.[0]; const n = c?.getWorldNormalOnB?.() ?? c?.getWorldNormalOnA?.(); if (n) ny = Math.abs(n.y); } catch (e) { ny = null; }
+    const groundNames = ['GroundSafety', 'StartPlatform', 'TargetZone', 'SpringBase'];
+    const supported = ny !== null ? ny >= 0.7 : (groundNames.includes(other.name) && p.y < 1.0);
+    if (!supported) { this.log('LAND-REJECT', `with=${other.name} normalY=${ny === null ? 'UNAVAILABLE' : ny.toFixed(2)} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) not a supporting surface`); return; }
+    this.log('LAND-CONTACT', `with=${other.name} normalY=${ny === null ? 'UNAVAILABLE-fallback-name+height' : ny.toFixed(2)} vy=${v.y.toFixed(2)}`);
     const landing = this.core.land(p.x, p.z);
     Object.assign(this.cur, { landMs: this.nowMs, landX: p.x, landY: p.y, landZ: p.z,
       landing, airSec: (this.nowMs - this.cur.releaseMs) / 1000,
@@ -153,7 +174,7 @@ export class SpringIsolation extends Component {
   private resetAll(reason: string) {
     if (!this.built) return;
     this.core.reset(); this.place(HOME.x, HOME.y, HOME.z, reason);
-    this.padVis.setPosition(0, 0.28, 0);
+    this.padVis.setPosition(0, 0.12, 0);
     this.log('RESET-ALL', `${reason} state=${this.core.state} releases=${this.core.releaseCount}`);
   }
   private startAuto() {
@@ -167,9 +188,11 @@ export class SpringIsolation extends Component {
     this.trials.push({ id: 'S1-left-A', scheme: 'A', z: -0.4, speed: 3 });
     this.trials.push({ id: 'S2-right-A', scheme: 'A', z: 0.4, speed: 3 });
     this.trials.push({ id: 'S3-lowspeed-A', scheme: 'A', z: 0, speed: 1.5 });
-    this.trials.push({ id: 'S4-sidegraze', scheme: 'A', z: 1.0, speed: 3, expectNoRelease: true });
+    this.trials.push({ id: 'S4-sidegraze-R', scheme: 'A', z: 0.8, speed: 3, expectNoRelease: true });
+    this.trials.push({ id: 'S5-sidegraze-L', scheme: 'A', z: -0.8, speed: 3, expectNoRelease: true });
+    this.trials.push({ id: 'S6-reset-normal-A', scheme: 'A', z: 0, speed: 3 });
     this.trialIdx = -1; this.running = true;
-    this.log('AUTO', 'SCRIPTED-INPUT A10+B10+S1-S4 started; identical scene/target both schemes; params frozen within run');
+    this.log('AUTO', 'SCRIPTED-INPUT A10+B10+S1-S6 started; identical scene/target both schemes; params frozen within run');
     this.nextTrial();
   }
   private nextTrial() {
@@ -178,7 +201,7 @@ export class SpringIsolation extends Component {
     const t = this.trials[this.trialIdx];
     this.core.reset(); this.core.setScheme(t.scheme);
     this.cur = { ...t, triggerMs: 0, compressMs: 0, releaseMs: 0, apexY: 0,
-      releasesBefore: this.core.releaseCount, landed: false };
+      releasesBefore: this.core.releaseCount, rejectedStart: this.core.rejected.length, landed: false };
     this.place(HOME.x, HOME.y, t.z, `trial ${t.id}`);
     this.trialT = 0;
     this.log('TRIAL-BEGIN', `${t.id} scheme=${t.scheme} z=${t.z} walkSpeed=${t.speed} target=(5,0) half=(1.2,1.2)`);
@@ -189,10 +212,10 @@ export class SpringIsolation extends Component {
     const releases = this.core.releaseCount - c.releasesBefore;
     const finite = [p.x, p.y, p.z, c.apexY].every(Number.isFinite);
     let ok: boolean;
-    if (c.expectNoRelease) ok = releases === 0 && finite;
+    if (c.expectNoRelease) ok = releases === 0 && finite && this.core.rejectedSince(c.rejectedStart).includes('INVALID_CONTACT');
     else ok = releases === 1 && c.landing === 'TARGET' && finite && p.y > -1;
     this.verdicts.push(`${c.id}:${ok ? 'PASS' : 'FAIL'}`);
-    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} rejected=[${this.core.rejected.join(',')}]`);
+    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} rejectedThisTrial=[${this.core.rejectedSince(c.rejectedStart).join(',')}]`);
     this.nextTrial();
   }
   private finish() {
@@ -219,7 +242,7 @@ export class SpringIsolation extends Component {
       this.log('RELEASE-APPLIED', `kind=${rel.kind} vec=(${rel.vx!.toFixed(3)},${rel.vy!.toFixed(3)},${rel.vz!.toFixed(3)}) at=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) once-only, airborne uncontrolled`);
     }
     // pad visual compress feedback (visual only)
-    const targetY = this.core.state === 'COMPRESSING' ? 0.16 : 0.28;
+    const targetY = this.core.state === 'COMPRESSING' ? 0.05 : 0.12;
     const dy = this.padVis.position.y;
     if (Math.abs(dy - targetY) > 0.005) this.padVis.setPosition(0, dy + (targetY - dy) * Math.min(1, dt * 10), 0);
     if (this.cur && this.core.state === 'AIRBORNE') this.cur.apexY = Math.max(this.cur.apexY, p.y);

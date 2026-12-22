@@ -7,7 +7,7 @@
 export const SPRING_CONFIG = {
   compressSec: 0.35, cooldownSec: 0.5, flightTimeSec: 1.1,
   gravity: 10, mass: 5, capsuleRadius: 0.35, capsuleCylinderHeight: 0.6,
-  spring: { x: 0, z: 0, halfX: 0.6, halfZ: 0.6 },
+  spring: { x: 0, z: 0, halfX: 0.6, halfZ: 0.6, triggerHalfX: 0.95, triggerHalfZ: 0.95 },
   target: { x: 5, z: 0, halfX: 1.2, halfZ: 1.2 },
   safety: { minX: -8, maxX: 10, minZ: -4, maxZ: 4 },
 };
@@ -21,6 +21,7 @@ export class SpringCore {
   rejected: string[] = []; events: string[] = [];
   lastLanding = '';
   private compressT = 0; private cooldownT = 0; private releasedThisContact = false;
+  private rejectedThisEntry = false;
   private cfg: typeof SPRING_CONFIG; private onEvent?: (s: string) => void;
   constructor(cfg: typeof SPRING_CONFIG = SPRING_CONFIG, onEvent?: (s: string) => void) {
     this.cfg = cfg; this.onEvent = onEvent;
@@ -35,16 +36,37 @@ export class SpringCore {
       && Math.abs(x - s.x) <= s.halfX && Math.abs(z - s.z) <= s.halfZ && y <= 1.2;
   }
   enter(x: number, y: number, z: number): { ok: boolean; reason: string } {
+    this.inside = true; this.rejectedThisEntry = false;
+    return this.evaluate(x, y, z, 'ENTER');
+  }
+  // R1: Trigger Enter fires when the capsule edge overlaps (centre may
+  // still be outside the valid zone); Stay re-evaluates every physics
+  // step so walking into the valid zone compresses exactly once.
+  // Invalid rejection is recorded once per entry, not per Stay step.
+  stay(x: number, y: number, z: number): { ok: boolean; reason: string } {
     this.inside = true;
-    if (!this.validContact(x, y, z)) { this.rejected.push('INVALID_CONTACT'); this.log('REJECT INVALID_CONTACT'); return { ok: false, reason: 'INVALID_CONTACT' }; }
-    if (this.state !== 'READY') { const r = `NOT_READY_${this.state}`; this.rejected.push(r); this.log(`REJECT ${r}`); return { ok: false, reason: r }; }
+    return this.evaluate(x, y, z, 'STAY');
+  }
+  private evaluate(x: number, y: number, z: number, via: string): { ok: boolean; reason: string } {
+    if (!this.validContact(x, y, z)) {
+      if (!this.rejectedThisEntry && this.state === 'READY') {
+        this.rejectedThisEntry = true;
+        this.rejected.push('INVALID_CONTACT'); this.log(`REJECT INVALID_CONTACT via=${via} at (${x.toFixed(2)},${z.toFixed(2)})`);
+      }
+      return { ok: false, reason: 'INVALID_CONTACT' };
+    }
+    if (this.state !== 'READY') {
+      if (via === 'ENTER') { const r = `NOT_READY_${this.state}`; this.rejected.push(r); this.log(`REJECT ${r}`); }
+      return { ok: false, reason: `NOT_READY_${this.state}` };
+    }
     this.state = 'COMPRESSING'; this.compressT = this.cfg.compressSec;
     this.releasedThisContact = false; this.triggerCount++;
-    this.log(`COMPRESSING trigger#${this.triggerCount} scheme=${this.scheme}`);
+    this.log(`COMPRESSING trigger#${this.triggerCount} scheme=${this.scheme} via=${via} at (${x.toFixed(2)},${z.toFixed(2)})`);
     return { ok: true, reason: 'COMPRESSING' };
   }
+  rejectedSince(startIdx: number): string[] { return this.rejected.slice(startIdx); }
   exit() {
-    this.inside = false; this.log(`EXIT state=${this.state}`);
+    this.inside = false; this.rejectedThisEntry = false; this.log(`EXIT state=${this.state}`);
     this.maybeRearm();
   }
   private maybeRearm() {
@@ -94,7 +116,7 @@ export class SpringCore {
   }
   reset() {
     this.state = 'READY'; this.inside = false; this.compressT = 0; this.cooldownT = 0;
-    this.releasedThisContact = false; this.lastLanding = '';
+    this.releasedThisContact = false; this.rejectedThisEntry = false; this.lastLanding = '';
     this.log('RESET READY');
   }
 }

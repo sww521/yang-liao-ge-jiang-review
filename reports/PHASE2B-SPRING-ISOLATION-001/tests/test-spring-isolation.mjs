@@ -58,8 +58,27 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
   t('E2-08 leave-reenter', r.ok && !!rel && c.releaseCount === 2); }
 // E2-09 invalid contacts: side graze, from height, NaN
 { const c = new SpringCore();
-  t('E2-09 invalid contacts', !c.enter(0, 0.7, 1.0).ok && !c.enter(0, 2.5, 0).ok
+  // R1: z=0.8 truly overlaps trigger (0.8 < triggerHalf 0.95 + radius 0.35)
+  // yet centre is outside valid zone (0.8 > 0.6): real side graze.
+  const overlap = 0.8 < SPRING_CONFIG.spring.triggerHalfZ + SPRING_CONFIG.capsuleRadius
+    && 0.8 > SPRING_CONFIG.spring.halfZ;
+  t('E2-09 invalid contacts+real graze overlap', overlap && !c.enter(0, 0.7, 0.8).ok
+    && !c.enter(0, 0.7, -0.8).ok && !c.enter(0, 2.5, 0).ok
     && !c.enter(NaN, 0.7, 0).ok && c.triggerCount === 0 && c.state === 'READY'); }
+// E2-09b R1 walk-in: Enter at capsule-edge (centre x=-0.9 invalid), Stay
+// re-evaluates as centre crosses valid zone -> compress exactly once;
+// repeated invalid Stay records rejection only once per entry.
+{ const c = new SpringCore();
+  const e = c.enter(-0.9, 0.7, 0);
+  c.stay(-0.8, 0.7, 0); c.stay(-0.7, 0.7, 0);
+  const rejAfterInvalid = c.rejected.length;
+  const st = c.stay(-0.5, 0.7, 0); const st2 = c.stay(-0.4, 0.7, 0);
+  t('E2-09b stay walk-in compress once', !e.ok && rejAfterInvalid === 1 && st.ok && !st2.ok
+    && c.triggerCount === 1 && c.state === 'COMPRESSING');
+  const c2 = new SpringCore(); c2.enter(0, 0.7, 0.8);
+  for (let i = 0; i < 20; i++) c2.stay(0.1 * i, 0.7, 0.8);
+  t('E2-09c graze stay never releases, reject once', c2.triggerCount === 0
+    && c2.rejected.length === 1 && c2.state === 'READY'); }
 // E2-10 airborne: gravity trajectory finite, apex above release
 { const c = new SpringCore(); c.enter(0, 0.7, 0); const r = drive(c); c.airborne();
   let y = 0.7, vy = r.vy, apex = y, finite = true;
@@ -83,13 +102,41 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
   const b = new SpringCore(); b.setScheme('B'); const bv = b.releaseVector(0, 0.7, 0.4);
   t('E2-14 AB isolation', av.kind !== bv.kind && av.vz < 0 && bv.vz === 0
     && Math.abs(bv.vx / SPRING_CONFIG.mass - av.vx) < 1e-9); }
-// E2-15 truthfulness: fixture reads SPRING_CONFIG single source, no Tween,
-// no airborne override marker; negative mutated config must be detectable
-{ const bad = { ...SPRING_CONFIG, target: { ...SPRING_CONFIG.target, x: -5 } };
+// E2-15 R1 airborne guard on ACTUAL fixture code (comments stripped):
+// no velocity/impulse/force/position writes inside AIRBORNE-guarded
+// blocks, no timers/schedule indirect paths, single release sites.
+{ const code = fixture.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const forbidden = /setLinearVelocity|applyImpulse|applyForce|setWorldPosition|\.setPosition\(|tween\(|\.velocity\s*=|\.position\s*=/;
+  const lines = code.split('\n'); let violations = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/state\s*===\s*'AIRBORNE'/.test(lines[i])) continue;
+    // collect guarded statement/block: same line + brace-balanced follow
+    let depth = 0, started = false;
+    for (let j = i; j < lines.length; j++) {
+      if (forbidden.test(lines[j])) violations.push(j + 1);
+      depth += (lines[j].match(/{/g) || []).length - (lines[j].match(/}/g) || []).length;
+      if (lines[j].includes('{')) started = true;
+      if (!started || depth <= 0) break;
+    }
+  }
+  const bad = { ...SPRING_CONFIG, target: { ...SPRING_CONFIG.target, x: -5 } };
   const c = new SpringCore(bad); c.enter(0, 0.7, 0); const r = drive(c);
-  const negativeDetected = r.vx < 0; // reversed target => wrong-way launch, assertion catches it
-  t('E2-15 same-source+negative', fixture.includes('SPRING_CONFIG')
-    && !fixture.includes('tween(') && fixture.includes('NEVER override airborne')
-    && SPRING_CONFIG.target.x === 5 && negativeDetected); }
+  t('E2-15 airborne guard actual code', violations.length === 0
+    && !/setTimeout|setInterval|\.schedule\(/.test(code)
+    && (code.match(/applyImpulse\(/g) || []).length === 1
+    && (code.match(/setWorldPosition/g) || []).length === 1
+    && SPRING_CONFIG.target.x === 5 && r.vx < 0,
+    `violations=[${violations}]`);
+  // geometry same-source: flush base + enlarged trigger + stay handler
+  t('E2-15b R1 geometry same-source', code.includes("SpringBase', 0, 0, 0, 1.2, 0.04, 1.2")
+    && code.includes('triggerHalfX') && code.includes('onTriggerStay')
+    && SPRING_CONFIG.spring.triggerHalfX === 0.95 && SPRING_CONFIG.spring.halfX === 0.6
+    && code.includes('LAND-REJECT') && code.includes('rejectedSince'));
+}
+// E2-16 rejected per-trial slicing (global retained, trial view isolated)
+{ const c = new SpringCore(); c.enter(0, 0.7, 0.8);
+  const start = c.rejected.length; c.exit(); c.enter(0, 0.7, 0);
+  t('E2-16 rejected per-trial', c.rejected.length === 1
+    && c.rejectedSince(start).length === 0 && c.rejectedSince(0).length === 1); }
 console.log(`E2 RESULT ${pass}/${pass + fail} ${fail === 0 ? 'PASS' : 'FAIL'}`);
 process.exit(fail === 0 ? 0 : 1);

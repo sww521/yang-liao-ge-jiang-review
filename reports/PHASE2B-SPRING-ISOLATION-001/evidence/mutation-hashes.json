@@ -1,12 +1,36 @@
 {
-  "target": "project/assets/scripts/SpringCore.ts (isolated temp copy)",
-  "field": "target.x 5 -> -5",
-  "hashBefore": "23ab985abb4e2b4bbba77b07c9bb5a16decedd42f5dae5e4664e039ebaed10df",
-  "hashMutated": "2f7eabdeadeb0dd06a78c0496404f461bde1109f64ee4b6e02cb7f5969fd6ffb",
-  "hashRestored": "23ab985abb4e2b4bbba77b07c9bb5a16decedd42f5dae5e4664e039ebaed10df",
-  "restoredMatchesBefore": true,
-  "mutatedE2Exit": 1,
+  "cases": [
+    {
+      "id": "target",
+      "file": "project/assets/scripts/SpringCore.ts",
+      "hashBefore": "c4214bdd25360e023676d4520ec6e1ea75ecee3d6a730da272eeda715ac80949",
+      "hashMutated": "8f25d8a9e92df300b571de34f65f3cdd72b084874ae867b55f63ed9d482f1f8d",
+      "hashRestored": "c4214bdd25360e023676d4520ec6e1ea75ecee3d6a730da272eeda715ac80949",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 16/21 FAIL"
+    },
+    {
+      "id": "airborne-velocity",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "66a97dd605ee922bd7f5e6feaec83d8e36eb9dcefdacf8f6903c642777c1a6fa",
+      "hashMutated": "be2474260371ac022f278691785e147d1fbf7a14d9e506231de19b159dae310a",
+      "hashRestored": "66a97dd605ee922bd7f5e6feaec83d8e36eb9dcefdacf8f6903c642777c1a6fa",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 20/21 FAIL"
+    },
+    {
+      "id": "airborne-position",
+      "file": "project/assets/scripts/SpringIsolation.ts",
+      "hashBefore": "66a97dd605ee922bd7f5e6feaec83d8e36eb9dcefdacf8f6903c642777c1a6fa",
+      "hashMutated": "4eb05a6871bbee3b0c1d486c8a42c354c0f11eec0b7bf6e546d67325ea7e1d9f",
+      "hashRestored": "66a97dd605ee922bd7f5e6feaec83d8e36eb9dcefdacf8f6903c642777c1a6fa",
+      "restoredMatchesBefore": true,
+      "mutatedE2Exit": 1,
+      "mutatedE2Result": "E2 RESULT 20/21 FAIL"
+    }
+  ],
   "restoredE2Exit": 0,
-  "mutatedE2Result": "E2 RESULT 12/17 FAIL",
-  "restoredE2Result": "E2 RESULT 17/17 PASS"
+  "restoredE2Result": "E2 RESULT 21/21 PASS"
 }

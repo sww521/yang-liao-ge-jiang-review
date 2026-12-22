@@ -8,11 +8,15 @@ PASS E2-06 B impulse once impulse=(22.73,27.50,0)
 PASS E2-06b fixture single applyImpulse site 
 PASS E2-07 stay no repeat 
 PASS E2-08 leave-reenter 
-PASS E2-09 invalid contacts 
+PASS E2-09 invalid contacts+real graze overlap 
+PASS E2-09b stay walk-in compress once 
+PASS E2-09c graze stay never releases, reject once 
 PASS E2-10 airborne gravity finite apex~2.17
 PASS E2-11 landing classes 
 PASS E2-12 reset 
 PASS E2-13 repeat x20 
 PASS E2-14 AB isolation 
-PASS E2-15 same-source+negative 
-E2 RESULT 17/17 PASS
+PASS E2-15 airborne guard actual code violations=[]
+PASS E2-15b R1 geometry same-source 
+PASS E2-16 rejected per-trial 
+E2 RESULT 21/21 PASS
