@@ -1,0 +1,19 @@
+(node:6262) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/normal-tophit-chain/project/assets/scripts/TopHitCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/hidden_files/normal-tophit-chain/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS T01 move no contact 
+PASS T01b no input no intent 
+PASS T02 settle gain8 
+PASS T03 stay no resettle 
+PASS T03b dup enter rejected 
+PASS T04 exit clears 
+PASS T05 invalid dir 
+PASS T06 cooldown 
+PASS T07 burst no qi 
+PASS T08 second gain7.5 
+PASS T09 blocked target logic note displacement judged in E3, core does not fake success
+PASS T10 reset clears contacts 
+PASS T11 stale generation rejected 
+PASS T12 repeatable 
+E2 RESULT 14/14
