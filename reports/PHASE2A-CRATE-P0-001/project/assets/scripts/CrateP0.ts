@@ -1,0 +1,328 @@
+// YLJ-PHASE2A-CRATE-P0-001 isolated Creator E3 fixture (phase 2A).
+// Real Bullet: Dynamic crate, Static stakes/walls, trigger P0 plate, door
+// visual+collider sync, frozen latch rule via CrateP0Core, normal tophit
+// via UNCHANGED TopHitCore copy (sha256 17b097ea...). Scripted input is
+// labeled SCRIPTED-INPUT (TEST-ONLY, not formal joystick evidence).
+// STANDBY on load: G runs T01-T15 auto sequence, DONE auto-downloads log,
+// WASD manual, R reset, B export. All params TEST-ONLY, not production.
+import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
+  CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas,
+  DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
+  EventKeyboard, KeyCode, ICollisionEvent, ITriggerEvent } from 'cc';
+import { TopHitCore } from './TopHitCore';
+import { CrateP0Core } from './CrateP0Core';
+const { ccclass } = _decorator;
+const GROUND = 1, SHEEP = 2, PROP = 4, PLATE = 8;
+const SPEED = 4.5; // TEST-ONLY
+const CRATE_HOME = new Vec3(-2, 0.45, 0), SHEEP_HOME = new Vec3(-4.2, 0.7, 0);
+@ccclass('CrateP0')
+export class CrateP0 extends Component {
+  private sourceHead = '8dc5e9cd9d107606bc3e48b376026a8512c94103+PHASE2A-CRATE-P0-001';
+  private runId = 'CRATEP0-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+    + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+  private logs: string[] = []; private seq = 0; private nowMs = 0;
+  private hit = new TopHitCore(undefined, e => this.log('CORE', `#${e.seq} ${e.kind} ${e.detail}`));
+  private p0 = new CrateP0Core(e => this.log('P0CORE', `#${e.seq} ${e.kind} ${e.detail}`));
+  private sheep!: Node; private sheepRb!: RigidBody; private sheepCol!: CapsuleCollider;
+  private crate!: Node; private crateRb!: RigidBody;
+  private plateVis!: Node; private door!: Node; private doorCol!: BoxCollider;
+  private label!: Label; private keys = new Set<number>();
+  private moveDir = new Vec3(); private epCounter = 0; private currentEp = '';
+  private phase = -1; private phaseT = 0; private running = false; private done = false;
+  private snap: any = {}; private built = false; private oob = false;
+  private verdicts: string[] = []; private doorTargetY = 1;
+  private mat(r: number, g: number, b: number): Material {
+    const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
+    m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
+  }
+  private boxMesh(sx: number, sy: number, sz: number): any {
+    const u: any = utils as any; const fn = u?.MeshUtils?.createMesh ?? u?.createMesh;
+    if (typeof fn !== 'function') { this.log('ENV', 'BLOCKED mesh API missing'); return null; }
+    const x = sx / 2, y = sy / 2, z = sz / 2;
+    const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+    const faces: [number[][], number[]][] = [
+      [[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],[0,0,1]], [[[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]],[0,0,-1]],
+      [[[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]],[1,0,0]], [[[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]],[-1,0,0]],
+      [[[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],[0,1,0]], [[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]],[0,-1,0]]];
+    faces.forEach(([verts, n], f) => { verts.forEach(v => { pos.push(v[0],v[1],v[2]); nor.push(n[0],n[1],n[2]); });
+      uv.push(0,0,1,0,1,1,0,1); const b = f * 4; idx.push(b,b+1,b+2,b,b+2,b+3); });
+    return fn.call(u?.MeshUtils ?? u, { positions: pos, normals: nor, uvs: uv, indices: idx,
+      minPos: {x:-x,y:-y,z:-z}, maxPos: {x,y,z} });
+  }
+  private setGM(col: any, group: number, mask: number) {
+    try { col.setGroup(group); col.setMask(mask); } catch (e) { this.log('GM', `setGM threw ${e}`); }
+  }
+  private log(tag: string, msg: string) {
+    const line = `[${this.runId}] [${++this.seq}] [${tag}] t=${this.nowMs.toFixed(0)}ms ${msg}`;
+    this.logs.push(line); console.log(line);
+  }
+  private box(name: string, x: number, y: number, z: number, sx: number, sy: number, sz: number,
+      r: number, g: number, b: number, type: ERigidBodyType, mass: number, group: number, mask: number) {
+    const n = new Node(name); n.setPosition(x, y, z); this.node.addChild(n);
+    const mr = n.addComponent(MeshRenderer); mr.mesh = this.boxMesh(sx, sy, sz);
+    mr.setMaterial(this.mat(r, g, b), 0);
+    const col = n.addComponent(BoxCollider); col.size = new Vec3(sx, sy, sz);
+    const rb = n.addComponent(RigidBody); rb.type = type; rb.mass = mass;
+    if (type === ERigidBodyType.STATIC) rb.useGravity = false;
+    (rb as any).allowSleep = false;
+    this.setGM(col, group, mask);
+    this.log('BUILD', `${name} type=${type} mass=${mass} pos=(${x},${y},${z}) size=(${sx},${sy},${sz}) group=${group} mask=${mask}`);
+    return { n, rb, col };
+  }
+  onLoad() {
+    const ps: any = PhysicsSystem.instance; try { if (ps) ps.enable = true; } catch (e) { this.log('ENV', `physics enable threw ${e}`); }
+    this.log('ENV', `creator=3.8.6-expected physicsEnable=${ps?.enable} fixedTimeStep=${ps?.fixedTimeStep} maxSubSteps=${ps?.maxSubSteps} gravity=${ps?.gravity?.y}`);
+    this.box('Ground', 0, -0.5, 0, 34, 1, 16, 110, 190, 95, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.box('SouthWall', 0, 0.5, 3.4, 14, 1, 0.4, 150, 150, 160, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.box('NorthWall', 0, 0.5, -3.4, 14, 1, 0.4, 150, 150, 160, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.box('DoorWallS', 3.4, 1, 2.1, 0.4, 2, 2.6, 140, 140, 155, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.box('DoorWallN', 3.4, 1, -2.1, 0.4, 2, 2.6, 140, 140, 155, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    const door = this.box('Door', 3.4, 1, 0, 0.4, 2, 1.6, 190, 90, 70, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.door = door.n; this.doorCol = door.col;
+    // stakes (static guide posts)
+    this.box('StakeA', -0.5, 0.5, 1.3, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.box('StakeB', -0.5, 0.5, -1.3, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.box('StakeC', 2.2, 0.5, 1.7, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    // P0 plate: visual (sinks on latch) + thick trigger volume (no thin plate)
+    this.plateVis = new Node('P0PlateVisual'); this.plateVis.setPosition(1.4, 0.06, 0); this.node.addChild(this.plateVis);
+    const pmr = this.plateVis.addComponent(MeshRenderer); pmr.mesh = this.boxMesh(1.4, 0.12, 1.4);
+    pmr.setMaterial(this.mat(240, 200, 60), 0);
+    const plate = new Node('P0Plate'); plate.setPosition(1.4, 0.3, 0); this.node.addChild(plate);
+    const pcol = plate.addComponent(BoxCollider); pcol.size = new Vec3(1.4, 0.6, 1.4); pcol.isTrigger = true;
+    this.setGM(pcol, PLATE, SHEEP | PROP);
+    pcol.on('onTriggerEnter', this.onPlateEnter, this);
+    pcol.on('onTriggerStay', this.onPlateStay, this);
+    pcol.on('onTriggerExit', this.onPlateExit, this);
+    this.log('BUILD', 'P0Plate trigger size=(1.4,0.6,1.4) pos=(1.4,0.3,0) group=8 mask=6');
+    // sheep dynamic capsule
+    this.sheep = new Node('Sheep'); this.sheep.setPosition(SHEEP_HOME); this.node.addChild(this.sheep);
+    const vis = new Node('SheepVisual'); this.sheep.addChild(vis);
+    const mr = vis.addComponent(MeshRenderer); mr.mesh = this.boxMesh(0.7, 0.7, 0.9);
+    mr.setMaterial(this.mat(250, 246, 230), 0);
+    this.sheepCol = this.sheep.addComponent(CapsuleCollider);
+    this.sheepCol.radius = 0.35; (this.sheepCol as any).cylinderHeight = 0.6;
+    this.sheepRb = this.sheep.addComponent(RigidBody);
+    this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = 5; // TEST-ONLY
+    (this.sheepRb as any).allowSleep = false; (this.sheepRb as any).useCCD = true;
+    (this.sheepRb as any).linearDamping = 0.05; this.sheepRb.angularFactor = new Vec3(0, 0, 0);
+    this.setGM(this.sheepCol, SHEEP, GROUND | PROP | PLATE);
+    this.sheepCol.on('onCollisionEnter', this.onEnter, this);
+    this.sheepCol.on('onCollisionStay', this.onStay, this);
+    this.sheepCol.on('onCollisionExit', this.onExit, this);
+    // crate dynamic
+    const c = this.box('Crate', CRATE_HOME.x, CRATE_HOME.y, CRATE_HOME.z, 0.9, 0.9, 0.9,
+      205, 155, 85, ERigidBodyType.DYNAMIC, 2, PROP, GROUND | SHEEP | PLATE);
+    this.crate = c.n; this.crateRb = c.rb;
+    (this.crateRb as any).linearDamping = 0.15; (this.crateRb as any).angularDamping = 0.2;
+    (this.crateRb as any).useCCD = true;
+    this.crateRb.angularFactor = new Vec3(0, 0, 0); // TEST-ONLY anti-tip calibration, production OPEN
+    const cam = this.node.parent?.getChildByName('Main Camera');
+    if (cam) { cam.setPosition(0, 10, 12); cam.setRotationFromEuler(-42, 0, 0); }
+    const ln = new Node('Light'); this.node.addChild(ln); ln.setRotationFromEuler(-50, -30, 0);
+    ln.addComponent(DirectionalLight);
+    const canvas = new Node('Canvas'); this.node.addChild(canvas); canvas.addComponent(Canvas);
+    const lnode = new Node('Status'); canvas.addChild(lnode); lnode.setPosition(-320, 300, 0);
+    this.label = lnode.addComponent(Label); this.label.fontSize = 24;
+    this.label.string = 'STANDBY: press G run T01-T15 (auto-download at DONE)';
+    input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => {
+      this.keys.add(e.keyCode);
+      if (e.keyCode === KeyCode.KEY_G && !this.running) this.startAuto();
+      if (e.keyCode === KeyCode.KEY_B) this.exportLog();
+      if (e.keyCode === KeyCode.KEY_R) this.resetAll('manual-R');
+    });
+    input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.keys.delete(e.keyCode));
+    this.built = true;
+    this.log('STANDBY', 'loaded, NOT auto-running. Press G. sheep=(-4.2,0.7,0) crate=(-2,0.45,0) plate=(1.4,0) door=(3.4,0) latched=false');
+  }
+  private syncDoor(reason: string) {
+    const open = this.p0.doorOpen;
+    this.doorCol.enabled = !open; this.doorTargetY = open ? -0.95 : 1;
+    this.plateVis.setPosition(1.4, open ? 0.0 : 0.06, 0);
+    this.log('DOOR-SYNC', `${reason} doorOpen=${open} doorColliderEnabled=${this.doorCol.enabled} plateSunk=${open}`);
+    this.label.string = open ? 'P0 LATCHED: door open' : 'P0 closed';
+  }
+  private onPlateEnter(ev: ITriggerEvent) {
+    const other = (ev as any).otherCollider?.node as Node; if (!other) return;
+    const kind = other.name === 'Crate' ? 'crate' : other.name === 'Sheep' ? 'sheep' : null; if (!kind) return;
+    const p = other.worldPosition;
+    this.log('PLATE-ENTER', `who=${other.name} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`);
+    const r = this.p0.plateEnter({ id: other.name, kind });
+    if (r.triggered) this.syncDoor('p0-trigger');
+  }
+  private onPlateStay(ev: ITriggerEvent) {
+    if (this.done) return;
+    const other = (ev as any).otherCollider?.node as Node; if (!other) return;
+    this.p0.plateStay(other.name);
+  }
+  private onPlateExit(ev: ITriggerEvent) {
+    const other = (ev as any).otherCollider?.node as Node; if (!other) return;
+    const kind = other.name === 'Crate' ? 'crate' : other.name === 'Sheep' ? 'sheep' : null; if (!kind) return;
+    this.log('PLATE-EXIT', `who=${other.name} latched=${this.p0.latched} doorOpen=${this.p0.doorOpen}`);
+    this.p0.plateExit({ id: other.name, kind });
+  }
+  private dirDot(ev: ICollisionEvent): number {
+    try {
+      const c: any = (ev as any).contacts?.[0]; const n = new Vec3();
+      if (c?.getWorldNormalOnA) c.getWorldNormalOnA(n);
+      else if (c?.getWorldNormalOnB) { c.getWorldNormalOnB(n); n.multiplyScalar(-1); }
+      if (n.lengthSqr() > 0) { n.normalize(); return Vec3.dot(this.moveDir, n.clone().multiplyScalar(-1)); }
+    } catch (e) { this.log('CONTACT', `normal read failed ${e}`); }
+    const to = this.crate.worldPosition.clone().subtract(this.sheep.worldPosition); to.y = 0;
+    if (to.lengthSqr() === 0) return 0; to.normalize();
+    return Vec3.dot(this.moveDir, to);
+  }
+  private onEnter(ev: ICollisionEvent) {
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other || other.name !== 'Crate') return;
+    this.currentEp = 'ep' + (++this.epCounter);
+    const dd = this.dirDot(ev); const cp = this.crate.worldPosition;
+    this.log('CONTACT-ENTER', `ep=${this.currentEp} crate=(${cp.x.toFixed(2)},${cp.y.toFixed(2)},${cp.z.toFixed(2)}) dirDot=${dd.toFixed(2)}`);
+    this.hit.intent(this.moveDir.length(), 'Move', false);
+    this.hit.contactEnter({ targetId: 'Crate', episodeId: this.currentEp, dirDot: dd, nowMs: this.nowMs });
+  }
+  private onStay(ev: ICollisionEvent) {
+    if (this.done) return;
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other || other.name !== 'Crate' || !this.currentEp) return;
+    this.hit.contactStay(this.currentEp);
+  }
+  private onExit(ev: ICollisionEvent) {
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other || other.name !== 'Crate' || !this.currentEp) return;
+    this.log('CONTACT-EXIT', `ep=${this.currentEp}`);
+    this.hit.contactExit(this.currentEp); this.currentEp = '';
+  }
+  private place(n: Node, rb: RigidBody, x: number, y: number, z: number, why: string) {
+    n.setWorldPosition(x, y, z); n.setRotationFromEuler(0, 0, 0);
+    rb.setLinearVelocity(new Vec3(0, 0, 0)); rb.setAngularVelocity(new Vec3(0, 0, 0));
+    try { (rb as any).wakeUp?.(); } catch (e) { /* wake best-effort */ }
+    this.log('SETUP', `${why} ${n.name}->(${x},${y},${z}) setup teleport, not a push`);
+  }
+  private resetAll(reason: string) {
+    if (!this.built || !this.sheepRb || !this.crateRb) return;
+    this.place(this.sheep, this.sheepRb, SHEEP_HOME.x, SHEEP_HOME.y, SHEEP_HOME.z, reason);
+    this.place(this.crate, this.crateRb, CRATE_HOME.x, CRATE_HOME.y, CRATE_HOME.z, reason);
+    this.hit.reset(); this.p0.reset(); this.currentEp = ''; this.oob = false;
+    this.syncDoor('reset-' + reason);
+    this.log('RESET-ALL', `${reason} crate/sheep/plate/door restored qi=${this.hit.qi} latched=${this.p0.latched}`);
+  }
+  private phases: any[] = [];
+  private startAuto() {
+    this.runId = 'CRATEP0-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+      + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+    this.logs = []; this.seq = 0; this.epCounter = 0; this.currentEp = ''; this.verdicts = [];
+    this.hit = new TopHitCore(undefined, e => this.log('CORE', `#${e.seq} ${e.kind} ${e.detail}`));
+    this.p0 = new CrateP0Core(e => this.log('P0CORE', `#${e.seq} ${e.kind} ${e.detail}`));
+    this.resetAll('fresh-run');
+    this.running = true; this.done = false; this.phase = -1; this.phaseT = 0;
+    const P = (name: string, sec: number, dx: number, dz: number, fn?: () => void) => ({ name, sec, dx, dz, fn });
+    this.phases = [
+      P('T01-no-contact', 1.2, 0, 1, () => this.beginTest('T01')),
+      P('T01-end', 0.1, 0, 0, () => this.endTest('T01', this.hit.qi === this.snap.qi && !this.p0.latched)),
+      P('reset-T02', 0.3, 0, 0, () => this.resetAll('before-T02')),
+      P('T02-frontal-push', 2.0, 1, 0, () => this.beginTest('T02')),
+      P('T02-end', 0.1, 0, 0, () => this.endTest('T02', this.crateMoved() > 0.3 && this.hit.qi > this.snap.qi)),
+      P('T03-stay-push', 1.5, 1, 0, () => this.beginTest('T03')),
+      P('T03-end', 0.1, 0, 0, () => this.endTest('T03', this.settleCount() === this.snap.settles, 'stay must not resettle same episode')),
+      P('reset-T04', 0.3, 0, 0, () => { this.resetAll('before-T04'); this.place(this.sheep, this.sheepRb, -3.4, 0.7, -1.4, 'T04 diag start'); }),
+      P('T04-diagonal-push', 2.2, 1, 1, () => this.beginTest('T04')),
+      P('T04-end', 0.1, 0, 0, () => { const c = this.crate.worldPosition; this.endTest('T04', this.crateMoved() > 0.3 && Math.abs(c.z - this.snap.cz) > 0.15); }),
+      P('reset-T05', 0.3, 0, 0, () => { this.resetAll('before-T05'); this.place(this.crate, this.crateRb, -2, 0.45, 0.7, 'T05 crate offset'); this.place(this.sheep, this.sheepRb, -3.6, 0.7, 0.1, 'T05 sheep'); }),
+      P('T05-stake-guide', 2.4, 1, 0.45, () => this.beginTest('T05')),
+      P('T05-end', 0.1, 0, 0, () => { const c = this.crate.worldPosition; this.endTest('T05', c.x > this.snap.cx + 0.5 && c.z < 1.45, `stakeA at (-0.5,1.3) crate z bounded`); }),
+      P('reset-T06', 0.3, 0, 0, () => { this.resetAll('before-T06'); this.place(this.crate, this.crateRb, -2, 0.45, 2.7, 'T06 crate at south wall'); this.place(this.sheep, this.sheepRb, -3.6, 0.7, 2.7, 'T06 sheep'); }),
+      P('T06-wall-push', 2.0, 1, 0, () => this.beginTest('T06')),
+      P('T06-end', 0.1, 0, 0, () => this.endTest('T06', this.crateMoved() > 0.4)),
+      P('reset-T08', 0.3, 0, 0, () => { this.resetAll('before-T08'); this.place(this.sheep, this.sheepRb, -0.6, 0.7, 0, 'T08 sheep west of plate'); this.place(this.crate, this.crateRb, -3.5, 0.45, -2.2, 'T08 crate parked away'); }),
+      P('T08-sheep-on-plate', 1.6, 1, 0, () => this.beginTest('T08')),
+      P('T08-hold', 0.8, 0, 0),
+      P('T08-end', 0.1, 0, 0, () => this.endTest('T08', !this.p0.latched && this.p0.triggerCount === 0 && this.p0.sheepPressing, 'sheep alone must not trigger; sheepPressing proves real plate contact')),
+      P('reset-T07', 0.3, 0, 0, () => this.resetAll('before-T07')),
+      P('T07-push-crate-to-plate', 3.6, 1, 0, () => this.beginTest('T07')),
+      P('T07-end', 0.1, 0, 0, () => this.endTest('T07', this.p0.latched && this.p0.doorOpen && !this.doorCol.enabled && this.p0.triggerCount === 1)),
+      P('T09-sustained-press', 1.5, 0, 0, () => this.beginTest('T09')),
+      P('T09-end', 0.1, 0, 0, () => this.endTest('T09', this.p0.triggerCount === 1 && this.p0.latched, 'stay no retrigger')),
+      P('T10-setup', 0.3, 0, 0, () => { const c = this.crate.worldPosition; this.place(this.sheep, this.sheepRb, c.x + 1.3, 0.7, c.z, 'T10 sheep east of crate'); this.beginTest('T10'); }),
+      P('T10-push-crate-off', 2.0, -1, 0),
+      P('T10-end', 0.1, 0, 0, () => this.endTest('T10', !this.p0.cratePressing && this.p0.latched && this.p0.doorOpen && !this.doorCol.enabled, 'latch: door stays open after crate leaves')),
+      P('T11-reset', 0.4, 0, 0, () => { this.beginTest('T11'); this.resetAll('T11'); }),
+      P('T11-end', 0.1, 0, 0, () => this.endTest('T11', !this.p0.latched && !this.p0.doorOpen && this.doorCol.enabled && this.p0.triggerCount === 0)),
+      P('T12-setup', 0.3, 0, 0, () => { this.place(this.crate, this.crateRb, 15.8, 0.45, 0, 'T12 crate near ground edge'); this.place(this.sheep, this.sheepRb, 14.2, 0.7, 0, 'T12 sheep'); this.beginTest('T12'); }),
+      P('T12-push-off-edge', 2.2, 1, 0),
+      P('T12-wait-fall', 1.2, 0, 0),
+      P('T12-end', 0.1, 0, 0, () => this.endTest('T12', this.oob, 'out-of-bounds detected in update, no crash')),
+      P('reset-T13', 0.3, 0, 0, () => { this.resetAll('before-T13'); this.place(this.crate, this.crateRb, -1.5, 0.45, 1.3, 'T13 crate west of stakeA'); this.place(this.sheep, this.sheepRb, -2.9, 0.7, 1.3, 'T13 sheep'); }),
+      P('T13-jam-into-stake', 1.4, 1, 0, () => this.beginTest('T13')),
+      P('T13-recover-setup', 0.3, 0, 0, () => { const c = this.crate.worldPosition; this.place(this.sheep, this.sheepRb, c.x, 0.7, c.z + 1.4, 'T13 sheep south of crate'); this.snap.cz = c.z; }),
+      P('T13-recover-push-north', 1.8, 0, -1),
+      P('T13-end', 0.1, 0, 0, () => { const c = this.crate.worldPosition; this.endTest('T13', Math.abs(c.z - this.snap.cz) > 0.3, 'jam recoverable by reposition push'); }),
+      P('reset-T14', 0.3, 0, 0, () => { this.resetAll('before-T14'); this.place(this.sheep, this.sheepRb, CRATE_HOME.x, 1.9, 0, 'T14 sheep above crate drop'); this.beginTest('T14'); }),
+      P('T14-stand-on-crate', 1.6, 0, 0),
+      P('T14-end', 0.1, 0, 0, () => { const s = this.sheep.worldPosition, c = this.crate.worldPosition;
+        this.endTest('T14', s.y > 1.15 && Math.abs(s.x - c.x) < 0.7 && Math.abs(s.z - c.z) < 0.7, `sheepY=${s.y.toFixed(2)} crateTop~0.9`); }),
+      P('T15-unload-reload', 0.4, 0, 0, () => { this.beginTest('T15'); const g = this.p0.generation; this.p0.sceneUnload(); this.hit.sceneUnload();
+        const r = this.p0.plateEnter({ id: 'Crate', kind: 'crate', generation: g });
+        this.resetAll('T15-reload-fresh');
+        this.endTest('T15', r.reason === 'STALE_GENERATION' && !this.p0.latched && this.doorCol.enabled,
+          'controlled stale injection + fresh reset; real scene reload = stop/start preview manually'); }),
+      P('DONE', 0.1, 0, 0, () => { this.running = false; this.done = true; this.currentEp = '';
+        this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
+        const pass = this.verdicts.filter(v => v.endsWith('PASS')).length;
+        this.label.string = 'DONE: log auto-downloaded; stop preview';
+        this.log('DONE', `verdicts ${pass}/${this.verdicts.length} [${this.verdicts.join(' ')}] qi=${this.hit.qi} auto-exporting`); this.exportLog(); }),
+    ];
+    this.log('SOURCE', `gitHeadBase=${this.sourceHead} TopHitCoreSha256=17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b`);
+    this.log('AUTO', 'SCRIPTED-INPUT T01-T15 started (T08 executed before T07 so latch starts clean; numbering kept)');
+  }
+  private settleCount() { return this.hit.events.filter(e => e.kind === 'SETTLE').length; }
+  private finite(n: Node) { const p = n.worldPosition; const ok = [p.x, p.y, p.z].every(Number.isFinite);
+    if (!ok) this.log('READBACK-FAIL', `${n.name} pos=(${p.x},${p.y},${p.z})`); return ok; }
+  private beginTest(id: string) {
+    const c = this.crate.worldPosition;
+    this.snap = { qi: this.hit.qi, cx: c.x, cz: c.z, settles: this.settleCount(), finite: this.finite(this.crate) && this.finite(this.sheep) };
+    this.log('TEST-BEGIN', `${id} qi=${this.hit.qi} crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) latched=${this.p0.latched} triggerCount=${this.p0.triggerCount}`);
+  }
+  private crateMoved() { const c = this.crate.worldPosition; return Math.hypot(c.x - (this.snap.cx ?? c.x), c.z - (this.snap.cz ?? c.z)); }
+  private endTest(id: string, ok: boolean, note = '') {
+    const c = this.crate.worldPosition, s = this.sheep.worldPosition;
+    const cv = new Vec3(); this.crateRb.getLinearVelocity(cv);
+    const fin = (id === 'T12' ? this.finite(this.sheep) : this.finite(this.crate) && this.finite(this.sheep)) && Number.isFinite(cv.length());
+    ok = ok && fin && this.snap.finite !== false;
+    this.verdicts.push(`${id}:${ok ? 'PASS' : 'FAIL'}`);
+    this.log('TEST-END', `${id} verdict=${ok ? 'PASS' : 'FAIL'} finite=${fin} qi=${this.snap.qi}->${this.hit.qi} crateMoved=${this.crateMoved().toFixed(2)}m crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) crateVel=${cv.length().toFixed(2)} sheep=(${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}) latched=${this.p0.latched} triggerCount=${this.p0.triggerCount} doorOpen=${this.p0.doorOpen} doorColEnabled=${this.doorCol.enabled} ${note}`);
+  }
+  update(dt: number) {
+    if (!this.built || !this.sheepRb || !this.crateRb) return;
+    this.nowMs += dt * 1000;
+    let dx = 0, dz = 0;
+    if (this.running) {
+      this.phaseT -= dt;
+      if (this.phaseT <= 0) { this.phase++; const p = this.phases[this.phase]; if (p) { this.phaseT = p.sec; this.log('PHASE', p.name); p.fn?.(); } }
+      const p = this.phases[this.phase]; if (p) { dx = p.dx; dz = p.dz; }
+    } else {
+      if (this.keys.has(KeyCode.KEY_A)) dx -= 1; if (this.keys.has(KeyCode.KEY_D)) dx += 1;
+      if (this.keys.has(KeyCode.KEY_W)) dz -= 1; if (this.keys.has(KeyCode.KEY_S)) dz += 1;
+    }
+    this.moveDir.set(dx, 0, dz); if (this.moveDir.lengthSqr() > 0) this.moveDir.normalize();
+    const vel = new Vec3(); this.sheepRb.getLinearVelocity(vel);
+    this.sheepRb.setLinearVelocity(new Vec3(dx * SPEED, vel.y, dz * SPEED));
+    // door visual sink/rise toward target (visual only; collider already synced)
+    const dy = this.door.position.y;
+    if (Math.abs(dy - this.doorTargetY) > 0.01) this.door.setPosition(3.4, dy + (this.doorTargetY - dy) * Math.min(1, dt * 4), 0);
+    if (this.crate.worldPosition.y < -2 && !this.oob) { this.oob = true; this.log('OUT-OF-BOUNDS', `crate y=${this.crate.worldPosition.y.toFixed(2)} detected`); }
+    if (this.sheep.worldPosition.y < -5) this.place(this.sheep, this.sheepRb, SHEEP_HOME.x, SHEEP_HOME.y, SHEEP_HOME.z, 'sheep fell recovery');
+  }
+  private async exportLog() {
+    let text = this.logs.join('\n') + '\n';
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      text += `[${this.runId}] [EXPORT-SHA256] ${[...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('')}\n`;
+    } catch (e) { text += `[${this.runId}] [EXPORT] sha256 unavailable: ${e}\n`; }
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      a.download = `crate-p0-log-${this.runId}.txt`; a.click(); URL.revokeObjectURL(a.href);
+    } catch (e) { this.log('EXPORT', `download failed ${e}; copy Console`); }
+  }
+  onDestroy() { this.sheepCol?.off('onCollisionEnter', this.onEnter, this); this.hit.sceneUnload(); this.p0.sceneUnload(); }
+}
