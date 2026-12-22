@@ -1,0 +1,5 @@
+REAL {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":true}
+PASS mutation repeat-guard-removed caught=true {"repeatRejected":false,"staleDiscarded":true,"orderEnforced":true}
+PASS mutation stale-gen-check-removed caught=true {"repeatRejected":true,"staleDiscarded":false,"orderEnforced":true}
+PASS mutation reset-order-check-removed caught=true {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":false}
+MUTATION RESULT PASS (all mutations caught)

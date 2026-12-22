@@ -1,0 +1,527 @@
+// YLJ-PHASE2C-WATER-ISOLATION-001 isolated Creator E3 fixture.
+// Real Bullet. progress01 (WaterCore) is the only writable authority
+// source; gate/water/platform/state/lock are derived read-only and the
+// platform node Y is set every frame as a pure function of progress01
+// (no incremental accumulation). Platform = KINEMATIC RigidBody moved
+// by transform (official Cocos kinematic/elevator method), carrying the
+// dynamic capsule by real Bullet contact friction only: no parenting,
+// no sheep teleport, no sheep velocity writes for carrying (Reset
+// recovery excepted and logged). WASD+Space = isolation test controls,
+// NOT the formal joystick. STANDBY on load (never auto-runs):
+// G = SCRIPTED-INPUT state-chain check, then manual boarding;
+// T = Reset-on-platform cycle (five preconditions first), R = Reset,
+// B = export log. All numbers TEST-ONLY from WATER_CONFIG.
+import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
+  CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas,
+  DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
+  EventKeyboard, KeyCode, ICollisionEvent, ITriggerEvent, VERSION,
+  PhysicsMaterial } from 'cc';
+import { WaterCore, WATER_CONFIG, ResetSequencer, checkPlatformPreconditions } from './WaterCore';
+const { ccclass } = _decorator;
+const GROUND = 1, SHEEP = 2, PLATFORM = 4, TRIGGER = 8;
+const HOME = new Vec3(WATER_CONFIG.home.x, WATER_CONFIG.home.y, WATER_CONFIG.home.z);
+@ccclass('WaterIsolation')
+export class WaterIsolation extends Component {
+  private runId = 'WATER-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+    + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+  private logs: string[] = []; private seq = 0; private nowMs = 0;
+  private core = new WaterCore(WATER_CONFIG, s => this.log('CORE', s));
+  private sheep!: Node; private sheepRb!: RigidBody; private sheepCol!: CapsuleCollider;
+  private platform!: Node; private waterVis!: Node; private gateVis!: Node;
+  private gearVis!: Node; private label!: Label; private stateLabel!: Label;
+  private keys = new Set<number>(); private built = false;
+  private inputOpen = true; private resetting = false; private resetHalted = false;
+  private sequencer: ResetSequencer | null = null;
+  private resetWaitFrames = -1; private resetReason = ''; private resetOldGen = 0;
+  private resetSeq = 0; private cycleCount = 0; private done = false;
+  private autoActive = false; private autoPhase = ''; private autoPhaseMs = 0;
+  private autoRepeatDone = false;
+  private contactSeen = new Map<string, number>();
+  private platformContactStartMs: number | null = null;
+  private boardingSource = 'none'; private stableLogged = false;
+  private marksCrossed = new Set<number>();
+  private lastSampleMs = 0; private lastBlockedLogMs = 0; private jumpQueued = false;
+  private mat(r: number, g: number, b: number): Material {
+    const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
+    m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
+  }
+  private boxMesh(sx: number, sy: number, sz: number): any {
+    const u: any = utils as any; const fn = u?.MeshUtils?.createMesh ?? u?.createMesh;
+    if (typeof fn !== 'function') { this.log('ENV', 'BLOCKED mesh API missing'); return null; }
+    const x = sx / 2, y = sy / 2, z = sz / 2;
+    const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+    const faces: [number[][], number[]][] = [
+      [[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],[0,0,1]], [[[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]],[0,0,-1]],
+      [[[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]],[1,0,0]], [[[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]],[-1,0,0]],
+      [[[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],[0,1,0]], [[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]],[0,-1,0]]];
+    faces.forEach(([verts, n], f) => { verts.forEach(v => { pos.push(v[0],v[1],v[2]); nor.push(n[0],n[1],n[2]); });
+      uv.push(0,0,1,0,1,1,0,1); const b = f * 4; idx.push(b,b+1,b+2,b,b+2,b+3); });
+    return fn.call(u?.MeshUtils ?? u, { positions: pos, normals: nor, uvs: uv, indices: idx,
+      minPos: {x:-x,y:-y,z:-z}, maxPos: {x,y,z} });
+  }
+  private setGM(col: any, group: number, mask: number) {
+    try { col.setGroup(group); col.setMask(mask); } catch (e) { this.log('GM', `setGM threw ${e}`); }
+  }
+  private log(tag: string, msg: string) {
+    const line = `[${this.runId}] [${++this.seq}] [${tag}] t=${this.nowMs.toFixed(0)}ms ${msg}`;
+    this.logs.push(line); console.log(line);
+  }
+  private box(name: string, x: number, y: number, z: number, sx: number, sy: number, sz: number,
+      r: number, g: number, b: number, group: number, mask: number,
+      type: ERigidBodyType = ERigidBodyType.STATIC, friction = 0.8) {
+    const n = new Node(name); n.setPosition(x, y, z); this.node.addChild(n);
+    const mr = n.addComponent(MeshRenderer); mr.mesh = this.boxMesh(sx, sy, sz);
+    mr.setMaterial(this.mat(r, g, b), 0);
+    const col = n.addComponent(BoxCollider); col.size = new Vec3(sx, sy, sz);
+    const pm = new PhysicsMaterial(); pm.friction = friction; pm.restitution = 0; col.material = pm;
+    const rb = n.addComponent(RigidBody); rb.type = type;
+    rb.mass = type === ERigidBodyType.DYNAMIC ? 1 : 0; rb.useGravity = false;
+    (rb as any).allowSleep = false; this.setGM(col, group, mask);
+    this.log('BUILD', `${name} type=${type} pos=(${x},${y},${z}) size=(${sx},${sy},${sz}) friction=${friction} TEST-ONLY`);
+    return { n, rb, col };
+  }
+  private visual(name: string, x: number, y: number, z: number, sx: number, sy: number, sz: number,
+      r: number, g: number, b: number) {
+    const n = new Node(name); n.setPosition(x, y, z); this.node.addChild(n);
+    const mr = n.addComponent(MeshRenderer); mr.mesh = this.boxMesh(sx, sy, sz);
+    mr.setMaterial(this.mat(r, g, b), 0);
+    this.log('BUILD', `${name} VISUAL-ONLY no collider pos=(${x},${y},${z}) size=(${sx},${sy},${sz}) TEST-ONLY`);
+    return n;
+  }
+  private logEnv(where: string) {
+    const ps: any = PhysicsSystem.instance;
+    const u = (x: any) => x === undefined || x === null ? 'UNAVAILABLE' : x;
+    this.log('ENV', `where=${where} runId=${this.runId} engineVersion=${u(VERSION)} creatorExpected=3.8.6 physicsEnable=${u(ps?.enable)} physicsWorld=${u(ps?.physicsWorld?.constructor?.name)} fixedTimeStep=${u(ps?.fixedTimeStep)} maxSubSteps=${u(ps?.maxSubSteps)} autoSimulation=${u(ps?.autoSimulation)} gravity=${u(ps?.gravity?.y)} scene=WaterIsolation package=ylj-phase2c-water.zip packageHashRuntime=UNAVAILABLE packageHashRecordedIn=VERSION-MANIFEST+CURRENT-STATUS runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE`);
+  }
+  onLoad() {
+    const ps: any = PhysicsSystem.instance;
+    try { if (ps) { ps.enable = true; ps.gravity = new Vec3(0, -WATER_CONFIG.gravity, 0); } }
+    catch (e) { this.log('ENV', `physics setup threw ${e}`); }
+    this.logEnv('onLoad');
+    const P = WATER_CONFIG.platform, G = WATER_CONFIG.gear;
+    this.box('GroundSafety', 0, -0.5, 0, 24, 1, 10, 110, 190, 95, GROUND, SHEEP);
+    this.box('StartPad', HOME.x, 0.01, 0, 2, 0.02, 2, 150, 200, 140, GROUND, SHEEP);
+    this.box('DockStep', 2.2, 0.35, 0, 1.2, 0.7, 2.4, 170, 160, 130, GROUND, SHEEP);
+    this.box('HighLedge', 7.4, 1.15, 0, 3.6, 2.3, 2.4, 140, 175, 120, GROUND, SHEEP);
+    const plat = this.box('Platform', P.x, this.core.platformCenterY, P.z,
+      P.halfX * 2, P.thickness, P.halfZ * 2, 90, 140, 220, PLATFORM, SHEEP,
+      ERigidBodyType.KINEMATIC, 1.0);
+    this.platform = plat.n;
+    this.waterVis = this.visual('WaterSurface', 4.5, this.core.waterY - 0.05, 0, 7, 0.1, 4.4, 60, 140, 230);
+    this.gateVis = this.visual('GatePanel', 9.4, 1.3, 0, 0.3, 2.6, 3, 120, 90, 60);
+    this.visual('GatePostL', 9.4, 1.8, -1.7, 0.4, 3.6, 0.4, 100, 80, 55);
+    this.visual('GatePostR', 9.4, 1.8, 1.7, 0.4, 3.6, 0.4, 100, 80, 55);
+    this.gearVis = this.visual('GearWheel', G.x, 0.8, -1.5, 1.1, 1.1, 0.25, 200, 160, 60);
+    this.visual('GearPost', G.x, 0.4, -1.5, 0.25, 0.8, 0.25, 120, 100, 70);
+    WATER_CONFIG.marksY.forEach((m, i) =>
+      this.visual(`WaterMark${i + 1}`, 1.2, m, -2.6, 0.7, 0.08, 0.15, 240, 240, 240));
+    this.visual('MarkPost', 1.2, 1.0, -2.7, 0.15, 2.2, 0.15, 90, 90, 90);
+    const trig = new Node('GearTrigger'); trig.setPosition(G.x, 0.8, G.z); this.node.addChild(trig);
+    const tcol = trig.addComponent(BoxCollider);
+    tcol.size = new Vec3(G.triggerHalfX * 2, 1.6, G.triggerHalfZ * 2);
+    tcol.isTrigger = true; this.setGM(tcol, TRIGGER, SHEEP);
+    tcol.on('onTriggerEnter', this.onTrigEnter, this);
+    tcol.on('onTriggerStay', this.onTrigStay, this);
+    tcol.on('onTriggerExit', this.onTrigExit, this);
+    this.log('BUILD', `GearTrigger size=(1.6,1.6,1.6) pos=(${G.x},0.8,${G.z}) validHalf=(${G.validHalfX},${G.validHalfZ}) maxCenterY=${G.maxCenterY} TEST FIXTURE W1 progress01=0`);
+    this.sheep = new Node('Sheep'); this.sheep.setPosition(HOME); this.node.addChild(this.sheep);
+    const vis = new Node('SheepVisual'); this.sheep.addChild(vis);
+    const mr = vis.addComponent(MeshRenderer); mr.mesh = this.boxMesh(0.7, 0.7, 0.9);
+    mr.setMaterial(this.mat(250, 246, 230), 0);
+    this.sheepCol = this.sheep.addComponent(CapsuleCollider);
+    this.sheepCol.radius = WATER_CONFIG.capsuleRadius;
+    (this.sheepCol as any).cylinderHeight = WATER_CONFIG.capsuleCylinderHeight;
+    const spm = new PhysicsMaterial(); spm.friction = 0.8; spm.restitution = 0;
+    this.sheepCol.material = spm;
+    this.sheepRb = this.sheep.addComponent(RigidBody);
+    this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = WATER_CONFIG.mass;
+    (this.sheepRb as any).allowSleep = false; (this.sheepRb as any).useCCD = true;
+    (this.sheepRb as any).linearDamping = 0; this.sheepRb.angularFactor = new Vec3(0, 0, 0);
+    this.setGM(this.sheepCol, SHEEP, GROUND | PLATFORM | TRIGGER);
+    this.sheepCol.on('onCollisionEnter', this.onSheepCollision, this);
+    this.sheepCol.on('onCollisionStay', this.onSheepCollision, this);
+    this.sheepCol.on('onCollisionExit', this.onSheepCollisionExit, this);
+    const cam = this.node.parent?.getChildByName('Main Camera');
+    if (cam) { cam.setPosition(1, 11, 14); cam.setRotationFromEuler(-42, 0, 0); }
+    const ln = new Node('Light'); this.node.addChild(ln); ln.setRotationFromEuler(-50, -30, 0);
+    ln.addComponent(DirectionalLight);
+    const canvas = new Node('Canvas'); this.node.addChild(canvas); canvas.addComponent(Canvas);
+    const lnode = new Node('Status'); canvas.addChild(lnode); lnode.setPosition(-340, 300, 0);
+    this.label = lnode.addComponent(Label); this.label.fontSize = 24;
+    const snode = new Node('StateStatus'); canvas.addChild(snode); snode.setPosition(-340, 255, 0);
+    this.stateLabel = snode.addComponent(Label); this.stateLabel.fontSize = 28;
+    this.label.string = 'STANDBY: press G (scripted state chain), then manual board + T x3; WASD+Space; R reset; B log';
+    input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => this.onKeyDown(e));
+    input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.keys.delete(e.keyCode));
+    this.built = true;
+    this.log('STANDBY', `loaded, NOT auto-running. Press G. sheep=(${HOME.x},${HOME.y},0) gear=(${G.x},0) platform=(${P.x},0) topLow=${WATER_CONFIG.platformLowTopY} topHigh=${WATER_CONFIG.platformHighTopY} transitionSec=${WATER_CONFIG.transitionSec} TEST FIXTURE W1`);
+  }
+  private onKeyDown(e: EventKeyboard) {
+    const kc = e.keyCode;
+    if (kc === KeyCode.KEY_B) { this.exportLog(); return; }
+    if (kc === KeyCode.KEY_G) { if (!this.autoActive && !this.resetting) this.startAuto(); return; }
+    if (kc === KeyCode.KEY_R) {
+      if (this.autoActive) { this.autoActive = false; this.log('AUTO-CANCEL', 'manual R cancelled scripted sequence'); }
+      this.resetAll('manual-R'); return;
+    }
+    if (kc === KeyCode.KEY_T) { this.platformResetCycle(); return; }
+    if (!this.inputOpen || this.resetHalted) {
+      if (this.nowMs - this.lastBlockedLogMs > 500) {
+        this.lastBlockedLogMs = this.nowMs;
+        this.log('INPUT-BLOCKED', `key=${kc} inputOpen=${this.inputOpen} halted=${this.resetHalted} ignored`);
+      }
+      return;
+    }
+    this.keys.add(kc);
+    if (kc === KeyCode.SPACE) this.jumpQueued = true;
+  }
+  // ---- gear trigger: contact only sends a request event ----
+  private onTrigEnter(ev: ITriggerEvent) { this.gearEvaluate(ev, 'ENTER'); }
+  private onTrigStay(ev: ITriggerEvent) { this.gearEvaluate(ev, 'STAY'); }
+  private gearEvaluate(ev: ITriggerEvent, via: string) {
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other || other.name !== 'Sheep' || this.resetting) return;
+    const p = this.sheep.worldPosition;
+    const before = this.core.acceptedCount;
+    const r = via === 'ENTER' ? this.core.enter(p.x, p.y, p.z) : this.core.stay(p.x, p.y, p.z);
+    if (r.ok || via === 'ENTER') {
+      this.log('TRIGGER-' + via, `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) ok=${r.ok} reason=${r.reason} ${this.core.snapshot()}`);
+    }
+    if (this.core.acceptedCount > before) {
+      // Minimal feedback (design 14 A-class): gear visual turns one notch
+      // and locks, pure visual, no collider change, no push force.
+      this.gearVis.setRotationFromEuler(0, 0, 30);
+      this.log('TRIGGER-ACCEPTED', `gear visual locked 30deg (pure visual) ${this.core.snapshot()}`);
+      this.label.string = 'Water rising: run east, dock step, jump onto platform, stand stable';
+    }
+  }
+  private onTrigExit(ev: ITriggerEvent) {
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other || other.name !== 'Sheep') return;
+    this.core.exit();
+    this.log('TRIGGER-EXIT', this.core.snapshot());
+  }
+  // ---- real Bullet contact tracking (carrying evidence) ----
+  private onSheepCollision(ev: ICollisionEvent) {
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other) return;
+    const first = !this.contactSeen.has(other.name)
+      || this.nowMs - (this.contactSeen.get(other.name) ?? 0) > 200;
+    this.contactSeen.set(other.name, this.nowMs);
+    if (other.name === 'Platform' && first && !this.resetting) {
+      this.platformContactStartMs = this.nowMs;
+      this.boardingSource = this.autoActive ? 'scripted' : 'manual';
+      this.stableLogged = false;
+      const p = this.sheep.worldPosition; const v = this.vel();
+      this.log('CONTACT-BEGIN', `with=Platform source=${this.boardingSource} sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformTopY=${this.core.platformTopY.toFixed(3)} ${this.core.snapshot()}`);
+    }
+  }
+  private onSheepCollisionExit(ev: ICollisionEvent) {
+    const other = (ev as any).otherCollider?.node as Node;
+    if (!other) return;
+    this.contactSeen.delete(other.name);
+    if (other.name === 'Platform' && !this.resetting) {
+      const dur = this.platformContactStartMs === null ? 0
+        : (this.nowMs - this.platformContactStartMs) / 1000;
+      this.log('CONTACT-END', `with=Platform contactSec=${dur.toFixed(2)} ${this.core.snapshot()}`);
+      this.platformContactStartMs = null; this.boardingSource = 'none';
+    }
+  }
+  private vel(): Vec3 { const v = new Vec3(); this.sheepRb.getLinearVelocity(v); return v; }
+  private platformContactNow(): boolean {
+    const seen = this.contactSeen.get('Platform');
+    return seen !== undefined && this.nowMs - seen <= 150;
+  }
+  private platformContactSec(): number {
+    return this.platformContactStartMs === null ? 0
+      : (this.nowMs - this.platformContactStartMs) / 1000;
+  }
+  private grounded(): boolean {
+    const p = this.sheep.worldPosition; const v = this.vel();
+    const bottom = p.y - (WATER_CONFIG.capsuleCylinderHeight / 2 + WATER_CONFIG.capsuleRadius);
+    const tops: Record<string, number> = { GroundSafety: 0, StartPad: 0.02,
+      DockStep: 0.7, HighLedge: 2.3, Platform: this.core.platformTopY };
+    for (const name of Object.keys(tops)) {
+      const seen = this.contactSeen.get(name);
+      if (seen !== undefined && this.nowMs - seen <= 150
+        && bottom <= tops[name] + 0.15 && v.y <= 0.6) return true;
+    }
+    return false;
+  }
+  // Platform Y is a pure function of progress01 (derived), set directly;
+  // no incremental accumulation, X/Z never change (no drift/rotation).
+  private syncPlatformFromDerived() {
+    this.platform.setWorldPosition(WATER_CONFIG.platform.x, this.core.platformCenterY, WATER_CONFIG.platform.z);
+  }
+  private syncDerivedVisuals() {
+    this.syncPlatformFromDerived();
+    this.waterVis.setPosition(4.5, this.core.waterY - 0.05, 0);
+    this.gateVis.setPosition(9.4, 1.3 + this.core.gateOpen01 * 2.2, 0);
+  }
+  // ---- G scripted state-chain check (SCRIPTED-INPUT only) ----
+  private startAuto() {
+    if (this.core.progress01 > 0) {
+      this.log('AUTO-REJECT', 'progress01>0, press R reset before G');
+      this.label.string = 'Press R first, then G';
+      return;
+    }
+    this.logEnv('startAuto');
+    this.autoActive = true; this.autoRepeatDone = false;
+    this.autoPhase = 'graze-out'; this.autoPhaseMs = this.nowMs;
+    this.label.string = 'AUTO scripted: side-graze negative, then gear trigger; do not touch keys';
+    this.log('AUTO', 'SCRIPTED-INPUT state chain started: graze negative (z=1.0 line) -> align -> gear trigger -> repeat-contact reject -> wait W2 -> manual boarding prompt. Script only injects WASD keys; physics/trigger are real.');
+  }
+  private scriptKeys(dx: number, dz: number) {
+    const set = (kc: number, on: boolean) => { on ? this.keys.add(kc) : this.keys.delete(kc); };
+    set(KeyCode.KEY_A, dx < 0); set(KeyCode.KEY_D, dx > 0);
+    set(KeyCode.KEY_W, dz < 0); set(KeyCode.KEY_S, dz > 0);
+  }
+  private autoStep() {
+    const p = this.sheep.worldPosition; const G = WATER_CONFIG.gear;
+    const phaseAge = (this.nowMs - this.autoPhaseMs) / 1000;
+    const goto = (phase: string) => {
+      this.autoPhase = phase; this.autoPhaseMs = this.nowMs;
+      this.log('AUTO-PHASE', `SCRIPTED-INPUT phase=${phase} sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) ${this.core.snapshot()}`);
+    };
+    if (phaseAge > 20 && this.autoPhase !== 'wait-w2') {
+      this.autoActive = false; this.scriptKeys(0, 0);
+      this.log('AUTO-TIMEOUT', `phase=${this.autoPhase} age=${phaseAge.toFixed(1)}s scripted sequence stopped, sample INVALID for auto chain; manual play still possible, press B to export`);
+      this.label.string = 'AUTO timeout: press B export log and send back';
+      return;
+    }
+    switch (this.autoPhase) {
+      case 'graze-out': // z=1.0 line: capsule grazes trigger, centre outside valid zone
+        if (p.z < 0.95 && p.x < G.x - 1.5) this.scriptKeys(0, 1);
+        else if (p.x < G.x + 1.8) this.scriptKeys(1, p.z < 0.95 ? 1 : 0);
+        else goto('graze-back');
+        break;
+      case 'graze-back':
+        if (p.x > HOME.x + 0.5) this.scriptKeys(-1, 0);
+        else goto('align');
+        break;
+      case 'align':
+        if (p.z > 0.1) this.scriptKeys(0, -1);
+        else goto('trigger');
+        break;
+      case 'trigger':
+        this.scriptKeys(1, 0);
+        if (this.core.progress01 > 0) goto('repeat-check');
+        break;
+      case 'repeat-check': // walk west out, east back into gear during TRANSITION
+        if (!this.autoRepeatDone) {
+          if (p.x > G.x - 1.6) this.scriptKeys(-1, 0);
+          else { this.autoRepeatDone = true; this.log('AUTO-REPEAT', 'SCRIPTED-INPUT re-entering gear during TRANSITION, expect REPEAT reject'); }
+        } else if (p.x < G.x + 0.2) this.scriptKeys(1, 0);
+        else goto('wait-w2');
+        break;
+      case 'wait-w2':
+        this.scriptKeys(0, 0);
+        if (this.core.state === 'W2') {
+          this.autoActive = false;
+          this.log('AUTO-DONE', `SCRIPTED-INPUT state chain finished ${this.core.snapshot()} accepted=${this.core.acceptedCount} rejected=[${this.core.rejected.join(',')}]`);
+          this.label.string = 'AUTO done: MANUAL board platform (dock step + Space jump), stand stable, press T';
+        }
+        break;
+    }
+  }
+  // ---- T: Reset-on-platform cycle with five preconditions ----
+  private platformResetCycle() {
+    if (this.resetting || this.resetHalted) {
+      this.log('RESET-ON-PLATFORM-INVALID', `resetting=${this.resetting} halted=${this.resetHalted}`);
+      return;
+    }
+    const p = this.sheep.worldPosition; const v = this.vel();
+    const av = new Vec3(); this.sheepRb.getAngularVelocity(av);
+    const bottom = p.y - (WATER_CONFIG.capsuleCylinderHeight / 2 + WATER_CONFIG.capsuleRadius);
+    // Precondition (5): pre-Reset readings logged before judging.
+    this.log('PRE-RESET-READINGS', `sheep=(${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}) vel=(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}) angVel=(${av.x.toFixed(3)},${av.y.toFixed(3)},${av.z.toFixed(3)}) platformTopY=${this.core.platformTopY.toFixed(3)} contactNow=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} boardingSource=${this.boardingSource} ${this.core.snapshot()}`);
+    const check = checkPlatformPreconditions({
+      progress01: this.core.progress01,
+      boardedNormally: this.boardingSource === 'manual',
+      contactNow: this.platformContactNow(),
+      contactSec: this.platformContactSec(),
+      playerVel: { x: v.x, y: v.y, z: v.z },
+      platformVelY: this.core.riseSpeed,
+      sheepBottomY: bottom, platformTopY: this.core.platformTopY,
+      sheepX: p.x, sheepZ: p.z, readingsLogged: true,
+    });
+    this.log('PRECONDITIONS', `ok=${check.ok} invalid=[${check.invalidReasons.join(',') || 'none'}] stableSec>=${WATER_CONFIG.stableSec} velTol=${WATER_CONFIG.stableVelTol} TEST-ONLY`);
+    if (!check.ok) {
+      this.log('RESET-ON-PLATFORM-INVALID', `preconditions not met [${check.invalidReasons.join(',')}], sample INVALID not counted, Reset NOT executed; board manually, stand stable on raised platform, press T again`);
+      this.label.string = 'INVALID: not stable on raised platform yet; board + stand stable, then T';
+      return;
+    }
+    this.log('RESET-ON-PLATFORM-BEGIN', `cycle=${this.cycleCount + 1}/3 preconditions PASS, executing Reset nine steps`);
+    this.resetAll('platform-T', true);
+  }
+  // ---- Reset nine steps (design 16) ----
+  private resetAll(reason: string, isPlatformCycle = false) {
+    if (!this.built || this.resetting) return;
+    if (this.resetHalted) { this.log('RESET-BLOCKED', 'previous Reset FAILED and halted; stop test, press B export'); return; }
+    const resetId = ++this.resetSeq;
+    const s = new ResetSequencer(); this.sequencer = s; s.begin();
+    this.resetting = true; this.resetReason = reason;
+    const step = (name: string, detail: string) => {
+      const r = s.complete(name);
+      this.log('RESET-STEP', `resetId=${resetId} step=${name} ok=${r.ok} ${detail}`);
+      return r.ok;
+    };
+    this.log('RESET-BEGIN', `resetId=${resetId} reason=${reason} platformCycle=${isPlatformCycle} ${this.core.snapshot()}`);
+    // 1 stop input
+    this.inputOpen = false; this.autoActive = false;
+    step('STOP-INPUT', 'player input closed until step 9');
+    // 2 invalidate old timers/callbacks/transactions by generation
+    this.resetOldGen = this.core.generation;
+    this.core.bumpGeneration();
+    step('INVALIDATE-OLD', `oldGen=${this.resetOldGen} newGen=${this.core.generation}`);
+    // 3 clear residual input/action state; qi ledger untouched (OPEN)
+    this.keys.clear(); this.jumpQueued = false;
+    step('CLEAR-ACTION-STATE', 'keys/jump cleared; qi ledger untouched (qi economy OPEN, no ledger in fixture)');
+    // 4 clear linear/angular velocity FIRST, then go home, same
+    // synchronous block: no physics step runs between, so no residual
+    // velocity can cross a Bullet simulation at the safe start.
+    const vBefore = this.vel();
+    this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
+    this.sheepRb.setAngularVelocity(new Vec3(0, 0, 0));
+    this.sheep.setWorldPosition(HOME.x, HOME.y, HOME.z);
+    this.sheep.setRotationFromEuler(0, 0, 0);
+    try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best-effort */ }
+    step('CLEAR-VELOCITY-GO-HOME', `velBefore=(${vBefore.x.toFixed(2)},${vBefore.y.toFixed(2)},${vBefore.z.toFixed(2)}) cleared before move, RESET-TELEPORT to safe start (${HOME.x},${HOME.y},0), not carrying evidence`);
+    // 5 single water write
+    this.core.resetWriteZero();
+    step('WRITE-PROGRESS-ZERO', this.core.snapshot());
+    // 6 derived back to W1 (platform/water/gate follow progress01=0)
+    this.syncDerivedVisuals();
+    this.gearVis.setRotationFromEuler(0, 0, 0);
+    this.marksCrossed.clear();
+    this.platformContactStartMs = null; this.boardingSource = 'none';
+    this.contactSeen.clear();
+    step('DERIVED-TO-W1', `platformCenterY=${this.platform.worldPosition.y.toFixed(3)} derivedCenterY=${this.core.platformCenterY.toFixed(3)} waterY=${this.core.waterY.toFixed(3)} gateOpen01=${this.core.gateOpen01} RESET-SYNC platform to low (not carrying evidence)`);
+    // 7 wait for presentation + Bullet sync: finish after 2 frames so
+    // safety readings come from the physics world, not stale cache.
+    this.resetWaitFrames = 2;
+    this.log('RESET-WAIT-SYNC', `resetId=${resetId} waiting 2 frames for Bullet sync, input stays closed`);
+  }
+  private finishReset() {
+    const s = this.sequencer; if (!s) return;
+    const resetId = this.resetSeq;
+    const step = (name: string, detail: string) => {
+      const r = s.complete(name);
+      this.log('RESET-STEP', `resetId=${resetId} step=${name} ok=${r.ok} ${detail}`);
+      return r.ok;
+    };
+    step('WAIT-SYNC', '2 frames elapsed, Bullet state synced');
+    // Fault-injection probe: a callback from the old generation must be
+    // discarded and must not move progress01.
+    const probe = this.core.tick(1, this.resetOldGen);
+    this.log('STALE-PROBE', `FAULT-INJECTION-PROBE oldGen tick discarded=${probe.discarded} progress01=${this.core.progress01}`);
+    // 8 safety check from real readings
+    const p = this.sheep.worldPosition; const v = this.vel();
+    const horizDist = Math.hypot(p.x - HOME.x, p.z - HOME.z);
+    const speed = Math.hypot(v.x, v.y, v.z);
+    const platformErr = Math.abs(this.platform.worldPosition.y - this.core.platformCenterY);
+    const safe = horizDist < 0.15 && speed < 0.35 && this.core.progress01 === 0
+      && this.core.state === 'W1' && platformErr < 0.01 && probe.discarded;
+    if (!safe) {
+      s.fail('SAFETY-CHECK', `horizDist=${horizDist.toFixed(3)} speed=${speed.toFixed(3)} platformErr=${platformErr.toFixed(3)}`);
+      this.resetting = false; this.resetHalted = true; this.inputOpen = false;
+      this.log('RESET-FAILED', `resetId=${resetId} SAFETY-CHECK failed horizDist=${horizDist.toFixed(3)} speed=${speed.toFixed(3)} ${this.core.snapshot()} STOP TEST, input stays closed, press B export`);
+      this.label.string = 'RESET FAILED: stop, press B export log and send back';
+      return;
+    }
+    step('SAFETY-CHECK', `sheep=(${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}) vel=(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}) horizDist=${horizDist.toFixed(3)} platformErr=${platformErr.toFixed(3)} no penetration/stuck/fall`);
+    // 9 open input
+    step('OPEN-INPUT', 'input reopened, next W1->W2 round may start');
+    this.resetting = false; this.inputOpen = true;
+    const isCycle = this.resetReason === 'platform-T';
+    if (isCycle) this.cycleCount++;
+    this.log('RESET-COMPLETE', `resetId=${resetId} reason=${this.resetReason} cyclesDone=${this.cycleCount}/3 ${this.core.snapshot()}`);
+    if (isCycle && this.cycleCount >= 3) {
+      this.done = true;
+      this.log('DONE', `Reset-on-platform 3/3 cycles complete, accepted=${this.core.acceptedCount} totalAccepted=${this.core.totalAccepted} rejected=[${this.core.rejected.join(',')}] exporting final log`);
+      this.label.string = 'DONE 3/3 cycles: log auto-downloaded, send it back';
+      this.exportLog();
+    } else if (isCycle) {
+      this.label.string = `Cycle ${this.cycleCount}/3 done: walk east hit gear, board platform, stand stable, press T`;
+    } else {
+      this.label.string = 'Reset done: walk east hit gear, board platform, stand stable, press T';
+    }
+  }
+  private exportLog() {
+    this.log('EXPORT', `lines=${this.logs.length} runId=${this.runId}`);
+    try {
+      const blob = new Blob([this.logs.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `water-log-${this.runId}.txt`; a.click(); URL.revokeObjectURL(a.href);
+    } catch (e) { this.log('EXPORT', `download failed ${e}; copy Console`); }
+  }
+  update(dt: number) {
+    if (!this.built) return;
+    this.nowMs += dt * 1000;
+    if (this.resetWaitFrames > 0) {
+      this.resetWaitFrames--;
+      if (this.resetWaitFrames === 0) this.finishReset();
+    }
+    if (!this.resetting) this.core.tick(dt);
+    this.syncDerivedVisuals();
+    // Water marks crossing readout (environment signal vs progress01)
+    WATER_CONFIG.marksY.forEach((m, i) => {
+      if (!this.marksCrossed.has(i) && this.core.waterY >= m && this.core.progress01 > 0) {
+        this.marksCrossed.add(i);
+        this.log('MARK-CROSSED', `mark${i + 1} y=${m} waterY=${this.core.waterY.toFixed(3)} progress01=${this.core.progress01.toFixed(4)}`);
+      }
+    });
+    if (this.autoActive && !this.resetting) this.autoStep();
+    // Player movement: isolation WASD. Horizontal velocity written only
+    // when there is input (or to stop on ground); while standing on the
+    // platform with no input, script writes NO velocity at all, so the
+    // vertical carrying is purely Bullet contact. vy always preserved.
+    if (this.inputOpen && !this.resetting) {
+      let dx = 0, dz = 0;
+      if (this.keys.has(KeyCode.KEY_A)) dx -= 1;
+      if (this.keys.has(KeyCode.KEY_D)) dx += 1;
+      if (this.keys.has(KeyCode.KEY_W)) dz -= 1;
+      if (this.keys.has(KeyCode.KEY_S)) dz += 1;
+      const v = this.vel();
+      if (dx !== 0 || dz !== 0) {
+        const len = Math.hypot(dx, dz);
+        this.sheepRb.setLinearVelocity(new Vec3(
+          dx / len * WATER_CONFIG.walkSpeed, v.y, dz / len * WATER_CONFIG.walkSpeed));
+      } else if (this.grounded() && !this.platformContactNow()
+        && (Math.abs(v.x) > 0.01 || Math.abs(v.z) > 0.01)) {
+        this.sheepRb.setLinearVelocity(new Vec3(0, v.y, 0));
+      }
+      if (this.jumpQueued) {
+        this.jumpQueued = false;
+        if (this.grounded()) {
+          const v2 = this.vel();
+          this.sheepRb.setLinearVelocity(new Vec3(v2.x, WATER_CONFIG.jumpVel, v2.z));
+          this.log('JUMP', `vy=${WATER_CONFIG.jumpVel} TEST-ONLY isolation control`);
+        }
+      }
+    }
+    // Stable-stand readout (once per boarding)
+    if (this.platformContactNow() && !this.stableLogged
+      && this.platformContactSec() >= WATER_CONFIG.stableSec) {
+      const p = this.sheep.worldPosition; const v = this.vel();
+      const bottom = p.y - (WATER_CONFIG.capsuleCylinderHeight / 2 + WATER_CONFIG.capsuleRadius);
+      const stable = Math.abs(v.y - this.core.riseSpeed) <= WATER_CONFIG.stableVelTol
+        && Math.hypot(v.x, v.z) <= WATER_CONFIG.stableHorizTol
+        && bottom >= this.core.platformTopY - 0.08;
+      if (stable) {
+        this.stableLogged = true;
+        this.log('STABLE-STAND', `contactSec=${this.platformContactSec().toFixed(2)} sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformVelY=${this.core.riseSpeed.toFixed(3)} bottomGap=${(bottom - this.core.platformTopY).toFixed(3)} ${this.core.snapshot()}`);
+        if (this.core.state === 'W2') this.label.string = 'Stable on raised platform: press T (Reset cycle)';
+      }
+    }
+    // Periodic sample during transition / platform contact
+    if ((this.core.state === 'TRANSITION' || this.platformContactNow())
+      && this.nowMs - this.lastSampleMs >= 500) {
+      this.lastSampleMs = this.nowMs;
+      const p = this.sheep.worldPosition; const v = this.vel();
+      this.log('SAMPLE', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformNodeY=${this.platform.worldPosition.y.toFixed(3)} contact=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} ${this.core.snapshot()}`);
+    }
+    this.stateLabel.string = `STATE=${this.core.state} progress=${this.core.progress01.toFixed(2)} cycle=${this.cycleCount}/3`;
+  }
+}

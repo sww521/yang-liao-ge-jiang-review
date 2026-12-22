@@ -1,0 +1,188 @@
+// E2 YLJ-PHASE2C-WATER-ISOLATION-001: pure-logic + static guard checks.
+// Maps design 07/17 E2-01~14 + Reset-on-platform logic items.
+// NOT Bullet/E3 evidence. Exit 0 only if all pass.
+import { WaterCore, WATER_CONFIG, ResetSequencer, RESET_STEPS,
+  checkPlatformPreconditions } from '../project/assets/scripts/WaterCore.ts';
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const fixture = readFileSync(join(root, 'project/assets/scripts/WaterIsolation.ts'), 'utf8');
+const coreSrc = readFileSync(join(root, 'project/assets/scripts/WaterCore.ts'), 'utf8');
+const pkg = JSON.parse(readFileSync(join(root, 'project/package.json'), 'utf8'));
+let pass = 0, fail = 0;
+const t = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${x}`); };
+const G = WATER_CONFIG.gear;
+const driveToW2 = (c, dt = 1 / 60) => { let n = 0; while (c.progress01 < 1 && n < 1000) { c.tick(dt); n++; } return n; };
+
+// E2-01 identity + W1 initial (TEST FIXTURE): progress=0, derived all low.
+t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
+  && existsSync(join(root, 'project/assets/scenes/WaterIsolation.scene'))
+  && fixture.includes('PhysicsSystem') && fixture.includes('ERigidBodyType.KINEMATIC')
+  && fixture.includes('CapsuleCollider') && fixture.includes('STANDBY')
+  && (() => { const c = new WaterCore(); return c.progress01 === 0 && c.state === 'W1'
+    && c.waterY === WATER_CONFIG.waterLowY && c.platformTopY === WATER_CONFIG.platformLowTopY
+    && c.gateOpen01 === 0 && c.triggerLocked === false; })());
+
+// E2-02 valid ordinary contact -> request accepted, progress advances to W2.
+{ const c = new WaterCore(); const r = c.enter(G.x, 0.7, G.z);
+  const steps = driveToW2(c);
+  t('E2-02 contact request+advance to W2', r.ok && c.progress01 === 1 && c.state === 'W2'
+    && c.acceptedCount === 1 && steps > 430 && steps <= 500, `steps=${steps}`); }
+
+// E2-03 invalid contacts: side graze (real trigger overlap), jump-over, NaN.
+{ const c = new WaterCore();
+  const grazeOverlap = 1.0 < G.triggerHalfZ + WATER_CONFIG.capsuleRadius && 1.0 > G.validHalfZ;
+  t('E2-03 invalid contacts rejected', grazeOverlap
+    && !c.enter(G.x, 0.7, 1.0).ok && !c.enter(G.x, 0.7, -1.0).ok
+    && !c.enter(G.x, 1.8, 0).ok && !c.enter(NaN, 0.7, 0).ok
+    && c.progress01 === 0 && c.acceptedCount === 0 && c.state === 'W1'); }
+
+// E2-04 repeat requests during TRANSITION and W2 rejected, no restart/reverse.
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z);
+  for (let i = 0; i < 60; i++) c.tick(1 / 60);
+  const mid = c.progress01; const r1 = c.requestInflow('repeat-mid');
+  const r2 = c.enter(G.x, 0.7, G.z);
+  driveToW2(c); const r3 = c.requestInflow('repeat-w2');
+  t('E2-04 repeat rejected no restart', !r1.ok && !r2.ok && !r3.ok
+    && c.progress01 === 1 && c.acceptedCount === 1 && mid > 0 && mid < 1,
+    `mid=${mid.toFixed(3)} rejected=${c.rejected.join(',')}`); }
+
+// E2-05 bypass writes to derived quantities recognized + rejected, state intact.
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z);
+  for (let i = 0; i < 30; i++) c.tick(1 / 60);
+  const before = c.progress01;
+  const results = ['waterY', 'platformTopY', 'state', 'gateOpen01', 'triggerLocked']
+    .map(f => c.guardBypassAttempt(f, 999));
+  t('E2-05 bypass writes rejected', results.every(r => !r.ok)
+    && c.progress01 === before && c.rejected.filter(x => x.startsWith('BYPASS_')).length === 5); }
+
+// E2-06 derived consistency: every derived quantity is f(progress01) sampled.
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z); let ok = true; let prevWater = -Infinity;
+  for (let i = 0; i < 600 && c.progress01 < 1; i++) {
+    c.tick(1 / 60); const p = c.progress01;
+    ok &&= Math.abs(c.waterY - (WATER_CONFIG.waterLowY + p * (WATER_CONFIG.waterHighY - WATER_CONFIG.waterLowY))) < 1e-12
+      && Math.abs(c.platformTopY - (WATER_CONFIG.platformLowTopY + p * (WATER_CONFIG.platformHighTopY - WATER_CONFIG.platformLowTopY))) < 1e-12
+      && c.gateOpen01 === p && c.triggerLocked === (p > 0)
+      && c.state === (p === 0 ? 'W1' : p >= 1 ? 'W2' : 'TRANSITION')
+      && c.waterY >= prevWater; prevWater = c.waterY;
+  }
+  t('E2-06 derived single-source consistent', ok && c.progress01 === 1); }
+
+// E2-07 transition timing: monotonic, no overshoot, tick after W2 no change.
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z); let prev = 0; let mono = true;
+  for (let i = 0; i < 600; i++) { c.tick(1 / 60); mono &&= c.progress01 >= prev && c.progress01 <= 1; prev = c.progress01; }
+  const evW2 = c.events.filter(e => e.includes('W2-REACHED')).length;
+  t('E2-07 timing monotonic clamp', mono && c.progress01 === 1 && evW2 === 1); }
+
+// E2-08 Reset nine-step order enforced; out-of-order halts (failure stop).
+{ const s = new ResetSequencer(); s.begin(); let ok = true;
+  for (const step of RESET_STEPS) ok &&= s.complete(step).ok;
+  const s2 = new ResetSequencer(); s2.begin(); s2.complete('STOP-INPUT');
+  const bad = s2.complete('WRITE-PROGRESS-ZERO');
+  t('E2-08 reset order enforced', ok && s.done && s.inputOpen
+    && RESET_STEPS.length === 9 && !bad.ok && s2.halted && !s2.inputOpen && !s2.done); }
+
+// E2-09 Reset single write progress01=0, derived back W1, full retrigger.
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z); driveToW2(c);
+  c.bumpGeneration(); c.resetWriteZero();
+  const back = c.progress01 === 0 && c.state === 'W1' && c.waterY === WATER_CONFIG.waterLowY
+    && c.platformTopY === WATER_CONFIG.platformLowTopY && !c.triggerLocked;
+  const r = c.enter(G.x, 0.7, G.z); driveToW2(c);
+  t('E2-09 reset zero+derived W1+retrigger', back && r.ok && c.progress01 === 1
+    && c.acceptedCount === 2); }
+
+// E2-10 stale generation callback discarded after Reset (old timer pollution).
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z);
+  const oldGen = c.generation;
+  for (let i = 0; i < 30; i++) c.tick(1 / 60, oldGen);
+  c.bumpGeneration(); c.resetWriteZero();
+  const stale = c.tick(1, oldGen);
+  t('E2-10 stale callback discarded', stale.discarded === true && c.progress01 === 0
+    && c.events.some(e => e.includes('STALE-CALLBACK-DISCARDED'))); }
+
+// E2-11 Reset failure: sequencer fail halts, input stays closed, not done.
+{ const s = new ResetSequencer(); s.begin();
+  s.complete('STOP-INPUT'); s.complete('INVALIDATE-OLD');
+  const f = s.fail('CLEAR-ACTION-STATE', 'injected-fault');
+  const after = s.complete('CLEAR-ACTION-STATE');
+  t('E2-11 reset failure halts', !f.ok && s.halted && !s.done && !s.inputOpen
+    && !after.ok && s.failedStep === 'CLEAR-ACTION-STATE'); }
+
+// E2-12 Reset-on-platform preconditions (five) incl. INVALID negatives.
+{ const base = { progress01: 1, boardedNormally: true, contactNow: true, contactSec: 1.5,
+    playerVel: { x: 0.05, y: 0.02, z: 0 }, platformVelY: 0,
+    sheepBottomY: WATER_CONFIG.platformHighTopY + 0.01, platformTopY: WATER_CONFIG.platformHighTopY,
+    sheepX: WATER_CONFIG.platform.x, sheepZ: 0, readingsLogged: true };
+  const good = checkPlatformPreconditions(base);
+  const cases = [
+    { ...base, progress01: 0.5 }, { ...base, boardedNormally: false },
+    { ...base, contactNow: false }, { ...base, contactSec: 0.3 },
+    { ...base, playerVel: { x: 0, y: -2, z: 0 } },
+    { ...base, sheepBottomY: WATER_CONFIG.platformHighTopY - 0.8 },
+    { ...base, sheepX: WATER_CONFIG.platform.x + 2 }, { ...base, readingsLogged: false }];
+  t('E2-12 platform preconditions', good.ok && cases.every(c => !checkPlatformPreconditions(c).ok),
+    `good=${good.ok} invalidCases=${cases.length}`); }
+
+// E2-13 enter/stay walk-in triggers once; graze stay never; reject once/entry.
+{ const c = new WaterCore();
+  const e = c.enter(G.x - 1.1, 0.7, 0); c.stay(G.x - 1.0, 0.7, 0);
+  const rejAfterInvalid = c.rejected.length;
+  const st = c.stay(G.x - 0.5, 0.7, 0); const st2 = c.stay(G.x - 0.4, 0.7, 0);
+  const c2 = new WaterCore(); c2.enter(G.x, 0.7, 1.0);
+  for (let i = 0; i < 20; i++) c2.stay(G.x + 0.1 * i, 0.7, 1.0);
+  t('E2-13 stay walk-in once, graze never', !e.ok && rejAfterInvalid === 1 && st.ok && !st2.ok
+    && c.acceptedCount === 1 && c2.acceptedCount === 0 && c2.progress01 === 0
+    && c2.rejected.length === 1); }
+
+// E2-14 static guard: write-site registry, no fake carrying, frozen MATCH.
+{ const writeSites = (coreSrc.match(/WRITE-SITE:/g) || []).length;
+  const coreWrites = (coreSrc.match(/_progress01\s*=[^=]/g) || []).length;
+  const fixtureWrites = (fixture.match(/core\.progress01\s*=[^=]/g) || []).length
+    + (fixture.match(/_progress01/g) || []).length;
+  const sheepTeleport = (fixture.match(/sheep\.setWorldPosition/g) || []).length;
+  const platformMove = (fixture.match(/platform\.setWorldPosition/g) || []).length;
+  const noParent = !/platform\.addChild\(this\.sheep/.test(fixture)
+    && !/sheep\.parent\s*=/.test(fixture) && !fixture.includes('Tween');
+  const derivedUse = fixture.includes('core.waterY') && fixture.includes('core.gateOpen01')
+    && fixture.includes('core.platformCenterY') && !/platform\.position\.y\s*\+=/.test(fixture);
+  const sha = f => createHash('sha256').update(readFileSync(join(root, f))).digest('hex');
+  const frozenOk = sha('project/assets/scripts/TopHitCore.ts')
+      === '17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b'
+    && sha('project/assets/scripts/CrateP0Core.ts')
+      === 'b4be2c0dc14c551fb8a3daeb0bdb4d6958817b273b7de65fb9fde60a951b832c'
+    && sha('project/assets/scripts/CrateP0.ts')
+      === 'be8b8f5b60b3931012b400bd4d645c17a033bc2a0c7325907dd9d484e594270a';
+  t('E2-14 static guard+frozen MATCH', writeSites === 4 && coreWrites === 4
+    && fixtureWrites === 0 && sheepTeleport === 1 && platformMove === 1
+    && noParent && derivedUse && frozenOk,
+    `writeSites=${writeSites} coreWrites=${coreWrites} fixtureWrites=${fixtureWrites} sheepTeleport=${sheepTeleport} platformMove=${platformMove}`); }
+
+// E2-15 three full cycles logic (trigger->W2->reset) no residual.
+{ const c = new WaterCore(); let ok = true;
+  for (let i = 0; i < 3; i++) {
+    ok &&= c.enter(G.x, 0.7, G.z).ok; driveToW2(c); ok &&= c.progress01 === 1;
+    c.bumpGeneration(); c.resetWriteZero(); ok &&= c.progress01 === 0 && c.state === 'W1';
+  }
+  t('E2-15 three cycles clean', ok && c.acceptedCount === 3); }
+
+// E2-16 marks crossing order follows waterY derived from progress01.
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z);
+  const crossedAt = WATER_CONFIG.marksY.map(() => -1);
+  for (let i = 0; i < 600 && c.progress01 < 1; i++) { c.tick(1 / 60);
+    WATER_CONFIG.marksY.forEach((m, k) => { if (crossedAt[k] < 0 && c.waterY >= m) crossedAt[k] = c.progress01; }); }
+  t('E2-16 marks order', crossedAt.every(v => v > 0 && v < 1)
+    && crossedAt[0] < crossedAt[1] && crossedAt[1] < crossedAt[2],
+    `crossedAt=${crossedAt.map(v => v.toFixed(3)).join(',')}`); }
+
+// E2-17 fixture E3-prep markers (STANDBY/G/T/R/B/ENV/SCRIPTED/INVALID/export).
+{ const markers = ['SCRIPTED-INPUT', 'RESET-STEP', 'RESET-ON-PLATFORM-INVALID',
+    'PRECONDITIONS', 'STABLE-STAND', 'exportLog', 'KeyCode.KEY_G', 'KeyCode.KEY_T',
+    'KeyCode.KEY_R', 'KeyCode.KEY_B', 'KeyCode.SPACE', 'ENV', 'TEST FIXTURE',
+    'RESET-FAILED', 'INPUT-BLOCKED'];
+  const missing = markers.filter(m => !fixture.includes(m));
+  t('E2-17 fixture markers', missing.length === 0, `missing=${missing.join(',') || 'none'}`); }
+
+console.log(`E2 RESULT ${pass}/${pass + fail} PASS`);
+process.exit(fail ? 1 : 0);
