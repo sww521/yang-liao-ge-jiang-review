@@ -1,0 +1,20 @@
+--- /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2-NORMAL-TOPHIT-CHAIN-001/runtime-source-identity/archived-final/TopHitChain.ts	2026-12-22 03:02:49.956287529 +0000
++++ /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2-NORMAL-TOPHIT-CHAIN-001/runtime-source-identity/actual-runtime/TopHitChain.ts	2026-12-22 03:02:49.953118212 +0000
+@@ -13,7 +13,7 @@
+ const SPEED = 4.5; // TEST-ONLY
+ @ccclass('TopHitChain')
+ export class TopHitChain extends Component {
+-  private sourceHead = '153ceaa96d1631b3476ed7c3cce404e8e0c75b54+TOPHIT-002-FIX1'; private runId = 'TOPHIT-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
++  private sourceHead = '63457e4804b2975e4a507f86a6d42abfc8d67d6a'; private runId = 'TOPHIT-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+     + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+   private logs: string[] = []; private seq = 0;
+   private core = new TopHitCore(undefined, e => this.log('CORE', `#${e.seq} ${e.kind} ${e.detail}`));
+@@ -195,7 +195,7 @@
+         this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
+         this.label.string = 'DONE: log auto-downloaded; press G rerun (T12) or stop preview'; this.log('DONE', `qi=${this.core.qi} auto-exporting log`); this.exportLog(); }),
+     ];
+-    this.log('SOURCE', `gitHeadBase=${this.sourceHead} code=TopHitCore+TopHitChain as archived with this run`); this.log('AUTO', 'SCRIPTED-INPUT sequence T01-T12 started (T06/T12 primarily E2, timestamps in log)');
++    this.log('SOURCE', `gitHead=${this.sourceHead} workspaceClean=true coreSha256=17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b chainArchivedSha256=bdf5f4112b430e1a34bc862167925bad5b2a03c1657a74e0f80a7e58335b3f08 chainDiff=sourceHead-metadata-only businessLogicUnchanged=true`); this.log('AUTO', 'SCRIPTED-INPUT sequence T01-T12 started (T06/T12 primarily E2, timestamps in log)');
+   }
+   private placeSheepBesideTarget() {
+     const tp = this.target.worldPosition;

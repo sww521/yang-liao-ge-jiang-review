@@ -1,0 +1,10 @@
+提取时间: 2026-12-22T11:02:49.962285+08:00
+说明: 用户电脑上Creator实际打开的工程目录未取回（不在本机）；实际运行源码原件为交付给用户亲测的保留包 ylj-normal-tophit-chain.zip（13839字节 SHA256=28c6031939e5849fdd9a2b6bb1bb5ecdd8c286deb4959f90016fd3dc85bb803d），用户以此包运行产生2790日志。包内VERSION-MANIFEST.txt原样归档为 VERSION-MANIFEST-actual-package.txt。
+GitHub API list_commits(main) 首条: 18387d74317a6a628a5a2fe07f1598a0aeb2b9db (爆发令牌补证E3日志2790判定, 2026-12-22T02:56:26Z)
+次条: 63457e4804b2975e4a507f86a6d42abfc8d67d6a
+归档原件取自最终HEAD 18387d74317a6a628a5a2fe07f1598a0aeb2b9db，GitHub API get_file_contents blob SHA:
+ TopHitCore.ts blob=b64a3fa5cf327754da7a4d40786df8685842f6b9 本地git hash-object=b64a3fa5cf327754da7a4d40786df8685842f6b9 一致
+ TopHitChain.ts blob=204499068442e4952fa06cb5a5512c4186ec6d96 本地git hash-object=204499068442e4952fa06cb5a5512c4186ec6d96 一致
+ e3-burst-token-2790.txt blob=f141c99d535234f4bf7d25fa465ce055fb1f0966 本地git hash-object=f141c99d535234f4bf7d25fa465ce055fb1f0966 一致
+打包时干净克隆HEAD=63457e4804b2975e4a507f86a6d42abfc8d67d6a、workspaceClean=true：此为包内VERSION-MANIFEST记录；当时git status原始输出未单独保留，如实标注，不能以手写字符串冒充原始输出。2790日志SOURCE行与实际运行包内TopHitChain.ts第198行日志语句逐字对应（见07核验），证明运行的即此包版本。
+本地review-repo副本无.git目录，非Git仓库，未用其冒充HEAD。

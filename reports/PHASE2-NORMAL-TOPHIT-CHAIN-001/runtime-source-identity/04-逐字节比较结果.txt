@@ -1,0 +1,3 @@
+cmp actual-runtime/TopHitCore.ts archived-final/TopHitCore.ts -> exit 0 完全一致
+cmp actual-runtime/TopHitChain.ts archived-final/TopHitChain.ts -> differ char 860 line 16 不完全一致
+Chain完整diff见06-TopHitChain.diff：仅2处（第16行sourceHead字符串、第198行SOURCE日志语句），其余逐字节相同。
