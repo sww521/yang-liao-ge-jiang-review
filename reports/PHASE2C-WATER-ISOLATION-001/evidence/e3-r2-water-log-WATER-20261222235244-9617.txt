@@ -1,0 +1,23 @@
+[WATER-20261222235244-9617] [1] [ENV] t=0ms where=onLoad runId=WATER-20261222235244-9617 engineVersion=3.8.6 creatorExpected=3.8.6 physicsEnable=true physicsWorld=BulletWorld fixedTimeStep=0.016666666666666666 maxSubSteps=1 autoSimulation=false gravity=-10 scene=WaterIsolation package=ylj-phase2c-water.zip packageHashRuntime=UNAVAILABLE packageHashRecordedIn=VERSION-MANIFEST+CURRENT-STATUS runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE
+[WATER-20261222235244-9617] [2] [PHYSICS-STEP-MODE] t=0ms manual fixed stepping autoSimulation=false fixedTimeStep=1/60 maxStepsPerFrame=3 contactSteps counted per Bullet step only
+[WATER-20261222235244-9617] [3] [BUILD] t=0ms GroundSafety type=2 pos=(0,-0.5,0) size=(24,1,10) friction=0.8 TEST-ONLY
+[WATER-20261222235244-9617] [4] [BUILD] t=0ms StartPad type=2 pos=(-4.5,0.01,0) size=(2,0.02,2) friction=0.8 TEST-ONLY
+[WATER-20261222235244-9617] [5] [BUILD] t=0ms DockStep type=2 pos=(2.2,0.35,0) size=(1.2,0.7,2.4) friction=0.8 TEST-ONLY
+[WATER-20261222235244-9617] [6] [BUILD] t=0ms HighLedge type=2 pos=(7.4,1.15,0) size=(3.6,2.3,2.4) friction=0.8 TEST-ONLY
+[WATER-20261222235244-9617] [7] [BUILD] t=0ms Platform type=4 pos=(4,0.15,0) size=(2.4,0.3,2.4) friction=1 TEST-ONLY
+[WATER-20261222235244-9617] [8] [BUILD] t=0ms WaterSurface VISUAL-ONLY no collider pos=(4.5,-0.25,0) size=(7,0.1,4.4) TEST-ONLY
+[WATER-20261222235244-9617] [9] [BUILD] t=0ms GatePanel VISUAL-ONLY no collider pos=(9.4,1.3,0) size=(0.3,2.6,3) TEST-ONLY
+[WATER-20261222235244-9617] [10] [BUILD] t=0ms GatePostL VISUAL-ONLY no collider pos=(9.4,1.8,-1.7) size=(0.4,3.6,0.4) TEST-ONLY
+[WATER-20261222235244-9617] [11] [BUILD] t=0ms GatePostR VISUAL-ONLY no collider pos=(9.4,1.8,1.7) size=(0.4,3.6,0.4) TEST-ONLY
+[WATER-20261222235244-9617] [12] [BUILD] t=0ms GearWheel VISUAL-ONLY no collider pos=(-1,0.8,0) size=(1.1,1.1,0.25) TEST-ONLY
+[WATER-20261222235244-9617] [13] [BUILD] t=0ms GearPost VISUAL-ONLY no collider pos=(-1,0.4,0) size=(0.25,0.8,0.25) TEST-ONLY
+[WATER-20261222235244-9617] [14] [BUILD] t=0ms WaterMark1 VISUAL-ONLY no collider pos=(1.2,0.5,-2.6) size=(0.7,0.08,0.15) TEST-ONLY
+[WATER-20261222235244-9617] [15] [BUILD] t=0ms WaterMark2 VISUAL-ONLY no collider pos=(1.2,1,-2.6) size=(0.7,0.08,0.15) TEST-ONLY
+[WATER-20261222235244-9617] [16] [BUILD] t=0ms WaterMark3 VISUAL-ONLY no collider pos=(1.2,1.5,-2.6) size=(0.7,0.08,0.15) TEST-ONLY
+[WATER-20261222235244-9617] [17] [BUILD] t=0ms MarkPost VISUAL-ONLY no collider pos=(1.2,1,-2.7) size=(0.15,2.2,0.15) TEST-ONLY
+[WATER-20261222235244-9617] [18] [BUILD] t=0ms GearTrigger size=(1.6,1.6,1.6) pos=(-1,0.8,0) GearWheel visual pos=(-1,0.8,0) size=(1.1,1.1,0.25) ALIGNED centreXZ triggerHalf=(0.8,0.8) validHalf=(0.9,0.9) maxCenterY=1.2 TEST FIXTURE W1 progress01=0
+[WATER-20261222235244-9617] [19] [STANDBY] t=0ms loaded, NOT auto-running. Press G. sheep=(-4.5,0.7,0) gear=(-1,0) platform=(4,0) topLow=0.3 topHigh=2.3 transitionSec=8 TEST FIXTURE W1
+[WATER-20261222235244-9617] [20] [ENV] t=56058ms where=startAuto runId=WATER-20261222235244-9617 engineVersion=3.8.6 creatorExpected=3.8.6 physicsEnable=true physicsWorld=BulletWorld fixedTimeStep=0.016666666666666666 maxSubSteps=1 autoSimulation=false gravity=-10 scene=WaterIsolation package=ylj-phase2c-water.zip packageHashRuntime=UNAVAILABLE packageHashRecordedIn=VERSION-MANIFEST+CURRENT-STATUS runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE
+[WATER-20261222235244-9617] [21] [AUTO] t=56058ms SCRIPTED-INPUT state chain started: graze negative (z=1.0 line) -> align -> gear trigger -> repeat-contact reject -> wait W2 -> manual boarding prompt. Script only injects WASD keys; physics/trigger are real.
+[WATER-20261222235244-9617] [22] [AUTO-TIMEOUT] t=76069ms phase=graze-out age=20.0s scripted sequence stopped, sample INVALID for auto chain; manual play still possible, press B to export
+[WATER-20261222235244-9617] [23] [EXPORT] t=106794ms lines=22 runId=WATER-20261222235244-9617

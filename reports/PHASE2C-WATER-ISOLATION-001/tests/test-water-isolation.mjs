@@ -332,5 +332,34 @@ t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
     `normal=${normal.detail} embedded=${embedded.detail} walled=${walled.detail}`);
 }
 
+// E2-23 R3 manual-step pipeline (E3 2026-12-23 AUTO-TIMEOUT regression):
+// autoSimulation=false step() alone neither dispatches contact events
+// nor syncs node transforms (repo report 110); sheep node stayed at
+// HOME and auto chain timed out. Per physics step the fixture must run
+// syncSceneToPhysics -> step(fixed,fixed,1) -> emitEvents ->
+// syncAfterEvents, with pre-step logic (auto keys + movement velocity)
+// BEFORE stepping, and timeout/sample diagnostics must carry sheep
+// pos/vel/physicsStepTotal so a stall is diagnosable from one log.
+{ const stepBody = fixture.slice(fixture.indexOf('private stepPhysics'),
+    fixture.indexOf('update(dt: number)'));
+  const iSync = stepBody.indexOf('syncSceneToPhysics');
+  const iStep = stepBody.indexOf('ps.step(fixed, fixed, 1)');
+  const iEmit = stepBody.indexOf('emitEvents');
+  const iAfter = stepBody.indexOf('syncAfterEvents');
+  const orderOk = iSync >= 0 && iStep > iSync && iEmit > iStep && iAfter > iEmit;
+  const updateBody = fixture.slice(fixture.indexOf('update(dt: number)'));
+  const preStepOk = updateBody.indexOf('this.autoStep()') >= 0
+    && updateBody.indexOf('this.autoStep()') < updateBody.indexOf('this.stepPhysics(dt)')
+    && updateBody.indexOf('setLinearVelocity') < updateBody.indexOf('this.stepPhysics(dt)');
+  const diagOk = fixture.includes('AUTO-TIMEOUT')
+    && /AUTO-TIMEOUT[\s\S]{0,400}physicsStepTotal/.test(fixture)
+    && /AUTO-TIMEOUT[\s\S]{0,400}sheep=/.test(fixture)
+    && fixture.includes('this.autoActive ||');
+  const apiGateOk = fixture.includes("typeof ps.syncAfterEvents === 'function'")
+    && fixture.includes("typeof ps.emitEvents === 'function'");
+  t('E2-23 manual-step pipeline+diagnostics', orderOk && preStepOk && diagOk && apiGateOk,
+    `order=${orderOk} preStep=${preStepOk} diag=${diagOk} apiGate=${apiGateOk}`);
+}
+
 console.log(`E2 RESULT ${pass}/${pass + fail} PASS`);
 process.exit(fail ? 1 : 0);

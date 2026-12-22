@@ -1,4 +1,4 @@
-# VERSION-MANIFEST V1.2-R2 (Creator 3.8.6, TEST-ONLY params in WaterCore WATER_CONFIG, 设计依据HEAD f49f7b9982e2cc0153b274625de1678b845aead8, R2基线db5249b95b0c572524ed5bc0f3d627f8dea96cad)
+# VERSION-MANIFEST V1.3-R3 (Creator 3.8.6, TEST-ONLY params in WaterCore WATER_CONFIG, 设计依据HEAD f49f7b9982e2cc0153b274625de1678b845aead8, R3基线147ab9c9e6b887b17a14ea28ea41d7565832b14f)
 d158d1a33e064463f2c8b527397f484d2399f58edba8271eb6395382921e268c  201  project/package.json
 be8b8f5b60b3931012b400bd4d645c17a033bc2a0c7325907dd9d484e594270a  47833  project/assets/scripts/CrateP0.ts
 3bd1e98757a141a6c683873aaf7529b8432be1eb1e76399c9b57b503c031af67  171  project/assets/scripts/CrateP0.ts.meta
@@ -8,9 +8,9 @@ b4be2c0dc14c551fb8a3daeb0bdb4d6958817b273b7de65fb9fde60a951b832c  5506  project/
 40d731c2dd129451a22e280de77e344ae02acf4ca5373628a66dde185f7d82d5  171  project/assets/scripts/TopHitCore.ts.meta
 3fe0c7b47624aeffb007518e98b1d6ff536dc456f9310e10a6048f0549acf90f  19034  project/assets/scripts/WaterCore.ts
 2909431f65fefc3eb46ac3651db31339e5f036c47209103f6771d2eb3d6f1c0d  171  project/assets/scripts/WaterCore.ts.meta
-867460b2f4b66a58af6f65a7b2b8cfd855c2a24b673668b94bebfa15aca818de  36964  project/assets/scripts/WaterIsolation.ts
+25796615a61aa93601d46f3d10c1f882082a502cc9ebd138578fe5300114e8b8  38842  project/assets/scripts/WaterIsolation.ts
 c9cb1ef31000ae0e898a4a2f9e045c63c908517c6a4339c40bb7d811b9bd8ab9  171  project/assets/scripts/WaterIsolation.ts.meta
 d61b7a395bc4280168fb0bc14e7f011e8206ce4301735c6deff403a66dddaa7a  7630  project/assets/scenes/WaterIsolation.scene
 3f2fc40cd988ee9ad52d489d517c8a216c793113c109b0a4e322c2e67e3ccc88  181  project/assets/scenes/WaterIsolation.scene.meta
-247b0390f407aae676d6bf7758d3da67627c22514e150cad32f79667b43548f5  19824  tests/test-water-isolation.mjs
+56ee345e12185d62e3f3c20e4518f95833478ed432e8ac5333f56816b5a0f8a7  21658  tests/test-water-isolation.mjs
 ceec9ad422ff2df2ab5ee5ab800865ce58909a4d25b1b06c9810175453f7bd56  2388  tests/water-mutation-check.mjs

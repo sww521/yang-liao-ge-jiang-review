@@ -104,14 +104,20 @@ export class WaterIsolation extends Component {
       // R2-1 manual fixed stepping: each ps.step(fixed) == one Bullet
       // physics step, counted exactly. Render frames never count.
       ps.fixedTimeStep = 1 / 60; ps.autoSimulation = false;
-      this.manualStepOk = typeof ps.step === 'function';
+      // R3: manual stepping needs the FULL pipeline (repo report 110):
+      // step() alone neither dispatches contacts nor syncs node
+      // transforms. Missing any API => fail-closed fallback below.
+      this.manualStepOk = typeof ps.step === 'function'
+        && typeof ps.syncSceneToPhysics === 'function'
+        && typeof ps.emitEvents === 'function'
+        && typeof ps.syncAfterEvents === 'function';
       if (!this.manualStepOk) { ps.autoSimulation = true; }
     } }
     catch (e) { this.log('ENV', `physics setup threw ${e}`); }
     this.logEnv('onLoad');
     this.log('PHYSICS-STEP-MODE', this.manualStepOk
-      ? 'manual fixed stepping autoSimulation=false fixedTimeStep=1/60 maxStepsPerFrame=3 contactSteps counted per Bullet step only'
-      : 'BLOCKED PhysicsSystem.step unavailable: autoSimulation fallback, contactSteps will NOT count, stable判定 fail-closed');
+      ? 'manual fixed stepping autoSimulation=false fixedTimeStep=1/60 maxStepsPerFrame=3 pipeline=syncSceneToPhysics->step(fixed,fixed,1)->emitEvents->syncAfterEvents contactSteps counted per Bullet step only'
+      : `BLOCKED manual-step API missing step=${typeof ps?.step} syncSceneToPhysics=${typeof ps?.syncSceneToPhysics} emitEvents=${typeof ps?.emitEvents} syncAfterEvents=${typeof ps?.syncAfterEvents}: autoSimulation fallback, contactSteps will NOT count, stable判定 fail-closed`);
     const P = WATER_CONFIG.platform, G = WATER_CONFIG.gear;
     this.box('GroundSafety', 0, -0.5, 0, 24, 1, 10, 110, 190, 95, GROUND, SHEEP);
     this.box('StartPad', HOME.x, 0.01, 0, 2, 0.02, 2, 150, 200, 140, GROUND, SHEEP);
@@ -303,7 +309,8 @@ export class WaterIsolation extends Component {
     };
     if (phaseAge > 20 && this.autoPhase !== 'wait-w2') {
       this.autoActive = false; this.scriptKeys(0, 0);
-      this.log('AUTO-TIMEOUT', `phase=${this.autoPhase} age=${phaseAge.toFixed(1)}s scripted sequence stopped, sample INVALID for auto chain; manual play still possible, press B to export`);
+      const tv = this.vel();
+      this.log('AUTO-TIMEOUT', `phase=${this.autoPhase} age=${phaseAge.toFixed(1)}s sheep=(${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}) vel=(${tv.x.toFixed(3)},${tv.y.toFixed(3)},${tv.z.toFixed(3)}) physicsStepTotal=${this.physicsStepTotal} contactSteps=${this.contactCounter.steps} contacts=[${[...this.contactSeen.keys()].join(',')}] scripted sequence stopped, sample INVALID for auto chain; manual play still possible, press B to export`);
       this.label.string = 'AUTO timeout: press B export log and send back';
       return;
     }
@@ -490,11 +497,16 @@ export class WaterIsolation extends Component {
       a.download = `water-log-${this.runId}.txt`; a.click(); URL.revokeObjectURL(a.href);
     } catch (e) { this.log('EXPORT', `download failed ${e}; copy Console`); }
   }
-  // R2-1: manual Bullet fixed stepping. Accumulator capped at 3 steps
-  // per render frame (spiral guard; excess time dropped, logged in
-  // SAMPLE via physicsStepTotal). Each ps.step(fixed) is exactly one
-  // physics step: core advances per step, platform Y syncs from
-  // derived progress01 before the step, contact counter updates after.
+  // R2-1 + R3: manual Bullet fixed stepping, FULL pipeline per step.
+  // Accumulator capped at 3 steps per render frame (spiral guard;
+  // excess time dropped, logged in SAMPLE via physicsStepTotal).
+  // Per step: core tick + derived platform Y -> syncSceneToPhysics
+  // (pushes kinematic platform / Reset teleport transforms; sheep node
+  // was synced back by syncAfterEvents last step, so no stale drag)
+  // -> step(fixed,fixed,1) exactly one Bullet step -> emitEvents
+  // (contact/trigger dispatch) -> syncAfterEvents (node transforms
+  // follow physics). Omitting emit/syncAfter was the 2026-12-23 E3
+  // AUTO-TIMEOUT root cause: node stayed at HOME, zero contacts.
   private stepPhysics(dt: number) {
     const ps: any = PhysicsSystem.instance;
     if (!this.manualStepOk || !ps) { if (!this.resetting) this.core.tick(dt); return; }
@@ -504,7 +516,10 @@ export class WaterIsolation extends Component {
       this.physicsAcc -= fixed;
       if (!this.resetting) this.core.tick(fixed);
       this.syncDerivedVisuals();
-      ps.step(fixed);
+      ps.syncSceneToPhysics();
+      ps.step(fixed, fixed, 1);
+      ps.emitEvents();
+      ps.syncAfterEvents();
       this.physicsStepTotal++;
       this.contactCounter.onPhysicsStep(this.platformContactFlag && !this.resetting);
     }
@@ -522,15 +537,8 @@ export class WaterIsolation extends Component {
         this.resetWaitFrames = -1; this.finishReset();
       }
     }
-    this.stepPhysics(dt);
-    this.syncDerivedVisuals();
-    // Water marks crossing readout (environment signal vs progress01)
-    WATER_CONFIG.marksY.forEach((m, i) => {
-      if (!this.marksCrossed.has(i) && this.core.waterY >= m && this.core.progress01 > 0) {
-        this.marksCrossed.add(i);
-        this.log('MARK-CROSSED', `mark${i + 1} y=${m} waterY=${this.core.waterY.toFixed(3)} progress01=${this.core.progress01.toFixed(4)}`);
-      }
-    });
+    // R3 pre-step logic FIRST (script keys + movement velocity), then
+    // manual physics steps consume them in the same frame.
     if (this.autoActive && !this.resetting) this.autoStep();
     // Player movement: isolation WASD. Horizontal velocity written only
     // when there is input (or to stop on ground); while standing on the
@@ -545,6 +553,7 @@ export class WaterIsolation extends Component {
       const v = this.vel();
       if (dx !== 0 || dz !== 0) {
         const len = Math.hypot(dx, dz);
+        try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best-effort */ }
         this.sheepRb.setLinearVelocity(new Vec3(
           dx / len * WATER_CONFIG.walkSpeed, v.y, dz / len * WATER_CONFIG.walkSpeed));
       } else if (this.grounded() && !this.platformContactNow()
@@ -555,11 +564,21 @@ export class WaterIsolation extends Component {
         this.jumpQueued = false;
         if (this.grounded()) {
           const v2 = this.vel();
+          try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best-effort */ }
           this.sheepRb.setLinearVelocity(new Vec3(v2.x, WATER_CONFIG.jumpVel, v2.z));
           this.log('JUMP', `vy=${WATER_CONFIG.jumpVel} TEST-ONLY isolation control`);
         }
       }
     }
+    this.stepPhysics(dt);
+    this.syncDerivedVisuals();
+    // Water marks crossing readout (environment signal vs progress01)
+    WATER_CONFIG.marksY.forEach((m, i) => {
+      if (!this.marksCrossed.has(i) && this.core.waterY >= m && this.core.progress01 > 0) {
+        this.marksCrossed.add(i);
+        this.log('MARK-CROSSED', `mark${i + 1} y=${m} waterY=${this.core.waterY.toFixed(3)} progress01=${this.core.progress01.toFixed(4)}`);
+      }
+    });
     // Stable-stand readout (once per boarding)
     if (this.platformContactNow() && !this.stableLogged
       && this.platformContactSec() >= WATER_CONFIG.stableSec) {
@@ -578,12 +597,15 @@ export class WaterIsolation extends Component {
         if (this.core.state === 'W2') this.label.string = 'Stable on raised platform: press T (Reset cycle)';
       }
     }
-    // Periodic sample during transition / platform contact
-    if ((this.core.state === 'TRANSITION' || this.platformContactNow())
+    // Periodic sample during auto chain / transition / platform contact
+    // (R3: auto included so a stall shows pos/vel/steps within 0.5s)
+    if ((this.autoActive || this.core.state === 'TRANSITION' || this.platformContactNow())
       && this.nowMs - this.lastSampleMs >= 500) {
       this.lastSampleMs = this.nowMs;
       const p = this.sheep.worldPosition; const v = this.vel();
-      this.log('SAMPLE', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) platformNodeY=${this.platform.worldPosition.y.toFixed(3)} contact=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} contactSteps=${this.contactCounter.steps} physicsStepTotal=${this.physicsStepTotal} ${this.core.snapshot()}`);
+      const awake = (() => { try { return (this.sheepRb as any).isAwake?.(); }
+        catch (e) { return 'ERR'; } })();
+      this.log('SAMPLE', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) awake=${awake} autoPhase=${this.autoPhase || 'none'} platformNodeY=${this.platform.worldPosition.y.toFixed(3)} contact=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} contactSteps=${this.contactCounter.steps} physicsStepTotal=${this.physicsStepTotal} ${this.core.snapshot()}`);
     }
     this.stateLabel.string = `STATE=${this.core.state} progress=${this.core.progress01.toFixed(2)} cycle=${this.cycleCount}/3`;
   }
