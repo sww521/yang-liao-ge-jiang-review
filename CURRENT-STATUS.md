@@ -4,6 +4,8 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
+- 更新日期：2026-12-22（阶段2A R1 E3亲测判定9/15未通过：runId CRATEP0-20261222050502-6497，59393字节外部SHA256 681479a6…，T01/T03/T04/T06/T08/T11/T12/T13/T14 PASS，T02/T05/T07/T09/T10/T15 FAIL；根因R1固体承压面2cm台阶挡住木箱x=0.25、qualified恒false、P0从未触发锁存链未成立，T05木桩楔死，身份日志缺engineVersion等；判定reports/PHASE2A-CRATE-P0-001/retest-r1/06+evidence/e3-crate-p0-6497.txt；2A未通过不自宣，停等ChatGPT复审定点修正，未改正式工程/B1/B2a/D1/Q12，未进2B，E5未验证）
+- 更新日期：2026-12-22（阶段2A R1完整定点修正E1/E2完成：reports/PHASE2A-CRATE-P0-001/retest-r1/，P0固体承压面+传感器分离+qualifyPressure、代次全保护、阻尼0.6自然停、斜列木桩、T07-T09-T10连续链、T13真实绕行、T15 director.loadScene真实重载，E2 21/21，Gemini+GLM参谋；E3新包待用户Creator亲测T01-T15回传日志，2A未通过不自宣，未推仓待亲测，未改正式工程/B1/B2a/D1/Q12，未进2B，E5未验证）
 - 更新日期：2026-12-22（阶段2A木箱P0 E3亲测判定12/15未通过：runId CRATEP0-20261222031506-e496，T02/T07/T09/T10核心锁存链证据成立，T03/T08判定缺陷、T05木桩引导真实FAIL原样保留，判定reports/PHASE2A-CRATE-P0-001/06+evidence/e3-crate-p0-e496.txt；2A未通过不自宣，定点修正后复测停等ChatGPT复审，未改正式工程/B1/B2a/D1/Q12，未进2B/2C/2D，E5未验证）
 - 更新日期：2026-12-22（YLJ-PHASE2A-CRATE-P0-001阶段2A木箱P0锁存隔离实施E1/E2完成：reports/PHASE2A-CRATE-P0-001/，CrateP0Core锁存状态机+Creator夹具真实Dynamic木箱/Static木桩/触发器踏板/门碰撞同步，TopHitCore逐字节复制未改，E2 13/13，Gemini参谋采纳禁睡/厚触发器/CCD；E3包待用户Creator亲测T01-T15回传日志，2A未通过不自宣，未改正式工程/B1/B2a/D1/Q12，未进2B/2C/2D，E5未验证）
 - 更新日期：2026-12-22（YLJ-PHASE2-NORMAL-TOPHIT-CHAIN-003运行源码身份补证路径A：实际运行包原件找回，Core与最终归档18387d74逐字节一致SHA256=17b097ea，Chain实际c8adf2a0/归档bdf5f411差异仅sourceHead+SOURCE日志2处元数据完整diff在runtime-source-identity/06，2790日志逐项核验07；workspaceClean无原始git输出、日志无Creator版本与EXPORT-SHA如实标注；未重跑未改业务逻辑未进2A，停等ChatGPT复审，E5未验证）
