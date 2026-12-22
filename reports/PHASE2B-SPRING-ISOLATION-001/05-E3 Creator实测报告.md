@@ -7,3 +7,6 @@
 
 ## V1.2守卫最终收口（基线8e2509151f82a70703973e2ff8d247cf5a9d9598）
 阶段2B第一轮最终收口已提交，等待ChatGPT独立复审；第二轮Creator E3尚未获准启动。E2-15升级为结构化写入点守卫：6个setLinearVelocity写入点逐一分类（place-reset/release-A/s7-manual-return/ready-walk/compressing-brake/manual-wasd），每点须有对应状态守卫上下文；通用计数覆盖别名/辅助函数写入，另禁括号访问、sheep/sheepRb别名、解构、直接属性赋值、定时器/Tween。七类变异（READY守卫弱化/COMPRESSING守卫弱化/手动守卫弱化/间接速度别名/间接位置别名/AIRBORNE持续力/定时器回调）+target+无条件速度/位置共10例均E2 FAIL(22/23)、逐项恢复哈希一致、完整E2 23/23 PASS，MUTATION CLOSURE PASS，原始输出evidence/mutation-*.txt与mutation-hashes.json。写入点审计：place()186-188行worldPos/线速0/角速0（Reset/初始化例外）；271行A释放设速一次；273行B冲量一次；298行S7 READY/COOLDOWN手动返回；308行READY行走；311行COMPRESSING制动；321行手动WASD排除AIRBORNE/RELEASE；padVis视觉setPosition不改羊物理。冻结三文件与2A逐字节MATCH（TopHitCore 17b097ea…/CrateP0Core b4be2c0d…/CrateP0 be8b8f5b…）。Gemini 3.5-flash-lite（降级链）+智谱GLM glm-4-flash-250414带背景参谋，采纳别名/括号/解构封堵，拒绝运行时Proxy/状态位掩码（改架构超范围）。检测边界：静态结构守卫覆盖直接/别名/括号/解构/辅助函数新增写入点与守卫弱化；运行时反射动态拼名等极端路径不在静态检测内，如实登记。E2不等于E3，E3未运行，E5未验证，未进2C，正式工程未改，玩家可玩内容无新增。
+
+## 第二轮E3测试前准备（V2.0，基线fc2de38fa4218602bf29179a3b00d8acfcd5b189）
+用户已批准第二轮Creator E3。测试包身份、固定参数、冻结三文件与参谋记录见11-E3测试前准备与身份核验.md；亲测指南已更新为可直接执行版。E3尚未运行，等待ChatGPT测试前核验通过后用户亲测（A10+B10+S1-S8+E3-06~10手动专项+Reset四状态），不预填PASS。业务代码零改动，未进2C，正式工程未改，E5未验证，玩家可玩内容无新增。
