@@ -207,10 +207,14 @@ export class SpringIsolation extends Component {
       : p.y < 1.0);
     const ndesc = hasNormal ? `normalYB=${nyB?.toFixed(2)} normalYA=${nyA?.toFixed(2)}` : 'normal=UNAVAILABLE-FALLBACK name+height';
     if (!supported) { this.cur.landRejects = (this.cur.landRejects || 0) + 1;
+      // V1.2 P0-01: only a real AirObstacle collision counts toward S8;
+      // other non-supporting hits stay generic LAND-REJECT only.
+      if (other.name === 'AirObstacle') this.cur.obstacleHitCount = (this.cur.obstacleHitCount || 0) + 1;
       const og = this.obstacleCol?.getGroup?.() ?? 'UNAVAILABLE';
       const om = this.obstacleCol?.getMask?.() ?? 'UNAVAILABLE';
-      this.log('LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - this.cur.releaseMs).toFixed(0)} landRejects=${this.cur.landRejects} not a supporting surface, flight continues`);
-      this.log('S8-DIAG', `trial=${this.cur.id} obstacleActive=${this.obstacleNode?.active ?? 'UNAVAILABLE'} obstacleEnabled=${this.obstacleCol?.enabled ?? 'UNAVAILABLE'} obstaclePos=(2.5,2.2,0) obstacleSize=0.6 obstacleGroup=${og} obstacleMask=${om} collider=${other.name} landRejects=${this.cur.landRejects}`);
+      const op = this.obstacleNode?.worldPosition;
+      this.log('LAND-REJECT', `with=${other.name} ${ndesc} pos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sinceReleaseMs=${(this.nowMs - this.cur.releaseMs).toFixed(0)} landRejects=${this.cur.landRejects} obstacleHitCount=${this.cur.obstacleHitCount || 0} not a supporting surface, flight continues`);
+      this.log('S8-DIAG', `trial=${this.cur.id} hitTarget=${other.name} hitMs=${this.nowMs.toFixed(0)} sheepPos=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) sheepVel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) obstacleActive=${this.obstacleNode?.active ?? 'UNAVAILABLE'} obstacleEnabled=${this.obstacleCol?.enabled ?? 'UNAVAILABLE'} obstaclePos=${op ? `(${op.x.toFixed(2)},${op.y.toFixed(2)},${op.z.toFixed(2)})` : 'UNAVAILABLE'} obstacleSize=0.6 obstacleGroup=${og} obstacleMask=${om} collider=${other.name} landRejects=${this.cur.landRejects} obstacleHitCount=${this.cur.obstacleHitCount || 0}`);
       return; }
     if (this.nowMs - this.cur.releaseMs < 300 || v.y > 0.5) {
       this.log('LAND-FILTERED', `with=${other.name} supported=true sinceReleaseMs=${(this.nowMs - this.cur.releaseMs).toFixed(0)} vy=${v.y.toFixed(2)} landing filter, not landed yet`); return; }
@@ -376,8 +380,8 @@ export class SpringIsolation extends Component {
     const obOn = t.kind === 'obstacle';
     if (this.obstacleCol) this.obstacleCol.enabled = obOn;
     if (this.obstacleNode) this.obstacleNode.active = obOn;
-    if (obOn) this.log('S8-DIAG', `trial=${t.id} obstacleActive=${this.obstacleNode?.active ?? 'UNAVAILABLE'} obstacleEnabled=${this.obstacleCol?.enabled ?? 'UNAVAILABLE'} obstaclePos=(2.5,2.2,0) obstacleSize=0.6 obstacleGroup=${this.obstacleCol?.getGroup?.() ?? 'UNAVAILABLE'} obstacleMask=${this.obstacleCol?.getMask?.() ?? 'UNAVAILABLE'} landRejects=0`);
-    this.cur = { ...t, triggerMs: 0, compressMs: 0, releaseMs: 0, apexY: 0, landRejects: 0,
+    if (obOn) this.log('S8-DIAG', `trial=${t.id} obstacleActive=${this.obstacleNode?.active ?? 'UNAVAILABLE'} obstacleEnabled=${this.obstacleCol?.enabled ?? 'UNAVAILABLE'} obstaclePos=(2.5,2.2,0) obstacleSize=0.6 obstacleGroup=${this.obstacleCol?.getGroup?.() ?? 'UNAVAILABLE'} obstacleMask=${this.obstacleCol?.getMask?.() ?? 'UNAVAILABLE'} landRejects=0 obstacleHitCount=0`);
+    this.cur = { ...t, triggerMs: 0, compressMs: 0, releaseMs: 0, apexY: 0, landRejects: 0, obstacleHitCount: 0,
       releasesBefore: this.core.releaseCount, rejectedStart: this.core.rejected.length, landed: false };
     this.place(HOME.x, HOME.y, t.z, `trial ${t.id}`);
     this.trialT = 0;
@@ -411,10 +415,10 @@ export class SpringIsolation extends Component {
       c.s9SequenceOk = s9Ok;
       this.log('S9-TRIAL-END', `phase=TRIAL_END s9SequenceOk=${s9Ok} orderFail=${c.s9OrderFail || 'NONE'} westStartX=${c.s9WestStartX?.toFixed(2)} westMinX=${c.s9WestMinX?.toFixed(2)} s9WestDist=${c.s9WestDist?.toFixed(2)} exitMs=${c.s9ExitMs?.toFixed(0)} exitX=${c.s9ExitX?.toFixed(2)} eastStartX=${c.s9EastStartX?.toFixed(2)} eastMaxX=${c.s9EastMaxX?.toFixed(2)} s9EastDist=${c.s9EastDist?.toFixed(2)} reenterMs=${c.s9ReenterMs?.toFixed(0)} reenterX=${c.s9ReenterX?.toFixed(2)} reenterState=${c.s9ReenterState} releases=${releases} returnSec=${returnSec?.toFixed(2)} penetrationCount=${pens.length}`);
       ok = releases === 2 && c.cooldownExpiredInside && c.exitAfterCooldown && c.rearmed && s9Ok && returnOk && c.landing === 'TARGET' && finite && penOk; }
-    else if (c.kind === 'obstacle') ok = releases === 1 && c.landRejects >= 1 && !!c.landing && finite && penOk;
+    else if (c.kind === 'obstacle') ok = releases === 1 && (c.obstacleHitCount || 0) >= 1 && !!c.landing && finite && penOk;
     else ok = releases === 1 && c.landing === 'TARGET' && finite && penOk;
     this.verdicts.push(`${c.id}:${ok ? 'PASS' : 'FAIL'}`);
-    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} landRejects=${c.landRejects || 0} safetyLanded=${!!c.safetyLanded} manualWest=${manualWest} penetrationCount=${pens.length} penetrationResults=[${pens.map((x: any) => `${x.support}:${x.depth.toFixed(3)}:${x.ok ? 'OK' : 'BAD'}`).join(',')}] penetrationAllOk=${penetrationAllOk} returnSec=${returnSec?.toFixed(2)} returnOk=${returnOk} cooldownExpiredInside=${!!c.cooldownExpiredInside} exitAfterCooldown=${!!c.exitAfterCooldown} rejectedThisTrial=[${this.core.rejectedSince(c.rejectedStart).join(',')}]`);
+    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} landRejects=${c.landRejects || 0} obstacleHitCount=${c.obstacleHitCount || 0} safetyLanded=${!!c.safetyLanded} manualWest=${manualWest} penetrationCount=${pens.length} penetrationResults=[${pens.map((x: any) => `${x.support}:${x.depth.toFixed(3)}:${x.ok ? 'OK' : 'BAD'}`).join(',')}] penetrationAllOk=${penetrationAllOk} returnSec=${returnSec?.toFixed(2)} returnOk=${returnOk} cooldownExpiredInside=${!!c.cooldownExpiredInside} exitAfterCooldown=${!!c.exitAfterCooldown} rejectedThisTrial=[${this.core.rejectedSince(c.rejectedStart).join(',')}]`);
     this.nextTrial();
   }
   private finish() {

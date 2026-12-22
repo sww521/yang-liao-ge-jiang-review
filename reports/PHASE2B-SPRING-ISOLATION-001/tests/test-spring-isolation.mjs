@@ -260,7 +260,27 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
         && startSeg.indexOf('this.logs = []') < startSeg.indexOf('this.logEnv(')
         && startSeg.includes('resetStatesDone = new Set')
         && code.includes('fixedTimeStep=') && code.includes('maxSubSteps=')
-        && code.includes('autoSimulation=') && code.includes('UNAVAILABLE'); })());
+        && code.includes('autoSimulation=') && code.includes('UNAVAILABLE')
+        // V1.2 P0-01/02 S8 AirObstacle-exclusive hit: A real hit counts,
+        // B other non-support must not, C no hit must fail. Simulation is
+        // gated on the actual source containing the exclusive counter +
+        // guarded increment + verdict, so old landRejects-only logic
+        // fails B (it would pass S8 on a generic reject).
+        && (() => { const exclusive = code.includes('obstacleHitCount')
+            && /other\.name === 'AirObstacle'[\s\S]{0,200}obstacleHitCount/.test(seg)
+            && /kind === 'obstacle'[^\n]*\(c\.obstacleHitCount \|\| 0\) >= 1/.test(code)
+            && !/kind === 'obstacle'[^\n]*landRejects >= 1/.test(code)
+            && code.includes('obstacleHitCount: 0')
+            && seg.includes('obstacleHitCount=');
+          const sim = (name) => { let landRejects = 0, obstacleHitCount = 0;
+            if (name) { landRejects++;
+              if (exclusive && name === 'AirObstacle') obstacleHitCount++; }
+            return { landRejects, obstacleHitCount,
+              s8Pass: exclusive ? obstacleHitCount >= 1 : landRejects >= 1 }; };
+          const a = sim('AirObstacle'), b = sim('SpringBaseSide'), c = sim(null);
+          return exclusive && a.obstacleHitCount === 1 && a.s8Pass
+            && b.landRejects === 1 && b.obstacleHitCount === 0 && !b.s8Pass
+            && c.obstacleHitCount === 0 && !c.s8Pass; })(); })());
 }
 // E2-16 rejected per-trial slicing (global retained, trial view isolated)
 { const c = new SpringCore(); c.enter(0, 0.7, 0.8);
