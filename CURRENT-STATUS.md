@@ -4,6 +4,8 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
+- 更新日期：2026-12-22（阶段2A R2.1 E3亲测判定13/15未通过：runId CRATEP0-20261222071804-f46c，67814字节外部SHA256 55608cce…，核心链T07→T09→T10/T02/T08/T15 PASS、缓坡上板法线(0,1,0)成立；T05木桩引导真实楔死(-0.97,1.32)stakeStay=418，T12判定缺陷（oob/reset/repush全真，再推穿P0触发锁存被!latched误杀）；判定reports/PHASE2A-CRATE-P0-001/retest-r2/07+evidence/e3-crate-p0-f46c.txt；2A未通过不自宣，停等ChatGPT复审定点修正，未改正式工程/B1/B2a/D1/Q12，未进2B，E5未验证）
+- 更新日期：2026-12-22（阶段2A R2.1完整修正E1/E2完成：reports/PHASE2A-CRATE-P0-001/retest-r2/，缓坡上板+signed法线OnB+连续引导墙+T02开放车道+T07慢速连续链+T15锁存重载，E2 25/25，Gemini+GLM参谋；E3新包待用户Creator亲测T01-T15回传日志，2A未通过不自宣，未推仓待亲测，未改正式工程/B1/B2a/D1/Q12，未进2B，E5未验证）
 - 更新日期：2026-12-22（阶段2A R1 E3亲测判定9/15未通过：runId CRATEP0-20261222050502-6497，59393字节外部SHA256 681479a6…，T01/T03/T04/T06/T08/T11/T12/T13/T14 PASS，T02/T05/T07/T09/T10/T15 FAIL；根因R1固体承压面2cm台阶挡住木箱x=0.25、qualified恒false、P0从未触发锁存链未成立，T05木桩楔死，身份日志缺engineVersion等；判定reports/PHASE2A-CRATE-P0-001/retest-r1/06+evidence/e3-crate-p0-6497.txt；2A未通过不自宣，停等ChatGPT复审定点修正，未改正式工程/B1/B2a/D1/Q12，未进2B，E5未验证）
 - 更新日期：2026-12-22（阶段2A R1完整定点修正E1/E2完成：reports/PHASE2A-CRATE-P0-001/retest-r1/，P0固体承压面+传感器分离+qualifyPressure、代次全保护、阻尼0.6自然停、斜列木桩、T07-T09-T10连续链、T13真实绕行、T15 director.loadScene真实重载，E2 21/21，Gemini+GLM参谋；E3新包待用户Creator亲测T01-T15回传日志，2A未通过不自宣，未推仓待亲测，未改正式工程/B1/B2a/D1/Q12，未进2B，E5未验证）
 - 更新日期：2026-12-22（阶段2A木箱P0 E3亲测判定12/15未通过：runId CRATEP0-20261222031506-e496，T02/T07/T09/T10核心锁存链证据成立，T03/T08判定缺陷、T05木桩引导真实FAIL原样保留，判定reports/PHASE2A-CRATE-P0-001/06+evidence/e3-crate-p0-e496.txt；2A未通过不自宣，定点修正后复测停等ChatGPT复审，未改正式工程/B1/B2a/D1/Q12，未进2B/2C/2D，E5未验证）

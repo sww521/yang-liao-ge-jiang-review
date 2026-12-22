@@ -17,7 +17,8 @@ const SPEED = 4.5; // TEST-ONLY
 const CRATE_HOME = new Vec3(-2, 0.45, 0), SHEEP_HOME = new Vec3(-4.2, 0.7, 0);
 @ccclass('CrateP0')
 export class CrateP0 extends Component {
-  private sourceHead = '12702a86e9219065bfa35ee33ba3afea3eff3a75+PHASE2A-CRATE-P0-001-R1';
+  private sourceHead = '63f3ca2b8c13a6b37a9c9f1fcf362f49e6ab0a75+PHASE2A-CRATE-P0-001-R2.1';
+  private envLine = '';
   private runId = 'CRATEP0-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
     + '-' + Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
   private logs: string[] = []; private seq = 0; private nowMs = 0;
@@ -75,7 +76,7 @@ export class CrateP0 extends Component {
   }
   onLoad() {
     const ps: any = PhysicsSystem.instance; try { if (ps) ps.enable = true; } catch (e) { this.log('ENV', `physics enable threw ${e}`); }
-    this.log('ENV', `engineVersion=${VERSION} creatorExpected=3.8.6 physicsEnable=${ps?.enable} physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep} maxSubSteps=${ps?.maxSubSteps} gravity=${ps?.gravity?.y}`);
+    this.envLine = `engineVersion=${VERSION} creatorExpected=3.8.6 physicsEnable=${ps?.enable} physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep} maxSubSteps=${ps?.maxSubSteps} gravity=${ps?.gravity?.y}`; this.log('ENV', this.envLine);
     this.box('Ground', 0, -0.5, 0, 34, 1, 16, 110, 190, 95, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     this.box('SouthWall', 0, 0.5, 3.4, 14, 1, 0.4, 150, 150, 160, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     this.box('NorthWall', 0, 0.5, -3.4, 14, 1, 0.4, 150, 150, 160, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
@@ -83,21 +84,28 @@ export class CrateP0 extends Component {
     this.box('DoorWallN', 3.4, 1, -2.1, 0.4, 2, 2.6, 140, 140, 155, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     const door = this.box('Door', 3.4, 1, 0, 0.4, 2, 1.6, 190, 90, 70, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     this.door = door.n; this.doorCol = door.col;
-    // stakes (static guide posts)
-    this.box('StakeA', -0.5, 0.5, 1.3, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    // R2.1 stakes: StakeB is T13 jam post (north lane); A/C moved to corners
+    // out of all push lanes (R1 StakeA+Guide1 pocket wedged the crate).
+    this.box('StakeA', -4.5, 0.5, -2.9, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     this.box('StakeB', -0.5, 0.5, -1.3, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
-    this.box('StakeC', 2.2, 0.5, 1.7, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
-    // R1 diagonal guide stakes: crate pushed SE contacts row, slides E and back toward centre
-    this.box('Guide1', -0.6, 0.5, 1.95, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
-    this.box('Guide2', 0.1, 0.5, 1.72, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
-    this.box('Guide3', 0.8, 0.5, 1.49, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
-    this.box('Guide4', 1.5, 0.5, 1.26, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    this.box('StakeC', -4.5, 0.5, 2.9, 0.35, 1, 0.35, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    // R2.1 continuous overlapping stepped guide barrier (no pocket/gap):
+    // north face recedes southward eastward, crate slides east and centres.
+    for (let i = 0; i < 8; i++) {
+      this.box('Guide' + (i + 1), -0.6 + i * 0.3, 0.5, 2.0 - i * 0.1, 0.45, 1, 0.45, 120, 85, 50, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    }
     // R1 P0 solid support face (top y=0.02, near-flush) + sensor trigger separated.
     // Sensor overlap NEVER triggers; only qualified support contact does.
     const sup = this.box('P0Support', 1.4, 0, 0, 1.4, 0.04, 1.4, 225, 185, 55, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
     sup.col.on('onCollisionEnter', this.onSupportEnter, this);
     sup.col.on('onCollisionStay', this.onSupportStay, this);
     sup.col.on('onCollisionExit', this.onSupportExit, this);
+    // R2.1 gentle ramps (2.3deg) west/east so crate rolls/slides onto the
+    // 2cm support top instead of hitting its vertical side wall (R1 FAIL).
+    const rampW = this.box('P0RampW', 0.45, -0.01, 0, 0.51, 0.04, 1.4, 225, 185, 55, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    rampW.n.setRotationFromEuler(0, 0, 2.29);
+    const rampE = this.box('P0RampE', 2.35, -0.01, 0, 0.51, 0.04, 1.4, 225, 185, 55, ERigidBodyType.STATIC, 0, GROUND, SHEEP | PROP);
+    rampE.n.setRotationFromEuler(0, 0, -2.29);
     // P0 plate visual (sinks on latch) + sensor trigger volume
     this.plateVis = new Node('P0PlateVisual'); this.plateVis.setPosition(1.4, 0.03, 0); this.node.addChild(this.plateVis);
     const pmr = this.plateVis.addComponent(MeshRenderer); pmr.mesh = this.boxMesh(1.4, 0.06, 1.4);
@@ -156,10 +164,10 @@ export class CrateP0 extends Component {
       this.logs = saved.logs; this.seq = saved.seq; this.runId = saved.runId; this.verdicts = saved.verdicts;
       this.reloadInitialClosed = !this.p0.latched && this.doorCol.enabled && this.p0.triggerCount === 0;
       this.log('T15-RELOADED', `REAL scene reload done initialClosed=${this.reloadInitialClosed} latched=${this.p0.latched} doorColEnabled=${this.doorCol.enabled} staleOk=${saved.staleOk} now re-trigger by real push`);
-      const P = (name: string, sec: number, dx: number, dz: number, fn?: () => void, until?: () => boolean) => ({ name, sec, dx, dz, fn, until });
-      this.snap = { staleOk: saved.staleOk };
+      const P = (name: string, sec: number, dx: number, dz: number, fn?: () => void, until?: () => boolean, speed = 1) => ({ name, sec, dx, dz, fn, until, speed });
+      this.snap = { staleOk: saved.staleOk, qi: this.hit.qi, settles: 0, finite: true };
       this.phases = [
-        P('T15-retrigger-push', 4.0, 1, 0, undefined, () => this.p0.latched && this.crate.worldPosition.x >= 1.15),
+        P('T15-retrigger-push', 6.0, 1, 0, undefined, () => this.p0.latched, 0.35),
         P('T15-end', 0.1, 0, 0, () => this.endTest('T15', this.reloadInitialClosed && this.snap.staleOk && this.p0.latched && this.p0.triggerCount === 1,
           'real director.loadScene reload + stale generation rejected + retrigger once')),
         this.donePhase(P),
@@ -174,11 +182,13 @@ export class CrateP0 extends Component {
     this.log('DOOR-SYNC', `${reason} doorOpen=${open} doorColliderEnabled=${this.doorCol.enabled} plateSunk=${open}`);
     this.label.string = open ? 'P0 LATCHED: door open' : 'P0 closed';
   }
+  // Normal ON OTHER collider (B): support(A)->crate(B) points UP when the
+  // crate rests on the support top. Signed check only, never Math.abs.
   private getNormal(ev: ICollisionEvent): Vec3 {
     const n = new Vec3();
     try { const c: any = (ev as any).contacts?.[0];
-      if (c?.getWorldNormalOnA) c.getWorldNormalOnA(n);
-      else if (c?.getWorldNormalOnB) c.getWorldNormalOnB(n);
+      if (c?.getWorldNormalOnB) c.getWorldNormalOnB(n);
+      else if (c?.getWorldNormalOnA) { c.getWorldNormalOnA(n); n.multiplyScalar(-1); }
       if (n.lengthSqr() > 0) n.normalize();
     } catch (e) { this.log('CONTACT', `normal read failed ${e}`); }
     return n;
@@ -186,7 +196,7 @@ export class CrateP0 extends Component {
   private evalQualify(why: string) {
     const c = this.crate.worldPosition; const v = new Vec3(); this.crateRb.getLinearVelocity(v);
     const q = qualifyPressure({ kind: 'crate', supportContact: this.supportContact,
-      normalY: Math.abs(this.lastNormalY), dx: c.x - 1.4, dz: c.z - 0,
+      normalY: this.lastNormalY, dx: c.x - 1.4, dz: c.z - 0,
       bottomGap: (c.y - 0.45) - 0.02, vy: v.y });
     if (q.qualified && !this.qualified) {
       this.qualified = true;
@@ -305,12 +315,12 @@ export class CrateP0 extends Component {
     this.p0 = new CrateP0Core(e => this.log('P0CORE', `#${e.seq} ${e.kind} ${e.detail}`));
     this.resetAll('fresh-run');
     this.running = true; this.done = false; this.phase = -1; this.phaseT = 0;
-    const P = (name: string, sec: number, dx: number, dz: number, fn?: () => void, until?: () => boolean) => ({ name, sec, dx, dz, fn, until });
+    const P = (name: string, sec: number, dx: number, dz: number, fn?: () => void, until?: () => boolean, speed = 1) => ({ name, sec, dx, dz, fn, until, speed });
     this.phases = [
       P('T01-no-contact', 1.2, 0, 1, () => this.beginTest('T01')),
       P('T01-end', 0.1, 0, 0, () => this.endTest('T01', this.hit.qi === this.snap.qi && !this.p0.latched && this.settleCount() === this.snap.settles)),
-      P('reset-T02', 0.4, 0, 0, () => this.resetAll('before-T02')),
-      P('T02-frontal-push', 1.4, 1, 0, () => this.beginTest('T02')),
+      P('reset-T02', 0.4, 0, 0, () => { this.resetAll('before-T02'); this.place(this.crate, this.crateRb, -3, 0.45, -2.2, 'T02 open north lane crate'); this.place(this.sheep, this.sheepRb, -4.4, 0.7, -2.2, 'T02 sheep'); }),
+      P('T02-frontal-push', 1.2, 1, 0, () => this.beginTest('T02')),
       P('T02-release-stop', 3.0, 0, 0, () => { this.snap.releaseX = this.crate.worldPosition.x; this.snap.releaseZ = this.crate.worldPosition.z; this.log('T02-RELEASE', 'input released, natural stop observation, no velocity zeroing'); }),
       P('T02-stop-check', 1.0, 0, 0, () => { const v = new Vec3(); this.crateRb.getLinearVelocity(v); this.snap.stopSpeed = Math.hypot(v.x, v.z);
         this.snap.stopX = this.crate.worldPosition.x; this.snap.stopZ = this.crate.worldPosition.z;
@@ -328,7 +338,7 @@ export class CrateP0 extends Component {
       P('T04-diagonal-push', 2.2, 1, 1, () => this.beginTest('T04')),
       P('T04-end', 0.1, 0, 0, () => { const c = this.crate.worldPosition; this.endTest('T04', this.crateMoved() > 0.3 && Math.abs(c.z - this.snap.cz) > 0.15); }),
       P('reset-T05', 0.4, 0, 0, () => { this.resetAll('before-T05'); this.place(this.crate, this.crateRb, -2, 0.45, 0.9, 'T05 crate'); this.place(this.sheep, this.sheepRb, -3.6, 0.7, 0.9, 'T05 sheep'); this.snap.maxZ = 0.9; }),
-      P('T05-stake-guide', 3.0, 1, 0.55, () => this.beginTest('T05')),
+      P('T05-stake-guide', 4.0, 1, 0.55, () => this.beginTest('T05'), () => this.crate.worldPosition.x >= 0.9),
       P('T05-end', 0.1, 0, 0, () => { const c = this.crate.worldPosition;
         this.endTest('T05', this.stakeContacts > 0 && c.x > this.snap.cx + 1.2 && c.z < 1.45 && c.z < (this.snap.maxZ ?? 99) - 0.05,
         `stakeContacts=${this.stakeContacts} stakeStay=${this.stakeStay} maxZ=${(this.snap.maxZ??0).toFixed(2)} finalZ=${c.z.toFixed(2)} guided-not-south-wall`); }),
@@ -343,7 +353,7 @@ export class CrateP0 extends Component {
         `whole-window sheepEnter=${this.sheepPlate.enter} stay=${this.sheepPlate.stay} exit=${this.sheepPlate.exit} latched=false triggerCount=0`)),
       // T07->T09->T10 one continuous state chain, no reset/teleport between
       P('reset-T07', 0.5, 0, 0, () => this.resetAll('before-T07')),
-      P('T07-push-crate-to-plate', 4.0, 1, 0, () => this.beginTest('T07'), () => this.p0.latched && this.crate.worldPosition.x >= 1.15),
+      P('T07-push-crate-to-plate', 6.0, 1, 0, () => this.beginTest('T07'), () => this.p0.latched, 0.35),
       P('T07-release-back', 0.6, -1, 0, () => this.log('T07-RELEASE', 'sheep backs away, crate must stay qualified on plate')),
       P('T07-settle', 1.2, 0, 0),
       P('T07-end', 0.1, 0, 0, () => this.endTest('T07', this.p0.latched && this.p0.doorOpen && !this.doorCol.enabled && this.p0.triggerCount === 1 && this.qualified && this.p0.cratePressing,
@@ -365,16 +375,16 @@ export class CrateP0 extends Component {
       P('T12-repush', 1.2, 1, 0),
       P('T12-end', 0.1, 0, 0, () => this.endTest('T12', this.snap.oobSeen && !this.p0.latched && this.crate.worldPosition.x > CRATE_HOME.x + 0.2,
         `oobSeen=${this.snap.oobSeen} resetRecovered=true repushWorks=true`)),
-      P('reset-T13', 0.4, 0, 0, () => { this.resetAll('before-T13'); this.place(this.crate, this.crateRb, -1.5, 0.45, 1.3, 'T13 crate west of stakeA'); this.place(this.sheep, this.sheepRb, -2.9, 0.7, 1.3, 'T13 sheep'); }),
+      P('reset-T13', 0.4, 0, 0, () => { this.resetAll('before-T13'); this.place(this.crate, this.crateRb, -1.5, 0.45, -1.3, 'T13 crate west of stakeB'); this.place(this.sheep, this.sheepRb, -2.9, 0.7, -1.3, 'T13 sheep'); }),
       P('T13-jam-into-stake', 1.2, 1, 0, () => this.beginTest('T13')),
       P('T13-jam-snap', 0.3, 0, 0, () => { this.snap.jamZ = this.crate.worldPosition.z; this.snap.jamX = this.crate.worldPosition.x;
         this.log('T13-JAMMED', `crate=(${this.snap.jamX.toFixed(2)},${this.snap.jamZ.toFixed(2)}) NO teleport from here, real walk-around`); }),
       P('T13-walk-west', 0.45, -1, 0),
-      P('T13-walk-south', 0.4, 0, 1),
+      P('T13-walk-north', 0.4, 0, -1),
       P('T13-walk-east', 0.55, 1, 0),
-      P('T13-push-north', 1.6, 0, -1),
+      P('T13-push-south', 1.6, 0, 1),
       P('T13-end', 0.1, 0, 0, () => { const c = this.crate.worldPosition;
-        this.endTest('T13', c.z < this.snap.jamZ - 0.3, `jamZ=${this.snap.jamZ.toFixed(2)} finalZ=${c.z.toFixed(2)} no-teleport-recovery`); }),
+        this.endTest('T13', c.z > this.snap.jamZ + 0.3, `jamZ=${this.snap.jamZ.toFixed(2)} finalZ=${c.z.toFixed(2)} no-teleport-recovery`); }),
       P('reset-T14', 0.4, 0, 0, () => { this.resetAll('before-T14'); this.place(this.sheep, this.sheepRb, CRATE_HOME.x, 1.9, 0, 'T14 sheep above crate drop'); this.beginTest('T14'); }),
       P('T14-stand-on-crate', 1.6, 0, 0),
       P('T14-end', 0.1, 0, 0, () => { const s = this.sheep.worldPosition, c = this.crate.worldPosition;
@@ -389,15 +399,16 @@ export class CrateP0 extends Component {
         this.log('T15A-STALE', `enter=${r1.reason} stay=${r2.reason} exit=${r3.reason} staleOk=${this.snap.staleOk}`);
         this.hit = new TopHitCore(undefined, e => this.log('CORE', `#${e.seq} ${e.kind} ${e.detail}`));
         this.resetAll('T15-fresh-before-reload-trigger'); }),
-      P('T15-trigger-before-reload', 4.0, 1, 0, undefined, () => this.p0.latched && this.crate.worldPosition.x >= 1.15),
+      P('T15-trigger-before-reload', 6.0, 1, 0, undefined, () => this.p0.latched, 0.35),
       P('T15-real-reload', 0.5, 0, 0, () => { this.log('T15-RELOAD', `latched=${this.p0.latched} doorOpen=${this.p0.doorOpen} now director.loadScene(CrateP0) REAL scene reload`);
         (globalThis as any).__crateP0Reload = { logs: this.logs, seq: this.seq, runId: this.runId,
           verdicts: this.verdicts, staleOk: this.snap.staleOk };
         this.running = false; director.loadScene('CrateP0'); }),
       this.donePhase(P),
     ];
-    this.log('SOURCE', `gitHeadBase=${this.sourceHead} TopHitCoreSha256=17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b`);
-    this.log('AUTO', 'SCRIPTED-INPUT R1 T01-T15 started (T08 before T07 latch-clean; T07-T09-T10 continuous; T15 real loadScene reload)');
+    this.log('ENV', this.envLine);
+    this.log('SOURCE', `gitHeadBase=${this.sourceHead} note=hardcoded-base-not-runtime-head-see-manifest TopHitCoreSha256=17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b`);
+    this.log('AUTO', 'SCRIPTED-INPUT R2.1 T01-T15 started (T08 before T07 latch-clean; T07-T09-T10 continuous; T15 real loadScene reload)');
   }
   private donePhase(P: any) {
     return P('DONE', 0.1, 0, 0, () => { this.running = false; this.done = true; this.currentEp = '';
@@ -432,14 +443,15 @@ export class CrateP0 extends Component {
       const cur = this.phases[this.phase];
       if (cur?.until && cur.until()) this.phaseT = Math.min(this.phaseT, 0);
       if (this.phaseT <= 0) { this.phase++; const p = this.phases[this.phase]; if (p) { this.phaseT = p.sec; this.log('PHASE', p.name); p.fn?.(); } }
-      const p = this.phases[this.phase]; if (p) { dx = p.dx; dz = p.dz; }
+      const p = this.phases[this.phase]; if (p) { dx = p.dx * (p.speed ?? 1); dz = p.dz * (p.speed ?? 1); }
       this.trajT += dt;
       if (this.trajT >= 0.5) { this.trajT = 0; const c = this.crate.worldPosition, sh = this.sheep.worldPosition;
         const v = new Vec3(); this.crateRb.getLinearVelocity(v);
         if (c.z > (this.snap.maxZ ?? -99)) this.snap.maxZ = c.z;
         this.log('TRAJ', `phase=${p?.name} crate=(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}) crateVel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) sheep=(${sh.x.toFixed(2)},${sh.z.toFixed(2)}) qualified=${this.qualified} latched=${this.p0.latched}`); }
     }
-    if (this.supportContact || this.qualified) this.evalQualify('update'); else {
+    if (this.supportContact || this.qualified) this.evalQualify('update');
+    if (!this.running) {
       if (this.keys.has(KeyCode.KEY_A)) dx -= 1; if (this.keys.has(KeyCode.KEY_D)) dx += 1;
       if (this.keys.has(KeyCode.KEY_W)) dz -= 1; if (this.keys.has(KeyCode.KEY_S)) dz += 1;
     }

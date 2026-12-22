@@ -1,4 +1,4 @@
-// E2 R1 pure-logic (logic only, NOT Bullet/E3 evidence)
+// E2 R2.1 pure-logic (R1 21 retained + signed-normal/door-sync additions) (logic only, NOT Bullet/E3 evidence)
 import { CrateP0Core, qualifyPressure } from '../project/assets/scripts/CrateP0Core.ts';
 import { TopHitCore } from '../project/assets/scripts/TopHitCore.ts';
 let pass=0,fail=0; const t=(n,c,x='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n} ${x}`)};
@@ -35,4 +35,10 @@ t('20 stale stay does not pollute count', p.plateStay('Crate',g).reason==='STALE
 let ok=true; for(let i=0;i<5;i++){const q=new CrateP0Core(); q.plateEnter({id:'Crate',kind:'crate',qualified:true}); q.plateExit({id:'Crate',kind:'crate'}); if(!(q.latched&&q.triggerCount===1))ok=false;}
 const h=new TopHitCore(); const r=h.contactEnter({targetId:'Crate',episodeId:'e1',dirDot:1,nowMs:1000});
 t('21 repeatable + tophit settle Q12 intact', ok && r.settled && h.qi===8);
+t('22 qualify downward normal rejected (signed, no abs)', qualifyPressure({...Q,normalY:-1}).reason==='NORMAL_NOT_UP');
+t('23 qualify normal 0.69 rejected', qualifyPressure({...Q,normalY:0.69}).reason==='NORMAL_NOT_UP');
+t('24 qualify normal 0.7 boundary passes', qualifyPressure({...Q,normalY:0.7}).qualified);
+const d=new CrateP0Core();
+t('25 door sync closed->open->latch->reset', !d.doorOpen && d.plateEnter({id:'Crate',kind:'crate',qualified:true}).triggered && d.doorOpen
+  && (d.plateExit({id:'Crate',kind:'crate'}), d.doorOpen) && (d.reset(), !d.doorOpen && d.triggerCount===0));
 console.log(`E2 RESULT ${pass}/${pass+fail}`); process.exit(fail?1:0);

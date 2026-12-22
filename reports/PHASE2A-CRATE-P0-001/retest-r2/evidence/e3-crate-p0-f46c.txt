@@ -1,0 +1,528 @@
+[CRATEP0-20261222071804-f46c] [1] [SETUP] t=8448ms fresh-run Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [2] [SETUP] t=8448ms fresh-run Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [3] [CORE] t=8448ms #1 RESET contactsCleared=true qiKept=0 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [4] [P0CORE] t=8448ms #1 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [5] [DOOR-SYNC] t=8448ms reset-fresh-run doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [6] [RESET-ALL] t=8448ms fresh-run crate/sheep/plate/door restored qi=0 latched=false
+[CRATEP0-20261222071804-f46c] [7] [ENV] t=8448ms engineVersion=3.8.6 creatorExpected=3.8.6 physicsEnable=true physicsWorld=BulletWorld fixedTimeStep=0.0166667 maxSubSteps=1 gravity=-10
+[CRATEP0-20261222071804-f46c] [8] [SOURCE] t=8448ms gitHeadBase=63f3ca2b8c13a6b37a9c9f1fcf362f49e6ab0a75+PHASE2A-CRATE-P0-001-R2.1 note=hardcoded-base-not-runtime-head-see-manifest TopHitCoreSha256=17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b
+[CRATEP0-20261222071804-f46c] [9] [AUTO] t=8448ms SCRIPTED-INPUT R2.1 T01-T15 started (T08 before T07 latch-clean; T07-T09-T10 continuous; T15 real loadScene reload)
+[CRATEP0-20261222071804-f46c] [10] [PHASE] t=8465ms T01-no-contact
+[CRATEP0-20261222071804-f46c] [11] [TEST-BEGIN] t=8465ms T01 qi=0 crate=(-2.00,0.45,0.00) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [12] [TRAJ] t=8959ms phase=T01-no-contact crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,2.12) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [13] [TRAJ] t=9471ms phase=T01-no-contact crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,2.41) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [14] [PHASE] t=9675ms T01-end
+[CRATEP0-20261222071804-f46c] [15] [TEST-END] t=9675ms T01 verdict=PASS finite=true qi=0->0 crateMoved=0.00m crate=(-2.00,0.45,0.00) crateVel=0.00 sheep=(-4.20,0.65,2.41) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=0 
+[CRATEP0-20261222071804-f46c] [16] [PHASE] t=9776ms reset-T02
+[CRATEP0-20261222071804-f46c] [17] [SETUP] t=9776ms before-T02 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [18] [SETUP] t=9776ms before-T02 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [19] [CORE] t=9776ms #2 RESET contactsCleared=true qiKept=0 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [20] [P0CORE] t=9776ms #2 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [21] [DOOR-SYNC] t=9776ms reset-before-T02 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [22] [RESET-ALL] t=9776ms before-T02 crate/sheep/plate/door restored qi=0 latched=false
+[CRATEP0-20261222071804-f46c] [23] [SETUP] t=9776ms T02 open north lane crate Crate->(-3,0.45,-2.2) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [24] [SETUP] t=9776ms T02 sheep Sheep->(-4.4,0.7,-2.2) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [25] [TRAJ] t=9980ms phase=reset-T02 crate=(-3.00,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(-4.40,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [26] [PHASE] t=10186ms T02-frontal-push
+[CRATEP0-20261222071804-f46c] [27] [TEST-BEGIN] t=10186ms T02 qi=0 crate=(-3.00,0.45,-2.20) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [28] [CONTACT-ENTER] t=10322ms ep=ep1 crate=(-2.96,0.45,-2.20) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [29] [CORE] t=10322ms #3 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [30] [CORE] t=10322ms #4 ENTER target=Crate ep=ep1 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [31] [CORE] t=10322ms #5 SETTLE target=Crate ep=ep1 count=1 gain=8 qi=0->8 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [32] [CORE] t=10339ms #6 STAY ep=ep1 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [33] [TRAJ] t=10490ms phase=T02-frontal-push crate=(-2.32,0.45,-2.20) crateVel=(4.32,0.00,-0.00) sheep=(-3.12,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [34] [TRAJ] t=11002ms phase=T02-frontal-push crate=(-0.16,0.45,-2.20) crateVel=(4.32,-0.00,-0.00) sheep=(-0.96,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [35] [PHASE] t=11392ms T02-release-stop
+[CRATEP0-20261222071804-f46c] [36] [T02-RELEASE] t=11392ms input released, natural stop observation, no velocity zeroing
+[CRATEP0-20261222071804-f46c] [37] [CONTACT-EXIT] t=11408ms ep=ep1
+[CRATEP0-20261222071804-f46c] [38] [CORE] t=11408ms #7 EXIT ep=ep1 cleared=true stayCount=63
+[CRATEP0-20261222071804-f46c] [39] [TRAJ] t=11509ms phase=T02-release-stop crate=(1.91,0.45,-2.20) crateVel=(3.10,0.00,-0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [40] [TRAJ] t=12018ms phase=T02-release-stop crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [41] [TRAJ] t=12526ms phase=T02-release-stop crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [42] [TRAJ] t=13039ms phase=T02-release-stop crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [43] [TRAJ] t=13540ms phase=T02-release-stop crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [44] [TRAJ] t=14048ms phase=T02-release-stop crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [45] [PHASE] t=14406ms T02-stop-check
+[CRATEP0-20261222071804-f46c] [46] [T02-STOP] t=14406ms hSpeed=0.000 threshold=0.10
+[CRATEP0-20261222071804-f46c] [47] [TRAJ] t=14562ms phase=T02-stop-check crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [48] [TRAJ] t=15062ms phase=T02-stop-check crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.69,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [49] [PHASE] t=15417ms T02-repush
+[CRATEP0-20261222071804-f46c] [50] [T02-REPUSH] t=15417ms driftDuringHold=0.000
+[CRATEP0-20261222071804-f46c] [51] [TRAJ] t=15569ms phase=T02-repush crate=(2.47,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(1.35,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [52] [CONTACT-ENTER] t=15656ms ep=ep2 crate=(2.53,0.45,-2.20) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [53] [CORE] t=15656ms #8 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [54] [CORE] t=15656ms #9 ENTER target=Crate ep=ep2 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [55] [CORE] t=15656ms #10 SETTLE target=Crate ep=ep2 count=2 gain=7.5 qi=8->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [56] [CORE] t=15673ms #11 STAY ep=ep2 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [57] [CRATE-CONTACT-ENTER] t=15724ms with=DoorWallN crate=(2.75,0.45,-2.20) vel=(0.00,-0.00) normal=(-1.00,0.00,0.00)
+[CRATEP0-20261222071804-f46c] [58] [TRAJ] t=16084ms phase=T02-repush crate=(2.75,0.45,-2.20) crateVel=(0.00,0.00,-0.00) sheep=(1.96,-2.20) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [59] [PHASE] t=16324ms T02-end
+[CRATEP0-20261222071804-f46c] [60] [TEST-END] t=16324ms T02 verdict=PASS finite=true qi=0->15.5 crateMoved=5.75m crate=(2.75,0.45,-2.20) crateVel=0.00 sheep=(1.96,0.65,-2.20) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=0 naturalStop speed=0.000 drift=0.000 repushMoved=0.28
+[CRATEP0-20261222071804-f46c] [61] [PHASE] t=16424ms reset-T03
+[CRATEP0-20261222071804-f46c] [62] [SETUP] t=16424ms before-T03-clean Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [63] [SETUP] t=16424ms before-T03-clean Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [64] [CORE] t=16424ms #12 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [65] [P0CORE] t=16424ms #3 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [66] [DOOR-SYNC] t=16424ms reset-before-T03-clean doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [67] [RESET-ALL] t=16424ms before-T03-clean crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [68] [CRATE-CONTACT-EXIT] t=16424ms with=DoorWallN stakeContacts=0 stakeStay=0
+[CRATEP0-20261222071804-f46c] [69] [TRAJ] t=16595ms phase=reset-T03 crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [70] [PHASE] t=16938ms T03-stay-push
+[CRATEP0-20261222071804-f46c] [71] [TEST-BEGIN] t=16938ms T03 qi=15.5 crate=(-2.00,0.45,0.00) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [72] [TRAJ] t=17107ms phase=T03-stay-push crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-3.47,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [73] [CONTACT-ENTER] t=17260ms ep=ep3 crate=(-1.96,0.45,-0.00) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [74] [CORE] t=17260ms #13 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [75] [CORE] t=17260ms #14 ENTER target=Crate ep=ep3 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [76] [CORE] t=17260ms #15 SETTLE target=Crate ep=ep3 count=3 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [77] [CORE] t=17276ms #16 STAY ep=ep3 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [78] [TRAJ] t=17614ms phase=T03-stay-push crate=(-0.53,0.45,-0.00) crateVel=(4.32,0.01,-0.00) sheep=(-1.33,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [79] [PLATE-SENSOR-ENTER] t=17802ms who=Crate pos=(0.34,0.47,-0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [80] [PLATE-SENSOR-ONLY] t=17802ms crate sensor overlap does NOT trigger; waiting qualified support
+[CRATEP0-20261222071804-f46c] [81] [SUPPORT-ENTER] t=17836ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [82] [P0-QUALIFIED] t=17988ms update dx=-0.35 dz=0.00 bottomGap=-0.000 normalY=1.00 vy=0.01
+[CRATEP0-20261222071804-f46c] [83] [P0CORE] t=17988ms #4 P0-ENTER id=Crate kind=crate crateOn=1 sheepOn=0 latched=false
+[CRATEP0-20261222071804-f46c] [84] [P0CORE] t=17988ms #5 P0-TRIGGER id=Crate triggerCount=1 latched=true doorOpen=true
+[CRATEP0-20261222071804-f46c] [85] [DOOR-SYNC] t=17988ms p0-trigger doorOpen=true doorColliderEnabled=false plateSunk=true
+[CRATEP0-20261222071804-f46c] [86] [P0CORE] t=17988ms #6 P0-STAY id=Crate latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [87] [PLATE-SENSOR-ENTER] t=18022ms who=Sheep pos=(0.47,0.66,0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [88] [P0CORE] t=18022ms #7 P0-ENTER id=Sheep kind=sheep crateOn=1 sheepOn=1 latched=true
+[CRATEP0-20261222071804-f46c] [89] [P0CORE] t=18022ms #8 P0-NO-TRIGGER id=Sheep reason=SHEEP_ALONE latched=true
+[CRATEP0-20261222071804-f46c] [90] [P0CORE] t=18038ms #9 P0-STAY id=Sheep latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [91] [SUPPORT-ENTER] t=18071ms who=Sheep normal=(-0.25,0.97,-0.00)
+[CRATEP0-20261222071804-f46c] [92] [SUPPORT-SHEEP] t=18071ms sheep on support face, no trigger by rule
+[CRATEP0-20261222071804-f46c] [93] [TRAJ] t=18124ms phase=T03-stay-push crate=(1.62,0.47,0.00) crateVel=(4.34,0.05,-0.00) sheep=(0.82,-0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [94] [SUPPORT-EXIT] t=18124ms who=Crate latched=true
+[CRATEP0-20261222071804-f46c] [95] [P0-QUALIFY-LOST] t=18124ms support-exit reason=NO_SUPPORT_CONTACT dx=0.29 dz=0.00
+[CRATEP0-20261222071804-f46c] [96] [P0CORE] t=18124ms #10 P0-EXIT id=Crate kind=crate cleared=true stayCount=8 latched=true doorOpen=true note=latch-keeps-door-open
+[CRATEP0-20261222071804-f46c] [97] [SUPPORT-ENTER] t=18141ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [98] [SUPPORT-EXIT] t=18344ms who=Crate latched=true
+[CRATEP0-20261222071804-f46c] [99] [PLATE-SENSOR-EXIT] t=18344ms who=Crate latched=true
+[CRATEP0-20261222071804-f46c] [100] [SUPPORT-EXIT] t=18446ms who=Sheep latched=true
+[CRATEP0-20261222071804-f46c] [101] [PLATE-SENSOR-EXIT] t=18515ms who=Sheep latched=true
+[CRATEP0-20261222071804-f46c] [102] [P0CORE] t=18515ms #11 P0-EXIT id=Sheep kind=sheep cleared=true stayCount=28 latched=true doorOpen=true note=latch-keeps-door-open
+[CRATEP0-20261222071804-f46c] [103] [TRAJ] t=18636ms phase=T03-stay-push crate=(3.77,0.45,0.00) crateVel=(4.32,-0.00,0.00) sheep=(2.97,-0.00) qualified=false latched=true
+[CRATEP0-20261222071804-f46c] [104] [PHASE] t=18938ms T03-end
+[CRATEP0-20261222071804-f46c] [105] [TEST-END] t=18938ms T03 verdict=PASS finite=true qi=15.5->15.5 crateMoved=7.07m crate=(5.07,0.45,0.00) crateVel=4.32 sheep=(4.27,0.65,-0.00) latched=true triggerCount=1 doorOpen=true doorColEnabled=false qualified=false cratePressing=false stakeContacts=0 episodeSettles=1 stayEvents=3 single-episode-only
+[CRATEP0-20261222071804-f46c] [106] [CONTACT-EXIT] t=18955ms ep=ep3
+[CRATEP0-20261222071804-f46c] [107] [CORE] t=18955ms #17 EXIT ep=ep3 cleared=true stayCount=99
+[CRATEP0-20261222071804-f46c] [108] [PHASE] t=19040ms reset-T04
+[CRATEP0-20261222071804-f46c] [109] [SETUP] t=19040ms before-T04 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [110] [SETUP] t=19040ms before-T04 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [111] [CORE] t=19040ms #18 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [112] [P0CORE] t=19040ms #12 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [113] [DOOR-SYNC] t=19040ms reset-before-T04 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [114] [RESET-ALL] t=19040ms before-T04 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [115] [SETUP] t=19040ms T04 diag start Sheep->(-3.4,0.7,-1.4) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [116] [TRAJ] t=19140ms phase=reset-T04 crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-3.40,-1.40) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [117] [PHASE] t=19447ms T04-diagonal-push
+[CRATEP0-20261222071804-f46c] [118] [TEST-BEGIN] t=19447ms T04 qi=15.5 crate=(-2.00,0.45,0.00) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [119] [CONTACT-ENTER] t=19617ms ep=ep4 crate=(-1.95,0.45,0.06) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [120] [CORE] t=19617ms #19 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [121] [CORE] t=19617ms #20 ENTER target=Crate ep=ep4 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [122] [CORE] t=19617ms #21 SETTLE target=Crate ep=ep4 count=4 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [123] [CORE] t=19633ms #22 STAY ep=ep4 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [124] [TRAJ] t=19651ms phase=T04-diagonal-push crate=(-1.88,0.45,0.13) crateVel=(4.21,0.00,4.24) sheep=(-2.55,-0.55) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [125] [CRATE-CONTACT-ENTER] t=19906ms with=Guide2 crate=(-0.74,0.45,1.23) vel=(1.68,0.19) normal=(0.00,0.00,-1.00)
+[CRATEP0-20261222071804-f46c] [126] [CRATE-CONTACT-ENTER] t=19957ms with=Guide3 crate=(-0.67,0.48,1.23) vel=(0.04,0.10) normal=(-1.00,0.00,0.00)
+[CRATEP0-20261222071804-f46c] [127] [TRAJ] t=20161ms phase=T04-diagonal-push crate=(-0.67,0.48,1.23) crateVel=(-0.00,0.00,-0.01) sheep=(-1.37,0.57) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [128] [TRAJ] t=20671ms phase=T04-diagonal-push crate=(-0.67,0.48,1.23) crateVel=(-0.00,0.00,-0.00) sheep=(-1.37,0.57) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [129] [TRAJ] t=21180ms phase=T04-diagonal-push crate=(-0.67,0.48,1.23) crateVel=(-0.00,0.00,-0.00) sheep=(-1.37,0.57) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [130] [PHASE] t=21659ms T04-end
+[CRATEP0-20261222071804-f46c] [131] [TEST-END] t=21659ms T04 verdict=PASS finite=true qi=15.5->15.5 crateMoved=1.81m crate=(-0.67,0.48,1.23) crateVel=0.00 sheep=(-1.37,0.65,0.56) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=2 
+[CRATEP0-20261222071804-f46c] [132] [TRAJ] t=21695ms phase=T04-end crate=(-0.67,0.48,1.23) crateVel=(-0.03,-0.02,-0.03) sheep=(-1.37,0.56) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [133] [PHASE] t=21764ms reset-T05
+[CRATEP0-20261222071804-f46c] [134] [SETUP] t=21764ms before-T05 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [135] [SETUP] t=21764ms before-T05 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [136] [CORE] t=21764ms #23 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [137] [P0CORE] t=21764ms #13 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [138] [DOOR-SYNC] t=21764ms reset-before-T05 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [139] [RESET-ALL] t=21764ms before-T05 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [140] [SETUP] t=21764ms T05 crate Crate->(-2,0.45,0.9) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [141] [SETUP] t=21764ms T05 sheep Sheep->(-3.6,0.7,0.9) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [142] [CRATE-CONTACT-EXIT] t=21764ms with=Guide3 stakeContacts=0 stakeStay=0
+[CRATEP0-20261222071804-f46c] [143] [CRATE-CONTACT-EXIT] t=21764ms with=Guide2 stakeContacts=0 stakeStay=0
+[CRATEP0-20261222071804-f46c] [144] [PHASE] t=22176ms T05-stake-guide
+[CRATEP0-20261222071804-f46c] [145] [TEST-BEGIN] t=22176ms T05 qi=15.5 crate=(-2.00,0.45,0.90) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [146] [TRAJ] t=22209ms phase=T05-stake-guide crate=(-2.00,0.45,0.90) crateVel=(0.00,0.00,0.00) sheep=(-3.45,0.98) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [147] [CONTACT-ENTER] t=22363ms ep=ep5 crate=(-1.95,0.45,0.93) dirDot=0.83
+[CRATEP0-20261222071804-f46c] [148] [CORE] t=22363ms #24 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [149] [CORE] t=22363ms #25 ENTER target=Crate ep=ep5 dirDot=0.83 burst=false
+[CRATEP0-20261222071804-f46c] [150] [CORE] t=22363ms #26 SETTLE target=Crate ep=ep5 count=5 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [151] [CORE] t=22380ms #27 STAY ep=ep5 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [152] [CRATE-CONTACT-ENTER] t=22570ms with=Guide1 crate=(-1.10,0.45,1.34) vel=(3.56,-0.25) normal=(0.00,0.00,-1.00)
+[CRATEP0-20261222071804-f46c] [153] [CRATE-CONTACT-ENTER] t=22638ms with=Guide2 crate=(-0.93,0.45,1.33) vel=(0.08,-0.12) normal=(-1.00,0.00,0.00)
+[CRATEP0-20261222071804-f46c] [154] [CONTACT-EXIT] t=22708ms ep=ep5
+[CRATEP0-20261222071804-f46c] [155] [CORE] t=22708ms #28 EXIT ep=ep5 cleared=true stayCount=19
+[CRATEP0-20261222071804-f46c] [156] [TRAJ] t=22725ms phase=T05-stake-guide crate=(-0.96,0.45,1.33) crateVel=(-0.24,0.00,-0.01) sheep=(-1.38,2.18) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [157] [TRAJ] t=23237ms phase=T05-stake-guide crate=(-0.97,0.45,1.32) crateVel=(0.00,0.00,-0.00) sheep=(0.17,2.85) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [158] [TRAJ] t=23752ms phase=T05-stake-guide crate=(-0.97,0.45,1.32) crateVel=(0.00,0.00,0.00) sheep=(1.60,2.85) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [159] [TRAJ] t=24262ms phase=T05-stake-guide crate=(-0.97,0.45,1.32) crateVel=(0.00,0.00,0.00) sheep=(2.85,2.85) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [160] [TRAJ] t=24778ms phase=T05-stake-guide crate=(-0.97,0.45,1.32) crateVel=(0.00,0.00,0.00) sheep=(2.85,2.85) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [161] [TRAJ] t=25282ms phase=T05-stake-guide crate=(-0.97,0.45,1.32) crateVel=(0.00,0.00,0.00) sheep=(2.85,2.85) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [162] [TRAJ] t=25796ms phase=T05-stake-guide crate=(-0.97,0.45,1.32) crateVel=(0.00,0.00,0.00) sheep=(2.85,2.85) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [163] [PHASE] t=26187ms T05-end
+[CRATEP0-20261222071804-f46c] [164] [TEST-END] t=26187ms T05 verdict=FAIL finite=true qi=15.5->15.5 crateMoved=1.11m crate=(-0.97,0.45,1.32) crateVel=0.00 sheep=(2.85,0.65,2.85) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=2 stakeContacts=2 stakeStay=418 maxZ=1.33 finalZ=1.32 guided-not-south-wall
+[CRATEP0-20261222071804-f46c] [165] [PHASE] t=26289ms reset-T06
+[CRATEP0-20261222071804-f46c] [166] [SETUP] t=26289ms before-T06 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [167] [SETUP] t=26289ms before-T06 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [168] [CORE] t=26289ms #29 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [169] [P0CORE] t=26289ms #14 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [170] [DOOR-SYNC] t=26289ms reset-before-T06 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [171] [RESET-ALL] t=26289ms before-T06 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [172] [SETUP] t=26289ms T06 crate at south wall Crate->(-2,0.45,2.7) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [173] [SETUP] t=26289ms T06 sheep Sheep->(-3.6,0.7,2.7) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [174] [CRATE-CONTACT-EXIT] t=26289ms with=Guide2 stakeContacts=0 stakeStay=0
+[CRATEP0-20261222071804-f46c] [175] [CRATE-CONTACT-EXIT] t=26289ms with=Guide1 stakeContacts=0 stakeStay=0
+[CRATEP0-20261222071804-f46c] [176] [TRAJ] t=26305ms phase=reset-T06 crate=(-2.00,0.45,2.70) crateVel=(0.00,0.00,0.00) sheep=(-3.60,2.70) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [177] [PHASE] t=26696ms T06-wall-push
+[CRATEP0-20261222071804-f46c] [178] [TEST-BEGIN] t=26696ms T06 qi=15.5 crate=(-2.00,0.45,2.70) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [179] [TRAJ] t=26812ms phase=T06-wall-push crate=(-2.00,0.45,2.70) crateVel=(0.00,0.00,0.00) sheep=(-3.09,2.70) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [180] [CONTACT-ENTER] t=26880ms ep=ep6 crate=(-1.95,0.45,2.70) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [181] [CORE] t=26880ms #30 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [182] [CORE] t=26880ms #31 ENTER target=Crate ep=ep6 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [183] [CORE] t=26880ms #32 SETTLE target=Crate ep=ep6 count=6 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [184] [CORE] t=26909ms #33 STAY ep=ep6 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [185] [TRAJ] t=27317ms phase=T06-wall-push crate=(-0.22,0.45,2.70) crateVel=(4.32,0.00,0.00) sheep=(-1.02,2.70) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [186] [TRAJ] t=27832ms phase=T06-wall-push crate=(1.94,0.45,2.70) crateVel=(4.32,0.00,-0.00) sheep=(1.14,2.70) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [187] [CRATE-CONTACT-ENTER] t=28035ms with=DoorWallS crate=(2.79,0.45,2.70) vel=(0.00,-0.00) normal=(-1.00,0.00,0.00)
+[CRATEP0-20261222071804-f46c] [188] [TRAJ] t=28343ms phase=T06-wall-push crate=(2.75,0.45,2.70) crateVel=(-0.01,-0.00,-0.00) sheep=(1.96,2.70) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [189] [PHASE] t=28705ms T06-end
+[CRATEP0-20261222071804-f46c] [190] [TEST-END] t=28705ms T06 verdict=PASS finite=true qi=15.5->15.5 crateMoved=4.75m crate=(2.75,0.45,2.70) crateVel=0.00 sheep=(1.96,0.65,2.70) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=0 
+[CRATEP0-20261222071804-f46c] [191] [PHASE] t=28807ms reset-T08
+[CRATEP0-20261222071804-f46c] [192] [SETUP] t=28807ms before-T08 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [193] [SETUP] t=28807ms before-T08 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [194] [CORE] t=28807ms #34 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [195] [P0CORE] t=28807ms #15 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [196] [DOOR-SYNC] t=28807ms reset-before-T08 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [197] [RESET-ALL] t=28807ms before-T08 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [198] [SETUP] t=28807ms T08 sheep west of plate Sheep->(-0.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [199] [SETUP] t=28807ms T08 crate parked away Crate->(-3.5,0.45,-2.2) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [200] [CRATE-CONTACT-EXIT] t=28807ms with=DoorWallS stakeContacts=0 stakeStay=0
+[CRATEP0-20261222071804-f46c] [201] [TRAJ] t=28859ms phase=reset-T08 crate=(-3.50,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(-0.20,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [202] [PHASE] t=29217ms T08-sheep-enter
+[CRATEP0-20261222071804-f46c] [203] [TEST-BEGIN] t=29217ms T08 qi=15.5 crate=(-3.50,0.45,-2.20) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [204] [PLATE-SENSOR-ENTER] t=29353ms who=Sheep pos=(0.46,0.66,-0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [205] [P0CORE] t=29353ms #16 P0-ENTER id=Sheep kind=sheep crateOn=0 sheepOn=1 latched=false
+[CRATEP0-20261222071804-f46c] [206] [P0CORE] t=29353ms #17 P0-NO-TRIGGER id=Sheep reason=SHEEP_ALONE latched=false
+[CRATEP0-20261222071804-f46c] [207] [TRAJ] t=29371ms phase=T08-sheep-enter crate=(-3.50,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(0.46,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [208] [P0CORE] t=29371ms #18 P0-STAY id=Sheep latched=false retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [209] [SUPPORT-ENTER] t=29406ms who=Sheep normal=(-0.28,0.96,0.00)
+[CRATEP0-20261222071804-f46c] [210] [SUPPORT-SHEEP] t=29406ms sheep on support face, no trigger by rule
+[CRATEP0-20261222071804-f46c] [211] [PHASE] t=29778ms T08-hold
+[CRATEP0-20261222071804-f46c] [212] [SUPPORT-EXIT] t=29778ms who=Sheep latched=false
+[CRATEP0-20261222071804-f46c] [213] [SUPPORT-ENTER] t=29828ms who=Sheep normal=(0.28,0.96,0.00)
+[CRATEP0-20261222071804-f46c] [214] [SUPPORT-SHEEP] t=29828ms sheep on support face, no trigger by rule
+[CRATEP0-20261222071804-f46c] [215] [TRAJ] t=29879ms phase=T08-hold crate=(-3.50,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(2.20,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [216] [TRAJ] t=30391ms phase=T08-hold crate=(-3.50,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(2.20,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [217] [PHASE] t=30681ms T08-sheep-exit
+[CRATEP0-20261222071804-f46c] [218] [SUPPORT-EXIT] t=30699ms who=Sheep latched=false
+[CRATEP0-20261222071804-f46c] [219] [PLATE-SENSOR-EXIT] t=30749ms who=Sheep latched=false
+[CRATEP0-20261222071804-f46c] [220] [P0CORE] t=30749ms #19 P0-EXIT id=Sheep kind=sheep cleared=true stayCount=81 latched=false doorOpen=false note=latch-keeps-door-open
+[CRATEP0-20261222071804-f46c] [221] [TRAJ] t=30902ms phase=T08-sheep-exit crate=(-3.50,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(2.85,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [222] [TRAJ] t=31414ms phase=T08-sheep-exit crate=(-3.50,0.45,-2.20) crateVel=(0.00,0.00,0.00) sheep=(2.85,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [223] [PHASE] t=31483ms T08-end
+[CRATEP0-20261222071804-f46c] [224] [TEST-END] t=31483ms T08 verdict=PASS finite=true qi=15.5->15.5 crateMoved=0.00m crate=(-3.50,0.45,-2.20) crateVel=0.00 sheep=(2.85,0.65,0.00) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=0 whole-window sheepEnter=1 stay=81 exit=1 latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [225] [PHASE] t=31584ms reset-T07
+[CRATEP0-20261222071804-f46c] [226] [SETUP] t=31584ms before-T07 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [227] [SETUP] t=31584ms before-T07 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [228] [CORE] t=31584ms #35 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [229] [P0CORE] t=31584ms #20 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [230] [DOOR-SYNC] t=31584ms reset-before-T07 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [231] [RESET-ALL] t=31584ms before-T07 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [232] [TRAJ] t=31928ms phase=reset-T07 crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [233] [PHASE] t=32098ms T07-push-crate-to-plate
+[CRATEP0-20261222071804-f46c] [234] [TEST-BEGIN] t=32098ms T07 qi=15.5 crate=(-2.00,0.45,0.00) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [235] [TRAJ] t=32438ms phase=T07-push-crate-to-plate crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-3.71,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [236] [TRAJ] t=32949ms phase=T07-push-crate-to-plate crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.98,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [237] [CONTACT-ENTER] t=33067ms ep=ep7 crate=(-1.99,0.45,0.00) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [238] [CORE] t=33067ms #36 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [239] [CORE] t=33067ms #37 ENTER target=Crate ep=ep7 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [240] [CORE] t=33067ms #38 SETTLE target=Crate ep=ep7 count=7 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [241] [CORE] t=33084ms #39 STAY ep=ep7 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [242] [TRAJ] t=33462ms phase=T07-push-crate-to-plate crate=(-1.47,0.45,0.00) crateVel=(1.42,0.00,0.00) sheep=(-2.27,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [243] [TRAJ] t=33972ms phase=T07-push-crate-to-plate crate=(-0.77,0.45,0.00) crateVel=(1.42,-0.00,0.00) sheep=(-1.56,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [244] [TRAJ] t=34481ms phase=T07-push-crate-to-plate crate=(-0.06,0.46,0.00) crateVel=(1.41,0.06,-0.00) sheep=(-0.86,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [245] [PLATE-SENSOR-ENTER] t=34720ms who=Crate pos=(0.29,0.47,-0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [246] [PLATE-SENSOR-ONLY] t=34720ms crate sensor overlap does NOT trigger; waiting qualified support
+[CRATEP0-20261222071804-f46c] [247] [SUPPORT-ENTER] t=34738ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [248] [SUPPORT-EXIT] t=34858ms who=Crate latched=false
+[CRATEP0-20261222071804-f46c] [249] [TRAJ] t=34992ms phase=T07-push-crate-to-plate crate=(0.65,0.47,-0.00) crateVel=(1.42,0.00,0.00) sheep=(-0.15,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [250] [SUPPORT-ENTER] t=35245ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [251] [P0-QUALIFIED] t=35297ms update dx=-0.33 dz=-0.00 bottomGap=-0.001 normalY=1.00 vy=0.02
+[CRATEP0-20261222071804-f46c] [252] [P0CORE] t=35297ms #21 P0-ENTER id=Crate kind=crate crateOn=1 sheepOn=0 latched=false
+[CRATEP0-20261222071804-f46c] [253] [P0CORE] t=35297ms #22 P0-TRIGGER id=Crate triggerCount=1 latched=true doorOpen=true
+[CRATEP0-20261222071804-f46c] [254] [DOOR-SYNC] t=35297ms p0-trigger doorOpen=true doorColliderEnabled=false plateSunk=true
+[CRATEP0-20261222071804-f46c] [255] [P0CORE] t=35297ms #23 P0-STAY id=Crate latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [256] [PHASE] t=35314ms T07-release-back
+[CRATEP0-20261222071804-f46c] [257] [T07-RELEASE] t=35314ms sheep backs away, crate must stay qualified on plate
+[CRATEP0-20261222071804-f46c] [258] [CONTACT-EXIT] t=35330ms ep=ep7
+[CRATEP0-20261222071804-f46c] [259] [CORE] t=35330ms #40 EXIT ep=ep7 cleared=true stayCount=132
+[CRATEP0-20261222071804-f46c] [260] [TRAJ] t=35500ms phase=T07-release-back crate=(1.22,0.47,-0.00) crateVel=(0.13,0.00,0.00) sheep=(-0.51,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [261] [PHASE] t=35929ms T07-settle
+[CRATEP0-20261222071804-f46c] [262] [TRAJ] t=36015ms phase=T07-settle crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.34,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [263] [TRAJ] t=36530ms phase=T07-settle crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.34,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [264] [TRAJ] t=37046ms phase=T07-settle crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.34,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [265] [PHASE] t=37130ms T07-end
+[CRATEP0-20261222071804-f46c] [266] [TEST-END] t=37130ms T07 verdict=PASS finite=true qi=15.5->15.5 crateMoved=3.22m crate=(1.22,0.47,-0.00) crateVel=0.00 sheep=(-2.34,0.65,0.00) latched=true triggerCount=1 doorOpen=true doorColEnabled=false qualified=true cratePressing=true stakeContacts=0 qualified=true cratePressing=true crateStillOnPlate=true
+[CRATEP0-20261222071804-f46c] [267] [PHASE] t=37234ms T09-sustained-press
+[CRATEP0-20261222071804-f46c] [268] [TEST-BEGIN] t=37234ms T09 qi=15.5 crate=(1.22,0.47,-0.00) latched=true triggerCount=1
+[CRATEP0-20261222071804-f46c] [269] [TRAJ] t=37560ms phase=T09-sustained-press crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.34,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [270] [TRAJ] t=38071ms phase=T09-sustained-press crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.34,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [271] [TRAJ] t=38582ms phase=T09-sustained-press crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.34,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [272] [PHASE] t=39046ms T09-end
+[CRATEP0-20261222071804-f46c] [273] [TEST-END] t=39046ms T09 verdict=PASS finite=true qi=15.5->15.5 crateMoved=0.00m crate=(1.22,0.47,-0.00) crateVel=0.00 sheep=(-2.34,0.65,0.00) latched=true triggerCount=1 doorOpen=true doorColEnabled=false qualified=true cratePressing=true stakeContacts=0 same crate sustained >=1.5s, stay no retrigger, still on plate
+[CRATEP0-20261222071804-f46c] [274] [TRAJ] t=39098ms phase=T09-end crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.34,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [275] [PHASE] t=39149ms T10-push-crate-off
+[CRATEP0-20261222071804-f46c] [276] [TEST-BEGIN] t=39149ms T10 qi=15.5 crate=(1.22,0.47,-0.00) latched=true triggerCount=1
+[CRATEP0-20261222071804-f46c] [277] [TRAJ] t=39603ms phase=T10-push-crate-off crate=(1.22,0.47,-0.00) crateVel=(0.00,0.00,0.00) sheep=(-0.36,0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [278] [PLATE-SENSOR-ENTER] t=39774ms who=Sheep pos=(0.44,0.66,0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [279] [P0CORE] t=39774ms #24 P0-ENTER id=Sheep kind=sheep crateOn=1 sheepOn=1 latched=true
+[CRATEP0-20261222071804-f46c] [280] [P0CORE] t=39774ms #25 P0-NO-TRIGGER id=Sheep reason=SHEEP_ALONE latched=true
+[CRATEP0-20261222071804-f46c] [281] [P0CORE] t=39791ms #26 P0-STAY id=Sheep latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [282] [CONTACT-ENTER] t=39791ms ep=ep8 crate=(1.28,0.47,-0.00) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [283] [CORE] t=39791ms #41 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [284] [CORE] t=39791ms #42 ENTER target=Crate ep=ep8 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [285] [CORE] t=39791ms #43 SETTLE target=Crate ep=ep8 count=8 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [286] [CORE] t=39809ms #44 STAY ep=ep8 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [287] [SUPPORT-EXIT] t=39809ms who=Crate latched=true
+[CRATEP0-20261222071804-f46c] [288] [P0-QUALIFY-LOST] t=39809ms support-exit reason=NO_SUPPORT_CONTACT dx=-0.06 dz=-0.00
+[CRATEP0-20261222071804-f46c] [289] [P0CORE] t=39809ms #27 P0-EXIT id=Crate kind=crate cleared=true stayCount=264 latched=true doorOpen=true note=latch-keeps-door-open
+[CRATEP0-20261222071804-f46c] [290] [SUPPORT-ENTER] t=39842ms who=Sheep normal=(-0.22,0.98,0.00)
+[CRATEP0-20261222071804-f46c] [291] [SUPPORT-SHEEP] t=39842ms sheep on support face, no trigger by rule
+[CRATEP0-20261222071804-f46c] [292] [SUPPORT-ENTER] t=39924ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [293] [PHASE] t=40028ms T10-end
+[CRATEP0-20261222071804-f46c] [294] [TEST-END] t=40028ms T10 verdict=PASS finite=true qi=15.5->15.5 crateMoved=0.99m crate=(2.21,0.47,0.00) crateVel=4.31 sheep=(1.41,0.67,0.00) latched=true triggerCount=1 doorOpen=true doorColEnabled=false qualified=false cratePressing=false stakeContacts=0 real push off after T09, latch door stays open
+[CRATEP0-20261222071804-f46c] [295] [CONTACT-EXIT] t=40045ms ep=ep8
+[CRATEP0-20261222071804-f46c] [296] [CORE] t=40045ms #45 EXIT ep=ep8 cleared=true stayCount=14
+[CRATEP0-20261222071804-f46c] [297] [TRAJ] t=40112ms phase=T10-end crate=(2.53,0.47,0.01) crateVel=(3.47,0.01,0.10) sheep=(1.41,-0.00) qualified=false latched=true
+[CRATEP0-20261222071804-f46c] [298] [PHASE] t=40129ms T11-reset
+[CRATEP0-20261222071804-f46c] [299] [TEST-BEGIN] t=40129ms T11 qi=15.5 crate=(2.58,0.47,0.01) latched=true triggerCount=1
+[CRATEP0-20261222071804-f46c] [300] [SETUP] t=40129ms T11 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [301] [SETUP] t=40129ms T11 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [302] [CORE] t=40129ms #46 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [303] [P0CORE] t=40129ms #28 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [304] [DOOR-SYNC] t=40129ms reset-T11 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [305] [RESET-ALL] t=40129ms T11 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [306] [SUPPORT-EXIT] t=40129ms who=Crate latched=false
+[CRATEP0-20261222071804-f46c] [307] [SUPPORT-EXIT] t=40129ms who=Sheep latched=false
+[CRATEP0-20261222071804-f46c] [308] [PLATE-SENSOR-EXIT] t=40129ms who=Sheep latched=false
+[CRATEP0-20261222071804-f46c] [309] [P0CORE] t=40129ms #29 P0-EXIT id=Sheep kind=sheep cleared=false stayCount=0 latched=false doorOpen=false note=latch-keeps-door-open
+[CRATEP0-20261222071804-f46c] [310] [PLATE-SENSOR-EXIT] t=40129ms who=Crate latched=false
+[CRATEP0-20261222071804-f46c] [311] [PHASE] t=40536ms T11-settle
+[CRATEP0-20261222071804-f46c] [312] [TRAJ] t=40622ms phase=T11-settle crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [313] [TRAJ] t=41134ms phase=T11-settle crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [314] [PHASE] t=41152ms T11-end
+[CRATEP0-20261222071804-f46c] [315] [TEST-END] t=41152ms T11 verdict=PASS finite=true qi=15.5->15.5 crateMoved=4.58m crate=(-2.00,0.45,0.00) crateVel=0.00 sheep=(-4.20,0.65,0.00) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=0 
+[CRATEP0-20261222071804-f46c] [316] [PHASE] t=41255ms T12-setup
+[CRATEP0-20261222071804-f46c] [317] [SETUP] t=41255ms T12 crate near ground edge Crate->(15.8,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [318] [SETUP] t=41255ms T12 sheep Sheep->(14.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [319] [TEST-BEGIN] t=41255ms T12 qi=15.5 crate=(15.80,0.45,0.00) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [320] [PHASE] t=41563ms T12-push-off-edge
+[CRATEP0-20261222071804-f46c] [321] [TRAJ] t=41647ms phase=T12-push-off-edge crate=(15.80,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(14.57,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [322] [CONTACT-ENTER] t=41749ms ep=ep9 crate=(15.85,0.45,0.00) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [323] [CORE] t=41749ms #47 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [324] [CORE] t=41749ms #48 ENTER target=Crate ep=ep9 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [325] [CORE] t=41749ms #49 SETTLE target=Crate ep=ep9 count=9 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [326] [CORE] t=41765ms #50 STAY ep=ep9 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [327] [TRAJ] t=42155ms phase=T12-push-off-edge crate=(17.50,0.45,0.00) crateVel=(4.32,0.00,0.00) sheep=(16.70,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [328] [TRAJ] t=42666ms phase=T12-push-off-edge crate=(19.73,-0.57,0.00) crateVel=(4.47,-4.19,0.00) sheep=(18.93,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [329] [OUT-OF-BOUNDS] t=42956ms crate y=-2.10 detected
+[CRATEP0-20261222071804-f46c] [330] [TRAJ] t=43176ms phase=T12-push-off-edge crate=(21.96,-3.65,0.00) crateVel=(4.47,-7.74,-0.00) sheep=(21.16,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [331] [SETUP] t=43344ms sheep fell recovery Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [332] [CONTACT-EXIT] t=43344ms ep=ep9
+[CRATEP0-20261222071804-f46c] [333] [CORE] t=43344ms #51 EXIT ep=ep9 cleared=true stayCount=93
+[CRATEP0-20261222071804-f46c] [334] [TRAJ] t=43682ms phase=T12-push-off-edge crate=(23.98,-8.00,0.00) crateVel=(3.29,-9.24,-0.00) sheep=(-2.81,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [335] [PHASE] t=43769ms T12-wait-fall
+[CRATEP0-20261222071804-f46c] [336] [TRAJ] t=44194ms phase=T12-wait-fall crate=(25.29,-12.80,0.00) crateVel=(2.08,-9.88,-0.00) sheep=(-2.45,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [337] [TRAJ] t=44701ms phase=T12-wait-fall crate=(26.12,-17.86,0.00) crateVel=(1.32,-10.29,-0.00) sheep=(-2.45,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [338] [PHASE] t=44974ms T12-reset-recover
+[CRATEP0-20261222071804-f46c] [339] [SETUP] t=44974ms T12-recover Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [340] [SETUP] t=44974ms T12-recover Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [341] [CORE] t=44974ms #52 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [342] [P0CORE] t=44974ms #30 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [343] [DOOR-SYNC] t=44974ms reset-T12-recover doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [344] [RESET-ALL] t=44974ms T12-recover crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [345] [TRAJ] t=45212ms phase=T12-reset-recover crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [346] [PHASE] t=45584ms T12-repush
+[CRATEP0-20261222071804-f46c] [347] [TRAJ] t=45718ms phase=T12-repush crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-3.61,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [348] [CONTACT-ENTER] t=45905ms ep=ep10 crate=(-1.96,0.45,-0.00) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [349] [CORE] t=45905ms #53 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [350] [CORE] t=45905ms #54 ENTER target=Crate ep=ep10 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [351] [CORE] t=45905ms #55 SETTLE target=Crate ep=ep10 count=10 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [352] [CORE] t=45922ms #56 STAY ep=ep10 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [353] [TRAJ] t=46228ms phase=T12-repush crate=(-0.67,0.45,0.00) crateVel=(4.32,0.01,0.00) sheep=(-1.47,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [354] [PLATE-SENSOR-ENTER] t=46452ms who=Crate pos=(0.34,0.47,-0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [355] [PLATE-SENSOR-ONLY] t=46452ms crate sensor overlap does NOT trigger; waiting qualified support
+[CRATEP0-20261222071804-f46c] [356] [SUPPORT-ENTER] t=46486ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [357] [P0-QUALIFIED] t=46640ms update dx=-0.35 dz=0.00 bottomGap=-0.000 normalY=1.00 vy=0.01
+[CRATEP0-20261222071804-f46c] [358] [P0CORE] t=46640ms #31 P0-ENTER id=Crate kind=crate crateOn=1 sheepOn=0 latched=false
+[CRATEP0-20261222071804-f46c] [359] [P0CORE] t=46640ms #32 P0-TRIGGER id=Crate triggerCount=1 latched=true doorOpen=true
+[CRATEP0-20261222071804-f46c] [360] [DOOR-SYNC] t=46640ms p0-trigger doorOpen=true doorColliderEnabled=false plateSunk=true
+[CRATEP0-20261222071804-f46c] [361] [P0CORE] t=46640ms #33 P0-STAY id=Crate latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [362] [PLATE-SENSOR-ENTER] t=46675ms who=Sheep pos=(0.47,0.66,0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [363] [P0CORE] t=46675ms #34 P0-ENTER id=Sheep kind=sheep crateOn=1 sheepOn=1 latched=true
+[CRATEP0-20261222071804-f46c] [364] [P0CORE] t=46675ms #35 P0-NO-TRIGGER id=Sheep reason=SHEEP_ALONE latched=true
+[CRATEP0-20261222071804-f46c] [365] [P0CORE] t=46692ms #36 P0-STAY id=Sheep latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [366] [TRAJ] t=46728ms phase=T12-repush crate=(1.41,0.47,0.00) crateVel=(4.30,0.00,-0.00) sheep=(0.61,-0.00) qualified=true latched=true
+[CRATEP0-20261222071804-f46c] [367] [SUPPORT-ENTER] t=46728ms who=Sheep normal=(-0.25,0.97,-0.00)
+[CRATEP0-20261222071804-f46c] [368] [SUPPORT-SHEEP] t=46728ms sheep on support face, no trigger by rule
+[CRATEP0-20261222071804-f46c] [369] [SUPPORT-EXIT] t=46778ms who=Crate latched=true
+[CRATEP0-20261222071804-f46c] [370] [P0-QUALIFY-LOST] t=46778ms support-exit reason=NO_SUPPORT_CONTACT dx=0.29 dz=0.00
+[CRATEP0-20261222071804-f46c] [371] [P0CORE] t=46778ms #37 P0-EXIT id=Crate kind=crate cleared=true stayCount=8 latched=true doorOpen=true note=latch-keeps-door-open
+[CRATEP0-20261222071804-f46c] [372] [PHASE] t=46795ms T12-end
+[CRATEP0-20261222071804-f46c] [373] [TEST-END] t=46795ms T12 verdict=FAIL finite=true qi=15.5->15.5 crateMoved=14.11m crate=(1.69,0.47,0.00) crateVel=4.43 sheep=(0.89,0.68,-0.00) latched=true triggerCount=1 doorOpen=true doorColEnabled=false qualified=false cratePressing=false stakeContacts=0 oobSeen=true resetRecovered=true repushWorks=true
+[CRATEP0-20261222071804-f46c] [374] [SUPPORT-ENTER] t=46795ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [375] [CONTACT-EXIT] t=46811ms ep=ep10
+[CRATEP0-20261222071804-f46c] [376] [CORE] t=46811ms #57 EXIT ep=ep10 cleared=true stayCount=52
+[CRATEP0-20261222071804-f46c] [377] [PHASE] t=46897ms reset-T13
+[CRATEP0-20261222071804-f46c] [378] [SETUP] t=46897ms before-T13 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [379] [SETUP] t=46897ms before-T13 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [380] [CORE] t=46897ms #58 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [381] [P0CORE] t=46897ms #38 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [382] [DOOR-SYNC] t=46897ms reset-before-T13 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [383] [RESET-ALL] t=46897ms before-T13 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [384] [SETUP] t=46897ms T13 crate west of stakeB Crate->(-1.5,0.45,-1.3) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [385] [SETUP] t=46897ms T13 sheep Sheep->(-2.9,0.7,-1.3) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [386] [SUPPORT-EXIT] t=46897ms who=Crate latched=false
+[CRATEP0-20261222071804-f46c] [387] [SUPPORT-EXIT] t=46897ms who=Sheep latched=false
+[CRATEP0-20261222071804-f46c] [388] [PLATE-SENSOR-EXIT] t=46897ms who=Sheep latched=false
+[CRATEP0-20261222071804-f46c] [389] [P0CORE] t=46897ms #39 P0-EXIT id=Sheep kind=sheep cleared=false stayCount=0 latched=false doorOpen=false note=latch-keeps-door-open
+[CRATEP0-20261222071804-f46c] [390] [PLATE-SENSOR-EXIT] t=46897ms who=Crate latched=false
+[CRATEP0-20261222071804-f46c] [391] [TRAJ] t=47238ms phase=reset-T13 crate=(-1.50,0.45,-1.30) crateVel=(0.00,0.00,0.00) sheep=(-2.90,-1.30) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [392] [PHASE] t=47307ms T13-jam-into-stake
+[CRATEP0-20261222071804-f46c] [393] [TEST-BEGIN] t=47307ms T13 qi=15.5 crate=(-1.50,0.45,-1.30) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [394] [CONTACT-ENTER] t=47447ms ep=ep11 crate=(-1.46,0.45,-1.30) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [395] [CORE] t=47447ms #59 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [396] [CORE] t=47447ms #60 ENTER target=Crate ep=ep11 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [397] [CORE] t=47447ms #61 SETTLE target=Crate ep=ep11 count=11 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [398] [CORE] t=47465ms #62 STAY ep=ep11 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [399] [CRATE-CONTACT-ENTER] t=47549ms with=StakeB crate=(-1.11,0.45,-1.30) vel=(-0.16,0.00) normal=(-1.00,0.00,0.00)
+[CRATEP0-20261222071804-f46c] [400] [TRAJ] t=47738ms phase=T13-jam-into-stake crate=(-1.12,0.45,-1.30) crateVel=(-0.02,-0.00,0.01) sheep=(-1.92,-1.30) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [401] [TRAJ] t=48248ms phase=T13-jam-into-stake crate=(-1.12,0.45,-1.30) crateVel=(0.00,0.00,-0.00) sheep=(-1.92,-1.30) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [402] [PHASE] t=48521ms T13-jam-snap
+[CRATEP0-20261222071804-f46c] [403] [T13-JAMMED] t=48521ms crate=(-1.12,-1.30) NO teleport from here, real walk-around
+[CRATEP0-20261222071804-f46c] [404] [TRAJ] t=48759ms phase=T13-jam-snap crate=(-1.12,0.45,-1.30) crateVel=(0.00,0.00,-0.00) sheep=(-1.92,-1.30) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [405] [PHASE] t=48828ms T13-walk-west
+[CRATEP0-20261222071804-f46c] [406] [CONTACT-EXIT] t=48845ms ep=ep11
+[CRATEP0-20261222071804-f46c] [407] [CORE] t=48845ms #63 EXIT ep=ep11 cleared=true stayCount=81
+[CRATEP0-20261222071804-f46c] [408] [TRAJ] t=49274ms phase=T13-walk-west crate=(-1.12,0.45,-1.30) crateVel=(0.00,0.00,-0.00) sheep=(-3.83,-1.30) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [409] [PHASE] t=49291ms T13-walk-north
+[CRATEP0-20261222071804-f46c] [410] [PHASE] t=49701ms T13-walk-east
+[CRATEP0-20261222071804-f46c] [411] [TRAJ] t=49785ms phase=T13-walk-east crate=(-1.12,0.45,-1.30) crateVel=(0.00,0.00,-0.00) sheep=(-3.53,-2.85) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [412] [PHASE] t=50266ms T13-push-south
+[CRATEP0-20261222071804-f46c] [413] [TRAJ] t=50299ms phase=T13-push-south crate=(-1.12,0.45,-1.30) crateVel=(0.00,0.00,-0.00) sheep=(-1.49,-2.70) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [414] [CONTACT-ENTER] t=50452ms ep=ep12 crate=(-1.12,0.45,-1.24) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [415] [CORE] t=50452ms #64 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [416] [CORE] t=50452ms #65 ENTER target=Crate ep=ep12 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [417] [CORE] t=50452ms #66 SETTLE target=Crate ep=ep12 count=12 gain=0 qi=15.5->15.5 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [418] [CORE] t=50469ms #67 STAY ep=ep12 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [419] [CRATE-CONTACT-EXIT] t=50553ms with=StakeB stakeContacts=1 stakeStay=175
+[CRATEP0-20261222071804-f46c] [420] [TRAJ] t=50808ms phase=T13-push-south crate=(-1.13,0.45,0.23) crateVel=(-0.00,0.00,4.33) sheep=(-1.49,-0.57) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [421] [CRATE-CONTACT-ENTER] t=51078ms with=Guide1 crate=(-1.13,0.45,1.37) vel=(-0.00,0.00) normal=(0.00,0.00,-1.00)
+[CRATEP0-20261222071804-f46c] [422] [TRAJ] t=51314ms phase=T13-push-south crate=(-1.13,0.45,1.33) crateVel=(0.00,0.00,-0.04) sheep=(-1.49,0.54) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [423] [TRAJ] t=51821ms phase=T13-push-south crate=(-1.12,0.45,1.33) crateVel=(0.00,0.00,-0.00) sheep=(-1.49,0.54) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [424] [PHASE] t=51871ms T13-end
+[CRATEP0-20261222071804-f46c] [425] [TEST-END] t=51871ms T13 verdict=PASS finite=true qi=15.5->15.5 crateMoved=2.65m crate=(-1.12,0.45,1.33) crateVel=0.00 sheep=(-1.49,0.65,0.54) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=2 jamZ=-1.30 finalZ=1.33 no-teleport-recovery
+[CRATEP0-20261222071804-f46c] [426] [PHASE] t=51987ms reset-T14
+[CRATEP0-20261222071804-f46c] [427] [SETUP] t=51987ms before-T14 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [428] [SETUP] t=51987ms before-T14 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [429] [CORE] t=51987ms #68 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [430] [P0CORE] t=51987ms #40 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [431] [DOOR-SYNC] t=51987ms reset-before-T14 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [432] [RESET-ALL] t=51987ms before-T14 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [433] [SETUP] t=51987ms T14 sheep above crate drop Sheep->(-2,1.9,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [434] [TEST-BEGIN] t=51987ms T14 qi=15.5 crate=(-2.00,0.45,0.00) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [435] [CRATE-CONTACT-EXIT] t=51987ms with=Guide1 stakeContacts=0 stakeStay=0
+[CRATEP0-20261222071804-f46c] [436] [CONTACT-ENTER] t=52260ms ep=ep13 crate=(-2.00,0.45,0.00) dirDot=0.00
+[CRATEP0-20261222071804-f46c] [437] [CORE] t=52260ms #69 INTENT dirLen=0 ok=false reason=NO_INPUT
+[CRATEP0-20261222071804-f46c] [438] [CORE] t=52260ms #70 ENTER target=Crate ep=ep13 dirDot=0.00 burst=false
+[CRATEP0-20261222071804-f46c] [439] [CORE] t=52260ms #71 SETTLE-SKIP ep=ep13 reason=INVALID_DIR qi=15.5
+[CRATEP0-20261222071804-f46c] [440] [CORE] t=52277ms #72 STAY ep=ep13 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [441] [TRAJ] t=52328ms phase=reset-T14 crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.00,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [442] [PHASE] t=52395ms T14-stand-on-crate
+[CRATEP0-20261222071804-f46c] [443] [TRAJ] t=52835ms phase=T14-stand-on-crate crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.00,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [444] [TRAJ] t=53346ms phase=T14-stand-on-crate crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.00,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [445] [TRAJ] t=53857ms phase=T14-stand-on-crate crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.00,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [446] [PHASE] t=54009ms T14-end
+[CRATEP0-20261222071804-f46c] [447] [TEST-END] t=54009ms T14 verdict=PASS finite=true qi=15.5->15.5 crateMoved=0.00m crate=(-2.00,0.45,0.00) crateVel=0.00 sheep=(-2.00,1.55,0.00) latched=false triggerCount=0 doorOpen=false doorColEnabled=true qualified=false cratePressing=false stakeContacts=0 sheepY=1.55 crateTop~0.9
+[CRATEP0-20261222071804-f46c] [448] [PHASE] t=54112ms reset-T15
+[CRATEP0-20261222071804-f46c] [449] [SETUP] t=54112ms before-T15 Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [450] [SETUP] t=54112ms before-T15 Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [451] [CORE] t=54112ms #73 RESET contactsCleared=true qiKept=15.5 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [452] [P0CORE] t=54112ms #41 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [453] [DOOR-SYNC] t=54112ms reset-before-T15 doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [454] [RESET-ALL] t=54112ms before-T15 crate/sheep/plate/door restored qi=15.5 latched=false
+[CRATEP0-20261222071804-f46c] [455] [TEST-BEGIN] t=54112ms T15 qi=15.5 crate=(-2.00,0.45,0.00) latched=false triggerCount=0
+[CRATEP0-20261222071804-f46c] [456] [P0CORE] t=54112ms #42 P0-UNLOAD generation=2 latched=false contactsCleared=true
+[CRATEP0-20261222071804-f46c] [457] [CORE] t=54112ms #74 UNLOAD generation=2 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [458] [P0CORE] t=54112ms #43 P0-ENTER-REJECT id=Crate kind=crate reason=STALE_GENERATION gen=1 cur=2
+[CRATEP0-20261222071804-f46c] [459] [P0CORE] t=54112ms #44 P0-STAY-REJECT id=Crate reason=STALE_GENERATION gen=1 cur=2
+[CRATEP0-20261222071804-f46c] [460] [P0CORE] t=54112ms #45 P0-EXIT-REJECT id=Crate reason=STALE_GENERATION gen=1 cur=2
+[CRATEP0-20261222071804-f46c] [461] [T15A-STALE] t=54112ms enter=STALE_GENERATION stay=STALE_GENERATION exit=STALE_GENERATION staleOk=true
+[CRATEP0-20261222071804-f46c] [462] [SETUP] t=54112ms T15-fresh-before-reload-trigger Sheep->(-4.2,0.7,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [463] [SETUP] t=54112ms T15-fresh-before-reload-trigger Crate->(-2,0.45,0) setup teleport, not a push
+[CRATEP0-20261222071804-f46c] [464] [CORE] t=54112ms #1 RESET contactsCleared=true qiKept=0 note=Reset-rule-OPEN-test-fixture
+[CRATEP0-20261222071804-f46c] [465] [P0CORE] t=54112ms #46 P0-RESET latched=false doorOpen=false triggerCount=0 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [466] [DOOR-SYNC] t=54112ms reset-T15-fresh-before-reload-trigger doorOpen=false doorColliderEnabled=true plateSunk=false
+[CRATEP0-20261222071804-f46c] [467] [RESET-ALL] t=54112ms T15-fresh-before-reload-trigger crate/sheep/plate/door restored qi=0 latched=false
+[CRATEP0-20261222071804-f46c] [468] [TRAJ] t=54369ms phase=reset-T15 crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-4.20,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [469] [PHASE] t=54523ms T15-trigger-before-reload
+[CRATEP0-20261222071804-f46c] [470] [TRAJ] t=54882ms phase=T15-trigger-before-reload crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-3.69,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [471] [TRAJ] t=55395ms phase=T15-trigger-before-reload crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.95,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [472] [CONTACT-ENTER] t=55495ms ep=ep14 crate=(-1.99,0.45,0.00) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [473] [CORE] t=55495ms #2 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [474] [CORE] t=55495ms #3 ENTER target=Crate ep=ep14 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [475] [CORE] t=55495ms #4 SETTLE target=Crate ep=ep14 count=1 gain=8 qi=0->8 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [476] [CORE] t=55513ms #5 STAY ep=ep14 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [477] [TRAJ] t=55903ms phase=T15-trigger-before-reload crate=(-1.45,0.45,0.00) crateVel=(1.42,-0.00,0.00) sheep=(-2.25,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [478] [TRAJ] t=56411ms phase=T15-trigger-before-reload crate=(-0.74,0.45,0.00) crateVel=(1.42,0.00,0.00) sheep=(-1.54,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [479] [TRAJ] t=56919ms phase=T15-trigger-before-reload crate=(-0.03,0.46,0.00) crateVel=(1.44,-0.08,-0.00) sheep=(-0.83,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [480] [PLATE-SENSOR-ENTER] t=57143ms who=Crate pos=(0.29,0.47,-0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [481] [PLATE-SENSOR-ONLY] t=57143ms crate sensor overlap does NOT trigger; waiting qualified support
+[CRATEP0-20261222071804-f46c] [482] [SUPPORT-ENTER] t=57161ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [483] [SUPPORT-EXIT] t=57282ms who=Crate latched=false
+[CRATEP0-20261222071804-f46c] [484] [TRAJ] t=57435ms phase=T15-trigger-before-reload crate=(0.67,0.47,-0.00) crateVel=(1.42,-0.00,0.00) sheep=(-0.13,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [485] [SUPPORT-ENTER] t=57671ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [486] [P0-QUALIFIED] t=57722ms update dx=-0.33 dz=-0.00 bottomGap=-0.001 normalY=1.00 vy=0.02
+[CRATEP0-20261222071804-f46c] [487] [P0CORE] t=57722ms #47 P0-ENTER id=Crate kind=crate crateOn=1 sheepOn=0 latched=false
+[CRATEP0-20261222071804-f46c] [488] [P0CORE] t=57722ms #48 P0-TRIGGER id=Crate triggerCount=1 latched=true doorOpen=true
+[CRATEP0-20261222071804-f46c] [489] [DOOR-SYNC] t=57722ms p0-trigger doorOpen=true doorColliderEnabled=false plateSunk=true
+[CRATEP0-20261222071804-f46c] [490] [P0CORE] t=57722ms #49 P0-STAY id=Crate latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [491] [PHASE] t=57738ms T15-real-reload
+[CRATEP0-20261222071804-f46c] [492] [T15-RELOAD] t=57738ms latched=true doorOpen=true now director.loadScene(CrateP0) REAL scene reload
+[CRATEP0-20261222071804-f46c] [493] [CORE] t=57738ms #6 UNLOAD generation=2 contactsCleared=true
+[CRATEP0-20261222071804-f46c] [494] [P0CORE] t=57738ms #50 P0-UNLOAD generation=3 latched=false contactsCleared=true
+[CRATEP0-20261222071804-f46c] [493] [T15-RELOADED] t=0ms REAL scene reload done initialClosed=true latched=false doorColEnabled=true staleOk=true now re-trigger by real push
+[CRATEP0-20261222071804-f46c] [494] [PHASE] t=58ms T15-retrigger-push
+[CRATEP0-20261222071804-f46c] [495] [TRAJ] t=502ms phase=T15-retrigger-push crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-3.56,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [496] [TRAJ] t=1012ms phase=T15-retrigger-push crate=(-2.00,0.45,0.00) crateVel=(0.00,0.00,0.00) sheep=(-2.83,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [497] [CONTACT-ENTER] t=1029ms ep=ep1 crate=(-1.99,0.45,0.00) dirDot=1.00
+[CRATEP0-20261222071804-f46c] [498] [CORE] t=1029ms #1 INTENT dirLen=1.00 state=Move ok=true
+[CRATEP0-20261222071804-f46c] [499] [CORE] t=1029ms #2 ENTER target=Crate ep=ep1 dirDot=1.00 burst=false
+[CRATEP0-20261222071804-f46c] [500] [CORE] t=1029ms #3 SETTLE target=Crate ep=ep1 count=1 gain=8 qi=0->8 cooldownMs=650
+[CRATEP0-20261222071804-f46c] [501] [CORE] t=1046ms #4 STAY ep=ep1 known=true settle=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [502] [TRAJ] t=1526ms phase=T15-retrigger-push crate=(-1.33,0.45,0.00) crateVel=(1.42,0.00,-0.00) sheep=(-2.13,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [503] [TRAJ] t=2041ms phase=T15-retrigger-push crate=(-0.62,0.45,0.00) crateVel=(1.42,-0.00,0.00) sheep=(-1.42,-0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [504] [TRAJ] t=2552ms phase=T15-retrigger-push crate=(0.08,0.46,0.00) crateVel=(1.41,0.08,-0.00) sheep=(-0.72,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [505] [PLATE-SENSOR-ENTER] t=2691ms who=Crate pos=(0.29,0.47,-0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [506] [PLATE-SENSOR-ONLY] t=2691ms crate sensor overlap does NOT trigger; waiting qualified support
+[CRATEP0-20261222071804-f46c] [507] [SUPPORT-ENTER] t=2708ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [508] [SUPPORT-EXIT] t=2859ms who=Crate latched=false
+[CRATEP0-20261222071804-f46c] [509] [TRAJ] t=3064ms phase=T15-retrigger-push crate=(0.79,0.47,-0.00) crateVel=(1.42,0.00,-0.00) sheep=(-0.01,0.00) qualified=false latched=false
+[CRATEP0-20261222071804-f46c] [510] [SUPPORT-ENTER] t=3320ms who=Crate normal=(0.00,1.00,0.00)
+[CRATEP0-20261222071804-f46c] [511] [P0-QUALIFIED] t=3320ms support-enter dx=-0.24 dz=-0.00 bottomGap=-0.002 normalY=1.00 vy=0.02
+[CRATEP0-20261222071804-f46c] [512] [P0CORE] t=3320ms #1 P0-ENTER id=Crate kind=crate crateOn=1 sheepOn=0 latched=false
+[CRATEP0-20261222071804-f46c] [513] [P0CORE] t=3320ms #2 P0-TRIGGER id=Crate triggerCount=1 latched=true doorOpen=true
+[CRATEP0-20261222071804-f46c] [514] [DOOR-SYNC] t=3320ms p0-trigger doorOpen=true doorColliderEnabled=false plateSunk=true
+[CRATEP0-20261222071804-f46c] [515] [PHASE] t=3337ms T15-end
+[CRATEP0-20261222071804-f46c] [516] [TEST-END] t=3337ms T15 verdict=PASS finite=true qi=0->8 crateMoved=0.00m crate=(1.16,0.47,-0.00) crateVel=1.38 sheep=(0.36,0.66,0.00) latched=true triggerCount=1 doorOpen=true doorColEnabled=false qualified=true cratePressing=true stakeContacts=0 real director.loadScene reload + stale generation rejected + retrigger once
+[CRATEP0-20261222071804-f46c] [517] [PLATE-SENSOR-ENTER] t=3337ms who=Sheep pos=(0.36,0.66,0.00) sensorOnly=true
+[CRATEP0-20261222071804-f46c] [518] [P0CORE] t=3337ms #3 P0-ENTER id=Sheep kind=sheep crateOn=1 sheepOn=1 latched=true
+[CRATEP0-20261222071804-f46c] [519] [P0CORE] t=3337ms #4 P0-NO-TRIGGER id=Sheep reason=SHEEP_ALONE latched=true
+[CRATEP0-20261222071804-f46c] [520] [P0CORE] t=3337ms #5 P0-STAY id=Crate latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [521] [P0CORE] t=3354ms #6 P0-STAY id=Sheep latched=true retrigger=false (further stays counted, total on EXIT)
+[CRATEP0-20261222071804-f46c] [522] [CONTACT-EXIT] t=3354ms ep=ep1
+[CRATEP0-20261222071804-f46c] [523] [CORE] t=3354ms #5 EXIT ep=ep1 cleared=true stayCount=135
+[CRATEP0-20261222071804-f46c] [524] [PHASE] t=3442ms DONE
+[CRATEP0-20261222071804-f46c] [525] [DONE] t=3442ms verdicts 13/15 [T01:PASS T02:PASS T03:PASS T04:PASS T05:FAIL T06:PASS T08:PASS T07:PASS T09:PASS T10:PASS T11:PASS T12:FAIL T13:PASS T14:PASS T15:PASS] qi=8 auto-exporting
+[CRATEP0-20261222071804-f46c] [EXPORT] sha256 unavailable: TypeError: Cannot read properties of undefined (reading 'digest')
