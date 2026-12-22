@@ -69,7 +69,7 @@ export class SpringIsolation extends Component {
     const ps: any = PhysicsSystem.instance;
     try { if (ps) { ps.enable = true; ps.gravity = new Vec3(0, -SPRING_CONFIG.gravity, 0); } }
     catch (e) { this.log('ENV', `physics setup threw ${e}`); }
-    this.log('ENV', `engineVersion=${VERSION} creatorExpected=3.8.6 physicsEnable=${ps?.enable} physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep} gravity=${ps?.gravity?.y} scene=SpringIsolation runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE`);
+    this.log('ENV', `engineVersion=${VERSION} creatorExpected=3.8.6 physicsEnable=${ps?.enable} physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep} maxSubSteps=${ps?.maxSubSteps} autoSimulation=${ps?.autoSimulation} gravity=${ps?.gravity?.y} scene=SpringIsolation runtimeHead=UNAVAILABLE gitStatus=UNAVAILABLE`);
     const S = SPRING_CONFIG.safety;
     this.box('GroundSafety', (S.minX + S.maxX) / 2, -0.5, 0, S.maxX - S.minX, 1, S.maxZ - S.minZ, 110, 190, 95, GROUND, SHEEP);
     this.box('StartPlatform', -3.5, 0.01, 0, 3, 0.02, 3, 150, 200, 140, GROUND, SHEEP);
@@ -188,8 +188,14 @@ export class SpringIsolation extends Component {
     const expectedCentreY = supportTop + 0.65;
     const depth = expectedCentreY - p.y;
     const penetrationOk = depth >= -0.15 && depth <= 0.05;
-    this.cur.penetrationOk = penetrationOk; this.cur.penetrationDepth = depth;
-    this.log('PENETRATION-CHECK', `support=${other.name} supportTop=${supportTop} expectedCentreY=${expectedCentreY.toFixed(2)} actualCentreY=${p.y.toFixed(3)} depth=${depth.toFixed(3)} tolerance=[-0.15,0.05] ok=${penetrationOk}`);
+    // V2.1 closure: cumulative penetration - EVERY supported landing is
+    // recorded and judged; any single failure fails the whole trial
+    // (S7/S9 first safety/cooldown landing included, not overwritten).
+    if (!this.cur.penetrations) this.cur.penetrations = [];
+    this.cur.penetrations.push({ support: other.name, depth, ok: penetrationOk });
+    this.cur.penetrationOk = this.cur.penetrations.every((x: any) => x.ok);
+    this.cur.penetrationDepth = depth;
+    this.log('PENETRATION-CHECK', `trial=${this.cur.id} landingIndex=${this.cur.penetrations.length} support=${other.name} supportTop=${supportTop} expectedCentreY=${expectedCentreY.toFixed(2)} actualCentreY=${p.y.toFixed(3)} depth=${depth.toFixed(3)} tolerance=[-0.15,0.05] ok=${penetrationOk} cumulativeOk=${this.cur.penetrationOk}`);
     this.log('LAND-CONTACT', `with=${other.name} ${ndesc} vy=${v.y.toFixed(2)}`);
     const landing = this.core.land(p.x, p.z);
     Object.assign(this.cur, { landMs: this.nowMs, landX: p.x, landY: p.y, landZ: p.z,
@@ -199,6 +205,7 @@ export class SpringIsolation extends Component {
     if (this.cur.kind === 'safety' && !this.cur.safetyLanded) {
       this.cur.safetyLanded = landing === 'SAFETY'; this.cur.phase = 'manual-return';
       this.cur.landing = undefined; this.trialT = 0;
+      this.cur.returnStartMs = this.nowMs; this.cur.returnSec = undefined;
       this.cur.safetyLandX = p.x; this.cur.minReturnX = p.x;
       this.cur.keyASeen = false; this.cur.keysSeen = '';
       this.label.string = 'S7 SAFETY landed: hold A walk WEST back onto spring';
@@ -207,6 +214,7 @@ export class SpringIsolation extends Component {
     if (this.cur.kind === 'cooldown' && !this.cur.firstLanded) {
       this.cur.firstLanded = true; this.cur.firstLanding = landing;
       this.cur.phase = 'manual-return'; this.cur.landing = undefined; this.trialT = 0;
+      this.cur.returnStartMs = this.nowMs; this.cur.returnSec = undefined;
       this.cur.cooldownChecked = false; this.cur.cooldownExpiredInside = false;
       this.label.string = 'S9 landed inside trigger: WAIT for prompt, do not move yet';
       this.log('COOLDOWN-HOLD-BEGIN', `landing=${landing} at=(${p.x.toFixed(2)},${p.z.toFixed(2)}) inside=${this.core.inside} wait cooldown expiry inside trigger`);
@@ -230,21 +238,66 @@ export class SpringIsolation extends Component {
   private resetAll(reason: string) {
     if (!this.built) return;
     const resetId = ++this.resetSeq; const sb = this.core.state;
-    this.log('RESET-BEGIN', `resetId=${resetId} input=${reason} stateBefore=${sb} ${this.snapFields()}`);
-    if (reason === 'manual-R') {
-      if (this.resetStatesDone.has(sb)) {
-        this.log('RESET-INVALID', `resetId=${resetId} state=${sb} duplicate, not counted as a new Reset-state sample; retry in a missing state`);
-      } else {
-        this.resetStatesDone.add(sb);
-        this.log('RESET-VALID', `resetId=${resetId} state=${sb} validStatesDone=[${[...this.resetStatesDone].join(',')}] need READY,COMPRESSING,AIRBORNE,COOLDOWN`);
-      }
+    // V2.1 closure: history/audit lengths captured BEFORE any Reset log
+    // line, so BEGIN/ALL deltas are exact. core.reset() appends exactly
+    // one events entry ('RESET READY'); that +1 is counted, not hidden.
+    const logsBefore = this.logs.length;
+    const eventsBefore = this.core.events.length;
+    const rejectedBefore = this.core.rejected.length;
+    const auditBefore = `totalTriggers=${this.core.totalTriggers} totalReleases=${this.core.totalReleases}`;
+    const trialBefore = this.cur ? `${this.cur.id} phase=${this.cur.phase ?? 'NONE'} landing=${this.cur.landing ?? 'NONE'} penetrations=${(this.cur.penetrations || []).length}` : 'NONE';
+    this.log('RESET-BEGIN', `resetId=${resetId} input=${reason} stateBefore=${sb} running=${this.running} trialBefore=${trialBefore} logsHistBefore=${logsBefore} eventsHistBefore=${eventsBefore} rejectedHistBefore=${rejectedBefore} ${this.snapFields()}`);
+    // A Reset interrupting an auto trial invalidates that trial: it is
+    // stopped and recorded INVALID, never continued as a normal sample.
+    let interrupted = '';
+    if (this.running && this.cur) {
+      interrupted = this.cur.id;
+      this.verdicts.push(`${interrupted}:INVALID-RESET`);
+      this.log('TRIAL-INVALID-RESET', `resetId=${resetId} trial=${interrupted} interrupted by Reset, auto sequence stopped, sample INVALID not counted as PASS/FAIL normal trial`);
+      this.running = false; this.cur = null;
     }
     this.core.reset(); this.place(HOME.x, HOME.y, HOME.z, reason);
     this.padVis.setPosition(0, 0.12, 0);
+    if (this.obstacleCol) this.obstacleCol.enabled = false;
+    if (this.obstacleNode) this.obstacleNode.active = false;
+    this.keys.clear();
     if (this.cur) { this.cur.landing = undefined; this.cur.phase = undefined;
       this.cur.safetyLanded = false; this.cur.manualReturn = false;
-      this.cur.firstLanded = false; this.cur.cooldownChecked = false; }
-    this.log('RESET-ALL', `resetId=${resetId} ${reason} ${this.snapFields()} auditPreserved=true historyPreserved=true retriggerReady=true`);
+      this.cur.firstLanded = false; this.cur.cooldownChecked = false;
+      this.cur.returnStartMs = undefined; this.cur.returnSec = undefined;
+      this.cur.penetrations = []; this.cur.penetrationOk = undefined; }
+    const snapAfter = this.snapFields();
+    const eventsAfter = this.core.events.length;
+    const auditAfter = `totalTriggers=${this.core.totalTriggers} totalReleases=${this.core.totalReleases}`;
+    // RESET-VALID is produced only after every field verifies: state,
+    // HOME position, zero linear/angular velocity, pad, timers, locks,
+    // current-cycle counts zero, audit totals unchanged, history kept.
+    const verified = snapAfter.includes('pos=(-2.500,0.700,0.000)')
+      && snapAfter.includes('vel=(0.000,0.000,0.000)')
+      && snapAfter.includes('angVel=(0.000,0.000,0.000)')
+      && snapAfter.includes('rot=(0.0,0.0,0.0)')
+      && snapAfter.includes('padY=0.120') && snapAfter.includes('state=READY')
+      && snapAfter.includes('inside=false')
+      && snapAfter.includes('compressT=0.000') && snapAfter.includes('cooldownT=0.000')
+      && snapAfter.includes('releasedThisContact=false')
+      && snapAfter.includes('rejectedThisEntry=false')
+      && snapAfter.includes('triggerCount=0') && snapAfter.includes('releaseCount=0')
+      && auditAfter === auditBefore
+      && eventsAfter === eventsBefore + 1
+      && this.core.rejected.length === rejectedBefore
+      && this.logs.length > logsBefore;
+    this.log('RESET-VERIFY', `resetId=${resetId} verified=${verified} auditBefore=[${auditBefore}] auditAfter=[${auditAfter}] eventsHist=${eventsBefore}->${eventsAfter} (delta=${eventsAfter - eventsBefore}, RESET event itself counted) rejectedHist=${rejectedBefore}->${this.core.rejected.length} logsHist=${logsBefore}->${this.logs.length} interruptedTrial=${interrupted || 'NONE'}`);
+    this.log('RESET-ALL', `resetId=${resetId} ${reason} ${snapAfter} auditPreserved=${auditAfter === auditBefore} historyPreserved=${eventsAfter === eventsBefore + 1} retriggerReady=${verified}`);
+    if (reason === 'manual-R') {
+      if (!verified) {
+        this.log('RESET-INVALID', `resetId=${resetId} state=${sb} post-Reset verification FAILED, not counted as a Reset-state sample`);
+      } else if (this.resetStatesDone.has(sb)) {
+        this.log('RESET-INVALID', `resetId=${resetId} state=${sb} duplicate, not counted as a new Reset-state sample; retry in a missing state`);
+      } else {
+        this.resetStatesDone.add(sb);
+        this.log('RESET-VALID', `resetId=${resetId} state=${sb} verified=true validStatesDone=[${[...this.resetStatesDone].join(',')}] need READY,COMPRESSING,AIRBORNE,COOLDOWN`);
+      }
+    }
   }
   private startAuto() {
     this.runId = 'SPRING-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
@@ -289,15 +342,24 @@ export class SpringIsolation extends Component {
     let ok: boolean;
     const westDist = (c.safetyLandX ?? 0) - (c.minReturnX ?? 0);
     const manualWest = !!c.keyASeen && westDist >= 1.0;
+    // V2.1 closure: real manual-return elapsed (first special landing
+    // -> second release), independent of the ordinary 8s trial timer.
+    const returnSec = c.returnSec !== undefined ? c.returnSec
+      : (c.returnStartMs !== undefined ? (this.nowMs - c.returnStartMs) / 1000 : undefined);
+    const returnOk = returnSec !== undefined && returnSec <= 60;
+    const pens = c.penetrations || [];
+    const penetrationAllOk = pens.length > 0 && pens.every((x: any) => x.ok);
+    const penNeed = (c.kind === 'safety' || c.kind === 'cooldown') ? 2 : 1;
+    const penOk = penetrationAllOk && pens.length >= penNeed;
     if (c.kind === 'safety') this.log('SAFETY-RETURN-EVIDENCE',
-      `keyASeen=${!!c.keyASeen} keysSeen=${c.keysSeen || 'NONE'} safetyLandX=${c.safetyLandX?.toFixed(2)} minReturnX=${c.minReturnX?.toFixed(2)} westDist=${westDist.toFixed(2)} manualWest=${manualWest} returnSec=${this.trialT.toFixed(1)}`);
+      `keyASeen=${!!c.keyASeen} keysSeen=${c.keysSeen || 'NONE'} safetyLandX=${c.safetyLandX?.toFixed(2)} minReturnX=${c.minReturnX?.toFixed(2)} westDist=${westDist.toFixed(2)} manualWest=${manualWest} returnSec=${returnSec?.toFixed(2)} returnLimitSec=60 returnOk=${returnOk}`);
     if (c.expectNoRelease) ok = releases === 0 && finite && this.core.rejectedSince(c.rejectedStart).includes('INVALID_CONTACT');
-    else if (c.kind === 'safety') ok = releases === 2 && c.safetyLanded && manualWest && c.landing === 'TARGET' && finite && c.penetrationOk === true;
-    else if (c.kind === 'cooldown') ok = releases === 2 && c.cooldownExpiredInside && c.exitAfterCooldown && c.rearmed && c.landing === 'TARGET' && finite && c.penetrationOk === true;
-    else if (c.kind === 'obstacle') ok = releases === 1 && c.landRejects >= 1 && !!c.landing && finite && c.penetrationOk === true;
-    else ok = releases === 1 && c.landing === 'TARGET' && finite && c.penetrationOk === true;
+    else if (c.kind === 'safety') ok = releases === 2 && c.safetyLanded && manualWest && returnOk && c.landing === 'TARGET' && finite && penOk;
+    else if (c.kind === 'cooldown') ok = releases === 2 && c.cooldownExpiredInside && c.exitAfterCooldown && c.rearmed && returnOk && c.landing === 'TARGET' && finite && penOk;
+    else if (c.kind === 'obstacle') ok = releases === 1 && c.landRejects >= 1 && !!c.landing && finite && penOk;
+    else ok = releases === 1 && c.landing === 'TARGET' && finite && penOk;
     this.verdicts.push(`${c.id}:${ok ? 'PASS' : 'FAIL'}`);
-    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} landRejects=${c.landRejects || 0} safetyLanded=${!!c.safetyLanded} manualWest=${manualWest} penetrationOk=${c.penetrationOk} penetrationDepth=${c.penetrationDepth?.toFixed(3)} cooldownExpiredInside=${!!c.cooldownExpiredInside} exitAfterCooldown=${!!c.exitAfterCooldown} rejectedThisTrial=[${this.core.rejectedSince(c.rejectedStart).join(',')}]`);
+    this.log('TRIAL-END', `${c.id} verdict=${ok ? 'PASS' : 'FAIL'} reason=${reason} releases=${releases} landing=${c.landing ?? 'NONE'} land=(${c.landX?.toFixed(2)},${c.landZ?.toFixed(2)}) apexY=${c.apexY.toFixed(2)} airSec=${c.airSec?.toFixed(2)} hDisp=${c.hDisp?.toFixed(2)} finite=${finite} landRejects=${c.landRejects || 0} safetyLanded=${!!c.safetyLanded} manualWest=${manualWest} penetrationCount=${pens.length} penetrationResults=[${pens.map((x: any) => `${x.support}:${x.depth.toFixed(3)}:${x.ok ? 'OK' : 'BAD'}`).join(',')}] penetrationAllOk=${penetrationAllOk} returnSec=${returnSec?.toFixed(2)} returnOk=${returnOk} cooldownExpiredInside=${!!c.cooldownExpiredInside} exitAfterCooldown=${!!c.exitAfterCooldown} rejectedThisTrial=[${this.core.rejectedSince(c.rejectedStart).join(',')}]`);
     this.nextTrial();
   }
   private finish() {
@@ -333,7 +395,15 @@ export class SpringIsolation extends Component {
         this.sheepRb.applyImpulse(new Vec3(rel.vx!, rel.vy!, rel.vz!));
       }
       if ((this.cur?.kind === 'safety' && this.cur.safetyLanded)
-          || (this.cur?.kind === 'cooldown' && this.cur.firstLanded)) this.cur.phase = undefined;
+          || (this.cur?.kind === 'cooldown' && this.cur.firstLanded)) {
+        // V2.1 closure: manual-return clock stops at second release;
+        // ordinary flight/trial timer restarts here so a slow (<=60s)
+        // return can never trip the 8s timeout during second flight.
+        this.cur.returnSec = this.cur.returnStartMs !== undefined
+          ? (this.nowMs - this.cur.returnStartMs) / 1000 : undefined;
+        this.cur.phase = undefined; this.trialT = 0;
+        this.log('RETURN-TIME', `trial=${this.cur.id} returnSec=${this.cur.returnSec?.toFixed(2)} limitSec=60 withinLimit=${(this.cur.returnSec ?? 999) <= 60} flightTimerRestarted=true`);
+      }
       this.core.airborne();
       if (this.cur) Object.assign(this.cur, { releaseMs: this.nowMs, relX: p.x, relY: p.y, relZ: p.z, apexY: p.y });
       this.log('RELEASE-APPLIED', `kind=${rel.kind} vec=(${rel.vx!.toFixed(3)},${rel.vy!.toFixed(3)},${rel.vz!.toFixed(3)}) at=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) once-only, airborne uncontrolled`);
@@ -348,7 +418,9 @@ export class SpringIsolation extends Component {
       const landed = this.cur.landing !== undefined;
       if (this.cur.expectNoRelease && p.x > 2) { this.endTrial('walked past, no release'); return; }
       if (this.cur.phase === 'manual-return') {
-        if (this.trialT > 60) { this.endTrial('TIMEOUT-manual-return-60s'); return; }
+        const returnElapsed = this.cur.returnStartMs !== undefined
+          ? (this.nowMs - this.cur.returnStartMs) / 1000 : this.trialT;
+        if (returnElapsed > 60) { this.endTrial('TIMEOUT-manual-return-60s'); return; }
         if (this.cur.kind === 'cooldown' && !this.cur.cooldownChecked && this.trialT > 1.2) {
           this.cur.cooldownChecked = true;
           const st = this.core.state;

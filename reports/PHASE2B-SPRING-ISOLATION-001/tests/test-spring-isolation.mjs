@@ -88,13 +88,29 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
 { const mk = () => { const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne(); return c; };
   t('E2-11 landing classes', mk().land(5, 0) === 'TARGET' && mk().land(8, 3) === 'SAFETY'
     && mk().land(20, 0) === 'OUTSIDE' && new SpringCore().land(5, 0) === 'REJECTED'); }
-// E2-12 reset restores state machine fully
-{ const c = new SpringCore(); c.enter(0, 0.7, 0); drive(c); c.airborne();
-  const snapBefore = c.snapshot(); c.reset();
+// E2-12 reset restores state machine fully (V2.1 closure: every core
+// running field, audit totals + rejected/events history preserved,
+// events grows by exactly the one RESET event, retrigger works)
+{ const c = new SpringCore(); c.enter(0, 0.7, 0.8); c.exit();
+  c.enter(0, 0.7, 0); drive(c); c.airborne(); c.land(5, 0);
+  const snapBefore = c.snapshot();
+  const evBefore = c.events.length, rejBefore = c.rejected.length;
+  const totT = c.totalTriggers, totR = c.totalReleases;
+  c.reset(); const snapAfter = c.snapshot();
   t('E2-12 reset counts zero audit kept', c.state === 'READY' && !c.inside
     && c.releaseCount === 0 && c.triggerCount === 0
-    && c.totalReleases === 1 && c.totalTriggers === 1
-    && snapBefore.includes('releaseCount=1') && c.snapshot().includes('releaseCount=0')
+    && c.totalReleases === totR && c.totalTriggers === totT && totR === 1
+    && c.events.length === evBefore + 1 && c.rejected.length === rejBefore
+    && snapBefore.includes('releaseCount=1') && snapBefore.includes(`eventsHist=${evBefore}`)
+    && snapAfter.includes('state=READY') && snapAfter.includes('inside=false')
+    && snapAfter.includes('compressT=0.000') && snapAfter.includes('cooldownT=0.000')
+    && snapAfter.includes('releasedThisContact=false')
+    && snapAfter.includes('rejectedThisEntry=false')
+    && snapAfter.includes('triggerCount=0') && snapAfter.includes('releaseCount=0')
+    && snapAfter.includes(`totalTriggers=${totT}`) && snapAfter.includes(`totalReleases=${totR}`)
+    && snapAfter.includes('lastLanding=NONE')
+    && snapAfter.includes(`rejectedHist=${rejBefore}`)
+    && snapAfter.includes(`eventsHist=${evBefore + 1}`)
     && c.enter(0, 0.7, 0).ok); }
 // E2-13 repeat 20 cycles no residual / exactly 20 releases
 { const c = new SpringCore(); let ok = true;
@@ -191,7 +207,7 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     if (/setLinearVelocity\(new Vec3\(0, 0, 0\)\)/.test(ln) && ctx(i, 3).includes('private place(')) kind = 'place-reset';
     else if (/rel\.vx/.test(ln) && ctx(i, 2).includes("rel.kind === 'SET_VELOCITY_ONCE'")) kind = 'release-A';
     else if (ctx(i, 18).includes("state === 'READY' || this.core.state === 'COOLDOWN'")
-      && ctx(i, 22).includes("phase === 'manual-return'")) kind = 's7-manual-return';
+      && ctx(i, 26).includes("phase === 'manual-return'")) kind = 's7-manual-return'; // window 22->26: RETURN-TIME/return-clock lines added above the manual block, guard condition itself unchanged
     else if (ctx(i, 3).includes("if (this.core.state === 'READY')")) kind = 'ready-walk';
     else if (ctx(i, 3).includes("else if (this.core.state === 'COMPRESSING')")) kind = 'compressing-brake';
     else if (ctx(i, 8).includes("state !== 'AIRBORNE' && this.core.state !== 'RELEASE'")) kind = 'manual-wasd';
@@ -216,6 +232,9 @@ t('E2-01 identity', pkg.creator.version === '3.8.6'
     && code.includes('RESET-BEGIN') && code.includes('RESET-VALID')
     && code.includes('COOLDOWN-EXPIRED-INSIDE') && code.includes('PENETRATION-CHECK')
     && code.includes('SAFETY-RETURN-EVIDENCE') && code.includes('STATE-CHANGE')
+    && code.includes('RETURN-TIME') && code.includes('penetrations')
+    && code.includes('penetrationAllOk') && code.includes('RESET-VERIFY')
+    && code.includes('TRIAL-INVALID-RESET') && code.includes('returnStartMs')
     && code.includes('normalYB'));
 }
 // E2-16 rejected per-trial slicing (global retained, trial view isolated)

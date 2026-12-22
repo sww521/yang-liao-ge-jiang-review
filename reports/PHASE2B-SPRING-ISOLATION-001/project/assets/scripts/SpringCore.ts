@@ -124,7 +124,7 @@ export class SpringCore {
       + ` releasedThisContact=${this.releasedThisContact} rejectedThisEntry=${this.rejectedThisEntry}`
       + ` triggerCount=${this.triggerCount} releaseCount=${this.releaseCount}`
       + ` totalTriggers=${this.totalTriggers} totalReleases=${this.totalReleases}`
-      + ` lastLanding=${this.lastLanding || 'NONE'} rejectedHist=${this.rejected.length}`;
+      + ` lastLanding=${this.lastLanding || 'NONE'} rejectedHist=${this.rejected.length} eventsHist=${this.events.length}`;
   }
   reset() {
     this.state = 'READY'; this.inside = false; this.compressT = 0; this.cooldownT = 0;
