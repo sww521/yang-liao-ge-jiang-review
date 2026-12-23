@@ -3,7 +3,8 @@
 > **给 ChatGPT（审查方）及任何新 Agent：先读本文件，再读根目录 `AGENTS.md`，然后才开始工作。**
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
-- 现行停点（2026-12-23，YLJ-S3-NEXT-PARALLEL-PREFLIGHT-001-FIX-001 三项定点修正完成·待ChatGPT复审）：01证据分级/02十四模块矩阵/03 E4十七项矩阵/04-05 E5协议补齐，Gemini参谋采纳冲突裁决与耦合检查，零代码修改；E4未验证/E5未发生/集成未授权，工作台台账427同步。
+- 现行停点（2026-12-23，YLJ-S3-NEXT-PARALLEL-PREFLIGHT-001-FIX-002 一次性定点修正完成·待ChatGPT复审）：14类真实路径矩阵/E4十七项对照手册原文含E4-13恢复RESET后可拖/E5分母同意录屏90天删除规则，零代码修改；E4未验证/E5未执行/集成未授权，工作台台账428同步。
+- 历史停点（2026-12-23，YLJ-S3-NEXT-PARALLEL-PREFLIGHT-001-FIX-001 三项定点修正完成·待ChatGPT复审）：01证据分级/02十四模块矩阵/03 E4十七项矩阵/04-05 E5协议补齐，Gemini参谋采纳冲突裁决与耦合检查，零代码修改；E4未验证/E5未发生/集成未授权，工作台台账427同步。
 - 历史停点（2026-12-23，YLJ-S3-NEXT-PARALLEL-PREFLIGHT-001 集成前置调查与E5方案完成·待ChatGPT复审）：6份报告reports/S3-NEXT-PARALLEL-PREFLIGHT-001/，结论正式集成走新建3D底座、E4真机17项为阻断门禁、E5协议可执行；E3已通过/E4未验证/E5未发生/正式集成未授权状态不变，工作台台账426同步。
 - 历史停点（2026-12-23，YLJ-S3-NEXT-MOTION-E4-PREFLIGHT-001 离线审查收口完成·ChatGPT独立复审通过）：E3/E4逐文件diff仅MotionE3Isolation.ts差10行平台证据层，产品逻辑未改；静态44/44亲自重跑；8份报告reports/S3-NEXT-MOTION-E4-PREFLIGHT-001/；必须修改无、可选优化2项；E4-01..17全部UNVERIFIED待真机，本轮不代表E4通过，工作台台账425同步。
 - 历史停点（2026-12-23，YLJ-S3-NEXT-MOTION-E4-001 微信真机隔离验证准备完成·待开发者工具与真机亲测）：基线7e8f09c723af841f42ad4e6c9528c18123c7cb11代码一致（当前多一条E3通过状态记录）；隔离副本reports/S3-NEXT-MOTION-E4-001/project，平台适配WX-ENV日志/EVENT_SHOW/微信LOG剪贴板摘要，产品逻辑参数冻结未改，静态44/44；zip147888字节SHA256 1ebae408b0827a3b52f1779776ddc8f202b0801646b0fe8b209a124379efd47a入仓blob 271b578df2795a73378fffff3d7f57e4fff8dce2一致；E4-01..17全部UNVERIFIED，机器人模拟不冒充真机，E4≠E5正式集成未授权，工作台台账423同步。
