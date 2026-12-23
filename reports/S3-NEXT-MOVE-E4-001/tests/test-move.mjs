@@ -124,11 +124,33 @@ t('E2-35 static MeshUtils reference, no dynamic lookup (wechat white-screen fix)
   rt.includes('utils.MeshUtils.createMesh({') && !rt.includes('(utils as any)')
   && rt.includes('MESH-FAIL'));
 t('E2-36 material failure falls back, never white-screens',
-  rt.includes('MATERIAL-FAIL') && rt.includes('fallback=no-material')
+  rt.includes('MATERIAL-FAIL') && rt.includes("'builtin-unlit'")
   && rt.includes('if (material) mr.setMaterial(material, 0)'));
 t('E2-37 onLoad/update guarded with stage+stack diagnostics',
   rt.includes('ONLOAD-FAIL') && rt.includes('UPDATE-FAIL')
   && rt.includes("this.fatalStage = 'boxes'") && rt.includes("this.fatalStage = 'ui'")
   && rt.includes('if (!this.physicsRoot || !this.sheepRb || !this.visualRoot) return;'));
+
+t('E2-38 engine settings ship 3d+physics-ammo+skeletal (wechat 3d invisible fix)', (()=>{try{
+  const e=JSON.parse(readFileSync(join(root,'project/settings/v2/packages/engine.json'),'utf8'));
+  const cfg=e.modules.configs[e.modules.globalConfigKey];
+  const inc=cfg.includeModules;
+  return ['3d','physics-ammo','skeletal-animation','animation','2d','ui','graphics','base','gfx-webgl'].every(m=>inc.includes(m))
+    && cfg.cache.physics._option==='physics-ammo' && cfg.cache['3d']._value===true
+    && cfg.cache['physics-ammo']._value===true && cfg.cache['skeletal-animation']._value===true;
+}catch(err){return false;}})());
+t('E2-39 design resolution 1280x720 shipped', (()=>{try{
+  const j=JSON.parse(readFileSync(join(root,'project/settings/v2/packages/project.json'),'utf8'));
+  return j.general.designResolution.width===1280 && j.general.designResolution.height===720;
+}catch(err){return false;}})());
+t('E2-40 explicit DEFAULT layer + main camera solid color visibility', rt.includes('Layers.Enum.DEFAULT')
+  && rt.includes('visibility |= Layers.Enum.DEFAULT') && rt.includes('Camera.ClearFlag.SOLID_COLOR')
+  && rt.includes('RENDER-PROBE'));
+t('E2-41 material standard->unlit fallback with ok log', rt.includes("'builtin-unlit'")
+  && rt.includes('MATERIAL-OK') && rt.includes('MATERIAL-FAIL'));
+t('E2-42 canvas overlay explicit + dark status label in view', rt.includes('renderMode = 0')
+  && rt.includes('this.label.color = new Color(20, 20, 20, 255)'));
+t('E2-43 input registration survives onload failure', rt.includes('registerInput()')
+  && rt.includes('inputRegistered'));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

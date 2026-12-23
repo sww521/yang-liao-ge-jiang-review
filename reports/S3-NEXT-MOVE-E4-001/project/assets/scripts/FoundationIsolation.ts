@@ -46,7 +46,7 @@ export class FoundationIsolation extends Component {
   private lastApplied = { x: 999, y: 999 };
   private stopWatch: { atMs: number; pos: Vec3 } | null = null;
   private hideSeen = false; private fatalStage = ''; private updateFailLogged = false;
-  private meshFailLogged = false; private materialFailLogged = false; private showSeen = false; private exportCount = 0;
+  private meshFailLogged = false; private materialFailLogged = false; private materialOkLogged = false; private inputRegistered = false; private showSeen = false; private exportCount = 0;
   private logButton = { x: 0, y: 0, w: 150, h: 72 };
   private resetButton = { x: 0, y: 0, w: 150, h: 72 };
   private log(tag: string, msg: string) {
@@ -57,14 +57,19 @@ export class FoundationIsolation extends Component {
     // WeChat build may strip the builtin-standard effect when no material
     // asset references it (editor preview has every effect). Never let a
     // missing effect white-screen the game: fall back to no material.
-    try {
-      const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
-      m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
-    } catch (e) {
-      if (!this.materialFailLogged) { this.materialFailLogged = true;
-        this.log('MATERIAL-FAIL', `builtin-standard unavailable err=${e} stack=${(e as any)?.stack ?? 'n/a'} fallback=no-material`); }
-      return null;
+    for (const effectName of ['builtin-standard', 'builtin-unlit']) {
+      try {
+        const m = new Material(); m.initialize({ effectName });
+        m.setProperty('mainColor', new Color(r, g, b, 255));
+        if (!this.materialOkLogged) { this.materialOkLogged = true;
+          this.log('MATERIAL-OK', `effect=${effectName}`); }
+        return m;
+      } catch (e) {
+        this.log('MATERIAL-FAIL', `effect=${effectName} unavailable err=${e} stack=${(e as any)?.stack ?? 'n/a'} fallback=${effectName === 'builtin-standard' ? 'builtin-unlit' : 'no-material'}`);
+      }
     }
+    this.materialFailLogged = true;
+    return null;
   }
   private boxMesh(sx: number, sy: number, sz: number): any {
     // Direct static reference (not dynamic any-cast lookup) so the
@@ -87,9 +92,10 @@ export class FoundationIsolation extends Component {
       return null;
     }
   }
+  private setDefaultLayer(n: Node) { n.layer = Layers.Enum.DEFAULT; n.children.forEach(c => this.setDefaultLayer(c)); }
   private box(name: string, p: Vec3, s: Vec3, rgb: number[], group: number,
       type: ERigidBodyType = ERigidBodyType.STATIC) {
-    const n = new Node(name); n.setPosition(p); this.node.addChild(n);
+    const n = new Node(name); n.layer = Layers.Enum.DEFAULT; n.setPosition(p); this.node.addChild(n);
     const mesh = this.boxMesh(s.x, s.y, s.z);
     if (mesh) { const mr = n.addComponent(MeshRenderer); mr.mesh = mesh;
       const material = this.mat(rgb[0], rgb[1], rgb[2]);
@@ -113,7 +119,7 @@ export class FoundationIsolation extends Component {
     catch (e) {
       this.log('ONLOAD-FAIL', `stage=${this.fatalStage || 'unknown'} err=${e} stack=${(e as any)?.stack ?? 'n/a'}`);
       // Last-resort UI so the failure is visible/exportable, not white screen.
-      try { if (!this.canvas) this.buildJoystickUI();
+      try { if (!this.canvas) this.buildJoystickUI(); this.registerInput();
         if (this.label) this.label.string = 'ONLOAD-FAIL stage=' + (this.fatalStage || 'unknown') + ' tap LOG';
       } catch (e2) { console.log('ONLOAD-FAIL ui fallback also threw', e2); }
     }
@@ -154,7 +160,7 @@ export class FoundationIsolation extends Component {
     cubeCol.on('onCollisionEnter', (ev: any) => this.onContact('DynamicCube', ev), this);
     cubeCol.on('onCollisionExit', (ev: any) => this.onContactExit('DynamicCube', ev), this);
     this.fatalStage = 'sheep';
-    this.physicsRoot = new Node('PhysicsRoot');
+    this.physicsRoot = new Node('PhysicsRoot'); this.physicsRoot.layer = Layers.Enum.DEFAULT;
     this.physicsRoot.setPosition(C.home.x, C.home.y, C.home.z);
     this.node.addChild(this.physicsRoot);
     const cap = this.physicsRoot.addComponent(CapsuleCollider);
@@ -174,8 +180,8 @@ export class FoundationIsolation extends Component {
     this.logGroupMask('PhysicsRoot', 'post-set', cap, EXPECTED_SHEEP_GROUP_MASK);
     cap.on('onCollisionEnter', (ev: any) => this.onContact('PhysicsRoot', ev), this);
     cap.on('onCollisionExit', (ev: any) => this.onContactExit('PhysicsRoot', ev), this);
-    this.visualRoot = new Node('VisualRoot'); this.physicsRoot.addChild(this.visualRoot);
-    const placeholder = new Node('BoxPlaceholder'); this.visualRoot.addChild(placeholder);
+    this.visualRoot = new Node('VisualRoot'); this.visualRoot.layer = Layers.Enum.DEFAULT; this.physicsRoot.addChild(this.visualRoot);
+    const placeholder = new Node('BoxPlaceholder'); placeholder.layer = Layers.Enum.DEFAULT; this.visualRoot.addChild(placeholder);
     const placeholderMesh = this.boxMesh(0.7, 0.7, 0.9);
     if (placeholderMesh) { const pmr = placeholder.addComponent(MeshRenderer);
       pmr.mesh = placeholderMesh;
@@ -189,7 +195,7 @@ export class FoundationIsolation extends Component {
         const inst = instantiate(prefab); inst.name = 'Skeleton';
         inst.setPosition(0, C.modelY, 0); inst.setRotationFromEuler(0, C.modelYawDeg, 0);
         inst.setScale(C.modelScale, C.modelScale, C.modelScale);
-        this.visualRoot.addChild(inst); placeholder.active = false;
+        this.setDefaultLayer(inst); this.visualRoot.addChild(inst); placeholder.active = false;
         this.modelLoaded = true;
         const rootAnim = inst.getComponent(SkeletalAnimation);
         const anim = rootAnim ?? inst.getComponentInChildren(SkeletalAnimation);
@@ -206,12 +212,25 @@ export class FoundationIsolation extends Component {
     } catch (e) { this.log('MODEL', `MODEL-LOAD-THREW ${e}`); }
     this.fatalStage = 'camera-light';
     const cam = this.node.parent?.getChildByName('Main Camera');
-    if (cam) { cam.name = 'CameraRig'; this.snapCamera(cam); }
-    const ln = new Node('Light'); this.node.addChild(ln);
+    if (cam) { cam.name = 'CameraRig'; cam.layer = Layers.Enum.DEFAULT; this.snapCamera(cam);
+      const camComp = cam.getComponent(Camera);
+      if (camComp) { camComp.visibility |= Layers.Enum.DEFAULT;
+        camComp.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+        camComp.color = new Color(135, 206, 235, 255); camComp.priority = 0;
+        const ground = this.node.getChildByName('Ground');
+        const groundMr = ground?.getComponent(MeshRenderer);
+        this.log('RENDER-PROBE', `mainCamPos=${this.fmt(cam.worldPosition)} visibility=${camComp.visibility} defaultLayer=${Layers.Enum.DEFAULT} clearFlags=${camComp.clearFlags} priority=${camComp.priority} groundLayer=${ground?.layer} groundActive=${ground?.active} groundMesh=${!!groundMr?.mesh} groundMaterial=${!!groundMr?.getMaterial(0)} meshRenderers=${this.node.getComponentsInChildren(MeshRenderer).length} materialOk=${this.materialOkLogged} materialFail=${this.materialFailLogged}`); } }
+    const ln = new Node('Light'); ln.layer = Layers.Enum.DEFAULT; this.node.addChild(ln);
     ln.setRotationFromEuler(-50, -30, 0); ln.addComponent(DirectionalLight);
     this.fatalStage = 'ui';
     this.buildJoystickUI();
     this.fatalStage = 'input';
+    this.registerInput();
+    this.inputTracker.beginPhase('player', { x: 0, y: 0 });
+    this.log('STANDBY', 'real player input only, NO auto route; drag left joystick (mouse or touch); WASD labelled stand-in; R reset; B export log; jump/burst/brace/topHit INTERFACE-ONLY');
+  }
+  private registerInput() {
+    if (this.inputRegistered) return; this.inputRegistered = true;
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => this.onKey(e.keyCode, true));
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.onKey(e.keyCode, false));
     input.on(Input.EventType.TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getUILocation().x, e.getUILocation().y));
@@ -221,10 +240,8 @@ export class FoundationIsolation extends Component {
     input.on(Input.EventType.MOUSE_DOWN, (e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getUILocation().x, e.getUILocation().y); });
     input.on(Input.EventType.MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getUILocation().x, e.getUILocation().y));
     input.on(Input.EventType.MOUSE_UP, (e: EventMouse) => { if (e.getButton() === 0) this.pointerEnd('mouse', false); });
-    game.on(Game.EVENT_HIDE, () => { this.hideSeen = true; this.log('LIFECYCLE', `EVENT_HIDE sheep=${this.fmt(this.physicsRoot.worldPosition)} joyActive=${this.joy.activeId} vector=${this.fmtIn(this.joy.vector)}`); this.clearInput('blur'); });
-    game.on(Game.EVENT_SHOW, () => { this.showSeen = true; this.log('LIFECYCLE', `EVENT_SHOW hideSeen=${this.hideSeen} sheep=${this.fmt(this.physicsRoot.worldPosition)} joyActive=${this.joy.activeId} vector=${this.fmtIn(this.joy.vector)} input remains cleared until new gesture`); });
-    this.inputTracker.beginPhase('player', { x: 0, y: 0 });
-    this.log('STANDBY', 'real player input only, NO auto route; drag left joystick (mouse or touch); WASD labelled stand-in; R reset; B export log; jump/burst/brace/topHit INTERFACE-ONLY');
+    game.on(Game.EVENT_HIDE, () => { this.hideSeen = true; this.log('LIFECYCLE', `EVENT_HIDE sheep=${this.physicsRoot ? this.fmt(this.physicsRoot.worldPosition) : 'n/a'} joyActive=${this.joy.activeId} vector=${this.fmtIn(this.joy.vector)}`); this.clearInput('blur'); });
+    game.on(Game.EVENT_SHOW, () => { this.showSeen = true; this.log('LIFECYCLE', `EVENT_SHOW hideSeen=${this.hideSeen} sheep=${this.physicsRoot ? this.fmt(this.physicsRoot.worldPosition) : 'n/a'} joyActive=${this.joy.activeId} vector=${this.fmtIn(this.joy.vector)} input remains cleared until new gesture`); });
   }
   private buildJoystickUI() {
     // Editor-standard UI root, built at runtime: Canvas centered on the
@@ -237,15 +254,15 @@ export class FoundationIsolation extends Component {
     const visible = view.getVisibleSize();
     this.canvas = new Node('Canvas'); this.node.addChild(this.canvas);
     this.canvas.setPosition(visible.width / 2, visible.height / 2, 0);
-    const canvasComp = this.canvas.addComponent(Canvas);
+    const canvasComp = this.canvas.addComponent(Canvas); (canvasComp as any).renderMode = 0; // RenderMode.OVERLAY explicit: UI after 3D
     const canvasUi = this.canvas.getComponent(UITransform)
       ?? this.canvas.addComponent(UITransform);
     canvasUi.setContentSize(visible.width, visible.height);
     canvasUi.setAnchorPoint(0.5, 0.5);
-    const lnode = new Node('Status'); this.canvas.addChild(lnode); lnode.setPosition(-360, 320, 0);
+    const lnode = new Node('Status'); this.canvas.addChild(lnode); lnode.setPosition(-visible.width / 2 + 280, visible.height / 2 - 40, 0);
     const labelUi = lnode.addComponent(UITransform);
     labelUi.setContentSize(900, 40); labelUi.setAnchorPoint(0.5, 0.5);
-    this.label = lnode.addComponent(Label); this.label.fontSize = 24;
+    this.label = lnode.addComponent(Label); this.label.fontSize = 24; this.label.color = new Color(20, 20, 20, 255);
     this.label.string = 'Drag left joystick; tap RESET / LOG (top right)';
     const base = new Node('JoystickBase'); this.canvas.addChild(base);
     base.setPosition(MOVE_CONFIG.baseX, MOVE_CONFIG.baseY, 0);
@@ -331,7 +348,7 @@ export class FoundationIsolation extends Component {
     if (this.resetPending) { this.log('JOY-REJECT', `id=${id} reason=reset-pending`); return; }
     if (this.joy.begin(id, dx, dy)) {
       this.counts.begin++; this.stopWatch = null;
-      this.log('JOY-BEGIN', `id=${id} vector=${this.fmtIn(this.joy.vector)} octant=${octantName(this.joy.vector)} sheep=${this.fmt(this.physicsRoot.worldPosition)} step=${this.physicsStepCount}`);
+      this.log('JOY-BEGIN', `id=${id} vector=${this.fmtIn(this.joy.vector)} octant=${octantName(this.joy.vector)} sheep=${this.physicsRoot ? this.fmt(this.physicsRoot.worldPosition) : 'n/a'} step=${this.physicsStepCount}`);
       this.syncKnob();
     } else this.log('JOY-REJECT', `id=${id} reason=already-owned-by-${this.joy.activeId}`);
   }
@@ -345,8 +362,8 @@ export class FoundationIsolation extends Component {
     if (!ok) return;
     if (cancelled) this.counts.cancel++; else this.counts.end++;
     this.log(cancelled ? 'JOY-CANCEL' : 'JOY-END',
-      `id=${id} vector=(0.00,0.00) sheep=${this.fmt(this.physicsRoot.worldPosition)} vel=${this.fmt(this.linVel(this.sheepRb))} step=${this.physicsStepCount}`);
-    this.stopWatch = { atMs: this.nowMs, pos: this.physicsRoot.worldPosition.clone() };
+      `id=${id} vector=(0.00,0.00) sheep=${this.physicsRoot ? this.fmt(this.physicsRoot.worldPosition) : 'n/a'} vel=${this.sheepRb ? this.fmt(this.linVel(this.sheepRb)) : 'n/a'} step=${this.physicsStepCount}`);
+    if (this.physicsRoot) this.stopWatch = { atMs: this.nowMs, pos: this.physicsRoot.worldPosition.clone() };
     this.syncKnob();
   }
   private clearInput(reason: string) {

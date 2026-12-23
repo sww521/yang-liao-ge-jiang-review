@@ -36,6 +36,10 @@ const muts = [
   ['material-fallback-removed', 'iso', s => s.replace('if (material) mr.setMaterial(material, 0);', 'mr.setMaterial(material as any, 0);')],
   ['update-guard-removed', 'iso', s => s.replaceAll('UPDATE-FAIL', 'UPD-FAIL')],
   ['hide-lifecycle-removed', 'iso', s => s.replaceAll('hideSeen', 'hideSeenRemoved')],
+  ['engine-3d-module-removed', 'iso', s => s.replace('visibility |= Layers.Enum.DEFAULT', 'visibility |= Layers.Enum.UI_2D')],
+  ['material-unlit-fallback-removed', 'iso', s => s.replaceAll('builtin-unlit', 'builtin-removed')],
+  ['canvas-overlay-removed', 'iso', s => s.replace('renderMode = 0', 'renderMode = 1')],
+  ['input-fallback-removed', 'iso', s => s.replaceAll('inputRegistered', 'inputRegRemoved')],
 ];
 let ok = 0;
 for (const [name, key, fn] of muts) {
