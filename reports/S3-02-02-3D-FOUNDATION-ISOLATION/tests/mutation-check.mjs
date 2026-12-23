@@ -11,6 +11,8 @@ const muts=[
  ['interface-accept', s=>s.replace('accepted: false','accepted: true')],
  ['facing-sign-flip', s=>s.replace('Math.atan2(dir.x, dir.z)','Math.atan2(-dir.x, dir.z)')],
  ['contact-exit-noop', s=>s.replace('const n = (this.counts.get(k) ?? 0) - 1;','const n = (this.counts.get(k) ?? 0);')],
+ ['auto-start-ignore-failure', s=>s.replace('const proceed = ok === true;','const proceed = true;')],
+ ['drift-invalid-as-zero', s=>s.replace('const valid = samples.length >= 2','const valid = true || samples.length >= 2')],
  ['reset-vel-ignored', s=>s.replace("mag(s.cubeAng) >= T.angVelRadS","mag(s.cubeAng) >= 999")],
 ];
 let ok=0;

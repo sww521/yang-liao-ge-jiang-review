@@ -121,3 +121,16 @@ export function facingYawDeg(dir: XZ): number {
     (dir.x === 0 && dir.z === 0)) return 180;
   return (Math.atan2(dir.x, dir.z) * 180 / Math.PI + 180 + 360) % 360;
 }
+// R1-R2 H4: auto test may enter idle-drift ONLY if start Reset verified.
+// Failure is fail-closed BLOCKED, zero input, PASS impossible.
+export function autoStartDecision(ok: boolean, reason?: string) {
+  const proceed = ok === true;
+  return { proceed, phase: proceed ? 'idle-drift' : 'BLOCKED',
+    resetStartVerified: proceed, input: { x: 0, y: 0 },
+    passAllowed: proceed, reason: proceed ? 'OK' : (reason && reason.length ? reason : 'RESET-VERIFY-FAILED') };
+}
+// R1-R2 O1 (optional): insufficient drift samples are INVALID, never zero-drift PASS.
+export function evaluateDrift(samples: { x: number; y: number; z: number }[]) {
+  const valid = samples.length >= 2 && samples.every(s => [s.x,s.y,s.z].every(Number.isFinite));
+  return { valid, samples: samples.length, drift: valid ? maxDrift(samples) : NaN };
+}

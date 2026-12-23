@@ -8,7 +8,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   EventKeyboard, KeyCode, VERSION, PhysicsMaterial, resources, Prefab,
   instantiate, SkeletalAnimation } from 'cc';
 import { FOUNDATION_CONFIG as C, mapInputToWorld, smoothFactor,
-  WriteOwnership, requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES } from './FoundationCore';
+  WriteOwnership, requestD1Action, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from './FoundationCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4;
 @ccclass('FoundationIsolation')
@@ -24,7 +24,7 @@ export class FoundationIsolation extends Component {
   private physicsStepCount = 0; private stepAcc = 0; private manualStepOk = false;
   private resetTx = 0;
   private resetPending: { why: string; tx: number; startStep: number; syncOk: boolean;
-    before: string; done: (ok: boolean) => void } | null = null; private modelLoaded = false;
+    before: string; done: (ok: boolean, reason?: string) => void } | null = null; private modelLoaded = false;
   private idlePlaying = false; private autoPhase = ''; private autoMs = 0;
   private autoInput = { x: 0, y: 0 }; private driftSamples: Vec3[] = [];
   private cubeStart = new Vec3(); private checks: Record<string, boolean> = {};
@@ -162,14 +162,14 @@ export class FoundationIsolation extends Component {
   private fmt(p: Vec3) { return `(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`; }
   private onKey(kc: KeyCode, down: boolean) {
     if (down && kc === KeyCode.KEY_B) { this.exportLog(); return; }
-    if (down && kc === KeyCode.KEY_G && !this.autoPhase) { this.startAuto(); return; }
+    if (down && kc === KeyCode.KEY_G && (!this.autoPhase || this.autoPhase === 'BLOCKED')) { this.startAuto(); return; }
     if (down && kc === KeyCode.KEY_R) { this.resetAll('manual'); return; }
     if (down && kc === KeyCode.SPACE) {
       const r = requestD1Action('jump');
       this.log('D1-INTERFACE', `jump accepted=${r.accepted} reason=${r.reason}`); return; }
     if (down) this.keys.add(kc); else this.keys.delete(kc);
   }
-  private resetAll(why: string, done: (ok: boolean) => void = () => {}) {
+  private resetAll(why: string, done: (ok: boolean, reason?: string) => void = () => {}) {
     if (this.resetPending) { this.log('RESET-BUSY', `why=${why} pendingTx=${this.resetPending.tx} ignored`); return; }
     const ps: any = PhysicsSystem.instance;
     const tx = ++this.resetTx;
@@ -185,14 +185,14 @@ export class FoundationIsolation extends Component {
     this.cube.setRotationFromEuler(0,0,0);
     try { (this.sheepRb as any).wakeUp?.(); (cubeRb as any).wakeUp?.(); } catch (e) { this.log('RESET', `tx=${tx} wakeUp threw ${e}`); }
     // Required sync: missing API is BLOCKED, never silently skipped.
-    let syncOk = false;
+    let syncOk = false; let failReason = '';
     if (typeof ps?.syncSceneToPhysics === 'function') {
       try { ps.syncSceneToPhysics(); syncOk = true; }
-      catch (e) { this.log('RESET-BLOCKED', `tx=${tx} syncSceneToPhysics threw ${e}`); }
-    } else this.log('RESET-BLOCKED', `tx=${tx} syncSceneToPhysics API missing`);
-    if (!this.manualStepOk) this.log('RESET-BLOCKED', `tx=${tx} manual physics stepping unavailable, cannot wait real steps`);
+      catch (e) { failReason = `SYNC-THREW:${e}`; this.log('RESET-BLOCKED', `tx=${tx} syncSceneToPhysics threw ${e}`); }
+    } else { failReason = 'SYNC-API-MISSING'; this.log('RESET-BLOCKED', `tx=${tx} syncSceneToPhysics API missing`); }
+    if (!this.manualStepOk) { failReason = failReason || 'MANUAL-STEP-API-MISSING'; this.log('RESET-BLOCKED', `tx=${tx} manual physics stepping unavailable, cannot wait real steps`); }
     this.log('RESET-BEGIN', `tx=${tx} why=${why} before=[${before}] syncOk=${syncOk} startStep=${this.physicsStepCount} contactsKept=[${this.contacts.snapshot().join(' ')}]`);
-    if (!syncOk || !this.manualStepOk) { done(false); return; }
+    if (!syncOk || !this.manualStepOk) { done(false, failReason); return; }
     // Verify only after real physics steps (pollReset in update).
     this.resetPending = { why, tx, startStep: this.physicsStepCount, syncOk, before, done };
   }
@@ -218,7 +218,7 @@ export class FoundationIsolation extends Component {
     } else if (waited >= RESET_TOLERANCES.maxWaitSteps) {
       this.resetPending = null;
       this.log('RESET-FAILED', `tx=${r.tx} why=${r.why} waitedSteps=${waited} failures=${res.failures.join(',')} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.sheepRb.linearVelocity)} cubeLin=${this.fmt(cubeRb.linearVelocity)} cubeAng=${this.fmt((cubeRb as any).angularVelocity ?? new Vec3())} cubeRotDeg=${rotDeg.toFixed(3)}`);
-      r.done(false);
+      r.done(false, res.failures.join(','));
     }
   }
   private startAuto() {
@@ -226,8 +226,16 @@ export class FoundationIsolation extends Component {
     this.checks = {}; this.driftSamples = [];
     this.label.string = 'AUTO reset verifying... do not touch keys';
     this.log('AUTO', 'SCRIPTED-INPUT reset-first; contacts NOT cleared, maintained by Enter/Exit');
-    this.resetAll('auto-start', (ok) => {
-      this.checks['resetStartVerified'] = ok;
+    this.resetAll('auto-start', (ok, reason) => {
+      const d = autoStartDecision(ok, reason);
+      this.checks['resetStartVerified'] = d.resetStartVerified;
+      if (!d.proceed) {
+        // H4 fail-closed: no idle-drift/later phases, zero input, no PASS, no auto-retry.
+        this.autoPhase = 'BLOCKED'; this.autoInput = { x: 0, y: 0 }; this.autoMs = 0;
+        this.label.string = 'AUTO BLOCKED FAIL-STOP: start Reset failed, log exported, send it back';
+        this.log('AUTO-BLOCKED', `FAIL-STOP auto-start Reset failed reason=${d.reason} autoInput=(0,0) laterPhases=NOT-EXECUTED verdict=FAIL checks=${Object.entries(this.checks).map(([k,v])=>`${k}=${v}`).join(' ')}`);
+        this.exportLog(); return;
+      }
       this.cubeStart = this.cube.worldPosition.clone();
       this.setPhase('idle-drift', { x: 0, y: 0 });
       this.label.string = 'AUTO running... do not touch keys';
@@ -265,6 +273,7 @@ export class FoundationIsolation extends Component {
     // input vector (joystick stand-in)
     let inp = { x: 0, y: 0 };
     if (this.resetPending) { inp = { x: 0, y: 0 }; }
+    else if (this.autoPhase === 'BLOCKED') { inp = { x: 0, y: 0 }; }
     else if (this.autoPhase && this.autoPhase !== 'reset-verify') { inp = this.autoInput; this.autoMs += dt * 1000; this.tickAuto(); }
     else {
       if (this.keys.has(KeyCode.KEY_A) || this.keys.has(KeyCode.ARROW_LEFT)) inp.x -= 1;
@@ -309,10 +318,10 @@ export class FoundationIsolation extends Component {
     if (this.autoPhase === 'idle-drift') {
       this.driftSamples.push(p.clone());
       if (this.autoMs > 2000) {
-        const d = maxDrift(this.driftSamples.slice(30)); // skip settle
+        const dv = evaluateDrift(this.driftSamples.slice(30)); // skip settle; O1 invalid != zero
         this.checks['groundContact'] = this.contacts.has('PhysicsRoot','Ground');
-        this.checks['idleDrift<0.05'] = d < 0.05;
-        this.log('CHECK', `idleDrift=${d.toFixed(3)} groundContact=${this.checks['groundContact']}`);
+        this.checks['idleDrift<0.05'] = dv.valid && dv.drift < 0.05;
+        this.log('CHECK', `idleDrift=${dv.valid ? dv.drift.toFixed(3) : 'INVALID'} driftSamples=${dv.samples} groundContact=${this.checks['groundContact']}`);
         this.setPhase('forward-wall', { x: 0, y: 1 });
       }
     } else if (this.autoPhase === 'forward-wall' && this.autoMs > 2600) {

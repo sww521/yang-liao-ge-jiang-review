@@ -9,3 +9,6 @@
 - R1 E2 17/17 PASS 变异6/6 restoreHashMatch=true；红证据evidence/r1-e2-red.txt；E3未运行未验证
 - R1 GLB未修改 415784字节 SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
 - R1二进制已入仓并核对blob：zip远端blob a994d381cbb94dae2bb86879a1ca3d769b106221=本地git hash-object（evidence/ylj-s3-02-02-foundation.zip 144724字节，提交c55df712e47339663bfa5a6d00eab589bc258947，文本提交dc123bf7c11a5a6ac1481ca9103b1be504202175）；GLB远端blob 5c4ce76f77d54988228cd757883e3cae7b05fb80未变
+
+- R1第二轮基线HEAD 38e6fbddd39bf725b926072190c6a1d65a464e3e；H4启动Reset失败闭锁BLOCKED/FAIL-STOP+O1漂移样本不足INVALID；E2 20/20 PASS变异8/8 restoreHashMatch=true，红evidence/r1r2-e2-red.txt；E3未运行未验证
+- R1第二轮测试包 ylj-s3-02-02-foundation.zip 148212字节 SHA256 3dccec5c0651050c92fdcfb977749f3ac76ed775e8d393901221138bcc2dc044 29条目 ZIP-MATCH，本地git blob a8f7666c1644cbf7de6b253f4942a53ac0efb89d（旧包144724字节作废）；GLB未修改415784字节SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d

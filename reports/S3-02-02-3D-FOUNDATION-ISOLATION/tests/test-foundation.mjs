@@ -1,6 +1,6 @@
 // E2 S3-02-02: pure logic + static guards. NOT Bullet/E3 evidence.
 import { FOUNDATION_CONFIG, mapInputToWorld, smoothFactor, WriteOwnership,
-  requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES } from '../project/assets/scripts/FoundationCore.ts';
+  requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from '../project/assets/scripts/FoundationCore.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -80,5 +80,16 @@ t('E2-17 runtime R1 guards', (rt.match(/setAngularVelocity/g)||[]).length>=2
   && (rt.match(/onCollisionExit/g)||[]).length>=2
   && rt.includes('syncSceneToPhysics')&&rt.includes('physicsStepCount')
   && rt.includes('CONTACT-STATE')&&rt.includes('RESET-BUSY')&&!rt.includes('syncSceneToPhysics?.()'));
+t('E2-18 H4 auto-start reset gate', (()=>{const ok=autoStartDecision(true), bad=autoStartDecision(false,'SYNC-API-MISSING'), bad2=autoStartDecision(false);
+  return ok.proceed&&ok.phase==='idle-drift'&&ok.resetStartVerified===true
+    && !bad.proceed&&bad.phase==='BLOCKED'&&bad.resetStartVerified===false
+    && bad.input.x===0&&bad.input.y===0&&bad.passAllowed===false&&bad.reason==='SYNC-API-MISSING'
+    && bad2.reason.length>0&&!bad2.proceed;})());
+t('E2-19 O1 drift insufficient samples invalid', (()=>{const a=evaluateDrift([]),b=evaluateDrift([{x:0,y:0,z:0}]),
+  c=evaluateDrift([{x:0,y:1,z:0},{x:0.03,y:1,z:0.04}]);
+  return !a.valid&&a.samples===0&&!b.valid&&b.samples===1&&c.valid&&near(c.drift,0.05)&&c.samples===2;})());
+t('E2-20 H4 runtime guards', rt.includes('AUTO-BLOCKED')&&rt.includes('autoStartDecision')
+  && rt.includes('evaluateDrift')&&rt.includes('FAIL-STOP')
+  && /done: \(ok: boolean, reason\?: string\)/.test(rt));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);
