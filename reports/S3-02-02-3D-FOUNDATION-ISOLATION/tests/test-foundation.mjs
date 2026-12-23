@@ -2,6 +2,7 @@
 import { FOUNDATION_CONFIG, mapInputToWorld, smoothFactor, WriteOwnership,
   requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from '../project/assets/scripts/FoundationCore.ts';
 import { cubeRouteDecision, FORWARD_CUBE_INPUT } from '../project/assets/scripts/FoundationRoute.ts';
+import { AppliedInputTracker, stepRangeLabel } from '../project/assets/scripts/FoundationInput.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -145,6 +146,40 @@ t('E2-23 R3 cube contact history seen survives exit', (()=> {
     && !exitBody.includes('cubeContactSeen')
     && rt.includes("checks['cubeContact'] = this.cubeContactSeen")
     && rt.includes('cubeContactCurrent=')&&rt.includes('cubeSeparatedAfterContact=');
+})());
+t('E2-24 R3.2 applied/next input log consistency', (()=> {
+  const tr=new AppliedInputTracker();
+  tr.beginPhase('to-cube-south',{x:0,y:0});
+  const r1=tr.apply('to-cube-south','auto:to-cube-south',{x:0,y:0},100,16);
+  tr.setNext({x:0.6,y:-0.8}); // computed AFTER apply: must not rewrite r1
+  const r2=tr.apply('to-cube-south','auto:to-cube-south',{x:0.6,y:-0.8},101,33);
+  tr.setNext({x:0,y:1});
+  const r3=tr.apply('to-cube-south','auto:to-cube-south',{x:0.6,y:-0.8},102,50); // next already (0,1), applied still steering
+  const seq=r3.appliedInput.x===0.6&&r3.appliedInput.y===-0.8&&r1.appliedInput.x===0&&r1.appliedInput.y===0&&r1.nextInputAtApply.x===0
+    &&r2.appliedInput.x===0.6&&r2.appliedInput.y===-0.8
+    &&tr.nextInput.x===0&&tr.nextInput.y===1
+    &&tr.phaseEndLastInput()==='(0.60,-0.80)' // last applied, not next (0,1)
+    &&r2.updateCycle===r1.updateCycle+1&&r2.physicsStepStart===101;
+  const tr2=new AppliedInputTracker(); tr2.beginPhase('forward-cube',{x:0,y:1});
+  const noneOk=tr2.phaseEndLastInput()==='NONE'; // never applied != invented direction
+  const tr3=new AppliedInputTracker(); tr3.beginPhase('stop',{x:0,y:0});
+  tr3.apply('stop','reset-pending-zero',{x:0,y:0},5,0);
+  const zeroGuard=tr3.phaseEndLastInput()==='NONE'
+    && stepRangeLabel(100,0,true)==='NONE-no-step-this-cycle'
+    && stepRangeLabel(100,1,true)==='101..101'
+    && stepRangeLabel(100,3,true)==='101..103'
+    && stepRangeLabel(100,3,false)==='NONE-auto-simulation';
+  const iCap=rt.indexOf('appliedInput = { ...this.nextInput }');
+  const iTick=rt.indexOf('this.tickAuto(appliedRecord)');
+  const iMap=rt.indexOf('mapInputToWorld(appliedInput');
+  const order=iCap>0&&iTick>iCap&&iMap>iTick;
+  return seq&&noneOk&&zeroGuard&&order
+    && rt.includes('appliedInput=')&&rt.includes('nextInput=')
+    && rt.includes('updateCycle=')&&rt.includes('physicsStepRange=')
+    && rt.includes('sharedInputAcrossSteps=')&&rt.includes('nextAppliesFrom=next-update-cycle')
+    && rt.includes('phaseEndLastInput()')&&rt.includes("inputSource = 'blocked-zero'")
+    && rt.includes("inputSource = 'reset-pending-zero'")
+    && rt.includes('cubeMoved > 0.2')&&!rt.includes('this.autoInput');
 })());
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

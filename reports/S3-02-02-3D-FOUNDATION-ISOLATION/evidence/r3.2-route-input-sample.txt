@@ -1,0 +1,3 @@
+SAMPLE-NON-E3 cycle 1 appliedInput=(0.00,0.00) nextInput=(0.60,-0.80) nextAppliesFrom=next-update-cycle physicsStepRange=101..102 sharedInputAcrossSteps=true
+SAMPLE-NON-E3 cycle 2 appliedInput=(0.60,-0.80) nextInput=(0.00,1.00) phaseEndLastInput=(0.60,-0.80)
+NOTE pure-function sample only, NOT Creator/Bullet/E3 evidence; real ROUTE-INPUT logs come from E3 run

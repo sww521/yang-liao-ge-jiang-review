@@ -10,6 +10,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { FOUNDATION_CONFIG as C, mapInputToWorld, smoothFactor,
   WriteOwnership, requestD1Action, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from './FoundationCore';
 import { cubeRouteDecision, FORWARD_CUBE_INPUT } from './FoundationRoute';
+import { AppliedInputTracker, stepRangeLabel, AppliedRecord } from './FoundationInput';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4;
 // R3 route (TEST-ONLY): south waypoint on cube centerline x=2.6, z=2.3 is
@@ -31,7 +32,9 @@ export class FoundationIsolation extends Component {
   private resetPending: { why: string; tx: number; startStep: number; syncOk: boolean;
     before: string; done: (ok: boolean, reason?: string) => void } | null = null; private modelLoaded = false;
   private idlePlaying = false; private autoPhase = ''; private autoMs = 0;
-  private autoInput = { x: 0, y: 0 }; private driftSamples: Vec3[] = [];
+  private nextInput = { x: 0, y: 0 }; // R3.2: computed for a LATER cycle, never logged as applied
+  private inputTracker = new AppliedInputTracker();
+  private pendingRouteLogs: string[] = []; // primitive snapshots, flushed after physics steps private driftSamples: Vec3[] = [];
   private cubeStart = new Vec3(); private checks: Record<string, boolean> = {};
   private cubeContactSeen = false; // R3 H2 history: Enter sets, Exit never clears
   private phaseStartPos = new Vec3(); private phaseStartInput = { x: 0, y: 0 };
@@ -177,6 +180,12 @@ export class FoundationIsolation extends Component {
     this.log('CONTACT-STATE', this.contacts.snapshot().join(' ') || 'none');
   }
   private fmt(p: Vec3) { return `(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`; }
+  private fmtIn(i: { x: number; y: number }) { return `(${i.x.toFixed(2)},${i.y.toFixed(2)})`; }
+  // R3.2: queue primitive snapshot; flushed after physics steps with step range.
+  private queueRouteLog(rec: AppliedRecord, extra: string) {
+    const wd = mapInputToWorld(rec.appliedInput, { x: 0, z: -1 }, { x: 1, z: 0 });
+    this.pendingRouteLogs.push(`phase=${rec.phase} inputSource=${rec.inputSource} appliedInput=${this.fmtIn(rec.appliedInput)} nextInput=${this.fmtIn(this.nextInput)} nextAppliesFrom=next-update-cycle worldDirection=(${wd.x.toFixed(2)},${wd.z.toFixed(2)}) updateCycle=${rec.updateCycle} physicsStepStart=${rec.physicsStepStart} autoMs=${rec.autoMs.toFixed(0)} ${extra}`);
+  }
   // Cocos 3.8 RigidBody velocity is out-param getter only, no property
   // (E3首测红字根因: property read undefined -> reading 'y' every frame,
   // update threw before physics step/camera). Missing API -> NaN (fail-closed).
@@ -255,9 +264,9 @@ export class FoundationIsolation extends Component {
       this.checks['resetStartVerified'] = d.resetStartVerified;
       if (!d.proceed) {
         // H4 fail-closed: no idle-drift/later phases, zero input, no PASS, no auto-retry.
-        this.autoPhase = 'BLOCKED'; this.autoInput = { x: 0, y: 0 }; this.autoMs = 0;
+        this.autoPhase = 'BLOCKED'; this.nextInput = { x: 0, y: 0 }; this.inputTracker.beginPhase('BLOCKED', { x: 0, y: 0 }); this.autoMs = 0;
         this.label.string = 'AUTO BLOCKED FAIL-STOP: start Reset failed, log exported, send it back';
-        this.log('AUTO-BLOCKED', `FAIL-STOP auto-start Reset failed reason=${d.reason} autoInput=(0,0) laterPhases=NOT-EXECUTED verdict=FAIL checks=${Object.entries(this.checks).map(([k,v])=>`${k}=${v}`).join(' ')}`);
+        this.log('AUTO-BLOCKED', `FAIL-STOP auto-start Reset failed reason=${d.reason} appliedInput=(0,0) nextInput=(0,0) laterPhases=NOT-EXECUTED verdict=FAIL checks=${Object.entries(this.checks).map(([k,v])=>`${k}=${v}`).join(' ')}`);
         this.exportLog(); return;
       }
       this.cubeStart = this.cube.worldPosition.clone();
@@ -267,17 +276,21 @@ export class FoundationIsolation extends Component {
     });
   }
   private setPhase(p: string, inp: { x: number; y: number }) {
-    if (this.autoPhase) this.log('AUTO-PHASE-END', `${this.autoPhase} durationMs=${this.autoMs.toFixed(0)} startInput=(${this.phaseStartInput.x.toFixed(2)},${this.phaseStartInput.y.toFixed(2)}) lastInput=(${this.autoInput.x.toFixed(2)},${this.autoInput.y.toFixed(2)}) routeLogCount=${this.routeLogCount} step=${this.physicsStepCount} startSheep=${this.fmt(this.phaseStartPos)} endSheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
-    this.autoPhase = p; this.autoMs = 0; this.autoInput = inp;
+    // R3.2: lastInput = last ACTUALLY applied input of ending phase (or NONE),
+    // never the nextInput computed but not yet applied.
+    if (this.autoPhase) this.log('AUTO-PHASE-END', `${this.autoPhase} durationMs=${this.autoMs.toFixed(0)} startNextInput=(${this.phaseStartInput.x.toFixed(2)},${this.phaseStartInput.y.toFixed(2)}) lastInput=${this.inputTracker.phaseEndLastInput()} nextInputAtEnd=(${this.nextInput.x.toFixed(2)},${this.nextInput.y.toFixed(2)}) routeLogCount=${this.routeLogCount} step=${this.physicsStepCount} updateCycle=${this.inputTracker.updateCycle} startSheep=${this.fmt(this.phaseStartPos)} endSheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
+    this.autoPhase = p; this.autoMs = 0; this.nextInput = { ...inp };
+    this.inputTracker.beginPhase(p, inp);
     this.phaseStartPos = this.physicsRoot.worldPosition.clone(); this.phaseStartInput = { ...inp };
     this.routeLogCount = 0; this.lastRouteLogInput = { x: 999, y: 999 }; this.lastRouteLogMs = -9999;
     if (p === 'forward-cube') this.forwardCubeLogged = false;
-    this.log('AUTO-PHASE', `${p} input=(${inp.x.toFixed(2)},${inp.y.toFixed(2)}) sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
+    this.log('AUTO-PHASE', `${p} nextInput=(${inp.x.toFixed(2)},${inp.y.toFixed(2)}) appliedFromNextUpdateCycle=true sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
   }
   private finishAuto() {
     const cubeMoved = Vec3.distance(this.cube.worldPosition, this.cubeStart);
+    this.log('AUTO-PHASE-END', `stop durationMs=${this.autoMs.toFixed(0)} lastInput=${this.inputTracker.phaseEndLastInput()} nextInputAtEnd=${this.fmtIn(this.nextInput)} routeLogCount=${this.routeLogCount} step=${this.physicsStepCount} updateCycle=${this.inputTracker.updateCycle} endSheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
     this.checks['cubeMoved>0.2'] = cubeMoved > 0.2;
-    this.autoPhase = 'reset-verify'; this.autoInput = { x: 0, y: 0 };
+    this.autoPhase = 'reset-verify'; this.nextInput = { x: 0, y: 0 }; this.inputTracker.beginPhase('reset-verify', { x: 0, y: 0 });
     this.resetAll('auto-end', (ok) => {
       this.checks['resetEndVerified'] = ok;
       const all = Object.entries(this.checks);
@@ -285,7 +298,7 @@ export class FoundationIsolation extends Component {
       this.log('AUTO-DONE', `verdict=${verdict ? 'PASS' : 'FAIL'} checks=${all.map(([k,v]) => `${k}=${v}`).join(' ')} cubeMoved=${cubeMoved.toFixed(2)} modelLoaded=${this.modelLoaded} idlePlaying=${this.idlePlaying} physicsSteps=${this.physicsStepCount}`);
       this.label.string = verdict ? 'DONE auto-check PASS: log auto-downloaded, send it back'
         : 'DONE auto-check FAIL: log auto-downloaded, send it back (do not retry-clean)';
-      this.autoPhase = ''; this.autoInput = { x: 0, y: 0 };
+      this.autoPhase = ''; this.nextInput = { x: 0, y: 0 }; this.inputTracker.beginPhase('', { x: 0, y: 0 });
       this.exportLog();
     });
   }
@@ -298,33 +311,47 @@ export class FoundationIsolation extends Component {
   }
   update(dt: number) {
     this.nowMs += dt * 1000;
-    // input vector (joystick stand-in)
-    let inp = { x: 0, y: 0 };
-    if (this.resetPending) { inp = { x: 0, y: 0 }; }
-    else if (this.autoPhase === 'BLOCKED') { inp = { x: 0, y: 0 }; }
-    else if (this.autoPhase && this.autoPhase !== 'reset-verify') { inp = this.autoInput; this.autoMs += dt * 1000; this.tickAuto(); }
+    // R3.2: capture appliedInput BEFORE tickAuto() computes nextInput.
+    // Movement this cycle uses appliedInput only; route logs record both.
+    let appliedInput = { x: 0, y: 0 }; let inputSource = 'manual-keys';
+    const phaseAtApply = this.autoPhase || 'manual';
+    if (this.resetPending) { appliedInput = { x: 0, y: 0 }; inputSource = 'reset-pending-zero'; }
+    else if (this.autoPhase === 'BLOCKED') { appliedInput = { x: 0, y: 0 }; inputSource = 'blocked-zero'; }
+    else if (this.autoPhase && this.autoPhase !== 'reset-verify') {
+      appliedInput = { ...this.nextInput }; inputSource = `auto:${this.autoPhase}`;
+      this.autoMs += dt * 1000;
+    } else if (this.autoPhase === 'reset-verify') { appliedInput = { x: 0, y: 0 }; inputSource = 'reset-verify-zero'; }
     else {
-      if (this.keys.has(KeyCode.KEY_A) || this.keys.has(KeyCode.ARROW_LEFT)) inp.x -= 1;
-      if (this.keys.has(KeyCode.KEY_D) || this.keys.has(KeyCode.ARROW_RIGHT)) inp.x += 1;
-      if (this.keys.has(KeyCode.KEY_W) || this.keys.has(KeyCode.ARROW_UP)) inp.y += 1;
-      if (this.keys.has(KeyCode.KEY_S) || this.keys.has(KeyCode.ARROW_DOWN)) inp.y -= 1;
+      if (this.keys.has(KeyCode.KEY_A) || this.keys.has(KeyCode.ARROW_LEFT)) appliedInput.x -= 1;
+      if (this.keys.has(KeyCode.KEY_D) || this.keys.has(KeyCode.ARROW_RIGHT)) appliedInput.x += 1;
+      if (this.keys.has(KeyCode.KEY_W) || this.keys.has(KeyCode.ARROW_UP)) appliedInput.y += 1;
+      if (this.keys.has(KeyCode.KEY_S) || this.keys.has(KeyCode.ARROW_DOWN)) appliedInput.y -= 1;
     }
+    const appliedRecord = this.inputTracker.apply(phaseAtApply, inputSource,
+      appliedInput, this.physicsStepCount, this.autoMs);
+    if (inputSource.startsWith('auto:')) this.tickAuto(appliedRecord);
     // camera forward/right projected XZ: camera yaw 0, pitch -42 => fwd -Z, right +X
-    const dir = mapInputToWorld(inp, { x: 0, z: -1 }, { x: 1, z: 0 });
+    const dir = mapInputToWorld(appliedInput, { x: 0, z: -1 }, { x: 1, z: 0 });
     const applyVel = () => { const v = this.linVel(this.sheepRb);
       try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best effort */ }
       this.sheepRb.setLinearVelocity(new Vec3(dir.x * C.moveSpeed, v.y, dir.z * C.moveSpeed)); };
+    let stepsExecuted = 0;
     if (this.manualStepOk) {
       const ps: any = PhysicsSystem.instance;
       this.stepAcc += Math.min(dt, 0.1);
-      let n = 0;
-      while (this.stepAcc >= 1 / 60 && n < 3) {
+      while (this.stepAcc >= 1 / 60 && stepsExecuted < 3) {
         applyVel(); ps.step(1 / 60, 1 / 60, 1); ps.emitEvents();
-        this.physicsStepCount++; this.stepAcc -= 1 / 60; n++;
+        this.physicsStepCount++; this.stepAcc -= 1 / 60; stepsExecuted++;
         this.pollReset();
       }
-      if (n === 3) this.stepAcc = 0; // drop backlog, no spiral
+      if (stepsExecuted === 3) this.stepAcc = 0; // drop backlog, no spiral
     } else applyVel();
+    // R3.2: flush queued route evidence with the REAL step range this
+    // applied snapshot drove (shared across steps, never per-step claims).
+    for (const base of this.pendingRouteLogs) {
+      this.log('ROUTE-INPUT', `${base} physicsStepsExecuted=${this.manualStepOk ? stepsExecuted : 'UNKNOWN-auto-simulation'} physicsStepRange=${stepRangeLabel(appliedRecord.physicsStepStart, stepsExecuted, this.manualStepOk)} sharedInputAcrossSteps=${stepsExecuted > 1} sheepAfter=${this.fmt(this.physicsRoot.worldPosition)} cubeAfter=${this.fmt(this.cube.worldPosition)}`);
+    }
+    this.pendingRouteLogs = [];
     if (dir.x !== 0 || dir.z !== 0) {
       const target = facingYawDeg(dir);
       let diff = ((target - this.visualYaw + 540) % 360) - 180;
@@ -341,7 +368,7 @@ export class FoundationIsolation extends Component {
       cam.setRotationFromEuler(-42, 0, 0);
     }
   }
-  private tickAuto() {
+  private tickAuto(appliedRecord: AppliedRecord) {
     const p = this.physicsRoot.worldPosition;
     if (this.autoPhase === 'idle-drift') {
       this.driftSamples.push(p.clone());
@@ -365,24 +392,25 @@ export class FoundationIsolation extends Component {
       const dist = d.dist;
       if (!d.valid || d.arrived || this.autoMs > 4000) {
         this.checks['cubeRouteSouth'] = d.valid && d.arrived;
-        this.log('ROUTE-INPUT', `phase=to-cube-south final=true valid=${d.valid} arrived=${d.arrived} input=(${d.input.x.toFixed(2)},${d.input.y.toFixed(2)}) sheep=${this.fmt(p)} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) waypointDist=${Number.isFinite(dist) ? dist.toFixed(2) : 'INVALID'} autoMs=${this.autoMs.toFixed(0)} step=${this.physicsStepCount}`);
         this.routeLogCount++;
         this.log('CHECK', `cubeRouteSouth=${this.checks['cubeRouteSouth']} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) dist=${Number.isFinite(dist) ? dist.toFixed(2) : 'INVALID'} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
-        this.setPhase('forward-cube', { ...FORWARD_CUBE_INPUT }); // due north -Z
+        this.setPhase('forward-cube', { ...FORWARD_CUBE_INPUT }); // due north -Z, applies next cycle
+        this.queueRouteLog(appliedRecord, `final=true valid=${d.valid} arrived=${d.arrived} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) waypointDist=${Number.isFinite(dist) ? dist.toFixed(2) : 'INVALID'}`);
       } else {
-        this.autoInput = d.input;
+        this.nextInput = { ...d.input }; this.inputTracker.setNext(d.input);
         const inputDelta = Math.hypot(d.input.x - this.lastRouteLogInput.x,
           d.input.y - this.lastRouteLogInput.y);
         if (this.routeLogCount === 0 || inputDelta > 0.05
           || this.autoMs - this.lastRouteLogMs >= 500) {
-          this.log('ROUTE-INPUT', `phase=to-cube-south input=(${d.input.x.toFixed(2)},${d.input.y.toFixed(2)}) sheep=${this.fmt(p)} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) waypointDist=${dist.toFixed(2)} autoMs=${this.autoMs.toFixed(0)} step=${this.physicsStepCount} reason=${this.routeLogCount === 0 ? 'first' : (inputDelta > 0.05 ? 'input-change' : 'heartbeat')}`);
+          this.queueRouteLog(appliedRecord, `sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) waypointDist=${dist.toFixed(2)} reason=${this.routeLogCount === 0 ? 'first' : (inputDelta > 0.05 ? 'input-change' : 'heartbeat')}`);
           this.routeLogCount++; this.lastRouteLogInput = { ...d.input };
           this.lastRouteLogMs = this.autoMs;
         }
       }
     } else if (this.autoPhase === 'forward-cube' && !this.forwardCubeLogged) {
       this.forwardCubeLogged = true; this.routeLogCount++;
-      this.log('ROUTE-INPUT', `phase=forward-cube input=(${this.autoInput.x.toFixed(2)},${this.autoInput.y.toFixed(2)}) worldDir=(0,-1) north=true sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)} waypointDist=${Math.hypot(this.cube.worldPosition.x - p.x, this.cube.worldPosition.z - p.z).toFixed(2)} autoMs=${this.autoMs.toFixed(0)} step=${this.physicsStepCount}`);
+      const awd = mapInputToWorld(appliedRecord.appliedInput, { x: 0, z: -1 }, { x: 1, z: 0 });
+      this.queueRouteLog(appliedRecord, `north=${awd.z < -0.99 && Math.abs(awd.x) < 0.01} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)} waypointDist=${Math.hypot(this.cube.worldPosition.x - p.x, this.cube.worldPosition.z - p.z).toFixed(2)}`);
     } else if (this.autoPhase === 'forward-cube'
       && ((this.cubeContactSeen && Vec3.distance(this.cube.worldPosition, this.cubeStart) > 0.5 && this.autoMs > 600)
         || this.autoMs > 2600)) {
