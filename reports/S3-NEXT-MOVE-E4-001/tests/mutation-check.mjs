@@ -9,6 +9,7 @@ const files = {
   input: 'project/assets/scripts/FoundationInput.ts',
   group: 'project/assets/scripts/FoundationGroup.ts',
   scene: 'project/assets/scenes/MoveIsolation.scene',
+  logcore: 'project/assets/scripts/LogExportCore.ts',
 };
 const orig = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, readFileSync(p, 'utf8')]));
 const hash = s => createHash('sha256').update(s).digest('hex');
@@ -46,13 +47,21 @@ const muts = [
   ['canvas-overlay-removed', 'iso', s => s.replace('renderMode = 0', 'renderMode = 1')],
   ['skybox-envmap-restored', 'scene', s => s.replace('"_envmapLDR": null', '"_envmapLDR": {"__uuid__": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0"}')],
   ['input-fallback-removed', 'iso', s => s.replaceAll('inputRegistered', 'inputRegRemoved')],
+  // R6 LOG export mutations (task book required six)
+  ['log-part-number-removed', 'logcore', s => s.replace('PART ${index + 1}/${this.ranges.length}', 'PART')],
+  ['log-middle-part-dropped', 'logcore', s => s.replace('ranges.push({ start, end: i }); start = i;', 'start = i;')],
+  ['log-part-duplicated', 'logcore', s => s.replace('this.copiedParts = index + 1;', 'this.copiedParts = index;')],
+  ['log-storage-backup-removed', 'logcore', s => s.replace('wx.setStorageSync(this.storageKey, this.fullText);', '')],
+  ['log-retry-removed', 'logcore', s => s.replace('shrinkCurrentPart(): boolean {', 'shrinkCurrentPart(): boolean { return false; //')],
+  ['log-failure-marked-success', 'logcore', s => s.replace("settled = { ok: false, error: this.lastError };", "this.copiedParts = index + 1; settled = { ok: true, error: '' };")],
+  ['log-panel-copy-removed', 'iso', s => s.replaceAll('COPY NEXT', 'COPY GONE')],
 ];
 let ok = 0;
 for (const [name, key, fn] of muts) {
   const src = orig[key], mutated = fn(src);
   writeFileSync(files[key], mutated);
   let failed = false;
-  try { execFileSync('node', ['tests/test-move.mjs'], { stdio: 'pipe' }); } catch (e) { failed = true; }
+  try { execFileSync('node', ['tests/test-move.mjs'], { stdio: 'pipe' }); execFileSync('node', ['tests/test-log-export.mjs'], { stdio: 'pipe' }); } catch (e) { failed = true; }
   writeFileSync(files[key], src);
   const restored = readFileSync(files[key], 'utf8');
   console.log(`${failed && mutated !== src ? 'PASS' : 'FAIL'} mutation ${name} caught=${failed} changed=${mutated !== src} beforeSha256=${hash(src)} mutatedSha256=${hash(mutated)} restoredSha256=${hash(restored)}`);

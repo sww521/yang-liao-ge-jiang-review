@@ -1,0 +1,15 @@
+{
+ "task": "YLJ-S3-NEXT-MOVE-E4-001-R6",
+ "baselineHead": "5a8b139e5c398e16cd3e1408a8b0442ec2e11bc6",
+ "package": "package/ylj-s3-next-move-e4-r6.zip",
+ "packageBytes": 159063,
+ "packageSha256": "275b84ccde4b969dd4fabca760ec76491bcb22da4dbdb066462b12f070fc1446",
+ "packageBlob": "1faf7e375f1cb44f1a6feae464ea6d06777d3b20",
+ "packageEntries": 26,
+ "glbSha256": "96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d",
+ "e2Log": "17/17",
+ "e2Move": "49/49",
+ "mutation": "40/40",
+ "t": "T01-T07成立 T10-T12真机成立 T08/T09/T13/T14/T15 UNVERIFIED待R6补测 E4整体未通过 E5未验证",
+ "note": "R6 LOG part-copy export fix, construction done awaiting user devtools+device retest; R5 package retained"
+}

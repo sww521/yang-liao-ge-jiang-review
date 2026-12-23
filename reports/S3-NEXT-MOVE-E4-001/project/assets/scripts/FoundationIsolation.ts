@@ -17,6 +17,7 @@ import { AppliedInputTracker, stepRangeLabel } from './FoundationInput';
 import { evaluateGroupMask, EXPECTED_SHEEP_GROUP_MASK,
   EXPECTED_CUBE_GROUP_MASK, GroupMask } from './FoundationGroup';
 import { JoystickState, MOVE_CONFIG, octantName } from './MoveCore';
+import { LogExportSession } from './LogExportCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4;
 @ccclass('FoundationIsolation')
@@ -50,6 +51,10 @@ export class FoundationIsolation extends Component {
   private pendingMaterials: { mr: MeshRenderer; rgb: number[]; name: string }[] = [];
   private materialRetry = 0; private materialApplied = false; private inputRegistered = false; private showSeen = false; private exportCount = 0;
   private logButton = { x: 0, y: 0, w: 150, h: 72 };
+  // R6 LOG export panel state (export layer only; movement untouched)
+  private exportSession: LogExportSession | null = null;
+  private exportPanel!: Node; private exportLabel!: Label;
+  private exportButtons: { name: string; x: number; y: number; w: number; h: number }[] = [];
   private resetButton = { x: 0, y: 0, w: 150, h: 72 };
   private log(tag: string, msg: string) {
     const line = `[${this.runId}] [${++this.seq}] [${tag}] t=${this.nowMs.toFixed(0)}ms ${msg}`;
@@ -345,6 +350,7 @@ export class FoundationIsolation extends Component {
     uiCam.orthoHeight = visible.height / 2;
     uiCam.near = 1; uiCam.far = 2000;
     canvasComp.cameraComponent = uiCam;
+    this.buildExportPanel(visible.width, visible.height);
     this.log('UI-BUILD', `canvasPos=(${visible.width / 2},${visible.height / 2}) canvasSize=(${visible.width},${visible.height}) canvasLayer=${this.canvas.layer} ui2dLayer=${Layers.Enum.UI_2D} baseLocal=(${MOVE_CONFIG.baseX},${MOVE_CONFIG.baseY}) baseWorld=(${base.worldPosition.x.toFixed(0)},${base.worldPosition.y.toFixed(0)}) uiCamVisibility=${uiCam.visibility} uiCamPriority=${uiCam.priority} orthoHeight=${uiCam.orthoHeight}`);
   }
   // Input arrives in UI coordinates (getUILocation); convert to Canvas
@@ -370,6 +376,10 @@ export class FoundationIsolation extends Component {
     if (this.joy.activeId !== null) return false;
     const hit = (r: { x: number; y: number; w: number; h: number }) =>
       Math.abs(p.x - r.x) <= r.w / 2 && Math.abs(p.y - r.y) <= r.h / 2;
+    if (this.exportPanel?.active) {
+      for (const b of this.exportButtons) if (hit(b)) { this.onExportButton(b.name); return true; }
+      return true; // panel open: taps never fall through to joystick
+    }
     if (hit(this.logButton)) { this.log('E4-BUTTON', 'LOG tapped'); this.exportLog(); return true; }
     if (hit(this.resetButton)) { this.log('E4-BUTTON', 'RESET tapped'); this.clearInput('reset'); this.resetAll('touch-button'); return true; }
     return false;
@@ -520,24 +530,93 @@ export class FoundationIsolation extends Component {
   private summary() {
     this.log('SUMMARY', `octantsVisited=${[...this.octants].sort().join(',') || 'none'} begin=${this.counts.begin} end=${this.counts.end} cancel=${this.counts.cancel} clear=${this.counts.clear} reset=${this.counts.reset} resetOk=${this.counts.resetOk} maxHorizontalSpeed=${this.maxSpeed.toFixed(2)} modelLoaded=${this.modelLoaded} idlePlaying=${this.idlePlaying} groupMaskOk=${this.groupMaskOk} contacts=${this.contacts.snapshot().join(' ') || 'none'} sheep=${this.fmt(this.physicsRoot.worldPosition)} physicsSteps=${this.physicsStepCount} wallHits=${this.wallHits} hideSeen=${this.hideSeen} showSeen=${this.showSeen} exportCount=${this.exportCount} visualYaw=${this.visualYaw.toFixed(0)}`);
   }
-  private exportLog() {
-    this.exportCount++; this.summary();
-    const text = this.logs.join('\n');
+  private buildExportPanel(vw: number, vh: number) {
+    const panel = new Node('ExportPanel'); this.canvas.addChild(panel);
+    panel.setPosition(0, 0, 0);
+    const pui = panel.addComponent(UITransform);
+    pui.setContentSize(Math.min(vw - 40, 900), Math.min(vh - 40, 520));
+    pui.setAnchorPoint(0.5, 0.5);
+    const g = panel.addComponent(Graphics);
+    g.fillColor = new Color(20, 24, 32, 235);
+    g.roundRect(-450, -260, 900, 520, 18); g.fill();
+    g.strokeColor = new Color(255, 220, 120, 255); g.lineWidth = 3;
+    g.roundRect(-450, -260, 900, 520, 18); g.stroke();
+    const tn = new Node('ExportText'); panel.addChild(tn); tn.setPosition(0, 90, 0);
+    const tui = tn.addComponent(UITransform); tui.setContentSize(860, 320); tui.setAnchorPoint(0.5, 0.5);
+    this.exportLabel = tn.addComponent(Label);
+    this.exportLabel.fontSize = 24; this.exportLabel.lineHeight = 32;
+    this.exportLabel.color = new Color(255, 255, 255, 255);
+    const names = ['COPY NEXT', 'SMALLER', 'RESTART', 'CLOSE'];
+    this.exportButtons = names.map((name, i) => {
+      const cx = -330 + i * 220, cy = -190;
+      const b = new Node('ExportBtn' + i); panel.addChild(b); b.setPosition(cx, cy, 0);
+      const bui = b.addComponent(UITransform); bui.setContentSize(200, 76); bui.setAnchorPoint(0.5, 0.5);
+      const bg2 = b.addComponent(Graphics);
+      bg2.fillColor = new Color(60, 70, 90, 255);
+      bg2.roundRect(-100, -38, 200, 76, 14); bg2.fill();
+      bg2.strokeColor = new Color(255, 255, 255, 220); bg2.lineWidth = 3;
+      bg2.roundRect(-100, -38, 200, 76, 14); bg2.stroke();
+      const bn = new Node('ExportBtnText' + i); b.addChild(bn);
+      const btui = bn.addComponent(UITransform); btui.setContentSize(200, 76); btui.setAnchorPoint(0.5, 0.5);
+      const bl = bn.addComponent(Label); bl.fontSize = 26; bl.string = name;
+      return { name, x: cx, y: cy, w: 200, h: 76 };
+    });
+    const setLayer = (n: Node) => { n.layer = Layers.Enum.UI_2D; n.children.forEach(setLayer); };
+    setLayer(panel);
+    panel.active = false;
+    this.exportPanel = panel;
+  }
+  private wxAdapter(): any {
     const wx: any = (globalThis as any).wx;
-    if (wx?.setClipboardData) {
-      try { wx.setStorageSync('YLJ-S3-NEXT-MOVE-E4-LOG', text); } catch (e) { console.log('EXPORT storage failed', e); }
-      wx.setClipboardData({ data: text,
-        success: () => { console.log('EXPORT clipboard ok bytes=' + text.length);
-          try { wx.showModal({ title: 'E4 log copied', content: 'Paste the log back in chat. E4 UNVERIFIED until reviewed.', showCancel: false }); } catch (e) { /* modal optional */ } },
-        fail: (e: any) => { console.log('EXPORT clipboard failed', e);
-          try { wx.showModal({ title: 'Copy failed', content: 'Log saved in storage; screenshot this screen and report.', showCancel: false }); } catch (err) { /* modal optional */ } } });
-      return;
+    if (!wx?.setClipboardData) return null;
+    return {
+      setStorageSync: (k: string, v: string) => wx.setStorageSync(k, v),
+      getStorageSync: (k: string) => wx.getStorageSync(k),
+      setClipboardData: (o: any) => wx.setClipboardData({ data: o.data,
+        success: (r: any) => { o.success(r); this.refreshExportPanel(); },
+        fail: (e: any) => { o.fail(e); this.refreshExportPanel(); } }),
+    };
+  }
+  private refreshExportPanel() {
+    const s = this.exportSession; if (!s || !this.exportLabel) return;
+    const m = s.summary(); const d = s.errorDetail();
+    this.exportLabel.string =
+      `LOG EXPORT ${m.runId}\nlines=${m.totalLines} chars=${m.totalChars} parts=${m.copiedParts}/${m.totalParts} done=${s.done}\n` +
+      `storage=${s.storageOk ? 'saved' : 'FAILED ' + s.storageError} sha256=${m.sha256.slice(0, 16)}...\n` +
+      (s.done ? 'ALL PARTS COPIED - paste each part back in chat in order'
+        : `tap COPY NEXT for part ${m.copiedParts + 1}/${m.totalParts}, paste in chat, repeat`) +
+      (s.lastError ? `\nFAIL step=${d.step} part=${d.part} chars=${d.partChars} err=${d.errMsg}\nretry COPY NEXT or SMALLER then COPY NEXT` : '');
+  }
+  private onExportButton(name: string) {
+    const s = this.exportSession; if (!s) return;
+    if (name === 'CLOSE') { this.exportPanel.active = false; return; }
+    if (name === 'RESTART') { s.restart(); this.refreshExportPanel(); return; }
+    if (name === 'SMALLER') { s.shrinkCurrentPart(); this.refreshExportPanel(); return; }
+    if (name === 'COPY NEXT') {
+      const wx = this.wxAdapter();
+      if (!wx) { this.downloadLogFile(); return; }
+      const r = s.copyNext(wx);
+      console.log(`EXPORT copyNext ok=${r.ok} pending=${!!r.pending} copied=${s.copiedParts}/${s.totalParts} err=${r.error}`);
+      this.refreshExportPanel();
     }
+  }
+  private downloadLogFile() {
+    const text = this.exportSession?.fullText ?? this.logs.join('\n');
     try {
       const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = `move-log-${this.runId}.txt`; a.click(); URL.revokeObjectURL(a.href);
     } catch (e) { this.log('EXPORT', `download failed ${e}; copy Console`); }
+  }
+  private exportLog() {
+    this.exportCount++; this.summary();
+    // Snapshot AFTER summary so SUMMARY line is inside the export.
+    this.exportSession = new LogExportSession(this.runId, this.logs.slice(), {});
+    const wx = this.wxAdapter();
+    if (wx) this.exportSession.saveToStorage(wx);
+    this.log('EXPORT', `panel opened lines=${this.exportSession.totalLines} chars=${this.exportSession.totalChars} parts=${this.exportSession.totalParts} storageOk=${this.exportSession.storageOk} wx=${!!wx}`);
+    if (this.exportPanel) { this.exportPanel.active = true; this.refreshExportPanel(); }
+    if (!wx) this.downloadLogFile();
   }
   update(dt: number) {
     // A per-frame throw aborts director tick before render -> white screen

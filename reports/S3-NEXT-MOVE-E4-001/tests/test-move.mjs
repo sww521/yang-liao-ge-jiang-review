@@ -112,8 +112,10 @@ t('E2-29 wechat env identity without appid leak', rt.includes('E4-ENV') && rt.in
   && rt.includes('SDKVersion') && !rt.includes('getAccountInfoSync') && !rt.includes('appId'));
 t('E2-30 touch LOG and RESET buttons for phone', rt.includes("'LogButton'") && rt.includes("'ResetButton'")
   && rt.includes('tapButton') && rt.includes('LOG') && rt.includes('RESET'));
-t('E2-31 wechat log export clipboard storage modal', rt.includes('wx.setClipboardData({')
-  && rt.includes('YLJ-S3-NEXT-MOVE-E4-LOG') && rt.includes('setStorageSync') && rt.includes('showModal'));
+// R6: generic Copy-failed modal replaced by part-copy panel (LogExportCore).
+t('E2-31 wechat log export part panel storage clipboard', rt.includes('wx.setClipboardData({')
+  && rt.includes('LogExportSession') && rt.includes('COPY NEXT')
+  && rt.includes('saveToStorage') && !rt.includes("title: 'Copy failed'"));
 t('E2-32 hide/show lifecycle snapshot and clear', rt.includes("clearInput('blur')")
   && rt.includes('EVENT_HIDE') && rt.includes('EVENT_SHOW') && rt.includes('hideSeen') && rt.includes('showSeen'));
 t('E2-33 summary carries e4 evidence fields', rt.includes('octantsVisited=') && rt.includes('wallHits=')
