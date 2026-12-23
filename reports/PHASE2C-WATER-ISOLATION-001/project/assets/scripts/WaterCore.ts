@@ -366,3 +366,23 @@ export function checkStuck(playerPos: { x: number; y: number; z: number },
   }
   return { stuck: false, detail: 'none' };
 }
+
+// R5 SAMPLE gate (2026-12-23 R4 E3 af82: 151 SAMPLE lines, 62% of log
+// bytes, while standing still on raised platform). Pure logic: emit on
+// state-key change immediately, else at caller interval (500ms moving /
+// transition, 5000ms stationary heartbeat); never emit when inactive or
+// halted/done. Suppressed polls counted so evidence volume is auditable
+// in each emitted SAMPLE (suppressedSamples=), not silently dropped.
+export class SampleGate {
+  private lastKey = ''; private lastEmitMs = -Infinity;
+  suppressed = 0; emitted = 0;
+  shouldSample(nowMs: number, key: string, active: boolean,
+      haltedOrDone: boolean, intervalMs: number): boolean {
+    if (!active || haltedOrDone || !Number.isFinite(nowMs)) return false;
+    if (key !== this.lastKey || nowMs - this.lastEmitMs >= intervalMs) {
+      this.lastKey = key; this.lastEmitMs = nowMs; this.emitted++;
+      return true;
+    }
+    this.suppressed++; return false;
+  }
+}

@@ -3,7 +3,7 @@
 // NOT Bullet/E3 evidence. Exit 0 only if all pass.
 import { WaterCore, WATER_CONFIG, ResetSequencer, RESET_STEPS,
   checkPlatformPreconditions, checkStableStand, checkResetSafety,
-  ContactStepCounter, checkStuck, SCENE_SOLIDS } from '../project/assets/scripts/WaterCore.ts';
+  ContactStepCounter, checkStuck, SCENE_SOLIDS, SampleGate } from '../project/assets/scripts/WaterCore.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -396,6 +396,47 @@ t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
     && fixture.includes('G.x - 1.6');
   t('E2-24 R4 gate/settle/dedupe/park', dedupeOk && settleOk && parkOk,
     `repeatLogged=${repeatLogged} heartbeats=${heartbeats} suppressed=${suppressed} exitSummary=${exitSummary} settle=${settleOk} park=${parkOk}`);
+}
+
+// E2-25 R5 E3 regressions (2026-12-23 R4包亲测 af82): (1) SAMPLE every
+// 0.5s while standing still on raised platform = 151 lines flood; gate
+// must heartbeat 5s when stationary, 0.5s while moving/transition,
+// immediate on state-key change, and STOP after halted/done (evidence
+// retained via suppressed count). (2) 3rd Reset-on-platform teleport
+// intermittently did not reach Bullet (sheep stayed x=4.414, fell with
+// platform, RESET-FAILED POS-X): teleport must syncSceneToPhysics
+// immediately in the same synchronous block, log before/after/sync,
+// first-step check, and bounded retry (<=2) inside the SAME 45-step
+// wait if still far from HOME; safety thresholds unchanged fail-closed.
+{ const g = new SampleGate(); let emitted = 0;
+  // stationary W2 contact for 30s at 60fps polling: ~1 + 30/5 = 7
+  for (let ms = 0; ms <= 30000; ms += 16.7)
+    if (g.shouldSample(ms, 'W2|contact|stable|still', true, false, 5000)) emitted++;
+  const stillOk = emitted >= 5 && emitted <= 9 && g.suppressed > 1000;
+  const g2 = new SampleGate(); let moving = 0;
+  for (let ms = 0; ms <= 10000; ms += 16.7)
+    if (g2.shouldSample(ms, 'TRANSITION|contact|rising', true, false, 500)) moving++;
+  const movingOk = moving >= 18 && moving <= 23;
+  const g3 = new SampleGate();
+  const first = g3.shouldSample(0, 'A', true, false, 5000);
+  const sameKeySoon = g3.shouldSample(100, 'A', true, false, 5000);
+  const keyChange = g3.shouldSample(200, 'B', true, false, 5000);
+  const halted = g3.shouldSample(10000, 'C', true, true, 500);
+  const inactive = g3.shouldSample(20000, 'C', false, false, 500);
+  const gateOk = first && !sameKeySoon && keyChange && !halted && !inactive;
+  const teleportOk = fixture.includes('teleportSheepHome')
+    && fixture.includes('RESET-TELEPORT-SYNC')
+    && fixture.includes('RESET-TELEPORT-RETRY')
+    && fixture.includes('RESET-TELEPORT-CHECK')
+    && /teleportSheepHome[\s\S]{0,900}syncSceneToPhysics/.test(fixture)
+    && fixture.includes('resetTeleportRetries < 2')
+    && (fixture.match(/sheep\.setWorldPosition/g) || []).length === 1;
+  const sampleWired = fixture.includes('SampleGate')
+    && fixture.includes('suppressedSamples=')
+    && fixture.includes('this.resetHalted || this.done');
+  t('E2-25 R5 sample-gate+teleport-sync-retry', stillOk && movingOk && gateOk
+    && teleportOk && sampleWired,
+    `stillEmitted=${emitted} suppressed=${g.suppressed} moving=${moving} gate=${gateOk} teleport=${teleportOk} sampleWired=${sampleWired}`);
 }
 
 console.log(`E2 RESULT ${pass}/${pass + fail} PASS`);

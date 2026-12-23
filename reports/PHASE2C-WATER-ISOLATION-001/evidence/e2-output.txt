@@ -1,4 +1,4 @@
-(node:4264) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/assets/scripts/WaterCore.ts is not specified and it doesn't parse as CommonJS.
+(node:8076) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/assets/scripts/WaterCore.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -26,4 +26,5 @@ PASS E2-21 physics-step counting+non-finite at59=59 at60=60 afterBreak=0 nf=10
 PASS E2-22 stuck check in reset safety normal=none embedded=DockStep overlap=(0.950,1.000,1.550) centreY=0.350 boxTop=0.700 walled=HighLedge overlap=(0.200,1.350,1.550) centreY=0.700 boxTop=2.300
 PASS E2-23 manual-step pipeline+diagnostics order=true preStep=true diag=true apiGate=true
 PASS E2-24 R4 gate/settle/dedupe/park repeatLogged=1 heartbeats=2 suppressed=129 exitSummary=true settle=true park=true
-E2 RESULT 24/24 PASS
+PASS E2-25 R5 sample-gate+teleport-sync-retry stillEmitted=6 suppressed=1791 moving=20 gate=true teleport=true sampleWired=true
+E2 RESULT 25/25 PASS

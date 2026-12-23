@@ -17,7 +17,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   EventKeyboard, KeyCode, ICollisionEvent, ITriggerEvent, VERSION,
   PhysicsMaterial } from 'cc';
 import { WaterCore, WATER_CONFIG, ResetSequencer, checkPlatformPreconditions, checkStableStand, checkResetSafety,
-  ContactStepCounter, checkStuck } from './WaterCore';
+  ContactStepCounter, checkStuck, SampleGate } from './WaterCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PLATFORM = 4, TRIGGER = 8;
 const HOME = new Vec3(WATER_CONFIG.home.x, WATER_CONFIG.home.y, WATER_CONFIG.home.z);
@@ -48,7 +48,8 @@ export class WaterIsolation extends Component {
   private physicsStepTotal = 0; private manualStepOk = true;
   private boardingSource = 'none'; private stableLogged = false;
   private marksCrossed = new Set<number>();
-  private lastSampleMs = 0; private lastBlockedLogMs = 0; private jumpQueued = false;
+  private sampleGate = new SampleGate();
+  private resetTeleportRetries = 0; private resetTeleportChecked = false; private lastBlockedLogMs = 0; private jumpQueued = false;
   private mat(r: number, g: number, b: number): Material {
     const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
     m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
@@ -390,6 +391,27 @@ export class WaterIsolation extends Component {
     this.log('RESET-ON-PLATFORM-BEGIN', `cycle=${this.cycleCount + 1}/3 preconditions PASS, executing Reset nine steps`);
     this.resetAll('platform-T', true);
   }
+  // R5: single teleport call site. Clear velocity, move node, wake,
+  // then syncSceneToPhysics IMMEDIATELY in the same synchronous block
+  // (R4 relied on next stepPhysics sync; 3rd cycle af82 the Bullet
+  // body stayed on the platform x=4.414 and fell with it). Logs
+  // posBefore/nodeAfter/sync so one log proves or refutes the sync.
+  private teleportSheepHome(tag: string) {
+    const before = this.sheep.worldPosition;
+    const vBefore = this.vel();
+    this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
+    this.sheepRb.setAngularVelocity(new Vec3(0, 0, 0));
+    this.sheep.setWorldPosition(HOME.x, HOME.y, HOME.z);
+    this.sheep.setRotationFromEuler(0, 0, 0);
+    try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best-effort */ }
+    const ps: any = PhysicsSystem.instance;
+    let sync = 'unavailable';
+    if (this.manualStepOk && typeof ps?.syncSceneToPhysics === 'function') {
+      ps.syncSceneToPhysics(); sync = 'called';
+    }
+    const after = this.sheep.worldPosition;
+    this.log('RESET-TELEPORT-SYNC', `tag=${tag} posBefore=(${before.x.toFixed(3)},${before.y.toFixed(3)},${before.z.toFixed(3)}) velBefore=(${vBefore.x.toFixed(2)},${vBefore.y.toFixed(2)},${vBefore.z.toFixed(2)}) nodeAfter=(${after.x.toFixed(3)},${after.y.toFixed(3)},${after.z.toFixed(3)}) syncSceneToPhysics=${sync} physicsStepTotal=${this.physicsStepTotal} retries=${this.resetTeleportRetries}`);
+  }
   // ---- Reset nine steps (design 16) ----
   private resetAll(reason: string, isPlatformCycle = false) {
     if (!this.built || this.resetting) return;
@@ -416,13 +438,9 @@ export class WaterIsolation extends Component {
     // 4 clear linear/angular velocity FIRST, then go home, same
     // synchronous block: no physics step runs between, so no residual
     // velocity can cross a Bullet simulation at the safe start.
-    const vBefore = this.vel();
-    this.sheepRb.setLinearVelocity(new Vec3(0, 0, 0));
-    this.sheepRb.setAngularVelocity(new Vec3(0, 0, 0));
-    this.sheep.setWorldPosition(HOME.x, HOME.y, HOME.z);
-    this.sheep.setRotationFromEuler(0, 0, 0);
-    try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best-effort */ }
-    step('CLEAR-VELOCITY-GO-HOME', `velBefore=(${vBefore.x.toFixed(2)},${vBefore.y.toFixed(2)},${vBefore.z.toFixed(2)}) cleared before move, RESET-TELEPORT to safe start (${HOME.x},${HOME.y},0), not carrying evidence`);
+    this.resetTeleportRetries = 0; this.resetTeleportChecked = false;
+    this.teleportSheepHome('reset-step4');
+    step('CLEAR-VELOCITY-GO-HOME', `cleared before move, RESET-TELEPORT to safe start (${HOME.x},${HOME.y},0) + immediate syncSceneToPhysics (R5), not carrying evidence`);
     // 5 single water write
     this.core.resetWriteZero();
     step('WRITE-PROGRESS-ZERO', this.core.snapshot());
@@ -593,6 +611,24 @@ export class WaterIsolation extends Component {
       });
       const v = this.vel();
       const av = new Vec3(); this.sheepRb.getAngularVelocity(av);
+      // R5: prove teleport reached Bullet on first steps; if body is
+      // still far from HOME (af82 x=4.414), bounded retry re-teleport
+      // + immediate sync inside the SAME 45-step wait (max 2, at
+      // waitedSteps>=3 then >=10). Safety判定/thresholds unchanged:
+      // still failing after retries => RESET-FAILED fail-closed.
+      const tp = this.sheep.worldPosition;
+      if (!this.resetTeleportChecked && waitedSteps >= 1) {
+        this.resetTeleportChecked = true;
+        this.log('RESET-TELEPORT-CHECK', `waitedSteps=${waitedSteps} sheep=(${tp.x.toFixed(3)},${tp.y.toFixed(3)},${tp.z.toFixed(3)}) home=(${HOME.x},${HOME.y},0) physicsStepTotal=${this.physicsStepTotal}`);
+      }
+      if (this.resetTeleportRetries < 2
+        && waitedSteps >= 3 + this.resetTeleportRetries * 7
+        && (Math.abs(tp.x - HOME.x) > 0.5 || Math.abs(tp.z - HOME.z) > 0.5)) {
+        this.resetTeleportRetries++;
+        this.log('RESET-TELEPORT-RETRY', `retry=${this.resetTeleportRetries}/2 waitedSteps=${waitedSteps} sheep=(${tp.x.toFixed(3)},${tp.y.toFixed(3)},${tp.z.toFixed(3)}) still far from HOME, re-teleport+sync`);
+        this.contactSeen.clear();
+        this.teleportSheepHome(`retry-${this.resetTeleportRetries}`);
+      }
       const resetSettled = groundSeen
         && Math.hypot(v.x, v.y, v.z) < 0.35 && v.y > -0.5
         && Math.hypot(av.x, av.y, av.z) < 0.35;
@@ -628,15 +664,23 @@ export class WaterIsolation extends Component {
         if (this.core.state === 'W2') this.label.string = 'Stable on raised platform: press T (Reset cycle)';
       }
     }
-    // Periodic sample during auto chain / transition / platform contact
-    // (R3: auto included so a stall shows pos/vel/steps within 0.5s)
-    if ((this.autoActive || this.core.state === 'TRANSITION' || this.platformContactNow())
-      && this.nowMs - this.lastSampleMs >= 500) {
-      this.lastSampleMs = this.nowMs;
+    // R5 SAMPLE gate: 0.5s while auto/transition/moving, 5s heartbeat
+    // when stationary on raised platform (af82 flood), immediate on
+    // state-key change, stopped when halted/done. Suppressed count in
+    // each SAMPLE keeps evidence volume auditable.
+    {
       const p = this.sheep.worldPosition; const v = this.vel();
+      const stationary = this.core.state === 'W2' && this.platformContactNow()
+        && Math.hypot(v.x, v.y, v.z) < 0.1;
+      const sampleActive = this.autoActive || this.core.state === 'TRANSITION'
+        || this.platformContactNow();
+      const sampleKey = `${this.autoPhase || 'none'}|${this.core.state}|${this.platformContactNow()}|${this.stableLogged}|${stationary}`;
+      if (this.sampleGate.shouldSample(this.nowMs, sampleKey, sampleActive,
+        this.resetHalted || this.done, stationary ? 5000 : 500)) {
       const awake = (() => { try { return (this.sheepRb as any).isAwake?.(); }
         catch (e) { return 'ERR'; } })();
-      this.log('SAMPLE', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) awake=${awake} autoPhase=${this.autoPhase || 'none'} platformNodeY=${this.platform.worldPosition.y.toFixed(3)} contact=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} contactSteps=${this.contactCounter.steps} physicsStepTotal=${this.physicsStepTotal} ${this.core.snapshot()}`);
+      this.log('SAMPLE', `sheep=(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) vel=(${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}) awake=${awake} autoPhase=${this.autoPhase || 'none'} platformNodeY=${this.platform.worldPosition.y.toFixed(3)} contact=${this.platformContactNow()} contactSec=${this.platformContactSec().toFixed(2)} contactSteps=${this.contactCounter.steps} physicsStepTotal=${this.physicsStepTotal} suppressedSamples=${this.sampleGate.suppressed} ${this.core.snapshot()}`);
+      }
     }
     this.stateLabel.string = `STATE=${this.core.state} progress=${this.core.progress01.toFixed(2)} cycle=${this.cycleCount}/3`;
   }
