@@ -13,5 +13,6 @@
  "mutation": "43/43",
  "t": "T01-T07成立 T10-T12真机成立 T08/T09/T13/T14/T15 UNVERIFIED E4整体未通过 E5未验证",
  "userWords": "你让老登别硬扣这个，我玩着还可以（2026-12-23 19:22）",
- "note": "R6b key-event+aggregate LOG export, storage sharded; old R6 package retained; zip awaiting browser upload by parent"
+ "note": "R6b key-event+aggregate LOG export, storage sharded; old R6 package retained; zip awaiting browser upload by parent",
+ "deviceEvidence": "PART1/58 runId MOVE-20261223110744-10ba TOTAL-LINES881 TOTAL-CHARS335429 (differs from screenshot 7537/2999841/516, recorded not guessed); SM-S9180 Android16 WeChat8.0.81 SDK3.18.2 window883x412 MATERIAL-APPLY ok=7 JOY-BEGIN touch0; T09 device identity established"
 }
