@@ -581,7 +581,7 @@ export class FoundationIsolation extends Component {
     const s = this.exportSession; if (!s || !this.exportLabel) return;
     const m = s.summary(); const d = s.errorDetail();
     this.exportLabel.string =
-      `LOG EXPORT ${m.runId}\nlines=${m.totalLines} chars=${m.totalChars} parts=${m.copiedParts}/${m.totalParts} done=${s.done}\n` +
+      `LOG EXPORT ${m.runId}\nraw=${m.rawLines}lines/${m.rawChars}chars exported=${m.totalLines}lines/${m.totalChars}chars parts=${m.copiedParts}/${m.totalParts} done=${s.done}\n` +
       `storage=${s.storageOk ? 'saved' : 'FAILED ' + s.storageError} sha256=${m.sha256.slice(0, 16)}...\n` +
       (s.done ? 'ALL PARTS COPIED - paste each part back in chat in order'
         : `tap COPY NEXT for part ${m.copiedParts + 1}/${m.totalParts}, paste in chat, repeat`) +
@@ -614,7 +614,7 @@ export class FoundationIsolation extends Component {
     this.exportSession = new LogExportSession(this.runId, this.logs.slice(), {});
     const wx = this.wxAdapter();
     if (wx) this.exportSession.saveToStorage(wx);
-    this.log('EXPORT', `panel opened lines=${this.exportSession.totalLines} chars=${this.exportSession.totalChars} parts=${this.exportSession.totalParts} storageOk=${this.exportSession.storageOk} wx=${!!wx}`);
+    this.log('EXPORT', `panel opened rawLines=${this.exportSession.rawLines} rawChars=${this.exportSession.rawChars} exportedLines=${this.exportSession.totalLines} exportedChars=${this.exportSession.totalChars} parts=${this.exportSession.totalParts} storageOk=${this.exportSession.storageOk} wx=${!!wx}`);
     if (this.exportPanel) { this.exportPanel.active = true; this.refreshExportPanel(); }
     if (!wx) this.downloadLogFile();
   }

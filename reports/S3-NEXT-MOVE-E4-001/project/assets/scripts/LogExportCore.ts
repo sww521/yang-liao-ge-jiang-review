@@ -6,7 +6,8 @@
 // core: saves storage FIRST, copies conservative parts one tap at a
 // time, keeps the failed part current (never auto-advances), surfaces
 // the platform errMsg, and can shrink the failed part and retry.
-export const DEFAULT_PART_CHARS = 6000;
+export const DEFAULT_PART_CHARS = 8000;
+export const STORAGE_SHARD_CHARS = 8000;
 export const STORAGE_KEY = 'YLJ-S3-NEXT-MOVE-E4-LOG';
 export const STORAGE_META_KEY = 'YLJ-S3-NEXT-MOVE-E4-LOG-META';
 // Capacity guard: only non-critical filler may be dropped, oldest
@@ -90,6 +91,87 @@ export function sha256Hex(text: string): string {
   return h.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
 }
 
+
+// R6b device defect (2026-12-23 screenshot): lines=7537 chars=2999841
+// parts=0/516, storage FAILED entry size limit. Per-step MOVE-INPUT
+// lines dominate. Export is therefore key-events + aggregates, NOT
+// full raw line-by-line; raw identity is declared via rawLines/
+// rawChars/rawSha256 so filtering is auditable, never disguised.
+const KEEP_ALWAYS = new Set(['ENV','E4-ENV','OWNERSHIP','BUILD','MODEL','ANIM',
+  'RENDER-PROBE','STANDBY','UI-BUILD','JOY-BEGIN','JOY-END','JOY-CANCEL',
+  'INPUT-CLEAR','GROUP-MASK','SUMMARY','LIFECYCLE','EXPORT','E4-BUTTON',
+  'PHYSICS-PROBE','GM','D1-INTERFACE','MATERIAL-OK','MATERIAL-APPLY',
+  'MATERIAL-INVALID','MATERIAL-FAIL','MATERIAL-SET-FAIL','MATERIAL-GIVEUP',
+  'MESH-FAIL','ONLOAD-FAIL','UPDATE-FAIL','RESET-BEGIN','RESET-SUCCESS',
+  'RESET-FAILED','RESET-BLOCKED','RESET-BUSY','RESET']);
+const KEEP_CAPPED: Record<string, number> = {
+  'JOY-REJECT': 20, 'CONTACT-ENTER': 40, 'CONTACT-EXIT': 20, 'STOP-CHECK': 100 };
+function tagOf(line: string): string {
+  const m = line.match(/\] \[\d+\] \[([A-Z0-9-]+)\]/); return m ? m[1] : 'UNKNOWN';
+}
+function numOf(line: string, key: string): number {
+  const m = line.match(new RegExp(key + '=([0-9.]+)')); return m ? parseFloat(m[1]) : NaN;
+}
+export function buildExportLines(runId: string, rawLines: string[])
+  : { lines: string[]; rawLines: number; rawChars: number; rawSha256: string } {
+  if (rawLines.length === 0) return { lines: [], rawLines: 0, rawChars: 0, rawSha256: sha256Hex('') };
+  const rawText = rawLines.join('\n');
+  const rawChars = rawText.length;
+  const rawSha256 = sha256Hex(rawText);
+  const counts = new Map<string, number>();
+  const kept: string[] = []; const cappedSeen = new Map<string, number>();
+  let moveCount = 0, maxActualSpeed = 0, firstMove = '', lastMove = '';
+  const octants: string[] = []; const octantFirst = new Map<string, string>();
+  let stopCount = 0, maxDrift = 0, contactEnter = 0, maxWallHits = 0;
+  let firstT = '', lastT = '';
+  for (const line of rawLines) {
+    const tag = tagOf(line); counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    const tm = line.match(/ t=([0-9]+)ms/);
+    if (tm) { if (!firstT) firstT = tm[1]; lastT = tm[1]; }
+    const wh = numOf(line, 'wallHits'); if (Number.isFinite(wh)) maxWallHits = Math.max(maxWallHits, wh);
+    const wc = numOf(line, 'wallContacts'); if (Number.isFinite(wc)) maxWallHits = Math.max(maxWallHits, wc);
+    if (tag === 'MOVE-INPUT') {
+      moveCount++; if (!firstMove) firstMove = line; lastMove = line;
+      const om = line.match(/octant=([A-Z]+)/);
+      if (om && om[1] !== 'NONE') {
+        if (!octants.includes(om[1])) octants.push(om[1]);
+        if (!octantFirst.has(om[1])) octantFirst.set(om[1], line);
+      }
+      const vm = line.match(/actualVel=\((-?[0-9.]+),(-?[0-9.]+),(-?[0-9.]+)\)/);
+      if (vm) maxActualSpeed = Math.max(maxActualSpeed,
+        Math.hypot(parseFloat(vm[1]), parseFloat(vm[3])));
+      continue; // aggregated below, not exported per-step
+    }
+    if (tag === 'STOP-CHECK') { stopCount++;
+      const d = numOf(line, 'driftM'); if (Number.isFinite(d)) maxDrift = Math.max(maxDrift, d); }
+    if (tag === 'CONTACT-ENTER') contactEnter++;
+    if (KEEP_ALWAYS.has(tag)) { kept.push(line); continue; }
+    const cap = KEEP_CAPPED[tag];
+    if (cap !== undefined) {
+      const n = (cappedSeen.get(tag) ?? 0) + 1; cappedSeen.set(tag, n);
+      if (n <= cap) kept.push(line);
+      continue;
+    }
+    // unknown/other tags: keep first 5 samples only, counted in summary
+    const n = (cappedSeen.get(tag) ?? 0) + 1; cappedSeen.set(tag, n);
+    if (n <= 5) kept.push(line);
+  }
+  const tagCounts = [...counts.entries()].sort().map(([k, v]) => `${k}:${v}`).join(' ');
+  const header = [
+    `[${runId}] [EXPORT-SUMMARY] key-events+aggregates NOT-full-raw filter=MOVE-INPUT aggregated (first-per-octant+first+last kept), capped tags JOY-REJECT<=20 CONTACT-ENTER<=40 CONTACT-EXIT<=20 STOP-CHECK<=100, other<=5`,
+    `[${runId}] [EXPORT-SUMMARY] rawLines=${rawLines.length} rawChars=${rawChars} rawSha256=${rawSha256} firstTms=${firstT || 'n/a'} lastTms=${lastT || 'n/a'} durationMs=${firstT && lastT ? Number(lastT) - Number(firstT) : 'n/a'}`,
+    `[${runId}] [EXPORT-AGGREGATE] moveInputCount=${moveCount} octants=${octants.join(',') || 'none'} maxActualSpeed=${maxActualSpeed.toFixed(2)} stopCheckCount=${stopCount} maxDriftM=${maxDrift.toFixed(3)} contactEnterCount=${contactEnter} maxWallHits=${maxWallHits}`,
+    `[${runId}] [EXPORT-AGGREGATE] tagCounts ${tagCounts}`,
+  ];
+  const samples: string[] = [];
+  for (const o of octants) samples.push(octantFirst.get(o)!);
+  if (firstMove && !samples.includes(firstMove)) samples.push(firstMove);
+  if (lastMove && lastMove !== firstMove && !samples.includes(lastMove)) samples.push(lastMove);
+  const body = [...header, ...kept, ...samples.map(l => l + ' [EXPORT-SAMPLE]')];
+  body.push(`[${runId}] [EXPORT-SUMMARY] exportedLines=${body.length + 1} exportedChars=${body.join('\n').length} rawLines=${rawLines.length} rawChars=${rawChars}`);
+  return { lines: body, rawLines: rawLines.length, rawChars, rawSha256 };
+}
+
 // Receiver-side integrity check: parse part headers, rebuild the log
 // from seq ranges, detect missing/duplicated/unnumbered parts.
 export function verifyParts(parts: string[], originalText: string)
@@ -129,6 +211,7 @@ export class LogExportSession {
   readonly fullText: string;
   readonly storageKey = STORAGE_KEY;
   readonly droppedByGuard: number;
+  readonly rawLines: number; readonly rawChars: number; readonly rawSha256: string;
   private ranges: PartRange[];
   private partChars: number;
   copiedParts = 0;
@@ -141,10 +224,19 @@ export class LogExportSession {
   private endIso: string;
 
   constructor(runId: string, rawLines: string[],
-      opts: { partChars?: number; nowIso?: string; maxChars?: number } = {}) {
+      opts: { partChars?: number; nowIso?: string; maxChars?: number; alreadyExported?: boolean } = {}) {
     this.runId = runId;
-    const guard = applyCapacityGuard(rawLines, opts.maxChars ?? MAX_LOG_CHARS);
-    this.lines = guard.lines; this.droppedByGuard = guard.dropped;
+    if (opts.alreadyExported) {
+      this.lines = rawLines.slice(); this.droppedByGuard = 0;
+      this.rawLines = rawLines.length; this.rawChars = rawLines.join('\n').length;
+      this.rawSha256 = sha256Hex(rawLines.join('\n'));
+    } else {
+      const built = buildExportLines(runId, rawLines);
+      const guard = applyCapacityGuard(built.lines, opts.maxChars ?? MAX_LOG_CHARS);
+      this.lines = guard.lines; this.droppedByGuard = guard.dropped;
+      this.rawLines = built.rawLines; this.rawChars = built.rawChars;
+      this.rawSha256 = built.rawSha256;
+    }
     this.fullText = this.lines.join('\n');
     this.partChars = opts.partChars ?? DEFAULT_PART_CHARS;
     this.ranges = splitRanges(this.lines, this.partChars);
@@ -162,7 +254,8 @@ export class LogExportSession {
       totalChars: this.totalChars, totalParts: this.totalParts,
       copiedParts: this.copiedParts, storageOk: this.storageOk,
       startIso: this.startIso, endIso: this.endIso,
-      sha256: sha256Hex(this.fullText), droppedByGuard: this.droppedByGuard };
+      sha256: sha256Hex(this.fullText), droppedByGuard: this.droppedByGuard,
+      rawLines: this.rawLines, rawChars: this.rawChars, rawSha256: this.rawSha256 };
   }
   partText(index: number): string {
     const r = this.ranges[index];
@@ -173,10 +266,15 @@ export class LogExportSession {
   // Storage FIRST: a clipboard failure must never strand the only copy.
   saveToStorage(wx: WxLike): boolean {
     try {
-      wx.setStorageSync(this.storageKey, this.fullText);
+      const shards: string[] = [];
+      for (let i = 0; i < this.fullText.length; i += STORAGE_SHARD_CHARS)
+        shards.push(this.fullText.slice(i, i + STORAGE_SHARD_CHARS));
+      if (shards.length === 0) shards.push('');
+      shards.forEach((shard, i) => wx.setStorageSync(`${this.storageKey}#${i}`, shard));
       wx.setStorageSync(STORAGE_META_KEY, JSON.stringify(
         { runId: this.runId, totalLines: this.totalLines, totalChars: this.totalChars,
-          sha256: sha256Hex(this.fullText), startIso: this.startIso }));
+          rawLines: this.rawLines, rawChars: this.rawChars, rawSha256: this.rawSha256,
+          shards: shards.length, sha256: sha256Hex(this.fullText), startIso: this.startIso }));
       this.storageOk = true; this.storageError = '';
     } catch (e: any) {
       this.storageOk = false;
@@ -186,12 +284,16 @@ export class LogExportSession {
   }
   static restore(wx: WxLike, key: string): LogExportSession | null {
     try {
-      const text = wx.getStorageSync(key);
-      if (!text) return null;
-      let runId = 'RESTORED';
-      try { runId = JSON.parse(wx.getStorageSync(STORAGE_META_KEY) || '{}').runId ?? runId; }
+      let runId = 'RESTORED'; let shards = 0;
+      try { const meta = JSON.parse(wx.getStorageSync(STORAGE_META_KEY) || '{}');
+        runId = meta.runId ?? runId; shards = meta.shards ?? 0; }
       catch (e) { /* meta optional */ }
-      return new LogExportSession(runId, text.split('\n'), {});
+      let text = '';
+      if (shards > 0) {
+        for (let i = 0; i < shards; i++) text += wx.getStorageSync(`${key}#${i}`) ?? '';
+      } else text = wx.getStorageSync(key) ?? '';
+      if (!text) return null;
+      return new LogExportSession(runId, text.split('\n'), { alreadyExported: true });
     } catch (e) { return null; }
   }
   errorDetail() {

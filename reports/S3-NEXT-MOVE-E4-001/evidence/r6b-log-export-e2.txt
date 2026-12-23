@@ -1,0 +1,27 @@
+(node:9691) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-E4-001/project/assets/scripts/LogExportCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-E4-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS L01 empty log no crash clear state 
+PASS L02 short log one part full copy 
+PASS L03 long log auto split all copyable 
+PASS L04 part numbering order and totals 
+PASS L05 splice integrity equals original 
+PASS L06 middle part failure explicit retry same part 
+PASS L07 repeat click while copying no double settle 
+PASS L08 storage saved before first copy 
+PASS L09 reopen restores full log from storage 
+PASS L10 error shows step errMsg length part storage retry 
+PASS L11 shrink failed part then copy succeeds integrity kept 
+PASS L12 capacity guard keeps critical drops oldest non-critical 
+PASS L13 sha256 pure impl matches node crypto 
+PASS L14 summary fields runId lines chars parts times hash 
+PASS L15 verify detects missing duplicated unnumbered parts 
+PASS L16 runtime UI panel wiring guards 
+PASS L17 split ranges cover all lines no overlap 
+PASS L18 3M-char raw log exports in <=20 parts 
+PASS L19 compact export keeps critical events and aggregates 
+PASS L20 storage shards each entry under limit and restore exact 
+PASS L21 compact parts splice integrity equals exported text 
+PASS L22 buildExportLines declares filtering not full raw 
+RESULT pass=22 fail=0

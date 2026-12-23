@@ -1,0 +1,15 @@
+(node:9130) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-E4-001/project/assets/scripts/LogExportCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-E4-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-E4-001/tests/test-log-export.mjs:4
+  applyCapacityGuard, CRITICAL_TAGS, DEFAULT_PART_CHARS, buildExportLines, STORAGE_SHARD_CHARS } from '../project/assets/scripts/LogExportCore.ts';
+                                                                           ^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../project/assets/scripts/LogExportCore.ts' does not provide an export named 'STORAGE_SHARD_CHARS'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
