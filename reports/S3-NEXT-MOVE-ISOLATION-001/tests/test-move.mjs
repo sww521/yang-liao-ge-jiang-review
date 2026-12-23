@@ -101,5 +101,12 @@ t('E2-25 dedicated ortho UI camera renders UI layer', rt.includes("new Node('UIC
 t('E2-26 joystick graphics have UITransform bounds', rt.includes('baseUi.setContentSize(MOVE_CONFIG.radiusPx * 2, MOVE_CONFIG.radiusPx * 2)')
   && rt.includes('knobUi.setContentSize(76, 76)')
   && rt.includes('UI-BUILD'));
+t('E2-27 auto-simulation stepping + wake + probe (R4 pinned-sheep fix)',
+  rt.includes('ps.autoSimulation = true') && !rt.includes('ps.step(1 / 60')
+  && rt.includes('wakeUp') && rt.includes('PHYSICS-PROBE')
+  && rt.includes('linearFactor = new Vec3(1, 1, 1)'));
+t('E2-28 four-check evidence: facing/stop/wall/reset fields',
+  rt.includes('visualYaw=') && rt.includes('STOP-CHECK') && rt.includes('driftM=')
+  && rt.includes('this.wallHits++') && rt.includes('RESET-SUCCESS') && rt.includes('octantsVisited='));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

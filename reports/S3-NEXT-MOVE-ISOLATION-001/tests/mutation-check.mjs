@@ -28,6 +28,8 @@ const muts = [
   ['canvas-not-centered', 'iso', s => s.replace('this.canvas.setPosition(visible.width / 2, visible.height / 2, 0);', 'this.canvas.setPosition(0, 0, 0);')],
   ['ui-layer-removed', 'iso', s => s.replace('setLayer(this.canvas);', '')],
   ['ui-camera-visibility-wrong', 'iso', s => s.replace('uiCam.visibility = Layers.Enum.UI_2D;', 'uiCam.visibility = Layers.Enum.DEFAULT;')],
+  ['manual-step-regression', 'iso', s => s.replace('ps.autoSimulation = true;', 'ps.autoSimulation = false;')],
+  ['wall-evidence-removed', 'iso', s => s.replace('this.wallHits++', 'this.wallHits += 0')],
 ];
 let ok = 0;
 for (const [name, key, fn] of muts) {

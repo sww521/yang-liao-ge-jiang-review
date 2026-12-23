@@ -42,7 +42,7 @@ export class FoundationIsolation extends Component {
   private visualYaw = 180;
   private octants = new Set<string>();
   private counts = { begin: 0, end: 0, cancel: 0, clear: 0, reset: 0, resetOk: 0 };
-  private maxSpeed = 0; private lastMoveLogMs = -9999;
+  private maxSpeed = 0; private wallHits = 0; private lastMoveLogMs = -9999;
   private lastApplied = { x: 999, y: 999 };
   private stopWatch: { atMs: number; pos: Vec3 } | null = null;
   private log(tag: string, msg: string) {
@@ -93,7 +93,11 @@ export class FoundationIsolation extends Component {
       this.manualStepOk = typeof ps.step === 'function'
         && typeof ps.emitEvents === 'function'
         && typeof ps.syncSceneToPhysics === 'function';
-      ps.autoSimulation = !this.manualStepOk;
+      // R4: manual ps.step() proved a no-op in E3 (velocity read back,
+      // position pinned 10280 steps, no gravity drop). Use engine
+      // auto-simulation (2A/2B-proven path); frame count at fixed 60Hz
+      // stands in for step count in Reset wait, labelled as such.
+      ps.autoSimulation = true;
       if (!this.manualStepOk) this.log('ENV', 'BLOCKED manual-step API missing; Reset will fail-closed');
     } } catch (e) { this.log('ENV', `physics setup threw ${e}`); }
     this.log('ENV', `runId=${this.runId} engineVersion=${VERSION} creatorExpected=3.8.6 physicsWorld=${ps?.physicsWorld?.constructor?.name} gravity=${ps?.gravity?.y} scene=MoveIsolation manualStepOk=${this.manualStepOk} moveSpeed=${C.moveSpeed} deadzone=${MOVE_CONFIG.deadzone} radiusPx=${MOVE_CONFIG.radiusPx} TEST-ONLY-NOT-FROZEN packageHashRuntime=UNAVAILABLE`);
@@ -122,6 +126,8 @@ export class FoundationIsolation extends Component {
     this.sheepRb = this.physicsRoot.addComponent(RigidBody);
     this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = C.mass;
     this.sheepRb.angularFactor = new Vec3(0, 0, 0);
+    (this.sheepRb as any).linearFactor = new Vec3(1, 1, 1);
+    (this.sheepRb as any).linearDamping = 0;
     (this.sheepRb as any).allowSleep = false; (this.sheepRb as any).useCCD = true;
     this.logGroupMask('PhysicsRoot', 'post-rigidbody', cap, EXPECTED_SHEEP_GROUP_MASK);
     this.logGroupMask('PhysicsRoot', 'pre-set', cap, EXPECTED_SHEEP_GROUP_MASK);
@@ -295,6 +301,7 @@ export class FoundationIsolation extends Component {
   private onContact(self: string, ev: any) {
     const other = ev?.otherCollider?.node?.name ?? '?';
     const n = this.contacts.enter(self, other);
+    if (self === 'PhysicsRoot' && /Wall|Block/.test(other)) this.wallHits++;
     this.log('CONTACT-ENTER', `${self} vs ${other} count=${n} step=${this.physicsStepCount} pos=${this.fmt(this.physicsRoot.worldPosition)} appliedInput=${this.fmtIn(this.lastApplied)}`);
   }
   private onContactExit(self: string, ev: any) {
@@ -389,7 +396,7 @@ export class FoundationIsolation extends Component {
     }
   }
   private summary() {
-    this.log('SUMMARY', `octantsVisited=${[...this.octants].sort().join(',') || 'none'} begin=${this.counts.begin} end=${this.counts.end} cancel=${this.counts.cancel} clear=${this.counts.clear} reset=${this.counts.reset} resetOk=${this.counts.resetOk} maxHorizontalSpeed=${this.maxSpeed.toFixed(2)} modelLoaded=${this.modelLoaded} idlePlaying=${this.idlePlaying} groupMaskOk=${this.groupMaskOk} contacts=${this.contacts.snapshot().join(' ') || 'none'} sheep=${this.fmt(this.physicsRoot.worldPosition)} physicsSteps=${this.physicsStepCount}`);
+    this.log('SUMMARY', `octantsVisited=${[...this.octants].sort().join(',') || 'none'} begin=${this.counts.begin} end=${this.counts.end} cancel=${this.counts.cancel} clear=${this.counts.clear} reset=${this.counts.reset} resetOk=${this.counts.resetOk} maxHorizontalSpeed=${this.maxSpeed.toFixed(2)} modelLoaded=${this.modelLoaded} idlePlaying=${this.idlePlaying} groupMaskOk=${this.groupMaskOk} contacts=${this.contacts.snapshot().join(' ') || 'none'} sheep=${this.fmt(this.physicsRoot.worldPosition)} physicsSteps=${this.physicsStepCount} wallHits=${this.wallHits} visualYaw=${this.visualYaw.toFixed(0)}`);
   }
   private exportLog() {
     this.summary();
@@ -426,18 +433,18 @@ export class FoundationIsolation extends Component {
     const applyVel = () => { const v = this.linVel(this.sheepRb);
       try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best effort */ }
       this.sheepRb.setLinearVelocity(new Vec3(dir.x * C.moveSpeed, v.y, dir.z * C.moveSpeed)); };
-    let stepsExecuted = 0;
-    if (this.manualStepOk) {
-      const ps: any = PhysicsSystem.instance;
-      this.stepAcc += Math.min(dt, 0.1);
-      while (this.stepAcc >= 1 / 60 && stepsExecuted < 3) {
-        applyVel(); ps.step(1 / 60, 1 / 60, 1); ps.emitEvents();
-        this.physicsStepCount++; this.stepAcc -= 1 / 60; stepsExecuted++;
-        this.logGroupMaskFirstStep();
-        this.pollReset();
-      }
-      if (stepsExecuted === 3) this.stepAcc = 0;
-    } else applyVel();
+    // R4 auto-simulation: engine steps Bullet at fixed 60Hz; we only
+    // write velocity + wake. physicsStepCount counts update frames
+    // (fixed-step frames), not manual ps.step() calls.
+    applyVel();
+    this.physicsStepCount++;
+    const stepsExecuted = 1;
+    this.logGroupMaskFirstStep();
+    this.pollReset();
+    if (this.physicsStepCount === 30 || this.physicsStepCount === 120) {
+      const rb: any = this.sheepRb as any;
+      this.log('PHYSICS-PROBE', `frame=${this.physicsStepCount} rbType=${rb.type} allowSleep=${rb.allowSleep} isSleeping=${typeof rb.isSleeping === 'function' ? rb.isSleeping() : 'n/a'} linearFactor=${rb.linearFactor ? `(${rb.linearFactor.x},${rb.linearFactor.y},${rb.linearFactor.z})` : 'n/a'} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} vel=${this.fmt(this.linVel(this.sheepRb))} autoSimulation=${(PhysicsSystem.instance as any)?.autoSimulation}`);
+    }
     const vel = this.linVel(this.sheepRb);
     const hSpeed = Math.hypot(vel.x, vel.z);
     if (Number.isFinite(hSpeed)) this.maxSpeed = Math.max(this.maxSpeed, hSpeed);
@@ -445,7 +452,7 @@ export class FoundationIsolation extends Component {
       appliedInput.y - this.lastMoveLogInput().y) > 0.05;
     if ((inputSource !== 'none' && (changed || this.nowMs - this.lastMoveLogMs >= 500))
       || (inputSource === 'none' && changed)) {
-      this.log('MOVE-INPUT', `source=${inputSource} appliedInput=${this.fmtIn(appliedInput)} nextInput=${this.fmtIn(this.inputTracker.nextInput)} octant=${oct} worldDirection=(${dir.x.toFixed(2)},${dir.z.toFixed(2)}) targetVel=(${(dir.x * C.moveSpeed).toFixed(2)},${(dir.z * C.moveSpeed).toFixed(2)}) actualVel=${this.fmt(vel)} updateCycle=${rec.updateCycle} physicsStepRange=${stepRangeLabel(rec.physicsStepStart, stepsExecuted, this.manualStepOk)} sharedInputAcrossSteps=${stepsExecuted > 1} sheepBefore=${this.fmt(posBefore)} sheepAfter=${this.fmt(this.physicsRoot.worldPosition)} contacts=${this.contacts.snapshot().join(' ') || 'none'}`);
+      this.log('MOVE-INPUT', `source=${inputSource} appliedInput=${this.fmtIn(appliedInput)} nextInput=${this.fmtIn(this.inputTracker.nextInput)} octant=${oct} worldDirection=(${dir.x.toFixed(2)},${dir.z.toFixed(2)}) targetVel=(${(dir.x * C.moveSpeed).toFixed(2)},${(dir.z * C.moveSpeed).toFixed(2)}) actualVel=${this.fmt(vel)} updateCycle=${rec.updateCycle} physicsStepRange=${stepRangeLabel(rec.physicsStepStart, stepsExecuted, this.manualStepOk)} sharedInputAcrossSteps=${stepsExecuted > 1} sheepBefore=${this.fmt(posBefore)} sheepAfter=${this.fmt(this.physicsRoot.worldPosition)} contacts=${this.contacts.snapshot().join(' ') || 'none'} visualYaw=${this.visualYaw.toFixed(0)} wallContacts=${this.wallHits}`);
       this.lastMoveLogMs = this.nowMs; this.rememberApplied(appliedInput);
     }
     if (this.stopWatch && this.nowMs - this.stopWatch.atMs >= 1000) {
