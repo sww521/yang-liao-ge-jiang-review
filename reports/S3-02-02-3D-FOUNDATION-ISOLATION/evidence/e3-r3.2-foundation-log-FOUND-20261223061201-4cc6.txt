@@ -1,0 +1,51 @@
+[FOUND-20261223061201-4cc6] [1] [ENV] t=0ms runId=FOUND-20261223061201-4cc6 engineVersion=3.8.6 creatorExpected=3.8.6 physicsEnable=true physicsWorld=BulletWorld gravity=-10 scene=FoundationIsolation manualStepOk=true packageHashRuntime=UNAVAILABLE runtimeHead=UNAVAILABLE
+[FOUND-20261223061201-4cc6] [2] [OWNERSHIP] t=0ms PhysicsRoot writer=Bullet OK
+[FOUND-20261223061201-4cc6] [3] [OWNERSHIP] t=0ms VisualRoot writer=VisualMount+Facing OK
+[FOUND-20261223061201-4cc6] [4] [OWNERSHIP] t=0ms Skeleton writer=SkeletalAnimation OK
+[FOUND-20261223061201-4cc6] [5] [OWNERSHIP] t=0ms CameraRig writer=CameraFollow OK
+[FOUND-20261223061201-4cc6] [6] [BUILD] t=0ms Ground type=2 pos=(0,-0.5,0) size=(24,1,18) TEST-ONLY
+[FOUND-20261223061201-4cc6] [7] [BUILD] t=0ms ObstacleWall type=2 pos=(0,1,-2.2) size=(5,2,0.6) TEST-ONLY
+[FOUND-20261223061201-4cc6] [8] [BUILD] t=0ms DynamicCube type=1 pos=(2.6,0.51,0.4) size=(1,1,1) TEST-ONLY
+[FOUND-20261223061201-4cc6] [9] [STANDBY] t=0ms no auto-run; G=SCRIPTED-INPUT; D1 jump/burst/brace/topHit INTERFACE-ONLY
+[FOUND-20261223061201-4cc6] [10] [CONTACT-ENTER] t=317ms PhysicsRoot vs Ground count=1 step=0 pos=(0.00,0.66,3.00)
+[FOUND-20261223061201-4cc6] [11] [CONTACT-STATE] t=317ms Ground:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [12] [MODEL] t=514ms MODEL-MOUNTED scale=1 y=-0.65 yaw=180 animFoundAt=root-self idleState=true
+[FOUND-20261223061201-4cc6] [13] [ANIM] t=514ms playing=idle foundAt=root-self rootMotionWritesPhysicsRoot=false
+[FOUND-20261223061201-4cc6] [14] [AUTO] t=13355ms SCRIPTED-INPUT reset-first; contacts NOT cleared, maintained by Enter/Exit
+[FOUND-20261223061201-4cc6] [15] [RESET-BEGIN] t=13355ms tx=1 why=auto-start before=[sheep=(0.00,0.66,3.00) cube=(2.60,0.51,0.40) sheepLin=(0.00,0.00,0.00) cubeLin=(0.00,0.00,0.00) cubeAng=(0.00,0.00,0.00)] syncOk=true startStep=784 contactsKept=[Ground:PhysicsRootx1]
+[FOUND-20261223061201-4cc6] [16] [CONTACT-ENTER] t=13422ms DynamicCube vs Ground count=1 step=787 pos=(0.00,0.65,3.00)
+[FOUND-20261223061201-4cc6] [17] [CONTACT-STATE] t=13422ms DynamicCube:Groundx1 Ground:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [18] [RESET-SUCCESS] t=13472ms tx=1 why=auto-start waitedSteps=7 sheep=(0.00,0.65,3.00) cube=(2.60,0.50,0.40) sheepLin=(-0.00,0.00,-0.00) cubeLin=(0.00,0.04,0.00) cubeRotDeg=0.000
+[FOUND-20261223061201-4cc6] [19] [CONTACT-STATE] t=13472ms after-reset DynamicCube:Groundx1 Ground:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [20] [AUTO-PHASE] t=13472ms idle-drift nextInput=(0.00,0.00) appliedFromNextUpdateCycle=true sheep=(0.00,0.65,3.00) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [21] [AUTO] t=13472ms SCRIPTED-INPUT start resetStartVerified=true phases=idle-drift>forward-wall>to-cube-south>forward-cube>stop>reset
+[FOUND-20261223061201-4cc6] [22] [CHECK] t=15476ms idleDrift=0.000 driftSamples=88 groundContact=true
+[FOUND-20261223061201-4cc6] [23] [AUTO-PHASE-END] t=15476ms idle-drift durationMs=2003 startNextInput=(0.00,0.00) lastInput=(0.00,0.00) nextInputAtEnd=(0.00,0.00) routeLogCount=0 step=911 updateCycle=892 startSheep=(0.00,0.65,3.00) endSheep=(0.00,0.65,3.00) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [24] [AUTO-PHASE] t=15476ms forward-wall nextInput=(0.00,1.00) appliedFromNextUpdateCycle=true sheep=(0.00,0.65,3.00) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [25] [CONTACT-ENTER] t=16976ms PhysicsRoot vs ObstacleWall count=1 step=1001 pos=(-0.00,0.65,-1.58)
+[FOUND-20261223061201-4cc6] [26] [CONTACT-STATE] t=16976ms DynamicCube:Groundx1 Ground:PhysicsRootx1 ObstacleWall:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [27] [CHECK] t=18082ms obstacleContact=true sheep=(-0.00,0.65,-1.55)
+[FOUND-20261223061201-4cc6] [28] [AUTO-PHASE-END] t=18082ms forward-wall durationMs=2607 startNextInput=(0.00,1.00) lastInput=(0.00,1.00) nextInputAtEnd=(0.00,1.00) routeLogCount=0 step=1067 updateCycle=1046 startSheep=(0.00,0.65,3.00) endSheep=(-0.00,0.65,-1.55) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [29] [AUTO-PHASE] t=18082ms to-cube-south nextInput=(0.00,0.00) appliedFromNextUpdateCycle=true sheep=(-0.00,0.65,-1.55) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [30] [ROUTE-INPUT] t=18099ms phase=to-cube-south inputSource=auto:to-cube-south appliedInput=(0.00,0.00) nextInput=(0.56,-0.83) nextAppliesFrom=next-update-cycle worldDirection=(0.00,0.00) updateCycle=1047 physicsStepStart=1068 autoMs=17 sheep=(-0.00,0.65,-1.55) cube=(2.60,0.50,0.40) waypoint=(2.6,2.3) waypointDist=4.65 reason=first physicsStepsExecuted=1 physicsStepRange=1069..1069 sharedInputAcrossSteps=false sheepAfter=(-0.00,0.65,-1.55) cubeAfter=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [31] [CONTACT-EXIT] t=18133ms PhysicsRoot vs ObstacleWall count=0 step=1070
+[FOUND-20261223061201-4cc6] [32] [CONTACT-STATE] t=18133ms DynamicCube:Groundx1 Ground:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [33] [ROUTE-INPUT] t=18605ms phase=to-cube-south inputSource=auto:to-cube-south appliedInput=(0.56,-0.83) nextInput=(0.56,-0.83) nextAppliesFrom=next-update-cycle worldDirection=(0.56,0.83) updateCycle=1077 physicsStepStart=1098 autoMs=522 sheep=(0.81,0.65,-0.36) cube=(2.60,0.50,0.40) waypoint=(2.6,2.3) waypointDist=3.20 reason=heartbeat physicsStepsExecuted=1 physicsStepRange=1099..1099 sharedInputAcrossSteps=false sheepAfter=(0.84,0.65,-0.31) cubeAfter=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [34] [ROUTE-INPUT] t=19114ms phase=to-cube-south inputSource=auto:to-cube-south appliedInput=(0.56,-0.83) nextInput=(0.56,-0.83) nextAppliesFrom=next-update-cycle worldDirection=(0.56,0.83) updateCycle=1107 physicsStepStart=1129 autoMs=1032 sheep=(1.70,0.65,0.97) cube=(2.60,0.50,0.40) waypoint=(2.6,2.3) waypointDist=1.61 reason=heartbeat physicsStepsExecuted=1 physicsStepRange=1130..1130 sharedInputAcrossSteps=false sheepAfter=(1.73,0.65,1.01) cubeAfter=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [35] [CHECK] t=19605ms cubeRouteSouth=true waypoint=(2.6,2.3) dist=0.12 sheep=(2.53,0.65,2.20) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [36] [AUTO-PHASE-END] t=19605ms to-cube-south durationMs=1523 startNextInput=(0.00,0.00) lastInput=(0.56,-0.83) nextInputAtEnd=(0.56,-0.83) routeLogCount=4 step=1158 updateCycle=1136 startSheep=(-0.00,0.65,-1.55) endSheep=(2.53,0.65,2.20) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [37] [AUTO-PHASE] t=19605ms forward-cube nextInput=(0.00,1.00) appliedFromNextUpdateCycle=true sheep=(2.53,0.65,2.20) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [38] [ROUTE-INPUT] t=19605ms phase=to-cube-south inputSource=auto:to-cube-south appliedInput=(0.56,-0.83) nextInput=(0.00,1.00) nextAppliesFrom=next-update-cycle worldDirection=(0.56,0.83) updateCycle=1136 physicsStepStart=1158 autoMs=1523 final=true valid=true arrived=true sheep=(2.53,0.65,2.20) cube=(2.60,0.50,0.40) waypoint=(2.6,2.3) waypointDist=0.12 physicsStepsExecuted=1 physicsStepRange=1159..1159 sharedInputAcrossSteps=false sheepAfter=(2.56,0.65,2.25) cubeAfter=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [39] [ROUTE-INPUT] t=19622ms phase=forward-cube inputSource=auto:forward-cube appliedInput=(0.00,1.00) nextInput=(0.00,1.00) nextAppliesFrom=next-update-cycle worldDirection=(0.00,-1.00) updateCycle=1137 physicsStepStart=1159 autoMs=17 north=true sheep=(2.56,0.65,2.25) cube=(2.60,0.50,0.40) waypointDist=1.85 physicsStepsExecuted=1 physicsStepRange=1160..1160 sharedInputAcrossSteps=false sheepAfter=(2.59,0.65,2.29) cubeAfter=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [40] [CONTACT-ENTER] t=20863ms PhysicsRoot vs ObstacleWall count=1 step=1234 pos=(2.59,0.65,-1.57)
+[FOUND-20261223061201-4cc6] [41] [CONTACT-STATE] t=20863ms DynamicCube:Groundx1 Ground:PhysicsRootx1 ObstacleWall:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [42] [CHECK] t=22215ms cubeContact=false cubeContactCurrent=false cubeSeparatedAfterContact=false sheep=(2.59,0.65,-1.57) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [43] [AUTO-PHASE-END] t=22215ms forward-cube durationMs=2610 startNextInput=(0.00,1.00) lastInput=(0.00,1.00) nextInputAtEnd=(0.00,1.00) routeLogCount=1 step=1315 updateCycle=1290 startSheep=(2.53,0.65,2.20) endSheep=(2.59,0.65,-1.57) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [44] [AUTO-PHASE] t=22215ms stop nextInput=(0.00,0.00) appliedFromNextUpdateCycle=true sheep=(2.59,0.65,-1.57) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [45] [AUTO-PHASE-END] t=23424ms stop durationMs=1209 lastInput=(0.00,0.00) nextInputAtEnd=(0.00,0.00) routeLogCount=0 step=1387 updateCycle=1361 endSheep=(2.59,0.65,-1.57) cube=(2.60,0.50,0.40)
+[FOUND-20261223061201-4cc6] [46] [RESET-BEGIN] t=23424ms tx=2 why=auto-end before=[sheep=(2.59,0.65,-1.57) cube=(2.60,0.50,0.40) sheepLin=(-0.00,0.00,0.00) cubeLin=(0.00,0.00,0.00) cubeAng=(-0.00,-0.00,-0.00)] syncOk=true startStep=1387 contactsKept=[DynamicCube:Groundx1 Ground:PhysicsRootx1 ObstacleWall:PhysicsRootx1]
+[FOUND-20261223061201-4cc6] [47] [CONTACT-EXIT] t=23424ms PhysicsRoot vs ObstacleWall count=0 step=1387
+[FOUND-20261223061201-4cc6] [48] [CONTACT-STATE] t=23424ms DynamicCube:Groundx1 Ground:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [49] [RESET-SUCCESS] t=23474ms tx=2 why=auto-end waitedSteps=4 sheep=(-0.00,0.65,3.00) cube=(2.60,0.50,0.40) sheepLin=(0.00,-0.00,-0.00) cubeLin=(-0.00,-0.00,0.00) cubeRotDeg=0.000
+[FOUND-20261223061201-4cc6] [50] [CONTACT-STATE] t=23474ms after-reset DynamicCube:Groundx1 Ground:PhysicsRootx1
+[FOUND-20261223061201-4cc6] [51] [AUTO-DONE] t=23474ms verdict=FAIL checks=resetStartVerified=true groundContact=true idleDrift<0.05=true obstacleContact=true noTunnel z>-1.9=true cubeRouteSouth=true cubeContact=false stopped=true modelLoaded=true idlePlaying=true cubeMoved>0.2=false resetEndVerified=true cubeMoved=0.00 modelLoaded=true idlePlaying=true physicsSteps=1391
