@@ -59,7 +59,7 @@ export class FoundationIsolation extends Component {
     const col = n.addComponent(BoxCollider); col.size = s.clone();
     const pm = new PhysicsMaterial(); pm.friction = 0.8; pm.restitution = 0; col.material = pm;
     const rb = n.addComponent(RigidBody); rb.type = type;
-    rb.mass = type === ERigidBodyType.DYNAMIC ? 1 : 0;
+    if (type === ERigidBodyType.DYNAMIC) rb.mass = 1; // static: never set mass=0 (Physics warning)
     rb.useGravity = type === ERigidBodyType.DYNAMIC;
     (rb as any).allowSleep = false;
     try { col.setGroup(group); col.setMask(GROUND | SHEEP | PROP); } catch (e) { this.log('GM', `${e}`); }
@@ -119,15 +119,17 @@ export class FoundationIsolation extends Component {
         inst.setScale(C.modelScale, C.modelScale, C.modelScale);
         this.visualRoot.addChild(inst); placeholder.active = false;
         this.modelLoaded = true;
-        const anim = inst.getComponentInChildren(SkeletalAnimation);
-        const clips = (anim as any)?.clips?.map((c: any) => c?.name) ?? [];
-        this.log('MODEL', `MODEL-MOUNTED scale=1 y=-0.65 yaw=180 clips=${clips.join(',') || 'UNAVAILABLE'}`);
-        if (anim) {
-          const idle = clips.find((n: string) => /idle/i.test(n ?? ''));
-          try { anim.play(idle ?? undefined); this.idlePlaying = true;
-            this.log('ANIM', `playing=${idle ?? 'default'} rootMotionWritesPhysicsRoot=false`); }
-          catch (e) { this.log('ANIM', `play threw ${e}`); }
-        } else this.log('ANIM', 'SkeletalAnimation NOT FOUND');
+        const rootAnim = inst.getComponent(SkeletalAnimation);
+        const anim = rootAnim ?? inst.getComponentInChildren(SkeletalAnimation);
+        const foundAt = rootAnim ? 'root-self' : (anim ? 'children' : 'not-found');
+        let idleOk = false;
+        try { idleOk = !!anim?.getState('idle'); } catch (e) { idleOk = false; }
+        this.log('MODEL', `MODEL-MOUNTED scale=1 y=-0.65 yaw=180 animFoundAt=${foundAt} idleState=${idleOk}`);
+        if (anim && idleOk) {
+          try { anim.play('idle'); this.idlePlaying = true;
+            this.log('ANIM', `playing=idle foundAt=${foundAt} rootMotionWritesPhysicsRoot=false`); }
+          catch (e) { this.log('ANIM', `play idle threw ${e}`); }
+        } else this.log('ANIM', `SkeletalAnimation/idle NOT FOUND foundAt=${foundAt} idleState=${idleOk}`);
       });
     } catch (e) { this.log('MODEL', `MODEL-LOAD-THREW ${e}`); }
     const cam = this.node.parent?.getChildByName('Main Camera');
@@ -160,6 +162,13 @@ export class FoundationIsolation extends Component {
     this.log('CONTACT-STATE', this.contacts.snapshot().join(' ') || 'none');
   }
   private fmt(p: Vec3) { return `(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`; }
+  // Cocos 3.8 RigidBody velocity is out-param getter only, no property
+  // (E3首测红字根因: property read undefined -> reading 'y' every frame,
+  // update threw before physics step/camera). Missing API -> NaN (fail-closed).
+  private linVel(rb: RigidBody): Vec3 { const v = new Vec3(NaN, NaN, NaN);
+    try { rb.getLinearVelocity(v); } catch (e) { /* NaN fail-closed */ } return v; }
+  private angVel(rb: RigidBody): Vec3 { const v = new Vec3(NaN, NaN, NaN);
+    try { (rb as any).getAngularVelocity(v); } catch (e) { /* NaN fail-closed */ } return v; }
   private onKey(kc: KeyCode, down: boolean) {
     if (down && kc === KeyCode.KEY_B) { this.exportLog(); return; }
     if (down && kc === KeyCode.KEY_G && (!this.autoPhase || this.autoPhase === 'BLOCKED')) { this.startAuto(); return; }
@@ -174,7 +183,7 @@ export class FoundationIsolation extends Component {
     const ps: any = PhysicsSystem.instance;
     const tx = ++this.resetTx;
     const cubeRb = this.cube.getComponent(RigidBody)!;
-    const before = `sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.sheepRb.linearVelocity)} cubeLin=${this.fmt(cubeRb.linearVelocity)} cubeAng=${this.fmt((cubeRb as any).angularVelocity ?? new Vec3())}`;
+    const before = `sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.linVel(this.sheepRb))} cubeLin=${this.fmt(this.linVel(cubeRb))} cubeAng=${this.fmt(this.angVel(cubeRb))}`;
     // R1 H1: clear linear AND angular velocity for both bodies first.
     this.sheepRb.setLinearVelocity(new Vec3(0,0,0));
     this.sheepRb.setAngularVelocity(new Vec3(0,0,0));
@@ -207,17 +216,17 @@ export class FoundationIsolation extends Component {
     const res = checkResetState({
       sheepPos: v3(this.physicsRoot.worldPosition), cubePos: v3(this.cube.worldPosition),
       sheepHome: C.home, cubeHome: v3(this.cubeHome),
-      sheepLin: v3(this.sheepRb.linearVelocity), sheepAng: v3((this.sheepRb as any).angularVelocity),
-      cubeLin: v3(cubeRb.linearVelocity), cubeAng: v3((cubeRb as any).angularVelocity),
+      sheepLin: v3(this.linVel(this.sheepRb)), sheepAng: v3(this.angVel(this.sheepRb)),
+      cubeLin: v3(this.linVel(cubeRb)), cubeAng: v3(this.angVel(cubeRb)),
       cubeRotDeg: rotDeg, syncOk: r.syncOk, waitedSteps: waited });
     if (res.ok) {
       this.resetPending = null;
-      this.log('RESET-SUCCESS', `tx=${r.tx} why=${r.why} waitedSteps=${waited} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.sheepRb.linearVelocity)} cubeLin=${this.fmt(cubeRb.linearVelocity)} cubeRotDeg=${rotDeg.toFixed(3)}`);
+      this.log('RESET-SUCCESS', `tx=${r.tx} why=${r.why} waitedSteps=${waited} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.linVel(this.sheepRb))} cubeLin=${this.fmt(this.linVel(cubeRb))} cubeRotDeg=${rotDeg.toFixed(3)}`);
       this.log('CONTACT-STATE', `after-reset ${this.contacts.snapshot().join(' ') || 'none'}`);
       r.done(true);
     } else if (waited >= RESET_TOLERANCES.maxWaitSteps) {
       this.resetPending = null;
-      this.log('RESET-FAILED', `tx=${r.tx} why=${r.why} waitedSteps=${waited} failures=${res.failures.join(',')} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.sheepRb.linearVelocity)} cubeLin=${this.fmt(cubeRb.linearVelocity)} cubeAng=${this.fmt((cubeRb as any).angularVelocity ?? new Vec3())} cubeRotDeg=${rotDeg.toFixed(3)}`);
+      this.log('RESET-FAILED', `tx=${r.tx} why=${r.why} waitedSteps=${waited} failures=${res.failures.join(',')} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.linVel(this.sheepRb))} cubeLin=${this.fmt(this.linVel(cubeRb))} cubeAng=${this.fmt(this.angVel(cubeRb))} cubeRotDeg=${rotDeg.toFixed(3)}`);
       r.done(false, res.failures.join(','));
     }
   }
@@ -283,7 +292,7 @@ export class FoundationIsolation extends Component {
     }
     // camera forward/right projected XZ: camera yaw 0, pitch -42 => fwd -Z, right +X
     const dir = mapInputToWorld(inp, { x: 0, z: -1 }, { x: 1, z: 0 });
-    const applyVel = () => { const v = this.sheepRb.linearVelocity;
+    const applyVel = () => { const v = this.linVel(this.sheepRb);
       try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best effort */ }
       this.sheepRb.setLinearVelocity(new Vec3(dir.x * C.moveSpeed, v.y, dir.z * C.moveSpeed)); };
     if (this.manualStepOk) {
@@ -336,7 +345,7 @@ export class FoundationIsolation extends Component {
       this.log('CHECK', `cubeContact=${this.checks['cubeContact']} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
       this.setPhase('stop', { x: 0, y: 0 });
     } else if (this.autoPhase === 'stop' && this.autoMs > 1200) {
-      const v = this.sheepRb.linearVelocity;
+      const v = this.linVel(this.sheepRb);
       this.checks['stopped'] = Math.hypot(v.x, v.z) < 0.2;
       this.checks['modelLoaded'] = this.modelLoaded;
       this.checks['idlePlaying'] = this.idlePlaying;

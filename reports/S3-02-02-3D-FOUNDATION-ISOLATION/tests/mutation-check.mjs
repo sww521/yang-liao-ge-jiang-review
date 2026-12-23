@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 const core='project/assets/scripts/FoundationCore.ts';
-const orig=readFileSync(core,'utf8');
+const iso='project/assets/scripts/FoundationIsolation.ts';
+const orig=readFileSync(core,'utf8'); const origIso=readFileSync(iso,'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const muts=[
  ['input-sign-flip', s=>s.replace('camForward.x / nf * iy','-camForward.x / nf * iy')],
@@ -13,16 +14,19 @@ const muts=[
  ['contact-exit-noop', s=>s.replace('const n = (this.counts.get(k) ?? 0) - 1;','const n = (this.counts.get(k) ?? 0);')],
  ['auto-start-ignore-failure', s=>s.replace('const proceed = ok === true;','const proceed = true;')],
  ['drift-invalid-as-zero', s=>s.replace('const valid = samples.length >= 2','const valid = true || samples.length >= 2')],
+ ['velocity-property-regression', s=>s.replace('rb.getLinearVelocity(v)','v.copy((rb as any).linearVelocity)'), iso],
+ ['anim-root-lookup-removed', s=>s.replace('inst.getComponent(SkeletalAnimation)','inst.getComponentInChildren(SkeletalAnimation)'), iso],
  ['reset-vel-ignored', s=>s.replace("mag(s.cubeAng) >= T.angVelRadS","mag(s.cubeAng) >= 999")],
 ];
 let ok=0;
-for(const [name,fn] of muts){
-  writeFileSync(core,fn(orig));
+for(const [name,fn,file] of muts){
+  const target=file||core, src=file?origIso:orig;
+  writeFileSync(target,fn(src));
   let failed=false;
   try{ execFileSync('node',['tests/test-foundation.mjs'],{stdio:'pipe'}); }catch(e){ failed=true; }
-  writeFileSync(core,orig);
+  writeFileSync(target,src);
   console.log(`${failed?'PASS':'FAIL'} mutation ${name} caught=${failed}`);
   if(failed) ok++;
 }
-console.log(`restoreHashMatch=${hash(readFileSync(core,'utf8'))===hash(orig)} mutations=${ok}/${muts.length}`);
+console.log(`restoreHashMatch=${hash(readFileSync(core,'utf8'))===hash(orig)&&hash(readFileSync(iso,'utf8'))===hash(origIso)} mutations=${ok}/${muts.length}`);
 process.exit(ok===muts.length?0:1);

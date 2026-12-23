@@ -1,0 +1,26 @@
+(node:2010) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-02-02-3D-FOUNDATION-ISOLATION/project/assets/scripts/FoundationCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-02-02-3D-FOUNDATION-ISOLATION/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS E2-01 identity 
+PASS E2-02 input up=away 
+PASS E2-03 input right/down/left 
+PASS E2-04 diagonal normalized+deadzone+NaN 
+PASS E2-05 rotated camera mapping 
+PASS E2-06 smooth frame-rate independent 
+PASS E2-07 write ownership single writer 
+PASS E2-08 D1 interfaces only, not implemented 
+PASS E2-09 drift measure 
+PASS E2-10 facing yaw unique 4dir+diag+zero 
+PASS E2-11 runtime structure guards 
+PASS E2-12b no fixture imports 
+PASS E2-13 GLB identity 
+PASS E2-14 config TEST-ONLY bounded 
+PASS E2-15 contact tracker enter/exit/refcount/canonical 
+PASS E2-16 reset state verification thresholds 
+PASS E2-17 runtime R1 guards 
+PASS E2-18 H4 auto-start reset gate 
+PASS E2-19 O1 drift insufficient samples invalid 
+PASS E2-20 H4 runtime guards 
+FAIL E2-21 E3-red velocity API + anim root lookup + static mass 
+RESULT pass=20 fail=1

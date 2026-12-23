@@ -13,3 +13,6 @@
 - R1第二轮基线HEAD 38e6fbddd39bf725b926072190c6a1d65a464e3e；H4启动Reset失败闭锁BLOCKED/FAIL-STOP+O1漂移样本不足INVALID；E2 20/20 PASS变异8/8 restoreHashMatch=true，红evidence/r1r2-e2-red.txt；E3未运行未验证
 - R1第二轮测试包 ylj-s3-02-02-foundation.zip 148212字节 SHA256 3dccec5c0651050c92fdcfb977749f3ac76ed775e8d393901221138bcc2dc044 29条目 ZIP-MATCH，本地git blob a8f7666c1644cbf7de6b253f4942a53ac0efb89d（旧包144724字节作废）；GLB未修改415784字节SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
 - R1第二轮二进制已入仓并核对blob：zip远端blob a8f7666c1644cbf7de6b253f4942a53ac0efb89d=本地git hash-object（evidence/ylj-s3-02-02-foundation.zip 148212字节，提交ca38c77709a7d406347414d48c3aee67de699ce0，文本提交31f69d0643f28b340ec72e1d67d01cc4419098e2）；GLB远端blob 5c4ce76f77d54988228cd757883e3cae7b05fb80未变
+
+- R2 E3首测红字修复基线HEAD de1f9d530dfb2ea4b9c49a9ffbcdf1c4bbd6c795；首测报红（速度属性读undefined.y每帧抛错+动画根节点未查+静态mass警告）该轮E3未通过保留；修出参getter/动画root-self/idle裸名/静态不写mass；E2红20/21 exit=1→绿21/21 PASS exit=0，变异10/10 restoreHashMatch=true，红evidence/r2-e2-red.txt；E3未重测未验证
+- R2测试包 ylj-s3-02-02-foundation.zip 151231字节 SHA256 a1af51aaa2343383c3e7b0752c3ef4109b79da7a32911bdb485f31943e714b14 30条目 ZIP-MATCH，本地git blob 3acaa5be823141810489eb1f9c3d7fcc14785c78（旧包148212字节作废）；GLB未修改415784字节SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d；zip待浏览器覆盖上传evidence/并核对blob后转交

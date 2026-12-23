@@ -91,5 +91,11 @@ t('E2-19 O1 drift insufficient samples invalid', (()=>{const a=evaluateDrift([])
 t('E2-20 H4 runtime guards', rt.includes('AUTO-BLOCKED')&&rt.includes('autoStartDecision')
   && rt.includes('evaluateDrift')&&rt.includes('FAIL-STOP')
   && /done: \(ok: boolean, reason\?: string\)/.test(rt));
+t('E2-21 E3-red velocity API + anim root lookup + static mass', !/\.linearVelocity\b/.test(rt)
+  && !/\.angularVelocity\b/.test(rt)
+  && rt.includes('getLinearVelocity(')&&rt.includes('getAngularVelocity(')
+  && rt.includes('inst.getComponent(SkeletalAnimation)')
+  && rt.includes("getState('idle')")&&rt.includes("anim.play('idle')")
+  && !rt.includes('rb.mass = type === ERigidBodyType.DYNAMIC ? 1 : 0'));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);
