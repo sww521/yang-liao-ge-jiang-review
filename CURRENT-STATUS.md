@@ -3,7 +3,7 @@
 > **给 ChatGPT（审查方）及任何新 Agent：先读本文件，再读根目录 `AGENTS.md`，然后才开始工作。**
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
-
+- 现行停点（2026-12-23，S3-NEXT-MOVE移动隔离第一轮完成·待ChatGPT复审）：用户批准下一阶段，Gemini参谋+技能；新独立隔离工程reports/S3-NEXT-MOVE-ISOLATION-001/左虚拟摇杆真实输入（触点锁定/死区重缩放/失焦与Reset清零/直接设速Bullet步），E2红→18/18 PASS、变异10/10、TS语法ok；测试包144192字节SHA256 8f9656dc…待zip入仓核对；E3未亲测（复审放行后测），E4/E5未验证，未改正式工程/冻结/B1/B2a，玩家可玩无新增，执行者不自宣通过。工作台待补同步本停点。S3-02-02 R3.3通过结项为前序停点（HEAD 3b0448f9…）。
 - 现行停点（2026-12-23，S3-02-02 R3.3通过·3D底座隔离验证正式完成）：最终裁决R3.3通过，本轮3D底座隔离验证正式完成。E3日志FOUND-20261223062536-dcc4 verdict=PASS，羊group2/mask5、箱group4/mask7互含，真实CONTACT-ENTER，cubeMoved=1.53>0.2，地面/漂移0/墙/两次Reset成立；判定21号+结项22号。历史失败保留。未改正式工程/冻结/参数/GLB，玩家可玩无新增，E4/E5未验证；通过不自动授权正式工程修改或模块迁移，下一阶段待任务书+用户批准。仓库与开发工作台同步至台账394条同一停点（工作台同步后核对）。
 - 阶段2C唯一现行口径：物理与状态链已按既有验收结项口径结束；机械音人耳听觉UNVERIFIED，延后至手机真机试玩（E4）补测；不重开2C、不重跑历史测试、历史失败记录保留；听觉UNVERIFIED不等于2C整体未结项；S3-02无2C裁决收口前置。下文旧段落中2C待裁决表述均为历史记录。
 - S3-01后24项OPEN逐项状态（与02号处置表逐项一致；文档闭合≠E2/E3/E4/E5验证通过）：OPEN-01文档规格闭合（APPROVED方向）；OPEN-02规格已提出待用户裁决（PROPOSED）；OPEN-03待裁决（PROPOSED）；OPEN-04规格层闭合、木箱数值仍OPEN；OPEN-05文档规格闭合（APPROVED方向）；OPEN-06规格层闭合、弹簧数值仍OPEN；OPEN-07待裁决（PROPOSED）；OPEN-08待裁决（PROPOSED）；OPEN-09文档规格闭合（APPROVED方向，样板未验）；OPEN-10文档规格闭合（APPROVED方向）；OPEN-11待裁决（PROPOSED）；OPEN-12待裁决（PROPOSED方案、保留规则OPEN）；OPEN-13待裁决（PROPOSED方案、快照范围OPEN）；OPEN-14完全保持OPEN（犟气曲线+三类Reset保留规则）；OPEN-15待裁决（PROPOSED）；OPEN-16规格层闭合、信号色表仍OPEN（待S1）；OPEN-17待裁决（PROPOSED形式、E4定版）；OPEN-18完全保持OPEN（帧率/内存标准，目标为PROPOSED估算）；OPEN-19待裁决（PROPOSED）；OPEN-20完全保持OPEN（最低性能基准设备待用户指定）；OPEN-21完全保持OPEN（基础库发布前核验）；OPEN-22待裁决（PROPOSED分包方案）；OPEN-23完全保持OPEN（Charge/Sprint探针VALIDATING、E3未授权未开始）；OPEN-24文档规格闭合（APPROVED方向+PROPOSED恢复细节随06号）。
