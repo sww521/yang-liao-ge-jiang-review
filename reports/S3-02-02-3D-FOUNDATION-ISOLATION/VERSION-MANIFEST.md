@@ -3,4 +3,4 @@
 - 测试包 ylj-s3-02-02-foundation.zip 137985字节 SHA256 97bf5ea3da25b12d4a11688c2829ef8fee38e05a8d1cc590a45c48b10d73d7b6 27条目
 - GLB fluffy-sheep-v2.glb 415784字节 SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
 - E2 14/14 PASS 变异3/3；E3未运行未验证
-- 二进制（zip/GLB）须浏览器上传入仓并核对blob后才转交审查，文本提交不冒充二进制已入仓
+- 二进制已入仓并核对blob：zip远端blob e20a317d520e6077ac909f2fa2a22d532d4948d7=本地git hash-object（evidence/ylj-s3-02-02-foundation.zip 137985字节）；GLB远端blob 5c4ce76f77d54988228cd757883e3cae7b05fb80=本地git hash-object（project/assets/resources/sheep/fluffy-sheep-v2.glb 415784字节）；二进制提交2b3f93312f4bb73d2640e547f24adfa3e837448c、04450a900558c15b3a913b20b4e920a9594f67c6
