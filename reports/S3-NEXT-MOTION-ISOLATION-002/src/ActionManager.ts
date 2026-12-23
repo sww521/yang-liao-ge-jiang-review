@@ -45,13 +45,24 @@ export class ActionManager{
     return {ok:true};
   }
   topHit(contactId:string,now:number,ctx:any){
+    // FIX-003-A: evidence admission. No default-filled evidence; every invalid
+    // input rejects BEFORE any ledger write (qi/q12/cooldown/contacts unchanged).
     if(this.mode==='safeStop')return this.reject('topHit','safeStop');
     if(this.mode==='reset')return this.reject('topHit','reset');
+    if(typeof contactId!=='string'||contactId.trim().length===0)return this.reject('topHit','invalid-contact-id');
+    if(typeof now!=='number'||!Number.isFinite(now)||now<0)return this.reject('topHit','invalid-timestamp');
     if(!ctx||typeof ctx!=='object'||Array.isArray(ctx))return this.reject('topHit','missing-context');
     if(this.mode==='burst'||ctx.source==='burst')return this.reject('topHit','burst-contact-no-refund');
     if(this.mode!=='move')return this.reject('topHit','not-move-'+this.mode);
     if(ctx.source!=='move')return this.reject('topHit','invalid-source');
-    if(ctx.moving!==true||!(this.move.x||this.move.y))return this.reject('topHit','stationary-contact');
+    const v=ctx.moveVector;
+    if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.x!=='number'||typeof v.y!=='number'
+      ||!Number.isFinite(v.x)||!Number.isFinite(v.y)||(v.x===0&&v.y===0))
+      return this.reject('topHit','invalid-move-vector');
+    if(!Number.isFinite(this.move.x)||!Number.isFinite(this.move.y)||(this.move.x===0&&this.move.y===0))
+      return this.reject('topHit','stationary-contact');
+    if(v.x*this.move.x+v.y*this.move.y<=0)return this.reject('topHit','invalid-direction');
+    if(ctx.moving!==true)return this.reject('topHit','stationary-contact');
     if(ctx.validDirection!==true)return this.reject('topHit','invalid-direction');
     if(this.activeContacts.has(contactId))return this.reject('topHit','same-contact');
     if(now-this.lastTopHitAt<PARAMS.cooldownMs)return this.reject('topHit','cooldown-650ms');

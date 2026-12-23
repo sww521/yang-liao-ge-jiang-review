@@ -30,6 +30,19 @@ export function validateCheckpointSnapshot(c:any):string|null{
   if(!Number.isInteger(c.progress)||c.progress<1||c.progress>100)return 'snapshot-progress';
   const p=c.position;
   if(!isPlain(p)||!isFin(p.x)||!isFin(p.y)||!isFin(p.z)||Math.abs(p.x)>50||p.y<-10||p.y>50||Math.abs(p.z)>50)return 'snapshot-position';
+  // FIX-003-B cross-field consistency, per ledgerSnapshot() generation code
+  // (ActionManager.ts): burstResource is literally qi; both *CooldownUntil are
+  // last*At+650 (PARAMS.cooldownMs, frozen); lastTopHit.at is the same now
+  // written to lastTopHitAt, and null only with the -1e9 sentinel.
+  if(c.burstResource!==c.qi)return 'snapshot-cross-burstResource-qi';
+  if(c.burstCooldownUntil!==c.lastBurstAt+650)return 'snapshot-cross-burstCooldown';
+  if(c.topHitCooldownUntil!==c.lastTopHitAt+650)return 'snapshot-cross-topHitCooldown';
+  if(c.lastTopHit===null){ if(c.lastTopHitAt!==-1e9)return 'snapshot-cross-lastTopHit-null'; }
+  else if(c.lastTopHit.at!==c.lastTopHitAt||c.lastTopHit.contactId.trim().length===0||c.lastTopHit.at<0)
+    return 'snapshot-cross-lastTopHit-at';
+  const uniq=(a:any[])=>new Set(a).size===a.length&&a.every(v=>typeof v==='string'&&v.trim().length>0);
+  if(!uniq(c.activeContacts))return 'snapshot-cross-activeContacts';
+  if(!uniq(c.roads))return 'snapshot-cross-roads';
   return null;
 }
 export class MotionSystem{
@@ -86,6 +99,19 @@ export class MotionSystem{
   }
   reset(type:'local'|'checkpoint'|'full',opts:any={}){
     const seq:string[]=[]; this.lastResetSequence=seq;
+    // FIX-003-B: checkpoint snapshot fully validated (incl. cross-field) and
+    // restore result built in a temp object BEFORE any ledger/world/position
+    // write; invalid -> safeStop with input/action cleared, zero partial write.
+    let prepared:any=null;
+    if(type==='checkpoint'){
+      if(opts.corruptSnapshot||!this.checkpoint){seq.push('validateSnapshot');this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-missing-or-corrupt',sequence:seq};}
+      const c=clone(this.checkpoint);
+      const invalid=validateCheckpointSnapshot(c);
+      seq.push('validateSnapshot');
+      if(invalid){this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-invalid:'+invalid,sequence:seq};}
+      prepared={ledger:c,roads:new Set(c.roads),crates:clone(c.crates),mechanisms:clone(c.mechanisms),
+        rescue:c.rescue,progress:c.progress,position:clone(c.position)};
+    }
     seq.push('lockInput'); this.am.beginReset();
     seq.push('clearTouches'); this.input.clearAll();
     seq.push('clearBuffer'); this.am.clearTransient();
@@ -99,14 +125,10 @@ export class MotionSystem{
         for(const k of Object.keys(this.world.crates))
           if(this.world.crates[k]==='softlock')this.world.crates[k]='safe';
       }else if(type==='checkpoint'){
-        if(opts.corruptSnapshot||!this.checkpoint)throw new Error('checkpoint-snapshot-missing-or-corrupt');
-        const c=clone(this.checkpoint);
-        const invalid=validateCheckpointSnapshot(c);
-        if(invalid)throw new Error('checkpoint-snapshot-invalid:'+invalid);
-        this.am.restoreLedger(c);this.world.roads=new Set(c.roads);
-        this.world.crates=c.crates;this.world.mechanisms=c.mechanisms;
-        this.world.rescue=c.rescue;this.world.progress=c.progress;
-        targetPosition=c.position;
+        this.am.restoreLedger(prepared.ledger);this.world.roads=prepared.roads;
+        this.world.crates=prepared.crates;this.world.mechanisms=prepared.mechanisms;
+        this.world.rescue=prepared.rescue;this.world.progress=prepared.progress;
+        targetPosition=prepared.position;
       }else{
         this.am.clearLedger();
         this.world.roads=new Set();this.world.crates={c1:'initial'};

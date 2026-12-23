@@ -1,0 +1,20 @@
+FAIL S05a empty contactId rejected ledger unchanged 
+FAIL S05b blank contactId rejected ledger unchanged 
+FAIL S05c missing contactId rejected ledger unchanged 
+FAIL S05d NaN now rejected ledger unchanged 
+FAIL S05e Infinity now rejected ledger unchanged 
+FAIL S05f missing now rejected ledger unchanged 
+FAIL S05g NaN/Infinity moveVector rejected ledger unchanged 
+FAIL S05h missing moveVector rejected ledger unchanged 
+PASS S05i missing ctx and non-move source rejected ledger unchanged 
+FAIL S05j zero/opposite moveVector rejected ledger unchanged 
+PASS S05k valid evidence still settles gain cooldown burst-no-refund 
+FAIL S04a burstResource contradicts qi rejected no partial 
+FAIL S04b burstCooldownUntil contradicts lastBurstAt+650 rejected 
+FAIL S04c topHitCooldownUntil contradicts lastTopHitAt+650 rejected 
+FAIL S04d lastTopHit.at contradicts lastTopHitAt rejected 
+FAIL S04e lastTopHit null but lastTopHitAt set rejected 
+FAIL S04f duplicate/blank activeContacts and roads rejected 
+PASS S04g legal generated snapshot restores fully opens input 
+FAIL S04h invalid cross-field then valid retry recovers 
+TOTAL pass=3 fail=16

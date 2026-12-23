@@ -1,0 +1,23 @@
+作为参谋，直陈意见如下：
+
+### 1. `moveVector`的归属与防伪造
+*   **意见：** 应放入 `ctx`。现有 `ctx={moving, validDirection, source}`，`moveVector` 作为移动意图的几何载体，必须与 `validDirection` 强绑定。
+*   **防伪造/不一致：**
+    *   **校验前置：** 在 `ActionManager.topHit` 入口处，校验 `ctx.moveVector` 的模长是否归一化、分量是否与 `ctx.validDirection` 的离散方向一致。
+    *   **防篡改闭包：** `ctx` 必须为只读（Object.freeze）或由状态机内部通过 `this.move` 闭包生成，禁止外部直接传参注入裸对象。
+
+### 2. 跨字段一致性：等式与边界
+*   **必须严格相等（强一致）：**
+    *   `ledgerSnapshot.burstCooldownUntil` ≡ `lastBurstAt + 650`
+    *   `ledgerSnapshot.topHitCooldownUntil` ≡ `lastTopHitAt + 650`
+    *   `ledgerSnapshot.lastTopHit.at` ≡ `ledgerSnapshot.lastTopHitAt`（快照内时间戳必须单点对齐）
+*   **不能强行相等（严禁伪对齐）：**
+    *   `activeContacts` 与 `lastTopHit`：前者是当前帧存活的实体集合（动态），后者是历史最近一次命中记录（静态），两者基数和生命周期完全无关。
+    *   `q12`（仅 topHit 递增计数）与 `lastTopHit`：`q12` 是单调累加器，`lastTopHit` 是结构体，二者仅在触发瞬间有因果关系，不能要求数值成比例或强行互推。
+    *   `roads` 与任何 `lastTopHit`：网格/路径数据与具体打击事件属于不同维度的状态。
+
+### 3. 变异测试点（Mutation Points）
+*   **时间前移/后移攻击：** 修改 `lastBurstAt` 或 `lastTopHitAt` 后，验证 `CooldownUntil` 是否联动偏移（漏改一处即变异失败）。
+*   **无效 ID 注入：** 传入不存在或已销毁的 `contactId`，验证 `topHit` 是否被 `ActionManager` 直接拦截且账本（收益/q12）绝对不變。
+*   **原子性破坏（SafeStop）：** 在快照恢复中途注入异常（如字段缺失），验证系统是否触发 `safeStop` 且内存状态完全回滚至先验态（无部分恢复残留）。
+*   **q12 污染测试：** 触发非 topHit 行为（如普通移动或 burst），验证 `q12` 计数器是否保持不变（防误增）。
