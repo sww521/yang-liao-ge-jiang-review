@@ -125,7 +125,7 @@ t('E2-35 static MeshUtils reference, no dynamic lookup (wechat white-screen fix)
   && rt.includes('MESH-FAIL'));
 t('E2-36 material failure falls back, never white-screens',
   rt.includes('MATERIAL-FAIL') && rt.includes("'builtin-unlit'")
-  && rt.includes('if (material) mr.setMaterial(material, 0)'));
+  && rt.includes('MATERIAL-SET-FAIL') && rt.includes('queueMaterial'));
 t('E2-37 onLoad/update guarded with stage+stack diagnostics',
   rt.includes('ONLOAD-FAIL') && rt.includes('UPDATE-FAIL')
   && rt.includes("this.fatalStage = 'boxes'") && rt.includes("this.fatalStage = 'ui'")
@@ -152,5 +152,18 @@ t('E2-42 canvas overlay explicit + dark status label in view', rt.includes('rend
   && rt.includes('this.label.color = new Color(20, 20, 20, 255)'));
 t('E2-43 input registration survives onload failure', rt.includes('registerInput()')
   && rt.includes('inputRegistered'));
+t('E2-44 material creation deferred to start, not onLoad boxes stage (wechat localSetLayout crash)',
+  rt.includes('pendingMaterials') && rt.includes('applyPendingMaterials')
+  && /start\(\)\s*\{[^}]*applyPendingMaterials/.test(rt)
+  && rt.includes('this.queueMaterial(mr, rgb, name)') && !rt.includes('const material = this.mat(rgb'));
+t('E2-45 material validated localSetLayout before setMaterial, unlit first',
+  rt.includes('localSetLayout') && rt.includes('MATERIAL-INVALID')
+  && rt.includes("['builtin-unlit', 'builtin-standard']")
+  && rt.includes('MATERIAL-SET-FAIL'));
+t('E2-46 setMaterial failure never aborts scene build (collider before mesh, guarded apply)',
+  rt.indexOf('addComponent(BoxCollider)') < rt.indexOf('this.queueMaterial(mr, rgb, name)')
+  && rt.includes('MATERIAL-APPLY'));
+t('E2-47 material apply retries bounded frames then gives up logged',
+  rt.includes('materialRetry') && rt.includes('MATERIAL-GIVEUP'));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

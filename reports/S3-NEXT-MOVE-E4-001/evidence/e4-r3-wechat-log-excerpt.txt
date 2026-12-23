@@ -1,0 +1,9 @@
+Source: user-pasted WeChat DevTools console, 2026-12-23 16:01 CST. Excerpt only; no AppID recorded.
+Wechat Lib:3.18.3
+[MOVE-20261223080002-49a7] [1] [ENV] engineVersion=3.8.6 physicsWorld=e gravity=-10 scene=MoveIsolation manualStepOk=true
+[MOVE-20261223080002-49a7] [2] [E4-ENV] platform=WECHAT_GAME wxPresent=true model=iPhone 12/13 (Pro) SDKVersion=3.18.3 window=844x390 pixelRatio=3 E4=UNVERIFIED
+[MOVE-20261223080002-49a7] [8] [MATERIAL-OK] effect=builtin-standard
+[MOVE-20261223080002-49a7] [9] [ONLOAD-FAIL] stage=boxes err=TypeError: Cannot read properties of undefined (reading 'localSetLayout')
+  at setSubModelMaterial -> _onRebuildPSO -> _onMaterialModified -> setSharedMaterial -> setMaterial -> box -> onLoadInner -> onLoad
+[MOVE-20261223080002-49a7] [10] [UI-BUILD] canvasSize=(1280,720) baseWorld=(210,130)
+Screenshot same run: joystick + LOG/RESET visible, no ground/wall/cube/sheep (3D invisible).

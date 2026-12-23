@@ -46,7 +46,9 @@ export class FoundationIsolation extends Component {
   private lastApplied = { x: 999, y: 999 };
   private stopWatch: { atMs: number; pos: Vec3 } | null = null;
   private hideSeen = false; private fatalStage = ''; private updateFailLogged = false;
-  private meshFailLogged = false; private materialFailLogged = false; private materialOkLogged = false; private inputRegistered = false; private showSeen = false; private exportCount = 0;
+  private meshFailLogged = false; private materialFailLogged = false; private materialOkLogged = false;
+  private pendingMaterials: { mr: MeshRenderer; rgb: number[]; name: string }[] = [];
+  private materialRetry = 0; private materialApplied = false; private inputRegistered = false; private showSeen = false; private exportCount = 0;
   private logButton = { x: 0, y: 0, w: 150, h: 72 };
   private resetButton = { x: 0, y: 0, w: 150, h: 72 };
   private log(tag: string, msg: string) {
@@ -54,23 +56,56 @@ export class FoundationIsolation extends Component {
     this.logs.push(line); console.log(line);
   }
   private mat(r: number, g: number, b: number): Material | null {
-    // WeChat build may strip the builtin-standard effect when no material
-    // asset references it (editor preview has every effect). Never let a
-    // missing effect white-screen the game: fall back to no material.
-    for (const effectName of ['builtin-standard', 'builtin-unlit']) {
+    // WeChat R3 evidence (2026-12-23): initialize({effectName:
+    // 'builtin-standard'}) + setProperty succeeded (MATERIAL-OK), then
+    // MeshRenderer.setMaterial threw inside the engine PSO rebuild:
+    // Cannot read properties of undefined (reading 'localSetLayout'),
+    // aborting onLoad at stage=boxes (no ground/sheep/camera/UI logic
+    // beyond fallback). Editor preview works. So: create materials
+    // only in start() (pipeline ready), prefer builtin-unlit (fewest
+    // passes/layouts), and validate passes[0].localSetLayout exists
+    // BEFORE setMaterial; an invalid material is never attached.
+    for (const effectName of ['builtin-unlit', 'builtin-standard']) {
       try {
         const m = new Material(); m.initialize({ effectName });
+        const passes = (m as any).passes;
+        if (!passes?.length || !passes[0]?.localSetLayout) {
+          this.log('MATERIAL-INVALID', `effect=${effectName} passes=${passes?.length ?? 'none'} localSetLayout=${!!passes?.[0]?.localSetLayout} not-attached`);
+          continue;
+        }
         m.setProperty('mainColor', new Color(r, g, b, 255));
         if (!this.materialOkLogged) { this.materialOkLogged = true;
-          this.log('MATERIAL-OK', `effect=${effectName}`); }
+          this.log('MATERIAL-OK', `effect=${effectName} passes=${passes.length} localSetLayout=true`); }
         return m;
       } catch (e) {
-        this.log('MATERIAL-FAIL', `effect=${effectName} unavailable err=${e} stack=${(e as any)?.stack ?? 'n/a'} fallback=${effectName === 'builtin-standard' ? 'builtin-unlit' : 'no-material'}`);
+        this.log('MATERIAL-FAIL', `effect=${effectName} unavailable err=${e} stack=${(e as any)?.stack ?? 'n/a'} fallback=${effectName === 'builtin-unlit' ? 'builtin-standard' : 'no-material'}`);
       }
     }
     this.materialFailLogged = true;
     return null;
   }
+  private queueMaterial(mr: MeshRenderer, rgb: number[], name: string) {
+    this.pendingMaterials.push({ mr, rgb, name });
+  }
+  // Deferred material attach: runs in start() and retries a bounded
+  // number of times from update(). A failure here is logged with
+  // stack and never aborts scene/physics/UI construction.
+  private applyPendingMaterials() {
+    if (this.materialApplied || this.pendingMaterials.length === 0) return;
+    let ok = 0, fail = 0;
+    const remaining: typeof this.pendingMaterials = [];
+    for (const item of this.pendingMaterials) {
+      const material = this.mat(item.rgb[0], item.rgb[1], item.rgb[2]);
+      if (!material) { fail++; remaining.push(item); continue; }
+      try { item.mr.setMaterial(material, 0); ok++; }
+      catch (e) { fail++; remaining.push(item);
+        this.log('MATERIAL-SET-FAIL', `name=${item.name} err=${e} stack=${(e as any)?.stack ?? 'n/a'}`); }
+    }
+    this.pendingMaterials = remaining;
+    this.log('MATERIAL-APPLY', `attempt=${this.materialRetry + 1} ok=${ok} fail=${fail} pending=${remaining.length}`);
+    if (remaining.length === 0) this.materialApplied = true;
+  }
+  start() { this.applyPendingMaterials(); }
   private boxMesh(sx: number, sy: number, sz: number): any {
     // Direct static reference (not dynamic any-cast lookup) so the
     // WeChat build bundler retains MeshUtils; dynamic lookup can be
@@ -96,10 +131,8 @@ export class FoundationIsolation extends Component {
   private box(name: string, p: Vec3, s: Vec3, rgb: number[], group: number,
       type: ERigidBodyType = ERigidBodyType.STATIC) {
     const n = new Node(name); n.layer = Layers.Enum.DEFAULT; n.setPosition(p); this.node.addChild(n);
-    const mesh = this.boxMesh(s.x, s.y, s.z);
-    if (mesh) { const mr = n.addComponent(MeshRenderer); mr.mesh = mesh;
-      const material = this.mat(rgb[0], rgb[1], rgb[2]);
-      if (material) mr.setMaterial(material, 0); }
+    // Collider/rigidbody FIRST: a rendering/material failure must
+    // never leave a box without physics (R3 crash did exactly that).
     const col = n.addComponent(BoxCollider); col.size = s.clone();
     const pm = new PhysicsMaterial(); pm.friction = 0.8; pm.restitution = 0; col.material = pm;
     const rb = n.addComponent(RigidBody); rb.type = type;
@@ -111,6 +144,9 @@ export class FoundationIsolation extends Component {
       this.logGroupMask(name, 'pre-set', col, EXPECTED_CUBE_GROUP_MASK); }
     try { col.setGroup(group); col.setMask(GROUND | SHEEP | PROP); } catch (e) { this.log('GM', `${e}`); }
     if (name === 'DynamicCube') this.logGroupMask(name, 'post-set', col, EXPECTED_CUBE_GROUP_MASK);
+    const mesh = this.boxMesh(s.x, s.y, s.z);
+    if (mesh) { const mr = n.addComponent(MeshRenderer); mr.mesh = mesh;
+      this.queueMaterial(mr, rgb, name); }
     this.log('BUILD', `${name} type=${type} pos=(${p.x},${p.y},${p.z}) size=(${s.x},${s.y},${s.z}) TEST-ONLY`);
     return n;
   }
@@ -185,8 +221,7 @@ export class FoundationIsolation extends Component {
     const placeholderMesh = this.boxMesh(0.7, 0.7, 0.9);
     if (placeholderMesh) { const pmr = placeholder.addComponent(MeshRenderer);
       pmr.mesh = placeholderMesh;
-      const placeholderMat = this.mat(250, 246, 230);
-      if (placeholderMat) pmr.setMaterial(placeholderMat, 0); }
+      this.queueMaterial(pmr, [250, 246, 230], 'BoxPlaceholder'); }
     placeholder.setPosition(0, -0.3, 0);
     this.fatalStage = 'model';
     try {
@@ -219,7 +254,7 @@ export class FoundationIsolation extends Component {
         camComp.color = new Color(135, 206, 235, 255); camComp.priority = 0;
         const ground = this.node.getChildByName('Ground');
         const groundMr = ground?.getComponent(MeshRenderer);
-        this.log('RENDER-PROBE', `mainCamPos=${this.fmt(cam.worldPosition)} visibility=${camComp.visibility} defaultLayer=${Layers.Enum.DEFAULT} clearFlags=${camComp.clearFlags} priority=${camComp.priority} groundLayer=${ground?.layer} groundActive=${ground?.active} groundMesh=${!!groundMr?.mesh} groundMaterial=${!!groundMr?.getMaterial(0)} meshRenderers=${this.node.getComponentsInChildren(MeshRenderer).length} materialOk=${this.materialOkLogged} materialFail=${this.materialFailLogged}`); } }
+        this.log('RENDER-PROBE', `mainCamPos=${this.fmt(cam.worldPosition)} visibility=${camComp.visibility} defaultLayer=${Layers.Enum.DEFAULT} clearFlags=${camComp.clearFlags} priority=${camComp.priority} groundLayer=${ground?.layer} groundActive=${ground?.active} groundMesh=${!!groundMr?.mesh} groundMaterial=${!!groundMr?.getMaterial(0)} meshRenderers=${this.node.getComponentsInChildren(MeshRenderer).length} materialOk=${this.materialOkLogged} materialFail=${this.materialFailLogged} pendingMaterials=${this.pendingMaterials.length}`); } }
     const ln = new Node('Light'); ln.layer = Layers.Enum.DEFAULT; this.node.addChild(ln);
     ln.setRotationFromEuler(-50, -30, 0); ln.addComponent(DirectionalLight);
     this.fatalStage = 'ui';
@@ -548,6 +583,13 @@ export class FoundationIsolation extends Component {
     // (fixed-step frames), not manual ps.step() calls.
     applyVel();
     this.physicsStepCount++;
+    if (this.pendingMaterials.length > 0 && this.physicsStepCount % 30 === 0) {
+      this.materialRetry++;
+      if (this.materialRetry > 10) {
+        this.log('MATERIAL-GIVEUP', `pending=${this.pendingMaterials.length} names=${this.pendingMaterials.map(i => i.name).join(',')} boxes-may-be-invisible physics-unaffected`);
+        this.pendingMaterials = [];
+      } else this.applyPendingMaterials();
+    }
     const stepsExecuted = 1;
     this.logGroupMaskFirstStep();
     this.pollReset();
