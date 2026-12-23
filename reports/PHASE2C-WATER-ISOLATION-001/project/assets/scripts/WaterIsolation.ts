@@ -34,6 +34,9 @@ export class WaterIsolation extends Component {
   private inputOpen = true; private resetting = false; private resetHalted = false;
   private sequencer: ResetSequencer | null = null;
   private resetWaitFrames = -1; private resetWaitElapsed = 0; private resetReason = ''; private resetOldGen = 0;
+  // R4: Reset settle wait bounded by physics steps (render frames only
+  // as fallback if manual stepping unavailable), max 45 steps.
+  private resetWaitStartStep = 0; private resetWaitMaxSteps = 45;
   private resetSeq = 0; private cycleCount = 0; private done = false;
   private autoActive = false; private autoPhase = ''; private autoPhaseMs = 0;
   private autoRepeatDone = false;
@@ -104,20 +107,23 @@ export class WaterIsolation extends Component {
       // R2-1 manual fixed stepping: each ps.step(fixed) == one Bullet
       // physics step, counted exactly. Render frames never count.
       ps.fixedTimeStep = 1 / 60; ps.autoSimulation = false;
-      // R3: manual stepping needs the FULL pipeline (repo report 110):
-      // step() alone neither dispatches contacts nor syncs node
-      // transforms. Missing any API => fail-closed fallback below.
+      // R3+R4: manual stepping pipeline syncSceneToPhysics -> step ->
+      // emitEvents (contact dispatch). syncAfterEvents is NOT a public
+      // Creator 3.8.6 PhysicsSystem API (repo reports 11/50 api-missing;
+      // R3 E3 log syncAfterEvents=undefined blocked stepping entirely):
+      // step() itself writes node transforms back, so syncAfterEvents
+      // is OPTIONAL typeof-guarded only (old adapter precedent).
+      // Missing a REQUIRED api => fail-closed fallback below.
       this.manualStepOk = typeof ps.step === 'function'
         && typeof ps.syncSceneToPhysics === 'function'
-        && typeof ps.emitEvents === 'function'
-        && typeof ps.syncAfterEvents === 'function';
+        && typeof ps.emitEvents === 'function';
       if (!this.manualStepOk) { ps.autoSimulation = true; }
     } }
     catch (e) { this.log('ENV', `physics setup threw ${e}`); }
     this.logEnv('onLoad');
     this.log('PHYSICS-STEP-MODE', this.manualStepOk
-      ? 'manual fixed stepping autoSimulation=false fixedTimeStep=1/60 maxStepsPerFrame=3 pipeline=syncSceneToPhysics->step(fixed,fixed,1)->emitEvents->syncAfterEvents contactSteps counted per Bullet step only'
-      : `BLOCKED manual-step API missing step=${typeof ps?.step} syncSceneToPhysics=${typeof ps?.syncSceneToPhysics} emitEvents=${typeof ps?.emitEvents} syncAfterEvents=${typeof ps?.syncAfterEvents}: autoSimulation fallback, contactSteps will NOT count, stable判定 fail-closed`);
+      ? 'manual fixed stepping autoSimulation=false fixedTimeStep=1/60 maxStepsPerFrame=3 pipeline=syncSceneToPhysics->step(fixed,fixed,1)->emitEvents->syncAfterEvents(optional,non-public) contactSteps counted per Bullet step only'
+      : `BLOCKED manual-step API missing step=${typeof ps?.step} syncSceneToPhysics=${typeof ps?.syncSceneToPhysics} emitEvents=${typeof ps?.emitEvents} syncAfterEventsOptional=${typeof ps?.syncAfterEvents}: autoSimulation fallback, contactSteps will NOT count, stable判定 fail-closed`);
     const P = WATER_CONFIG.platform, G = WATER_CONFIG.gear;
     this.box('GroundSafety', 0, -0.5, 0, 24, 1, 10, 110, 190, 95, GROUND, SHEEP);
     this.box('StartPad', HOME.x, 0.01, 0, 2, 0.02, 2, 150, 200, 140, GROUND, SHEEP);
@@ -337,6 +343,11 @@ export class WaterIsolation extends Component {
           if (p.x > G.x - 1.6) this.scriptKeys(-1, 0);
           else { this.autoRepeatDone = true; this.log('AUTO-REPEAT', 'SCRIPTED-INPUT re-entering gear during TRANSITION, expect REPEAT reject'); }
         } else if (p.x < G.x + 0.2) this.scriptKeys(1, 0);
+        else goto('park-west');
+        break;
+      case 'park-west': // R4: park outside trigger (no REPEAT flood,
+        // stationary before AUTO-DONE / manual boarding)
+        if (p.x > G.x - 1.6) this.scriptKeys(-1, 0);
         else goto('wait-w2');
         break;
       case 'wait-w2':
@@ -422,10 +433,15 @@ export class WaterIsolation extends Component {
     this.platformContactStartMs = null; this.contactCounter.clear(); this.platformContactFlag = false; this.boardingSource = 'none';
     this.contactSeen.clear();
     step('DERIVED-TO-W1', `platformCenterY=${this.platform.worldPosition.y.toFixed(3)} derivedCenterY=${this.core.platformCenterY.toFixed(3)} waterY=${this.core.waterY.toFixed(3)} gateOpen01=${this.core.gateOpen01} RESET-SYNC platform to low (not carrying evidence)`);
-    // 7 wait for presentation + Bullet sync: finish after 2 frames so
-    // safety readings come from the physics world, not stale cache.
-    this.resetWaitFrames = 12; this.resetWaitElapsed = 0;
-    this.log('RESET-WAIT-SYNC', `resetId=${resetId} waiting min2/max12 frames for Bullet sync + ground contact, input stays closed`);
+    // 7 wait for Bullet sync + settle: sheep drops ~0.05m from HOME to
+    // rest; judging on first ground contact caught vy=-0.667 and
+    // RESET-FAILED a normal recovery (R3 E3). Poll until ground contact
+    // AND velocities inside the SAME safety thresholds (not relaxed),
+    // min 2 / max 45 physics steps; timeout still goes to safety判定
+    // (fail-closed RESET-FAILED, never force-unlock).
+    this.resetWaitFrames = this.resetWaitMaxSteps; this.resetWaitElapsed = 0;
+    this.resetWaitStartStep = this.physicsStepTotal;
+    this.log('RESET-WAIT-SYNC', `resetId=${resetId} waiting settle min2/max${this.resetWaitMaxSteps} physicsSteps ground+linVel<0.35+vy>-0.5+angVel<0.35, input stays closed`);
   }
   private finishReset() {
     const s = this.sequencer; if (!s) return;
@@ -502,11 +518,12 @@ export class WaterIsolation extends Component {
   // excess time dropped, logged in SAMPLE via physicsStepTotal).
   // Per step: core tick + derived platform Y -> syncSceneToPhysics
   // (pushes kinematic platform / Reset teleport transforms; sheep node
-  // was synced back by syncAfterEvents last step, so no stale drag)
-  // -> step(fixed,fixed,1) exactly one Bullet step -> emitEvents
-  // (contact/trigger dispatch) -> syncAfterEvents (node transforms
-  // follow physics). Omitting emit/syncAfter was the 2026-12-23 E3
-  // AUTO-TIMEOUT root cause: node stayed at HOME, zero contacts.
+  // was written back by step() last step, so no stale drag)
+  // -> step(fixed,fixed,1) exactly one Bullet step (writes node
+  // transforms back) -> emitEvents (contact/trigger dispatch) ->
+  // optional syncAfterEvents if present (non-public in 3.8.6, R4).
+  // Omitting emitEvents was the 2026-12-23 E3 AUTO-TIMEOUT root cause;
+  // requiring syncAfterEvents was the R3 E3 BLOCKED root cause.
   private stepPhysics(dt: number) {
     const ps: any = PhysicsSystem.instance;
     if (!this.manualStepOk || !ps) { if (!this.resetting) this.core.tick(dt); return; }
@@ -519,7 +536,7 @@ export class WaterIsolation extends Component {
       ps.syncSceneToPhysics();
       ps.step(fixed, fixed, 1);
       ps.emitEvents();
-      ps.syncAfterEvents();
+      if (typeof ps.syncAfterEvents === 'function') ps.syncAfterEvents();
       this.physicsStepTotal++;
       this.contactCounter.onPhysicsStep(this.platformContactFlag && !this.resetting);
     }
@@ -527,16 +544,6 @@ export class WaterIsolation extends Component {
   update(dt: number) {
     if (!this.built) return;
     this.nowMs += dt * 1000;
-    if (this.resetWaitFrames > 0) {
-      this.resetWaitFrames--; this.resetWaitElapsed++;
-      const groundSeen = ['GroundSafety', 'StartPad'].some(n => {
-        const seen = this.contactSeen.get(n);
-        return seen !== undefined && this.nowMs - seen <= 150;
-      });
-      if ((this.resetWaitElapsed >= 2 && groundSeen) || this.resetWaitFrames === 0) {
-        this.resetWaitFrames = -1; this.finishReset();
-      }
-    }
     // R3 pre-step logic FIRST (script keys + movement velocity), then
     // manual physics steps consume them in the same frame.
     if (this.autoActive && !this.resetting) this.autoStep();
@@ -572,6 +579,30 @@ export class WaterIsolation extends Component {
     }
     this.stepPhysics(dt);
     this.syncDerivedVisuals();
+    // R4 Reset settle poll AFTER physics steps (fresh readings):
+    // finish only when ground contact + velocities inside safety
+    // thresholds, or bounded wait expires (then safety判定 decides).
+    if (this.resetWaitFrames > 0) {
+      this.resetWaitFrames--; this.resetWaitElapsed++;
+      const waitedSteps = this.manualStepOk
+        ? this.physicsStepTotal - this.resetWaitStartStep
+        : this.resetWaitElapsed;
+      const groundSeen = ['GroundSafety', 'StartPad'].some(n => {
+        const seen = this.contactSeen.get(n);
+        return seen !== undefined && this.nowMs - seen <= 150;
+      });
+      const v = this.vel();
+      const av = new Vec3(); this.sheepRb.getAngularVelocity(av);
+      const resetSettled = groundSeen
+        && Math.hypot(v.x, v.y, v.z) < 0.35 && v.y > -0.5
+        && Math.hypot(av.x, av.y, av.z) < 0.35;
+      if ((waitedSteps >= 2 && resetSettled)
+        || waitedSteps >= this.resetWaitMaxSteps
+        || this.resetWaitFrames === 0) {
+        this.log('RESET-WAIT-SETTLE', `waitedSteps=${waitedSteps} waitedFrames=${this.resetWaitElapsed} settled=${resetSettled} ground=${groundSeen} vel=(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}) physicsStepTotal=${this.physicsStepTotal}`);
+        this.resetWaitFrames = -1; this.finishReset();
+      }
+    }
     // Water marks crossing readout (environment signal vs progress01)
     WATER_CONFIG.marksY.forEach((m, i) => {
       if (!this.marksCrossed.has(i) && this.core.waterY >= m && this.core.progress01 > 0) {

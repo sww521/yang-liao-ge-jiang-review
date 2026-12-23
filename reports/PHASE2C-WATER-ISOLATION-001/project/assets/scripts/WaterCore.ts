@@ -37,6 +37,12 @@ export class WaterCore {
   acceptedCount = 0; totalAccepted = 0; // total = audit, never zeroed by Reset
   rejected: string[] = []; events: string[] = [];
   private rejectedThisEntry = false;
+  // R4: REPEAT reject recorded once per trigger entry; further Stay
+  // repeats only counted, heartbeat summary every 60 suppressed, exit
+  // summary on leave. Evidence kept, log flood removed (E3 4000+ lines).
+  private repeatRejectedThisEntry = false;
+  private repeatSuppressedThisEntry = 0;
+  repeatSuppressedTotal = 0;
   private cfg: typeof WATER_CONFIG; private onEvent?: (s: string) => void;
   constructor(cfg: typeof WATER_CONFIG = WATER_CONFIG, onEvent?: (s: string) => void) {
     this.cfg = cfg; this.onEvent = onEvent;
@@ -71,7 +77,9 @@ export class WaterCore {
       && y <= g.maxCenterY;
   }
   enter(x: number, y: number, z: number): { ok: boolean; reason: string } {
+    this.flushRepeatSummary('re-enter');
     this.inside = true; this.rejectedThisEntry = false;
+    this.repeatRejectedThisEntry = false; this.repeatSuppressedThisEntry = 0;
     return this.evaluate(x, y, z, 'ENTER');
   }
   // Trigger Enter fires on capsule-edge overlap (centre may be outside);
@@ -92,7 +100,15 @@ export class WaterCore {
     }
     return this.requestInflow(`contact-${via.toLowerCase()}`);
   }
-  exit() { this.inside = false; this.rejectedThisEntry = false; this.log(`EXIT state=${this.state}`); }
+  private flushRepeatSummary(where: string) {
+    if (this.repeatSuppressedThisEntry > 0) {
+      this.log(`REJECT-SUMMARY ${where} suppressedThisEntry=${this.repeatSuppressedThisEntry} suppressedTotal=${this.repeatSuppressedTotal} state=${this.state}`);
+      this.repeatSuppressedThisEntry = 0;
+    }
+  }
+  exit() { this.flushRepeatSummary('exit'); this.inside = false;
+    this.rejectedThisEntry = false; this.repeatRejectedThisEntry = false;
+    this.log(`EXIT state=${this.state}`); }
   // The ONLY entry from the input side: a request event, not a write.
   // Accepted only at progress01=0; on accept, progress01 leaves 0 in the
   // same synchronous call stack (one fixed-step worth), so the derived
@@ -101,7 +117,15 @@ export class WaterCore {
   requestInflow(source: string): { ok: boolean; reason: string } {
     if (this._progress01 > 0 || this.advancing) {
       const r = `REPEAT_${this.state}`;
-      this.rejected.push(r); this.log(`REJECT ${r} source=${source} progress01=${this._progress01.toFixed(4)}`);
+      if (!this.repeatRejectedThisEntry) {
+        this.repeatRejectedThisEntry = true;
+        this.rejected.push(r); this.log(`REJECT ${r} source=${source} progress01=${this._progress01.toFixed(4)}`);
+      } else {
+        this.repeatSuppressedThisEntry++; this.repeatSuppressedTotal++;
+        if (this.repeatSuppressedThisEntry % 60 === 0) {
+          this.log(`REJECT-SUMMARY heartbeat suppressedThisEntry=${this.repeatSuppressedThisEntry} suppressedTotal=${this.repeatSuppressedTotal} state=${this.state}`);
+        }
+      }
       return { ok: false, reason: r };
     }
     this.advancing = true; this.acceptedCount++; this.totalAccepted++;
@@ -137,7 +161,9 @@ export class WaterCore {
   resetWriteZero() {
     // WRITE-SITE: reset zero (only water write in Reset nine steps)
     this._progress01 = 0;
+    this.flushRepeatSummary('reset');
     this.advancing = false; this.inside = false; this.rejectedThisEntry = false;
+    this.repeatRejectedThisEntry = false;
     this.log('RESET-WRITE-ZERO progress01=0 state=W1 derived follow');
   }
   // Guard: any attempt to write a derived quantity directly is
@@ -154,7 +180,7 @@ export class WaterCore {
       + ` platformTopY=${this.platformTopY.toFixed(3)} triggerLocked=${this.triggerLocked}`
       + ` advancing=${this.advancing} gen=${this.generation}`
       + ` accepted=${this.acceptedCount} totalAccepted=${this.totalAccepted}`
-      + ` rejectedHist=${this.rejected.length} eventsHist=${this.events.length}`;
+      + ` rejectedHist=${this.rejected.length} repeatSuppressed=${this.repeatSuppressedTotal} eventsHist=${this.events.length}`;
   }
 }
 // Reset nine steps (design 16, task order): strict sequence machine.

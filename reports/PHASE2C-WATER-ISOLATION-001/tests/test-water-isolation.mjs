@@ -355,10 +355,47 @@ t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
     && /AUTO-TIMEOUT[\s\S]{0,400}physicsStepTotal/.test(fixture)
     && /AUTO-TIMEOUT[\s\S]{0,400}sheep=/.test(fixture)
     && fixture.includes('this.autoActive ||');
-  const apiGateOk = fixture.includes("typeof ps.syncAfterEvents === 'function'")
-    && fixture.includes("typeof ps.emitEvents === 'function'");
+  // R4: syncAfterEvents is NOT a public 3.8.6 API (E3 log undefined);
+  // required gate = step/syncSceneToPhysics/emitEvents only, syncAfter
+  // optional typeof-guarded call (old adapter precedent).
+  const gateBody = fixture.slice(fixture.indexOf('this.manualStepOk ='),
+    fixture.indexOf('if (!this.manualStepOk)'));
+  const apiGateOk = gateBody.includes("typeof ps.step === 'function'")
+    && gateBody.includes("typeof ps.syncSceneToPhysics === 'function'")
+    && gateBody.includes("typeof ps.emitEvents === 'function'")
+    && !gateBody.includes('syncAfterEvents')
+    && stepBody.includes("typeof ps.syncAfterEvents === 'function'");
   t('E2-23 manual-step pipeline+diagnostics', orderOk && preStepOk && diagOk && apiGateOk,
     `order=${orderOk} preStep=${preStepOk} diag=${diagOk} apiGate=${apiGateOk}`);
+}
+
+// E2-24 R4 E3-failure regressions (2026-12-23 R3包亲测): (1) manual-step
+// gate must not require non-public syncAfterEvents; (2) Reset wait must
+// poll until ground contact AND velocities inside the SAME safety
+// thresholds (lin<0.35, vy>-0.5, ang<0.35), bounded by physics steps,
+// never relax thresholds or force-unlock on timeout; (3) REPEAT reject
+// log dedupe per entry + heartbeat summary (no 4000-line flood, no lost
+// evidence), AUTO parks west outside trigger before wait-w2.
+{ const c = new WaterCore(); c.enter(G.x, 0.7, G.z);
+  for (let i = 0; i < 130; i++) c.stay(G.x, 0.7, G.z);
+  const repeatLogged = c.events.filter(e => e.startsWith('REJECT REPEAT')).length;
+  const heartbeats = c.events.filter(e => e.includes('REJECT-SUMMARY heartbeat')).length;
+  const suppressed = c.repeatSuppressedTotal;
+  c.exit();
+  const exitSummary = c.events.some(e => e.includes('REJECT-SUMMARY exit'));
+  c.enter(G.x, 0.7, G.z); // new entry: first repeat recorded again
+  const repeatLogged2 = c.events.filter(e => e.startsWith('REJECT REPEAT')).length;
+  const dedupeOk = repeatLogged === 1 && heartbeats === 2 && suppressed === 129
+    && exitSummary && repeatLogged2 === 2 && c.acceptedCount === 1;
+  const settleOk = fixture.includes('resetSettled')
+    && fixture.includes('Math.hypot(v.x, v.y, v.z) < 0.35')
+    && fixture.includes('v.y > -0.5')
+    && fixture.includes('resetWaitMaxSteps = 45')
+    && fixture.includes('physicsStepTotal - this.resetWaitStartStep');
+  const parkOk = fixture.includes("'park-west'")
+    && fixture.includes('G.x - 1.6');
+  t('E2-24 R4 gate/settle/dedupe/park', dedupeOk && settleOk && parkOk,
+    `repeatLogged=${repeatLogged} heartbeats=${heartbeats} suppressed=${suppressed} exitSummary=${exitSummary} settle=${settleOk} park=${parkOk}`);
 }
 
 console.log(`E2 RESULT ${pass}/${pass + fail} PASS`);

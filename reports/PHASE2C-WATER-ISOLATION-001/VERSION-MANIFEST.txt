@@ -1,4 +1,4 @@
-# VERSION-MANIFEST V1.3-R3 (Creator 3.8.6, TEST-ONLY params in WaterCore WATER_CONFIG, 设计依据HEAD f49f7b9982e2cc0153b274625de1678b845aead8, R3基线147ab9c9e6b887b17a14ea28ea41d7565832b14f)
+# VERSION-MANIFEST V1.4-R4 (Creator 3.8.6, TEST-ONLY params in WaterCore WATER_CONFIG, 设计依据HEAD f49f7b9982e2cc0153b274625de1678b845aead8, R4基线1556d6c1e14175716d553cf2d663aa9b167dbdd0)
 d158d1a33e064463f2c8b527397f484d2399f58edba8271eb6395382921e268c  201  project/package.json
 be8b8f5b60b3931012b400bd4d645c17a033bc2a0c7325907dd9d484e594270a  47833  project/assets/scripts/CrateP0.ts
 3bd1e98757a141a6c683873aaf7529b8432be1eb1e76399c9b57b503c031af67  171  project/assets/scripts/CrateP0.ts.meta
@@ -6,11 +6,11 @@ b4be2c0dc14c551fb8a3daeb0bdb4d6958817b273b7de65fb9fde60a951b832c  5506  project/
 0da1120c3a4dd9b31d344e07dd41a7893645765c1dda7cc9329793134d666dd1  172  project/assets/scripts/CrateP0Core.ts.meta
 17b097eabaac9f9a9471cbb3d130dcd51a1b16a1e928980ea4d8eeb995a22d6b  5790  project/assets/scripts/TopHitCore.ts
 40d731c2dd129451a22e280de77e344ae02acf4ca5373628a66dde185f7d82d5  171  project/assets/scripts/TopHitCore.ts.meta
-3fe0c7b47624aeffb007518e98b1d6ff536dc456f9310e10a6048f0549acf90f  19034  project/assets/scripts/WaterCore.ts
+fd389e1721e978ad328c383c121d89a739f82b813c0a5a92dc9152131af1e2a9  20413  project/assets/scripts/WaterCore.ts
 2909431f65fefc3eb46ac3651db31339e5f036c47209103f6771d2eb3d6f1c0d  171  project/assets/scripts/WaterCore.ts.meta
-25796615a61aa93601d46f3d10c1f882082a502cc9ebd138578fe5300114e8b8  38842  project/assets/scripts/WaterIsolation.ts
+394b4323ad4e7323dd415f201d996c9e256017d30af31c7320f6480fe7194fb1  40904  project/assets/scripts/WaterIsolation.ts
 c9cb1ef31000ae0e898a4a2f9e045c63c908517c6a4339c40bb7d811b9bd8ab9  171  project/assets/scripts/WaterIsolation.ts.meta
 d61b7a395bc4280168fb0bc14e7f011e8206ce4301735c6deff403a66dddaa7a  7630  project/assets/scenes/WaterIsolation.scene
 3f2fc40cd988ee9ad52d489d517c8a216c793113c109b0a4e322c2e67e3ccc88  181  project/assets/scenes/WaterIsolation.scene.meta
-56ee345e12185d62e3f3c20e4518f95833478ed432e8ac5333f56816b5a0f8a7  21658  tests/test-water-isolation.mjs
+9b478c8db7abaf2b68565c6c9d24297ff784f6f96d2f3d36beb2338f53f6ba2f  23951  tests/test-water-isolation.mjs
 ceec9ad422ff2df2ab5ee5ab800865ce58909a4d25b1b06c9810175453f7bd56  2388  tests/water-mutation-check.mjs

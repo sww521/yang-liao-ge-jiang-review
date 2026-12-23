@@ -1,11 +1,11 @@
-(node:2749) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/assets/scripts/WaterCore.ts is not specified and it doesn't parse as CommonJS.
+(node:4264) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/assets/scripts/WaterCore.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 PASS E2-01 identity+W1 initial 
 PASS E2-02 contact request+advance to W2 steps=480
 PASS E2-03 invalid contacts rejected 
-PASS E2-04 repeat rejected no restart mid=0.127 rejected=REPEAT_TRANSITION,REPEAT_TRANSITION,REPEAT_W2
+PASS E2-04 repeat rejected no restart mid=0.127 rejected=REPEAT_TRANSITION,REPEAT_TRANSITION
 PASS E2-05 bypass writes rejected 
 PASS E2-06 derived single-source consistent 
 PASS E2-07 timing monotonic clamp 
@@ -25,4 +25,5 @@ PASS E2-20 reset safety all-checks neg=pos-x,pos-y-fall,pos-z,lin-vel,ang-vel,no
 PASS E2-21 physics-step counting+non-finite at59=59 at60=60 afterBreak=0 nf=10
 PASS E2-22 stuck check in reset safety normal=none embedded=DockStep overlap=(0.950,1.000,1.550) centreY=0.350 boxTop=0.700 walled=HighLedge overlap=(0.200,1.350,1.550) centreY=0.700 boxTop=2.300
 PASS E2-23 manual-step pipeline+diagnostics order=true preStep=true diag=true apiGate=true
-E2 RESULT 23/23 PASS
+PASS E2-24 R4 gate/settle/dedupe/park repeatLogged=1 heartbeats=2 suppressed=129 exitSummary=true settle=true park=true
+E2 RESULT 24/24 PASS
