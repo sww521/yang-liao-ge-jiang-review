@@ -9,7 +9,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
   EventKeyboard, EventTouch, EventMouse, KeyCode, VERSION, PhysicsMaterial,
   resources, Prefab, instantiate, SkeletalAnimation, Graphics, UITransform,
-  game, Game } from 'cc';
+  game, Game, Camera, Layers, view } from 'cc';
 import { FOUNDATION_CONFIG as C, mapInputToWorld, smoothFactor,
   WriteOwnership, requestD1Action, facingYawDeg, ContactTracker,
   checkResetState, RESET_TOLERANCES } from './FoundationCore';
@@ -175,14 +175,31 @@ export class FoundationIsolation extends Component {
     this.log('STANDBY', 'real player input only, NO auto route; drag left joystick (mouse or touch); WASD labelled stand-in; R reset; B export log; jump/burst/brace/topHit INTERFACE-ONLY');
   }
   private buildJoystickUI() {
+    // Editor-standard UI root, built at runtime: Canvas centered on the
+    // visible size (so getUILocation -> convertToNodeSpaceAR lands in
+    // center-origin local coords where baseX/baseY live), every UI node
+    // on the UI_2D layer, and a dedicated ortho camera that actually
+    // renders that layer. Without these the whole UI is invisible and
+    // the joystick base is unreachable (E3 screenshot 2026-12-23:
+    // no circle, no label, JOY-REJECT dist=1230 canvas=(637,382)).
+    const visible = view.getVisibleSize();
     this.canvas = new Node('Canvas'); this.node.addChild(this.canvas);
-    this.canvas.addComponent(Canvas);
-    if (!this.canvas.getComponent(UITransform)) this.canvas.addComponent(UITransform);
+    this.canvas.setPosition(visible.width / 2, visible.height / 2, 0);
+    const canvasComp = this.canvas.addComponent(Canvas);
+    const canvasUi = this.canvas.getComponent(UITransform)
+      ?? this.canvas.addComponent(UITransform);
+    canvasUi.setContentSize(visible.width, visible.height);
+    canvasUi.setAnchorPoint(0.5, 0.5);
     const lnode = new Node('Status'); this.canvas.addChild(lnode); lnode.setPosition(-360, 320, 0);
+    const labelUi = lnode.addComponent(UITransform);
+    labelUi.setContentSize(900, 40); labelUi.setAnchorPoint(0.5, 0.5);
     this.label = lnode.addComponent(Label); this.label.fontSize = 24;
     this.label.string = 'Drag left joystick to move sheep; R reset; B log';
     const base = new Node('JoystickBase'); this.canvas.addChild(base);
     base.setPosition(MOVE_CONFIG.baseX, MOVE_CONFIG.baseY, 0);
+    const baseUi = base.addComponent(UITransform);
+    baseUi.setContentSize(MOVE_CONFIG.radiusPx * 2, MOVE_CONFIG.radiusPx * 2);
+    baseUi.setAnchorPoint(0.5, 0.5);
     const bg = base.addComponent(Graphics);
     bg.fillColor = new Color(255, 255, 255, 70);
     bg.circle(0, 0, MOVE_CONFIG.radiusPx); bg.fill();
@@ -190,9 +207,26 @@ export class FoundationIsolation extends Component {
     bg.circle(0, 0, MOVE_CONFIG.radiusPx); bg.stroke();
     this.knob = new Node('JoystickKnob'); this.canvas.addChild(this.knob);
     this.knob.setPosition(MOVE_CONFIG.baseX, MOVE_CONFIG.baseY, 0);
+    const knobUi = this.knob.addComponent(UITransform);
+    knobUi.setContentSize(76, 76); knobUi.setAnchorPoint(0.5, 0.5);
     const kg = this.knob.addComponent(Graphics);
     kg.fillColor = new Color(255, 220, 120, 220);
     kg.circle(0, 0, 38); kg.fill();
+    const setLayer = (n: Node) => { n.layer = Layers.Enum.UI_2D; n.children.forEach(setLayer); };
+    setLayer(this.canvas);
+    const uiCamNode = new Node('UICamera');
+    uiCamNode.layer = Layers.Enum.UI_2D;
+    uiCamNode.setPosition(0, 0, 100);
+    this.canvas.addChild(uiCamNode);
+    const uiCam = uiCamNode.addComponent(Camera);
+    uiCam.projection = Camera.ProjectionType.ORTHO;
+    uiCam.visibility = Layers.Enum.UI_2D;
+    uiCam.priority = 10;
+    uiCam.clearFlags = Camera.ClearFlag.DEPTH_ONLY;
+    uiCam.orthoHeight = visible.height / 2;
+    uiCam.near = 1; uiCam.far = 2000;
+    canvasComp.cameraComponent = uiCam;
+    this.log('UI-BUILD', `canvasPos=(${visible.width / 2},${visible.height / 2}) canvasSize=(${visible.width},${visible.height}) canvasLayer=${this.canvas.layer} ui2dLayer=${Layers.Enum.UI_2D} baseLocal=(${MOVE_CONFIG.baseX},${MOVE_CONFIG.baseY}) baseWorld=(${base.worldPosition.x.toFixed(0)},${base.worldPosition.y.toFixed(0)}) uiCamVisibility=${uiCam.visibility} uiCamPriority=${uiCam.priority} orthoHeight=${uiCam.orthoHeight}`);
   }
   // Input arrives in UI coordinates (getUILocation); convert to Canvas
   // local space. Missing UITransform or non-finite values reject the

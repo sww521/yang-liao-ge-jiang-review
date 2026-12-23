@@ -89,5 +89,17 @@ t('E2-22 UITransform missing rejects with diagnostic', rt.includes('getComponent
   && rt.includes('addComponent(UITransform)'));
 t('E2-23 non-finite coordinate rejects', rt.includes('non-finite-coordinate')
   && rt.includes('Number.isFinite(p.x)') && rt.includes('Number.isFinite(x)'));
+t('E2-24 canvas centered sized UI_2D layer', rt.includes('Layers.Enum.UI_2D')
+  && /this\.canvas\.setPosition\(visible\.width \/ 2, visible\.height \/ 2, 0\)/.test(rt)
+  && rt.includes('canvasUi.setContentSize(visible.width, visible.height)')
+  && rt.includes('setLayer(this.canvas)'));
+t('E2-25 dedicated ortho UI camera renders UI layer', rt.includes("new Node('UICamera')")
+  && rt.includes('uiCam.projection = Camera.ProjectionType.ORTHO')
+  && rt.includes('uiCam.visibility = Layers.Enum.UI_2D')
+  && rt.includes('uiCam.clearFlags = Camera.ClearFlag.DEPTH_ONLY')
+  && rt.includes('canvasComp.cameraComponent = uiCam'));
+t('E2-26 joystick graphics have UITransform bounds', rt.includes('baseUi.setContentSize(MOVE_CONFIG.radiusPx * 2, MOVE_CONFIG.radiusPx * 2)')
+  && rt.includes('knobUi.setContentSize(76, 76)')
+  && rt.includes('UI-BUILD'));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

@@ -1,0 +1,8 @@
+method: node stripTypeScriptTypes + vm.Script parse; import/export/@ccclass decorator lines removed for parse only (not Creator compile)
+FoundationCore.ts syntax-ok
+FoundationGroup.ts syntax-ok
+FoundationInput.ts syntax-ok
+FoundationIsolation.ts syntax-ok
+MoveCore.ts syntax-ok
+(node:10859) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

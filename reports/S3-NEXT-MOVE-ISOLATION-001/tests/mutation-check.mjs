@@ -25,6 +25,9 @@ const muts = [
   ['touch-start-screen-coords', 'iso', s => s.replace("TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getUILocation()", "TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getLocation()")],
   ['mouse-class-screen-coords', 'iso', s => s.replaceAll("e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getUILocation()", "e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getLocation()").replace("MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getUILocation()", "MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getLocation()")],
   ['ui-transform-check-removed', 'iso', s => s.replace("if (!ui) { this.rejectConvert('ui-transform-missing'); return null; }", '')],
+  ['canvas-not-centered', 'iso', s => s.replace('this.canvas.setPosition(visible.width / 2, visible.height / 2, 0);', 'this.canvas.setPosition(0, 0, 0);')],
+  ['ui-layer-removed', 'iso', s => s.replace('setLayer(this.canvas);', '')],
+  ['ui-camera-visibility-wrong', 'iso', s => s.replace('uiCam.visibility = Layers.Enum.UI_2D;', 'uiCam.visibility = Layers.Enum.DEFAULT;')],
 ];
 let ok = 0;
 for (const [name, key, fn] of muts) {
