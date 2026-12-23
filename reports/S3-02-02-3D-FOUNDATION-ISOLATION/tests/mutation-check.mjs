@@ -16,6 +16,8 @@ const muts=[
  ['drift-invalid-as-zero', s=>s.replace('const valid = samples.length >= 2','const valid = true || samples.length >= 2')],
  ['velocity-property-regression', s=>s.replace('rb.getLinearVelocity(v)','v.copy((rb as any).linearVelocity)'), iso],
  ['anim-root-lookup-removed', s=>s.replace('inst.getComponent(SkeletalAnimation)','inst.getComponentInChildren(SkeletalAnimation)'), iso],
+ ['route-bypass-cube-east', s=>s.replace('const CUBE_ROUTE_SOUTH_X = 2.6;','const CUBE_ROUTE_SOUTH_X = 4.6;'), iso],
+ ['cube-history-replaced-by-current', s=>s.replace("checks['cubeContact'] = this.cubeContactSeen","checks['cubeContact'] = this.contacts.has('PhysicsRoot','DynamicCube')"), iso],
  ['reset-vel-ignored', s=>s.replace("mag(s.cubeAng) >= T.angVelRadS","mag(s.cubeAng) >= 999")],
 ];
 let ok=0;

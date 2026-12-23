@@ -16,3 +16,6 @@
 
 - R2 E3首测红字修复基线HEAD de1f9d530dfb2ea4b9c49a9ffbcdf1c4bbd6c795；首测报红（速度属性读undefined.y每帧抛错+动画根节点未查+静态mass警告）该轮E3未通过保留；修出参getter/动画root-self/idle裸名/静态不写mass；E2红20/21 exit=1→绿21/21 PASS exit=0，变异10/10 restoreHashMatch=true，红evidence/r2-e2-red.txt；E3未重测未验证
 - R2测试包 ylj-s3-02-02-foundation.zip 151231字节 SHA256 a1af51aaa2343383c3e7b0752c3ef4109b79da7a32911bdb485f31943e714b14 30条目 ZIP-MATCH，本地git blob 3acaa5be823141810489eb1f9c3d7fcc14785c78（旧包148212字节作废）；GLB未修改415784字节SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d；R2二进制已入仓并核对blob：zip远端blob 3acaa5be823141810489eb1f9c3d7fcc14785c78=本地git hash-object（evidence/ylj-s3-02-02-foundation.zip 151231字节，提交90979f46c682aa5f15a023e9aae767e1d4b69e02，文本提交1e512c477d0464be45e2f748b9d812ed48194620）；GLB远端blob 5c4ce76f77d54988228cd757883e3cae7b05fb80未变
+
+- R3路线修正基线HEAD 0e259587201aacd9c2715c5e050716f7e143ef68；to-cube-south位置门控路点(2.6,2.3)→forward-cube(0,1)中心线向北，cubeContactSeen历史标记Enter置true/Exit不清；E2红21/23 exit=1→绿23/23 PASS exit=0，变异12/12 restoreHashMatch=true，红evidence/r3-e2-red.txt；E3未重测未验证
+- R3测试包 ylj-s3-02-02-foundation.zip 159198字节 SHA256 b4bbaa1daa44dbcdad116e3e5f93bd35b7d526ced2dc511b3244ae46a423cb04 35文件条目 ZIP-MATCH，本地git blob f31051f10aa286cc3d9005d68137b462babc507e（旧包151231字节作废）；GLB未修改415784字节SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d；zip待浏览器覆盖上传evidence/并核对blob后转交

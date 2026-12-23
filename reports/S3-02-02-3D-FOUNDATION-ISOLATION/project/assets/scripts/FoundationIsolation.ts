@@ -11,6 +11,10 @@ import { FOUNDATION_CONFIG as C, mapInputToWorld, smoothFactor,
   WriteOwnership, requestD1Action, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from './FoundationCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4;
+// R3 route (TEST-ONLY): south waypoint on cube centerline x=2.6, z=2.3 is
+// 1.05m south of expanded contact boundary (cube z0.4+half0.5+radius0.35=1.25).
+const CUBE_ROUTE_SOUTH_X = 2.6;
+const CUBE_ROUTE_SOUTH_Z = 2.3;
 @ccclass('FoundationIsolation')
 export class FoundationIsolation extends Component {
   private runId = 'FOUND-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
@@ -28,6 +32,8 @@ export class FoundationIsolation extends Component {
   private idlePlaying = false; private autoPhase = ''; private autoMs = 0;
   private autoInput = { x: 0, y: 0 }; private driftSamples: Vec3[] = [];
   private cubeStart = new Vec3(); private checks: Record<string, boolean> = {};
+  private cubeContactSeen = false; // R3 H2 history: Enter sets, Exit never clears
+  private phaseStartPos = new Vec3(); private phaseStartInput = { x: 0, y: 0 };
   private visualYaw = 180;
   private log(tag: string, msg: string) {
     const line = `[${this.runId}] [${++this.seq}] [${tag}] t=${this.nowMs.toFixed(0)}ms ${msg}`;
@@ -152,6 +158,11 @@ export class FoundationIsolation extends Component {
   private onContact(self: string, ev: any) {
     const other = ev?.otherCollider?.node?.name ?? '?';
     const n = this.contacts.enter(self, other);
+    if ((self === 'PhysicsRoot' && other === 'DynamicCube')
+      || (self === 'DynamicCube' && other === 'PhysicsRoot')) {
+      if (!this.cubeContactSeen) this.log('CUBE-CONTACT-SEEN', `real CONTACT-ENTER ${self} vs ${other} step=${this.physicsStepCount} phase=${this.autoPhase || 'manual'}`);
+      this.cubeContactSeen = true;
+    }
     this.log('CONTACT-ENTER', `${self} vs ${other} count=${n} step=${this.physicsStepCount} pos=${this.fmt(this.physicsRoot.worldPosition)}`);
     this.log('CONTACT-STATE', this.contacts.snapshot().join(' ') || 'none');
   }
@@ -232,7 +243,7 @@ export class FoundationIsolation extends Component {
   }
   private startAuto() {
     if (this.resetPending) { this.log('AUTO-BUSY', 'reset verifying, G ignored'); return; }
-    this.checks = {}; this.driftSamples = [];
+    this.checks = {}; this.driftSamples = []; this.cubeContactSeen = false;
     this.label.string = 'AUTO reset verifying... do not touch keys';
     this.log('AUTO', 'SCRIPTED-INPUT reset-first; contacts NOT cleared, maintained by Enter/Exit');
     this.resetAll('auto-start', (ok, reason) => {
@@ -248,12 +259,14 @@ export class FoundationIsolation extends Component {
       this.cubeStart = this.cube.worldPosition.clone();
       this.setPhase('idle-drift', { x: 0, y: 0 });
       this.label.string = 'AUTO running... do not touch keys';
-      this.log('AUTO', `SCRIPTED-INPUT start resetStartVerified=${ok} phases=idle-drift>forward-wall>right>forward-cube>stop>reset`);
+      this.log('AUTO', `SCRIPTED-INPUT start resetStartVerified=${ok} phases=idle-drift>forward-wall>to-cube-south>forward-cube>stop>reset`);
     });
   }
   private setPhase(p: string, inp: { x: number; y: number }) {
+    if (this.autoPhase) this.log('AUTO-PHASE-END', `${this.autoPhase} durationMs=${this.autoMs.toFixed(0)} input=(${this.phaseStartInput.x.toFixed(2)},${this.phaseStartInput.y.toFixed(2)}) startSheep=${this.fmt(this.phaseStartPos)} endSheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
     this.autoPhase = p; this.autoMs = 0; this.autoInput = inp;
-    this.log('AUTO-PHASE', `${p} input=(${inp.x},${inp.y}) sheep=${this.fmt(this.physicsRoot.worldPosition)}`);
+    this.phaseStartPos = this.physicsRoot.worldPosition.clone(); this.phaseStartInput = { ...inp };
+    this.log('AUTO-PHASE', `${p} input=(${inp.x.toFixed(2)},${inp.y.toFixed(2)}) sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
   }
   private finishAuto() {
     const cubeMoved = Vec3.distance(this.cube.worldPosition, this.cubeStart);
@@ -337,12 +350,23 @@ export class FoundationIsolation extends Component {
       this.checks['obstacleContact'] = this.contacts.has('PhysicsRoot','ObstacleWall');
       this.checks['noTunnel z>-1.9'] = p.z > -1.9;
       this.log('CHECK', `obstacleContact=${this.checks['obstacleContact']} sheep=${this.fmt(p)}`);
-      this.setPhase('back-right', { x: 1, y: -1 });
-    } else if (this.autoPhase === 'back-right' && this.autoMs > 1400) {
-      this.setPhase('forward-cube', { x: 0.35, y: 1 });
-    } else if (this.autoPhase === 'forward-cube' && this.autoMs > 2600) {
-      this.checks['cubeContact'] = this.contacts.has('PhysicsRoot','DynamicCube');
-      this.log('CHECK', `cubeContact=${this.checks['cubeContact']} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
+      this.setPhase('to-cube-south', { x: 0, y: 0 });
+    } else if (this.autoPhase === 'to-cube-south') {
+      // Position-gated steering to south waypoint (scripted input only,
+      // real Bullet movement); timeout is fail evidence, never teleport.
+      const dx = CUBE_ROUTE_SOUTH_X - p.x, dz = CUBE_ROUTE_SOUTH_Z - p.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.15 || this.autoMs > 4000) {
+        this.checks['cubeRouteSouth'] = dist < 0.15;
+        this.log('CHECK', `cubeRouteSouth=${this.checks['cubeRouteSouth']} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) dist=${dist.toFixed(2)} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
+        this.setPhase('forward-cube', { x: 0, y: 1 }); // due north -Z on centerline
+      } else this.autoInput = { x: dx / dist, y: -dz / dist };
+    } else if (this.autoPhase === 'forward-cube'
+      && ((this.cubeContactSeen && Vec3.distance(this.cube.worldPosition, this.cubeStart) > 0.5 && this.autoMs > 600)
+        || this.autoMs > 2600)) {
+      this.checks['cubeContact'] = this.cubeContactSeen;
+      const current = this.contacts.has('PhysicsRoot','DynamicCube');
+      this.log('CHECK', `cubeContact=${this.checks['cubeContact']} cubeContactCurrent=${current} cubeSeparatedAfterContact=${this.cubeContactSeen && !current} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
       this.setPhase('stop', { x: 0, y: 0 });
     } else if (this.autoPhase === 'stop' && this.autoMs > 1200) {
       const v = this.linVel(this.sheepRb);

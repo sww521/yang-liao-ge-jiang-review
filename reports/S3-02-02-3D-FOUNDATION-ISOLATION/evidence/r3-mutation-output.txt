@@ -1,0 +1,13 @@
+PASS mutation input-sign-flip caught=true
+PASS mutation ownership-allow-all caught=true
+PASS mutation interface-accept caught=true
+PASS mutation facing-sign-flip caught=true
+PASS mutation contact-exit-noop caught=true
+PASS mutation auto-start-ignore-failure caught=true
+PASS mutation drift-invalid-as-zero caught=true
+PASS mutation velocity-property-regression caught=true
+PASS mutation anim-root-lookup-removed caught=true
+PASS mutation route-bypass-cube-east caught=true
+PASS mutation cube-history-replaced-by-current caught=true
+PASS mutation reset-vel-ignored caught=true
+restoreHashMatch=true mutations=12/12

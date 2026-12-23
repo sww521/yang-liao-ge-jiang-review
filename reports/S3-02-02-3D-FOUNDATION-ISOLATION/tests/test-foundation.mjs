@@ -97,5 +97,32 @@ t('E2-21 E3-red velocity API + anim root lookup + static mass', !/\.linearVeloci
   && rt.includes('inst.getComponent(SkeletalAnimation)')
   && rt.includes("getState('idle')")&&rt.includes("anim.play('idle')")
   && !rt.includes('rb.mass = type === ERigidBodyType.DYNAMIC ? 1 : 0'));
+
+// R3 H1/H2: route geometry parsed from runtime constants (single source).
+const num=(re)=>{const m=rt.match(re);return m?parseFloat(m[1]):NaN;};
+const wpX=num(/CUBE_ROUTE_SOUTH_X\s*=\s*([-\d.]+)/), wpZ=num(/CUBE_ROUTE_SOUTH_Z\s*=\s*([-\d.]+)/);
+const cubeX=num(/cubeHome = new Vec3\(([-\d.]+),/), cubeZ=num(/cubeHome = new Vec3\([-\d.]+,\s*[-\d.]+,\s*([-\d.]+)\)/);
+t('E2-22 R3 route crosses expanded cube AABB from south', (()=> {
+  const half=0.5+FOUNDATION_CONFIG.capsuleRadius; // cube half + capsule radius = 0.85
+  // approach segment: (wpX,wpZ) -> (wpX, cubeZ-half-1) due north (-Z)
+  const segX=wpX, z0=wpZ, z1=cubeZ-half-1;
+  const crossesX=Math.abs(segX-cubeX)<half-0.3; // explicit margin, not center-point compare
+  const startsSouth=z0>cubeZ+half+0.5;
+  const crossesZ=z1<cubeZ-half && z0>cubeZ+half;
+  return [wpX,wpZ,cubeX,cubeZ].every(Number.isFinite)&&crossesX&&startsSouth&&crossesZ
+    && rt.includes("'to-cube-south'")&&rt.includes("'forward-cube'")
+    && rt.includes('AUTO-PHASE-END')&&rt.includes('durationMs=');
+})());
+t('E2-23 R3 cube contact history seen survives exit', (()=> {
+  // simulate history semantics: enter->true, exit keeps true, never-enter false
+  let seen=false; const enter=()=>{seen=true;}; const exit=()=>{};
+  const never=seen; enter(); exit(); const afterExit=seen;
+  const exitBody=(rt.match(/private onContactExit[\s\S]*?\n  \}/)||[''])[0];
+  return never===false&&afterExit===true
+    && rt.includes('cubeContactSeen = false')&&rt.includes('cubeContactSeen = true')
+    && !exitBody.includes('cubeContactSeen')
+    && rt.includes("checks['cubeContact'] = this.cubeContactSeen")
+    && rt.includes('cubeContactCurrent=')&&rt.includes('cubeSeparatedAfterContact=');
+})());
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);
