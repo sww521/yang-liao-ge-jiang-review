@@ -8,7 +8,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   EventKeyboard, KeyCode, VERSION, PhysicsMaterial, resources, Prefab,
   instantiate, SkeletalAnimation } from 'cc';
 import { FOUNDATION_CONFIG as C, mapInputToWorld, smoothFactor,
-  WriteOwnership, requestD1Action, maxDrift, facingYawDeg } from './FoundationCore';
+  WriteOwnership, requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES } from './FoundationCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4;
 @ccclass('FoundationIsolation')
@@ -18,9 +18,13 @@ export class FoundationIsolation extends Component {
   private logs: string[] = []; private seq = 0; private nowMs = 0;
   private ownership = new WriteOwnership();
   private physicsRoot!: Node; private visualRoot!: Node; private sheepRb!: RigidBody;
-  private cube!: Node; private cubeHome = new Vec3(2.6, 0.55, 0.4);
+  private cube!: Node; private cubeHome = new Vec3(2.6, 0.51, 0.4); // TEST-ONLY near rest
   private label!: Label; private keys = new Set<number>();
-  private contacts = new Set<string>(); private modelLoaded = false;
+  private contacts = new ContactTracker(); // R1 H2 current state, never cleared on Reset
+  private physicsStepCount = 0; private stepAcc = 0; private manualStepOk = false;
+  private resetTx = 0;
+  private resetPending: { why: string; tx: number; startStep: number; syncOk: boolean;
+    before: string; done: (ok: boolean) => void } | null = null; private modelLoaded = false;
   private idlePlaying = false; private autoPhase = ''; private autoMs = 0;
   private autoInput = { x: 0, y: 0 }; private driftSamples: Vec3[] = [];
   private cubeStart = new Vec3(); private checks: Record<string, boolean> = {};
@@ -65,9 +69,17 @@ export class FoundationIsolation extends Component {
   onLoad() {
     const ps: any = PhysicsSystem.instance;
     try { if (ps) { ps.enable = true; ps.gravity = new Vec3(0, -C.gravity, 0);
-      ps.fixedTimeStep = 1 / 60; ps.autoSimulation = true; } }
+      ps.fixedTimeStep = 1 / 60;
+      // R1 H1: manual stepping so Reset waits count REAL physics steps
+      // (2C-proven pipeline step+emitEvents; syncAfterEvents not required).
+      this.manualStepOk = typeof ps.step === 'function'
+        && typeof ps.emitEvents === 'function'
+        && typeof ps.syncSceneToPhysics === 'function';
+      ps.autoSimulation = !this.manualStepOk;
+      if (!this.manualStepOk) this.log('ENV', 'BLOCKED manual-step API missing step/emitEvents/syncSceneToPhysics; Reset verification will fail-closed');
+    } }
     catch (e) { this.log('ENV', `physics setup threw ${e}`); }
-    this.log('ENV', `runId=${this.runId} engineVersion=${VERSION} creatorExpected=3.8.6 physicsEnable=${ps?.enable} physicsWorld=${ps?.physicsWorld?.constructor?.name} gravity=${ps?.gravity?.y} scene=FoundationIsolation packageHashRuntime=UNAVAILABLE runtimeHead=UNAVAILABLE`);
+    this.log('ENV', `runId=${this.runId} engineVersion=${VERSION} creatorExpected=3.8.6 physicsEnable=${ps?.enable} physicsWorld=${ps?.physicsWorld?.constructor?.name} gravity=${ps?.gravity?.y} scene=FoundationIsolation manualStepOk=${this.manualStepOk} packageHashRuntime=UNAVAILABLE runtimeHead=UNAVAILABLE`);
     // Write ownership: one writer per transform (H4).
     [['PhysicsRoot','Bullet'],['VisualRoot','VisualMount+Facing'],
      ['Skeleton','SkeletalAnimation'],['CameraRig','CameraFollow']]
@@ -78,6 +90,7 @@ export class FoundationIsolation extends Component {
       [230,160,60], PROP, ERigidBodyType.DYNAMIC);
     const cubeCol = this.cube.getComponent(BoxCollider)!;
     cubeCol.on('onCollisionEnter', (ev: any) => this.onContact('DynamicCube', ev), this);
+    cubeCol.on('onCollisionExit', (ev: any) => this.onContactExit('DynamicCube', ev), this);
     // PhysicsRoot: sole physics transform writer = Bullet.
     this.physicsRoot = new Node('PhysicsRoot');
     this.physicsRoot.setPosition(C.home.x, C.home.y, C.home.z);
@@ -91,9 +104,7 @@ export class FoundationIsolation extends Component {
     this.sheepRb.angularFactor = new Vec3(0, 0, 0);
     (this.sheepRb as any).allowSleep = false; (this.sheepRb as any).useCCD = true;
     cap.on('onCollisionEnter', (ev: any) => this.onContact('PhysicsRoot', ev), this);
-    cap.on('onCollisionExit', (ev: any) => {
-      const other = ev?.otherCollider?.node?.name ?? '?';
-      this.log('CONTACT-EXIT', `PhysicsRoot vs ${other}`); }, this);
+    cap.on('onCollisionExit', (ev: any) => this.onContactExit('PhysicsRoot', ev), this);
     // VisualRoot: child, mount+facing only, never writes PhysicsRoot.
     this.visualRoot = new Node('VisualRoot'); this.physicsRoot.addChild(this.visualRoot);
     const placeholder = new Node('BoxPlaceholder'); this.visualRoot.addChild(placeholder);
@@ -138,9 +149,15 @@ export class FoundationIsolation extends Component {
   }
   private onContact(self: string, ev: any) {
     const other = ev?.otherCollider?.node?.name ?? '?';
-    const key = `${self}:${other}`;
-    if (!this.contacts.has(key)) { this.contacts.add(key);
-      this.log('CONTACT-ENTER', `${self} vs ${other} pos=${this.fmt(this.physicsRoot.worldPosition)}`); }
+    const n = this.contacts.enter(self, other);
+    this.log('CONTACT-ENTER', `${self} vs ${other} count=${n} step=${this.physicsStepCount} pos=${this.fmt(this.physicsRoot.worldPosition)}`);
+    this.log('CONTACT-STATE', this.contacts.snapshot().join(' ') || 'none');
+  }
+  private onContactExit(self: string, ev: any) {
+    const other = ev?.otherCollider?.node?.name ?? '?';
+    const n = this.contacts.exit(self, other);
+    this.log('CONTACT-EXIT', `${self} vs ${other} count=${n} step=${this.physicsStepCount}`);
+    this.log('CONTACT-STATE', this.contacts.snapshot().join(' ') || 'none');
   }
   private fmt(p: Vec3) { return `(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`; }
   private onKey(kc: KeyCode, down: boolean) {
@@ -152,23 +169,70 @@ export class FoundationIsolation extends Component {
       this.log('D1-INTERFACE', `jump accepted=${r.accepted} reason=${r.reason}`); return; }
     if (down) this.keys.add(kc); else this.keys.delete(kc);
   }
-  private resetAll(why: string) {
+  private resetAll(why: string, done: (ok: boolean) => void = () => {}) {
+    if (this.resetPending) { this.log('RESET-BUSY', `why=${why} pendingTx=${this.resetPending.tx} ignored`); return; }
     const ps: any = PhysicsSystem.instance;
-    this.sheepRb.setLinearVelocity(new Vec3(0,0,0));
-    this.physicsRoot.setWorldPosition(C.home.x, C.home.y, C.home.z);
+    const tx = ++this.resetTx;
     const cubeRb = this.cube.getComponent(RigidBody)!;
+    const before = `sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.sheepRb.linearVelocity)} cubeLin=${this.fmt(cubeRb.linearVelocity)} cubeAng=${this.fmt((cubeRb as any).angularVelocity ?? new Vec3())}`;
+    // R1 H1: clear linear AND angular velocity for both bodies first.
+    this.sheepRb.setLinearVelocity(new Vec3(0,0,0));
+    this.sheepRb.setAngularVelocity(new Vec3(0,0,0));
     cubeRb.setLinearVelocity(new Vec3(0,0,0));
+    cubeRb.setAngularVelocity(new Vec3(0,0,0));
+    this.physicsRoot.setWorldPosition(C.home.x, C.home.y, C.home.z);
     this.cube.setWorldPosition(this.cubeHome.clone());
     this.cube.setRotationFromEuler(0,0,0);
-    try { (this.sheepRb as any).wakeUp?.(); cubeRb.wakeUp?.(); ps?.syncSceneToPhysics?.(); } catch (e) { /* logged below */ }
-    this.log('RESET', `why=${why} sheepHome=${this.fmt(this.physicsRoot.worldPosition)} cubeHome=${this.fmt(this.cube.worldPosition)}`);
+    try { (this.sheepRb as any).wakeUp?.(); (cubeRb as any).wakeUp?.(); } catch (e) { this.log('RESET', `tx=${tx} wakeUp threw ${e}`); }
+    // Required sync: missing API is BLOCKED, never silently skipped.
+    let syncOk = false;
+    if (typeof ps?.syncSceneToPhysics === 'function') {
+      try { ps.syncSceneToPhysics(); syncOk = true; }
+      catch (e) { this.log('RESET-BLOCKED', `tx=${tx} syncSceneToPhysics threw ${e}`); }
+    } else this.log('RESET-BLOCKED', `tx=${tx} syncSceneToPhysics API missing`);
+    if (!this.manualStepOk) this.log('RESET-BLOCKED', `tx=${tx} manual physics stepping unavailable, cannot wait real steps`);
+    this.log('RESET-BEGIN', `tx=${tx} why=${why} before=[${before}] syncOk=${syncOk} startStep=${this.physicsStepCount} contactsKept=[${this.contacts.snapshot().join(' ')}]`);
+    if (!syncOk || !this.manualStepOk) { done(false); return; }
+    // Verify only after real physics steps (pollReset in update).
+    this.resetPending = { why, tx, startStep: this.physicsStepCount, syncOk, before, done };
+  }
+  private pollReset() {
+    const r = this.resetPending; if (!r) return;
+    const waited = this.physicsStepCount - r.startStep;
+    if (waited < RESET_TOLERANCES.minWaitSteps) return;
+    const cubeRb = this.cube.getComponent(RigidBody)!;
+    const q: any = this.cube.worldRotation;
+    const rotDeg = 2 * Math.acos(Math.min(1, Math.abs(q?.w ?? 1))) * 180 / Math.PI;
+    const v3 = (v: any) => ({ x: v?.x ?? NaN, y: v?.y ?? NaN, z: v?.z ?? NaN });
+    const res = checkResetState({
+      sheepPos: v3(this.physicsRoot.worldPosition), cubePos: v3(this.cube.worldPosition),
+      sheepHome: C.home, cubeHome: v3(this.cubeHome),
+      sheepLin: v3(this.sheepRb.linearVelocity), sheepAng: v3((this.sheepRb as any).angularVelocity),
+      cubeLin: v3(cubeRb.linearVelocity), cubeAng: v3((cubeRb as any).angularVelocity),
+      cubeRotDeg: rotDeg, syncOk: r.syncOk, waitedSteps: waited });
+    if (res.ok) {
+      this.resetPending = null;
+      this.log('RESET-SUCCESS', `tx=${r.tx} why=${r.why} waitedSteps=${waited} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.sheepRb.linearVelocity)} cubeLin=${this.fmt(cubeRb.linearVelocity)} cubeRotDeg=${rotDeg.toFixed(3)}`);
+      this.log('CONTACT-STATE', `after-reset ${this.contacts.snapshot().join(' ') || 'none'}`);
+      r.done(true);
+    } else if (waited >= RESET_TOLERANCES.maxWaitSteps) {
+      this.resetPending = null;
+      this.log('RESET-FAILED', `tx=${r.tx} why=${r.why} waitedSteps=${waited} failures=${res.failures.join(',')} sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)} sheepLin=${this.fmt(this.sheepRb.linearVelocity)} cubeLin=${this.fmt(cubeRb.linearVelocity)} cubeAng=${this.fmt((cubeRb as any).angularVelocity ?? new Vec3())} cubeRotDeg=${rotDeg.toFixed(3)}`);
+      r.done(false);
+    }
   }
   private startAuto() {
-    this.resetAll('auto-start'); this.contacts.clear(); this.checks = {};
-    this.driftSamples = []; this.cubeStart = this.cube.worldPosition.clone();
-    this.setPhase('idle-drift', { x: 0, y: 0 });
-    this.label.string = 'AUTO running... do not touch keys';
-    this.log('AUTO', 'SCRIPTED-INPUT start phases=idle-drift>forward-wall>right>forward-cube>stop>reset');
+    if (this.resetPending) { this.log('AUTO-BUSY', 'reset verifying, G ignored'); return; }
+    this.checks = {}; this.driftSamples = [];
+    this.label.string = 'AUTO reset verifying... do not touch keys';
+    this.log('AUTO', 'SCRIPTED-INPUT reset-first; contacts NOT cleared, maintained by Enter/Exit');
+    this.resetAll('auto-start', (ok) => {
+      this.checks['resetStartVerified'] = ok;
+      this.cubeStart = this.cube.worldPosition.clone();
+      this.setPhase('idle-drift', { x: 0, y: 0 });
+      this.label.string = 'AUTO running... do not touch keys';
+      this.log('AUTO', `SCRIPTED-INPUT start resetStartVerified=${ok} phases=idle-drift>forward-wall>right>forward-cube>stop>reset`);
+    });
   }
   private setPhase(p: string, inp: { x: number; y: number }) {
     this.autoPhase = p; this.autoMs = 0; this.autoInput = inp;
@@ -177,14 +241,17 @@ export class FoundationIsolation extends Component {
   private finishAuto() {
     const cubeMoved = Vec3.distance(this.cube.worldPosition, this.cubeStart);
     this.checks['cubeMoved>0.2'] = cubeMoved > 0.2;
-    this.resetAll('auto-end');
-    const all = Object.entries(this.checks);
-    const ok = all.length > 0 && all.every(([,v]) => v);
-    this.log('AUTO-DONE', `verdict=${ok ? 'PASS' : 'FAIL'} checks=${all.map(([k,v]) => `${k}=${v}`).join(' ')} cubeMoved=${cubeMoved.toFixed(2)} modelLoaded=${this.modelLoaded} idlePlaying=${this.idlePlaying}`);
-    this.label.string = ok ? 'DONE auto-check PASS: log auto-downloaded, send it back'
-      : 'DONE auto-check FAIL: log auto-downloaded, send it back (do not retry-clean)';
-    this.autoPhase = ''; this.autoInput = { x: 0, y: 0 };
-    this.exportLog();
+    this.autoPhase = 'reset-verify'; this.autoInput = { x: 0, y: 0 };
+    this.resetAll('auto-end', (ok) => {
+      this.checks['resetEndVerified'] = ok;
+      const all = Object.entries(this.checks);
+      const verdict = all.length > 0 && all.every(([,v]) => v);
+      this.log('AUTO-DONE', `verdict=${verdict ? 'PASS' : 'FAIL'} checks=${all.map(([k,v]) => `${k}=${v}`).join(' ')} cubeMoved=${cubeMoved.toFixed(2)} modelLoaded=${this.modelLoaded} idlePlaying=${this.idlePlaying} physicsSteps=${this.physicsStepCount}`);
+      this.label.string = verdict ? 'DONE auto-check PASS: log auto-downloaded, send it back'
+        : 'DONE auto-check FAIL: log auto-downloaded, send it back (do not retry-clean)';
+      this.autoPhase = ''; this.autoInput = { x: 0, y: 0 };
+      this.exportLog();
+    });
   }
   private exportLog() {
     try {
@@ -197,7 +264,8 @@ export class FoundationIsolation extends Component {
     this.nowMs += dt * 1000;
     // input vector (joystick stand-in)
     let inp = { x: 0, y: 0 };
-    if (this.autoPhase) { inp = this.autoInput; this.autoMs += dt * 1000; this.tickAuto(); }
+    if (this.resetPending) { inp = { x: 0, y: 0 }; }
+    else if (this.autoPhase && this.autoPhase !== 'reset-verify') { inp = this.autoInput; this.autoMs += dt * 1000; this.tickAuto(); }
     else {
       if (this.keys.has(KeyCode.KEY_A) || this.keys.has(KeyCode.ARROW_LEFT)) inp.x -= 1;
       if (this.keys.has(KeyCode.KEY_D) || this.keys.has(KeyCode.ARROW_RIGHT)) inp.x += 1;
@@ -206,9 +274,20 @@ export class FoundationIsolation extends Component {
     }
     // camera forward/right projected XZ: camera yaw 0, pitch -42 => fwd -Z, right +X
     const dir = mapInputToWorld(inp, { x: 0, z: -1 }, { x: 1, z: 0 });
-    const v = this.sheepRb.linearVelocity;
-    try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best effort */ }
-    this.sheepRb.setLinearVelocity(new Vec3(dir.x * C.moveSpeed, v.y, dir.z * C.moveSpeed));
+    const applyVel = () => { const v = this.sheepRb.linearVelocity;
+      try { (this.sheepRb as any).wakeUp?.(); } catch (e) { /* best effort */ }
+      this.sheepRb.setLinearVelocity(new Vec3(dir.x * C.moveSpeed, v.y, dir.z * C.moveSpeed)); };
+    if (this.manualStepOk) {
+      const ps: any = PhysicsSystem.instance;
+      this.stepAcc += Math.min(dt, 0.1);
+      let n = 0;
+      while (this.stepAcc >= 1 / 60 && n < 3) {
+        applyVel(); ps.step(1 / 60, 1 / 60, 1); ps.emitEvents();
+        this.physicsStepCount++; this.stepAcc -= 1 / 60; n++;
+        this.pollReset();
+      }
+      if (n === 3) this.stepAcc = 0; // drop backlog, no spiral
+    } else applyVel();
     if (dir.x !== 0 || dir.z !== 0) {
       const target = facingYawDeg(dir);
       let diff = ((target - this.visualYaw + 540) % 360) - 180;
@@ -231,21 +310,20 @@ export class FoundationIsolation extends Component {
       this.driftSamples.push(p.clone());
       if (this.autoMs > 2000) {
         const d = maxDrift(this.driftSamples.slice(30)); // skip settle
-        this.checks['groundContact'] = this.contacts.has('PhysicsRoot:Ground');
+        this.checks['groundContact'] = this.contacts.has('PhysicsRoot','Ground');
         this.checks['idleDrift<0.05'] = d < 0.05;
         this.log('CHECK', `idleDrift=${d.toFixed(3)} groundContact=${this.checks['groundContact']}`);
         this.setPhase('forward-wall', { x: 0, y: 1 });
       }
     } else if (this.autoPhase === 'forward-wall' && this.autoMs > 2600) {
-      this.checks['obstacleContact'] = this.contacts.has('PhysicsRoot:ObstacleWall');
+      this.checks['obstacleContact'] = this.contacts.has('PhysicsRoot','ObstacleWall');
       this.checks['noTunnel z>-1.9'] = p.z > -1.9;
       this.log('CHECK', `obstacleContact=${this.checks['obstacleContact']} sheep=${this.fmt(p)}`);
       this.setPhase('back-right', { x: 1, y: -1 });
     } else if (this.autoPhase === 'back-right' && this.autoMs > 1400) {
       this.setPhase('forward-cube', { x: 0.35, y: 1 });
     } else if (this.autoPhase === 'forward-cube' && this.autoMs > 2600) {
-      this.checks['cubeContact'] = this.contacts.has('PhysicsRoot:DynamicCube')
-        || this.contacts.has('DynamicCube:PhysicsRoot');
+      this.checks['cubeContact'] = this.contacts.has('PhysicsRoot','DynamicCube');
       this.log('CHECK', `cubeContact=${this.checks['cubeContact']} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
       this.setPhase('stop', { x: 0, y: 0 });
     } else if (this.autoPhase === 'stop' && this.autoMs > 1200) {

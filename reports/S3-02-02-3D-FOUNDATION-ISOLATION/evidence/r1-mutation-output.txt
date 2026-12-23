@@ -1,0 +1,7 @@
+PASS mutation input-sign-flip caught=true
+PASS mutation ownership-allow-all caught=true
+PASS mutation interface-accept caught=true
+PASS mutation facing-sign-flip caught=true
+PASS mutation contact-exit-noop caught=true
+PASS mutation reset-vel-ignored caught=true
+restoreHashMatch=true mutations=6/6

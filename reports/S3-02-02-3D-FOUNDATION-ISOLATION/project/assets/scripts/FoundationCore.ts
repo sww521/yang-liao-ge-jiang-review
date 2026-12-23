@@ -12,7 +12,7 @@ export const FOUNDATION_CONFIG = {
   deadzone: 0.12,          // TEST-ONLY joystick deadzone
   cameraRate: 8,           // TEST-ONLY exponential smoothing /s
   cameraOffset: { x: 0, y: 9, z: 11 }, // TEST-ONLY斜俯视
-  home: { x: 0, y: 1.0, z: 3 },
+  home: { x: 0, y: 0.66, z: 3 }, // TEST-ONLY near rest (capsule half 0.65) so Reset verify can settle
   modelY: -0.65, modelYawDeg: 180, modelScale: 1, // historical mount contract
 };
 // Screen input (x right, y up) -> world XZ via camera forward/right
@@ -62,7 +62,60 @@ export function maxDrift(samples: { x: number; y: number; z: number }[]): number
     Math.hypot(s.x - a.x, s.y - a.y, s.z - a.z));
   return m;
 }
+// R1 H2: current-contact tracker. Canonical pair key, reference counted:
+// Enter increments, Exit decrements/removes. History != current state.
+// Never cleared on Reset (Bullet will not re-fire Enter for a persisting
+// contact); state is maintained continuously by real Enter/Exit events.
+export class ContactTracker {
+  private counts = new Map<string, number>();
+  static key(a: string, b: string): string { return [a, b].sort().join(':'); }
+  enter(a: string, b: string): number {
+    const k = ContactTracker.key(a, b);
+    const n = (this.counts.get(k) ?? 0) + 1; this.counts.set(k, n); return n;
+  }
+  exit(a: string, b: string): number {
+    const k = ContactTracker.key(a, b);
+    const n = (this.counts.get(k) ?? 0) - 1;
+    if (n <= 0) { this.counts.delete(k); return 0; }
+    this.counts.set(k, n); return n;
+  }
+  has(a: string, b: string): boolean {
+    return (this.counts.get(ContactTracker.key(a, b)) ?? 0) > 0;
+  }
+  snapshot(): string[] {
+    return [...this.counts.entries()].map(([k, n]) => `${k}x${n}`).sort();
+  }
+}
+// R1 H1: Reset verification thresholds. Isolation acceptance only,
+// NOT frozen production parameters.
+export const RESET_TOLERANCES = { posM: 0.05, velMs: 0.05, angVelRadS: 0.05,
+  rotDeg: 1, minWaitSteps: 1, maxWaitSteps: 45 };
+export interface Vec3Like { x: number; y: number; z: number }
+export interface ResetState {
+  sheepPos: Vec3Like; cubePos: Vec3Like; sheepHome: Vec3Like; cubeHome: Vec3Like;
+  sheepLin: Vec3Like; sheepAng: Vec3Like; cubeLin: Vec3Like; cubeAng: Vec3Like;
+  cubeRotDeg: number; syncOk: boolean; waitedSteps: number;
+}
+export function checkResetState(s: ResetState): { ok: boolean; failures: string[] } {
+  const f: string[] = []; const T = RESET_TOLERANCES;
+  const dist = (a: Vec3Like, b: Vec3Like) => Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z);
+  const mag = (a: Vec3Like) => Math.hypot(a.x, a.y, a.z);
+  const finite = (a: Vec3Like) => [a.x, a.y, a.z].every(Number.isFinite);
+  if (!finite(s.sheepPos) || dist(s.sheepPos, s.sheepHome) > T.posM) f.push('SHEEP-POS');
+  if (!finite(s.cubePos) || dist(s.cubePos, s.cubeHome) > T.posM) f.push('CUBE-POS');
+  if (!finite(s.sheepLin) || mag(s.sheepLin) >= T.velMs) f.push('SHEEP-LINVEL');
+  if (!finite(s.sheepAng) || mag(s.sheepAng) >= T.angVelRadS) f.push('SHEEP-ANGVEL');
+  if (!finite(s.cubeLin) || mag(s.cubeLin) >= T.velMs) f.push('CUBE-LINVEL');
+  if (!finite(s.cubeAng) || mag(s.cubeAng) >= T.angVelRadS) f.push('CUBE-ANGVEL');
+  if (!Number.isFinite(s.cubeRotDeg) || Math.abs(s.cubeRotDeg) > T.rotDeg) f.push('CUBE-ROT');
+  if (!s.syncOk) f.push('SYNC');
+  if (!Number.isFinite(s.waitedSteps) || s.waitedSteps < T.minWaitSteps) f.push('WAIT-STEPS');
+  return { ok: f.length === 0, failures: f };
+}
 // Yaw so model (mounted yaw180) faces move dir; runtime applies to VisualRoot only.
+// Model native faces +Z; Skeleton mount yaw=modelYawDeg=180 inside VisualRoot.
+// Unique VisualRoot yaw: dir(0,-1)->0, (0,1)->180, (1,0)->270, (-1,0)->90,
+// diag(1,-1)->315. Zero/non-finite dir returns 180 (finite, no NaN).
 export function facingYawDeg(dir: XZ): number {
   if (!Number.isFinite(dir.x) || !Number.isFinite(dir.z) ||
     (dir.x === 0 && dir.z === 0)) return 180;

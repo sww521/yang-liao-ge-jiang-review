@@ -1,6 +1,6 @@
 // E2 S3-02-02: pure logic + static guards. NOT Bullet/E3 evidence.
 import { FOUNDATION_CONFIG, mapInputToWorld, smoothFactor, WriteOwnership,
-  requestD1Action, maxDrift, facingYawDeg } from '../project/assets/scripts/FoundationCore.ts';
+  requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES } from '../project/assets/scripts/FoundationCore.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -34,7 +34,13 @@ t('E2-08 D1 interfaces only, not implemented', ['jump','burst','brace','topHit']
   && !requestD1Action('charge').accepted && !requestD1Action('sprint').accepted);
 t('E2-09 drift measure', near(maxDrift([{x:0,y:1,z:0},{x:0.03,y:1,z:0.04}]),0.05)
   && maxDrift([])===0 && maxDrift([{x:0,y:0,z:0}])===0);
-t('E2-10 facing yaw', near(facingYawDeg({x:0,z:-1}),180,1e-6)||near(facingYawDeg({x:0,z:-1}),0,1e-6));
+// Model native faces +Z, Skeleton mount yaw=modelYawDeg=180 inside VisualRoot.
+// VisualRoot yaw unique: forward-Z->0, back+Z->180, right+X->270, left-X->90, diag(1,-1)->315.
+t('E2-10 facing yaw unique 4dir+diag+zero', near(facingYawDeg({x:0,z:-1}),0,1e-6)
+  && near(facingYawDeg({x:0,z:1}),180,1e-6) && near(facingYawDeg({x:1,z:0}),270,1e-6)
+  && near(facingYawDeg({x:-1,z:0}),90,1e-6) && near(facingYawDeg({x:1,z:-1}),315,1e-6)
+  && Number.isFinite(facingYawDeg({x:0,z:0})) && Number.isFinite(facingYawDeg({x:NaN,z:1}))
+  && FOUNDATION_CONFIG.modelYawDeg===180);
 t('E2-11 runtime structure guards', ['PhysicsRoot','VisualRoot','CameraRig','CapsuleCollider','RigidBody',
   'ERigidBodyType.DYNAMIC','ERigidBodyType.STATIC','onCollisionEnter','STANDBY','SkeletalAnimation',
   'fluffy-sheep-runtime','TEST-ONLY'].every(s=>rt.includes(s)));
@@ -46,5 +52,33 @@ t('E2-13 GLB identity', (()=>{const p=join(root,'project/assets/resources/sheep/
 t('E2-14 config TEST-ONLY bounded', FOUNDATION_CONFIG.testOnly===true
   && FOUNDATION_CONFIG.moveSpeed>0 && FOUNDATION_CONFIG.moveSpeed<=6
   && FOUNDATION_CONFIG.capsuleRadius>0);
+t('E2-15 contact tracker enter/exit/refcount/canonical', (()=>{const c=new ContactTracker();
+  c.enter('PhysicsRoot','Ground'); const a=c.has('PhysicsRoot','Ground');
+  c.enter('Ground','PhysicsRoot'); c.exit('PhysicsRoot','Ground');
+  const still=c.has('Ground','PhysicsRoot'); c.exit('Ground','PhysicsRoot');
+  const gone=!c.has('PhysicsRoot','Ground');
+  c.enter('PhysicsRoot','ObstacleWall'); c.enter('PhysicsRoot','DynamicCube');
+  const sep=c.has('PhysicsRoot','ObstacleWall')&&c.has('PhysicsRoot','DynamicCube')&&!c.has('PhysicsRoot','Ground');
+  c.exit('PhysicsRoot','Ground'); // exit without enter: no negative, no crash
+  return a&&still&&gone&&sep&&c.snapshot().length===2;})());
+t('E2-16 reset state verification thresholds', (()=>{const base={sheepPos:{x:0,y:0.66,z:3},cubePos:{x:2.6,y:0.51,z:0.4},
+  sheepHome:{x:0,y:0.66,z:3},cubeHome:{x:2.6,y:0.51,z:0.4},
+  sheepLin:{x:0,y:0,z:0},sheepAng:{x:0,y:0,z:0},cubeLin:{x:0,y:0,z:0},cubeAng:{x:0,y:0,z:0},
+  cubeRotDeg:0,syncOk:true,waitedSteps:2};
+  const ok=checkResetState(base).ok;
+  const badPos=!checkResetState({...base,sheepPos:{x:0.2,y:0.66,z:3}}).ok;
+  const badVel=!checkResetState({...base,cubeAng:{x:0,y:1,z:0}}).ok;
+  const badSync=!checkResetState({...base,syncOk:false}).ok;
+  const badWait=!checkResetState({...base,waitedSteps:0}).ok;
+  const badRot=!checkResetState({...base,cubeRotDeg:5}).ok;
+  const nanBad=!checkResetState({...base,sheepLin:{x:NaN,y:0,z:0}}).ok;
+  return ok&&badPos&&badVel&&badSync&&badWait&&badRot&&nanBad
+    && RESET_TOLERANCES.posM===0.05&&RESET_TOLERANCES.velMs===0.05&&RESET_TOLERANCES.rotDeg===1;})());
+t('E2-17 runtime R1 guards', (rt.match(/setAngularVelocity/g)||[]).length>=2
+  && rt.includes('RESET-SUCCESS')&&rt.includes('RESET-FAILED')&&rt.includes('RESET-BLOCKED')
+  && rt.includes('ContactTracker')&&!rt.includes('contacts.clear()')
+  && (rt.match(/onCollisionExit/g)||[]).length>=2
+  && rt.includes('syncSceneToPhysics')&&rt.includes('physicsStepCount')
+  && rt.includes('CONTACT-STATE')&&rt.includes('RESET-BUSY')&&!rt.includes('syncSceneToPhysics?.()'));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

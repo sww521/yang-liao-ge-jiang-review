@@ -9,6 +9,9 @@ const muts=[
  ['input-sign-flip', s=>s.replace('camForward.x / nf * iy','-camForward.x / nf * iy')],
  ['ownership-allow-all', s=>s.replace('if (cur === undefined || cur === writer)','if (true)')],
  ['interface-accept', s=>s.replace('accepted: false','accepted: true')],
+ ['facing-sign-flip', s=>s.replace('Math.atan2(dir.x, dir.z)','Math.atan2(-dir.x, dir.z)')],
+ ['contact-exit-noop', s=>s.replace('const n = (this.counts.get(k) ?? 0) - 1;','const n = (this.counts.get(k) ?? 0);')],
+ ['reset-vel-ignored', s=>s.replace("mag(s.cubeAng) >= T.angVelRadS","mag(s.cubeAng) >= 999")],
 ];
 let ok=0;
 for(const [name,fn] of muts){
