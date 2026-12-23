@@ -1,0 +1,86 @@
+{
+  "task": "YLJ-S3-NEXT-MOTION-ISOLATION-002",
+  "baseline": "ce5fe473ce06bccffb969eb9f6253fb75e0e44d0",
+  "evidenceLevel": "E2",
+  "e2": "43/43",
+  "mutation": "10/10",
+  "params": "TEST-ONLY",
+  "files": {
+    "00-任务基线与交付报告.md": {
+      "bytes": 1151,
+      "sha256": "587a81241c4d5df56a210cacb0de5dcc923611694039d82aabf72173c2a2a289"
+    },
+    "01-架构与双布局说明.md": {
+      "bytes": 849,
+      "sha256": "4326f6659f1337fc7dfc373341a47780ef751bd7cff69c90f2104b939cdbc5b7"
+    },
+    "02-Reset与犟气说明.md": {
+      "bytes": 775,
+      "sha256": "8f3d9747b5ecd92db535b8e93ce6398e8ba477c2af7c51567fd502004f91ff69"
+    },
+    "03-Gemini与技能贡献.md": {
+      "bytes": 1109,
+      "sha256": "3c3c628f7bcae36dbd33ac29a0fede3f96ac36dac03564cc475227578eef2431"
+    },
+    "04-失败修正与回滚.md": {
+      "bytes": 695,
+      "sha256": "5ef3c5085fb81ae92410398e81774e1ebbfbd29b58836842f66e36973fcd0778"
+    },
+    "evidence/e2-green.txt": {
+      "bytes": 1715,
+      "sha256": "1dd58fff002aea9d33f04502b36447fc735f97073f6bf86db6117f985080a750"
+    },
+    "evidence/e2-red.txt": {
+      "bytes": 1308,
+      "sha256": "3b0acb20141eeda081b8d26ef31848df1ef7c332d06f6fac9814d48c62173b6c"
+    },
+    "evidence/e2-result.json": {
+      "bytes": 4451,
+      "sha256": "8a2e35224f0b098e8426806d6f37eb414e962c3f22bb2d61ebffe3190668d6ac"
+    },
+    "evidence/gemini-reply.txt": {
+      "bytes": 4082,
+      "sha256": "ae069ebf480af0af7f4dabaf9df231cb357f2ecd5fb64c1838f5ec8cc4b71073"
+    },
+    "evidence/mutation.txt": {
+      "bytes": 709,
+      "sha256": "bc5e9744bc23a227ce42559172edc7c6102c7b84b630b95a4f0d5c0abb3a9916"
+    },
+    "src/ActionManager.ts": {
+      "bytes": 3922,
+      "sha256": "6fb08af71f6204ffcd1aff6024e3d70a58070e1eeeb155cfda90895412813026"
+    },
+    "src/InputCore.ts": {
+      "bytes": 1987,
+      "sha256": "8818f35c94cf40733b12a943ab8ad075830bc6cf25c184f52b7cf50339088daf"
+    },
+    "src/LayoutCore.ts": {
+      "bytes": 2530,
+      "sha256": "d2c34b5972f9e55a86a5d626d05933c79eb438fcd328fe9ba8bff8bbf6cc17f1"
+    },
+    "src/MotionCore.ts": {
+      "bytes": 369,
+      "sha256": "621f0f37dbb49eb0f9e8467256bd7a3aaa34ba9252bfb0f0fe2b0f8298cba893"
+    },
+    "src/MotionSystem.ts": {
+      "bytes": 4619,
+      "sha256": "692dcac49d4255758809c3a0caa6f575c2b0ad400103573a3b0ee3a5676c10f2"
+    },
+    "src/PhysicsPort.ts": {
+      "bytes": 1189,
+      "sha256": "1ae14ada6e8755b486a45ecff7c28c61f72c62ba8736279132a22f606c68286a"
+    },
+    "src/VisualSignal.ts": {
+      "bytes": 163,
+      "sha256": "47b479ad4bca2ba86e6ede9e88a6b95aa3b3f6c9d8664695c7d00a82386fcd57"
+    },
+    "tests/mutation-check.mjs": {
+      "bytes": 2643,
+      "sha256": "503ce031f45c8e559119d9e79cccd74aa5bf306ded85a32e9bbe5a871e74bcd9"
+    },
+    "tests/test-motion.mjs": {
+      "bytes": 11072,
+      "sha256": "c6d71996ab290549fe0c601787ae344b82095d29f273e7aafaa7eeee76b7d9df"
+    }
+  }
+}

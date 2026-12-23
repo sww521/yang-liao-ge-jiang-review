@@ -1,0 +1,11 @@
+PASS M01 delete airborne burst guard detected=true restoreHashMatch=true
+PASS M02 delete brace jump guard detected=true restoreHashMatch=true
+PASS M03 delete touch occupancy guard detected=true restoreHashMatch=true
+PASS M04 delete focus clear detected=true restoreHashMatch=true
+PASS M05 delete cooldown guard detected=true restoreHashMatch=true
+PASS M06 delete qi cap detected=true restoreHashMatch=true
+PASS M07 delete overlap validation detected=true restoreHashMatch=true
+PASS M08 delete checkpoint restore qi detected=true restoreHashMatch=true
+PASS M09 delete same-contact guard detected=true restoreHashMatch=true
+PASS M10 delete recover guard detected=true restoreHashMatch=true
+TOTAL pass=10 fail=0
