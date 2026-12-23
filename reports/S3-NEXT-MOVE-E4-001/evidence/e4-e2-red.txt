@@ -1,0 +1,35 @@
+FAIL E2-01 identity 
+PASS E2-02 four directions 
+PASS E2-03 four diagonals normalized 
+PASS E2-04 rotated camera mapping 
+PASS E2-05 joystick deadzone rescale clamp analog 
+PASS E2-06 joystick lifecycle id-lock second-touch ignored 
+PASS E2-07 end/cancel/blur/reset clear no residue 
+PASS E2-08 rapid direction change + octants 
+PASS E2-09 facing unique + stop no NaN 
+PASS E2-10 ownership + D1 interface only 
+PASS E2-11 contact tracker + group mutual 
+PASS E2-12 reset verification 
+PASS E2-13 applied/next distinction + step range 
+PASS E2-14 runtime joystick wiring guards 
+PASS E2-15 no auto route masquerade / no actions 
+PASS E2-16 build order + velocity getter + group readback 
+PASS E2-17 GLB identity + TEST-ONLY params 
+PASS E2-18 reset/blur clear joystick in runtime 
+PASS E2-19 touch entries use UI coordinates 
+PASS E2-20 mouse entries use UI coordinates 
+PASS E2-21 no screen-coordinate interface in joystick chain 
+PASS E2-22 UITransform missing rejects with diagnostic 
+PASS E2-23 non-finite coordinate rejects 
+PASS E2-24 canvas centered sized UI_2D layer 
+PASS E2-25 dedicated ortho UI camera renders UI layer 
+PASS E2-26 joystick graphics have UITransform bounds 
+PASS E2-27 auto-simulation stepping + wake + probe (R4 pinned-sheep fix) 
+PASS E2-28 four-check evidence: facing/stop/wall/reset fields 
+FAIL E2-29 wechat env identity without appid leak 
+FAIL E2-30 touch LOG and RESET buttons for phone 
+FAIL E2-31 wechat log export clipboard storage modal 
+FAIL E2-32 hide/show lifecycle snapshot and clear 
+FAIL E2-33 summary carries e4 evidence fields 
+FAIL E2-34 no fake pass or platform bypass 
+RESULT pass=27 fail=7

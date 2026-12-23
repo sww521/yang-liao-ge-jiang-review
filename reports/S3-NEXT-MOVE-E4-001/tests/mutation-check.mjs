@@ -1,0 +1,49 @@
+// Mutations must make E2 fail; restore byte-identical after each.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+const files = {
+  core: 'project/assets/scripts/FoundationCore.ts',
+  move: 'project/assets/scripts/MoveCore.ts',
+  iso: 'project/assets/scripts/FoundationIsolation.ts',
+  input: 'project/assets/scripts/FoundationInput.ts',
+  group: 'project/assets/scripts/FoundationGroup.ts',
+};
+const orig = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, readFileSync(p, 'utf8')]));
+const hash = s => createHash('sha256').update(s).digest('hex');
+const muts = [
+  ['joystick-y-flip', 'move', s => s.replace('y: dy / len * scaled', 'y: -dy / len * scaled')],
+  ['deadzone-removed', 'move', s => s.replace('if (mag < deadzone)', 'if (mag < 0)')],
+  ['id-lock-removed', 'move', s => s.replace('if (this.activeId === null || id !== this.activeId) return false;\n    this.vector', 'if (this.activeId === null) return false;\n    this.vector')],
+  ['end-not-clear', 'move', s => s.replace('this.activeId = null; this.vector = { x: 0, y: 0 };\n    return true;\n  }\n  cancel', 'this.activeId = null;\n    return true;\n  }\n  cancel')],
+  ['analog-magnitude-ignored', 'core', s => s.replace('Math.max(mag, 1)','mag')],
+  ['facing-sign-flip', 'core', s => s.replace('Math.atan2(dir.x, dir.z)', 'Math.atan2(-dir.x, dir.z)')],
+  ['applied-one-frame-ahead', 'input', s => s.replace('this.appliedInput = sanitize(applied);', 'this.appliedInput = sanitize(this.nextInput);')],
+  ['group-mask-wrong', 'group', s => s.replace('mask: 5', 'mask: 1')],
+  ['blur-clear-removed', 'iso', s => s.replace("this.clearInput('blur'); });", '});')],
+  ['velocity-property-regression', 'iso', s => s.replace('rb.getLinearVelocity(v)', 'v.copy((rb as any).linearVelocity)')],
+  ['touch-start-screen-coords', 'iso', s => s.replace("TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getUILocation()", "TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getLocation()")],
+  ['mouse-class-screen-coords', 'iso', s => s.replaceAll("e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getUILocation()", "e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getLocation()").replace("MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getUILocation()", "MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getLocation()")],
+  ['ui-transform-check-removed', 'iso', s => s.replace("if (!ui) { this.rejectConvert('ui-transform-missing'); return null; }", '')],
+  ['canvas-not-centered', 'iso', s => s.replace('this.canvas.setPosition(visible.width / 2, visible.height / 2, 0);', 'this.canvas.setPosition(0, 0, 0);')],
+  ['ui-layer-removed', 'iso', s => s.replace('setLayer(this.canvas);', '')],
+  ['ui-camera-visibility-wrong', 'iso', s => s.replace('uiCam.visibility = Layers.Enum.UI_2D;', 'uiCam.visibility = Layers.Enum.DEFAULT;')],
+  ['manual-step-regression', 'iso', s => s.replace('ps.autoSimulation = true;', 'ps.autoSimulation = false;')],
+  ['wall-evidence-removed', 'iso', s => s.replace('this.wallHits++', 'this.wallHits += 0')],
+  ['wechat-clipboard-removed', 'iso', s => s.replaceAll('setClipboardData', 'setClipboardDataRemoved')],
+  ['touch-log-button-removed', 'iso', s => s.replace("'LogButton'", "'LogButtonRemoved'")],
+  ['hide-lifecycle-removed', 'iso', s => s.replaceAll('hideSeen', 'hideSeenRemoved')],
+];
+let ok = 0;
+for (const [name, key, fn] of muts) {
+  const src = orig[key], mutated = fn(src);
+  writeFileSync(files[key], mutated);
+  let failed = false;
+  try { execFileSync('node', ['tests/test-move.mjs'], { stdio: 'pipe' }); } catch (e) { failed = true; }
+  writeFileSync(files[key], src);
+  const restored = readFileSync(files[key], 'utf8');
+  console.log(`${failed && mutated !== src ? 'PASS' : 'FAIL'} mutation ${name} caught=${failed} changed=${mutated !== src} beforeSha256=${hash(src)} mutatedSha256=${hash(mutated)} restoredSha256=${hash(restored)}`);
+  if (failed && mutated !== src) ok++;
+}
+console.log(`restoreHashMatch=${Object.entries(files).every(([k, p]) => hash(readFileSync(p, 'utf8')) === hash(orig[k]))} mutations=${ok}/${muts.length}`);
+process.exit(ok === muts.length ? 0 : 1);
