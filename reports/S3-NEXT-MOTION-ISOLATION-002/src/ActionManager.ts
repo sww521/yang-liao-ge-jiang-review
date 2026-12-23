@@ -44,12 +44,15 @@ export class ActionManager{
     this.pendingImpulse={kind:'burst',vx:d.x/m*PARAMS.burstSpeed,vz:d.y/m*PARAMS.burstSpeed,step};
     return {ok:true};
   }
-  topHit(contactId:string,now:number,ctx:any={moving:true,validDirection:true,source:'move'}){
+  topHit(contactId:string,now:number,ctx:any){
     if(this.mode==='safeStop')return this.reject('topHit','safeStop');
     if(this.mode==='reset')return this.reject('topHit','reset');
+    if(!ctx||typeof ctx!=='object'||Array.isArray(ctx))return this.reject('topHit','missing-context');
     if(this.mode==='burst'||ctx.source==='burst')return this.reject('topHit','burst-contact-no-refund');
-    if(ctx.moving===false)return this.reject('topHit','stationary-contact');
-    if(ctx.validDirection===false)return this.reject('topHit','invalid-direction');
+    if(this.mode!=='move')return this.reject('topHit','not-move-'+this.mode);
+    if(ctx.source!=='move')return this.reject('topHit','invalid-source');
+    if(ctx.moving!==true||!(this.move.x||this.move.y))return this.reject('topHit','stationary-contact');
+    if(ctx.validDirection!==true)return this.reject('topHit','invalid-direction');
     if(this.activeContacts.has(contactId))return this.reject('topHit','same-contact');
     if(now-this.lastTopHitAt<PARAMS.cooldownMs)return this.reject('topHit','cooldown-650ms');
     this.activeContacts.add(contactId); this.lastTopHitAt=now;

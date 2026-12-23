@@ -1,0 +1,36 @@
+PASS FIX01a safeStop joystick retouch produces no motion 
+PASS FIX01b safeStop rejects jump burst brace topHit 
+PASS FIX01c safeStop setMoveVector cannot revive 
+PASS FIX02a saved custom layout immediately changes hit position 
+PASS FIX02b restore standard restores hit position 
+PASS FIX02c cancel does not pollute saved layout hit 
+PASS FIX02d persisted layout reread on recreate, corrupt falls back 
+PASS FIX03a static scan no physics writes outside MotionCore/PhysicsPort 
+PASS FIX03b runtime all physics writes sourced from Motion 
+PASS FIX04a snapshot contains full ledger pure data 
+PASS FIX04b checkpoint restores cooldowns and ledger 
+PASS FIX04c corrupt snapshot safeStop no full-init downgrade 
+PASS FIX04d full reset clears cooldowns contacts 
+PASS FIX05a stationary contact no gain 
+PASS FIX05b invalid direction no gain 
+PASS FIX05c burst contact no refund 
+PASS FIX05d valid moving contact settles with attribution dedup 
+PASS FIX06a burst sustained across steps not overwritten by move 
+PASS FIX06b burst exit no residual or repeat impulse 
+PASS FIX07a cancel joystick zeroes vector releases owner 
+PASS FIX07b cancel brace releases, other touch unaffected 
+PASS FIX07c cancel jump/burst no repeat trigger 
+PASS FIX08a pixel-space overlap rejected where normalized passes 
+PASS FIX08b negative and zero radius rejected 
+PASS FIX08c boundary touch allowed critical overlap rejected 
+PASS FIX08d extreme aspect consistent pixel geometry 
+PASS X01 safeStop plus joystick retouch plus buttons 
+PASS X02 custom save recreate touch new position action works 
+PASS X03 reset plus Motion sole writer runtime 
+PASS X04 checkpoint snapshot plus topHit cooldown restore 
+PASS X05 burst contact plus ledger unchanged then valid after recover 
+PASS X06 burst continuous steps displacement and exit 
+PASS X07 multitouch plus touchCancel keeps joystick 
+PASS X08 custom layout hotzone conflict landscape rejected save not applied 
+TOTAL pass=34 fail=0
+exit=0

@@ -1,0 +1,16 @@
+FAIL R05a idle topHit rejected no gain 
+FAIL R05b air topHit rejected no gain 
+FAIL R05c recover topHit rejected no gain 
+FAIL R05d missing ctx rejected no gain Cannot read properties of null (reading 'source')
+FAIL R05e invalid source rejected no gain 
+FAIL R05f incomplete ctx fields rejected 
+FAIL R05g valid move contact settles gain cooldown dedup kept 
+PASS R05h burst contact no refund kept 
+FAIL R04a snapshot wrong version safeStop no partial 
+FAIL R04b snapshot field type errors safeStop no partial 
+FAIL R04c snapshot numeric out of range safeStop no partial 
+FAIL R04d snapshot illegal position safeStop no partial 
+FAIL R04e snapshot nested structure errors safeStop no partial 
+PASS R04f valid snapshot still restores fully and opens input 
+FAIL R04g cross invalid snapshot then valid checkpoint retry recovers 
+TOTAL pass=2 fail=13

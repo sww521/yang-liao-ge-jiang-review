@@ -1,0 +1,117 @@
+作为参谋，针对基线 `668c986` 下 FIX-05 与 FIX-04 的复审整改要求，提供以下最小实现谓词、校验规格及测试切片建议。
+
+---
+
+### 一、 最小实现谓词与严格校验表
+
+#### 1. FIX-05: `ActionManager.topHit` 准入谓词定义
+
+签名调整为：`topHit(contactId: string, now: number, ctx: HitContext): boolean`（**坚决移除** `ctx` 默认参数赋值）。
+
+##### 准入谓词链（按短路顺序求值，全真方可放行）
+```typescript
+function canTopHit(am: ActionManager, contactId: string, now: number, ctx?: HitContext): boolean {
+  // 1. 上下文存在性与强类型校验
+  if (!ctx || typeof ctx !== 'object') return false;
+  if (ctx.moving !== true) return false;
+  if (ctx.validDirection !== true) return false;
+  if (ctx.source !== 'move') return false;
+
+  // 2. 状态机模式严格限制（仅 move 放行，其余 idle/air/recover/burst/reset/safeStop 均拒绝）
+  if (am.mode !== 'move') return false;
+
+  // 3. 移动向量有效性校验（基于 am.move 物理量）
+  if (!am.move || typeof am.move.x !== 'number' || typeof am.move.y !== 'number') return false;
+  const sqrMagnitude = am.move.x * am.move.x + am.move.y * am.move.y;
+  if (sqrMagnitude <= 1e-6 || !Number.isFinite(sqrMagnitude)) return false;
+
+  // 4. 冷却与去重（保持既有冻结语义）
+  if (now < am.topHitCooldownUntil) return false;
+  if (am.q12Ledger.has(contactId)) return false; // Q12 去重
+
+  return true;
+}
+```
+*放行后逻辑保持不变*：结算 `qi = Math.min(qiMax, qi + 8)`、`topHitCooldownUntil = now + 650`、`lastTopHitAt = now`、写入 `q12`、记录 `activeContacts`。
+
+---
+
+#### 2. FIX-04: Snapshot Version 2 校验规范表（先验证后提交）
+
+恢复流程必须分为 **`validateSnapshot(raw): ValidationResult`** 与 **`commitSnapshot(data): void`** 两阶段。一旦校验失败，立即将当前模式强制置为 `safeStop`，清空未决输入队列，严禁执行 `restoreLedger` 与 World 状态写入。
+
+##### 校验表（TEST 边界与类型规则）
+
+| 字段名 | 类型与结构约束 | 边界/哨兵/范围约束 (TEST) | 违规处理 |
+| :--- | :--- | :--- | :--- |
+| `version` | `number` (整数) | 必须严格恒等于 `2` | 拒绝并进 safeStop |
+| `qi` | `number` (有限数值) | `0 <= qi <= 100`（上限 `qiMax=100`） | 拒绝并进 safeStop |
+| `q12` | `Array<string>` 或 `Set<string>` 序列化数组 | 元素均为非空 string，无重复，`length <= 1000` | 拒绝并进 safeStop |
+| `burstResource` | `number` (有限数值) | `0 <= burstResource <= 100` | 拒绝并进 safeStop |
+| `burstCooldownUntil` | `number` (有限数值) | `0 <= val` 且 `Number.isFinite(val)` | 拒绝并进 safeStop |
+| `topHitCooldownUntil`| `number` (有限数值) | `0 <= val` 且 `Number.isFinite(val)` | 拒绝并进 safeStop |
+| `lastBurstAt` | `number` (有限数值) | 允许历史哨兵值 `-1e9`，或 `>= 0` | 拒绝并进 safeStop |
+| `lastTopHitAt` | `number` (有限数值) | 允许历史哨兵值 `-1e9`，或 `>= 0` | 拒绝并进 safeStop |
+| `activeContacts` | `Array<string>` | 元素为非空 string，长度 `<= 64` | 拒绝并进 safeStop |
+| `lastTopHit` | `object \| null` | 若存在需含 `{ id: string, at: number }`，`at >= -1e9` | 拒绝并进 safeStop |
+| `roads` | `Array<RoadState>` | 元素含 `id: string, state: number`，非空数组 | 拒绝并进 safeStop |
+| `crates` | `Array<CrateState>` | 元素含 `id: string, x: number, y: number` | 拒绝并进 safeStop |
+| `mechanisms` | `Array<MechState>` | 元素含 `id: string, active: boolean, triggerCount: number` | 拒绝并进 safeStop |
+| `rescue` | `object` | `{ rescuedCount: number, total: number }`，`0 <= count <= total` | 拒绝并进 safeStop |
+| `progress` | `number` (有限数值) | 合理 TEST 边界：`0.0 <= progress <= 1.0`（纯逻辑百分比） | 拒绝并进 safeStop |
+| `position` | `object` `{ x: number, y: number }` | TEST 边界：`x ∈ [-5000, 5000], y ∈ [-5000, 5000]`，必须为有限数值，禁止 `NaN/Infinity` | 拒绝并进 safeStop |
+
+##### 事务恢复最小结构
+```typescript
+function restoreCheckpoint(raw: any, ctx: RuntimeContext): boolean {
+  const result = validateSnapshotV2(raw);
+  if (!result.valid) {
+    ctx.am.mode = 'safeStop';
+    ctx.inputQueue.clear();
+    // 审计日志: 记录具体失败字段及原因 result.reason
+    return false;
+  }
+  // 校验全部通过，原子化应用
+  applySnapshotV2(result.data, ctx);
+  return true;
+}
+```
+
+---
+
+### 二、 易漏交叉情形
+
+1. **FIX-05 状态机竞争交叉：`burst` 衰减瞬间触发 `topHit`**
+   - 处于 `burst` 阶段的尾帧或退出到 `recover` 的第一帧，物理层仍可能有接触回调推入。若 `topHit` 校验漏掉 `recover`，会导致在无移动控制权时意外获取 `+8 qi` 并重置冷却，破坏能量平衡。
+2. **FIX-05 零向量/浮点下溢移动 (`am.move = {x: 0, y: 0}`)**
+   - 外部调用传入了 `ctx={moving: true, validDirection: true, source: 'move'}`，但内部摇杆已释放，`am.move` 模长已降为 0。若只校验 `ctx` 而不校验 `am.move` 模长，会产生“静止顶撞”漏洞。
+3. **FIX-04 脏读恢复与半事务覆盖**
+   - 原代码 `restoreLedger` 执行后，在解析 `position` 或 `mechanisms` 时抛出异常或返回 false。此时 Ledger 中的 `q12` 和 `qi` 已被新快照篡改，而物理世界停留在旧帧，导致输入重新放开后出现状态幽灵同步。
+4. **FIX-04 哨兵值与时间倒流冲突**
+   - `lastBurstAt` / `lastTopHitAt` 在全新未触发时存入哨兵值 `-1e9`。如果校验逻辑简单使用 `val >= now` 或 `val >= 0` 进行有效性判定，会导致合法初始快照被误判为非法而拒绝。
+
+---
+
+### 三、 变异测试点 (Mutation Testing Targets)
+
+建议在隔离测试用例集中注入以下突变（Kill Targets），验证断言是否均能红变（捕获）：
+
+#### 针对 FIX-05 (ActionManager.topHit)
+1. **变异 1（移除上下文存在断言）**：将 `if (!ctx) return false;` 变异为注释掉。
+   - *测试*：调用 `topHit("c1", 1000)`（无参数），必须抛错或安全返回 `false`，不得默认放行。
+2. **变异 2（模式守卫宽松）**：将 `if (am.mode !== 'move')` 变异为 `if (am.mode === 'idle') return false;`。
+   - *测试*：置 `am.mode = 'air'` 与 `am.mode = 'recover'` 分别传入合法 `ctx`，调用必须返回 `false`。
+3. **变异 3（接触源伪造）**：将 `ctx.source !== 'move'` 检查注释掉。
+   - *测试*：传入 `ctx.source = 'burst'` 或 `'dash'`，必须返回 `false`。
+4. **变异 4（静止向量欺骗）**：注释模长判断 `sqrMagnitude <= 1e-6`。
+   - *测试*：`am.move = {x: 0, y: 0}`，`ctx.validDirection = true`，必须返回 `false`。
+
+#### 针对 FIX-04 (Checkpoint Restore)
+1. **变异 1（类型逃逸）**：传入 `progress = "0.5"` (字符串形式的浮点数) 或 `qi = true`。
+   - *断言*：`typeof raw.progress === 'number'` 必须将其击杀，状态机必须转为 `safeStop`，`qi` 不得改变。
+2. **变异 2（边界溢出）**：传入 `qi = 100.0001` 或 `progress = 1.001`。
+   - *断言*：范围检查必须拦截，且不能发生 `Math.min(100, raw.qi)` 式的隐式截断容错，必须直接判非法。
+3. **变异 3（NaN / Infinity 穿透）**：传入 `position = { x: NaN, y: 0 }` 或 `position = { x: Infinity, y: 100 }`。
+   - *断言*：`Number.isFinite` 检查必须拦截并转入 `safeStop`。
+4. **变异 4（原子性破坏测试）**：构造一个 `roads`、`qi`、`q12` 完全合法，但末尾 `position.y = 99999` (超出边界) 的快照。
+   - *断言*：调用恢复后，检查内存中的 `q12` 与 `qi`，必须保持恢复前的旧值不变，且系统锁定在 `safeStop`。若旧值被覆盖，判定原子性测试失败。

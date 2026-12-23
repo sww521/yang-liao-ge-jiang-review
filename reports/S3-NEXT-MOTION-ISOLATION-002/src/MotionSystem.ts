@@ -8,6 +8,30 @@ import { MotionCore } from './MotionCore.ts';
 import { PhysicsPort } from './PhysicsPort.ts';
 import { visualSignal } from './VisualSignal.ts';
 const clone=(o:any)=>JSON.parse(JSON.stringify(o));
+// FIX-04: validate the WHOLE checkpoint snapshot before any restore commit.
+// TEST-ONLY bounds for the isolation world; invalid -> safeStop, no partial restore.
+const isPlain=(o:any)=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const isFin=(v:any)=>typeof v==='number'&&Number.isFinite(v);
+const isStrMap=(o:any)=>isPlain(o)&&Object.values(o).every(v=>typeof v==='string'&&v.length>0);
+export function validateCheckpointSnapshot(c:any):string|null{
+  if(!isPlain(c))return 'snapshot-not-object';
+  if(c.version!==2)return 'snapshot-version';
+  if(!isFin(c.qi)||c.qi<0||c.qi>100)return 'snapshot-qi';
+  if(!Number.isInteger(c.q12)||c.q12<0||c.q12>1e6)return 'snapshot-q12';
+  if(!isFin(c.burstResource)||c.burstResource<0||c.burstResource>100)return 'snapshot-burstResource';
+  for(const k of ['burstCooldownUntil','topHitCooldownUntil','lastBurstAt','lastTopHitAt'])
+    if(!isFin(c[k])||c[k]<-1e9||c[k]>1e15)return 'snapshot-'+k;
+  if(!Array.isArray(c.activeContacts)||!c.activeContacts.every((v:any)=>typeof v==='string'&&v.length>0))return 'snapshot-activeContacts';
+  if(c.lastTopHit!==null&&!(isPlain(c.lastTopHit)&&typeof c.lastTopHit.contactId==='string'&&c.lastTopHit.contactId.length>0&&isFin(c.lastTopHit.at)&&c.lastTopHit.source==='move'))return 'snapshot-lastTopHit';
+  if(!Array.isArray(c.roads)||!c.roads.every((v:any)=>typeof v==='string'&&v.length>0))return 'snapshot-roads';
+  if(!isStrMap(c.crates))return 'snapshot-crates';
+  if(!isStrMap(c.mechanisms))return 'snapshot-mechanisms';
+  if(!['pending','done','lost'].includes(c.rescue))return 'snapshot-rescue';
+  if(!Number.isInteger(c.progress)||c.progress<1||c.progress>100)return 'snapshot-progress';
+  const p=c.position;
+  if(!isPlain(p)||!isFin(p.x)||!isFin(p.y)||!isFin(p.z)||Math.abs(p.x)>50||p.y<-10||p.y>50||Math.abs(p.z)>50)return 'snapshot-position';
+  return null;
+}
 export class MotionSystem{
   layoutEditor:LayoutEditor; input:InputCore; am=new ActionManager();
   motion=new MotionCore(); physics=new PhysicsPort();
@@ -77,8 +101,8 @@ export class MotionSystem{
       }else if(type==='checkpoint'){
         if(opts.corruptSnapshot||!this.checkpoint)throw new Error('checkpoint-snapshot-missing-or-corrupt');
         const c=clone(this.checkpoint);
-        const need=['qi','q12','burstResource','burstCooldownUntil','topHitCooldownUntil','lastBurstAt','lastTopHitAt','roads','crates','mechanisms','rescue','progress','position'];
-        if(!need.every(k=>k in c))throw new Error('checkpoint-snapshot-incomplete');
+        const invalid=validateCheckpointSnapshot(c);
+        if(invalid)throw new Error('checkpoint-snapshot-invalid:'+invalid);
         this.am.restoreLedger(c);this.world.roads=new Set(c.roads);
         this.world.crates=c.crates;this.world.mechanisms=c.mechanisms;
         this.world.rescue=c.rescue;this.world.progress=c.progress;

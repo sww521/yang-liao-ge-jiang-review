@@ -1,0 +1,168 @@
+{
+  "task": "YLJ-S3-NEXT-MOTION-ISOLATION-002-FIX-002",
+  "baseline": "668c98653cc4a272503f1c13c9b83ed2fbbeecf2",
+  "evidenceLevel": "E2",
+  "original": "43/43",
+  "fix001": "34/34",
+  "fix002": "15/15",
+  "mutation": "22/22",
+  "params": "TEST-ONLY",
+  "files": {
+    "00-任务基线与交付报告.md": {
+      "bytes": 1151,
+      "sha256": "587a81241c4d5df56a210cacb0de5dcc923611694039d82aabf72173c2a2a289"
+    },
+    "01-架构与双布局说明.md": {
+      "bytes": 849,
+      "sha256": "4326f6659f1337fc7dfc373341a47780ef751bd7cff69c90f2104b939cdbc5b7"
+    },
+    "02-Reset与犟气说明.md": {
+      "bytes": 775,
+      "sha256": "8f3d9747b5ecd92db535b8e93ce6398e8ba477c2af7c51567fd502004f91ff69"
+    },
+    "03-Gemini与技能贡献.md": {
+      "bytes": 1109,
+      "sha256": "3c3c628f7bcae36dbd33ac29a0fede3f96ac36dac03564cc475227578eef2431"
+    },
+    "04-失败修正与回滚.md": {
+      "bytes": 695,
+      "sha256": "5ef3c5085fb81ae92410398e81774e1ebbfbd29b58836842f66e36973fcd0778"
+    },
+    "05-FIX001一次性收口修正报告.md": {
+      "bytes": 5283,
+      "sha256": "a86e00cbd61d527acf5218c697b5947a98d26d942f87ed73600871569f364f46"
+    },
+    "06-FIX002复审两项修正报告.md": {
+      "bytes": 4620,
+      "sha256": "b9fa0aeeee782ce61c3417551ce4652f6eba48a9a737b357c789701f52119789"
+    },
+    "evidence/e2-green.txt": {
+      "bytes": 1715,
+      "sha256": "1dd58fff002aea9d33f04502b36447fc735f97073f6bf86db6117f985080a750"
+    },
+    "evidence/e2-red.txt": {
+      "bytes": 1308,
+      "sha256": "3b0acb20141eeda081b8d26ef31848df1ef7c332d06f6fac9814d48c62173b6c"
+    },
+    "evidence/e2-result-fix001.json": {
+      "bytes": 4451,
+      "sha256": "8a2e35224f0b098e8426806d6f37eb414e962c3f22bb2d61ebffe3190668d6ac"
+    },
+    "evidence/e2-result.json": {
+      "bytes": 4451,
+      "sha256": "8a2e35224f0b098e8426806d6f37eb414e962c3f22bb2d61ebffe3190668d6ac"
+    },
+    "evidence/fix001-gemini-reply.txt": {
+      "bytes": 8121,
+      "sha256": "f7d6f4b78b7e046c4cbcedeb14c96e1beb1cd9ad527cf8171bd0aa41ab48bfbb"
+    },
+    "evidence/fix001-green.txt": {
+      "bytes": 1953,
+      "sha256": "0c4e345cc31f52cb771c8d29c19aeb94137dbe1daf7e929c7f71cd807fd1b629"
+    },
+    "evidence/fix001-mutation.txt": {
+      "bytes": 1349,
+      "sha256": "81c81b110875ab2b2c278b6a7266bc0a88e306b32a2c85bef0937cb0880363e1"
+    },
+    "evidence/fix001-original43.txt": {
+      "bytes": 1715,
+      "sha256": "1dd58fff002aea9d33f04502b36447fc735f97073f6bf86db6117f985080a750"
+    },
+    "evidence/fix001-red.txt": {
+      "bytes": 2309,
+      "sha256": "15f4c37652c445b53dd86aa2fe791f77039d946a1b2a78f07af3249f673af46a"
+    },
+    "evidence/fix001-result.json": {
+      "bytes": 4122,
+      "sha256": "f99f1f7cc2f01b72da8a403710eb4f1594cc1ce21ae80cc81fe82740a1af3bd2"
+    },
+    "evidence/fix002-fix001-34.txt": {
+      "bytes": 1960,
+      "sha256": "48e2b6333a51f8757f52737cb09758c583783dcf074709a8fb50174a1631a0fb"
+    },
+    "evidence/fix002-gemini-reply.txt": {
+      "bytes": 7824,
+      "sha256": "841a58529902eaea57b4d49fa149f5e8a2a00aea6e4c7afe04de41e04eadb7f2"
+    },
+    "evidence/fix002-green.txt": {
+      "bytes": 820,
+      "sha256": "9c13fd052a780db45148303311ac6415d5488b1dc88917d1c3af043fc043e492"
+    },
+    "evidence/fix002-mutation.txt": {
+      "bytes": 1725,
+      "sha256": "af9cda3a25030865a925f8e6a696a6f432094bdfa8d996ed84eaf2d9e2db6f84"
+    },
+    "evidence/fix002-original43.txt": {
+      "bytes": 1722,
+      "sha256": "8d2c04549e3d084875ba87d7ddd9e4f7a2a1616d92a3b307d85b54635f439e7e"
+    },
+    "evidence/fix002-red.txt": {
+      "bytes": 848,
+      "sha256": "ec7f82a914a3ac1b88833ef9b5f5d7cdb0cd4ab77351d56bb5d7291e919a93b8"
+    },
+    "evidence/fix002-result.json": {
+      "bytes": 1771,
+      "sha256": "bd5c3680603567a458bd99f49cfc69126404918be1e396f66f3c3caedc695290"
+    },
+    "evidence/gemini-reply.txt": {
+      "bytes": 4082,
+      "sha256": "ae069ebf480af0af7f4dabaf9df231cb357f2ecd5fb64c1838f5ec8cc4b71073"
+    },
+    "evidence/mutation.txt": {
+      "bytes": 709,
+      "sha256": "bc5e9744bc23a227ce42559172edc7c6102c7b84b630b95a4f0d5c0abb3a9916"
+    },
+    "manifest-fix001.json": {
+      "bytes": 4449,
+      "sha256": "10df2a8c3bbdfeac7b1a22d3b5fbc90251d1eab1cd4ec5c5083c6fb048e146d9"
+    },
+    "manifest.json": {
+      "bytes": 2930,
+      "sha256": "30b133b332a9d7089ec9ef4656e1c19d37e3d8d9f14817b020f39e51b67cf308"
+    },
+    "src/ActionManager.ts": {
+      "bytes": 5590,
+      "sha256": "dc10612be09ca6daff752a24e85d73c744b9d344e3aa45bea4e602493daf8169"
+    },
+    "src/InputCore.ts": {
+      "bytes": 2353,
+      "sha256": "49626a8fceb3d064aa691a5865a58f317da3db25bd968490bb00461a6e88e630"
+    },
+    "src/LayoutCore.ts": {
+      "bytes": 3162,
+      "sha256": "6127cf3cc90100b1ef36b6c1d1d6a7e514d9e7095096630bb27cc31cd0aa6a11"
+    },
+    "src/MotionCore.ts": {
+      "bytes": 953,
+      "sha256": "3bca87b4d5660c3391616a7bd7be1c66978079a27564058ad57493ac568bca87"
+    },
+    "src/MotionSystem.ts": {
+      "bytes": 7656,
+      "sha256": "4154298c185e3a8e4ed05134d0a802243b89dad29e899b76b78a3b5d68b9abbf"
+    },
+    "src/PhysicsPort.ts": {
+      "bytes": 1504,
+      "sha256": "0a2ba4cb0d183c9bb666a34621b111c5e9516a27f2ce627ca5819988db28f43a"
+    },
+    "src/VisualSignal.ts": {
+      "bytes": 163,
+      "sha256": "47b479ad4bca2ba86e6ede9e88a6b95aa3b3f6c9d8664695c7d00a82386fcd57"
+    },
+    "tests/mutation-check.mjs": {
+      "bytes": 5074,
+      "sha256": "3cdda8dbda937e193913477eef7bb2441080d088d3d7f3958f4781993e4d183b"
+    },
+    "tests/test-fix001.mjs": {
+      "bytes": 12181,
+      "sha256": "1890571b5a260e787faf26afd0c56af49ff96216fe7db793333b0b1d729bac98"
+    },
+    "tests/test-fix002.mjs": {
+      "bytes": 5908,
+      "sha256": "35505000e8342367dd46274ec621942e4d5fb332899347a9ae337b4674e163b7"
+    },
+    "tests/test-motion.mjs": {
+      "bytes": 11531,
+      "sha256": "f4ba3119c796226d66773009251834c0512cb7a33c20750c5dc0b9459b3b317e"
+    }
+  }
+}

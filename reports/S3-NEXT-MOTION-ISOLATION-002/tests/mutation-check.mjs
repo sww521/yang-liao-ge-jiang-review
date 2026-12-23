@@ -18,11 +18,15 @@ const muts = [
   ['M12 FIX02 delete layout sync on save', 'src/MotionSystem.ts', 'saveLayout(){ const saved=this.layoutEditor.save(); this.syncLayout(); return saved; }', 'saveLayout(){ return this.layoutEditor.save(); }'],
   ['M13 FIX03 bypass Motion reset writer', 'src/MotionSystem.ts', "this.motion.executeReset(this.physics,{position:targetPosition});", "this.physics.hardReset(targetPosition,'MotionSystem');"],
   ['M14 FIX04 drop burst cooldown from snapshot', 'src/ActionManager.ts', 'burstCooldownUntil:this.lastBurstAt+PARAMS.cooldownMs,', ''],
-  ['M15 FIX05 delete burst-contact guard', 'src/ActionManager.ts', "if(this.mode==='burst'||ctx.source==='burst')return this.reject('topHit','burst-contact-no-refund');", ''],
+  ['M15 FIX05 delete invalid-source guard (burst guard now redundant with move-mode+source checks)', 'src/ActionManager.ts', "if(ctx.source!=='move')return this.reject('topHit','invalid-source');", ''],
   ['M16 FIX06 delete sustained burst command', 'src/MotionCore.ts', "if(am.mode==='burst')", "if(false)"],
   ['M17 FIX07 cancel clears all touches', 'src/InputCore.ts', 'this.touchControl.delete(id); this.owners.delete(c);\n    if(c===\'joystick\') this.vector={x:0,y:0};\n    return {ok:true,control:c,cancelled:true};', 'this.clearAll(); return {ok:true,control:c,cancelled:true};'],
   ['M18 FIX08 geometry coefficient mismatch', 'src/LayoutCore.ts', 'export const hitRadiusPx=(r:number,viewport:{w:number;h:number})=>r*viewport.h*1.6;', 'export const hitRadiusPx=(r:number,viewport:{w:number;h:number})=>r*viewport.h*1.0;'],
   ['M09 delete same-contact guard', 'src/ActionManager.ts', "if(this.activeContacts.has(contactId))return this.reject('topHit','same-contact');", ''],
+  ['M19 FIX05 delete move-mode guard', 'src/ActionManager.ts', "if(this.mode!=='move')return this.reject('topHit','not-move-'+this.mode);", ''],
+  ['M20 FIX05 restore default-pass ctx', 'src/ActionManager.ts', 'topHit(contactId:string,now:number,ctx:any){', "topHit(contactId:string,now:number,ctx:any={moving:true,validDirection:true,source:'move'}){"],
+  ['M21 FIX04 delete snapshot validation gate', 'src/MotionSystem.ts', 'if(invalid)throw new Error(\'checkpoint-snapshot-invalid:\'+invalid);', ''],
+  ['M22 FIX04 delete position validation', 'src/MotionSystem.ts', "if(!isPlain(p)||!isFin(p.x)||!isFin(p.y)||!isFin(p.z)||Math.abs(p.x)>50||p.y<-10||p.y>50||Math.abs(p.z)>50)return 'snapshot-position';", ''],
   ['M10 delete recover guard', 'src/ActionManager.ts', "if(this.mode==='recover')return this.reject('burst','recover');", ''],
 ];
 let pass = 0, fail = 0;
@@ -32,7 +36,7 @@ for (const [name, file, from, to] of muts) {
   if (!orig.includes(from)) { console.log(`FAIL ${name} pattern-missing`); fail++; continue; }
   writeFileSync(path, orig.replace(from, to));
   let detected = false;
-  try { execFileSync('node', [join(root, 'tests/test-motion.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix001.mjs')], { stdio: 'pipe' }); }
+  try { execFileSync('node', [join(root, 'tests/test-motion.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix001.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix002.mjs')], { stdio: 'pipe' }); }
   catch { detected = true; }
   writeFileSync(path, orig);
   const hash1 = createHash('sha256').update(readFileSync(path, 'utf8')).digest('hex');
