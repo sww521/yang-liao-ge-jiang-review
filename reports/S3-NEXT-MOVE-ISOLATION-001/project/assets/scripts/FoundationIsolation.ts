@@ -38,7 +38,7 @@ export class FoundationIsolation extends Component {
   private modelLoaded = false; private idlePlaying = false;
   private joy = new JoystickState();
   private inputTracker = new AppliedInputTracker();
-  private canvas!: Node; private knob!: Node;
+  private canvas!: Node; private knob!: Node; private convertRejectLogged = false;
   private visualYaw = 180;
   private octants = new Set<string>();
   private counts = { begin: 0, end: 0, cancel: 0, clear: 0, reset: 0, resetOk: 0 };
@@ -162,12 +162,12 @@ export class FoundationIsolation extends Component {
     this.buildJoystickUI();
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => this.onKey(e.keyCode, true));
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.onKey(e.keyCode, false));
-    input.on(Input.EventType.TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getLocation().x, e.getLocation().y));
-    input.on(Input.EventType.TOUCH_MOVE, (e: EventTouch) => this.pointerMove('touch' + e.getID(), e.getLocation().x, e.getLocation().y));
+    input.on(Input.EventType.TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getUILocation().x, e.getUILocation().y));
+    input.on(Input.EventType.TOUCH_MOVE, (e: EventTouch) => this.pointerMove('touch' + e.getID(), e.getUILocation().x, e.getUILocation().y));
     input.on(Input.EventType.TOUCH_END, (e: EventTouch) => this.pointerEnd('touch' + e.getID(), false));
     input.on(Input.EventType.TOUCH_CANCEL, (e: EventTouch) => this.pointerEnd('touch' + e.getID(), true));
-    input.on(Input.EventType.MOUSE_DOWN, (e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getLocation().x, e.getLocation().y); });
-    input.on(Input.EventType.MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getLocation().x, e.getLocation().y));
+    input.on(Input.EventType.MOUSE_DOWN, (e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getUILocation().x, e.getUILocation().y); });
+    input.on(Input.EventType.MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getUILocation().x, e.getUILocation().y));
     input.on(Input.EventType.MOUSE_UP, (e: EventMouse) => { if (e.getButton() === 0) this.pointerEnd('mouse', false); });
     game.on(Game.EVENT_HIDE, () => this.clearInput('blur'));
     game.on(Game.EVENT_SHOW, () => this.log('LIFECYCLE', 'EVENT_SHOW input remains cleared until new gesture'));
@@ -177,6 +177,7 @@ export class FoundationIsolation extends Component {
   private buildJoystickUI() {
     this.canvas = new Node('Canvas'); this.node.addChild(this.canvas);
     this.canvas.addComponent(Canvas);
+    if (!this.canvas.getComponent(UITransform)) this.canvas.addComponent(UITransform);
     const lnode = new Node('Status'); this.canvas.addChild(lnode); lnode.setPosition(-360, 320, 0);
     this.label = lnode.addComponent(Label); this.label.fontSize = 24;
     this.label.string = 'Drag left joystick to move sheep; R reset; B log';
@@ -193,14 +194,27 @@ export class FoundationIsolation extends Component {
     kg.fillColor = new Color(255, 220, 120, 220);
     kg.circle(0, 0, 38); kg.fill();
   }
+  // Input arrives in UI coordinates (getUILocation); convert to Canvas
+  // local space. Missing UITransform or non-finite values reject the
+  // input with a throttled diagnostic; never fall back to screen coords.
   private toCanvas(x: number, y: number): { x: number; y: number } | null {
     const ui = this.canvas?.getComponent(UITransform);
-    if (!ui) return null;
+    if (!ui) { this.rejectConvert('ui-transform-missing'); return null; }
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      this.rejectConvert('non-finite-coordinate'); return null; }
     const p = ui.convertToNodeSpaceAR(new Vec3(x, y, 0));
-    return Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null;
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+      this.rejectConvert('non-finite-coordinate'); return null; }
+    this.convertRejectLogged = false;
+    return { x: p.x, y: p.y };
+  }
+  private rejectConvert(reason: string) {
+    if (this.convertRejectLogged) return;
+    this.convertRejectLogged = true;
+    this.log('JOY-REJECT', `reason=${reason} coordinateSpace=ui inputRejected=true`);
   }
   private pointerBegin(id: string, sx: number, sy: number) {
-    const p = this.toCanvas(sx, sy); if (!p) { this.log('JOY-REJECT', `id=${id} reason=convert-failed`); return; }
+    const p = this.toCanvas(sx, sy); if (!p) return; // toCanvas logged JOY-REJECT reason
     const dx = p.x - MOVE_CONFIG.baseX, dy = p.y - MOVE_CONFIG.baseY;
     if (Math.hypot(dx, dy) > MOVE_CONFIG.grabRadiusPx) {
       this.log('JOY-REJECT', `id=${id} reason=outside-grab-radius dist=${Math.hypot(dx, dy).toFixed(0)} canvas=(${p.x.toFixed(0)},${p.y.toFixed(0)})`); return; }

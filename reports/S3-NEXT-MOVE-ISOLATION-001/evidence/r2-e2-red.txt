@@ -1,0 +1,28 @@
+(node:9248) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-ISOLATION-001/project/assets/scripts/FoundationCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-ISOLATION-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS E2-01 identity 
+PASS E2-02 four directions 
+PASS E2-03 four diagonals normalized 
+PASS E2-04 rotated camera mapping 
+PASS E2-05 joystick deadzone rescale clamp analog 
+PASS E2-06 joystick lifecycle id-lock second-touch ignored 
+PASS E2-07 end/cancel/blur/reset clear no residue 
+PASS E2-08 rapid direction change + octants 
+PASS E2-09 facing unique + stop no NaN 
+PASS E2-10 ownership + D1 interface only 
+PASS E2-11 contact tracker + group mutual 
+PASS E2-12 reset verification 
+PASS E2-13 applied/next distinction + step range 
+PASS E2-14 runtime joystick wiring guards 
+PASS E2-15 no auto route masquerade / no actions 
+PASS E2-16 build order + velocity getter + group readback 
+PASS E2-17 GLB identity + TEST-ONLY params 
+PASS E2-18 reset/blur clear joystick in runtime 
+FAIL E2-19 touch entries use UI coordinates 
+FAIL E2-20 mouse entries use UI coordinates 
+FAIL E2-21 no screen-coordinate interface in joystick chain 
+FAIL E2-22 UITransform missing rejects with diagnostic 
+FAIL E2-23 non-finite coordinate rejects 
+RESULT pass=18 fail=5

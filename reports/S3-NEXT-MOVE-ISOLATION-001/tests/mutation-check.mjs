@@ -22,6 +22,9 @@ const muts = [
   ['group-mask-wrong', 'group', s => s.replace('mask: 5', 'mask: 1')],
   ['blur-clear-removed', 'iso', s => s.replace("game.on(Game.EVENT_HIDE, () => this.clearInput('blur'));", '')],
   ['velocity-property-regression', 'iso', s => s.replace('rb.getLinearVelocity(v)', 'v.copy((rb as any).linearVelocity)')],
+  ['touch-start-screen-coords', 'iso', s => s.replace("TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getUILocation()", "TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getLocation()")],
+  ['mouse-class-screen-coords', 'iso', s => s.replaceAll("e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getUILocation()", "e: EventMouse) => { if (e.getButton() === 0) this.pointerBegin('mouse', e.getLocation()").replace("MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getUILocation()", "MOUSE_MOVE, (e: EventMouse) => this.pointerMove('mouse', e.getLocation()")],
+  ['ui-transform-check-removed', 'iso', s => s.replace("if (!ui) { this.rejectConvert('ui-transform-missing'); return null; }", '')],
 ];
 let ok = 0;
 for (const [name, key, fn] of muts) {

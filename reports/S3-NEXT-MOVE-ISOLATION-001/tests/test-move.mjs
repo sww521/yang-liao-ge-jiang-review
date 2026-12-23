@@ -78,5 +78,16 @@ t('E2-17 GLB identity + TEST-ONLY params', (()=>{const p=join(root,'project/asse
     && FOUNDATION_CONFIG.testOnly&&MOVE_CONFIG.testOnly&&MOVE_CONFIG.radiusPx>0;})());
 t('E2-18 reset/blur clear joystick in runtime', rt.includes("clearInput('reset')")
   && rt.includes("clearInput('blur')")&&rt.includes('resetPending'));
+t('E2-19 touch entries use UI coordinates', /TOUCH_START[^\n]*getUILocation\(\)/.test(rt)
+  && /TOUCH_MOVE[^\n]*getUILocation\(\)/.test(rt));
+t('E2-20 mouse entries use UI coordinates', /MOUSE_DOWN[^\n]*getUILocation\(\)/.test(rt)
+  && /MOUSE_MOVE[^\n]*getUILocation\(\)/.test(rt));
+t('E2-21 no screen-coordinate interface in joystick chain', !rt.includes('.getLocation(')
+  && rt.includes('convertToNodeSpaceAR'));
+t('E2-22 UITransform missing rejects with diagnostic', rt.includes('getComponent(UITransform)')
+  && /if \(!ui\)[^\n]*ui-transform-missing/.test(rt)
+  && rt.includes('addComponent(UITransform)'));
+t('E2-23 non-finite coordinate rejects', rt.includes('non-finite-coordinate')
+  && rt.includes('Number.isFinite(p.x)') && rt.includes('Number.isFinite(x)'));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);
