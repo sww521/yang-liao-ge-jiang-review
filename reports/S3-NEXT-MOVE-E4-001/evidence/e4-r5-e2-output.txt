@@ -1,0 +1,54 @@
+(node:5572) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-E4-001/project/assets/scripts/FoundationCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOVE-E4-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS E2-01 identity 
+PASS E2-02 four directions 
+PASS E2-03 four diagonals normalized 
+PASS E2-04 rotated camera mapping 
+PASS E2-05 joystick deadzone rescale clamp analog 
+PASS E2-06 joystick lifecycle id-lock second-touch ignored 
+PASS E2-07 end/cancel/blur/reset clear no residue 
+PASS E2-08 rapid direction change + octants 
+PASS E2-09 facing unique + stop no NaN 
+PASS E2-10 ownership + D1 interface only 
+PASS E2-11 contact tracker + group mutual 
+PASS E2-12 reset verification 
+PASS E2-13 applied/next distinction + step range 
+PASS E2-14 runtime joystick wiring guards 
+PASS E2-15 no auto route masquerade / no actions 
+PASS E2-16 build order + velocity getter + group readback 
+PASS E2-17 GLB identity + TEST-ONLY params 
+PASS E2-18 reset/blur clear joystick in runtime 
+PASS E2-19 touch entries use UI coordinates 
+PASS E2-20 mouse entries use UI coordinates 
+PASS E2-21 no screen-coordinate interface in joystick chain 
+PASS E2-22 UITransform missing rejects with diagnostic 
+PASS E2-23 non-finite coordinate rejects 
+PASS E2-24 canvas centered sized UI_2D layer 
+PASS E2-25 dedicated ortho UI camera renders UI layer 
+PASS E2-26 joystick graphics have UITransform bounds 
+PASS E2-27 auto-simulation stepping + wake + probe (R4 pinned-sheep fix) 
+PASS E2-28 four-check evidence: facing/stop/wall/reset fields 
+PASS E2-29 wechat env identity without appid leak 
+PASS E2-30 touch LOG and RESET buttons for phone 
+PASS E2-31 wechat log export clipboard storage modal 
+PASS E2-32 hide/show lifecycle snapshot and clear 
+PASS E2-33 summary carries e4 evidence fields 
+PASS E2-34 no fake pass or platform bypass 
+PASS E2-35 static MeshUtils reference, no dynamic lookup (wechat white-screen fix) 
+PASS E2-36 material failure falls back, never white-screens 
+PASS E2-37 onLoad/update guarded with stage+stack diagnostics 
+PASS E2-38 engine settings ship 3d+physics-ammo+skeletal (wechat 3d invisible fix) 
+PASS E2-39 design resolution 1280x720 shipped 
+PASS E2-40 explicit DEFAULT layer + main camera solid color visibility 
+PASS E2-41 material standard->unlit fallback with ok log 
+PASS E2-42 canvas overlay explicit + dark status label in view 
+PASS E2-43 input registration survives onload failure 
+PASS E2-44 material creation deferred to start, not onLoad boxes stage (wechat localSetLayout crash) 
+PASS E2-45 material validated localSetLayout before setMaterial, unlit first 
+PASS E2-46 setMaterial failure never aborts scene build (collider before mesh, guarded apply) 
+PASS E2-47 material apply retries bounded frames then gives up logged 
+PASS E2-48 scene skybox envmap removed for wechat main package size (R5) 
+PASS E2-49 ambient retained + build guide brotli/no-split/no-start-scene-bundle 
+RESULT pass=49 fail=0

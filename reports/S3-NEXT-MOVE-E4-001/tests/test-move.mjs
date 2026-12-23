@@ -165,5 +165,21 @@ t('E2-46 setMaterial failure never aborts scene build (collider before mesh, gua
   && rt.includes('MATERIAL-APPLY'));
 t('E2-47 material apply retries bounded frames then gives up logged',
   rt.includes('materialRetry') && rt.includes('MATERIAL-GIVEUP'));
+t('E2-48 scene skybox envmap removed for wechat main package size (R5)', (()=>{try{
+  const scene=JSON.parse(readFileSync(join(root,'project/assets/scenes/MoveIsolation.scene'),'utf8'));
+  const sky=scene.find(o=>o.__type__==='cc.SkyboxInfo');
+  const raw=readFileSync(join(root,'project/assets/scenes/MoveIsolation.scene'),'utf8');
+  return sky && sky._envmapHDR===null && sky._envmap===null && sky._envmapLDR===null
+    && sky._enabled===false && sky._useIBL===false
+    && !raw.includes('d032ac98-05e1-4090-88bb-eb640dcb5fc1')
+    && !raw.includes('6f01cf7f-81bf-4a7e-bd5d-0afc19696480');
+}catch(err){return false;}})());
+t('E2-49 ambient retained + build guide brotli/no-split/no-start-scene-bundle', (()=>{try{
+  const scene=JSON.parse(readFileSync(join(root,'project/assets/scenes/MoveIsolation.scene'),'utf8'));
+  const amb=scene.find(o=>o.__type__==='cc.AmbientInfo');
+  const guide=readFileSync(join(root,'亲测指南.md'),'utf8');
+  return amb && amb._skyColorHDR && guide.includes('Wasm Brotli')
+    && guide.includes('不勾「初始场景分包」') && guide.includes('不勾「启用微信引擎插件（分离引擎）」');
+}catch(err){return false;}})());
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

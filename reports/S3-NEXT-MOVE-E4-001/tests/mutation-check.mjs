@@ -8,6 +8,7 @@ const files = {
   iso: 'project/assets/scripts/FoundationIsolation.ts',
   input: 'project/assets/scripts/FoundationInput.ts',
   group: 'project/assets/scripts/FoundationGroup.ts',
+  scene: 'project/assets/scenes/MoveIsolation.scene',
 };
 const orig = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, readFileSync(p, 'utf8')]));
 const hash = s => createHash('sha256').update(s).digest('hex');
@@ -43,6 +44,7 @@ const muts = [
   ['engine-3d-module-removed', 'iso', s => s.replace('visibility |= Layers.Enum.DEFAULT', 'visibility |= Layers.Enum.UI_2D')],
   ['material-unlit-fallback-removed', 'iso', s => s.replaceAll('builtin-unlit', 'builtin-removed')],
   ['canvas-overlay-removed', 'iso', s => s.replace('renderMode = 0', 'renderMode = 1')],
+  ['skybox-envmap-restored', 'scene', s => s.replace('"_envmapLDR": null', '"_envmapLDR": {"__uuid__": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0"}')],
   ['input-fallback-removed', 'iso', s => s.replaceAll('inputRegistered', 'inputRegRemoved')],
 ];
 let ok = 0;
