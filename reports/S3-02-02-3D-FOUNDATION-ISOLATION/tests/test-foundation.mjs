@@ -1,6 +1,7 @@
 // E2 S3-02-02: pure logic + static guards. NOT Bullet/E3 evidence.
 import { FOUNDATION_CONFIG, mapInputToWorld, smoothFactor, WriteOwnership,
   requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from '../project/assets/scripts/FoundationCore.ts';
+import { cubeRouteDecision, FORWARD_CUBE_INPUT } from '../project/assets/scripts/FoundationRoute.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -109,9 +110,30 @@ t('E2-22 R3 route crosses expanded cube AABB from south', (()=> {
   const crossesX=Math.abs(segX-cubeX)<half-0.3; // explicit margin, not center-point compare
   const startsSouth=z0>cubeZ+half+0.5;
   const crossesZ=z1<cubeZ-half && z0>cubeZ+half;
-  return [wpX,wpZ,cubeX,cubeZ].every(Number.isFinite)&&crossesX&&startsSouth&&crossesZ
+  // R3.1 H2: runtime dynamic direction logic itself (same module runtime imports)
+  const wp={x:wpX,z:wpZ};
+  const fromWall=cubeRouteDecision({x:0,z:-1.55},wp); // dx>0,dz>0 => input x>0,y<0 (south-east on screen)
+  const fromEast=cubeRouteDecision({x:3.6,z:1.3},wp); // dx<0,dz>0 => x<0,y<0, no east bypass
+  const fromSouth=cubeRouteDecision({x:2.6,z:3.3},wp); // due south of waypoint => y>0 north, x=0
+  const arrived=cubeRouteDecision({x:wpX,z:wpZ},wp); // at waypoint => turn north to cube
+  const nearArrived=cubeRouteDecision({x:wpX+0.1,z:wpZ},wp);
+  const nanPos=cubeRouteDecision({x:NaN,z:0},wp);
+  const infWp=cubeRouteDecision({x:0,z:0},{x:Infinity,z:2.3});
+  const dyn=fromWall.valid&&!fromWall.arrived&&fromWall.input.x>0&&fromWall.input.y<0
+    &&near(Math.hypot(fromWall.input.x,fromWall.input.y),1)
+    &&fromEast.input.x<0&&fromEast.input.y<0
+    &&near(fromSouth.input.x,0)&&near(fromSouth.input.y,1)
+    &&arrived.arrived&&arrived.input.x===0&&arrived.input.y===1
+    &&nearArrived.arrived&&nearArrived.input.y===1
+    &&FORWARD_CUBE_INPUT.x===0&&FORWARD_CUBE_INPUT.y===1
+    &&!nanPos.valid&&nanPos.input.x===0&&nanPos.input.y===0
+    &&!infWp.valid&&infWp.input.x===0&&infWp.input.y===0;
+  return [wpX,wpZ,cubeX,cubeZ].every(Number.isFinite)&&crossesX&&startsSouth&&crossesZ&&dyn
     && rt.includes("'to-cube-south'")&&rt.includes("'forward-cube'")
-    && rt.includes('AUTO-PHASE-END')&&rt.includes('durationMs=');
+    && rt.includes('AUTO-PHASE-END')&&rt.includes('durationMs=')
+    && rt.includes('cubeRouteDecision(')&&rt.includes('ROUTE-INPUT')
+    && rt.includes('waypointDist=')&&rt.includes('step=${this.physicsStepCount}')
+    && rt.includes('lastInput=');
 })());
 t('E2-23 R3 cube contact history seen survives exit', (()=> {
   // simulate history semantics: enter->true, exit keeps true, never-enter false

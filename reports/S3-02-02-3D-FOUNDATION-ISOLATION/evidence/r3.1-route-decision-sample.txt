@@ -1,0 +1,5 @@
+R3.1 route decision SAMPLE from pure function only; NOT Creator/Bullet/E3 evidence
+ROUTE-INPUT phase=to-cube-south input=(0.56,-0.83) sheep=(0,-1.55) waypoint=(2.6,2.3) waypointDist=4.65 arrived=false
+ROUTE-INPUT phase=to-cube-south input=(0.56,-0.83) sheep=(1.3,0.4) waypoint=(2.6,2.3) waypointDist=2.30 arrived=false
+ROUTE-INPUT phase=to-cube-south input=(0.62,-0.78) sheep=(2.2,1.8) waypoint=(2.6,2.3) waypointDist=0.64 arrived=false
+ROUTE-INPUT phase=to-cube-south input=(0.00,1.00) sheep=(2.6,2.3) waypoint=(2.6,2.3) waypointDist=0.00 arrived=true

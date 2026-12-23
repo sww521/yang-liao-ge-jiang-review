@@ -9,6 +9,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   instantiate, SkeletalAnimation } from 'cc';
 import { FOUNDATION_CONFIG as C, mapInputToWorld, smoothFactor,
   WriteOwnership, requestD1Action, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from './FoundationCore';
+import { cubeRouteDecision, FORWARD_CUBE_INPUT } from './FoundationRoute';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4;
 // R3 route (TEST-ONLY): south waypoint on cube centerline x=2.6, z=2.3 is
@@ -34,6 +35,9 @@ export class FoundationIsolation extends Component {
   private cubeStart = new Vec3(); private checks: Record<string, boolean> = {};
   private cubeContactSeen = false; // R3 H2 history: Enter sets, Exit never clears
   private phaseStartPos = new Vec3(); private phaseStartInput = { x: 0, y: 0 };
+  // R3.1 H1 route execution evidence: throttled actual-input records.
+  private routeLogCount = 0; private lastRouteLogInput = { x: 999, y: 999 };
+  private lastRouteLogMs = -9999; private forwardCubeLogged = false;
   private visualYaw = 180;
   private log(tag: string, msg: string) {
     const line = `[${this.runId}] [${++this.seq}] [${tag}] t=${this.nowMs.toFixed(0)}ms ${msg}`;
@@ -263,9 +267,11 @@ export class FoundationIsolation extends Component {
     });
   }
   private setPhase(p: string, inp: { x: number; y: number }) {
-    if (this.autoPhase) this.log('AUTO-PHASE-END', `${this.autoPhase} durationMs=${this.autoMs.toFixed(0)} input=(${this.phaseStartInput.x.toFixed(2)},${this.phaseStartInput.y.toFixed(2)}) startSheep=${this.fmt(this.phaseStartPos)} endSheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
+    if (this.autoPhase) this.log('AUTO-PHASE-END', `${this.autoPhase} durationMs=${this.autoMs.toFixed(0)} startInput=(${this.phaseStartInput.x.toFixed(2)},${this.phaseStartInput.y.toFixed(2)}) lastInput=(${this.autoInput.x.toFixed(2)},${this.autoInput.y.toFixed(2)}) routeLogCount=${this.routeLogCount} step=${this.physicsStepCount} startSheep=${this.fmt(this.phaseStartPos)} endSheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
     this.autoPhase = p; this.autoMs = 0; this.autoInput = inp;
     this.phaseStartPos = this.physicsRoot.worldPosition.clone(); this.phaseStartInput = { ...inp };
+    this.routeLogCount = 0; this.lastRouteLogInput = { x: 999, y: 999 }; this.lastRouteLogMs = -9999;
+    if (p === 'forward-cube') this.forwardCubeLogged = false;
     this.log('AUTO-PHASE', `${p} input=(${inp.x.toFixed(2)},${inp.y.toFixed(2)}) sheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
   }
   private finishAuto() {
@@ -354,13 +360,29 @@ export class FoundationIsolation extends Component {
     } else if (this.autoPhase === 'to-cube-south') {
       // Position-gated steering to south waypoint (scripted input only,
       // real Bullet movement); timeout is fail evidence, never teleport.
-      const dx = CUBE_ROUTE_SOUTH_X - p.x, dz = CUBE_ROUTE_SOUTH_Z - p.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.15 || this.autoMs > 4000) {
-        this.checks['cubeRouteSouth'] = dist < 0.15;
-        this.log('CHECK', `cubeRouteSouth=${this.checks['cubeRouteSouth']} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) dist=${dist.toFixed(2)} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
-        this.setPhase('forward-cube', { x: 0, y: 1 }); // due north -Z on centerline
-      } else this.autoInput = { x: dx / dist, y: -dz / dist };
+      const d = cubeRouteDecision({ x: p.x, z: p.z },
+        { x: CUBE_ROUTE_SOUTH_X, z: CUBE_ROUTE_SOUTH_Z });
+      const dist = d.dist;
+      if (!d.valid || d.arrived || this.autoMs > 4000) {
+        this.checks['cubeRouteSouth'] = d.valid && d.arrived;
+        this.log('ROUTE-INPUT', `phase=to-cube-south final=true valid=${d.valid} arrived=${d.arrived} input=(${d.input.x.toFixed(2)},${d.input.y.toFixed(2)}) sheep=${this.fmt(p)} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) waypointDist=${Number.isFinite(dist) ? dist.toFixed(2) : 'INVALID'} autoMs=${this.autoMs.toFixed(0)} step=${this.physicsStepCount}`);
+        this.routeLogCount++;
+        this.log('CHECK', `cubeRouteSouth=${this.checks['cubeRouteSouth']} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) dist=${Number.isFinite(dist) ? dist.toFixed(2) : 'INVALID'} sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)}`);
+        this.setPhase('forward-cube', { ...FORWARD_CUBE_INPUT }); // due north -Z
+      } else {
+        this.autoInput = d.input;
+        const inputDelta = Math.hypot(d.input.x - this.lastRouteLogInput.x,
+          d.input.y - this.lastRouteLogInput.y);
+        if (this.routeLogCount === 0 || inputDelta > 0.05
+          || this.autoMs - this.lastRouteLogMs >= 500) {
+          this.log('ROUTE-INPUT', `phase=to-cube-south input=(${d.input.x.toFixed(2)},${d.input.y.toFixed(2)}) sheep=${this.fmt(p)} waypoint=(${CUBE_ROUTE_SOUTH_X},${CUBE_ROUTE_SOUTH_Z}) waypointDist=${dist.toFixed(2)} autoMs=${this.autoMs.toFixed(0)} step=${this.physicsStepCount} reason=${this.routeLogCount === 0 ? 'first' : (inputDelta > 0.05 ? 'input-change' : 'heartbeat')}`);
+          this.routeLogCount++; this.lastRouteLogInput = { ...d.input };
+          this.lastRouteLogMs = this.autoMs;
+        }
+      }
+    } else if (this.autoPhase === 'forward-cube' && !this.forwardCubeLogged) {
+      this.forwardCubeLogged = true; this.routeLogCount++;
+      this.log('ROUTE-INPUT', `phase=forward-cube input=(${this.autoInput.x.toFixed(2)},${this.autoInput.y.toFixed(2)}) worldDir=(0,-1) north=true sheep=${this.fmt(p)} cube=${this.fmt(this.cube.worldPosition)} waypointDist=${Math.hypot(this.cube.worldPosition.x - p.x, this.cube.worldPosition.z - p.z).toFixed(2)} autoMs=${this.autoMs.toFixed(0)} step=${this.physicsStepCount}`);
     } else if (this.autoPhase === 'forward-cube'
       && ((this.cubeContactSeen && Vec3.distance(this.cube.worldPosition, this.cubeStart) > 0.5 && this.autoMs > 600)
         || this.autoMs > 2600)) {

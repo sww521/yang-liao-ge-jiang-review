@@ -4,7 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 const core='project/assets/scripts/FoundationCore.ts';
 const iso='project/assets/scripts/FoundationIsolation.ts';
-const orig=readFileSync(core,'utf8'); const origIso=readFileSync(iso,'utf8');
+const route='project/assets/scripts/FoundationRoute.ts';
+const orig=readFileSync(core,'utf8'); const origIso=readFileSync(iso,'utf8'); const origRoute=readFileSync(route,'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const muts=[
  ['input-sign-flip', s=>s.replace('camForward.x / nf * iy','-camForward.x / nf * iy')],
@@ -18,17 +19,19 @@ const muts=[
  ['anim-root-lookup-removed', s=>s.replace('inst.getComponent(SkeletalAnimation)','inst.getComponentInChildren(SkeletalAnimation)'), iso],
  ['route-bypass-cube-east', s=>s.replace('const CUBE_ROUTE_SOUTH_X = 2.6;','const CUBE_ROUTE_SOUTH_X = 4.6;'), iso],
  ['cube-history-replaced-by-current', s=>s.replace("checks['cubeContact'] = this.cubeContactSeen","checks['cubeContact'] = this.contacts.has('PhysicsRoot','DynamicCube')"), iso],
+ ['route-dynamic-direction-reversed', s=>s.replace('y: -dz / dist','y: dz / dist'), route],
  ['reset-vel-ignored', s=>s.replace("mag(s.cubeAng) >= T.angVelRadS","mag(s.cubeAng) >= 999")],
 ];
 let ok=0;
 for(const [name,fn,file] of muts){
-  const target=file||core, src=file?origIso:orig;
-  writeFileSync(target,fn(src));
+  const target=file||core, src=file===iso?origIso:(file===route?origRoute:orig);
+  const mutated=fn(src);
+  writeFileSync(target,mutated);
   let failed=false;
   try{ execFileSync('node',['tests/test-foundation.mjs'],{stdio:'pipe'}); }catch(e){ failed=true; }
   writeFileSync(target,src);
-  console.log(`${failed?'PASS':'FAIL'} mutation ${name} caught=${failed}`);
+  console.log(`${failed?'PASS':'FAIL'} mutation ${name} caught=${failed} changed=${mutated!==src} beforeSha256=${hash(src)} mutatedSha256=${hash(mutated)} restoredSha256=${hash(readFileSync(target,'utf8'))}`);
   if(failed) ok++;
 }
-console.log(`restoreHashMatch=${hash(readFileSync(core,'utf8'))===hash(orig)&&hash(readFileSync(iso,'utf8'))===hash(origIso)} mutations=${ok}/${muts.length}`);
+console.log(`restoreHashMatch=${hash(readFileSync(core,'utf8'))===hash(orig)&&hash(readFileSync(iso,'utf8'))===hash(origIso)&&hash(readFileSync(route,'utf8'))===hash(origRoute)} mutations=${ok}/${muts.length}`);
 process.exit(ok===muts.length?0:1);
