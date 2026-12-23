@@ -1,0 +1,4 @@
+PASS mutation input-sign-flip caught=true
+PASS mutation ownership-allow-all caught=true
+PASS mutation interface-accept caught=true
+restoreHashMatch=true mutations=3/3

@@ -1,0 +1,23 @@
+// Mutations must make E2 fail; restore byte-identical after each.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+const core='project/assets/scripts/FoundationCore.ts';
+const orig=readFileSync(core,'utf8');
+const hash=s=>createHash('sha256').update(s).digest('hex');
+const muts=[
+ ['input-sign-flip', s=>s.replace('camForward.x / nf * iy','-camForward.x / nf * iy')],
+ ['ownership-allow-all', s=>s.replace('if (cur === undefined || cur === writer)','if (true)')],
+ ['interface-accept', s=>s.replace('accepted: false','accepted: true')],
+];
+let ok=0;
+for(const [name,fn] of muts){
+  writeFileSync(core,fn(orig));
+  let failed=false;
+  try{ execFileSync('node',['tests/test-foundation.mjs'],{stdio:'pipe'}); }catch(e){ failed=true; }
+  writeFileSync(core,orig);
+  console.log(`${failed?'PASS':'FAIL'} mutation ${name} caught=${failed}`);
+  if(failed) ok++;
+}
+console.log(`restoreHashMatch=${hash(readFileSync(core,'utf8'))===hash(orig)} mutations=${ok}/${muts.length}`);
+process.exit(ok===muts.length?0:1);

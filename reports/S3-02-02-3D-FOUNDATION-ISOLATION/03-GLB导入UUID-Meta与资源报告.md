@@ -1,0 +1,3 @@
+# 03 GLB导入、UUID、Meta与资源
+基线HEAD f5cd0fd8fa1684c47305e3ea1c62bfe448fc2516（S3-02-01）；S3-01已通过。证据不跨级：E2≠E3≠E4≠E5。参数全TEST-ONLY未冻结。
+fluffy-sheep-v2.glb 415784字节 SHA256 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d，与S3-02-01快照记录及阶段1灰盒原件逐字节一致（独立副本，未改模型迁就碰撞体）。解析：40节点/29网格/5材质/1骨骼/6动画 idle,charge,sprint,landing,respawn_sheepish,intro，无贴图，无walk/jump。GLB.meta原样保留（UUID与subMeta引用不变，跨工程独立）；runtime prefab 89768字节 SHA256 dfe9b7bb…与灰盒原件一致，新增prefab.meta imported=false。运行时resources.load('sheep/fluffy-sheep-runtime',Prefab)挂VisualRoot，scale1/y-0.65/yaw180历史挂载口径，播idle并日志clips。导入显示与idle真实播放待E3，未验证。

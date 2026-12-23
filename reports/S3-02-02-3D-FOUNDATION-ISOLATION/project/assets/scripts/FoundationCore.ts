@@ -1,0 +1,70 @@
+// S3-02-02 pure logic. No cc import: E2-testable. All numbers TEST-ONLY,
+// not frozen production parameters.
+export interface Vec2Like { x: number; y: number }
+export interface XZ { x: number; z: number }
+export const FOUNDATION_CONFIG = {
+  testOnly: true,
+  moveSpeed: 3.2,          // TEST-ONLY m/s
+  capsuleRadius: 0.35,     // TEST-ONLY
+  capsuleCylinderHeight: 0.6, // TEST-ONLY
+  mass: 5,                 // TEST-ONLY
+  gravity: 10,             // TEST-ONLY (isolation precedent, not frozen)
+  deadzone: 0.12,          // TEST-ONLY joystick deadzone
+  cameraRate: 8,           // TEST-ONLY exponential smoothing /s
+  cameraOffset: { x: 0, y: 9, z: 11 }, // TEST-ONLY斜俯视
+  home: { x: 0, y: 1.0, z: 3 },
+  modelY: -0.65, modelYawDeg: 180, modelScale: 1, // historical mount contract
+};
+// Screen input (x right, y up) -> world XZ via camera forward/right
+// projected on XZ plane (Gemini参谋采纳: avoids斜俯视错位感).
+export function mapInputToWorld(input: Vec2Like, camForward: XZ, camRight: XZ): XZ {
+  if (![input.x, input.y, camForward.x, camForward.z, camRight.x, camRight.z]
+    .every(Number.isFinite)) return { x: 0, z: 0 };
+  const mag = Math.hypot(input.x, input.y);
+  if (mag < FOUNDATION_CONFIG.deadzone) return { x: 0, z: 0 };
+  const ix = input.x / Math.max(mag, 1), iy = input.y / Math.max(mag, 1);
+  const nf = Math.hypot(camForward.x, camForward.z) || 1;
+  const nr = Math.hypot(camRight.x, camRight.z) || 1;
+  let x = camRight.x / nr * ix + camForward.x / nf * iy;
+  let z = camRight.z / nr * ix + camForward.z / nf * iy;
+  const len = Math.hypot(x, z);
+  if (len > 1) { x /= len; z /= len; }
+  return { x, z };
+}
+export function smoothFactor(rate: number, dt: number): number {
+  if (!Number.isFinite(rate) || !Number.isFinite(dt) || dt <= 0 || rate <= 0) return 0;
+  return 1 - Math.exp(-rate * dt);
+}
+// Single-writer registry: each node transform has exactly one writer.
+export class WriteOwnership {
+  owners = new Map<string, string>();
+  conflicts: string[] = [];
+  claim(node: string, writer: string): { ok: boolean; reason: string } {
+    const cur = this.owners.get(node);
+    if (cur === undefined || cur === writer) {
+      this.owners.set(node, writer); return { ok: true, reason: 'OK' };
+    }
+    const reason = `WRITE-CONFLICT node=${node} owner=${cur} rejected=${writer}`;
+    this.conflicts.push(reason); return { ok: false, reason };
+  }
+}
+// D1 future actions: interface only in S3-02-02. Never implemented here,
+// never Charge/Sprint (rejected old玩法, OPEN-23 probe not接入).
+export type D1Action = 'jump' | 'burst' | 'brace' | 'topHit';
+export function requestD1Action(action: string): { accepted: boolean; reason: string } {
+  void action;
+  return { accepted: false, reason: 'INTERFACE-ONLY-NOT-IMPLEMENTED' };
+}
+export function maxDrift(samples: { x: number; y: number; z: number }[]): number {
+  if (samples.length < 2) return 0;
+  const a = samples[0]; let m = 0;
+  for (const s of samples) m = Math.max(m,
+    Math.hypot(s.x - a.x, s.y - a.y, s.z - a.z));
+  return m;
+}
+// Yaw so model (mounted yaw180) faces move dir; runtime applies to VisualRoot only.
+export function facingYawDeg(dir: XZ): number {
+  if (!Number.isFinite(dir.x) || !Number.isFinite(dir.z) ||
+    (dir.x === 0 && dir.z === 0)) return 180;
+  return (Math.atan2(dir.x, dir.z) * 180 / Math.PI + 180 + 360) % 360;
+}
