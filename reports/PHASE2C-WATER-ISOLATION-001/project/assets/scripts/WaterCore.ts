@@ -386,3 +386,43 @@ export class SampleGate {
     this.suppressed++; return false;
   }
 }
+
+// R6 Reset wait decision (task YLJ-PHASE2C-...-R6): in manual stepping
+// the wait bound is REAL Bullet physics steps only. Render frames
+// reaching 45 (120/240Hz displays) must never finish the wait while
+// physics steps are short and the sheep has not settled. Finish only
+// on (waitedSteps>=2 && settled) or waitedSteps>=45. Frame bound is a
+// fallback ONLY when manual stepping is unavailable. Thresholds
+// unchanged (min2/max45); safety判定/fail-closed unchanged.
+export function resetWaitDecision(o: {
+  manualStepOk: boolean; waitedSteps: number; waitedFrames: number;
+  settled: boolean; minSteps?: number; maxSteps?: number;
+}): { finish: boolean; reason: string } {
+  const min = o.minSteps ?? 2, max = o.maxSteps ?? 45;
+  if (o.manualStepOk) {
+    if (o.waitedSteps >= min && o.settled) return { finish: true, reason: 'SETTLED' };
+    if (o.waitedSteps >= max) return { finish: true, reason: 'MAX-PHYSICS-STEPS' };
+    return { finish: false, reason: 'WAIT-PHYSICS-STEPS' };
+  }
+  if (o.waitedFrames >= min && o.settled) return { finish: true, reason: 'FALLBACK-SETTLED' };
+  if (o.waitedFrames >= max) return { finish: true, reason: 'FALLBACK-MAX-FRAMES' };
+  return { finish: false, reason: 'WAIT-FALLBACK-FRAMES' };
+}
+
+// R6 gear mechanical sound gate: one accepted trigger = one play;
+// never overlap while playing; unloaded clip never plays (caller logs
+// AUDIO-LOAD-FAIL, never claims success); clear() on Reset stops the
+// gate so the next real accepted trigger may play again.
+export class GearSoundGate {
+  private playingUntilMs = -Infinity; plays = 0; skipped = 0;
+  private durationMs: number;
+  constructor(durationMs: number = 600) { this.durationMs = durationMs; }
+  tryPlay(nowMs: number, loaded: boolean): { ok: boolean; reason: string } {
+    if (!loaded) { this.skipped++; return { ok: false, reason: 'NOT-LOADED' }; }
+    if (!Number.isFinite(nowMs)) { this.skipped++; return { ok: false, reason: 'NON-FINITE-TIME' }; }
+    if (nowMs < this.playingUntilMs) { this.skipped++; return { ok: false, reason: 'ALREADY-PLAYING' }; }
+    this.playingUntilMs = nowMs + this.durationMs; this.plays++;
+    return { ok: true, reason: 'PLAY' };
+  }
+  clear() { this.playingUntilMs = -Infinity; }
+}

@@ -15,9 +15,9 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
   EventKeyboard, KeyCode, ICollisionEvent, ITriggerEvent, VERSION,
-  PhysicsMaterial } from 'cc';
+  PhysicsMaterial, AudioSource, AudioClip, resources } from 'cc';
 import { WaterCore, WATER_CONFIG, ResetSequencer, checkPlatformPreconditions, checkStableStand, checkResetSafety,
-  ContactStepCounter, checkStuck, SampleGate } from './WaterCore';
+  ContactStepCounter, checkStuck, SampleGate, resetWaitDecision, GearSoundGate } from './WaterCore';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PLATFORM = 4, TRIGGER = 8;
 const HOME = new Vec3(WATER_CONFIG.home.x, WATER_CONFIG.home.y, WATER_CONFIG.home.z);
@@ -33,7 +33,7 @@ export class WaterIsolation extends Component {
   private keys = new Set<number>(); private built = false;
   private inputOpen = true; private resetting = false; private resetHalted = false;
   private sequencer: ResetSequencer | null = null;
-  private resetWaitFrames = -1; private resetWaitElapsed = 0; private resetReason = ''; private resetOldGen = 0;
+  private resetWaitActive = false; private resetWaitElapsed = 0; private resetReason = ''; private resetOldGen = 0;
   // R4: Reset settle wait bounded by physics steps (render frames only
   // as fallback if manual stepping unavailable), max 45 steps.
   private resetWaitStartStep = 0; private resetWaitMaxSteps = 45;
@@ -49,6 +49,8 @@ export class WaterIsolation extends Component {
   private boardingSource = 'none'; private stableLogged = false;
   private marksCrossed = new Set<number>();
   private sampleGate = new SampleGate();
+  private gearAudio: AudioSource | null = null; private gearClipLoaded = false;
+  private gearSoundGate = new GearSoundGate(600);
   private resetTeleportRetries = 0; private resetTeleportChecked = false; private lastBlockedLogMs = 0; private jumpQueued = false;
   private mat(r: number, g: number, b: number): Material {
     const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
@@ -180,6 +182,21 @@ export class WaterIsolation extends Component {
     this.label.string = 'STANDBY: press G (scripted state chain), then manual board + T x3; WASD+Space; R reset; B log';
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => this.onKeyDown(e));
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.keys.delete(e.keyCode));
+    // R6 gear mechanical sound: real clip from resources, loaded once.
+    // Load failure is logged AUDIO-LOAD-FAIL and sound never claimed.
+    const audioNode = new Node('GearAudio'); this.node.addChild(audioNode);
+    this.gearAudio = audioNode.addComponent(AudioSource);
+    this.gearAudio.loop = false; this.gearAudio.volume = 1;
+    resources.load('audio/gear-mechanical', AudioClip, (err: any, clip: AudioClip) => {
+      if (err || !clip) {
+        this.gearClipLoaded = false;
+        this.log('AUDIO-LOAD-FAIL', `path=audio/gear-mechanical err=${err?.message ?? err ?? 'null-clip'} mechanical sound NOT available, do not claim sound pass`);
+        return;
+      }
+      if (this.gearAudio) this.gearAudio.clip = clip;
+      this.gearClipLoaded = true;
+      this.log('AUDIO-LOAD-OK', `path=audio/gear-mechanical durationSec=${(clip as any).getDuration?.() ?? 'UNAVAILABLE'} clipLoaded=true`);
+    });
     this.built = true;
     this.log('STANDBY', `loaded, NOT auto-running. Press G. sheep=(${HOME.x},${HOME.y},0) gear=(${G.x},0) platform=(${P.x},0) topLow=${WATER_CONFIG.platformLowTopY} topHigh=${WATER_CONFIG.platformHighTopY} transitionSec=${WATER_CONFIG.transitionSec} TEST FIXTURE W1`);
   }
@@ -219,7 +236,25 @@ export class WaterIsolation extends Component {
       // and locks, pure visual, no collider change, no push force.
       this.gearVis.setRotationFromEuler(0, 0, 30);
       this.log('TRIGGER-ACCEPTED', `gear visual locked 30deg (pure visual) ${this.core.snapshot()}`);
+      this.playGearSound();
       this.label.string = 'Water rising: run east, dock step, jump onto platform, stand stable';
+    }
+  }
+  // R6: called ONLY from the acceptedCount-increase branch of
+  // gearEvaluate (valid ordinary contact accepted once). Graze,
+  // repeat and TRANSITION requests never reach here. Gate prevents
+  // overlap; unloaded clip logs skip, never fakes playback.
+  private playGearSound() {
+    const r = this.gearSoundGate.tryPlay(this.nowMs, this.gearClipLoaded && !!this.gearAudio?.clip);
+    if (!r.ok) {
+      this.log('AUDIO-SKIP', `reason=${r.reason} clipLoaded=${this.gearClipLoaded} plays=${this.gearSoundGate.plays} skipped=${this.gearSoundGate.skipped}`);
+      return;
+    }
+    try {
+      this.gearAudio!.playOneShot(this.gearAudio!.clip!, 1);
+      this.log('AUDIO-PLAY', `gear mechanical one-shot acceptedCount=${this.core.acceptedCount} plays=${this.gearSoundGate.plays} clipLoaded=true (audible check is human-ear E3)`);
+    } catch (e) {
+      this.log('AUDIO-LOAD-FAIL', `playOneShot threw ${e} mechanical sound NOT played`);
     }
   }
   private onTrigExit(ev: ITriggerEvent) {
@@ -457,7 +492,9 @@ export class WaterIsolation extends Component {
     // AND velocities inside the SAME safety thresholds (not relaxed),
     // min 2 / max 45 physics steps; timeout still goes to safety判定
     // (fail-closed RESET-FAILED, never force-unlock).
-    this.resetWaitFrames = this.resetWaitMaxSteps; this.resetWaitElapsed = 0;
+    try { this.gearAudio?.stop(); } catch (e) { /* best-effort */ }
+    this.gearSoundGate.clear();
+    this.resetWaitActive = true; this.resetWaitElapsed = 0;
     this.resetWaitStartStep = this.physicsStepTotal;
     this.log('RESET-WAIT-SYNC', `resetId=${resetId} waiting settle min2/max${this.resetWaitMaxSteps} physicsSteps ground+linVel<0.35+vy>-0.5+angVel<0.35, input stays closed`);
   }
@@ -600,8 +637,8 @@ export class WaterIsolation extends Component {
     // R4 Reset settle poll AFTER physics steps (fresh readings):
     // finish only when ground contact + velocities inside safety
     // thresholds, or bounded wait expires (then safety判定 decides).
-    if (this.resetWaitFrames > 0) {
-      this.resetWaitFrames--; this.resetWaitElapsed++;
+    if (this.resetWaitActive) {
+      this.resetWaitElapsed++;
       const waitedSteps = this.manualStepOk
         ? this.physicsStepTotal - this.resetWaitStartStep
         : this.resetWaitElapsed;
@@ -632,11 +669,17 @@ export class WaterIsolation extends Component {
       const resetSettled = groundSeen
         && Math.hypot(v.x, v.y, v.z) < 0.35 && v.y > -0.5
         && Math.hypot(av.x, av.y, av.z) < 0.35;
-      if ((waitedSteps >= 2 && resetSettled)
-        || waitedSteps >= this.resetWaitMaxSteps
-        || this.resetWaitFrames === 0) {
-        this.log('RESET-WAIT-SETTLE', `waitedSteps=${waitedSteps} waitedFrames=${this.resetWaitElapsed} settled=${resetSettled} ground=${groundSeen} vel=(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}) physicsStepTotal=${this.physicsStepTotal}`);
-        this.resetWaitFrames = -1; this.finishReset();
+      // R6: manual mode bound is real physics steps ONLY (render
+      // frames at 120/240Hz must not finish early); frame fallback
+      // only when manual stepping unavailable. Poll stays active
+      // until the decision finishes (never stops with the counter).
+      const waitDecision = resetWaitDecision({
+        manualStepOk: this.manualStepOk, waitedSteps,
+        waitedFrames: this.resetWaitElapsed, settled: resetSettled,
+        minSteps: 2, maxSteps: this.resetWaitMaxSteps });
+      if (waitDecision.finish) {
+        this.log('RESET-WAIT-SETTLE', `waitedSteps=${waitedSteps} waitedFrames=${this.resetWaitElapsed} settled=${resetSettled} ground=${groundSeen} vel=(${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}) physicsStepTotal=${this.physicsStepTotal} manualStepOk=${this.manualStepOk} finishReason=${waitDecision.reason}`);
+        this.resetWaitActive = false; this.finishReset();
       }
     }
     // Water marks crossing readout (environment signal vs progress01)

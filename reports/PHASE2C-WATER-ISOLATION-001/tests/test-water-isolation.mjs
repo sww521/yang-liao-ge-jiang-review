@@ -3,7 +3,7 @@
 // NOT Bullet/E3 evidence. Exit 0 only if all pass.
 import { WaterCore, WATER_CONFIG, ResetSequencer, RESET_STEPS,
   checkPlatformPreconditions, checkStableStand, checkResetSafety,
-  ContactStepCounter, checkStuck, SCENE_SOLIDS, SampleGate } from '../project/assets/scripts/WaterCore.ts';
+  ContactStepCounter, checkStuck, SCENE_SOLIDS, SampleGate, resetWaitDecision, GearSoundGate } from '../project/assets/scripts/WaterCore.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -437,6 +437,76 @@ t('E2-01 identity+W1 initial', pkg.creator.version === '3.8.6'
   t('E2-25 R5 sample-gate+teleport-sync-retry', stillOk && movingOk && gateOk
     && teleportOk && sampleWired,
     `stillEmitted=${emitted} suppressed=${g.suppressed} moving=${moving} gate=${gateOk} teleport=${teleportOk} sampleWired=${sampleWired}`);
+}
+
+
+// E2-26 R6 Reset wait bound = REAL physics steps in manual mode.
+// Simulate render Hz vs 60Hz physics desync frame by frame: render
+// frames reaching 45 must NOT finish while physics steps <45 and not
+// settled (120Hz: ~22 steps, 240Hz: ~11 steps at frame 45).
+{ const sim = (renderHz, settleAtStep) => {
+    let steps = 0, acc = 0, finishedAt = null;
+    for (let frame = 1; frame <= renderHz * 2; frame++) {
+      acc += 60 / renderHz;
+      while (acc >= 1) { acc -= 1; steps++; }
+      const d = resetWaitDecision({ manualStepOk: true, waitedSteps: steps,
+        waitedFrames: frame, settled: settleAtStep !== null && steps >= settleAtStep });
+      if (d.finish) { finishedAt = { frame, steps, reason: d.reason }; break; }
+    }
+    return finishedAt;
+  };
+  const f60 = sim(60, null), f120 = sim(120, null), f240 = sim(240, null);
+  const early = sim(120, 2);
+  const at45frames120 = resetWaitDecision({ manualStepOk: true, waitedSteps: 22,
+    waitedFrames: 45, settled: false });
+  const fallback = resetWaitDecision({ manualStepOk: false, waitedSteps: 0,
+    waitedFrames: 45, settled: false });
+  const fallbackEarly = resetWaitDecision({ manualStepOk: false, waitedSteps: 0,
+    waitedFrames: 2, settled: true });
+  const wired = fixture.includes('resetWaitDecision')
+    && !fixture.includes('this.resetWaitFrames === 0')
+    && fixture.includes('resetWaitActive');
+  t('E2-26 R6 reset wait real physics steps 60/120/240Hz',
+    f60.steps === 45 && f120.steps === 45 && f240.steps === 45
+    && f120.frame >= 89 && f240.frame >= 179
+    && early.steps === 2 && !at45frames120.finish
+    && fallback.finish && fallbackEarly.finish && wired,
+    `60Hz=${JSON.stringify(f60)} 120Hz=${JSON.stringify(f120)} 240Hz=${JSON.stringify(f240)} early=${JSON.stringify(early)}`);
+}
+
+// E2-27 R6 gear mechanical sound: gate logic + real resource + wiring.
+// E2 proves trigger condition/anti-overlap/resource guard only; real
+// audible playback is E3 (human ear), never claimed from E2.
+{ const gate = new GearSoundGate(600);
+  const noLoad = gate.tryPlay(0, false);
+  const first = gate.tryPlay(0, true);
+  const overlap = gate.tryPlay(200, true);
+  const afterEnd = gate.tryPlay(700, true);
+  gate.clear();
+  const afterReset = gate.tryPlay(750, true);
+  const wavPath = join(root, 'project/assets/resources/audio/gear-mechanical.wav');
+  const wavOk = existsSync(wavPath) && (() => { const b = readFileSync(wavPath);
+    return b.length > 10000 && b.toString('ascii', 0, 4) === 'RIFF'
+      && b.toString('ascii', 8, 12) === 'WAVE'; })();
+  const metaOk = existsSync(wavPath + '.meta');
+  const acceptedBlock = fixture.slice(fixture.indexOf('acceptedCount > before'),
+    fixture.indexOf('private onTrigExit'));
+  const wired = acceptedBlock.includes('playGearSound')
+    && fixture.includes("resources.load('audio/gear-mechanical'")
+    && fixture.includes('AUDIO-LOAD-OK') && fixture.includes('AUDIO-LOAD-FAIL')
+    && fixture.includes('AUDIO-PLAY') && fixture.includes('AudioSource')
+    && !/onTrigEnter[\s\S]{0,120}playGearSound/.test(fixture);
+  // negative paths in core: graze/repeat never increase acceptedCount,
+  // so the accepted-only sound hook can never fire for them.
+  const c = new WaterCore(); c.enter(G.x, 0.7, 1.0);
+  const grazeAccepted = c.acceptedCount;
+  c.exit(); c.enter(G.x, 0.7, G.z); const acc1 = c.acceptedCount;
+  c.stay(G.x, 0.7, G.z); c.requestInflow('repeat');
+  t('E2-27 R6 gear sound gate+resource+wiring',
+    !noLoad.ok && first.ok && !overlap.ok && afterEnd.ok && afterReset.ok
+    && wavOk && metaOk && wired && grazeAccepted === 0 && acc1 === 1
+    && c.acceptedCount === 1,
+    `noLoad=${noLoad.reason} overlap=${overlap.reason} wav=${wavOk} meta=${metaOk} wired=${wired}`);
 }
 
 console.log(`E2 RESULT ${pass}/${pass + fail} PASS`);

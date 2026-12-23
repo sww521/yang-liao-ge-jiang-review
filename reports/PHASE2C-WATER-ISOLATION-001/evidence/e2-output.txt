@@ -1,4 +1,4 @@
-(node:8076) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/assets/scripts/WaterCore.ts is not specified and it doesn't parse as CommonJS.
+(node:12547) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/assets/scripts/WaterCore.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/PHASE2C-WATER-ISOLATION-001/project/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -27,4 +27,6 @@ PASS E2-22 stuck check in reset safety normal=none embedded=DockStep overlap=(0.
 PASS E2-23 manual-step pipeline+diagnostics order=true preStep=true diag=true apiGate=true
 PASS E2-24 R4 gate/settle/dedupe/park repeatLogged=1 heartbeats=2 suppressed=129 exitSummary=true settle=true park=true
 PASS E2-25 R5 sample-gate+teleport-sync-retry stillEmitted=6 suppressed=1791 moving=20 gate=true teleport=true sampleWired=true
-E2 RESULT 25/25 PASS
+PASS E2-26 R6 reset wait real physics steps 60/120/240Hz 60Hz={"frame":45,"steps":45,"reason":"MAX-PHYSICS-STEPS"} 120Hz={"frame":90,"steps":45,"reason":"MAX-PHYSICS-STEPS"} 240Hz={"frame":180,"steps":45,"reason":"MAX-PHYSICS-STEPS"} early={"frame":4,"steps":2,"reason":"SETTLED"}
+PASS E2-27 R6 gear sound gate+resource+wiring noLoad=NOT-LOADED overlap=ALREADY-PLAYING wav=true meta=true wired=true
+E2 RESULT 27/27 PASS

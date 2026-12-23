@@ -1,5 +1,7 @@
-REAL {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":true}
-PASS mutation repeat-guard-removed caught=true {"repeatRejected":false,"staleDiscarded":true,"orderEnforced":true}
-PASS mutation stale-gen-check-removed caught=true {"repeatRejected":true,"staleDiscarded":false,"orderEnforced":true}
-PASS mutation reset-order-check-removed caught=true {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":false}
+REAL {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":true,"resetWaitPhysicsBound":true,"gearSoundNoOverlap":true}
+PASS mutation repeat-guard-removed caught=true {"repeatRejected":false,"staleDiscarded":true,"orderEnforced":true,"resetWaitPhysicsBound":true,"gearSoundNoOverlap":true}
+PASS mutation stale-gen-check-removed caught=true {"repeatRejected":true,"staleDiscarded":false,"orderEnforced":true,"resetWaitPhysicsBound":true,"gearSoundNoOverlap":true}
+PASS mutation reset-order-check-removed caught=true {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":false,"resetWaitPhysicsBound":true,"gearSoundNoOverlap":true}
+PASS mutation reset-wait-frame-bound caught=true {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":true,"resetWaitPhysicsBound":false,"gearSoundNoOverlap":true}
+PASS mutation gear-sound-overlap-removed caught=true {"repeatRejected":true,"staleDiscarded":true,"orderEnforced":true,"resetWaitPhysicsBound":true,"gearSoundNoOverlap":false}
 MUTATION RESULT PASS (all mutations caught)

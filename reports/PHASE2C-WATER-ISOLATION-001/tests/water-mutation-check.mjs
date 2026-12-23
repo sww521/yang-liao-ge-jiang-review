@@ -14,6 +14,13 @@ const mutations = [
     'if (gen !== this.generation) {', 'if (false) {')],
   ['reset-order-check-removed', s => s.replace(
     'if (step !== expected) {', 'if (false) {')],
+  // R6: manual wait bound regressed to render frames (120Hz early end)
+  ['reset-wait-frame-bound', s => s.replace(
+    'if (o.waitedSteps >= max) return { finish: true, reason: \'MAX-PHYSICS-STEPS\' };',
+    'if (o.waitedFrames >= max) return { finish: true, reason: \'MAX-PHYSICS-STEPS\' };')],
+  // R6: sound overlap guard removed (repeat requests stack)
+  ['gear-sound-overlap-removed', s => s.replace(
+    'if (nowMs < this.playingUntilMs) {', 'if (false) {')],
 ];
 const checks = (M) => {
   const out = {};
@@ -24,6 +31,14 @@ const checks = (M) => {
     out.staleDiscarded = c.tick(1, g).discarded === true && c.progress01 === 0; }
   { const s = new M.ResetSequencer(); s.begin(); s.complete('STOP-INPUT');
     out.orderEnforced = !s.complete('WRITE-PROGRESS-ZERO').ok && s.halted; }
+  { // R6: 120Hz render frame 45, only 22 physics steps, not settled
+    out.resetWaitPhysicsBound = M.resetWaitDecision({ manualStepOk: true,
+      waitedSteps: 22, waitedFrames: 45, settled: false }).finish === false
+      && M.resetWaitDecision({ manualStepOk: true, waitedSteps: 45,
+        waitedFrames: 90, settled: false }).finish === true; }
+  { const g = new M.GearSoundGate(600);
+    out.gearSoundNoOverlap = g.tryPlay(0, true).ok
+      && !g.tryPlay(200, true).ok && !g.tryPlay(300, false).ok; }
   return out;
 };
 let fail = 0;
