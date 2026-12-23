@@ -1,0 +1,91 @@
+参谋报告：E3 物理隔离验证（Creator 3.8.6 Bullet/physics-ammo）实施方案如下。
+
+---
+
+### 一、 BulletPhysicsPort 接口与冲量/爆发控制设计
+
+#### 1. 接口定义 (TypeScript)
+```typescript
+export interface PhysicalSnapshot {
+    frame: number;
+    position: Vec3;
+    velocity: Vec3;
+    isGrounded: boolean;
+}
+
+export interface IBulletPhysicsPort {
+    applyCommand(cmd: MotionCommand): void; 
+    stop(): void;                            // safeStop：水平速度归零，保留当前 vy
+    hardReset(pos: Vec3, yaw: number): void; // 清速 + setWorldPosition + syncSceneToPhysics
+    getPosition(): Vec3;
+    getVelocity(): Vec3;
+    writeLog(): PhysicalSnapshot;
+}
+```
+
+#### 2. 冲量（Impulse）与爆发（Burst）的物理行为区分
+*   **跳跃 Impulse (单帧生效)**：
+    *   仅在 `cmd.jumpRequested == true` 的判定帧触发 **1次**。
+    *   直接写入竖向速度或施加冲量：$V_y = \text{jumpVel} (6.5)$，同时将 `cmd.jumpRequested` 标记清空，防止多帧重复叠加。
+*   **爆发 Burst (持续速度)**：
+    *   **严禁使用一次性大Impulse代替**。
+    *   在 `burstMs (320ms)` 窗口期内，每帧物理步（`fixedUpdate`）将水平速度直接写定为方向向量 $\times \text{burstSpeed} (8.0)$，同时保留自然物理 $V_y$。
+    *   爆发结束后，转入 `recoverMs (400ms)`，物理端口恢复常规 `moveSpeed (3.2)` 计算。
+
+---
+
+### 二、 机器人状态机（Bot State Machine）抗脆弱时序设计
+
+#### 1. 条件等待与超时控制模式
+丢弃固定帧数或 `setTimeout`，采用 `WaitCondition(predicate, maxWaitMs)` 机制：
+```typescript
+// 示例：跳跃并等待到达顶峰降落
+await bot.executeAction(Action.JUMP);
+await bot.waitUntil(() => physicsPort.getVelocity().y < 0, 1000 /* 超时时间 */);
+```
+
+#### 2. 犟气（Qi）经济链条驱动路径
+初始 Qi 为 `qiInitial (30)`，无法直接触发 `burstCost (40)` 的爆发。测试机器人按以下确切顺序执行：
+1.  **初始状态**：`Qi = 30`。
+2.  **触发 TopHit 1**：向上跳跃顶撞上方障碍物 $\rightarrow$ 校验日志 `topHitGain (+8)` $\rightarrow$ `Qi = 38`。
+3.  **CD 严格等待**：等待物理时间过 `cooldown (650ms)`（设机器人等待 700ms 缓冲区）。
+4.  **触发 TopHit 2**：再次跳跃顶撞 $\rightarrow$ 校验日志 `topHitGain (+8)` $\rightarrow$ `Qi = 46`。
+5.  **触发 Burst**：`Qi (46) >= burstCost (40)` $\rightarrow$ 执行爆发 $\rightarrow$ 扣费后 `Qi = 6`。
+
+---
+
+### 三、 TopHit 证据防伪造推导逻辑
+
+`ActionManager` 不直接信任触发器或简单的碰撞回调，必须由物理端口提交包含以下 3 个原子的 **物理证据链（Physics Evidence）**：
+
+```typescript
+export interface TopHitEvidence {
+    sourceCollider: Collider;    // 碰撞源：必须是 Sheep 节点自身胶囊体
+    movingVelocityY: number;     // 碰撞瞬间羊的竖向速度 V_y > 0.5 (正在向上冲)
+    contactNormal: Vec3;         // 碰撞法线 (World Space)
+}
+```
+
+**判定推导公式**：
+$$\text{IsValidTopHit} = (\text{source} == \text{Sheep}) \land (V_y > 0.5) \land (\text{contactNormal} \cdot \vec{U}_{up} < -0.7)$$
+*解释：碰撞法线与世界坐标系 $+Y$ 轴点积 $< -0.7$，证明羊头部顶到了上方障碍物的底部表面。三者同时成立才向 `ActionManager` 申请加 $+8$ 犟气。*
+
+---
+
+### 四、 E3 验收最易翻车点与断言阈值建议
+
+| 验证项 | 易翻车原因 | 提防措施与断言阈值 |
+| :--- | :--- | :--- |
+| **E3-04/05 斜向移动** | 未做向量归一化导致斜线走得更快 | 输入 $(1, 0, 1)$ 时，水平合速度合模长必须符合：$\sqrt{v_x^2 + v_z^2} = 3.2 \pm 0.02\text{ m/s}$。 |
+| **E3-08 犟住速度** | 速率倍率未作用于最终物理速度 | 开启 Brace 时，水平移动速度写定为 $3.2 \times 0.35 = 1.12 \pm 0.01\text{ m/s}$；犟气扣除 $\le 10/\text{s}$。 |
+| **E3-09 顶撞冷却** | 650ms 内连续顶撞被非法加分 | 第一次 TopHit 后 300ms 内再次顶撞，断言 `Qi` 维持 38 不变；650ms 后顶撞，断言 `Qi` 变 46。 |
+| **E3-12 Reset 物理同步** | Ammo 内部 `btRigidBody` 未同步变换 | 执行 `hardReset` 后，必须调用 `syncSceneToPhysics()`，并**等待 2 个物理步 (33.3ms)** 后再获取位置，断言距离误差 $\le 0.001\text{m}$。 |
+| **E3-14 safeStop** | 停止时把竖向重力速度 $V_y$ 一并抹平 | 调用 `stop()` 后，断言 $V_x=0, V_z=0$，但 $V_y$ 保持当前下落/上升速度不变。 |
+| **刚体旋转泄露** | Ammo 受到边缘碰撞产生 Pitch/Roll 倾斜 | 保持 `angularFactor` 为 `(0, 0, 0)`，断言每帧 `angularVelocity` 均为 `(0, 0, 0)`，视觉节点 Yaw 轴保留 180°。 |
+
+---
+
+### 五、 参数冻结确认
+*   `moveSpeed`: 3.2 | `jumpVel`: 6.5 | `burstSpeed`: 8 | `burstMs`: 320 | `recoverMs`: 400
+*   `cooldown`: 650 | `topHitGain`: 8 | `burstCost`: 40 | `braceDrain`: 10/s | `brace速度倍率`: 0.35 | `qiInitial`: 30
+*   *(以上冻结参数未被修改，所有物理测试用例均基于此参数集运行)*

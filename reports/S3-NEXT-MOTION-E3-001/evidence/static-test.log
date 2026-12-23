@@ -1,0 +1,30 @@
+PASS cases 15 unique 
+PASS autoDone all pass 
+PASS autoDone missing not pass 
+PASS autoDone one fail not pass 
+PASS autoDone blocked counted 
+PASS derive valid east 
+PASS derive ground invalid 
+PASS derive burst source 
+PASS derive stationary not moving 
+PASS derive away invalid 
+PASS median 
+PASS e2copy ActionManager.ts 
+PASS e2copy InputCore.ts 
+PASS e2copy LayoutCore.ts 
+PASS e2copy MotionCore.ts 
+PASS e2copy MotionSystem.ts 
+PASS e2copy PhysicsPort.ts 
+PASS e2copy VisualSignal.ts 
+PASS robot inputs via InputCore path 
+PASS no direct physicsRoot position writes in scene 
+PASS port sole setWorldPosition in hardReset 
+PASS port write guard Motion 
+PASS no hand-filled topHit ctx in scene 
+PASS all cases in robot 
+PASS standby no autorun 
+PASS bullet ammo config 
+PASS glb sha unchanged 
+PASS creator 3.8.6 
+TOTAL pass=28 fail=0
+static exit=0

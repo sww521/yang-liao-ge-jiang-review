@@ -1,0 +1,25 @@
+== test-motion
+PASS F7 insufficient qi burst rejected 
+PASS F8 params TEST-ONLY flag 
+TOTAL pass=43 fail=0
+exit=0
+== test-fix001
+PASS X07 multitouch plus touchCancel keeps joystick 
+PASS X08 custom layout hotzone conflict landscape rejected save not applied 
+TOTAL pass=34 fail=0
+exit=0
+== test-fix002
+PASS R04f valid snapshot still restores fully and opens input 
+PASS R04g cross invalid snapshot then valid checkpoint retry recovers 
+TOTAL pass=15 fail=0
+exit=0
+== test-fix003
+PASS S04g legal generated snapshot restores fully opens input 
+PASS S04h invalid cross-field then valid retry recovers 
+TOTAL pass=19 fail=0
+exit=0
+== test-fix004
+PASS T13 FIX005 Symbol.toPrimitive/toString rethrows safeStop exact reason 
+PASS T14 FIX005 plain Error safeStop exact reason 
+TOTAL pass=14 fail=0
+exit=0

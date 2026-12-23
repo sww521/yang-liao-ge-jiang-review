@@ -1,0 +1,196 @@
+{
+  "task": "YLJ-S3-NEXT-MOTION-E3-001",
+  "baseline": "f16f65bbf5b86e748ca2249e9ddf7dd72219b55e",
+  "zip": {
+    "file": "ylj-s3-next-motion-e3-001.zip",
+    "bytes": 151552,
+    "sha256": "dc5160b2d02a64c98f91570d5d41f3493d42c2985f720be700a1147a874507f1",
+    "gitBlobSha1": "d5d825ad2691ac6b05f959b2696f0c7530c4e9df"
+  },
+  "glbSha256": "96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d",
+  "e2Reuse": {
+    "ActionManager.ts": {
+      "e2Sha256": "07f856121331df552100c8844a5fdb6431558683d4846f504b58c8e771e5ad2e",
+      "copySha256": "b9f057abd17c6a9a8be97571136c2b9b821a4448e90d0b243dcc37092d7d7838"
+    },
+    "InputCore.ts": {
+      "e2Sha256": "49626a8fceb3d064aa691a5865a58f317da3db25bd968490bb00461a6e88e630",
+      "copySha256": "c049c431609416c9b4e0a5346be5fbe82b137d7c6802fea67eb83787bc8773f5"
+    },
+    "LayoutCore.ts": {
+      "e2Sha256": "6127cf3cc90100b1ef36b6c1d1d6a7e514d9e7095096630bb27cc31cd0aa6a11",
+      "copySha256": "6127cf3cc90100b1ef36b6c1d1d6a7e514d9e7095096630bb27cc31cd0aa6a11"
+    },
+    "MotionCore.ts": {
+      "e2Sha256": "3bca87b4d5660c3391616a7bd7be1c66978079a27564058ad57493ac568bca87",
+      "copySha256": "3323326a32d3a421fa47327548f3ed1a1299bfba34b2d85a0d08a2fd2e941406"
+    },
+    "MotionSystem.ts": {
+      "e2Sha256": "4e91a558512c2b059f9f24f7eaece7696b942b63d1a815818be77472f2e36459",
+      "copySha256": "03cb6f4dd6ff2a960f6f547f98691100d63fca0509a9537fac8dd6ae1638a9d1"
+    },
+    "PhysicsPort.ts": {
+      "e2Sha256": "0a2ba4cb0d183c9bb666a34621b111c5e9516a27f2ce627ca5819988db28f43a",
+      "copySha256": "0a2ba4cb0d183c9bb666a34621b111c5e9516a27f2ce627ca5819988db28f43a"
+    },
+    "VisualSignal.ts": {
+      "e2Sha256": "47b479ad4bca2ba86e6ede9e88a6b95aa3b3f6c9d8664695c7d00a82386fcd57",
+      "copySha256": "47b479ad4bca2ba86e6ede9e88a6b95aa3b3f6c9d8664695c7d00a82386fcd57"
+    }
+  },
+  "files": {
+    "00-E3隔离验证报告.md": {
+      "bytes": 5895,
+      "sha256": "dcc63b33af07d14d3220019befbbcbf3f44633f733dac8c8a24e7ee525c8b089"
+    },
+    "evidence/e2-regression.log": {
+      "bytes": 797,
+      "sha256": "066a44d1f3c58e6878bc28669f01af775dbcaf9d2749de9f8bd8ab3cf793ad8c"
+    },
+    "evidence/gemini-packet.md": {
+      "bytes": 1535,
+      "sha256": "db0a787ea786dba7f28213b4f26ec89f4014fc1f104fbdedc1b270967e5e9271"
+    },
+    "evidence/gemini-reply.txt": {
+      "bytes": 5088,
+      "sha256": "4833d55f00b73247c37c818655e164a9db3c128398b849dd850a58042173c577"
+    },
+    "evidence/static-test.log": {
+      "bytes": 852,
+      "sha256": "88260599f8ce5a82e3308a8bc503e64f97145989cd416c3385c4e946723cf0a2"
+    },
+    "evidence/typecheck.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "project/assets/resources/sheep/fluffy-sheep-runtime.prefab": {
+      "bytes": 89768,
+      "sha256": "dfe9b7bb365e71a61537636a97c0cef4482c61256a413d933589add19572c844"
+    },
+    "project/assets/resources/sheep/fluffy-sheep-runtime.prefab.meta": {
+      "bytes": 183,
+      "sha256": "b7e72ea97d405715a6f234489adb71f1a7ddb8b1db9b5c6b791b4e675a3a42ee"
+    },
+    "project/assets/resources/sheep/fluffy-sheep-v2.glb": {
+      "bytes": 415784,
+      "sha256": "96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d"
+    },
+    "project/assets/resources/sheep/fluffy-sheep-v2.glb.meta": {
+      "bytes": 21748,
+      "sha256": "535f3d43facfee03f51e4c19c1030531672852f65b139f46ed96f847da6cd35e"
+    },
+    "project/assets/scenes/MotionE3Isolation.scene": {
+      "bytes": 7308,
+      "sha256": "0f5d7d659268bbff0c94c6d38b4633db05bdc1d47a41d3faa04ddbfa6d773938"
+    },
+    "project/assets/scenes/MotionE3Isolation.scene.meta": {
+      "bytes": 181,
+      "sha256": "04e11c2034548597b0e55886aad54c2af856a62d91fb527225682f762fbbbb6b"
+    },
+    "project/assets/scripts/BulletPhysicsPort.ts": {
+      "bytes": 3494,
+      "sha256": "8d7b33948bb285b1564be16326d4c989b861b282a666273022949c976445fc09"
+    },
+    "project/assets/scripts/BulletPhysicsPort.ts.meta": {
+      "bytes": 171,
+      "sha256": "848806aca5439c77d2f36f1fcafbefe3ae5d44b07ac38cd3ae158a485704968a"
+    },
+    "project/assets/scripts/MotionE3Isolation.ts": {
+      "bytes": 42661,
+      "sha256": "9c7d6bf3f4492357d6edd53ee817d70fb10606f3e540759029a0a778f2a5696d"
+    },
+    "project/assets/scripts/MotionE3Isolation.ts.meta": {
+      "bytes": 172,
+      "sha256": "ff3444e2a29c6032698d127215a7eaa8948e1a5589fa14fefa4ad62ea3945d89"
+    },
+    "project/assets/scripts/RobotCore.ts": {
+      "bytes": 2200,
+      "sha256": "0511193642812ce1c0053d3ae88ca8f2954761916ca2769c0317df36e6b97003"
+    },
+    "project/assets/scripts/RobotCore.ts.meta": {
+      "bytes": 171,
+      "sha256": "73f2e9d59cbf57b3cf953c6fbac58f525c65513eb3ddd14311834bae44d8b15a"
+    },
+    "project/assets/scripts/e2/ActionManager.ts": {
+      "bytes": 6527,
+      "sha256": "b9f057abd17c6a9a8be97571136c2b9b821a4448e90d0b243dcc37092d7d7838"
+    },
+    "project/assets/scripts/e2/ActionManager.ts.meta": {
+      "bytes": 171,
+      "sha256": "0db50ab1477662e6f616a109d9e1f2acfa5c129b0de0595a6d1921243cf5a2fc"
+    },
+    "project/assets/scripts/e2/InputCore.ts": {
+      "bytes": 2347,
+      "sha256": "c049c431609416c9b4e0a5346be5fbe82b137d7c6802fea67eb83787bc8773f5"
+    },
+    "project/assets/scripts/e2/InputCore.ts.meta": {
+      "bytes": 171,
+      "sha256": "46926bc98d88a1279218d7b4ebb73c2b0a5ddb25852f0f9b8a85cb6bedd29eea"
+    },
+    "project/assets/scripts/e2/LayoutCore.ts": {
+      "bytes": 3162,
+      "sha256": "6127cf3cc90100b1ef36b6c1d1d6a7e514d9e7095096630bb27cc31cd0aa6a11"
+    },
+    "project/assets/scripts/e2/LayoutCore.ts.meta": {
+      "bytes": 171,
+      "sha256": "c3b0b908edbdc4ab64d01d998112184c549dd08c38d23081d4a21d9d8df06c02"
+    },
+    "project/assets/scripts/e2/MotionCore.ts": {
+      "bytes": 950,
+      "sha256": "3323326a32d3a421fa47327548f3ed1a1299bfba34b2d85a0d08a2fd2e941406"
+    },
+    "project/assets/scripts/e2/MotionCore.ts.meta": {
+      "bytes": 171,
+      "sha256": "479f67cd3d13e2391e2619a760d35e2a357458a8ebd2614e2e22ed766637def0"
+    },
+    "project/assets/scripts/e2/MotionSystem.ts": {
+      "bytes": 10357,
+      "sha256": "03cb6f4dd6ff2a960f6f547f98691100d63fca0509a9537fac8dd6ae1638a9d1"
+    },
+    "project/assets/scripts/e2/MotionSystem.ts.meta": {
+      "bytes": 171,
+      "sha256": "c2e5044fea2a3323d0e32167e613eb87c00cfe33e6878041c034cda53cba12c7"
+    },
+    "project/assets/scripts/e2/PhysicsPort.ts": {
+      "bytes": 1504,
+      "sha256": "0a2ba4cb0d183c9bb666a34621b111c5e9516a27f2ce627ca5819988db28f43a"
+    },
+    "project/assets/scripts/e2/PhysicsPort.ts.meta": {
+      "bytes": 171,
+      "sha256": "481d305df4f23d7ec4a108b2c68580704a6ac004f4055bc556b75fb24fe7e4e0"
+    },
+    "project/assets/scripts/e2/VisualSignal.ts": {
+      "bytes": 163,
+      "sha256": "47b479ad4bca2ba86e6ede9e88a6b95aa3b3f6c9d8664695c7d00a82386fcd57"
+    },
+    "project/assets/scripts/e2/VisualSignal.ts.meta": {
+      "bytes": 171,
+      "sha256": "8135c439f4681a5da99a3eb5e338e263fbd0c9f58be4a7b642fd938be91105f4"
+    },
+    "project/package.json": {
+      "bytes": 204,
+      "sha256": "3d99f8ab551ec518a8c4c695de303c06d803e2f896d071b2d38ff9ef46c4c379"
+    },
+    "project/project.json": {
+      "bytes": 204,
+      "sha256": "3d99f8ab551ec518a8c4c695de303c06d803e2f896d071b2d38ff9ef46c4c379"
+    },
+    "project/settings/v2/packages/engine.json": {
+      "bytes": 2459,
+      "sha256": "d7797247b4d6400d09be88866e95819cc6f75324b121e6c29ed2bc93613b90f5"
+    },
+    "project/settings/v2/packages/project.json": {
+      "bytes": 287,
+      "sha256": "7236ce6babf4f0dc587f4630795fc93650279bf4c77b76997566a21651e1ba5e"
+    },
+    "tests/test-e3-static.mjs": {
+      "bytes": 4929,
+      "sha256": "b6f47c3889f186b7c96c4ae1856f1fe2594855e6087bd1ea5ec87bd6cbf1d561"
+    },
+    "亲测指南.md": {
+      "bytes": 1259,
+      "sha256": "a032561f1a7a5fa6877f75726cbd0a3eed3bd878cd8cd7452006f664b46da1c1"
+    }
+  },
+  "rollback": "删除 reports/S3-NEXT-MOTION-E3-001/ 并回退 CURRENT-STATUS 本轮停点即可；E2原件/正式工程未改，无其他回滚动作。"
+}
