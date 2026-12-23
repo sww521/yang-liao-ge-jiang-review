@@ -13,7 +13,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './e2/MotionSystem';
 import { STANDARD_LAYOUT } from './e2/LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
-import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median, evaluateE3Env, CaseResult } from './RobotCore';
+import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median, runE301GateSequence, summarizeCase, CaseResult } from './RobotCore';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
@@ -330,9 +330,9 @@ export class MotionE3Isolation extends Component {
   private assert(ok:boolean,detail:string){this.caseAsserts.push({ok,detail});
     this.log('ASSERT',`${ok?'PASS':'FAIL'} ${detail}`);}
   private endCase(id:string){
-    const ok=this.caseAsserts.length>0&&this.caseAsserts.every(a=>a.ok);
-    const detail=this.caseAsserts.map(a=>`${a.ok?'PASS':'FAIL'}:${a.detail}`).join(' | ');
-    this.results.push({id,status:ok?'PASS':'FAIL',detail});
+    const summary=summarizeCase(id,this.caseAsserts);
+    const ok=summary.status==='PASS';
+    this.results.push(summary);
     this.log('CASE-END',`${id} ${ok?'PASS':'FAIL'} asserts=${this.caseAsserts.length} qi=${this.system.am.qi.toFixed(1)} q12=${this.system.am.q12} mode=${this.system.am.mode} pos=${this.fmt(this.port.position)}`);
     if(this.label)this.label.string=`ROBOT ${id} ${ok?'PASS':'FAIL'} (${this.results.length}/15)`;
   }
@@ -381,25 +381,23 @@ export class MotionE3Isolation extends Component {
   }
   private async runRobot(){
     const am=this.system.am; const ps:any=PhysicsSystem.instance;
-    // E3-01 identity / Bullet (FIX-001 exact env gate, fail-closed)
-    this.beginCase('E3-01');
-    const env=evaluateE3Env({creatorVersion:VERSION,
+    // E3-01 identity / Bullet + fixed step + group/mask (FIX-002:
+    // whole-case summary gate; any E3-01 assert FAIL blocks 02-15)
+    const gate=runE301GateSequence({creatorVersion:VERSION,
       physicsWorldName:ps?.physicsWorld?.constructor?.name,
-      bulletConstantPresent:(PhysicsSystem as any).PHYSICS_BULLET!==undefined});
-    this.log('E3-01',`CreatorVersion=${env.creatorVersion} ExpectedVersion=${env.expectedVersion} VersionCheck=${env.versionCheck?'PASS':'FAIL'} PhysicsBackend=${env.physicsBackend} ExpectedBackend=${env.expectedBackend} BackendCheck=${env.backendCheck?'PASS':'FAIL'} bulletConstantPresent=${env.bulletConstantPresent} Result=${env.pass?'PASS':'FAIL'}`);
-    this.assert(env.versionCheck,`creatorVersion=${env.creatorVersion} expected=3.8.6`);
-    this.assert(env.backendCheck,`physicsBackend=${env.physicsBackend} expected=Bullet(BulletWorld)`);
-    this.assert(Math.abs((ps?.fixedTimeStep??0)-1/60)<1e-6&&ps?.autoSimulation===true,
-      `fixedTimeStep=${ps?.fixedTimeStep} autoSimulation=${ps?.autoSimulation} gravity=${ps?.gravity?.y}`);
-    this.assert((this.sheepCol as any).getGroup?.()===SHEEP&&(this.sheepCol as any).getMask?.()===(GROUND|PROP),
-      `sheepGroupMask=${(this.sheepCol as any).getGroup?.()}/${(this.sheepCol as any).getMask?.()}`);
-    this.endCase('E3-01');
-    if(!env.pass){
-      for(const id of E3_CASES.slice(1))
-        this.results.push({id,status:'BLOCKED',detail:'E3-01 env gate FAIL: environment does not meet Creator 3.8.6 + Bullet, later cases not executed'});
-      this.log('E3-01-BLOCK',`versionCheck=${env.versionCheck} backendCheck=${env.backendCheck} E3-02..15 BLOCKED not executed`);
-      return;
-    }
+      bulletConstantPresent:(PhysicsSystem as any).PHYSICS_BULLET!==undefined,
+      fixedTimeStep:ps?.fixedTimeStep,autoSimulation:ps?.autoSimulation,
+      gravityY:ps?.gravity?.y,
+      sheepGroup:(this.sheepCol as any).getGroup?.(),
+      sheepMask:(this.sheepCol as any).getMask?.(),
+      expectedSheepGroup:SHEEP,expectedSheepMask:GROUND|PROP},{
+      begin:id=>this.beginCase(id),
+      assert:(ok,detail)=>this.assert(ok,detail),
+      end:id=>this.endCase(id),
+      results:()=>this.results,
+      recordBlocked:(id,detail)=>this.results.push({id,status:'BLOCKED',detail}),
+      log:(tag,msg)=>this.log(tag,msg)});
+    if(!gate.proceed)return;
     // E3-02/03 settle + ground
     await this.settle(40);
     this.beginCase('E3-02');

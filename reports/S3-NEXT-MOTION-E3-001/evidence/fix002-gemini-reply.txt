@@ -1,0 +1,55 @@
+### 1) 最小实现设计
+
+#### A. 运行时阻断（Runner内：改1处判断 + 1处批量状态填充）
+1. **统一读取汇总状态**：
+   在 `runner.ts` 中执行完 `await runE301()` 及 `reporter.endCase('E3-01')` 后，废弃 `env.pass` 临时变量判断，直接从 Reporter 单例提取实际汇总：
+   ```ts
+   const e301 = reporter.getCase('E3-01'); // 或 reporter.results['E3-01']
+   const isE301AllPass = e301 && e301.status === 'PASS' && e301.failCount === 0;
+   ```
+2. **中心化填充 BLOCKED 并短路**：
+   若 `!isE301AllPass`，直接在循环中将剩余用例填入 Reporter，并立即 `return`：
+   ```ts
+   if (!isE301AllPass) {
+       for (let i = 2; i <= 15; i++) {
+           const id = `E3-${String(i).padStart(2, '0')}`;
+           reporter.recordBlocked(id, 'BLOCKED: E3-01 prerequisite assertions failed');
+       }
+       return; // 物理彻底阻断，不进入后续循环/调度
+   }
+   ```
+
+#### B. Node测试真实证明设计（非纯grep字符串，双重校验）
+在 Node 负向校验脚本（如 `test/e3-negative.test.ts`）中：
+1. **状态机对象深检（核心）**：
+   不拉起真实子进程肉眼看日志，而是在测试上下文调用 `runE3Suite()` 导出 `SummaryReport` 内存对象：
+   * 断言 `report.cases['E3-01'].status === 'FAIL'`。
+   * 断言 `report.cases['E3-02'].status === 'BLOCKED'` 且 `report.cases['E3-02'].executionTime === 0`。
+   * 断言 `report.summary.blocked === 14`，`report.summary.passed === 0`。
+2. **执行轨迹拦截（证明未进入）**：
+   在基类或 `runCase` 入口注入 Spy/Call Counter（例如：`const runCaseSpy = vi.fn(runCase)`），直接断言 `runCaseSpy` 的总调用次数恰好为 1（仅调用了 E3-01，E3-02 对应函数指针未被调用）。
+3. **日志作为辅助补充**：
+   重定向 stdout，断言 `!stdout.includes('[CASE-BEGIN] E3-02')`。
+
+---
+
+### 2) 反例 / 易漏点
+
+1. **异步物理步长生效时差导致的假绿（False-Green）**：
+   * *反例*：在注入负向步长后，物理引擎未经过至少 1 次 `step()` 刷新，断言先判定了静态配置值，导致 E3-01 异步检测漏判。
+   * *防范*：E3-01 结束必须在 `PhysicsSystem.instance` 步进结算回调之后再执行 `endCase`。
+2. **负向注入污染全局物理单例**：
+   * *反例*：负向用例修改了 `PhysicsSystem.instance.fixedTimeStep = 1/30` 或篡改了碰撞矩阵，执行完后未在 `finally` 显式重置为标准值（1/60 + 羊群原版 mask），导致后续跑 E2 回归用例时偶发大面积红单。
+3. **Reporter 数据结构与 CI 阻断状态脱节**：
+   * *易漏点*：直接 `return` 退出而未向 Reporter 显式登记 `E3-02..15` 为 `BLOCKED`，CI 生成的 JUnit XML/JSON 中丢失 14 个用例，导致自动化看板误报为“用例丢失/CRASH”而非“用例 BLOCKED”。
+
+---
+
+### 3) 不采纳建议说明
+
+1. **不采纳“在 E3-02 到 E3-15 各自用例内部增加前置守卫”**：
+   * *理由*：分布式前置检查不仅冗余改动 14 处代码，且只要未来增补 E3-16 就会存在人为漏补风险；在调度器层（Runner）做中心化短路是最小侵入且彻底的方案。
+2. **不采纳“仅通过进程 exit code 与输出文本正则校验负向测试”**：
+   * *理由*：微信小游戏环境与 CI 日志易受异步刷盘与缓冲流影响，grep 文本存在误判；必须依靠 Reporter 结构体状态与函数调用计数（Call Counter）作为唯一真实证据。
+3. **不采纳“重置物理世界重新跑 E3-01 负向”**：
+   * *理由*：Bullet 实例在同一进程反复创建与注销有内存泄漏及未定义行为风险；负向测试应采用独立 Node Worker/子进程环境执行隔离测试。

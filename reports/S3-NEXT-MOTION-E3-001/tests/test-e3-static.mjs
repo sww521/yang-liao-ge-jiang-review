@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median, evaluateE3Env } from '../project/assets/scripts/RobotCore.ts';
+import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median, evaluateE3Env, runE301GateSequence, summarizeCase } from '../project/assets/scripts/RobotCore.ts';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const repo=join(root,'..','..');
 const rd=p=>readFileSync(join(root,p),'utf8');
@@ -42,6 +42,7 @@ for(const f of readdirSync(join(root,'project/assets/scripts/e2')).filter(f=>f.e
   });
 }
 const scene=rd('project/assets/scripts/MotionE3Isolation.ts');
+const robot=rd('project/assets/scripts/RobotCore.ts');
 const port=rd('project/assets/scripts/BulletPhysicsPort.ts');
 t('robot inputs via InputCore path',()=>scene.includes('system.touchStart')&&scene.includes('system.touchMove'));
 t('no direct physicsRoot position writes in scene',()=>
@@ -51,7 +52,7 @@ t('port sole setWorldPosition in hardReset',()=>
 t('port write guard Motion',()=>port.includes("source!=='Motion'")&&port.includes('violations'));
 t('no hand-filled topHit ctx in scene',()=>
   !scene.includes('validDirection:true')&&scene.includes('deriveTopHitCtx'));
-t('all cases in robot',()=>E3_CASES.every(id=>scene.includes(`beginCase('${id}')`)));
+t('all cases in robot',()=>E3_CASES.slice(1).every(id=>scene.includes(`beginCase('${id}')`))&&robot.includes("hooks.begin('E3-01')")&&scene.includes('runE301GateSequence('));
 t('standby no autorun',()=>scene.includes('STANDBY')&&!scene.includes('startRobot();\n    this.log(\'STANDBY'));
 const engine=JSON.parse(rd('project/settings/v2/packages/engine.json'));
 const mods=engine.modules.configs.defaultConfig;
@@ -74,8 +75,41 @@ t('FIX-ENV-06 backend missing FAIL',()=>env({physicsWorldName:undefined}).pass==
 t('FIX-ENV-07 version missing FAIL',()=>env({creatorVersion:undefined}).pass===false&&env({creatorVersion:null}).pass===false&&env({creatorVersion:''}).pass===false);
 t('FIX-ENV-08 bullet constant present but not enabled FAIL',()=>env({physicsWorldName:'BuiltinWorld',bulletConstantPresent:true}).pass===false);
 t('FIX-ENV-09 version 3.8.60 FAIL suffix ok',()=>env({creatorVersion:'3.8.60'}).pass===false&&env({creatorVersion:'3.8.6-community'}).pass===true);
-t('FIX-ENV-10 scene blocks 02-15 on env fail',()=>scene.includes("status:'BLOCKED',detail:'E3-01 env gate FAIL")&&scene.includes('evaluateE3Env'));
+t('FIX-ENV-10 scene blocks 02-15 on env fail',()=>robot.includes("'E3-01 env gate FAIL")&&robot.includes('evaluateE3Env')&&scene.includes('runE301GateSequence(')&&scene.includes('if(!gate.proceed)return;'));
 t('FIX-ENV-11 no loose env checks remain',()=>!scene.includes("startsWith('3.8')")&&!scene.includes('builtin|cannon'));
+
+// FIX-002 E3-01 whole-case gate: any E3-01 assert FAIL blocks 02-15
+const gateSim=(o)=>{
+  const logs=[],results=[];let asserts=[];
+  const hooks={
+    begin:id=>{asserts=[];logs.push('CASE-BEGIN '+id);},
+    assert:(ok,detail)=>{asserts.push({ok,detail});logs.push('ASSERT '+(ok?'PASS':'FAIL')+' '+detail);},
+    end:id=>{const r=summarizeCase(id,asserts);results.push(r);logs.push('CASE-END '+id+' '+r.status);},
+    results:()=>results,
+    recordBlocked:(id,detail)=>results.push({id,status:'BLOCKED',detail}),
+    log:(tag,msg)=>logs.push(tag+' '+msg),
+  };
+  const gate=runE301GateSequence({creatorVersion:'3.8.6',physicsWorldName:'BulletWorld',
+    bulletConstantPresent:true,fixedTimeStep:1/60,autoSimulation:true,gravityY:-10,
+    sheepGroup:2,sheepMask:1|4,expectedSheepGroup:2,expectedSheepMask:1|4,...o},hooks);
+  return {gate,logs,results};
+};
+const blocked14=r=>r.results.filter(x=>x.status==='BLOCKED').length===14
+  &&E3_CASES.slice(1).every(id=>r.results.find(x=>x.id===id)?.status==='BLOCKED')
+  &&!r.logs.some(l=>l.startsWith('CASE-BEGIN E3-02'));
+t('FIX-GATE-01 all E3-01 asserts pass proceeds',()=>{const r=gateSim({});
+  return r.gate.proceed===true&&r.results[0].status==='PASS'&&r.results.length===1;});
+t('FIX-GATE-02 fixedTimeStep wrong blocks 14 no E3-02 begin',()=>{const r=gateSim({fixedTimeStep:1/30});
+  return r.gate.env.pass===true&&r.gate.proceed===false&&r.results[0].status==='FAIL'&&blocked14(r);});
+t('FIX-GATE-03 group wrong blocks 14 no E3-02 begin',()=>{const r=gateSim({sheepGroup:4});
+  return r.gate.env.pass===true&&r.gate.proceed===false&&r.results[0].status==='FAIL'&&blocked14(r);});
+t('FIX-GATE-04 mask wrong blocks 14 no E3-02 begin',()=>{const r=gateSim({sheepMask:1});
+  return r.gate.env.pass===true&&r.gate.proceed===false&&r.results[0].status==='FAIL'&&blocked14(r);});
+t('FIX-GATE-05 scene gates on whole-case summary before E3-02',()=>{
+  const gateAt=scene.indexOf('runE301GateSequence(');
+  const e302At=scene.indexOf("beginCase('E3-02')");
+  return gateAt>0&&e302At>gateAt&&scene.includes('if(!gate.proceed)return;')
+    &&!scene.includes('if(!env.pass)');});
 
 console.log(`TOTAL pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

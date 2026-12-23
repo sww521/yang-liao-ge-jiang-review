@@ -53,3 +53,44 @@ export function evaluateE3Env(input:{creatorVersion?:unknown;
     physicsBackend:backend||'MISSING',expectedBackend:'Bullet(BulletWorld)',
     bulletConstantPresent:input.bulletConstantPresent===true};
 }
+// FIX-002 E3-01 whole-case gate: env (version+Bullet) is only part of
+// E3-01; fixedTimeStep/autoSimulation and sheep group/mask are E3-01
+// asserts too. Proceed to E3-02 only when the E3-01 summary status read
+// back after endCase is PASS; any assert FAIL blocks E3-02..15.
+export function summarizeCase(id:string,asserts:{ok:boolean;detail:string}[]):CaseResult{
+  const ok=asserts.length>0&&asserts.every(a=>a.ok);
+  return {id,status:ok?'PASS':'FAIL',
+    detail:asserts.map(a=>`${a.ok?'PASS':'FAIL'}:${a.detail}`).join(' | ')};
+}
+export interface E301GateHooks{
+  begin:(id:string)=>void; assert:(ok:boolean,detail:string)=>void;
+  end:(id:string)=>void; results:()=>CaseResult[];
+  recordBlocked:(id:string,detail:string)=>void;
+  log:(tag:string,msg:string)=>void;
+}
+export function runE301GateSequence(input:{creatorVersion?:unknown;
+    physicsWorldName?:unknown;bulletConstantPresent?:unknown;
+    fixedTimeStep?:unknown;autoSimulation?:unknown;gravityY?:unknown;
+    sheepGroup?:unknown;sheepMask?:unknown;
+    expectedSheepGroup:number;expectedSheepMask:number},hooks:E301GateHooks){
+  hooks.begin('E3-01');
+  const env=evaluateE3Env(input);
+  hooks.log('E3-01',`CreatorVersion=${env.creatorVersion} ExpectedVersion=${env.expectedVersion} VersionCheck=${env.versionCheck?'PASS':'FAIL'} PhysicsBackend=${env.physicsBackend} ExpectedBackend=${env.expectedBackend} BackendCheck=${env.backendCheck?'PASS':'FAIL'} bulletConstantPresent=${env.bulletConstantPresent} Result=${env.pass?'PASS':'FAIL'}`);
+  hooks.assert(env.versionCheck,`creatorVersion=${env.creatorVersion} expected=3.8.6`);
+  hooks.assert(env.backendCheck,`physicsBackend=${env.physicsBackend} expected=Bullet(BulletWorld)`);
+  hooks.assert(typeof input.fixedTimeStep==='number'
+      &&Math.abs(input.fixedTimeStep-1/60)<1e-6&&input.autoSimulation===true,
+    `fixedTimeStep=${input.fixedTimeStep} autoSimulation=${input.autoSimulation} gravity=${input.gravityY}`);
+  hooks.assert(input.sheepGroup===input.expectedSheepGroup
+      &&input.sheepMask===input.expectedSheepMask,
+    `sheepGroupMask=${input.sheepGroup}/${input.sheepMask}`);
+  hooks.end('E3-01');
+  const summary=hooks.results().find(r=>r.id==='E3-01');
+  const proceed=summary?.status==='PASS';
+  if(!proceed){
+    for(const id of E3_CASES.slice(1))
+      hooks.recordBlocked(id,'E3-01 env gate FAIL: whole-case summary not PASS, later cases not executed');
+    hooks.log('E3-01-BLOCK',`summaryStatus=${summary?.status??'MISSING'} versionCheck=${env.versionCheck} backendCheck=${env.backendCheck} E3-02..15 BLOCKED not executed`);
+  }
+  return {proceed,env,summaryStatus:summary?.status??'MISSING'};
+}

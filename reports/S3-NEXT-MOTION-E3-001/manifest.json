@@ -202,5 +202,15 @@
       "gitBlobSha1": "e1df355e26c87c50beb8a5cc64523c57a8d7613b"
     },
     "tests": "static 39/39 (ENV01-11), E2 43/34/15/19/14, tsc exit0"
+  },
+  "fix002": {
+    "baseline": "1abb0e9f8a583aaa873023b36c194ce6491fe6a0",
+    "zip": {
+      "file": "ylj-s3-next-motion-e3-001-fix002.zip",
+      "bytes": 154823,
+      "sha256": "01b934d12ba3c23ca80ced32928453983f854fd3a1f3784e8dc97e4a242e7309",
+      "gitBlobSha1": "596613d693dd92ed3fbf4e6dc2dc28626f6ad804"
+    },
+    "tests": "static 44/44 (ENV01-11+GATE01-05), E2 43/34/15/19/14, tsc exit0"
   }
 }

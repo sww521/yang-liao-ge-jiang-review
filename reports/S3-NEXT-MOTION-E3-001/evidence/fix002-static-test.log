@@ -1,0 +1,49 @@
+(node:14901) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOTION-E3-001/project/assets/scripts/RobotCore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-NEXT-MOTION-E3-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS cases 15 unique 
+PASS autoDone all pass 
+PASS autoDone missing not pass 
+PASS autoDone one fail not pass 
+PASS autoDone blocked counted 
+PASS derive valid east 
+PASS derive ground invalid 
+PASS derive burst source 
+PASS derive stationary not moving 
+PASS derive away invalid 
+PASS median 
+PASS e2copy ActionManager.ts 
+PASS e2copy InputCore.ts 
+PASS e2copy LayoutCore.ts 
+PASS e2copy MotionCore.ts 
+PASS e2copy MotionSystem.ts 
+PASS e2copy PhysicsPort.ts 
+PASS e2copy VisualSignal.ts 
+PASS robot inputs via InputCore path 
+PASS no direct physicsRoot position writes in scene 
+PASS port sole setWorldPosition in hardReset 
+PASS port write guard Motion 
+PASS no hand-filled topHit ctx in scene 
+PASS all cases in robot 
+PASS standby no autorun 
+PASS bullet ammo config 
+PASS glb sha unchanged 
+PASS creator 3.8.6 
+PASS FIX-ENV-01 3.8.6+Bullet PASS 
+PASS FIX-ENV-02 3.8.5 FAIL 
+PASS FIX-ENV-03 3.8.0 FAIL 
+PASS FIX-ENV-04 3.9.0 FAIL 
+PASS FIX-ENV-05 non-Bullet backend FAIL 
+PASS FIX-ENV-06 backend missing FAIL 
+PASS FIX-ENV-07 version missing FAIL 
+PASS FIX-ENV-08 bullet constant present but not enabled FAIL 
+PASS FIX-ENV-09 version 3.8.60 FAIL suffix ok 
+PASS FIX-ENV-10 scene blocks 02-15 on env fail 
+PASS FIX-ENV-11 no loose env checks remain 
+PASS FIX-GATE-01 all E3-01 asserts pass proceeds 
+PASS FIX-GATE-02 fixedTimeStep wrong blocks 14 no E3-02 begin 
+PASS FIX-GATE-03 group wrong blocks 14 no E3-02 begin 
+PASS FIX-GATE-04 mask wrong blocks 14 no E3-02 begin 
+PASS FIX-GATE-05 scene gates on whole-case summary before E3-02 
+TOTAL pass=44 fail=0

@@ -1,0 +1,2 @@
+你是参谋不作审批。项目《羊了个犟》微信小游戏，E3隔离验证 Creator3.8.6+Bullet，机器人AUTO跑E3-01..15。FIX-001已修E3-01版本精确3.8.6+后端正向BulletWorld，env FAIL阻断后续。复审最小修正：endCase('E3-01')后读取E3-01实际汇总状态，只有整项PASS才进E3-02；任意断言失败（E3-01还含fixedTimeStep=1/60+autoSimulation、sheep group/mask断言，现代码只看env.pass故这两项失败仍继续=漏洞）则E3-02..15全BLOCKED立即return。补负向：版本Bullet正确注入固定步长错误、group/mask错误，均证明后续14 BLOCKED且无E3-02 CASE-BEGIN。原39静态+E2回归重跑红绿。不改物理行为参数E2原件正式工程。
+请给：1)最小实现设计（如何让Node测试真实证明阻断而非只grep字符串，又不重构框架）2)反例/易漏点 3)不采纳建议说明。简洁。
