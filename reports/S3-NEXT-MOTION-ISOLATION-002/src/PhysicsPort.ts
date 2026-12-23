@@ -1,11 +1,12 @@
 
 // Bullet stand-in for E2 logic only: sync -> step -> emitEvents, impulse once.
 export class PhysicsPort{
-  position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; order:string[]=[]; events:any[]=[];
+  position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; order:string[]=[]; events:any[]=[]; writeLog:any[]=[];
   private pending:any=null;
   sync(cmd:any){this.order=['sync'];this.pending=cmd;}
   step(dtMs:number){
     this.order.push('step'); const dt=dtMs/1000; const cmd=this.pending;
+    if(cmd?.hold){ this.velocity={x:0,y:0,z:0}; this.pending=null; return; }
     if(cmd){ this.velocity.x=cmd.vx; this.velocity.z=cmd.vz;
       if(cmd.impulse?.kind==='jump')this.velocity.y=cmd.impulse.vy;
       if(cmd.impulse?.kind==='burst'){this.velocity.x=cmd.impulse.vx;this.velocity.z=cmd.impulse.vz;}
@@ -19,6 +20,7 @@ export class PhysicsPort{
     this.pending=null;
   }
   emitEvents(){this.order.push('emitEvents');const e=this.events;this.events=[];return e;}
-  applyCommand(cmd:any,dtMs:number){this.sync(cmd);this.step(dtMs);return this.emitEvents();}
-  hardReset(pos:any){this.position={...pos};this.velocity={x:0,y:0,z:0};this.events=[];}
+  applyCommand(cmd:any,dtMs:number,source='unknown'){this.writeLog.push({op:'applyCommand',source});this.sync(cmd);this.step(dtMs);return this.emitEvents();}
+  stop(source='unknown'){this.writeLog.push({op:'stop',source});this.velocity={x:0,y:0,z:0};}
+  hardReset(pos:any,source='unknown'){this.writeLog.push({op:'hardReset',source});this.position={...pos};this.velocity={x:0,y:0,z:0};this.events=[];}
 }

@@ -1,0 +1,127 @@
+{
+  "task": "YLJ-S3-NEXT-MOTION-ISOLATION-002-FIX-001",
+  "baseline": "8ac3aea2c7de0e53a2ef743f7044f1a56f8faa8c",
+  "evidenceLevel": "E2",
+  "original": "43/43",
+  "fixAndCross": "34/34",
+  "mutation": "18/18",
+  "params": "TEST-ONLY",
+  "files": {
+    "00-任务基线与交付报告.md": {
+      "bytes": 1151,
+      "sha256": "587a81241c4d5df56a210cacb0de5dcc923611694039d82aabf72173c2a2a289"
+    },
+    "01-架构与双布局说明.md": {
+      "bytes": 849,
+      "sha256": "4326f6659f1337fc7dfc373341a47780ef751bd7cff69c90f2104b939cdbc5b7"
+    },
+    "02-Reset与犟气说明.md": {
+      "bytes": 775,
+      "sha256": "8f3d9747b5ecd92db535b8e93ce6398e8ba477c2af7c51567fd502004f91ff69"
+    },
+    "03-Gemini与技能贡献.md": {
+      "bytes": 1109,
+      "sha256": "3c3c628f7bcae36dbd33ac29a0fede3f96ac36dac03564cc475227578eef2431"
+    },
+    "04-失败修正与回滚.md": {
+      "bytes": 695,
+      "sha256": "5ef3c5085fb81ae92410398e81774e1ebbfbd29b58836842f66e36973fcd0778"
+    },
+    "05-FIX001一次性收口修正报告.md": {
+      "bytes": 5283,
+      "sha256": "a86e00cbd61d527acf5218c697b5947a98d26d942f87ed73600871569f364f46"
+    },
+    "evidence/e2-green.txt": {
+      "bytes": 1715,
+      "sha256": "1dd58fff002aea9d33f04502b36447fc735f97073f6bf86db6117f985080a750"
+    },
+    "evidence/e2-red.txt": {
+      "bytes": 1308,
+      "sha256": "3b0acb20141eeda081b8d26ef31848df1ef7c332d06f6fac9814d48c62173b6c"
+    },
+    "evidence/e2-result-fix001.json": {
+      "bytes": 4451,
+      "sha256": "8a2e35224f0b098e8426806d6f37eb414e962c3f22bb2d61ebffe3190668d6ac"
+    },
+    "evidence/e2-result.json": {
+      "bytes": 4451,
+      "sha256": "8a2e35224f0b098e8426806d6f37eb414e962c3f22bb2d61ebffe3190668d6ac"
+    },
+    "evidence/fix001-gemini-reply.txt": {
+      "bytes": 8121,
+      "sha256": "f7d6f4b78b7e046c4cbcedeb14c96e1beb1cd9ad527cf8171bd0aa41ab48bfbb"
+    },
+    "evidence/fix001-green.txt": {
+      "bytes": 1953,
+      "sha256": "0c4e345cc31f52cb771c8d29c19aeb94137dbe1daf7e929c7f71cd807fd1b629"
+    },
+    "evidence/fix001-mutation.txt": {
+      "bytes": 1349,
+      "sha256": "81c81b110875ab2b2c278b6a7266bc0a88e306b32a2c85bef0937cb0880363e1"
+    },
+    "evidence/fix001-original43.txt": {
+      "bytes": 1715,
+      "sha256": "1dd58fff002aea9d33f04502b36447fc735f97073f6bf86db6117f985080a750"
+    },
+    "evidence/fix001-red.txt": {
+      "bytes": 2309,
+      "sha256": "15f4c37652c445b53dd86aa2fe791f77039d946a1b2a78f07af3249f673af46a"
+    },
+    "evidence/fix001-result.json": {
+      "bytes": 4122,
+      "sha256": "f99f1f7cc2f01b72da8a403710eb4f1594cc1ce21ae80cc81fe82740a1af3bd2"
+    },
+    "evidence/gemini-reply.txt": {
+      "bytes": 4082,
+      "sha256": "ae069ebf480af0af7f4dabaf9df231cb357f2ecd5fb64c1838f5ec8cc4b71073"
+    },
+    "evidence/mutation.txt": {
+      "bytes": 709,
+      "sha256": "bc5e9744bc23a227ce42559172edc7c6102c7b84b630b95a4f0d5c0abb3a9916"
+    },
+    "manifest.json": {
+      "bytes": 2930,
+      "sha256": "30b133b332a9d7089ec9ef4656e1c19d37e3d8d9f14817b020f39e51b67cf308"
+    },
+    "src/ActionManager.ts": {
+      "bytes": 5356,
+      "sha256": "167d1e1c581f2db77395ef263bf7e1b69741ce653021d23bf4dfd8274ab2a9c7"
+    },
+    "src/InputCore.ts": {
+      "bytes": 2353,
+      "sha256": "49626a8fceb3d064aa691a5865a58f317da3db25bd968490bb00461a6e88e630"
+    },
+    "src/LayoutCore.ts": {
+      "bytes": 3162,
+      "sha256": "6127cf3cc90100b1ef36b6c1d1d6a7e514d9e7095096630bb27cc31cd0aa6a11"
+    },
+    "src/MotionCore.ts": {
+      "bytes": 953,
+      "sha256": "3bca87b4d5660c3391616a7bd7be1c66978079a27564058ad57493ac568bca87"
+    },
+    "src/MotionSystem.ts": {
+      "bytes": 5943,
+      "sha256": "1a9dbd07f1441eeef68f29aba40f7d03030329fdff390a0cdc35c230a0083887"
+    },
+    "src/PhysicsPort.ts": {
+      "bytes": 1504,
+      "sha256": "0a2ba4cb0d183c9bb666a34621b111c5e9516a27f2ce627ca5819988db28f43a"
+    },
+    "src/VisualSignal.ts": {
+      "bytes": 163,
+      "sha256": "47b479ad4bca2ba86e6ede9e88a6b95aa3b3f6c9d8664695c7d00a82386fcd57"
+    },
+    "tests/mutation-check.mjs": {
+      "bytes": 4254,
+      "sha256": "3f282c5ea3d27cef025c4ce2136269b274370fbba69f03691621abc0e6379022"
+    },
+    "tests/test-fix001.mjs": {
+      "bytes": 12049,
+      "sha256": "fe124dd53f3cc353538371cd47d22b459e7d4c710f975b637ef807e6217fc58e"
+    },
+    "tests/test-motion.mjs": {
+      "bytes": 11088,
+      "sha256": "737e26f9a71a107dd48682364fdfdd055b48a07b137787dd82cf351e050f3e9c"
+    }
+  }
+}

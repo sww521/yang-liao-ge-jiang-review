@@ -1,0 +1,221 @@
+{
+  "pass": 43,
+  "fail": 0,
+  "results": [
+    {
+      "name": "A1 Input does not write physics",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A2 ActionManager sole state authority",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A3 Motion sole physics writer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A4 Bullet order sync-step-emit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A5 Visual read-only no root write",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B1 standard layout valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B2 custom drag moves control",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B3 save cancel reread",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B4 restore standard",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B5 safe area rejects out of bounds",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B6 overlap rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B7 corrupt config falls back standard",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B8 editing does not trigger actions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C1 touchId bind and release own only",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C2 second finger cannot steal joystick",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C3 joystick plus brace combo",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C4 joystick plus jump and burst legal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C5 slide out keeps joystick binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C6 edge trigger no repeat on slide",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C7 focus loss clears all touches and brace",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C8 other finger cannot release brace",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D1 airborne burst rejected with reason",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D2 burst jump rejected no delayed jump",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D3 recover burst rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D4 brace jump rejected until release",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D5 brace joystick move accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D6 reset rejects normal actions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D7 same step no duplicate burst settle",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E1 local reset keeps qi roads rescue progress",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E2 checkpoint reset restores snapshot",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E3 full reset initializes keeps history",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E4 reset clears touches input velocity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E5 reset failure enters safe stop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E6 reset sequence order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E7 burst spent not refunded on local reset",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F1 top hit accumulates no cost",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F2 burst cost settled once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F3 brace drains over time",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F4 qi cap",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F5 650ms cooldown blocks repeat gain and burst",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F6 same contact no repeat settle until exit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F7 insufficient qi burst rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F8 params TEST-ONLY flag",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

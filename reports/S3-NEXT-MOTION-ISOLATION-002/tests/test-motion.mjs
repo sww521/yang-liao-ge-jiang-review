@@ -15,7 +15,7 @@ const fresh = () => new MotionSystem({ viewport: VP });
 
 // A architecture
 t('A1 Input does not write physics', !/velocity|position\s*=|impulse/.test(src('InputCore.ts')));
-t('A2 ActionManager sole state authority', /class ActionManager/.test(src('ActionManager.ts')) && !/mode\s*=/.test(src('InputCore.ts') + src('MotionCore.ts')));
+t('A2 ActionManager sole state authority', /class ActionManager/.test(src('ActionManager.ts')) && !/(?<![=!<>])mode\s*=(?!=)/.test(src('InputCore.ts') + src('MotionCore.ts')));
 t('A3 Motion sole physics writer', /SOLE_PHYSICS_WRITER/.test(src('MotionCore.ts')) && !/applyCommand/.test(src('ActionManager.ts') + src('InputCore.ts')));
 t('A4 Bullet order sync-step-emit', (() => { const s = fresh(); s.step(16, 0); return s.physics.order.join(',') === 'sync,step,emitEvents'; })());
 t('A5 Visual read-only no root write', (() => { const s = fresh(); const v = s.visualSignal(); return v.semantic && !('setPosition' in v) && !/position\s*=/.test(src('VisualSignal.ts')); })());

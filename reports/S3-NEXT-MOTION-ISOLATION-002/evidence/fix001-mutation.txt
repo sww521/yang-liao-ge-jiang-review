@@ -1,0 +1,19 @@
+PASS M01 delete airborne burst guard detected=true restoreHashMatch=true
+PASS M02 delete brace jump guard detected=true restoreHashMatch=true
+PASS M03 delete touch occupancy guard detected=true restoreHashMatch=true
+PASS M04 delete focus clear detected=true restoreHashMatch=true
+PASS M05 delete cooldown guard detected=true restoreHashMatch=true
+PASS M06 delete qi cap detected=true restoreHashMatch=true
+PASS M07 delete overlap validation detected=true restoreHashMatch=true
+PASS M08 delete checkpoint restore ledger detected=true restoreHashMatch=true
+PASS M11 FIX01 delete safeStop move seal detected=true restoreHashMatch=true
+PASS M12 FIX02 delete layout sync on save detected=true restoreHashMatch=true
+PASS M13 FIX03 bypass Motion reset writer detected=true restoreHashMatch=true
+PASS M14 FIX04 drop burst cooldown from snapshot detected=true restoreHashMatch=true
+PASS M15 FIX05 delete burst-contact guard detected=true restoreHashMatch=true
+PASS M16 FIX06 delete sustained burst command detected=true restoreHashMatch=true
+PASS M17 FIX07 cancel clears all touches detected=true restoreHashMatch=true
+PASS M18 FIX08 geometry coefficient mismatch detected=true restoreHashMatch=true
+PASS M09 delete same-contact guard detected=true restoreHashMatch=true
+PASS M10 delete recover guard detected=true restoreHashMatch=true
+TOTAL pass=18 fail=0

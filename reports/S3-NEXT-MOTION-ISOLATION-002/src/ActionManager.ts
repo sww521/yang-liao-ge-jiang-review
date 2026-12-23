@@ -8,9 +8,9 @@ export class ActionManager{
   move={x:0,y:0}; jumpCount=0; burstCount=0; rejections:any[]=[];
   private modeUntil=0; private lastBurstAt=-1e9; private lastTopHitAt=-1e9;
   private activeContacts=new Set<string>(); private lastBurstStep=-1;
-  pendingImpulse:any=null;
+  pendingImpulse:any=null; burstDir={x:1,y:0}; lastTopHit:any=null;
   private reject(action:string,reason:string){this.rejections.push({action,reason});return{ok:false,reason};}
-  setMoveVector(x:number,y:number){ this.move={x,y};
+  setMoveVector(x:number,y:number){ if(this.mode==='safeStop'||this.mode==='reset'){this.move={x:0,y:0};return;} this.move={x,y};
     if(this.mode==='idle'&&(x||y))this.mode='move';
     if(this.mode==='move'&&!x&&!y)this.mode='idle'; }
   setBrace(on:boolean,_now:number){
@@ -40,15 +40,20 @@ export class ActionManager{
     this.qi-=PARAMS.burstCost; this.lastBurstAt=now; this.lastBurstStep=step;
     this.mode='burst'; this.modeUntil=now+PARAMS.burstMs; this.burstCount++;
     const d=(this.move.x||this.move.y)?this.move:{x:1,y:0};
-    const m=Math.hypot(d.x,d.y)||1;
+    const m=Math.hypot(d.x,d.y)||1; this.burstDir={x:d.x/m,y:d.y/m};
     this.pendingImpulse={kind:'burst',vx:d.x/m*PARAMS.burstSpeed,vz:d.y/m*PARAMS.burstSpeed,step};
     return {ok:true};
   }
-  topHit(contactId:string,now:number){
+  topHit(contactId:string,now:number,ctx:any={moving:true,validDirection:true,source:'move'}){
+    if(this.mode==='safeStop')return this.reject('topHit','safeStop');
+    if(this.mode==='reset')return this.reject('topHit','reset');
+    if(this.mode==='burst'||ctx.source==='burst')return this.reject('topHit','burst-contact-no-refund');
+    if(ctx.moving===false)return this.reject('topHit','stationary-contact');
+    if(ctx.validDirection===false)return this.reject('topHit','invalid-direction');
     if(this.activeContacts.has(contactId))return this.reject('topHit','same-contact');
     if(now-this.lastTopHitAt<PARAMS.cooldownMs)return this.reject('topHit','cooldown-650ms');
     this.activeContacts.add(contactId); this.lastTopHitAt=now;
-    this.qi=Math.min(PARAMS.qiMax,this.qi+PARAMS.topHitGain); this.q12++;
+    this.qi=Math.min(PARAMS.qiMax,this.qi+PARAMS.topHitGain); this.q12++; this.lastTopHit={contactId,at:now,source:ctx.source??'move'};
     return {ok:true};
   }
   topHitExit(contactId:string){this.activeContacts.delete(contactId);}
@@ -62,4 +67,14 @@ export class ActionManager{
   endReset(ok:boolean){this.mode=ok?'idle':'safeStop';this.brace=false;this.move={x:0,y:0};}
   clearTransient(){this.brace=false;this.move={x:0,y:0};this.pendingImpulse=null;this.activeContacts.clear();}
   takeImpulse(){const i=this.pendingImpulse;this.pendingImpulse=null;return i;}
+  ledgerSnapshot(){return {qi:this.qi,q12:this.q12,burstResource:this.qi,
+    burstCooldownUntil:this.lastBurstAt+PARAMS.cooldownMs,
+    topHitCooldownUntil:this.lastTopHitAt+PARAMS.cooldownMs,
+    lastBurstAt:this.lastBurstAt,lastTopHitAt:this.lastTopHitAt,
+    activeContacts:[...this.activeContacts],lastTopHit:this.lastTopHit?{...this.lastTopHit}:null};}
+  restoreLedger(s:any){this.qi=s.qi;this.q12=s.q12;this.lastBurstAt=s.lastBurstAt;
+    this.lastTopHitAt=s.lastTopHitAt;this.activeContacts=new Set(s.activeContacts??[]);
+    this.lastTopHit=s.lastTopHit?{...s.lastTopHit}:null;}
+  clearLedger(){this.qi=PARAMS.qiInitial;this.q12=0;this.lastBurstAt=-1e9;
+    this.lastTopHitAt=-1e9;this.activeContacts.clear();this.lastTopHit=null;this.lastBurstStep=-1;}
 }

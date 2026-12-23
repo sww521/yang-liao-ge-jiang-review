@@ -12,8 +12,16 @@ const muts = [
   ['M04 delete focus clear', 'src/MotionSystem.ts', 'onFocusLost(_reason:string){this.input.clearAll();this.am.clearTransient();}', 'onFocusLost(_reason:string){}'],
   ['M05 delete cooldown guard', 'src/ActionManager.ts', "if(now-this.lastBurstAt<PARAMS.cooldownMs)return this.reject('burst','cooldown-650ms');", ''],
   ['M06 delete qi cap', 'src/ActionManager.ts', 'this.qi=Math.min(PARAMS.qiMax,this.qi+PARAMS.topHitGain);', 'this.qi=this.qi+PARAMS.topHitGain;'],
-  ['M07 delete overlap validation', 'src/LayoutCore.ts', "if(Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r) return {ok:false,reason:'overlap-'+ids[i]+'-'+ids[j]};", ''],
-  ['M08 delete checkpoint restore qi', 'src/MotionSystem.ts', 'this.am.qi=c.qi;', ''],
+  ['M07 delete overlap validation', 'src/LayoutCore.ts', "if(d<hitRadiusPx(a.r,viewport)+hitRadiusPx(b.r,viewport)-1e-6) return {ok:false,reason:'overlap-'+ids[i]+'-'+ids[j]};", ''],
+  ['M08 delete checkpoint restore ledger', 'src/MotionSystem.ts', 'this.am.restoreLedger(c);', ''],
+  ['M11 FIX01 delete safeStop move seal', 'src/ActionManager.ts', "if(this.mode==='safeStop'||this.mode==='reset'){this.move={x:0,y:0};return;}", ''],
+  ['M12 FIX02 delete layout sync on save', 'src/MotionSystem.ts', 'saveLayout(){ const saved=this.layoutEditor.save(); this.syncLayout(); return saved; }', 'saveLayout(){ return this.layoutEditor.save(); }'],
+  ['M13 FIX03 bypass Motion reset writer', 'src/MotionSystem.ts', "this.motion.executeReset(this.physics,{position:targetPosition});", "this.physics.hardReset(targetPosition,'MotionSystem');"],
+  ['M14 FIX04 drop burst cooldown from snapshot', 'src/ActionManager.ts', 'burstCooldownUntil:this.lastBurstAt+PARAMS.cooldownMs,', ''],
+  ['M15 FIX05 delete burst-contact guard', 'src/ActionManager.ts', "if(this.mode==='burst'||ctx.source==='burst')return this.reject('topHit','burst-contact-no-refund');", ''],
+  ['M16 FIX06 delete sustained burst command', 'src/MotionCore.ts', "if(am.mode==='burst')", "if(false)"],
+  ['M17 FIX07 cancel clears all touches', 'src/InputCore.ts', 'this.touchControl.delete(id); this.owners.delete(c);\n    if(c===\'joystick\') this.vector={x:0,y:0};\n    return {ok:true,control:c,cancelled:true};', 'this.clearAll(); return {ok:true,control:c,cancelled:true};'],
+  ['M18 FIX08 geometry coefficient mismatch', 'src/LayoutCore.ts', 'export const hitRadiusPx=(r:number,viewport:{w:number;h:number})=>r*viewport.h*1.6;', 'export const hitRadiusPx=(r:number,viewport:{w:number;h:number})=>r*viewport.h*1.0;'],
   ['M09 delete same-contact guard', 'src/ActionManager.ts', "if(this.activeContacts.has(contactId))return this.reject('topHit','same-contact');", ''],
   ['M10 delete recover guard', 'src/ActionManager.ts', "if(this.mode==='recover')return this.reject('burst','recover');", ''],
 ];
@@ -24,7 +32,7 @@ for (const [name, file, from, to] of muts) {
   if (!orig.includes(from)) { console.log(`FAIL ${name} pattern-missing`); fail++; continue; }
   writeFileSync(path, orig.replace(from, to));
   let detected = false;
-  try { execFileSync('node', [join(root, 'tests/test-motion.mjs')], { stdio: 'pipe' }); }
+  try { execFileSync('node', [join(root, 'tests/test-motion.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix001.mjs')], { stdio: 'pipe' }); }
   catch { detected = true; }
   writeFileSync(path, orig);
   const hash1 = createHash('sha256').update(readFileSync(path, 'utf8')).digest('hex');

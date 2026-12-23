@@ -1,5 +1,6 @@
 
 // Input: touch ownership + layout hit test. Never writes character state.
+import { hitRadiusPx } from './LayoutCore.ts';
 import type { Layout, ControlId } from './LayoutCore.ts';
 export class InputCore{
   layout:Layout; viewport:{w:number;h:number};
@@ -11,7 +12,7 @@ export class InputCore{
   private hit(x:number,y:number):ControlId|null{
     const ids:ControlId[]=['joystick','jump','burst','brace'];
     for(const id of ids){const c=this.layout[id];
-      if(Math.hypot(x-c.x*this.viewport.w,y-c.y*this.viewport.h)<=c.r*this.viewport.h*1.6) return id;}
+      if(Math.hypot(x-c.x*this.viewport.w,y-c.y*this.viewport.h)<=hitRadiusPx(c.r,this.viewport)) return id;}
     return null;
   }
   touchStart(id:number,x:number,y:number){
@@ -36,6 +37,13 @@ export class InputCore{
     this.touchControl.delete(id); this.owners.delete(c);
     if(c==='joystick') this.vector={x:0,y:0};
     return {ok:true,control:c};
+  }
+  setLayout(layout:Layout){ this.layout=layout; }
+  touchCancel(id:number){
+    const c=this.touchControl.get(id); if(!c) return {ok:false,reason:'unbound'};
+    this.touchControl.delete(id); this.owners.delete(c);
+    if(c==='joystick') this.vector={x:0,y:0};
+    return {ok:true,control:c,cancelled:true};
   }
   clearAll(){ this.owners.clear(); this.touchControl.clear(); this.vector={x:0,y:0}; }
 }

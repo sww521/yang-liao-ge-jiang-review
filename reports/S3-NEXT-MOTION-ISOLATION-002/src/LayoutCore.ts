@@ -10,37 +10,42 @@ export const STANDARD_LAYOUT: Layout = Object.freeze({
   burst:{x:0.78,y:0.62,r:0.055}, brace:{x:0.88,y:0.48,r:0.055},
 }) as Layout;
 const clone=(l:Layout):Layout=>JSON.parse(JSON.stringify(l));
-export function validateLayout(l:any):{ok:boolean;reason?:string}{
+export const hitRadiusPx=(r:number,viewport:{w:number;h:number})=>r*viewport.h*1.6;
+export function validateLayout(l:any,viewport:{w:number;h:number}={w:1280,h:720}):{ok:boolean;reason?:string}{
   if(!l) return {ok:false,reason:'missing'};
+  if(!(viewport.w>0&&viewport.h>0)) return {ok:false,reason:'bad-viewport'};
   const ids:ControlId[]=['joystick','jump','burst','brace'];
   for(const id of ids){ const c=l[id];
     if(!c||![c.x,c.y,c.r].every(Number.isFinite)) return {ok:false,reason:'bad-'+id};
-    if(c.x-c.r<SAFE.minX||c.x+c.r>SAFE.maxX||c.y-c.r<SAFE.minY||c.y+c.r>SAFE.maxY)
+    if(c.r<=0) return {ok:false,reason:'bad-radius-'+id};
+    const cx=c.x*viewport.w, cy=c.y*viewport.h, rp=hitRadiusPx(c.r,viewport);
+    if(cx-rp<SAFE.minX*viewport.w||cx+rp>SAFE.maxX*viewport.w||cy-rp<SAFE.minY*viewport.h||cy+rp>SAFE.maxY*viewport.h)
       return {ok:false,reason:'safe-area-'+id};
   }
   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
     const a=l[ids[i]],b=l[ids[j]];
-    if(Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r) return {ok:false,reason:'overlap-'+ids[i]+'-'+ids[j]};
+    const d=Math.hypot((a.x-b.x)*viewport.w,(a.y-b.y)*viewport.h);
+    if(d<hitRadiusPx(a.r,viewport)+hitRadiusPx(b.r,viewport)-1e-6) return {ok:false,reason:'overlap-'+ids[i]+'-'+ids[j]};
   }
   return {ok:true};
 }
 export function serializeLayout(l:Layout):string{return JSON.stringify({version:LAYOUT_VERSION,layout:l});}
-export function parseLayout(text:string):{ok:boolean;layout:Layout;reason?:string}{
+export function parseLayout(text:string,viewport:{w:number;h:number}={w:1280,h:720}):{ok:boolean;layout:Layout;reason?:string}{
   try{ const o=JSON.parse(text);
     if(o.version!==LAYOUT_VERSION) return {ok:false,layout:STANDARD_LAYOUT,reason:'version'};
-    const v=validateLayout(o.layout);
+    const v=validateLayout(o.layout,viewport);
     if(!v.ok) return {ok:false,layout:STANDARD_LAYOUT,reason:v.reason};
     return {ok:true,layout:clone(o.layout)};
   }catch{ return {ok:false,layout:STANDARD_LAYOUT,reason:'corrupt'}; }
 }
 export class LayoutEditor{
-  current:Layout; draft:Layout|null=null; editing=false;
-  constructor(initial:Layout){ this.current=clone(initial); }
+  current:Layout; draft:Layout|null=null; editing=false; viewport:{w:number;h:number};
+  constructor(initial:Layout,viewport:{w:number;h:number}={w:1280,h:720}){ this.current=clone(initial); this.viewport=viewport; }
   begin(){ this.draft=clone(this.current); this.editing=true; }
   drag(id:ControlId,x:number,y:number){
     if(!this.editing||!this.draft) return {ok:false,reason:'not-editing'};
     const next=clone(this.draft); next[id]={...next[id],x,y};
-    const v=validateLayout(next); if(!v.ok) return v;
+    const v=validateLayout(next,this.viewport); if(!v.ok) return v;
     this.draft=next; return {ok:true};
   }
   cancel(){ this.draft=null; this.editing=false; }

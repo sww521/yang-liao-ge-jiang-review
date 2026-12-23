@@ -1,0 +1,35 @@
+FAIL FIX01a safeStop joystick retouch produces no motion 
+FAIL FIX01b safeStop rejects jump burst brace topHit 
+FAIL FIX01c safeStop setMoveVector cannot revive 
+FAIL FIX02a saved custom layout immediately changes hit position s.saveLayout is not a function
+FAIL FIX02b restore standard restores hit position s.saveLayout is not a function
+FAIL FIX02c cancel does not pollute saved layout hit s.saveLayout is not a function
+FAIL FIX02d persisted layout reread on recreate, corrupt falls back s.saveLayout is not a function
+FAIL FIX03a static scan no physics writes outside MotionCore/PhysicsPort 
+FAIL FIX03b runtime all physics writes sourced from Motion 
+FAIL FIX04a snapshot contains full ledger pure data "undefined" is not valid JSON
+PASS FIX04b checkpoint restores cooldowns and ledger 
+FAIL FIX04c corrupt snapshot safeStop no full-init downgrade 
+FAIL FIX04d full reset clears cooldowns contacts 
+FAIL FIX05a stationary contact no gain 
+FAIL FIX05b invalid direction no gain 
+FAIL FIX05c burst contact no refund 
+FAIL FIX05d valid moving contact settles with attribution dedup 
+FAIL FIX06a burst sustained across steps not overwritten by move 
+PASS FIX06b burst exit no residual or repeat impulse 
+FAIL FIX07a cancel joystick zeroes vector releases owner s.touchCancel is not a function
+FAIL FIX07b cancel brace releases, other touch unaffected s.touchCancel is not a function
+FAIL FIX07c cancel jump/burst no repeat trigger s.touchCancel is not a function
+FAIL FIX08a pixel-space overlap rejected where normalized passes 
+FAIL FIX08b negative and zero radius rejected 
+FAIL FIX08c boundary touch allowed critical overlap rejected 
+PASS FIX08d extreme aspect consistent pixel geometry 
+FAIL X01 safeStop plus joystick retouch plus buttons 
+FAIL X02 custom save recreate touch new position action works s.saveLayout is not a function
+FAIL X03 reset plus Motion sole writer runtime Cannot read properties of undefined (reading 'every')
+PASS X04 checkpoint snapshot plus topHit cooldown restore 
+FAIL X05 burst contact plus ledger unchanged then valid after recover 
+FAIL X06 burst continuous steps displacement and exit 
+FAIL X07 multitouch plus touchCancel keeps joystick s.touchCancel is not a function
+PASS X08 custom layout hotzone conflict landscape rejected save not applied 
+TOTAL pass=5 fail=29
