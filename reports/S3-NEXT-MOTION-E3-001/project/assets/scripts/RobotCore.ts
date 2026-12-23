@@ -34,3 +34,22 @@ export function median(xs:number[]):number{
   if(!xs.length)return NaN; const s=[...xs].sort((a,b)=>a-b);
   return s[Math.floor(s.length/2)];
 }
+// E3-01 environment gate (FIX-001): exact Creator 3.8.6 + positive Bullet
+// backend identification. Real Creator 3.8.6 logs in this repo prove
+// VERSION='3.8.6' and physicsWorld.constructor.name='BulletWorld' when the
+// physics-ammo (Bullet) backend is actually enabled. A Bullet constant
+// merely existing proves nothing and never participates in the verdict.
+// Missing/unparseable info fails closed.
+export function evaluateE3Env(input:{creatorVersion?:unknown;
+    physicsWorldName?:unknown;bulletConstantPresent?:unknown}){
+  const version=typeof input.creatorVersion==='string'
+    ?input.creatorVersion.trim():'';
+  const versionCheck=/^3\.8\.6(?:[-+].*)?$/.test(version);
+  const backend=typeof input.physicsWorldName==='string'
+    ?input.physicsWorldName:'';
+  const backendCheck=backend==='BulletWorld';
+  return {pass:versionCheck&&backendCheck,versionCheck,backendCheck,
+    creatorVersion:version||'MISSING',expectedVersion:'3.8.6',
+    physicsBackend:backend||'MISSING',expectedBackend:'Bullet(BulletWorld)',
+    bulletConstantPresent:input.bulletConstantPresent===true};
+}

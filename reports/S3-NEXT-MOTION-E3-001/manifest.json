@@ -40,8 +40,8 @@
   },
   "files": {
     "00-E3隔离验证报告.md": {
-      "bytes": 5895,
-      "sha256": "dcc63b33af07d14d3220019befbbcbf3f44633f733dac8c8a24e7ee525c8b089"
+      "bytes": 8030,
+      "sha256": "1535767a7b78b762d889d09f94c2ce4dcb55b5cab6fa16b6b86480a88e23099e"
     },
     "evidence/e2-regression.log": {
       "bytes": 797,
@@ -96,16 +96,16 @@
       "sha256": "848806aca5439c77d2f36f1fcafbefe3ae5d44b07ac38cd3ae158a485704968a"
     },
     "project/assets/scripts/MotionE3Isolation.ts": {
-      "bytes": 42661,
-      "sha256": "9c7d6bf3f4492357d6edd53ee817d70fb10606f3e540759029a0a778f2a5696d"
+      "bytes": 43554,
+      "sha256": "b7a3525872a586afb4315197d6d26c53c1acdd8fec9ebbb6bf315af94d2c7931"
     },
     "project/assets/scripts/MotionE3Isolation.ts.meta": {
       "bytes": 172,
       "sha256": "ff3444e2a29c6032698d127215a7eaa8948e1a5589fa14fefa4ad62ea3945d89"
     },
     "project/assets/scripts/RobotCore.ts": {
-      "bytes": 2200,
-      "sha256": "0511193642812ce1c0053d3ae88ca8f2954761916ca2769c0317df36e6b97003"
+      "bytes": 3294,
+      "sha256": "57774b6730611819a3e050d8c11d5bc543894ace2983bb2ac3c6ea5e35f417e9"
     },
     "project/assets/scripts/RobotCore.ts.meta": {
       "bytes": 171,
@@ -184,13 +184,23 @@
       "sha256": "7236ce6babf4f0dc587f4630795fc93650279bf4c77b76997566a21651e1ba5e"
     },
     "tests/test-e3-static.mjs": {
-      "bytes": 4929,
-      "sha256": "b6f47c3889f186b7c96c4ae1856f1fe2594855e6087bd1ea5ec87bd6cbf1d561"
+      "bytes": 6580,
+      "sha256": "b98379fdc4ea82c58a0a2594bdb7b9993a7a1210ab9e7d0a8c7499c210be2ed3"
     },
     "亲测指南.md": {
       "bytes": 1259,
       "sha256": "a032561f1a7a5fa6877f75726cbd0a3eed3bd878cd8cd7452006f664b46da1c1"
     }
   },
-  "rollback": "删除 reports/S3-NEXT-MOTION-E3-001/ 并回退 CURRENT-STATUS 本轮停点即可；E2原件/正式工程未改，无其他回滚动作。"
+  "rollback": "删除 reports/S3-NEXT-MOTION-E3-001/ 并回退 CURRENT-STATUS 本轮停点即可；E2原件/正式工程未改，无其他回滚动作。",
+  "fix001": {
+    "baseline": "1947dafa7aff7218ec562e5f9e8f383fe1fa657a",
+    "zip": {
+      "file": "ylj-s3-next-motion-e3-001-fix001.zip",
+      "bytes": 153267,
+      "sha256": "05243e57dc717564cbb29b4ee1651c815a3a5825cd34f628c6d8ac3ce75da0f1",
+      "gitBlobSha1": "e1df355e26c87c50beb8a5cc64523c57a8d7613b"
+    },
+    "tests": "static 39/39 (ENV01-11), E2 43/34/15/19/14, tsc exit0"
+  }
 }

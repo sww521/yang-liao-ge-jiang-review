@@ -13,7 +13,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './e2/MotionSystem';
 import { STANDARD_LAYOUT } from './e2/LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
-import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median, CaseResult } from './RobotCore';
+import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median, evaluateE3Env, CaseResult } from './RobotCore';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
@@ -381,16 +381,25 @@ export class MotionE3Isolation extends Component {
   }
   private async runRobot(){
     const am=this.system.am; const ps:any=PhysicsSystem.instance;
-    // E3-01 identity / Bullet
+    // E3-01 identity / Bullet (FIX-001 exact env gate, fail-closed)
     this.beginCase('E3-01');
-    const worldName=ps?.physicsWorld?.constructor?.name??'none';
-    this.assert(String(VERSION).startsWith('3.8'),`creatorVersion=${VERSION}`);
-    this.assert(!!ps?.physicsWorld&&!/builtin|cannon/i.test(worldName),`physicsWorld=${worldName} config=physics-ammo`);
+    const env=evaluateE3Env({creatorVersion:VERSION,
+      physicsWorldName:ps?.physicsWorld?.constructor?.name,
+      bulletConstantPresent:(PhysicsSystem as any).PHYSICS_BULLET!==undefined});
+    this.log('E3-01',`CreatorVersion=${env.creatorVersion} ExpectedVersion=${env.expectedVersion} VersionCheck=${env.versionCheck?'PASS':'FAIL'} PhysicsBackend=${env.physicsBackend} ExpectedBackend=${env.expectedBackend} BackendCheck=${env.backendCheck?'PASS':'FAIL'} bulletConstantPresent=${env.bulletConstantPresent} Result=${env.pass?'PASS':'FAIL'}`);
+    this.assert(env.versionCheck,`creatorVersion=${env.creatorVersion} expected=3.8.6`);
+    this.assert(env.backendCheck,`physicsBackend=${env.physicsBackend} expected=Bullet(BulletWorld)`);
     this.assert(Math.abs((ps?.fixedTimeStep??0)-1/60)<1e-6&&ps?.autoSimulation===true,
       `fixedTimeStep=${ps?.fixedTimeStep} autoSimulation=${ps?.autoSimulation} gravity=${ps?.gravity?.y}`);
     this.assert((this.sheepCol as any).getGroup?.()===SHEEP&&(this.sheepCol as any).getMask?.()===(GROUND|PROP),
       `sheepGroupMask=${(this.sheepCol as any).getGroup?.()}/${(this.sheepCol as any).getMask?.()}`);
     this.endCase('E3-01');
+    if(!env.pass){
+      for(const id of E3_CASES.slice(1))
+        this.results.push({id,status:'BLOCKED',detail:'E3-01 env gate FAIL: environment does not meet Creator 3.8.6 + Bullet, later cases not executed'});
+      this.log('E3-01-BLOCK',`versionCheck=${env.versionCheck} backendCheck=${env.backendCheck} E3-02..15 BLOCKED not executed`);
+      return;
+    }
     // E3-02/03 settle + ground
     await this.settle(40);
     this.beginCase('E3-02');

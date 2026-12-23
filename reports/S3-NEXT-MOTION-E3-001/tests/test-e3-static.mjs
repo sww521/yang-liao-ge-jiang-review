@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median } from '../project/assets/scripts/RobotCore.ts';
+import { E3_CASES, evaluateAutoDone, deriveTopHitCtx, median, evaluateE3Env } from '../project/assets/scripts/RobotCore.ts';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const repo=join(root,'..','..');
 const rd=p=>readFileSync(join(root,p),'utf8');
@@ -62,5 +62,20 @@ const glb=createHash('sha256').update(readFileSync(join(root,'project/assets/res
 t('glb sha unchanged',()=>glb==='96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d');
 const pkg=JSON.parse(rd('project/package.json'));
 t('creator 3.8.6',()=>pkg.creator.version==='3.8.6');
+
+// FIX-001 E3-01 env gate negative tests (injected env, no Creator tampering)
+const env=(o)=>evaluateE3Env({creatorVersion:'3.8.6',physicsWorldName:'BulletWorld',bulletConstantPresent:true,...o});
+t('FIX-ENV-01 3.8.6+Bullet PASS',()=>env({}).pass===true);
+t('FIX-ENV-02 3.8.5 FAIL',()=>env({creatorVersion:'3.8.5'}).pass===false&&env({creatorVersion:'3.8.5'}).versionCheck===false);
+t('FIX-ENV-03 3.8.0 FAIL',()=>env({creatorVersion:'3.8.0'}).pass===false);
+t('FIX-ENV-04 3.9.0 FAIL',()=>env({creatorVersion:'3.9.0'}).pass===false);
+t('FIX-ENV-05 non-Bullet backend FAIL',()=>env({physicsWorldName:'CannonWorld'}).pass===false&&env({physicsWorldName:'PhysXWorld'}).pass===false&&env({physicsWorldName:'BuiltinWorld'}).pass===false);
+t('FIX-ENV-06 backend missing FAIL',()=>env({physicsWorldName:undefined}).pass===false&&env({physicsWorldName:null}).pass===false&&env({physicsWorldName:''}).pass===false);
+t('FIX-ENV-07 version missing FAIL',()=>env({creatorVersion:undefined}).pass===false&&env({creatorVersion:null}).pass===false&&env({creatorVersion:''}).pass===false);
+t('FIX-ENV-08 bullet constant present but not enabled FAIL',()=>env({physicsWorldName:'BuiltinWorld',bulletConstantPresent:true}).pass===false);
+t('FIX-ENV-09 version 3.8.60 FAIL suffix ok',()=>env({creatorVersion:'3.8.60'}).pass===false&&env({creatorVersion:'3.8.6-community'}).pass===true);
+t('FIX-ENV-10 scene blocks 02-15 on env fail',()=>scene.includes("status:'BLOCKED',detail:'E3-01 env gate FAIL")&&scene.includes('evaluateE3Env'));
+t('FIX-ENV-11 no loose env checks remain',()=>!scene.includes("startsWith('3.8')")&&!scene.includes('builtin|cannon'));
+
 console.log(`TOTAL pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

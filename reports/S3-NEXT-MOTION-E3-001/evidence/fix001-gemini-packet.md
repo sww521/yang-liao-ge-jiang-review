@@ -1,0 +1,3 @@
+你是参谋，只给意见不作审批。背景：微信小游戏《羊了个犟》E3隔离验证，Creator3.8.6+Bullet。复审发现E3-01门禁漏洞：版本用startsWith('3.8')过宽；后端用physicsWorld存在且名称不含builtin/cannon推断Bullet。真实Creator日志证据：engineVersion=3.8.6，physicsWorld=BulletWorld（constructor.name）。项目engine.json physics-ammo=true builtin/cannon/physx=false。任务：版本精确3.8.6（允许构建后缀）、后端正向确认实际Bullet、失败阻断E3-02..15、负向测试ENV01-08含常量存在但未启用。
+我的方案：RobotCore纯函数evaluateE3Env({creatorVersion,physicsWorldName,bulletConstantPresent})，版本正则^3\.8\.6(?:[-+].*)?$，后端physicsWorldName==='BulletWorld'精确相等，bulletConstantPresent仅记录不参与判定；场景传VERSION与ps.physicsWorld.constructor.name，日志六字段，env失败则02-15 BLOCKED并return。
+请挑刺：1)BulletWorld类名在压缩/混淆构建下是否可靠？编辑器预览与构建差异？2)还有什么运行时正向证据可加强（不改物理行为）？3)负向测试还缺什么？简短回答。

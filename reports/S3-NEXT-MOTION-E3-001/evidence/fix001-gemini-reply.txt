@@ -1,0 +1,28 @@
+作为参谋，直言挑刺如下：
+
+### 1. 混淆与环境差异（致命隐患）
+*   **不可靠！线上必踩坑。** 微信小游戏 Release 构建默认开启 Terser 压缩混淆，`constructor.name` 会被混淆为单字母（如 `e` 或 `t`）。**编辑器预览能过，小游戏真机/正式包必 Fail。**
+*   **结论**：绝不能单独依赖 `constructor.name === 'BulletWorld'`。
+
+---
+
+### 2. 可加强的正向证据（不改物理行为）
+建议采用 **“类名 + 底层 Impl 特征 + 全局对象”** 多重交叉验证：
+1.  **Ammo 全局对象校验**：Cocos 的 Bullet 物理基于 Ammo.js，检查 `typeof Ammo !== 'undefined'` 或 `!!(cc.win.Ammo || window.Ammo)`。
+2.  **物理 Impl 结构特征**：检查 `physicsWorld.impl` 上是否存在 Bullet 独有的原生指针或方法（如 `ps.physicsWorld.impl.stepSimulation` 或 `ps.physicsWorld.impl.getBroadphase`），仅做 `typeof` 判断，不调用执行。
+3.  **引擎物理 ID**：检查 `PhysicsSystem.instance.id` 是否为 `'bullet'` 或 `'ammo'`。
+
+---
+
+### 3. 负向测试（ENV01-08）缺什么？
+目前缺少以下关键边界与伪异常场景：
+1.  **代码混淆模拟（防误杀）**：传入 `physicsWorldName = 'e'`，但 Ammo 实例存在的场景，验证评估逻辑是否会“误杀”真实的 Bullet 生产包。
+2.  **常量存在但物理切走（防漏过）**：全局 `Ammo` 变量未被 GC（`bulletConstantPresent = true`），但 `physics-ammo = false` 且 runtime 为 `BuiltinWorld` —— **必须阻断**。
+3.  **物理系统未准备就绪/空指针**：`ps.physicsWorld` 为 `null` 或 `undefined` 时（如加载延迟），系统能否安全阻断而非抛错崩溃。
+4.  **版本正则边界测试**：传入 `3.8.60`（应 Fail）、`3.8.5`（应 Fail）、`3.8.6-community`（应 Pass）。
+
+---
+
+### 参谋建议修正方案
+*   **评估入参补充**：`evaluateE3Env` 传入 `{ creatorVersion, physicsWorldName, bulletConstantPresent, hasAmmoImpl }`。
+*   **判定逻辑**：`isBullet = (physicsWorldName === 'BulletWorld') || (bulletConstantPresent && hasAmmoImpl)`。确保混淆后只要 `Ammo` 运行时特征在，依然能判定通过。
