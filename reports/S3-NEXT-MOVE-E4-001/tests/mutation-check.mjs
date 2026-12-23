@@ -32,6 +32,9 @@ const muts = [
   ['wall-evidence-removed', 'iso', s => s.replace('this.wallHits++', 'this.wallHits += 0')],
   ['wechat-clipboard-removed', 'iso', s => s.replaceAll('setClipboardData', 'setClipboardDataRemoved')],
   ['touch-log-button-removed', 'iso', s => s.replace("'LogButton'", "'LogButtonRemoved'")],
+  ['dynamic-meshutils-lookup', 'iso', s => s.replace('utils.MeshUtils.createMesh({', '(utils as any).MeshUtils.createMesh({')],
+  ['material-fallback-removed', 'iso', s => s.replace('if (material) mr.setMaterial(material, 0);', 'mr.setMaterial(material as any, 0);')],
+  ['update-guard-removed', 'iso', s => s.replaceAll('UPDATE-FAIL', 'UPD-FAIL')],
   ['hide-lifecycle-removed', 'iso', s => s.replaceAll('hideSeen', 'hideSeenRemoved')],
 ];
 let ok = 0;

@@ -120,5 +120,15 @@ t('E2-33 summary carries e4 evidence fields', rt.includes('octantsVisited=') && 
   && rt.includes('hideSeen=') && rt.includes('showSeen=') && rt.includes('exportCount='));
 t('E2-34 no fake pass or platform bypass', !rt.includes('E4 PASS') && !rt.includes('verdict=PASS')
   && !rt.includes('wx.login') && rt.includes('UNVERIFIED'));
+t('E2-35 static MeshUtils reference, no dynamic lookup (wechat white-screen fix)',
+  rt.includes('utils.MeshUtils.createMesh({') && !rt.includes('(utils as any)')
+  && rt.includes('MESH-FAIL'));
+t('E2-36 material failure falls back, never white-screens',
+  rt.includes('MATERIAL-FAIL') && rt.includes('fallback=no-material')
+  && rt.includes('if (material) mr.setMaterial(material, 0)'));
+t('E2-37 onLoad/update guarded with stage+stack diagnostics',
+  rt.includes('ONLOAD-FAIL') && rt.includes('UPDATE-FAIL')
+  && rt.includes("this.fatalStage = 'boxes'") && rt.includes("this.fatalStage = 'ui'")
+  && rt.includes('if (!this.physicsRoot || !this.sheepRb || !this.visualRoot) return;'));
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

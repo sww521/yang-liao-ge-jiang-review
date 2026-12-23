@@ -45,20 +45,31 @@ export class FoundationIsolation extends Component {
   private maxSpeed = 0; private wallHits = 0; private lastMoveLogMs = -9999;
   private lastApplied = { x: 999, y: 999 };
   private stopWatch: { atMs: number; pos: Vec3 } | null = null;
-  private hideSeen = false; private showSeen = false; private exportCount = 0;
+  private hideSeen = false; private fatalStage = ''; private updateFailLogged = false;
+  private meshFailLogged = false; private materialFailLogged = false; private showSeen = false; private exportCount = 0;
   private logButton = { x: 0, y: 0, w: 150, h: 72 };
   private resetButton = { x: 0, y: 0, w: 150, h: 72 };
   private log(tag: string, msg: string) {
     const line = `[${this.runId}] [${++this.seq}] [${tag}] t=${this.nowMs.toFixed(0)}ms ${msg}`;
     this.logs.push(line); console.log(line);
   }
-  private mat(r: number, g: number, b: number): Material {
-    const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
-    m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
+  private mat(r: number, g: number, b: number): Material | null {
+    // WeChat build may strip the builtin-standard effect when no material
+    // asset references it (editor preview has every effect). Never let a
+    // missing effect white-screen the game: fall back to no material.
+    try {
+      const m = new Material(); m.initialize({ effectName: 'builtin-standard' });
+      m.setProperty('mainColor', new Color(r, g, b, 255)); return m;
+    } catch (e) {
+      if (!this.materialFailLogged) { this.materialFailLogged = true;
+        this.log('MATERIAL-FAIL', `builtin-standard unavailable err=${e} stack=${(e as any)?.stack ?? 'n/a'} fallback=no-material`); }
+      return null;
+    }
   }
   private boxMesh(sx: number, sy: number, sz: number): any {
-    const u: any = utils as any; const fn = u?.MeshUtils?.createMesh ?? u?.createMesh;
-    if (typeof fn !== 'function') { this.log('ENV', 'BLOCKED mesh API missing'); return null; }
+    // Direct static reference (not dynamic any-cast lookup) so the
+    // WeChat build bundler retains MeshUtils; dynamic lookup can be
+    // tree-shaken out of the build while editor preview still works.
     const x = sx / 2, y = sy / 2, z = sz / 2;
     const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
     const faces: [number[][], number[]][] = [
@@ -67,14 +78,22 @@ export class FoundationIsolation extends Component {
       [[[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],[0,1,0]], [[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]],[0,-1,0]]];
     faces.forEach(([verts, n], f) => { verts.forEach(v => { pos.push(v[0],v[1],v[2]); nor.push(n[0],n[1],n[2]); });
       uv.push(0,0,1,0,1,1,0,1); const b = f * 4; idx.push(b,b+1,b+2,b,b+2,b+3); });
-    return fn.call(u?.MeshUtils ?? u, { positions: pos, normals: nor, uvs: uv, indices: idx,
-      minPos: {x:-x,y:-y,z:-z}, maxPos: {x,y,z} });
+    try {
+      return utils.MeshUtils.createMesh({ positions: pos, normals: nor, uvs: uv, indices: idx,
+        minPos: new Vec3(-x, -y, -z), maxPos: new Vec3(x, y, z) });
+    } catch (e) {
+      if (!this.meshFailLogged) { this.meshFailLogged = true;
+        this.log('MESH-FAIL', `MeshUtils.createMesh threw err=${e} stack=${(e as any)?.stack ?? 'n/a'} fallback=invisible-collider-only`); }
+      return null;
+    }
   }
   private box(name: string, p: Vec3, s: Vec3, rgb: number[], group: number,
       type: ERigidBodyType = ERigidBodyType.STATIC) {
     const n = new Node(name); n.setPosition(p); this.node.addChild(n);
-    const mr = n.addComponent(MeshRenderer); mr.mesh = this.boxMesh(s.x, s.y, s.z);
-    mr.setMaterial(this.mat(rgb[0], rgb[1], rgb[2]), 0);
+    const mesh = this.boxMesh(s.x, s.y, s.z);
+    if (mesh) { const mr = n.addComponent(MeshRenderer); mr.mesh = mesh;
+      const material = this.mat(rgb[0], rgb[1], rgb[2]);
+      if (material) mr.setMaterial(material, 0); }
     const col = n.addComponent(BoxCollider); col.size = s.clone();
     const pm = new PhysicsMaterial(); pm.friction = 0.8; pm.restitution = 0; col.material = pm;
     const rb = n.addComponent(RigidBody); rb.type = type;
@@ -90,6 +109,17 @@ export class FoundationIsolation extends Component {
     return n;
   }
   onLoad() {
+    try { this.onLoadInner(); }
+    catch (e) {
+      this.log('ONLOAD-FAIL', `stage=${this.fatalStage || 'unknown'} err=${e} stack=${(e as any)?.stack ?? 'n/a'}`);
+      // Last-resort UI so the failure is visible/exportable, not white screen.
+      try { if (!this.canvas) this.buildJoystickUI();
+        if (this.label) this.label.string = 'ONLOAD-FAIL stage=' + (this.fatalStage || 'unknown') + ' tap LOG';
+      } catch (e2) { console.log('ONLOAD-FAIL ui fallback also threw', e2); }
+    }
+  }
+  private onLoadInner() {
+    this.fatalStage = 'physics';
     const ps: any = PhysicsSystem.instance;
     try { if (ps) { ps.enable = true; ps.gravity = new Vec3(0, -C.gravity, 0);
       ps.fixedTimeStep = 1 / 60;
@@ -112,6 +142,7 @@ export class FoundationIsolation extends Component {
      ['Skeleton','SkeletalAnimation'],['CameraRig','CameraFollow'],
      ['JoystickKnob','JoystickUI']]
       .forEach(([n,w]) => this.log('OWNERSHIP', `${n} writer=${w} ${this.ownership.claim(n,w).reason}`));
+    this.fatalStage = 'boxes';
     this.box('Ground', new Vec3(0,-0.5,0), new Vec3(24,1,18), [110,190,95], GROUND);
     this.box('ObstacleWall', new Vec3(0,1,-2.2), new Vec3(5,2,0.6), [170,120,80], GROUND);
     this.box('EastBlock', new Vec3(4.5,1,3), new Vec3(1,2,5), [150,140,190], GROUND);
@@ -122,6 +153,7 @@ export class FoundationIsolation extends Component {
     const cubeCol = this.cube.getComponent(BoxCollider)!;
     cubeCol.on('onCollisionEnter', (ev: any) => this.onContact('DynamicCube', ev), this);
     cubeCol.on('onCollisionExit', (ev: any) => this.onContactExit('DynamicCube', ev), this);
+    this.fatalStage = 'sheep';
     this.physicsRoot = new Node('PhysicsRoot');
     this.physicsRoot.setPosition(C.home.x, C.home.y, C.home.z);
     this.node.addChild(this.physicsRoot);
@@ -144,9 +176,13 @@ export class FoundationIsolation extends Component {
     cap.on('onCollisionExit', (ev: any) => this.onContactExit('PhysicsRoot', ev), this);
     this.visualRoot = new Node('VisualRoot'); this.physicsRoot.addChild(this.visualRoot);
     const placeholder = new Node('BoxPlaceholder'); this.visualRoot.addChild(placeholder);
-    const pmr = placeholder.addComponent(MeshRenderer);
-    pmr.mesh = this.boxMesh(0.7, 0.7, 0.9); pmr.setMaterial(this.mat(250,246,230), 0);
+    const placeholderMesh = this.boxMesh(0.7, 0.7, 0.9);
+    if (placeholderMesh) { const pmr = placeholder.addComponent(MeshRenderer);
+      pmr.mesh = placeholderMesh;
+      const placeholderMat = this.mat(250, 246, 230);
+      if (placeholderMat) pmr.setMaterial(placeholderMat, 0); }
     placeholder.setPosition(0, -0.3, 0);
+    this.fatalStage = 'model';
     try {
       resources.load('sheep/fluffy-sheep-runtime', Prefab, (err, prefab) => {
         if (err || !prefab) { this.log('MODEL', `MODEL-LOAD-FAILED err=${err} placeholder-visible`); return; }
@@ -168,11 +204,14 @@ export class FoundationIsolation extends Component {
         } else this.log('ANIM', `SkeletalAnimation/idle NOT FOUND foundAt=${foundAt} idleState=${idleOk}`);
       });
     } catch (e) { this.log('MODEL', `MODEL-LOAD-THREW ${e}`); }
+    this.fatalStage = 'camera-light';
     const cam = this.node.parent?.getChildByName('Main Camera');
     if (cam) { cam.name = 'CameraRig'; this.snapCamera(cam); }
     const ln = new Node('Light'); this.node.addChild(ln);
     ln.setRotationFromEuler(-50, -30, 0); ln.addComponent(DirectionalLight);
+    this.fatalStage = 'ui';
     this.buildJoystickUI();
+    this.fatalStage = 'input';
     input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => this.onKey(e.keyCode, true));
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => this.onKey(e.keyCode, false));
     input.on(Input.EventType.TOUCH_START, (e: EventTouch) => this.pointerBegin('touch' + e.getID(), e.getUILocation().x, e.getUILocation().y));
@@ -449,6 +488,18 @@ export class FoundationIsolation extends Component {
     } catch (e) { this.log('EXPORT', `download failed ${e}; copy Console`); }
   }
   update(dt: number) {
+    // A per-frame throw aborts director tick before render -> white screen
+    // + thousands of errors (WeChat DevTools 2026-12-23). Guard it: log
+    // the first failure with stack, keep rendering, stay exportable.
+    try { this.updateInner(dt); }
+    catch (e) {
+      if (!this.updateFailLogged) { this.updateFailLogged = true;
+        this.log('UPDATE-FAIL', `stage=${this.fatalStage} err=${e} stack=${(e as any)?.stack ?? 'n/a'}`);
+        if (this.label) this.label.string = 'UPDATE-FAIL tap LOG and send log'; }
+    }
+  }
+  private updateInner(dt: number) {
+    if (!this.physicsRoot || !this.sheepRb || !this.visualRoot) return;
     this.nowMs += dt * 1000;
     // Capture appliedInput at cycle start; events after this update
     // nextInput for a later cycle, never relabelled as already applied.
