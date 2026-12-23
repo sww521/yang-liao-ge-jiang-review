@@ -1,0 +1,59 @@
+model: gemini-3.5-flash-lite (auto chain, first attempt all-503, retry succeeded)
+
+作为参谋，现提供针对 **FIX-004** 的最小、严密、可执行的参谋意见。不扩范围，直击核心。
+
+---
+
+### 一、 最小修复方案
+
+1. **异常边界（Try-Catch Scope）**：
+   将整个 `reset('checkpoint')` 的核心执行流（从 `clone(this.checkpoint)` 开始，经 `validateCheckpointSnapshot`、`prepared` 临时对象构建，直到成功应用前）整体包裹在 `try...catch (err)` 块中。
+
+2. **Catch 里的清理与顺序（Strict Order）**：
+   一旦进入 `catch`，必须**严格按以下顺序**执行，确保零部分写入：
+   - **Step 1**：清空输入与动作（`input = null`, `pendingImpulse = null`, 释放意图）。
+   - **Step 2**：置入安全停顿（`this.mode = 'safeStop'`, `this.brace = false`, `this.move = {x:0, y:0}`）。
+   - **Step 3**：彻底阻断状态变更（不修改犟气/qi、Q12、冷却、接触账本、世界、位置）。
+   - **Step 4**：返回明确失败结构。
+
+3. **Reason 命名**：
+   `reason: 'CHECKPOINT_RESET_EXCEPTION'` （或细分为 `'CLONE_FAILED'` / `'BUILD_FAILED'`，但统一归入异常拦截返回 `{ ok: false, reason: 'CHECKPOINT_RESET_EXCEPTION', error: err.message }` 最稳妥）。
+
+---
+
+### 二、 测试清单（含真实构造法，拒绝 Mock 冒充）
+
+1. **循环引用测试（Circular Reference）**：
+   * *构造*：`const cp = { ...validCheckpoint }; cp.self = cp; this.checkpoint = cp;`
+   * *预期*：`JSON.stringify` 抛出 `TypeError`，被 catch 捕获，触发 safeStop，返回 `{ok: false}`，系统状态无污染。
+2. **BigInt 不支持测试**：
+   * *构造*：`this.checkpoint = { ...validCheckpoint, timestamp: 123n };`
+   * *预期*：`JSON.stringify` 抛出 `TypeError`，同上拦截。
+3. **Getter 抛异常测试**：
+   * *构造*：`const cp = { ...validCheckpoint }; Object.defineProperty(cp, 'qi', { get() { throw new Error('Boom'); } }); this.checkpoint = cp;`
+   * *预期*：序列化或属性访问时抛错，被 catch 拦截。
+4. **toJSON 自定义抛异常测试**：
+   * *构造*：`const cp = { ...validCheckpoint, toJSON() { throw new Error('toJSON fail'); } }; this.checkpoint = cp;`
+   * *预期*：序列化触发其 `toJSON` 抛错，被 catch 拦截。
+5. **构建阶段异常（Non-JSON Error）测试**：
+   * *构造*：破坏 `validateCheckpointSnapshot` 之后的构建环节（例如篡改后续的对象解构或传入导致 `new Set` 崩掉的非法类型值），确保临时对象构建（`prepared` 阶段）抛出的非序列化错误也能被 catch。
+
+---
+
+### 三、 变异点（Mutation Points —— 必须被测试检出）
+
+1. **变异点 A**：将 `try...catch` 仅包住 `clone()`，把 `validateCheckpointSnapshot` 或 `prepared` 构建放外面。
+   * *检出手段*：输入一个结构合法但 `toJSON` 会抛异常的对象，若漏包会导致未捕获异常抛出，测试失败。
+2. **变异点 B**：Catch 块中未清空输入动作，或先修改了部分状态再进 `safeStop`。
+   * *检出手段*：断言异常发生后 `this.mode === 'safeStop'` 且 `input`/`pendingImpulse` 必须为 null/0，犟气/位置保持重置前旧值不变。
+
+---
+
+### 四、 风险评估与应对
+
+1. **风险 1：Catch 过宽吞掉系统级 Bug（如内存溢出、断言错误）**
+   * *应对*：在 catch 内部除了执行 safeStop 外，增加非生产环境的 `console.error('[MotionSystem] Checkpoint reset critical failure:', err)` 日志，但绝不向外抛出（Throw）未处理异常。
+2. **风险 2：清理动作本身抛异常**
+   * *应对*：清理动作（赋字面量、改基础属性）均为同步安全操作，不包含复杂计算或外部调用，保证幂等与 100% 安全。
+3. **风险 3：SafeStop 后合法快照重试恢复**
+   * *应对*：`safeStop` 仅锁死当前帧物理行为。只要后续传入合法的 `checkpoint` 再次调用 `reset('checkpoint')`，系统能够跳过异常分支正常恢复 `idle` 态，测试需验证“错后可恢复性”。

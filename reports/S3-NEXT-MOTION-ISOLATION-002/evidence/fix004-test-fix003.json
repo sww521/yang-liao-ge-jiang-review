@@ -1,0 +1,101 @@
+{
+  "pass": 19,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S05a empty contactId rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05b blank contactId rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05c missing contactId rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05d NaN now rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05e Infinity now rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05f missing now rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05g NaN/Infinity moveVector rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05h missing moveVector rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05i missing ctx and non-move source rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05j zero/opposite moveVector rejected ledger unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05k valid evidence still settles gain cooldown burst-no-refund",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04a burstResource contradicts qi rejected no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04b burstCooldownUntil contradicts lastBurstAt+650 rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04c topHitCooldownUntil contradicts lastTopHitAt+650 rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04d lastTopHit.at contradicts lastTopHitAt rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04e lastTopHit null but lastTopHitAt set rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04f duplicate/blank activeContacts and roads rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04g legal generated snapshot restores fully opens input",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04h invalid cross-field then valid retry recovers",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

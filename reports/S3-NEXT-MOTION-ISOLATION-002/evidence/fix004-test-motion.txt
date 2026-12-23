@@ -1,0 +1,44 @@
+PASS A1 Input does not write physics 
+PASS A2 ActionManager sole state authority 
+PASS A3 Motion sole physics writer 
+PASS A4 Bullet order sync-step-emit 
+PASS A5 Visual read-only no root write 
+PASS B1 standard layout valid 
+PASS B2 custom drag moves control 
+PASS B3 save cancel reread 
+PASS B4 restore standard 
+PASS B5 safe area rejects out of bounds 
+PASS B6 overlap rejected 
+PASS B7 corrupt config falls back standard 
+PASS B8 editing does not trigger actions 
+PASS C1 touchId bind and release own only 
+PASS C2 second finger cannot steal joystick 
+PASS C3 joystick plus brace combo 
+PASS C4 joystick plus jump and burst legal 
+PASS C5 slide out keeps joystick binding 
+PASS C6 edge trigger no repeat on slide 
+PASS C7 focus loss clears all touches and brace 
+PASS C8 other finger cannot release brace 
+PASS D1 airborne burst rejected with reason 
+PASS D2 burst jump rejected no delayed jump 
+PASS D3 recover burst rejected 
+PASS D4 brace jump rejected until release 
+PASS D5 brace joystick move accepted 
+PASS D6 reset rejects normal actions 
+PASS D7 same step no duplicate burst settle 
+PASS E1 local reset keeps qi roads rescue progress 
+PASS E2 checkpoint reset restores snapshot 
+PASS E3 full reset initializes keeps history 
+PASS E4 reset clears touches input velocity 
+PASS E5 reset failure enters safe stop 
+PASS E6 reset sequence order 
+PASS E7 burst spent not refunded on local reset 
+PASS F1 top hit accumulates no cost 
+PASS F2 burst cost settled once 
+PASS F3 brace drains over time 
+PASS F4 qi cap 
+PASS F5 650ms cooldown blocks repeat gain and burst 
+PASS F6 same contact no repeat settle until exit 
+PASS F7 insufficient qi burst rejected 
+PASS F8 params TEST-ONLY flag 
+TOTAL pass=43 fail=0

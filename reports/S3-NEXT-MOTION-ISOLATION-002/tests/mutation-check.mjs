@@ -35,6 +35,8 @@ const muts = [
   ['M28 FIX003 delete topHit cooldown cross check', 'src/MotionSystem.ts', "if(c.topHitCooldownUntil!==c.lastTopHitAt+650)return 'snapshot-cross-topHitCooldown';", ''],
   ['M29 FIX003 delete lastTopHit cross check', 'src/MotionSystem.ts', "else if(c.lastTopHit.at!==c.lastTopHitAt||c.lastTopHit.contactId.trim().length===0||c.lastTopHit.at<0)", "else if(false)"],
   ['M30 FIX003 delete uniqueness cross check', 'src/MotionSystem.ts', "if(!uniq(c.activeContacts))return 'snapshot-cross-activeContacts';", ''],
+  ['M31 FIX004 rethrow clone exception bypass safeStop', 'src/MotionSystem.ts', "}catch(e:any){\n        seq.push('validateSnapshot');", "}catch(e:any){throw e;\n        seq.push('validateSnapshot');"],
+  ['M32 FIX004 exception opens input instead of safeStop', 'src/MotionSystem.ts', "this.am.endReset(false);\n        return{ok:false,reason:'checkpoint-snapshot-exception:'", "this.am.endReset(true);\n        return{ok:false,reason:'checkpoint-snapshot-exception:'"],
   ['M10 delete recover guard', 'src/ActionManager.ts', "if(this.mode==='recover')return this.reject('burst','recover');", ''],
 ];
 let pass = 0, fail = 0;
@@ -44,7 +46,7 @@ for (const [name, file, from, to] of muts) {
   if (!orig.includes(from)) { console.log(`FAIL ${name} pattern-missing`); fail++; continue; }
   writeFileSync(path, orig.replace(from, to));
   let detected = false;
-  try { execFileSync('node', [join(root, 'tests/test-motion.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix001.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix002.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix003.mjs')], { stdio: 'pipe' }); }
+  try { execFileSync('node', [join(root, 'tests/test-motion.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix001.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix002.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix003.mjs')], { stdio: 'pipe' }); execFileSync('node', [join(root, 'tests/test-fix004.mjs')], { stdio: 'pipe' }); }
   catch { detected = true; }
   writeFileSync(path, orig);
   const hash1 = createHash('sha256').update(readFileSync(path, 'utf8')).digest('hex');

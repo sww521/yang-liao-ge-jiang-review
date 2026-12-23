@@ -1,0 +1,12 @@
+FAIL S01 circular checkpoint safeStop no throw no partial 
+FAIL S02 BigInt checkpoint safeStop no throw no partial 
+FAIL S03 nested circular crates/position safeStop 
+FAIL S04 toJSON throws during clone safeStop 
+FAIL S05 throwing getter during clone safeStop 
+FAIL S06 Proxy ownKeys throws during clone safeStop 
+FAIL S07 nested BigInt in mechanisms safeStop 
+PASS S08 legal snapshot still restores fully opens input 
+PASS S09 invalid field still rejected safeStop no partial 
+PASS S10 cross-field contradiction still rejected safeStop 
+FAIL S11 exception then valid retry recovers 
+TOTAL pass=3 fail=8

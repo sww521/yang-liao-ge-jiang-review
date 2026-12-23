@@ -105,12 +105,22 @@ export class MotionSystem{
     let prepared:any=null;
     if(type==='checkpoint'){
       if(opts.corruptSnapshot||!this.checkpoint){seq.push('validateSnapshot');this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-missing-or-corrupt',sequence:seq};}
-      const c=clone(this.checkpoint);
-      const invalid=validateCheckpointSnapshot(c);
-      seq.push('validateSnapshot');
-      if(invalid){this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-invalid:'+invalid,sequence:seq};}
-      prepared={ledger:c,roads:new Set(c.roads),crates:clone(c.crates),mechanisms:clone(c.mechanisms),
-        rescue:c.rescue,progress:c.progress,position:clone(c.position)};
+      // FIX-004: clone/validate/temp-build inside one exception boundary.
+      // Circular refs, BigInt, throwing getter/toJSON/Proxy must safeStop
+      // with a clear failure result, never throw through or partial-write.
+      try{
+        const c=clone(this.checkpoint);
+        const invalid=validateCheckpointSnapshot(c);
+        seq.push('validateSnapshot');
+        if(invalid){this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-invalid:'+invalid,sequence:seq};}
+        prepared={ledger:c,roads:new Set(c.roads),crates:clone(c.crates),mechanisms:clone(c.mechanisms),
+          rescue:c.rescue,progress:c.progress,position:clone(c.position)};
+      }catch(e:any){
+        seq.push('validateSnapshot');
+        this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;
+        this.am.endReset(false);
+        return{ok:false,reason:'checkpoint-snapshot-exception:'+String(e?.message??e),sequence:seq};
+      }
     }
     seq.push('lockInput'); this.am.beginReset();
     seq.push('clearTouches'); this.input.clearAll();
