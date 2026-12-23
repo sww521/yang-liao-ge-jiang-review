@@ -4,7 +4,7 @@
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
 
-- 现行停点（2026-12-23，S3-01第二轮定点收口修正 YLJ-S3-01-R2-CLOSURE，基线9c7bc2647b08f40e9e58c8e699fe1156e7060b1f）：H1三类Reset拆分、H2阶段2C口径统一、H3包体算术校正、H4 D1互斥降PROPOSED、H5四区七阶段对应、H6本表逐项OPEN；reports/S3-01-FIRST-LEVEL-DESIGN-CLOSURE/ 01–14修订+15对照表+16自查报告；待ChatGPT按固定硬性标准独立复审，不自宣通过，不启动S3-02；未改代码/场景/资源/参数/冻结规则，E4/E5未验证，玩家可玩内容无新增，工作台待补同步。
+- 现行停点（2026-12-23，S3-01正式通过·S3-02-01正式工程身份只读核查已提交待复审，基线4c9c63d02385960cfe37011fff756859a2e9b9a1）：用户宣布S3-01正式通过、本阶段结束；S3-02-01以用户2026-12-21上传快照zip（10061247字节/SHA256 2ba91b07…）内存只读核查，Creator3.8.6拖拽2D旧玩法、无Bullet、GLB未接入正式SheepView，与D1无代码对应；当前D盘工程与快照一致性UNKNOWN；reports/S3-02-01-FORMAL-PROJECT-IDENTITY-AUDIT/ 00–06七份；未改正式/隔离工程代码场景资源参数冻结，E4/E5未验证，玩家可玩内容无新增，工作台待补同步。下条起为历史记录。
 - 阶段2C唯一现行口径：物理与状态链已按既有验收结项口径结束；机械音人耳听觉UNVERIFIED，延后至手机真机试玩（E4）补测；不重开2C、不重跑历史测试、历史失败记录保留；听觉UNVERIFIED不等于2C整体未结项；S3-02无2C裁决收口前置。下文旧段落中2C待裁决表述均为历史记录。
 - S3-01后24项OPEN逐项状态（与02号处置表逐项一致；文档闭合≠E2/E3/E4/E5验证通过）：OPEN-01文档规格闭合（APPROVED方向）；OPEN-02规格已提出待用户裁决（PROPOSED）；OPEN-03待裁决（PROPOSED）；OPEN-04规格层闭合、木箱数值仍OPEN；OPEN-05文档规格闭合（APPROVED方向）；OPEN-06规格层闭合、弹簧数值仍OPEN；OPEN-07待裁决（PROPOSED）；OPEN-08待裁决（PROPOSED）；OPEN-09文档规格闭合（APPROVED方向，样板未验）；OPEN-10文档规格闭合（APPROVED方向）；OPEN-11待裁决（PROPOSED）；OPEN-12待裁决（PROPOSED方案、保留规则OPEN）；OPEN-13待裁决（PROPOSED方案、快照范围OPEN）；OPEN-14完全保持OPEN（犟气曲线+三类Reset保留规则）；OPEN-15待裁决（PROPOSED）；OPEN-16规格层闭合、信号色表仍OPEN（待S1）；OPEN-17待裁决（PROPOSED形式、E4定版）；OPEN-18完全保持OPEN（帧率/内存标准，目标为PROPOSED估算）；OPEN-19待裁决（PROPOSED）；OPEN-20完全保持OPEN（最低性能基准设备待用户指定）；OPEN-21完全保持OPEN（基础库发布前核验）；OPEN-22待裁决（PROPOSED分包方案）；OPEN-23完全保持OPEN（Charge/Sprint探针VALIDATING、E3未授权未开始）；OPEN-24文档规格闭合（APPROVED方向+PROPOSED恢复细节随06号）。
 
