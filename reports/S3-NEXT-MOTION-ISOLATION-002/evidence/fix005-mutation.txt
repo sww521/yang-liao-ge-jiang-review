@@ -1,0 +1,35 @@
+PASS M01 delete airborne burst guard detected=true restoreHashMatch=true
+PASS M02 delete brace jump guard detected=true restoreHashMatch=true
+PASS M03 delete touch occupancy guard detected=true restoreHashMatch=true
+PASS M04 delete focus clear detected=true restoreHashMatch=true
+PASS M05 delete cooldown guard detected=true restoreHashMatch=true
+PASS M06 delete qi cap detected=true restoreHashMatch=true
+PASS M07 delete overlap validation detected=true restoreHashMatch=true
+PASS M08 delete checkpoint restore ledger detected=true restoreHashMatch=true
+PASS M11 FIX01 delete safeStop move seal detected=true restoreHashMatch=true
+PASS M12 FIX02 delete layout sync on save detected=true restoreHashMatch=true
+PASS M13 FIX03 bypass Motion reset writer detected=true restoreHashMatch=true
+PASS M14 FIX04 drop burst cooldown from snapshot detected=true restoreHashMatch=true
+PASS M15 FIX05 delete invalid-source guard (burst guard now redundant with move-mode+source checks) detected=true restoreHashMatch=true
+PASS M16 FIX06 delete sustained burst command detected=true restoreHashMatch=true
+PASS M17 FIX07 cancel clears all touches detected=true restoreHashMatch=true
+PASS M18 FIX08 geometry coefficient mismatch detected=true restoreHashMatch=true
+PASS M09 delete same-contact guard detected=true restoreHashMatch=true
+PASS M19 FIX05 delete move-mode guard detected=true restoreHashMatch=true
+PASS M20 FIX05 restore default-pass ctx detected=true restoreHashMatch=true
+PASS M21 FIX04 delete snapshot validation gate detected=true restoreHashMatch=true
+PASS M22 FIX04 delete position validation detected=true restoreHashMatch=true
+PASS M23 FIX003 delete contactId guard detected=true restoreHashMatch=true
+PASS M24 FIX003 delete timestamp guard detected=true restoreHashMatch=true
+PASS M25 FIX003 delete moveVector guard detected=true restoreHashMatch=true
+PASS M26 FIX003 delete burstResource cross check detected=true restoreHashMatch=true
+PASS M27 FIX003 delete burst cooldown cross check detected=true restoreHashMatch=true
+PASS M28 FIX003 delete topHit cooldown cross check detected=true restoreHashMatch=true
+PASS M29 FIX003 delete lastTopHit cross check detected=true restoreHashMatch=true
+PASS M30 FIX003 delete uniqueness cross check detected=true restoreHashMatch=true
+PASS M31 FIX004 rethrow clone exception bypass safeStop detected=true restoreHashMatch=true
+PASS M32 FIX004 exception opens input instead of safeStop detected=true restoreHashMatch=true
+PASS M33 FIX005 restore dynamic exception formatting rethrow detected=true restoreHashMatch=true
+PASS M10 delete recover guard detected=true restoreHashMatch=true
+TOTAL pass=33 fail=0
+exit:0

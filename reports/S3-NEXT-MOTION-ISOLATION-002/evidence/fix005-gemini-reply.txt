@@ -1,0 +1,66 @@
+作战指令收到。参谋部针对 **FIX-005** 纯逻辑隔离加固，拟定以下作战方案：
+
+---
+
+### 一、 三类恶意异常的可靠构造写法 (Payloads)
+
+在 `catch (e)` 中，直接访问 `String(e?.message ?? e)` 会触发 getter 或强制类型转换。构造这三类会二次抛错的攻击载体：
+
+1. **T12: message getter 抛错异常**
+   ```javascript
+   const T12 = {
+     get message() { throw new Error('恶意Getter爆炸'); }
+   };
+   ```
+
+2. **T13: 字符串转换/ToPrimitive 抛错异常**
+   ```javascript
+   const T13 = {
+     toString() { throw new Error('恶意toString爆炸'); },
+     valueOf() { throw new Error('恶意valueOf爆炸'); },
+     [Symbol.toPrimitive]() { throw new Error('恶意ToPrimitive爆炸'); }
+   };
+   ```
+
+3. **T14: 普通 Error（兜底回归基准）**
+   ```javascript
+   const T14 = new Error('标准运行时错误');
+   ```
+
+---
+
+### 二、 测试断言清单 (Test Assertions)
+
+针对 T12、T13、T14 注入 `catch` 逻辑，必须全部满足以下四条铁律：
+
+* **断言 1（不外抛 Crash）**：函数执行不会因二次抛错导致未捕获异常（Uncaught Exception）向外冒泡。
+* **断言 2（返回结果精确）**：返回 `{ ok: false, reason: 'checkpoint-snapshot-exception' }`（无任何动态拼接的异常原文）。
+* **断言 3（状态安全清理）**：`safeStop` 必须被正确调用，清理输入动作。
+* **断言 4（零部分写入）**：校验失败或异常时，存档状态无部分写入（原子性保证）。
+
+---
+
+### 三、 变异点建议 (Mutation Points)
+
+* **FIX-005 唯一修改点**：
+  将原代码中的：
+  ```javascript
+  // 原危险代码
+  reason: 'checkpoint-snapshot-exception:' + String(e?.message ?? e)
+  ```
+  严格固定替换为：
+  ```javascript
+  // 安全加固代码
+  reason: 'checkpoint-snapshot-exception'
+  ```
+* **防御性兜底（可选内联）**：若需绝对安全，可加一层内部 try-catch 阻断 `reason` 构造阶段的任何意外，但由于已知只改这一处常量字符串，直接硬编码即可根治。
+
+---
+
+### 四、 绝对不要做的扩范围事项 (Negative Scope)
+
+1. ❌ **不改** 正式游戏逻辑、核心消除算法及关卡配置。
+2. ❌ **不改** 冻结状态（Freeze）的判定与处理规则。
+3. ❌ **不改** 合法存档恢复（Legitimate Recovery）的执行流。
+4. ❌ **不扩大** `try-catch` 的包裹范围，保持原 FIX-004 的边界不变。
+5. ❌ **不新增** 其他与本次异常原因无关的错误码或日志上报逻辑。

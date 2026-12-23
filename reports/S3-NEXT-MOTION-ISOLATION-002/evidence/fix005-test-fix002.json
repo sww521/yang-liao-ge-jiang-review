@@ -1,0 +1,81 @@
+{
+  "pass": 15,
+  "fail": 0,
+  "results": [
+    {
+      "name": "R05a idle topHit rejected no gain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R05b air topHit rejected no gain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R05c recover topHit rejected no gain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R05d missing ctx rejected no gain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R05e invalid source rejected no gain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R05f incomplete ctx fields rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R05g valid move contact settles gain cooldown dedup kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R05h burst contact no refund kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R04a snapshot wrong version safeStop no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R04b snapshot field type errors safeStop no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R04c snapshot numeric out of range safeStop no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R04d snapshot illegal position safeStop no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R04e snapshot nested structure errors safeStop no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R04f valid snapshot still restores fully and opens input",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "R04g cross invalid snapshot then valid checkpoint retry recovers",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

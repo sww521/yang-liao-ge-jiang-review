@@ -3,7 +3,7 @@
 import { MotionSystem } from '../src/MotionSystem.ts';
 import { STANDARD_LAYOUT } from '../src/LayoutCore.ts';
 let pass=0,fail=0;const results=[];
-const t=(n,fn)=>{let c=false,x='';try{c=!!fn();}catch(e){x=String(e?.message??e);}c?pass++:fail++;results.push({name:n,pass:c,detail:x});console.log(`${c?'PASS':'FAIL'} ${n} ${x}`);};
+const t=(n,fn)=>{let c=false,x='';try{c=!!fn();}catch{x='threw';}c?pass++:fail++;results.push({name:n,pass:c,detail:x});console.log(`${c?'PASS':'FAIL'} ${n} ${x}`);};
 const VP={w:1280,h:720};const fresh=()=>new MotionSystem({viewport:VP});
 const clone=o=>JSON.parse(JSON.stringify(o));
 const VALID={moving:true,validDirection:true,source:'move',moveVector:{x:1,y:0}};
@@ -23,7 +23,7 @@ const exceptionCase=(mut)=>{const s=realCheckpoint();const good=clone(s.checkpoi
   s.am.brace=true;s.am.pendingImpulse={kind:'jump',vy:6.5,step:1};
   const ledgerBefore=ledger(s);
   s.checkpoint=mut(clone(good));
-  let r=null,threw='';try{r=s.reset('checkpoint');}catch(e){threw=String(e?.message??e);}
+  let r=null,threw='';try{r=s.reset('checkpoint');}catch{threw='threw';}
   const noPartial=ledger(s)===ledgerBefore&&s.world.roads.has('keep')&&!s.world.roads.has('road1')
     &&s.world.crates.c1==='safe'&&s.world.mechanisms.gate==='closed'&&s.world.rescue==='pending'
     &&s.world.progress===2&&s.physics.position.x===5&&s.physics.position.z===5;
@@ -31,7 +31,7 @@ const exceptionCase=(mut)=>{const s=realCheckpoint();const good=clone(s.checkpoi
     &&s.input.vector.x===0&&s.input.vector.y===0&&s.am.brace===false
     &&s.am.move.x===0&&s.am.move.y===0&&s.am.pendingImpulse===null;
   const sealed=s.am.mode==='safeStop'&&!s.am.requestJump(9,9999).ok;
-  return threw===''&&r&&!r.ok&&/checkpoint-snapshot-exception/.test(r.reason)&&noPartial&&cleared&&sealed;};
+  return threw===''&&r&&!r.ok&&r.reason==='checkpoint-snapshot-exception'&&noPartial&&cleared&&sealed;};
 
 t('S01 circular checkpoint safeStop no throw no partial',()=>exceptionCase(c=>{c.self=c;return c;}));
 t('S02 BigInt checkpoint safeStop no throw no partial',()=>exceptionCase(c=>{c.qi=10n;return c;}));
@@ -59,6 +59,20 @@ t('S11 exception then valid retry recovers',()=>{const s=realCheckpoint();const 
   try{r1=s.reset('checkpoint');}catch{threw=true;}
   const sealed=s.am.mode==='safeStop';s.checkpoint=good;const r2=s.reset('checkpoint');
   return !threw&&r1&&!r1.ok&&sealed&&r2.ok&&s.am.qi===good.qi&&s.world.progress===3;});
+
+// FIX-005 T12-T14: catch formatting itself must not rethrow (evil exception
+// objects). exceptionCase asserts no throw, ok:false, reason EXACTLY
+// 'checkpoint-snapshot-exception', safeStop, input/action cleared, and
+// qi/q12/cooldown ledger + world + position zero partial write.
+t('T12 FIX005 message getter rethrows safeStop exact reason',()=>exceptionCase(c=>{
+  const evil={};Object.defineProperty(evil,'message',{get(){throw new Error('message-getter-boom');}});
+  c.toJSON=()=>{throw evil;};return c;}));
+t('T13 FIX005 Symbol.toPrimitive/toString rethrows safeStop exact reason',()=>exceptionCase(c=>{
+  const evil={toString(){throw new Error('toString-boom');},
+    [Symbol.toPrimitive](){throw new Error('toPrimitive-boom');}};
+  c.toJSON=()=>{throw evil;};return c;}));
+t('T14 FIX005 plain Error safeStop exact reason',()=>exceptionCase(c=>{
+  c.toJSON=()=>{throw new Error('plain-boom');};return c;}));
 
 console.log(`TOTAL pass=${pass} fail=${fail}`);
 if(process.env.RESULT_JSON){const {writeFileSync}=await import('node:fs');writeFileSync(process.env.RESULT_JSON,JSON.stringify({pass,fail,results},null,2));}

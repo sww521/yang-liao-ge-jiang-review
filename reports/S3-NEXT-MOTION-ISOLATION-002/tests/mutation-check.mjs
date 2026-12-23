@@ -36,7 +36,8 @@ const muts = [
   ['M29 FIX003 delete lastTopHit cross check', 'src/MotionSystem.ts', "else if(c.lastTopHit.at!==c.lastTopHitAt||c.lastTopHit.contactId.trim().length===0||c.lastTopHit.at<0)", "else if(false)"],
   ['M30 FIX003 delete uniqueness cross check', 'src/MotionSystem.ts', "if(!uniq(c.activeContacts))return 'snapshot-cross-activeContacts';", ''],
   ['M31 FIX004 rethrow clone exception bypass safeStop', 'src/MotionSystem.ts', "}catch(e:any){\n        seq.push('validateSnapshot');", "}catch(e:any){throw e;\n        seq.push('validateSnapshot');"],
-  ['M32 FIX004 exception opens input instead of safeStop', 'src/MotionSystem.ts', "this.am.endReset(false);\n        return{ok:false,reason:'checkpoint-snapshot-exception:'", "this.am.endReset(true);\n        return{ok:false,reason:'checkpoint-snapshot-exception:'"],
+  ['M32 FIX004 exception opens input instead of safeStop', 'src/MotionSystem.ts', "this.am.endReset(false);\n        return{ok:false,reason:'checkpoint-snapshot-exception'", "this.am.endReset(true);\n        return{ok:false,reason:'checkpoint-snapshot-exception'"],
+  ['M33 FIX005 restore dynamic exception formatting rethrow', 'src/MotionSystem.ts', "reason:'checkpoint-snapshot-exception',sequence:seq", "reason:'checkpoint-snapshot-exception:'+String(e?.message??e),sequence:seq"],
   ['M10 delete recover guard', 'src/ActionManager.ts', "if(this.mode==='recover')return this.reject('burst','recover');", ''],
 ];
 let pass = 0, fail = 0;

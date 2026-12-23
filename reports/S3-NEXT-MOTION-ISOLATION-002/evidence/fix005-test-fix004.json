@@ -1,0 +1,76 @@
+{
+  "pass": 14,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S01 circular checkpoint safeStop no throw no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S02 BigInt checkpoint safeStop no throw no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S03 nested circular crates/position safeStop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S04 toJSON throws during clone safeStop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S05 throwing getter during clone safeStop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S06 Proxy ownKeys throws during clone safeStop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S07 nested BigInt in mechanisms safeStop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S08 legal snapshot still restores fully opens input",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S09 invalid field still rejected safeStop no partial",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S10 cross-field contradiction still rejected safeStop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S11 exception then valid retry recovers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "T12 FIX005 message getter rethrows safeStop exact reason",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "T13 FIX005 Symbol.toPrimitive/toString rethrows safeStop exact reason",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "T14 FIX005 plain Error safeStop exact reason",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

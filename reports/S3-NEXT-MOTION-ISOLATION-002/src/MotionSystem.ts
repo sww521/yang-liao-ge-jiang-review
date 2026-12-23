@@ -118,8 +118,10 @@ export class MotionSystem{
       }catch(e:any){
         seq.push('validateSnapshot');
         this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;
+        // FIX-005: fixed reason only; never read e.message / String(e) here,
+        // an evil exception object could rethrow from getter/toPrimitive.
         this.am.endReset(false);
-        return{ok:false,reason:'checkpoint-snapshot-exception:'+String(e?.message??e),sequence:seq};
+        return{ok:false,reason:'checkpoint-snapshot-exception',sequence:seq};
       }
     }
     seq.push('lockInput'); this.am.beginReset();

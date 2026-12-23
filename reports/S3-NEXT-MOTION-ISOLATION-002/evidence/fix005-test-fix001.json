@@ -1,0 +1,176 @@
+{
+  "pass": 34,
+  "fail": 0,
+  "results": [
+    {
+      "name": "FIX01a safeStop joystick retouch produces no motion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX01b safeStop rejects jump burst brace topHit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX01c safeStop setMoveVector cannot revive",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX02a saved custom layout immediately changes hit position",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX02b restore standard restores hit position",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX02c cancel does not pollute saved layout hit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX02d persisted layout reread on recreate, corrupt falls back",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX03a static scan no physics writes outside MotionCore/PhysicsPort",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX03b runtime all physics writes sourced from Motion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX04a snapshot contains full ledger pure data",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX04b checkpoint restores cooldowns and ledger",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX04c corrupt snapshot safeStop no full-init downgrade",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX04d full reset clears cooldowns contacts",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX05a stationary contact no gain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX05b invalid direction no gain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX05c burst contact no refund",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX05d valid moving contact settles with attribution dedup",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX06a burst sustained across steps not overwritten by move",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX06b burst exit no residual or repeat impulse",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX07a cancel joystick zeroes vector releases owner",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX07b cancel brace releases, other touch unaffected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX07c cancel jump/burst no repeat trigger",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX08a pixel-space overlap rejected where normalized passes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX08b negative and zero radius rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX08c boundary touch allowed critical overlap rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FIX08d extreme aspect consistent pixel geometry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X01 safeStop plus joystick retouch plus buttons",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X02 custom save recreate touch new position action works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X03 reset plus Motion sole writer runtime",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X04 checkpoint snapshot plus topHit cooldown restore",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X05 burst contact plus ledger unchanged then valid after recover",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X06 burst continuous steps displacement and exit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X07 multitouch plus touchCancel keeps joystick",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "X08 custom layout hotzone conflict landscape rejected save not applied",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
