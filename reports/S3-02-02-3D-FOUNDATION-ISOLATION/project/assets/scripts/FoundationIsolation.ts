@@ -11,6 +11,7 @@ import { FOUNDATION_CONFIG as C, mapInputToWorld, smoothFactor,
   WriteOwnership, requestD1Action, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from './FoundationCore';
 import { cubeRouteDecision, FORWARD_CUBE_INPUT } from './FoundationRoute';
 import { AppliedInputTracker, stepRangeLabel, AppliedRecord } from './FoundationInput';
+import { evaluateGroupMask, EXPECTED_SHEEP_GROUP_MASK, EXPECTED_CUBE_GROUP_MASK, GroupMask } from './FoundationGroup';
 const { ccclass } = _decorator;
 const GROUND = 1, SHEEP = 2, PROP = 4;
 // R3 route (TEST-ONLY): south waypoint on cube centerline x=2.6, z=2.3 is
@@ -24,7 +25,9 @@ export class FoundationIsolation extends Component {
   private logs: string[] = []; private seq = 0; private nowMs = 0;
   private ownership = new WriteOwnership();
   private physicsRoot!: Node; private visualRoot!: Node; private sheepRb!: RigidBody;
-  private cube!: Node; private cubeHome = new Vec3(2.6, 0.51, 0.4); // TEST-ONLY near rest
+  private cube!: Node; private sheepCol!: CapsuleCollider; private cubeCol!: BoxCollider;
+  private groupMaskFirstStepDone = false; private groupMaskOk = false;
+  private cubeHome = new Vec3(2.6, 0.51, 0.4); // TEST-ONLY near rest
   private label!: Label; private keys = new Set<number>();
   private contacts = new ContactTracker(); // R1 H2 current state, never cleared on Reset
   private physicsStepCount = 0; private stepAcc = 0; private manualStepOk = false;
@@ -34,7 +37,8 @@ export class FoundationIsolation extends Component {
   private idlePlaying = false; private autoPhase = ''; private autoMs = 0;
   private nextInput = { x: 0, y: 0 }; // R3.2: computed for a LATER cycle, never logged as applied
   private inputTracker = new AppliedInputTracker();
-  private pendingRouteLogs: string[] = []; // primitive snapshots, flushed after physics steps private driftSamples: Vec3[] = [];
+  private pendingRouteLogs: string[] = []; // primitive snapshots, flushed after physics steps
+  private driftSamples: Vec3[] = [];
   private cubeStart = new Vec3(); private checks: Record<string, boolean> = {};
   private cubeContactSeen = false; // R3 H2 history: Enter sets, Exit never clears
   private phaseStartPos = new Vec3(); private phaseStartInput = { x: 0, y: 0 };
@@ -75,7 +79,13 @@ export class FoundationIsolation extends Component {
     if (type === ERigidBodyType.DYNAMIC) rb.mass = 1; // static: never set mass=0 (Physics warning)
     rb.useGravity = type === ERigidBodyType.DYNAMIC;
     (rb as any).allowSleep = false;
+    if (name === 'DynamicCube') {
+      this.cubeCol = col;
+      this.logGroupMask(name, 'post-rigidbody', col, EXPECTED_CUBE_GROUP_MASK);
+      this.logGroupMask(name, 'pre-set', col, EXPECTED_CUBE_GROUP_MASK);
+    }
     try { col.setGroup(group); col.setMask(GROUND | SHEEP | PROP); } catch (e) { this.log('GM', `${e}`); }
+    if (name === 'DynamicCube') this.logGroupMask(name, 'post-set', col, EXPECTED_CUBE_GROUP_MASK);
     this.log('BUILD', `${name} type=${type} pos=(${p.x},${p.y},${p.z}) size=(${s.x},${s.y},${s.z}) TEST-ONLY`);
     return n;
   }
@@ -109,13 +119,18 @@ export class FoundationIsolation extends Component {
     this.physicsRoot.setPosition(C.home.x, C.home.y, C.home.z);
     this.node.addChild(this.physicsRoot);
     const cap = this.physicsRoot.addComponent(CapsuleCollider);
+    this.sheepCol = cap;
     cap.radius = C.capsuleRadius; (cap as any).cylinderHeight = C.capsuleCylinderHeight;
     const pm = new PhysicsMaterial(); pm.friction = 0.8; pm.restitution = 0; cap.material = pm;
-    try { cap.setGroup(SHEEP); cap.setMask(GROUND | PROP); } catch (e) { this.log('GM', `${e}`); }
+    // R3.3: align with 2A proven order: RigidBody first, then group/mask.
     this.sheepRb = this.physicsRoot.addComponent(RigidBody);
     this.sheepRb.type = ERigidBodyType.DYNAMIC; this.sheepRb.mass = C.mass;
     this.sheepRb.angularFactor = new Vec3(0, 0, 0);
     (this.sheepRb as any).allowSleep = false; (this.sheepRb as any).useCCD = true;
+    this.logGroupMask('PhysicsRoot', 'post-rigidbody', cap, EXPECTED_SHEEP_GROUP_MASK);
+    this.logGroupMask('PhysicsRoot', 'pre-set', cap, EXPECTED_SHEEP_GROUP_MASK);
+    try { cap.setGroup(SHEEP); cap.setMask(GROUND | PROP); } catch (e) { this.log('GM', `${e}`); }
+    this.logGroupMask('PhysicsRoot', 'post-set', cap, EXPECTED_SHEEP_GROUP_MASK);
     cap.on('onCollisionEnter', (ev: any) => this.onContact('PhysicsRoot', ev), this);
     cap.on('onCollisionExit', (ev: any) => this.onContactExit('PhysicsRoot', ev), this);
     // VisualRoot: child, mount+facing only, never writes PhysicsRoot.
@@ -181,6 +196,31 @@ export class FoundationIsolation extends Component {
   }
   private fmt(p: Vec3) { return `(${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`; }
   private fmtIn(i: { x: number; y: number }) { return `(${i.x.toFixed(2)},${i.y.toFixed(2)})`; }
+  // R3.3: REAL runtime readback only. Missing/throwing getter -> NaN
+  // fail-closed verdict, never the preset value, never disables collision.
+  private readGroupMask(col: any): GroupMask {
+    try {
+      const group = typeof col?.getGroup === 'function' ? col.getGroup() : NaN;
+      const mask = typeof col?.getMask === 'function' ? col.getMask() : NaN;
+      return { group, mask };
+    } catch (e) { return { group: NaN, mask: NaN }; }
+  }
+  private logGroupMask(name: string, stage: string, col: any,
+      expected: GroupMask): GroupMask {
+    const v = this.readGroupMask(col);
+    const match = v.group === expected.group && v.mask === expected.mask;
+    this.log('GROUP-MASK', `${name} stage=${stage} group=${v.group} mask=${v.mask} expectedGroup=${expected.group} expectedMask=${expected.mask} match=${match} step=${this.physicsStepCount}`);
+    return v;
+  }
+  private logGroupMaskFirstStep() {
+    if (this.groupMaskFirstStepDone || !this.sheepCol || !this.cubeCol) return;
+    this.groupMaskFirstStepDone = true;
+    const sheep = this.logGroupMask('PhysicsRoot', 'first-physics-step', this.sheepCol, EXPECTED_SHEEP_GROUP_MASK);
+    const cube = this.logGroupMask('DynamicCube', 'first-physics-step', this.cubeCol, EXPECTED_CUBE_GROUP_MASK);
+    const verdict = evaluateGroupMask(sheep, cube);
+    this.groupMaskOk = verdict.ok;
+    this.log('GROUP-MASK', `verdict ok=${verdict.ok} sheepOk=${verdict.sheepOk} cubeOk=${verdict.cubeOk} sheepMaskIncludesCube=${verdict.sheepMaskIncludesCube} cubeMaskIncludesSheep=${verdict.cubeMaskIncludesSheep} mutual=${verdict.mutual} failures=${verdict.failures.join(',') || 'none'} step=${this.physicsStepCount}`);
+  }
   // R3.2: queue primitive snapshot; flushed after physics steps with step range.
   private queueRouteLog(rec: AppliedRecord, extra: string) {
     const wd = mapInputToWorld(rec.appliedInput, { x: 0, z: -1 }, { x: 1, z: 0 });
@@ -290,6 +330,7 @@ export class FoundationIsolation extends Component {
     const cubeMoved = Vec3.distance(this.cube.worldPosition, this.cubeStart);
     this.log('AUTO-PHASE-END', `stop durationMs=${this.autoMs.toFixed(0)} lastInput=${this.inputTracker.phaseEndLastInput()} nextInputAtEnd=${this.fmtIn(this.nextInput)} routeLogCount=${this.routeLogCount} step=${this.physicsStepCount} updateCycle=${this.inputTracker.updateCycle} endSheep=${this.fmt(this.physicsRoot.worldPosition)} cube=${this.fmt(this.cube.worldPosition)}`);
     this.checks['cubeMoved>0.2'] = cubeMoved > 0.2;
+    this.checks['groupMaskReadback'] = this.groupMaskFirstStepDone && this.groupMaskOk;
     this.autoPhase = 'reset-verify'; this.nextInput = { x: 0, y: 0 }; this.inputTracker.beginPhase('reset-verify', { x: 0, y: 0 });
     this.resetAll('auto-end', (ok) => {
       this.checks['resetEndVerified'] = ok;
@@ -342,6 +383,7 @@ export class FoundationIsolation extends Component {
       while (this.stepAcc >= 1 / 60 && stepsExecuted < 3) {
         applyVel(); ps.step(1 / 60, 1 / 60, 1); ps.emitEvents();
         this.physicsStepCount++; this.stepAcc -= 1 / 60; stepsExecuted++;
+        this.logGroupMaskFirstStep();
         this.pollReset();
       }
       if (stepsExecuted === 3) this.stepAcc = 0; // drop backlog, no spiral

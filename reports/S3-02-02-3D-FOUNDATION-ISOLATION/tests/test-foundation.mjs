@@ -3,6 +3,7 @@ import { FOUNDATION_CONFIG, mapInputToWorld, smoothFactor, WriteOwnership,
   requestD1Action, maxDrift, facingYawDeg, ContactTracker, checkResetState, RESET_TOLERANCES, autoStartDecision, evaluateDrift } from '../project/assets/scripts/FoundationCore.ts';
 import { cubeRouteDecision, FORWARD_CUBE_INPUT } from '../project/assets/scripts/FoundationRoute.ts';
 import { AppliedInputTracker, stepRangeLabel } from '../project/assets/scripts/FoundationInput.ts';
+import { evaluateGroupMask, EXPECTED_SHEEP_GROUP_MASK, EXPECTED_CUBE_GROUP_MASK } from '../project/assets/scripts/FoundationGroup.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -180,6 +181,33 @@ t('E2-24 R3.2 applied/next input log consistency', (()=> {
     && rt.includes('phaseEndLastInput()')&&rt.includes("inputSource = 'blocked-zero'")
     && rt.includes("inputSource = 'reset-pending-zero'")
     && rt.includes('cubeMoved > 0.2')&&!rt.includes('this.autoInput');
+})());
+
+t('E2-25 R3.3 group/mask readback mutual + build order', (()=> {
+  const ok=evaluateGroupMask({group:2,mask:5},{group:4,mask:7});
+  const sheepMaskMiss=evaluateGroupMask({group:2,mask:1},{group:4,mask:7});
+  const cubeMaskMiss=evaluateGroupMask({group:2,mask:5},{group:4,mask:5});
+  const wrongGroup=evaluateGroupMask({group:1,mask:5},{group:4,mask:7});
+  const nanRead=evaluateGroupMask({group:NaN,mask:5},{group:4,mask:7});
+  const missing=evaluateGroupMask(null,{group:4,mask:7});
+  // sheep build order in runtime source: CapsuleCollider -> RigidBody -> setGroup/setMask
+  const iCap=rt.indexOf('addComponent(CapsuleCollider)');
+  const iRb=rt.indexOf('this.sheepRb = this.physicsRoot.addComponent(RigidBody)');
+  const iSet=rt.indexOf('cap.setGroup(SHEEP)');
+  const order=iCap>0&&iRb>iCap&&iSet>iRb;
+  return ok.ok&&ok.sheepMaskIncludesCube&&ok.cubeMaskIncludesSheep&&ok.mutual
+    &&EXPECTED_SHEEP_GROUP_MASK.group===2&&EXPECTED_SHEEP_GROUP_MASK.mask===5
+    &&EXPECTED_CUBE_GROUP_MASK.group===4&&EXPECTED_CUBE_GROUP_MASK.mask===7
+    &&!sheepMaskMiss.ok&&!sheepMaskMiss.sheepMaskIncludesCube
+    &&!cubeMaskMiss.ok&&!cubeMaskMiss.cubeMaskIncludesSheep
+    &&!wrongGroup.ok&&!nanRead.ok&&!missing.ok&&order
+    && rt.includes('getGroup()')&&rt.includes('getMask()')
+    && rt.includes('GROUP-MASK')&&rt.includes('stage=${stage}')
+    && rt.includes("'pre-set'")&&rt.includes("'post-set'")
+    && rt.includes("'post-rigidbody'")&&rt.includes("'first-physics-step'")
+    && rt.includes("checks['groupMaskReadback']")
+    && rt.includes('private driftSamples: Vec3[] = [];')
+    && !rt.includes('flushed after physics steps private driftSamples');
 })());
 console.log(`RESULT pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);
