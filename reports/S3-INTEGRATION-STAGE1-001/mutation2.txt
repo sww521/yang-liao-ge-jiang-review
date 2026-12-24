@@ -1,0 +1,15 @@
+PASS start registers input listener
+PASS colliders registered
+[S3S1] RESET-DONE gen=2 velocities-cleared callbacks-reregistered
+PASS A reset clears velocity
+PASS C current gen callback fires after reset
+[S3S1] RESET-DONE gen=3 velocities-cleared callbacks-reregistered
+PASS D stale callback rejected
+[S3S1] RESET-DONE gen=4 velocities-cleared callbacks-reregistered
+[S3S1] RESET-DONE gen=5 velocities-cleared callbacks-reregistered
+PASS E continuous reset single handler
+PASS E2 latest gen callback fires after continuous reset
+FAIL F destroy unregisters input+colliders
+PASS F2 old callback silent after destroy
+E2-component-behavior 8/9 (real Stage1Base executed with cc mocks; engine E3 pending)
+mutation2_exit=1

@@ -38,7 +38,11 @@ console.log=(...a)=>logs.push(a.join(' ')); stale({otherCollider:{node:{name:'G'
 chk('D stale callback rejected',!logs.some(l=>l.includes('COLLISION-ENTER')));
 comp.reset();comp.reset();
 chk('E continuous reset single handler',comp.colliders.every(c=>c.handlers.length===1));
-comp.onDestroy();
-chk('F destroy unregisters input+colliders',input.handlers.length===0&&comp.colliders.length===0);
+logs.length=0; console.log=(...a)=>logs.push(a.join(' ')); comp.colliders[0].fire(); console.log=origLog;
+chk('E2 latest gen callback fires after continuous reset',logs.some(l=>l.includes('COLLISION-ENTER')));
+const savedColliders=[...comp.colliders]; const savedCb=savedColliders[0].handlers[0]; comp.onDestroy();
+chk('F destroy unregisters input+colliders',input.handlers.length===0&&savedColliders.every(c=>c.handlers.length===0));
+logs.length=0; console.log=(...a)=>logs.push(a.join(' ')); savedCb({otherCollider:{node:{name:'G'}}}); console.log=origLog;
+chk('F2 old callback silent after destroy',!logs.some(l=>l.includes('COLLISION-ENTER')));
 console.log(`E2-component-behavior ${pass}/${pass+fail} (real Stage1Base executed with cc mocks; engine E3 pending)`);
 process.exit(fail?1:0);

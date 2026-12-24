@@ -15,6 +15,8 @@ PASS D stale callback rejected
 [S3S1] RESET-DONE gen=4 velocities-cleared callbacks-reregistered
 [S3S1] RESET-DONE gen=5 velocities-cleared callbacks-reregistered
 PASS E continuous reset single handler
+PASS E2 latest gen callback fires after continuous reset
 PASS F destroy unregisters input+colliders
-E2-component-behavior 7/7 (real Stage1Base executed with cc mocks; engine E3 pending)
+PASS F2 old callback silent after destroy
+E2-component-behavior 9/9 (real Stage1Base executed with cc mocks; engine E3 pending)
 exit=0
