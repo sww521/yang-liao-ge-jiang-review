@@ -1,10 +1,11 @@
+- 现行停点（2026-12-24，E4-CLOSE-003-FINAL 证据归档完成·待ChatGPT复审）：基线fc5754a8366fb1126598ab0fce4af29ed7a1e813，台账448起始；A PASS三次no-refund排除topHit，B/C/D用户亲测成立，BulletWorld UNVERIFIED，E4完整门禁待复审，E5不执行，正式集成未授权。
 - 现行停点（2026-12-24，Motion E4 A/B/C/D补测完成·待ChatGPT复审）：runId E3-20261224013202-0d31，A日志三次no-refund，B/C/D用户亲测确认；BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
 # 《羊了个犟》当前进度状态
 
 > **给 ChatGPT（审查方）及任何新 Agent：先读本文件，再读根目录 `AGENTS.md`，然后才开始工作。**
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
-- 现行停点（2026-12-24，FINAL-STATUS-FIX 停点数字修正）：基线d6b0649bac8e33fb45c4e40eba4d761283b24790，台账446起始447完成；只改CURRENT-STATUS.md，01/02/03不改，零代码；A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权，下一步用户决定补测。
+- 历史停点（2026-12-24，FINAL-STATUS-FIX 停点数字修正）：基线d6b0649bac8e33fb45c4e40eba4d761283b24790，台账446起始447完成；只改CURRENT-STATUS.md，01/02/03不改，零代码；A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权，下一步用户决定补测。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-FINAL-STATUS-FIX 最终停点修正）：基线0cebcc0beec6b2348da6b9807a70a1e24b71fed8，台账445起始446完成，最终HEAD d6b0649bac8e33fb45c4e40eba4d761283b24790；只改CURRENT与02，01/03未改，零代码；A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权，下一步用户决定补测。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-FINAL-FIX 文档收口修正完成·待ChatGPT复审）：基线0cebcc0beec6b2348da6b9807a70a1e24b71fed8，台账445起始；仅改CURRENT与02，01/03未改，零代码，A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-FINAL 最终文档收口完成·待ChatGPT复审）：基线c801a7ac310ed73e17131ceb05a475179a63125f，台账444起始；标题四项、01/02 A/B/C/D一致，零代码，A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权，下一步复审后用户决定补测。
