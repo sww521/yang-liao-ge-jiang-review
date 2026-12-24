@@ -1,0 +1,118 @@
+## M1-1 ylj-formal-stage1/assets/scripts/Stage1Probe.ts
+
+- ZIP 内部完整路径：`ylj-formal-stage1/assets/scripts/Stage1Probe.ts`
+- ZIP 提取后原件路径：`/tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts`
+- 仓库内证据副本完整路径：`reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts`
+- 区分方法：ZIP 原件先用 `unzip -o` 从 `reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip` 单独提取到 `/tmp/ylj010-extract`，再对提取文件计算；副本直接对仓库路径计算。两侧命令、输出分别列出，不用副本哈希代替原件哈希。
+
+### M1-1 提取 ZIP 原件
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`unzip -o reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip ylj-formal-stage1/assets/scripts/Stage1Probe.ts -d /tmp/ylj010-extract`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+Archive:  reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+  inflating: /tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts  
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M1-1 ZIP 原件字节数
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`wc -c /tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+1313 /tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M1-1 ZIP 原件 SHA-256
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`sha256sum /tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+6e3656e20d4710cf6267926c118440b9b4f00c0c8b0500370e4a538f404d93e9  /tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M1-1 仓库副本字节数
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`wc -c reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+1313 reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M1-1 仓库副本 SHA-256
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`sha256sum reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+6e3656e20d4710cf6267926c118440b9b4f00c0c8b0500370e4a538f404d93e9  reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M1-1 逐字节比较 cmp
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`cmp /tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts; echo cmp-exit:$?`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+cmp-exit:0
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+- M1-1 对照结论：ZIP 原件 1313 字节，SHA-256 `6e3656e20d4710cf6267926c118440b9b4f00c0c8b0500370e4a538f404d93e9`；仓库副本 1313 字节，SHA-256 `6e3656e20d4710cf6267926c118440b9b4f00c0c8b0500370e4a538f404d93e9`；一致性：一致。
+

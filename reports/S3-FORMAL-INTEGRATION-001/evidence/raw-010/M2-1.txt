@@ -1,0 +1,107 @@
+## M2-1 ZIP 结构检查 完整 ZIP 文件清单与完整性测试
+
+- 检查覆盖范围：ZIP 内全部条目（6 个文件 + 6 个目录条目）、压缩数据完整性、ZIP 本身字节数与 SHA-256
+- 未覆盖范围：Creator 能否导入、运行时物理后端、场景画面
+- 工具版本：见 `evidence/raw-010/00-environment.txt`（unzip/sha256sum/grep/wc/cmp 版本原始输出）
+
+### M2-1 ZIP 结构检查 命令 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`unzip -l reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+Archive:  reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-24 10:16   ylj-formal-stage1/
+        0  2026-12-24 10:16   ylj-formal-stage1/assets/
+        0  2026-12-24 10:16   ylj-formal-stage1/assets/scripts/
+     1313  2026-12-24 10:40   ylj-formal-stage1/assets/scripts/Stage1Probe.ts
+      143  2026-12-24 10:16   ylj-formal-stage1/assets/scripts/Stage1Probe.ts.meta
+        0  2026-12-24 10:16   ylj-formal-stage1/settings/
+        0  2026-12-24 10:16   ylj-formal-stage1/settings/v2/
+        0  2026-12-24 10:16   ylj-formal-stage1/settings/v2/packages/
+     2459  2026-12-24 10:16   ylj-formal-stage1/settings/v2/packages/engine.json
+      287  2026-12-24 10:16   ylj-formal-stage1/settings/v2/packages/project.json
+      143  2026-12-24 10:40   ylj-formal-stage1/project.json
+      143  2026-12-24 10:40   ylj-formal-stage1/package.json
+---------                     -------
+     4488                     12 files
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M2-1 ZIP 结构检查 命令 2
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`unzip -t reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+Archive:  reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+    testing: ylj-formal-stage1/       OK
+    testing: ylj-formal-stage1/assets/   OK
+    testing: ylj-formal-stage1/assets/scripts/   OK
+    testing: ylj-formal-stage1/assets/scripts/Stage1Probe.ts   OK
+    testing: ylj-formal-stage1/assets/scripts/Stage1Probe.ts.meta   OK
+    testing: ylj-formal-stage1/settings/   OK
+    testing: ylj-formal-stage1/settings/v2/   OK
+    testing: ylj-formal-stage1/settings/v2/packages/   OK
+    testing: ylj-formal-stage1/settings/v2/packages/engine.json   OK
+    testing: ylj-formal-stage1/settings/v2/packages/project.json   OK
+    testing: ylj-formal-stage1/project.json   OK
+    testing: ylj-formal-stage1/package.json   OK
+No errors detected in compressed data of reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip.
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M2-1 ZIP 结构检查 命令 3
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`wc -c reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+4303 reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M2-1 ZIP 结构检查 命令 4
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`sha256sum reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+3b5a7ce4cf24f7bf930f13dccd401dd31080f5b585fa90c25358b02c6a913658  reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+

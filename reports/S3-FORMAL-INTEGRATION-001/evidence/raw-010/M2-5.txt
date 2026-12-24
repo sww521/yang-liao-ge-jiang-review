@@ -1,0 +1,44 @@
+## M2-5 碰撞回调检查 onCollisionEnter 注册与 COLLISION-ENTER 日志行
+
+- 检查覆盖范围：ZIP 原件与副本中回调注册代码的存在与行号
+- 未覆盖范围：运行时回调是否真的触发（须 E3-06 同次运行证据）
+- 工具版本：见 `evidence/raw-010/00-environment.txt`（unzip/sha256sum/grep/wc/cmp 版本原始输出）
+
+### M2-5 碰撞回调检查 命令 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`grep -rn 'onCollisionEnter' /tmp/ylj010-extract/ylj-formal-stage1 reports/S3-FORMAL-INTEGRATION-001/evidence/source`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+/tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts:15:  bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
+reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts:15:  bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M2-5 碰撞回调检查 命令 2
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`grep -rn 'COLLISION-ENTER' /tmp/ylj010-extract/ylj-formal-stage1 reports/S3-FORMAL-INTEGRATION-001/evidence/source`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+/tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts:15:  bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
+reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts:15:  bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+

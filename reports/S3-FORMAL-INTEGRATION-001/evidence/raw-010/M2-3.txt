@@ -1,0 +1,24 @@
+## M2-3 旧标识检查 旧工程/旧任务标识残留排查（无匹配真实退出码）
+
+- 检查覆盖范围：ZIP 原件解压目录与证据副本中旧标识字符串
+- 未覆盖范围：未列入模式的其他旧内容、运行时日志中的旧标识
+- 工具版本：见 `evidence/raw-010/00-environment.txt`（unzip/sha256sum/grep/wc/cmp 版本原始输出）
+
+### M2-3 旧标识检查 命令 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`grep -rnE 'yang-liao-ge-jiang-s3-next|MotionE3|NEXT-MOTION|E3-2026|ylj-s3-next' /tmp/ylj010-extract/ylj-formal-stage1 reports/S3-FORMAL-INTEGRATION-001/evidence/source; echo grep-exit:$?`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+grep-exit:1
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+

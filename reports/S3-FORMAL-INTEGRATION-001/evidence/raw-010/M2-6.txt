@@ -1,0 +1,44 @@
+## M2-6 UNKNOWN/后端判定检查 UNKNOWN 与 BulletWorld 判定逻辑行
+
+- 检查覆盖范围：源码中后端判定表达式与 engine.json 的 physics-ammo 配置声明
+- 未覆盖范围：运行时 physicsWorld 实例的真实类名（配置声明不等于运行时证明，须 E3-02）
+- 工具版本：见 `evidence/raw-010/00-environment.txt`（unzip/sha256sum/grep/wc/cmp 版本原始输出）
+
+### M2-6 UNKNOWN/后端判定检查 命令 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`grep -rnE 'UNKNOWN|BulletWorld|physicsWorld|constructor\.name|verdict' /tmp/ylj010-extract/ylj-formal-stage1 reports/S3-FORMAL-INTEGRATION-001/evidence/source`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+/tmp/ylj010-extract/ylj-formal-stage1/assets/scripts/Stage1Probe.ts:7:  const backend=ps?.physicsWorld?.constructor?.name||'UNKNOWN';console.log(`[STAGE1] engine=${VERSION} init=${!!ps} world=${!!ps?.physicsWorld} config=physics-ammo backend=${backend} basis=constructor.name fixed=${ps?.fixedTimeStep} auto=${ps?.autoSimulation} verdict=${backend==='BulletWorld'?'BULLET':'UNKNOWN'}`);
+reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts:7:  const backend=ps?.physicsWorld?.constructor?.name||'UNKNOWN';console.log(`[STAGE1] engine=${VERSION} init=${!!ps} world=${!!ps?.physicsWorld} config=physics-ammo backend=${backend} basis=constructor.name fixed=${ps?.fixedTimeStep} auto=${ps?.autoSimulation} verdict=${backend==='BulletWorld'?'BULLET':'UNKNOWN'}`);
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M2-6 UNKNOWN/后端判定检查 命令 2
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`grep -o '"physics":{[^}]*}' reports/S3-FORMAL-INTEGRATION-001/evidence/source/settings/v2/packages/engine.json; grep -o '"physics-ammo":{[^}]*}' reports/S3-FORMAL-INTEGRATION-001/evidence/source/settings/v2/packages/engine.json`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+"physics":{"_option":"physics-ammo","_value":true}
+"physics-ammo":{"_flags":{"LOAD_BULLET_MANUALLY":false}
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+

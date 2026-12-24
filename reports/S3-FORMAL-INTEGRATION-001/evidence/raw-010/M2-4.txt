@@ -1,0 +1,64 @@
+## M2-4 源码检查 Stage1Probe 关键源码行（start/RigidBody/BoxCollider 等）
+
+- 检查覆盖范围：探针源码全部 17 行及关键符号所在行号
+- 未覆盖范围：Creator 编译是否成功、组件运行时是否真正创建
+- 工具版本：见 `evidence/raw-010/00-environment.txt`（unzip/sha256sum/grep/wc/cmp 版本原始输出）
+
+### M2-4 源码检查 命令 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`grep -nE 'start\(\)|RigidBody|BoxCollider|ERigidBodyType|PhysicsSystem|VERSION' reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+1:import {_decorator,Component,PhysicsSystem,VERSION,Node,MeshRenderer,primitives,Mesh,Vec3,RigidBody,BoxCollider,ERigidBodyType,Material,Color} from 'cc';
+5: start(){
+6:  const ps:any=PhysicsSystem.instance;
+7:  const backend=ps?.physicsWorld?.constructor?.name||'UNKNOWN';console.log(`[STAGE1] engine=${VERSION} init=${!!ps} world=${!!ps?.physicsWorld} config=physics-ammo backend=${backend} basis=constructor.name fixed=${ps?.fixedTimeStep} auto=${ps?.autoSimulation} verdict=${backend==='BulletWorld'?'BULLET':'UNKNOWN'}`);
+10:  const gc=ground.addComponent(BoxCollider);gc.size=new Vec3(20,1,20);
+13:  const bc=box.addComponent(BoxCollider);bc.size=new Vec3(1,1,1);
+14:  const rb=box.addComponent(RigidBody);rb.type=ERigidBodyType.DYNAMIC;
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### M2-4 源码检查 命令 2
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`cat -n reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+     1	import {_decorator,Component,PhysicsSystem,VERSION,Node,MeshRenderer,primitives,Mesh,Vec3,RigidBody,BoxCollider,ERigidBodyType,Material,Color} from 'cc';
+     2	const {ccclass}=_decorator;
+     3	@ccclass('Stage1Probe')
+     4	export class Stage1Probe extends Component{
+     5	 start(){
+     6	  const ps:any=PhysicsSystem.instance;
+     7	  const backend=ps?.physicsWorld?.constructor?.name||'UNKNOWN';console.log(`[STAGE1] engine=${VERSION} init=${!!ps} world=${!!ps?.physicsWorld} config=physics-ammo backend=${backend} basis=constructor.name fixed=${ps?.fixedTimeStep} auto=${ps?.autoSimulation} verdict=${backend==='BulletWorld'?'BULLET':'UNKNOWN'}`);
+     8	  const ground=new Node('Ground');ground.setPosition(0,-0.5,0);this.node.addChild(ground);
+     9	  const gm=ground.addComponent(MeshRenderer);gm.mesh=primitives.box({width:20,height:1,length:20}) as unknown as Mesh;
+    10	  const gc=ground.addComponent(BoxCollider);gc.size=new Vec3(20,1,20);
+    11	  const box=new Node('Box');box.setPosition(0,3,0);this.node.addChild(box);
+    12	  const bm=box.addComponent(MeshRenderer);bm.mesh=primitives.box({width:1,height:1,length:1}) as unknown as Mesh;
+    13	  const bc=box.addComponent(BoxCollider);bc.size=new Vec3(1,1,1);
+    14	  const rb=box.addComponent(RigidBody);rb.type=ERigidBodyType.DYNAMIC;
+    15	  bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
+    16	 }
+    17	}
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+

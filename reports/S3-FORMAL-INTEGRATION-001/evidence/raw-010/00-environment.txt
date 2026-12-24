@@ -1,0 +1,168 @@
+# 010 原始输出：执行环境
+
+基线 HEAD：a8b782026436d67e9a22f43aff4cd324f3139da2
+工作台台账：472
+任务：YLJ-S3-FORMAL-INTEGRATION-001-FINAL-EVIDENCE-CLOSURE-010
+
+### pwd
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`pwd`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### date '+%Y-%m-%d %H:%M:%S %Z'
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`date '+%Y-%m-%d %H:%M:%S %Z'`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+2026-12-24 11:52:25 CST
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### uname -a
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`uname -a`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### unzip -v | head -n 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`unzip -v | head -n 1`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP.
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### sha256sum --version | head -n 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`sha256sum --version | head -n 1`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+sha256sum (GNU coreutils) 9.4
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### grep --version | head -n 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`grep --version | head -n 1`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+grep (GNU grep) 3.11
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### wc --version | head -n 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`wc --version | head -n 1`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+wc (GNU coreutils) 9.4
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### cmp --version | head -n 1
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`cmp --version | head -n 1`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+cmp (GNU diffutils) 3.10
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
+### python3 --version
+
+- 执行工作目录：`/home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo`（仓库根目录，复核者在克隆仓库根目录执行相对路径命令）
+- 实际执行命令：`python3 --version`
+- 退出码：0
+- stdout（完整原始输出）：
+
+```text
+Python 3.12.3
+
+```
+
+- stderr（完整原始输出）：
+
+```text
+(无 stderr)
+```
+
