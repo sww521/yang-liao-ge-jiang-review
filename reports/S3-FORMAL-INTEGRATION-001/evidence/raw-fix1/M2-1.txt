@@ -1,0 +1,36 @@
+$ unzip -l reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip; unzip -t reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+[cwd] /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo
+[stdout]
+Archive:  reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-24 10:16   ylj-formal-stage1/
+        0  2026-12-24 10:16   ylj-formal-stage1/assets/
+        0  2026-12-24 10:16   ylj-formal-stage1/assets/scripts/
+     1317  2026-12-24 10:40   ylj-formal-stage1/assets/scripts/Stage1Probe.ts
+      143  2026-12-24 10:16   ylj-formal-stage1/assets/scripts/Stage1Probe.ts.meta
+        0  2026-12-24 10:16   ylj-formal-stage1/settings/
+        0  2026-12-24 10:16   ylj-formal-stage1/settings/v2/
+        0  2026-12-24 10:16   ylj-formal-stage1/settings/v2/packages/
+     2459  2026-12-24 10:16   ylj-formal-stage1/settings/v2/packages/engine.json
+      287  2026-12-24 10:16   ylj-formal-stage1/settings/v2/packages/project.json
+      143  2026-12-24 10:40   ylj-formal-stage1/project.json
+      143  2026-12-24 10:40   ylj-formal-stage1/package.json
+---------                     -------
+     4492                     12 files
+Archive:  reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip
+    testing: ylj-formal-stage1/       OK
+    testing: ylj-formal-stage1/assets/   OK
+    testing: ylj-formal-stage1/assets/scripts/   OK
+    testing: ylj-formal-stage1/assets/scripts/Stage1Probe.ts   OK
+    testing: ylj-formal-stage1/assets/scripts/Stage1Probe.ts.meta   OK
+    testing: ylj-formal-stage1/settings/   OK
+    testing: ylj-formal-stage1/settings/v2/   OK
+    testing: ylj-formal-stage1/settings/v2/packages/   OK
+    testing: ylj-formal-stage1/settings/v2/packages/engine.json   OK
+    testing: ylj-formal-stage1/settings/v2/packages/project.json   OK
+    testing: ylj-formal-stage1/project.json   OK
+    testing: ylj-formal-stage1/package.json   OK
+No errors detected in compressed data of reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip.
+[stderr]
+[exit] 0

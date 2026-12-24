@@ -1,0 +1,11 @@
+$ mkdir -p /tmp/stage1-fix1-extract && unzip -o -q reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip 'ylj-formal-stage1/settings/v2/packages/project.json' -d /tmp/stage1-fix1-extract && wc -c /tmp/stage1-fix1-extract/ylj-formal-stage1/settings/v2/packages/project.json reports/S3-FORMAL-INTEGRATION-001/evidence/source/settings/v2/packages/project.json && sha256sum /tmp/stage1-fix1-extract/ylj-formal-stage1/settings/v2/packages/project.json reports/S3-FORMAL-INTEGRATION-001/evidence/source/settings/v2/packages/project.json && cmp /tmp/stage1-fix1-extract/ylj-formal-stage1/settings/v2/packages/project.json reports/S3-FORMAL-INTEGRATION-001/evidence/source/settings/v2/packages/project.json && echo MATCH
+[cwd] /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo
+[stdout]
+287 /tmp/stage1-fix1-extract/ylj-formal-stage1/settings/v2/packages/project.json
+287 reports/S3-FORMAL-INTEGRATION-001/evidence/source/settings/v2/packages/project.json
+574 total
+7236ce6babf4f0dc587f4630795fc93650279bf4c77b76997566a21651e1ba5e  /tmp/stage1-fix1-extract/ylj-formal-stage1/settings/v2/packages/project.json
+7236ce6babf4f0dc587f4630795fc93650279bf4c77b76997566a21651e1ba5e  reports/S3-FORMAL-INTEGRATION-001/evidence/source/settings/v2/packages/project.json
+MATCH
+[stderr]
+[exit] 0

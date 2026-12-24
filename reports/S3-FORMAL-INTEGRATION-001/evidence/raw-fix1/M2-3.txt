@@ -1,0 +1,6 @@
+$ grep -RInE 'yang-liao-ge-jiang-v2|旧工程|TODO|FIXME' reports/S3-FORMAL-INTEGRATION-001/evidence/source; echo grep-exit:$?
+[cwd] /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo
+[stdout]
+grep-exit:1
+[stderr]
+[exit] 0

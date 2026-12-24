@@ -1,0 +1,6 @@
+$ grep -nE 'onCollisionEnter|COLLISION-ENTER' reports/S3-FORMAL-INTEGRATION-001/evidence/source/assets/scripts/Stage1Probe.ts
+[cwd] /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo
+[stdout]
+15:  bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
+[stderr]
+[exit] 0
