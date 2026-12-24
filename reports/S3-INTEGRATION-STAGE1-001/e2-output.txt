@@ -5,14 +5,16 @@ PASS reset clears velocity
 PASS generation guard
 PASS negative: no teleport reset
 E2 6/6
-PASS A reset clears velocity in source
-PASS B input off in onDestroy
-PASS C registerCallbacks captures gen
-PASS D stale rejected gen!==this.generation
-PASS E reset re-registers callbacks
-PASS F destroy off colliders
-PASS behavior current valid
-PASS behavior stale rejected
-PASS behavior destroyed rejected
-E2 9/9 (source-linked; engine runtime E3 pending)
+PASS start registers input listener
+PASS colliders registered
+[S3S1] RESET-DONE gen=2 velocities-cleared callbacks-reregistered
+PASS A reset clears velocity
+PASS C current gen callback fires after reset
+[S3S1] RESET-DONE gen=3 velocities-cleared callbacks-reregistered
+PASS D stale callback rejected
+[S3S1] RESET-DONE gen=4 velocities-cleared callbacks-reregistered
+[S3S1] RESET-DONE gen=5 velocities-cleared callbacks-reregistered
+PASS E continuous reset single handler
+PASS F destroy unregisters input+colliders
+E2-component-behavior 7/7 (real Stage1Base executed with cc mocks; engine E3 pending)
 exit=0
