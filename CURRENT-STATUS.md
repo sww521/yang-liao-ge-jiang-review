@@ -1,4 +1,5 @@
-- 现行停点（2026-12-24，D1规格收口完成·待用户拍板）：零代码，待拍板正式集成；BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
+- 现行停点（2026-12-24，用户最终结论）：正式集成准备与分阶段实施，目标做出真正能玩的第一关；非无限制修改正式工程授权，每阶段仍须任务书与批准。
+- 历史停点（2026-12-24，D1规格收口完成·待用户拍板）：零代码，待拍板正式集成；BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
 - 历史停点（2026-12-24，BulletWorld技术限制收口）：基线e926fda7fc7d9e69e2e1bcacd813cd0436c532cb，台账453起始454完成，最终HEAD 98b872ee28335077edc839ce09b2ca4db053503d；BulletWorld UNVERIFIED，Ammo判据已撤销无可靠一行方案，零代码零构建零真机，A/B/C/D用户裁决收口，E5不执行，正式集成未授权。
 - 历史停点（2026-12-24，BulletWorld补证方案完成·待ChatGPT复审）：零代码，方案在BULLET-PROBE-PREFLIGHT-001；BulletWorld UNVERIFIED，A/B/C/D用户裁决通过，E5不执行，正式集成未授权。
 - 历史停点（2026-12-24，BulletWorld证据追溯完成·待ChatGPT复审）：E3全名已证、E4压缩不可借用，BulletWorld UNVERIFIED，最小补证需改日志真机一次待授权；A/B/C/D用户裁决通过，E5不执行，正式集成未授权。
