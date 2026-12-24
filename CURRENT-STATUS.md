@@ -1,4 +1,5 @@
-- 现行停点（2026-12-24，LOG-FIX-004 ZIP哈希核验一致·待ChatGPT再复审）：本地与GitHub下载逐字节一致972bcbdb...，报告02-ZIP哈希核验；E3全部UNVERIFIED，阶段1未通过，工作台台账495。
+- 现行停点（2026-12-24，LOG-FIX-004实测完成·Console待展开）：18:34:20 Simulator紫地面，project.log仍无[STAGE1]，Console折叠未展开；E3全部UNVERIFIED，阶段1未通过，工作台台账496。
+- 历史停点（2026-12-24，LOG-FIX-004 ZIP哈希核验一致·待ChatGPT再复审）：本地与GitHub下载逐字节一致972bcbdb...，报告02-ZIP哈希核验；E3全部UNVERIFIED，阶段1未通过，工作台台账495。
 - 历史停点（2026-12-24，LOG-FIX-004新ZIP已入仓·待ChatGPT复审）：ZIP提交45da88bbcbe482180e68cd883f9f56f507dbdda4，路径reports/S3-SIMULATOR-LOG-FIX-004/package/ylj-formal-stage1-logfix004.zip，3567字节；E3全部UNVERIFIED，阶段1未通过，工作台台账494。
 - 历史停点（2026-12-24，LOG-FIX-004施工完成·待ChatGPT复审）：探针两处console.log改引擎log，新ZIP 3567字节/972bcbdbdeada2f592326eb89e3655b091ebcca6d369d59b6cca286824a59360，旧包保留；E3全部UNVERIFIED，阶段1未通过，工作台台账493。
 - 历史停点（2026-12-24，日志链路专项排查完成·待ChatGPT复审）：官方文档Simulator脚本日志以cc.log进Console，探针用console.log，通道差异强推断；最小方案先采集层Console全文、备选改引擎log须批准；报告reports/S3-SIMULATOR-LOG-CHAIN-DIAGNOSIS-003/01，E3全部UNVERIFIED，阶段1未通过，工作台台账492。
