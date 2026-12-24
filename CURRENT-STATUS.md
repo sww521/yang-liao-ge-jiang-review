@@ -1,4 +1,5 @@
-- 现行停点（2026-12-24，Simulator复测完成·待ChatGPT裁决）：15:25:59运行E3-20261224-152559，Simulator启动/Bullet启用/紫地面成立，日志仍无[STAGE1]两行与上轮一致，录像46942388字节/25.560秒，记录reports/S3-SIMULATOR-RETEST-002/10-Simulator复测实测记录-20261224-152559.md；E3全部UNVERIFIED，阶段1未通过，工作台台账491。
+- 现行停点（2026-12-24，日志链路专项排查完成·待ChatGPT复审）：官方文档Simulator脚本日志以cc.log进Console，探针用console.log，通道差异强推断；最小方案先采集层Console全文、备选改引擎log须批准；报告reports/S3-SIMULATOR-LOG-CHAIN-DIAGNOSIS-003/01，E3全部UNVERIFIED，阶段1未通过，工作台台账492。
+- 历史停点（2026-12-24，Simulator复测完成·待ChatGPT裁决）：15:25:59运行E3-20261224-152559，Simulator启动/Bullet启用/紫地面成立，日志仍无[STAGE1]两行与上轮一致，录像46942388字节/25.560秒，记录reports/S3-SIMULATOR-RETEST-002/10-Simulator复测实测记录-20261224-152559.md；E3全部UNVERIFIED，阶段1未通过，工作台台账491。
 - 历史停点（2026-12-24，最终集中补正完成·待ChatGPT复审）：基线179f8e6fe0c058fc3b65957babf4317c70316b45，03 E3-01 FAIL补齐与01一致、E3-07目录统一evidence/<run-id>/，09记录对照；只改文档，E3全部UNVERIFIED，阶段1未通过，工作台台账490。
 - 历史停点（2026-12-24，FIX-004补读通读再提交·待ChatGPT复审）：七文件逐份通读，修正07重复段、03准备顺序/E3-01 PASS/E3-04 UNVERIFIED/E3-07旧命令历史化；只改文档，阶段1未通过，正式集成/阶段2未授权，工作台台账489。
 - 历史停点（2026-12-24，FIX-004补正完成·待ChatGPT复审）：基线2dcccbbd61ac4e09065dd10146aadae3d4451d94，E3-01/E3-04判据合并入正式字段删重复、02单一六步、03前缀清除、09清单重写；只改文档，阶段1未通过，正式集成/阶段2未授权，工作台台账488。
