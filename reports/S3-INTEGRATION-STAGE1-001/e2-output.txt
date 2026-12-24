@@ -5,11 +5,14 @@ PASS reset clears velocity
 PASS generation guard
 PASS negative: no teleport reset
 E2 6/6
-PASS A reset clears velocity
-PASS B listener unregister
-PASS C current gen callback
-PASS D stale gen rejected
-PASS E continuous reset
-PASS F destroy cleanup
-E2-behavior 6/6
+PASS A reset clears velocity in source
+PASS B input off in onDestroy
+PASS C registerCallbacks captures gen
+PASS D stale rejected gen!==this.generation
+PASS E reset re-registers callbacks
+PASS F destroy off colliders
+PASS behavior current valid
+PASS behavior stale rejected
+PASS behavior destroyed rejected
+E2 9/9 (source-linked; engine runtime E3 pending)
 exit=0
