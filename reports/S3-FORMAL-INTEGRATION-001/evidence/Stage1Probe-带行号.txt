@@ -1,17 +1,18 @@
-     1	import {_decorator,Component,PhysicsSystem,VERSION,Node,MeshRenderer,primitives,Mesh,Vec3,RigidBody,BoxCollider,ERigidBodyType,Material,Color} from 'cc';
-     2	const {ccclass}=_decorator;
-     3	@ccclass('Stage1Probe')
-     4	export class Stage1Probe extends Component{
-     5	 start(){
-     6	  const ps:any=PhysicsSystem.instance;
-     7	  const backend=ps?.physicsWorld?.constructor?.name||'UNKNOWN';console.log(`[STAGE1] engine=${VERSION} init=${!!ps} world=${!!ps?.physicsWorld} config=physics-ammo backend=${backend} basis=constructor.name fixed=${ps?.fixedTimeStep} auto=${ps?.autoSimulation} verdict=${backend==='BulletWorld'?'BULLET':'UNKNOWN'}`);
-     8	  const ground=new Node('Ground');ground.setPosition(0,-0.5,0);this.node.addChild(ground);
-     9	  const gm=ground.addComponent(MeshRenderer);gm.mesh=primitives.box({width:20,height:1,length:20}) as unknown as Mesh;
-    10	  const gc=ground.addComponent(BoxCollider);gc.size=new Vec3(20,1,20);
-    11	  const box=new Node('Box');box.setPosition(0,3,0);this.node.addChild(box);
-    12	  const bm=box.addComponent(MeshRenderer);bm.mesh=primitives.box({width:1,height:1,length:1}) as unknown as Mesh;
-    13	  const bc=box.addComponent(BoxCollider);bc.size=new Vec3(1,1,1);
-    14	  const rb=box.addComponent(RigidBody);rb.type=ERigidBodyType.DYNAMIC;
-    15	  bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
-    16	 }
-    17	}
+来源：当前ZIP内Stage1Probe.ts，1317字节，SHA-256 cda7dad42e52a0036cc441c701dbb1a5fc9fbe6c655ca70065fa0ecfda626c2c
+1: import {_decorator,Component,PhysicsSystem,VERSION,Node,MeshRenderer,primitives,Mesh,Vec3,RigidBody,BoxCollider,ERigidBodyType,Material,Color,utils} from 'cc';
+2: const {ccclass}=_decorator;
+3: @ccclass('Stage1Probe')
+4: export class Stage1Probe extends Component{
+5:  start(){
+6:   const ps:any=PhysicsSystem.instance;
+7:   const backend=ps?.physicsWorld?.constructor?.name||'UNKNOWN';console.log(`[STAGE1] engine=${VERSION} init=${!!ps} world=${!!ps?.physicsWorld} config=physics-ammo backend=${backend} basis=constructor.name fixed=${ps?.fixedTimeStep} auto=${ps?.autoSimulation} verdict=${backend==='BulletWorld'?'BULLET':'UNKNOWN'}`);
+8:   const ground=new Node('Ground');ground.setPosition(0,-0.5,0);this.node.addChild(ground);
+9:   const gm=ground.addComponent(MeshRenderer);gm.mesh=utils.createMesh(primitives.box({width:20,height:1,length:20}));
+10:   const gc=ground.addComponent(BoxCollider);gc.size=new Vec3(20,1,20);
+11:   const box=new Node('Box');box.setPosition(0,3,0);this.node.addChild(box);
+12:   const bm=box.addComponent(MeshRenderer);bm.mesh=utils.createMesh(primitives.box({width:1,height:1,length:1}));
+13:   const bc=box.addComponent(BoxCollider);bc.size=new Vec3(1,1,1);
+14:   const rb=box.addComponent(RigidBody);rb.type=ERigidBodyType.DYNAMIC;
+15:   bc.on('onCollisionEnter',()=>console.log('[STAGE1] COLLISION-ENTER box-ground'));
+16:  }
+17: }
