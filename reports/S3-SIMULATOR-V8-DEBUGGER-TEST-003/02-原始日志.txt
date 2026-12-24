@@ -1,0 +1,161 @@
+2026-12-24 18:30:33 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-24 18:30:33 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-24 18:30:33 - log: Request namespace: device-list
+2026-12-24 18:30:36 - log: [RB] extension loaded v0.1.22 sha256=cc4024047804d3140facd239c93928ee8f96448eef3aa2329af6ba733c0a0685 path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-24 18:30:47 - log: [Scene] meshopt wasm decoder initialized
+2026-12-24 18:30:47 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-24 18:30:47 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-24 18:30:47 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-24 18:30:47 - log: [Scene] Cocos Creator v3.8.6
+2026-12-24 18:30:47 - log: [Scene] Using legacy pipeline
+2026-12-24 18:30:47 - log: [Scene] Forward render pipeline initialized.
+2026-12-24 18:30:47 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-24 18:30:47 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to builtin.
+2026-12-24 18:34:21 - log: 18:34:20 [DEBUG]: SCREEN DPI = 96, SCREEN SCALE = 1.00
+18:34:20 [DEBUG]: WORKAREA WIDTH 1912.00, HEIGHT 989.00
+18:34:20 [DEBUG]: FRAME SCALE = 1.00
+18:34:20 [DEBUG]: Project Config:
+18:34:20 [DEBUG]:     project dir: C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native\simulator\Release\
+18:34:20 [DEBUG]:     writable path: $(PROJDIR)\
+18:34:20 [DEBUG]:     script file: $(PROJDIR)\main.js
+18:34:20 [DEBUG]:     frame size: 852 x 393
+18:34:20 [DEBUG]:     frame scale: 1.00
+18:34:20 [DEBUG]:     show console: NO
+18:34:20 [DEBUG]:     write debug log: NO ()
+18:34:20 [DEBUG]:     listen: 
+18:34:20 [DEBUG]:     debugger: none
+18:34:20 [DEBUG]:     add searching path:
+18:34:20 [DEBUG]: 
+
+
+18:34:20 [DEBUG]: [WARNING]:not find lang
+18:34:20 [INFO]: Setup EGLConfig: depth [24] stencil [8] sampleBuffer [0] sampleCount [0]
+18:34:20 [DEBUG]: EGL context bounded to thread 185775ccf8c3929b
+18:34:20 [INFO]: GLES3 device initialized.
+18:34:20 [INFO]: RENDERER: PVRVFrame 10.8 - None (Host : Intel(R) UHD Graphics 770) (SDK Build: 18.1@5086772)
+18:34:20 [INFO]: VENDOR: Imagination Technologies (Host: Intel)
+18:34:20 [INFO]: VERSION: OpenGL ES 3.2 (Host : 4.6.0 - Build 32.0.101.7085)
+18:34:20 [INFO]: COMPRESSED_FORMATS: etc1 etc2 pvrtc astc 
+18:34:20 [INFO]: FRAMEBUFFER_FETCH: NONE
+18:34:20 [INFO]: MULTI_SAMPLE_RENDER_TO_TEXTURE: NONE
+18:34:20 [INFO]: Device validator enabled.
+18:34:20 [DEBUG]: D/ Initializing V8, version: 11.6.189.22
+
+18:34:20 [DEBUG]: D/ libuv version: 1.41.0
+
+18:34:20 [DEBUG]: D/ Number of interfaces: 7
+18:34:20 [DEBUG]: D/ Debugger listening..., visit [
+18:34:20 [DEBUG]: D/     devtools://devtools/bundled/js_app.html?v8only=true&ws=127.0.0.1:5086/00010002-0003-4004-8005-000600070008
+18:34:20 [DEBUG]: D/     devtools://devtools/bundled/js_app.html?v8only=true&ws=10.1.16.201:5086/00010002-0003-4004-8005-000600070008
+18:34:20 [DEBUG]: D/     devtools://devtools/bundled/js_app.html?v8only=true&ws=100.97.213.118:5086/00010002-0003-4004-8005-000600070008
+18:34:20 [DEBUG]: D/   ] in chrome browser to debug!
+18:34:20 [DEBUG]: D/ For help see https://nodejs.org/en/docs/inspector
+18:34:20 [INFO]: JS: injectWebAssembly ...
+18:34:20 [DEBUG]: In the constructor of HttpClient!
+18:34:20 [DEBUG]: iShow!
+18:34:20 [DEBUG]: EventBus[Engine] has no listener found!
+18:34:21 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js
+18:34:21 [WARN]: JS: Failed to set shading scale, pipelineSceneData is invalid.
+18:34:21 [WARN]: JS: Read json failed: path: C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native\simulator\Release/gamecaches/cacheList.json message: Unexpected end of JSON input
+18:34:21 [DEBUG]: JS: [bullet]:bullet wasm lib loaded.
+18:34:21 [DEBUG]: JS: [PHYSICS]: register bullet.
+18:34:21 [DEBUG]: EGL context bounded to thread 9d931e24f330ae09
+18:34:21 [INFO]: Device thread detached.
+18:34:21 [DEBUG]: JS: [PHYSICS]: using bullet.
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BC631D0 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BF728F0 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BC21B00 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BC217B0 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258B960730 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BBE0800 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BAB81B0 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BFB8640 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BAB3FF0 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BAB4340 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BA96E90 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BA971E0 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BA97530 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BA66D00 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BA67050 ... 
+
+18:34:21 [DEBUG]: D/ XMLHttpRequest_finalize, 000002258BA673A0 ... 
+
+18:34:21 [
+2026-12-24 18:48:16 - log: 18:46:33 [DEBUG]: SCREEN DPI = 96, SCREEN SCALE = 1.00
+18:46:33 [DEBUG]: WORKAREA WIDTH 1912.00, HEIGHT 989.00
+18:46:33 [DEBUG]: FRAME SCALE = 1.00
+18:46:33 [DEBUG]: Project Config:
+18:46:33 [DEBUG]:     project dir: C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native\simulator\Release\
+18:46:33 [DEBUG]:     writable path: $(PROJDIR)\
+18:46:33 [DEBUG]:     script file: $(PROJDIR)\main.js
+18:46:33 [DEBUG]:     frame size: 852 x 393
+18:46:33 [DEBUG]:     frame scale: 1.00
+18:46:33 [DEBUG]:     show console: NO
+18:46:33 [DEBUG]:     write debug log: NO ()
+18:46:33 [DEBUG]:     listen: 
+18:46:33 [DEBUG]:     debugger: none
+18:46:33 [DEBUG]:     add searching path:
+18:46:33 [DEBUG]: 
+
+
+18:46:33 [DEBUG]: [WARNING]:not find lang
+18:46:34 [INFO]: Setup EGLConfig: depth [24] stencil [8] sampleBuffer [0] sampleCount [0]
+18:46:34 [DEBUG]: EGL context bounded to thread 6a2d3accfd030ec9
+18:46:34 [INFO]: GLES3 device initialized.
+18:46:34 [INFO]: RENDERER: PVRVFrame 10.8 - None (Host : Intel(R) UHD Graphics 770) (SDK Build: 18.1@5086772)
+18:46:34 [INFO]: VENDOR: Imagination Technologies (Host: Intel)
+18:46:34 [INFO]: VERSION: OpenGL ES 3.2 (Host : 4.6.0 - Build 32.0.101.7085)
+18:46:34 [INFO]: COMPRESSED_FORMATS: etc1 etc2 pvrtc astc 
+18:46:34 [INFO]: FRAMEBUFFER_FETCH: NONE
+18:46:34 [INFO]: MULTI_SAMPLE_RENDER_TO_TEXTURE: NONE
+18:46:34 [INFO]: Device validator enabled.
+18:46:34 [DEBUG]: D/ Initializing V8, version: 11.6.189.22
+
+18:46:34 [DEBUG]: D/ libuv version: 1.41.0
+
+18:46:34 [DEBUG]: D/ Number of interfaces: 7
+18:46:34 [DEBUG]: D/ Debugger listening..., visit [
+18:46:34 [DEBUG]: D/     devtools://devtools/bundled/js_app.html?v8only=true&ws=127.0.0.1:5086/00010002-0003-4004-8005-000600070008
+18:46:34 [DEBUG]: D/     devtools://devtools/bundled/js_app.html?v8only=true&ws=10.1.16.201:5086/00010002-0003-4004-8005-000600070008
+18:46:34 [DEBUG]: D/     devtools://devtools/bundled/js_app.html?v8only=true&ws=100.97.213.118:5086/00010002-0003-4004-8005-000600070008
+18:46:34 [DEBUG]: D/   ] in chrome browser to debug!
+18:46:34 [DEBUG]: D/ For help see https://nodejs.org/en/docs/inspector
+18:46:36 [DEBUG]: D/ Debugger attached.
+
+18:46:36 [INFO]: JS: injectWebAssembly ...
+18:48:15 [DEBUG]: In the constructor of HttpClient!
+18:48:15 [DEBUG]: iShow!
+18:48:15 [DEBUG]: EventBus[Engine] has no listener found!
+18:48:15 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js
+18:48:15 [DEBUG]: D/ XMLHttpRequest_finalize, 0000019CC91D72E0 ... 
+
+18:48:15 [WARN]: JS: Failed to set shading scale, pipelineSceneData is invalid.
+18:48:15 [WARN]: JS: Read json failed: path: C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native\simulator\Release/gamecaches/cacheList.json message: Unexpected end of JSON input
+18:48:15 [DEBUG]: JS: [bullet]:bullet wasm lib loaded.
+18:48:15 [DEBUG]: JS: [PHYSICS]: register bullet.
+18:48:15 [DEBUG]: EGL context bounded to thread ce80acd7c023a738
+18:48:15 [INFO]: Device thread detached.
+18:48:15 [DEBUG]: JS: [PHYSICS]: using bullet.
+18:48:16 [DEBUG]: JS: Cocos Creator v3.8.6
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/d2/d208b01558c13077e4a9c9f1302dfbf2b2122e40.js
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/b3/b37de22ab9dff6e9f979ab9e517f60b5b4ae4ba5.js
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/36/36278e5c964e5e2f737bca1654894a5a7b2a7063.js
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/38/383c24386be9d9de15fc0c17a8951753b54d596a.js
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/98/9846cefb9cb6e16313f2e5e80bbb689314385757.js
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/49/49c387c7d23ec5c771c1bd713cdd20f77551061d.js
+18:48:16 [DEBUG]: JS: httpHandler: http://10.1.16.201:7456/scripting/x/chunks/65/65b21

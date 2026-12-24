@@ -1,4 +1,5 @@
-- 现行停点（2026-12-24，调试器取证前置核查完成·待ChatGPT复审）：端口以当次日志打印为准（三次均为5086），Wait for debugger connect防启动日志丢失，报告reports/S3-SIMULATOR-DEBUGGER-PREFLIGHT-001/01；E3全部UNVERIFIED，阶段1未通过，工作台台账498。
+- 现行停点（2026-12-24，V8调试器实测PARTIAL·待ChatGPT复审）：连接与放行成功、紫地面，全部日志无[STAGE1]两行，Console面板未取证；E3全部UNVERIFIED，阶段1未通过，工作台台账499。
+- 历史停点（2026-12-24，调试器取证前置核查完成·待ChatGPT复审）：端口以当次日志打印为准（三次均为5086），Wait for debugger connect防启动日志丢失，报告reports/S3-SIMULATOR-DEBUGGER-PREFLIGHT-001/01；E3全部UNVERIFIED，阶段1未通过，工作台台账498。
 - 历史停点（2026-12-24，LOG-FIX-004实测确认无业务日志·待ChatGPT裁决）：用户确认文档即全部日志，改引擎log后仍无[STAGE1]两行；E3全部UNVERIFIED，阶段1未通过，工作台台账497。
 - 历史停点（2026-12-24，LOG-FIX-004实测完成·Console待展开）：18:34:20 Simulator紫地面，project.log仍无[STAGE1]，Console折叠未展开；E3全部UNVERIFIED，阶段1未通过，工作台台账496。
 - 历史停点（2026-12-24，LOG-FIX-004 ZIP哈希核验一致·待ChatGPT再复审）：本地与GitHub下载逐字节一致972bcbdb...，报告02-ZIP哈希核验；E3全部UNVERIFIED，阶段1未通过，工作台台账495。
