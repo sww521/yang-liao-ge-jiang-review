@@ -1,3 +1,4 @@
+- 现行停点（2026-12-24，Motion E4 A/B/C/D补测完成·待ChatGPT复审）：runId E3-20261224013202-0d31，A日志三次no-refund，B/C/D用户亲测确认；BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
 # 《羊了个犟》当前进度状态
 
 > **给 ChatGPT（审查方）及任何新 Agent：先读本文件，再读根目录 `AGENTS.md`，然后才开始工作。**
