@@ -38,6 +38,13 @@ export class ProductionConfigError extends Error {
 
 const TEST_ONLY_KEYS: readonly string[] = ['gainsTestOnly', 'qiCapTestOnly', 'testOnly'];
 
+// Module-private registry of config objects actually created by
+// createProductionConfig (YLJ-S3-STAGE2-STEP1-CONFIG-GUARD-FIX-001).
+// Hand-built or cloned objects with identical fields are NOT registered
+// and are rejected by the guard. WeakSet: no strong refs, no enumeration,
+// cannot be forged from outside this module.
+const FACTORY_REGISTRY: WeakSet<object> = new WeakSet();
+
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -93,14 +100,22 @@ export function createProductionConfig(input: unknown): Readonly<ProductionConfi
     crate: null,
     spring: null,
   };
-  return Object.freeze(cfg);
+  const frozen: Readonly<ProductionConfig> = Object.freeze(cfg);
+  FACTORY_REGISTRY.add(frozen);
+  return frozen;
 }
 
 // Guard for modules that need top-hit parameters. Until OPEN-14 is
 // adjudicated and real values are injected, this blocks module startup
 // explicitly instead of silently using isolation test values.
 export function requireTopHitConfig(cfg: Readonly<ProductionConfig>): TopHitProductionConfig {
-  if (!cfg || cfg.topHit === null) {
+  if (!cfg || typeof cfg !== 'object' || !FACTORY_REGISTRY.has(cfg)) {
+    throw new ProductionConfigError('unregistered production config: object was not created by createProductionConfig; hand-built or cloned config rejected');
+  }
+  if (cfg.source !== 'production' || typeof cfg.version !== 'string' || cfg.version.trim() === '' || !Object.isFrozen(cfg)) {
+    throw new ProductionConfigError('unregistered production config: source/version/frozen check failed');
+  }
+  if (cfg.topHit === null) {
     throw new ProductionConfigError('topHit production parameters unconfigured (OPEN-14 pending adjudication); module startup blocked');
   }
   return cfg.topHit;

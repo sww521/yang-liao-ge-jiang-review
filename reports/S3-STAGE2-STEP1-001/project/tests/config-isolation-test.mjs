@@ -42,5 +42,31 @@ chk('N3 invalid topHit values rejected',
 chk('N3b missing version rejected',
   throws(() => createProductionConfig({ source: 'production', topHit: null })));
 
+
+// N4: hand-built source=production object with complete fields must be
+// rejected by requireTopHitConfig (bypasses the factory registry).
+const handBuilt = Object.freeze({ source: 'production', version: 'hand-built',
+  topHit: Object.freeze({ cooldownMs: 1, gains: Object.freeze([1]), qiCap: 1, minDirDot: 0 }),
+  crate: null, spring: null });
+chk('N4 hand-built production object rejected by guard', throws(() => requireTopHitConfig(handBuilt)));
+// N4b: forged/cloned config (spread of a real one) is not registered either
+const cloned = Object.freeze({ ...cfg });
+chk('N4b cloned unregistered config rejected by guard', throws(() => requireTopHitConfig(cloned)));
+chk('N4c plain object rejected by guard', throws(() => requireTopHitConfig({ source: 'production', version: 'x', topHit: null })));
+// P5: factory-created config passes the source check; with topHit still
+// unconfigured the guard must fail with the OPEN-14 reason, NOT a source
+// rejection. (No invented production values are used to force a pass.)
+let p5msg = ''; try { requireTopHitConfig(cfg); } catch (e) { p5msg = e.message; }
+chk('P5 factory config passes source check (fails only as unconfigured)',
+  p5msg.includes('OPEN-14') && !p5msg.includes('unregistered'));
+// P5b: root and nested topHit objects are immutable. Nested check uses a
+// factory config whose topHit is present via explicit injection in this
+// test fixture only; values are synthetic guard-mechanics fixtures, not
+// adjudicated production parameters.
+const cfgNested = createProductionConfig({ source: 'production', version: 'fixture-nested',
+  topHit: { cooldownMs: 2, gains: [3], qiCap: 4, minDirDot: 0 }, crate: null, spring: null });
+chk('P5b root and nested topHit frozen', Object.isFrozen(cfgNested) && Object.isFrozen(cfgNested.topHit) && Object.isFrozen(cfgNested.topHit.gains));
+chk('P5c factory config with topHit passes guard', requireTopHitConfig(cfgNested).cooldownMs === 2);
+
 console.log(`config-isolation ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
