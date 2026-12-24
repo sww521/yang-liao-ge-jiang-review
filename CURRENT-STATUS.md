@@ -1,4 +1,5 @@
-- 现行停点（2026-12-24，DOC-FIX-001文档纠错完成·待ChatGPT复审）：TRACE-004仍PARTIAL，阶段1未通过，V8未取证，碰撞未确认，未授权正式集成/阶段2，工作台台账502。
+- 现行停点（2026-12-24，DOC-FIX-002纠错完成·待ChatGPT复审）：源码版本与日志通道等级已纠正，TRACE-004仍PARTIAL，阶段1未通过，工作台台账503。
+- 历史停点（2026-12-24，DOC-FIX-001文档纠错完成·待ChatGPT复审）：TRACE-004仍PARTIAL，阶段1未通过，V8未取证，碰撞未确认，未授权正式集成/阶段2，工作台台账502。
 - 历史停点（2026-12-24，运行链路诊断补版完成·待ChatGPT复审）：已通读必读文件并实际调用Gemini参谋，结论不变PARTIAL；E3全部UNVERIFIED，阶段1未通过，工作台台账501。
 - 历史停点（2026-12-24，运行链路诊断PARTIAL·待ChatGPT复审）：紫地面强推断start执行到第9行、第一条log已调用，V8 Console未取证，报告reports/S3-SIMULATOR-RUNTIME-TRACE-004/01-05；E3全部UNVERIFIED，阶段1未通过，工作台台账500。
 - 历史停点（2026-12-24，V8调试器实测PARTIAL·待ChatGPT复审）：连接与放行成功、紫地面，全部日志无[STAGE1]两行，Console面板未取证；E3全部UNVERIFIED，阶段1未通过，工作台台账499。
