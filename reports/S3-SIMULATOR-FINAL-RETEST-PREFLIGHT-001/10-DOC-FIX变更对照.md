@@ -204,6 +204,57 @@
 - 核验结果：静态检查与等价逻辑正反测试均符合任务书要求；**未声称脚本已在用户电脑实测**，E3-07 仍 UNVERIFIED。
 - 尚未解决的问题：脚本待实测时在用户电脑 PowerShell 真实运行验证；本修正不代表 E3 通过、不代表阶段1通过、不代表正式集成或阶段2获批。M1—M4、M6 冻结内容未重开。
 
+## M5-PATH-CASE-FIX ZIP 条目路径大小写敏感（Ordinal）修正（06 号文件，2026-12-24）
+
+- 原问题：06 号脚本的源文件对照表、预期条目集合、预期目录集合使用默认大小写不敏感的 Hashtable，文件/目录重复检查使用 `Group-Object`，预期条目缺失判断使用 `-notcontains`；ZIP 内仅文件名或目录名大小写与源文件不一致时会被当作同一路径放过，源文件路径、ZIP 条目路径、预期路径三者不能保证精确一致。
+- 原文件完整路径：`reports/S3-SIMULATOR-FINAL-RETEST-PREFLIGHT-001/06-E3-07证据归档与哈希操作.md`（基线 HEAD `1aaab04b33c59898f5ea01ce4634aae4c8ef8d96`，工作台台账 513）
+- 原文件标题或表格位置：文件内 PowerShell 代码块源文件对照表定义、ZIP 条目集合与重复检查段。
+- 修改前真实原文：
+  >     $SourceHashByRel = @{}
+  >     $SourceSizeByRel = @{}
+  >         $ExpectedEntrySet = @{}
+  >         foreach ($Expected in $ExpectedEntries) {
+  >             if ($ExpectedEntrySet.ContainsKey($Expected)) { throw "Duplicate expected ZIP entry: $Expected" }
+  >             $ExpectedEntrySet[$Expected] = $true
+  >         }
+  >         $ExpectedDirectorySet = @{}
+  >         $DuplicateFileEntries = @($FileEntryNames | Group-Object | Where-Object { $_.Count -gt 1 })
+  >         if ($DuplicateFileEntries.Count -gt 0) { throw "ZIP duplicate file entry: $($DuplicateFileEntries[0].Name)" }
+  >         $DuplicateDirectoryEntries = @($DirectoryEntryNames | Group-Object | Where-Object { $_.Count -gt 1 })
+  >         if ($DuplicateDirectoryEntries.Count -gt 0) { throw "ZIP duplicate directory entry: $($DuplicateDirectoryEntries[0].Name)" }
+  >             if ($FileEntryNames -notcontains $Expected) { throw "ZIP entry missing: $Expected" }
+  >     if ($RunId -notmatch '^E3-\d{8}-\d{6}$') { throw "RunDir leaf is not a run-id (E3-YYYYMMDD-HHMMSS): $RunId" }
+  >     if ((Split-Path -Leaf $ParentDir) -ne 'evidence') { throw "RunDir parent folder must be named evidence: $ParentDir" }
+- 修改后真实原文：
+  >     $SourceHashByRel = New-Object -TypeName 'System.Collections.Generic.Dictionary[System.String,System.String]' -ArgumentList ([System.StringComparer]::Ordinal)
+  >     $SourceSizeByRel = New-Object -TypeName 'System.Collections.Generic.Dictionary[System.String,System.Int64]' -ArgumentList ([System.StringComparer]::Ordinal)
+  >         $ExpectedEntrySet = New-Object -TypeName 'System.Collections.Generic.HashSet[System.String]' -ArgumentList ([System.StringComparer]::Ordinal)
+  >         foreach ($Expected in $ExpectedEntries) {
+  >             if (-not $ExpectedEntrySet.Add($Expected)) { throw "Duplicate expected ZIP entry: $Expected" }
+  >         }
+  >         $ExpectedDirectorySet = New-Object -TypeName 'System.Collections.Generic.HashSet[System.String]' -ArgumentList ([System.StringComparer]::Ordinal)
+  >         $FileEntryNameSet = New-Object -TypeName 'System.Collections.Generic.HashSet[System.String]' -ArgumentList ([System.StringComparer]::Ordinal)
+  >         foreach ($FileEntryName in $FileEntryNames) {
+  >             if (-not $FileEntryNameSet.Add($FileEntryName)) { throw "ZIP duplicate file entry: $FileEntryName" }
+  >         }
+  >         $DirectoryEntryNameSet = New-Object -TypeName 'System.Collections.Generic.HashSet[System.String]' -ArgumentList ([System.StringComparer]::Ordinal)
+  >         foreach ($DirectoryEntryName in $DirectoryEntryNames) {
+  >             if (-not $DirectoryEntryNameSet.Add($DirectoryEntryName)) { throw "ZIP duplicate directory entry: $DirectoryEntryName" }
+  >         }
+  >             if (-not $FileEntryNameSet.Contains($Expected)) { throw "ZIP entry missing: $Expected" }
+  >     if ($RunId -cnotmatch '^E3-\d{8}-\d{6}$') { throw "RunDir leaf is not a run-id (E3-YYYYMMDD-HHMMSS): $RunId" }
+  >     if ((Split-Path -Leaf $ParentDir) -cne 'evidence') { throw "RunDir parent folder must be named evidence: $ParentDir" }
+  >     $RelPathKeySet = New-Object -TypeName 'System.Collections.Generic.HashSet[System.String]' -ArgumentList ([System.StringComparer]::Ordinal)
+  >     foreach ($RelPath in $RelPaths) { [void]$RelPathKeySet.Add($RelPath -replace '\\', '/') }
+  >     foreach ($RequiredRel in $Required) {
+  >         if (-not $RelPathKeySet.Contains($RequiredRel -replace '\\', '/')) { throw "Required evidence file missing or wrong case: $RequiredRel" }
+  >     }
+- 修改文件完整路径：`reports/S3-SIMULATOR-FINAL-RETEST-PREFLIGHT-001/06-E3-07证据归档与哈希操作.md`（同文件定点修正）；同步 `09-本轮变更与未解决问题.md`、`10-DOC-FIX变更对照.md`（本节）、`CURRENT-STATUS.md`。
+- 修改方式：全部路径比较改大小写敏感 Ordinal 精确规则。源文件哈希/长度对照表改 `StringComparer.Ordinal` 的 Dictionary；预期文件条目集合、预期目录集合、实际文件条目集合、实际目录条目集合改 Ordinal HashSet；文件与目录重复检查改 HashSet.Add 返回值判定；缺失、额外、预期外目录判断改 Ordinal HashSet.Contains；不再依赖默认大小写不敏感的 Hashtable、`Group-Object`、`-contains`。runId 格式改 `-cnotmatch`、父目录名改 `-cne`、清单排除与清单/哈希路径对照及哈希字符串比较改 `-cne`；源文件必需清单新增 Ordinal 实际相对路径核对。反斜杠统一为正斜杠的分隔符兼容保留，统一后再做 Ordinal 精确比较。成功标志仍只在全部检查完成后输出，PowerShell 5.1 兼容与 `Compress-Archive -Path` 不变，用户仍只改第一行 `$RunDir`。
+- 核验动作：与基线文件逐行 diff；静态检查脚本内已无 Hashtable 字面量、`Group-Object`、`-contains`/`-notcontains`，Ordinal 构造 7 处，变量全部定义，成功标志唯一且在全部核对之后；同一校验逻辑本机等价测试 14 例并记录原始结果（见下）。
+- 核验结果：原 12 例回归全部通过——正常正斜杠、PowerShell 5.1 反斜杠条目名、带预期目录条目通过，同长度篡改、长度不一致、两份清单分别篡改、重复/额外/缺失条目、预期外/重复目录条目均被拒绝。新增大小写反向测试 2 例均失败并指出具体路径：仅改 ZIP 文件名大小写（`run-id.txt`→`RUN-ID.TXT`，内容不变）被判 `ZIP entry missing: E3-20261225-093000/run-id.txt`；仅改 ZIP 目录名大小写（`screenshots`→`Screenshots`）被判 `ZIP unexpected directory entry: E3-20261225-093000/Screenshots/`。**未声称脚本已在用户电脑实测**，E3-07 仍 UNVERIFIED。
+- 尚未解决的问题：脚本待实测时在用户电脑 PowerShell 真实运行验证；完成后停止，不自行宣布实测放行，等待 ChatGPT 独立复审与用户决定。M1—M4、M6 未重开，FIX-004 版本与哈希不变。
+
 ## 本轮未改动声明
 
 - 未修改任何代码、场景、节点、物理参数、资源或 ZIP；未启动 Creator、Simulator、微信开发者工具；未要求用户实测；未修改验收标准；未启动正式集成或阶段2。
