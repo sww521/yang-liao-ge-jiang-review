@@ -255,6 +255,29 @@
 - 核验结果：原 12 例回归全部通过——正常正斜杠、PowerShell 5.1 反斜杠条目名、带预期目录条目通过，同长度篡改、长度不一致、两份清单分别篡改、重复/额外/缺失条目、预期外/重复目录条目均被拒绝。新增大小写反向测试 2 例均失败并指出具体路径：仅改 ZIP 文件名大小写（`run-id.txt`→`RUN-ID.TXT`，内容不变）被判 `ZIP entry missing: E3-20261225-093000/run-id.txt`；仅改 ZIP 目录名大小写（`screenshots`→`Screenshots`）被判 `ZIP unexpected directory entry: E3-20261225-093000/Screenshots/`。**未声称脚本已在用户电脑实测**，E3-07 仍 UNVERIFIED。
 - 尚未解决的问题：脚本待实测时在用户电脑 PowerShell 真实运行验证；完成后停止，不自行宣布实测放行，等待 ChatGPT 独立复审与用户决定。M1—M4、M6 未重开，FIX-004 版本与哈希不变。
 
+## M5-ORDINAL-COMPLETE-FIX 剩余路径比较统一 Ordinal.Equals（06 号文件，2026-12-24）
+
+- 原问题：06 号脚本已有七处 Ordinal Dictionary/HashSet，但三处单值路径比较仍用大小写敏感不等运算符：Get-ChildItem 文件集合排除两份清单的 FullName 比较、file-list 与 sha256 相对路径逐项比较、父目录 evidence 名称比较；本轮要求统一为 `StringComparer.Ordinal.Equals`，完成 Ordinal 精确比较。
+- 原文件完整路径：`reports/S3-SIMULATOR-FINAL-RETEST-PREFLIGHT-001/06-E3-07证据归档与哈希操作.md`（基线 HEAD `4786c18d8fef378d962c621f464e8cfccab3a963`，工作台台账 514）
+- 原文件标题或表格位置：文件内 PowerShell 代码块父目录检查、文件集合排除、清单路径对照三处。
+- 修改前真实原文：
+  >     if ((Split-Path -Leaf $ParentDir) -cne 'evidence') { throw "RunDir parent folder must be named evidence: $ParentDir" }
+  >         Where-Object { $_.FullName -cne $ListPath -and $_.FullName -cne $HashPath } |
+  >         if ($SortedList[$i] -cne $SortedHash[$i]) { throw "file-list.txt and sha256.txt path mismatch: $($SortedList[$i]) vs $($SortedHash[$i])" }
+  >         if ($ActualHash -cne $RecordedHash) { throw "SHA256 mismatch for: $Rel" }
+  >             if ($EntryHash -cne $SourceHashByRel[$Rel]) {
+- 修改后真实原文：
+  >     if (-not [System.StringComparer]::Ordinal.Equals((Split-Path -Leaf $ParentDir), 'evidence')) { throw "RunDir parent folder must be named evidence: $ParentDir" }
+  >         Where-Object { -not [System.StringComparer]::Ordinal.Equals($_.FullName, $ListPath) -and -not [System.StringComparer]::Ordinal.Equals($_.FullName, $HashPath) } |
+  >         if (-not [System.StringComparer]::Ordinal.Equals($SortedList[$i], $SortedHash[$i])) { throw "file-list.txt and sha256.txt path mismatch: $($SortedList[$i]) vs $($SortedHash[$i])" }
+  >         if (-not [System.StringComparer]::Ordinal.Equals($ActualHash, $RecordedHash)) { throw "SHA256 mismatch for: $Rel" }
+  >             if (-not [System.StringComparer]::Ordinal.Equals($EntryHash, $SourceHashByRel[$Rel])) {
+- 修改文件完整路径：`reports/S3-SIMULATOR-FINAL-RETEST-PREFLIGHT-001/06-E3-07证据归档与哈希操作.md`（同文件定点修正）；同步 `09-本轮变更与未解决问题.md`、`10-DOC-FIX变更对照.md`（本节）、`CURRENT-STATUS.md`。
+- 修改方式：三处剩余路径比较全部改 `StringComparer.Ordinal.Equals`（文件集合排除处为两处 Equals），两处 SHA-256 字符串比较一并统一；已有七处 Ordinal Dictionary/HashSet、ZIP 文件与目录条目校验、长度与哈希校验、反斜杠转正斜杠、唯一成功标志、失败抛错、PowerShell 5.1 兼容、`Compress-Archive -Path`、用户只改第一行 `$RunDir` 全部保留。
+- 核验动作：与基线逐行 diff；静态检索脚本代码与全文，确认已无大小写敏感不等运算符承担精确比较，`Ordinal.Equals` 共 6 处、Ordinal 集合构造 7 处；同一校验逻辑本机等价测试回归与新增测试并记录原始结果。
+- 核验结果：原 14 项全部回归通过；新增非 ASCII 路径精确比较测试通过——含 `中文证据-说明.txt` 的正常包通过，仅换一字为不同码位即被判缺失并指出完整路径；仅大小写不同的路径复检仍被拒绝；共 17 例全部符合预期。**等价逻辑测试不是用户电脑实测**，脚本未在用户电脑 PowerShell 验证，E3-07 仍 UNVERIFIED。
+- 尚未解决的问题：等待 ChatGPT 最终复审；完成后停止，不自行宣布实测放行。M1—M4、M6 未重开，FIX-004 不变。
+
 ## 本轮未改动声明
 
 - 未修改任何代码、场景、节点、物理参数、资源或 ZIP；未启动 Creator、Simulator、微信开发者工具；未要求用户实测；未修改验收标准；未启动正式集成或阶段2。
