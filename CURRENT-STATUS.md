@@ -3,7 +3,8 @@
 > **给 ChatGPT（审查方）及任何新 Agent：先读本文件，再读根目录 `AGENTS.md`，然后才开始工作。**
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
-- 现行停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002 补测准备完成·待ChatGPT复审）：三项执行单+判定表+BulletWorld方案，零代码，用户决定是否补测；E4未完整通过，正式集成未授权。
+- 现行停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-R1 补测单定点修订完成·待ChatGPT复审）：A四节点以A2为基准、B有效窗口加2秒、C双指、D实际有效区，零代码；E4未完整通过，正式集成未授权。
+- 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002 补测准备完成·待ChatGPT复审）：三项执行单+判定表+BulletWorld方案，零代码，用户决定是否补测；E4未完整通过，正式集成未授权。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-001 四项残余核查完成·待ChatGPT复审）：四项专项均UNVERIFIED不推断，最小补测见reports/S3-NEXT-MOTION-E4-CLOSE-001/03；E4不标完整通过，正式集成未授权。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-001 真机判定完成·待ChatGPT复审）：开发者工具+真机SM-S9180/Android16/微信8.0.81，同一runId约606秒，E4核心成立，E4-02后端全名与09/10/12专项UNVERIFIED，报告reports/S3-NEXT-MOTION-E4-001/01-E4真机判定.md；E5取消不执行，正式集成未授权，玩家可玩无新增。
 - 历史停点（2026-12-23，YLJ-S3-ANIM-LIFE-001 方案与样板完成·待审查与用户拍板）：对角步态设计+GIF样板，E0/E1未E3/E4，工作台台账437同步。
