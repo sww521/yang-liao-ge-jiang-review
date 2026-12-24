@@ -138,6 +138,72 @@
 - 核验结果：同步文件与 01、03、05、06 口径一致，无模板词残留，无冲突判定。
 - 尚未解决的问题：无新增未解决项；实测与复审状态见 09 号文件。
 
+## M5-FINAL-FIX 归档 ZIP 内部内容哈希校验补齐（06 号文件，2026-12-24）
+
+- 原问题：06 号脚本能检查源文件存在与哈希、清单与哈希路径对应、ZIP 存在非空可打开、预期条目存在且可读，但没有证明 ZIP 内部文件的实际字节内容与打包前源文件一致；`file-list.txt`、`sha256.txt` 因排除自引用也未做 ZIP 内部内容检查；重复条目、额外条目与条目数量未核对。
+- 原文件完整路径：`reports/S3-SIMULATOR-FINAL-RETEST-PREFLIGHT-001/06-E3-07证据归档与哈希操作.md`（基线 HEAD `72edeb1ea32df358c0b2256a04c21821eab7d91a`，工作台台账 512）
+- 原文件标题或表格位置：文件内 PowerShell 代码块 ZIP 检查段（`Add-Type -AssemblyName System.IO.Compression.FileSystem` 之后）及文末「脚本逐项保证什么」第 5—7 项。
+- 修改前真实原文：
+  >     Add-Type -AssemblyName System.IO.Compression.FileSystem
+  >     $Zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+  >     try {
+  >         $EntryNames = @($Zip.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
+  >         $ExpectedEntries = @($RelPaths | ForEach-Object { "$RunId/" + ($_ -replace '\\', '/') }) +
+  >             @("$RunId/file-list.txt", "$RunId/sha256.txt")
+  >         foreach ($Expected in $ExpectedEntries) {
+  >             if ($EntryNames -notcontains $Expected) { throw "ZIP entry missing: $Expected" }
+  >         }
+  >         foreach ($Entry in $Zip.Entries) {
+  >             if ($Entry.FullName.EndsWith('/')) { continue }
+  >             $Stream = $Entry.Open()
+  >             try {
+  >                 $Buffer = New-Object byte[] 8192
+  >                 while ($Stream.Read($Buffer, 0, $Buffer.Length) -gt 0) { }
+  >             } finally { $Stream.Dispose() }
+  >         }
+  >         $EntryCount = $EntryNames.Count
+  >     } finally { $Zip.Dispose() }
+  >
+  > 5. ZIP 检查：生成后检查真实存在且大小大于零；用 .NET 压缩库打开 ZIP，核对每个预期条目都在（证据文件加两份清单，顶层为 runId 文件夹），并逐条读完每个条目验证可读性；只调用 `Compress-Archive` 不算通过。
+- 修改后真实原文：
+  >     $HashRelPaths = @()
+  >     $SourceHashByRel = @{}
+  >     $SourceSizeByRel = @{}
+  >
+  >     foreach ($ManifestRel in @('file-list.txt', 'sha256.txt')) {
+  >         $ManifestFull = Join-Path $RunDirFull $ManifestRel
+  >         if (-not (Test-Path -LiteralPath $ManifestFull -PathType Leaf)) { throw "Manifest file missing before archiving: $ManifestRel" }
+  >         if ($SourceHashByRel.ContainsKey($ManifestRel)) { throw "Duplicate evidence relative path: $ManifestRel" }
+  >         $SourceHashByRel[$ManifestRel] = (Get-FileHash -LiteralPath $ManifestFull -Algorithm SHA256).Hash.ToLower()
+  >         $SourceSizeByRel[$ManifestRel] = [int64](Get-Item -LiteralPath $ManifestFull).Length
+  >     }
+  >
+  >         $DuplicateFileEntries = @($FileEntryNames | Group-Object | Where-Object { $_.Count -gt 1 })
+  >         if ($DuplicateFileEntries.Count -gt 0) { throw "ZIP duplicate file entry: $($DuplicateFileEntries[0].Name)" }
+  >         foreach ($FileEntryName in $FileEntryNames) {
+  >             if (-not $ExpectedEntrySet.ContainsKey($FileEntryName)) { throw "ZIP unexpected extra file entry: $FileEntryName" }
+  >         }
+  >         if ($FileEntryNames.Count -ne $ExpectedEntries.Count) {
+  >             throw "ZIP file entry count $($FileEntryNames.Count) != expected entry count $($ExpectedEntries.Count)"
+  >         }
+  >             if ([int64]$Entry.Length -ne [int64]$SourceSizeByRel[$Rel]) {
+  >                 throw "ZIP entry length mismatch: $Rel (zip=$($Entry.Length), source=$($SourceSizeByRel[$Rel]))"
+  >             }
+  >                 $Stream = $Entry.Open()
+  >                 $Sha256 = [System.Security.Cryptography.SHA256]::Create()
+  >                 $HashBytes = $Sha256.ComputeHash($Stream)
+  >                 $EntryHash = ([System.BitConverter]::ToString($HashBytes) -replace '-', '').ToLower()
+  >             if ($EntryHash -ne $SourceHashByRel[$Rel]) {
+  >                 throw "ZIP entry SHA256 mismatch: $Rel (zip=$EntryHash, source=$($SourceHashByRel[$Rel]))"
+  >             }
+  >
+  > 6. ZIP 内部内容逐字节检查：对每个文件条目定位 `<run-id>/相对路径`，先比较条目长度与打包前源文件长度，再打开条目流计算实际内容的 SHA-256，与打包前源文件 SHA-256 比较；任一文件长度或哈希不一致，立即指出相对路径并失败。`file-list.txt` 与 `sha256.txt` 虽不写入自身清单，脚本仍单独记录它们打包前的哈希与长度并做同样的 ZIP 内部比对，不因排除自引用而跳过。条目读不出或算哈希失败时同样指出相对路径并失败。
+- 修改文件完整路径：`reports/S3-SIMULATOR-FINAL-RETEST-PREFLIGHT-001/06-E3-07证据归档与哈希操作.md`（同文件定点补齐，未推翻重写）；同步 `09-本轮变更与未解决问题.md`、`10-DOC-FIX变更对照.md`（本节）、`CURRENT-STATUS.md`。
+- 修改方式：保留原脚本结构、PowerShell 5.1 兼容写法（`Compress-Archive -Path`，未引入 `-LiteralPath`）与唯一成功标志。回读 `sha256.txt` 时把每个源文件已验证的 SHA-256 与长度按正斜杠相对路径存入对照表；`file-list.txt`、`sha256.txt` 单独计算打包前哈希与长度存入同一对照表。ZIP 打开后文件条目与目录条目分开核对：预期文件条目全部存在、重复文件/目录条目拒绝、预期外额外文件条目与预期外目录条目拒绝、文件条目数量与预期数量必须一致；随后逐文件按 `<run-id>/相对路径` 定位条目，先比条目长度，再打开条目流计算实际内容 SHA-256 与打包前源文件比较，任一不一致指出相对路径抛错，条目读取或算哈希失败同样指出相对路径抛错。全部通过后才生成归档记录（新增 `zipDirectoryEntries`、`zipFileEntriesVerified`）并输出 `ARCHIVE-OK-<run-id>`；失败输出 `ARCHIVE-FAILED:` 加具体文件或环节并抛错，不输出成功标志。用户仍只需要改第一行 `$RunDir`，所有变量脚本内定义，不要求安装第三方模块。
+- 核验动作：与基线文件逐行 diff 核对改动范围只在 06 号 ZIP 校验相关段落与说明文字；静态逐行检查变量定义、失败路径、成功标志位置与唯一性、无 `Compress-Archive -LiteralPath`；同一校验逻辑在本机做等价正反测试 12 例（正常正斜杠条目名、PowerShell 5.1 反斜杠条目名、带预期目录条目通过；同长度篡改、长度不一致、两份清单分别篡改、重复条目、额外条目、缺失条目、预期外目录条目、重复目录条目均被拒绝并指出具体路径）。
+- 核验结果：静态检查与等价逻辑正反测试均符合任务书要求；**未声称脚本已在用户电脑实测**，E3-07 仍 UNVERIFIED。
+- 尚未解决的问题：脚本待实测时在用户电脑 PowerShell 真实运行验证；本修正不代表 E3 通过、不代表阶段1通过、不代表正式集成或阶段2获批。M1—M4、M6 冻结内容未重开。
+
 ## 本轮未改动声明
 
 - 未修改任何代码、场景、节点、物理参数、资源或 ZIP；未启动 Creator、Simulator、微信开发者工具；未要求用户实测；未修改验收标准；未启动正式集成或阶段2。
