@@ -1,0 +1,4 @@
+# LOG-FIX-004 ZIP哈希核验
+本地原包3567字节 SHA-256 972bcbdbdeada2f592326eb89e3655b091ebcca6d369d59b6cca286824a59360。
+从GitHub raw下载同路径文件3567字节，SHA-256同为972bcbdbdeada2f592326eb89e3655b091ebcca6d369d59b6cca286824a59360，cmp逐字节一致（IDENTICAL）。
+结论：仓库ZIP与报告一致，无需重新入仓；复审方c57e2ce3...与实际下载不符，建议复审方以raw下载原件复算。未改源码未重打包。
