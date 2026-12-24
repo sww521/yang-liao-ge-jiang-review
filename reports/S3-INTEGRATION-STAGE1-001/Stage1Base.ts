@@ -12,8 +12,8 @@ export class Stage1Base extends Component {
     this.makeBox('Obstacle', new Vec3(2,0.5,0), new Vec3(1,1,1), new Color(160,160,160,255), ERigidBodyType.STATIC);
     const player = this.makeBox('PlayerPhysicsRoot', new Vec3(-2,2,0), new Vec3(0.8,0.8,0.8), new Color(255,220,120,255), ERigidBodyType.DYNAMIC);
     const crate = this.makeBox('CrateProxy', new Vec3(0,3,0), new Vec3(1,1,1), new Color(255,80,80,255), ERigidBodyType.DYNAMIC);
-    [player,crate].forEach(n=>{ const c=n.getComponent(BoxCollider)!; c.on('onCollisionEnter',(e:any)=>{ if(this.generation>0) console.log(`[S3S1] COLLISION-ENTER ${n.name}-${e.otherCollider.node.name} gen=${this.generation}`); },this); });
-    input.on(Input.EventType.KEY_DOWN,(e:EventKeyboard)=>{ if(e.keyCode===KeyCode.KEY_R) this.reset(); },this);
+    [player,crate].forEach(n=>{ const c=n.getComponent(BoxCollider)!; const gen=this.generation; c.on('onCollisionEnter',(e:any)=>{ if(gen!==this.generation) return; console.log(`[S3S1] COLLISION-ENTER ${n.name}-${e.otherCollider.node.name} gen=${gen}`); },this); });
+    input.on(Input.EventType.KEY_DOWN,this.onKeyDown,this);
     console.log('[S3S1] READY press R reset');
   }
   private makeBox(name:string,pos:Vec3,size:Vec3,color:Color,type:ERigidBodyType){
@@ -26,6 +26,8 @@ export class Stage1Base extends Component {
     if(type===ERigidBodyType.DYNAMIC) this.bodies.push(rb);
     return root;
   }
+  private onKeyDown(e:EventKeyboard){ if(e.keyCode===KeyCode.KEY_R) this.reset(); }
+  onDestroy(){ input.off(Input.EventType.KEY_DOWN,this.onKeyDown,this); this.bodies.length=0; this.generation++; }
   reset(){
     this.generation++;
     this.bodies.forEach(rb=>{ rb.setLinearVelocity(new Vec3(0,0,0)); rb.setAngularVelocity(new Vec3(0,0,0)); rb.wakeUp(); });

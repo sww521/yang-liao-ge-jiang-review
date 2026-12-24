@@ -5,4 +5,11 @@ PASS reset clears velocity
 PASS generation guard
 PASS negative: no teleport reset
 E2 6/6
+PASS A reset clears velocity
+PASS B listener unregister
+PASS C current gen callback
+PASS D stale gen rejected
+PASS E continuous reset
+PASS F destroy cleanup
+E2-behavior 6/6
 exit=0
