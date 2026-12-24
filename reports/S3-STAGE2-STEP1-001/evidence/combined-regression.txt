@@ -1,0 +1,41 @@
+$ node e2-test.mjs && node lifecycle-test.mjs && node tests/config-isolation-test.mjs
+PASS no RobotCore
+PASS no TEST_CONFIG
+PASS visual/physics split
+PASS reset clears velocity
+PASS generation guard
+PASS negative: no teleport reset
+E2 6/6
+PASS start registers input listener
+PASS colliders registered
+[S3S1] RESET-DONE gen=2 velocities-cleared callbacks-reregistered
+PASS A reset clears velocity
+PASS C current gen callback fires after reset
+[S3S1] RESET-DONE gen=3 velocities-cleared callbacks-reregistered
+PASS D stale callback rejected
+[S3S1] RESET-DONE gen=4 velocities-cleared callbacks-reregistered
+[S3S1] RESET-DONE gen=5 velocities-cleared callbacks-reregistered
+PASS E continuous reset single handler
+PASS E2 latest gen callback fires after continuous reset
+PASS F destroy unregisters input+colliders
+PASS F2 old callback silent after destroy
+E2-component-behavior 9/9 (real Stage1Base executed with cc mocks; engine E3 pending)
+(node:11032) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP1-001/project/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP1-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS N1 missing production config rejected
+PASS N1b null production config rejected
+PASS N2 TEST_CONFIG as production rejected
+PASS N2b test-shaped config with production label rejected
+PASS N2c source=test rejected
+PASS P1 explicit production config accepted
+PASS P1b unconfigured topHit stays null (no invented values)
+PASS P2 requireTopHitConfig blocks unconfigured module
+PASS P3 production config frozen
+PASS P3b mutation does not take effect
+PASS P4 test entry explicit TEST_CONFIG accepted
+PASS N3 invalid topHit values rejected
+PASS N3b missing version rejected
+config-isolation 13/13
+exit=0

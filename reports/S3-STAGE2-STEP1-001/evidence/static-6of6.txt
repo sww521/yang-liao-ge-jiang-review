@@ -1,0 +1,11 @@
+$ node --version
+v24.22.1
+$ node e2-test.mjs
+PASS no RobotCore
+PASS no TEST_CONFIG
+PASS visual/physics split
+PASS reset clears velocity
+PASS generation guard
+PASS negative: no teleport reset
+E2 6/6
+exit=0

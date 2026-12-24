@@ -1,0 +1,18 @@
+(node:10965) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP1-001/project/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP1-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL N1 missing production config rejected
+FAIL N1b null production config rejected
+PASS N2 TEST_CONFIG as production rejected
+PASS N2b test-shaped config with production label rejected
+PASS N2c source=test rejected
+PASS P1 explicit production config accepted
+PASS P1b unconfigured topHit stays null (no invented values)
+PASS P2 requireTopHitConfig blocks unconfigured module
+PASS P3 production config frozen
+PASS P3b mutation does not take effect
+PASS P4 test entry explicit TEST_CONFIG accepted
+PASS N3 invalid topHit values rejected
+PASS N3b missing version rejected
+config-isolation 11/13

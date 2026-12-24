@@ -1,0 +1,10 @@
+import fs from 'fs'; let pass=0,fail=0;
+const src=fs.readFileSync('assets/scripts/Stage1Base.ts','utf8');
+const chk=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};
+chk('no RobotCore',!src.includes('RobotCore'));
+chk('no TEST_CONFIG',!src.includes('TEST_CONFIG'));
+chk('visual/physics split',src.includes('VisualRoot')&&src.includes('PhysicsRoot'));
+chk('reset clears velocity',src.includes('setLinearVelocity'));
+chk('generation guard',src.includes('generation'));
+chk('negative: no teleport reset',!src.includes('setPosition(new Vec3(-2'));
+console.log(`E2 ${pass}/${pass+fail}`); process.exit(fail?1:0);
