@@ -1,2 +1,4 @@
 # 02 Simulator操作步骤（严格顺序）
 1核对ZIP路径reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip、4257字节、SHA-256 1db8f2b518bc27fbff2560910eaf0e6f7a3f580bcc2ea9cbcbde9ab7982db922；2解压导入Creator 3.8.6；3记录Creator版本与导入完成截图；4创建Stage1Scene；5创建ProbeRoot；6挂载Stage1Probe并保存；7确认预览平台Simulator；8创建证据目录；9运行前生成runId与run-id.txt；10开始连续录屏，第一画面拍证据文件夹名与Windows时钟，Console与Simulator同屏或双录制对时；11录屏中展示清空Console；12启动Simulator；13观察下落接触反弹抖动稳定；14记录接触时刻；15同次捕获Console回调日志；16展开折叠复制Console全文；17按E3-07归档算哈希。不得Browser/DevTools替代。
+
+E3-01截图要求（同一runId）：Dashboard已安装Creator版本列表截图、Creator关于页面完整版本号截图、工程导入完成截图、ProbeRoot Inspector挂载截图、Simulator窗口截图、Creator Console完整文本、同次运行连续录屏。
