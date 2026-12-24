@@ -3,7 +3,8 @@
 > **给 ChatGPT（审查方）及任何新 Agent：先读本文件，再读根目录 `AGENTS.md`，然后才开始工作。**
 > 本文件由执行方 Muse（阿九）维护，每完成一步更新。不要凭聊天记忆判断进度，以本文件 + 仓库最新 Commit 为准。
 > 本文件只记录状态，不构成工程实施授权，不改变任何冻结决策。
-- 现行停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-FINAL-FIX 文档收口修正完成·待ChatGPT复审）：基线0cebcc0beec6b2348da6b9807a70a1e24b71fed8，台账445起始；仅改CURRENT与02，01/03未改，零代码，A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
+- 现行停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-FINAL-STATUS-FIX 最终停点修正）：基线0cebcc0beec6b2348da6b9807a70a1e24b71fed8，台账445起始446完成，最终HEAD d6b0649bac8e33fb45c4e40eba4d761283b24790；只改CURRENT与02，01/03未改，零代码；A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权，下一步用户决定补测。
+- 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-FINAL-FIX 文档收口修正完成·待ChatGPT复审）：基线0cebcc0beec6b2348da6b9807a70a1e24b71fed8，台账445起始；仅改CURRENT与02，01/03未改，零代码，A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-FINAL 最终文档收口完成·待ChatGPT复审）：基线c801a7ac310ed73e17131ceb05a475179a63125f，台账444起始；标题四项、01/02 A/B/C/D一致，零代码，A/B/C/D未补测，E4未完整通过，BulletWorld UNVERIFIED，E5不执行，正式集成未授权，下一步复审后用户决定补测。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-R3-FIX 最终收口修正完成·待ChatGPT复审）：基线9d9a71f97bffef79421d09df385a741b66255754，台账442起始443完成；标题R3、C/D完整链路同步02，零代码，E4未完整通过，A/B/C/D未补测，BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
 - 历史停点（2026-12-24，YLJ-S3-NEXT-MOTION-E4-CLOSE-002-R3 最终定点修正完成·待ChatGPT复审）：基线b60c0ab1b303aa76086964f722fa5c925bd79361，台账442起始；C/D为区域外正常松手touchEnd非自动touchCancel，零代码，E4未完整通过，A/B/C/D未补测，BulletWorld UNVERIFIED，E5不执行，正式集成未授权。
