@@ -1,3 +1,5 @@
+# 02 Simulator操作步骤（统一顺序）
+第一步创建证据目录：启动Creator前建E3-YYYYMMDD-HHMMSS目录、生成runId、建run-id.txt填运行前信息、开始连续录屏拍目录名与任务栏时钟。第二步版本取证：Dashboard版本列表与关于页截图。第三步导入工程：解压ZIP 4257字节哈希1db8f2b518bc27fbff2560910eaf0e6f7a3f580bcc2ea9cbcbde9ab7982db922，导入等待完成存证据。第四步场景组件：Stage1Scene、ProbeRoot、挂载Stage1Probe、Inspector截图、保存。第五步启动Simulator：选Simulator、清空Console、启动、连续录制、Console读日志、E3-01至06核验。第六步归档：按05规范清单哈希打包。
 # 02 Simulator操作步骤（严格顺序）
 1核对ZIP路径reports/S3-FORMAL-INTEGRATION-001/package/ylj-formal-stage1.zip、4257字节、SHA-256 1db8f2b518bc27fbff2560910eaf0e6f7a3f580bcc2ea9cbcbde9ab7982db922；2解压导入Creator 3.8.6；3记录Creator版本与导入完成截图；4创建Stage1Scene；5创建ProbeRoot；6挂载Stage1Probe并保存；7确认预览平台Simulator；8创建证据目录；9运行前生成runId与run-id.txt；10开始连续录屏，第一画面拍证据文件夹名与Windows时钟，Console与Simulator同屏或双录制对时；11录屏中展示清空Console；12启动Simulator；13观察下落接触反弹抖动稳定；14记录接触时刻；15同次捕获Console回调日志；16展开折叠复制Console全文；17按E3-07归档算哈希。不得Browser/DevTools替代。
 
