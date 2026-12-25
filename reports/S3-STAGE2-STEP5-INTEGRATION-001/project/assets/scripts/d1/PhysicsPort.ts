@@ -22,5 +22,5 @@ export class PhysicsPort{
   emitEvents(){this.order.push('emitEvents');const e=this.events;this.events=[];return e;}
   applyCommand(cmd:any,dtMs:number,source='unknown'){this.writeLog.push({op:'applyCommand',source});this.sync(cmd);this.step(dtMs);return this.emitEvents();}
   stop(source='unknown'){this.writeLog.push({op:'stop',source});this.velocity={x:0,y:0,z:0};}
-  hardReset(pos:any,source='unknown'){this.writeLog.push({op:'hardReset',source});this.position={...pos};this.velocity={x:0,y:0,z:0};this.events=[];}
+  hardReset(pos:any,source='unknown'){this.writeLog.push({op:'hardReset',source});this.position={...pos};this.velocity={x:0,y:0,z:0};this.events=[];return {syncOk:true,after:{...this.position}};}
 }

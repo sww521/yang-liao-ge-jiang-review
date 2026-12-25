@@ -141,6 +141,7 @@ export class MotionSystem{
     seq.push('clearBuffer'); this.am.clearTransient();
     seq.push('clearVelocityContacts'); this.motion.executeStop(this.physics);
     seq.push('readType');
+    const backup={ledger:this.am.ledgerSnapshot(),qi:this.am.qi,world:clone({...this.world,roads:[...this.world.roads]})};
     try{
       seq.push('restore');
       let targetPosition:any=null;
@@ -159,7 +160,16 @@ export class MotionSystem{
         this.world.mechanisms={gate:'closed'};this.world.rescue='pending';
         this.world.progress=1;targetPosition=clone(this.world.start);
       }
-      seq.push('syncPhysics'); this.motion.executeReset(this.physics,{position:targetPosition});
+      seq.push('syncPhysics');
+      const physResult:any=this.motion.executeReset(this.physics,{position:targetPosition});
+      if(!physResult||physResult.syncOk!==true){
+        // rollback: no half-committed ledger/world, stay safeStop, input closed
+        try{this.am.restoreLedger(backup.ledger);}catch(e){this.am.qi=backup.qi;}
+        this.world={...backup.world,roads:new Set(backup.world.roads)};
+        seq.push('rollback');
+        this.am.endReset(false);
+        return {ok:false,reason:'physics-sync-failed',sequence:seq};
+      }
       seq.push('validate');
       if(![this.physics.position.x,this.physics.position.y,this.physics.position.z].every(Number.isFinite))
         throw new Error('invalid-position');

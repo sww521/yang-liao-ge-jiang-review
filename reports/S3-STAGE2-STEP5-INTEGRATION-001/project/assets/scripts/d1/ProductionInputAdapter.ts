@@ -3,7 +3,6 @@ export interface Emitter{on:(t:string,cb:any)=>void;off:(t:string,cb:any)=>void}
 export interface AdapterHooks{
   // return true if the point hit a UI button (AUTO/LOG/RESET) and was consumed
   onUiTap?:(x:number,y:number)=>boolean;
-  onKey?:(code:string,down:boolean)=>void;
   toInput:(x:number,y:number)=>{x:number;y:number}|null; // screen -> 1280x720 layout space
   nowMs?:()=>number;
 }
@@ -30,8 +29,6 @@ export class ProductionInputAdapter{
     reg(inputEm,types.MOUSE_DOWN,(e:any)=>{if(e.getButton()===0)this.pointerBegin('mouse',e.getUILocation().x,e.getUILocation().y);});
     reg(inputEm,types.MOUSE_MOVE,(e:any)=>this.pointerMove('mouse',e.getUILocation().x,e.getUILocation().y));
     reg(inputEm,types.MOUSE_UP,(e:any)=>{if(e.getButton()===0)this.pointerEnd('mouse',false);});
-    reg(inputEm,types.KEY_DOWN,(e:any)=>this.hooks.onKey?.(String(e.keyCode),true));
-    if(types.KEY_UP)reg(inputEm,types.KEY_UP,(e:any)=>this.hooks.onKey?.(String(e.keyCode),false));
     reg(gameEm,types.EVENT_HIDE,()=>this.onHide());
     reg(gameEm,types.EVENT_SHOW,()=>this.onShow());
     this.attached=true;
@@ -85,27 +82,6 @@ export class ProductionInputAdapter{
     this.log('INPUT',`${cancelled?'cancel':'end'} id=${id} nid=${nid} result=${JSON.stringify(r)} mode=${this.system.am.mode}`);
     return r;
   }
-  // direct layout-space entry for robot/E2 (same gate path, no UI/coords)
-  directBegin(nid:number,x:number,y:number,nowMs:number){
-    if(!this.gateCheck('direct-begin'))return{ok:false,reason:'not-ready'};
-    this.feedBurstDir(x,y);
-    const r:any=this.system.touchStart(nid,x,y,nowMs);
-    if(this.fedDir&&r.control==='burst'&&r.action&&!r.action.ok){
-      this.system.am.setMoveVector(0,0); this.fedDir=false;
-      this.log('BURST-DIR','burst rejected, fed direction cleared immediately');
-    }
-    this.log('INPUT',`direct-begin nid=${nid} at=(${x.toFixed(0)},${y.toFixed(0)}) result=${JSON.stringify(r)} mode=${this.system.am.mode} qi=${this.system.am.qi}`);
-    return r;
-  }
-  directMove(nid:number,x:number,y:number){
-    if(!this.gateCheck('direct-move'))return{ok:false,reason:'not-ready'};
-    const r=this.system.touchMove(nid,x,y);
-    const v=this.system.input.vector;
-    if(v.x||v.y){const m=Math.hypot(v.x,v.y);this.lastMoveDir={x:v.x/m,y:v.y/m};}
-    return r;
-  }
-  // burst with no current move: feed last facing dir through input layer so
-  // the frozen core bursts toward facing, not its default east.
   private feedBurstDir(x:number,y:number){
     const am=this.system.am;
     if((am.move.x||am.move.y))return;
@@ -115,11 +91,6 @@ export class ProductionInputAdapter{
       am.setMoveVector(this.lastMoveDir.x,this.lastMoveDir.y); this.fedDir=true;
       this.log('BURST-DIR',`fed lastMoveDir=(${this.lastMoveDir.x.toFixed(2)},${this.lastMoveDir.y.toFixed(2)})`);
     }
-  }
-  directEnd(nid:number,cancelled:boolean,nowMs:number){
-    const r:any=cancelled?this.system.touchCancel(nid,nowMs):this.system.touchEnd(nid,nowMs);
-    this.log('INPUT',`direct-${cancelled?'cancel':'end'} nid=${nid} result=${JSON.stringify(r)}`);
-    return r;
   }
   onHide(){
     if(!this.system)return;
@@ -152,14 +123,5 @@ export class ProductionInputAdapter{
   }
 }
 
-export function keyVector(keys:Set<string>):{x:number;y:number}{
-  let x=0,y=0;
-  if(keys.has('A')||keys.has('LEFT'))x-=1;
-  if(keys.has('D')||keys.has('RIGHT'))x+=1;
-  if(keys.has('W')||keys.has('UP'))y-=1;
-  if(keys.has('S')||keys.has('DOWN'))y+=1;
-  const m=Math.hypot(x,y); if(m>1){x/=m;y/=m;}
-  return{x,y};
-}
 
 // (appended method via prototype-free helper below)

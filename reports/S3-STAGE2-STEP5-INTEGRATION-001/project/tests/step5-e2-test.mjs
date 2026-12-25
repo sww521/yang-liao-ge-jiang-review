@@ -25,7 +25,7 @@ ad.bind(sys);
 ok('adapter not-ready rejects',ad.pointerBegin('touch0',200,500,0).ok===false);
 ad.ready=true;
 const em={on(){},off(){}}; const types={TOUCH_START:'a',TOUCH_MOVE:'b',TOUCH_END:'c',TOUCH_CANCEL:'d',MOUSE_DOWN:'e',MOUSE_MOVE:'f',MOUSE_UP:'g',KEY_DOWN:'h',KEY_UP:'i',EVENT_HIDE:'j',EVENT_SHOW:'k'};
-ad.attach(em,em,types); ok('unique listener count',ad.registrationCount===11);
+ad.attach(em,em,types); ok('unique listener count',ad.registrationCount===9);
 threw=false; try{ad.attach(em,em,types)}catch{threw=true} ok('duplicate attach rejected',threw);
 ad.detach(); ok('detach clears',ad.registrationCount===0);
 // burst insufficient + cooldown semantics

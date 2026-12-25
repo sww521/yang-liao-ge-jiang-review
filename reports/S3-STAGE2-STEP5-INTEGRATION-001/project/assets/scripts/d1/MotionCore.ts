@@ -15,5 +15,5 @@ export class MotionCore{
     return physics.applyCommand(this.command(am),dtMs,'Motion');
   }
   executeStop(physics:any){ physics.stop('Motion'); }
-  executeReset(physics:any,intent:{position:any}){ physics.hardReset(intent.position,'Motion'); }
+  executeReset(physics:any,intent:{position:any}){ return physics.hardReset(intent.position,'Motion'); }
 }
