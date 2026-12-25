@@ -201,6 +201,8 @@ export class Step2TestController extends Component {
     const am=this.system.am;
     this.log('RESET-BEGIN',`why=${why} qi=${am.qi} mode=${am.mode} touches=${this.system.input.activeCount}`);
     const r:any=this.system.reset('full');
+    this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
+    this.adapter.lastMoveDir={x:0,y:-1}; this.keysDown.clear(); this.kbJoyActive=false;
     this.log('RESET-END',`result=${JSON.stringify(r)} qi=${am.qi} mode=${am.mode} vel=${JSON.stringify(this.port.velocity)} touches=${this.system.input.activeCount}`);
     if(!r.ok){this.gate.transition('FAILED','reset-failed');return;}
     this.gate.transition('VALIDATING','reset-revalidate');
@@ -219,14 +221,14 @@ export class Step2TestController extends Component {
       moveVector:{x:am.move.x,y:am.move.y}};
     const r:any=other==='Ground'?{ok:false,reason:'ground'}
       :this.system.topHitContact(other,this.nowMs,ctx);
-    this.log('CONTACT-ENTER',`vs ${other} mode=${am.mode} topHit=${JSON.stringify(r)} qi=${qiBefore}->${am.qi} otherPos=(${otherPos.x.toFixed(2)},${otherPos.y.toFixed(2)},${otherPos.z.toFixed(2)})`);
+    const sp=this.port.syncPosition(); this.log('CONTACT-ENTER',`vs ${other} mode=${am.mode} topHit=${JSON.stringify(r)} qi=${qiBefore}->${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) otherPos=(${otherPos.x.toFixed(2)},${otherPos.y.toFixed(2)},${otherPos.z.toFixed(2)})`);
     if(other==='Ground'&&am.mode==='air'){am.onLand();
       this.log('LAND',`modeAfter=${am.mode}`);}
   }
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
     this.system.am.topHitExit(other);
-    this.log('CONTACT-EXIT',`vs ${other}`);
+    const sp=this.port.syncPosition(); this.log('CONTACT-EXIT',`vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
   }
   private setLabel(s:string){if(this.label)this.label.string=s;}
   private buildUI(){
