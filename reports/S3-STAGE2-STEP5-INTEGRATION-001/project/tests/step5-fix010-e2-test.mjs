@@ -1,7 +1,7 @@
 import { register } from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`
 export async function resolve(spec,ctx,next){
-  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:{syncSceneToPhysics(){if(globalThis.__syncFail)throw new Error(1);}}};',shortCircuit:true};
+  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:{syncSceneToPhysics(){globalThis.__syncCalls=(globalThis.__syncCalls||0)+1;if(globalThis.__syncFail)throw new Error(1);}}};',shortCircuit:true};
   if((spec.startsWith('./')||spec.startsWith('../'))&&!spec.endsWith('.ts')){try{return await next(spec+'.ts',ctx);}catch(e){}}
   return next(spec,ctx);}`));
 const { MotionSystem } = await import('../assets/scripts/d1/MotionSystem.ts');
@@ -17,11 +17,14 @@ const port=new BulletPhysicsPort(root,rb,()=>{});
 const s=new MotionSystem({viewport:{w:1280,h:720},actionParams:params,physics:port});
 const ad=new ProductionInputAdapter(()=>{},{toInput:(x,y)=>({x,y}),nowMs:()=>0});
 ad.bind(s); ad.ready=true; bindPhysicsFault(s,ad,()=>{}); // setup-ready
+ad.pointerBegin('old',200,550,0);
 s.step(16,1000);
+ok('old touch cleared',ad.pointerIds.size===0);
 ok('fault latched',s.physicsFault===true&&ad.ready===false);
 const gate=new ResetGate(ad);
 // recovery RESET while vel still failing -> fail, stays latched
-globalThis.__syncFail=true; const r1=gate.run(s,()=>{}); globalThis.__syncFail=false;
+globalThis.__syncCalls=0; globalThis.__syncFail=true; const r1=gate.run(s,()=>{}); globalThis.__syncFail=false;
+ok('sync+rollback both attempted',globalThis.__syncCalls>=2);
 ok('recovery fail stays latched',r1===false&&s.physicsFault===true&&ad.ready===false);
 ad.onShow();
 ok('EVENT_SHOW no clear',s.physicsFault===true&&ad.ready===false);
