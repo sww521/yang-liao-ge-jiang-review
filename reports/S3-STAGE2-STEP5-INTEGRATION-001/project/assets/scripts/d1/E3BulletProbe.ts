@@ -1,40 +1,219 @@
 import { _decorator, Component, PhysicsSystem, RigidBody, Vec3, geometry, Node, BoxCollider } from 'cc';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
+import { MotionSystem } from './MotionSystem';
 const { ccclass } = _decorator;
-// E3-TEST probe: creates isolated test bodies at runtime, verifies real Bullet
+// E3-TEST probe V1.6 (isolated scene only, never the production sheep root):
+// verifies real Bullet behaviour AND the formal RESET chain
+// MotionSystem.reset -> MotionCore.executeReset -> BulletPhysicsPort.
+// The probe never calls the adapter reset directly. Every required result
+// enters one results list; PASS is emitted only when every required check
+// is present and true. Any failure, exception, duplicate or timeout = FAIL.
+const REQUIRED = [
+  'bullet','auto','fixed','bodies-created','raycast-initial-body',
+  'vel-write-nonzero','raycast-new-body','raycast-old-not-body',
+  'collision-enter','collision-enter-identity','collision-exit',
+  'collision-exit-identity','recontact-enter','reset-before-vel-nonzero',
+  'reset-before-angvel-nonzero','reset-ok','reset-chain-source-motion',
+  'reset-pos-raycast-home','reset-old-not-body','reset-vel-zero',
+  'reset-angvel-zero','reset-exit-after','reset-contact-cleaned',
+];
 @ccclass('E3BulletProbe')
 export class E3BulletProbe extends Component {
-  start(){
-    const runId='E3-'+Date.now(); const log=(...a:any[])=>console.log('[E3]',runId,...a);
-    const ps:any=PhysicsSystem.instance;
-    log('engineId',ps?.physicsEngineId,'auto',ps?.autoSimulation,'fixed',ps?.fixedTimeStep,'world',ps?.physicsWorld?.constructor?.name);
-    const results:any[]=[]; const check=(n:string,c:boolean)=>{results.push([n,c]);log('check',n,c?'PASS':'FAIL');}; check('bullet',ps?.physicsEngineId==='bullet'); check('auto',ps?.autoSimulation===true); check('fixed',Math.abs((ps?.fixedTimeStep||0)-1/60)<0.001); let enter=0,exit=0;
-    // isolated test bodies (not production sheep root)
-    const ground=new Node('E3Ground'); ground.setWorldPosition(0,-0.5,0);
-    const gc=ground.addComponent(BoxCollider); gc.size=new Vec3(20,1,20); this.node.parent?.addChild(ground);
-    const body=new Node('E3Body'); body.setWorldPosition(0,2,0);
-    const bc=body.addComponent(BoxCollider); bc.size=new Vec3(1,1,1);
-    const rb=body.addComponent(RigidBody); rb.mass=1; this.node.parent?.addChild(body);
-    log('bodies-created',body.name,ground.name);
-    bc.on('onCollisionEnter',(e:any)=>{enter++;log('collision-enter',e?.otherCollider?.node?.name);});
-    bc.on('onCollisionExit',(e:any)=>{exit++;log('collision-exit',e?.otherCollider?.node?.name);});
-    const v=new Vec3(); rb.getLinearVelocity(v); log('vel-before',v.x,v.y,v.z);
-    rb.setLinearVelocity(new Vec3(2,0,0)); rb.setAngularVelocity(new Vec3(0,3,0));
-    const v2=new Vec3(); rb.getLinearVelocity(v2); log('vel-after-write',v2.x,v2.y,v2.z);
-    const rayAt=(x:number,z:number)=>{const r=new geometry.Ray(x,5,z,0,-1,0);const hit=ps.raycastClosest(r,0xffffffff,20,false);return hit?ps.raycastClosestResult?.collider?.node?.name:'none';};
-    log('raycast-initial',rayAt(0,0)); check('raycast-initial-body',rayAt(0,0)==='E3Body');
-    this.scheduleOnce(()=>{
-      log('pos-after-step',body.worldPosition.x,body.worldPosition.y,body.worldPosition.z);
-      log('raycast-new',rayAt(body.worldPosition.x,body.worldPosition.z),'raycast-old',rayAt(0,0));
-      // RESET via BulletPhysicsPort
-      const port=new BulletPhysicsPort(body as any,rb as any,()=>{});
-      const res=(port as any).hardReset? (port as any).hardReset({x:0,y:2,z:0}) : null;
-      log('reset-result',JSON.stringify(res));
-      const v3=new Vec3(); rb.getLinearVelocity(v3); const av=new Vec3(); rb.getAngularVelocity(av); log('vel-after-reset',v3.x,v3.y,v3.z,'angvel',av.x,av.y,av.z);
-      ps.syncSceneToPhysics(); log('raycast-after-reset',rayAt(0,0));
-      log('DONE');
-    },1.5);
-    this.scheduleOnce(()=>{ body.setWorldPosition(0,4,0); ps.syncSceneToPhysics(); log('lifted-for-exit'); },2.5);
-    this.scheduleOnce(()=>{ check('collision-enter',enter>=1); check('collision-exit',exit>=1); log('E3-RESULT',results.every((r:any)=>r[1])?'PASS':'FAIL',JSON.stringify(results)); },3.5);
+  private started = false;
+  start() {
+    if (this.started) return;
+    this.started = true;
+    const runId = 'E3-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+    const log = (...a: any[]) => console.log('[E3]', runId, ...a);
+    const results: any[] = [];
+    let finalized = false;
+    const check = (n: string, c: boolean) => {
+      if (results.some((r: any) => r[0] === n)) {
+        results.push([n + ':duplicate', false]);
+        log('check', n, 'FAIL duplicate');
+        return;
+      }
+      results.push([n, c === true]);
+      log('check', n, c ? 'PASS' : 'FAIL');
+    };
+    const finalize = (why: string) => {
+      if (finalized) return;
+      finalized = true;
+      const present = new Set(results.map((r: any) => r[0]));
+      const missing = REQUIRED.filter((n) => !present.has(n));
+      const pass = missing.length === 0 && results.every((r: any) => r[1] === true);
+      log('finalize', why, 'missing', JSON.stringify(missing));
+      log('E3-RESULT', pass ? 'PASS' : 'FAIL', JSON.stringify(results));
+    };
+    const phase = (name: string, fn: () => void) => () => {
+      if (finalized) return;
+      try { fn(); } catch (e) {
+        // fixed reason only: never read or interpolate the exception object
+        log('exception', name);
+        check('exception-' + name, false);
+        finalize('exception-' + name);
+      }
+    };
+    try {
+      const ps: any = PhysicsSystem.instance;
+      log('probe-version', 'V1.6', 'engineId', ps?.physicsEngineId, 'auto', ps?.autoSimulation,
+        'fixed', ps?.fixedTimeStep, 'world', ps?.physicsWorld?.constructor?.name);
+      check('bullet', ps?.physicsEngineId === 'bullet');
+      check('auto', ps?.autoSimulation === true);
+      check('fixed', Math.abs((ps?.fixedTimeStep || 0) - 1 / 60) < 0.001);
+
+      const home = { x: 0, y: 2, z: 0 };
+      const ground = new Node('E3Ground');
+      ground.setWorldPosition(0, -0.5, 0);
+      const gc = ground.addComponent(BoxCollider);
+      gc.size = new Vec3(20, 1, 20);
+      this.node.parent?.addChild(ground);
+      const body = new Node('E3Body');
+      body.setWorldPosition(home.x, home.y, home.z);
+      const bc = body.addComponent(BoxCollider);
+      bc.size = new Vec3(1, 1, 1);
+      const rb = body.addComponent(RigidBody);
+      rb.mass = 1;
+      (rb as any).allowSleep = false; // probe body must not sleep through phases
+      this.node.parent?.addChild(body);
+      log('bodies-created', body.name, ground.name);
+      check('bodies-created', !!rb && !!bc && !!gc);
+
+      const enterOthers: any[] = [];
+      const exitOthers: any[] = [];
+      bc.on('onCollisionEnter', (e: any) => {
+        enterOthers.push(e?.otherCollider ?? null);
+        log('collision-enter', e?.otherCollider?.node?.name, 'count', enterOthers.length);
+      });
+      bc.on('onCollisionExit', (e: any) => {
+        exitOthers.push(e?.otherCollider ?? null);
+        log('collision-exit', e?.otherCollider?.node?.name, 'count', exitOthers.length);
+      });
+
+      // Physical query by collider identity, not by node name or position.
+      const rayCollider = (x: number, z: number): any => {
+        const r = new geometry.Ray(x, 5, z, 0, -1, 0);
+        const hit = ps.raycastClosest(r, 0xffffffff, 20, false);
+        return hit ? (ps.raycastClosestResult?.collider ?? null) : null;
+      };
+      const linVel = () => { const v = new Vec3(); rb.getLinearVelocity(v); return v; };
+      const angVel = () => { const v = new Vec3(); rb.getAngularVelocity(v); return v; };
+      const mag = (v: Vec3) => Math.hypot(v.x, v.y, v.z);
+
+      check('raycast-initial-body', rayCollider(home.x, home.z) === bc);
+      rb.setLinearVelocity(new Vec3(2, 0, 0));
+      rb.setAngularVelocity(new Vec3(0, 3, 0));
+      const vWrite = linVel();
+      log('vel-after-write', vWrite.x, vWrite.y, vWrite.z);
+      check('vel-write-nonzero', mag(vWrite) > 0.5);
+
+      // Formal chain assembly. Probe-only neutral action params: gameplay
+      // speeds/gains are zeroed so no OPEN-14 candidate value is enabled and
+      // nothing here is a production configuration. cooldownMs=650 is the
+      // frozen D1 value. ProductionAssembly/ProductionConfig are untouched.
+      const port = new BulletPhysicsPort(body, rb, (t: string, m: string) => log('port', t, m));
+      const system = new MotionSystem({
+        viewport: { w: 1280, h: 720 },
+        physics: port,
+        actionParams: {
+          qiMax: 100, qiInitial: 0, topHitGain: 0, burstCost: 40,
+          braceDrainPerSec: 0, cooldownMs: 650, burstMs: 320, recoverMs: 400,
+          moveSpeed: 0, jumpVel: 0, burstSpeed: 0,
+        },
+      });
+      system.world.safePoint = { ...home };
+      system.world.start = { ...home };
+      log('chain-assembled', 'MotionSystem->MotionCore->BulletPhysicsPort',
+        'paramsSource=e3-probe-only-not-production');
+
+      let oldContact = { x: 0, z: 0 };
+      let exitBeforeReset = 0;
+      let enterBeforeLift = 0;
+
+      // Phase A: body fell, slid, contacted ground. New position must hit
+      // the target collider; the old (home) column must no longer hit it.
+      this.scheduleOnce(phase('A', () => {
+        const p = body.worldPosition;
+        log('pos-phaseA', p.x, p.y, p.z, 'enter', enterOthers.length);
+        check('raycast-new-body', rayCollider(p.x, p.z) === bc);
+        check('raycast-old-not-body', p.x > 0.75 && rayCollider(home.x, home.z) !== bc);
+        check('collision-enter', enterOthers.length >= 1);
+        check('collision-enter-identity', enterOthers.includes(gc));
+        enterBeforeLift = enterOthers.length;
+        (rb as any).wakeUp?.();
+        // Separate physically (upward velocity, no teleport) to force Exit,
+        // then gravity brings it back for a second contact before RESET.
+        rb.setLinearVelocity(new Vec3(0, 5, 0));
+        rb.setAngularVelocity(new Vec3(0, 0, 0));
+        log('probe-lift-velocity', 'vy=5');
+      }), 1.2);
+
+      // Phase B: Exit must have fired with the ground as otherCollider.
+      this.scheduleOnce(phase('B', () => {
+        log('phaseB', 'enter', enterOthers.length, 'exit', exitOthers.length);
+        check('collision-exit', exitOthers.length >= 1);
+        check('collision-exit-identity', exitOthers.includes(gc));
+      }), 2.0);
+
+      // Phase C: re-contact established; prove non-zero velocities, then
+      // RESET only through the formal MotionSystem chain.
+      this.scheduleOnce(phase('C', () => {
+        const p = body.worldPosition;
+        oldContact = { x: p.x, z: p.z };
+        log('pos-phaseC', p.x, p.y, p.z, 'enter', enterOthers.length, 'exit', exitOthers.length);
+        check('recontact-enter', enterOthers.length > enterBeforeLift && enterOthers[enterOthers.length - 1] === gc);
+        exitBeforeReset = exitOthers.length;
+        (rb as any).wakeUp?.();
+        rb.setLinearVelocity(new Vec3(1.5, 0, 0));
+        rb.setAngularVelocity(new Vec3(0, 2.5, 0));
+        const vBefore = linVel();
+        const aBefore = angVel();
+        log('vel-before-reset', vBefore.x, vBefore.y, vBefore.z,
+          'angvel-before-reset', aBefore.x, aBefore.y, aBefore.z);
+        check('reset-before-vel-nonzero', mag(vBefore) > 0.5);
+        check('reset-before-angvel-nonzero', mag(aBefore) > 0.5);
+        port.syncPosition(); // refresh backup position before formal reset
+        const res: any = system.reset('local');
+        log('reset-result', JSON.stringify(res));
+        check('reset-ok', !!res && res.ok === true);
+        const chain = (port as any).writeLog as any[];
+        const resetWrites = chain.filter((w: any) => w.op === 'hardReset');
+        log('port-write-log', JSON.stringify(chain), 'violations', (port as any).violations);
+        check('reset-chain-source-motion',
+          resetWrites.length >= 1 && resetWrites.every((w: any) => w.source === 'Motion')
+          && (port as any).violations === 0);
+        // Physical state proof by query identity, not node position.
+        check('reset-pos-raycast-home', rayCollider(home.x, home.z) === bc);
+        check('reset-old-not-body', rayCollider(oldContact.x, oldContact.z) !== bc);
+        const vAfter = linVel();
+        const aAfter = angVel();
+        log('vel-after-reset', vAfter.x, vAfter.y, vAfter.z,
+          'angvel-after-reset', aAfter.x, aAfter.y, aAfter.z);
+        check('reset-vel-zero', mag(vAfter) < 0.05);
+        check('reset-angvel-zero', mag(aAfter) < 0.05);
+      }), 3.4);
+
+      // Phase D: old contact must be gone in the physics world: an Exit
+      // against the ground after RESET, old column free of the target,
+      // home column holding the target.
+      this.scheduleOnce(phase('D', () => {
+        const exitAfter = exitOthers.length > exitBeforeReset
+          && exitOthers.slice(exitBeforeReset).includes(gc);
+        const oldFree = rayCollider(oldContact.x, oldContact.z) !== bc;
+        const homeHit = rayCollider(home.x, home.z) === bc;
+        log('phaseD', 'exitBeforeReset', exitBeforeReset, 'exitNow', exitOthers.length,
+          'exitAfter', exitAfter, 'oldFree', oldFree, 'homeHit', homeHit);
+        check('reset-exit-after', exitAfter);
+        check('reset-contact-cleaned', exitAfter && oldFree && homeHit);
+        finalize('complete');
+      }), 4.6);
+
+      // Watchdog: anything missing by now is a FAIL, never a silent PASS.
+      this.scheduleOnce(() => finalize('timeout'), 6.5);
+    } catch (e) {
+      log('exception', 'start');
+      check('exception-start', false);
+      finalize('exception-start');
+    }
   }
 }
