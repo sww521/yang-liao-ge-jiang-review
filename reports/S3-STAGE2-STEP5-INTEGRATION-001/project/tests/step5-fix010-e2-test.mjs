@@ -1,7 +1,7 @@
 import { register } from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`
 export async function resolve(spec,ctx,next){
-  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:{syncSceneToPhysics(){globalThis.__syncCalls=(globalThis.__syncCalls||0)+1;if(globalThis.__syncFail)throw new Error(1);const r=globalThis.__root,h=globalThis.__heap;if(r&&h){h[4]=r.worldPosition.x;h[5]=r.worldPosition.y;h[6]=r.worldPosition.z;}}}};',shortCircuit:true};
+  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:{syncSceneToPhysics(){globalThis.__syncCalls=(globalThis.__syncCalls||0)+1;if(globalThis.__syncFail)throw new Error(1);const r=globalThis.__root,h=globalThis.__heap;if(r&&h&&r.hasChangedFlags){h[4]=r.worldPosition.x;h[5]=r.worldPosition.y;h[6]=r.worldPosition.z;r.hasChangedFlags=0;}}}};',shortCircuit:true};
   if((spec.startsWith('./')||spec.startsWith('../'))&&!spec.endsWith('.ts')){try{return await next(spec+'.ts',ctx);}catch(e){}}
   return next(spec,ctx);}`));
 const { MotionSystem } = await import('../assets/scripts/d1/MotionSystem.ts');
@@ -10,7 +10,9 @@ const { ProductionInputAdapter, ResetGate, bindPhysicsFault } = await import('..
 let pass=0,fail=0; const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
 const params={qiMax:100,qiInitial:80,topHitGains:[8,7.5,7,6.5,6,5.5],gainFloor:5,burstCost:60,lightDirDotExclusive:0,mediumDirDotMin:0.5,mediumSpeedMin:3.0,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
 let velFail=true;
-const root={worldPosition:{x:0,y:0,z:3},setWorldPosition(x,y,z){this.worldPosition={x,y,z};}};
+const root={worldPosition:{x:0,y:0,z:3},hasChangedFlags:0,
+ setWorldPosition(x,y,z){this.worldPosition={x,y,z};
+   if(!globalThis.__suppressFlag)this.hasChangedFlags=1;}};
 const rb={body:{impl:4242},getLinearVelocity(v){if(velFail)throw new Error('vel');v.x=0;v.y=0;v.z=0;},
  getAngularVelocity(v){v.x=0;v.y=0;v.z=0;},
  setLinearVelocity(){},setAngularVelocity(){},wakeUp(){}};
@@ -47,4 +49,16 @@ ok('reset exception sequence',s.lastResetSequence.length>0);
 port.hardReset=origHard;
 const r2=gate.run(s,()=>{});
 ok('recovery success clears',r2===true&&s.physicsFault===false&&ad.ready===true);
-console.log(`TOTAL ${pass}/${pass+fail}`); process.exit(fail?1:0);
+// OPEN-14 hasChangedFlags semantics: invalid sync must not fake Reset success
+let newPass=0,newFail=0; const okNew=(n,c)=>{c?newPass++:newFail++;console.log((c?'PASS':'FAIL'),n)};
+globalThis.__heap[4]=9; globalThis.__suppressFlag=true; s.physicsFault=true; ad.ready=false;
+const rBad=gate.run(s,()=>{});
+okNew('flag suppressed: reset not faked, gate stays closed',
+  rBad===false&&s.physicsFault===true&&ad.ready===false&&globalThis.__heap[4]===9);
+globalThis.__suppressFlag=false;
+const rGood=gate.run(s,()=>{});
+okNew('flag set by setWorldPosition: reset recovers, flag consumed',
+  rGood===true&&s.physicsFault===false&&ad.ready===true
+  &&globalThis.__heap[4]===0&&root.hasChangedFlags===0);
+console.log(`NEW-TOTAL ${newPass}/${newPass+newFail}`);
+console.log(`TOTAL ${pass}/${pass+fail}`); process.exit(fail||newFail?1:0);
