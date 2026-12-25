@@ -30,7 +30,7 @@ export class Step2TestController extends Component {
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
   private materialApplied=false; private robotRunning=false;
-  private cooldownWait=false; private amRef:any=null; private readyGate=new ReadyGate(this.gate,this.log);
+  private cooldownWait=false; private visualYaw=180; private lastUiTap={name:'',at:-1e9}; private amRef:any=null; private readyGate=new ReadyGate(this.gate,this.log);
 
   private mat(r:number,g:number,b:number):Material|null{
     for(const effectName of ['builtin-unlit','builtin-standard']){
@@ -299,6 +299,8 @@ export class Step2TestController extends Component {
     const p=this.toCanvas(x,y); if(!p)return false;
     for(const b of this.buttons){
       if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
+        if(this.lastUiTap.name===b.name&&this.nowMs-this.lastUiTap.at<400)return true;
+        this.lastUiTap={name:b.name,at:this.nowMs};
         this.log('BUTTON',`${b.name} tapped gate=${this.gate.state}`);
         if(b.name==='AUTO')this.startRobot();
         else if(b.name==='LOG')this.exporter.download();
@@ -367,6 +369,13 @@ export class Step2TestController extends Component {
     const jp={x:(STANDARD_LAYOUT.joystick.x-0.5)*visible.width,
       y:(0.5-STANDARD_LAYOUT.joystick.y)*visible.height};
     if(this.knob)this.knob.setPosition(jp.x+v.x*60,jp.y-v.y*60,0);
+    const mv=this.system.am.move;
+    if((mv.x||mv.y)&&this.visualRoot){
+      const target=Math.atan2(mv.x,mv.y)*180/Math.PI+180;
+      let diff=((target-this.visualYaw+540)%360)-180;
+      this.visualYaw+=diff*Math.min(1,dt*10);
+      this.visualRoot.setRotationFromEuler(0,this.visualYaw,0);
+    }
     if(this.frame%30===0)this.setLabel(
       `${this.gate.state} mode=${this.system.am.mode} qi=${this.system.am.qi.toFixed(0)} pos=(${this.port.position.x.toFixed(1)},${this.port.position.z.toFixed(1)})`);
   }

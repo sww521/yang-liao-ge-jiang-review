@@ -85,7 +85,7 @@ PASS RESET-REJECT-DESTROYED
 PASS RESET-READY-allowed 
 PASS C-N03-first-burst qi=0
 PASS C-N01-no-bypass burst-active
-PASS C-N03-mode-recovered midMode=idle mode=idle now=950 until=650
+PASS C-N03-mode-recovered midMode=move mode=move now=950 until=650
 PASS C-N03-insufficient-qi {"ok":false,"reason":"insufficient-qi"}
 PASS C-N02-cooldown-guard 
 PASS C-N04-instance-ledger 
@@ -97,4 +97,5 @@ PASS MUT-clearAll-vector original J06 assertion passes on real impl, fails on mu
 PASS MUT-old-focuslost original L08 assertion passes on real impl, fails on mutated impl
 PASS KB-vector 
 PASS KB-multipoint 
-TOTAL pass=99 fail=0 failures=none
+PASS BURST-FACING burstDir=(0.00,-1.00)
+TOTAL pass=100 fail=0 failures=none

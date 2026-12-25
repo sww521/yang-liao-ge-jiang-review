@@ -51,7 +51,7 @@ export class InputAdapter{
   system:any=null; suspended=false;
   private attached=false; private registrations:{em:Emitter;type:string;cb:any}[]=[];
   private pointerIds=new Map<string,number>(); private nextPointer=1;
-  private lastVectorLog='';
+  private lastVectorLog=''; lastMoveDir={x:0,y:-1}; private lastTouchAt=-1e9;
   private gate:GateMachine; private log:LogFn; private hooks:AdapterHooks;
   constructor(gate:GateMachine,log:LogFn,hooks:AdapterHooks){this.gate=gate;this.log=log;this.hooks=hooks;}
   bind(system:any){ this.system=system; }
@@ -96,9 +96,12 @@ export class InputAdapter{
   }
   // x,y are screen/UI coords; hooks.toInput converts to layout space.
   pointerBegin(id:string,sx:number,sy:number,nowMs=this.hooks.nowMs?.()??0){
+    if(id.startsWith('touch'))this.lastTouchAt=nowMs;
+    else if(id==='mouse'&&nowMs-this.lastTouchAt<500)return{ok:false,reason:'mouse-duplicate-of-touch'};
     if(this.hooks.onUiTap?.(sx,sy))return{ok:true,ui:true};
     if(!this.gateCheck('begin'))return{ok:false,reason:'gate-'+this.gate.state};
     const inp=this.hooks.toInput(sx,sy); if(!inp)return{ok:false,reason:'no-input-coord'};
+    this.feedBurstDir(inp.x,inp.y);
     const nid=this.nextPointer++; this.pointerIds.set(id,nid);
     const r:any=this.system.touchStart(nid,inp.x,inp.y,nowMs);
     this.log('INPUT',`begin id=${id} nid=${nid} at=(${inp.x.toFixed(0)},${inp.y.toFixed(0)}) result=${JSON.stringify(r)} mode=${this.system.am.mode} qi=${this.system.am.qi}`);
@@ -110,6 +113,7 @@ export class InputAdapter{
     const inp=this.hooks.toInput(sx,sy); if(!inp)return{ok:false,reason:'no-input-coord'};
     const r:any=this.system.touchMove(nid,inp.x,inp.y);
     const v=this.system.input.vector;
+    if(v.x||v.y){const m=Math.hypot(v.x,v.y);this.lastMoveDir={x:v.x/m,y:v.y/m};}
     const key=`${v.x.toFixed(2)},${v.y.toFixed(2)}`;
     if(key!==this.lastVectorLog){this.lastVectorLog=key;
       this.log('VECTOR',`id=${id} vector=(${key}) control=${r.control??'-'}`);}
@@ -127,13 +131,29 @@ export class InputAdapter{
   // direct layout-space entry for robot/E2 (same gate path, no UI/coords)
   directBegin(nid:number,x:number,y:number,nowMs:number){
     if(!this.gateCheck('direct-begin'))return{ok:false,reason:'gate-'+this.gate.state};
+    this.feedBurstDir(x,y);
     const r:any=this.system.touchStart(nid,x,y,nowMs);
     this.log('INPUT',`direct-begin nid=${nid} at=(${x.toFixed(0)},${y.toFixed(0)}) result=${JSON.stringify(r)} mode=${this.system.am.mode} qi=${this.system.am.qi}`);
     return r;
   }
   directMove(nid:number,x:number,y:number){
     if(!this.gateCheck('direct-move'))return{ok:false,reason:'gate-'+this.gate.state};
-    return this.system.touchMove(nid,x,y);
+    const r=this.system.touchMove(nid,x,y);
+    const v=this.system.input.vector;
+    if(v.x||v.y){const m=Math.hypot(v.x,v.y);this.lastMoveDir={x:v.x/m,y:v.y/m};}
+    return r;
+  }
+  // burst with no current move: feed last facing dir through input layer so
+  // the frozen core bursts toward facing, not its default east.
+  private feedBurstDir(x:number,y:number){
+    const am=this.system.am;
+    if((am.move.x||am.move.y))return;
+    const c=this.system.input.layout.burst;
+    const vp=this.system.input.viewport;
+    if(Math.hypot(x-c.x*vp.w,y-c.y*vp.h)<=c.r*vp.h*1.6){
+      am.setMoveVector(this.lastMoveDir.x,this.lastMoveDir.y);
+      this.log('BURST-DIR',`fed lastMoveDir=(${this.lastMoveDir.x.toFixed(2)},${this.lastMoveDir.y.toFixed(2)})`);
+    }
   }
   directEnd(nid:number,cancelled:boolean,nowMs:number){
     const r:any=cancelled?this.system.touchCancel(nid,nowMs):this.system.touchEnd(nid,nowMs);
