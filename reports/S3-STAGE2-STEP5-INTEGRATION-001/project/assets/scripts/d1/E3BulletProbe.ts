@@ -8,7 +8,7 @@ export class E3BulletProbe extends Component {
     const runId='E3-'+Date.now(); const log=(...a:any[])=>console.log('[E3]',runId,...a);
     const ps:any=PhysicsSystem.instance;
     log('engineId',ps?.physicsEngineId,'auto',ps?.autoSimulation,'fixed',ps?.fixedTimeStep,'world',ps?.physicsWorld?.constructor?.name);
-    log('assert-bullet',ps?.physicsEngineId==='bullet'?'PASS':'FAIL');
+    const results:any[]=[]; const check=(n:string,c:boolean)=>{results.push([n,c]);log('check',n,c?'PASS':'FAIL');}; check('bullet',ps?.physicsEngineId==='bullet'); check('auto',ps?.autoSimulation===true);
     // isolated test bodies (not production sheep root)
     const ground=new Node('E3Ground'); ground.setWorldPosition(0,-0.5,0);
     const gc=ground.addComponent(BoxCollider); gc.size=new Vec3(20,1,20); this.node.parent?.addChild(ground);
@@ -19,7 +19,7 @@ export class E3BulletProbe extends Component {
     bc.on('onCollisionEnter',(e:any)=>log('collision-enter',e?.otherCollider?.node?.name));
     bc.on('onCollisionExit',(e:any)=>log('collision-exit',e?.otherCollider?.node?.name));
     const v=new Vec3(); rb.getLinearVelocity(v); log('vel-before',v.x,v.y,v.z);
-    rb.setLinearVelocity(new Vec3(2,0,0));
+    rb.setLinearVelocity(new Vec3(2,0,0)); rb.setAngularVelocity(new Vec3(0,3,0));
     const v2=new Vec3(); rb.getLinearVelocity(v2); log('vel-after-write',v2.x,v2.y,v2.z);
     const rayAt=(x:number,z:number)=>{const r=new geometry.Ray(x,5,z,0,-1,0);const hit=ps.raycastClosest(r,0xffffffff,20,false);return hit?ps.raycastClosestResult?.collider?.node?.name:'none';};
     log('raycast-initial',rayAt(0,0));
@@ -35,6 +35,6 @@ export class E3BulletProbe extends Component {
       log('DONE');
     },1.5);
     this.scheduleOnce(()=>{ body.setWorldPosition(0,4,0); ps.syncSceneToPhysics(); log('lifted-for-exit'); },2.5);
-    this.scheduleOnce(()=>{ log('final-check'); },3.5);
+    this.scheduleOnce(()=>{ log('E3-RESULT',results.every((r:any)=>r[1])?'PASS':'FAIL',JSON.stringify(results)); },3.5);
   }
 }
