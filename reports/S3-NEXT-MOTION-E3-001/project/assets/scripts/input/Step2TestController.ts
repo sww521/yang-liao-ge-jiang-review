@@ -201,7 +201,7 @@ export class Step2TestController extends Component {
     const am=this.system.am;
     this.log('RESET-BEGIN',`why=${why} qi=${am.qi} mode=${am.mode} touches=${this.system.input.activeCount}`);
     const r:any=this.system.reset('full');
-    this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
+    this.visualYaw=0; this.visualRoot?.setRotationFromEuler(0,0,0);
     this.adapter.lastMoveDir={x:0,y:-1}; this.keysDown.clear(); this.kbJoyActive=false;
     this.log('RESET-END',`result=${JSON.stringify(r)} qi=${am.qi} mode=${am.mode} vel=${JSON.stringify(this.port.velocity)} touches=${this.system.input.activeCount}`);
     if(!r.ok){this.gate.transition('FAILED','reset-failed');return;}
