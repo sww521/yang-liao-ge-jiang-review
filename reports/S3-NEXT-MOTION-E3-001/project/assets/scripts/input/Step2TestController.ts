@@ -365,6 +365,7 @@ export class Step2TestController extends Component {
     this.frame++; this.nowMs+=dt*1000;
     if(!this.system)return;
     if(this.cooldownWait&&this.gate.state==='VALIDATING')this.finishReady('cooldown-wait-done');
+    this.adapter.pollFedDir();
     this.system.step(1000/60,this.nowMs);
     const v=this.system.input.vector;
     const visible=view.getVisibleSize();

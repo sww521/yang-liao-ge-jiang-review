@@ -98,4 +98,5 @@ PASS MUT-old-focuslost original L08 assertion passes on real impl, fails on muta
 PASS KB-vector 
 PASS KB-multipoint 
 PASS BURST-FACING burstDir=(0.00,-1.00)
-TOTAL pass=100 fail=0 failures=none
+PASS BURST-NO-ENDLESS-WALK mode=idle move=(0,0)
+TOTAL pass=101 fail=0 failures=none

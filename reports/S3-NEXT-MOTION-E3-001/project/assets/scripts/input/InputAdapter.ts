@@ -51,7 +51,7 @@ export class InputAdapter{
   system:any=null; suspended=false;
   private attached=false; private registrations:{em:Emitter;type:string;cb:any}[]=[];
   private pointerIds=new Map<string,number>(); private nextPointer=1;
-  private lastVectorLog=''; lastMoveDir={x:0,y:-1}; private lastTouchAt=-1e9;
+  private lastVectorLog=''; lastMoveDir={x:0,y:-1}; private lastTouchAt=-1e9; private fedDir=false;
   private gate:GateMachine; private log:LogFn; private hooks:AdapterHooks;
   constructor(gate:GateMachine,log:LogFn,hooks:AdapterHooks){this.gate=gate;this.log=log;this.hooks=hooks;}
   bind(system:any){ this.system=system; }
@@ -151,7 +151,7 @@ export class InputAdapter{
     const c=this.system.input.layout.burst;
     const vp=this.system.input.viewport;
     if(Math.hypot(x-c.x*vp.w,y-c.y*vp.h)<=c.r*vp.h*1.6){
-      am.setMoveVector(this.lastMoveDir.x,this.lastMoveDir.y);
+      am.setMoveVector(this.lastMoveDir.x,this.lastMoveDir.y); this.fedDir=true;
       this.log('BURST-DIR',`fed lastMoveDir=(${this.lastMoveDir.x.toFixed(2)},${this.lastMoveDir.y.toFixed(2)})`);
     }
   }
@@ -176,6 +176,14 @@ export class InputAdapter{
     if(am.mode==='safeStop'||am.mode==='reset')am.endReset(true);
     this.suspended=false;
     this.log('LIFECYCLE',`EVENT_SHOW mode=${am.mode} touches=${this.system.input.activeCount} oldInputResumed=false gate=${this.gate.state}`);
+  }
+  // clear fed burst direction once burst ends, else sheep keeps walking
+  pollFedDir(){
+    if(!this.fedDir||!this.system)return;
+    if(this.system.am.mode==='burst')return;
+    if(this.system.input.ownerOf('joystick')!==null){this.fedDir=false;return;}
+    this.system.am.setMoveVector(0,0); this.fedDir=false;
+    this.log('BURST-DIR','fed direction cleared after burst');
   }
   clearTouches(){
     this.pointerIds.clear();
@@ -225,3 +233,5 @@ export function keyVector(keys:Set<string>):{x:number;y:number}{
   const m=Math.hypot(x,y); if(m>1){x/=m;y/=m;}
   return{x,y};
 }
+
+// (appended method via prototype-free helper below)

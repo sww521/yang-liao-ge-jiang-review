@@ -348,4 +348,15 @@ for(const [id,cfg] of [
     &&Math.abs(w.system.am.burstDir.x)<0.01,
     `burstDir=(${w.system.am.burstDir.x.toFixed(2)},${w.system.am.burstDir.y.toFixed(2)})`);
 }
+// ---- fed burst dir cleared after burst (no endless walk) ----
+{
+  const w=makeWorld(core); w.ready(100);
+  w.adapter.directBegin(9001,J.x,J.y,w.now);
+  w.adapter.directMove(9001,J.x,J.y-90);
+  w.adapter.directEnd(9001,false,w.now);
+  w.adapter.directBegin(9003,BB.x,BB.y,w.now);
+  for(let i=0;i<60;i++){w.adapter.pollFedDir();w.step();}
+  check('BURST-NO-ENDLESS-WALK',w.system.am.move.x===0&&w.system.am.move.y===0
+    &&w.system.am.mode==='idle',`mode=${w.system.am.mode} move=(${w.system.am.move.x},${w.system.am.move.y})`);
+}
 process.exit(summary()===0?0:1);
