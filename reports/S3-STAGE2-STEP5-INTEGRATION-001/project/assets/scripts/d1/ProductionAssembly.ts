@@ -32,7 +32,7 @@ export class ProductionAssembly extends Component {
         const passes=(m as any).passes;
         if(!passes?.length||!passes[0]?.localSetLayout) continue;
         m.setProperty('mainColor',new Color(r,g,b,255)); return m;
-      }catch(e){ this.log('MATERIAL-FAIL',`effect=${effectName} err=${e}`); }
+      }catch(e){ this.log('MATERIAL-FAIL',`effect=${effectName} err=exception`); }
     } return null;
   }
   private applyPendingMaterials(){
@@ -57,7 +57,7 @@ export class ProductionAssembly extends Component {
       uv.push(0,0,1,0,1,1,0,1);const b=f*4;idx.push(b,b+1,b+2,b,b+2,b+3);});
     try{return utils.MeshUtils.createMesh({positions:pos,normals:nor,uvs:uv,indices:idx,
       minPos:new Vec3(-x,-y,-z),maxPos:new Vec3(x,y,z)});}
-    catch(e){this.log('MESH-FAIL',`err=${e}`);return null;}
+    catch(e){this.log('MESH-FAIL',`err=exception`);return null;}
   }
   private box(name:string,p:Vec3,s:Vec3,rgb:number[],group:number,
       type:ERigidBodyType=ERigidBodyType.STATIC){
@@ -67,14 +67,14 @@ export class ProductionAssembly extends Component {
     const rb=n.addComponent(RigidBody); rb.type=type;
     if(type===ERigidBodyType.DYNAMIC)rb.mass=1;
     rb.useGravity=type===ERigidBodyType.DYNAMIC; (rb as any).allowSleep=false;
-    try{col.setGroup(group);col.setMask(GROUND|SHEEP|PROP);}catch(e){this.log('GM',`${e}`);}
+    try{col.setGroup(group);col.setMask(GROUND|SHEEP|PROP);}catch(e){this.log('GM','group-mask-exception');}
     const mesh=this.boxMesh(s.x,s.y,s.z);
     if(mesh){const mr=n.addComponent(MeshRenderer);mr.mesh=mesh;
       this.pendingMaterials.push({mr,rgb,name});}
     return n;
   }
   onLoad(){ try{this.onLoadInner();}
-    catch(e){ this.log('ONLOAD-FAIL',`err=${e} stack=${(e as any)?.stack??'n/a'}`); this.setLabel('FAILED '+(e as any)?.message); } }
+    catch(e){ this.log('ONLOAD-FAIL',`err=exception stack=${(e as any)?.stack??'n/a'}`); this.setLabel('FAILED '+(e as any)?.message); } }
   private onLoadInner(){
     const ps:any=PhysicsSystem.instance;
     if(ps){ ps.enable=true; ps.gravity=new Vec3(0,-10,0); ps.fixedTimeStep=1/60;
@@ -98,7 +98,7 @@ export class ProductionAssembly extends Component {
     (this.sheepRb as any).linearFactor=new Vec3(1,1,1);
     (this.sheepRb as any).linearDamping=0;
     (this.sheepRb as any).allowSleep=false; (this.sheepRb as any).useCCD=true;
-    try{cap.setGroup(SHEEP);cap.setMask(GROUND|PROP);}catch(e){this.log('GM',`${e}`);}
+    try{cap.setGroup(SHEEP);cap.setMask(GROUND|PROP);}catch(e){this.log('GM','group-mask-exception');}
     cap.on('onCollisionEnter',(ev:any)=>this.onContactEnter(ev),this);
     cap.on('onCollisionExit',(ev:any)=>this.onContactExit(ev),this);
     this.visualRoot=new Node('VisualRoot'); this.visualRoot.layer=Layers.Enum.DEFAULT;
