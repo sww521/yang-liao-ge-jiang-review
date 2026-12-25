@@ -37,8 +37,15 @@ export class BulletPhysicsPort {
   restoreState(s:any,source='unknown'){this.guard(source,'restoreState');
     if(source!=='Motion')return false;
     try{this.root.setWorldPosition(s.position.x,s.position.y,s.position.z);
+      // 场景->Bullet同步:无同步API或同步抛错即失败关闭,不得用Node读回冒充Bullet恢复。
+      const ps:any=(PhysicsSystem as any).instance;
+      if(!ps||typeof ps.syncSceneToPhysics!=='function'){
+        this.log('PHYSICS-READ-FAIL','bullet-sync-unavailable');return false;}
+      ps.syncSceneToPhysics();
       this.rb.setLinearVelocity(new Vec3(s.velocity.x,s.velocity.y,s.velocity.z));
       this.rb.setAngularVelocity(new Vec3(s.angularVelocity.x,s.angularVelocity.y,s.angularVelocity.z));
+      try{(this.rb as any).wakeUp?.();}catch(e){}
+      // 独立核验:速度/角速度读自Bullet刚体;位置经同步后读回并与目标比对。
       const now=this.snapshotState(); if(!now)return false;
       const close=(u:any,w:any)=>Math.abs(u.x-w.x)<1e-4&&Math.abs(u.y-w.y)<1e-4&&Math.abs(u.z-w.z)<1e-4;
       return close(now.position,s.position)&&close(now.velocity,s.velocity)&&close(now.angularVelocity,s.angularVelocity);

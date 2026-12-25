@@ -22,9 +22,13 @@ export class MotionCore{
     const evx=dir.x/m*speed, evz=dir.y/m*speed;
     let snap:any=null;
     try{snap=typeof physics.snapshotState==='function'?physics.snapshotState():null;}catch(e){snap=null;}
-    if(!snap)return {ok:false,reason:'physics-read-failed',rollbackOk:false};
+    if(!snap)return {ok:false,reason:'physics-snapshot-failed',rollbackOk:true}; // 无写入无副作用
     const fail=(reason:string)=>{let rb=false;
-      try{rb=physics.restoreState(snap,'Motion')===true;}catch(e){rb=false;}
+      try{rb=physics.restoreState(snap,'Motion')===true;
+        if(rb){const now=physics.snapshotState();
+          const eq=(u:any,w:any)=>!!u&&Math.abs(u.x-w.x)<1e-4&&Math.abs(u.y-w.y)<1e-4&&Math.abs(u.z-w.z)<1e-4;
+          rb=!!now&&eq(now.position,snap.position)&&eq(now.velocity,snap.velocity)&&eq(now.angularVelocity,snap.angularVelocity);}
+      }catch(e){rb=false;}
       return {ok:false,reason,rollbackOk:rb};};
     let events:any;
     try{events=physics.applyCommand({vx:evx,vz:evz,

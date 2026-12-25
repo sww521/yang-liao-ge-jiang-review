@@ -1,0 +1,294 @@
+# Bullet同步基线红与变异原始证据
+
+## 基线红(736bfefd状态+新断言) exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+FAIL F1 snapshot returns null: no write no settle
+FAIL F2 snapshot throws: no write no settle
+PASS F3 partial side-effect then throw: rollback
+PASS F4 partial side-effect then failure event: rollback
+PASS F5 post-write velocity read failure: rollback
+PASS F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+FAIL F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 bullet sync failure: not faked as recovered
+FAIL S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 22/26
+
+## MUT1 delete 650ms gate
+file=assets/scripts/d1/ActionManager.ts
+sha_before=b4c1c739451427f5d9c9debca993402afd87591436ba4aa853423ea589e8b76b
+sha_mutated=fc5c22528b8c63f8faf165de4bca120046765d1abb03109cf857957c0ba0652b
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+FAIL T3 650ms reject: zero impulse/gain/crate
+FAIL T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: no write no settle
+PASS F2 snapshot throws: no write no settle
+PASS F3 partial side-effect then throw: rollback
+PASS F4 partial side-effect then failure event: rollback
+PASS F5 post-write velocity read failure: rollback
+PASS F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 bullet sync failure: not faked as recovered
+PASS S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 24/26
+
+## MUT2 DynamicCube wrongly whitelisted
+file=assets/scripts/d1/TopHitPolicy.ts
+sha_before=cb4ebc0a680cb3931ded54845135b2f8e4d78aae41ad9fe52d549da06fe4a9a9
+sha_mutated=00557bd4131ad44d0b1b12feaef1c04b138395c36677642b70b72c797d71c6a1
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+FAIL W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: no write no settle
+PASS F2 snapshot throws: no write no settle
+PASS F3 partial side-effect then throw: rollback
+PASS F4 partial side-effect then failure event: rollback
+PASS F5 post-write velocity read failure: rollback
+PASS F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 bullet sync failure: not faked as recovered
+PASS S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 25/26
+
+## MUT3 delete braceEffective
+file=assets/scripts/d1/ActionManager.ts
+sha_before=b4c1c739451427f5d9c9debca993402afd87591436ba4aa853423ea589e8b76b
+sha_mutated=288e99bddc1280d429cdf6104dd893a17131219050c130fbff7691ee4c6b200a
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: no write no settle
+PASS F2 snapshot throws: no write no settle
+PASS F3 partial side-effect then throw: rollback
+PASS F4 partial side-effect then failure event: rollback
+PASS F5 post-write velocity read failure: rollback
+PASS F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 bullet sync failure: not faked as recovered
+PASS S1 bullet sync present and fail-closed
+FAIL B1 brace+joystick without effective state: no drain
+FAIL B2 effective resistance drains 10/s
+FAIL B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 23/26
+
+## MUT4 gate reject still impulse
+file=assets/scripts/d1/MotionSystem.ts
+sha_before=e32f0068025679510a7f3fd8b11b69725b486881c1d189e4896b32850b71c6e2
+sha_mutated=ab73184e4bbf4a2c75f6e9b4ac428e34c410ae292b4398fd7b96add90e28bfa3
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+FAIL T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+FAIL T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: no write no settle
+PASS F2 snapshot throws: no write no settle
+PASS F3 partial side-effect then throw: rollback
+PASS F4 partial side-effect then failure event: rollback
+PASS F5 post-write velocity read failure: rollback
+PASS F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 bullet sync failure: not faked as recovered
+PASS S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 24/26
+
+## MUT5 physics fail still commits
+file=assets/scripts/d1/MotionSystem.ts
+sha_before=e32f0068025679510a7f3fd8b11b69725b486881c1d189e4896b32850b71c6e2
+sha_mutated=333b996fd663aca0af67a5699745c84875f3d70fec18a644d05d781b6285836f
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+FAIL F1 snapshot returns null: no write no settle
+FAIL F2 snapshot throws: no write no settle
+FAIL F3 partial side-effect then throw: rollback
+FAIL F4 partial side-effect then failure event: rollback
+FAIL F5 post-write velocity read failure: rollback
+FAIL F6 velocity mismatch: rollback
+FAIL F7 restore itself throws: rollbackOk=false latched
+FAIL F8 restore surface-ok but state mismatch: rollbackOk=false
+FAIL F9 bullet sync failure: not faked as recovered
+PASS S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 17/26
+
+## MUT6 delete physical rollback
+file=assets/scripts/d1/MotionCore.ts
+sha_before=d704bb538f6be22dc2bda9149adc1575400c243a3894ad2ddf492f7340de74f4
+sha_mutated=1d31886094f76d0e7e6a03cb3c7f560938d1333b31a355de5d75d5c095fa8338
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: no write no settle
+PASS F2 snapshot throws: no write no settle
+FAIL F3 partial side-effect then throw: rollback
+FAIL F4 partial side-effect then failure event: rollback
+FAIL F5 post-write velocity read failure: rollback
+FAIL F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+FAIL F9 bullet sync failure: not faked as recovered
+PASS S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 21/26
+
+## MUT7 skip bullet sync
+file=assets/scripts/d1/BulletPhysicsPort.ts
+sha_before=90212248890e56ebe60827aa6680343908dc799e9650287a32d0215087d1e880
+sha_mutated=db67a597a0d60279e28ffd3140dbdd085b6f235b9f654acdc1b062d28a6b34f6
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: no write no settle
+PASS F2 snapshot throws: no write no settle
+PASS F3 partial side-effect then throw: rollback
+PASS F4 partial side-effect then failure event: rollback
+PASS F5 post-write velocity read failure: rollback
+PASS F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 bullet sync failure: not faked as recovered
+FAIL S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 25/26
+
+## MUT8 restore verify bypassed reports success
+file=assets/scripts/d1/MotionCore.ts
+sha_before=d704bb538f6be22dc2bda9149adc1575400c243a3894ad2ddf492f7340de74f4
+sha_mutated=3b3fd089f1e2da278cbea9106131032015534036c2a2a37acc9e1ffd2afbd735
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: no write no settle
+PASS F2 snapshot throws: no write no settle
+PASS F3 partial side-effect then throw: rollback
+PASS F4 partial side-effect then failure event: rollback
+PASS F5 post-write velocity read failure: rollback
+PASS F6 velocity mismatch: rollback
+PASS F7 restore itself throws: rollbackOk=false latched
+FAIL F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 bullet sync failure: not faked as recovered
+PASS S1 bullet sync present and fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 25/26

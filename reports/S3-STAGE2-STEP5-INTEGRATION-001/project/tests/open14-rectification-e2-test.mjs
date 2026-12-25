@@ -56,7 +56,7 @@ ok('T6 unclassified rejected zero side effects',r5.ok===false
   &&s.am.qi===30&&s.world.crates.c1==='initial');
 
 // fault injection in real MotionSystem transaction chain
-const faultCase=(name,mutate)=>{
+const faultCase=(name,mutate,opt={})=>{
   const fs=mk();
   fs.physics.position={x:1,y:0,z:2};fs.physics.velocity={x:0.5,y:0,z:-0.5};
   fs.physics.angularVelocity={x:0.1,y:0.2,z:0.3};
@@ -67,19 +67,42 @@ const faultCase=(name,mutate)=>{
   ok(name,fr.ok===false&&fr.impulseExecuted===false&&fr.crateSettled===false
     &&fs.am.qi===30&&fs.world.crates.c1==='initial'&&fs.am.mode==='safeStop'
     &&after.ok===false&&after.impulseExecuted===false&&fs.am.qi===30
-    &&JSON.stringify({position:fs.physics.position,velocity:fs.physics.velocity,angularVelocity:fs.physics.angularVelocity})===pre&&fs.physicsFault===true
-    &&fr.rollbackOk===true&&fs.am.q12===0&&fs.am.txSnapshot().gainCounts.size===0
+    &&(opt.rollbackFails||JSON.stringify({position:fs.physics.position,velocity:fs.physics.velocity,angularVelocity:fs.physics.angularVelocity})===pre)&&fs.physicsFault===true
+    &&(opt.rollbackFails?fr.rollbackOk===false:fr.rollbackOk===true)&&fs.am.q12===0&&fs.am.txSnapshot().gainCounts.size===0
     &&fs.am.txSnapshot().activeContacts.size===0&&!fs.am.txSnapshot().lastTopHit);
 };
-faultCase('F1 physics read failure: rollback+safeStop',ph=>{ph.readVelocity=()=>null;});
-faultCase('F2 physics write throws: rollback+safeStop',ph=>{ph.applyCommand=()=>{throw new Error('boom');};});
-faultCase('F3 physics failure event: rollback+safeStop',ph=>{const o=ph.applyCommand.bind(ph);ph.applyCommand=(...a)=>{o(...a);return [{type:'physicsFailure'}];};});
+faultCase('F1 snapshot returns null: no write no settle',ph=>{ph.snapshotState=()=>null;},{noWrite:true});
+faultCase('F2 snapshot throws: no write no settle',ph=>{ph.snapshotState=()=>{throw new Error('snap');};},{noWrite:true});
+faultCase('F3 partial side-effect then throw: rollback',ph=>{ph.applyCommand=()=>{ph.position.x+=9;ph.velocity.x=99;ph.angularVelocity.y=99;throw new Error('boom');};});
+faultCase('F4 partial side-effect then failure event: rollback',ph=>{ph.applyCommand=()=>{ph.position.z-=9;ph.velocity.z=99;ph.angularVelocity.z=99;return [{type:'physicsFailure'}];};});
+faultCase('F5 post-write velocity read failure: rollback',ph=>{ph.readVelocity=()=>null;});
+faultCase('F6 velocity mismatch: rollback',ph=>{ph.applyCommand=()=>{ph.velocity={x:-7,y:0,z:7};ph.position.x+=3;return [];};});
+faultCase('F7 restore itself throws: rollbackOk=false latched',ph=>{const o=ph.applyCommand.bind(ph);ph.applyCommand=(...a)=>{o(...a);return [{type:'physicsFailure'}];};ph.restoreState=()=>{throw new Error('restore');};},{rollbackFails:true});
+faultCase('F8 restore surface-ok but state mismatch: rollbackOk=false',ph=>{const o=ph.applyCommand.bind(ph);ph.applyCommand=(...a)=>{o(...a);return [{type:'physicsFailure'}];};ph.restoreState=()=>true;},{rollbackFails:true});
+// F9 bullet sync double: Node pos and Bullet pos independent; no sync != recovered
+{
+  const fs=mk();
+  const bullet={pos:{x:1,y:0,z:2},vel:{x:0.5,y:0,z:-0.5},ang:{x:0.1,y:0.2,z:0.3}};
+  const node={pos:{...bullet.pos}};
+  fs.physics.position={...bullet.pos};fs.physics.velocity={...bullet.vel};fs.physics.angularVelocity={...bullet.ang};
+  fs.physics.applyCommand=()=>{bullet.pos.x+=9;bullet.vel.x=99;return [{type:'physicsFailure'}];};
+  fs.physics.restoreState=(s,src)=>{ if(src!=='Motion')return false;
+    node.pos={...s.position}; // Node restored only; sync intentionally fails
+    return false; }; // sync failure reported, not faked
+  const fr=fs.topHitContact('uuid-f9',0,ctx('light','uuid-f9',{crateId:'c1'}));
+  ok('F9 bullet sync failure: not faked as recovered',fr.ok===false&&fr.rollbackOk===false
+    &&fs.physicsFault===true&&fs.am.mode==='safeStop'&&fs.am.qi===30
+    &&node.pos.x===1&&bullet.pos.x===10);
+}
 
-faultCase('F4 side-effect then throw: physical rollback',ph=>{ph.applyCommand=()=>{ph.position.x+=9;ph.velocity.x=99;ph.angularVelocity.y=99;throw new Error('boom');};});
-faultCase('F5 side-effect then failure event: physical rollback',ph=>{ph.applyCommand=()=>{ph.position.z-=9;ph.velocity.z=99;ph.angularVelocity.z=99;return [{type:'physicsFailure'}];};});
-faultCase('F6 post-write read failure: physical rollback',ph=>{let n=0;const o=ph.readVelocity.bind(ph);ph.readVelocity=()=> (++n>=1?null:o());});
-faultCase('F7 velocity mismatch: physical rollback',ph=>{ph.applyCommand=()=>{ph.velocity={x:-7,y:0,z:7};ph.position.x+=3;return [];};});
-
+// S1 static: Bullet restore must sync scene->physics, fail-closed (E2, not E3)
+{
+  const fs2=await import('node:fs');
+  const src=fs2.readFileSync(new URL('../assets/scripts/d1/BulletPhysicsPort.ts',import.meta.url),'utf8');
+  const seg=src.slice(src.indexOf('restoreState'),src.indexOf('readVelocity'));
+  ok('S1 bullet sync present and fail-closed',seg.includes('ps.syncSceneToPhysics();')
+    &&src.includes('bullet-sync-unavailable'));
+}
 // brace effective condition
 s=mk(); s.am.setBrace(true,0); s.am.tick(1000,1000);
 ok('B1 brace+joystick without effective state: no drain',s.am.qi===30);
