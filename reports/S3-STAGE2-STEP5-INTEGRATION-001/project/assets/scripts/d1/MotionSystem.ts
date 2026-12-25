@@ -99,7 +99,16 @@ export class MotionSystem{
     this.stepCount++; this.am.tick(now,dtMs);
     if(this.input.ownerOf('joystick')!==null)this.am.setMoveVector(this.input.vector.x,this.input.vector.y);
     const events=this.motion.executeStep(this.physics,this.am,dtMs);
-    for(const e of events)if(e.type==='land')this.am.onLand();
+    for(const e of events){
+      if(e.type==='land')this.am.onLand();
+      if(e.type==='physics-read-failed'){
+        // fail-closed propagation: impulse already consumed must not leave
+        // action state running; enter safeStop, clear input, no queue/retry.
+        this.input.clearAll();
+        this.am.clearTransient();
+        this.am.endReset(false);
+      }
+    }
     return events;
   }
   visualSignal(){return visualSignal(this.am);}
