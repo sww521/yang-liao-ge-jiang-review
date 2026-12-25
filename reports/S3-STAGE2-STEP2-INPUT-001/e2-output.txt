@@ -67,24 +67,32 @@ PASS IN-L11-reattach-single
 PASS N01-duplicate-touch touch-already-bound
 PASS N02-occupied occupied-joystick
 PASS N03-unbound unbound
-PASS GN01 {"ok":false,"reason":"gate-LOADING_CONFIG"}
-PASS GN02 {"ok":false,"reason":"gate-VALIDATING"}
-PASS GN03 {"ok":false,"reason":"gate-INJECTING"}
-PASS GN04 {"ok":false,"reason":"gate-RESETTING"}
-PASS GN05 {"ok":false,"reason":"gate-FAILED"}
-PASS GN06 {"ok":false,"reason":"gate-FAILED"}
-PASS GN07-destroyed 
+PASS GN01-INITIALIZING {"ok":false,"reason":"gate-INITIALIZING"}
+PASS GN02-LOADING_CONFIG {"ok":false,"reason":"gate-LOADING_CONFIG"}
+PASS GN03-VALIDATING {"ok":false,"reason":"gate-VALIDATING"}
+PASS GN04-INJECTING {"ok":false,"reason":"gate-INJECTING"}
+PASS GN05-RESETTING {"ok":false,"reason":"gate-RESETTING"}
+PASS GN06-FAILED {"ok":false,"reason":"gate-FAILED"}
+PASS GN07-DESTROYED 
 PASS GN08-no-delayed-exec 
+PASS RESET-REJECT-INITIALIZING 
+PASS RESET-REJECT-LOADING_CONFIG 
+PASS RESET-REJECT-VALIDATING 
+PASS RESET-REJECT-INJECTING 
+PASS RESET-REJECT-RESETTING 
+PASS RESET-REJECT-FAILED 
+PASS RESET-REJECT-DESTROYED 
+PASS RESET-READY-allowed 
 PASS C-N03-first-burst qi=0
 PASS C-N01-no-bypass burst-active
 PASS C-N03-mode-recovered midMode=idle mode=idle now=950 until=650
 PASS C-N03-insufficient-qi {"ok":false,"reason":"insufficient-qi"}
 PASS C-N02-cooldown-guard 
 PASS C-N04-instance-ledger 
-PASS C-N05-unverifiable-stops 
-PASS IDENTITY 
+PASS C-N05-fail-closed decision=FAILED gate=FAILED qi=40
+PASS IDENTITY-stable 
 PASS ROBOT ROBOT-JOY:true ROBOT-RELEASE:true ROBOT-JUMP:true ROBOT-BURST:true ROBOT-BRACE:true
-PASS MUT-gate-removed-detected broken gate lets input through; GN01 assertion (activeCount===0) would FAIL
-PASS MUT-clearAll-detected broken clearAll keeps vector; IN-J06 assertion would FAIL
-PASS MUT-old-focuslost-detected old onFocusLost leaves burst mode; IN-L08 assertion would FAIL
-TOTAL pass=89 fail=0 failures=none
+PASS MUT-gate-removed original GN assertion passes on real impl, fails on mutated impl
+PASS MUT-clearAll-vector original J06 assertion passes on real impl, fails on mutated impl
+PASS MUT-old-focuslost original L08 assertion passes on real impl, fails on mutated impl
+TOTAL pass=97 fail=0 failures=none

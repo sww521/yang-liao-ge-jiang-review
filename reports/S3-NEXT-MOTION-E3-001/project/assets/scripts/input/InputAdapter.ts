@@ -161,3 +161,34 @@ export class InputAdapter{
     if(this.system)this.system.input.clearAll();
   }
 }
+
+// READY decision (real flow used by Step2TestController.finishReady).
+// C-N05: ledger read failure must fail closed -> FAILED, never READY.
+export class ReadyGate{
+  private gate:GateMachine; private log:LogFn;
+  constructor(gate:GateMachine,log:LogFn){this.gate=gate;this.log=log;}
+  decide(system:any,nowMs:number,why:string):'READY'|'COOLDOWN-WAIT'|'FAILED'{
+    let snap:any;
+    try{ snap=system.am.ledgerSnapshot(); }
+    catch(e){
+      this.log('COOLDOWN',`ledger-read-failed err=${e} fail-closed`);
+      this.gate.transition('FAILED','cooldown-ledger-unreadable');
+      return 'FAILED';
+    }
+    if(nowMs<snap.burstCooldownUntil){
+      this.gate.transition('VALIDATING','cooldown-wait');
+      this.log('COOLDOWN',`wait now=${nowMs.toFixed(0)} burstCooldownUntil=${snap.burstCooldownUntil}`);
+      return 'COOLDOWN-WAIT';
+    }
+    this.gate.transition('READY',why);
+    return 'READY';
+  }
+}
+// RESET guard: only READY may reset; other states reject with zero side effects.
+export function requestReset(gate:GateMachine,log:LogFn,why:string,doReset:()=>void):boolean{
+  if(gate.state!=='READY'){
+    log('RESET-REJECT',`why=${why} gate=${gate.state} no-side-effect`);
+    return false;
+  }
+  doReset(); return true;
+}

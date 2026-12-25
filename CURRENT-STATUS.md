@@ -1,3 +1,4 @@
+- 现行停点（2026-12-25上午，第2步一次性合并整改完成·待复审）：RESET仅READY、C-N05真实ReadyGate fail-closed、GN七状态/真实身份/真变异三项整改完成，E2 97/97 PASS，测试包173884字节SHA256 47890fea；E3暂不放行，停等ChatGPT复审，通过后用户按05手册亲测。
 - 现行停点（2026-12-25上午，第2步D1输入施工完成·待复审与亲测）：V1.1用户批准后在Motion隔离工程施工完成（InputAdapter/Step2TestController/Step2InputTest场景/TEST-ONLY配置/机器人/日志、MotionSystem.onFocusLost安全停止唯一改动），E2 89/89 PASS原始输出入reports/S3-STAGE2-STEP2-INPUT-001/，测试包172938字节SHA256 ea97bfdd；E3/微信/真机UNVERIFIED，停等ChatGPT独立复审+用户按05手册亲测，不自宣通过。
 - 现行停点（2026-12-25上午，用户同意载体选A）：第2步施工载体用Motion隔离工程（e2全套齐全、白名单严丝合缝），阶段1集成工程留待正式集成阶段；等ChatGPT出任务书V1.1（载体A+基线更新+场景组装/E2纯逻辑口径确认）后阿九执行。
 - 现行停点（2026-12-25上午，第2步任务书载体问题待老登修正）：阿九核查YLJ-S3-STAGE2-STEP2-INPUT-001发现施工载体对不上（阶段1集成工程无e2/MotionSystem、白名单未授权搬入；Motion隔离工程才齐全）、基线过期（实际HEAD ff14a579/台账556）；安全停止接口现成不需扩权。用户决定先发ChatGPT改任务书，未修正前不施工。

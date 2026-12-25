@@ -10,7 +10,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from '../e2/MotionSystem';
 import { STANDARD_LAYOUT } from '../e2/LayoutCore';
 import { BulletPhysicsPort } from '../BulletPhysicsPort';
-import { GateMachine, InputAdapter, validateTestConfig, TestConfig } from './InputAdapter';
+import { GateMachine, InputAdapter, validateTestConfig, TestConfig, ReadyGate, requestReset } from './InputAdapter';
 import { Step2LogExport } from './Step2LogExport';
 import { Step2RobotPlayer } from './Step2RobotPlayer';
 const { ccclass } = _decorator;
@@ -30,7 +30,7 @@ export class Step2TestController extends Component {
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
   private materialApplied=false; private robotRunning=false;
-  private cooldownWait=false;
+  private cooldownWait=false; private amRef:any=null; private readyGate=new ReadyGate(this.gate,this.log);
 
   private mat(r:number,g:number,b:number):Material|null{
     for(const effectName of ['builtin-unlit','builtin-standard']){
@@ -135,7 +135,7 @@ export class Step2TestController extends Component {
       toInput:(x,y)=>this.toInput(x,y),
       nowMs:()=>this.nowMs,
     });
-    this.adapter.bind(this.system);
+    this.adapter.bind(this.system); this.amRef=this.system.am;
     const cam=this.node.parent?.getChildByName('Main Camera');
     if(cam){cam.name='CameraRig';cam.layer=Layers.Enum.DEFAULT;
       cam.setPosition(HOME.x,HOME.y+9,HOME.z+11);cam.setRotationFromEuler(-42,0,0);
@@ -155,8 +155,8 @@ export class Step2TestController extends Component {
   }
   private identityOk():boolean{
     const ok=this.adapter.boundSystem===this.system
-      &&this.system.am===this.system.am&&!!this.system.am;
-    this.log('IDENTITY',`adapterSystem===controllerSystem=${this.adapter.boundSystem===this.system} amIsMotionSystemAm=true`);
+      &&this.amRef!==null&&this.system.am===this.amRef;
+    this.log('IDENTITY',`adapterSystem===controllerSystem=${this.adapter.boundSystem===this.system} amStableSinceCreate=${this.system.am===this.amRef}`);
     return ok;
   }
   private loadConfig(){
@@ -185,20 +185,17 @@ export class Step2TestController extends Component {
     this.finishReady(why);
   }
   private finishReady(why:string){
-    const snap=this.system.am.ledgerSnapshot();
-    if(this.nowMs<snap.burstCooldownUntil){
-      this.gate.transition('VALIDATING','cooldown-wait');
-      this.cooldownWait=true;
-      this.log('COOLDOWN',`wait now=${this.nowMs.toFixed(0)} burstCooldownUntil=${snap.burstCooldownUntil}`);
-      return;
-    }
+    const r=this.readyGate.decide(this.system,this.nowMs,why);
+    if(r==='COOLDOWN-WAIT'){this.cooldownWait=true;return;}
     this.cooldownWait=false;
-    this.gate.transition('READY',why);
+    if(r==='FAILED'){this.setLabel('FAILED cooldown ledger');return;}
     this.setLabel('READY drag joystick / JUMP BURST BRACE / AUTO LOG RESET');
     this.log('READY',`group=${this.config?.testGroup} qi=${this.system.am.qi} mode=${this.system.am.mode}`);
   }
   doReset(why:string){
-    if(this.gate.state==='FAILED'||this.gate.state==='DESTROYED')return;
+    if(!requestReset(this.gate,this.log,why,()=>this.doResetInner(why)))return;
+  }
+  private doResetInner(why:string){
     this.gate.transition('RESETTING',why);
     this.adapter.clearTouches();
     const am=this.system.am;

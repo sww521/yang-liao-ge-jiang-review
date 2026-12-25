@@ -199,22 +199,41 @@ for(const [id,cfg] of [
   check('N03-unbound',unb.ok===false&&unb.reason==='unbound',unb.reason);
   w.adapter.directEnd(80,false,w.now);
 }
-// ---- gate GN01-GN08 ----
+// ---- gate GN01-GN08 (each non-READY state once, no duplicates) ----
 {
-  for(const [id,state] of [['GN01','LOADING_CONFIG'],['GN02','VALIDATING'],
-      ['GN03','INJECTING'],['GN04','RESETTING'],['GN05','FAILED'],['GN06','FAILED']]){
-    const w=makeWorld(core); w.gate.transition(state,'test');
+  for(const [id,state] of [['GN01','INITIALIZING'],['GN02','LOADING_CONFIG'],
+      ['GN03','VALIDATING'],['GN04','INJECTING'],['GN05','RESETTING'],['GN06','FAILED']]){
+    const w=makeWorld(core);
+    if(state!=='INITIALIZING')w.gate.transition(state,'test');
     const r=w.adapter.directBegin(90,J.x,J.y,w.now);
-    check(id,r.ok===false&&w.system.input.activeCount===0
+    check(id+'-'+state,r.ok===false&&w.system.input.activeCount===0
       &&w.logs.some(l=>l.includes('INPUT-REJECT')&&l.includes(state)),JSON.stringify(r));
   }
   const w=makeWorld(core); w.gate.transition('DESTROYED','test');
   const r=w.adapter.directBegin(91,J.x,J.y,w.now);
-  check('GN07-destroyed',r.ok===false&&w.system.input.activeCount===0);
+  check('GN07-DESTROYED',r.ok===false&&w.system.input.activeCount===0);
   const w2=makeWorld(core); w2.gate.transition('LOADING_CONFIG','test');
   w2.adapter.directBegin(92,JB.x,JB.y,w2.now);
   w2.ready(); w2.advance(500);
   check('GN08-no-delayed-exec',w2.system.am.mode!=='air'&&w2.system.am.jumpCount===0);
+}
+// ---- RESET guard: only READY, rejection zero side effects ----
+{
+  for(const state of ['INITIALIZING','LOADING_CONFIG','VALIDATING','INJECTING','RESETTING','FAILED','DESTROYED']){
+    const w=makeWorld(core); w.ready(40);
+    if(state!=='INITIALIZING')w.gate.transition(state,'test');
+    else w.gate.state='INITIALIZING';
+    let resetCalled=false; const qi0=w.system.am.qi;
+    const snap0=JSON.stringify(w.system.am.ledgerSnapshot());
+    const ok=core.requestReset(w.gate,w.log,'test',()=>{resetCalled=true;});
+    check('RESET-REJECT-'+state,ok===false&&resetCalled===false
+      &&w.gate.state===state&&w.system.am.qi===qi0
+      &&JSON.stringify(w.system.am.ledgerSnapshot())===snap0
+      &&w.logs.some(l=>l.includes('RESET-REJECT')));
+  }
+  const w=makeWorld(core); w.ready(40); let called=false;
+  const ok=core.requestReset(w.gate,w.log,'test',()=>{called=true;});
+  check('RESET-READY-allowed',ok===true&&called===true);
 }
 // ---- cooldown C-N01..C-N05 (C-N03 = FIX-005-R1 legal flow) ----
 {
@@ -242,15 +261,30 @@ for(const [id,cfg] of [
   const wNew=makeWorld(core); wNew.ready(40);
   check('C-N04-instance-ledger',wNew.system.am!==w.system.am
     &&wNew.system.am.ledgerSnapshot().lastBurstAt===-1e9);
-  // C-N05: unverifiable cooldown (snapshot broken) must stop, not pass
-  const broken={ledgerSnapshot:()=>{throw new Error('unreadable');}};
-  let stopped=false; try{broken.ledgerSnapshot();}catch(e){stopped=true;}
-  check('C-N05-unverifiable-stops',stopped===true);
+  // C-N05: real ReadyGate flow with ledger read fault injected into the
+  // real ActionManager instance -> FAILED, no READY, input rejected, no writes
+  const w5=makeWorld(core); w5.system.am.qi=40;
+  const qi5=w5.system.am.qi;
+  w5.system.am.ledgerSnapshot=()=>{throw new Error('ledger-unreadable');};
+  const rg=new core.ReadyGate(w5.gate,w5.log);
+  const decision=rg.decide(w5.system,w5.now,'c-n05');
+  const rej=w5.adapter.directBegin(102,J.x,J.y,w5.now);
+  check('C-N05-fail-closed',decision==='FAILED'&&w5.gate.state==='FAILED'
+    &&!w5.logs.some(l=>l.includes('->READY'))
+    &&rej.ok===false&&w5.system.input.activeCount===0
+    &&w5.system.am.qi===qi5,
+    `decision=${decision} gate=${w5.gate.state} qi=${w5.system.am.qi}`);
 }
 // ---- identity ----
 {
-  const w=makeWorld(core);
-  check('IDENTITY',w.adapter.boundSystem===w.system&&w.system.am===w.system.am);
+  const w=makeWorld(core); w.ready(100);
+  const systemRef=w.system, amRef=w.system.am;
+  w.adapter.directBegin(120,J.x,J.y,w.now); w.adapter.directMove(120,J.x+90,J.y);
+  w.adapter.onHide(); w.adapter.onShow();
+  w.gate.transition('RESETTING','test'); w.adapter.clearTouches(); w.system.reset('full');
+  w.gate.transition('READY','test');
+  check('IDENTITY-stable',w.adapter.boundSystem===systemRef&&w.system===systemRef
+    &&w.system.am===amRef);
 }
 // ---- robot player through real gate path ----
 {
@@ -260,27 +294,35 @@ for(const [id,cfg] of [
   const res=await robot.run();
   check('ROBOT',res.every(r=>r.ok),res.map(r=>r.id+':'+r.ok).join(' '));
 }
-// ---- mutations: broken implementations must be caught ----
+// ---- mutations: mutated implementations run through the ORIGINAL assertions ----
 {
-  // mutation 1: gate check removed -> GN assertion would fail
-  const w=makeWorld(core); w.gate.transition('LOADING_CONFIG','mut');
-  const orig=w.adapter.gateCheck?.bind(w.adapter);
-  w.adapter.directBegin=(nid,x,y,now)=>w.system.touchStart(nid,x,y,now);
-  const r=w.adapter.directBegin(110,J.x,J.y,w.now);
-  check('MUT-gate-removed-detected',r.ok===true&&w.system.input.activeCount===1,
-    'broken gate lets input through; GN01 assertion (activeCount===0) would FAIL');
-  // mutation 2: clearAll not clearing vector -> J06 assertion would fail
-  const w2=makeWorld(core); w2.ready();
-  w2.adapter.directBegin(111,J.x,J.y,w2.now); w2.adapter.directMove(111,J.x+90,J2y(w2));
-  function J2y(w){return J.y;}
-  w2.system.input.owners.clear(); w2.system.input.touchControl.clear(); // vector kept
-  check('MUT-clearAll-detected',w2.system.input.vector.x!==0,
-    'broken clearAll keeps vector; IN-J06 assertion would FAIL');
-  // mutation 3: clearTransient not exiting burst -> L08 assertion would fail
-  const w3=makeWorld(core); w3.ready(100);
-  w3.adapter.directBegin(112,BB.x,BB.y,w3.now); w3.adapter.directEnd(112,false,w3.now);
-  w3.system.input.clearAll(); w3.system.am.clearTransient(); // old onFocusLost
-  check('MUT-old-focuslost-detected',w3.system.am.mode==='burst',
-    'old onFocusLost leaves burst mode; IN-L08 assertion would FAIL');
+  const gnAssertion=(w)=>{ const r=w.adapter.directBegin(110,J.x,J.y,w.now);
+    return r.ok===false&&w.system.input.activeCount===0; };
+  const wOk=makeWorld(core); wOk.gate.transition('LOADING_CONFIG','mut-base');
+  const wMut=makeWorld(core); wMut.gate.transition('LOADING_CONFIG','mut');
+  wMut.adapter.gateCheck=()=>true; // mutation: gate removed
+  check('MUT-gate-removed',gnAssertion(wOk)===true&&gnAssertion(wMut)===false,
+    'original GN assertion passes on real impl, fails on mutated impl');
+  const clearAssertion=(w)=>{ w.adapter.clearTouches();
+    return w.system.input.activeCount===0&&w.system.input.vector.x===0; };
+  const cOk=makeWorld(core); cOk.ready();
+  cOk.adapter.directBegin(111,J.x,J.y,cOk.now); cOk.adapter.directMove(111,J.x+90,J.y);
+  const cMut=makeWorld(core); cMut.ready();
+  cMut.adapter.directBegin(111,J.x,J.y,cMut.now); cMut.adapter.directMove(111,J.x+90,J.y);
+  cMut.system.input.clearAll=()=>{cMut.system.input.owners.clear();
+    cMut.system.input.touchControl.clear();}; // mutation: vector not cleared
+  check('MUT-clearAll-vector',clearAssertion(cOk)===true&&clearAssertion(cMut)===false,
+    'original J06 assertion passes on real impl, fails on mutated impl');
+  const hideAssertion=(w)=>{ w.adapter.onHide();
+    return w.system.am.mode==='safeStop'&&w.system.input.activeCount===0
+      &&w.system.am.pendingImpulse===null; };
+  const hOk=makeWorld(core); hOk.ready(100);
+  hOk.adapter.directBegin(112,BB.x,BB.y,hOk.now); hOk.adapter.directEnd(112,false,hOk.now);
+  const hMut=makeWorld(core); hMut.ready(100);
+  hMut.adapter.directBegin(112,BB.x,BB.y,hMut.now); hMut.adapter.directEnd(112,false,hMut.now);
+  hMut.system.onFocusLost=()=>{hMut.system.input.clearAll();
+    hMut.system.am.clearTransient();}; // mutation: old onFocusLost
+  check('MUT-old-focuslost',hideAssertion(hOk)===true&&hideAssertion(hMut)===false,
+    'original L08 assertion passes on real impl, fails on mutated impl');
 }
 process.exit(summary()===0?0:1);
