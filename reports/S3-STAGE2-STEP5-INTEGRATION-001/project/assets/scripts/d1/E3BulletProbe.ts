@@ -4,9 +4,12 @@ const { ccclass } = _decorator;
 @ccclass('E3BulletProbe')
 export class E3BulletProbe extends Component {
   start(){
+    const runId='E3-'+Date.now(); console.log('[E3] runId',runId);
     const ps:any=PhysicsSystem.instance;
-    console.log('[E3] backend=',ps?.physicsWorld?.constructor?.name,'auto=',ps?.autoSimulation,'fixed=',ps?.fixedTimeStep);
+    console.log('[E3] engineId=',ps?.physicsEngineId,'backend=',ps?.physicsWorld?.constructor?.name,'auto=',ps?.autoSimulation,'fixed=',ps?.fixedTimeStep);
     const rb=this.node.getComponent(RigidBody);
+    const col:any=this.node.getComponent('cc.Collider')||this.node.components?.find((c:any)=>c.on);
+    try{col?.on('onCollisionEnter',(e:any)=>console.log('[E3] collision-enter',e?.otherCollider?.node?.name));col?.on('onCollisionExit',(e:any)=>console.log('[E3] collision-exit',e?.otherCollider?.node?.name));}catch(e){}
     if(!rb){console.log('[E3] FAIL no RigidBody');return;}
     const v=new Vec3(); rb.getLinearVelocity(v);
     console.log('[E3] vel-before',v.x,v.y,v.z);
