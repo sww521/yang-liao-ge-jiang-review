@@ -20,11 +20,13 @@ ad.bind(s); ad.ready=true; bindPhysicsFault(s,ad,()=>{}); // setup-ready
 ad.pointerBegin('old',200,550,0);
 s.step(16,1000);
 ok('old touch cleared',ad.pointerIds.size===0);
+const mv=ad.pointerMove('old',260,550,16); ok('old touch move rejected',mv.ok===false);
 ok('fault latched',s.physicsFault===true&&ad.ready===false);
 const gate=new ResetGate(ad);
 // recovery RESET while vel still failing -> fail, stays latched
 globalThis.__syncCalls=0; globalThis.__syncFail=true; const r1=gate.run(s,()=>{}); globalThis.__syncFail=false;
 ok('sync+rollback both attempted',globalThis.__syncCalls>=2);
+ok('double failure latched',s.physicsFault===true&&ad.ready===false);
 ok('recovery fail stays latched',r1===false&&s.physicsFault===true&&ad.ready===false);
 ad.onShow();
 ok('EVENT_SHOW no clear',s.physicsFault===true&&ad.ready===false);
