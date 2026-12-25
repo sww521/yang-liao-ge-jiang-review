@@ -1,0 +1,102 @@
+PASS CFG-joystick {"ok":true,"config":{"version":1,"testQiInitial":0,"testGroup":"joystick","enableBurstTest":false}}
+PASS CFG-COMBO-joystick combo-mismatch
+PASS CFG-button {"ok":true,"config":{"version":1,"testQiInitial":40,"testGroup":"button","enableBurstTest":true}}
+PASS CFG-COMBO-button combo-mismatch
+PASS CFG-multitouch {"ok":true,"config":{"version":1,"testQiInitial":40,"testGroup":"multitouch","enableBurstTest":true}}
+PASS CFG-COMBO-multitouch combo-mismatch
+PASS CFG-lifecycle {"ok":true,"config":{"version":1,"testQiInitial":40,"testGroup":"lifecycle","enableBurstTest":true}}
+PASS CFG-COMBO-lifecycle combo-mismatch
+PASS CFG-negative {"ok":true,"config":{"version":1,"testQiInitial":0,"testGroup":"negative","enableBurstTest":false}}
+PASS CFG-COMBO-negative combo-mismatch
+PASS CFG-gate-negative {"ok":true,"config":{"version":1,"testQiInitial":0,"testGroup":"gate-negative","enableBurstTest":false}}
+PASS CFG-COMBO-gate-negative combo-mismatch
+PASS CFG-cooldown-negative {"ok":true,"config":{"version":1,"testQiInitial":40,"testGroup":"cooldown-negative","enableBurstTest":true}}
+PASS CFG-COMBO-cooldown-negative combo-mismatch
+PASS CFG-version version
+PASS CFG-unknown-group testGroup-unknown
+PASS CFG-space-group testGroup-unknown
+PASS CFG-qi-low-burst testQiInitial-burst-range-40-100
+PASS CFG-qi-neg testQiInitial-range-0-100
+PASS CFG-qi-nan testQiInitial-not-finite
+PASS CFG-qi-inf testQiInitial-not-finite
+PASS CFG-qi-type testQiInitial-not-finite
+PASS CFG-missing testQiInitial-not-finite
+PASS CFG-null config-not-object
+PASS IN-J01-8dir 
+PASS IN-J02-continuous 
+PASS IN-J03-end-zero 
+PASS IN-J04-cancel-zero 
+PASS IN-J05-id-mismatch 
+PASS IN-J06-clearAll 
+PASS IN-J07-normalize |v|=1
+PASS IN-B01-jump 
+PASS IN-B01-air-reject airborne
+PASS IN-B02-burst qi=0
+PASS IN-B02-insufficient insufficient-qi
+PASS IN-B03-brace-on 
+PASS IN-B03-brace-off 
+PASS IN-B04-no-top-button 
+PASS IN-B05-no-control no-control
+PASS IN-M01-ownership 
+PASS IN-M03-cross-end 
+PASS IN-M04-cancel-isolated 
+PASS IN-M02a airborne
+PASS IN-M02b burst-active
+PASS IN-M02c 
+PASS IN-M02d brace-active-release-first
+PASS IN-M02e 
+PASS IN-M02f {"ok":true}
+PASS IN-M05-reset {"ok":true,"sequence":["lockInput","clearTouches","clearBuffer","clearVelocityContacts","readType","restore","syncPhysics","validate","openInput"]}
+PASS IN-L07-hide-move mode=safeStop touches=0
+PASS IN-L10-no-resume-while-hidden 
+PASS IN-L10-show-idle 
+PASS IN-L10-new-touch 
+PASS IN-L08-hide-burst mode=safeStop touches=0
+PASS IN-L08-ledger-kept 
+PASS IN-L08-no-continue 
+PASS IN-L09-hide-brace mode=safeStop touches=0
+PASS IN-L01 
+PASS IN-L02 
+PASS IN-L03 
+PASS IN-L04 
+PASS IN-L05-cancel 
+PASS IN-L06-one-abnormal 
+PASS IN-L11-duplicate-attach 
+PASS IN-L11-detached 
+PASS IN-L11-reattach-single 
+PASS N01-duplicate-touch touch-already-bound
+PASS N02-occupied occupied-joystick
+PASS N03-unbound unbound
+PASS GN01-INITIALIZING {"ok":false,"reason":"gate-INITIALIZING"}
+PASS GN02-LOADING_CONFIG {"ok":false,"reason":"gate-LOADING_CONFIG"}
+PASS GN03-VALIDATING {"ok":false,"reason":"gate-VALIDATING"}
+PASS GN04-INJECTING {"ok":false,"reason":"gate-INJECTING"}
+PASS GN05-RESETTING {"ok":false,"reason":"gate-RESETTING"}
+PASS GN06-FAILED {"ok":false,"reason":"gate-FAILED"}
+PASS GN07-DESTROYED 
+PASS GN08-no-delayed-exec 
+PASS RESET-REJECT-INITIALIZING 
+PASS RESET-REJECT-LOADING_CONFIG 
+PASS RESET-REJECT-VALIDATING 
+PASS RESET-REJECT-INJECTING 
+PASS RESET-REJECT-RESETTING 
+PASS RESET-REJECT-FAILED 
+PASS RESET-REJECT-DESTROYED 
+PASS RESET-READY-allowed 
+PASS C-N03-first-burst qi=0
+PASS C-N01-no-bypass burst-active
+PASS C-N03-mode-recovered midMode=move mode=move now=950 until=650
+PASS C-N03-insufficient-qi {"ok":false,"reason":"insufficient-qi"}
+PASS C-N02-cooldown-guard 
+PASS C-N04-instance-ledger 
+PASS C-N05-fail-closed decision=FAILED gate=FAILED qi=40
+PASS IDENTITY-stable 
+PASS ROBOT ROBOT-JOY:true ROBOT-RELEASE:true ROBOT-JUMP:true ROBOT-BURST:true ROBOT-BRACE:true
+PASS MUT-gate-removed original GN assertion passes on real impl, fails on mutated impl
+PASS MUT-clearAll-vector original J06 assertion passes on real impl, fails on mutated impl
+PASS MUT-old-focuslost original L08 assertion passes on real impl, fails on mutated impl
+PASS KB-vector 
+PASS KB-multipoint 
+PASS BURST-FACING burstDir=(0.00,-1.00)
+PASS BURST-NO-ENDLESS-WALK mode=idle move=(0,0)
+TOTAL pass=101 fail=0 failures=none

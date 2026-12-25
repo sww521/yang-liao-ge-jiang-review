@@ -189,7 +189,7 @@ export class Step2TestController extends Component {
     if(r==='COOLDOWN-WAIT'){this.cooldownWait=true;return;}
     this.cooldownWait=false;
     if(r==='FAILED'){this.setLabel('FAILED cooldown ledger');return;}
-    this.setLabel('READY v7 WASD move SPACE jump SHIFT burst F brace R reset');
+    this.setLabel('READY v8-E4 WASD move SPACE jump SHIFT burst F brace R reset');
     this.log('READY',`group=${this.config?.testGroup} qi=${this.system.am.qi} mode=${this.system.am.mode}`);
   }
   doReset(why:string){
@@ -380,7 +380,7 @@ export class Step2TestController extends Component {
       this.visualRoot.setRotationFromEuler(0,this.visualYaw,0);
     }
     if(this.frame%30===0)this.setLabel(
-      `v7 ${this.gate.state} mode=${this.system.am.mode} qi=${this.system.am.qi.toFixed(0)} pos=(${this.port.position.x.toFixed(1)},${this.port.position.z.toFixed(1)})`);
+      `v8-E4 ${this.gate.state} mode=${this.system.am.mode} qi=${this.system.am.qi.toFixed(0)} pos=(${this.port.position.x.toFixed(1)},${this.port.position.z.toFixed(1)})`);
   }
   onDestroy(){
     this.gate.transition('DESTROYED','scene-destroy');

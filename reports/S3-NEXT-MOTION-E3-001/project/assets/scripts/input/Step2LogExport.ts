@@ -23,6 +23,12 @@ export class Step2LogExport{
     this.log('EXPORT',`lines=${this.lines.length} logSha256=${sha}`);
     try{
       const g:any=globalThis as any;
+      if(g.wx&&g.wx.setClipboardData){
+        g.wx.setClipboardData({data:this.text(),
+          success:()=>this.log('EXPORT','clipboard ok (wx)'),
+          fail:(e:any)=>this.log('EXPORT',`clipboard fail ${JSON.stringify(e)}`)});
+        return;
+      }
       const blob=new g.Blob([this.text()],{type:'text/plain;charset=utf-8'});
       const a=g.document.createElement('a');
       a.href=g.URL.createObjectURL(blob);
