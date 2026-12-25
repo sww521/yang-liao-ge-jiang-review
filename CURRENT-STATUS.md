@@ -1,3 +1,4 @@
+- 现行停点（2026-12-25上午，第2步前置包FIX-005完成·待复审）：输入门禁八状态机（控制器唯一管理/适配器唯一执行/非READY不传/禁延迟补执行/GN01-GN08负向）、testGroup七标识与enableBurstTest严格匹配组合、非爆发组犟气0-100、Reset后650ms冷却以ledgerSnapshot().burstCooldownUntil只读核验（C-N01-C-N05）、FIX-003旧独立实例方案04/06就地标记废止、旧路径grep命令与原始输出入08号；只改04/05/06/08与本文件，零工程修改未启动Creator/Simulator/微信未启动第2步施工，停等ChatGPT按H01-H31复审，通过后只提交第2步授权建议。
 - 现行停点（2026-12-25上午，第2步前置包FIX-004完成·待复审）：唯一MotionSystem/ActionManager实例关系+身份断言+负向七类、TEST-ONLY字段范围40-100与Reset重注入统一04/05/06；零工程修改未启动第2步，停等ChatGPT复审。
 - 现行停点（2026-12-25上午，FIX-003自查补漏）：用户追问后全量grep发现06号旧tests/机器人/日志路径残留与新白名单冲突，已统一为assets/scripts/input/路径；其余不变，待复审。
 - 现行停点（2026-12-25上午，第2步前置包FIX-003定点修正完成·待复审）：日志三类统一、TEST-ONLY唯一路径与时序、InputAdapter唯一监听责任方案B、IN-L11五步、白名单含Meta区分；零工程修改未启动第2步，停等ChatGPT按H01-H23复审。
