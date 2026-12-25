@@ -1,4 +1,4 @@
-import { _decorator, Component, PhysicsSystem, RigidBody, Vec3, geometry } from 'cc';
+import { _decorator, Component, PhysicsSystem, RigidBody, Vec3, geometry, director, find } from 'cc';
 const { ccclass } = _decorator;
 // E3-TEST probe: real Bullet verification, no production params
 @ccclass('E3BulletProbe')
@@ -7,7 +7,7 @@ export class E3BulletProbe extends Component {
     const runId='E3-'+Date.now(); console.log('[E3] runId',runId);
     const ps:any=PhysicsSystem.instance;
     console.log('[E3] engineId=',ps?.physicsEngineId,'backend=',ps?.physicsWorld?.constructor?.name,'auto=',ps?.autoSimulation,'fixed=',ps?.fixedTimeStep);
-    const rb=this.node.getComponent(RigidBody);
+    let rb=this.node.getComponent(RigidBody); if(!rb){const all=director.getScene()?.children||[]; for(const n of all){rb=n.getComponent(RigidBody)||n.children?.map((c:any)=>c.getComponent(RigidBody)).find(Boolean); if(rb)break;}}
     const col:any=this.node.getComponent('cc.Collider')||this.node.components?.find((c:any)=>c.on);
     try{col?.on('onCollisionEnter',(e:any)=>console.log('[E3] collision-enter',e?.otherCollider?.node?.name));col?.on('onCollisionExit',(e:any)=>console.log('[E3] collision-exit',e?.otherCollider?.node?.name));}catch(e){}
     if(!rb){console.log('[E3] FAIL no RigidBody');return;}
