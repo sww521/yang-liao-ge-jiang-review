@@ -8,7 +8,7 @@ const { ProductionInputAdapter } = await import('../assets/scripts/d1/Production
 const { createProductionConfig, requireTopHitConfig } = await import('../assets/scripts/production/ProductionConfig.ts');
 import fs from 'node:fs';
 let pass=0,fail=0; const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
-const params={qiMax:100,qiInitial:30,topHitGain:8,burstCost:40,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
+const params={qiMax:100,qiInitial:30,topHitGains:[8,7.5,7,6.5,6,5.5],gainFloor:5,burstCost:60,lightDirDotExclusive:0,mediumDirDotMin:0.5,mediumSpeedMin:3.0,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
 // R1 OPEN-14 unconfigured blocked
 let threw=false; try{requireTopHitConfig(createProductionConfig({source:'production',version:'step5-1',topHit:null}))}catch{threw=true}
 ok('R1 OPEN-14 blocked',threw);

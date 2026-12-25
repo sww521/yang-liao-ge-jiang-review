@@ -8,7 +8,7 @@ import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
 import { ProductionInputAdapter, ResetGate, bindPhysicsFault } from './ProductionInputAdapter';
-import { createProductionConfig, requireTopHitConfig } from '../production/ProductionConfig';
+import { createOpen14ProductionConfig, requireTopHitConfig } from '../production/ProductionConfig';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
@@ -111,12 +111,17 @@ export class ProductionAssembly extends Component {
     this.log('MODEL','placeholder-visible (formal sheep asset pending)');
     // unique instance chain: controller -> MotionSystem -> MotionSystem.am
     this.port=new BulletPhysicsPort(this.physicsRoot,this.sheepRb,this.log);
-    const cfg=createProductionConfig({source:'production',version:'step5-1',
-      topHit:null // OPEN-14 unadjudicated: config gate blocks startup});
+    // OPEN-14受控注入(隔离工程):参数已由用户正式裁决,静态/E2门禁后注入;
+    // 未注入时topHit:null仍由requireTopHitConfig阻断启动。正式工程不迁移。
+    const cfg=createOpen14ProductionConfig();
     const th=requireTopHitConfig(cfg);
+    this.log('OPEN14-CONFIG',`version=${cfg.version} qiInitial=${th.qiInitial} qiCap=${th.qiCap} burstCost=${th.burstCost} gains=${th.gains.join('/')} floor=${th.gainFloor} cooldownMs=${th.cooldownMs}`);
     this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port,
-      actionParams:{qiMax:th.qiCap,qiInitial:30,topHitGain:th.gains[0],burstCost:40,
-        braceDrainPerSec:10,cooldownMs:th.cooldownMs,burstMs:320,recoverMs:400,
+      actionParams:{qiMax:th.qiCap,qiInitial:th.qiInitial,topHitGains:th.gains,
+        gainFloor:th.gainFloor,burstCost:th.burstCost,
+        braceDrainPerSec:th.braceDrainPerSec,cooldownMs:th.cooldownMs,
+        lightDirDotExclusive:th.lightDirDotExclusive,mediumDirDotMin:th.mediumDirDotMin,
+        mediumSpeedMin:th.mediumSpeedMin,burstMs:320,recoverMs:400,
         moveSpeed:3.2,jumpVel:6.5,burstSpeed:8}});
     this.adapter=new ProductionInputAdapter(this.log,{
       onUiTap:(x,y)=>this.uiTap(x,y),
@@ -160,8 +165,15 @@ export class ProductionAssembly extends Component {
     const am=this.system.am; const qiBefore=am.qi;
     // same evidence derivation as isolation scene: moving into the prop
     const moving=am.mode==='move'&&(am.move.x!==0||am.move.y!==0);
-    const ctx={source:'move',moving,validDirection:moving,
-      moveVector:{x:am.move.x,y:am.move.y}};
+    // 目标分类:墙体=固定障碍;DynamicCube分类归属未裁决(OPEN),明确未分类拒绝收益结算。
+    const targetClass=other==='DynamicCube'?'unclassified':'fixed';
+    const sp0=this.port.syncPosition();
+    const dx=otherPos.x-sp0.x, dz=otherPos.z-sp0.z;
+    const dl=Math.hypot(dx,dz), ml=Math.hypot(am.move.x,am.move.y);
+    const dirDot=(dl>0&&ml>0)?(am.move.x/ml)*(dx/dl)+(am.move.y/ml)*(dz/dl):0;
+    const speed=Math.hypot(this.port.velocity.x,this.port.velocity.z);
+    const ctx={source:'move',moving,validDirection:moving,targetClass,targetId:other,
+      dirDot,speed,moveVector:{x:am.move.x,y:am.move.y}};
     const r:any=other==='Ground'?{ok:false,reason:'ground'}
       :this.system.topHitContact(other,this.nowMs,ctx);
     const sp=this.port.syncPosition(); this.log('CONTACT-ENTER',`vs ${other} mode=${am.mode} topHit=${JSON.stringify(r)} qi=${qiBefore}->${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) otherPos=(${otherPos.x.toFixed(2)},${otherPos.y.toFixed(2)},${otherPos.z.toFixed(2)})`);

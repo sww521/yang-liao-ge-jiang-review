@@ -116,8 +116,9 @@ export class E3BulletProbe extends Component {
         viewport: { w: 1280, h: 720 },
         physics: port,
         actionParams: {
-          qiMax: 100, qiInitial: 0, topHitGain: 0, burstCost: 40,
-          braceDrainPerSec: 0, cooldownMs: 650, burstMs: 320, recoverMs: 400,
+          qiMax: 100, qiInitial: 0, topHitGains: [0], gainFloor: 0, burstCost: 40,
+          braceDrainPerSec: 0, cooldownMs: 650, lightDirDotExclusive: 0,
+          mediumDirDotMin: 0.5, mediumSpeedMin: 3.0, burstMs: 320, recoverMs: 400,
           moveSpeed: 0, jumpVel: 0, burstSpeed: 0,
         },
       });

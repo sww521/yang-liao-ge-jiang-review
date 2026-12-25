@@ -37,7 +37,7 @@ export function validateCheckpointSnapshot(c:any):string|null{
   // last*At+650 (PARAMS.cooldownMs, frozen); lastTopHit.at is the same now
   // written to lastTopHitAt, and null only with the -1e9 sentinel.
   if(c.burstResource!==c.qi)return 'snapshot-cross-burstResource-qi';
-  if(c.burstCooldownUntil!==c.lastBurstAt+650)return 'snapshot-cross-burstCooldown';
+  if(c.burstCooldownUntil!==c.lastBurstAt)return 'snapshot-cross-burstCooldown'; // OPEN-14:爆发无650ms冷却
   if(c.topHitCooldownUntil!==c.lastTopHitAt+650)return 'snapshot-cross-topHitCooldown';
   if(c.lastTopHit===null){ if(c.lastTopHitAt!==-1e9)return 'snapshot-cross-lastTopHit-null'; }
   else if(c.lastTopHit.at!==c.lastTopHitAt||c.lastTopHit.contactId.trim().length===0||c.lastTopHit.at<0)
@@ -127,6 +127,14 @@ export class MotionSystem{
     // write; invalid -> safeStop with input/action cleared, zero partial write.
     let prepared:any=null;
     if(type==='checkpoint'){
+      // OPEN-14:检查点快照具体字段仍OPEN,无已批准字段定义。
+      // 保持明确未开放:不伪装成功,不用整关重开替代,不扩大快照范围。
+      seq.push('checkpoint-open-blocked');
+      this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;
+      this.am.endReset(false);
+      return{ok:false,reason:'checkpoint-snapshot-fields-open-unadjudicated',sequence:seq};
+    }
+    if(false){
       if(opts.corruptSnapshot||!this.checkpoint){seq.push('validateSnapshot');this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-missing-or-corrupt',sequence:seq};}
       // FIX-004: clone/validate/temp-build inside one exception boundary.
       // Circular refs, BigInt, throwing getter/toJSON/Proxy must safeStop

@@ -38,7 +38,7 @@ chk('P3b mutation does not take effect', !mutated && cfg.version === 'step1-unco
 chk('P4 test entry explicit TEST_CONFIG accepted', createTestRuntime(TEST_CONFIG).mode === 'test');
 // N3: invalid production values rejected
 chk('N3 invalid topHit values rejected',
-  throws(() => createProductionConfig({ source: 'production', version: 'x', topHit: { cooldownMs: -1, gains: [1], qiCap: 100, minDirDot: 0.5 } })));
+  throws(() => createProductionConfig({ source: 'production', version: 'x', topHit: { cooldownMs: -1, gains: [8], gainFloor: 5, qiInitial: 30, qiCap: 100, burstCost: 60, braceDrainPerSec: 10, lightDirDotExclusive: 0, mediumDirDotMin: 0.5, mediumSpeedMin: 3.0 } })));
 chk('N3b missing version rejected',
   throws(() => createProductionConfig({ source: 'production', topHit: null })));
 
@@ -46,7 +46,7 @@ chk('N3b missing version rejected',
 // N4: hand-built source=production object with complete fields must be
 // rejected by requireTopHitConfig (bypasses the factory registry).
 const handBuilt = Object.freeze({ source: 'production', version: 'hand-built',
-  topHit: Object.freeze({ cooldownMs: 1, gains: Object.freeze([1]), qiCap: 1, minDirDot: 0 }),
+  topHit: Object.freeze({ cooldownMs: 650, gains: Object.freeze([8]), gainFloor: 5, qiInitial: 30, qiCap: 100, burstCost: 60, braceDrainPerSec: 10, lightDirDotExclusive: 0, mediumDirDotMin: 0.5, mediumSpeedMin: 3.0 }),
   crate: null, spring: null });
 chk('N4 hand-built production object rejected by guard', throws(() => requireTopHitConfig(handBuilt)));
 // N4b: forged/cloned config (spread of a real one) is not registered either
@@ -64,9 +64,9 @@ chk('P5 factory config passes source check (fails only as unconfigured)',
 // test fixture only; values are synthetic guard-mechanics fixtures, not
 // adjudicated production parameters.
 const cfgNested = createProductionConfig({ source: 'production', version: 'fixture-nested',
-  topHit: { cooldownMs: 2, gains: [3], qiCap: 4, minDirDot: 0 }, crate: null, spring: null });
+  topHit: { cooldownMs: 650, gains: [8,7.5], gainFloor: 5, qiInitial: 30, qiCap: 100, burstCost: 60, braceDrainPerSec: 10, lightDirDotExclusive: 0, mediumDirDotMin: 0.5, mediumSpeedMin: 3.0 }, crate: null, spring: null });
 chk('P5b root and nested topHit frozen', Object.isFrozen(cfgNested) && Object.isFrozen(cfgNested.topHit) && Object.isFrozen(cfgNested.topHit.gains));
-chk('P5c factory config with topHit passes guard', requireTopHitConfig(cfgNested).cooldownMs === 2);
+chk('P5c factory config with topHit passes guard', requireTopHitConfig(cfgNested).cooldownMs === 650);
 
 console.log(`config-isolation ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

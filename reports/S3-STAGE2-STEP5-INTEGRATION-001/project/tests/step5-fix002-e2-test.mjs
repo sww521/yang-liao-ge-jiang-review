@@ -6,7 +6,7 @@ export async function resolve(spec,ctx,next){
 const { MotionSystem } = await import('../assets/scripts/d1/MotionSystem.ts');
 const { ProductionInputAdapter } = await import('../assets/scripts/d1/ProductionInputAdapter.ts');
 let pass=0,fail=0; const ok=(n,c,d='')=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n,d)};
-const params={qiMax:100,qiInitial:30,topHitGain:8,burstCost:40,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
+const params={qiMax:100,qiInitial:30,topHitGains:[8,7.5,7,6.5,6,5.5],gainFloor:5,burstCost:60,lightDirDotExclusive:0,mediumDirDotMin:0.5,mediumSpeedMin:3.0,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
 function world(){const s=new MotionSystem({viewport:{w:1280,h:720},actionParams:params});
  s.physics.position={x:1,y:0.66,z:5}; s.am.qi=55; return s;}
 // 1 sync fail, restore ok -> physics back

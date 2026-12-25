@@ -5,24 +5,29 @@
 // - Missing config fails loudly; there is NO fallback to any test config.
 // - Test-shaped config (test-only fields, or source !== 'production') is
 //   rejected at the production entry. Test values are not embedded here.
-// - Parameters not yet adjudicated (OPEN-04 crate, OPEN-06 spring,
-//   OPEN-14 top-hit/qi curve) stay null = unconfigured. Modules depending
-//   on them must call the require* guard and stay blocked until the user
-//   adjudicates real values. No value in this file is a production value.
+// - OPEN-14参数已由用户正式裁决（2026-12-25），当前工程实现待完成；
+//   生产配置尚未完成受控注入，门禁继续阻断未配置启动。
+//   OPEN-04 crate / OPEN-06 spring 仍未裁决，保持 null。
 // - The returned config is a frozen copy: business code cannot mutate it.
 // - source + version make every config traceable to its origin.
 
 export interface TopHitProductionConfig {
-  cooldownMs: number;
-  gains: readonly number[];
+  cooldownMs: number;            // 650,普通顶撞统一门控(冲量/收益/木箱结算)
+  gains: readonly number[];      // 按同一目标已结算次数递减
+  gainFloor: number;             // 递减下限
+  qiInitial: number;
   qiCap: number;
-  minDirDot: number;
+  burstCost: number;
+  braceDrainPerSec: number;      // 犟住有效抵抗期间每秒消耗
+  lightDirDotExclusive: number;  // 轻物:点积严格大于此值
+  mediumDirDotMin: number;       // 中型物:点积大于或等于此值
+  mediumSpeedMin: number;        // 中型物:水平速度大于或等于此值(m/s)
 }
 
 export interface ProductionConfig {
   source: 'production';
   version: string;
-  // null = unconfigured, pending adjudication (OPEN-14). Never default-filled.
+  // null = 未完成受控注入;OPEN-14已裁决,不得默认填充,门禁阻断启动。
   topHit: TopHitProductionConfig | null;
   // null = unconfigured, pending adjudication (OPEN-04 / OPEN-06).
   crate: null;
@@ -59,21 +64,38 @@ function validateTopHit(v: unknown): TopHitProductionConfig | null {
   for (const k of TEST_ONLY_KEYS) {
     if (k in v) throw new ProductionConfigError(`production config: test-only field "${k}" must not enter production`);
   }
-  const cooldownMs: unknown = v.cooldownMs;
+  if ('minDirDot' in v) throw new ProductionConfigError('production config: legacy global minDirDot rejected; use per-class direction thresholds');
+  const num = (k: string): number => {
+    const x: unknown = v[k];
+    if (!isFiniteNumber(x)) throw new ProductionConfigError(`production config: topHit.${k} must be a finite number`);
+    return x;
+  };
+  const cooldownMs = num('cooldownMs');
+  const gainFloor = num('gainFloor');
+  const qiInitial = num('qiInitial');
+  const qiCap = num('qiCap');
+  const burstCost = num('burstCost');
+  const braceDrainPerSec = num('braceDrainPerSec');
+  const lightDirDotExclusive = num('lightDirDotExclusive');
+  const mediumDirDotMin = num('mediumDirDotMin');
+  const mediumSpeedMin = num('mediumSpeedMin');
   const gains: unknown = v.gains;
-  const qiCap: unknown = v.qiCap;
-  const minDirDot: unknown = v.minDirDot;
-  if (!isFiniteNumber(cooldownMs) || cooldownMs <= 0) throw new ProductionConfigError('production config: topHit.cooldownMs must be a positive number');
+  if (cooldownMs <= 0) throw new ProductionConfigError('production config: topHit.cooldownMs must be positive');
   if (!Array.isArray(gains) || gains.length === 0 || !gains.every((g: unknown) => isFiniteNumber(g) && g >= 0)) {
     throw new ProductionConfigError('production config: topHit.gains must be a non-empty array of non-negative numbers');
   }
-  if (!isFiniteNumber(qiCap) || qiCap <= 0) throw new ProductionConfigError('production config: topHit.qiCap must be a positive number');
-  if (!isFiniteNumber(minDirDot) || minDirDot < -1 || minDirDot > 1) throw new ProductionConfigError('production config: topHit.minDirDot must be within [-1, 1]');
+  const g = gains as number[];
+  if (gainFloor < 0 || g.some((x) => x < gainFloor)) throw new ProductionConfigError('production config: gains must not fall below gainFloor');
+  for (let i = 1; i < g.length; i++) if (g[i] > g[i - 1]) throw new ProductionConfigError('production config: gains must be non-increasing');
+  if (qiCap <= 0 || qiInitial < 0 || qiInitial > qiCap) throw new ProductionConfigError('production config: qiInitial must be within [0, qiCap]');
+  if (burstCost <= 0 || burstCost > qiCap) throw new ProductionConfigError('production config: burstCost must be within (0, qiCap]');
+  if (braceDrainPerSec < 0) throw new ProductionConfigError('production config: braceDrainPerSec must be non-negative');
+  if (lightDirDotExclusive < -1 || lightDirDotExclusive > 1) throw new ProductionConfigError('production config: lightDirDotExclusive within [-1,1]');
+  if (mediumDirDotMin < -1 || mediumDirDotMin > 1) throw new ProductionConfigError('production config: mediumDirDotMin within [-1,1]');
+  if (mediumSpeedMin < 0) throw new ProductionConfigError('production config: mediumSpeedMin must be non-negative');
   return Object.freeze({
-    cooldownMs,
-    gains: Object.freeze([...(gains as number[])]),
-    qiCap,
-    minDirDot,
+    cooldownMs, gains: Object.freeze([...g]), gainFloor, qiInitial, qiCap,
+    burstCost, braceDrainPerSec, lightDirDotExclusive, mediumDirDotMin, mediumSpeedMin,
   });
 }
 
@@ -105,9 +127,8 @@ export function createProductionConfig(input: unknown): Readonly<ProductionConfi
   return frozen;
 }
 
-// Guard for modules that need top-hit parameters. Until OPEN-14 is
-// adjudicated and real values are injected, this blocks module startup
-// explicitly instead of silently using isolation test values.
+// Guard: OPEN-14参数已由用户正式裁决，当前工程实现待完成；生产配置
+// 尚未完成受控注入时，门禁继续阻断未配置启动。
 export function requireTopHitConfig(cfg: Readonly<ProductionConfig>): TopHitProductionConfig {
   if (!cfg || typeof cfg !== 'object' || !FACTORY_REGISTRY.has(cfg)) {
     throw new ProductionConfigError('unregistered production config: object was not created by createProductionConfig; hand-built or cloned config rejected');
@@ -116,7 +137,30 @@ export function requireTopHitConfig(cfg: Readonly<ProductionConfig>): TopHitProd
     throw new ProductionConfigError('unregistered production config: source/version/frozen check failed');
   }
   if (cfg.topHit === null) {
-    throw new ProductionConfigError('topHit production parameters unconfigured (OPEN-14 pending adjudication); module startup blocked');
+    throw new ProductionConfigError('topHit production parameters not injected (OPEN-14 adjudicated, controlled injection pending); module startup blocked');
   }
   return cfg.topHit;
+}
+
+// 受控注入入口:仅隔离工程在静态检查与E2门禁通过后调用。
+// 数值唯一依据:reports/S3-OPEN14-PREFLIGHT-001/02-OPEN14用户参数裁决正式记录.md
+export function createOpen14ProductionConfig(): Readonly<ProductionConfig> {
+  return createProductionConfig({
+    source: 'production',
+    version: 'open14-adjudicated-2026-12-25',
+    topHit: {
+      cooldownMs: 650,
+      gains: [8, 7.5, 7, 6.5, 6, 5.5],
+      gainFloor: 5,
+      qiInitial: 30,
+      qiCap: 100,
+      burstCost: 60,
+      braceDrainPerSec: 10,
+      lightDirDotExclusive: 0,
+      mediumDirDotMin: 0.5,
+      mediumSpeedMin: 3.0,
+    },
+    crate: null,
+    spring: null,
+  });
 }
