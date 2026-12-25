@@ -18,3 +18,4 @@ function port(velThrow){
 }
 ok('adapter vel-throw syncOk false',port(true).hardReset({x:0,y:0,z:3},'Motion').syncOk===false);
 console.log(`TOTAL ${pass}/${pass+fail}`); process.exit(fail?1:0);
+// FIX-005 appended checks run via separate file

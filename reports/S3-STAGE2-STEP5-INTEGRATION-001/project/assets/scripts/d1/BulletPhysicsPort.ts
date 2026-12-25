@@ -31,7 +31,10 @@ export class BulletPhysicsPort {
   applyCommand(cmd:any,_dtMs:number,source='unknown'){
     this.guard(source,'applyCommand');
     this.order=['sync','applyVelocity','engineBulletStep','contactCallbacks'];
-    const cur=new Vec3(); try{this.rb.getLinearVelocity(cur);}catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed-apply');}
+    const cur=new Vec3();
+    try{this.rb.getLinearVelocity(cur);}
+    catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed-apply');
+      return [{type:'physics-read-failed'}];} // fail-closed: no dependent command executes
     let vx=cmd.vx, vz=cmd.vz, vy=cur.y;
     if(cmd.hold){ vx=0; vz=0; /* vy kept: gravity stays natural in safeStop/reset */ }
     if(cmd.impulse?.kind==='jump'){ vy=cmd.impulse.vy; this.impulseCounts.jump++;
