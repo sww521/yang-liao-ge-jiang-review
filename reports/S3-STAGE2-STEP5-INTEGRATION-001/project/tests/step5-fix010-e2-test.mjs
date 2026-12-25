@@ -1,0 +1,34 @@
+import { register } from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`
+export async function resolve(spec,ctx,next){
+  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:{syncSceneToPhysics(){}}};',shortCircuit:true};
+  if((spec.startsWith('./')||spec.startsWith('../'))&&!spec.endsWith('.ts')){try{return await next(spec+'.ts',ctx);}catch(e){}}
+  return next(spec,ctx);}`));
+const { MotionSystem } = await import('../assets/scripts/d1/MotionSystem.ts');
+const { BulletPhysicsPort } = await import('../assets/scripts/d1/BulletPhysicsPort.ts');
+const { ProductionInputAdapter, ResetGate, bindPhysicsFault } = await import('../assets/scripts/d1/ProductionInputAdapter.ts');
+let pass=0,fail=0; const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
+const params={qiMax:100,qiInitial:80,topHitGain:8,burstCost:40,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
+let velFail=true;
+const root={worldPosition:{x:0,y:0,z:3},setWorldPosition(x,y,z){this.worldPosition={x,y,z};}};
+const rb={getLinearVelocity(v){if(velFail)throw new Error('vel');v.x=0;v.y=0;v.z=0;},
+ setLinearVelocity(){},setAngularVelocity(){},wakeUp(){}};
+const port=new BulletPhysicsPort(root,rb,()=>{});
+const s=new MotionSystem({viewport:{w:1280,h:720},actionParams:params,physics:port});
+const ad=new ProductionInputAdapter(()=>{},{toInput:(x,y)=>({x,y}),nowMs:()=>0});
+ad.bind(s); ad.ready=true; bindPhysicsFault(s,ad,()=>{}); // setup-ready
+s.step(16,1000);
+ok('fault latched',s.physicsFault===true&&ad.ready===false);
+const gate=new ResetGate(ad);
+// recovery RESET while vel still failing -> fail, stays latched
+const r1=gate.run(s,()=>{});
+ok('recovery fail stays latched',r1===false&&s.physicsFault===true&&ad.ready===false);
+ad.onShow();
+ok('EVENT_SHOW no clear',s.physicsFault===true&&ad.ready===false);
+const rr=ad.pointerBegin('touch1',200,550,0);
+ok('new input rejected',rr.ok===false);
+velFail=false; s.step(16,1016);
+ok('read ok no auto clear',s.physicsFault===true&&ad.ready===false);
+const r2=gate.run(s,()=>{});
+ok('recovery success clears',r2===true&&s.physicsFault===false&&ad.ready===true);
+console.log(`TOTAL ${pass}/${pass+fail}`); process.exit(fail?1:0);

@@ -16,7 +16,7 @@ const rb={getLinearVelocity(v){if(velFail)throw new Error('vel');v.x=0;v.y=0;v.z
 const port=new BulletPhysicsPort(root,rb,()=>{});
 const s=new MotionSystem({viewport:{w:1280,h:720},actionParams:params,physics:port});
 const ad=new ProductionInputAdapter(()=>{},{toInput:(x,y)=>({x,y}),nowMs:()=>0});
-ad.bind(s); ad.ready=true; bindPhysicsFault(s,ad,()=>{});
+ad.bind(s); ad.ready=true; bindPhysicsFault(s,ad,()=>{}); // setup-ready
 s.step(16,1000);
 ok('combo fault latched',s.physicsFault===true&&ad.ready===false);
 ad.onHide(); ad.onShow();
