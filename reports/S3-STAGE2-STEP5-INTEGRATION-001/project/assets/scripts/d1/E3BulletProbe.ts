@@ -2,7 +2,7 @@ import { _decorator, Component, PhysicsSystem, RigidBody, Vec3, geometry, Node, 
 import { BulletPhysicsPort } from './BulletPhysicsPort';
 import { MotionSystem } from './MotionSystem';
 const { ccclass } = _decorator;
-// E3-TEST probe V1.6 (isolated scene only, never the production sheep root):
+// E3-TEST probe V1.7 (isolated scene only, never the production sheep root):
 // verifies real Bullet behaviour AND the formal RESET chain
 // MotionSystem.reset -> MotionCore.executeReset -> BulletPhysicsPort.
 // The probe never calls the adapter reset directly. Every required result
@@ -16,6 +16,14 @@ const REQUIRED = [
   'reset-before-angvel-nonzero','reset-ok','reset-chain-source-motion',
   'reset-pos-raycast-home','reset-old-not-body','reset-vel-zero',
   'reset-angvel-zero','reset-exit-after','reset-contact-cleaned',
+  'bt-global','bt-api','impl-valid','bullet-read-finite',
+  'node-bullet-diverge-before-sync','flag-valid-same-frame',
+  'flag-survives-sync','bullet-sync-arrives','flag-invalid-next-frame',
+  'reset-bullet-pos','reset-bullet-state-zero',
+  'reset-fail-closed','reset-fail-safestop','reset-fail-action-rejected',
+  'reset-fail-no-physicsfault-latch-recorded',
+  'fault-event','fault-latched','fault-safestop','fault-action-rejected',
+  'fault-not-auto-cleared',
 ];
 @ccclass('E3BulletProbe')
 export class E3BulletProbe extends Component {
@@ -56,11 +64,18 @@ export class E3BulletProbe extends Component {
     };
     try {
       const ps: any = PhysicsSystem.instance;
-      log('probe-version', 'V1.6', 'engineId', ps?.physicsEngineId, 'auto', ps?.autoSimulation,
+      log('probe-version', 'V1.7', 'engineId', ps?.physicsEngineId, 'auto', ps?.autoSimulation,
         'fixed', ps?.fixedTimeStep, 'world', ps?.physicsWorld?.constructor?.name);
       check('bullet', ps?.physicsEngineId === 'bullet');
       check('auto', ps?.autoSimulation === true);
       check('fixed', Math.abs((ps?.fixedTimeStep || 0) - 1 / 60) < 0.001);
+      const bt: any = (globalThis as any).Bullet;
+      log('bt-global', !!bt, 'api',
+        typeof bt?.CollisionObject_getWorldTransform,
+        typeof bt?.Transform_getOrigin, !!bt?.HEAPF32);
+      check('bt-global', !!bt);
+      check('bt-api', typeof bt?.CollisionObject_getWorldTransform === 'function'
+        && typeof bt?.Transform_getOrigin === 'function' && !!bt?.HEAPF32);
 
       const home = { x: 0, y: 2, z: 0 };
       const ground = new Node('E3Ground');
@@ -78,6 +93,18 @@ export class E3BulletProbe extends Component {
       this.node.parent?.addChild(body);
       log('bodies-created', body.name, ground.name);
       check('bodies-created', !!rb && !!bc && !!gc);
+      const impl = (rb as any).body?.impl;
+      log('impl', impl);
+      check('impl-valid', typeof impl === 'number' && Number.isFinite(impl) && impl > 0);
+      // Independent static probe body for Node/Bullet divergence + flag
+      // semantics; isolated from collision/RESET phases.
+      const sNode = new Node('E3StaticProbe');
+      sNode.setWorldPosition(5, 2, 5);
+      const sc = sNode.addComponent(BoxCollider);
+      sc.size = new Vec3(1, 1, 1);
+      const sRb = sNode.addComponent(RigidBody);
+      sRb.mass = 0;
+      this.node.parent?.addChild(sNode);
 
       const enterOthers: any[] = [];
       const exitOthers: any[] = [];
@@ -126,6 +153,36 @@ export class E3BulletProbe extends Component {
       system.world.start = { ...home };
       log('chain-assembled', 'MotionSystem->MotionCore->BulletPhysicsPort',
         'paramsSource=e3-probe-only-not-production');
+
+      const probePort = new BulletPhysicsPort(sNode, sRb,
+        (t: string, m: string) => log('probe-port', t, m));
+      const closeTo = (a: any, x: number, y: number, z: number) => !!a
+        && Math.abs(a.x - x) < 0.05 && Math.abs(a.y - y) < 0.05 && Math.abs(a.z - z) < 0.05;
+      // Phase S: independent Bullet read + real hasChangedFlags semantics.
+      this.scheduleOnce(phase('S', () => {
+        const before = probePort.readBulletPosition();
+        log('bullet-read-before', JSON.stringify(before));
+        check('bullet-read-finite', !!before
+          && [before.x, before.y, before.z].every(Number.isFinite));
+        sNode.setWorldPosition(7, 2, 5);
+        const flagSameFrame = (sNode as any).hasChangedFlags;
+        const diverged = probePort.readBulletPosition();
+        log('node-pos', 7, 2, 5, 'bullet-before-sync', JSON.stringify(diverged),
+          'flag', flagSameFrame);
+        check('node-bullet-diverge-before-sync', closeTo(diverged, 5, 2, 5));
+        check('flag-valid-same-frame', !!flagSameFrame);
+        ps.syncSceneToPhysics();
+        const flagAfterSync = (sNode as any).hasChangedFlags;
+        const arrived = probePort.readBulletPosition();
+        log('bullet-after-sync', JSON.stringify(arrived), 'flag', flagAfterSync);
+        check('flag-survives-sync', !!flagAfterSync);
+        check('bullet-sync-arrives', closeTo(arrived, 7, 2, 5));
+      }), 0.5);
+      this.scheduleOnce(phase('S2', () => {
+        const flagNext = (sNode as any).hasChangedFlags;
+        log('flag-next-frame', flagNext);
+        check('flag-invalid-next-frame', !flagNext);
+      }), 0.9);
 
       let oldContact = { x: 0, z: 0 };
       let exitBeforeReset = 0;
@@ -192,6 +249,16 @@ export class E3BulletProbe extends Component {
           'angvel-after-reset', aAfter.x, aAfter.y, aAfter.z);
         check('reset-vel-zero', mag(vAfter) < 0.05);
         check('reset-angvel-zero', mag(aAfter) < 0.05);
+        const bulletAfterReset = port.readBulletPosition();
+        const snapAfterReset = port.snapshotState();
+        log('bullet-after-reset', JSON.stringify(bulletAfterReset),
+          'snap', JSON.stringify(snapAfterReset));
+        check('reset-bullet-pos', closeTo(bulletAfterReset, home.x, home.y, home.z));
+        check('reset-bullet-state-zero', !!snapAfterReset
+          && Math.hypot(snapAfterReset.velocity.x, snapAfterReset.velocity.y,
+            snapAfterReset.velocity.z) < 0.05
+          && Math.hypot(snapAfterReset.angularVelocity.x,
+            snapAfterReset.angularVelocity.y, snapAfterReset.angularVelocity.z) < 0.05);
       }), 3.4);
 
       // Phase D: old contact must be gone in the physics world: an Exit
@@ -206,11 +273,54 @@ export class E3BulletProbe extends Component {
           'exitAfter', exitAfter, 'oldFree', oldFree, 'homeHit', homeHit);
         check('reset-exit-after', exitAfter);
         check('reset-contact-cleaned', exitAfter && oldFree && homeHit);
-        finalize('complete');
       }), 4.6);
 
+      // Phase E: TEST-INJECT sync failure; formal reset must fail closed.
+      this.scheduleOnce(phase('E', () => {
+        const origSync = ps.syncSceneToPhysics.bind(ps);
+        log('TEST-INJECT', 'syncSceneToPhysics-throw');
+        ps.syncSceneToPhysics = () => { throw new Error('e3-test-inject'); };
+        let resFail: any = null;
+        try { resFail = system.reset('local'); } finally {
+          ps.syncSceneToPhysics = origSync;
+        }
+        log('reset-fail-result', JSON.stringify(resFail),
+          'mode', (system as any).am.mode, 'physicsFault', system.physicsFault);
+        check('reset-fail-closed', !!resFail && resFail.ok === false);
+        check('reset-fail-safestop', (system as any).am.mode === 'safeStop');
+        const rej: any = (system as any).am.requestJump(system.stepCount, Date.now());
+        log('reset-fail-action', JSON.stringify(rej));
+        check('reset-fail-action-rejected', !!rej && rej.ok === false);
+        // Honest record: this path does not latch physicsFault today.
+        check('reset-fail-no-physicsfault-latch-recorded',
+          system.physicsFault === false);
+      }), 5.4);
+
+      // Phase F: TEST-INJECT velocity read failure -> physicsFault latch.
+      this.scheduleOnce(phase('F', () => {
+        const origGet = rb.getLinearVelocity.bind(rb);
+        log('TEST-INJECT', 'getLinearVelocity-throw-once');
+        (rb as any).getLinearVelocity = () => { throw new Error('e3-test-inject'); };
+        let events: any[] = [];
+        try { events = system.step(16.7, Date.now()); } finally {
+          (rb as any).getLinearVelocity = origGet;
+        }
+        log('fault-events', JSON.stringify(events),
+          'physicsFault', system.physicsFault, 'mode', (system as any).am.mode);
+        check('fault-event', events.some((e: any) => e.type === 'physics-read-failed'));
+        check('fault-latched', system.physicsFault === true);
+        check('fault-safestop', (system as any).am.mode === 'safeStop');
+        const rej2: any = (system as any).am.requestJump(system.stepCount, Date.now());
+        check('fault-action-rejected', !!rej2 && rej2.ok === false);
+        system.onFocusLost('e3-probe');
+        system.step(16.7, Date.now());
+        log('fault-after-lifecycle', system.physicsFault);
+        check('fault-not-auto-cleared', system.physicsFault === true);
+        finalize('complete');
+      }), 6.2);
+
       // Watchdog: anything missing by now is a FAIL, never a silent PASS.
-      this.scheduleOnce(() => finalize('timeout'), 6.5);
+      this.scheduleOnce(() => finalize('timeout'), 9.5);
     } catch (e) {
       log('exception', 'start');
       check('exception-start', false);
