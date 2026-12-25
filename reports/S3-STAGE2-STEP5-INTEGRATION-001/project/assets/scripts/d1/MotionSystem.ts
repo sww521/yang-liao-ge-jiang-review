@@ -50,7 +50,7 @@ export function validateCheckpointSnapshot(c:any):string|null{
 export class MotionSystem{
   layoutEditor:LayoutEditor; input:InputCore; am:ActionManager;
   motion=new MotionCore(); physics=new PhysicsPort();
-  stepCount=0; lastResetSequence:string[]=[]; checkpoint:any=null;
+  stepCount=0; physicsFault=false; onPhysicsFault:(()=>void)|null=null; lastResetSequence:string[]=[]; checkpoint:any=null;
   world:any={roads:new Set<string>(),crates:{c1:'initial'},mechanisms:{gate:'closed'},
     rescue:'pending',progress:1,history:{runs:0},safePoint:{x:0,y:0,z:3},start:{x:0,y:0,z:3}};
   constructor(opts:{viewport:{w:number;h:number};layout?:Layout;layoutText?:string;physics?:any;actionParams:ActionParams}){
@@ -104,9 +104,11 @@ export class MotionSystem{
       if(e.type==='physics-read-failed'){
         // fail-closed propagation: impulse already consumed must not leave
         // action state running; enter safeStop, clear input, no queue/retry.
+        this.physicsFault=true;
         this.input.clearAll();
         this.am.clearTransient();
         this.am.endReset(false);
+        if(this.onPhysicsFault)this.onPhysicsFault();
       }
     }
     return events;
@@ -184,7 +186,7 @@ export class MotionSystem{
       seq.push('validate');
       if(![this.physics.position.x,this.physics.position.y,this.physics.position.z].every(Number.isFinite))
         throw new Error('invalid-position');
-      seq.push('openInput'); this.am.endReset(true);
+      seq.push('openInput'); this.physicsFault=false; this.am.endReset(true);
       return {ok:true,sequence:seq};
     }catch(e:any){
       try{this.am.restoreLedger(backup.ledger);}catch(_e){this.am.qi=backup.qi;}

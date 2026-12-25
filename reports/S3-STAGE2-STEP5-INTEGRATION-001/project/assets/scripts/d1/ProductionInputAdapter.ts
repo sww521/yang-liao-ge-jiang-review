@@ -105,7 +105,7 @@ export class ProductionInputAdapter{
     if(!this.system)return;
     const am=this.system.am;
     this.system.input.clearAll(); this.pointerIds.clear();
-    if(am.mode==='safeStop'||am.mode==='reset')am.endReset(true);
+    if(!this.system.physicsFault&&(am.mode==='safeStop'||am.mode==='reset'))am.endReset(true);
     this.suspended=false;
     this.log('LIFECYCLE',`EVENT_SHOW mode=${am.mode} touches=${this.system.input.activeCount} oldInputResumed=false ready=${this.ready}`);
   }
