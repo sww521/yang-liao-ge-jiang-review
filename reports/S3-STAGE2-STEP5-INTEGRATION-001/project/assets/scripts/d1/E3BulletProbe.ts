@@ -30,9 +30,11 @@ export class E3BulletProbe extends Component {
       const port=new BulletPhysicsPort(body as any,rb as any,()=>{});
       const res=(port as any).hardReset? (port as any).hardReset({x:0,y:2,z:0}) : null;
       log('reset-result',JSON.stringify(res));
-      const v3=new Vec3(); rb.getLinearVelocity(v3); log('vel-after-reset',v3.x,v3.y,v3.z);
+      const v3=new Vec3(); rb.getLinearVelocity(v3); const av=new Vec3(); rb.getAngularVelocity(av); log('vel-after-reset',v3.x,v3.y,v3.z,'angvel',av.x,av.y,av.z);
       ps.syncSceneToPhysics(); log('raycast-after-reset',rayAt(0,0));
       log('DONE');
     },1.5);
+    this.scheduleOnce(()=>{ body.setWorldPosition(0,4,0); ps.syncSceneToPhysics(); log('lifted-for-exit'); },2.5);
+    this.scheduleOnce(()=>{ log('final-check'); },3.5);
   }
 }
