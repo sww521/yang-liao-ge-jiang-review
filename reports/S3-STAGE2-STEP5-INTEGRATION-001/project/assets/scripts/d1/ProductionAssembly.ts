@@ -7,7 +7,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
-import { ProductionInputAdapter, ResetGate } from './ProductionInputAdapter';
+import { ProductionInputAdapter, ResetGate, bindPhysicsFault } from './ProductionInputAdapter';
 import { createProductionConfig, requireTopHitConfig } from '../production/ProductionConfig';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
@@ -123,7 +123,7 @@ export class ProductionAssembly extends Component {
       toInput:(x,y)=>this.toInput(x,y),
       nowMs:()=>this.nowMs,
     });
-    this.adapter.bind(this.system); this.system.onPhysicsFault=()=>{this.adapter.ready=false;this.adapter.clearTouches();this.log('PHYSICS-FAULT','latched ready closed');}; this.amRef=this.system.am;
+    this.adapter.bind(this.system); bindPhysicsFault(this.system,this.adapter,this.log); this.amRef=this.system.am;
     const cam=this.node.parent?.getChildByName('Main Camera');
     if(cam){cam.name='CameraRig';cam.layer=Layers.Enum.DEFAULT;
       cam.setPosition(HOME.x,HOME.y+9,HOME.z+11);cam.setRotationFromEuler(-42,0,0);

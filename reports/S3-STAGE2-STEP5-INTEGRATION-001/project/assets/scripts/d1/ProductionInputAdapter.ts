@@ -137,3 +137,6 @@ export class ResetGate{
     }catch(e){ log('RESET-FAILED','exception ready stays closed'); return false; }
   }
 }
+export function bindPhysicsFault(system:any,adapter:ProductionInputAdapter,log:(t:string,m:string)=>void){
+  system.onPhysicsFault=()=>{adapter.ready=false;adapter.clearTouches();log('PHYSICS-FAULT','latched ready closed');};
+}
