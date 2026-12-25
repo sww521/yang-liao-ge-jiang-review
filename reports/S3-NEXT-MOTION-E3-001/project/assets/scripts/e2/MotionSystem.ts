@@ -84,7 +84,15 @@ export class MotionSystem{
   touchCancel(id:number,_now:number){const r:any=this.input.touchCancel(id);
     if(r.ok&&r.control==='brace')this.am.setBrace(false,_now);
     if(r.ok&&r.control==='joystick')this.am.setMoveVector(0,0);return r;}
-  onFocusLost(_reason:string){this.input.clearAll();this.am.clearTransient();}
+  // STEP2-INPUT-001 (only permitted MotionSystem change): lifecycle safe stop.
+  // Order per V1.1 §6.1; qi/cooldown ledger untouched.
+  onFocusLost(_reason:string){
+    this.am.beginReset();
+    this.input.clearAll();
+    this.am.clearTransient();
+    this.motion.executeStop(this.physics);
+    this.am.endReset(false); // safeStop; adapter onShow -> endReset(true)
+  }
   step(dtMs:number,now:number){
     this.stepCount++; this.am.tick(now,dtMs);
     if(this.input.ownerOf('joystick')!==null)this.am.setMoveVector(this.input.vector.x,this.input.vector.y);
