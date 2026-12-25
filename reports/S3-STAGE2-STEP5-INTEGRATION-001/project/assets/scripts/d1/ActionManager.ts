@@ -23,7 +23,7 @@ export function validateActionParams(p:any):ActionParams{
 export type Mode='idle'|'move'|'air'|'burst'|'recover'|'reset'|'safeStop';
 export class ActionManager{
   constructor(params:ActionParams){this.params=validateActionParams(params);this.qi=this.params.qiInitial;}
-  params:ActionParams; mode:Mode='idle'; brace=false; qi:number; q12=0; // E3 adaptation: qi widened from literal type for Creator tsc
+  params:ActionParams; mode:Mode='idle'; brace=false; braceEffective=false; qi:number; q12=0; // E3 adaptation: qi widened from literal type for Creator tsc
   move={x:0,y:0}; jumpCount=0; burstCount=0; rejections:any[]=[];
   private modeUntil=0; private lastBurstAt=-1e9; private lastTopHitAt=-1e9;
   private activeContacts=new Set<string>(); private lastBurstStep=-1;
@@ -35,8 +35,11 @@ export class ActionManager{
     if(this.mode==='move'&&!x&&!y)this.mode='idle'; }
   setBrace(on:boolean,_now:number){
     if(this.mode==='reset'||this.mode==='safeStop') return this.reject('brace',this.mode);
-    this.brace=on; return {ok:true};
+    this.brace=on; if(!on)this.braceEffective=false; return {ok:true};
   }
+  // 有效抵抗须由外力上下文显式判定后注入;任意非零摇杆不等于有效抵抗。
+  // 隔离工程暂无外力来源时保持false,耗气逻辑不触发(未实现/未验证,如实保留)。
+  setBraceEffective(on:boolean){ this.braceEffective=on===true&&this.brace; return {ok:true,effective:this.braceEffective}; }
   requestJump(step:number,_now:number){
     if(this.mode==='reset')return this.reject('jump','reset');
     if(this.mode==='safeStop')return this.reject('jump','safeStop');
@@ -110,15 +113,15 @@ export class ActionManager{
   topHitExit(contactId:string){this.activeContacts.delete(contactId);}
   onLand(){ if(this.mode==='air')this.mode=(this.move.x||this.move.y)?'move':'idle'; }
   tick(now:number,dtMs:number){
-    // 犟住耗气:仅有效抵抗(按住犟住且摇杆提供抵抗方向)期间按真实时间扣。
-    if(this.brace&&(this.move.x!==0||this.move.y!==0)&&this.qi>0&&dtMs>0)
+    // 犟住耗气:仅明确有效抵抗状态期间按真实时间扣10/s。
+    if(this.brace&&this.braceEffective&&this.qi>0&&dtMs>0)
       this.qi=Math.max(0,this.qi-this.params.braceDrainPerSec*dtMs/1000);
     if(this.mode==='burst'&&now>=this.modeUntil){this.mode='recover';this.modeUntil=now+this.params.recoverMs;}
     else if(this.mode==='recover'&&now>=this.modeUntil){this.mode=(this.move.x||this.move.y)?'move':'idle';}
   }
   beginReset(){this.mode='reset';}
-  endReset(ok:boolean){this.mode=ok?'idle':'safeStop';this.brace=false;this.move={x:0,y:0};}
-  clearTransient(){this.brace=false;this.move={x:0,y:0};this.pendingImpulse=null;this.activeContacts.clear();}
+  endReset(ok:boolean){this.mode=ok?'idle':'safeStop';this.brace=false;this.braceEffective=false;this.move={x:0,y:0};}
+  clearTransient(){this.brace=false;this.braceEffective=false;this.move={x:0,y:0};this.pendingImpulse=null;this.activeContacts.clear();}
   takeImpulse(){const i=this.pendingImpulse;this.pendingImpulse=null;return i;}
   ledgerSnapshot(){return {qi:this.qi,q12:this.q12,burstResource:this.qi,
     burstCooldownUntil:this.lastBurstAt, // 爆发无650ms冷却

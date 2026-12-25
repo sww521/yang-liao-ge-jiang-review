@@ -52,7 +52,7 @@ export class MotionSystem{
   motion=new MotionCore(); physics=new PhysicsPort();
   stepCount=0; physicsFault=false; onPhysicsFault:(()=>void)|null=null; lastResetSequence:string[]=[]; checkpoint:any=null;
   world:any={roads:new Set<string>(),crates:{c1:'initial'},mechanisms:{gate:'closed'},
-    rescue:'pending',progress:1,history:{runs:0},safePoint:{x:0,y:0,z:3},start:{x:0,y:0,z:3}};
+    rescue:'pending',carrying:false,progress:1,history:{runs:0},safePoint:{x:0,y:0,z:3},start:{x:0,y:0,z:3}};
   constructor(opts:{viewport:{w:number;h:number};layout?:Layout;layoutText?:string;physics?:any;actionParams:ActionParams}){
     this.am=new ActionManager(opts.actionParams);
     if(opts.physics)this.physics=opts.physics; // E3 adaptation: injected BulletPhysicsPort
@@ -69,7 +69,19 @@ export class MotionSystem{
   serializeLayout(){ return serializeLayout(this.layoutEditor.current); }
   loadLayout(text:string){ const r=parseLayout(text,this.input.viewport);
     this.layoutEditor.current=clone(r.layout); this.layoutEditor.cancel(); this.syncLayout(); return r; }
-  topHitContact(contactId:string,now:number,ctx:any){ return this.am.topHit(contactId,now,ctx); }
+  // 普通顶撞事务:650ms门控先行;拒绝时冲量/收益/木箱副作用全零;
+  // 通过时Motion执行冲量、账本收益已结算、木箱状态同步结算。
+  topHitContact(contactId:string,now:number,ctx:any){
+    const r:any=this.am.topHit(contactId,now,ctx);
+    if(!r.ok)return {...r,impulseExecuted:false,crateSettled:false};
+    this.motion.executeTopHitImpulse(this.physics,
+      {x:this.am.move.x,y:this.am.move.y},this.am.params.moveSpeed);
+    let crateSettled=false;
+    if(ctx&&typeof ctx.crateId==='string'&&ctx.crateId in this.world.crates){
+      this.world.crates[ctx.crateId]='settled'; crateSettled=true;
+    }
+    return {...r,impulseExecuted:true,crateSettled};
+  }
   touchStart(id:number,x:number,y:number,now:number){
     if(this.layoutEditor.editing)return{ok:false,ignored:'editing'};
     const r:any=this.input.touchStart(id,x,y); if(!r.ok)return r;
@@ -176,7 +188,7 @@ export class MotionSystem{
       }else{
         this.am.clearLedger();
         this.world.roads=new Set();this.world.crates={c1:'initial'};
-        this.world.mechanisms={gate:'closed'};this.world.rescue='pending';
+        this.world.mechanisms={gate:'closed'};this.world.rescue='pending';this.world.carrying=false;
         this.world.progress=1;targetPosition=clone(this.world.start);
       }
       seq.push('syncPhysics');

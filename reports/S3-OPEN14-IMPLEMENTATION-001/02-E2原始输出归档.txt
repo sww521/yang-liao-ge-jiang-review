@@ -1,0 +1,214 @@
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/config-isolation-test.mjs
+PASS N1 missing production config rejected
+PASS N1b null production config rejected
+PASS N2 TEST_CONFIG as production rejected
+PASS N2b test-shaped config with production label rejected
+PASS N2c source=test rejected
+PASS P1 explicit production config accepted
+PASS P1b unconfigured topHit stays null (no invented values)
+PASS P2 requireTopHitConfig blocks unconfigured module
+PASS P3 production config frozen
+PASS P3b mutation does not take effect
+PASS P4 test entry explicit TEST_CONFIG accepted
+PASS N3 invalid topHit values rejected
+PASS N3b missing version rejected
+PASS N4 hand-built production object rejected by guard
+PASS N4b cloned unregistered config rejected by guard
+PASS N4c plain object rejected by guard
+PASS P5 factory config passes source check (fails only as unconfigured)
+PASS P5b root and nested topHit frozen
+PASS P5c factory config with topHit passes guard
+config-isolation 19/19
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/e3-probe-v16-static-test.mjs
+PASS no-direct-adapter-reset
+PASS uses-motion-system
+PASS no-exception-message-read
+PASS no-testonly-or-topHit-candidate
+PASS watchdog-timeout-fail
+PASS pass-requires-all-required
+PASS duplicate-check-fails
+PASS identity-not-name-raycast
+PASS otherCollider-identity
+PASS chain-source-asserted
+PASS required-bullet
+PASS required-auto
+PASS required-fixed
+PASS required-bodies-created
+PASS required-raycast-initial-body
+PASS required-vel-write-nonzero
+PASS required-raycast-new-body
+PASS required-raycast-old-not-body
+PASS required-collision-enter
+PASS required-collision-enter-identity
+PASS required-collision-exit
+PASS required-collision-exit-identity
+PASS required-recontact-enter
+PASS required-reset-before-vel-nonzero
+PASS required-reset-before-angvel-nonzero
+PASS required-reset-ok
+PASS required-reset-chain-source-motion
+PASS required-reset-pos-raycast-home
+PASS required-reset-old-not-body
+PASS required-reset-vel-zero
+PASS required-reset-angvel-zero
+PASS required-reset-exit-after
+PASS required-reset-contact-cleaned
+E3-PROBE-V16-STATIC 33/33
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/open14-implementation-e2-test.mjs
+PASS C1 adjudicated values injected
+PASS C2 topHit:null blocks startup
+PASS C3 missing config rejected
+PASS C4 test source rejected
+PASS C5 test-only field rejected
+PASS C6 legacy global minDirDot rejected
+PASS C7 illegal gains below floor rejected
+PASS C8 hand-built config rejected
+PASS C9 cloned config rejected
+PASS C10 config frozen
+PASS Q1 initial qi 30
+PASS Q2 burst insufficient rejected no negative
+PASS Q3 burst cost 60
+PASS Q4 per-target diminishing 8..5,5
+PASS Q5 topHit does not consume qi (net gain only)
+PASS Q6 different targets count separately
+PASS Q7 overflow truncated at cap
+PASS Q8 brace effective drain 10/s
+PASS Q9 brace without resistance direction no drain
+PASS Q10 frame-split drain no drift
+PASS D1 light dot=0 rejected
+PASS D2 light dot>0 passes
+PASS D3 medium dot=0.5 speed=3.0 passes
+PASS D4 medium dot<0.5 rejected
+PASS D5 medium speed<3.0 rejected
+PASS D6 fixed obstacle gain 0
+PASS D7 unclassified rejected
+PASS D8 650ms gate blocks impulse+gain+crate together
+PASS D9 after cooldown settles again
+PASS D10 burst not gated by topHit cooldown, no refund
+PASS R1 local failure keeps stage/rescue/qi
+PASS R2 full restart resets progress+qi30
+PASS R3 checkpoint blocked while snapshot fields OPEN
+PASS R4 checkpoint block enters safeStop, no fake success
+PASS M1 mutated medium threshold rejects previously-passing hit
+PASS M2 mutated zero cooldown allows immediate repeat (gate is what blocks)
+OPEN14-E2 TOTAL 36/36
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/open14-rectification-e2-test.mjs
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 16/16
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-e2-test.mjs
+PASS R1 valid params
+PASS R1 reject missing
+PASS R1 reject testOnly
+PASS R1 reject nan
+PASS config gate pass
+PASS config gate blocks unconfigured
+PASS config gate rejects test source
+PASS unique am
+PASS adapter not-ready rejects
+PASS unique listener count
+PASS duplicate attach rejected
+PASS detach clears
+PASS burst insufficient-qi
+PASS burst ok
+PASS safeStop
+TOTAL 15/15
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix001-e2-test.mjs
+PASS R1 OPEN-14 blocked
+PASS R1 assembly topHit null
+PASS R2 no direct*
+PASS joystick active
+PASS TOUCH_CANCEL releases
+PASS RESET success
+PASS RESET sync fail returns ok:false
+PASS RESET fail rollback qi
+PASS RESET fail safeStop
+TOTAL 9/9
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix002-e2-test.mjs
+PASS sync-fail rollback physics {"x":1,"y":0.66,"z":5}
+PASS sync-fail rollback qi/world 
+PASS sync-fail safeStop 
+PASS restore-fail closed physics-sync-and-restore-failed
+PASS exception safe close reset-exception
+PASS normal reset ok ["lockInput","clearTouches","clearBuffer","clearVelocityContacts","readType","restore","syncPhysics","validate","openInput"]
+PASS brace on 
+PASS brace TOUCH_CANCEL release 
+PASS joystick TOUCH_CANCEL release 
+PASS ready-closed rejects new input 
+TOTAL 10/10
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix003-e2-test.mjs
+PASS prod reset success READY 
+PASS prod reset fail READY closed 
+PASS new input rejected 
+PASS restore fail READY closed 
+PASS evil exception safe 
+TOTAL 5/5
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix004-e2-test.mjs
+PASS verify ok
+PASS node ok body vel bad reject
+PASS read fail reject
+PASS adapter vel-throw syncOk false
+TOTAL 4/4
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix005-e2-test.mjs
+PASS apply read-fail aborts
+PASS apply normal ok
+TOTAL 2/2
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix006-e2-test.mjs
+PASS physics fail propagates
+PASS safeStop after fail
+PASS no pending impulse left
+TOTAL 3/3
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix007-e2-test.mjs
+PASS fault latched
+PASS EVENT_SHOW does not clear fault
+PASS new input rejected
+PASS successful reset clears fault
+TOTAL 4/4
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix008-e2-test.mjs
+PASS combo fault latched
+PASS hide/show fault stays
+PASS next frame ok no auto clear
+PASS reset success clears+ready
+TOTAL 4/4
+exit=0
+$ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-fix010-e2-test.mjs
+PASS old touch cleared
+PASS old touch move rejected
+PASS fault latched
+PASS sync+rollback both attempted
+PASS double failure latched
+PASS recovery fail stays latched
+PASS EVENT_SHOW no clear
+PASS new input rejected
+PASS read ok no auto clear
+PASS reset exception latched
+PASS reset exception sequence
+PASS recovery success clears
+TOTAL 12/12
+exit=0

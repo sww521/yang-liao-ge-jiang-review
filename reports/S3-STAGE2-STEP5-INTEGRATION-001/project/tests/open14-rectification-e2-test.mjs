@@ -1,0 +1,86 @@
+// OPEN-14 independent-review rectification E2: production transaction chain.
+import { register } from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`
+export async function resolve(spec,ctx,next){
+  if((spec.startsWith('./')||spec.startsWith('../'))&&!spec.endsWith('.ts')){try{return await next(spec+'.ts',ctx);}catch(e){}}
+  return next(spec,ctx);}`));
+const { createOpen14ProductionConfig, requireTopHitConfig } =
+  await import('../assets/scripts/production/ProductionConfig.ts');
+const { MotionSystem } = await import('../assets/scripts/d1/MotionSystem.ts');
+const { classifyTarget, FIXED_OBSTACLE_WHITELIST } =
+  await import('../assets/scripts/d1/TopHitPolicy.ts');
+let pass=0,fail=0; const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
+const th=requireTopHitConfig(createOpen14ProductionConfig());
+const params={qiMax:th.qiCap,qiInitial:th.qiInitial,topHitGains:th.gains,gainFloor:th.gainFloor,
+  burstCost:th.burstCost,braceDrainPerSec:th.braceDrainPerSec,cooldownMs:th.cooldownMs,
+  lightDirDotExclusive:th.lightDirDotExclusive,mediumDirDotMin:th.mediumDirDotMin,
+  mediumSpeedMin:th.mediumSpeedMin,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
+const mk=()=>{const s=new MotionSystem({viewport:{w:1280,h:720},actionParams:params});
+  s.am.setMoveVector(1,0);return s};
+const ctx=(targetClass,targetId,extra={})=>({source:'move',moving:true,validDirection:true,
+  moveVector:{x:1,y:0},targetClass,dirDot:1,speed:3.2,targetId,...extra});
+
+// classification whitelist
+ok('W1 whitelist fixed only',FIXED_OBSTACLE_WHITELIST.every(n=>classifyTarget(n)==='fixed'));
+ok('W2 DynamicCube unclassified',classifyTarget('DynamicCube')==='unclassified');
+ok('W3 unknown/empty unclassified',classifyTarget('Whatever')==='unclassified'
+  &&classifyTarget(undefined)==='unclassified'&&classifyTarget('')==='unclassified');
+
+// transaction: pass executes impulse+gain+crate via Motion
+let s=mk(); const writes0=s.physics.writeLog.length;
+const r1=s.topHitContact('uuid-a',0,ctx('light','uuid-a',{crateId:'c1'}));
+ok('T1 pass: impulse executed by Motion',r1.ok&&r1.impulseExecuted===true
+  &&s.physics.writeLog.length===writes0+1
+  &&s.physics.writeLog[s.physics.writeLog.length-1].source==='Motion');
+ok('T2 pass: gain+crate consistent',r1.gain===8&&s.am.qi===38
+  &&r1.crateSettled===true&&s.world.crates.c1==='settled');
+// rejection within 650ms: all side effects zero
+s.am.topHitExit('uuid-a'); const w1=s.physics.writeLog.length; const qi1=s.am.qi;
+s.world.crates.c1='initial';
+const r2=s.topHitContact('uuid-a',100,ctx('light','uuid-a',{crateId:'c1'}));
+ok('T3 650ms reject: zero impulse/gain/crate',r2.ok===false&&r2.impulseExecuted===false
+  &&r2.crateSettled===false&&s.physics.writeLog.length===w1&&s.am.qi===qi1
+  &&s.world.crates.c1==='initial');
+// after cooldown recovers, diminishing by stable identity
+const r3=s.topHitContact('uuid-a',650,ctx('light','uuid-a',{crateId:'c1'}));
+ok('T4 after 650ms settles, gain diminished by identity',r3.ok&&r3.gain===7.5);
+// different identity independent
+s.am.topHitExit('uuid-a');
+const r4=s.topHitContact('uuid-b',1300,ctx('light','uuid-b'));
+ok('T5 different target independent count',r4.ok&&r4.gain===8);
+// unclassified rejection zero side effects
+s=mk(); const w2=s.physics.writeLog.length;
+const r5=s.topHitContact('uuid-cube',0,ctx('unclassified','uuid-cube',{crateId:'c1'}));
+ok('T6 unclassified rejected zero side effects',r5.ok===false
+  &&r5.reason==='unclassified-target'&&s.physics.writeLog.length===w2
+  &&s.am.qi===30&&s.world.crates.c1==='initial');
+
+// brace effective condition
+s=mk(); s.am.setBrace(true,0); s.am.tick(1000,1000);
+ok('B1 brace+joystick without effective state: no drain',s.am.qi===30);
+s.am.setBraceEffective(true); s.am.tick(2000,1000);
+ok('B2 effective resistance drains 10/s',s.am.qi===20);
+s.am.setBrace(false,2000); s.am.tick(3000,1000);
+ok('B3 release stops drain',s.am.qi===20);
+
+// Reset state model: rescue vs carrying separate
+s=mk(); s.world.rescue='done'; s.world.carrying=true; s.world.progress=3; s.am.qi=55;
+const rl=s.reset('local');
+ok('R1 local keeps stage/carrying/rescue/qi',rl.ok&&s.world.progress===3
+  &&s.world.carrying===true&&s.world.rescue==='done'&&s.am.qi===55);
+const rf=s.reset('full');
+ok('R2 full resets rescue/carrying/qi30',rf.ok&&s.world.rescue==='pending'
+  &&s.world.carrying===false&&s.world.progress===1&&s.am.qi===30);
+s.saveCheckpoint(); const rc=s.reset('checkpoint');
+ok('R3 checkpoint still blocked OPEN',rc.ok===false
+  &&rc.reason==='checkpoint-snapshot-fields-open-unadjudicated'&&s.am.mode==='safeStop');
+
+// mutation sensitivity in-test
+const mut=new MotionSystem({viewport:{w:1280,h:720},
+  actionParams:{...params,cooldownMs:0}}); mut.am.setMoveVector(1,0);
+mut.topHitContact('u',0,ctx('light','u')); mut.am.topHitExit('u');
+ok('M1 zero-cooldown mutation allows repeat (gate detects)',
+  mut.topHitContact('u',100,ctx('light','u')).ok===true);
+
+console.log(`OPEN14-RECT-E2 TOTAL ${pass}/${pass+fail}`);
+process.exit(fail?1:0);

@@ -15,5 +15,12 @@ export class MotionCore{
     return physics.applyCommand(this.command(am),dtMs,'Motion');
   }
   executeStop(physics:any){ physics.stop('Motion'); }
+  // 普通顶撞事务的物理副作用:仅门控通过后由Motion执行,Assembly不得直写刚体。
+  executeTopHitImpulse(physics:any,dir:{x:number;y:number},speed:number){
+    const m=Math.hypot(dir.x,dir.y)||1;
+    return physics.applyCommand({vx:dir.x/m*speed,vz:dir.y/m*speed,
+      impulse:{kind:'topHit',vx:dir.x/m*speed,vz:dir.y/m*speed},
+      brace:false,mode:'move',hold:false},1000/60,'Motion');
+  }
   executeReset(physics:any,intent:{position:any}){ return physics.hardReset(intent.position,'Motion'); }
 }

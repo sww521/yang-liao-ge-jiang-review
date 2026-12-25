@@ -9,7 +9,7 @@ export class PhysicsPort{
     if(cmd?.hold){ this.velocity={x:0,y:0,z:0}; this.pending=null; return; }
     if(cmd){ this.velocity.x=cmd.vx; this.velocity.z=cmd.vz;
       if(cmd.impulse?.kind==='jump')this.velocity.y=cmd.impulse.vy;
-      if(cmd.impulse?.kind==='burst'){this.velocity.x=cmd.impulse.vx;this.velocity.z=cmd.impulse.vz;}
+      if(cmd.impulse?.kind==='burst'||cmd.impulse?.kind==='topHit'){this.velocity.x=cmd.impulse.vx;this.velocity.z=cmd.impulse.vz;}
     }
     this.velocity.y-=10*dt;
     this.position.x+=this.velocity.x*dt; this.position.z+=this.velocity.z*dt;

@@ -108,7 +108,7 @@ export class E3BulletProbe extends Component {
       check('vel-write-nonzero', mag(vWrite) > 0.5);
 
       // Formal chain assembly. Probe-only neutral action params: gameplay
-      // speeds/gains are zeroed so no OPEN-14 candidate value is enabled and
+      // speeds/gains are zeroed so no adjudicated OPEN-14 value is enabled here and
       // nothing here is a production configuration. cooldownMs=650 is the
       // frozen D1 value. ProductionAssembly/ProductionConfig are untouched.
       const port = new BulletPhysicsPort(body, rb, (t: string, m: string) => log('port', t, m));

@@ -54,11 +54,11 @@ const rB=am.topHit('b',650,ctx('light',1,3.2,'B'));
 ok('Q6 different targets count separately',rB.gain===8);
 am=mk(); am.qi=99; const rCap=am.topHit('a',0,ctx('light',1,3.2,'A'));
 ok('Q7 overflow truncated at cap',am.qi===100&&rCap.gain===8);
-am=mk(); am.setBrace(true,0); am.tick(1000,1000);
+am=mk(); am.setBrace(true,0); am.setBraceEffective(true); am.tick(1000,1000);
 ok('Q8 brace effective drain 10/s',am.qi===20);
 am=mk(); am.setMoveVector(0,0); am.setBrace(true,0); am.tick(1000,1000);
 ok('Q9 brace without resistance direction no drain',am.qi===30);
-am=mk(); am.setBrace(true,0); for(let i=0;i<60;i++)am.tick(i*16.7,16.7);
+am=mk(); am.setBrace(true,0); am.setBraceEffective(true); for(let i=0;i<60;i++)am.tick(i*16.7,16.7);
 ok('Q10 frame-split drain no drift',Math.abs(am.qi-(30-10.02))<0.05);
 
 // --- direction & gate ---

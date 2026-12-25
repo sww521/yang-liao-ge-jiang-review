@@ -7,7 +7,7 @@
 import { Node, RigidBody, Vec3, PhysicsSystem } from 'cc';
 export class BulletPhysicsPort {
   position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0};
-  writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0};
+  writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0,topHit:0};
   violations=0;
   private root:Node; private rb:RigidBody; private log:(t:string,m:string)=>void;
   constructor(root:Node,rb:RigidBody,log:(t:string,m:string)=>void){this.root=root;this.rb=rb;this.log=log;
@@ -39,6 +39,9 @@ export class BulletPhysicsPort {
     if(cmd.hold){ vx=0; vz=0; /* vy kept: gravity stays natural in safeStop/reset */ }
     if(cmd.impulse?.kind==='jump'){ vy=cmd.impulse.vy; this.impulseCounts.jump++;
       this.log('IMPULSE',`kind=jump vy=${vy} count=${this.impulseCounts.jump} source=${source}`); }
+    if(cmd.impulse?.kind==='topHit'){ vx=cmd.impulse.vx; vz=cmd.impulse.vz;
+      this.impulseCounts.topHit++;
+      this.log('IMPULSE',`kind=topHit vx=${vx.toFixed(2)} vz=${vz.toFixed(2)} count=${this.impulseCounts.topHit} source=${source}`); }
     if(cmd.impulse?.kind==='burst'){ vx=cmd.impulse.vx; vz=cmd.impulse.vz;
       this.impulseCounts.burst++;
       this.log('IMPULSE',`kind=burst vx=${vx.toFixed(2)} vz=${vz.toFixed(2)} count=${this.impulseCounts.burst} source=${source}`); }

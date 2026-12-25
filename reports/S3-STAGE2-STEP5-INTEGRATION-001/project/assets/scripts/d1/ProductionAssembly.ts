@@ -9,6 +9,7 @@ import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
 import { ProductionInputAdapter, ResetGate, bindPhysicsFault } from './ProductionInputAdapter';
 import { createOpen14ProductionConfig, requireTopHitConfig } from '../production/ProductionConfig';
+import { classifyTarget } from './TopHitPolicy';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
@@ -165,24 +166,26 @@ export class ProductionAssembly extends Component {
     const am=this.system.am; const qiBefore=am.qi;
     // same evidence derivation as isolation scene: moving into the prop
     const moving=am.mode==='move'&&(am.move.x!==0||am.move.y!==0);
-    // 目标分类:墙体=固定障碍;DynamicCube分类归属未裁决(OPEN),明确未分类拒绝收益结算。
-    const targetClass=other==='DynamicCube'?'unclassified':'fixed';
+    // 目标分类:仅白名单固定障碍为fixed,其余全部unclassified拒绝结算(OPEN不猜)。
+    const targetClass=classifyTarget(other);
+    const targetUuid=ev?.otherCollider?.node?.uuid??other;
     const sp0=this.port.syncPosition();
     const dx=otherPos.x-sp0.x, dz=otherPos.z-sp0.z;
     const dl=Math.hypot(dx,dz), ml=Math.hypot(am.move.x,am.move.y);
     const dirDot=(dl>0&&ml>0)?(am.move.x/ml)*(dx/dl)+(am.move.y/ml)*(dz/dl):0;
     const speed=Math.hypot(this.port.velocity.x,this.port.velocity.z);
-    const ctx={source:'move',moving,validDirection:moving,targetClass,targetId:other,
+    const ctx={source:'move',moving,validDirection:moving,targetClass,targetId:targetUuid,
+      crateId:other==='DynamicCube'?'c1':undefined, // 木箱结算路径已接通;分类OPEN未裁决前事务拒绝,零副作用
       dirDot,speed,moveVector:{x:am.move.x,y:am.move.y}};
     const r:any=other==='Ground'?{ok:false,reason:'ground'}
-      :this.system.topHitContact(other,this.nowMs,ctx);
+      :this.system.topHitContact(targetUuid,this.nowMs,ctx);
     const sp=this.port.syncPosition(); this.log('CONTACT-ENTER',`vs ${other} mode=${am.mode} topHit=${JSON.stringify(r)} qi=${qiBefore}->${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) otherPos=(${otherPos.x.toFixed(2)},${otherPos.y.toFixed(2)},${otherPos.z.toFixed(2)})`);
     if(other==='Ground'&&am.mode==='air'){am.onLand();
       this.log('LAND',`modeAfter=${am.mode}`);}
   }
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
-    this.system.am.topHitExit(other);
+    this.system.am.topHitExit(ev?.otherCollider?.node?.uuid??other);
     const sp=this.port.syncPosition(); this.log('CONTACT-EXIT',`vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
   }
   private setLabel(s:string){if(this.label)this.label.string=s;}
