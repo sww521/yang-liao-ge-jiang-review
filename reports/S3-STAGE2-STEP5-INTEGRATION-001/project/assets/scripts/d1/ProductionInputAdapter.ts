@@ -128,7 +128,8 @@ export class ProductionInputAdapter{
 export class ResetGate{
   private adapter:ProductionInputAdapter; constructor(adapter:ProductionInputAdapter){this.adapter=adapter;}
   run(system:any,log:(t:string,m:string)=>void):boolean{
-    if(!this.adapter.ready){log('RESET-REJECT','not-ready');return false;}
+    const faultRecovery=!!(system&&system.physicsFault);
+    if(!this.adapter.ready&&!faultRecovery){log('RESET-REJECT','not-ready');return false;}
     this.adapter.ready=false; this.adapter.epoch++; this.adapter.clearTouches();
     try{
       const r:any=system.reset('full');

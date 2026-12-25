@@ -23,7 +23,7 @@ ad.onHide(); ad.onShow();
 ok('hide/show fault stays',s.physicsFault===true&&ad.ready===false);
 velFail=false; s.step(16,1016);
 ok('next frame ok no auto clear',s.physicsFault===true&&ad.ready===false);
-const gate=new ResetGate(ad); ad.ready=true; // gate requires ready to run reset path
+const gate=new ResetGate(ad);
 const r=gate.run(s,()=>{});
 ok('reset success clears+ready',r===true&&s.physicsFault===false&&ad.ready===true);
 console.log(`TOTAL ${pass}/${pass+fail}`); process.exit(fail?1:0);
