@@ -57,6 +57,9 @@ export class BulletPhysicsPort {
     this.rb.setAngularVelocity(new Vec3(0,0,0));
     try{(this.rb as any).wakeUp?.();}catch(e){}
     const after={...this.syncPosition()};
+    const posOk=Math.abs(after.x-pos.x)<0.05&&Math.abs(after.y-pos.y)<0.05&&Math.abs(after.z-pos.z)<0.05;
+    const velOk=Math.hypot(this.velocity.x,this.velocity.y,this.velocity.z)<0.05;
+    if(syncOk&&(!posOk||!velOk)){syncOk=false;this.log('RESET-VERIFY-FAIL',`posOk=${posOk} velOk=${velOk}`);}
     this.log('HARD-RESET',`source=${source} before=(${before.x.toFixed(2)},${before.y.toFixed(2)},${before.z.toFixed(2)}) velBefore=(${velBefore.x.toFixed(2)},${velBefore.y.toFixed(2)},${velBefore.z.toFixed(2)}) target=(${pos.x},${pos.y},${pos.z}) after=(${after.x.toFixed(2)},${after.y.toFixed(2)},${after.z.toFixed(2)}) syncOk=${syncOk}`);
     return {before,after,syncOk};
   }

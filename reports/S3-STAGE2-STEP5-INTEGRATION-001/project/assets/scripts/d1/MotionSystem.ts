@@ -184,7 +184,7 @@ export class MotionSystem{
       try{const rr:any=this.motion.executeReset(this.physics,{position:backup.physicsPos});physRestored=!!rr&&rr.syncOk===true;}catch(_e){physRestored=false;}
       seq.push('rollback');
       this.am.endReset(false);
-      return {ok:false,reason:(physRestored?'reset-exception:':'reset-exception-restore-failed:')+String(e?.message??e),sequence:seq};
+      return {ok:false,reason:physRestored?'reset-exception':'reset-exception-restore-failed',sequence:seq};
     }
   }
 }

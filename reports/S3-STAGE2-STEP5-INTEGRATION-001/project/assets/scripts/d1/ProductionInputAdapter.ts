@@ -125,3 +125,15 @@ export class ProductionInputAdapter{
 
 
 // (appended method via prototype-free helper below)
+export class ResetGate{
+  private adapter:ProductionInputAdapter; constructor(adapter:ProductionInputAdapter){this.adapter=adapter;}
+  run(system:any,log:(t:string,m:string)=>void):boolean{
+    if(!this.adapter.ready){log('RESET-REJECT','not-ready');return false;}
+    this.adapter.ready=false; this.adapter.epoch++; this.adapter.clearTouches();
+    try{
+      const r:any=system.reset('full');
+      if(r&&r.ok===true){this.adapter.ready=true;log('READY','after-reset');return true;}
+      log('RESET-FAILED','ready stays closed'); return false;
+    }catch(e){ log('RESET-FAILED','exception ready stays closed'); return false; }
+  }
+}

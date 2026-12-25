@@ -7,7 +7,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
-import { ProductionInputAdapter } from './ProductionInputAdapter';
+import { ProductionInputAdapter, ResetGate } from './ProductionInputAdapter';
 import { createProductionConfig, requireTopHitConfig } from '../production/ProductionConfig';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
@@ -153,15 +153,7 @@ export class ProductionAssembly extends Component {
     this.setLabel('READY D1 WASD move SPACE jump SHIFT burst F brace R reset');
     this.log('READY',`qi=${this.system.am.qi} mode=${this.system.am.mode}`);
   }
-  doReset(why:string){
-    if(!this.adapter.ready){this.log('RESET-REJECT','not-ready');return;}
-    this.adapter.ready=false; this.adapter.epoch++;
-    try{
-      const r:any=this.system.reset('full');
-      if(r&&r.ok===true){this.adapter.ready=true;this.log('READY','after-reset');}
-      else this.log('RESET-FAILED',`ready stays closed reason=${r?.reason}`);
-    }catch(e){ this.log('RESET-FAILED',`exception ready stays closed err=${e}`); }
-  }
+  doReset(_why:string){ new ResetGate(this.adapter).run(this.system,this.log); }
   private onContactEnter(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
     const otherPos=ev?.otherCollider?.node?.worldPosition??{x:0,y:0,z:0};
