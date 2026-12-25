@@ -1,0 +1,173 @@
+
+// Facade wiring Input -> ActionManager -> Motion -> PhysicsPort.
+// E3 copy: physics port injectable (BulletPhysicsPort); logic otherwise E2-identical.
+import { STANDARD_LAYOUT, LayoutEditor, serializeLayout, parseLayout } from './LayoutCore';
+import type { Layout } from './LayoutCore';
+import { InputCore } from './InputCore';
+import { ActionManager } from './ActionManager';
+import type { ActionParams } from './ActionManager';
+import { MotionCore } from './MotionCore';
+import { PhysicsPort } from './PhysicsPort';
+import { visualSignal } from './VisualSignal';
+const clone=(o:any)=>JSON.parse(JSON.stringify(o));
+// FIX-04: validate the WHOLE checkpoint snapshot before any restore commit.
+// Production bounds; invalid -> safeStop, no partial restore.
+const isPlain=(o:any)=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const isFin=(v:any)=>typeof v==='number'&&Number.isFinite(v);
+const isStrMap=(o:any)=>isPlain(o)&&Object.values(o).every(v=>typeof v==='string'&&v.length>0);
+export function validateCheckpointSnapshot(c:any):string|null{
+  if(!isPlain(c))return 'snapshot-not-object';
+  if(c.version!==2)return 'snapshot-version';
+  if(!isFin(c.qi)||c.qi<0||c.qi>100)return 'snapshot-qi';
+  if(!Number.isInteger(c.q12)||c.q12<0||c.q12>1e6)return 'snapshot-q12';
+  if(!isFin(c.burstResource)||c.burstResource<0||c.burstResource>100)return 'snapshot-burstResource';
+  for(const k of ['burstCooldownUntil','topHitCooldownUntil','lastBurstAt','lastTopHitAt'])
+    if(!isFin(c[k])||c[k]<-1e9||c[k]>1e15)return 'snapshot-'+k;
+  if(!Array.isArray(c.activeContacts)||!c.activeContacts.every((v:any)=>typeof v==='string'&&v.length>0))return 'snapshot-activeContacts';
+  if(c.lastTopHit!==null&&!(isPlain(c.lastTopHit)&&typeof c.lastTopHit.contactId==='string'&&c.lastTopHit.contactId.length>0&&isFin(c.lastTopHit.at)&&c.lastTopHit.source==='move'))return 'snapshot-lastTopHit';
+  if(!Array.isArray(c.roads)||!c.roads.every((v:any)=>typeof v==='string'&&v.length>0))return 'snapshot-roads';
+  if(!isStrMap(c.crates))return 'snapshot-crates';
+  if(!isStrMap(c.mechanisms))return 'snapshot-mechanisms';
+  if(!['pending','done','lost'].includes(c.rescue))return 'snapshot-rescue';
+  if(!Number.isInteger(c.progress)||c.progress<1||c.progress>100)return 'snapshot-progress';
+  const p=c.position;
+  if(!isPlain(p)||!isFin(p.x)||!isFin(p.y)||!isFin(p.z)||Math.abs(p.x)>50||p.y<-10||p.y>50||Math.abs(p.z)>50)return 'snapshot-position';
+  // FIX-003-B cross-field consistency, per ledgerSnapshot() generation code
+  // (ActionManager.ts): burstResource is literally qi; both *CooldownUntil are
+  // last*At+650 (PARAMS.cooldownMs, frozen); lastTopHit.at is the same now
+  // written to lastTopHitAt, and null only with the -1e9 sentinel.
+  if(c.burstResource!==c.qi)return 'snapshot-cross-burstResource-qi';
+  if(c.burstCooldownUntil!==c.lastBurstAt+650)return 'snapshot-cross-burstCooldown';
+  if(c.topHitCooldownUntil!==c.lastTopHitAt+650)return 'snapshot-cross-topHitCooldown';
+  if(c.lastTopHit===null){ if(c.lastTopHitAt!==-1e9)return 'snapshot-cross-lastTopHit-null'; }
+  else if(c.lastTopHit.at!==c.lastTopHitAt||c.lastTopHit.contactId.trim().length===0||c.lastTopHit.at<0)
+    return 'snapshot-cross-lastTopHit-at';
+  const uniq=(a:any[])=>new Set(a).size===a.length&&a.every(v=>typeof v==='string'&&v.trim().length>0);
+  if(!uniq(c.activeContacts))return 'snapshot-cross-activeContacts';
+  if(!uniq(c.roads))return 'snapshot-cross-roads';
+  return null;
+}
+export class MotionSystem{
+  layoutEditor:LayoutEditor; input:InputCore; am:ActionManager;
+  motion=new MotionCore(); physics=new PhysicsPort();
+  stepCount=0; lastResetSequence:string[]=[]; checkpoint:any=null;
+  world:any={roads:new Set<string>(),crates:{c1:'initial'},mechanisms:{gate:'closed'},
+    rescue:'pending',progress:1,history:{runs:0},safePoint:{x:0,y:0,z:3},start:{x:0,y:0,z:3}};
+  constructor(opts:{viewport:{w:number;h:number};layout?:Layout;layoutText?:string;physics?:any;actionParams:ActionParams}){
+    this.am=new ActionManager(opts.actionParams);
+    if(opts.physics)this.physics=opts.physics; // E3 adaptation: injected BulletPhysicsPort
+    const layout=opts.layoutText!==undefined
+      ? parseLayout(opts.layoutText,opts.viewport).layout
+      : (opts.layout??STANDARD_LAYOUT);
+    this.layoutEditor=new LayoutEditor(layout,opts.viewport);
+    this.input=new InputCore(layout,opts.viewport);
+  }
+  private syncLayout(){ this.input.setLayout(this.layoutEditor.current); }
+  saveLayout(){ const saved=this.layoutEditor.save(); this.syncLayout(); return saved; }
+  cancelLayoutEdit(){ this.layoutEditor.cancel(); this.syncLayout(); }
+  restoreStandardLayout(){ this.layoutEditor.restoreStandard(); this.syncLayout(); }
+  serializeLayout(){ return serializeLayout(this.layoutEditor.current); }
+  loadLayout(text:string){ const r=parseLayout(text,this.input.viewport);
+    this.layoutEditor.current=clone(r.layout); this.layoutEditor.cancel(); this.syncLayout(); return r; }
+  topHitContact(contactId:string,now:number,ctx:any){ return this.am.topHit(contactId,now,ctx); }
+  touchStart(id:number,x:number,y:number,now:number){
+    if(this.layoutEditor.editing)return{ok:false,ignored:'editing'};
+    const r:any=this.input.touchStart(id,x,y); if(!r.ok)return r;
+    if(r.control==='jump')return{...r,action:this.am.requestJump(this.stepCount,now)};
+    if(r.control==='burst')return{...r,action:this.am.requestBurst(this.stepCount,now)};
+    if(r.control==='brace')return{...r,action:this.am.setBrace(true,now)};
+    return r;
+  }
+  touchMove(id:number,x:number,y:number){const r:any=this.input.touchMove(id,x,y);
+    if(r.ok&&r.control==='joystick')if(this.input.ownerOf('joystick')!==null)this.am.setMoveVector(this.input.vector.x,this.input.vector.y);return r;}
+  touchEnd(id:number,_now:number){const r:any=this.input.touchEnd(id);
+    if(r.ok&&r.control==='brace')this.am.setBrace(false,_now);
+    if(r.ok&&r.control==='joystick')this.am.setMoveVector(0,0);return r;}
+  touchCancel(id:number,_now:number){const r:any=this.input.touchCancel(id);
+    if(r.ok&&r.control==='brace')this.am.setBrace(false,_now);
+    if(r.ok&&r.control==='joystick')this.am.setMoveVector(0,0);return r;}
+  // STEP2-INPUT-001 (only permitted MotionSystem change): lifecycle safe stop.
+  // Order per V1.1 §6.1; qi/cooldown ledger untouched.
+  onFocusLost(_reason:string){
+    this.am.beginReset();
+    this.input.clearAll();
+    this.am.clearTransient();
+    this.motion.executeStop(this.physics);
+    this.am.endReset(false); // safeStop; adapter onShow -> endReset(true)
+  }
+  step(dtMs:number,now:number){
+    this.stepCount++; this.am.tick(now,dtMs);
+    if(this.input.ownerOf('joystick')!==null)this.am.setMoveVector(this.input.vector.x,this.input.vector.y);
+    const events=this.motion.executeStep(this.physics,this.am,dtMs);
+    for(const e of events)if(e.type==='land')this.am.onLand();
+    return events;
+  }
+  visualSignal(){return visualSignal(this.am);}
+  saveCheckpoint(){
+    this.checkpoint=clone({version:2,...this.am.ledgerSnapshot(),roads:[...this.world.roads],
+      crates:this.world.crates,mechanisms:this.world.mechanisms,rescue:this.world.rescue,
+      progress:this.world.progress,position:this.physics.position});
+    return clone(this.checkpoint);
+  }
+  reset(type:'local'|'checkpoint'|'full',opts:any={}){
+    const seq:string[]=[]; this.lastResetSequence=seq;
+    // FIX-003-B: checkpoint snapshot fully validated (incl. cross-field) and
+    // restore result built in a temp object BEFORE any ledger/world/position
+    // write; invalid -> safeStop with input/action cleared, zero partial write.
+    let prepared:any=null;
+    if(type==='checkpoint'){
+      if(opts.corruptSnapshot||!this.checkpoint){seq.push('validateSnapshot');this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-missing-or-corrupt',sequence:seq};}
+      // FIX-004: clone/validate/temp-build inside one exception boundary.
+      // Circular refs, BigInt, throwing getter/toJSON/Proxy must safeStop
+      // with a clear failure result, never throw through or partial-write.
+      try{
+        const c=clone(this.checkpoint);
+        const invalid=validateCheckpointSnapshot(c);
+        seq.push('validateSnapshot');
+        if(invalid){this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;this.am.endReset(false);return{ok:false,reason:'checkpoint-snapshot-invalid:'+invalid,sequence:seq};}
+        prepared={ledger:c,roads:new Set(c.roads),crates:clone(c.crates),mechanisms:clone(c.mechanisms),
+          rescue:c.rescue,progress:c.progress,position:clone(c.position)};
+      }catch(e:any){
+        seq.push('validateSnapshot');
+        this.input.clearAll();this.am.brace=false;this.am.move={x:0,y:0};this.am.pendingImpulse=null;
+        // FIX-005: fixed reason only; never read e.message / String(e) here,
+        // an evil exception object could rethrow from getter/toPrimitive.
+        this.am.endReset(false);
+        return{ok:false,reason:'checkpoint-snapshot-exception',sequence:seq};
+      }
+    }
+    seq.push('lockInput'); this.am.beginReset();
+    seq.push('clearTouches'); this.input.clearAll();
+    seq.push('clearBuffer'); this.am.clearTransient();
+    seq.push('clearVelocityContacts'); this.motion.executeStop(this.physics);
+    seq.push('readType');
+    try{
+      seq.push('restore');
+      let targetPosition:any=null;
+      if(type==='local'){
+        targetPosition=clone(this.world.safePoint);
+        for(const k of Object.keys(this.world.crates))
+          if(this.world.crates[k]==='softlock')this.world.crates[k]='safe';
+      }else if(type==='checkpoint'){
+        this.am.restoreLedger(prepared.ledger);this.world.roads=prepared.roads;
+        this.world.crates=prepared.crates;this.world.mechanisms=prepared.mechanisms;
+        this.world.rescue=prepared.rescue;this.world.progress=prepared.progress;
+        targetPosition=prepared.position;
+      }else{
+        this.am.clearLedger();
+        this.world.roads=new Set();this.world.crates={c1:'initial'};
+        this.world.mechanisms={gate:'closed'};this.world.rescue='pending';
+        this.world.progress=1;targetPosition=clone(this.world.start);
+      }
+      seq.push('syncPhysics'); this.motion.executeReset(this.physics,{position:targetPosition});
+      seq.push('validate');
+      if(![this.physics.position.x,this.physics.position.y,this.physics.position.z].every(Number.isFinite))
+        throw new Error('invalid-position');
+      seq.push('openInput'); this.am.endReset(true);
+      return {ok:true,sequence:seq};
+    }catch(e:any){
+      this.am.endReset(false);
+      return {ok:false,reason:String(e?.message??e),sequence:seq};
+    }
+  }
+}

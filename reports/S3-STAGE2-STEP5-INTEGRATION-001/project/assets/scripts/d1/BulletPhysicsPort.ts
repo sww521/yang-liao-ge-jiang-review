@@ -1,0 +1,63 @@
+// BulletPhysicsPort: the ONLY writer of the sheep physics root in E3.
+// MotionCore (E2, sole physics writer) emits commands; this port converts
+// them to real Creator RigidBody operations. Engine autoSimulation steps
+// Bullet at fixedTimeStep=1/60 (manual ps.step() proved a no-op in R4);
+// order per frame: sync(command) -> applyVelocity -> engine Bullet step ->
+// contact callbacks (emitEvents equivalent, read after real simulation).
+import { Node, RigidBody, Vec3, PhysicsSystem } from 'cc';
+export class BulletPhysicsPort {
+  position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0};
+  writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0};
+  violations=0;
+  constructor(private root:Node,private rb:RigidBody,private log:(t:string,m:string)=>void){
+    this.syncPosition();
+  }
+  syncPosition(){ const p=this.root.worldPosition;
+    this.position={x:p.x,y:p.y,z:p.z};
+    const v=new Vec3(); try{this.rb.getLinearVelocity(v);}catch(e){}
+    this.velocity={x:v.x,y:v.y,z:v.z}; return this.position; }
+  private guard(source:string,op:string){
+    this.writeLog.push({op,source});
+    if(source!=='Motion'){this.violations++;
+      this.log('WRITE-VIOLATION',`op=${op} source=${source} expected=Motion`);}
+  }
+  applyCommand(cmd:any,_dtMs:number,source='unknown'){
+    this.guard(source,'applyCommand');
+    this.order=['sync','applyVelocity','engineBulletStep','contactCallbacks'];
+    const cur=new Vec3(); try{this.rb.getLinearVelocity(cur);}catch(e){}
+    let vx=cmd.vx, vz=cmd.vz, vy=cur.y;
+    if(cmd.hold){ vx=0; vz=0; /* vy kept: gravity stays natural in safeStop/reset */ }
+    if(cmd.impulse?.kind==='jump'){ vy=cmd.impulse.vy; this.impulseCounts.jump++;
+      this.log('IMPULSE',`kind=jump vy=${vy} count=${this.impulseCounts.jump} source=${source}`); }
+    if(cmd.impulse?.kind==='burst'){ vx=cmd.impulse.vx; vz=cmd.impulse.vz;
+      this.impulseCounts.burst++;
+      this.log('IMPULSE',`kind=burst vx=${vx.toFixed(2)} vz=${vz.toFixed(2)} count=${this.impulseCounts.burst} source=${source}`); }
+    try{(this.rb as any).wakeUp?.();}catch(e){}
+    this.rb.setLinearVelocity(new Vec3(vx,vy,vz));
+    this.syncPosition();
+    return []; // land/contact events arrive via real Bullet callbacks
+  }
+  stop(source='unknown'){ this.guard(source,'stop');
+    this.rb.setLinearVelocity(new Vec3(0,0,0));
+    this.rb.setAngularVelocity(new Vec3(0,0,0)); this.syncPosition(); }
+  hardReset(pos:any,source='unknown'){
+    this.guard(source,'hardReset');
+    const before={...this.syncPosition()};
+    const velBefore={...this.velocity};
+    this.rb.setLinearVelocity(new Vec3(0,0,0));
+    this.rb.setAngularVelocity(new Vec3(0,0,0));
+    this.root.setWorldPosition(pos.x,pos.y,pos.z);
+    let syncOk=false;
+    const ps:any=PhysicsSystem.instance;
+    if(typeof ps?.syncSceneToPhysics==='function'){
+      try{ps.syncSceneToPhysics();syncOk=true;}
+      catch(e){this.log('RESET-SYNC-FAIL',`err=${e}`);}
+    }
+    this.rb.setLinearVelocity(new Vec3(0,0,0));
+    this.rb.setAngularVelocity(new Vec3(0,0,0));
+    try{(this.rb as any).wakeUp?.();}catch(e){}
+    const after={...this.syncPosition()};
+    this.log('HARD-RESET',`source=${source} before=(${before.x.toFixed(2)},${before.y.toFixed(2)},${before.z.toFixed(2)}) velBefore=(${velBefore.x.toFixed(2)},${velBefore.y.toFixed(2)},${velBefore.z.toFixed(2)}) target=(${pos.x},${pos.y},${pos.z}) after=(${after.x.toFixed(2)},${after.y.toFixed(2)},${after.z.toFixed(2)}) syncOk=${syncOk}`);
+    return {before,after,syncOk};
+  }
+}
