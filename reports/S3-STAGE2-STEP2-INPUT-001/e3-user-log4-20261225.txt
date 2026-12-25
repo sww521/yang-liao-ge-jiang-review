@@ -1,0 +1,273 @@
+[S2-20261225031312] [1] [ENV] t=0ms runId=S2-20261225031312 engineVersion=3.8.6 scene=Step2InputTest physicsWorld=BulletWorld fixedTimeStep=0.016666666666666666 TEST-ONLY
+[S2-20261225031312] [2] [UI-BUILD] t=0ms visible=1280x720 buttons=AUTO/LOG/RESET/JUMP/BURST/BRACE
+[S2-20261225031312] [3] [LISTEN] t=0ms attached count=11
+[S2-20261225031312] [4] [GATE] t=0ms INITIALIZING->LOADING_CONFIG reason=resources.load test/step2-test-config
+[S2-20261225031312] [5] [GATE] t=0ms LOADING_CONFIG->VALIDATING reason=config-loaded
+[S2-20261225031312] [6] [CONFIG] t=0ms OK {"version":1,"testQiInitial":40,"testGroup":"button","enableBurstTest":true}
+[S2-20261225031312] [7] [IDENTITY] t=0ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+[S2-20261225031312] [8] [GATE] t=0ms VALIDATING->INJECTING reason=initial
+[S2-20261225031312] [9] [INJECT] t=0ms why=initial qiBefore=30 qiAfter=40 group=button
+[S2-20261225031312] [10] [GATE] t=0ms INJECTING->READY reason=initial
+[S2-20261225031312] [11] [READY] t=0ms group=button qi=40 mode=idle
+[S2-20261225031312] [12] [MATERIAL-APPLY] t=0ms ok=7 pending=0
+[S2-20261225031312] [13] [CONTACT-ENTER] t=301ms vs Ground mode=idle topHit={"ok":false,"reason":"ground"} qi=40->40 sheepPos=(0.00,0.66,3.00) otherPos=(0.00,-0.50,0.00)
+[S2-20261225031312] [14] [MODEL] t=456ms MODEL-MOUNTED idleState=true
+[S2-20261225031312] [15] [INPUT] t=1947ms begin id=touch0 nid=1 at=(509,375) result={"ok":false,"reason":"no-control"} mode=idle qi=40
+[S2-20261225031312] [16] [INPUT] t=2047ms end id=touch0 nid=1 result={"ok":false,"reason":"unbound"} mode=idle
+[S2-20261225031312] [17] [INPUT] t=6468ms begin id=touch0 nid=2 at=(554,452) result={"ok":false,"reason":"no-control"} mode=idle qi=40
+[S2-20261225031312] [18] [INPUT] t=6552ms end id=touch0 nid=2 result={"ok":false,"reason":"unbound"} mode=idle
+[S2-20261225031312] [19] [INPUT] t=6754ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [20] [INPUT] t=7309ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [21] [INPUT] t=7341ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [22] [INPUT] t=7778ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [23] [INPUT] t=8083ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [24] [INPUT] t=8318ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [25] [INPUT] t=8586ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [26] [INPUT] t=9564ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [27] [INPUT] t=9684ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [28] [INPUT] t=10711ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [29] [INPUT] t=10827ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [30] [INPUT] t=12026ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [31] [BUTTON] t=12278ms RESET tapped gate=READY
+[S2-20261225031312] [32] [GATE] t=12278ms READY->RESETTING reason=button
+[S2-20261225031312] [33] [RESET-BEGIN] t=12278ms why=button qi=40 mode=idle touches=0
+[S2-20261225031312] [34] [HARD-RESET] t=12278ms source=Motion before=(0.97,0.65,2.27) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+[S2-20261225031312] [35] [RESET-END] t=12278ms result={"ok":true,"sequence":["lockInput","clearTouches","clearBuffer","clearVelocityContacts","readType","restore","syncPhysics","validate","openInput"]} qi=30 mode=idle vel={"x":0,"y":0,"z":0} touches=0
+[S2-20261225031312] [36] [GATE] t=12278ms RESETTING->VALIDATING reason=reset-revalidate
+[S2-20261225031312] [37] [IDENTITY] t=12278ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+[S2-20261225031312] [38] [GATE] t=12278ms VALIDATING->INJECTING reason=reset
+[S2-20261225031312] [39] [INJECT] t=12278ms why=reset qiBefore=30 qiAfter=40 group=button
+[S2-20261225031312] [40] [GATE] t=12278ms INJECTING->READY reason=reset
+[S2-20261225031312] [41] [READY] t=12278ms group=button qi=40 mode=idle
+[S2-20261225031312] [42] [INPUT] t=12915ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [43] [INPUT] t=13830ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [44] [INPUT] t=13915ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [45] [INPUT] t=14570ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [46] [INPUT] t=14890ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [47] [INPUT] t=14957ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [48] [INPUT] t=15042ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [49] [INPUT] t=15278ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [50] [BURST-DIR] t=16106ms fed lastMoveDir=(1.00,0.00)
+[S2-20261225031312] [51] [INPUT] t=16106ms begin id=touch0 nid=3 at=(982,432) result={"ok":true,"control":"burst","edge":true,"action":{"ok":true}} mode=burst qi=0
+[S2-20261225031312] [52] [IMPULSE] t=16122ms kind=burst vx=8.00 vz=0.00 count=1 source=Motion
+[S2-20261225031312] [53] [INPUT] t=16222ms end id=touch0 nid=3 result={"ok":true,"control":"burst"} mode=burst
+[S2-20261225031312] [54] [BURST-DIR] t=16459ms fed direction cleared after burst
+[S2-20261225031312] [55] [INPUT] t=17895ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=0
+[S2-20261225031312] [56] [INPUT] t=18737ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [57] [INPUT] t=18905ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=0
+[S2-20261225031312] [58] [INPUT] t=19246ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [59] [INPUT] t=19396ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=0
+[S2-20261225031312] [60] [INPUT] t=19873ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [61] [INPUT] t=19908ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=0
+[S2-20261225031312] [62] [INPUT] t=21144ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [63] [BURST-DIR] t=22055ms fed lastMoveDir=(1.00,0.00)
+[S2-20261225031312] [64] [INPUT] t=22055ms begin id=touch0 nid=4 at=(981,429) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=move qi=0
+[S2-20261225031312] [65] [BURST-DIR] t=22072ms fed direction cleared after burst
+[S2-20261225031312] [66] [INPUT] t=22141ms end id=touch0 nid=4 result={"ok":true,"control":"burst"} mode=idle
+[S2-20261225031312] [67] [INPUT] t=22763ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=0
+[S2-20261225031312] [68] [INPUT] t=22930ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [69] [INPUT] t=35997ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=0
+[S2-20261225031312] [70] [CONTACT-ENTER] t=38409ms vs ObstacleWall mode=move topHit={"ok":true} qi=0->8 sheepPos=(1.41,0.65,-1.55) otherPos=(0.00,1.00,-2.20)
+[S2-20261225031312] [71] [INPUT] t=38613ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [72] [INPUT] t=38766ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [73] [CONTACT-EXIT] t=38800ms vs ObstacleWall sheepPos=(1.41,0.65,-1.45)
+[S2-20261225031312] [74] [INPUT] t=39188ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [75] [INPUT] t=39321ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [76] [CONTACT-ENTER] t=39759ms vs ObstacleWall mode=move topHit={"ok":true} qi=8->16 sheepPos=(1.41,0.65,-1.55) otherPos=(0.00,1.00,-2.20)
+[S2-20261225031312] [77] [INPUT] t=39828ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [78] [INPUT] t=39979ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=16
+[S2-20261225031312] [79] [CONTACT-EXIT] t=40013ms vs ObstacleWall sheepPos=(1.41,0.65,-1.45)
+[S2-20261225031312] [80] [INPUT] t=40349ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [81] [INPUT] t=40485ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=16
+[S2-20261225031312] [82] [CONTACT-ENTER] t=40872ms vs ObstacleWall mode=move topHit={"ok":true} qi=16->24 sheepPos=(1.41,0.65,-1.55) otherPos=(0.00,1.00,-2.20)
+[S2-20261225031312] [83] [INPUT] t=41075ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [84] [INPUT] t=41245ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=24
+[S2-20261225031312] [85] [CONTACT-EXIT] t=41279ms vs ObstacleWall sheepPos=(1.41,0.65,-1.45)
+[S2-20261225031312] [86] [INPUT] t=41564ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [87] [INPUT] t=41632ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=24
+[S2-20261225031312] [88] [CONTACT-ENTER] t=41973ms vs ObstacleWall mode=move topHit={"ok":true} qi=24->32 sheepPos=(1.41,0.65,-1.55) otherPos=(0.00,1.00,-2.20)
+[S2-20261225031312] [89] [INPUT] t=42327ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [90] [INPUT] t=42411ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=32
+[S2-20261225031312] [91] [CONTACT-EXIT] t=42444ms vs ObstacleWall sheepPos=(1.41,0.65,-1.45)
+[S2-20261225031312] [92] [INPUT] t=42815ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [93] [INPUT] t=42815ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=32
+[S2-20261225031312] [94] [CONTACT-ENTER] t=43238ms vs ObstacleWall mode=move topHit={"ok":true} qi=32->40 sheepPos=(1.41,0.65,-1.55) otherPos=(0.00,1.00,-2.20)
+[S2-20261225031312] [95] [INPUT] t=43442ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [96] [INPUT] t=43643ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [97] [CONTACT-EXIT] t=43676ms vs ObstacleWall sheepPos=(1.41,0.65,-1.45)
+[S2-20261225031312] [98] [INPUT] t=43877ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [99] [INPUT] t=44078ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [100] [CONTACT-ENTER] t=44331ms vs ObstacleWall mode=move topHit={"ok":true} qi=40->48 sheepPos=(1.41,0.65,-1.55) otherPos=(0.00,1.00,-2.20)
+[S2-20261225031312] [101] [INPUT] t=44582ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [102] [INPUT] t=44786ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=48
+[S2-20261225031312] [103] [CONTACT-EXIT] t=44820ms vs ObstacleWall sheepPos=(1.41,0.65,-1.45)
+[S2-20261225031312] [104] [INPUT] t=45223ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [105] [INPUT] t=54855ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=48
+[S2-20261225031312] [106] [INPUT] t=55175ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [107] [BURST-DIR] t=56695ms fed lastMoveDir=(0.00,1.00)
+[S2-20261225031312] [108] [INPUT] t=56695ms begin id=touch0 nid=5 at=(1008,449) result={"ok":true,"control":"burst","edge":true,"action":{"ok":true}} mode=burst qi=8
+[S2-20261225031312] [109] [IMPULSE] t=56712ms kind=burst vx=0.00 vz=8.00 count=2 source=Motion
+[S2-20261225031312] [110] [INPUT] t=56867ms end id=touch0 nid=5 result={"ok":true,"control":"burst"} mode=burst
+[S2-20261225031312] [111] [BURST-DIR] t=57034ms fed direction cleared after burst
+[S2-20261225031312] [112] [BURST-DIR] t=70575ms fed lastMoveDir=(0.00,1.00)
+[S2-20261225031312] [113] [BURST-DIR] t=70575ms burst rejected, fed direction cleared immediately
+[S2-20261225031312] [114] [INPUT] t=70575ms direct-begin nid=9003 at=(998,446) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=8
+[S2-20261225031312] [115] [INPUT] t=70575ms direct-end nid=9003 result={"ok":true,"control":"burst"}
+[S2-20261225031312] [116] [INPUT] t=72256ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [117] [INPUT] t=72677ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [118] [INPUT] t=73236ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [119] [INPUT] t=73660ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [120] [BURST-DIR] t=74607ms fed lastMoveDir=(0.00,-1.00)
+[S2-20261225031312] [121] [BURST-DIR] t=74607ms burst rejected, fed direction cleared immediately
+[S2-20261225031312] [122] [INPUT] t=74607ms direct-begin nid=9003 at=(998,446) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=8
+[S2-20261225031312] [123] [INPUT] t=74607ms direct-end nid=9003 result={"ok":true,"control":"burst"}
+[S2-20261225031312] [124] [BURST-DIR] t=76188ms fed lastMoveDir=(0.00,-1.00)
+[S2-20261225031312] [125] [INPUT] t=76188ms begin id=touch0 nid=6 at=(978,449) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=move qi=8
+[S2-20261225031312] [126] [BURST-DIR] t=76205ms fed direction cleared after burst
+[S2-20261225031312] [127] [INPUT] t=77166ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [128] [INPUT] t=77693ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [129] [INPUT] t=77961ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [130] [INPUT] t=78331ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [131] [INPUT] t=78651ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [132] [INPUT] t=79137ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [133] [INPUT] t=81955ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [134] [INPUT] t=82447ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [135] [INPUT] t=83677ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [136] [INPUT] t=83968ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [137] [INPUT] t=84795ms end id=touch0 nid=6 result={"ok":true,"control":"burst"} mode=idle
+[S2-20261225031312] [138] [BURST-DIR] t=85199ms fed lastMoveDir=(-1.00,0.00)
+[S2-20261225031312] [139] [INPUT] t=85199ms begin id=touch0 nid=7 at=(993,441) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=move qi=8
+[S2-20261225031312] [140] [BURST-DIR] t=85216ms fed direction cleared after burst
+[S2-20261225031312] [141] [INPUT] t=85284ms end id=touch0 nid=7 result={"ok":true,"control":"burst"} mode=idle
+[S2-20261225031312] [142] [BURST-DIR] t=88143ms fed lastMoveDir=(-1.00,0.00)
+[S2-20261225031312] [143] [INPUT] t=88143ms begin id=touch0 nid=8 at=(993,441) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=move qi=8
+[S2-20261225031312] [144] [BURST-DIR] t=88161ms fed direction cleared after burst
+[S2-20261225031312] [145] [INPUT] t=88428ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [146] [INPUT] t=88865ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [147] [INPUT] t=89412ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [148] [INPUT] t=90052ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [149] [INPUT] t=91015ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [150] [INPUT] t=91381ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [151] [INPUT] t=91399ms end id=touch0 nid=8 result={"ok":true,"control":"burst"} mode=idle
+[S2-20261225031312] [152] [BURST-DIR] t=91803ms fed lastMoveDir=(0.00,-1.00)
+[S2-20261225031312] [153] [INPUT] t=91803ms begin id=touch0 nid=9 at=(1004,429) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=move qi=8
+[S2-20261225031312] [154] [BURST-DIR] t=91819ms fed direction cleared after burst
+[S2-20261225031312] [155] [INPUT] t=91921ms end id=touch0 nid=9 result={"ok":true,"control":"burst"} mode=idle
+[S2-20261225031312] [156] [BURST-DIR] t=92207ms fed lastMoveDir=(0.00,-1.00)
+[S2-20261225031312] [157] [INPUT] t=92207ms begin id=touch0 nid=10 at=(1004,440) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=move qi=8
+[S2-20261225031312] [158] [BURST-DIR] t=92224ms fed direction cleared after burst
+[S2-20261225031312] [159] [INPUT] t=92292ms end id=touch0 nid=10 result={"ok":true,"control":"burst"} mode=idle
+[S2-20261225031312] [160] [BURST-DIR] t=95480ms fed lastMoveDir=(0.00,-1.00)
+[S2-20261225031312] [161] [BURST-DIR] t=95480ms burst rejected, fed direction cleared immediately
+[S2-20261225031312] [162] [INPUT] t=95480ms direct-begin nid=9003 at=(998,446) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=8
+[S2-20261225031312] [163] [INPUT] t=95480ms direct-end nid=9003 result={"ok":true,"control":"burst"}
+[S2-20261225031312] [164] [INPUT] t=96085ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [165] [INPUT] t=96406ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [166] [INPUT] t=96638ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [167] [INPUT] t=96791ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [168] [INPUT] t=96945ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [169] [INPUT] t=97468ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [170] [INPUT] t=97486ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [171] [INPUT] t=98196ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [172] [INPUT] t=98229ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [173] [INPUT] t=98466ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [174] [INPUT] t=98703ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [175] [INPUT] t=99024ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [176] [INPUT] t=99516ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [177] [INPUT] t=100070ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [178] [INPUT] t=100408ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [179] [INPUT] t=100594ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [180] [BURST-DIR] t=153045ms fed lastMoveDir=(0.00,1.00)
+[S2-20261225031312] [181] [BURST-DIR] t=153045ms burst rejected, fed direction cleared immediately
+[S2-20261225031312] [182] [INPUT] t=153045ms direct-begin nid=9003 at=(998,446) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=8
+[S2-20261225031312] [183] [INPUT] t=153045ms direct-end nid=9003 result={"ok":true,"control":"burst"}
+[S2-20261225031312] [184] [INPUT] t=153624ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [185] [INPUT] t=153861ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [186] [INPUT] t=154063ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [187] [INPUT] t=154364ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [188] [INPUT] t=155060ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [189] [INPUT] t=155450ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [190] [INPUT] t=155583ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [191] [INPUT] t=155773ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [192] [INPUT] t=155976ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [193] [INPUT] t=156314ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [194] [INPUT] t=156585ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [195] [INPUT] t=156836ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [196] [BURST-DIR] t=160578ms fed lastMoveDir=(0.00,-1.00)
+[S2-20261225031312] [197] [BURST-DIR] t=160578ms burst rejected, fed direction cleared immediately
+[S2-20261225031312] [198] [INPUT] t=160578ms direct-begin nid=9003 at=(998,446) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=8
+[S2-20261225031312] [199] [INPUT] t=160578ms direct-end nid=9003 result={"ok":true,"control":"burst"}
+[S2-20261225031312] [200] [INPUT] t=161454ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [201] [INPUT] t=161724ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [202] [INPUT] t=162012ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [203] [INPUT] t=162166ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [204] [INPUT] t=162418ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [205] [INPUT] t=162668ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [206] [INPUT] t=162752ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [207] [INPUT] t=162972ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [208] [INPUT] t=163142ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [209] [INPUT] t=163379ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [210] [INPUT] t=172977ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=8
+[S2-20261225031312] [211] [CONTACT-ENTER] t=174372ms vs EastBlock mode=move topHit={"ok":true} qi=8->16 sheepPos=(3.67,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [212] [INPUT] t=174506ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [213] [INPUT] t=174557ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=16
+[S2-20261225031312] [214] [CONTACT-EXIT] t=174590ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [215] [INPUT] t=174845ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [216] [INPUT] t=174897ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=16
+[S2-20261225031312] [217] [CONTACT-ENTER] t=175203ms vs EastBlock mode=move topHit={"ok":true} qi=16->24 sheepPos=(3.65,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [218] [INPUT] t=175391ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [219] [INPUT] t=175408ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=24
+[S2-20261225031312] [220] [CONTACT-EXIT] t=175442ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [221] [INPUT] t=175745ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [222] [INPUT] t=175779ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=24
+[S2-20261225031312] [223] [CONTACT-ENTER] t=176133ms vs EastBlock mode=move topHit={"ok":true} qi=24->32 sheepPos=(3.65,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [224] [INPUT] t=176269ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [225] [INPUT] t=176286ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=32
+[S2-20261225031312] [226] [CONTACT-EXIT] t=176320ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [227] [INPUT] t=176607ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [228] [INPUT] t=176607ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=32
+[S2-20261225031312] [229] [CONTACT-ENTER] t=176946ms vs EastBlock mode=move topHit={"ok":true} qi=32->40 sheepPos=(3.65,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [230] [INPUT] t=177164ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [231] [INPUT] t=177164ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [232] [CONTACT-EXIT] t=177200ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [233] [INPUT] t=177540ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [234] [INPUT] t=177540ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=40
+[S2-20261225031312] [235] [CONTACT-ENTER] t=177929ms vs EastBlock mode=move topHit={"ok":true} qi=40->48 sheepPos=(3.65,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [236] [INPUT] t=178031ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [237] [INPUT] t=178047ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=48
+[S2-20261225031312] [238] [CONTACT-EXIT] t=178080ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [239] [INPUT] t=178385ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [240] [INPUT] t=178385ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=48
+[S2-20261225031312] [241] [CONTACT-ENTER] t=178739ms vs EastBlock mode=move topHit={"ok":true} qi=48->56 sheepPos=(3.65,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [242] [INPUT] t=178859ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [243] [INPUT] t=178876ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=56
+[S2-20261225031312] [244] [CONTACT-EXIT] t=178908ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [245] [INPUT] t=179178ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [246] [INPUT] t=179195ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=56
+[S2-20261225031312] [247] [CONTACT-ENTER] t=179515ms vs EastBlock mode=move topHit={"ok":true} qi=56->64 sheepPos=(3.65,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [248] [INPUT] t=179615ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [249] [INPUT] t=179649ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=64
+[S2-20261225031312] [250] [CONTACT-EXIT] t=179682ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [251] [INPUT] t=179985ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [252] [INPUT] t=180003ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=64
+[S2-20261225031312] [253] [CONTACT-ENTER] t=180359ms vs EastBlock mode=move topHit={"ok":true} qi=64->72 sheepPos=(3.65,0.65,3.60) otherPos=(4.50,1.00,3.00)
+[S2-20261225031312] [254] [INPUT] t=180576ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [255] [INPUT] t=180593ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=72
+[S2-20261225031312] [256] [CONTACT-EXIT] t=180627ms vs EastBlock sheepPos=(3.55,0.65,3.60)
+[S2-20261225031312] [257] [INPUT] t=180913ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [258] [INPUT] t=229037ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=72
+[S2-20261225031312] [259] [INPUT] t=229156ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [260] [INPUT] t=229947ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=72
+[S2-20261225031312] [261] [INPUT] t=230299ms direct-begin nid=9003 at=(998,446) result={"ok":true,"control":"burst","edge":true,"action":{"ok":true}} mode=burst qi=32
+[S2-20261225031312] [262] [INPUT] t=230299ms direct-end nid=9003 result={"ok":true,"control":"burst"}
+[S2-20261225031312] [263] [IMPULSE] t=230316ms kind=burst vx=-8.00 vz=0.00 count=3 source=Motion
+[S2-20261225031312] [264] [INPUT] t=230484ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [265] [BURST-DIR] t=233561ms fed lastMoveDir=(-1.00,0.00)
+[S2-20261225031312] [266] [BURST-DIR] t=233561ms burst rejected, fed direction cleared immediately
+[S2-20261225031312] [267] [INPUT] t=233561ms direct-begin nid=9003 at=(998,446) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=32
+[S2-20261225031312] [268] [INPUT] t=233561ms direct-end nid=9003 result={"ok":true,"control":"burst"}
+[S2-20261225031312] [269] [INPUT] t=234131ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=32
+[S2-20261225031312] [270] [INPUT] t=234641ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [271] [INPUT] t=234658ms direct-begin nid=9001 at=(230,518) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=32
+[S2-20261225031312] [272] [INPUT] t=235339ms direct-end nid=9001 result={"ok":true,"control":"joystick"}
+[S2-20261225031312] [273] [EXPORT] t=236184ms lines=272 logSha256=UNAVAILABLE

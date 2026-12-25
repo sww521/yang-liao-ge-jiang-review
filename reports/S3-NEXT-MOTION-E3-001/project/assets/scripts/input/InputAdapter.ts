@@ -133,6 +133,10 @@ export class InputAdapter{
     if(!this.gateCheck('direct-begin'))return{ok:false,reason:'gate-'+this.gate.state};
     this.feedBurstDir(x,y);
     const r:any=this.system.touchStart(nid,x,y,nowMs);
+    if(this.fedDir&&r.control==='burst'&&r.action&&!r.action.ok){
+      this.system.am.setMoveVector(0,0); this.fedDir=false;
+      this.log('BURST-DIR','burst rejected, fed direction cleared immediately');
+    }
     this.log('INPUT',`direct-begin nid=${nid} at=(${x.toFixed(0)},${y.toFixed(0)}) result=${JSON.stringify(r)} mode=${this.system.am.mode} qi=${this.system.am.qi}`);
     return r;
   }
