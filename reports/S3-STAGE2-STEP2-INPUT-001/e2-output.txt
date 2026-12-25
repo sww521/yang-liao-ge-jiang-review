@@ -95,4 +95,6 @@ PASS ROBOT ROBOT-JOY:true ROBOT-RELEASE:true ROBOT-JUMP:true ROBOT-BURST:true RO
 PASS MUT-gate-removed original GN assertion passes on real impl, fails on mutated impl
 PASS MUT-clearAll-vector original J06 assertion passes on real impl, fails on mutated impl
 PASS MUT-old-focuslost original L08 assertion passes on real impl, fails on mutated impl
-TOTAL pass=97 fail=0 failures=none
+PASS KB-vector 
+PASS KB-multipoint 
+TOTAL pass=99 fail=0 failures=none

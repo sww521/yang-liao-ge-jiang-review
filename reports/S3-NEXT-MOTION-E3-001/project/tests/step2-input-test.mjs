@@ -325,4 +325,16 @@ for(const [id,cfg] of [
   check('MUT-old-focuslost',hideAssertion(hOk)===true&&hideAssertion(hMut)===false,
     'original L08 assertion passes on real impl, fails on mutated impl');
 }
+// ---- keyboard mapping ----
+{
+  check('KB-vector',JSON.stringify(core.keyVector(new Set(['W'])))==='{"x":0,"y":-1}'
+    &&Math.abs(core.keyVector(new Set(['W','D'])).x-0.707)<0.01
+    &&core.keyVector(new Set()).x===0);
+  const w=makeWorld(core); w.ready(100);
+  const v=core.keyVector(new Set(['D']));
+  w.adapter.directBegin(9001,J.x,J.y,w.now);
+  w.adapter.directMove(9001,J.x+v.x*90,J.y+v.y*90);
+  const jr=w.adapter.directBegin(9002,JB.x,JB.y,w.now);
+  check('KB-multipoint',w.system.input.ownerOf('joystick')===9001&&jr.action.ok===true);
+}
 process.exit(summary()===0?0:1);

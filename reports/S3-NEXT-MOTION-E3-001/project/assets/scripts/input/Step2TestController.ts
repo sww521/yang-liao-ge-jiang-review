@@ -10,7 +10,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from '../e2/MotionSystem';
 import { STANDARD_LAYOUT } from '../e2/LayoutCore';
 import { BulletPhysicsPort } from '../BulletPhysicsPort';
-import { GateMachine, InputAdapter, validateTestConfig, TestConfig, ReadyGate, requestReset } from './InputAdapter';
+import { GateMachine, InputAdapter, validateTestConfig, TestConfig, ReadyGate, requestReset, keyVector } from './InputAdapter';
 import { Step2LogExport } from './Step2LogExport';
 import { Step2RobotPlayer } from './Step2RobotPlayer';
 const { ccclass } = _decorator;
@@ -131,7 +131,7 @@ export class Step2TestController extends Component {
     this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port});
     this.adapter=new InputAdapter(this.gate,this.log,{
       onUiTap:(x,y)=>this.uiTap(x,y),
-      onKey:(code)=>this.onKey(code),
+      onKey:(code,down)=>this.onKey(code,down),
       toInput:(x,y)=>this.toInput(x,y),
       nowMs:()=>this.nowMs,
     });
@@ -149,7 +149,7 @@ export class Step2TestController extends Component {
       TOUCH_START:Input.EventType.TOUCH_START,TOUCH_MOVE:Input.EventType.TOUCH_MOVE,
       TOUCH_END:Input.EventType.TOUCH_END,TOUCH_CANCEL:Input.EventType.TOUCH_CANCEL,
       MOUSE_DOWN:Input.EventType.MOUSE_DOWN,MOUSE_MOVE:Input.EventType.MOUSE_MOVE,
-      MOUSE_UP:Input.EventType.MOUSE_UP,KEY_DOWN:Input.EventType.KEY_DOWN,
+      MOUSE_UP:Input.EventType.MOUSE_UP,KEY_DOWN:Input.EventType.KEY_DOWN,KEY_UP:Input.EventType.KEY_UP,
       EVENT_HIDE:Game.EVENT_HIDE,EVENT_SHOW:Game.EVENT_SHOW});
     this.loadConfig();
   }
@@ -189,7 +189,7 @@ export class Step2TestController extends Component {
     if(r==='COOLDOWN-WAIT'){this.cooldownWait=true;return;}
     this.cooldownWait=false;
     if(r==='FAILED'){this.setLabel('FAILED cooldown ledger');return;}
-    this.setLabel('READY drag joystick / JUMP BURST BRACE / AUTO LOG RESET');
+    this.setLabel('READY WASD move SPACE jump SHIFT burst F brace R reset');
     this.log('READY',`group=${this.config?.testGroup} qi=${this.system.am.qi} mode=${this.system.am.mode}`);
   }
   doReset(why:string){
@@ -308,10 +308,41 @@ export class Step2TestController extends Component {
     }
     return false;
   }
-  private onKey(code:string){
-    if(code===String(KeyCode.KEY_T))this.startRobot();
-    else if(code===String(KeyCode.KEY_B))this.exporter.download();
-    else if(code===String(KeyCode.KEY_R)&&!this.robotRunning)this.doReset('key');
+  private keysDown=new Set<string>(); private kbJoyActive=false;
+  private keyName(code:string):string|null{
+    const m:Record<string,string>={};
+    m[String(KeyCode.KEY_W)]='W';m[String(KeyCode.KEY_A)]='A';
+    m[String(KeyCode.KEY_S)]='S';m[String(KeyCode.KEY_D)]='D';
+    m[String(KeyCode.ARROW_UP)]='UP';m[String(KeyCode.ARROW_DOWN)]='DOWN';
+    m[String(KeyCode.ARROW_LEFT)]='LEFT';m[String(KeyCode.ARROW_RIGHT)]='RIGHT';
+    m[String(KeyCode.SPACE)]='SPACE';m[String(KeyCode.SHIFT_LEFT)]='SHIFT';
+    m[String(KeyCode.SHIFT_RIGHT)]='SHIFT';m[String(KeyCode.KEY_F)]='F';
+    m[String(KeyCode.KEY_R)]='R';m[String(KeyCode.KEY_T)]='T';m[String(KeyCode.KEY_B)]='B';
+    return m[code]??null;
+  }
+  private onKey(code:string,down:boolean){
+    const name=this.keyName(code); if(!name)return;
+    const jc={x:STANDARD_LAYOUT.joystick.x*1280,y:STANDARD_LAYOUT.joystick.y*720};
+    const bc=(id:'jump'|'burst'|'brace')=>({x:STANDARD_LAYOUT[id].x*1280,y:STANDARD_LAYOUT[id].y*720});
+    if(down&&!this.keysDown.has(name)){
+      this.keysDown.add(name);
+      if(name==='T')this.startRobot();
+      else if(name==='B')this.exporter.download();
+      else if(name==='R'&&!this.robotRunning)this.doReset('key');
+      else if(name==='SPACE'){const c=bc('jump');this.adapter.directBegin(9002,c.x,c.y,this.nowMs);this.adapter.directEnd(9002,false,this.nowMs);}
+      else if(name==='SHIFT'){const c=bc('burst');this.adapter.directBegin(9003,c.x,c.y,this.nowMs);this.adapter.directEnd(9003,false,this.nowMs);}
+      else if(name==='F'){const c=bc('brace');this.adapter.directBegin(9004,c.x,c.y,this.nowMs);}
+    }else if(!down){
+      this.keysDown.delete(name);
+      if(name==='F')this.adapter.directEnd(9004,false,this.nowMs);
+    }
+    const v=keyVector(this.keysDown);
+    if(v.x!==0||v.y!==0){
+      if(!this.kbJoyActive){this.adapter.directBegin(9001,jc.x,jc.y,this.nowMs);this.kbJoyActive=true;}
+      this.adapter.directMove(9001,jc.x+v.x*90,jc.y+v.y*90);
+    }else if(this.kbJoyActive){
+      this.adapter.directEnd(9001,false,this.nowMs);this.kbJoyActive=false;
+    }
   }
   private startRobot(){
     if(this.robotRunning||!this.gate.ready){

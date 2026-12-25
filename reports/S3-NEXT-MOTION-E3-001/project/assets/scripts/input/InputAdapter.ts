@@ -42,7 +42,7 @@ export interface Emitter{on:(t:string,cb:any)=>void;off:(t:string,cb:any)=>void}
 export interface AdapterHooks{
   // return true if the point hit a UI button (AUTO/LOG/RESET) and was consumed
   onUiTap?:(x:number,y:number)=>boolean;
-  onKey?:(code:string)=>void;
+  onKey?:(code:string,down:boolean)=>void;
   toInput:(x:number,y:number)=>{x:number;y:number}|null; // screen -> 1280x720 layout space
   nowMs?:()=>number;
 }
@@ -69,7 +69,8 @@ export class InputAdapter{
     reg(inputEm,types.MOUSE_DOWN,(e:any)=>{if(e.getButton()===0)this.pointerBegin('mouse',e.getUILocation().x,e.getUILocation().y);});
     reg(inputEm,types.MOUSE_MOVE,(e:any)=>this.pointerMove('mouse',e.getUILocation().x,e.getUILocation().y));
     reg(inputEm,types.MOUSE_UP,(e:any)=>{if(e.getButton()===0)this.pointerEnd('mouse',false);});
-    reg(inputEm,types.KEY_DOWN,(e:any)=>this.hooks.onKey?.(String(e.keyCode)));
+    reg(inputEm,types.KEY_DOWN,(e:any)=>this.hooks.onKey?.(String(e.keyCode),true));
+    if(types.KEY_UP)reg(inputEm,types.KEY_UP,(e:any)=>this.hooks.onKey?.(String(e.keyCode),false));
     reg(gameEm,types.EVENT_HIDE,()=>this.onHide());
     reg(gameEm,types.EVENT_SHOW,()=>this.onShow());
     this.attached=true;
@@ -191,4 +192,16 @@ export function requestReset(gate:GateMachine,log:LogFn,why:string,doReset:()=>v
     return false;
   }
   doReset(); return true;
+}
+
+// Keyboard mapping (desktop test: mouse is single-point). Pure + E2-tested.
+// WASD/arrows move, SPACE jump, SHIFT burst, F brace(hold), R reset, T robot, B log.
+export function keyVector(keys:Set<string>):{x:number;y:number}{
+  let x=0,y=0;
+  if(keys.has('A')||keys.has('LEFT'))x-=1;
+  if(keys.has('D')||keys.has('RIGHT'))x+=1;
+  if(keys.has('W')||keys.has('UP'))y-=1;
+  if(keys.has('S')||keys.has('DOWN'))y+=1;
+  const m=Math.hypot(x,y); if(m>1){x/=m;y/=m;}
+  return{x,y};
 }
