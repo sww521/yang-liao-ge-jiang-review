@@ -57,16 +57,28 @@ ok('T6 unclassified rejected zero side effects',r5.ok===false
 
 // fault injection in real MotionSystem transaction chain
 const faultCase=(name,mutate)=>{
-  const fs=mk(); mutate(fs.physics);
+  const fs=mk();
+  fs.physics.position={x:1,y:0,z:2};fs.physics.velocity={x:0.5,y:0,z:-0.5};
+  fs.physics.angularVelocity={x:0.1,y:0.2,z:0.3};
+  const pre=JSON.stringify({position:fs.physics.position,velocity:fs.physics.velocity,angularVelocity:fs.physics.angularVelocity});
+  mutate(fs.physics);
   let fr; try{fr=fs.topHitContact('uuid-f',0,ctx('light','uuid-f',{crateId:'c1'}));}catch(e){fr={ok:false,impulseExecuted:undefined,crateSettled:undefined};}
   let after; try{after=fs.topHitContact('uuid-f2',5000,ctx('light','uuid-f2',{crateId:'c1'}));}catch(e){after={ok:true,impulseExecuted:true};}
   ok(name,fr.ok===false&&fr.impulseExecuted===false&&fr.crateSettled===false
     &&fs.am.qi===30&&fs.world.crates.c1==='initial'&&fs.am.mode==='safeStop'
-    &&after.ok===false&&after.impulseExecuted===false&&fs.am.qi===30);
+    &&after.ok===false&&after.impulseExecuted===false&&fs.am.qi===30
+    &&JSON.stringify({position:fs.physics.position,velocity:fs.physics.velocity,angularVelocity:fs.physics.angularVelocity})===pre&&fs.physicsFault===true
+    &&fr.rollbackOk===true&&fs.am.q12===0&&fs.am.txSnapshot().gainCounts.size===0
+    &&fs.am.txSnapshot().activeContacts.size===0&&!fs.am.txSnapshot().lastTopHit);
 };
 faultCase('F1 physics read failure: rollback+safeStop',ph=>{ph.readVelocity=()=>null;});
 faultCase('F2 physics write throws: rollback+safeStop',ph=>{ph.applyCommand=()=>{throw new Error('boom');};});
 faultCase('F3 physics failure event: rollback+safeStop',ph=>{const o=ph.applyCommand.bind(ph);ph.applyCommand=(...a)=>{o(...a);return [{type:'physicsFailure'}];};});
+
+faultCase('F4 side-effect then throw: physical rollback',ph=>{ph.applyCommand=()=>{ph.position.x+=9;ph.velocity.x=99;ph.angularVelocity.y=99;throw new Error('boom');};});
+faultCase('F5 side-effect then failure event: physical rollback',ph=>{ph.applyCommand=()=>{ph.position.z-=9;ph.velocity.z=99;ph.angularVelocity.z=99;return [{type:'physicsFailure'}];};});
+faultCase('F6 post-write read failure: physical rollback',ph=>{let n=0;const o=ph.readVelocity.bind(ph);ph.readVelocity=()=> (++n>=1?null:o());});
+faultCase('F7 velocity mismatch: physical rollback',ph=>{ph.applyCommand=()=>{ph.velocity={x:-7,y:0,z:7};ph.position.x+=3;return [];};});
 
 // brace effective condition
 s=mk(); s.am.setBrace(true,0); s.am.tick(1000,1000);

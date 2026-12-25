@@ -20,20 +20,23 @@ export class MotionCore{
     // 事务结果明确:读取失败/写入异常/失败事件/速度不符均返回 ok:false,不得假成功。
     const m=Math.hypot(dir.x,dir.y)||1;
     const evx=dir.x/m*speed, evz=dir.y/m*speed;
-    let before:any=null;
-    try{before=typeof physics.readVelocity==='function'?physics.readVelocity():{...physics.velocity};}catch(e){return {ok:false,reason:'physics-read-failed'};}
-    if(!before||![before.x,before.y,before.z].every(Number.isFinite))return {ok:false,reason:'physics-read-failed'};
+    let snap:any=null;
+    try{snap=typeof physics.snapshotState==='function'?physics.snapshotState():null;}catch(e){snap=null;}
+    if(!snap)return {ok:false,reason:'physics-read-failed',rollbackOk:false};
+    const fail=(reason:string)=>{let rb=false;
+      try{rb=physics.restoreState(snap,'Motion')===true;}catch(e){rb=false;}
+      return {ok:false,reason,rollbackOk:rb};};
     let events:any;
     try{events=physics.applyCommand({vx:evx,vz:evz,
       impulse:{kind:'topHit',vx:evx,vz:evz},
       brace:false,mode:'move',hold:false},1000/60,'Motion');}
-    catch(e){return {ok:false,reason:'physics-write-failed'};}
+    catch(e){return fail('physics-write-failed');}
     if(Array.isArray(events)&&events.some((e:any)=>e&&(e.type==='physics-read-failed'||e.type==='physicsFailure'||e.type==='physics-failed')))
-      return {ok:false,reason:'physics-failure-event'};
+      return fail('physics-failure-event');
     let after:any=null;
-    try{after=typeof physics.readVelocity==='function'?physics.readVelocity():{...physics.velocity};}catch(e){return {ok:false,reason:'physics-read-failed'};}
-    if(!after||![after.x,after.y,after.z].every(Number.isFinite))return {ok:false,reason:'physics-read-failed'};
-    if(Math.abs(after.x-evx)>1e-6||Math.abs(after.z-evz)>1e-6)return {ok:false,reason:'physics-velocity-mismatch',velocity:after};
+    try{after=typeof physics.readVelocity==='function'?physics.readVelocity():{...physics.velocity};}catch(e){return fail('physics-read-failed');}
+    if(!after||![after.x,after.y,after.z].every(Number.isFinite))return fail('physics-read-failed');
+    if(Math.abs(after.x-evx)>1e-6||Math.abs(after.z-evz)>1e-6)return {...fail('physics-velocity-mismatch'),velocity:after};
     return {ok:true,velocity:after,expected:{vx:evx,vz:evz}};
   }
   executeReset(physics:any,intent:{position:any}){ return physics.hardReset(intent.position,'Motion'); }

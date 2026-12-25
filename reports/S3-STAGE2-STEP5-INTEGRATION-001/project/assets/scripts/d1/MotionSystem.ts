@@ -73,6 +73,7 @@ export class MotionSystem{
   // 通过时Motion执行冲量、账本收益已结算、木箱状态同步结算。
   topHitContact(contactId:string,now:number,ctx:any){
     // 事务闭环:门控预提交后执行物理;物理失败全量回滚(收益/计数/冷却/接触)+安全停止,绝不假成功。
+    if(this.physicsFault)return {ok:false,reason:'physics-fault-latched',impulseExecuted:false,crateSettled:false,gain:0};
     const snap=this.am.txSnapshot();
     const r:any=this.am.topHit(contactId,now,ctx);
     if(!r.ok)return {...r,impulseExecuted:false,crateSettled:false};
@@ -81,8 +82,8 @@ export class MotionSystem{
       {x:this.am.move.x,y:this.am.move.y},this.am.params.moveSpeed);}
     catch(e){imp={ok:false,reason:'physics-write-failed'};}
     if(!imp||imp.ok!==true){
-      this.am.txRestore(snap); this.am.enterSafeStop();
-      return {ok:false,reason:(imp&&imp.reason)||'physics-failed',impulseExecuted:false,crateSettled:false,gain:0};
+      this.am.txRestore(snap); this.am.enterSafeStop(); this.physicsFault=true;
+      return {ok:false,reason:(imp&&imp.reason)||'physics-failed',rollbackOk:imp?.rollbackOk===true,physicsFault:true,impulseExecuted:false,crateSettled:false,gain:0};
     }
     let crateSettled=false;
     if(ctx&&typeof ctx.crateId==='string'&&ctx.crateId in this.world.crates){

@@ -108,6 +108,10 @@ PASS T6 unclassified rejected zero side effects
 PASS F1 physics read failure: rollback+safeStop
 PASS F2 physics write throws: rollback+safeStop
 PASS F3 physics failure event: rollback+safeStop
+PASS F4 side-effect then throw: physical rollback
+PASS F5 side-effect then failure event: physical rollback
+PASS F6 post-write read failure: physical rollback
+PASS F7 velocity mismatch: physical rollback
 PASS B1 brace+joystick without effective state: no drain
 PASS B2 effective resistance drains 10/s
 PASS B3 release stops drain
@@ -115,7 +119,7 @@ PASS R1 local keeps stage/carrying/rescue/qi
 PASS R2 full resets rescue/carrying/qi30
 PASS R3 checkpoint still blocked OPEN
 PASS M1 zero-cooldown mutation allows repeat (gate detects)
-OPEN14-RECT-E2 TOTAL 19/19
+OPEN14-RECT-E2 TOTAL 23/23
 exit=0
 $ node reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/step5-e2-test.mjs
 PASS R1 valid params

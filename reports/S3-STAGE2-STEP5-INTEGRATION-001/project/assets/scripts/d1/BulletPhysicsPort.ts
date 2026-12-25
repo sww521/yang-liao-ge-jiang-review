@@ -6,7 +6,7 @@
 // contact callbacks (emitEvents equivalent, read after real simulation).
 import { Node, RigidBody, Vec3, PhysicsSystem } from 'cc';
 export class BulletPhysicsPort {
-  position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0};
+  position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; angularVelocity={x:0,y:0,z:0};
   writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0,topHit:0};
   violations=0;
   private root:Node; private rb:RigidBody; private log:(t:string,m:string)=>void;
@@ -28,6 +28,21 @@ export class BulletPhysicsPort {
     if(source!=='Motion'){this.violations++;
       this.log('WRITE-VIOLATION',`op=${op} source=${source} expected=Motion`);}
   }
+  snapshotState(){try{const p=this.root.worldPosition;const v=new Vec3();const a=new Vec3();
+    this.rb.getLinearVelocity(v);(this.rb as any).getAngularVelocity(a);
+    const s={position:{x:p.x,y:p.y,z:p.z},velocity:{x:v.x,y:v.y,z:v.z},angularVelocity:{x:a.x,y:a.y,z:a.z}};
+    this.position={...s.position};this.velocity={...s.velocity};this.angularVelocity={...s.angularVelocity};
+    return [...Object.values(s.position),...Object.values(s.velocity),...Object.values(s.angularVelocity)].every(Number.isFinite)?s:null;
+    }catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','snapshot-failed');return null;}}
+  restoreState(s:any,source='unknown'){this.guard(source,'restoreState');
+    if(source!=='Motion')return false;
+    try{this.root.setWorldPosition(s.position.x,s.position.y,s.position.z);
+      this.rb.setLinearVelocity(new Vec3(s.velocity.x,s.velocity.y,s.velocity.z));
+      this.rb.setAngularVelocity(new Vec3(s.angularVelocity.x,s.angularVelocity.y,s.angularVelocity.z));
+      const now=this.snapshotState(); if(!now)return false;
+      const close=(u:any,w:any)=>Math.abs(u.x-w.x)<1e-4&&Math.abs(u.y-w.y)<1e-4&&Math.abs(u.z-w.z)<1e-4;
+      return close(now.position,s.position)&&close(now.velocity,s.velocity)&&close(now.angularVelocity,s.angularVelocity);
+    }catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','restore-failed');return false;}}
   readVelocity(){try{const cur=new Vec3();this.rb.getLinearVelocity(cur);this.velocity={x:cur.x,y:cur.y,z:cur.z};return {...this.velocity};}catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed');return null;}}
   applyCommand(cmd:any,_dtMs:number,source='unknown'){
     this.guard(source,'applyCommand');

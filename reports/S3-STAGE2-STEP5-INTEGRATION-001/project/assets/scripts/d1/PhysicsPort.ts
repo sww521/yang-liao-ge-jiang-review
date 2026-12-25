@@ -1,7 +1,7 @@
 
 // Bullet stand-in for E2 logic only: sync -> step -> emitEvents, impulse once.
 export class PhysicsPort{
-  position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; order:string[]=[]; events:any[]=[]; writeLog:any[]=[];
+  position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; angularVelocity={x:0,y:0,z:0}; order:string[]=[]; events:any[]=[]; writeLog:any[]=[];
   private pending:any=null;
   sync(cmd:any){this.order=['sync'];this.pending=cmd;}
   step(dtMs:number){
@@ -20,6 +20,14 @@ export class PhysicsPort{
     this.pending=null;
   }
   emitEvents(){this.order.push('emitEvents');const e=this.events;this.events=[];return e;}
+  snapshotState(){const s={position:{...this.position},velocity:{...this.velocity},angularVelocity:{...this.angularVelocity}};
+    return [...Object.values(s.position),...Object.values(s.velocity),...Object.values(s.angularVelocity)].every(Number.isFinite)?s:null;}
+  restoreState(s:any,source='unknown'){this.writeLog.push({op:'restoreState',source});
+    if(source!=='Motion')return false;
+    this.position={...s.position};this.velocity={...s.velocity};this.angularVelocity={...s.angularVelocity};
+    this.pending=null;this.events=[];
+    const now=this.snapshotState();
+    return !!now&&JSON.stringify(now)===JSON.stringify(s);}
   readVelocity(){const v=this.velocity; if(!v||![v.x,v.y,v.z].every(Number.isFinite))return null; return {...v};}
   applyCommand(cmd:any,dtMs:number,source='unknown'){this.writeLog.push({op:'applyCommand',source});this.sync(cmd);this.step(dtMs);return this.emitEvents();}
   stop(source='unknown'){this.writeLog.push({op:'stop',source});this.velocity={x:0,y:0,z:0};}

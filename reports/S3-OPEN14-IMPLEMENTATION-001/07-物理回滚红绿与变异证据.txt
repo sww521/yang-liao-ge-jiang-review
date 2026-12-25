@@ -1,0 +1,207 @@
+# 物理回滚基线红与变异原始证据
+
+## 基线红(1abea64a状态+新断言) exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+FAIL F1 physics read failure: rollback+safeStop
+FAIL F2 physics write throws: rollback+safeStop
+FAIL F3 physics failure event: rollback+safeStop
+FAIL F4 side-effect then throw: physical rollback
+FAIL F5 side-effect then failure event: physical rollback
+FAIL F6 post-write read failure: physical rollback
+FAIL F7 velocity mismatch: physical rollback
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 16/23
+
+## MUT1 delete 650ms gate
+file=assets/scripts/d1/ActionManager.ts
+sha_before=b4c1c739451427f5d9c9debca993402afd87591436ba4aa853423ea589e8b76b
+sha_mutated=fc5c22528b8c63f8faf165de4bca120046765d1abb03109cf857957c0ba0652b
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+FAIL T3 650ms reject: zero impulse/gain/crate
+FAIL T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 physics read failure: rollback+safeStop
+PASS F2 physics write throws: rollback+safeStop
+PASS F3 physics failure event: rollback+safeStop
+PASS F4 side-effect then throw: physical rollback
+PASS F5 side-effect then failure event: physical rollback
+PASS F6 post-write read failure: physical rollback
+PASS F7 velocity mismatch: physical rollback
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 21/23
+
+## MUT2 DynamicCube wrongly whitelisted
+file=assets/scripts/d1/TopHitPolicy.ts
+sha_before=cb4ebc0a680cb3931ded54845135b2f8e4d78aae41ad9fe52d549da06fe4a9a9
+sha_mutated=00557bd4131ad44d0b1b12feaef1c04b138395c36677642b70b72c797d71c6a1
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+FAIL W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 physics read failure: rollback+safeStop
+PASS F2 physics write throws: rollback+safeStop
+PASS F3 physics failure event: rollback+safeStop
+PASS F4 side-effect then throw: physical rollback
+PASS F5 side-effect then failure event: physical rollback
+PASS F6 post-write read failure: physical rollback
+PASS F7 velocity mismatch: physical rollback
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 22/23
+
+## MUT3 delete braceEffective condition
+file=assets/scripts/d1/ActionManager.ts
+sha_before=b4c1c739451427f5d9c9debca993402afd87591436ba4aa853423ea589e8b76b
+sha_mutated=288e99bddc1280d429cdf6104dd893a17131219050c130fbff7691ee4c6b200a
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 physics read failure: rollback+safeStop
+PASS F2 physics write throws: rollback+safeStop
+PASS F3 physics failure event: rollback+safeStop
+PASS F4 side-effect then throw: physical rollback
+PASS F5 side-effect then failure event: physical rollback
+PASS F6 post-write read failure: physical rollback
+PASS F7 velocity mismatch: physical rollback
+FAIL B1 brace+joystick without effective state: no drain
+FAIL B2 effective resistance drains 10/s
+FAIL B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 20/23
+
+## MUT4 gate reject still impulse
+file=assets/scripts/d1/MotionSystem.ts
+sha_before=e32f0068025679510a7f3fd8b11b69725b486881c1d189e4896b32850b71c6e2
+sha_mutated=ab73184e4bbf4a2c75f6e9b4ac428e34c410ae292b4398fd7b96add90e28bfa3
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+FAIL T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+FAIL T6 unclassified rejected zero side effects
+PASS F1 physics read failure: rollback+safeStop
+PASS F2 physics write throws: rollback+safeStop
+PASS F3 physics failure event: rollback+safeStop
+PASS F4 side-effect then throw: physical rollback
+PASS F5 side-effect then failure event: physical rollback
+PASS F6 post-write read failure: physical rollback
+PASS F7 velocity mismatch: physical rollback
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 21/23
+
+## MUT5 physics fail still commits gain
+file=assets/scripts/d1/MotionSystem.ts
+sha_before=e32f0068025679510a7f3fd8b11b69725b486881c1d189e4896b32850b71c6e2
+sha_mutated=afb3d3eec950bd2f2a836e7ac3e296287615b86ef11a414f9e3f9c4eb46195ce
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+FAIL F1 physics read failure: rollback+safeStop
+FAIL F2 physics write throws: rollback+safeStop
+FAIL F3 physics failure event: rollback+safeStop
+FAIL F4 side-effect then throw: physical rollback
+FAIL F5 side-effect then failure event: physical rollback
+FAIL F6 post-write read failure: physical rollback
+FAIL F7 velocity mismatch: physical rollback
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 16/23
+
+## MUT6 delete physical rollback
+file=assets/scripts/d1/MotionCore.ts
+sha_before=a0feeea4caba59ccff9e01e6557def7ee6b505b9188e16cc004e894170fd508a
+sha_mutated=28f7cd3a0c61398be249d3357372ae9b670fb6930562cda500641c6b9bccdfa2
+command=node tests/open14-rectification-e2-test.mjs exit=1
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+FAIL F1 physics read failure: rollback+safeStop
+PASS F2 physics write throws: rollback+safeStop
+FAIL F3 physics failure event: rollback+safeStop
+FAIL F4 side-effect then throw: physical rollback
+FAIL F5 side-effect then failure event: physical rollback
+FAIL F6 post-write read failure: physical rollback
+FAIL F7 velocity mismatch: physical rollback
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 17/23
