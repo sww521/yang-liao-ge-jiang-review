@@ -141,7 +141,7 @@ export class MotionSystem{
     seq.push('clearBuffer'); this.am.clearTransient();
     seq.push('clearVelocityContacts'); this.motion.executeStop(this.physics);
     seq.push('readType');
-    const backup={ledger:this.am.ledgerSnapshot(),qi:this.am.qi,world:clone({...this.world,roads:[...this.world.roads]})};
+    const backup={ledger:this.am.ledgerSnapshot(),qi:this.am.qi,world:clone({...this.world,roads:[...this.world.roads]}),physicsPos:clone(this.physics.position)};
     try{
       seq.push('restore');
       let targetPosition:any=null;
@@ -166,9 +166,11 @@ export class MotionSystem{
         // rollback: no half-committed ledger/world, stay safeStop, input closed
         try{this.am.restoreLedger(backup.ledger);}catch(e){this.am.qi=backup.qi;}
         this.world={...backup.world,roads:new Set(backup.world.roads)};
+        let physRestored=false;
+        try{const rr:any=this.motion.executeReset(this.physics,{position:backup.physicsPos});physRestored=!!rr&&rr.syncOk===true;}catch(e){physRestored=false;}
         seq.push('rollback');
         this.am.endReset(false);
-        return {ok:false,reason:'physics-sync-failed',sequence:seq};
+        return {ok:false,reason:physRestored?'physics-sync-failed':'physics-sync-and-restore-failed',sequence:seq};
       }
       seq.push('validate');
       if(![this.physics.position.x,this.physics.position.y,this.physics.position.z].every(Number.isFinite))
@@ -176,8 +178,13 @@ export class MotionSystem{
       seq.push('openInput'); this.am.endReset(true);
       return {ok:true,sequence:seq};
     }catch(e:any){
+      try{this.am.restoreLedger(backup.ledger);}catch(_e){this.am.qi=backup.qi;}
+      this.world={...backup.world,roads:new Set(backup.world.roads)};
+      let physRestored=false;
+      try{const rr:any=this.motion.executeReset(this.physics,{position:backup.physicsPos});physRestored=!!rr&&rr.syncOk===true;}catch(_e){physRestored=false;}
+      seq.push('rollback');
       this.am.endReset(false);
-      return {ok:false,reason:String(e?.message??e),sequence:seq};
+      return {ok:false,reason:(physRestored?'reset-exception:':'reset-exception-restore-failed:')+String(e?.message??e),sequence:seq};
     }
   }
 }

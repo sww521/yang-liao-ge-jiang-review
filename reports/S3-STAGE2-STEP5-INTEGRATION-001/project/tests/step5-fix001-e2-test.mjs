@@ -33,7 +33,7 @@ sys.am.qi=77; const r1=sys.reset('full'); ok('RESET success',r1.ok===true);
 sys.am.qi=55; const qiBefore=sys.am.qi;
 sys.physics.hardReset=()=>({syncOk:false});
 const r2=sys.reset('full');
-ok('RESET sync fail returns ok:false',r2.ok===false&&r2.reason==='physics-sync-failed');
+ok('RESET sync fail returns ok:false',r2.ok===false&&r2.reason.includes('physics-sync'));
 ok('RESET fail rollback qi',sys.am.qi===qiBefore);
 ok('RESET fail safeStop',sys.am.mode==='safeStop');
 console.log(`TOTAL ${pass}/${pass+fail}`); process.exit(fail?1:0);

@@ -1,3 +1,4 @@
+- 现行停点（2026-12-25晚，FIX-002完成待复审）：RESET物理回滚/READY门禁/异常回滚闭环，E2 15+9+10全过；下一步OPEN-14裁决与E3准备。
 - 现行停点（2026-12-25晚，FIX-001整改完成待复审）：R1 OPEN-14配置门阻断、R2生产隔离、R3 RESET失败回滚，E2原15/15+新增9/9，两ZIP入仓；E3须OPEN-14裁决后亲测。
 - 现行停点（2026-12-25晚，第5步集成施工完成E2·待用户E3/E4亲测）：YLJ-S3-STAGE2-STEP5-INTEGRATION-001副本reports/S3-STAGE2-STEP5-INTEGRATION-001/project，R1/R2闭环、E2 15/15、Gemini参谋已用；E3/E4 UNVERIFIED待亲测，不自宣集成通过，正式工程零触碰。
 - 现行停点（2026-12-25晚，第4步集成前置审查完成·待老登复审与用户批准）：YLJ-S3-STAGE2-STEP4-PREFLIGHT-001只读审查完成，报告reports/S3-STAGE2-STEP4-PREFLIGHT-001/01-06；具备制定集成施工任务书条件，RED两项（PARAMS testOnly硬编码、测试层混入须拆分）施工前解决；E4有限通过待完整裁决，正式集成未授权，下一步等ChatGPT复审+用户批准任务书。

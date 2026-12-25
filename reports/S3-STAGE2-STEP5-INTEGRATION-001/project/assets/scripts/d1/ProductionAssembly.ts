@@ -156,18 +156,11 @@ export class ProductionAssembly extends Component {
   doReset(why:string){
     if(!this.adapter.ready){this.log('RESET-REJECT','not-ready');return;}
     this.adapter.ready=false; this.adapter.epoch++;
-    try{this.doResetInner(why);}finally{this.adapter.ready=true;}
-  }
-  private doResetInner(why:string){
-    this.adapter.clearTouches();
-    const am=this.system.am;
-    this.log('RESET-BEGIN',`why=${why} qi=${am.qi} mode=${am.mode} touches=${this.system.input.activeCount}`);
-    const r:any=this.system.reset('full');
-    this.visualYaw=0; this.visualRoot?.setRotationFromEuler(0,0,0);
-    this.adapter.lastMoveDir={x:0,y:-1}; this.keysDown.clear(); this.kbJoyActive=false;
-    this.log('RESET-END',`result=${JSON.stringify(r)} qi=${am.qi} mode=${am.mode} vel=${JSON.stringify(this.port.velocity)} touches=${this.system.input.activeCount}`);
-    if(!r.ok)throw new Error('reset failed');
-    this.log('READY',`after-reset qi=${am.qi} mode=${am.mode}`);
+    try{
+      const r:any=this.system.reset('full');
+      if(r&&r.ok===true){this.adapter.ready=true;this.log('READY','after-reset');}
+      else this.log('RESET-FAILED',`ready stays closed reason=${r?.reason}`);
+    }catch(e){ this.log('RESET-FAILED',`exception ready stays closed err=${e}`); }
   }
   private onContactEnter(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
@@ -262,7 +255,6 @@ export class ProductionAssembly extends Component {
         if(this.lastUiTap.name===b.name&&this.nowMs-this.lastUiTap.at<400)return true;
         this.lastUiTap={name:b.name,at:this.nowMs};
         this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);
-        if(b.name==='RESET')this.doReset('button');
         return true;
       }
     }
