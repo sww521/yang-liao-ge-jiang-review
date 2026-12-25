@@ -17,10 +17,24 @@ export class MotionCore{
   executeStop(physics:any){ physics.stop('Motion'); }
   // 普通顶撞事务的物理副作用:仅门控通过后由Motion执行,Assembly不得直写刚体。
   executeTopHitImpulse(physics:any,dir:{x:number;y:number},speed:number){
+    // 事务结果明确:读取失败/写入异常/失败事件/速度不符均返回 ok:false,不得假成功。
     const m=Math.hypot(dir.x,dir.y)||1;
-    return physics.applyCommand({vx:dir.x/m*speed,vz:dir.y/m*speed,
-      impulse:{kind:'topHit',vx:dir.x/m*speed,vz:dir.y/m*speed},
-      brace:false,mode:'move',hold:false},1000/60,'Motion');
+    const evx=dir.x/m*speed, evz=dir.y/m*speed;
+    let before:any=null;
+    try{before=typeof physics.readVelocity==='function'?physics.readVelocity():{...physics.velocity};}catch(e){return {ok:false,reason:'physics-read-failed'};}
+    if(!before||![before.x,before.y,before.z].every(Number.isFinite))return {ok:false,reason:'physics-read-failed'};
+    let events:any;
+    try{events=physics.applyCommand({vx:evx,vz:evz,
+      impulse:{kind:'topHit',vx:evx,vz:evz},
+      brace:false,mode:'move',hold:false},1000/60,'Motion');}
+    catch(e){return {ok:false,reason:'physics-write-failed'};}
+    if(Array.isArray(events)&&events.some((e:any)=>e&&(e.type==='physics-read-failed'||e.type==='physicsFailure'||e.type==='physics-failed')))
+      return {ok:false,reason:'physics-failure-event'};
+    let after:any=null;
+    try{after=typeof physics.readVelocity==='function'?physics.readVelocity():{...physics.velocity};}catch(e){return {ok:false,reason:'physics-read-failed'};}
+    if(!after||![after.x,after.y,after.z].every(Number.isFinite))return {ok:false,reason:'physics-read-failed'};
+    if(Math.abs(after.x-evx)>1e-6||Math.abs(after.z-evz)>1e-6)return {ok:false,reason:'physics-velocity-mismatch',velocity:after};
+    return {ok:true,velocity:after,expected:{vx:evx,vz:evz}};
   }
   executeReset(physics:any,intent:{position:any}){ return physics.hardReset(intent.position,'Motion'); }
 }

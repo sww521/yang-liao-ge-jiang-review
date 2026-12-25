@@ -28,6 +28,7 @@ export class BulletPhysicsPort {
     if(source!=='Motion'){this.violations++;
       this.log('WRITE-VIOLATION',`op=${op} source=${source} expected=Motion`);}
   }
+  readVelocity(){try{const cur=new Vec3();this.rb.getLinearVelocity(cur);this.velocity={x:cur.x,y:cur.y,z:cur.z};return {...this.velocity};}catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed');return null;}}
   applyCommand(cmd:any,_dtMs:number,source='unknown'){
     this.guard(source,'applyCommand');
     this.order=['sync','applyVelocity','engineBulletStep','contactCallbacks'];

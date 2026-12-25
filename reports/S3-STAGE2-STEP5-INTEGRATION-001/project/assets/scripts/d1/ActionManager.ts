@@ -120,6 +120,11 @@ export class ActionManager{
     else if(this.mode==='recover'&&now>=this.modeUntil){this.mode=(this.move.x||this.move.y)?'move':'idle';}
   }
   beginReset(){this.mode='reset';}
+  txSnapshot(){return {qi:this.qi,q12:this.q12,lastTopHitAt:this.lastTopHitAt,
+    gainCounts:new Map(this.gainCounts),activeContacts:new Set(this.activeContacts),lastTopHit:this.lastTopHit};}
+  txRestore(s:any){this.qi=s.qi;this.q12=s.q12;this.lastTopHitAt=s.lastTopHitAt;
+    this.gainCounts=new Map(s.gainCounts);this.activeContacts=new Set(s.activeContacts);this.lastTopHit=s.lastTopHit;}
+  enterSafeStop(){this.mode='safeStop';this.brace=false;this.braceEffective=false;this.move={x:0,y:0};}
   endReset(ok:boolean){this.mode=ok?'idle':'safeStop';this.brace=false;this.braceEffective=false;this.move={x:0,y:0};}
   clearTransient(){this.brace=false;this.braceEffective=false;this.move={x:0,y:0};this.pendingImpulse=null;this.activeContacts.clear();}
   takeImpulse(){const i=this.pendingImpulse;this.pendingImpulse=null;return i;}

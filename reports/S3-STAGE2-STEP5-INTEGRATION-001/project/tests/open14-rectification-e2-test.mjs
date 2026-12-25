@@ -32,7 +32,7 @@ const r1=s.topHitContact('uuid-a',0,ctx('light','uuid-a',{crateId:'c1'}));
 ok('T1 pass: impulse executed by Motion',r1.ok&&r1.impulseExecuted===true
   &&s.physics.writeLog.length===writes0+1
   &&s.physics.writeLog[s.physics.writeLog.length-1].source==='Motion');
-ok('T2 pass: gain+crate consistent',r1.gain===8&&s.am.qi===38
+ok('T2 pass: gain+crate consistent',r1.gain===8&&s.am.qi===38&&Math.abs((r1.velocity?.x??999)-3.2)<1e-9&&Math.abs(r1.velocity?.z??999)<1e-9
   &&r1.crateSettled===true&&s.world.crates.c1==='settled');
 // rejection within 650ms: all side effects zero
 s.am.topHitExit('uuid-a'); const w1=s.physics.writeLog.length; const qi1=s.am.qi;
@@ -54,6 +54,19 @@ const r5=s.topHitContact('uuid-cube',0,ctx('unclassified','uuid-cube',{crateId:'
 ok('T6 unclassified rejected zero side effects',r5.ok===false
   &&r5.reason==='unclassified-target'&&s.physics.writeLog.length===w2
   &&s.am.qi===30&&s.world.crates.c1==='initial');
+
+// fault injection in real MotionSystem transaction chain
+const faultCase=(name,mutate)=>{
+  const fs=mk(); mutate(fs.physics);
+  let fr; try{fr=fs.topHitContact('uuid-f',0,ctx('light','uuid-f',{crateId:'c1'}));}catch(e){fr={ok:false,impulseExecuted:undefined,crateSettled:undefined};}
+  let after; try{after=fs.topHitContact('uuid-f2',5000,ctx('light','uuid-f2',{crateId:'c1'}));}catch(e){after={ok:true,impulseExecuted:true};}
+  ok(name,fr.ok===false&&fr.impulseExecuted===false&&fr.crateSettled===false
+    &&fs.am.qi===30&&fs.world.crates.c1==='initial'&&fs.am.mode==='safeStop'
+    &&after.ok===false&&after.impulseExecuted===false&&fs.am.qi===30);
+};
+faultCase('F1 physics read failure: rollback+safeStop',ph=>{ph.readVelocity=()=>null;});
+faultCase('F2 physics write throws: rollback+safeStop',ph=>{ph.applyCommand=()=>{throw new Error('boom');};});
+faultCase('F3 physics failure event: rollback+safeStop',ph=>{const o=ph.applyCommand.bind(ph);ph.applyCommand=(...a)=>{o(...a);return [{type:'physicsFailure'}];};});
 
 // brace effective condition
 s=mk(); s.am.setBrace(true,0); s.am.tick(1000,1000);

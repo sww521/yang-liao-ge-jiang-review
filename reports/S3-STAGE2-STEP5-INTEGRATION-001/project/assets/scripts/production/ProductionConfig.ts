@@ -6,7 +6,7 @@
 // - Test-shaped config (test-only fields, or source !== 'production') is
 //   rejected at the production entry. Test values are not embedded here.
 // - OPEN-14参数已由用户正式裁决（2026-12-25），当前工程实现待完成；
-//   生产配置尚未完成受控注入，门禁继续阻断未配置启动。
+//   隔离工程已受控注入裁决配置(createOpen14ProductionConfig);未注入配置时topHit:null仍阻断启动。
 //   OPEN-04 crate / OPEN-06 spring 仍未裁决，保持 null。
 // - The returned config is a frozen copy: business code cannot mutate it.
 // - source + version make every config traceable to its origin.
@@ -27,7 +27,7 @@ export interface TopHitProductionConfig {
 export interface ProductionConfig {
   source: 'production';
   version: string;
-  // null = 未完成受控注入;OPEN-14已裁决,不得默认填充,门禁阻断启动。
+  // null = 未注入;OPEN-14已裁决,不得默认填充,requireTopHitConfig阻断启动。
   topHit: TopHitProductionConfig | null;
   // null = unconfigured, pending adjudication (OPEN-04 / OPEN-06).
   crate: null;
@@ -128,7 +128,7 @@ export function createProductionConfig(input: unknown): Readonly<ProductionConfi
 }
 
 // Guard: OPEN-14参数已由用户正式裁决，当前工程实现待完成；生产配置
-// 尚未完成受控注入时，门禁继续阻断未配置启动。
+// 未注入时(topHit:null)门禁阻断启动;隔离工程经createOpen14ProductionConfig受控注入。
 export function requireTopHitConfig(cfg: Readonly<ProductionConfig>): TopHitProductionConfig {
   if (!cfg || typeof cfg !== 'object' || !FACTORY_REGISTRY.has(cfg)) {
     throw new ProductionConfigError('unregistered production config: object was not created by createProductionConfig; hand-built or cloned config rejected');
@@ -137,7 +137,7 @@ export function requireTopHitConfig(cfg: Readonly<ProductionConfig>): TopHitProd
     throw new ProductionConfigError('unregistered production config: source/version/frozen check failed');
   }
   if (cfg.topHit === null) {
-    throw new ProductionConfigError('topHit production parameters not injected (OPEN-14 adjudicated, controlled injection pending); module startup blocked');
+    throw new ProductionConfigError('OPEN-14 topHit not injected (topHit:null blocks startup; isolated project uses createOpen14ProductionConfig)');
   }
   return cfg.topHit;
 }
