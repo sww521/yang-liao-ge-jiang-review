@@ -34,6 +34,13 @@ const rr=ad.pointerBegin('touch1',200,550,0);
 ok('new input rejected',rr.ok===false);
 velFail=false; s.step(16,1016);
 ok('read ok no auto clear',s.physicsFault===true&&ad.ready===false);
+// independent exception in MotionSystem.reset via hardReset throw (not sync-internal)
+const origHard=port.hardReset.bind(port); let throwOnce=true;
+port.hardReset=(...a)=>{ if(throwOnce){throwOnce=false; throw new Error(2);} return origHard(...a); };
+const rExc=gate.run(s,()=>{});
+ok('reset exception latched',rExc===false&&s.physicsFault===true&&ad.ready===false);
+ok('reset exception sequence',s.lastResetSequence.length>0);
+port.hardReset=origHard;
 const r2=gate.run(s,()=>{});
 ok('recovery success clears',r2===true&&s.physicsFault===false&&ad.ready===true);
 console.log(`TOTAL ${pass}/${pass+fail}`); process.exit(fail?1:0);
