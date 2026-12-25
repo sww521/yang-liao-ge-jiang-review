@@ -1,7 +1,7 @@
 import { register } from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`
 export async function resolve(spec,ctx,next){
-  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:{syncSceneToPhysics(){}}};',shortCircuit:true};
+  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:{syncSceneToPhysics(){const r=globalThis.__root,h=globalThis.__heap;if(r&&h){h[4]=r.worldPosition.x;h[5]=r.worldPosition.y;h[6]=r.worldPosition.z;}}}};',shortCircuit:true};
   if((spec.startsWith('./')||spec.startsWith('../'))&&!spec.endsWith('.ts')){try{return await next(spec+'.ts',ctx);}catch(e){}}
   return next(spec,ctx);}`));
 const { MotionSystem } = await import('../assets/scripts/d1/MotionSystem.ts');
@@ -11,8 +11,12 @@ let pass=0,fail=0; const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'
 const params={qiMax:100,qiInitial:80,topHitGains:[8,7.5,7,6.5,6,5.5],gainFloor:5,burstCost:60,lightDirDotExclusive:0,mediumDirDotMin:0.5,mediumSpeedMin:3.0,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
 let velFail=true;
 const root={worldPosition:{x:0,y:0,z:3},setWorldPosition(x,y,z){this.worldPosition={x,y,z};}};
-const rb={getLinearVelocity(v){if(velFail)throw new Error('vel');v.x=0;v.y=0;v.z=0;},
+const rb={body:{impl:4242},getLinearVelocity(v){if(velFail)throw new Error('vel');v.x=0;v.y=0;v.z=0;},
+ getAngularVelocity(v){v.x=0;v.y=0;v.z=0;},
  setLinearVelocity(){},setAngularVelocity(){},wakeUp(){}};
+// OPEN-14 bullet-independent contract: boundary double only, assertions unchanged
+globalThis.__heap=new Float32Array(64);globalThis.__heap[6]=3;globalThis.__root=root;
+globalThis.Bullet={HEAPF32:globalThis.__heap,CollisionObject_getWorldTransform:()=>100,Transform_getOrigin:()=>16};
 const port=new BulletPhysicsPort(root,rb,()=>{});
 const s=new MotionSystem({viewport:{w:1280,h:720},actionParams:params,physics:port});
 const ad=new ProductionInputAdapter(()=>{},{toInput:(x,y)=>({x,y}),nowMs:()=>0});

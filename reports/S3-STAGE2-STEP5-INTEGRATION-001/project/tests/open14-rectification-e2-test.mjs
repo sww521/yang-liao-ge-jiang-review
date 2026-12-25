@@ -2,6 +2,7 @@
 import { register } from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`
 export async function resolve(spec,ctx,next){
+  if(spec==='cc')return{url:'data:text/javascript,export class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}}export class Node{}export class RigidBody{}export const PhysicsSystem={instance:null};',shortCircuit:true};
   if((spec.startsWith('./')||spec.startsWith('../'))&&!spec.endsWith('.ts')){try{return await next(spec+'.ts',ctx);}catch(e){}}
   return next(spec,ctx);}`));
 const { createOpen14ProductionConfig, requireTopHitConfig } =
@@ -9,6 +10,7 @@ const { createOpen14ProductionConfig, requireTopHitConfig } =
 const { MotionSystem } = await import('../assets/scripts/d1/MotionSystem.ts');
 const { classifyTarget, FIXED_OBSTACLE_WHITELIST } =
   await import('../assets/scripts/d1/TopHitPolicy.ts');
+const { BulletPhysicsPort } = await import('../assets/scripts/d1/BulletPhysicsPort.ts');
 let pass=0,fail=0; const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
 const th=requireTopHitConfig(createOpen14ProductionConfig());
 const params={qiMax:th.qiCap,qiInitial:th.qiInitial,topHitGains:th.gains,gainFloor:th.gainFloor,
@@ -55,44 +57,76 @@ ok('T6 unclassified rejected zero side effects',r5.ok===false
   &&r5.reason==='unclassified-target'&&s.physics.writeLog.length===w2
   &&s.am.qi===30&&s.world.crates.c1==='initial');
 
-// fault injection in real MotionSystem transaction chain
+// fault injection in real MotionSystem transaction chain, seeded with
+// NON-DEFAULT history (qi38/q12=1/gainCounts/lastTopHitAt=0/active contact/
+// lastTopHit/settled crate) so rollback must restore history exactly.
 const faultCase=(name,mutate,opt={})=>{
   const fs=mk();
+  const seed=fs.topHitContact('uuid-seed',0,ctx('light','uuid-seed',{crateId:'c1'}));
+  if(!seed.ok)throw new Error('seed failed');
   fs.physics.position={x:1,y:0,z:2};fs.physics.velocity={x:0.5,y:0,z:-0.5};
   fs.physics.angularVelocity={x:0.1,y:0.2,z:0.3};
   const pre=JSON.stringify({position:fs.physics.position,velocity:fs.physics.velocity,angularVelocity:fs.physics.angularVelocity});
+  const hist=()=>JSON.stringify({qi:fs.am.qi,q12:fs.am.q12,
+    lastTopHitAt:fs.am.txSnapshot().lastTopHitAt,
+    gainCounts:[...fs.am.txSnapshot().gainCounts],
+    activeContacts:[...fs.am.txSnapshot().activeContacts],
+    lastTopHit:fs.am.txSnapshot().lastTopHit,crate:fs.world.crates.c1});
+  const histPre=hist();
+  const counts={apply:0,restore:0};
+  const origApply=fs.physics.applyCommand.bind(fs.physics);
+  const origRestore=fs.physics.restoreState.bind(fs.physics);
   mutate(fs.physics);
-  let fr; try{fr=fs.topHitContact('uuid-f',0,ctx('light','uuid-f',{crateId:'c1'}));}catch(e){fr={ok:false,impulseExecuted:undefined,crateSettled:undefined};}
+  const mutApply=fs.physics.applyCommand.bind(fs.physics), mutRestore=fs.physics.restoreState.bind(fs.physics);
+  fs.physics.applyCommand=(...a)=>{counts.apply++;return mutApply(...a);};
+  fs.physics.restoreState=(...a)=>{counts.restore++;return mutRestore(...a);};
+  const writesPre=fs.physics.writeLog.length;
+  let fr; try{fr=fs.topHitContact('uuid-f',1000,ctx('light','uuid-f',{crateId:'c1'}));}catch(e){fr={ok:false,impulseExecuted:undefined,crateSettled:undefined};}
+  const histAfterFault=hist();
+  const physAfterFault=JSON.stringify({position:fs.physics.position,velocity:fs.physics.velocity,angularVelocity:fs.physics.angularVelocity});
   let after; try{after=fs.topHitContact('uuid-f2',5000,ctx('light','uuid-f2',{crateId:'c1'}));}catch(e){after={ok:true,impulseExecuted:true};}
   ok(name,fr.ok===false&&fr.impulseExecuted===false&&fr.crateSettled===false
-    &&fs.am.qi===30&&fs.world.crates.c1==='initial'&&fs.am.mode==='safeStop'
-    &&after.ok===false&&after.impulseExecuted===false&&fs.am.qi===30
-    &&(opt.rollbackFails||JSON.stringify({position:fs.physics.position,velocity:fs.physics.velocity,angularVelocity:fs.physics.angularVelocity})===pre)&&fs.physicsFault===true
-    &&(opt.rollbackFails?fr.rollbackOk===false:fr.rollbackOk===true)&&fs.am.q12===0&&fs.am.txSnapshot().gainCounts.size===0
-    &&fs.am.txSnapshot().activeContacts.size===0&&!fs.am.txSnapshot().lastTopHit);
+    &&fs.am.mode==='safeStop'&&fs.physicsFault===true
+    &&after.ok===false&&after.impulseExecuted===false
+    &&histAfterFault===histPre&&hist()===histPre
+    &&(opt.rollbackFails||physAfterFault===pre)
+    &&(opt.rollbackFails?fr.rollbackOk===false:fr.rollbackOk===true)
+    &&(!opt.noWrite||(counts.apply===0&&counts.restore===0
+      &&fs.physics.writeLog.length===writesPre&&physAfterFault===pre)));
 };
-faultCase('F1 snapshot returns null: no write no settle',ph=>{ph.snapshotState=()=>null;},{noWrite:true});
-faultCase('F2 snapshot throws: no write no settle',ph=>{ph.snapshotState=()=>{throw new Error('snap');};},{noWrite:true});
-faultCase('F3 partial side-effect then throw: rollback',ph=>{ph.applyCommand=()=>{ph.position.x+=9;ph.velocity.x=99;ph.angularVelocity.y=99;throw new Error('boom');};});
-faultCase('F4 partial side-effect then failure event: rollback',ph=>{ph.applyCommand=()=>{ph.position.z-=9;ph.velocity.z=99;ph.angularVelocity.z=99;return [{type:'physicsFailure'}];};});
-faultCase('F5 post-write velocity read failure: rollback',ph=>{ph.readVelocity=()=>null;});
-faultCase('F6 velocity mismatch: rollback',ph=>{ph.applyCommand=()=>{ph.velocity={x:-7,y:0,z:7};ph.position.x+=3;return [];};});
+faultCase('F1 snapshot returns null: zero apply/restore/write, history exact',ph=>{ph.snapshotState=()=>null;},{noWrite:true});
+faultCase('F2 snapshot throws: zero apply/restore/write, history exact',ph=>{ph.snapshotState=()=>{throw new Error('snap');};},{noWrite:true});
+faultCase('F3 partial side-effect then throw: rollback history exact',ph=>{ph.applyCommand=()=>{ph.position.x+=9;ph.velocity.x=99;ph.angularVelocity.y=99;throw new Error('boom');};});
+faultCase('F4 partial side-effect then failure event: rollback history exact',ph=>{ph.applyCommand=()=>{ph.position.z-=9;ph.velocity.z=99;ph.angularVelocity.z=99;return [{type:'physicsFailure'}];};});
+faultCase('F5 post-write velocity read failure: rollback history exact',ph=>{ph.readVelocity=()=>null;});
+faultCase('F6 velocity mismatch: rollback history exact',ph=>{ph.applyCommand=()=>{ph.velocity={x:-7,y:0,z:7};ph.position.x+=3;return [];};});
 faultCase('F7 restore itself throws: rollbackOk=false latched',ph=>{const o=ph.applyCommand.bind(ph);ph.applyCommand=(...a)=>{o(...a);return [{type:'physicsFailure'}];};ph.restoreState=()=>{throw new Error('restore');};},{rollbackFails:true});
 faultCase('F8 restore surface-ok but state mismatch: rollbackOk=false',ph=>{const o=ph.applyCommand.bind(ph);ph.applyCommand=(...a)=>{o(...a);return [{type:'physicsFailure'}];};ph.restoreState=()=>true;},{rollbackFails:true});
-// F9 bullet sync double: Node pos and Bullet pos independent; no sync != recovered
+// F9 production BulletPhysicsPort.restoreState path (NOT overridden): Node and
+// Bullet positions independent, sync ineffective -> rollback must not fake ok.
 {
-  const fs=mk();
-  const bullet={pos:{x:1,y:0,z:2},vel:{x:0.5,y:0,z:-0.5},ang:{x:0.1,y:0.2,z:0.3}};
-  const node={pos:{...bullet.pos}};
-  fs.physics.position={...bullet.pos};fs.physics.velocity={...bullet.vel};fs.physics.angularVelocity={...bullet.ang};
-  fs.physics.applyCommand=()=>{bullet.pos.x+=9;bullet.vel.x=99;return [{type:'physicsFailure'}];};
-  fs.physics.restoreState=(s,src)=>{ if(src!=='Motion')return false;
-    node.pos={...s.position}; // Node restored only; sync intentionally fails
-    return false; }; // sync failure reported, not faked
+  const heap=new Float32Array(64); heap[4]=1;heap[5]=0;heap[6]=2;
+  const bt={HEAPF32:heap,CollisionObject_getWorldTransform:()=>100,Transform_getOrigin:()=>16};
+  const root={worldPosition:{x:1,y:0,z:2},hasChangedFlags:0,
+    setWorldPosition(x,y,z){this.worldPosition={x,y,z};}}; // flag never set: sync no-op
+  const st={vel:{x:0.5,y:0,z:-0.5},ang:{x:0,y:0,z:0}};
+  const rb={body:{impl:4242},
+    getLinearVelocity(v){v.x=st.vel.x;v.y=st.vel.y;v.z=st.vel.z;},
+    getAngularVelocity(v){v.x=st.ang.x;v.y=st.ang.y;v.z=st.ang.z;},
+    setLinearVelocity(v){st.vel={x:v.x,y:v.y,z:v.z};},
+    setAngularVelocity(v){st.ang={x:v.x,y:v.y,z:v.z};},wakeUp(){}};
+  const ps={syncSceneToPhysics(){ if(root.hasChangedFlags){
+    heap[4]=root.worldPosition.x;heap[5]=root.worldPosition.y;heap[6]=root.worldPosition.z; } }};
+  const port=new BulletPhysicsPort(root,rb,()=>{},{bt,physicsSystem:ps});
+  const fs=new MotionSystem({viewport:{w:1280,h:720},actionParams:params,physics:port});
+  fs.am.setMoveVector(1,0);
+  // impulse write moves the Bullet body, then velocity readback mismatches
+  const origApply=port.applyCommand.bind(port);
+  port.applyCommand=(...a)=>{heap[4]+=9;const r=origApply(...a);st.vel={x:-7,y:0,z:7};return r;};
   const fr=fs.topHitContact('uuid-f9',0,ctx('light','uuid-f9',{crateId:'c1'}));
-  ok('F9 bullet sync failure: not faked as recovered',fr.ok===false&&fr.rollbackOk===false
-    &&fs.physicsFault===true&&fs.am.mode==='safeStop'&&fs.am.qi===30
-    &&node.pos.x===1&&bullet.pos.x===10);
+  ok('F9 production bullet restore sync-ineffective: not faked',
+    fr.ok===false&&fr.rollbackOk===false&&fs.physicsFault===true
+    &&fs.am.mode==='safeStop'&&fs.am.qi===30&&heap[4]===10);
 }
 
 // S1 static: Bullet restore must sync scene->physics, fail-closed (E2, not E3)
@@ -100,8 +134,10 @@ faultCase('F8 restore surface-ok but state mismatch: rollbackOk=false',ph=>{cons
   const fs2=await import('node:fs');
   const src=fs2.readFileSync(new URL('../assets/scripts/d1/BulletPhysicsPort.ts',import.meta.url),'utf8');
   const seg=src.slice(src.indexOf('restoreState'),src.indexOf('readVelocity'));
-  ok('S1 bullet sync present and fail-closed',seg.includes('ps.syncSceneToPhysics();')
-    &&src.includes('bullet-sync-unavailable'));
+  ok('S1 bullet independent read + sync fail-closed',seg.includes('syncSceneToPhysics')
+    &&src.includes('CollisionObject_getWorldTransform')
+    &&src.includes('bullet-position-read-unavailable')
+    &&!seg.includes('root.worldPosition'));
 }
 // brace effective condition
 s=mk(); s.am.setBrace(true,0); s.am.tick(1000,1000);

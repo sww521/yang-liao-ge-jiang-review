@@ -10,17 +10,51 @@ export class BulletPhysicsPort {
   writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0,topHit:0};
   violations=0;
   private root:Node; private rb:RigidBody; private log:(t:string,m:string)=>void;
-  constructor(root:Node,rb:RigidBody,log:(t:string,m:string)=>void){this.root=root;this.rb=rb;this.log=log;
+  private deps:any;
+  // deps is a test-only dependency-injection seam for the Cocos/Bullet
+  // boundary ({bt,physicsSystem}); production passes nothing and resolves
+  // globalThis.Bullet + PhysicsSystem.instance at call time.
+  constructor(root:Node,rb:RigidBody,log:(t:string,m:string)=>void,deps?:any){
+    this.root=root;this.rb=rb;this.log=log;this.deps=deps??null;
     this.syncPosition();
   }
+  // Independent Bullet position read (Creator 3.8.6 source):
+  // RigidBody.body -> IRigidBody (rigid-body.ts:369), impl is the Bullet
+  // body pointer number (bullet-rigid-body.ts:123, i-rigid-body.ts:32).
+  // bt is set on globalThis.Bullet by the WASM loader
+  // (bullet/instantiated.ts initWASM); the ASM loader does NOT set it, so
+  // absence must fail closed, never fall back to Node coordinates.
+  // Read mirrors bullet-shared-body.ts:402-404 + bullet-utils.ts
+  // bullet2CocosVec3 (HEAPF32 subarray at ptr/4).
+  readBulletPosition():any{
+    try{
+      const bt=this.deps&&'bt' in this.deps?this.deps.bt:(globalThis as any).Bullet;
+      const impl=(this.rb as any)?.body?.impl;
+      if(!bt||typeof bt.CollisionObject_getWorldTransform!=='function'
+        ||typeof bt.Transform_getOrigin!=='function'||!bt.HEAPF32
+        ||typeof impl!=='number'||!Number.isFinite(impl)){
+        this.readOk=false;this.log('PHYSICS-READ-FAIL','bullet-position-read-unavailable');return null;}
+      const transform=bt.CollisionObject_getWorldTransform(impl);
+      const origin=bt.Transform_getOrigin(transform);
+      if(typeof origin!=='number'||!Number.isFinite(origin))throw new Error('origin');
+      const raw=bt.HEAPF32.subarray(origin/4,origin/4+3);
+      const pos={x:raw[0],y:raw[1],z:raw[2]};
+      if(![pos.x,pos.y,pos.z].every(Number.isFinite))throw new Error('pos');
+      return pos;
+    }catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','bullet-position-read-failed');return null;}
+  }
+  private physicsSystem():any{
+    return this.deps&&'physicsSystem' in this.deps?this.deps.physicsSystem
+      :(PhysicsSystem as any).instance;
+  }
   readOk=true;
-  // Node worldPosition is scene state, NOT Bullet body proof. Velocity comes
-  // from RigidBody.getLinearVelocity (Bullet-backed); read failure = not ok,
-  // never silently zero-filled (FIX-004).
-  syncPosition(){ const p=this.root.worldPosition;
-    this.position={x:p.x,y:p.y,z:p.z};
+  // Position cache is refreshed ONLY from the independent Bullet read;
+  // Node worldPosition is scene state and is never used as physics proof.
+  // On read failure the last verified position is kept and readOk=false.
+  syncPosition(){ const p=this.readBulletPosition();
+    if(p)this.position={...p};
     const v=new Vec3();
-    try{this.rb.getLinearVelocity(v);this.readOk=true;}
+    try{this.rb.getLinearVelocity(v);if(p)this.readOk=true;}
     catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed');}
     this.velocity={x:v.x,y:v.y,z:v.z}; return this.position; }
   private guard(source:string,op:string){
@@ -28,7 +62,8 @@ export class BulletPhysicsPort {
     if(source!=='Motion'){this.violations++;
       this.log('WRITE-VIOLATION',`op=${op} source=${source} expected=Motion`);}
   }
-  snapshotState(){try{const p=this.root.worldPosition;const v=new Vec3();const a=new Vec3();
+  snapshotState(){try{const p=this.readBulletPosition();if(!p)return null;
+    const v=new Vec3();const a=new Vec3();
     this.rb.getLinearVelocity(v);(this.rb as any).getAngularVelocity(a);
     const s={position:{x:p.x,y:p.y,z:p.z},velocity:{x:v.x,y:v.y,z:v.z},angularVelocity:{x:a.x,y:a.y,z:a.z}};
     this.position={...s.position};this.velocity={...s.velocity};this.angularVelocity={...s.angularVelocity};
@@ -36,19 +71,28 @@ export class BulletPhysicsPort {
     }catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','snapshot-failed');return null;}}
   restoreState(s:any,source='unknown'){this.guard(source,'restoreState');
     if(source!=='Motion')return false;
-    try{this.root.setWorldPosition(s.position.x,s.position.y,s.position.z);
-      // 场景->Bullet同步:无同步API或同步抛错即失败关闭,不得用Node读回冒充Bullet恢复。
-      const ps:any=(PhysicsSystem as any).instance;
+    try{
+      // 1. Save pre-restore Bullet state; unreadable -> fail before writing.
+      const before=this.readBulletPosition(); if(!before)return false;
+      // 2. Restore Node target position, 3. sync scene -> Bullet.
+      this.root.setWorldPosition(s.position.x,s.position.y,s.position.z);
+      const ps:any=this.physicsSystem();
       if(!ps||typeof ps.syncSceneToPhysics!=='function'){
         this.log('PHYSICS-READ-FAIL','bullet-sync-unavailable');return false;}
-      ps.syncSceneToPhysics();
+      ps.syncSceneToPhysics(); // no return value: proves nothing by itself
+      // 4. Verify sync actually produced the target Bullet position
+      //    (hasChangedFlags no-op / ineffective sync is detected here).
+      const close=(u:any,w:any)=>!!u&&Math.abs(u.x-w.x)<1e-4&&Math.abs(u.y-w.y)<1e-4&&Math.abs(u.z-w.z)<1e-4;
+      const synced=this.readBulletPosition();
+      if(!close(synced,s.position)){
+        this.log('PHYSICS-READ-FAIL',`bullet-sync-ineffective before=(${before.x},${before.y},${before.z})`);return false;}
+      // 5. Write velocities, 6-7. independently read back and compare all.
       this.rb.setLinearVelocity(new Vec3(s.velocity.x,s.velocity.y,s.velocity.z));
       this.rb.setAngularVelocity(new Vec3(s.angularVelocity.x,s.angularVelocity.y,s.angularVelocity.z));
       try{(this.rb as any).wakeUp?.();}catch(e){}
-      // 独立核验:速度/角速度读自Bullet刚体;位置经同步后读回并与目标比对。
       const now=this.snapshotState(); if(!now)return false;
-      const close=(u:any,w:any)=>Math.abs(u.x-w.x)<1e-4&&Math.abs(u.y-w.y)<1e-4&&Math.abs(u.z-w.z)<1e-4;
-      return close(now.position,s.position)&&close(now.velocity,s.velocity)&&close(now.angularVelocity,s.angularVelocity);
+      return close(now.position,s.position)&&close(now.velocity,s.velocity)
+        &&close(now.angularVelocity,s.angularVelocity);
     }catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','restore-failed');return false;}}
   readVelocity(){try{const cur=new Vec3();this.rb.getLinearVelocity(cur);this.velocity={x:cur.x,y:cur.y,z:cur.z};return {...this.velocity};}catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed');return null;}}
   applyCommand(cmd:any,_dtMs:number,source='unknown'){
@@ -78,31 +122,44 @@ export class BulletPhysicsPort {
     this.rb.setAngularVelocity(new Vec3(0,0,0)); this.syncPosition(); }
   hardReset(pos:any,source='unknown'){
     this.guard(source,'hardReset');
-    const before={...this.syncPosition()};
+    const beforePos=this.readBulletPosition();
+    const before=beforePos?{...beforePos}:{...this.position};
     const velBefore={...this.velocity};
-    this.rb.setLinearVelocity(new Vec3(0,0,0));
-    this.rb.setAngularVelocity(new Vec3(0,0,0));
-    this.root.setWorldPosition(pos.x,pos.y,pos.z);
-    let syncOk=false;
-    const ps:any=PhysicsSystem.instance;
-    if(typeof ps?.syncSceneToPhysics==='function'){
-      try{ps.syncSceneToPhysics();syncOk=true;}
-      catch(e){this.log('RESET-SYNC-FAIL','sync-exception');}
-    }
-    this.rb.setLinearVelocity(new Vec3(0,0,0));
-    this.rb.setAngularVelocity(new Vec3(0,0,0));
-    try{(this.rb as any).wakeUp?.();}catch(e){}
-    const after={...this.syncPosition()};
-    const posOk=Math.abs(after.x-pos.x)<0.05&&Math.abs(after.y-pos.y)<0.05&&Math.abs(after.z-pos.z)<0.05;
-    const velOk=Math.hypot(this.velocity.x,this.velocity.y,this.velocity.z)<0.05;
-    if(syncOk&&(!this.readOk||!posOk||!velOk)){syncOk=false;this.log('RESET-VERIFY-FAIL',`readOk=${this.readOk} posOk=${posOk} velOk=${velOk}`);}
+    let syncOk=false; let after:any=null;
+    try{
+      this.rb.setLinearVelocity(new Vec3(0,0,0));
+      this.rb.setAngularVelocity(new Vec3(0,0,0));
+      this.root.setWorldPosition(pos.x,pos.y,pos.z);
+      const ps:any=this.physicsSystem();
+      if(!ps||typeof ps.syncSceneToPhysics!=='function'){
+        this.log('RESET-SYNC-FAIL','bullet-sync-unavailable');
+      }else{
+        ps.syncSceneToPhysics(); // call alone is not success; verified below
+        this.rb.setLinearVelocity(new Vec3(0,0,0));
+        this.rb.setAngularVelocity(new Vec3(0,0,0));
+        try{(this.rb as any).wakeUp?.();}catch(e){}
+        const snap=this.snapshotState();
+        if(snap){
+          after={...snap.position};
+          const posOk=Math.abs(snap.position.x-pos.x)<0.05
+            &&Math.abs(snap.position.y-pos.y)<0.05&&Math.abs(snap.position.z-pos.z)<0.05;
+          const velOk=Math.hypot(snap.velocity.x,snap.velocity.y,snap.velocity.z)<0.05
+            &&Math.hypot(snap.angularVelocity.x,snap.angularVelocity.y,snap.angularVelocity.z)<0.05;
+          syncOk=posOk&&velOk;
+          if(!syncOk)this.log('RESET-VERIFY-FAIL',`posOk=${posOk} velOk=${velOk}`);
+        }else this.log('RESET-VERIFY-FAIL','bullet-state-unreadable');
+      }
+    }catch(e){syncOk=false;this.log('RESET-SYNC-FAIL','sync-or-write-exception');}
+    if(!after)after={...this.position};
+    else this.position={...after};
     this.log('HARD-RESET',`source=${source} before=(${before.x.toFixed(2)},${before.y.toFixed(2)},${before.z.toFixed(2)}) velBefore=(${velBefore.x.toFixed(2)},${velBefore.y.toFixed(2)},${velBefore.z.toFixed(2)}) target=(${pos.x},${pos.y},${pos.z}) after=(${after.x.toFixed(2)},${after.y.toFixed(2)},${after.z.toFixed(2)}) syncOk=${syncOk}`);
     return {before,after,syncOk};
   }
 }
-export function verifyPhysicsState(target:any,nodePos:any,velocity:any,readOk:boolean):boolean{
-  if(!readOk)return false;
-  const posOk=Math.abs(nodePos.x-target.x)<0.05&&Math.abs(nodePos.y-target.y)<0.05&&Math.abs(nodePos.z-target.z)<0.05;
+// bulletPos MUST come from the independent Bullet read; null never passes.
+export function verifyPhysicsState(target:any,bulletPos:any,velocity:any,readOk:boolean):boolean{
+  if(!readOk||!bulletPos||!velocity)return false;
+  const posOk=Math.abs(bulletPos.x-target.x)<0.05&&Math.abs(bulletPos.y-target.y)<0.05&&Math.abs(bulletPos.z-target.z)<0.05;
   const velOk=Math.hypot(velocity.x,velocity.y,velocity.z)<0.05;
   return posOk&&velOk;
 }

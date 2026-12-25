@@ -1,0 +1,412 @@
+# OPEN-14 Bullet独立核验红绿与变异原始证据
+
+## 基线红1 新Bullet测试对旧生产代码
+FAIL B1 snapshot reads Bullet pos not Node pos
+FAIL B2 restore success verified on Bullet state
+PASS B3 sync missing restore fails
+PASS B4 sync throws restore fails
+PASS B5 sync no-op (hasChangedFlags) detected
+FAIL B6 sync ineffective position mismatch detected
+FAIL B7a bt missing snapshot null restore false
+FAIL B7b bt read throws snapshot null restore false
+PASS B8a linear vel read fail closed
+PASS B8b angular vel read fail closed
+PASS B9 velocity mismatch after restore fails
+PASS B9b angular mismatch after restore fails
+FAIL B10a hardReset success verified on Bullet
+PASS B10b hardReset sync no-op syncOk=false
+PASS B10c hardReset bt missing syncOk=false
+file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP5-INTEGRATION-001/project/assets/scripts/d1/BulletPhysicsPort.ts:105
+  const posOk=Math.abs(nodePos.x-target.x)<0.05&&Math.abs(nodePos.y-target.y)<0.05&&Math.abs(nodePos.z-target.z)<0.05;
+                               ^
+
+TypeError: Cannot read properties of null (reading 'x')
+    at verifyPhysicsState (file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP5-INTEGRATION-001/project/assets/scripts/d1/BulletPhysicsPort.ts:105:32)
+    at file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP5-INTEGRATION-001/project/tests/open14-bullet-independent-e2-test.mjs:91:3
+
+Node.js v24.22.1
+exit=1
+
+## 基线红2 整改测试对旧生产代码
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: zero apply/restore/write, history exact
+PASS F2 snapshot throws: zero apply/restore/write, history exact
+PASS F3 partial side-effect then throw: rollback history exact
+PASS F4 partial side-effect then failure event: rollback history exact
+PASS F5 post-write velocity read failure: rollback history exact
+PASS F6 velocity mismatch: rollback history exact
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+FAIL F9 production bullet restore sync-ineffective: not faked
+FAIL S1 bullet independent read + sync fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 24/26
+exit=1
+
+## 整改后全量绿（15文件）
+== tests/config-isolation-test.mjs
+(node:15043) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP5-INTEGRATION-001/project/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP5-INTEGRATION-001/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS N1 missing production config rejected
+PASS N1b null production config rejected
+PASS N2 TEST_CONFIG as production rejected
+PASS N2b test-shaped config with production label rejected
+PASS N2c source=test rejected
+PASS P1 explicit production config accepted
+PASS P1b unconfigured topHit stays null (no invented values)
+PASS P2 requireTopHitConfig blocks unconfigured module
+PASS P3 production config frozen
+PASS P3b mutation does not take effect
+PASS P4 test entry explicit TEST_CONFIG accepted
+PASS N3 invalid topHit values rejected
+PASS N3b missing version rejected
+PASS N4 hand-built production object rejected by guard
+PASS N4b cloned unregistered config rejected by guard
+PASS N4c plain object rejected by guard
+PASS P5 factory config passes source check (fails only as unconfigured)
+PASS P5b root and nested topHit frozen
+PASS P5c factory config with topHit passes guard
+config-isolation 19/19
+exit=0
+== tests/e3-probe-v16-static-test.mjs
+PASS no-direct-adapter-reset
+PASS uses-motion-system
+PASS no-exception-message-read
+PASS no-testonly-or-topHit-candidate
+PASS watchdog-timeout-fail
+PASS pass-requires-all-required
+PASS duplicate-check-fails
+PASS identity-not-name-raycast
+PASS otherCollider-identity
+PASS chain-source-asserted
+PASS required-bullet
+PASS required-auto
+PASS required-fixed
+PASS required-bodies-created
+PASS required-raycast-initial-body
+PASS required-vel-write-nonzero
+PASS required-raycast-new-body
+PASS required-raycast-old-not-body
+PASS required-collision-enter
+PASS required-collision-enter-identity
+PASS required-collision-exit
+PASS required-collision-exit-identity
+PASS required-recontact-enter
+PASS required-reset-before-vel-nonzero
+PASS required-reset-before-angvel-nonzero
+PASS required-reset-ok
+PASS required-reset-chain-source-motion
+PASS required-reset-pos-raycast-home
+PASS required-reset-old-not-body
+PASS required-reset-vel-zero
+PASS required-reset-angvel-zero
+PASS required-reset-exit-after
+PASS required-reset-contact-cleaned
+E3-PROBE-V16-STATIC 33/33
+exit=0
+== tests/open14-bullet-independent-e2-test.mjs
+PASS B1 snapshot reads Bullet pos not Node pos
+PASS B2 restore success verified on Bullet state
+PASS B3 sync missing restore fails
+PASS B4 sync throws restore fails
+PASS B5 sync no-op (hasChangedFlags) detected, no velocity write after
+PASS B6 sync ineffective position mismatch detected
+PASS B7a bt missing snapshot null restore false
+PASS B7b bt read throws snapshot null restore false
+PASS B8a linear vel read fail closed
+PASS B8b angular vel read fail closed
+PASS B9 velocity mismatch after restore fails
+PASS B9b angular mismatch after restore fails
+PASS B10a hardReset success verified on Bullet
+PASS B10b hardReset sync no-op syncOk=false
+PASS B10c hardReset bt missing syncOk=false
+PASS B11 verifyPhysicsState null bullet pos rejects
+PASS B12 non-Motion restore rejected zero bullet change
+OPEN14-BULLET-E2 TOTAL 17/17
+exit=0
+== tests/open14-implementation-e2-test.mjs
+PASS C1 adjudicated values injected
+PASS C2 topHit:null blocks startup
+PASS C3 missing config rejected
+PASS C4 test source rejected
+PASS C5 test-only field rejected
+PASS C6 legacy global minDirDot rejected
+PASS C7 illegal gains below floor rejected
+PASS C8 hand-built config rejected
+PASS C9 cloned config rejected
+PASS C10 config frozen
+PASS Q1 initial qi 30
+PASS Q2 burst insufficient rejected no negative
+PASS Q3 burst cost 60
+PASS Q4 per-target diminishing 8..5,5
+PASS Q5 topHit does not consume qi (net gain only)
+PASS Q6 different targets count separately
+PASS Q7 overflow truncated at cap
+PASS Q8 brace effective drain 10/s
+PASS Q9 brace without resistance direction no drain
+PASS Q10 frame-split drain no drift
+PASS D1 light dot=0 rejected
+PASS D2 light dot>0 passes
+PASS D3 medium dot=0.5 speed=3.0 passes
+PASS D4 medium dot<0.5 rejected
+PASS D5 medium speed<3.0 rejected
+PASS D6 fixed obstacle gain 0
+PASS D7 unclassified rejected
+PASS D8 650ms gate blocks impulse+gain+crate together
+PASS D9 after cooldown settles again
+PASS D10 burst not gated by topHit cooldown, no refund
+PASS R1 local failure keeps stage/rescue/qi
+PASS R2 full restart resets progress+qi30
+PASS R3 checkpoint blocked while snapshot fields OPEN
+PASS R4 checkpoint block enters safeStop, no fake success
+PASS M1 mutated medium threshold rejects previously-passing hit
+PASS M2 mutated zero cooldown allows immediate repeat (gate is what blocks)
+OPEN14-E2 TOTAL 36/36
+exit=0
+== tests/open14-rectification-e2-test.mjs
+PASS W1 whitelist fixed only
+PASS W2 DynamicCube unclassified
+PASS W3 unknown/empty unclassified
+PASS T1 pass: impulse executed by Motion
+PASS T2 pass: gain+crate consistent
+PASS T3 650ms reject: zero impulse/gain/crate
+PASS T4 after 650ms settles, gain diminished by identity
+PASS T5 different target independent count
+PASS T6 unclassified rejected zero side effects
+PASS F1 snapshot returns null: zero apply/restore/write, history exact
+PASS F2 snapshot throws: zero apply/restore/write, history exact
+PASS F3 partial side-effect then throw: rollback history exact
+PASS F4 partial side-effect then failure event: rollback history exact
+PASS F5 post-write velocity read failure: rollback history exact
+PASS F6 velocity mismatch: rollback history exact
+PASS F7 restore itself throws: rollbackOk=false latched
+PASS F8 restore surface-ok but state mismatch: rollbackOk=false
+PASS F9 production bullet restore sync-ineffective: not faked
+PASS S1 bullet independent read + sync fail-closed
+PASS B1 brace+joystick without effective state: no drain
+PASS B2 effective resistance drains 10/s
+PASS B3 release stops drain
+PASS R1 local keeps stage/carrying/rescue/qi
+PASS R2 full resets rescue/carrying/qi30
+PASS R3 checkpoint still blocked OPEN
+PASS M1 zero-cooldown mutation allows repeat (gate detects)
+OPEN14-RECT-E2 TOTAL 26/26
+exit=0
+== tests/step5-e2-test.mjs
+PASS R1 valid params
+PASS R1 reject missing
+PASS R1 reject testOnly
+PASS R1 reject nan
+PASS config gate pass
+PASS config gate blocks unconfigured
+PASS config gate rejects test source
+PASS unique am
+PASS adapter not-ready rejects
+PASS unique listener count
+PASS duplicate attach rejected
+PASS detach clears
+PASS burst insufficient-qi
+PASS burst ok
+PASS safeStop
+TOTAL 15/15
+exit=0
+== tests/step5-fix001-e2-test.mjs
+PASS R1 OPEN-14 blocked
+PASS R1 assembly topHit null
+PASS R2 no direct*
+PASS joystick active
+PASS TOUCH_CANCEL releases
+PASS RESET success
+PASS RESET sync fail returns ok:false
+PASS RESET fail rollback qi
+PASS RESET fail safeStop
+TOTAL 9/9
+exit=0
+== tests/step5-fix002-e2-test.mjs
+PASS sync-fail rollback physics {"x":1,"y":0.66,"z":5}
+PASS sync-fail rollback qi/world 
+PASS sync-fail safeStop 
+PASS restore-fail closed physics-sync-and-restore-failed
+PASS exception safe close reset-exception
+PASS normal reset ok ["lockInput","clearTouches","clearBuffer","clearVelocityContacts","readType","restore","syncPhysics","validate","openInput"]
+PASS brace on 
+PASS brace TOUCH_CANCEL release 
+PASS joystick TOUCH_CANCEL release 
+PASS ready-closed rejects new input 
+TOTAL 10/10
+exit=0
+== tests/step5-fix003-e2-test.mjs
+PASS prod reset success READY 
+PASS prod reset fail READY closed 
+PASS new input rejected 
+PASS restore fail READY closed 
+PASS evil exception safe 
+TOTAL 5/5
+exit=0
+== tests/step5-fix004-e2-test.mjs
+PASS verify ok
+PASS node ok body vel bad reject
+PASS read fail reject
+PASS adapter vel-throw syncOk false
+TOTAL 4/4
+exit=0
+== tests/step5-fix005-e2-test.mjs
+PASS apply read-fail aborts
+PASS apply normal ok
+TOTAL 2/2
+exit=0
+== tests/step5-fix006-e2-test.mjs
+PASS physics fail propagates
+PASS safeStop after fail
+PASS no pending impulse left
+TOTAL 3/3
+exit=0
+== tests/step5-fix007-e2-test.mjs
+PASS fault latched
+PASS EVENT_SHOW does not clear fault
+PASS new input rejected
+PASS successful reset clears fault
+TOTAL 4/4
+exit=0
+== tests/step5-fix008-e2-test.mjs
+PASS combo fault latched
+PASS hide/show fault stays
+PASS next frame ok no auto clear
+PASS reset success clears+ready
+TOTAL 4/4
+exit=0
+== tests/step5-fix010-e2-test.mjs
+PASS old touch cleared
+PASS old touch move rejected
+PASS fault latched
+PASS sync+rollback both attempted
+PASS double failure latched
+PASS recovery fail stays latched
+PASS EVENT_SHOW no clear
+PASS new input rejected
+PASS read ok no auto clear
+PASS reset exception latched
+PASS reset exception sequence
+PASS recovery success clears
+TOTAL 12/12
+exit=0
+
+## 变异原始结果
+## MUT-N1 bullet read falls back to Node position
+file=assets/scripts/d1/BulletPhysicsPort.ts
+sha_before=ff9c864714acf79b29e23a34cbc02afe45dba48cb2d4452e493341d8b28d2cfa
+sha_mutated=990a466bb3c6ef31bd84ffd6f1f6ec18a713fde1dd1b0fad3c2e4e653f2c3b0d
+command=node tests/open14-bullet-independent-e2-test.mjs exit=1
+FAIL B1 snapshot reads Bullet pos not Node pos
+FAIL B5 sync no-op (hasChangedFlags) detected
+FAIL B6 sync ineffective position mismatch detected
+FAIL B10b hardReset sync no-op syncOk=false
+OPEN14-BULLET-E2 TOTAL 13/17
+restored exit=0 OPEN14-BULLET-E2 TOTAL 17/17
+
+## MUT-N2 restore skips sync-effectiveness verification
+file=assets/scripts/d1/BulletPhysicsPort.ts
+sha_before=ff9c864714acf79b29e23a34cbc02afe45dba48cb2d4452e493341d8b28d2cfa
+sha_mutated=2bab93f8fd2c96e1238395f2ebef68c49adf0ffa7c682c951bd7555f3ca574bb
+command=node tests/open14-bullet-independent-e2-test.mjs exit=0
+OPEN14-BULLET-E2 TOTAL 17/17
+restored exit=0 OPEN14-BULLET-E2 TOTAL 17/17
+
+## MUT-N3 hardReset trusts sync call without bullet verify
+file=assets/scripts/d1/BulletPhysicsPort.ts
+sha_before=ff9c864714acf79b29e23a34cbc02afe45dba48cb2d4452e493341d8b28d2cfa
+sha_mutated=85ed5e197d3334de312992c4e86c76d88ed769e6d78cc259333e50d8452b561a
+command=node tests/open14-bullet-independent-e2-test.mjs exit=1
+FAIL B10b hardReset sync no-op syncOk=false
+OPEN14-BULLET-E2 TOTAL 16/17
+restored exit=0 OPEN14-BULLET-E2 TOTAL 17/17
+
+## MUT-N4 ledger restore drops lastTopHitAt
+file=assets/scripts/d1/ActionManager.ts
+sha_before=b4c1c739451427f5d9c9debca993402afd87591436ba4aa853423ea589e8b76b
+sha_mutated=a54de3f0fa90b2208fcfd11320fdcb75a688cb2d7dd0523d0e016d25a02ab970
+command=node tests/open14-rectification-e2-test.mjs exit=1
+FAIL F1 snapshot returns null: zero apply/restore/write, history exact
+FAIL F2 snapshot throws: zero apply/restore/write, history exact
+FAIL F3 partial side-effect then throw: rollback history exact
+FAIL F4 partial side-effect then failure event: rollback history exact
+FAIL F5 post-write velocity read failure: rollback history exact
+FAIL F6 velocity mismatch: rollback history exact
+FAIL F7 restore itself throws: rollbackOk=false latched
+FAIL F8 restore surface-ok but state mismatch: rollbackOk=false
+OPEN14-RECT-E2 TOTAL 18/26
+restored exit=0 OPEN14-RECT-E2 TOTAL 26/26
+
+## MUT-O1 delete 650ms gate
+file=assets/scripts/d1/ActionManager.ts
+sha_before=b4c1c739451427f5d9c9debca993402afd87591436ba4aa853423ea589e8b76b
+sha_mutated=fc5c22528b8c63f8faf165de4bca120046765d1abb03109cf857957c0ba0652b
+command=node tests/open14-rectification-e2-test.mjs exit=1
+FAIL T3 650ms reject: zero impulse/gain/crate
+FAIL T4 after 650ms settles, gain diminished by identity
+OPEN14-RECT-E2 TOTAL 24/26
+restored exit=0 OPEN14-RECT-E2 TOTAL 26/26
+
+## MUT-O2 snapshot-failure still writes (Motion ignores null)
+file=assets/scripts/d1/MotionCore.ts
+sha_before=d704bb538f6be22dc2bda9149adc1575400c243a3894ad2ddf492f7340de74f4
+sha_mutated=d02dff28787aa3b662b9aeb3d31c974ded1dda6183461929db58cc7d84bce1ac
+command=node tests/open14-rectification-e2-test.mjs exit=1
+FAIL F1 snapshot returns null: zero apply/restore/write, history exact
+FAIL F2 snapshot throws: zero apply/restore/write, history exact
+OPEN14-RECT-E2 TOTAL 24/26
+restored exit=0 OPEN14-RECT-E2 TOTAL 26/26
+
+## MUT-N2 rerun after B5 velocity-write assertion
+command=node tests/open14-bullet-independent-e2-test.mjs exit=1
+FAIL B5 sync no-op (hasChangedFlags) detected, no velocity write after
+OPEN14-BULLET-E2 TOTAL 16/17
+restored exit=0 OPEN14-BULLET-E2 TOTAL 17/17
+
+## proof_of_work
+## Proof of work: PARTIALLY VERIFIED
+
+- ❔ no secrets in added lines — scan incomplete: not a git repository: /home/hatch/workspace/goals/yang-liao-ge-jiang-mini-game/review-repo/reports/S3-STAGE2-STEP5-INTEGRATION-001/project; secret/debug/TODO scan did not run
+- ✅ test suite: node tests/open14-bullet-independent-e2-test.mjs && node tests/open14-rectification-e2-test.mjs — exit code 0
+
+Diff mode: worktree
+
+Changed: 0 file(s), untracked: 0 file(s)
+
+Test command: `node tests/open14-bullet-independent-e2-test.mjs && node tests/open14-rectification-e2-test.mjs` (exit 0)
+
+```
+PASS B4 sync throws restore fails
+PASS B5 sync no-op (hasChangedFlags) detected, no velocity write after
+PASS B6 sync ineffective position mismatch detected
+PASS B7a bt missing snapshot null restore false
+PASS B7b bt read throws snapshot null restore false
+PASS B8a linear vel read fail closed
+PASS B8b angular vel read fail closed
+PASS B9 velocity mismatch after restore fails
+PASS B9b angular mismatch after restore fails
+PASS B10a hardReset success verified on Bullet
+PASS B10b hardReset sync no-op syncOk=false
+PASS B10c hardReset bt missing syncOk=false
+PASS B11 verifyPhysicsState null bullet pos rejects
+PASS B12 non-Motion restore rejected zero bullet change
+OPEN14-BULLET-E2 TOTAL 17/17
+```
+
+_Generated by proof_of_work/scripts/verify.py. A claim without this evidence is not done._
