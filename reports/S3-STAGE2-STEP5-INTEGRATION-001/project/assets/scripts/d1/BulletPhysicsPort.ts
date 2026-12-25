@@ -9,12 +9,19 @@ export class BulletPhysicsPort {
   position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0};
   writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0};
   violations=0;
-  constructor(private root:Node,private rb:RigidBody,private log:(t:string,m:string)=>void){
+  private root:Node; private rb:RigidBody; private log:(t:string,m:string)=>void;
+  constructor(root:Node,rb:RigidBody,log:(t:string,m:string)=>void){this.root=root;this.rb=rb;this.log=log;
     this.syncPosition();
   }
+  readOk=true;
+  // Node worldPosition is scene state, NOT Bullet body proof. Velocity comes
+  // from RigidBody.getLinearVelocity (Bullet-backed); read failure = not ok,
+  // never silently zero-filled (FIX-004).
   syncPosition(){ const p=this.root.worldPosition;
     this.position={x:p.x,y:p.y,z:p.z};
-    const v=new Vec3(); try{this.rb.getLinearVelocity(v);}catch(e){}
+    const v=new Vec3();
+    try{this.rb.getLinearVelocity(v);this.readOk=true;}
+    catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed');}
     this.velocity={x:v.x,y:v.y,z:v.z}; return this.position; }
   private guard(source:string,op:string){
     this.writeLog.push({op,source});
@@ -24,7 +31,7 @@ export class BulletPhysicsPort {
   applyCommand(cmd:any,_dtMs:number,source='unknown'){
     this.guard(source,'applyCommand');
     this.order=['sync','applyVelocity','engineBulletStep','contactCallbacks'];
-    const cur=new Vec3(); try{this.rb.getLinearVelocity(cur);}catch(e){}
+    const cur=new Vec3(); try{this.rb.getLinearVelocity(cur);}catch(e){this.readOk=false;this.log('PHYSICS-READ-FAIL','velocity-read-failed-apply');}
     let vx=cmd.vx, vz=cmd.vz, vy=cur.y;
     if(cmd.hold){ vx=0; vz=0; /* vy kept: gravity stays natural in safeStop/reset */ }
     if(cmd.impulse?.kind==='jump'){ vy=cmd.impulse.vy; this.impulseCounts.jump++;
@@ -51,7 +58,7 @@ export class BulletPhysicsPort {
     const ps:any=PhysicsSystem.instance;
     if(typeof ps?.syncSceneToPhysics==='function'){
       try{ps.syncSceneToPhysics();syncOk=true;}
-      catch(e){this.log('RESET-SYNC-FAIL',`err=${e}`);}
+      catch(e){this.log('RESET-SYNC-FAIL','sync-exception');}
     }
     this.rb.setLinearVelocity(new Vec3(0,0,0));
     this.rb.setAngularVelocity(new Vec3(0,0,0));
@@ -59,8 +66,14 @@ export class BulletPhysicsPort {
     const after={...this.syncPosition()};
     const posOk=Math.abs(after.x-pos.x)<0.05&&Math.abs(after.y-pos.y)<0.05&&Math.abs(after.z-pos.z)<0.05;
     const velOk=Math.hypot(this.velocity.x,this.velocity.y,this.velocity.z)<0.05;
-    if(syncOk&&(!posOk||!velOk)){syncOk=false;this.log('RESET-VERIFY-FAIL',`posOk=${posOk} velOk=${velOk}`);}
+    if(syncOk&&(!this.readOk||!posOk||!velOk)){syncOk=false;this.log('RESET-VERIFY-FAIL',`readOk=${this.readOk} posOk=${posOk} velOk=${velOk}`);}
     this.log('HARD-RESET',`source=${source} before=(${before.x.toFixed(2)},${before.y.toFixed(2)},${before.z.toFixed(2)}) velBefore=(${velBefore.x.toFixed(2)},${velBefore.y.toFixed(2)},${velBefore.z.toFixed(2)}) target=(${pos.x},${pos.y},${pos.z}) after=(${after.x.toFixed(2)},${after.y.toFixed(2)},${after.z.toFixed(2)}) syncOk=${syncOk}`);
     return {before,after,syncOk};
   }
+}
+export function verifyPhysicsState(target:any,nodePos:any,velocity:any,readOk:boolean):boolean{
+  if(!readOk)return false;
+  const posOk=Math.abs(nodePos.x-target.x)<0.05&&Math.abs(nodePos.y-target.y)<0.05&&Math.abs(nodePos.z-target.z)<0.05;
+  const velOk=Math.hypot(velocity.x,velocity.y,velocity.z)<0.05;
+  return posOk&&velOk;
 }
