@@ -1,0 +1,13 @@
+repo=https://github.com/sww521/yang-liao-ge-jiang-review
+currentHEAD=384733550f41195a8ddef8e0816eb32d9a44a136
+baselineHEAD=728900139a5106dbd2e5810cb21a04d36e16864a
+rollbackTargetHEAD=5a2540ba6ecd1fb055748381583ea8c2979d0cee
+cmd=curl raw CURRENT-STATUS.md at each HEAD into /tmp/rollback8, sha256sum
+current=/tmp/rollback8/current-CURRENT-STATUS.md sha256=dad9128745ed4d6caf87289ca623551c0feb14f18d52078019a97670eb9bb207
+baseline=/tmp/rollback8/baseline-CURRENT-STATUS.md sha256=256eb3d99c0c6d67647dceb8abb045bad7224e4746da583d0785bedd6592b120
+target=/tmp/rollback8/target-CURRENT-STATUS.md sha256=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331
+cmd=cp target-CURRENT-STATUS.md rolled-CURRENT-STATUS.md && sha256sum rolled CURRENT-STATUS.md
+rolled=/tmp/rollback8/rolled-CURRENT-STATUS.md sha256=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331
+repo_status_sha256_after=dad9128745ed4d6caf87289ca623551c0feb14f18d52078019a97670eb9bb207
+exit=0
+verdict=rolled==target, repo untouched, PASS

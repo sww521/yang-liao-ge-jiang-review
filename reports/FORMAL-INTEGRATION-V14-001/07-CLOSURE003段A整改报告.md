@@ -65,3 +65,6 @@ F CURRENT-STATUS 三方哈希补齐实际 SHA256，独立目录恢复一致（ro
 
 ## 段A最后一项F补正（基线 72890013，回滚目标 5a2540ba）
 CURRENT-STATUS 三方 SHA256 实算：current=256eb3d99c0c6d67647dceb8abb045bad7224e4746da583d0785bedd6592b120，baseline=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331，rolled=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331，rolled==baseline，独立目录 /tmp/rollback7，日志 rollback-status-round7.log。A/B/C/D/E 未改动。
+
+## 段A F项哈希时点补正（round8）
+上轮未通过原因：round7 current 哈希对应提交前文件、currentHEAD 写成基线。本轮按三提交实算：current(38473355)=dad9128745ed4d6caf87289ca623551c0feb14f18d52078019a97670eb9bb207，baseline(72890013)=256eb3d99c0c6d67647dceb8abb045bad7224e4746da583d0785bedd6592b120，rolled/target(5a2540ba)=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331。独立目录 /tmp/rollback8 恢复成功，仓库未改，日志 rollback-status-round8.log。A/B/C/D/E 未改动。
