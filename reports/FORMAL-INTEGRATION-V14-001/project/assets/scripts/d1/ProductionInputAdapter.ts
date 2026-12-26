@@ -143,6 +143,7 @@ export class ProductionInputAdapter{
   // CLOSURE-003 item4: ONE safe-stop path for EVENT_HIDE and native blur.
   safeStop(reason:string){
     if(!this.system)return;
+    if(this.suspended){this.log('LIFECYCLE',`SAFE-STOP duplicate-ignored reason=${reason}`);return;}
     const am=this.system.am;
     this.log('LIFECYCLE',`SAFE-STOP reason=${reason} before mode=${am.mode} qi=${am.qi} touches=${this.system.input.activeCount} pending=${JSON.stringify(am.pendingImpulse)}`);
     this.suspended=true; this.pointerIds.clear(); this.fedDir=false;
@@ -218,6 +219,7 @@ export class ResetGate{
     if(!this.adapter.ready&&!recoverable){log('RESET-REJECT','not-ready');return false;}
     this.adapter.resetInProgress=true;
     this.adapter.ready=false; this.adapter.epoch++; this.adapter.clearTouches();
+    try{(this.adapter as any).hooks?.onSafeStop?.('reset');}catch(_e){}
     try{
       const r:any=system.reset('full');
       if(r&&r.ok===true&&!system.physicsFault){this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}

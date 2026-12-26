@@ -8,7 +8,7 @@ const { MotionSystem } = await import('../project/assets/scripts/d1/MotionSystem
 const { ProductionInputAdapter, ResetGate, dispatchKeyboardEvent } = await import('../project/assets/scripts/d1/ProductionInputAdapter.ts');
 const { ContactLifecycleTracker } = await import('../project/assets/scripts/d1/ContactLifecycle.ts');
 const { judgeLanding } = await import('../project/assets/scripts/d1/LandingJudge.ts');
-const { resolveBuildGate } = await import('../project/assets/scripts/d1/BuildGate.ts');
+const { resolveBuildGate, shouldHandleKeyboard } = await import('../project/assets/scripts/d1/BuildGate.ts');
 const params={qiMax:100,qiInitial:30,topHitEnabled:false,topHitGains:[0],gainFloor:0,burstCost:60,lightDirDotExclusive:0,mediumDirDotMin:0.5,mediumSpeedMin:3.0,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
 class Stub{constructor(){this.position={x:0,y:0.66,z:3};this.velocity={x:0,y:0,z:0};this.fail=0;this.calls=0;}
  applyCommand(c){this.velocity={x:c.vx,y:c.impulse?.kind==='jump'?c.impulse.vy:this.velocity.y,z:c.vz};return[];}
@@ -45,11 +45,12 @@ const JOY=[230,518],BURST=[998,446],JUMP=[1126,562],BRACE=[1126,346];
  ok('AC1.3 keyboard low-qi pending preserved qi30',JSON.stringify(system.am.pendingImpulse)===pend&&system.am.qi===30);}
 // AC-2.1 fall recover success preserves, target safePoint
 {const{physics,system,adapter}=make(77);system.world.progress=3;system.world.rescue='done';
- system.world.carrying=true;system.world.roads.add('r1');physics.position={x:9,y:-6,z:9};
+ system.world.carrying=true;system.world.roads.add('r1');system.world.crates.c1='settled';system.world.mechanisms.gate='open';physics.position={x:9,y:-6,z:9};
  const r=adapter.recoverLocal('fall-reset');
  ok('AC2.1 recover ok ready',r===true&&adapter.ready===true);
  ok('AC2.1 target (0,0.66,3)',physics.position.y===0.66&&physics.position.x===0&&physics.position.z===3);
  ok('AC2.1 preserved qi/progress/rescue/carrying/roads',system.am.qi===77&&system.world.progress===3&&system.world.rescue==='done'&&system.world.carrying===true&&system.world.roads.has('r1'));
+ ok('AC2.1 preserved crates/mechanisms non-default',system.world.crates.c1==='settled'&&system.world.mechanisms.gate==='open');
  ok('AC2.1 transient cleared',system.am.pendingImpulse===null&&system.input.activeCount===0);}
 // AC-2.1 failure closes ready, latches, no repeat submit; explicit reset recovers
 {const{physics,system,adapter,log}=make(50);physics.fail=1;
@@ -91,21 +92,37 @@ for(const src of ['blur','hide']){
 // AC-5 build gate
 {ok('AC5 diagnostic on',resolveBuildGate(true).robot===true&&resolveBuildGate(true).highFreqLog===true);
  const f=resolveBuildGate(false);
- ok('AC5 formal stripped',f.robot===false&&f.testKeys===false&&f.highFreqLog===false);}
-// AC-6.1 lifecycle seven cases
-{const tr=new ContactLifecycleTracker('run-test');
- const e1=tr.enter('uuidA',2);const x1=tr.exit('uuidA');
- ok('AC6 normal pair',e1.lifecycleId===x1.lifecycleId&&x1.note==='closed');
- const e2=tr.enter('uuidB');const d=tr.enter('uuidB');
+ ok('AC5 formal stripped',f.robot===false&&f.testKeys===false&&f.highFreqLog===false);
+ ok('AC5 formal keyboard entry blocked',shouldHandleKeyboard(f)===false);
+ ok('AC5 diagnostic keyboard entry allowed',shouldHandleKeyboard(resolveBuildGate(true))===true);
+ const fs=await import('node:fs');
+ const asm=fs.readFileSync(new URL('../project/assets/scripts/d1/ProductionAssembly.ts',import.meta.url),'utf8');
+ const kd=asm.slice(asm.indexOf('private onKeyDown'),asm.indexOf('private robotRunning'));
+ ok('AC5 assembly gate before dispatch/T',kd.indexOf('shouldHandleKeyboard(BUILD)')>-1&&kd.indexOf('shouldHandleKeyboard(BUILD)')<kd.indexOf('dispatchKeyboardEvent')&&kd.indexOf('shouldHandleKeyboard(BUILD)')<kd.indexOf('KEY_T'));}
+// AC-6.1 lifecycle seven cases + key late-exit sequence, both-side identity
+{const tr=new ContactLifecycleTracker('run-test');const S='sheep-uuid';
+ const e1=tr.enter(S,'uuidA',2);const x1=tr.exit(S,'uuidA');
+ ok('AC6 normal pair both ids',e1.lifecycleId===x1.lifecycleId&&x1.note==='closed'&&e1.selfId===S&&e1.otherId==='uuidA');
+ const e2=tr.enter(S,'uuidB');const d=tr.enter(S,'uuidB');
  ok('AC6 duplicate enter same lifecycle',d.note==='duplicate-enter'&&d.lifecycleId===e2.lifecycleId&&!d.isNew);
- const o=tr.exit('uuidZZZ');ok('AC6 orphan exit',o.note==='orphan-exit'&&o.lifecycleId===0);
- tr.abortAll('reset');const late=tr.exit('uuidB');
- ok('AC6 abort then late exit old id',late.note==='late-exit-after-abort'&&late.lifecycleId===e2.lifecycleId);
- const e3=tr.enter('uuidB');const late2=tr.exit('uuidB');
- ok('AC6 new lifecycle not polluted by old exit path',e3.lifecycleId!==e2.lifecycleId&&late2.lifecycleId===e3.lifecycleId);
- const e4=tr.enter('uuidC',5);ok('AC6 multipoint one lifecycle',e4.points===5&&tr.openCount===1);
+ const o=tr.exit(S,'uuidZZZ');ok('AC6 orphan exit',o.note==='orphan-exit'&&o.lifecycleId===0);
+ const gen0=tr.generation;tr.abortAll('reset');
+ ok('AC6 abort generation+1',tr.generation===gen0+1);
+ const e3=tr.enter(S,'uuidB'); // new lifecycle same pair
+ const late=tr.exit(S,'uuidB'); // old exit arrives late
+ ok('AC6 KEY late exit closes old not new',late.note==='late-exit-after-abort'&&late.lifecycleId===e2.lifecycleId&&tr.isOpen(S,'uuidB')===true);
+ const x3=tr.exit(S,'uuidB');
+ ok('AC6 KEY new lifecycle normal exit',x3.note==='closed'&&x3.lifecycleId===e3.lifecycleId&&tr.openCount===0);
+ const e4=tr.enter(S,'uuidC',5);ok('AC6 multipoint one lifecycle',e4.points===5&&tr.openCount===1);
  const genBefore=tr.generation;const ab=tr.abortAll('blur');
  ok('AC6 abort+generation',ab.length===1&&tr.generation===genBefore+1&&tr.openCount===0);
- ok('AC6 events carry runId/gen/pair/id/type',tr.events.every(e=>e.runId&&Number.isInteger(e.generation)&&e.pair&&Number.isInteger(e.lifecycleId)&&e.type));}
+ ok('AC6 events five fields',tr.events.every(e=>e.runId&&Number.isInteger(e.generation)&&e.selfId&&e.otherId&&Number.isInteger(e.lifecycleId)&&e.type));}
+// AC4/C stop idempotence: count physics stops via system.onFocusLost wrap
+{const{system,adapter}=make(80);let stops=0;const orig=system.onFocusLost.bind(system);
+ system.onFocusLost=(r)=>{stops++;orig(r);};
+ adapter.safeStop('blur');adapter.safeStop('hide');adapter.onHide();
+ ok('AC4C triple trigger one stop txn',stops===1&&adapter.suspended===true);
+ adapter.recoverFocus('focus');adapter.safeStop('blur');
+ ok('AC4C stop again after recover',stops===2);}
 console.log(`CLOSURE003-STAGEA pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

@@ -70,6 +70,7 @@ function make(){const physics=new StubPhysics();const system=new MotionSystem({v
 // static: assembly uses shared route, no ready-return before R handling
 {const src=fs.readFileSync(new URL('../project/assets/scripts/d1/ProductionAssembly.ts',import.meta.url),'utf8');
  const kd=src.slice(src.indexOf('private onKeyDown'),src.indexOf('private onKeyUp'));
- ok('E13 keyboard diagnostic stripped in V14',!src.includes('dispatchKeyboardEvent')&&!src.includes('onKeyDown'));
+ const kdBody=src.slice(src.indexOf('private onKeyDown'),src.indexOf('private robotRunning'));
+ ok('E13 formal build keyboard entry gated before dispatch',kdBody.includes('shouldHandleKeyboard(BUILD)')&&kdBody.indexOf('shouldHandleKeyboard(BUILD)')<kdBody.indexOf('dispatchKeyboardEvent'));
  ok('E13b no ready early-return before reset route',!kd.includes('if(!this.adapter?.ready)return')); }
 console.log(`TOTAL ${pass}/${pass+fail}`);process.exit(fail?1:0);

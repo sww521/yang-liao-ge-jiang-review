@@ -40,18 +40,6 @@ PASS ASM no OPEN14 injection
 PASS ASM base config used
 PASS ASM roots separated
 PASS ASM formal sheep loaded
-node:fs:621
-  return binding.open(
-                 ^
-
-Error: ENOENT: no such file or directory, open '/home/hatch/workspace/yang-closure003-stageA/repo/reports/FORMAL-INTEGRATION-V14-001/project/assets/resources/sheep/fluffy-sheep-v2.glb'
-    at Object.openSync (node:fs:621:18)
-    at Object.readFileSync (node:fs:487:35)
-    at file:///home/hatch/workspace/yang-closure003-stageA/repo/reports/FORMAL-INTEGRATION-V14-001/tests-v14/formal-v11-e2-test.mjs:166:18 {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '/home/hatch/workspace/yang-closure003-stageA/repo/reports/FORMAL-INTEGRATION-V14-001/project/assets/resources/sheep/fluffy-sheep-v2.glb'
-}
-
-Node.js v24.22.1
+PASS ASM sheep glb hash matches formal package
+PASS ASM sheep meta uuid preserved
+TOTAL 44/44

@@ -18,6 +18,6 @@ PASS E10 reentrant R rejected(debounce) outer succeeds
 PASS E11 ready=false jump/burst/brace keys rejected
 PASS E11b route table
 PASS E12 identity adapter/system/am stable
-FAIL E13 keyboard diagnostic stripped in V14
+PASS E13 formal build keyboard entry gated before dispatch
 PASS E13b no ready early-return before reset route
-TOTAL 16/17
+TOTAL 17/17

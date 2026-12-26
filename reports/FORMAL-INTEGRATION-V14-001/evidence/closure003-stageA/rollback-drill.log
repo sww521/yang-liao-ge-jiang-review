@@ -1,0 +1,16 @@
+rollback drill 2026-12-27T00:54:04+08:00
+== current hashes
+ef06f2cb2dbec5f9899cfd5e91465ed8d280d8c87becf5dc42369dee5841ba48  ProductionInputAdapter.ts
+1b82686ed435528f1ce0d7b63c60c6d48724e5a6728726d8ed26450ec2d05e74  MotionSystem.ts
+a5350f8c97cdb93e24d62a7a03e72a443a90046785f95df629e0cf6495eef4b1  InputCore.ts
+5840e00133a4ee2a86f0c4e3597b055819980c3eb06f4fc0e813a90b9064bb68  ProductionAssembly.ts
+== rolled-back hashes (ProductionAssembly baseline not in raw set, retained)
+c5255838cef0782ea41994a859d0931c98f5affd8284d957a400728a7322391f  ProductionInputAdapter.ts
+a24d8a46fd5a0c4d0c94b988aa8ffa4564d4e055326d93b52aebd472717e5954  MotionSystem.ts
+c049c431609416c9b4e0a5346be5fbe82b137d7c6802fea67eb83787bc8773f5  InputCore.ts
+== baseline hashes
+c5255838cef0782ea41994a859d0931c98f5affd8284d957a400728a7322391f  ProductionInputAdapter.ts
+a24d8a46fd5a0c4d0c94b988aa8ffa4564d4e055326d93b52aebd472717e5954  MotionSystem.ts
+c049c431609416c9b4e0a5346be5fbe82b137d7c6802fea67eb83787bc8773f5  InputCore.ts
+ls: cannot access '/tmp/rollback-drill/d1-current/ContactLifecycle.ts': No such file or directory
+drill copy only, repo untouched

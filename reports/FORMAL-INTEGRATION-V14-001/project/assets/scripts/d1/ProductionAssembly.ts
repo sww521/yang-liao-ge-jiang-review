@@ -12,7 +12,7 @@ import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEve
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
 import { DEBUG } from 'cc/env';
-import { resolveBuildGate } from './BuildGate';
+import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
 import { ContactLifecycleTracker } from './ContactLifecycle';
 import { judgeLanding } from './LandingJudge';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
@@ -254,7 +254,8 @@ export class ProductionAssembly extends Component {
       this.log('ANIM',`state=${name}`);return true;}
     catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
   }
-  private onKeyDown(e:EventKeyboard){this.log('KEYDOWN','code='+e.keyCode);
+  private onKeyDown(e:EventKeyboard){if(!shouldHandleKeyboard(BUILD))return; // formal build: test keyboard stripped at entry
+    this.log('KEYDOWN','code='+e.keyCode);
     if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
     if(e.keyCode===KeyCode.KEY_T){if(BUILD.robot)void this.runRobot();return;}
     if(!this.adapter)return;
@@ -343,7 +344,8 @@ export class ProductionAssembly extends Component {
     const samples=(ev?.contacts??[]).map((c:any)=>({
       normal:c?.normal?{x:c.normal.x,y:c.normal.y,z:c.normal.z}:null,
       point:(c?.worldPoint??c?.point)?{x:(c.worldPoint??c.point).x,y:(c.worldPoint??c.point).y,z:(c.worldPoint??c.point).z}:null}));
-    const evRec=this.contacts.enter(uuid,samples.length);
+    const selfUuid=(this.physicsRoot as any)?.uuid??'sheep';
+    const evRec=this.contacts.enter(selfUuid,uuid,samples.length);
     this.log('CONTACT-ENTER',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} points=${samples.length} vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
     if(!evRec.isNew)return; // duplicate enter: no repeated settlement
     const verdict=judgeLanding(samples,sp,this.port.velocity.y);
@@ -354,7 +356,8 @@ export class ProductionAssembly extends Component {
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
     const uuid=ev?.otherCollider?.node?.uuid??other;
-    const evRec=this.contacts.exit(uuid);
+    const selfUuid=(this.physicsRoot as any)?.uuid??'sheep';
+    const evRec=this.contacts.exit(selfUuid,uuid);
     this.system.am.topHitExit(uuid);
     const sp=this.port.syncPosition();
     this.log('CONTACT-EXIT',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);

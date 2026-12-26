@@ -1,0 +1,7 @@
+baseline=b19bff0db9a655801d3346d9caa0351562cf881c cmd=node tests-v14/closure003-repro-red.mjs
+FAIL R1 jump pending survives low-qi joystick tap
+FAIL R2 safePoint y=0.66
+FAIL R3 adapter.safeStop exists
+FAIL R3 adapter.recoverLocal exists
+REPRO fail=4
+exit=1

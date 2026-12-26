@@ -26,3 +26,13 @@ AC-1.1/1.2/1.3 PASS(E2)；AC-2.1 PASS(E2 子条件逐项见测试)，AC-2.2 NEED
 
 ## UNVERIFIED 清单
 Creator E3、真实 Bullet 原生位置/线速度读回、法线方向语义、正式构建产物、段 B 事件配对复算、微信 E4、formal-v11 全量（GLB 缺）、工作台同步。
+
+## 段A剩余缺口整体闭环（基线 2ed2ee05）
+A 接触生命周期：双方 UUID 身份、迟到 EXIT 消费最旧 ABORT 队列不关新生命周期、Reset/blur/HIDE/掉落/销毁统一 abortAll+generation，关键序列 E2 通过。
+B 正式键盘隔离：onKeyDown 入口 shouldHandleKeyboard(BUILD) 门禁在 dispatch/T 之前，正式态阻断、诊断态保留；E13 改为真实入口门禁断言保留原意图，17/17。
+C 安全停止幂等：suspended 时重复 safeStop 直接忽略，三连触发只执行一次停止事务（计数断言）。
+D 复现证据：基线 b19bff0d 真实旧代码同测试 FAIL 4 exit=1（repro-baseline-FAIL.log），整改后 PASS（repro-after.log）。
+E 恢复保留：crates=settled、mechanisms=open 非默认逐项保留，E2 48/48。
+F 回归全绿：48/48、29/29、19/19、formal-v11 44/44（GLB 本体按期望哈希 96e75c59…316d/415784 字节恢复入隔离工程）、reset-entry 17/17；gate-check 原始输出+exit=0；回滚演练哈希对照一致（rollback-drill.log）。
+诊断包 closure003-stageA-diagnostic.zip 1175272 字节 SHA256 2522cc49d4a9d28716a756c83d2b024f5ab82ed962e4d77cac1748ebd0b29118（顶层 project/，210 文件）。段 B 操作：解压后 Creator 3.8.6 打开 project、Integration 场景预览，WASD 移动/空格跳/Shift 爆发/F 犟住/R 重置/T 机器人，日志回传；段 B 未放行前不执行。
+UNVERIFIED 不变：Creator/Bullet 原生/正式产物/段B复算。

@@ -9,6 +9,7 @@ PASS AC1.3 keyboard low-qi pending preserved qi30
 PASS AC2.1 recover ok ready
 PASS AC2.1 target (0,0.66,3)
 PASS AC2.1 preserved qi/progress/rescue/carrying/roads
+PASS AC2.1 preserved crates/mechanisms non-default
 PASS AC2.1 transient cleared
 PASS AC2.1 sync fail ready closed safeStop
 PASS AC2.1 latched no resubmit
@@ -31,12 +32,18 @@ PASS AC4 hide new input works
 PASS AC4.2 fault stays closed
 PASS AC5 diagnostic on
 PASS AC5 formal stripped
-PASS AC6 normal pair
+PASS AC5 formal keyboard entry blocked
+PASS AC5 diagnostic keyboard entry allowed
+PASS AC5 assembly gate before dispatch/T
+PASS AC6 normal pair both ids
 PASS AC6 duplicate enter same lifecycle
 PASS AC6 orphan exit
-PASS AC6 abort then late exit old id
-PASS AC6 new lifecycle not polluted by old exit path
+PASS AC6 abort generation+1
+PASS AC6 KEY late exit closes old not new
+PASS AC6 KEY new lifecycle normal exit
 PASS AC6 multipoint one lifecycle
 PASS AC6 abort+generation
-PASS AC6 events carry runId/gen/pair/id/type
-CLOSURE003-STAGEA pass=41 fail=0
+PASS AC6 events five fields
+PASS AC4C triple trigger one stop txn
+PASS AC4C stop again after recover
+CLOSURE003-STAGEA pass=48 fail=0
