@@ -1,0 +1,381 @@
+// Production assembly (R2): unique MotionSystem/ActionManager/InputAdapter.
+// No test controller/robot/log-export/test-config in production entry.
+import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
+  CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas,
+  DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
+  VERSION, PhysicsMaterial, Graphics, UITransform, game, Game, Camera, Layers, view,
+  Prefab, resources, instantiate, SkeletalAnimation, AnimationClip, Animation } from 'cc';
+import { MotionSystem } from './MotionSystem';
+import { STANDARD_LAYOUT } from './LayoutCore';
+import { BulletPhysicsPort } from './BulletPhysicsPort';
+import { ProductionInputAdapter, ResetGate, bindPhysicsFault} from './ProductionInputAdapter';
+import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
+import { classifyTarget } from './TopHitPolicy';
+import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
+const { ccclass } = _decorator;
+const GROUND=1, SHEEP=2, PROP=4;
+const HOME={x:0,y:0.66,z:3};
+@ccclass('ProductionAssembly')
+export class ProductionAssembly extends Component {
+  private runId='D1-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
+  private nowMs=0; private frame=0;
+  private log=(tag:string,msg:string)=>{console.log(`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`);};
+  private system!:MotionSystem; private port!:BulletPhysicsPort;
+  private adapter!:ProductionInputAdapter;
+  private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
+  private animationRoot!:Node; private backMount!:Node; private sheepModel:Node|null=null;
+  private sheepAnim:SkeletalAnimation|null=null; private animState=''; private animHoldUntil=0;
+  private animReady=false; private animInitStarted=false;
+  private keys=new Set<number>(); private destroyed=false; private sheepLoadStarted=false;
+  private label!:Label; private canvas!:Node; private knob!:Node;
+  private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
+  private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
+  private materialApplied=false;
+  private visualYaw=180; private lastUiTap={name:'',at:-1e9}; private amRef:any=null;
+
+  private mat(r:number,g:number,b:number):Material|null{
+    for(const effectName of ['builtin-unlit','builtin-standard']){
+      try{ const m=new Material(); m.initialize({effectName});
+        const passes=(m as any).passes;
+        if(!passes?.length||!passes[0]?.localSetLayout) continue;
+        m.setProperty('mainColor',new Color(r,g,b,255)); return m;
+      }catch(e){ this.log('MATERIAL-FAIL',`effect=${effectName} err=exception`); }
+    } return null;
+  }
+  private applyPendingMaterials(){
+    if(this.materialApplied||!this.pendingMaterials.length)return;
+    let ok=0; const rest:typeof this.pendingMaterials=[];
+    for(const it of this.pendingMaterials){ const m=this.mat(it.rgb[0],it.rgb[1],it.rgb[2]);
+      if(!m){rest.push(it);continue;}
+      try{it.mr.setMaterial(m,0);ok++;}catch(e){rest.push(it);} }
+    this.pendingMaterials=rest;
+    this.log('MATERIAL-APPLY',`ok=${ok} pending=${rest.length}`);
+    if(!rest.length)this.materialApplied=true;
+  }
+  start(){ this.applyPendingMaterials(); }
+  private boxMesh(sx:number,sy:number,sz:number):any{
+    const x=sx/2,y=sy/2,z=sz/2;
+    const pos:number[]=[],nor:number[]=[],uv:number[]=[],idx:number[]=[];
+    const faces:[number[][],number[]][]=[
+      [[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],[0,0,1]],[[[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]],[0,0,-1]],
+      [[[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]],[1,0,0]],[ [[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]],[-1,0,0]],
+      [[[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],[0,1,0]],[[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]],[0,-1,0]]];
+    faces.forEach(([verts,n],f)=>{verts.forEach(v=>{pos.push(v[0],v[1],v[2]);nor.push(n[0],n[1],n[2]);});
+      uv.push(0,0,1,0,1,1,0,1);const b=f*4;idx.push(b,b+1,b+2,b,b+2,b+3);});
+    try{return utils.MeshUtils.createMesh({positions:pos,normals:nor,uvs:uv,indices:idx,
+      minPos:new Vec3(-x,-y,-z),maxPos:new Vec3(x,y,z)});}
+    catch(e){this.log('MESH-FAIL',`err=exception`);return null;}
+  }
+  private box(name:string,p:Vec3,s:Vec3,rgb:number[],group:number,
+      type:ERigidBodyType=ERigidBodyType.STATIC){
+    const n=new Node(name); n.layer=Layers.Enum.DEFAULT; n.setPosition(p); this.node.addChild(n);
+    const col=n.addComponent(BoxCollider); col.size=s.clone();
+    const pm=new PhysicsMaterial(); pm.friction=0.8; pm.restitution=0; col.material=pm;
+    const rb=n.addComponent(RigidBody); rb.type=type;
+    if(type===ERigidBodyType.DYNAMIC)rb.mass=1;
+    rb.useGravity=type===ERigidBodyType.DYNAMIC; (rb as any).allowSleep=false;
+    try{col.setGroup(group);col.setMask(GROUND|SHEEP|PROP);}catch(e){this.log('GM','group-mask-exception');}
+    const mesh=this.boxMesh(s.x,s.y,s.z);
+    if(mesh){const mr=n.addComponent(MeshRenderer);mr.mesh=mesh;
+      this.pendingMaterials.push({mr,rgb,name});}
+    return n;
+  }
+  onLoad(){ try{this.onLoadInner();}
+    catch(e){ this.log('ONLOAD-FAIL',`err=exception stack=${(e as any)?.stack??'n/a'}`); this.setLabel('FAILED '+(e as any)?.message); } }
+  private onLoadInner(){
+    const ps:any=PhysicsSystem.instance;
+    if(ps){ ps.enable=true; ps.gravity=new Vec3(0,-10,0); ps.fixedTimeStep=1/60;
+      ps.autoSimulation=true; }
+    this.log('ENV',`runId=${this.runId} engineVersion=${VERSION} scene=Integration physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep}`);
+    this.box('Ground',new Vec3(0,-0.5,0),new Vec3(24,1,18),[110,190,95],GROUND);
+    this.box('ObstacleWall',new Vec3(0,1,-2.2),new Vec3(5,2,0.6),[170,120,80],GROUND);
+    this.box('EastBlock',new Vec3(4.5,1,3),new Vec3(1,2,5),[150,140,190],GROUND);
+    this.box('WestBlock',new Vec3(-4.5,1,3),new Vec3(1,2,5),[150,190,170],GROUND);
+    this.box('SouthWall',new Vec3(0,1,8),new Vec3(8,2,0.6),[190,170,120],GROUND);
+    this.box('DynamicCube',new Vec3(-3.5,0.51,-1),new Vec3(1,1,1),
+      [230,160,60],PROP,ERigidBodyType.DYNAMIC);
+    this.physicsRoot=new Node('PhysicsRoot'); this.physicsRoot.layer=Layers.Enum.DEFAULT;
+    this.physicsRoot.setPosition(HOME.x,HOME.y,HOME.z); this.node.addChild(this.physicsRoot);
+    const cap=this.physicsRoot.addComponent(CapsuleCollider);
+    cap.radius=0.35; (cap as any).cylinderHeight=0.6;
+    const pm=new PhysicsMaterial(); pm.friction=0.8; pm.restitution=0; cap.material=pm;
+    this.sheepRb=this.physicsRoot.addComponent(RigidBody);
+    this.sheepRb.type=ERigidBodyType.DYNAMIC; this.sheepRb.mass=5;
+    this.sheepRb.angularFactor=new Vec3(0,0,0);
+    (this.sheepRb as any).linearFactor=new Vec3(1,1,1);
+    (this.sheepRb as any).linearDamping=0;
+    (this.sheepRb as any).allowSleep=false; (this.sheepRb as any).useCCD=true;
+    try{cap.setGroup(SHEEP);cap.setMask(GROUND|PROP);}catch(e){this.log('GM','group-mask-exception');}
+    cap.on('onCollisionEnter',(ev:any)=>this.onContactEnter(ev),this);
+    cap.on('onCollisionExit',(ev:any)=>this.onContactExit(ev),this);
+    // V1.1 formal sheep assembly: physics and visual duties separated.
+    // PhysicsRoot (scale locked 1,1,1) owns RigidBody+CapsuleCollider and
+    // is the only Bullet-synced node. VisualRoot only yaws. AnimationRoot
+    // holds the formal fluffy-sheep-v2 model (GLB origin at feet, height
+    // ~1.2m, offset -0.66 so feet meet ground under the capsule centre).
+    // BackMount hangs off PhysicsRoot (stable, no collider) for the lamb.
+    this.physicsRoot.setScale(1,1,1);
+    this.visualRoot=new Node('VisualRoot'); this.visualRoot.layer=Layers.Enum.DEFAULT;
+    this.physicsRoot.addChild(this.visualRoot);
+    this.animationRoot=new Node('AnimationRoot'); this.animationRoot.layer=Layers.Enum.DEFAULT;
+    this.visualRoot.addChild(this.animationRoot);
+    this.backMount=new Node('BackMount'); this.backMount.layer=Layers.Enum.DEFAULT;
+    this.backMount.setPosition(0,0.42,-0.05); this.physicsRoot.addChild(this.backMount);
+    this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2');
+    // unique instance chain: controller -> MotionSystem -> MotionSystem.am
+    this.port=new BulletPhysicsPort(this.physicsRoot,this.sheepRb,this.log);
+    // V1.1 base movement only: topHit:null gate stays closed, no OPEN-14
+    // injection, no default-filled top-hit values. Contact settlement is
+    // disabled in onContactEnter; burst Q12 no-refund is unchanged.
+    const cfg=createBaseProductionConfig();
+    this.log('BASE-CONFIG',`version=${cfg.version} topHit:null qiInitial=${cfg.base.qiInitial} burstCost=${cfg.base.burstCost}`);
+    this.log('TOPHIT-DISABLED','topHit:null base movement only, zero gain/impulse/crate settlement');
+    this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port,
+      actionParams:baseActionParams(cfg) as any});
+    this.adapter=new ProductionInputAdapter(this.log,{
+      onUiTap:(x,y)=>this.uiTap(x,y),
+      toInput:(x,y)=>this.toInput(x,y),
+      nowMs:()=>this.nowMs,
+    });
+    this.adapter.bind(this.system); bindPhysicsFault(this.system,this.adapter,this.log); this.amRef=this.system.am;
+    const cam=this.node.parent?.getChildByName('Main Camera');
+    if(cam){cam.name='CameraRig';cam.layer=Layers.Enum.DEFAULT;
+      cam.setPosition(HOME.x,HOME.y+9,HOME.z+11);cam.setRotationFromEuler(-42,0,0);
+      const cc=cam.getComponent(Camera);
+      if(cc){cc.visibility|=Layers.Enum.DEFAULT;cc.clearFlags=Camera.ClearFlag.SOLID_COLOR;
+        (cc as any).clearColor=new Color(135,206,235,255);cc.priority=0;}}
+    const ln=new Node('Light');ln.layer=Layers.Enum.DEFAULT;this.node.addChild(ln);
+    ln.setRotationFromEuler(-50,-30,0);ln.addComponent(DirectionalLight);
+    this.buildUI();
+    this.adapter.attach(input as any,game as any,{
+      TOUCH_START:Input.EventType.TOUCH_START,TOUCH_MOVE:Input.EventType.TOUCH_MOVE,
+      TOUCH_END:Input.EventType.TOUCH_END,TOUCH_CANCEL:Input.EventType.TOUCH_CANCEL,
+      MOUSE_DOWN:Input.EventType.MOUSE_DOWN,MOUSE_MOVE:Input.EventType.MOUSE_MOVE,
+      MOUSE_UP:Input.EventType.MOUSE_UP,
+      EVENT_HIDE:Game.EVENT_HIDE,EVENT_SHOW:Game.EVENT_SHOW});
+    this.loadSheep();
+  }
+  private loadSheep(){
+    if(this.sheepLoadStarted)return; this.sheepLoadStarted=true;
+    resources.load('sheep/fluffy-sheep-v2/fluffy-sheep-v2',Prefab,(err:any,prefab:any)=>{
+      if(this.destroyed)return; // late callback after destroy: attach nothing
+      if(err||!prefab){this.log('MODEL-FAIL','formal sheep load failed err='+(err?String(err.message||err):'null-prefab')+' ready stays closed');
+        this.setLabel('MODEL-FAIL formal sheep not loaded');return;}
+      const model=instantiate(prefab) as Node;
+      model.name='SheepModel'; model.layer=Layers.Enum.DEFAULT;
+      const setLayer=(n:Node)=>{n.layer=Layers.Enum.DEFAULT;n.children.forEach(setLayer);};
+      setLayer(model);
+      model.setPosition(0,-0.66,0); model.setScale(1,1,1);
+      this.animationRoot.addChild(model); this.sheepModel=model; this.visualRoot.setRotationFromEuler(0,180,0);
+      this.sheepAnim=(model.getComponent(SkeletalAnimation)||model.getComponentInChildren(SkeletalAnimation)) as any;
+      if(!this.sheepAnim)this.sheepAnim=model.getComponentInChildren(Animation) as any;
+      // READY waits for animation init: all six expected clips verified
+      // present exactly once on the animation component, idle playable.
+      // Any failure keeps ready closed with the clip and stage logged.
+      void this.initAnimationThenReady();
+    });
+  }
+  private async initAnimationThenReady(){
+    if(this.animInitStarted)return; this.animInitStarted=true;
+    if(!this.sheepAnim){
+      this.log('ANIM-LOAD-FAIL','clip=all stage=component reason=no-animation-component ready stays closed');
+      this.setLabel('ANIM-FAIL no animation component'); this.animInitStarted=false; return;
+    }
+    const existing=()=> (this.sheepAnim?.clips??[]).map((c:any)=>c?.name as string);
+    if((this.sheepAnim.clips??[]).some((c:any)=>!c||!c.name)){
+      this.log('ANIM-LOAD-FAIL','clip=unknown stage=verify reason=null-or-unnamed-clip ready stays closed');
+      this.setLabel('ANIM-FAIL null clip entry'); this.animInitStarted=false; return;
+    }
+    let verdict=verifyClipSet(existing());
+    this.log('CLIPS',`prefab=${existing().join('/')||'none'} missing=${verdict.missing.join('/')||'none'} duplicates=${verdict.duplicates.join('/')||'none'}`);
+    if(verdict.duplicates.length){
+      this.log('ANIM-LOAD-FAIL',`clip=${verdict.duplicates.join('/')} stage=verify reason=duplicate-existing ready stays closed`);
+      this.setLabel('ANIM-FAIL duplicate clips'); this.animInitStarted=false; return;
+    }
+    if(verdict.missing.length){
+      const missing=verdict.missing;
+      const results=await loadExpectedClips(missing,(name)=>new Promise((resolve,reject)=>{
+        resources.load('sheep/fluffy-sheep-v2/'+name,AnimationClip,(err:any,clip:any)=>{
+          if(err||!clip)reject(new Error('load-failed')); else resolve(clip);
+        });
+      }),(r)=>this.log('CLIP-LOAD',r.ok?`clip=${r.name} ok`:`clip=${r.name} fail stage=${r.stage} reason=${r.reason}`));
+      if(this.destroyed){this.log('ANIM-LOAD-FAIL','clip=all stage=destroyed reason=late-callback ready stays closed');return;}
+      const failed=results.filter(r=>!r.ok);
+      if(failed.length){
+        this.log('ANIM-LOAD-FAIL',`clip=${failed.map(f=>f.name).join('/')} stage=${failed.map(f=>f.stage).join('/')} loaded=${results.filter(r=>r.ok).length}/${missing.length} ready stays closed`);
+        this.setLabel('ANIM-FAIL clip load incomplete'); this.animInitStarted=false; return;
+      }
+      const attached=attachClipsOnce(existing(),results,(clip)=>this.sheepAnim?.addClip(clip,clip.name));
+      if(!attached.ok){
+        this.log('ANIM-LOAD-FAIL',`clip=${attached.failures.map(f=>f.name).join('/')} stage=attach ready stays closed`);
+        this.setLabel('ANIM-FAIL clip attach failed'); this.animInitStarted=false; return;
+      }
+      this.log('CLIPS',`attached=${attached.added.join('/')}`);
+      verdict=verifyClipSet(existing());
+    }
+    if(!verdict.ok){
+      this.log('ANIM-LOAD-FAIL',`clip=${verdict.missing.join('/')||verdict.duplicates.join('/')} stage=verify ready stays closed`);
+      this.setLabel('ANIM-FAIL clip set incomplete'); this.animInitStarted=false; return;
+    }
+    this.animReady=true; this.animState='';
+    if(!this.playAnim('idle')){
+      this.animReady=false;
+      this.log('ANIM-LOAD-FAIL','clip=idle stage=play ready stays closed');
+      this.setLabel('ANIM-FAIL idle not playable'); this.animInitStarted=false; return;
+    }
+    this.log('CLIPS',`verified=${EXPECTED_CLIPS.join('/')} count=${EXPECTED_CLIPS.length}`);
+    if(this.destroyed){this.animReady=false;this.log('ANIM-LOAD-FAIL','clip=all stage=destroyed reason=before-ready ready stays closed');return;}
+    this.log('MODEL',`formal-sheep loaded clips=${existing().join('/')} physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot`);
+    this.finishReady();
+  }
+  private playAnim(name:string):boolean{
+    if(!this.sheepAnim||!this.animReady)return false;
+    if(this.animState===name)return true;
+    try{this.sheepAnim.crossFade(name,0.15);this.animState=name;
+      this.log('ANIM',`state=${name}`);return true;}
+    catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
+  }
+  private resetVisual(){
+    this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
+    this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
+    this.animState=''; this.playAnim('idle');
+    this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
+  }
+  private identityOk():boolean{
+    const ok=this.adapter.boundSystem===this.system
+      &&this.amRef!==null&&this.system.am===this.amRef;
+    this.log('IDENTITY',`adapterSystem===controllerSystem=${this.adapter.boundSystem===this.system} amStableSinceCreate=${this.system.am===this.amRef}`);
+    return ok;
+  }
+  private finishReady(){
+    if(!this.identityOk())throw new Error('identity check failed');
+    this.adapter.ready=true;
+    this.setLabel('READY');
+    this.log('READY',`qi=${this.system.am.qi} mode=${this.system.am.mode}`);
+  }
+  doReset(_why:string){
+    const ok=new ResetGate(this.adapter).run(this.system,this.log);
+    if(ok)this.resetVisual();
+    return ok;
+  }
+  private onContactEnter(ev:any){
+    const other=ev?.otherCollider?.node?.name??'?';
+    const am=this.system.am;
+    const sp=this.port.syncPosition();
+    if(other==='Ground'&&am.mode==='air'){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
+      this.log('LAND',`modeAfter=${am.mode}`);return;}
+    // V1.1 topHit:null: contact is observed and logged only. No gain, no
+    // impulse, no crate settlement, DynamicCube stays unclassified.
+    this.log('CONTACT-ENTER',`vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
+  }
+  private onContactExit(ev:any){
+    const other=ev?.otherCollider?.node?.name??'?';
+    this.system.am.topHitExit(ev?.otherCollider?.node?.uuid??other);
+    const sp=this.port.syncPosition(); this.log('CONTACT-EXIT',`vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
+  }
+  private setLabel(s:string){if(this.label)this.label.string=s;}
+  private buildUI(){
+    const visible=view.getVisibleSize(); const vw=visible.width,vh=visible.height;
+    this.canvas=new Node('Canvas'); this.node.addChild(this.canvas);
+    this.canvas.setPosition(vw/2,vh/2,0);
+    const canvasComp=this.canvas.addComponent(Canvas); (canvasComp as any).renderMode=0;
+    const cui=this.canvas.getComponent(UITransform)??this.canvas.addComponent(UITransform);
+    cui.setContentSize(vw,vh); cui.setAnchorPoint(0.5,0.5);
+    const lnode=new Node('Status'); this.canvas.addChild(lnode);
+    lnode.setPosition(-vw/2+430,vh/2-36,0);
+    const lui=lnode.addComponent(UITransform); lui.setContentSize(820,40); lui.setAnchorPoint(0.5,0.5);
+    this.label=lnode.addComponent(Label); this.label.fontSize=24;
+    this.label.color=new Color(20,20,20,255); this.label.string='INITIALIZING';
+    const at=(c:{x:number;y:number})=>({x:(c.x-0.5)*vw,y:(0.5-c.y)*vh});
+    const circle=(name:string,c:{x:number;y:number},r:number,fill:number[],text?:string)=>{
+      const p=at(c); const n=new Node(name); this.canvas.addChild(n); n.setPosition(p.x,p.y,0);
+      const ui=n.addComponent(UITransform); ui.setContentSize(r*2,r*2); ui.setAnchorPoint(0.5,0.5);
+      const g=n.addComponent(Graphics); g.fillColor=new Color(fill[0],fill[1],fill[2],fill[3]);
+      g.circle(0,0,r); g.fill(); g.strokeColor=new Color(255,255,255,200); g.lineWidth=3;
+      g.circle(0,0,r); g.stroke();
+      if(text){const tn=new Node(name+'Text');n.addChild(tn);
+        const tui=tn.addComponent(UITransform);tui.setContentSize(r*2,40);tui.setAnchorPoint(0.5,0.5);
+        const lab=tn.addComponent(Label);lab.fontSize=22;lab.string=text;}
+      return p;
+    };
+    circle('JoystickBase',STANDARD_LAYOUT.joystick,80,[255,255,255,70]);
+    const jp=at(STANDARD_LAYOUT.joystick);
+    this.knob=new Node('JoystickKnob'); this.canvas.addChild(this.knob);
+    this.knob.setPosition(jp.x,jp.y,0);
+    const kui=this.knob.addComponent(UITransform); kui.setContentSize(76,76); kui.setAnchorPoint(0.5,0.5);
+    const kg=this.knob.addComponent(Graphics); kg.fillColor=new Color(255,220,120,220);
+    kg.circle(0,0,38); kg.fill();
+    circle('JumpBtn',STANDARD_LAYOUT.jump,52,[120,220,140,180],'JUMP');
+    circle('BurstBtn',STANDARD_LAYOUT.burst,52,[240,150,90,180],'BURST');
+    circle('BraceBtn',STANDARD_LAYOUT.brace,52,[150,170,240,180],'BRACE');
+    const mk=(name:string,text:string,cy:number)=>{
+      const cx=vw/2-95; const b=new Node(name); this.canvas.addChild(b); b.setPosition(cx,cy,0);
+      const ui=b.addComponent(UITransform); ui.setContentSize(150,72); ui.setAnchorPoint(0.5,0.5);
+      const g=b.addComponent(Graphics); g.fillColor=new Color(30,30,30,190);
+      g.roundRect(-75,-36,150,72,14); g.fill();
+      g.strokeColor=new Color(255,220,120,255); g.lineWidth=3; g.roundRect(-75,-36,150,72,14); g.stroke();
+      const tn=new Node(name+'Text'); b.addChild(tn);
+      const tui=tn.addComponent(UITransform); tui.setContentSize(150,72); tui.setAnchorPoint(0.5,0.5);
+      const lab=tn.addComponent(Label); lab.fontSize=28; lab.string=text;
+      this.buttons.push({name,x:cx,y:cy,w:150,h:72});
+    };
+    const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);}; setL(this.canvas);
+    const uiCamNode=new Node('UICamera'); uiCamNode.layer=Layers.Enum.UI_2D;
+    uiCamNode.setPosition(0,0,100); this.canvas.addChild(uiCamNode);
+    const uiCam=uiCamNode.addComponent(Camera);
+    uiCam.projection=Camera.ProjectionType.ORTHO; uiCam.visibility=Layers.Enum.UI_2D;
+    uiCam.priority=10; uiCam.clearFlags=Camera.ClearFlag.DEPTH_ONLY;
+    uiCam.orthoHeight=vh/2; uiCam.near=1; uiCam.far=2000;
+    canvasComp.cameraComponent=uiCam;
+    this.log('UI-BUILD',`visible=${vw}x${vh} buttons=JUMP/BURST/BRACE`);
+  }
+  private toCanvas(x:number,y:number){
+    const ui=this.canvas?.getComponent(UITransform); if(!ui)return null;
+    const p=ui.convertToNodeSpaceAR(new Vec3(x,y,0));
+    return Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x,y:p.y}:null;
+  }
+  private toInput(x:number,y:number){
+    const p=this.toCanvas(x,y); if(!p)return null;
+    const v=view.getVisibleSize();
+    return {x:(p.x+v.width/2)/v.width*1280,y:(v.height/2-p.y)/v.height*720};
+  }
+  private uiTap(x:number,y:number):boolean{
+    const p=this.toCanvas(x,y); if(!p)return false;
+    for(const b of this.buttons){
+      if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
+        if(this.lastUiTap.name===b.name&&this.nowMs-this.lastUiTap.at<400)return true;
+        this.lastUiTap={name:b.name,at:this.nowMs};
+        this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);
+        return true;
+      }
+    }
+    return false;
+  }
+  update(dt:number){
+    this.frame++; this.nowMs+=dt*1000;
+    if(!this.system)return;
+    this.adapter.pollFedDir();
+    if(this.system.input.ownerOf('joystick')===null
+      &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
+    this.system.step(1000/60,this.nowMs);
+    const mode=this.system.am.mode;
+    if(this.nowMs>=this.animHoldUntil)
+      this.playAnim(mode==='burst'?'sprint':this.system.am.brace?'charge':'idle');
+    const v=this.system.input.vector;
+    const visible=view.getVisibleSize();
+    const jp={x:(STANDARD_LAYOUT.joystick.x-0.5)*visible.width,
+      y:(0.5-STANDARD_LAYOUT.joystick.y)*visible.height};
+    if(this.knob)this.knob.setPosition(jp.x+v.x*60,jp.y-v.y*60,0);
+    const mv=this.system.am.move;
+    if((mv.x||mv.y)&&this.visualRoot){
+      const target=Math.atan2(mv.x,mv.y)*180/Math.PI;
+      let diff=((target-this.visualYaw+540)%360)-180;
+      this.visualYaw+=diff*Math.min(1,dt*10);
+      this.visualRoot.setRotationFromEuler(0,this.visualYaw,0);
+    }
+    if(this.frame%30===0)this.setLabel(
+      `D1 ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi.toFixed(0)} pos=(${this.port.position.x.toFixed(1)},${this.port.position.z.toFixed(1)})`);
+  }
+  onDestroy(){ this.destroyed=true; if(this.adapter)this.adapter.ready=false; this.adapter?.detach();
+    this.log('DESTROY','adapter detached'); }
+}

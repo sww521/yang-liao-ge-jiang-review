@@ -1,0 +1,45 @@
+PASS B1 first reset sync failure returns false
+PASS B1 first failure ready closed + safeStop
+PASS B1 first failure no physicsFault disguise
+PASS B1 first failure ledger/world rolled back
+PASS B1 second explicit reset retry allowed+succeeds
+PASS B1 retry success state consistent
+PASS B1 fail#1 closed
+PASS B1 retry still fails closed+safeStop
+PASS B1 later retry recovers
+PASS B1 onShow does not auto-open after failure
+PASS B1 explicit reset after show recovers
+PASS B1 not-ready idle reset rejected
+PASS B1 physicsFault onShow no clear
+PASS B1 physicsFault explicit reset recovers
+PASS B1 reset exception fail-closed
+PASS B1 exception retry recovers
+PASS B1 sync verify mismatch fail-closed
+PASS B1 mismatch retry recovers
+PASS B1 reentrant reset rejected
+PASS B1 suspended fault show keeps closed
+PASS B1 suspended fault explicit reset recovers
+PASS B1 velocity verify mismatch fail-closed
+PASS B1 velocity mismatch retry recovers
+PASS CFG createBaseProductionConfig exists
+PASS CFG base topHit null
+PASS CFG requireTopHit still blocks null
+PASS CFG OPEN14 adjudicated retained separate
+PASS CFG baseActionParams exists
+PASS CFG base params topHit disabled qiInitial formal 30
+PASS BASE topHit disabled zero gain/impulse/crate
+PASS BASE burst runs, Q12 no refund
+PASS BASE burst qi never refunds
+PASS BASE brace without external force no drain
+PASS BASE joystick move steps physics
+PASS BASE jump accepted
+PASS BOUND DynamicCube unclassified
+PASS BOUND checkpoint still blocked open
+PASS ASM no BoxPlaceholder
+PASS ASM no OPEN14 injection
+PASS ASM base config used
+PASS ASM roots separated
+PASS ASM formal sheep loaded
+PASS ASM sheep glb hash matches formal package
+PASS ASM sheep meta uuid preserved
+TOTAL 44/44

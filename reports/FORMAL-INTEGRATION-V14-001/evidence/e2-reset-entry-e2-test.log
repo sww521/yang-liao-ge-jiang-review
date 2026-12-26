@@ -1,0 +1,23 @@
+PASS E1 normal R enters ResetGate+succeeds+visual callback
+PASS E2 first R reset fails ready=false
+PASS E3 R after failure reaches ResetGate via production dispatch
+PASS E4 second success ready=true mode idle
+RESET-FAILED ready stays closed
+KEY code=82 dispatch=false readyAfter=false
+READY after-reset
+VISUAL-RESET
+KEY code=82 dispatch=true readyAfter=true
+PASS E5 retry still fails ready closed
+PASS E6 reset exception ready closed
+PASS E6b R after exception recovers
+PASS E7 hide/show does not auto-open
+PASS E7b explicit R after show recovers
+PASS E8 physicsFault R recovers
+PASS E9 ready=false idle R rejected by gate
+PASS E10 reentrant R rejected(debounce) outer succeeds
+PASS E11 ready=false jump/burst/brace keys rejected
+PASS E11b route table
+PASS E12 identity adapter/system/am stable
+PASS E13 keyboard diagnostic stripped in V14
+PASS E13b no ready early-return before reset route
+TOTAL 17/17
