@@ -1,0 +1,58 @@
+2026-12-26 15:21:07 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-26 15:21:08 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-26 15:21:08 - log: Request namespace: device-list
+2026-12-26 15:21:11 - log: [RB] extension loaded v0.1.22 sha256=cc4024047804d3140facd239c93928ee8f96448eef3aa2329af6ba733c0a0685 path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-26 15:21:25 - log: [Scene] meshopt wasm decoder initialized
+2026-12-26 15:21:25 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-26 15:21:25 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-26 15:21:25 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-26 15:21:25 - log: [Scene] Cocos Creator v3.8.6
+2026-12-26 15:21:25 - log: [Scene] Using custom pipeline: Builtin
+2026-12-26 15:21:25 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-26 15:21:25 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-26 15:21:55 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-26 15:22:06 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-26 15:22:06 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-26 15:22:06 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-26 15:22:06 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-26 15:22:06 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-26 15:22:06 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-26 15:22:06 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-26 15:22:06 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [ENV] t=0ms runId=D1-20261226072207 engineVersion=3.8.6 scene=Integration physicsWorld=BulletWorld fixedTimeStep=0.016666666666666666
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [BUILD] t=0ms E3-ANIM-v12
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [MODEL] t=0ms formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [BASE-CONFIG] t=0ms version=formal-integration-v11-base-2026-12-26 topHit:null qiInitial=60 burstCost=60
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [TOPHIT-DISABLED] t=0ms topHit:null base movement only, zero gain/impulse/crate settlement
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [UI-BUILD] t=0ms visible=1280x720 buttons=JUMP/BURST/BRACE
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [LISTEN] t=0ms attached count=9
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [MATERIAL-APPLY] t=0ms ok=6 pending=0
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [CONTACT-ENTER] t=221ms vs Ground class=unclassified topHit=disabled qi=60 sheepPos=(0.00,0.66,3.00)
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [COMPONENTS] t=372ms SheepModel:SkeletalAnimation | Body:SkinnedMeshRenderer | CurlsBody:SkinnedMeshRenderer | CurlsHead:SkinnedMeshRenderer | Ear_L:SkinnedMeshRenderer | Ear_R:SkinnedMeshRenderer | EarInner_L:SkinnedMeshRenderer | EarInner_R:SkinnedMeshRenderer | Eyebrow_L:SkinnedMeshRenderer | Eyebrow_R:SkinnedMeshRenderer | EyeHighlight_L:SkinnedMeshRenderer | EyeHighlight_R:SkinnedMeshRenderer | EyeIris_L:SkinnedMeshRenderer | EyeIris_R:SkinnedMeshRenderer | EyePupil_L:SkinnedMeshRenderer | EyePupil_R:SkinnedMeshRenderer | EyeSclera_L:SkinnedMeshRenderer | EyeSclera_R:SkinnedMeshRenderer | Face:SkinnedMeshRenderer | Head:SkinnedMeshRenderer | Hoof_0:SkinnedMeshRenderer | Hoof_1:SkinnedMeshRenderer | Hoof_2:SkinnedMeshRenderer | Hoof_3:SkinnedMeshRenderer | Leg_0:SkinnedMeshRenderer | Leg_1:SkinnedMeshRenderer | Leg_2:SkinnedMeshRenderer | Leg_3:SkinnedMeshRenderer | Mouth:SkinnedMeshRenderer | Nose:SkinnedMeshRenderer
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=372ms state=idle
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [MODEL] t=372ms formal-sheep loaded clips=idle/charge/sprint/landing/respawn_sheepish/intro physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [IDENTITY] t=372ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+2026-12-26 15:22:07 - log: [PreviewInEditor] [D1-20261226072207] [READY] t=372ms qi=60 mode=idle
+2026-12-26 15:22:20 - log: [PreviewInEditor] [D1-20261226072207] [INPUT] t=13902ms begin id=touch0 nid=1 at=(664,464) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+2026-12-26 15:22:20 - log: [PreviewInEditor] [D1-20261226072207] [INPUT] t=14020ms end id=touch0 nid=1 result={"ok":false,"reason":"unbound"} mode=idle
+2026-12-26 15:23:07 - log: [PreviewInEditor] [D1-20261226072207] [BURST-DIR] t=60177ms facing yaw=70 dir=(0.94,0.34)
+2026-12-26 15:23:07 - log: [PreviewInEditor] [D1-20261226072207] [IMPULSE] t=60195ms kind=burst vx=7.53 vz=2.71 count=1 source=Motion
+2026-12-26 15:23:07 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=60195ms state=sprint
+2026-12-26 15:23:07 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=60503ms state=idle
+2026-12-26 15:23:13 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=66560ms state=charge
+2026-12-26 15:23:15 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=68630ms state=idle
+2026-12-26 15:23:21 - log: [PreviewInEditor] [D1-20261226072207] [HARD-RESET] t=74676ms source=Motion before=(1.19,0.65,4.39) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 15:23:21 - log: [PreviewInEditor] [D1-20261226072207] [READY] t=74676ms after-reset
+2026-12-26 15:23:21 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=74676ms state=idle
+2026-12-26 15:23:21 - log: [PreviewInEditor] [D1-20261226072207] [RESET-VISUAL] t=74676ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 15:23:24 - log: [PreviewInEditor] [D1-20261226072207] [BURST-DIR] t=78035ms facing yaw=180 dir=(0.00,-1.00)
+2026-12-26 15:23:24 - log: [PreviewInEditor] [D1-20261226072207] [IMPULSE] t=78053ms kind=burst vx=0.00 vz=-8.00 count=2 source=Motion
+2026-12-26 15:23:24 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=78053ms state=sprint
+2026-12-26 15:23:25 - log: [PreviewInEditor] [D1-20261226072207] [ANIM] t=78358ms state=idle
+2026-12-26 15:23:28 - log: [PreviewInEditor] [D1-20261226072207] [BURST-DIR] t=81505ms facing yaw=2 dir=(0.04,1.00)
+2026-12-26 15:23:36 - warn: [PreviewInEditor] IPC message has been lost.Error: [PreviewInEditor] IPC message has been lost.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at IpcRenderer.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\webview.ccc:1:1495)
+    at IpcRenderer.emit (node:events:519:28)
+    at Object.onMessage (node:electron/js2c/renderer_init:2:8837)
+2026-12-26 15:23:36 - info: [PreviewInEditor] 预览环境初始化完毕

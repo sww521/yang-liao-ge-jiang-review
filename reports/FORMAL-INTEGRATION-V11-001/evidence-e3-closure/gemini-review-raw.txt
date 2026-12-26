@@ -1,0 +1,65 @@
+作为独立代码审查员，对提交的 Cocos Creator 3.8.6 隔离工程动画 Clip 异步加载闭环修复（YLJ-FORMAL-INTEGRATION-V13-E3-CLOSURE-001）进行严格代码审查。
+
+以下是逐项挑出的问题（按严重程度分类）：
+
+---
+
+### 一、 真实问题与严重程度
+
+#### 1. 【严重】`initAnimationThenReady` 中的 `animInitStarted` 标志位导致热重载或重新初始化分支锁死
+* **严重程度**：**严重 (High)**
+* **位置**：`ProductionAssembly.ts` -> `initAnimationThenReady()` 开头
+* **问题描述**：
+  ```typescript
+  private async initAnimationThenReady(){
+    if(this.animInitStarted)return; this.animInitStarted=true;
+    ...
+  }
+  ```
+  如果第一次调用 `loadSheep` 时，模型加载成功但后续某种原因导致异常中断（例如虽然加了防守，但在某些极端生命周期下），`animInitStarted` 被置为 `true`。后续如果尝试重试加载（Retry）或场景重置，该函数将直接 `return`，导致 READY 永远无法开启，系统永久死锁在未就绪状态。
+
+#### 2. 【中等】`attachClipsOnce` 与现有组件的 Clip 引用判重漏洞
+* **严重程度**：**中等 (Medium)**
+* **位置**：`AnimationClipGate.ts` -> `attachClipsOnce()`
+* **问题描述**：
+  `present` 集合是通过 `existingNames`（即 `c?.name` 字符串数组）构建的：
+  ```typescript
+  const present = new Set(existingNames);
+  ...
+  if (!r.ok || present.has(r.name)) continue;
+  addClip(r.clip);
+  ```
+  如果 Cocos 动画组件的 `clips` 数组中已经存在同名 Clip，但它们是**不同的实例对象**（例如编辑器配了一个，代码又动态加载了一个同名的），`present.has(r.name)` 会拦截掉加载进来的新 Clip。然而，如果旧的同名 Clip 损坏或未初始化，代码直接跳过 `addClip`，并没有将其真正合并或替换，后续执行 `verifyClipSet` 时可能因为名字存在而误判为“已就绪”，但实际上持有了无效的 Clip 引用。
+
+#### 3. 【轻微】销毁后迟到回调（Late Callback）的生命周期状态残留
+* **严重程度**：**轻微 (Low)**
+* **位置**：`ProductionAssembly.ts` -> `loadSheep()` 内部的 `resources.load` 回调
+* **问题描述**：
+  ```typescript
+  resources.load(..., (err:any, prefab:any)=>{
+    if(this.destroyed)return; // late callback after destroy: attach nothing
+    ...
+    void this.initAnimationThenReady();
+  })
+  ```
+  虽然在 `prefab` 加载回调里检查了 `this.destroyed`，但是如果在 `initAnimationThenReady()` 内部的 `await loadExpectedClips(...)` 异步等待期间组件被销毁了，后续代码恢复执行时，**缺乏对 `this.destroyed` 的二次检查**。这会导致异步加载结束后，依然会执行 `this.sheepAnim?.addClip(...)` 以及 `this.finishReady()`，引发潜在的已销毁对象操作警告或状态污染。
+
+---
+
+### 二、 证据分级核验结果
+
+1. **E2 仿真测试是否冒充 E3 新 BUILD 实测？**
+   * **核验结论**：**未冒充**。
+   * 提交说明中明确写了：“新 BUILD E3-CLOSURE-v13 尚未 Creator 实测，报告将如实标注待用户亲测，不宣称新 BUILD E3 通过。” 这符合证据分级标准（E2 单元测试通过 $\neq$ E3 真机/编辑器 BUILD 实测）。
+2. **六个预期 Clip 核验、禁恒真、禁固定延时**：
+   * 符合要求。`verifyClipSet` 逻辑严密，通过变异测试（变异成恒真时测试直接 FAIL 2项），拒绝了假绿。
+3. **`topHit:null` 保持关闭**：
+   * 代码审查未发现对 `topHit` 逻辑的改动，符合要求。
+
+---
+
+### 三、 总结论
+
+* **代码质量**：纯逻辑模块 `AnimationClipGate.ts` 编写精良，边界条件考虑周全，测试覆盖到位。
+* **业务集成层 (`ProductionAssembly.ts`)**：存在生命周期防守漏洞（异步等待期间未检查 `destroyed`）以及初始化状态死锁风险（`animInitStarted` 无法重置）。
+* **建议**：修复上述【严重】和【中等】问题后方可合并至生产环境，且必须在 Cocos Creator 3.8.6 真机/编辑器环境中完成 E3 实测。

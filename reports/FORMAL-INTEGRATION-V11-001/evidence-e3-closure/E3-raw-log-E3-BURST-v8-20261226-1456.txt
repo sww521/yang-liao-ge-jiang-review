@@ -1,0 +1,96 @@
+2026-12-26 14:55:23 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-26 14:55:23 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-26 14:55:24 - log: Request namespace: device-list
+2026-12-26 14:55:27 - log: [RB] extension loaded v0.1.22 sha256=cc4024047804d3140facd239c93928ee8f96448eef3aa2329af6ba733c0a0685 path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-26 14:55:41 - log: [Scene] meshopt wasm decoder initialized
+2026-12-26 14:55:41 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-26 14:55:41 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-26 14:55:41 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-26 14:55:41 - log: [Scene] Cocos Creator v3.8.6
+2026-12-26 14:55:41 - log: [Scene] Using custom pipeline: Builtin
+2026-12-26 14:55:41 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-26 14:55:41 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-26 14:56:06 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-26 14:56:09 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-26 14:56:09 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-26 14:56:09 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-26 14:56:09 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-26 14:56:09 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-26 14:56:09 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-26 14:56:09 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-26 14:56:09 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [ENV] t=0ms runId=D1-20261226065610 engineVersion=3.8.6 scene=Integration physicsWorld=BulletWorld fixedTimeStep=0.016666666666666666
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [BUILD] t=0ms E3-BURST-v8
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [MODEL] t=0ms formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [BASE-CONFIG] t=0ms version=formal-integration-v11-base-2026-12-26 topHit:null qiInitial=60 burstCost=60
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [TOPHIT-DISABLED] t=0ms topHit:null base movement only, zero gain/impulse/crate settlement
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [UI-BUILD] t=0ms visible=1280x720 buttons=JUMP/BURST/BRACE
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [LISTEN] t=0ms attached count=9
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [MATERIAL-APPLY] t=0ms ok=6 pending=0
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-ENTER] t=240ms vs Ground class=unclassified topHit=disabled qi=60 sheepPos=(0.00,0.66,3.00)
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [MODEL] t=395ms formal-sheep loaded clips=none physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [IDENTITY] t=395ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+2026-12-26 14:56:10 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=395ms qi=60 mode=idle
+2026-12-26 14:56:17 - log: [PreviewInEditor] [D1-20261226065610] [INPUT] t=7111ms begin id=touch0 nid=1 at=(600,434) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+2026-12-26 14:56:17 - log: [PreviewInEditor] [D1-20261226065610] [INPUT] t=7196ms end id=touch0 nid=1 result={"ok":false,"reason":"unbound"} mode=idle
+2026-12-26 14:56:23 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=13195ms keyboard dir=(-1.00,0.00)
+2026-12-26 14:56:23 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=13211ms kind=burst vx=-8.00 vz=0.00 count=1 source=Motion
+2026-12-26 14:56:23 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-ENTER] t=13516ms vs WestBlock class=fixed topHit=disabled qi=0 sheepPos=(-3.74,0.65,3.00)
+2026-12-26 14:56:26 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=16464ms source=Motion before=(-3.65,0.65,3.00) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:56:26 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=16464ms after-reset
+2026-12-26 14:56:26 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=16464ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:56:26 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-EXIT] t=16483ms vs WestBlock sheepPos=(0.00,0.13,3.00)
+2026-12-26 14:56:31 - log: [PreviewInEditor] [D1-20261226065610] [INPUT] t=21451ms begin id=touch0 nid=2 at=(666,478) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+2026-12-26 14:56:31 - log: [PreviewInEditor] [D1-20261226065610] [INPUT] t=21519ms end id=touch0 nid=2 result={"ok":false,"reason":"unbound"} mode=idle
+2026-12-26 14:56:36 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=26445ms facing yaw=258 dir=(-0.98,-0.20)
+2026-12-26 14:56:36 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=26461ms kind=burst vx=-7.83 vz=-1.63 count=2 source=Motion
+2026-12-26 14:56:39 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=28765ms source=Motion before=(-2.94,0.65,2.51) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:56:39 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=28765ms after-reset
+2026-12-26 14:56:39 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=28765ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:56:42 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=32227ms facing yaw=97 dir=(0.99,-0.11)
+2026-12-26 14:56:42 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=32244ms kind=burst vx=7.95 vz=-0.91 count=3 source=Motion
+2026-12-26 14:56:44 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=34349ms source=Motion before=(3.13,0.65,2.72) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:56:44 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=34349ms after-reset
+2026-12-26 14:56:44 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=34349ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:56:55 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=45439ms keyboard dir=(0.00,1.00)
+2026-12-26 14:56:55 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=45456ms kind=burst vx=0.00 vz=8.00 count=4 source=Motion
+2026-12-26 14:56:56 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-ENTER] t=46475ms vs SouthWall class=fixed topHit=disabled qi=0 sheepPos=(0.57,0.65,7.37)
+2026-12-26 14:57:00 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=49837ms source=Motion before=(0.57,0.65,7.35) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:57:00 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=49837ms after-reset
+2026-12-26 14:57:00 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=49837ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:57:00 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-EXIT] t=49853ms vs SouthWall sheepPos=(0.00,0.13,3.00)
+2026-12-26 14:57:05 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=55153ms keyboard dir=(-1.00,0.00)
+2026-12-26 14:57:05 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=55169ms kind=burst vx=-8.00 vz=0.00 count=5 source=Motion
+2026-12-26 14:57:09 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=59244ms source=Motion before=(-1.18,0.65,3.00) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:57:09 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=59244ms after-reset
+2026-12-26 14:57:09 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=59244ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:57:13 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=63064ms keyboard dir=(1.00,0.00)
+2026-12-26 14:57:13 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=63081ms kind=burst vx=8.00 vz=0.00 count=6 source=Motion
+2026-12-26 14:57:14 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-ENTER] t=64201ms vs EastBlock class=fixed topHit=disabled qi=0 sheepPos=(3.66,0.65,3.00)
+2026-12-26 14:57:15 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-EXIT] t=65208ms vs EastBlock sheepPos=(3.55,0.65,3.00)
+2026-12-26 14:57:20 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=70640ms facing yaw=355 dir=(-0.08,1.00)
+2026-12-26 14:57:22 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-ENTER] t=72288ms vs SouthWall class=fixed topHit=disabled qi=0 sheepPos=(0.26,0.65,7.35)
+2026-12-26 14:57:23 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-EXIT] t=73333ms vs SouthWall sheepPos=(0.33,0.65,7.28)
+2026-12-26 14:57:25 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=75323ms source=Motion before=(0.37,0.65,3.32) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:57:25 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=75323ms after-reset
+2026-12-26 14:57:25 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=75323ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:57:26 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=76531ms facing yaw=180 dir=(0.00,-1.00)
+2026-12-26 14:57:26 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=76549ms kind=burst vx=0.00 vz=-8.00 count=7 source=Motion
+2026-12-26 14:57:29 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=79074ms source=Motion before=(0.00,0.65,0.01) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:57:29 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=79074ms after-reset
+2026-12-26 14:57:29 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=79074ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:57:32 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=82078ms facing yaw=92 dir=(1.00,-0.04)
+2026-12-26 14:57:32 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=82094ms kind=burst vx=7.99 vz=-0.31 count=8 source=Motion
+2026-12-26 14:57:32 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-ENTER] t=82462ms vs EastBlock class=fixed topHit=disabled qi=0 sheepPos=(3.68,0.65,2.90)
+2026-12-26 14:57:33 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=83381ms source=Motion before=(3.65,0.65,2.90) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:57:33 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=83381ms after-reset
+2026-12-26 14:57:33 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=83381ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:57:33 - log: [PreviewInEditor] [D1-20261226065610] [CONTACT-EXIT] t=83399ms vs EastBlock sheepPos=(0.00,0.13,3.00)
+2026-12-26 14:57:35 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=85455ms facing yaw=253 dir=(-0.96,-0.29)
+2026-12-26 14:57:35 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=85472ms kind=burst vx=-7.65 vz=-2.33 count=9 source=Motion
+2026-12-26 14:57:37 - log: [PreviewInEditor] [D1-20261226065610] [HARD-RESET] t=87567ms source=Motion before=(-2.78,0.65,2.30) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+2026-12-26 14:57:37 - log: [PreviewInEditor] [D1-20261226065610] [READY] t=87567ms after-reset
+2026-12-26 14:57:37 - log: [PreviewInEditor] [D1-20261226065610] [RESET-VISUAL] t=87567ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-26 14:57:46 - log: [PreviewInEditor] [D1-20261226065610] [BURST-DIR] t=95990ms facing yaw=-6 dir=(-0.10,0.99)
+2026-12-26 14:57:46 - log: [PreviewInEditor] [D1-20261226065610] [IMPULSE] t=96007ms kind=burst vx=-0.82 vz=7.96 count=10 source=Motion
+2026-12-26 14:57:51 - info: [PreviewInEditor] 预览环境初始化完毕

@@ -1,0 +1,67 @@
+CMD: node tests/animation-clip-gate-e2-test.mjs
+PASS expected six clips exact
+PASS 4.1 six results recorded
+PASS 4.1 all six ok
+PASS 4.1 result order = expected order
+PASS 4.1 completion count = 6 before return
+PASS 4.1 attach all six once
+PASS 4.1 verifyClipSet ok, no duplicates
+PASS 4.1 re-attach adds nothing (no duplicates)
+PASS 4.4 idle/sprint/charge present
+PASS 4.4 landing/respawn_sheepish/intro present
+PASS 4.2 exactly one failure
+PASS 4.2 failure identifies sprint + stage
+PASS 4.2 five successes still recorded
+PASS 4.2 not all-ok (READY must stay closed)
+PASS 4.2 verify reports missing sprint
+PASS 4.2b null clip fails at empty-check
+PASS 4.2b name mismatch fails at name-check
+PASS 4.3 five done but gate not settled (no early READY)
+PASS 4.3 after last clip gate settles all-ok
+PASS duplicate idle detected
+PASS attach refuses duplicate existing set
+PASS addClip failure recorded with clip+stage
+PASS wiring: no tautology every(()=>true)
+PASS wiring: no >=0 always-true gate
+PASS wiring: uses loadExpectedClips + verifyClipSet
+PASS wiring: finishReady only after awaited clip load
+PASS wiring: failure path logs ANIM-LOAD-FAIL and keeps ready closed
+PASS wiring: new BUILD marker
+PASS wiring: topHit:null unchanged
+E2 animation-clip-gate 29/29
+exit=0
+
+CMD: full regression tests/*.mjs
+tests/animation-clip-gate-e2-test.mjs exit=0 PASS=29 FAIL=0
+tests/config-isolation-test.mjs exit=0 PASS=19 FAIL=0
+tests/e3-probe-v16-static-test.mjs exit=0 PASS=33 FAIL=0
+tests/e3-probe-v17-static-test.mjs exit=0 PASS=59 FAIL=0
+tests/formal-v11-e2-test.mjs exit=0 PASS=44 FAIL=0
+tests/open14-bullet-independent-e2-test.mjs exit=0 PASS=17 FAIL=0
+tests/open14-implementation-e2-test.mjs exit=0 PASS=36 FAIL=0
+tests/open14-rectification-e2-test.mjs exit=0 PASS=26 FAIL=0
+tests/reset-entry-e2-test.mjs exit=0 PASS=17 FAIL=0
+tests/step5-e2-test.mjs exit=0 PASS=15 FAIL=0
+tests/step5-fix001-e2-test.mjs exit=0 PASS=9 FAIL=0
+tests/step5-fix002-e2-test.mjs exit=0 PASS=10 FAIL=0
+tests/step5-fix003-e2-test.mjs exit=0 PASS=5 FAIL=0
+tests/step5-fix004-e2-test.mjs exit=0 PASS=4 FAIL=0
+tests/step5-fix005-e2-test.mjs exit=0 PASS=2 FAIL=0
+tests/step5-fix006-e2-test.mjs exit=0 PASS=3 FAIL=0
+tests/step5-fix007-e2-test.mjs exit=0 PASS=4 FAIL=0
+tests/step5-fix008-e2-test.mjs exit=0 PASS=8 FAIL=0
+tests/step5-fix010-e2-test.mjs exit=0 PASS=16 FAIL=0
+TOTAL PASS=356 FAIL=0
+
+CMD: bash ~/workspace/execution-gate/gate-check.sh <project>
+PASS 生产无direct入口
+PASS 无异常插值
+PASS 恢复测试无手工ready
+PASS FIX009无手工ready
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+PASS 探针无直调hardReset
+gate exit=0
+
+MUTATION1 Promise.all->Promise.race: 9 FAIL exit=1 (recorded in session, restored 29/29)
+MUTATION2 verifyClipSet always-ok: 2 FAIL exit=1 (recorded in session, restored 29/29)

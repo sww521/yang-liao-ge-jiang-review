@@ -11,6 +11,7 @@ import { BulletPhysicsPort } from './BulletPhysicsPort';
 import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
+import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
@@ -24,6 +25,7 @@ export class ProductionAssembly extends Component {
   private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
   private animationRoot!:Node; private backMount!:Node; private sheepModel:Node|null=null;
   private sheepAnim:SkeletalAnimation|null=null; private animState=''; private animHoldUntil=0;
+  private animReady=false; private animInitStarted=false;
   private keys=new Set<number>(); private destroyed=false; private sheepLoadStarted=false;
   private label!:Label; private canvas!:Node; private knob!:Node;
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
@@ -119,7 +121,7 @@ export class ProductionAssembly extends Component {
     this.visualRoot.addChild(this.animationRoot);
     this.backMount=new Node('BackMount'); this.backMount.layer=Layers.Enum.DEFAULT;
     this.backMount.setPosition(0,0.42,-0.05); this.physicsRoot.addChild(this.backMount);
-    this.log('BUILD','E3-ANIM-v12'); this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2');
+    this.log('BUILD','E3-CLOSURE-v13'); this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2');
     // unique instance chain: controller -> MotionSystem -> MotionSystem.am
     this.port=new BulletPhysicsPort(this.physicsRoot,this.sheepRb,this.log);
     // V1.1 base movement only: topHit:null gate stays closed, no OPEN-14
@@ -171,24 +173,71 @@ export class ProductionAssembly extends Component {
       if(!this.sheepAnim)this.sheepAnim=model.getComponentInChildren(Animation) as any;
       const compNames:string[]=[];const walk=(n:Node)=>{n.components.forEach((c:any)=>compNames.push(n.name+':'+c.constructor.name));n.children.forEach(walk);};walk(model);
       this.log('COMPONENTS',compNames.join(' | '));
-      const clips=this.sheepAnim?this.sheepAnim.clips.map((c:any)=>c?.name).join('/'):'none';
-      if(this.sheepAnim&&(!this.sheepAnim.clips||this.sheepAnim.clips.length===0)){
-        const names=['idle','charge','sprint','landing','respawn_sheepish','intro'];const got:any[]=[];
-        names.forEach(n=>resources.load('sheep/fluffy-sheep-v2/'+n,AnimationClip,(e2:any,clip:any)=>{
-          if(!e2&&clip)got.push(clip);
-          if(got.length+ (e2?1:0)>=0&&names.every(()=>true)){
-            this.log('CLIPS',`loaded=${got.map((a:any)=>a.name).join('/')}`);
-            if(got.length&&this.sheepAnim){got.forEach((c:any)=>{try{this.sheepAnim.addClip(c,c.name);}catch(e){}});this.animState='';this.playAnim('idle');}}
-        }));}
-      this.playAnim('idle');
-      this.log('MODEL',`formal-sheep loaded clips=${clips} physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot`);
-      this.finishReady();
+      // READY waits for animation init: all six expected clips verified
+      // present exactly once on the animation component, idle playable.
+      // Any failure keeps ready closed with the clip and stage logged.
+      void this.initAnimationThenReady();
     });
   }
-  private playAnim(name:string){
-    if(!this.sheepAnim||this.animState===name)return;
+  private async initAnimationThenReady(){
+    if(this.animInitStarted)return; this.animInitStarted=true;
+    if(!this.sheepAnim){
+      this.log('ANIM-LOAD-FAIL','clip=all stage=component reason=no-animation-component ready stays closed');
+      this.setLabel('ANIM-FAIL no animation component'); this.animInitStarted=false; return;
+    }
+    const existing=()=> (this.sheepAnim?.clips??[]).map((c:any)=>c?.name as string);
+    if((this.sheepAnim.clips??[]).some((c:any)=>!c||!c.name)){
+      this.log('ANIM-LOAD-FAIL','clip=unknown stage=verify reason=null-or-unnamed-clip ready stays closed');
+      this.setLabel('ANIM-FAIL null clip entry'); this.animInitStarted=false; return;
+    }
+    let verdict=verifyClipSet(existing());
+    this.log('CLIPS',`prefab=${existing().join('/')||'none'} missing=${verdict.missing.join('/')||'none'} duplicates=${verdict.duplicates.join('/')||'none'}`);
+    if(verdict.duplicates.length){
+      this.log('ANIM-LOAD-FAIL',`clip=${verdict.duplicates.join('/')} stage=verify reason=duplicate-existing ready stays closed`);
+      this.setLabel('ANIM-FAIL duplicate clips'); this.animInitStarted=false; return;
+    }
+    if(verdict.missing.length){
+      const missing=verdict.missing;
+      const results=await loadExpectedClips(missing,(name)=>new Promise((resolve,reject)=>{
+        resources.load('sheep/fluffy-sheep-v2/'+name,AnimationClip,(err:any,clip:any)=>{
+          if(err||!clip)reject(new Error('load-failed')); else resolve(clip);
+        });
+      }),(r)=>this.log('CLIP-LOAD',r.ok?`clip=${r.name} ok`:`clip=${r.name} fail stage=${r.stage} reason=${r.reason}`));
+      if(this.destroyed){this.log('ANIM-LOAD-FAIL','clip=all stage=destroyed reason=late-callback ready stays closed');return;}
+      const failed=results.filter(r=>!r.ok);
+      if(failed.length){
+        this.log('ANIM-LOAD-FAIL',`clip=${failed.map(f=>f.name).join('/')} stage=${failed.map(f=>f.stage).join('/')} loaded=${results.filter(r=>r.ok).length}/${missing.length} ready stays closed`);
+        this.setLabel('ANIM-FAIL clip load incomplete'); this.animInitStarted=false; return;
+      }
+      const attached=attachClipsOnce(existing(),results,(clip)=>this.sheepAnim?.addClip(clip,clip.name));
+      if(!attached.ok){
+        this.log('ANIM-LOAD-FAIL',`clip=${attached.failures.map(f=>f.name).join('/')} stage=attach ready stays closed`);
+        this.setLabel('ANIM-FAIL clip attach failed'); this.animInitStarted=false; return;
+      }
+      this.log('CLIPS',`attached=${attached.added.join('/')}`);
+      verdict=verifyClipSet(existing());
+    }
+    if(!verdict.ok){
+      this.log('ANIM-LOAD-FAIL',`clip=${verdict.missing.join('/')||verdict.duplicates.join('/')} stage=verify ready stays closed`);
+      this.setLabel('ANIM-FAIL clip set incomplete'); this.animInitStarted=false; return;
+    }
+    this.animReady=true; this.animState='';
+    if(!this.playAnim('idle')){
+      this.animReady=false;
+      this.log('ANIM-LOAD-FAIL','clip=idle stage=play ready stays closed');
+      this.setLabel('ANIM-FAIL idle not playable'); this.animInitStarted=false; return;
+    }
+    this.log('CLIPS',`verified=${EXPECTED_CLIPS.join('/')} count=${EXPECTED_CLIPS.length}`);
+    if(this.destroyed){this.animReady=false;this.log('ANIM-LOAD-FAIL','clip=all stage=destroyed reason=before-ready ready stays closed');return;}
+    this.log('MODEL',`formal-sheep loaded clips=${existing().join('/')} physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot`);
+    this.finishReady();
+  }
+  private playAnim(name:string):boolean{
+    if(!this.sheepAnim||!this.animReady)return false;
+    if(this.animState===name)return true;
     try{this.sheepAnim.crossFade(name,0.15);this.animState=name;
-      this.log('ANIM',`state=${name}`);}catch(e){this.log('ANIM-FAIL',`state=${name}`);}
+      this.log('ANIM',`state=${name}`);return true;}
+    catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
   }
   private onKeyDown(e:EventKeyboard){
     if(!this.adapter)return;
