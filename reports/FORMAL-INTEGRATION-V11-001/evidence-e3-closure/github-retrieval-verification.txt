@@ -1,0 +1,28 @@
+GitHub 取回核验原始记录
+任务: YLJ-FORMAL-INTEGRATION-V13-E3-CLOSURE-001 证据台账补正
+基线 HEAD: 1449addaf3b71183a4b6cf5c0fd53625143024cb
+仓库文件路径: reports/FORMAL-INTEGRATION-V11-001/formal-integration-v13-e3-closure-v13.zip
+取回地址: https://raw.githubusercontent.com/sww521/yang-liao-ge-jiang-review/1449addaf3b71183a4b6cf5c0fd53625143024cb/reports/FORMAL-INTEGRATION-V11-001/formal-integration-v13-e3-closure-v13.zip
+执行时间: 2026-12-26 15:55:49 CST
+
+CMD: curl -sL -o /tmp/retrieved-closure-verify.zip <取回地址>
+curl exit=0
+
+CMD: ls -l /tmp/retrieved-closure-verify.zip <本地打包文件>
+-rw-rw---- 1 root root 218182 Dec 26 15:46 /home/hatch/workspace/tmp/formal-integration-v11/review/reports/FORMAL-INTEGRATION-V11-001/formal-integration-v13-e3-closure-v13.zip
+-rw-rw---- 1 root root 218182 Dec 26 15:55 /tmp/retrieved-closure-verify.zip
+
+CMD: sha256sum /tmp/retrieved-closure-verify.zip <本地打包文件>
+b33dc52f38a69de540bc80acf99e4aae5f1731c90820823c14b3fe46c0e49d27  /tmp/retrieved-closure-verify.zip
+b33dc52f38a69de540bc80acf99e4aae5f1731c90820823c14b3fe46c0e49d27  /home/hatch/workspace/tmp/formal-integration-v11/review/reports/FORMAL-INTEGRATION-V11-001/formal-integration-v13-e3-closure-v13.zip
+
+CMD: cmp /tmp/retrieved-closure-verify.zip <本地打包文件>
+cmp exit=0 (0=逐字节相同)
+
+CMD: unzip -l /tmp/retrieved-closure-verify.zip | tail -3
+     5272  2026-12-26 15:46   formal-integration-v13-e3-closure-v13/assets/scenes/E3BulletProbe.scene
+---------                     -------
+   696698                     75 files
+
+对照结果: 取回文件 218182 字节, 本地打包文件 218182 字节; SHA256 均为 b33dc52f38a69de540bc80acf99e4aae5f1731c90820823c14b3fe46c0e49d27; cmp 逐字节相同。
+解压总大小口径: unzip -l 汇总 696698 字节 = 包内 65 个文件 file_size 之和 (另有 10 个目录条目, 均为 0 字节; 条目总数 75)。
