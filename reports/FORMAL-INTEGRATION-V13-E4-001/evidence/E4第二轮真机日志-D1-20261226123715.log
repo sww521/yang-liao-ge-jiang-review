@@ -1,0 +1,439 @@
+[D1-20261226123715] [ENV] t=0ms runId=D1-20261226123715 engineVersion=3.8.6 scene=Integration physicsWorld=i fixedTimeStep=0.016666666666666666
+[D1-20261226123715] [BUILD] t=0ms E4-WX-v13 parent=E3-CLOSURE-v13 platform=WECHAT_GAME
+[D1-20261226123715] [E4-ENV] t=0ms envVersion=develop SDKVersion=3.18.3 platform=android model=SM-S9180 system=Android 16 version=8.0.81
+[D1-20261226123715] [MODEL] t=0ms formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2
+[D1-20261226123715] [BASE-CONFIG] t=0ms version=formal-integration-v11-base-2026-12-26 topHit:null qiInitial=60 burstCost=60
+[D1-20261226123715] [TOPHIT-DISABLED] t=0ms topHit:null base movement only, zero gain/impulse/crate settlement
+[D1-20261226123715] [UI-BUILD] t=0ms visible=1280x597.2366930917327 buttons=JUMP/BURST/BRACE
+[D1-20261226123715] [LISTEN] t=0ms attached count=9
+[D1-20261226123715] [MATERIAL-APPLY] t=0ms ok=6 pending=0
+[D1-20261226123715] [CONTACT-ENTER] t=67ms vs Ground class=unclassified topHit=disabled qi=60 sheepPos=(0.00,0.66,3.00)
+[D1-20261226123715] [COMPONENTS] t=200ms SheepModel:e | Body:i | CurlsBody:i | CurlsHead:i | Ear_L:i | Ear_R:i | EarInner_L:i | EarInner_R:i | Eyebrow_L:i | Eyebrow_R:i | EyeHighlight_L:i | EyeHighlight_R:i | EyeIris_L:i | EyeIris_R:i | EyePupil_L:i | EyePupil_R:i | EyeSclera_L:i | EyeSclera_R:i | Face:i | Head:i | Hoof_0:i | Hoof_1:i | Hoof_2:i | Hoof_3:i | Leg_0:i | Leg_1:i | Leg_2:i | Leg_3:i | Mouth:i | Nose:i
+[D1-20261226123715] [CLIPS] t=200ms prefab=idle/charge/sprint/landing/respawn_sheepish/intro missing=none duplicates=none
+[D1-20261226123715] [ANIM] t=200ms state=idle
+[D1-20261226123715] [CLIPS] t=200ms verified=idle/charge/sprint/landing/respawn_sheepish/intro count=6
+[D1-20261226123715] [MODEL] t=200ms formal-sheep loaded clips=idle/charge/sprint/landing/respawn_sheepish/intro physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot
+[D1-20261226123715] [IDENTITY] t=200ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+[D1-20261226123715] [READY] t=200ms qi=60 mode=idle
+[D1-20261226123715] [BUTTON] t=12795ms ResetBtn tapped ready=true
+[D1-20261226123715] [HARD-RESET] t=12795ms source=Motion before=(0.00,0.65,3.00) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+[D1-20261226123715] [READY] t=12795ms after-reset
+[D1-20261226123715] [ANIM] t=12795ms state=idle
+[D1-20261226123715] [RESET-VISUAL] t=12795ms yaw=180 modelOffsetY=-0.66 anim=idle
+[D1-20261226123715] [INPUT] t=59675ms begin id=touch0 nid=1 at=(166,519) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=60
+[D1-20261226123715] [VECTOR] t=59693ms id=touch0 vector=(0.00,0.00) control=joystick
+[D1-20261226123715] [INPUT] t=59708ms end id=touch0 nid=1 result={"ok":true,"control":"joystick"} mode=idle
+[D1-20261226123715] [INPUT] t=61791ms begin id=touch0 nid=2 at=(1270,652) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+[D1-20261226123715] [INPUT] t=63027ms end id=touch0 nid=2 result={"ok":false,"reason":"unbound"} mode=idle
+[D1-20261226123715] [INPUT] t=63932ms begin id=touch0 nid=3 at=(898,703) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+[D1-20261226123715] [INPUT] t=64433ms end id=touch0 nid=3 result={"ok":false,"reason":"unbound"} mode=idle
+[D1-20261226123715] [INPUT] t=65045ms begin id=touch0 nid=4 at=(862,695) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+[D1-20261226123715] [INPUT] t=65195ms end id=touch0 nid=4 result={"ok":false,"reason":"unbound"} mode=idle
+[D1-20261226123715] [INPUT] t=69432ms begin id=touch0 nid=5 at=(1269,675) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+[D1-20261226123715] [INPUT] t=70976ms end id=touch0 nid=5 result={"ok":false,"reason":"unbound"} mode=idle
+[D1-20261226123715] [INPUT] t=71464ms begin id=touch0 nid=6 at=(1276,393) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+[D1-20261226123715] [INPUT] t=71565ms cancel id=touch0 nid=6 result={"ok":false,"reason":"unbound"} mode=idle
+[D1-20261226123715] [INPUT] t=73064ms begin id=touch0 nid=7 at=(1271,416) result={"ok":false,"reason":"no-control"} mode=idle qi=60
+[D1-20261226123715] [INPUT] t=74036ms end id=touch0 nid=7 result={"ok":false,"reason":"unbound"} mode=idle
+[D1-20261226123715] [INPUT] t=77823ms begin id=touch0 nid=8 at=(226,546) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=60
+[D1-20261226123715] [INPUT] t=77923ms end id=touch0 nid=8 result={"ok":true,"control":"joystick"} mode=idle
+[D1-20261226123715] [INPUT] t=89056ms begin id=touch0 nid=9 at=(224,529) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=60
+[D1-20261226123715] [VECTOR] t=89091ms id=touch0 vector=(0.01,0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=89139ms id=touch0 vector=(0.02,0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=89155ms id=touch0 vector=(0.02,0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=89172ms id=touch0 vector=(0.03,0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=89189ms id=touch0 vector=(0.04,0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=89222ms id=touch0 vector=(0.05,0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=89256ms id=touch0 vector=(0.06,0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=89272ms id=touch0 vector=(0.07,0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=89289ms id=touch0 vector=(0.07,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=89308ms id=touch0 vector=(0.08,-0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=89325ms id=touch0 vector=(0.09,-0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=89359ms id=touch0 vector=(0.10,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89374ms id=touch0 vector=(0.11,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89390ms id=touch0 vector=(0.12,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89407ms id=touch0 vector=(0.13,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89423ms id=touch0 vector=(0.14,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89440ms id=touch0 vector=(0.15,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89457ms id=touch0 vector=(0.16,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89489ms id=touch0 vector=(0.17,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=89621ms id=touch0 vector=(0.17,-0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=89722ms id=touch0 vector=(0.17,-0.04) control=joystick
+[D1-20261226123715] [VECTOR] t=89772ms id=touch0 vector=(0.17,-0.05) control=joystick
+[D1-20261226123715] [VECTOR] t=89806ms id=touch0 vector=(0.17,-0.06) control=joystick
+[D1-20261226123715] [VECTOR] t=89822ms id=touch0 vector=(0.18,-0.09) control=joystick
+[D1-20261226123715] [VECTOR] t=89839ms id=touch0 vector=(0.19,-0.12) control=joystick
+[D1-20261226123715] [VECTOR] t=89856ms id=touch0 vector=(0.20,-0.16) control=joystick
+[D1-20261226123715] [VECTOR] t=89872ms id=touch0 vector=(0.21,-0.19) control=joystick
+[D1-20261226123715] [VECTOR] t=89889ms id=touch0 vector=(0.21,-0.21) control=joystick
+[D1-20261226123715] [VECTOR] t=89906ms id=touch0 vector=(0.21,-0.23) control=joystick
+[D1-20261226123715] [VECTOR] t=89922ms id=touch0 vector=(0.21,-0.24) control=joystick
+[D1-20261226123715] [VECTOR] t=89972ms id=touch0 vector=(0.20,-0.24) control=joystick
+[D1-20261226123715] [VECTOR] t=90439ms id=touch0 vector=(0.20,-0.25) control=joystick
+[D1-20261226123715] [VECTOR] t=90522ms id=touch0 vector=(0.21,-0.25) control=joystick
+[D1-20261226123715] [VECTOR] t=90539ms id=touch0 vector=(0.21,-0.26) control=joystick
+[D1-20261226123715] [VECTOR] t=90555ms id=touch0 vector=(0.22,-0.26) control=joystick
+[D1-20261226123715] [VECTOR] t=90589ms id=touch0 vector=(0.23,-0.27) control=joystick
+[D1-20261226123715] [VECTOR] t=90622ms id=touch0 vector=(0.24,-0.27) control=joystick
+[D1-20261226123715] [VECTOR] t=90705ms id=touch0 vector=(0.24,-0.28) control=joystick
+[D1-20261226123715] [VECTOR] t=90722ms id=touch0 vector=(0.25,-0.28) control=joystick
+[D1-20261226123715] [VECTOR] t=90755ms id=touch0 vector=(0.25,-0.29) control=joystick
+[D1-20261226123715] [VECTOR] t=90772ms id=touch0 vector=(0.26,-0.30) control=joystick
+[D1-20261226123715] [VECTOR] t=90805ms id=touch0 vector=(0.26,-0.31) control=joystick
+[D1-20261226123715] [VECTOR] t=90843ms id=touch0 vector=(0.26,-0.32) control=joystick
+[D1-20261226123715] [VECTOR] t=90860ms id=touch0 vector=(0.27,-0.33) control=joystick
+[D1-20261226123715] [VECTOR] t=90875ms id=touch0 vector=(0.27,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=90891ms id=touch0 vector=(0.27,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=90907ms id=touch0 vector=(0.27,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=90923ms id=touch0 vector=(0.27,-0.39) control=joystick
+[D1-20261226123715] [VECTOR] t=90939ms id=touch0 vector=(0.27,-0.41) control=joystick
+[D1-20261226123715] [VECTOR] t=90956ms id=touch0 vector=(0.26,-0.42) control=joystick
+[D1-20261226123715] [VECTOR] t=90973ms id=touch0 vector=(0.26,-0.43) control=joystick
+[D1-20261226123715] [VECTOR] t=90989ms id=touch0 vector=(0.26,-0.44) control=joystick
+[D1-20261226123715] [VECTOR] t=91005ms id=touch0 vector=(0.26,-0.45) control=joystick
+[D1-20261226123715] [VECTOR] t=91039ms id=touch0 vector=(0.26,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91072ms id=touch0 vector=(0.27,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91090ms id=touch0 vector=(0.27,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91205ms id=touch0 vector=(0.28,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91255ms id=touch0 vector=(0.29,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91289ms id=touch0 vector=(0.30,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91305ms id=touch0 vector=(0.30,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91322ms id=touch0 vector=(0.32,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91339ms id=touch0 vector=(0.34,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91355ms id=touch0 vector=(0.37,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91372ms id=touch0 vector=(0.39,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91389ms id=touch0 vector=(0.41,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91405ms id=touch0 vector=(0.42,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91422ms id=touch0 vector=(0.44,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91455ms id=touch0 vector=(0.45,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91489ms id=touch0 vector=(0.45,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=91505ms id=touch0 vector=(0.46,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91721ms id=touch0 vector=(0.47,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=91805ms id=touch0 vector=(0.47,-0.48) control=joystick
+[D1-20261226123715] [VECTOR] t=91838ms id=touch0 vector=(0.48,-0.48) control=joystick
+[D1-20261226123715] [VECTOR] t=92055ms id=touch0 vector=(0.48,-0.49) control=joystick
+[D1-20261226123715] [VECTOR] t=92072ms id=touch0 vector=(0.49,-0.48) control=joystick
+[D1-20261226123715] [INPUT] t=92072ms begin id=touch1 nid=10 at=(1011,435) result={"ok":true,"control":"burst","edge":true,"action":{"ok":true}} mode=burst qi=0
+[D1-20261226123715] [IMPULSE] t=92089ms kind=burst vx=5.67 vz=-5.65 count=1 source=Motion
+[D1-20261226123715] [ANIM] t=92089ms state=sprint
+[D1-20261226123715] [VECTOR] t=92089ms id=touch0 vector=(0.49,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=92105ms id=touch0 vector=(0.49,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=92105ms id=touch0 vector=(0.50,-0.46) control=joystick
+[D1-20261226123715] [INPUT] t=92105ms end id=touch1 nid=10 result={"ok":true,"control":"burst"} mode=burst
+[D1-20261226123715] [VECTOR] t=92155ms id=touch0 vector=(0.50,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=92172ms id=touch0 vector=(0.50,-0.49) control=joystick
+[D1-20261226123715] [VECTOR] t=92188ms id=touch0 vector=(0.51,-0.49) control=joystick
+[D1-20261226123715] [VECTOR] t=92272ms id=touch0 vector=(0.52,-0.49) control=joystick
+[D1-20261226123715] [ANIM] t=92406ms state=idle
+[D1-20261226123715] [VECTOR] t=92455ms id=touch0 vector=(0.53,-0.49) control=joystick
+[D1-20261226123715] [VECTOR] t=92645ms id=touch0 vector=(0.54,-0.49) control=joystick
+[D1-20261226123715] [INPUT] t=92645ms end id=touch0 nid=9 result={"ok":true,"control":"joystick"} mode=recover
+[D1-20261226123715] [LIFECYCLE] t=92727ms EVENT_HIDE before mode=recover qi=0 touches=0 vector=(0,0) pending=null
+[D1-20261226123715] [LIFECYCLE] t=92727ms EVENT_HIDE after mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=0 lastBurstAt=92072 burstCooldownUntil=92072
+[D1-20261226123715] [LIFECYCLE] t=92727ms EVENT_SHOW mode=idle touches=0 oldInputResumed=false ready=true
+[D1-20261226123715] [INPUT] t=99629ms begin id=touch0 nid=11 at=(221,515) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=0
+[D1-20261226123715] [VECTOR] t=99653ms id=touch0 vector=(0.00,-0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=99653ms id=touch0 vector=(0.01,-0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=99677ms id=touch0 vector=(0.06,-0.14) control=joystick
+[D1-20261226123715] [VECTOR] t=99693ms id=touch0 vector=(0.10,-0.26) control=joystick
+[D1-20261226123715] [VECTOR] t=99709ms id=touch0 vector=(0.11,-0.31) control=joystick
+[D1-20261226123715] [VECTOR] t=99725ms id=touch0 vector=(0.12,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=99745ms id=touch0 vector=(0.13,-0.40) control=joystick
+[D1-20261226123715] [VECTOR] t=99761ms id=touch0 vector=(0.13,-0.48) control=joystick
+[D1-20261226123715] [VECTOR] t=99777ms id=touch0 vector=(0.12,-0.64) control=joystick
+[D1-20261226123715] [VECTOR] t=99793ms id=touch0 vector=(0.11,-0.77) control=joystick
+[D1-20261226123715] [VECTOR] t=99810ms id=touch0 vector=(0.09,-0.87) control=joystick
+[D1-20261226123715] [VECTOR] t=99825ms id=touch0 vector=(0.06,-0.97) control=joystick
+[D1-20261226123715] [VECTOR] t=99841ms id=touch0 vector=(0.03,-1.00) control=joystick
+[D1-20261226123715] [VECTOR] t=99858ms id=touch0 vector=(0.00,-1.00) control=joystick
+[D1-20261226123715] [VECTOR] t=99874ms id=touch0 vector=(-0.02,-1.00) control=joystick
+[D1-20261226123715] [VECTOR] t=99890ms id=touch0 vector=(-0.03,-1.00) control=joystick
+[D1-20261226123715] [VECTOR] t=99922ms id=touch0 vector=(-0.05,-1.00) control=joystick
+[D1-20261226123715] [VECTOR] t=99938ms id=touch0 vector=(-0.08,-1.00) control=joystick
+[D1-20261226123715] [VECTOR] t=99954ms id=touch0 vector=(-0.10,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=99970ms id=touch0 vector=(-0.13,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=99987ms id=touch0 vector=(-0.17,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=100002ms id=touch0 vector=(-0.20,-0.98) control=joystick
+[D1-20261226123715] [VECTOR] t=100018ms id=touch0 vector=(-0.23,-0.97) control=joystick
+[D1-20261226123715] [VECTOR] t=100035ms id=touch0 vector=(-0.26,-0.96) control=joystick
+[D1-20261226123715] [VECTOR] t=100051ms id=touch0 vector=(-0.33,-0.94) control=joystick
+[D1-20261226123715] [VECTOR] t=100066ms id=touch0 vector=(-0.43,-0.90) control=joystick
+[D1-20261226123715] [VECTOR] t=100083ms id=touch0 vector=(-0.50,-0.76) control=joystick
+[D1-20261226123715] [VECTOR] t=100098ms id=touch0 vector=(-0.55,-0.63) control=joystick
+[D1-20261226123715] [VECTOR] t=100114ms id=touch0 vector=(-0.56,-0.56) control=joystick
+[D1-20261226123715] [VECTOR] t=100130ms id=touch0 vector=(-0.57,-0.50) control=joystick
+[D1-20261226123715] [VECTOR] t=100146ms id=touch0 vector=(-0.56,-0.45) control=joystick
+[D1-20261226123715] [VECTOR] t=100163ms id=touch0 vector=(-0.54,-0.41) control=joystick
+[D1-20261226123715] [VECTOR] t=100179ms id=touch0 vector=(-0.52,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=100196ms id=touch0 vector=(-0.47,-0.23) control=joystick
+[D1-20261226123715] [VECTOR] t=100213ms id=touch0 vector=(-0.40,-0.06) control=joystick
+[D1-20261226123715] [VECTOR] t=100229ms id=touch0 vector=(-0.34,0.06) control=joystick
+[D1-20261226123715] [VECTOR] t=100246ms id=touch0 vector=(-0.28,0.13) control=joystick
+[D1-20261226123715] [VECTOR] t=100263ms id=touch0 vector=(-0.22,0.19) control=joystick
+[D1-20261226123715] [VECTOR] t=100280ms id=touch0 vector=(-0.16,0.22) control=joystick
+[D1-20261226123715] [VECTOR] t=100296ms id=touch0 vector=(-0.10,0.23) control=joystick
+[D1-20261226123715] [VECTOR] t=100313ms id=touch0 vector=(-0.04,0.24) control=joystick
+[D1-20261226123715] [VECTOR] t=100329ms id=touch0 vector=(0.02,0.23) control=joystick
+[D1-20261226123715] [VECTOR] t=100346ms id=touch0 vector=(0.09,0.22) control=joystick
+[D1-20261226123715] [VECTOR] t=100363ms id=touch0 vector=(0.16,0.20) control=joystick
+[D1-20261226123715] [VECTOR] t=100380ms id=touch0 vector=(0.25,0.19) control=joystick
+[D1-20261226123715] [VECTOR] t=100396ms id=touch0 vector=(0.33,0.16) control=joystick
+[D1-20261226123715] [VECTOR] t=100413ms id=touch0 vector=(0.40,0.12) control=joystick
+[D1-20261226123715] [VECTOR] t=100429ms id=touch0 vector=(0.47,0.07) control=joystick
+[D1-20261226123715] [VECTOR] t=100446ms id=touch0 vector=(0.54,0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=100463ms id=touch0 vector=(0.62,-0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=100479ms id=touch0 vector=(0.70,-0.11) control=joystick
+[D1-20261226123715] [VECTOR] t=100496ms id=touch0 vector=(0.76,-0.20) control=joystick
+[D1-20261226123715] [VECTOR] t=100513ms id=touch0 vector=(0.81,-0.27) control=joystick
+[D1-20261226123715] [VECTOR] t=100529ms id=touch0 vector=(0.86,-0.32) control=joystick
+[D1-20261226123715] [VECTOR] t=100546ms id=touch0 vector=(0.91,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=100563ms id=touch0 vector=(0.91,-0.42) control=joystick
+[D1-20261226123715] [VECTOR] t=100580ms id=touch0 vector=(0.90,-0.45) control=joystick
+[D1-20261226123715] [VECTOR] t=100598ms id=touch0 vector=(0.88,-0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=100613ms id=touch0 vector=(0.86,-0.51) control=joystick
+[D1-20261226123715] [VECTOR] t=100630ms id=touch0 vector=(0.84,-0.54) control=joystick
+[D1-20261226123715] [VECTOR] t=100646ms id=touch0 vector=(0.83,-0.56) control=joystick
+[D1-20261226123715] [VECTOR] t=100663ms id=touch0 vector=(0.80,-0.59) control=joystick
+[D1-20261226123715] [VECTOR] t=100679ms id=touch0 vector=(0.78,-0.63) control=joystick
+[D1-20261226123715] [VECTOR] t=100696ms id=touch0 vector=(0.75,-0.67) control=joystick
+[D1-20261226123715] [VECTOR] t=100713ms id=touch0 vector=(0.71,-0.71) control=joystick
+[D1-20261226123715] [VECTOR] t=100729ms id=touch0 vector=(0.67,-0.74) control=joystick
+[D1-20261226123715] [VECTOR] t=100746ms id=touch0 vector=(0.64,-0.77) control=joystick
+[D1-20261226123715] [VECTOR] t=100763ms id=touch0 vector=(0.60,-0.80) control=joystick
+[D1-20261226123715] [VECTOR] t=100779ms id=touch0 vector=(0.56,-0.83) control=joystick
+[D1-20261226123715] [VECTOR] t=100796ms id=touch0 vector=(0.53,-0.85) control=joystick
+[D1-20261226123715] [VECTOR] t=100813ms id=touch0 vector=(0.50,-0.87) control=joystick
+[D1-20261226123715] [VECTOR] t=100829ms id=touch0 vector=(0.47,-0.88) control=joystick
+[D1-20261226123715] [VECTOR] t=100846ms id=touch0 vector=(0.43,-0.90) control=joystick
+[D1-20261226123715] [VECTOR] t=100863ms id=touch0 vector=(0.38,-0.92) control=joystick
+[D1-20261226123715] [VECTOR] t=100879ms id=touch0 vector=(0.33,-0.94) control=joystick
+[D1-20261226123715] [VECTOR] t=100896ms id=touch0 vector=(0.29,-0.96) control=joystick
+[D1-20261226123715] [VECTOR] t=100912ms id=touch0 vector=(0.26,-0.97) control=joystick
+[D1-20261226123715] [VECTOR] t=100929ms id=touch0 vector=(0.24,-0.97) control=joystick
+[D1-20261226123715] [VECTOR] t=100946ms id=touch0 vector=(0.22,-0.98) control=joystick
+[D1-20261226123715] [VECTOR] t=100963ms id=touch0 vector=(0.21,-0.98) control=joystick
+[D1-20261226123715] [VECTOR] t=100979ms id=touch0 vector=(0.19,-0.98) control=joystick
+[D1-20261226123715] [VECTOR] t=100996ms id=touch0 vector=(0.18,-0.98) control=joystick
+[D1-20261226123715] [VECTOR] t=101013ms id=touch0 vector=(0.17,-0.98) control=joystick
+[D1-20261226123715] [VECTOR] t=101029ms id=touch0 vector=(0.17,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=101046ms id=touch0 vector=(0.16,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=101063ms id=touch0 vector=(0.15,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=101079ms id=touch0 vector=(0.14,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=101213ms id=touch0 vector=(0.15,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=101229ms id=touch0 vector=(0.16,-0.99) control=joystick
+[D1-20261226123715] [VECTOR] t=101246ms id=touch0 vector=(0.19,-0.98) control=joystick
+[D1-20261226123715] [VECTOR] t=101263ms id=touch0 vector=(0.23,-0.97) control=joystick
+[D1-20261226123715] [VECTOR] t=101280ms id=touch0 vector=(0.26,-0.96) control=joystick
+[D1-20261226123715] [VECTOR] t=101296ms id=touch0 vector=(0.30,-0.96) control=joystick
+[D1-20261226123715] [VECTOR] t=101313ms id=touch0 vector=(0.32,-0.95) control=joystick
+[D1-20261226123715] [VECTOR] t=101329ms id=touch0 vector=(0.34,-0.94) control=joystick
+[D1-20261226123715] [VECTOR] t=101350ms id=touch0 vector=(0.37,-0.93) control=joystick
+[D1-20261226123715] [VECTOR] t=101365ms id=touch0 vector=(0.35,-0.67) control=joystick
+[D1-20261226123715] [VECTOR] t=101382ms id=touch0 vector=(0.25,-0.24) control=joystick
+[D1-20261226123715] [VECTOR] t=101397ms id=touch0 vector=(0.10,0.14) control=joystick
+[D1-20261226123715] [VECTOR] t=101414ms id=touch0 vector=(0.04,0.31) control=joystick
+[D1-20261226123715] [INPUT] t=101414ms end id=touch0 nid=11 result={"ok":true,"control":"joystick"} mode=idle
+[D1-20261226123715] [BUTTON] t=105430ms ResetBtn tapped ready=true
+[D1-20261226123715] [HARD-RESET] t=105430ms source=Motion before=(5.38,0.65,-4.87) velBefore=(0.00,0.00,0.00) target=(0,0,3) after=(0.00,0.00,3.00) syncOk=true
+[D1-20261226123715] [READY] t=105430ms after-reset
+[D1-20261226123715] [ANIM] t=105430ms state=idle
+[D1-20261226123715] [RESET-VISUAL] t=105430ms yaw=180 modelOffsetY=-0.66 anim=idle
+[D1-20261226123715] [INPUT] t=136244ms begin id=touch0 nid=12 at=(1105,346) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=60
+[D1-20261226123715] [ANIM] t=136262ms state=charge
+[D1-20261226123715] [VECTOR] t=136262ms id=touch0 vector=(0.00,0.00) control=brace
+[D1-20261226123715] [INPUT] t=136377ms end id=touch0 nid=12 result={"ok":true,"control":"brace"} mode=idle
+[D1-20261226123715] [ANIM] t=136395ms state=idle
+[D1-20261226123715] [INPUT] t=140311ms begin id=touch0 nid=13 at=(1121,352) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=60
+[D1-20261226123715] [ANIM] t=140332ms state=charge
+[D1-20261226123715] [INPUT] t=146228ms begin id=touch1 nid=14 at=(307,513) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=60
+[D1-20261226123715] [VECTOR] t=146278ms id=touch1 vector=(0.00,-0.00) control=joystick
+[D1-20261226123715] [INPUT] t=146278ms end id=touch1 nid=14 result={"ok":true,"control":"joystick"} mode=idle
+[D1-20261226123715] [VECTOR] t=146294ms id=touch0 vector=(0.00,0.00) control=brace
+[D1-20261226123715] [INPUT] t=146510ms begin id=touch1 nid=15 at=(244,553) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=60
+[D1-20261226123715] [VECTOR] t=146543ms id=touch1 vector=(0.01,0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=146560ms id=touch1 vector=(0.02,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=146577ms id=touch1 vector=(0.08,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=146593ms id=touch1 vector=(0.12,-0.04) control=joystick
+[D1-20261226123715] [VECTOR] t=146610ms id=touch1 vector=(0.16,-0.07) control=joystick
+[D1-20261226123715] [VECTOR] t=146627ms id=touch1 vector=(0.20,-0.09) control=joystick
+[D1-20261226123715] [VECTOR] t=146643ms id=touch1 vector=(0.22,-0.10) control=joystick
+[D1-20261226123715] [VECTOR] t=146660ms id=touch1 vector=(0.24,-0.11) control=joystick
+[D1-20261226123715] [VECTOR] t=146677ms id=touch1 vector=(0.28,-0.13) control=joystick
+[D1-20261226123715] [VECTOR] t=146693ms id=touch1 vector=(0.31,-0.16) control=joystick
+[D1-20261226123715] [VECTOR] t=146710ms id=touch1 vector=(0.33,-0.19) control=joystick
+[D1-20261226123715] [VECTOR] t=146727ms id=touch1 vector=(0.36,-0.21) control=joystick
+[D1-20261226123715] [VECTOR] t=146743ms id=touch1 vector=(0.39,-0.22) control=joystick
+[D1-20261226123715] [VECTOR] t=146760ms id=touch1 vector=(0.41,-0.23) control=joystick
+[D1-20261226123715] [VECTOR] t=146777ms id=touch1 vector=(0.43,-0.23) control=joystick
+[D1-20261226123715] [VECTOR] t=146794ms id=touch1 vector=(0.45,-0.23) control=joystick
+[D1-20261226123715] [VECTOR] t=146810ms id=touch1 vector=(0.47,-0.24) control=joystick
+[D1-20261226123715] [VECTOR] t=146826ms id=touch1 vector=(0.48,-0.25) control=joystick
+[D1-20261226123715] [VECTOR] t=146843ms id=touch1 vector=(0.50,-0.27) control=joystick
+[D1-20261226123715] [VECTOR] t=146860ms id=touch1 vector=(0.53,-0.28) control=joystick
+[D1-20261226123715] [VECTOR] t=146876ms id=touch1 vector=(0.54,-0.31) control=joystick
+[D1-20261226123715] [VECTOR] t=146893ms id=touch1 vector=(0.56,-0.32) control=joystick
+[D1-20261226123715] [VECTOR] t=146910ms id=touch1 vector=(0.58,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=146927ms id=touch1 vector=(0.60,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=146946ms id=touch1 vector=(0.61,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=146961ms id=touch1 vector=(0.62,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=146961ms id=touch1 vector=(0.62,-0.36) control=joystick
+[D1-20261226123715] [VECTOR] t=147008ms id=touch1 vector=(0.63,-0.36) control=joystick
+[D1-20261226123715] [VECTOR] t=147040ms id=touch1 vector=(0.64,-0.36) control=joystick
+[D1-20261226123715] [VECTOR] t=147056ms id=touch1 vector=(0.64,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=147072ms id=touch1 vector=(0.65,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=147106ms id=touch1 vector=(0.66,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=147137ms id=touch1 vector=(0.67,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=147169ms id=touch1 vector=(0.68,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=147186ms id=touch1 vector=(0.68,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=147201ms id=touch1 vector=(0.69,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=147233ms id=touch1 vector=(0.70,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=147265ms id=touch1 vector=(0.71,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=147297ms id=touch1 vector=(0.72,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=147345ms id=touch1 vector=(0.73,-0.36) control=joystick
+[D1-20261226123715] [VECTOR] t=147410ms id=touch1 vector=(0.73,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=147427ms id=touch1 vector=(0.74,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=147493ms id=touch1 vector=(0.75,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=147560ms id=touch1 vector=(0.76,-0.33) control=joystick
+[D1-20261226123715] [VECTOR] t=147610ms id=touch1 vector=(0.77,-0.33) control=joystick
+[D1-20261226123715] [VECTOR] t=147660ms id=touch1 vector=(0.78,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=147693ms id=touch1 vector=(0.79,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=147710ms id=touch1 vector=(0.80,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=147727ms id=touch1 vector=(0.83,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=147743ms id=touch1 vector=(0.86,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=147760ms id=touch1 vector=(0.88,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=147776ms id=touch1 vector=(0.90,-0.40) control=joystick
+[D1-20261226123715] [VECTOR] t=147793ms id=touch1 vector=(0.92,-0.40) control=joystick
+[D1-20261226123715] [VECTOR] t=147810ms id=touch1 vector=(0.91,-0.41) control=joystick
+[D1-20261226123715] [VECTOR] t=147893ms id=touch1 vector=(0.91,-0.42) control=joystick
+[D1-20261226123715] [VECTOR] t=147960ms id=touch1 vector=(0.91,-0.41) control=joystick
+[D1-20261226123715] [VECTOR] t=147993ms id=touch1 vector=(0.92,-0.40) control=joystick
+[D1-20261226123715] [VECTOR] t=148010ms id=touch1 vector=(0.92,-0.39) control=joystick
+[D1-20261226123715] [VECTOR] t=148077ms id=touch1 vector=(0.92,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=148126ms id=touch1 vector=(0.93,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=148177ms id=touch1 vector=(0.93,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=148243ms id=touch1 vector=(0.93,-0.36) control=joystick
+[D1-20261226123715] [VECTOR] t=148293ms id=touch1 vector=(0.93,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=148310ms id=touch1 vector=(0.94,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=148343ms id=touch1 vector=(0.94,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=148376ms id=touch1 vector=(0.94,-0.33) control=joystick
+[D1-20261226123715] [VECTOR] t=148410ms id=touch1 vector=(0.95,-0.32) control=joystick
+[D1-20261226123715] [VECTOR] t=148493ms id=touch1 vector=(0.95,-0.31) control=joystick
+[D1-20261226123715] [VECTOR] t=148710ms id=touch1 vector=(0.95,-0.32) control=joystick
+[D1-20261226123715] [VECTOR] t=148793ms id=touch1 vector=(0.94,-0.33) control=joystick
+[D1-20261226123715] [VECTOR] t=148826ms id=touch1 vector=(0.94,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=148876ms id=touch1 vector=(0.94,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=148910ms id=touch1 vector=(0.93,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=148943ms id=touch1 vector=(0.93,-0.38) control=joystick
+[D1-20261226123715] [VECTOR] t=149010ms id=touch1 vector=(0.93,-0.37) control=joystick
+[D1-20261226123715] [VECTOR] t=149026ms id=touch1 vector=(0.93,-0.36) control=joystick
+[D1-20261226123715] [VECTOR] t=149060ms id=touch1 vector=(0.94,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=149076ms id=touch1 vector=(0.94,-0.34) control=joystick
+[D1-20261226123715] [VECTOR] t=149176ms id=touch1 vector=(0.94,-0.33) control=joystick
+[D1-20261226123715] [VECTOR] t=149226ms id=touch1 vector=(0.95,-0.32) control=joystick
+[D1-20261226123715] [VECTOR] t=149243ms id=touch1 vector=(0.95,-0.31) control=joystick
+[D1-20261226123715] [LIFECYCLE] t=150022ms EVENT_HIDE before mode=move qi=60 touches=2 vector=(0.9515975421450132,-0.307346901372976) pending=null
+[D1-20261226123715] [LIFECYCLE] t=150022ms EVENT_HIDE after mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=60 lastBurstAt=-1000000000 burstCooldownUntil=-1000000000
+[D1-20261226123715] [LIFECYCLE] t=150022ms EVENT_SHOW mode=idle touches=0 oldInputResumed=false ready=true
+[D1-20261226123715] [ANIM] t=150038ms state=idle
+[D1-20261226123715] [INPUT] t=160779ms begin id=touch0 nid=16 at=(231,516) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=60
+[D1-20261226123715] [VECTOR] t=160796ms id=touch0 vector=(0.01,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=160812ms id=touch0 vector=(0.02,-0.04) control=joystick
+[D1-20261226123715] [VECTOR] t=160829ms id=touch0 vector=(0.04,-0.17) control=joystick
+[D1-20261226123715] [VECTOR] t=160846ms id=touch0 vector=(0.05,-0.30) control=joystick
+[D1-20261226123715] [VECTOR] t=160863ms id=touch0 vector=(0.04,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=160879ms id=touch0 vector=(0.03,-0.40) control=joystick
+[D1-20261226123715] [VECTOR] t=160896ms id=touch0 vector=(0.01,-0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=160913ms id=touch0 vector=(-0.02,-0.51) control=joystick
+[D1-20261226123715] [VECTOR] t=160929ms id=touch0 vector=(-0.06,-0.55) control=joystick
+[D1-20261226123715] [VECTOR] t=160945ms id=touch0 vector=(-0.10,-0.59) control=joystick
+[D1-20261226123715] [VECTOR] t=160962ms id=touch0 vector=(-0.15,-0.62) control=joystick
+[D1-20261226123715] [VECTOR] t=160982ms id=touch0 vector=(-0.20,-0.64) control=joystick
+[D1-20261226123715] [VECTOR] t=160998ms id=touch0 vector=(-0.26,-0.65) control=joystick
+[D1-20261226123715] [VECTOR] t=161014ms id=touch0 vector=(-0.31,-0.68) control=joystick
+[D1-20261226123715] [VECTOR] t=161030ms id=touch0 vector=(-0.36,-0.71) control=joystick
+[D1-20261226123715] [VECTOR] t=161046ms id=touch0 vector=(-0.40,-0.75) control=joystick
+[D1-20261226123715] [VECTOR] t=161062ms id=touch0 vector=(-0.44,-0.77) control=joystick
+[D1-20261226123715] [VECTOR] t=161079ms id=touch0 vector=(-0.48,-0.77) control=joystick
+[D1-20261226123715] [VECTOR] t=161096ms id=touch0 vector=(-0.52,-0.77) control=joystick
+[D1-20261226123715] [VECTOR] t=161112ms id=touch0 vector=(-0.56,-0.76) control=joystick
+[D1-20261226123715] [VECTOR] t=161129ms id=touch0 vector=(-0.59,-0.75) control=joystick
+[D1-20261226123715] [VECTOR] t=161146ms id=touch0 vector=(-0.62,-0.73) control=joystick
+[D1-20261226123715] [VECTOR] t=161163ms id=touch0 vector=(-0.63,-0.70) control=joystick
+[D1-20261226123715] [VECTOR] t=161179ms id=touch0 vector=(-0.65,-0.64) control=joystick
+[D1-20261226123715] [VECTOR] t=161196ms id=touch0 vector=(-0.65,-0.57) control=joystick
+[D1-20261226123715] [VECTOR] t=161212ms id=touch0 vector=(-0.65,-0.50) control=joystick
+[D1-20261226123715] [VECTOR] t=161229ms id=touch0 vector=(-0.65,-0.42) control=joystick
+[D1-20261226123715] [VECTOR] t=161246ms id=touch0 vector=(-0.63,-0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=161262ms id=touch0 vector=(-0.62,-0.28) control=joystick
+[D1-20261226123715] [VECTOR] t=161279ms id=touch0 vector=(-0.60,-0.22) control=joystick
+[D1-20261226123715] [VECTOR] t=161296ms id=touch0 vector=(-0.58,-0.16) control=joystick
+[D1-20261226123715] [VECTOR] t=161312ms id=touch0 vector=(-0.55,-0.09) control=joystick
+[D1-20261226123715] [VECTOR] t=161329ms id=touch0 vector=(-0.53,-0.04) control=joystick
+[D1-20261226123715] [VECTOR] t=161346ms id=touch0 vector=(-0.52,0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=161362ms id=touch0 vector=(-0.50,0.07) control=joystick
+[D1-20261226123715] [VECTOR] t=161379ms id=touch0 vector=(-0.48,0.13) control=joystick
+[D1-20261226123715] [VECTOR] t=161396ms id=touch0 vector=(-0.45,0.19) control=joystick
+[D1-20261226123715] [VECTOR] t=161412ms id=touch0 vector=(-0.42,0.24) control=joystick
+[D1-20261226123715] [VECTOR] t=161429ms id=touch0 vector=(-0.39,0.30) control=joystick
+[D1-20261226123715] [VECTOR] t=161446ms id=touch0 vector=(-0.36,0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=161463ms id=touch0 vector=(-0.33,0.39) control=joystick
+[D1-20261226123715] [VECTOR] t=161479ms id=touch0 vector=(-0.31,0.43) control=joystick
+[D1-20261226123715] [VECTOR] t=161495ms id=touch0 vector=(-0.28,0.47) control=joystick
+[D1-20261226123715] [VECTOR] t=161513ms id=touch0 vector=(-0.25,0.49) control=joystick
+[D1-20261226123715] [VECTOR] t=161529ms id=touch0 vector=(-0.22,0.52) control=joystick
+[D1-20261226123715] [VECTOR] t=161546ms id=touch0 vector=(-0.20,0.53) control=joystick
+[D1-20261226123715] [VECTOR] t=161563ms id=touch0 vector=(-0.18,0.54) control=joystick
+[D1-20261226123715] [VECTOR] t=161579ms id=touch0 vector=(-0.16,0.55) control=joystick
+[D1-20261226123715] [VECTOR] t=161596ms id=touch0 vector=(-0.14,0.56) control=joystick
+[D1-20261226123715] [VECTOR] t=161613ms id=touch0 vector=(-0.12,0.56) control=joystick
+[D1-20261226123715] [VECTOR] t=161629ms id=touch0 vector=(-0.11,0.54) control=joystick
+[D1-20261226123715] [VECTOR] t=161645ms id=touch0 vector=(-0.10,0.51) control=joystick
+[D1-20261226123715] [VECTOR] t=161662ms id=touch0 vector=(-0.10,0.46) control=joystick
+[D1-20261226123715] [VECTOR] t=161679ms id=touch0 vector=(-0.11,0.35) control=joystick
+[D1-20261226123715] [VECTOR] t=161696ms id=touch0 vector=(-0.13,0.25) control=joystick
+[D1-20261226123715] [VECTOR] t=161713ms id=touch0 vector=(-0.16,0.17) control=joystick
+[D1-20261226123715] [VECTOR] t=161732ms id=touch0 vector=(-0.19,0.12) control=joystick
+[D1-20261226123715] [VECTOR] t=161748ms id=touch0 vector=(-0.22,0.08) control=joystick
+[D1-20261226123715] [VECTOR] t=161764ms id=touch0 vector=(-0.26,0.05) control=joystick
+[D1-20261226123715] [VECTOR] t=161780ms id=touch0 vector=(-0.29,0.04) control=joystick
+[D1-20261226123715] [VECTOR] t=161797ms id=touch0 vector=(-0.32,0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=161812ms id=touch0 vector=(-0.35,0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=161829ms id=touch0 vector=(-0.38,0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=161845ms id=touch0 vector=(-0.42,-0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=161862ms id=touch0 vector=(-0.46,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=161879ms id=touch0 vector=(-0.50,-0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=161896ms id=touch0 vector=(-0.54,-0.04) control=joystick
+[D1-20261226123715] [VECTOR] t=161913ms id=touch0 vector=(-0.58,-0.05) control=joystick
+[D1-20261226123715] [VECTOR] t=161929ms id=touch0 vector=(-0.62,-0.04) control=joystick
+[D1-20261226123715] [VECTOR] t=161946ms id=touch0 vector=(-0.66,-0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=161962ms id=touch0 vector=(-0.70,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=161979ms id=touch0 vector=(-0.73,-0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=161996ms id=touch0 vector=(-0.77,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162012ms id=touch0 vector=(-0.79,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162029ms id=touch0 vector=(-0.83,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162045ms id=touch0 vector=(-0.86,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162062ms id=touch0 vector=(-0.89,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162079ms id=touch0 vector=(-0.93,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162096ms id=touch0 vector=(-0.97,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162112ms id=touch0 vector=(-1.00,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162129ms id=touch0 vector=(-1.00,0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162146ms id=touch0 vector=(-1.00,-0.00) control=joystick
+[D1-20261226123715] [VECTOR] t=162162ms id=touch0 vector=(-1.00,-0.01) control=joystick
+[D1-20261226123715] [VECTOR] t=162179ms id=touch0 vector=(-1.00,-0.02) control=joystick
+[D1-20261226123715] [VECTOR] t=162196ms id=touch0 vector=(-1.00,-0.03) control=joystick
+[D1-20261226123715] [VECTOR] t=162212ms id=touch0 vector=(-1.00,-0.05) control=joystick
+[D1-20261226123715] [VECTOR] t=162229ms id=touch0 vector=(-1.00,-0.06) control=joystick
+[D1-20261226123715] [VECTOR] t=162246ms id=touch0 vector=(-1.00,-0.08) control=joystick
+[D1-20261226123715] [VECTOR] t=162262ms id=touch0 vector=(-1.00,-0.09) control=joystick
+[D1-20261226123715] [VECTOR] t=162313ms id=touch0 vector=(-0.96,-0.07) control=joystick
+[D1-20261226123715] [VECTOR] t=162329ms id=touch0 vector=(-0.92,-0.05) control=joystick
+[D1-20261226123715] [INPUT] t=162329ms begin id=touch1 nid=17 at=(1135,567) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=60
+[D1-20261226123715] [INPUT] t=162329ms end id=touch0 nid=16 result={"ok":true,"control":"joystick"} mode=air
+[D1-20261226123715] [IMPULSE] t=162347ms kind=jump vy=6.5 count=1 source=Motion
+[D1-20261226123715] [VECTOR] t=162347ms id=touch1 vector=(0.00,0.00) control=jump
+[D1-20261226123715] [CONTACT-EXIT] t=162363ms vs Ground sheepPos=(0.55,0.86,1.49)
+[D1-20261226123715] [INPUT] t=162380ms end id=touch1 nid=17 result={"ok":true,"control":"jump"} mode=air
+[D1-20261226123715] [ANIM] t=163629ms state=landing
+[D1-20261226123715] [LAND] t=163629ms modeAfter=idle
+[D1-20261226123715] [ANIM] t=164386ms state=idle
+[D1-20261226123715] [BUTTON] t=167362ms LogBtn tapped ready=true
