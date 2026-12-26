@@ -1,8 +1,6 @@
-== tests/config-isolation-test.mjs
-(node:5458) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/tmp/formal-integration-v11/review/reports/FORMAL-INTEGRATION-V11-001/project/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
-Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /home/hatch/workspace/tmp/formal-integration-v11/review/reports/FORMAL-INTEGRATION-V11-001/project/package.json.
-(Use `node --trace-warnings ...` to show where the warning was created)
+CLEAN-CHECKOUT HEAD fd7b2028ac3aa2fbe579a7d0f54a07d986c9c936
+TEST-FILES 20
+=== tests/config-isolation-test.mjs ===
 PASS N1 missing production config rejected
 PASS N1b null production config rejected
 PASS N2 TEST_CONFIG as production rejected
@@ -23,8 +21,12 @@ PASS P5 factory config passes source check (fails only as unconfigured)
 PASS P5b root and nested topHit frozen
 PASS P5c factory config with topHit passes guard
 config-isolation 19/19
+STDERR (node:8187) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/tmp/clean-v12/project/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/tmp/clean-v12/project/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
 EXIT=0 tests/config-isolation-test.mjs
-== tests/e3-probe-v16-static-test.mjs
+=== tests/e3-probe-v16-static-test.mjs ===
 PASS no-direct-adapter-reset
 PASS uses-motion-system
 PASS no-exception-message-read
@@ -60,7 +62,7 @@ PASS required-reset-exit-after
 PASS required-reset-contact-cleaned
 E3-PROBE-V16-STATIC 33/33
 EXIT=0 tests/e3-probe-v16-static-test.mjs
-== tests/e3-probe-v17-static-test.mjs
+=== tests/e3-probe-v17-static-test.mjs ===
 PASS version-v17
 PASS no-direct-adapter-reset
 PASS formal-reset-chain
@@ -122,7 +124,7 @@ PASS required-fault-action-rejected
 PASS required-fault-not-auto-cleared
 E3-PROBE-V17-STATIC 59/59
 EXIT=0 tests/e3-probe-v17-static-test.mjs
-== tests/formal-v11-e2-test.mjs
+=== tests/formal-v11-e2-test.mjs ===
 PASS B1 first reset sync failure returns false
 PASS B1 first failure ready closed + safeStop
 PASS B1 first failure no physicsFault disguise
@@ -169,7 +171,7 @@ PASS ASM sheep glb hash matches formal package
 PASS ASM sheep meta uuid preserved
 TOTAL 44/44
 EXIT=0 tests/formal-v11-e2-test.mjs
-== tests/open14-bullet-independent-e2-test.mjs
+=== tests/open14-bullet-independent-e2-test.mjs ===
 PASS B1 snapshot reads Bullet pos not Node pos
 PASS B2 restore success verified on Bullet state
 PASS B3 sync missing restore fails
@@ -189,7 +191,7 @@ PASS B11 verifyPhysicsState null bullet pos rejects
 PASS B12 non-Motion restore rejected zero bullet change
 OPEN14-BULLET-E2 TOTAL 17/17
 EXIT=0 tests/open14-bullet-independent-e2-test.mjs
-== tests/open14-implementation-e2-test.mjs
+=== tests/open14-implementation-e2-test.mjs ===
 PASS C1 adjudicated values injected
 PASS C2 topHit:null blocks startup
 PASS C3 missing config rejected
@@ -228,7 +230,7 @@ PASS M1 mutated medium threshold rejects previously-passing hit
 PASS M2 mutated zero cooldown allows immediate repeat (gate is what blocks)
 OPEN14-E2 TOTAL 36/36
 EXIT=0 tests/open14-implementation-e2-test.mjs
-== tests/open14-rectification-e2-test.mjs
+=== tests/open14-rectification-e2-test.mjs ===
 PASS W1 whitelist fixed only
 PASS W2 DynamicCube unclassified
 PASS W3 unknown/empty unclassified
@@ -257,7 +259,33 @@ PASS R3 checkpoint still blocked OPEN
 PASS M1 zero-cooldown mutation allows repeat (gate detects)
 OPEN14-RECT-E2 TOTAL 26/26
 EXIT=0 tests/open14-rectification-e2-test.mjs
-== tests/step5-e2-test.mjs
+=== tests/reset-entry-e2-test.mjs ===
+PASS E1 normal R enters ResetGate+succeeds
+PASS E2 first R reset fails ready=false
+PASS E3 R after failure reaches ResetGate
+PASS E4 second success ready=true mode idle
+KEY isReset=true route=reset readyBefore=true
+RESET-FAILED ready stays closed
+GATE result=false readyAfter=false
+KEY isReset=true route=reset readyBefore=false
+READY after-reset
+GATE result=true readyAfter=true
+PASS E5 retry still fails ready closed
+PASS E6 reset exception ready closed
+PASS E6b R after exception recovers
+PASS E7 hide/show does not auto-open
+PASS E7b explicit R after show recovers
+PASS E8 physicsFault R recovers
+PASS E9 ready=false idle R rejected by gate
+PASS E10 reentrant R rejected outer succeeds
+PASS E11 ready=false move/jump/burst/brace keys rejected
+PASS E11b route table
+PASS E12 identity adapter/system/am stable
+PASS E13 assembly onKeyDown uses routeKeyboardEvent
+PASS E13b no ready early-return before reset route
+TOTAL 17/17
+EXIT=0 tests/reset-entry-e2-test.mjs
+=== tests/step5-e2-test.mjs ===
 PASS R1 valid params
 PASS R1 reject missing
 PASS R1 reject testOnly
@@ -275,7 +303,7 @@ PASS burst ok
 PASS safeStop
 TOTAL 15/15
 EXIT=0 tests/step5-e2-test.mjs
-== tests/step5-fix001-e2-test.mjs
+=== tests/step5-fix001-e2-test.mjs ===
 PASS R1 OPEN-14 blocked
 PASS R1 assembly topHit null
 PASS R2 no direct*
@@ -287,7 +315,7 @@ PASS RESET fail rollback qi
 PASS RESET fail safeStop
 TOTAL 9/9
 EXIT=0 tests/step5-fix001-e2-test.mjs
-== tests/step5-fix002-e2-test.mjs
+=== tests/step5-fix002-e2-test.mjs ===
 PASS sync-fail rollback physics {"x":1,"y":0.66,"z":5}
 PASS sync-fail rollback qi/world 
 PASS sync-fail safeStop 
@@ -300,7 +328,7 @@ PASS joystick TOUCH_CANCEL release
 PASS ready-closed rejects new input 
 TOTAL 10/10
 EXIT=0 tests/step5-fix002-e2-test.mjs
-== tests/step5-fix003-e2-test.mjs
+=== tests/step5-fix003-e2-test.mjs ===
 PASS prod reset success READY 
 PASS prod reset fail READY closed 
 PASS new input rejected 
@@ -308,32 +336,32 @@ PASS restore fail READY closed
 PASS evil exception safe 
 TOTAL 5/5
 EXIT=0 tests/step5-fix003-e2-test.mjs
-== tests/step5-fix004-e2-test.mjs
+=== tests/step5-fix004-e2-test.mjs ===
 PASS verify ok
 PASS node ok body vel bad reject
 PASS read fail reject
 PASS adapter vel-throw syncOk false
 TOTAL 4/4
 EXIT=0 tests/step5-fix004-e2-test.mjs
-== tests/step5-fix005-e2-test.mjs
+=== tests/step5-fix005-e2-test.mjs ===
 PASS apply read-fail aborts
 PASS apply normal ok
 TOTAL 2/2
 EXIT=0 tests/step5-fix005-e2-test.mjs
-== tests/step5-fix006-e2-test.mjs
+=== tests/step5-fix006-e2-test.mjs ===
 PASS physics fail propagates
 PASS safeStop after fail
 PASS no pending impulse left
 TOTAL 3/3
 EXIT=0 tests/step5-fix006-e2-test.mjs
-== tests/step5-fix007-e2-test.mjs
+=== tests/step5-fix007-e2-test.mjs ===
 PASS fault latched
 PASS EVENT_SHOW does not clear fault
 PASS new input rejected
 PASS successful reset clears fault
 TOTAL 4/4
 EXIT=0 tests/step5-fix007-e2-test.mjs
-== tests/step5-fix008-e2-test.mjs
+=== tests/step5-fix008-e2-test.mjs ===
 PASS combo fault latched
 PASS hide/show fault stays
 PASS next frame ok no auto clear
@@ -346,7 +374,7 @@ FRAME-TOTAL 2/2
 NEW-TOTAL 2/2
 TOTAL 4/4
 EXIT=0 tests/step5-fix008-e2-test.mjs
-== tests/step5-fix010-e2-test.mjs
+=== tests/step5-fix010-e2-test.mjs ===
 PASS old touch cleared
 PASS old touch move rejected
 PASS fault latched
@@ -367,7 +395,7 @@ FRAME-TOTAL 2/2
 NEW-TOTAL 2/2
 TOTAL 12/12
 EXIT=0 tests/step5-fix010-e2-test.mjs
-== e2-test.mjs
+=== e2-test.mjs ===
 PASS no RobotCore
 PASS no TEST_CONFIG
 PASS visual/physics split
@@ -376,7 +404,7 @@ PASS generation guard
 PASS negative: no teleport reset
 E2 6/6
 EXIT=0 e2-test.mjs
-== lifecycle-test.mjs
+=== lifecycle-test.mjs ===
 PASS start registers input listener
 PASS colliders registered
 [S3S1] RESET-DONE gen=2 velocities-cleared callbacks-reregistered
@@ -392,3 +420,12 @@ PASS F destroy unregisters input+colliders
 PASS F2 old callback silent after destroy
 E2-component-behavior 9/9 (real Stage1Base executed with cc mocks; engine E3 pending)
 EXIT=0 lifecycle-test.mjs
+=== tools/gate-check.sh ===
+PASS 生产无direct入口
+PASS 无异常插值
+PASS 恢复测试无手工ready
+PASS FIX009无手工ready
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+PASS 探针无直调hardReset
+GATE_EXIT=0
