@@ -8,7 +8,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
-import { ProductionInputAdapter, ResetGate, bindPhysicsFault,routeKeyboardEvent} from './ProductionInputAdapter';
+import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
 const { ccclass } = _decorator;
@@ -181,15 +181,19 @@ export class ProductionAssembly extends Component {
   }
   private onKeyDown(e:EventKeyboard){
     if(!this.adapter)return;
-    if(this.keys.has(e.keyCode))return; // OS key-repeat must not re-fire actions/reset
-    const route=routeKeyboardEvent(e.keyCode===KeyCode.KEY_R,this.adapter.ready);
-    if(route==='reject')return; // ordinary keys stay behind ready gate
-    this.keys.add(e.keyCode);
-    if(route==='reset'){this.doReset('keyboard');return;} // ResetGate decides recoverability
-    if(e.keyCode===KeyCode.SPACE)this.system.am.requestJump(this.system.stepCount,this.nowMs);
-    if(e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)
-      this.system.am.requestBurst(this.system.stepCount,this.nowMs);
-    if(e.keyCode===KeyCode.KEY_F)this.system.am.setBrace(true,this.nowMs);
+    dispatchKeyboardEvent({
+      adapter:this.adapter,system:this.system,log:this.log,nowMs:this.nowMs,
+      codes:{reset:KeyCode.KEY_R,jump:KeyCode.SPACE,
+        burst:[KeyCode.SHIFT_LEFT,KeyCode.SHIFT_RIGHT],brace:KeyCode.KEY_F},
+      pressed:this.keys,
+      onResetSuccess:()=>this.resetVisual(),
+    },e.keyCode);
+  }
+  private resetVisual(){
+    this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
+    this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
+    this.animState=''; this.playAnim('idle');
+    this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
   }
   private onKeyUp(e:EventKeyboard){
     this.keys.delete(e.keyCode);
@@ -218,12 +222,7 @@ export class ProductionAssembly extends Component {
   }
   doReset(_why:string){
     const ok=new ResetGate(this.adapter).run(this.system,this.log);
-    if(ok){ // visual state follows the verified physics reset, in place
-      this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
-      this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
-      this.animState=''; this.playAnim('idle');
-      this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
-    }
+    if(ok)this.resetVisual();
     return ok;
   }
   private onContactEnter(ev:any){

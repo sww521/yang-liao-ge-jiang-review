@@ -1,0 +1,20 @@
+CMD: bash tools/gate-check.sh .
+PASS 生产无direct入口
+PASS 无异常插值
+PASS 恢复测试无手工ready
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+PASS 探针无直调hardReset
+GATE_EXIT=0
+NEGATIVE: inject testOnly:true into temp copy TopHitPolicy.ts
+PASS 生产无direct入口
+PASS 无异常插值
+PASS 恢复测试无手工ready
+FAIL 生产无testOnly
+/home/hatch/workspace/tmp/gate-neg/assets/scripts/d1/TopHitPolicy.ts:13:const x={testOnly:true};
+PASS OPEN-14未启用候选值
+PASS 探针无直调hardReset
+NEG_EXIT=1
+MISSING-TARGET: bash tools/gate-check.sh /nonexistent
+FAIL project dir missing: /nonexistent
+MISSING_EXIT=1

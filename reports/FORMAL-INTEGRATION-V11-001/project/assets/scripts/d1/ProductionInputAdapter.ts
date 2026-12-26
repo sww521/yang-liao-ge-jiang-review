@@ -7,6 +7,33 @@ export function routeKeyboardEvent(isResetKey:boolean,ready:boolean):'reset'|'in
   if(isResetKey)return 'reset';
   return ready?'input':'reject';
 }
+// V1.3 full production keyboard dispatch, shared verbatim by
+// ProductionAssembly.onKeyDown and the E2 entry test. Includes keyCode
+// mapping, OS key-repeat debounce, ready gate, ResetGate entry and
+// ordinary action dispatch. Assembly only supplies cc KeyCode constants,
+// the pressed-key set, and the visual-reset callback.
+export interface KeyboardCodes{reset:number;jump:number;burst:number[];brace:number}
+export interface KeyboardDispatchCtx{
+  adapter:ProductionInputAdapter;system:any;log:LogFn;nowMs:number;
+  codes:KeyboardCodes;pressed:Set<number>;onResetSuccess?:()=>void;
+}
+export function dispatchKeyboardEvent(ctx:KeyboardDispatchCtx,keyCode:number):boolean|'input'|'rejected'|'repeat'{
+  if(ctx.pressed.has(keyCode))return 'repeat';
+  const isReset=keyCode===ctx.codes.reset;
+  const route=routeKeyboardEvent(isReset,ctx.adapter.ready);
+  if(route==='reject')return 'rejected';
+  ctx.pressed.add(keyCode);
+  if(route==='reset'){
+    const ok=new ResetGate(ctx.adapter).run(ctx.system,ctx.log);
+    if(ok&&ctx.onResetSuccess)ctx.onResetSuccess();
+    return ok;
+  }
+  const am=ctx.system.am;
+  if(keyCode===ctx.codes.jump)am.requestJump(ctx.system.stepCount,ctx.nowMs);
+  else if(ctx.codes.burst.includes(keyCode))am.requestBurst(ctx.system.stepCount,ctx.nowMs);
+  else if(keyCode===ctx.codes.brace)am.setBrace(true,ctx.nowMs);
+  return 'input';
+}
 export interface Emitter{on:(t:string,cb:any)=>void;off:(t:string,cb:any)=>void}
 export interface AdapterHooks{
   // return true if the point hit a UI button (AUTO/LOG/RESET) and was consumed

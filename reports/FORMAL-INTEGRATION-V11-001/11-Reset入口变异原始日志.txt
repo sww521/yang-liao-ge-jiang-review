@@ -1,0 +1,28 @@
+MUTATION: routeKeyboardEvent reset requires ready=true (wrong logic)
+7c7
+<   if(isResetKey)return 'reset';
+---
+>   if(isResetKey&&ready)return 'reset';
+CMD: node tests/reset-entry-e2-test.mjs
+PASS E1 normal R enters ResetGate+succeeds+visual callback
+PASS E2 first R reset fails ready=false
+FAIL E3 R after failure reaches ResetGate via production dispatch
+FAIL E4 second success ready=true mode idle
+RESET-FAILED ready stays closed
+KEY code=82 dispatch=false readyAfter=false
+KEY code=82 dispatch=rejected readyAfter=false
+FAIL E5 retry still fails ready closed
+PASS E6 reset exception ready closed
+FAIL E6b R after exception recovers
+PASS E7 hide/show does not auto-open
+FAIL E7b explicit R after show recovers
+FAIL E8 physicsFault R recovers
+FAIL E9 ready=false idle R rejected by gate
+PASS E10 reentrant R rejected(debounce) outer succeeds
+PASS E11 ready=false jump/burst/brace keys rejected
+FAIL E11b route table
+PASS E12 identity adapter/system/am stable
+PASS E13 assembly onKeyDown calls dispatchKeyboardEvent
+PASS E13b no ready early-return before reset route
+TOTAL 9/17
+MUT_EXIT=1
