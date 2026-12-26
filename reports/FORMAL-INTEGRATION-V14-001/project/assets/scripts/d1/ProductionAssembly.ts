@@ -161,7 +161,7 @@ export class ProductionAssembly extends Component {
     // native window key state is the truth for held direction keys.
     try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
       this.nativeDown=(e:any)=>{if([87,65,83,68,37,38,39,40].includes(e.keyCode)){this.nativeKeys.add(e.keyCode);this.keys.add(e.keyCode);}};
-      this.nativeBlur=()=>{this.nativeKeys.clear();this.keys.clear();this.latchedDir=null;};this.nativeUp=(e:any)=>{this.nativeKeys.delete(e.keyCode);this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;};
+      this.nativeBlur=()=>{this.nativeKeys.clear();this.keys.clear();this.latchedDir=null;if(this.system){this.system.am.setBrace(false,this.nowMs);this.system.am.setMoveVector(0,0);this.system.am.pendingImpulse=null;this.system.input.clearAll();}this.log('BLUR-CLEAN','brace/move/pending/latch cleared');};this.nativeUp=(e:any)=>{this.nativeKeys.delete(e.keyCode);this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;};
       w.addEventListener('keydown',this.nativeDown); w.addEventListener('keyup',this.nativeUp); w.addEventListener('blur',this.nativeBlur);
     }}catch(_e){}
     this.loadSheep();
@@ -335,7 +335,7 @@ export class ProductionAssembly extends Component {
     this.contactSet.add(uuid);
     this.log('CONTACT-ENTER',`vs ${other} uuid=${uuid} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
     const n=ev?.contacts?.[0]?.normal;
-    const support=n?Math.abs(n.y)>0.5:['Ground','EastBlock','WestBlock','ObstacleWall'].includes(other)&&sp.y>1.5||other==='Ground';
+    const support=!!n&&n.y>0.5;
     if(am.mode==='air'&&support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
       this.log('LAND',`vs ${other} uuid=${uuid} modeAfter=${am.mode}`);}
   }
@@ -436,7 +436,7 @@ export class ProductionAssembly extends Component {
     else if(!this.robotRunning&&this.keys.size===0&&this.system.input.ownerOf('joystick')===null
       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
     this.system.step(1000/60,this.nowMs);
-    if(this.port.position.y<-5){this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} checkpointFields=OPEN localRecover=HOME qiPreserved=${this.system.am.qi}`);this.latchedDir=null;this.keys.clear();this.doReset('fall');}
+    if(this.port.position.y<-5){this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} checkpointFields=OPEN localRecover=HOME qiPreserved=${this.system.am.qi}`);this.latchedDir=null;this.keys.clear();for(const u of this.contactSet)this.log('CONTACT-ABORT',`uuid=${u} reason=fall-reset`);this.contactSet.clear();const r:any=this.system.reset('local');this.log('FALL-RECOVER-RESULT',JSON.stringify(r));if(r.ok)this.resetVisual();}
     const mode=this.system.am.mode;
     if(this.nowMs>=this.animHoldUntil)
       this.playAnim(mode==='burst'?'sprint':this.system.am.brace?'charge':'idle');

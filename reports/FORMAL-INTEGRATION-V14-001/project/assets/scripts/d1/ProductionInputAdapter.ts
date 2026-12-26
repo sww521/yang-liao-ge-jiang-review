@@ -117,8 +117,9 @@ export class ProductionInputAdapter{
     this.log('INPUT',`${cancelled?'cancel':'end'} id=${id} nid=${nid} result=${JSON.stringify(r)} mode=${this.system.am.mode}`);
     return r;
   }
+  burstPrecheck(){const am=this.system.am;return am.qi>=60&&am.mode!=='air'&&am.mode!=='burst'&&am.mode!=='recover';}
   private feedBurstDir(x:number,y:number){
-    const am=this.system.am;
+    const am=this.system.am; if(!this.burstPrecheck()){am.pendingImpulse=null;this.log('BURST-REJECT','precheck qi='+am.qi+' mode='+am.mode+' pendingCleared=true');return;}
     if((am.move.x||am.move.y))return;
     const c=this.system.input.layout.burst;
     const vp=this.system.input.viewport;
