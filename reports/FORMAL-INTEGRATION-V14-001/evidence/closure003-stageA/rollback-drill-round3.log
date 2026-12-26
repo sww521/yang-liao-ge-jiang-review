@@ -1,0 +1,12 @@
+full rollback drill round3 2026-12-27T01:05:13+08:00
+== modified files: current vs pre-round vs rolled-back
+-- ProductionAssembly.ts current 656a477955671fbe6e55dc946ff3b3269c1dd912612ab3de2ae30e80e3220b55
+-- ProductionAssembly.ts pre 5840e00133a4ee2a86f0c4e3597b055819980c3eb06f4fc0e813a90b9064bb68
+-- ProductionAssembly.ts rolled 5840e00133a4ee2a86f0c4e3597b055819980c3eb06f4fc0e813a90b9064bb68
+-- ContactLifecycle.ts current b818f990dd1a3e6a3c54f138a4f1c4b111acc7ff6052a99c639843165674703e
+-- ContactLifecycle.ts pre eeb187f1adb274451666ffe51a44796c896fa2a003762040681c48c753f53c1a
+-- ContactLifecycle.ts rolled eeb187f1adb274451666ffe51a44796c896fa2a003762040681c48c753f53c1a
+-- closure003-stageA-e2-test.mjs rolled b25f289da8522b3f2983c50f3bcf390f9465cd678bd5219d4f01a96493b4af0a pre b25f289da8522b3f2983c50f3bcf390f9465cd678bd5219d4f01a96493b4af0a
+new files after rollback:
+ls: cannot access '/tmp/rollback3/d1/KeyboardGate.ts': No such file or directory
+drill in /tmp only, repo untouched

@@ -39,11 +39,19 @@ PASS AC6 normal pair both ids
 PASS AC6 duplicate enter same lifecycle
 PASS AC6 orphan exit
 PASS AC6 abort generation+1
-PASS AC6 KEY late exit closes old not new
+PASS AC6 KEY late exit ambiguous flagged, new stays open
 PASS AC6 KEY new lifecycle normal exit
 PASS AC6 multipoint one lifecycle
 PASS AC6 abort+generation
 PASS AC6 events five fields
 PASS AC4C triple trigger one stop txn
 PASS AC4C stop again after recover
-CLOSURE003-STAGEA pass=48 fail=0
+PASS R3 formal native keys empty no move
+PASS R3 diagnostic native key works
+PASS R3 diagnostic native up clears
+PASS R3 seq2 ambiguous not silent
+PASS R3 seq2 second exit closes new
+PASS R3 multi-abort exits flagged then close
+PASS R3 generation increments each abort
+ROUND3 extra done
+CLOSURE003-STAGEA pass=55 fail=0

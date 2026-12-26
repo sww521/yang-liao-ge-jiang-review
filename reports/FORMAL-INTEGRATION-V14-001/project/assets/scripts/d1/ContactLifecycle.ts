@@ -21,7 +21,11 @@ export class ContactLifecycleTracker{
     const pair=selfId+'|'+otherId;
     const queue=this.aborted.get(pair);
     if(queue&&queue.length){const old=queue.shift()!;
-      return this.rec(selfId,otherId,old,'EXIT','late-exit-after-abort');}
+      // Engine EXIT carries no lifecycle id: if a newer lifecycle is open,
+      // attribution is uncertain. Consume oldest aborted, keep new open,
+      // flag uncertainty instead of faking a clean pairing.
+      const note=this.open.has(pair)?'ambiguous-exit-uncertain':'late-exit-after-abort';
+      return this.rec(selfId,otherId,old,'EXIT',note);}
     const cur=this.open.get(pair);
     if(cur!==undefined){this.open.delete(pair);
       return this.rec(selfId,otherId,cur,'EXIT','closed');}

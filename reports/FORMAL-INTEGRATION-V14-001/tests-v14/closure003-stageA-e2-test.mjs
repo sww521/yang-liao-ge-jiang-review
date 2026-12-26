@@ -110,7 +110,7 @@ for(const src of ['blur','hide']){
  ok('AC6 abort generation+1',tr.generation===gen0+1);
  const e3=tr.enter(S,'uuidB'); // new lifecycle same pair
  const late=tr.exit(S,'uuidB'); // old exit arrives late
- ok('AC6 KEY late exit closes old not new',late.note==='late-exit-after-abort'&&late.lifecycleId===e2.lifecycleId&&tr.isOpen(S,'uuidB')===true);
+ ok('AC6 KEY late exit ambiguous flagged, new stays open',late.note==='ambiguous-exit-uncertain'&&late.lifecycleId===e2.lifecycleId&&tr.isOpen(S,'uuidB')===true);
  const x3=tr.exit(S,'uuidB');
  ok('AC6 KEY new lifecycle normal exit',x3.note==='closed'&&x3.lifecycleId===e3.lifecycleId&&tr.openCount===0);
  const e4=tr.enter(S,'uuidC',5);ok('AC6 multipoint one lifecycle',e4.points===5&&tr.openCount===1);
@@ -124,5 +124,28 @@ for(const src of ['blur','hide']){
  ok('AC4C triple trigger one stop txn',stops===1&&adapter.suspended===true);
  adapter.recoverFocus('focus');adapter.safeStop('blur');
  ok('AC4C stop again after recover',stops===2);}
+// Round3: native keyboard real entry, formal vs diagnostic
+{const {NativeKeyTracker}=await import('../project/assets/scripts/d1/KeyboardGate.ts');
+ const formal=new NativeKeyTracker(resolveBuildGate(false));
+ formal.down(87);formal.down(68);
+ ok('R3 formal native keys empty no move',formal.keys.size===0&&formal.nativeKeys.size===0&&formal.moving===false);
+ const diag=new NativeKeyTracker(resolveBuildGate(true));
+ diag.down(87);ok('R3 diagnostic native key works',diag.keys.has(87)&&diag.moving===true);
+ diag.up(87);ok('R3 diagnostic native up clears',diag.keys.size===0);}
+// Round3: lifecycle negative sequences
+{const tr=new ContactLifecycleTracker('r3');const S='sheepCol';
+ // seq2: old exit never comes, new exit first -> ambiguous flagged, next exit closes new
+ const a=tr.enter(S,'c1');tr.abortAll('reset');const b=tr.enter(S,'c1');
+ const x1=tr.exit(S,'c1');
+ ok('R3 seq2 ambiguous not silent',x1.note==='ambiguous-exit-uncertain'&&tr.isOpen(S,'c1'));
+ const x2=tr.exit(S,'c1');
+ ok('R3 seq2 second exit closes new',x2.note==='closed'&&x2.lifecycleId===b.lifecycleId&&tr.openCount===0);
+ // continuous resets multiple aborts
+ tr.enter(S,'c2');tr.abortAll('reset');tr.enter(S,'c2');tr.abortAll('reset');
+ const c=tr.enter(S,'c2');
+ const y1=tr.exit(S,'c2'),y2=tr.exit(S,'c2'),y3=tr.exit(S,'c2');
+ ok('R3 multi-abort exits flagged then close',y1.note==='ambiguous-exit-uncertain'&&y2.note==='ambiguous-exit-uncertain'&&y3.note==='closed'&&y3.lifecycleId===c.lifecycleId);
+ ok('R3 generation increments each abort',tr.generation===3);}
+console.log('ROUND3 extra done');
 console.log(`CLOSURE003-STAGEA pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

@@ -36,3 +36,10 @@ E 恢复保留：crates=settled、mechanisms=open 非默认逐项保留，E2 48/
 F 回归全绿：48/48、29/29、19/19、formal-v11 44/44（GLB 本体按期望哈希 96e75c59…316d/415784 字节恢复入隔离工程）、reset-entry 17/17；gate-check 原始输出+exit=0；回滚演练哈希对照一致（rollback-drill.log）。
 诊断包 closure003-stageA-diagnostic.zip 1175272 字节 SHA256 2522cc49d4a9d28716a756c83d2b024f5ab82ed962e4d77cac1748ebd0b29118（顶层 project/，210 文件）。段 B 操作：解压后 Creator 3.8.6 打开 project、Integration 场景预览，WASD 移动/空格跳/Shift 爆发/F 犟住/R 重置/T 机器人，日志回传；段 B 未放行前不执行。
 UNVERIFIED 不变：Creator/Bullet 原生/正式产物/段B复算。
+
+## 段A复审未通过项闭环（基线 c486f8f0）
+1. 原生键盘：NativeKeyTracker 真实入口逻辑，Assembly nativeDown/nativeUp 委托，正式态 keys/nativeKeys 不写入不移动，诊断态正常，E2 双向实测。
+2. CONTACT 身份：实际 Collider UUID（selfCollider.uuid/otherCollider.uuid），ENTER/EXIT 日志含 runId/gen/self/other/pair/lifecycle/type；ABORT 日志同字段。生产回调字段由 Assembly 代码实证，Creator 原始日志段 B UNVERIFIED。
+3. 迟到 EXIT：引擎事件无 lifecycle id 无法可靠区分，明确标记 ambiguous-exit-uncertain，消费最旧 ABORT、保持新生命周期打开、下一 EXIT 关闭新生命周期；负向序列（旧不来新先到、连续 Reset 多 ABORT）E2 通过，不伪造配对。
+4. 门禁/回滚：gate-check 缺失文件改 NA 判定、stderr 空、exit=0；本轮全量回滚演练三方哈希一致、新文件回滚后不存在。
+回归：55/55、44/44、17/17、29/29、19/19；变异 4 FAIL 被抓。诊断包 1176432 字节 SHA256 0105d4d1421cf8d49a8b6a26d5e811382bee2252cbf191fe5cb6037f0d407ec2。UNVERIFIED：Creator/Bullet 原生/正式产物/段B复算。

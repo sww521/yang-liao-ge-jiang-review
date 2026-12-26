@@ -13,6 +13,7 @@ import { createBaseProductionConfig, baseActionParams } from '../production/Prod
 import { classifyTarget } from './TopHitPolicy';
 import { DEBUG } from 'cc/env';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
+import { NativeKeyTracker } from './KeyboardGate';
 import { ContactLifecycleTracker } from './ContactLifecycle';
 import { judgeLanding } from './LandingJudge';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
@@ -32,7 +33,7 @@ export class ProductionAssembly extends Component {
   private animationRoot!:Node; private backMount!:Node; private sheepModel:Node|null=null;
   private sheepAnim:SkeletalAnimation|null=null; private animState=''; private animHoldUntil=0;
   private animReady=false; private animInitStarted=false;
-  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contacts!:ContactLifecycleTracker; private nativeFocus:any=null; private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
+  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private keyTracker!:NativeKeyTracker; private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contacts!:ContactLifecycleTracker; private nativeFocus:any=null; private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
   private label!:Label; private canvas!:Node; private knob!:Node;
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
@@ -168,8 +169,8 @@ export class ProductionAssembly extends Component {
     // Gemini diagnosis 2026-12-26: editor preview blur synthesizes KEYUP;
     // native window key state is the truth for held direction keys.
     try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
-      this.nativeDown=(e:any)=>{if([87,65,83,68,37,38,39,40].includes(e.keyCode)){this.nativeKeys.add(e.keyCode);this.keys.add(e.keyCode);}};
-      this.nativeBlur=()=>{this.adapter?.safeStop('blur');};this.nativeFocus=()=>{this.adapter?.recoverFocus('focus');};this.nativeUp=(e:any)=>{this.nativeKeys.delete(e.keyCode);this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;};
+      this.keyTracker=new NativeKeyTracker(BUILD);this.keys=this.keyTracker.keys;this.nativeKeys=this.keyTracker.nativeKeys;this.nativeDown=(e:any)=>{this.keyTracker.down(e.keyCode);};
+      this.nativeBlur=()=>{this.adapter?.safeStop('blur');};this.nativeFocus=()=>{this.adapter?.recoverFocus('focus');};this.nativeUp=(e:any)=>{if(this.keyTracker.up(e.keyCode))this.latchedDir=null;};
       w.addEventListener('keydown',this.nativeDown); w.addEventListener('keyup',this.nativeUp); w.addEventListener('blur',this.nativeBlur); w.addEventListener('focus',this.nativeFocus);
     }}catch(_e){}
     this.loadSheep();
@@ -338,15 +339,15 @@ export class ProductionAssembly extends Component {
   }
   private onContactEnter(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
-    const uuid=ev?.otherCollider?.node?.uuid??other;
+    const uuid=ev?.otherCollider?.uuid??ev?.otherCollider?.node?.uuid??other;
     const am=this.system.am;
     const sp=this.port.syncPosition();
     const samples=(ev?.contacts??[]).map((c:any)=>({
       normal:c?.normal?{x:c.normal.x,y:c.normal.y,z:c.normal.z}:null,
       point:(c?.worldPoint??c?.point)?{x:(c.worldPoint??c.point).x,y:(c.worldPoint??c.point).y,z:(c.worldPoint??c.point).z}:null}));
-    const selfUuid=(this.physicsRoot as any)?.uuid??'sheep';
+    const selfUuid=ev?.selfCollider?.uuid??(this.physicsRoot as any)?.uuid??'sheep';
     const evRec=this.contacts.enter(selfUuid,uuid,samples.length);
-    this.log('CONTACT-ENTER',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} points=${samples.length} vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
+    this.log('CONTACT-ENTER',`runId=${evRec.runId} gen=${evRec.generation} self=${evRec.selfId} other=${evRec.otherId} pair=${evRec.pair} lifecycle=${evRec.lifecycleId} type=ENTER note=${evRec.note} points=${samples.length} vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
     if(!evRec.isNew)return; // duplicate enter: no repeated settlement
     const verdict=judgeLanding(samples,sp,this.port.velocity.y);
     this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode}`);
@@ -355,12 +356,12 @@ export class ProductionAssembly extends Component {
   }
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
-    const uuid=ev?.otherCollider?.node?.uuid??other;
-    const selfUuid=(this.physicsRoot as any)?.uuid??'sheep';
+    const uuid=ev?.otherCollider?.uuid??ev?.otherCollider?.node?.uuid??other;
+    const selfUuid=ev?.selfCollider?.uuid??(this.physicsRoot as any)?.uuid??'sheep';
     const evRec=this.contacts.exit(selfUuid,uuid);
     this.system.am.topHitExit(uuid);
     const sp=this.port.syncPosition();
-    this.log('CONTACT-EXIT',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
+    this.log('CONTACT-EXIT',`runId=${evRec.runId} gen=${evRec.generation} self=${evRec.selfId} other=${evRec.otherId} pair=${evRec.pair} lifecycle=${evRec.lifecycleId} type=EXIT note=${evRec.note} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
   }
   private setLabel(s:string){if(this.label)this.label.string=s;}
   private buildUI(){
