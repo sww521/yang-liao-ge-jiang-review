@@ -1,11 +1,12 @@
 // CLOSURE-003 item6/A: contact lifecycle identity. Pair = sheep|other
 // collider UUIDs. Late EXIT after ABORT consumes the oldest aborted
 // lifecycle of that pair first and never closes a newer open lifecycle.
-export interface ContactEvent{runId:string;generation:number;selfId:string;otherId:string;pair:string;lifecycleId:number;type:'ENTER'|'EXIT'|'ABORT';note:string;points:number}
+export interface ContactEvent{runId:string;generation:number;selfId:string;otherId:string;pair:string;lifecycleId:number;type:'ENTER'|'EXIT'|'ABORT'|'UNCERTAIN';note:string;points:number}
 export class ContactLifecycleTracker{
   generation=0; private nextId=1; private runId:string;
   private open=new Map<string,number>();
-  private aborted=new Map<string,number[]>(); // pair -> FIFO aborted ids awaiting late exit
+  private aborted=new Map<string,number[]>();
+  private uncertain=new Set<string>();
   events:ContactEvent[]=[];
   constructor(runId:string){this.runId=runId;}
   private rec(selfId:string,otherId:string,id:number,type:ContactEvent['type'],note:string,points=0){
@@ -21,11 +22,14 @@ export class ContactLifecycleTracker{
     const pair=selfId+'|'+otherId;
     const queue=this.aborted.get(pair);
     if(queue&&queue.length){const old=queue.shift()!;
-      // Engine EXIT carries no lifecycle id: if a newer lifecycle is open,
-      // attribution is uncertain. Consume oldest aborted, keep new open,
-      // flag uncertainty instead of faking a clean pairing.
-      const note=this.open.has(pair)?'ambiguous-exit-uncertain':'late-exit-after-abort';
-      return this.rec(selfId,otherId,old,'EXIT',note);}
+      // Engine EXIT carries no lifecycle id. With a newer lifecycle open,
+      // attribution is unprovable: record UNCERTAIN, consume oldest aborted,
+      // keep new lifecycle open (never fake normal close). It is cleaned
+      // only by ABORT (Reset/blur/hide/fall/destroy).
+      if(this.open.has(pair)){this.uncertain.add(pair);return this.rec(selfId,otherId,old,'UNCERTAIN','ambiguous-exit-uncertain');}
+      return this.rec(selfId,otherId,old,'EXIT','late-exit-after-abort');}
+    if(this.uncertain.has(pair))
+      return this.rec(selfId,otherId,this.open.get(pair)??0,'UNCERTAIN','uncertain-open-awaiting-abort');
     const cur=this.open.get(pair);
     if(cur!==undefined){this.open.delete(pair);
       return this.rec(selfId,otherId,cur,'EXIT','closed');}
@@ -37,7 +41,13 @@ export class ContactLifecycleTracker{
       const q=this.aborted.get(pair)??[];q.push(id);this.aborted.set(pair,q);
       const[selfId,otherId]=pair.split('|');
       out.push(this.rec(selfId,otherId,id,'ABORT',reason));}
-    this.generation++;return out;}
+    this.uncertain.clear();this.generation++;return out;}
   get openCount(){return this.open.size;}
   isOpen(selfId:string,otherId:string){return this.open.has(selfId+'|'+otherId);}
 }
+
+export function contactIdsFromEvent(ev:any){
+  return{selfId:ev?.selfCollider?.uuid??ev?.selfCollider?.node?.uuid??'sheep',
+    otherId:ev?.otherCollider?.uuid??ev?.otherCollider?.node?.uuid??ev?.otherCollider?.node?.name??'?'};}
+export function formatContactEvent(e:ContactEvent){
+  return `runId=${e.runId} gen=${e.generation} self=${e.selfId} other=${e.otherId} pair=${e.pair} lifecycle=${e.lifecycleId} type=${e.type} note=${e.note} points=${e.points}`;}

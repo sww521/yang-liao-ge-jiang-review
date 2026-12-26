@@ -112,7 +112,8 @@ for(const src of ['blur','hide']){
  const late=tr.exit(S,'uuidB'); // old exit arrives late
  ok('AC6 KEY late exit ambiguous flagged, new stays open',late.note==='ambiguous-exit-uncertain'&&late.lifecycleId===e2.lifecycleId&&tr.isOpen(S,'uuidB')===true);
  const x3=tr.exit(S,'uuidB');
- ok('AC6 KEY new lifecycle normal exit',x3.note==='closed'&&x3.lifecycleId===e3.lifecycleId&&tr.openCount===0);
+ ok('AC6 KEY uncertain never fake normal close',x3.type==='UNCERTAIN'&&tr.isOpen(S,'uuidB')===true);
+ tr.abortAll('reset');ok('AC6 KEY uncertain cleaned by abort',tr.openCount===0);
  const e4=tr.enter(S,'uuidC',5);ok('AC6 multipoint one lifecycle',e4.points===5&&tr.openCount===1);
  const genBefore=tr.generation;const ab=tr.abortAll('blur');
  ok('AC6 abort+generation',ab.length===1&&tr.generation===genBefore+1&&tr.openCount===0);
@@ -137,15 +138,38 @@ for(const src of ['blur','hide']){
  // seq2: old exit never comes, new exit first -> ambiguous flagged, next exit closes new
  const a=tr.enter(S,'c1');tr.abortAll('reset');const b=tr.enter(S,'c1');
  const x1=tr.exit(S,'c1');
- ok('R3 seq2 ambiguous not silent',x1.note==='ambiguous-exit-uncertain'&&tr.isOpen(S,'c1'));
+ ok('R3 seq2 UNCERTAIN not silent',x1.type==='UNCERTAIN'&&tr.isOpen(S,'c1'));
  const x2=tr.exit(S,'c1');
- ok('R3 seq2 second exit closes new',x2.note==='closed'&&x2.lifecycleId===b.lifecycleId&&tr.openCount===0);
+ ok('R3 seq2 second exit still UNCERTAIN',x2.type==='UNCERTAIN'&&tr.isOpen(S,'c1'));tr.abortAll('reset');
  // continuous resets multiple aborts
  tr.enter(S,'c2');tr.abortAll('reset');tr.enter(S,'c2');tr.abortAll('reset');
  const c=tr.enter(S,'c2');
  const y1=tr.exit(S,'c2'),y2=tr.exit(S,'c2'),y3=tr.exit(S,'c2');
- ok('R3 multi-abort exits flagged then close',y1.note==='ambiguous-exit-uncertain'&&y2.note==='ambiguous-exit-uncertain'&&y3.note==='closed'&&y3.lifecycleId===c.lifecycleId);
- ok('R3 generation increments each abort',tr.generation===3);}
+ ok('R3 multi-abort exits UNCERTAIN, abort cleans',y1.type==='UNCERTAIN'&&y2.type==='UNCERTAIN'&&y3.type==='UNCERTAIN'&&tr.isOpen(S,'c2'));tr.abortAll('reset');
+ ok('R3 generation increments each abort',tr.generation===5);}
 console.log('ROUND3 extra done');
+
+// Round4: production ids/format + real listener registration path
+{const {contactIdsFromEvent,formatContactEvent}=await import('../project/assets/scripts/d1/ContactLifecycle.ts');
+ const ids=contactIdsFromEvent({selfCollider:{uuid:'sheepCol-1'},otherCollider:{uuid:'crateCol-9',node:{uuid:'nodeX'}}});
+ ok('R4 collider uuid source',ids.selfId==='sheepCol-1'&&ids.otherId==='crateCol-9');
+ const tr=new ContactLifecycleTracker('r4');tr.enter(ids.selfId,ids.otherId,3);
+ const ab=tr.abortAll('blur')[0];const line=formatContactEvent(ab);
+ ok('R4 ABORT log all fields',line.includes('runId=r4')&&line.includes('self=sheepCol-1')&&line.includes('other=crateCol-9')&&line.includes('type=ABORT')&&line.includes('points=0')&&line.includes('lifecycle='));
+ const late=tr.exit(ids.selfId,ids.otherId);
+ ok('R4 late exit after abort no new',late.type==='EXIT'&&late.note==='late-exit-after-abort');}
+{const {NativeKeyTracker,registerNativeKeyboard}=await import('../project/assets/scripts/d1/KeyboardGate.ts');
+ const fakeWin=()=>{const h={};return{h,addEventListener:(n,f)=>h[n]=f,fire:(n,e)=>h[n](e)};};
+ let w=fakeWin();const formal=new NativeKeyTracker(resolveBuildGate(false));
+ registerNativeKeyboard(w,formal,()=>{},()=>{},()=>{});
+ w.fire('keydown',{keyCode:87});
+ ok('R4 formal real listener no move state',formal.keys.size===0&&formal.moving===false);
+ w=fakeWin();const diag=new NativeKeyTracker(resolveBuildGate(true));let blurred=0;
+ registerNativeKeyboard(w,diag,()=>blurred++,()=>{},()=>{});
+ w.fire('keydown',{keyCode:87});const held=diag.moving;
+ w.fire('blur',{});
+ ok('R4 diag listener+blur clears no revive',held===true&&diag.keys.size===0&&blurred===1);
+ w.fire('focus',{});ok('R4 focus old key not revived',diag.keys.size===0);}
+
 console.log(`CLOSURE003-STAGEA pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

@@ -13,8 +13,8 @@ import { createBaseProductionConfig, baseActionParams } from '../production/Prod
 import { classifyTarget } from './TopHitPolicy';
 import { DEBUG } from 'cc/env';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
-import { NativeKeyTracker } from './KeyboardGate';
-import { ContactLifecycleTracker } from './ContactLifecycle';
+import { NativeKeyTracker, registerNativeKeyboard } from './KeyboardGate';
+import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent } from './ContactLifecycle';
 import { judgeLanding } from './LandingJudge';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
 const { ccclass } = _decorator;
@@ -143,7 +143,7 @@ export class ProductionAssembly extends Component {
     this.adapter=new ProductionInputAdapter(this.log,{
       onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;
         for(const e of this.contacts.abortAll(reason))
-          this.log('CONTACT-ABORT',`runId=${e.runId} gen=${e.generation} pair=${e.pair} lifecycle=${e.lifecycleId} reason=${reason}`);},
+          this.log('CONTACT-ABORT',formatContactEvent(e)+` reason=${reason}`);},
       onUiTap:(x,y)=>this.uiTap(x,y),
       toInput:(x,y)=>this.toInput(x,y),
       nowMs:()=>this.nowMs,
@@ -169,9 +169,11 @@ export class ProductionAssembly extends Component {
     // Gemini diagnosis 2026-12-26: editor preview blur synthesizes KEYUP;
     // native window key state is the truth for held direction keys.
     try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
-      this.keyTracker=new NativeKeyTracker(BUILD);this.keys=this.keyTracker.keys;this.nativeKeys=this.keyTracker.nativeKeys;this.nativeDown=(e:any)=>{this.keyTracker.down(e.keyCode);};
-      this.nativeBlur=()=>{this.adapter?.safeStop('blur');};this.nativeFocus=()=>{this.adapter?.recoverFocus('focus');};this.nativeUp=(e:any)=>{if(this.keyTracker.up(e.keyCode))this.latchedDir=null;};
-      w.addEventListener('keydown',this.nativeDown); w.addEventListener('keyup',this.nativeUp); w.addEventListener('blur',this.nativeBlur); w.addEventListener('focus',this.nativeFocus);
+      this.keyTracker=new NativeKeyTracker(BUILD);this.keys=this.keyTracker.keys;this.nativeKeys=this.keyTracker.nativeKeys;
+      const reg=registerNativeKeyboard(w,this.keyTracker,
+        ()=>{this.adapter?.safeStop('blur');},()=>{this.adapter?.recoverFocus('focus');},
+        ()=>{this.latchedDir=null;});
+      this.nativeDown=reg.down;this.nativeUp=reg.up;this.nativeBlur=reg.blur;this.nativeFocus=reg.focus;
     }}catch(_e){}
     this.loadSheep();
   }
@@ -339,14 +341,13 @@ export class ProductionAssembly extends Component {
   }
   private onContactEnter(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
-    const uuid=ev?.otherCollider?.uuid??ev?.otherCollider?.node?.uuid??other;
+    const ids=contactIdsFromEvent(ev);const uuid=ids.otherId;
     const am=this.system.am;
     const sp=this.port.syncPosition();
     const samples=(ev?.contacts??[]).map((c:any)=>({
       normal:c?.normal?{x:c.normal.x,y:c.normal.y,z:c.normal.z}:null,
       point:(c?.worldPoint??c?.point)?{x:(c.worldPoint??c.point).x,y:(c.worldPoint??c.point).y,z:(c.worldPoint??c.point).z}:null}));
-    const selfUuid=ev?.selfCollider?.uuid??(this.physicsRoot as any)?.uuid??'sheep';
-    const evRec=this.contacts.enter(selfUuid,uuid,samples.length);
+    const evRec=this.contacts.enter(ids.selfId,uuid,samples.length);
     this.log('CONTACT-ENTER',`runId=${evRec.runId} gen=${evRec.generation} self=${evRec.selfId} other=${evRec.otherId} pair=${evRec.pair} lifecycle=${evRec.lifecycleId} type=ENTER note=${evRec.note} points=${samples.length} vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
     if(!evRec.isNew)return; // duplicate enter: no repeated settlement
     const verdict=judgeLanding(samples,sp,this.port.velocity.y);
@@ -356,9 +357,8 @@ export class ProductionAssembly extends Component {
   }
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
-    const uuid=ev?.otherCollider?.uuid??ev?.otherCollider?.node?.uuid??other;
-    const selfUuid=ev?.selfCollider?.uuid??(this.physicsRoot as any)?.uuid??'sheep';
-    const evRec=this.contacts.exit(selfUuid,uuid);
+    const ids=contactIdsFromEvent(ev);const uuid=ids.otherId;
+    const evRec=this.contacts.exit(ids.selfId,uuid);
     this.system.am.topHitExit(uuid);
     const sp=this.port.syncPosition();
     this.log('CONTACT-EXIT',`runId=${evRec.runId} gen=${evRec.generation} self=${evRec.selfId} other=${evRec.otherId} pair=${evRec.pair} lifecycle=${evRec.lifecycleId} type=EXIT note=${evRec.note} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
@@ -480,6 +480,6 @@ export class ProductionAssembly extends Component {
     input.off(Input.EventType.KEY_DOWN,this.onKeyDown,this);
     input.off(Input.EventType.KEY_UP,this.onKeyUp,this);
     try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);if(this.nativeFocus)w.removeEventListener('focus',this.nativeFocus);}}catch(_e){}
-    this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;if(this.contacts)for(const e of this.contacts.abortAll('destroy'))this.log('CONTACT-ABORT',`gen=${e.generation} pair=${e.pair} lifecycle=${e.lifecycleId} reason=destroy`);
+    this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;if(this.contacts)for(const e of this.contacts.abortAll('destroy'))this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=destroy');
     this.log('DESTROY','adapter detached listeners removed'); }
 }

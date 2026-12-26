@@ -43,3 +43,10 @@ UNVERIFIED 不变：Creator/Bullet 原生/正式产物/段B复算。
 3. 迟到 EXIT：引擎事件无 lifecycle id 无法可靠区分，明确标记 ambiguous-exit-uncertain，消费最旧 ABORT、保持新生命周期打开、下一 EXIT 关闭新生命周期；负向序列（旧不来新先到、连续 Reset 多 ABORT）E2 通过，不伪造配对。
 4. 门禁/回滚：gate-check 缺失文件改 NA 判定、stderr 空、exit=0；本轮全量回滚演练三方哈希一致、新文件回滚后不存在。
 回归：55/55、44/44、17/17、29/29、19/19；变异 4 FAIL 被抓。诊断包 1176432 字节 SHA256 0105d4d1421cf8d49a8b6a26d5e811382bee2252cbf191fe5cb6037f0d407ec2。UNVERIFIED：Creator/Bullet 原生/正式产物/段B复算。
+
+## 段A最终整体整改（基线 550482c2）
+1. 迟到 EXIT：UNCERTAIN 类型，不确定生命周期保持打开、只由 ABORT 清理，永不伪装正常关闭；技术限制如实记录（引擎 EXIT 无 lifecycle id）。必测序列 E2 覆盖。
+2. ABORT 日志：formatContactEvent 统一 runId/gen/self/other/pair/lifecycle/type/note/points；Collider UUID 来源 contactIdsFromEvent 生产路径实测。
+3. 原生键盘：registerNativeKeyboard 真实注册回调，Assembly 使用同一路径；正式/诊断/blur/焦点恢复 fake window 实测。
+4. 回滚：本轮修改文件三方哈希与新增文件不存在证明见 evidence/closure003-stageA/rollback-round4.log。
+回归 62/62、44/44、17/17、29/29、19/19；变异 8 FAIL 被抓；门禁 exit=0 stderr 空。诊断包 1176845 字节 SHA256 f134b66195e39f37780063e8c834c261b24881e1247106c73fc5545d6ba2ab05。UNVERIFIED：Creator/Bullet 原生/法线/正式产物/段B复算。

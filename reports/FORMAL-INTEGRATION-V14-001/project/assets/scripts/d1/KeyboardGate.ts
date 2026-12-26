@@ -13,3 +13,13 @@ export class NativeKeyTracker{
   clear(){this.keys.clear();this.nativeKeys.clear();}
   get moving(){return this.keys.size>0;}
 }
+
+export function registerNativeKeyboard(w:any,tracker:NativeKeyTracker,
+  onBlur:()=>void,onFocus:()=>void,onDirUp:()=>void){
+  const down=(e:any)=>{tracker.down(e.keyCode);};
+  const up=(e:any)=>{if(tracker.up(e.keyCode))onDirUp();};
+  const blur=()=>{tracker.clear();onBlur();};
+  const focus=()=>{onFocus();};
+  w.addEventListener('keydown',down);w.addEventListener('keyup',up);
+  w.addEventListener('blur',blur);w.addEventListener('focus',focus);
+  return{down,up,blur,focus};}

@@ -40,7 +40,8 @@ PASS AC6 duplicate enter same lifecycle
 PASS AC6 orphan exit
 PASS AC6 abort generation+1
 PASS AC6 KEY late exit ambiguous flagged, new stays open
-PASS AC6 KEY new lifecycle normal exit
+PASS AC6 KEY uncertain never fake normal close
+PASS AC6 KEY uncertain cleaned by abort
 PASS AC6 multipoint one lifecycle
 PASS AC6 abort+generation
 PASS AC6 events five fields
@@ -49,9 +50,15 @@ PASS AC4C stop again after recover
 PASS R3 formal native keys empty no move
 PASS R3 diagnostic native key works
 PASS R3 diagnostic native up clears
-PASS R3 seq2 ambiguous not silent
-PASS R3 seq2 second exit closes new
-PASS R3 multi-abort exits flagged then close
+PASS R3 seq2 UNCERTAIN not silent
+PASS R3 seq2 second exit still UNCERTAIN
+PASS R3 multi-abort exits UNCERTAIN, abort cleans
 PASS R3 generation increments each abort
 ROUND3 extra done
-CLOSURE003-STAGEA pass=55 fail=0
+PASS R4 collider uuid source
+PASS R4 ABORT log all fields
+PASS R4 late exit after abort no new
+PASS R4 formal real listener no move state
+PASS R4 diag listener+blur clears no revive
+PASS R4 focus old key not revived
+CLOSURE003-STAGEA pass=62 fail=0
