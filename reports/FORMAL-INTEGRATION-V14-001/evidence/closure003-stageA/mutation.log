@@ -1,0 +1,42 @@
+PASS AC1.1 low-qi burst no deduct
+FAIL AC1.1 jump pending preserved
+PASS AC1.1 reject reason logged
+PASS AC1.2 air joystick/brace pending preserved
+PASS AC1.2 no burst-reject from non-burst
+PASS AC1 burst created qi60
+PASS AC1 burst pending preserved
+PASS AC1.3 keyboard low-qi pending preserved qi30
+PASS AC2.1 recover ok ready
+PASS AC2.1 target (0,0.66,3)
+PASS AC2.1 preserved qi/progress/rescue/carrying/roads
+PASS AC2.1 transient cleared
+PASS AC2.1 sync fail ready closed safeStop
+PASS AC2.1 latched no resubmit
+PASS AC2.1 explicit reset recovers+unlatches
+PASS AC3 ground support
+PASS AC3 platform support
+PASS AC3 wall no land
+PASS AC3 head no land
+FAIL AC3 rising no land
+PASS AC3 missing data reject
+PASS AC3 ground+wall same frame lands
+PASS AC4 blur safeStop cleared
+PASS AC4 blur double trigger stays safeStop
+PASS AC4 blur recover old input not revived
+PASS AC4 blur new input works
+PASS AC4 hide safeStop cleared
+PASS AC4 hide double trigger stays safeStop
+PASS AC4 hide recover old input not revived
+PASS AC4 hide new input works
+PASS AC4.2 fault stays closed
+PASS AC5 diagnostic on
+PASS AC5 formal stripped
+PASS AC6 normal pair
+PASS AC6 duplicate enter same lifecycle
+PASS AC6 orphan exit
+PASS AC6 abort then late exit old id
+PASS AC6 new lifecycle not polluted by old exit path
+PASS AC6 multipoint one lifecycle
+PASS AC6 abort+generation
+PASS AC6 events carry runId/gen/pair/id/type
+CLOSURE003-STAGEA pass=39 fail=2

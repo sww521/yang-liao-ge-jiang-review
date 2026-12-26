@@ -1,0 +1,28 @@
+# CLOSURE-003 段 A 整改报告（待 ChatGPT 独立复审）
+
+基线 HEAD b19bff0db9a655801d3346d9caa0351562cf881c（文件内登记基线，实际提交 HEAD 以 Git 记录核验）。范围仅 V14 隔离副本；正式工程未改未合并；topHit:null 关闭、OPEN-14 未启用、检查点 OPEN、冻结参数未改。段 B 未启动，等老登放行。结论上限：段 A 整改完成待复审，Creator/Bullet 原生/正式产物证据 UNVERIFIED。
+
+## 六项对照
+1. 爆发预检无副作用：pointerBegin 先 peekControl 命中 burst 才 feedBurstDir；拒绝只记原因（insufficient-qi/airborne/burst-active/recover/reset/safeStop），不清空 pending、不改 move/qi。键盘 Shift 改用同一 burstPrecheck。fedDir 在 safeStop/recover/clearTouches 清除。
+2. 掉落恢复：safePoint/start 对齐 HOME (0,0.66,3)（胶囊半高约0.65、地面顶面0）；adapter.recoverLocal 走 ready/suspended/resetInProgress 门禁，reset('local')，失败 ready 关闭+safeStop+闩锁不重复提交，显式 ResetGate 成功解闩；保留 qi/roads/crates/mechanisms/rescue/carrying/progress，瞬时状态清理；日志 target=safePoint 不再误称 HOME。真实 Bullet 读回段 B UNVERIFIED。
+3. 落地支撑：LandingJudge 组合法线 y>0.5+接触点脚下几何（point.y<=footY+0.25、水平距<=0.55，候选阈值非冻结）+velY<=0.5；多点任一有效支撑即 LAND；数据缺失保守拒绝；原始接触数据与判定入日志。法线方向语义段 B 原始日志实证 UNVERIFIED。
+4. blur/EVENT_HIDE 共用 adapter.safeStop（清 pointerIds/fedDir/InputCore、onSafeStop 清按键/锁存/接触 ABORT、onFocusLost 物理停止）；恢复共用 recoverFocus 幂等门禁，physicsFault 不解锁，旧输入不复活。
+5. 构建隔离：cc/env DEBUG 驱动 BuildGate，正式态关高频日志、剥离 T 机器人；构建配置说明.md 已更新。正式产物核验 UNVERIFIED（段 B）。
+6. 接触生命周期：ContactLifecycleTracker 五字段+七例，Assembly 回调/失焦/掉落/销毁共用；事件配对表已更新，段 B 复算 UNVERIFIED。
+
+## 证据（evidence/closure003-stageA/）
+- 复现红：closure003-repro-red.mjs 修前 FAIL 4（跳跃 pending 被清、safePoint、safeStop/recoverLocal 缺失），修后 PASS 4。
+- 新 E2：closure003-stageA-e2-test.mjs 41/41 PASS（AC1/2/3/4/5/6 逐项）。
+- 变异：pending 清空回退+上升判定回退，测试 FAIL 2 被抓（mutation.log）。
+- 既有：animation-clip-gate 29/29、config-isolation 19/19 PASS；formal-v11 因 GLB 本体不在仓库树 ENOENT 未跑完（环境缺口，非本轮引入）；reset-entry 16/17，E13 与基线代码矛盾为既有陈旧断言，未改口径掩盖。
+- 机器门禁 gate-check.sh exit=0；pendingCleared/DEBUG_LOG=true 残留 grep 干净。
+- 回滚：stageA.patch（git diff，26732 字节）反向 apply 可回滚已改文件；新增文件删除即回滚。
+
+## AC 判决（段 A）
+AC-1.1/1.2/1.3 PASS(E2)；AC-2.1 PASS(E2 子条件逐项见测试)，AC-2.2 NEEDS-REVIEW(段B原生读回 UNVERIFIED)；AC-3.1/3.2 PASS(E2 判定逻辑)，Creator 部分 NEEDS-REVIEW；AC-4.1/4.2 PASS(E2)；AC-5.1 NEEDS-REVIEW(正式产物 UNVERIFIED)；AC-6.1 PASS(E2 七例)，段B复算 UNVERIFIED；AC-6.2 仓库交付随本次提交核验，工作台未同步单独报告。
+
+## 检察官十条
+①逐文件逐行：改动 4 旧文件+3 新模块，diff 全查。②证据来源：E2 替身在 PhysicsPort 层，不冒充 Bullet。③失败分支：recoverLocal 失败闩锁、safeStop 幂等、orphan/late exit 分开记。④失败不被覆盖：fallRecoverFailed 闩锁至显式 reset 成功。⑤向上传播：失败 ready 关闭+safeStop。⑥异常不二次抛错：catch 不读 message。⑦替身层级：StubPhysics 替 PhysicsPort，生产组合类直测。⑧参数身份：落地阈值候选标注，冻结参数未动。⑨状态生命周期：fedDir/pointerIds/lifecycle/generation 设置清除逐项。⑩生产测试共用：测试直调生产 Adapter/System/模块，无重写回调。
+
+## UNVERIFIED 清单
+Creator E3、真实 Bullet 原生位置/线速度读回、法线方向语义、正式构建产物、段 B 事件配对复算、微信 E4、formal-v11 全量（GLB 缺）、工作台同步。

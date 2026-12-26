@@ -11,24 +11,28 @@ import { BulletPhysicsPort } from './BulletPhysicsPort';
 import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
+import { DEBUG } from 'cc/env';
+import { resolveBuildGate } from './BuildGate';
+import { ContactLifecycleTracker } from './ContactLifecycle';
+import { judgeLanding } from './LandingJudge';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
-const DEBUG_LOG=true; // E3 test build; formal build set false
+const BUILD=resolveBuildGate(DEBUG); // diagnostic iff Creator DEBUG build
 const HIGH_FREQ=new Set(['VECTOR','KEYDOWN','KEYUP','ANIM','CONTACT-EXIT']);
 @ccclass('ProductionAssembly')
 export class ProductionAssembly extends Component {
   private runId='D1-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
   private nowMs=0; private frame=0;
-  private log=(tag:string,msg:string)=>{if(!DEBUG_LOG&&HIGH_FREQ.has(tag))return;console.log(`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`);};
+  private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;console.log(`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`);};
   private system!:MotionSystem; private port!:BulletPhysicsPort;
   private adapter!:ProductionInputAdapter;
   private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
   private animationRoot!:Node; private backMount!:Node; private sheepModel:Node|null=null;
   private sheepAnim:SkeletalAnimation|null=null; private animState=''; private animHoldUntil=0;
   private animReady=false; private animInitStarted=false;
-  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contactSet=new Set<string>(); private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
+  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contacts!:ContactLifecycleTracker; private nativeFocus:any=null; private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
   private label!:Label; private canvas!:Node; private knob!:Node;
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
@@ -134,7 +138,11 @@ export class ProductionAssembly extends Component {
     this.log('TOPHIT-DISABLED','topHit:null base movement only, zero gain/impulse/crate settlement');
     this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port,
       actionParams:baseActionParams(cfg) as any});
+    this.contacts=new ContactLifecycleTracker(this.runId);
     this.adapter=new ProductionInputAdapter(this.log,{
+      onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;
+        for(const e of this.contacts.abortAll(reason))
+          this.log('CONTACT-ABORT',`runId=${e.runId} gen=${e.generation} pair=${e.pair} lifecycle=${e.lifecycleId} reason=${reason}`);},
       onUiTap:(x,y)=>this.uiTap(x,y),
       toInput:(x,y)=>this.toInput(x,y),
       nowMs:()=>this.nowMs,
@@ -161,8 +169,8 @@ export class ProductionAssembly extends Component {
     // native window key state is the truth for held direction keys.
     try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
       this.nativeDown=(e:any)=>{if([87,65,83,68,37,38,39,40].includes(e.keyCode)){this.nativeKeys.add(e.keyCode);this.keys.add(e.keyCode);}};
-      this.nativeBlur=()=>{this.nativeKeys.clear();this.keys.clear();this.latchedDir=null;if(this.system){this.system.am.setBrace(false,this.nowMs);this.system.am.setMoveVector(0,0);this.system.am.pendingImpulse=null;this.system.input.clearAll();}this.log('BLUR-CLEAN','brace/move/pending/latch cleared');};this.nativeUp=(e:any)=>{this.nativeKeys.delete(e.keyCode);this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;};
-      w.addEventListener('keydown',this.nativeDown); w.addEventListener('keyup',this.nativeUp); w.addEventListener('blur',this.nativeBlur);
+      this.nativeBlur=()=>{this.adapter?.safeStop('blur');};this.nativeFocus=()=>{this.adapter?.recoverFocus('focus');};this.nativeUp=(e:any)=>{this.nativeKeys.delete(e.keyCode);this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;};
+      w.addEventListener('keydown',this.nativeDown); w.addEventListener('keyup',this.nativeUp); w.addEventListener('blur',this.nativeBlur); w.addEventListener('focus',this.nativeFocus);
     }}catch(_e){}
     this.loadSheep();
   }
@@ -248,9 +256,9 @@ export class ProductionAssembly extends Component {
   }
   private onKeyDown(e:EventKeyboard){this.log('KEYDOWN','code='+e.keyCode);
     if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
-    if(e.keyCode===KeyCode.KEY_T){void this.runRobot();return;}
+    if(e.keyCode===KeyCode.KEY_T){if(BUILD.robot)void this.runRobot();return;}
     if(!this.adapter)return;
-    if((e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)&&this.system&&this.adapter.ready&&this.system.am.qi>=60){
+    if((e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)&&this.system&&this.adapter.ready&&this.adapter.burstPrecheck()){
     const kv=this.keyboardVector();
       if(kv.x||kv.y){this.system.am.setMoveVector(kv.x,kv.y);
         (this.adapter as any).lastMoveDir={x:kv.x,y:kv.y};
@@ -271,7 +279,7 @@ export class ProductionAssembly extends Component {
 
   private robotRunning=false;
   private async runRobot(){
-    if(this.robotRunning||!this.system||!this.adapter?.ready){this.log('ROBOT','skip not-ready');return;}
+    if(!BUILD.robot||this.robotRunning||!this.system||!this.adapter?.ready){this.log('ROBOT','skip not-ready');return;}
     this.robotRunning=true; const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
     const pos=()=>{const v=this.physicsRoot.position;return{x:v.x,z:v.z};};
     this.log('ROBOT','start qi='+this.system.am.qi);
@@ -332,19 +340,24 @@ export class ProductionAssembly extends Component {
     const uuid=ev?.otherCollider?.node?.uuid??other;
     const am=this.system.am;
     const sp=this.port.syncPosition();
-    this.contactSet.add(uuid);
-    this.log('CONTACT-ENTER',`vs ${other} uuid=${uuid} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
-    const n=ev?.contacts?.[0]?.normal;
-    const support=!!n&&n.y>0.5;
-    if(am.mode==='air'&&support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
-      this.log('LAND',`vs ${other} uuid=${uuid} modeAfter=${am.mode}`);}
+    const samples=(ev?.contacts??[]).map((c:any)=>({
+      normal:c?.normal?{x:c.normal.x,y:c.normal.y,z:c.normal.z}:null,
+      point:(c?.worldPoint??c?.point)?{x:(c.worldPoint??c.point).x,y:(c.worldPoint??c.point).y,z:(c.worldPoint??c.point).z}:null}));
+    const evRec=this.contacts.enter(uuid,samples.length);
+    this.log('CONTACT-ENTER',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} points=${samples.length} vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
+    if(!evRec.isNew)return; // duplicate enter: no repeated settlement
+    const verdict=judgeLanding(samples,sp,this.port.velocity.y);
+    this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode}`);
+    if(am.mode==='air'&&verdict.support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
+      this.log('LAND',`vs ${other} pair=${uuid} lifecycle=${evRec.lifecycleId} modeAfter=${am.mode}`);}
   }
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
     const uuid=ev?.otherCollider?.node?.uuid??other;
-    this.contactSet.delete(uuid);
+    const evRec=this.contacts.exit(uuid);
     this.system.am.topHitExit(uuid);
-    const sp=this.port.syncPosition(); this.log('CONTACT-EXIT',`vs ${other} uuid=${uuid} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
+    const sp=this.port.syncPosition();
+    this.log('CONTACT-EXIT',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
   }
   private setLabel(s:string){if(this.label)this.label.string=s;}
   private buildUI(){
@@ -436,7 +449,11 @@ export class ProductionAssembly extends Component {
     else if(!this.robotRunning&&this.keys.size===0&&this.system.input.ownerOf('joystick')===null
       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
     this.system.step(1000/60,this.nowMs);
-    if(this.port.position.y<-5){this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} checkpointFields=OPEN localRecover=HOME qiPreserved=${this.system.am.qi}`);this.latchedDir=null;this.keys.clear();for(const u of this.contactSet)this.log('CONTACT-ABORT',`uuid=${u} reason=fall-reset`);this.contactSet.clear();const r:any=this.system.reset('local');this.log('FALL-RECOVER-RESULT',JSON.stringify(r));if(r.ok)this.resetVisual();}
+    if(this.port.position.y<-5){const qiBefore=this.system.am.qi;
+      this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} threshold=isolated-only target=safePoint(0,0.66,3) qiPreserved=${qiBefore} progress=${this.system.world.progress} rescue=${this.system.world.rescue} carrying=${this.system.world.carrying}`);
+      const ok=this.adapter.recoverLocal('fall-reset');
+      this.log('FALL-RECOVER-STATE',`ok=${ok} ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi} pos=(${this.port.position.x.toFixed(2)},${this.port.position.y.toFixed(2)},${this.port.position.z.toFixed(2)}) vel=(${this.port.velocity.x.toFixed(2)},${this.port.velocity.y.toFixed(2)},${this.port.velocity.z.toFixed(2)})`);
+      if(ok)this.resetVisual();}
     const mode=this.system.am.mode;
     if(this.nowMs>=this.animHoldUntil)
       this.playAnim(mode==='burst'?'sprint':this.system.am.brace?'charge':'idle');
@@ -458,7 +475,7 @@ export class ProductionAssembly extends Component {
   onDestroy(){ this.destroyed=true; if(this.adapter)this.adapter.ready=false; this.adapter?.detach();
     input.off(Input.EventType.KEY_DOWN,this.onKeyDown,this);
     input.off(Input.EventType.KEY_UP,this.onKeyUp,this);
-    try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);}}catch(_e){}
-    this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;this.contactSet.clear();
+    try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);if(this.nativeFocus)w.removeEventListener('focus',this.nativeFocus);}}catch(_e){}
+    this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;if(this.contacts)for(const e of this.contacts.abortAll('destroy'))this.log('CONTACT-ABORT',`gen=${e.generation} pair=${e.pair} lifecycle=${e.lifecycleId} reason=destroy`);
     this.log('DESTROY','adapter detached listeners removed'); }
 }

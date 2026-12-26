@@ -52,7 +52,7 @@ export class MotionSystem{
   motion=new MotionCore(); physics=new PhysicsPort();
   stepCount=0; physicsFault=false; onPhysicsFault:(()=>void)|null=null; lastResetSequence:string[]=[]; checkpoint:any=null;
   world:any={roads:new Set<string>(),crates:{c1:'initial'},mechanisms:{gate:'closed'},
-    rescue:'pending',carrying:false,progress:1,history:{runs:0},safePoint:{x:0,y:0,z:3},start:{x:0,y:0,z:3}};
+    rescue:'pending',carrying:false,progress:1,history:{runs:0},safePoint:{x:0,y:0.66,z:3},start:{x:0,y:0.66,z:3}};
   constructor(opts:{viewport:{w:number;h:number};layout?:Layout;layoutText?:string;physics?:any;actionParams:ActionParams}){
     this.am=new ActionManager(opts.actionParams);
     if(opts.physics)this.physics=opts.physics; // E3 adaptation: injected BulletPhysicsPort

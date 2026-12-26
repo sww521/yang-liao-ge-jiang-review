@@ -1,0 +1,325 @@
+diff --git "a/reports/FORMAL-INTEGRATION-V14-001/evidence/\344\272\213\344\273\266\351\205\215\345\257\271\350\241\250.md" "b/reports/FORMAL-INTEGRATION-V14-001/evidence/\344\272\213\344\273\266\351\205\215\345\257\271\350\241\250.md"
+index 74c679b..927da95 100644
+--- "a/reports/FORMAL-INTEGRATION-V14-001/evidence/\344\272\213\344\273\266\351\205\215\345\257\271\350\241\250.md"
++++ "b/reports/FORMAL-INTEGRATION-V14-001/evidence/\344\272\213\344\273\266\351\205\215\345\257\271\350\241\250.md"
+@@ -2,3 +2,7 @@
+ 
+ - 跳跃 IMPULSE 56，LAND 54，差 2：2 次跳跃后 HARD-RESET 中断（日志重置前高度负值），非正常落地。
+ - CONTACT-ENTER 28，EXIT 81：旧代码 LAND 分支提前 return 未记 ENTER，且 EXIT 无 UUID 口径，故不平衡；新代码 ENTER 全覆盖+UUID 配对。
++
++## CLOSURE-003 段 A 更新
++原始日志定位：evidence/E3-Creator实测日志-20261226晚.log；历史差额逐项复算待段 B 新日志，段 A 不伪造。
++新口径：每事件 runId/generation/pair(UUID)/lifecycleId/type，ContactLifecycleTracker 统一实现，接触回调/失焦/blur/掉落/销毁共用 abortAll+generation 递增。七例 E2 AC6 组 8 项 PASS（正常/重复ENTER/orphan/late-exit/新生命周期不污染/多点归并/ABORT+generation）。段 B 原始日志逐项复算 UNVERIFIED。
+diff --git a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/InputCore.ts b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/InputCore.ts
+index 632a2a0..96e2755 100644
+--- a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/InputCore.ts
++++ b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/InputCore.ts
+@@ -15,6 +15,7 @@ export class InputCore{
+       if(Math.hypot(x-c.x*this.viewport.w,y-c.y*this.viewport.h)<=hitRadiusPx(c.r,this.viewport)) return id;}
+     return null;
+   }
++  peekControl(x:number,y:number):ControlId|null{return this.hit(x,y);}
+   touchStart(id:number,x:number,y:number){
+     if(this.touchControl.has(id)) return {ok:false,reason:'touch-already-bound'};
+     const c=this.hit(x,y); if(!c) return {ok:false,reason:'no-control'};
+diff --git a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/MotionSystem.ts b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/MotionSystem.ts
+index dc4633b..d735c26 100644
+--- a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/MotionSystem.ts
++++ b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/MotionSystem.ts
+@@ -52,7 +52,7 @@ export class MotionSystem{
+   motion=new MotionCore(); physics=new PhysicsPort();
+   stepCount=0; physicsFault=false; onPhysicsFault:(()=>void)|null=null; lastResetSequence:string[]=[]; checkpoint:any=null;
+   world:any={roads:new Set<string>(),crates:{c1:'initial'},mechanisms:{gate:'closed'},
+-    rescue:'pending',carrying:false,progress:1,history:{runs:0},safePoint:{x:0,y:0,z:3},start:{x:0,y:0,z:3}};
++    rescue:'pending',carrying:false,progress:1,history:{runs:0},safePoint:{x:0,y:0.66,z:3},start:{x:0,y:0.66,z:3}};
+   constructor(opts:{viewport:{w:number;h:number};layout?:Layout;layoutText?:string;physics?:any;actionParams:ActionParams}){
+     this.am=new ActionManager(opts.actionParams);
+     if(opts.physics)this.physics=opts.physics; // E3 adaptation: injected BulletPhysicsPort
+diff --git a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionAssembly.ts b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionAssembly.ts
+index 22c1fc3..58b8243 100644
+--- a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionAssembly.ts
++++ b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionAssembly.ts
+@@ -11,24 +11,28 @@ import { BulletPhysicsPort } from './BulletPhysicsPort';
+ import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
+ import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
+ import { classifyTarget } from './TopHitPolicy';
++import { DEBUG } from 'cc/env';
++import { resolveBuildGate } from './BuildGate';
++import { ContactLifecycleTracker } from './ContactLifecycle';
++import { judgeLanding } from './LandingJudge';
+ import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
+ const { ccclass } = _decorator;
+ const GROUND=1, SHEEP=2, PROP=4;
+ const HOME={x:0,y:0.66,z:3};
+-const DEBUG_LOG=true; // E3 test build; formal build set false
++const BUILD=resolveBuildGate(DEBUG); // diagnostic iff Creator DEBUG build
+ const HIGH_FREQ=new Set(['VECTOR','KEYDOWN','KEYUP','ANIM','CONTACT-EXIT']);
+ @ccclass('ProductionAssembly')
+ export class ProductionAssembly extends Component {
+   private runId='D1-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
+   private nowMs=0; private frame=0;
+-  private log=(tag:string,msg:string)=>{if(!DEBUG_LOG&&HIGH_FREQ.has(tag))return;console.log(`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`);};
++  private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;console.log(`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`);};
+   private system!:MotionSystem; private port!:BulletPhysicsPort;
+   private adapter!:ProductionInputAdapter;
+   private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
+   private animationRoot!:Node; private backMount!:Node; private sheepModel:Node|null=null;
+   private sheepAnim:SkeletalAnimation|null=null; private animState=''; private animHoldUntil=0;
+   private animReady=false; private animInitStarted=false;
+-  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contactSet=new Set<string>(); private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
++  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contacts!:ContactLifecycleTracker; private nativeFocus:any=null; private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
+   private label!:Label; private canvas!:Node; private knob!:Node;
+   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
+   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
+@@ -134,7 +138,11 @@ export class ProductionAssembly extends Component {
+     this.log('TOPHIT-DISABLED','topHit:null base movement only, zero gain/impulse/crate settlement');
+     this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port,
+       actionParams:baseActionParams(cfg) as any});
++    this.contacts=new ContactLifecycleTracker(this.runId);
+     this.adapter=new ProductionInputAdapter(this.log,{
++      onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;
++        for(const e of this.contacts.abortAll(reason))
++          this.log('CONTACT-ABORT',`runId=${e.runId} gen=${e.generation} pair=${e.pair} lifecycle=${e.lifecycleId} reason=${reason}`);},
+       onUiTap:(x,y)=>this.uiTap(x,y),
+       toInput:(x,y)=>this.toInput(x,y),
+       nowMs:()=>this.nowMs,
+@@ -161,8 +169,8 @@ export class ProductionAssembly extends Component {
+     // native window key state is the truth for held direction keys.
+     try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
+       this.nativeDown=(e:any)=>{if([87,65,83,68,37,38,39,40].includes(e.keyCode)){this.nativeKeys.add(e.keyCode);this.keys.add(e.keyCode);}};
+-      this.nativeBlur=()=>{this.nativeKeys.clear();this.keys.clear();this.latchedDir=null;if(this.system){this.system.am.setBrace(false,this.nowMs);this.system.am.setMoveVector(0,0);this.system.am.pendingImpulse=null;this.system.input.clearAll();}this.log('BLUR-CLEAN','brace/move/pending/latch cleared');};this.nativeUp=(e:any)=>{this.nativeKeys.delete(e.keyCode);this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;};
+-      w.addEventListener('keydown',this.nativeDown); w.addEventListener('keyup',this.nativeUp); w.addEventListener('blur',this.nativeBlur);
++      this.nativeBlur=()=>{this.adapter?.safeStop('blur');};this.nativeFocus=()=>{this.adapter?.recoverFocus('focus');};this.nativeUp=(e:any)=>{this.nativeKeys.delete(e.keyCode);this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;};
++      w.addEventListener('keydown',this.nativeDown); w.addEventListener('keyup',this.nativeUp); w.addEventListener('blur',this.nativeBlur); w.addEventListener('focus',this.nativeFocus);
+     }}catch(_e){}
+     this.loadSheep();
+   }
+@@ -248,9 +256,9 @@ export class ProductionAssembly extends Component {
+   }
+   private onKeyDown(e:EventKeyboard){this.log('KEYDOWN','code='+e.keyCode);
+     if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
+-    if(e.keyCode===KeyCode.KEY_T){void this.runRobot();return;}
++    if(e.keyCode===KeyCode.KEY_T){if(BUILD.robot)void this.runRobot();return;}
+     if(!this.adapter)return;
+-    if((e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)&&this.system&&this.adapter.ready&&this.system.am.qi>=60){
++    if((e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)&&this.system&&this.adapter.ready&&this.adapter.burstPrecheck()){
+     const kv=this.keyboardVector();
+       if(kv.x||kv.y){this.system.am.setMoveVector(kv.x,kv.y);
+         (this.adapter as any).lastMoveDir={x:kv.x,y:kv.y};
+@@ -271,7 +279,7 @@ export class ProductionAssembly extends Component {
+ 
+   private robotRunning=false;
+   private async runRobot(){
+-    if(this.robotRunning||!this.system||!this.adapter?.ready){this.log('ROBOT','skip not-ready');return;}
++    if(!BUILD.robot||this.robotRunning||!this.system||!this.adapter?.ready){this.log('ROBOT','skip not-ready');return;}
+     this.robotRunning=true; const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+     const pos=()=>{const v=this.physicsRoot.position;return{x:v.x,z:v.z};};
+     this.log('ROBOT','start qi='+this.system.am.qi);
+@@ -332,19 +340,24 @@ export class ProductionAssembly extends Component {
+     const uuid=ev?.otherCollider?.node?.uuid??other;
+     const am=this.system.am;
+     const sp=this.port.syncPosition();
+-    this.contactSet.add(uuid);
+-    this.log('CONTACT-ENTER',`vs ${other} uuid=${uuid} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
+-    const n=ev?.contacts?.[0]?.normal;
+-    const support=!!n&&n.y>0.5;
+-    if(am.mode==='air'&&support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
+-      this.log('LAND',`vs ${other} uuid=${uuid} modeAfter=${am.mode}`);}
++    const samples=(ev?.contacts??[]).map((c:any)=>({
++      normal:c?.normal?{x:c.normal.x,y:c.normal.y,z:c.normal.z}:null,
++      point:(c?.worldPoint??c?.point)?{x:(c.worldPoint??c.point).x,y:(c.worldPoint??c.point).y,z:(c.worldPoint??c.point).z}:null}));
++    const evRec=this.contacts.enter(uuid,samples.length);
++    this.log('CONTACT-ENTER',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} points=${samples.length} vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
++    if(!evRec.isNew)return; // duplicate enter: no repeated settlement
++    const verdict=judgeLanding(samples,sp,this.port.velocity.y);
++    this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode}`);
++    if(am.mode==='air'&&verdict.support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
++      this.log('LAND',`vs ${other} pair=${uuid} lifecycle=${evRec.lifecycleId} modeAfter=${am.mode}`);}
+   }
+   private onContactExit(ev:any){
+     const other=ev?.otherCollider?.node?.name??'?';
+     const uuid=ev?.otherCollider?.node?.uuid??other;
+-    this.contactSet.delete(uuid);
++    const evRec=this.contacts.exit(uuid);
+     this.system.am.topHitExit(uuid);
+-    const sp=this.port.syncPosition(); this.log('CONTACT-EXIT',`vs ${other} uuid=${uuid} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
++    const sp=this.port.syncPosition();
++    this.log('CONTACT-EXIT',`runId=${evRec.runId} gen=${evRec.generation} pair=${uuid} lifecycle=${evRec.lifecycleId} note=${evRec.note} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
+   }
+   private setLabel(s:string){if(this.label)this.label.string=s;}
+   private buildUI(){
+@@ -436,7 +449,11 @@ export class ProductionAssembly extends Component {
+     else if(!this.robotRunning&&this.keys.size===0&&this.system.input.ownerOf('joystick')===null
+       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
+     this.system.step(1000/60,this.nowMs);
+-    if(this.port.position.y<-5){this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} checkpointFields=OPEN localRecover=HOME qiPreserved=${this.system.am.qi}`);this.latchedDir=null;this.keys.clear();for(const u of this.contactSet)this.log('CONTACT-ABORT',`uuid=${u} reason=fall-reset`);this.contactSet.clear();const r:any=this.system.reset('local');this.log('FALL-RECOVER-RESULT',JSON.stringify(r));if(r.ok)this.resetVisual();}
++    if(this.port.position.y<-5){const qiBefore=this.system.am.qi;
++      this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} threshold=isolated-only target=safePoint(0,0.66,3) qiPreserved=${qiBefore} progress=${this.system.world.progress} rescue=${this.system.world.rescue} carrying=${this.system.world.carrying}`);
++      const ok=this.adapter.recoverLocal('fall-reset');
++      this.log('FALL-RECOVER-STATE',`ok=${ok} ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi} pos=(${this.port.position.x.toFixed(2)},${this.port.position.y.toFixed(2)},${this.port.position.z.toFixed(2)}) vel=(${this.port.velocity.x.toFixed(2)},${this.port.velocity.y.toFixed(2)},${this.port.velocity.z.toFixed(2)})`);
++      if(ok)this.resetVisual();}
+     const mode=this.system.am.mode;
+     if(this.nowMs>=this.animHoldUntil)
+       this.playAnim(mode==='burst'?'sprint':this.system.am.brace?'charge':'idle');
+@@ -458,7 +475,7 @@ export class ProductionAssembly extends Component {
+   onDestroy(){ this.destroyed=true; if(this.adapter)this.adapter.ready=false; this.adapter?.detach();
+     input.off(Input.EventType.KEY_DOWN,this.onKeyDown,this);
+     input.off(Input.EventType.KEY_UP,this.onKeyUp,this);
+-    try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);}}catch(_e){}
+-    this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;this.contactSet.clear();
++    try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);if(this.nativeFocus)w.removeEventListener('focus',this.nativeFocus);}}catch(_e){}
++    this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;if(this.contacts)for(const e of this.contacts.abortAll('destroy'))this.log('CONTACT-ABORT',`gen=${e.generation} pair=${e.pair} lifecycle=${e.lifecycleId} reason=destroy`);
+     this.log('DESTROY','adapter detached listeners removed'); }
+ }
+diff --git a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionInputAdapter.ts b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionInputAdapter.ts
+index bb66105..a43b28c 100644
+--- a/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionInputAdapter.ts
++++ b/reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionInputAdapter.ts
+@@ -40,6 +40,7 @@ export interface AdapterHooks{
+   onUiTap?:(x:number,y:number)=>boolean;
+   toInput:(x:number,y:number)=>{x:number;y:number}|null; // screen -> 1280x720 layout space
+   nowMs?:()=>number;
++  onSafeStop?:(reason:string)=>void; // assembly clears keys/latch/contacts
+ }
+ 
+ export class ProductionInputAdapter{
+@@ -47,7 +48,7 @@ export class ProductionInputAdapter{
+   private attached=false; private registrations:{em:Emitter;type:string;cb:any}[]=[];
+   private pointerIds=new Map<string,number>(); private nextPointer=1;
+   private lastVectorLog=''; lastMoveDir={x:0,y:-1}; private lastTouchAt=-1e9; private fedDir=false;
+-  ready=false; epoch=0; resetInProgress=false; private log:LogFn; private hooks:AdapterHooks;
++  ready=false; epoch=0; resetInProgress=false; fallRecoverFailed=false; private log:LogFn; private hooks:AdapterHooks;
+   constructor(log:LogFn,hooks:AdapterHooks){this.log=log;this.hooks=hooks;}
+   bind(system:any){ this.system=system; }
+   get boundSystem(){return this.system;}
+@@ -90,7 +91,9 @@ export class ProductionInputAdapter{
+     if(this.hooks.onUiTap?.(sx,sy))return{ok:true,ui:true};
+     if(!this.gateCheck('begin'))return{ok:false,reason:'not-ready'};
+     const inp=this.hooks.toInput(sx,sy); if(!inp)return{ok:false,reason:'no-input-coord'};
+-    this.feedBurstDir(inp.x,inp.y);
++    // CLOSURE-003 item1: only a real burst-button hit may enter burst
++    // direction preprocessing; other controls never run burst precheck.
++    if(this.system.input.peekControl(inp.x,inp.y)==='burst')this.feedBurstDir(inp.x,inp.y);
+     const nid=this.nextPointer++; this.pointerIds.set(id,nid);
+     const r:any=this.system.touchStart(nid,inp.x,inp.y,nowMs);
+     this.log('INPUT',`begin id=${id} nid=${nid} at=(${inp.x.toFixed(0)},${inp.y.toFixed(0)}) result=${JSON.stringify(r)} mode=${this.system.am.mode} qi=${this.system.am.qi}`);
+@@ -117,9 +120,18 @@ export class ProductionInputAdapter{
+     this.log('INPUT',`${cancelled?'cancel':'end'} id=${id} nid=${nid} result=${JSON.stringify(r)} mode=${this.system.am.mode}`);
+     return r;
+   }
+-  burstPrecheck(){const am=this.system.am;return am.qi>=60&&am.mode!=='air'&&am.mode!=='burst'&&am.mode!=='recover';}
++  burstRejectReason():string|null{const am=this.system.am;
++    if(am.qi<60)return 'insufficient-qi';
++    if(am.mode==='air')return 'airborne';
++    if(am.mode==='burst')return 'burst-active';
++    if(am.mode==='recover')return 'recover';
++    if(am.mode==='reset'||am.mode==='safeStop')return am.mode;
++    return null;}
++  burstPrecheck(){return this.burstRejectReason()===null;}
+   private feedBurstDir(x:number,y:number){
+-    const am=this.system.am; if(!this.burstPrecheck()){am.pendingImpulse=null;this.log('BURST-REJECT','precheck qi='+am.qi+' mode='+am.mode+' pendingCleared=true');return;}
++    const am=this.system.am; const rej=this.burstRejectReason();
++    // Rejection is side-effect free: pending/move/qi untouched.
++    if(rej){this.log('BURST-REJECT','precheck reason='+rej+' qi='+am.qi+' mode='+am.mode+' pendingPreserved=true');return;}
+     if((am.move.x||am.move.y))return;
+     const c=this.system.input.layout.burst;
+     const vp=this.system.input.viewport;
+@@ -128,27 +140,51 @@ export class ProductionInputAdapter{
+       this.log('BURST-DIR',`fed lastMoveDir=(${this.lastMoveDir.x.toFixed(2)},${this.lastMoveDir.y.toFixed(2)})`);
+     }
+   }
+-  onHide(){
++  // CLOSURE-003 item4: ONE safe-stop path for EVENT_HIDE and native blur.
++  safeStop(reason:string){
+     if(!this.system)return;
+     const am=this.system.am;
+-    this.log('LIFECYCLE',`EVENT_HIDE before mode=${am.mode} qi=${am.qi} touches=${this.system.input.activeCount} vector=(${this.system.input.vector.x},${this.system.input.vector.y}) pending=${JSON.stringify(am.pendingImpulse)}`);
+-    this.suspended=true; this.pointerIds.clear();
+-    this.system.onFocusLost('hide');
++    this.log('LIFECYCLE',`SAFE-STOP reason=${reason} before mode=${am.mode} qi=${am.qi} touches=${this.system.input.activeCount} pending=${JSON.stringify(am.pendingImpulse)}`);
++    this.suspended=true; this.pointerIds.clear(); this.fedDir=false;
++    try{this.hooks.onSafeStop?.(reason);}catch(_e){}
++    this.system.onFocusLost(reason);
+     const snap=am.ledgerSnapshot();
+-    this.log('LIFECYCLE',`EVENT_HIDE after mode=${am.mode} brace=${am.brace} move=(${am.move.x},${am.move.y}) pending=${JSON.stringify(am.pendingImpulse)} touches=${this.system.input.activeCount} qi=${am.qi} lastBurstAt=${snap.lastBurstAt} burstCooldownUntil=${snap.burstCooldownUntil}`);
++    this.log('LIFECYCLE',`SAFE-STOP done reason=${reason} mode=${am.mode} brace=${am.brace} move=(${am.move.x},${am.move.y}) pending=${JSON.stringify(am.pendingImpulse)} touches=${this.system.input.activeCount} qi=${am.qi} lastBurstAt=${snap.lastBurstAt} burstCooldownUntil=${snap.burstCooldownUntil}`);
+   }
+-  onShow(){
++  onHide(){this.safeStop('hide');}
++  // Shared recovery gate for EVENT_SHOW and native focus. Idempotent:
++  // a second recovery signal never repeats endReset.
++  recoverFocus(source:string){
+     if(!this.system)return;
++    if(!this.suspended){this.log('LIFECYCLE',`RECOVER source=${source} already-foreground ready=${this.ready}`);return;}
+     const am=this.system.am;
+-    this.system.input.clearAll(); this.pointerIds.clear();
+-    // V1.1 B1: foreground return never auto-opens a closed gate. Only a
+-    // normally-ready system (ready=true, no physicsFault, no reset running)
+-    // may leave safeStop/reset here; a failed reset stays safeStop until an
+-    // explicit ResetGate retry succeeds.
++    this.system.input.clearAll(); this.pointerIds.clear(); this.fedDir=false;
+     if(this.ready&&!this.system.physicsFault&&!this.resetInProgress
+       &&(am.mode==='safeStop'||am.mode==='reset'))am.endReset(true);
+     this.suspended=false;
+-    this.log('LIFECYCLE',`EVENT_SHOW mode=${am.mode} touches=${this.system.input.activeCount} oldInputResumed=false ready=${this.ready}`);
++    this.log('LIFECYCLE',`RECOVER source=${source} mode=${am.mode} touches=${this.system.input.activeCount} oldInputResumed=false ready=${this.ready}`);
++  }
++  onShow(){this.recoverFocus('show');}
++  // CLOSURE-003 item2: fall recovery through the same ready/fault/reentry
++  // gates as ResetGate, local reset only, failure latches closed and does
++  // not resubmit every frame while below threshold.
++  recoverLocal(reason:string):boolean{
++    if(this.resetInProgress){this.log('FALL-RECOVER-REJECT','reset-in-progress');return false;}
++    if(this.fallRecoverFailed){this.log('FALL-RECOVER-REJECT','failed-latched');return false;}
++    if(this.suspended){this.log('FALL-RECOVER-REJECT','suspended');return false;}
++    if(!this.ready){this.log('FALL-RECOVER-REJECT','not-ready');return false;}
++    this.resetInProgress=true; this.ready=false; this.epoch++;
++    this.clearTouches(); this.fedDir=false;
++    try{this.hooks.onSafeStop?.(reason);}catch(_e){}
++    try{
++      const r:any=this.system.reset('local');
++      if(r&&r.ok===true&&!this.system.physicsFault){
++        this.ready=true;this.log('FALL-RECOVER-RESULT','ok ready=true');return true;}
++      this.fallRecoverFailed=true;
++      this.log('FALL-RECOVER-RESULT','failed ready=false latched=true');return false;
++    }catch(_e){this.fallRecoverFailed=true;
++      this.log('FALL-RECOVER-RESULT','exception ready=false latched=true');return false;}
++    finally{this.resetInProgress=false;}
+   }
+   // clear fed burst direction once burst ends, else sheep keeps walking
+   pollFedDir(){
+@@ -159,7 +195,7 @@ export class ProductionInputAdapter{
+     this.log('BURST-DIR','fed direction cleared after burst');
+   }
+   clearTouches(){
+-    this.pointerIds.clear();
++    this.pointerIds.clear(); this.fedDir=false;
+     if(this.system)this.system.input.clearAll();
+   }
+ }
+@@ -184,7 +220,7 @@ export class ResetGate{
+     this.adapter.ready=false; this.adapter.epoch++; this.adapter.clearTouches();
+     try{
+       const r:any=system.reset('full');
+-      if(r&&r.ok===true&&!system.physicsFault){this.adapter.ready=true;log('READY','after-reset');return true;}
++      if(r&&r.ok===true&&!system.physicsFault){this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
+       log('RESET-FAILED','ready stays closed'); return false;
+     }catch(e){ log('RESET-FAILED','exception ready stays closed'); return false; }
+     finally{ this.adapter.resetInProgress=false; }
+diff --git "a/reports/FORMAL-INTEGRATION-V14-001/\346\236\204\345\273\272\351\205\215\347\275\256\350\257\264\346\230\216.md" "b/reports/FORMAL-INTEGRATION-V14-001/\346\236\204\345\273\272\351\205\215\347\275\256\350\257\264\346\230\216.md"
+index 325fe49..fd058fc 100644
+--- "a/reports/FORMAL-INTEGRATION-V14-001/\346\236\204\345\273\272\351\205\215\347\275\256\350\257\264\346\230\216.md"
++++ "b/reports/FORMAL-INTEGRATION-V14-001/\346\236\204\345\273\272\351\205\215\347\275\256\350\257\264\346\230\216.md"
+@@ -1,4 +1,8 @@
+-# 构建隔离
+-- 诊断构建（Creator E3）：DEBUG_LOG=true，保留关键事件与错误，键盘/机器人测试辅助可用。
+-- 正式构建：DEBUG_LOG=false 关闭 VECTOR/KEYDOWN/KEYUP/ANIM/CONTACT-EXIT 高频日志；键盘/机器人入口以 DEBUG_LOG 门禁，正式包不依赖。
+-- 差异可复算：grep DEBUG_LOG 两构建源码；正式产物核验待 Creator 正式构建管线（本机无 Creator，标记 UNVERIFIED）。
++# 构建配置说明（CLOSURE-003 第 5 项，段 A）
++区分手段：Creator 编译条件 cc/env 的 DEBUG。诊断构建（编辑器预览/Debug）DEBUG=true；正式构建（Release）DEBUG=false。入口集中 ProductionAssembly.ts 顶部 BUILD=resolveBuildGate(DEBUG)（BuildGate.ts 纯函数，E2 两态已测），不依赖人工改常量。
++| 能力 | 诊断 | 正式 |
++| 高频日志 VECTOR/KEYDOWN/KEYUP/ANIM/CONTACT-EXIT | 开 | 关 |
++| T 键机器人 runRobot | 开 | 入口剥离+方法内二次门禁 |
++| 测试键盘 WASD/空格/Shift/F/R | 开 | 与正式操作共用 dispatch 未单独剥离，段 B 裁决 UNVERIFIED |
++默认：直接预览=诊断态不丢日志；正式包走 Release 自动 DEBUG=false。
++UNVERIFIED：本机无 Creator，正式产物核验未执行；段 B 用户构建后核对产物原始输出，grep 只辅助。cc/env DEBUG 语义以段 B 构建日志实证为准。

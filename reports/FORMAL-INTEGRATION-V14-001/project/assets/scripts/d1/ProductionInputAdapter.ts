@@ -40,6 +40,7 @@ export interface AdapterHooks{
   onUiTap?:(x:number,y:number)=>boolean;
   toInput:(x:number,y:number)=>{x:number;y:number}|null; // screen -> 1280x720 layout space
   nowMs?:()=>number;
+  onSafeStop?:(reason:string)=>void; // assembly clears keys/latch/contacts
 }
 
 export class ProductionInputAdapter{
@@ -47,7 +48,7 @@ export class ProductionInputAdapter{
   private attached=false; private registrations:{em:Emitter;type:string;cb:any}[]=[];
   private pointerIds=new Map<string,number>(); private nextPointer=1;
   private lastVectorLog=''; lastMoveDir={x:0,y:-1}; private lastTouchAt=-1e9; private fedDir=false;
-  ready=false; epoch=0; resetInProgress=false; private log:LogFn; private hooks:AdapterHooks;
+  ready=false; epoch=0; resetInProgress=false; fallRecoverFailed=false; private log:LogFn; private hooks:AdapterHooks;
   constructor(log:LogFn,hooks:AdapterHooks){this.log=log;this.hooks=hooks;}
   bind(system:any){ this.system=system; }
   get boundSystem(){return this.system;}
@@ -90,7 +91,9 @@ export class ProductionInputAdapter{
     if(this.hooks.onUiTap?.(sx,sy))return{ok:true,ui:true};
     if(!this.gateCheck('begin'))return{ok:false,reason:'not-ready'};
     const inp=this.hooks.toInput(sx,sy); if(!inp)return{ok:false,reason:'no-input-coord'};
-    this.feedBurstDir(inp.x,inp.y);
+    // CLOSURE-003 item1: only a real burst-button hit may enter burst
+    // direction preprocessing; other controls never run burst precheck.
+    if(this.system.input.peekControl(inp.x,inp.y)==='burst')this.feedBurstDir(inp.x,inp.y);
     const nid=this.nextPointer++; this.pointerIds.set(id,nid);
     const r:any=this.system.touchStart(nid,inp.x,inp.y,nowMs);
     this.log('INPUT',`begin id=${id} nid=${nid} at=(${inp.x.toFixed(0)},${inp.y.toFixed(0)}) result=${JSON.stringify(r)} mode=${this.system.am.mode} qi=${this.system.am.qi}`);
@@ -117,9 +120,18 @@ export class ProductionInputAdapter{
     this.log('INPUT',`${cancelled?'cancel':'end'} id=${id} nid=${nid} result=${JSON.stringify(r)} mode=${this.system.am.mode}`);
     return r;
   }
-  burstPrecheck(){const am=this.system.am;return am.qi>=60&&am.mode!=='air'&&am.mode!=='burst'&&am.mode!=='recover';}
+  burstRejectReason():string|null{const am=this.system.am;
+    if(am.qi<60)return 'insufficient-qi';
+    if(am.mode==='air')return 'airborne';
+    if(am.mode==='burst')return 'burst-active';
+    if(am.mode==='recover')return 'recover';
+    if(am.mode==='reset'||am.mode==='safeStop')return am.mode;
+    return null;}
+  burstPrecheck(){return this.burstRejectReason()===null;}
   private feedBurstDir(x:number,y:number){
-    const am=this.system.am; if(!this.burstPrecheck()){am.pendingImpulse=null;this.log('BURST-REJECT','precheck qi='+am.qi+' mode='+am.mode+' pendingCleared=true');return;}
+    const am=this.system.am; const rej=this.burstRejectReason();
+    // Rejection is side-effect free: pending/move/qi untouched.
+    if(rej){this.log('BURST-REJECT','precheck reason='+rej+' qi='+am.qi+' mode='+am.mode+' pendingPreserved=true');return;}
     if((am.move.x||am.move.y))return;
     const c=this.system.input.layout.burst;
     const vp=this.system.input.viewport;
@@ -128,27 +140,51 @@ export class ProductionInputAdapter{
       this.log('BURST-DIR',`fed lastMoveDir=(${this.lastMoveDir.x.toFixed(2)},${this.lastMoveDir.y.toFixed(2)})`);
     }
   }
-  onHide(){
+  // CLOSURE-003 item4: ONE safe-stop path for EVENT_HIDE and native blur.
+  safeStop(reason:string){
     if(!this.system)return;
     const am=this.system.am;
-    this.log('LIFECYCLE',`EVENT_HIDE before mode=${am.mode} qi=${am.qi} touches=${this.system.input.activeCount} vector=(${this.system.input.vector.x},${this.system.input.vector.y}) pending=${JSON.stringify(am.pendingImpulse)}`);
-    this.suspended=true; this.pointerIds.clear();
-    this.system.onFocusLost('hide');
+    this.log('LIFECYCLE',`SAFE-STOP reason=${reason} before mode=${am.mode} qi=${am.qi} touches=${this.system.input.activeCount} pending=${JSON.stringify(am.pendingImpulse)}`);
+    this.suspended=true; this.pointerIds.clear(); this.fedDir=false;
+    try{this.hooks.onSafeStop?.(reason);}catch(_e){}
+    this.system.onFocusLost(reason);
     const snap=am.ledgerSnapshot();
-    this.log('LIFECYCLE',`EVENT_HIDE after mode=${am.mode} brace=${am.brace} move=(${am.move.x},${am.move.y}) pending=${JSON.stringify(am.pendingImpulse)} touches=${this.system.input.activeCount} qi=${am.qi} lastBurstAt=${snap.lastBurstAt} burstCooldownUntil=${snap.burstCooldownUntil}`);
+    this.log('LIFECYCLE',`SAFE-STOP done reason=${reason} mode=${am.mode} brace=${am.brace} move=(${am.move.x},${am.move.y}) pending=${JSON.stringify(am.pendingImpulse)} touches=${this.system.input.activeCount} qi=${am.qi} lastBurstAt=${snap.lastBurstAt} burstCooldownUntil=${snap.burstCooldownUntil}`);
   }
-  onShow(){
+  onHide(){this.safeStop('hide');}
+  // Shared recovery gate for EVENT_SHOW and native focus. Idempotent:
+  // a second recovery signal never repeats endReset.
+  recoverFocus(source:string){
     if(!this.system)return;
+    if(!this.suspended){this.log('LIFECYCLE',`RECOVER source=${source} already-foreground ready=${this.ready}`);return;}
     const am=this.system.am;
-    this.system.input.clearAll(); this.pointerIds.clear();
-    // V1.1 B1: foreground return never auto-opens a closed gate. Only a
-    // normally-ready system (ready=true, no physicsFault, no reset running)
-    // may leave safeStop/reset here; a failed reset stays safeStop until an
-    // explicit ResetGate retry succeeds.
+    this.system.input.clearAll(); this.pointerIds.clear(); this.fedDir=false;
     if(this.ready&&!this.system.physicsFault&&!this.resetInProgress
       &&(am.mode==='safeStop'||am.mode==='reset'))am.endReset(true);
     this.suspended=false;
-    this.log('LIFECYCLE',`EVENT_SHOW mode=${am.mode} touches=${this.system.input.activeCount} oldInputResumed=false ready=${this.ready}`);
+    this.log('LIFECYCLE',`RECOVER source=${source} mode=${am.mode} touches=${this.system.input.activeCount} oldInputResumed=false ready=${this.ready}`);
+  }
+  onShow(){this.recoverFocus('show');}
+  // CLOSURE-003 item2: fall recovery through the same ready/fault/reentry
+  // gates as ResetGate, local reset only, failure latches closed and does
+  // not resubmit every frame while below threshold.
+  recoverLocal(reason:string):boolean{
+    if(this.resetInProgress){this.log('FALL-RECOVER-REJECT','reset-in-progress');return false;}
+    if(this.fallRecoverFailed){this.log('FALL-RECOVER-REJECT','failed-latched');return false;}
+    if(this.suspended){this.log('FALL-RECOVER-REJECT','suspended');return false;}
+    if(!this.ready){this.log('FALL-RECOVER-REJECT','not-ready');return false;}
+    this.resetInProgress=true; this.ready=false; this.epoch++;
+    this.clearTouches(); this.fedDir=false;
+    try{this.hooks.onSafeStop?.(reason);}catch(_e){}
+    try{
+      const r:any=this.system.reset('local');
+      if(r&&r.ok===true&&!this.system.physicsFault){
+        this.ready=true;this.log('FALL-RECOVER-RESULT','ok ready=true');return true;}
+      this.fallRecoverFailed=true;
+      this.log('FALL-RECOVER-RESULT','failed ready=false latched=true');return false;
+    }catch(_e){this.fallRecoverFailed=true;
+      this.log('FALL-RECOVER-RESULT','exception ready=false latched=true');return false;}
+    finally{this.resetInProgress=false;}
   }
   // clear fed burst direction once burst ends, else sheep keeps walking
   pollFedDir(){
@@ -159,7 +195,7 @@ export class ProductionInputAdapter{
     this.log('BURST-DIR','fed direction cleared after burst');
   }
   clearTouches(){
-    this.pointerIds.clear();
+    this.pointerIds.clear(); this.fedDir=false;
     if(this.system)this.system.input.clearAll();
   }
 }
@@ -184,7 +220,7 @@ export class ResetGate{
     this.adapter.ready=false; this.adapter.epoch++; this.adapter.clearTouches();
     try{
       const r:any=system.reset('full');
-      if(r&&r.ok===true&&!system.physicsFault){this.adapter.ready=true;log('READY','after-reset');return true;}
+      if(r&&r.ok===true&&!system.physicsFault){this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
       log('RESET-FAILED','ready stays closed'); return false;
     }catch(e){ log('RESET-FAILED','exception ready stays closed'); return false; }
     finally{ this.adapter.resetInProgress=false; }

@@ -15,6 +15,7 @@ export class InputCore{
       if(Math.hypot(x-c.x*this.viewport.w,y-c.y*this.viewport.h)<=hitRadiusPx(c.r,this.viewport)) return id;}
     return null;
   }
+  peekControl(x:number,y:number):ControlId|null{return this.hit(x,y);}
   touchStart(id:number,x:number,y:number){
     if(this.touchControl.has(id)) return {ok:false,reason:'touch-already-bound'};
     const c=this.hit(x,y); if(!c) return {ok:false,reason:'no-control'};
