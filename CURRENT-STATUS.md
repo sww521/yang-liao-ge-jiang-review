@@ -1,4 +1,4 @@
-- 现行停点（2026-12-26下午，图生3D方案完成待审）：S1第二轮表述已修正（旧羊不合格须重做、五区域仅风格缩略、C仅配色推荐）；主路线TRELLIS.2开源本地、备选Tripo Pro；四份方案在reports/S1-ART-SAMPLE-001，未生成模型/未上传参考图/未付费，待ChatGPT复审+用户批准才启动制作。
+- 现行停点（2026-12-26傍晚，图生3D方案R1整改完成待复审）：YLJ-S1-CHAR-IMG3D-PLAN-001-R1已整改三份方案+修改记录（reports/S1-ART-SAMPLE-001）：真本地（本机无GPU、用户显卡未核实，当前不可执行）/远程云GPU（Kaggle双T4单卡16GB不达24GB不可行；魔搭A10 24GB恰达门槛但属阿里云第三方、须手动、36h一次性额度、条款待核）/商用服务Tripo（Pro年付$240）三类分清，无已批准路线；nvdiffrast/nvdiffrec非商用许可致TRELLIS.2商用风险未解除UNVERIFIED；毛绒Shell/Fin恢复为候选、实测决定；Charge移出必需、Sprint条件式待验证、犟住程序化候选；远程算力/上传参考图/付费三项须用户分别批准、默认未批准，未生成模型/未上传/未启动云GPU/未付费，待ChatGPT复审+用户三项决定。
 - 现行停点（2026-12-26下午，S1第二轮补强完成待审）：草叶花丛/木纹绳结/树桩年轮/斑驳光/水体/五区域缩略已补，C首选不自宣通过，图在reports/S1-ART-SAMPLE-001/renders-r2，Creator/性能UNVERIFIED，待ChatGPT复审+用户审批，不授权S2/S3。
 - 现行停点（2026-12-26下午，S1美术样板第一轮完成待审）：同镜头A/B/C三方向软件渲染真实羊模型，推荐C平衡混合，报告与renders在reports/S1-ART-SAMPLE-001，未用GPU额度，Creator内未验证，待ChatGPT复审+用户审批，不批量制作。
 - 现行停点（2026-12-26下午，E4第一轮准备完成待构建实测）：YLJ-FORMAL-INTEGRATION-V13-E4-WECHAT-001独立副本reports/FORMAL-INTEGRATION-V13-E4-001/project，唯一改ProductionAssembly诊断四处（BUILD E4-WX-v13/E4-ENV/RESET测试按钮/LOG剪贴板），E2 356PASS门禁0，Gemini审查无问题，包217958字节SHA256 99ff2464…；待用户Creator微信构建+开发者工具+真机扫码，E4未判定，topHit:null关闭。
