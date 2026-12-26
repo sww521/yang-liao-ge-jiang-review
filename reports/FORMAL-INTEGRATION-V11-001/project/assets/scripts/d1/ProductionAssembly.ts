@@ -29,7 +29,7 @@ export class ProductionAssembly extends Component {
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
   private materialApplied=false;
-  private visualYaw=180; private lastUiTap={name:'',at:-1e9}; private amRef:any=null;
+  private visualYaw=0; private lastUiTap={name:'',at:-1e9}; private amRef:any=null;
 
   private mat(r:number,g:number,b:number):Material|null{
     for(const effectName of ['builtin-unlit','builtin-standard']){
@@ -190,10 +190,10 @@ export class ProductionAssembly extends Component {
     },e.keyCode);
   }
   private resetVisual(){
-    this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
+    this.visualYaw=0; this.visualRoot?.setRotationFromEuler(0,0,0);
     this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
     this.animState=''; this.playAnim('idle');
-    this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
+    this.log('RESET-VISUAL','yaw=0 modelOffsetY=-0.66 anim=idle');
   }
   private onKeyUp(e:EventKeyboard){
     this.keys.delete(e.keyCode);
@@ -338,7 +338,7 @@ export class ProductionAssembly extends Component {
     if(this.knob)this.knob.setPosition(jp.x+v.x*60,jp.y-v.y*60,0);
     const mv=this.system.am.move;
     if((mv.x||mv.y)&&this.visualRoot){
-      const target=Math.atan2(mv.x,mv.y)*180/Math.PI+180;
+      const target=Math.atan2(mv.x,mv.y)*180/Math.PI;
       let diff=((target-this.visualYaw+540)%360)-180;
       this.visualYaw+=diff*Math.min(1,dt*10);
       this.visualRoot.setRotationFromEuler(0,this.visualYaw,0);
