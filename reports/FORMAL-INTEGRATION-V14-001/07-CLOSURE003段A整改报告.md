@@ -50,3 +50,10 @@ UNVERIFIED 不变：Creator/Bullet 原生/正式产物/段B复算。
 3. 原生键盘：registerNativeKeyboard 真实注册回调，Assembly 使用同一路径；正式/诊断/blur/焦点恢复 fake window 实测。
 4. 回滚：本轮修改文件三方哈希与新增文件不存在证明见 evidence/closure003-stageA/rollback-round4.log。
 回归 62/62、44/44、17/17、29/29、19/19；变异 8 FAIL 被抓；门禁 exit=0 stderr 空。诊断包 1176845 字节 SHA256 f134b66195e39f37780063e8c834c261b24881e1247106c73fc5545d6ba2ab05。UNVERIFIED：Creator/Bullet 原生/法线/正式产物/段B复算。
+
+## 段A终审缺口补正（基线 72d66879）
+1. 生产接触日志：onContactExit 走 processContactExit，日志类型用实际返回（EXIT/UNCERTAIN），UNCERTAIN 触发 ABORT 清理并如实记录；ENTER 同样用 formatContactEvent，无硬编码 type。
+2. Collider 身份：只认 selfCollider.uuid/otherCollider.uuid，缺失标记 identity-anomaly，不用 node/name/固定串冒充；生产路径测试覆盖正常/缺失/ABORT 字段。
+3. 键盘焦点：真实 registerNativeKeyboard + 生产 recoverFocus 回调实测，blur 清理、focus 恢复、旧键不复活、新键正常。
+4. 回滚：全部变更路径三方哈希见 evidence/closure003-stageA/rollback-round5.log。
+回归 68/44/17/29/19 全绿，变异 10 FAIL 被抓（含既有 8 项）。诊断包 1177027 字节 SHA256 75f58d75753f110ad789278e3d6a93102cfa3f887236474cb96f479195461747。UNVERIFIED：Creator/Bullet/正式产物/段B。

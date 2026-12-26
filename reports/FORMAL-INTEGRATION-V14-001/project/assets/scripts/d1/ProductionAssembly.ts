@@ -14,7 +14,7 @@ import { classifyTarget } from './TopHitPolicy';
 import { DEBUG } from 'cc/env';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
 import { NativeKeyTracker, registerNativeKeyboard } from './KeyboardGate';
-import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent } from './ContactLifecycle';
+import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent, processContactExit } from './ContactLifecycle';
 import { judgeLanding } from './LandingJudge';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
 const { ccclass } = _decorator;
@@ -348,7 +348,7 @@ export class ProductionAssembly extends Component {
       normal:c?.normal?{x:c.normal.x,y:c.normal.y,z:c.normal.z}:null,
       point:(c?.worldPoint??c?.point)?{x:(c.worldPoint??c.point).x,y:(c.worldPoint??c.point).y,z:(c.worldPoint??c.point).z}:null}));
     const evRec=this.contacts.enter(ids.selfId,uuid,samples.length);
-    this.log('CONTACT-ENTER',`runId=${evRec.runId} gen=${evRec.generation} self=${evRec.selfId} other=${evRec.otherId} pair=${evRec.pair} lifecycle=${evRec.lifecycleId} type=ENTER note=${evRec.note} points=${samples.length} vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
+    this.log('CONTACT-ENTER',formatContactEvent(evRec)+` vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
     if(!evRec.isNew)return; // duplicate enter: no repeated settlement
     const verdict=judgeLanding(samples,sp,this.port.velocity.y);
     this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode}`);
@@ -357,11 +357,11 @@ export class ProductionAssembly extends Component {
   }
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
-    const ids=contactIdsFromEvent(ev);const uuid=ids.otherId;
-    const evRec=this.contacts.exit(ids.selfId,uuid);
-    this.system.am.topHitExit(uuid);
+    const ids=contactIdsFromEvent(ev);
+    const evRec=processContactExit(this.contacts,ev,this.log);
+    this.system.am.topHitExit(ids.otherId);
     const sp=this.port.syncPosition();
-    this.log('CONTACT-EXIT',`runId=${evRec.runId} gen=${evRec.generation} self=${evRec.selfId} other=${evRec.otherId} pair=${evRec.pair} lifecycle=${evRec.lifecycleId} type=EXIT note=${evRec.note} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
+    this.log('CONTACT-EXIT-POS',`lifecycle=${evRec.lifecycleId} type=${evRec.type} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
   }
   private setLabel(s:string){if(this.label)this.label.string=s;}
   private buildUI(){

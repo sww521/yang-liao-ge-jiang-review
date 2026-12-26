@@ -1,0 +1,70 @@
+PASS AC1.1 low-qi burst no deduct
+PASS AC1.1 jump pending preserved
+PASS AC1.1 reject reason logged
+PASS AC1.2 air joystick/brace pending preserved
+PASS AC1.2 no burst-reject from non-burst
+PASS AC1 burst created qi60
+PASS AC1 burst pending preserved
+PASS AC1.3 keyboard low-qi pending preserved qi30
+PASS AC2.1 recover ok ready
+PASS AC2.1 target (0,0.66,3)
+PASS AC2.1 preserved qi/progress/rescue/carrying/roads
+PASS AC2.1 preserved crates/mechanisms non-default
+PASS AC2.1 transient cleared
+PASS AC2.1 sync fail ready closed safeStop
+PASS AC2.1 latched no resubmit
+PASS AC2.1 explicit reset recovers+unlatches
+PASS AC3 ground support
+PASS AC3 platform support
+PASS AC3 wall no land
+PASS AC3 head no land
+PASS AC3 rising no land
+PASS AC3 missing data reject
+PASS AC3 ground+wall same frame lands
+PASS AC4 blur safeStop cleared
+PASS AC4 blur double trigger stays safeStop
+PASS AC4 blur recover old input not revived
+PASS AC4 blur new input works
+PASS AC4 hide safeStop cleared
+PASS AC4 hide double trigger stays safeStop
+PASS AC4 hide recover old input not revived
+PASS AC4 hide new input works
+PASS AC4.2 fault stays closed
+PASS AC5 diagnostic on
+PASS AC5 formal stripped
+PASS AC5 formal keyboard entry blocked
+PASS AC5 diagnostic keyboard entry allowed
+PASS AC5 assembly gate before dispatch/T
+PASS AC6 normal pair both ids
+PASS AC6 duplicate enter same lifecycle
+PASS AC6 orphan exit
+PASS AC6 abort generation+1
+FAIL AC6 KEY late exit ambiguous flagged, new stays open
+FAIL AC6 KEY uncertain never fake normal close
+PASS AC6 KEY uncertain cleaned by abort
+PASS AC6 multipoint one lifecycle
+PASS AC6 abort+generation
+PASS AC6 events five fields
+PASS AC4C triple trigger one stop txn
+PASS AC4C stop again after recover
+FAIL R3 formal native keys empty no move
+PASS R3 diagnostic native key works
+PASS R3 diagnostic native up clears
+FAIL R3 seq2 UNCERTAIN not silent
+FAIL R3 seq2 second exit still UNCERTAIN
+FAIL R3 multi-abort exits UNCERTAIN, abort cleans
+PASS R3 generation increments each abort
+ROUND3 extra done
+PASS R4 collider uuid source
+FAIL R4 ABORT log all fields
+PASS R4 late exit after abort no new
+FAIL R4 formal real listener no move state
+PASS R4 diag listener+blur clears no revive
+PASS R4 focus old key not revived
+PASS R5 normal exit logged EXIT
+FAIL R5 uncertain logged UNCERTAIN not EXIT
+FAIL R5 uncertain abort cleanup logged
+PASS R5 identity anomaly explicit
+PASS R5 real focus recoverFocus executed
+PASS R5 new key after focus works+clears
+CLOSURE003-STAGEA pass=58 fail=10

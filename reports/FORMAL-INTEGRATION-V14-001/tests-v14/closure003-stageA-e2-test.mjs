@@ -171,5 +171,33 @@ console.log('ROUND3 extra done');
  ok('R4 diag listener+blur clears no revive',held===true&&diag.keys.size===0&&blurred===1);
  w.fire('focus',{});ok('R4 focus old key not revived',diag.keys.size===0);}
 
+
+// Round5: production contact exit path + identity anomaly + real focus recovery
+{const {processContactExit,contactIdsFromEvent}=await import('../project/assets/scripts/d1/ContactLifecycle.ts');
+ const logs=[];const log=(tag,msg)=>logs.push(tag+' '+msg);
+ const tr=new ContactLifecycleTracker('r5');
+ const ev={selfCollider:{uuid:'sheepCol'},otherCollider:{uuid:'crateCol'}};
+ tr.enter('sheepCol','crateCol',2);
+ const r1=processContactExit(tr,ev,log);
+ ok('R5 normal exit logged EXIT',r1.type==='EXIT'&&logs.some(l=>l.includes('type=EXIT')));
+ tr.enter('sheepCol','crateCol');tr.abortAll('reset');tr.enter('sheepCol','crateCol');
+ const r2=processContactExit(tr,ev,log);
+ ok('R5 uncertain logged UNCERTAIN not EXIT',r2.type==='UNCERTAIN'&&logs.some(l=>l.includes('CONTACT-UNCERTAIN')&&l.includes('type=UNCERTAIN')));
+ ok('R5 uncertain abort cleanup logged',logs.some(l=>l.includes('CONTACT-ABORT')&&l.includes('type=ABORT')&&l.includes('reason=uncertain-cleanup')&&l.includes('self=sheepCol')&&l.includes('other=crateCol')));
+ ok('R5 identity anomaly explicit',contactIdsFromEvent({selfCollider:{},otherCollider:{uuid:'x'}}).selfId==='identity-anomaly:self'
+   &&contactIdsFromEvent({selfCollider:{uuid:'y'},otherCollider:{node:{uuid:'n',name:'Crate'}}}).otherId==='identity-anomaly:other');}
+{const {NativeKeyTracker,registerNativeKeyboard}=await import('../project/assets/scripts/d1/KeyboardGate.ts');
+ const{system,adapter}=make(80);
+ const h={};const w={addEventListener:(n,f)=>h[n]=f,fire:(n,e)=>h[n](e)};
+ const diag=new NativeKeyTracker(resolveBuildGate(true));
+ registerNativeKeyboard(w,diag,()=>adapter.safeStop('blur'),()=>adapter.recoverFocus('focus'),()=>{});
+ w.fire('keydown',{keyCode:87});const held=diag.moving;
+ w.fire('blur',{});const cleared=diag.keys.size===0&&adapter.suspended===true;
+ w.fire('focus',{});
+ ok('R5 real focus recoverFocus executed',held&&cleared&&adapter.suspended===false&&diag.keys.size===0);
+ w.fire('keydown',{keyCode:68});const again=diag.keys.has(68);
+ w.fire('keyup',{keyCode:68});
+ ok('R5 new key after focus works+clears',again&&diag.keys.size===0);}
+
 console.log(`CLOSURE003-STAGEA pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

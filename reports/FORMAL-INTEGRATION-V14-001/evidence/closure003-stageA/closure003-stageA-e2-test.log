@@ -61,4 +61,10 @@ PASS R4 late exit after abort no new
 PASS R4 formal real listener no move state
 PASS R4 diag listener+blur clears no revive
 PASS R4 focus old key not revived
-CLOSURE003-STAGEA pass=62 fail=0
+PASS R5 normal exit logged EXIT
+PASS R5 uncertain logged UNCERTAIN not EXIT
+PASS R5 uncertain abort cleanup logged
+PASS R5 identity anomaly explicit
+PASS R5 real focus recoverFocus executed
+PASS R5 new key after focus works+clears
+CLOSURE003-STAGEA pass=68 fail=0

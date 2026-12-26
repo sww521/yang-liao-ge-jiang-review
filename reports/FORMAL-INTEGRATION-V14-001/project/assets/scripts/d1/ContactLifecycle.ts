@@ -47,7 +47,18 @@ export class ContactLifecycleTracker{
 }
 
 export function contactIdsFromEvent(ev:any){
-  return{selfId:ev?.selfCollider?.uuid??ev?.selfCollider?.node?.uuid??'sheep',
-    otherId:ev?.otherCollider?.uuid??ev?.otherCollider?.node?.uuid??ev?.otherCollider?.node?.name??'?'};}
+  // Real Collider UUID only; missing = explicit identity anomaly, never
+  // node uuid/name or a fixed string impersonating a Collider.
+  return{selfId:ev?.selfCollider?.uuid??'identity-anomaly:self',
+    otherId:ev?.otherCollider?.uuid??'identity-anomaly:other'};}
+export function processContactExit(tracker:ContactLifecycleTracker,ev:any,
+  log:(tag:string,msg:string)=>void){
+  const ids=contactIdsFromEvent(ev);
+  const rec=tracker.exit(ids.selfId,ids.otherId);
+  log(rec.type==='UNCERTAIN'?'CONTACT-UNCERTAIN':'CONTACT-EXIT',formatContactEvent(rec));
+  if(rec.type==='UNCERTAIN')
+    for(const e of tracker.abortAll('uncertain-cleanup'))
+      log('CONTACT-ABORT',formatContactEvent(e)+' reason=uncertain-cleanup');
+  return rec;}
 export function formatContactEvent(e:ContactEvent){
   return `runId=${e.runId} gen=${e.generation} self=${e.selfId} other=${e.otherId} pair=${e.pair} lifecycle=${e.lifecycleId} type=${e.type} note=${e.note} points=${e.points}`;}
