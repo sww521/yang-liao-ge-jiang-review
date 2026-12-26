@@ -1,0 +1,11 @@
+repo=https://github.com/sww521/yang-liao-ge-jiang-review
+currentHEAD=728900139a5106dbd2e5810cb21a04d36e16864a
+baselineHEAD=5a2540ba6ecd1fb055748381583ea8c2979d0cee
+cmd=sha256sum CURRENT-STATUS.md /tmp/pre-round6/CURRENT-STATUS.md
+current=256eb3d99c0c6d67647dceb8abb045bad7224e4746da583d0785bedd6592b120
+baseline=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331
+cmd=mkdir -p /tmp/rollback7 && cp /tmp/pre-round6/CURRENT-STATUS.md /tmp/rollback7/CURRENT-STATUS.md && sha256sum /tmp/rollback7/CURRENT-STATUS.md CURRENT-STATUS.md
+rolled=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331
+repo_current_after=256eb3d99c0c6d67647dceb8abb045bad7224e4746da583d0785bedd6592b120
+exit=0
+verdict=rolled==baseline, repo untouched, PASS

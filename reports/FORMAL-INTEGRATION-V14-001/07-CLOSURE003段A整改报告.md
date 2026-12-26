@@ -62,3 +62,6 @@ UNVERIFIED 不变：Creator/Bullet 原生/正式产物/段B复算。
 C 字段统一：generation/selfId/otherId/lifecycleId，ABORT 样例 runId=.. generation=.. selfId=.. otherId=.. pair=.. lifecycleId=.. type=ABORT note=.. points=..，测试断言同步，68/68。
 F CURRENT-STATUS 三方哈希补齐实际 SHA256，独立目录恢复一致（rollback-round5.log、rollback-status-round6.log）。
 诊断包 1177028 字节 SHA256 39d58b0c1ae556c76049386ef4c881f86c6307a09942d6331367b66f3871d857。A/B/D/E 未改动，回归全绿。
+
+## 段A最后一项F补正（基线 72890013，回滚目标 5a2540ba）
+CURRENT-STATUS 三方 SHA256 实算：current=256eb3d99c0c6d67647dceb8abb045bad7224e4746da583d0785bedd6592b120，baseline=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331，rolled=1fb23983cd20ae660ffdb1b5b3c00f6f5f110cea0f95e0bb72918af80c4e9331，rolled==baseline，独立目录 /tmp/rollback7，日志 rollback-status-round7.log。A/B/C/D/E 未改动。
