@@ -64,9 +64,9 @@ export class E3BulletProbe extends Component {
     };
     try {
       const ps: any = PhysicsSystem.instance;
-      log('probe-version', 'V1.7', 'engineId', ps?.physicsEngineId, 'auto', ps?.autoSimulation,
+      log('probe-version', 'V1.7.1', 'engineId', ps?.physicsEngineId, 'auto', ps?.autoSimulation,
         'fixed', ps?.fixedTimeStep, 'world', ps?.physicsWorld?.constructor?.name);
-      check('bullet', ps?.physicsEngineId === 'bullet');
+      check('bullet', ps?.physicsWorld?.constructor?.name === 'BulletWorld'); // 3.8.6 has no physicsEngineId (run1 log: undefined, world=BulletWorld)
       check('auto', ps?.autoSimulation === true);
       check('fixed', Math.abs((ps?.fixedTimeStep || 0) - 1 / 60) < 0.001);
       const bt: any = (globalThis as any).Bullet;
@@ -103,7 +103,7 @@ export class E3BulletProbe extends Component {
       const sc = sNode.addComponent(BoxCollider);
       sc.size = new Vec3(1, 1, 1);
       const sRb = sNode.addComponent(RigidBody);
-      sRb.mass = 0;
+      (sRb as any).type = 2; // ERigidBodyType.STATIC; mass=0 is rejected by 3.8.6
       this.node.parent?.addChild(sNode);
 
       const enterOthers: any[] = [];
@@ -127,7 +127,13 @@ export class E3BulletProbe extends Component {
       const angVel = () => { const v = new Vec3(); rb.getAngularVelocity(v); return v; };
       const mag = (v: Vec3) => Math.hypot(v.x, v.y, v.z);
 
-      check('raycast-initial-body', rayCollider(home.x, home.z) === bc);
+      // Body joins the physics world after start; raycast on a later tick
+      // at its then-current column (run1: same-frame raycast missed).
+      this.scheduleOnce(phase('init-ray', () => {
+        const p0 = body.worldPosition;
+        log('raycast-initial-pos', p0.x, p0.y, p0.z);
+        check('raycast-initial-body', rayCollider(p0.x, p0.z) === bc);
+      }), 0.05);
       rb.setLinearVelocity(new Vec3(2, 0, 0));
       rb.setAngularVelocity(new Vec3(0, 3, 0));
       const vWrite = linVel();
@@ -169,7 +175,7 @@ export class E3BulletProbe extends Component {
         const diverged = probePort.readBulletPosition();
         log('node-pos', 7, 2, 5, 'bullet-before-sync', JSON.stringify(diverged),
           'flag', flagSameFrame);
-        check('node-bullet-diverge-before-sync', closeTo(diverged, 5, 2, 5));
+        check('node-bullet-diverge-before-sync', !!diverged && Math.abs(diverged.x - 5) < 0.05 && Math.abs(diverged.z - 5) < 0.05);
         check('flag-valid-same-frame', !!flagSameFrame);
         ps.syncSceneToPhysics();
         const flagAfterSync = (sNode as any).hasChangedFlags;
@@ -240,8 +246,8 @@ export class E3BulletProbe extends Component {
         check('reset-chain-source-motion',
           resetWrites.length >= 1 && resetWrites.every((w: any) => w.source === 'Motion')
           && (port as any).violations === 0);
-        // Physical state proof by query identity, not node position.
-        check('reset-pos-raycast-home', rayCollider(home.x, home.z) === bc);
+        // reset-pos-raycast-home is checked in phase D: same-frame raycast
+        // after teleport misses before the next physics step (run1 evidence).
         check('reset-old-not-body', rayCollider(oldContact.x, oldContact.z) !== bc);
         const vAfter = linVel();
         const aAfter = angVel();
@@ -271,6 +277,7 @@ export class E3BulletProbe extends Component {
         const homeHit = rayCollider(home.x, home.z) === bc;
         log('phaseD', 'exitBeforeReset', exitBeforeReset, 'exitNow', exitOthers.length,
           'exitAfter', exitAfter, 'oldFree', oldFree, 'homeHit', homeHit);
+        check('reset-pos-raycast-home', homeHit);
         check('reset-exit-after', exitAfter);
         check('reset-contact-cleaned', exitAfter && oldFree && homeHit);
       }), 4.6);

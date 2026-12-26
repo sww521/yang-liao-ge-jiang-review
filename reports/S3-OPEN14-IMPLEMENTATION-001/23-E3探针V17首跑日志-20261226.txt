@@ -1,0 +1,116 @@
+2026-12-26 10:09:46 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-26 10:09:46 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-26 10:09:46 - log: Request namespace: device-list
+2026-12-26 10:09:50 - log: [RB] extension loaded v0.1.22 sha256=cc4024047804d3140facd239c93928ee8f96448eef3aa2329af6ba733c0a0685 path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-26 10:10:04 - log: [Scene] meshopt wasm decoder initialized
+2026-12-26 10:10:04 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-26 10:10:04 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-26 10:10:04 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-26 10:10:04 - log: [Scene] Cocos Creator v3.8.6
+2026-12-26 10:10:04 - log: [Scene] Using custom pipeline: Builtin
+2026-12-26 10:10:04 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-26 10:10:04 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-26 10:11:01 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-26 10:11:35 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-26 10:11:35 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-26 10:11:35 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-26 10:11:35 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-26 10:11:35 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-26 10:11:35 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-26 10:11:35 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-26 10:11:35 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 probe-version V1.7 engineId undefined auto true fixed 0.0166667 world BulletWorld
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check bullet FAIL
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check auto PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check fixed PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 bt-global true api function function true
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check bt-global PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check bt-api PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 bodies-created E3Body E3Ground
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check bodies-created PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 impl 4196224
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check impl-valid PASS
+2026-12-26 10:11:36 - warn: [PreviewInEditor] [Physics]: The mass should be greater than zero.Error: [PreviewInEditor] [Physics]: The mass should be greater than zero.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146866:12)
+    at RigidBody.set mass [as mass] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:279115:36)
+    at E3BulletProbe.start (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/E3%E6%8E%A2%E9%92%88V1.7%E9%9A%94%E7%A6%BB%E5%B7%A5%E7%A8%8B%E5%8C%85/project/temp/programming/packer-driver/targets/editor/chunks/cc/cc7742aa68072c79d975898e0904e458e86c01ac.js:145:22)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49048:16)
+    at OneOffInvoker.eval [as _invoke] (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48877:9)
+    at OneOffInvoker.invoke (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:48991:16)
+    at ComponentScheduler.startPhase (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:49222:29)
+    at Director.tick (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:19507:35)
+    at Game._updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:20564:22)
+    at updateCallback (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:78359:20)
+    at sentryWrapped (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\src\helpers.ts:100:17)
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check raycast-initial-body FAIL
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 vel-after-write 2 0 0
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check vel-write-nonzero PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 chain-assembled MotionSystem->MotionCore->BulletPhysicsPort paramsSource=e3-probe-only-not-production
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 bullet-read-before {"x":5,"y":0.8898240327835083,"z":5}
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check bullet-read-finite PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 node-pos 7 2 5 bullet-before-sync {"x":5,"y":0.8898240327835083,"z":5} flag 1
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check node-bullet-diverge-before-sync FAIL
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check flag-valid-same-frame PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 bullet-after-sync {"x":7,"y":2,"z":5} flag 1
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check flag-survives-sync PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check bullet-sync-arrives PASS
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 collision-enter E3Ground count 1
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 flag-next-frame 0
+2026-12-26 10:11:36 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check flag-invalid-next-frame PASS
+2026-12-26 10:11:37 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 pos-phaseA 1.0280781984329224 0.49989718198776245 0.016800491139292717 enter 1
+2026-12-26 10:11:37 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check raycast-new-body PASS
+2026-12-26 10:11:37 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check raycast-old-not-body PASS
+2026-12-26 10:11:37 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check collision-enter PASS
+2026-12-26 10:11:37 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check collision-enter-identity PASS
+2026-12-26 10:11:37 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 probe-lift-velocity vy=5
+2026-12-26 10:11:37 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 collision-exit E3Ground count 1
+2026-12-26 10:11:38 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 phaseB enter 1 exit 1
+2026-12-26 10:11:38 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check collision-exit PASS
+2026-12-26 10:11:38 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check collision-exit-identity PASS
+2026-12-26 10:11:38 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 collision-enter E3Ground count 2
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 pos-phaseC 1.0325206518173218 0.4999391436576843 0.01662907376885414 enter 2 exit 1
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check recontact-enter PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 vel-before-reset 1.5 0 0 angvel-before-reset 0 2.5 0
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-before-vel-nonzero PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-before-angvel-nonzero PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 port HARD-RESET source=Motion before=(1.03,0.50,0.02) velBefore=(0.00,0.00,0.00) target=(0,2,0) after=(0.00,2.00,0.00) syncOk=true
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 reset-result {"ok":true,"sequence":["lockInput","clearTouches","clearBuffer","clearVelocityContacts","readType","restore","syncPhysics","validate","openInput"]}
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-ok PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 port-write-log [{"op":"stop","source":"Motion"},{"op":"hardReset","source":"Motion"}] violations 0
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-chain-source-motion PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-pos-raycast-home FAIL
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-old-not-body PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 vel-after-reset 0 0 0 angvel-after-reset 0 0 0
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-vel-zero PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-angvel-zero PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 bullet-after-reset {"x":0,"y":2,"z":0} snap {"position":{"x":0,"y":2,"z":0},"velocity":{"x":0,"y":0,"z":0},"angularVelocity":{"x":0,"y":0,"z":0}}
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-bullet-pos PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-bullet-state-zero PASS
+2026-12-26 10:11:39 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 collision-exit E3Ground count 2
+2026-12-26 10:11:40 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 collision-enter E3Ground count 3
+2026-12-26 10:11:40 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 phaseD exitBeforeReset 1 exitNow 2 exitAfter true oldFree true homeHit true
+2026-12-26 10:11:40 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-exit-after PASS
+2026-12-26 10:11:40 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-contact-cleaned PASS
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 TEST-INJECT syncSceneToPhysics-throw
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 port RESET-SYNC-FAIL sync-or-write-exception
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 port HARD-RESET source=Motion before=(0.00,0.50,-0.00) velBefore=(0.00,0.00,0.00) target=(0,2,0) after=(0.00,0.50,-0.00) syncOk=false
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 port RESET-SYNC-FAIL sync-or-write-exception
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 port HARD-RESET source=Motion before=(0.00,0.50,-0.00) velBefore=(0.00,0.00,0.00) target=(0.0038725920021533966,0.49993079900741577,-0.0002514217048883438) after=(0.00,0.50,-0.00) syncOk=false
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 reset-fail-result {"ok":false,"reason":"physics-sync-and-restore-failed","sequence":["lockInput","clearTouches","clearBuffer","clearVelocityContacts","readType","restore","syncPhysics","rollback"]} mode safeStop physicsFault false
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-fail-closed PASS
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-fail-safestop PASS
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 reset-fail-action {"ok":false,"reason":"safeStop"}
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-fail-action-rejected PASS
+2026-12-26 10:11:41 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check reset-fail-no-physicsfault-latch-recorded PASS
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 TEST-INJECT getLinearVelocity-throw-once
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 port PHYSICS-READ-FAIL velocity-read-failed-apply
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 fault-events [{"type":"physics-read-failed"}] physicsFault true mode safeStop
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check fault-event PASS
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check fault-latched PASS
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check fault-safestop PASS
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check fault-action-rejected PASS
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 fault-after-lifecycle true
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 check fault-not-auto-cleared PASS
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 finalize complete missing []
+2026-12-26 10:11:42 - log: [PreviewInEditor] [E3] E3-1798251096042-975127 E3-RESULT FAIL [["bullet",false],["auto",true],["fixed",true],["bt-global",true],["bt-api",true],["bodies-created",true],["impl-valid",true],["raycast-initial-body",false],["vel-write-nonzero",true],["bullet-read-finite",true],["node-bullet-diverge-before-sync",false],["flag-valid-same-frame",true],["flag-survives-sync",true],["bullet-sync-arrives",true],["flag-invalid-next-frame",true],["raycast-new-body",true],["raycast-old-not-body",true],["collision-enter",true],["collision-enter-identity",true],["collision-exit",true],["collision-exit-identity",true],["recontact-enter",true],["reset-before-vel-nonzero",true],["reset-before-angvel-nonzero",true],["reset-ok",true],["reset-chain-source-motion",true],["reset-pos-raycast-home",false],["reset-old-not-body",true],["reset-vel-zero",true],["reset-angvel-zero",true],["reset-bullet-pos",true],["reset-bullet-state-zero",true],["reset-exit-after",true],["reset-contact-cleaned",true],["reset-fail-closed",true],["reset-fail-safestop",true],["reset-fail-action-rejected",true],["reset-fail-no-physicsfault-latch-recorded",true],["fault-event",true],["fault-latched",true],["fault-safestop",true],["fault-action-rejected",true],["fault-not-auto-cleared",true]]
