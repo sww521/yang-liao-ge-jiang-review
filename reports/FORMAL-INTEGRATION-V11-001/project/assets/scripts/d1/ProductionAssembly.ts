@@ -4,7 +4,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
   KeyCode, VERSION, PhysicsMaterial, Graphics, UITransform, game, Game, Camera, Layers, view,
-  Prefab, resources, instantiate, SkeletalAnimation, EventKeyboard } from 'cc';
+  Prefab, resources, instantiate, SkeletalAnimation, EventKeyboard, AnimationClip, Animation } from 'cc';
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
@@ -29,7 +29,7 @@ export class ProductionAssembly extends Component {
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
   private materialApplied=false;
-  private visualYaw=0; private lastUiTap={name:'',at:-1e9}; private amRef:any=null;
+  private visualYaw=180; private lastUiTap={name:'',at:-1e9}; private amRef:any=null;
 
   private mat(r:number,g:number,b:number):Material|null{
     for(const effectName of ['builtin-unlit','builtin-standard']){
@@ -119,7 +119,7 @@ export class ProductionAssembly extends Component {
     this.visualRoot.addChild(this.animationRoot);
     this.backMount=new Node('BackMount'); this.backMount.layer=Layers.Enum.DEFAULT;
     this.backMount.setPosition(0,0.42,-0.05); this.physicsRoot.addChild(this.backMount);
-    this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2');
+    this.log('BUILD','E3-ANIM-v12'); this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2');
     // unique instance chain: controller -> MotionSystem -> MotionSystem.am
     this.port=new BulletPhysicsPort(this.physicsRoot,this.sheepRb,this.log);
     // V1.1 base movement only: topHit:null gate stays closed, no OPEN-14
@@ -141,7 +141,7 @@ export class ProductionAssembly extends Component {
       cam.setPosition(HOME.x,HOME.y+9,HOME.z+11);cam.setRotationFromEuler(-42,0,0);
       const cc=cam.getComponent(Camera);
       if(cc){cc.visibility|=Layers.Enum.DEFAULT;cc.clearFlags=Camera.ClearFlag.SOLID_COLOR;
-        cc.color=new Color(135,206,235,255);cc.priority=0;}}
+        (cc as any).clearColor=new Color(135,206,235,255);cc.priority=0;}}
     const ln=new Node('Light');ln.layer=Layers.Enum.DEFAULT;this.node.addChild(ln);
     ln.setRotationFromEuler(-50,-30,0);ln.addComponent(DirectionalLight);
     this.buildUI();
@@ -166,9 +166,20 @@ export class ProductionAssembly extends Component {
       const setLayer=(n:Node)=>{n.layer=Layers.Enum.DEFAULT;n.children.forEach(setLayer);};
       setLayer(model);
       model.setPosition(0,-0.66,0); model.setScale(1,1,1);
-      this.animationRoot.addChild(model); this.sheepModel=model;
-      this.sheepAnim=model.getComponentInChildren(SkeletalAnimation);
+      this.animationRoot.addChild(model); this.sheepModel=model; this.visualRoot.setRotationFromEuler(0,180,0);
+      this.sheepAnim=(model.getComponent(SkeletalAnimation)||model.getComponentInChildren(SkeletalAnimation)) as any;
+      if(!this.sheepAnim)this.sheepAnim=model.getComponentInChildren(Animation) as any;
+      const compNames:string[]=[];const walk=(n:Node)=>{n.components.forEach((c:any)=>compNames.push(n.name+':'+c.constructor.name));n.children.forEach(walk);};walk(model);
+      this.log('COMPONENTS',compNames.join(' | '));
       const clips=this.sheepAnim?this.sheepAnim.clips.map((c:any)=>c?.name).join('/'):'none';
+      if(this.sheepAnim&&(!this.sheepAnim.clips||this.sheepAnim.clips.length===0)){
+        const names=['idle','charge','sprint','landing','respawn_sheepish','intro'];const got:any[]=[];
+        names.forEach(n=>resources.load('sheep/fluffy-sheep-v2/'+n,AnimationClip,(e2:any,clip:any)=>{
+          if(!e2&&clip)got.push(clip);
+          if(got.length+ (e2?1:0)>=0&&names.every(()=>true)){
+            this.log('CLIPS',`loaded=${got.map((a:any)=>a.name).join('/')}`);
+            if(got.length&&this.sheepAnim){got.forEach((c:any)=>{try{this.sheepAnim.addClip(c,c.name);}catch(e){}});this.animState='';this.playAnim('idle');}}
+        }));}
       this.playAnim('idle');
       this.log('MODEL',`formal-sheep loaded clips=${clips} physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot`);
       this.finishReady();
@@ -181,6 +192,16 @@ export class ProductionAssembly extends Component {
   }
   private onKeyDown(e:EventKeyboard){
     if(!this.adapter)return;
+    if((e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)&&this.system&&this.adapter.ready){
+      const kv=this.keyboardVector();
+      if(kv.x||kv.y){this.system.am.setMoveVector(kv.x,kv.y);
+        (this.adapter as any).lastMoveDir={x:kv.x,y:kv.y};
+        this.log('BURST-DIR',`keyboard dir=(${kv.x.toFixed(2)},${kv.y.toFixed(2)})`);}
+      else if(!this.system.am.move.x&&!this.system.am.move.y){
+        const r=this.visualYaw*Math.PI/180;
+        this.system.am.setMoveVector(Math.sin(r),Math.cos(r));
+        this.log('BURST-DIR',`facing yaw=${Math.round(this.visualYaw)} dir=(${Math.sin(r).toFixed(2)},${Math.cos(r).toFixed(2)})`);}
+    }
     dispatchKeyboardEvent({
       adapter:this.adapter,system:this.system,log:this.log,nowMs:this.nowMs,
       codes:{reset:KeyCode.KEY_R,jump:KeyCode.SPACE,
@@ -190,10 +211,10 @@ export class ProductionAssembly extends Component {
     },e.keyCode);
   }
   private resetVisual(){
-    this.visualYaw=0; this.visualRoot?.setRotationFromEuler(0,0,0);
+    this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
     this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
     this.animState=''; this.playAnim('idle');
-    this.log('RESET-VISUAL','yaw=0 modelOffsetY=-0.66 anim=idle');
+    this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
   }
   private onKeyUp(e:EventKeyboard){
     this.keys.delete(e.keyCode);
@@ -324,7 +345,7 @@ export class ProductionAssembly extends Component {
     if(!this.system)return;
     this.adapter.pollFedDir();
     const kv=this.keyboardVector();
-    if((kv.x||kv.y)&&this.adapter.ready)this.system.am.setMoveVector(kv.x,kv.y);
+    if((kv.x||kv.y)&&this.adapter.ready){this.system.am.setMoveVector(kv.x,kv.y);(this.adapter as any).lastMoveDir={x:kv.x,y:kv.y};}
     else if(this.keys.size===0&&this.system.input.ownerOf('joystick')===null
       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
     this.system.step(1000/60,this.nowMs);
