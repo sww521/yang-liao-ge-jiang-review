@@ -119,7 +119,7 @@ export class ProductionAssembly extends Component {
     this.visualRoot.addChild(this.animationRoot);
     this.backMount=new Node('BackMount'); this.backMount.layer=Layers.Enum.DEFAULT;
     this.backMount.setPosition(0,0.42,-0.05); this.physicsRoot.addChild(this.backMount);
-    this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2');
+    this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2');
     // unique instance chain: controller -> MotionSystem -> MotionSystem.am
     this.port=new BulletPhysicsPort(this.physicsRoot,this.sheepRb,this.log);
     // V1.1 base movement only: topHit:null gate stays closed, no OPEN-14
@@ -157,9 +157,9 @@ export class ProductionAssembly extends Component {
   }
   private loadSheep(){
     if(this.sheepLoadStarted)return; this.sheepLoadStarted=true;
-    resources.load('sheep/fluffy-sheep-v2',Prefab,(err:any,prefab:any)=>{
+    resources.load('sheep/fluffy-sheep-v2/fluffy-sheep-v2',Prefab,(err:any,prefab:any)=>{
       if(this.destroyed)return; // late callback after destroy: attach nothing
-      if(err||!prefab){this.log('MODEL-FAIL','formal sheep load failed, ready stays closed');
+      if(err||!prefab){this.log('MODEL-FAIL','formal sheep load failed err='+(err?String(err.message||err):'null-prefab')+' ready stays closed');
         this.setLabel('MODEL-FAIL formal sheep not loaded');return;}
       const model=instantiate(prefab) as Node;
       model.name='SheepModel'; model.layer=Layers.Enum.DEFAULT;
