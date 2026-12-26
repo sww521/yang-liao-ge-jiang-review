@@ -8,7 +8,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
-import { ProductionInputAdapter, ResetGate, bindPhysicsFault } from './ProductionInputAdapter';
+import { ProductionInputAdapter, ResetGate, bindPhysicsFault,routeKeyboardEvent} from './ProductionInputAdapter';
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
 const { ccclass } = _decorator;
@@ -180,14 +180,16 @@ export class ProductionAssembly extends Component {
       this.log('ANIM',`state=${name}`);}catch(e){this.log('ANIM-FAIL',`state=${name}`);}
   }
   private onKeyDown(e:EventKeyboard){
-    if(!this.adapter?.ready)return;
+    if(!this.adapter)return;
     if(this.keys.has(e.keyCode))return; // OS key-repeat must not re-fire actions/reset
+    const route=routeKeyboardEvent(e.keyCode===KeyCode.KEY_R,this.adapter.ready);
+    if(route==='reject')return; // ordinary keys stay behind ready gate
     this.keys.add(e.keyCode);
+    if(route==='reset'){this.doReset('keyboard');return;} // ResetGate decides recoverability
     if(e.keyCode===KeyCode.SPACE)this.system.am.requestJump(this.system.stepCount,this.nowMs);
     if(e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)
       this.system.am.requestBurst(this.system.stepCount,this.nowMs);
     if(e.keyCode===KeyCode.KEY_F)this.system.am.setBrace(true,this.nowMs);
-    if(e.keyCode===KeyCode.KEY_R)this.doReset('keyboard');
   }
   private onKeyUp(e:EventKeyboard){
     this.keys.delete(e.keyCode);

@@ -1,5 +1,12 @@
 // Production input adapter (R2 split): unique listener, multitouch, dedup, TOUCH_CANCEL, lifecycle.
 export type LogFn=(tag:string,msg:string)=>void;
+// V1.2: keyboard routing shared by ProductionAssembly and E2 entry test.
+// Reset key always reaches ResetGate (which alone decides recoverability);
+// ordinary keys require ready. R never bypasses ResetGate.
+export function routeKeyboardEvent(isResetKey:boolean,ready:boolean):'reset'|'input'|'reject'{
+  if(isResetKey)return 'reset';
+  return ready?'input':'reject';
+}
 export interface Emitter{on:(t:string,cb:any)=>void;off:(t:string,cb:any)=>void}
 export interface AdapterHooks{
   // return true if the point hit a UI button (AUTO/LOG/RESET) and was consumed
