@@ -155,7 +155,7 @@ console.log('ROUND3 extra done');
  ok('R4 collider uuid source',ids.selfId==='sheepCol-1'&&ids.otherId==='crateCol-9');
  const tr=new ContactLifecycleTracker('r4');tr.enter(ids.selfId,ids.otherId,3);
  const ab=tr.abortAll('blur')[0];const line=formatContactEvent(ab);
- ok('R4 ABORT log all fields',line.includes('runId=r4')&&line.includes('self=sheepCol-1')&&line.includes('other=crateCol-9')&&line.includes('type=ABORT')&&line.includes('points=0')&&line.includes('lifecycle='));
+ ok('R4 ABORT log all fields',line.includes('runId=r4')&&line.includes('selfId=sheepCol-1')&&line.includes('otherId=crateCol-9')&&line.includes('type=ABORT')&&line.includes('points=0')&&line.includes('lifecycleId=')&&line.includes('generation='));
  const late=tr.exit(ids.selfId,ids.otherId);
  ok('R4 late exit after abort no new',late.type==='EXIT'&&late.note==='late-exit-after-abort');}
 {const {NativeKeyTracker,registerNativeKeyboard}=await import('../project/assets/scripts/d1/KeyboardGate.ts');
@@ -183,7 +183,7 @@ console.log('ROUND3 extra done');
  tr.enter('sheepCol','crateCol');tr.abortAll('reset');tr.enter('sheepCol','crateCol');
  const r2=processContactExit(tr,ev,log);
  ok('R5 uncertain logged UNCERTAIN not EXIT',r2.type==='UNCERTAIN'&&logs.some(l=>l.includes('CONTACT-UNCERTAIN')&&l.includes('type=UNCERTAIN')));
- ok('R5 uncertain abort cleanup logged',logs.some(l=>l.includes('CONTACT-ABORT')&&l.includes('type=ABORT')&&l.includes('reason=uncertain-cleanup')&&l.includes('self=sheepCol')&&l.includes('other=crateCol')));
+ ok('R5 uncertain abort cleanup logged',logs.some(l=>l.includes('CONTACT-ABORT')&&l.includes('type=ABORT')&&l.includes('reason=uncertain-cleanup')&&l.includes('selfId=sheepCol')&&l.includes('otherId=crateCol')));
  ok('R5 identity anomaly explicit',contactIdsFromEvent({selfCollider:{},otherCollider:{uuid:'x'}}).selfId==='identity-anomaly:self'
    &&contactIdsFromEvent({selfCollider:{uuid:'y'},otherCollider:{node:{uuid:'n',name:'Crate'}}}).otherId==='identity-anomaly:other');}
 {const {NativeKeyTracker,registerNativeKeyboard}=await import('../project/assets/scripts/d1/KeyboardGate.ts');

@@ -57,3 +57,8 @@ UNVERIFIED 不变：Creator/Bullet 原生/正式产物/段B复算。
 3. 键盘焦点：真实 registerNativeKeyboard + 生产 recoverFocus 回调实测，blur 清理、focus 恢复、旧键不复活、新键正常。
 4. 回滚：全部变更路径三方哈希见 evidence/closure003-stageA/rollback-round5.log。
 回归 68/44/17/29/19 全绿，变异 10 FAIL 被抓（含既有 8 项）。诊断包 1177027 字节 SHA256 75f58d75753f110ad789278e3d6a93102cfa3f887236474cb96f479195461747。UNVERIFIED：Creator/Bullet/正式产物/段B。
+
+## 段A终审最后两项补正（基线 5a2540ba）
+C 字段统一：generation/selfId/otherId/lifecycleId，ABORT 样例 runId=.. generation=.. selfId=.. otherId=.. pair=.. lifecycleId=.. type=ABORT note=.. points=..，测试断言同步，68/68。
+F CURRENT-STATUS 三方哈希补齐实际 SHA256，独立目录恢复一致（rollback-round5.log、rollback-status-round6.log）。
+诊断包 1177028 字节 SHA256 39d58b0c1ae556c76049386ef4c881f86c6307a09942d6331367b66f3871d857。A/B/D/E 未改动，回归全绿。

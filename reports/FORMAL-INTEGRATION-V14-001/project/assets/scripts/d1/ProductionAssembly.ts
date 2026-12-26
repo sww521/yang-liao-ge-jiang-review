@@ -353,7 +353,7 @@ export class ProductionAssembly extends Component {
     const verdict=judgeLanding(samples,sp,this.port.velocity.y);
     this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode}`);
     if(am.mode==='air'&&verdict.support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
-      this.log('LAND',`vs ${other} pair=${uuid} lifecycle=${evRec.lifecycleId} modeAfter=${am.mode}`);}
+      this.log('LAND',`vs ${other} pair=${uuid} lifecycleId=${evRec.lifecycleId} modeAfter=${am.mode}`);}
   }
   private onContactExit(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';

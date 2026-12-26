@@ -61,4 +61,4 @@ export function processContactExit(tracker:ContactLifecycleTracker,ev:any,
       log('CONTACT-ABORT',formatContactEvent(e)+' reason=uncertain-cleanup');
   return rec;}
 export function formatContactEvent(e:ContactEvent){
-  return `runId=${e.runId} gen=${e.generation} self=${e.selfId} other=${e.otherId} pair=${e.pair} lifecycle=${e.lifecycleId} type=${e.type} note=${e.note} points=${e.points}`;}
+  return `runId=${e.runId} generation=${e.generation} selfId=${e.selfId} otherId=${e.otherId} pair=${e.pair} lifecycleId=${e.lifecycleId} type=${e.type} note=${e.note} points=${e.points}`;}
