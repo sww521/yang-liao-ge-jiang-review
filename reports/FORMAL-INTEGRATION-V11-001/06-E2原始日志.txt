@@ -1,4 +1,4 @@
-CLEAN-CHECKOUT HEAD fd7b2028ac3aa2fbe579a7d0f54a07d986c9c936
+CLEAN-CHECKOUT HEAD aa63526a41b7ce7d33c9f0abdf1f75fec1338cae
 TEST-FILES 20
 === tests/config-isolation-test.mjs ===
 PASS N1 missing production config rejected
@@ -21,9 +21,9 @@ PASS P5 factory config passes source check (fails only as unconfigured)
 PASS P5b root and nested topHit frozen
 PASS P5c factory config with topHit passes guard
 config-isolation 19/19
-STDERR (node:8187) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/tmp/clean-v12/project/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
+STDERR (node:2708) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/tmp/clean-v13/reports/FORMAL-INTEGRATION-V11-001/project/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /home/hatch/workspace/tmp/clean-v12/project/package.json.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/tmp/clean-v13/reports/FORMAL-INTEGRATION-V11-001/project/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 EXIT=0 tests/config-isolation-test.mjs
 === tests/e3-probe-v16-static-test.mjs ===
@@ -260,16 +260,15 @@ PASS M1 zero-cooldown mutation allows repeat (gate detects)
 OPEN14-RECT-E2 TOTAL 26/26
 EXIT=0 tests/open14-rectification-e2-test.mjs
 === tests/reset-entry-e2-test.mjs ===
-PASS E1 normal R enters ResetGate+succeeds
+PASS E1 normal R enters ResetGate+succeeds+visual callback
 PASS E2 first R reset fails ready=false
-PASS E3 R after failure reaches ResetGate
+PASS E3 R after failure reaches ResetGate via production dispatch
 PASS E4 second success ready=true mode idle
-KEY isReset=true route=reset readyBefore=true
 RESET-FAILED ready stays closed
-GATE result=false readyAfter=false
-KEY isReset=true route=reset readyBefore=false
+KEY code=82 dispatch=false readyAfter=false
 READY after-reset
-GATE result=true readyAfter=true
+VISUAL-RESET
+KEY code=82 dispatch=true readyAfter=true
 PASS E5 retry still fails ready closed
 PASS E6 reset exception ready closed
 PASS E6b R after exception recovers
@@ -277,11 +276,11 @@ PASS E7 hide/show does not auto-open
 PASS E7b explicit R after show recovers
 PASS E8 physicsFault R recovers
 PASS E9 ready=false idle R rejected by gate
-PASS E10 reentrant R rejected outer succeeds
-PASS E11 ready=false move/jump/burst/brace keys rejected
+PASS E10 reentrant R rejected(debounce) outer succeeds
+PASS E11 ready=false jump/burst/brace keys rejected
 PASS E11b route table
 PASS E12 identity adapter/system/am stable
-PASS E13 assembly onKeyDown uses routeKeyboardEvent
+PASS E13 assembly onKeyDown calls dispatchKeyboardEvent
 PASS E13b no ready early-return before reset route
 TOTAL 17/17
 EXIT=0 tests/reset-entry-e2-test.mjs
@@ -424,7 +423,6 @@ EXIT=0 lifecycle-test.mjs
 PASS 生产无direct入口
 PASS 无异常插值
 PASS 恢复测试无手工ready
-PASS FIX009无手工ready
 PASS 生产无testOnly
 PASS OPEN-14未启用候选值
 PASS 探针无直调hardReset
