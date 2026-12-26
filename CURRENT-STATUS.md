@@ -1,3 +1,5 @@
+- 现行停点（2026-12-26晚，V14 Creator E3实测问题汇总）：用户亲测发现键盘/鼠标双通道不同步、平台落地、掉穿世界等十项，详见 reports/FORMAL-INTEGRATION-V14-001/03-V14实测问题汇总-20261226晚.md；微信E4未测，合并未授权。
+- 现行停点（2026-12-26晚，V14 Creator E3实测完成）：用户亲测Integration.scene，Bullet后端，羊/动画/READY qi=30、摇杆、跳跃、犟住、爆发insufficient-qi拒绝均成立；实测发现并修复键盘爆发挪动、鼠标爆发喂方向、方向键粘连自走三问题（用户批准键盘+机器人测试辅助，包SHA256 a4042473…0e21）。微信真机E4仍UNVERIFIED，合并另行批准。
 - 现行停点（2026-12-26晚，用户转达ChatGPT独立复审通过）：V14基础架构隔离集成候选通过（HEAD 002d6db38fbc62690f1b1ca0b03e81b5aad4e7c1）。下一步用户对V14最终包做Creator E3与微信真机E4实测（当前UNVERIFIED，爆发insufficient-qi拒绝为预期）；合并回正式工程须用户另行明确批准。
 - 现行停点（2026-12-26晚，V14第二轮闭环待ChatGPT复审）：六项缺口闭环，副本入仓、文件口径1236=880+356/142+28=170、V14副本E2四项全绿、formal-v11根因为glb本体缺失、剥离零命中、回滚哈希一致，Gemini审查通过。V14包E3/E4实测UNVERIFIED，合并另行批准。
 - 现行停点（2026-12-26晚，V14第一轮施工交付待复审与实测）：独立副本reports/FORMAL-INTEGRATION-V14-001/project/，D1模块接入、诊断全剥离（grep零残留）、qiInitial正式30、topHit:null关闭、爆发经济未接入明示；交付包formal-integration-v14-project.zip 1271226字节SHA256 fa2ebd7c…de5c；E2多项全绿、formal-v11-e2报错如实保留待第二轮。下一步用户Creator/微信实测（爆发应insufficient-qi拒绝为预期）+ChatGPT复审，合并另行批准。

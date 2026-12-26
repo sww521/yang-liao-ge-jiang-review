@@ -3,12 +3,12 @@
 import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   CapsuleCollider, PhysicsSystem, ERigidBodyType, Label, Canvas,
   DirectionalLight, MeshRenderer, utils, Material, Color, input, Input,
-  VERSION, PhysicsMaterial, Graphics, UITransform, game, Game, Camera, Layers, view,
-  Prefab, resources, instantiate, SkeletalAnimation, AnimationClip, Animation } from 'cc';
+  KeyCode, VERSION, PhysicsMaterial, Graphics, UITransform, game, Game, Camera, Layers, view,
+  Prefab, resources, instantiate, SkeletalAnimation, AnimationClip, EventKeyboard, Animation } from 'cc';
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort } from './BulletPhysicsPort';
-import { ProductionInputAdapter, ResetGate, bindPhysicsFault} from './ProductionInputAdapter';
+import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
@@ -26,7 +26,7 @@ export class ProductionAssembly extends Component {
   private animationRoot!:Node; private backMount!:Node; private sheepModel:Node|null=null;
   private sheepAnim:SkeletalAnimation|null=null; private animState=''; private animHoldUntil=0;
   private animReady=false; private animInitStarted=false;
-  private keys=new Set<number>(); private destroyed=false; private sheepLoadStarted=false;
+  private keys=new Set<number>(); private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
   private label!:Label; private canvas!:Node; private knob!:Node;
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
@@ -153,6 +153,14 @@ export class ProductionAssembly extends Component {
       MOUSE_DOWN:Input.EventType.MOUSE_DOWN,MOUSE_MOVE:Input.EventType.MOUSE_MOVE,
       MOUSE_UP:Input.EventType.MOUSE_UP,
       EVENT_HIDE:Game.EVENT_HIDE,EVENT_SHOW:Game.EVENT_SHOW});
+    input.on(Input.EventType.KEY_DOWN,this.onKeyDown,this);
+    input.on(Input.EventType.KEY_UP,this.onKeyUp,this);
+    // Gemini diagnosis 2026-12-26: editor preview blur synthesizes KEYUP;
+    // native window key state is the truth for held direction keys.
+    try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
+      w.addEventListener('keydown',(e:any)=>{if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.keys.add(e.keyCode);});
+      w.addEventListener('keyup',(e:any)=>{this.keys.delete(e.keyCode);if([87,65,83,68,37,38,39,40].includes(e.keyCode)&&this.nowMs-this.lastBraceTrueAt>=250)this.latchedDir=null;});
+    }}catch(_e){}
     this.loadSheep();
   }
   private loadSheep(){
@@ -235,11 +243,69 @@ export class ProductionAssembly extends Component {
       this.log('ANIM',`state=${name}`);return true;}
     catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
   }
-  private resetVisual(){
+  private onKeyDown(e:EventKeyboard){this.log('KEYDOWN','code='+e.keyCode);
+    if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
+    if(e.keyCode===KeyCode.KEY_T){void this.runRobot();return;}
+    if(!this.adapter)return;
+    if((e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)&&this.system&&this.adapter.ready&&this.system.am.qi>=60){
+    const kv=this.keyboardVector();
+      if(kv.x||kv.y){this.system.am.setMoveVector(kv.x,kv.y);
+        (this.adapter as any).lastMoveDir={x:kv.x,y:kv.y};
+        this.log('BURST-DIR',`keyboard dir=(${kv.x.toFixed(2)},${kv.y.toFixed(2)})`);}
+      else if(!this.system.am.move.x&&!this.system.am.move.y){
+        const r=this.visualYaw*Math.PI/180;
+        this.system.am.setMoveVector(Math.sin(r),Math.cos(r));
+        this.log('BURST-DIR',`facing yaw=${Math.round(this.visualYaw)} dir=(${Math.sin(r).toFixed(2)},${Math.cos(r).toFixed(2)})`);}
+    }
+    dispatchKeyboardEvent({
+      adapter:this.adapter,system:this.system,log:this.log,nowMs:this.nowMs,
+      codes:{reset:KeyCode.KEY_R,jump:KeyCode.SPACE,
+        burst:[KeyCode.SHIFT_LEFT,KeyCode.SHIFT_RIGHT],brace:KeyCode.KEY_F},
+      pressed:this.keys,
+      onResetSuccess:()=>this.resetVisual(),
+    },e.keyCode);
+  }
+
+  private robotRunning=false;
+  private async runRobot(){
+    if(this.robotRunning||!this.system||!this.adapter?.ready){this.log('ROBOT','skip not-ready');return;}
+    this.robotRunning=true; const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+    const pos=()=>{const v=this.physicsRoot.position;return{x:v.x,z:v.z};};
+    this.log('ROBOT','start qi='+this.system.am.qi);
+    const p0=pos(); this.system.am.setMoveVector(0,1); await wait(1500);
+    const p1=pos(); this.log('ROBOT','move dist='+Math.hypot(p1.x-p0.x,p1.z-p0.z).toFixed(2));
+    this.system.am.setMoveVector(0,0); await wait(500);
+    this.system.am.requestJump(this.system.stepCount,this.nowMs); await wait(900);
+    this.log('ROBOT','jump done mode='+this.system.am.mode);
+    this.system.am.setBrace(true,this.nowMs); this.system.am.setMoveVector(0,1);
+    const p2=pos(); await wait(1500); const p3=pos();
+    this.log('ROBOT','brace-move dist='+Math.hypot(p3.x-p2.x,p3.z-p2.z).toFixed(2));
+    this.system.am.setBrace(false,this.nowMs); this.system.am.setMoveVector(0,0); await wait(400);
+    const qiBefore=this.system.am.qi; this.system.am.requestBurst(this.system.stepCount,this.nowMs); await wait(600);
+    this.log('ROBOT','burst qiBefore='+qiBefore+' qiAfter='+this.system.am.qi+' mode='+this.system.am.mode);
+    this.log('ROBOT','done');
+    this.robotRunning=false;
+  }
+  private resetVisual(){this.latchedDir=null;this.keys.clear();
     this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
     this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
     this.animState=''; this.playAnim('idle');
     this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
+  }
+  private pendingKeyUp=new Map<number,number>(); private braceReleasedAt=-1e9; private wasBrace=false; private lastBraceTrueAt=-1e9; private latchedDir:{x:number;y:number}|null=null;
+  private onKeyUp(e:EventKeyboard){this.log('KEYUP','code='+e.keyCode+' keys='+[...this.keys].join(','));
+    if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)&&this.nowMs-this.lastBraceTrueAt<250){this.log('KEYUP-IGNORED','spurious after brace release code='+e.keyCode);return;} if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;
+    this.keys.delete(e.keyCode);
+    if(e.keyCode===KeyCode.KEY_F&&this.system){this.system.am.setBrace(false,this.nowMs);const kv=this.keyboardVector();if(kv.x||kv.y)this.system.am.setMoveVector(kv.x,kv.y);}
+  }
+  private keyboardVector(){
+    let x=0,y=0;
+    if(this.keys.has(KeyCode.KEY_A)||this.keys.has(KeyCode.ARROW_LEFT))x-=1;
+    if(this.keys.has(KeyCode.KEY_D)||this.keys.has(KeyCode.ARROW_RIGHT))x+=1;
+    if(this.keys.has(KeyCode.KEY_W)||this.keys.has(KeyCode.ARROW_UP))y-=1;
+    if(this.keys.has(KeyCode.KEY_S)||this.keys.has(KeyCode.ARROW_DOWN))y+=1;
+    if(x&&y){x*=Math.SQRT1_2;y*=Math.SQRT1_2;}
+    return {x,y};
   }
   private identityOk():boolean{
     const ok=this.adapter.boundSystem===this.system
@@ -262,7 +328,7 @@ export class ProductionAssembly extends Component {
     const other=ev?.otherCollider?.node?.name??'?';
     const am=this.system.am;
     const sp=this.port.syncPosition();
-    if(other==='Ground'&&am.mode==='air'){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
+    if(am.mode==='air'){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
       this.log('LAND',`modeAfter=${am.mode}`);return;}
     // V1.1 topHit:null: contact is observed and logged only. No gain, no
     // impulse, no crate settlement, DynamicCube stays unclassified.
@@ -355,7 +421,12 @@ export class ProductionAssembly extends Component {
     this.frame++; this.nowMs+=dt*1000;
     if(!this.system)return;
     this.adapter.pollFedDir();
-    if(this.system.input.ownerOf('joystick')===null
+    if(this.system.am.brace){this.lastBraceTrueAt=this.nowMs;if(!this.wasBrace)this.latchedDir=null;}
+    if(this.wasBrace&&!this.system.am.brace){this.braceReleasedAt=this.nowMs;const lk=this.keyboardVector();if(lk.x||lk.y)this.latchedDir={x:lk.x,y:lk.y};this.log('LATCH',JSON.stringify(this.latchedDir));}
+    this.wasBrace=this.system.am.brace;
+    let kv=this.keyboardVector(); if((!kv.x&&!kv.y)&&this.latchedDir)kv=this.latchedDir;
+    if(kv.x||kv.y){this.system.am.setMoveVector(kv.x,kv.y);(this.adapter as any).lastMoveDir={x:kv.x,y:kv.y};}
+    else if(!this.robotRunning&&this.keys.size===0&&this.system.input.ownerOf('joystick')===null
       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
     this.system.step(1000/60,this.nowMs);
     const mode=this.system.am.mode;
