@@ -1,0 +1,47 @@
+Gemini参谋审查原文（gemini-3.5-flash，2026-12-28，参谋不作审批）
+
+我是 **Gemini参谋**。根据施工任务书《YLJ-V14-FORMAL-INTEGRATION-001》的要求，我对提交的交付摘要与八阶段记录进行了逐项严密核对。
+
+以下为逐项核对结论及依据，恪守“降级降级、无证据不宣称、未验证保持UNVERIFIED”的原则：
+
+---
+
+### 一、 施工任务书逐项核对表
+
+| 序号 | 任务书要求项目 | 判定 | 依据与说明（含实质缺陷/风险分析） |
+| :--- | :--- | :---: | :--- |
+| **1** | **基线与源隔离**<br>快照10,034,302字节SHA256核验；V14 HEAD 20814ca...只读；在`formal-candidate-001`全新隔离 | **PASS** | 基线包复算SHA完全匹配（10,034,302字节）；V14仅作为只读来源；未触碰原D盘及原目录。 |
+| **2** | **旧代码归档与738缓存**<br>旧代码剥离至编译外；738缓存不沿用，Creator 3.8.6重新生成，失败停止不伪造 | **UNVERIFIED** | 107个历史/旧场景文件已移至`archive/`（assets扫描外）；但本机无Creator环境，738缓存重新生成及UUID Meta场景核验未执行，**如实声明UNVERIFIED，未假冒通过**。 |
+| **3** | **13模块迁移与重复防范**<br>ProductionConfig/DiagnosticEntry/ProductionAssembly不得重复复制，按13模块清单迁移 | **PASS** | 逐文件总表覆盖185项，唯一归属；`ProductionConfig`仅存assets；`DiagnosticEntry`仅存`diagnostics/`；`ProductionAssembly`无重复复制。 |
+| **4** | **冻结/开放规则与物理逻辑**<br>topHit:null关闭不启用OPEN-14；爆发气30<60拒绝且气不变无冲量；冻结参数不变 | **PASS** | 代码物理配置中`topHit:null`保持关闭，未开启OPEN-14；保留30<60爆发拒绝逻辑；美术S1与冻结参数零修改。 |
+| **5** | **输入与Reset安全门禁**<br>ResetGate/physicsFault锁存、输入失焦安全停止 | **PASS** | `ProductionInputAdapter`挂载`bindPhysicsFault`，KeyboardGate/BuildGate安全逻辑迁入。 |
+| **6** | **场景组装与UUID配对**<br>Integration.scene组装，压缩UUID与Meta UUID精准配对 | **PASS** | 场景压缩UUID `bb112Q3DUJKsqEvIp6EckbB` 与 `ProductionAssembly.meta` (uuid `bb112437-0d42-4ab2-a12f-229e847246c1`) 准确配对。 |
+| **7** | **LOG物理隔离**<br>源码级与产物级无LOG入口，不得运行时开关冒充物理隔离 | **UNVERIFIED** (源级PASS / 产物级UNVERIFIED) | 源级已实现物理隔离（`diagnostics/`在assets外，无LOG引用）；但因缺少Creator构建产物，**产物级导出代码检查无法执行，标注UNVERIFIED**。 |
+| **8** | **E2 / E3 测试与包体硬上限**<br>E2核心断言通过；主包≤4,194,304字节；E3/E4真机准备 | **UNVERIFIED** (E2部分PASS / E3/E4 UNVERIFIED) | E2核心隔离门禁通过(19/19, 44/44, 29/29, 7/7)；由于API演进导致的历史过时测试失败已如实记录；由于缺少构建环境，主包构建体积及E3/E4真机测试**保持UNVERIFIED**。 |
+| **9** | **隔离目录内回滚演练**<br>演练仅在`formal-candidate-001`内执行；禁止动用D盘原件；验证候选ZIP恢复力 | **PASS** | 在隔离副本内完成哈希逐文件核对；生成候选ZIP（`176dbf04b1615bc23402a659e87d5a2fc1eaed4cd3dc3d315057507660090744`，1,293,306字节），确认可100%完整恢复。 |
+| **10**| **红线禁令执行**<br>严禁改原件、覆盖替换正式工程、提审发布、开启OPEN-14、使用付费云GPU | **PASS** | 审核确认无任何触犯禁令行为；变更被严格限制在隔离目录 `formal-candidate-001` 内。 |
+
+---
+
+### 二、 实质缺陷与风险排查报告
+
+1. **是否有隐瞒/假冒行为？**
+   * **无**。施工方未对缺少Creator构建环境进行伪造，将“738缓存重新生成”、“构建产物LOG导出检查”、“E3/E4真机运行”、“主包最终构建体积”统一如实标注为 **UNVERIFIED**，符合任务书“分级未执行UNVERIFIED不替代、不假冒成功”的要求。
+2. **是否存在架构/红线违规？**
+   * **无**。`ProductionConfig`、`DiagnosticEntry`、`ProductionAssembly` 三大核心模块未发生重复复制；`topHit:null` 保持关闭；爆发能量拒绝逻辑符合规则；未触碰原D盘工程。
+3. **关键证据链完整性：**
+   * 候选包 SHA256 (`176dbf04b1615bc23402a659e87d5a2fc1eaed4cd3dc3d315057507660090744`) 与基线 SHA256 均已留存并验证。
+
+---
+
+### 三、 Gemini参谋复审结论
+
+基于上述核对，Gemini参谋给出最终复审意见：
+
+> **复审结论：隔离候选集成通过（保留真机及构建产物 UNVERIFIED）**
+
+* **结论说明**：本次施工在全新隔离目录 `formal-candidate-001` 中完成了基础架构集成与源码级物理隔离，回滚演练与E2核心断言通过，无违反冻结参数或侵入原工程的违规行为。符合“形成可独立构建、可回滚、可验证的隔离候选”的施工目标。
+* **状态提示**：由于本地缺少 Creator 3.8.6 编译环境，构建产物包体、738缓存重新生成及 E4 真机体验保留 **UNVERIFIED**，已为用户准备好手动验收步骤指南。
+* **下一步约束**：**禁止**将当前候选包合并、覆盖或替换回正式主工程；**禁止**发布提审。后续任何合并或真机覆盖操作必须取得进一步明确授权。
+
+（双方认可后，当前阶段任务即告停止与锁定。）

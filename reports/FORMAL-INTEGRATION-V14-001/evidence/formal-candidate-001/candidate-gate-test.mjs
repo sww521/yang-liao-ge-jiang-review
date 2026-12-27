@@ -1,0 +1,16 @@
+import fs from 'node:fs'; import crypto from 'node:crypto';
+const C='stage/reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001';
+let pass=0,fail=0; const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++;};
+const asm=fs.readFileSync(`${C}/assets/scripts/d1/ProductionAssembly.ts`,'utf8');
+ok('formal assembly no DiagnosticEntry/LogExport/RobotCheck',!/DiagnosticEntry|LogExport|RobotCheck|LogBuffer|exportLog|runRobot/.test(asm));
+ok('diagnostic trio only in diagnostics/',['DiagnosticEntry.ts','LogExport.ts','RobotCheck.ts'].every(f=>fs.existsSync(`${C}/diagnostics/assets/scripts/d1/${f}`)&&!fs.existsSync(`${C}/assets/scripts/d1/${f}`)));
+ok('old code archived outside assets',fs.existsSync(`${C}/archive/assets/scripts/core/physics.ts`)&&!fs.existsSync(`${C}/assets/scripts/core`));
+ok('no library/temp cache in candidate',!fs.existsSync(`${C}/library`)&&!fs.existsSync(`${C}/temp`));
+const cfg=fs.readFileSync(`${C}/assets/scripts/production/ProductionConfig.ts`,'utf8');
+ok('topHit null base config',cfg.includes('topHit: null')&&cfg.includes('qiInitial: 30')&&cfg.includes('burstCost: 60'));
+const scene=fs.readFileSync(`${C}/assets/Integration.scene`,'utf8');
+const meta=JSON.parse(fs.readFileSync(`${C}/assets/scripts/d1/ProductionAssembly.ts.meta`,'utf8'));
+ok('scene references assembly uuid or class',scene.includes('bb112Q3DUJKsqEvIp6EckbB'));
+const glb=fs.readFileSync(`${C}/assets/resources/sheep/fluffy-sheep-v2.glb`);
+ok('sheep glb hash',crypto.createHash('sha256').update(glb).digest('hex')==='96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d');
+console.log(`CANDIDATE-GATE pass=${pass} fail=${fail}`); process.exit(fail?1:0);

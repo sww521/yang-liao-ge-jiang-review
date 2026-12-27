@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28凌晨，YLJ-V14-FORMAL-INTEGRATION-001正式工程隔离集成施工，基线20814ca51a4888b6817a8c3815da935f39882750，最终HEAD以本提交与交付报告为准）
+
+全新隔离候选reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001已建成（185文件：assets正式43、archive归档107、diagnostics诊断隔离7及其余骨架）；旧代码归档不删除且在assets外，738缓存不沿用，诊断三件套物理隔离至diagnostics、候选组装器剥离LOG/导出/机器人，topHit:null关闭、OPEN-14未启用、resources暂留、美术S1未启动。E2 config19/19、formal44/44、animation29/29、候选门禁7/7、gate exit=0；Creator构建/E3/微信E4/主包体积UNVERIFIED待用户实测。候选ZIP在evidence/formal-candidate-001/formal-candidate-001.zip（1,293,306字节，SHA256 176dbf04b1615bc23402a659e87d5a2fc1eaed4cd3dc3d315057507660090744）。未合并替换覆盖发布，停等ChatGPT复审。以下为历史停点。
+
 # 当前停点（2026-12-27晚，YLJ-V14-NEXT-STEP-003正式工程集成启动前最终施工准备，执行基线872da2a440c7e814d51086bc72a2770841371ba7，002已经ChatGPT独立复审通过，本轮最终HEAD以本文件所在提交与交付报告为准）
 
 003施工准备完成：正式基线核验引用、V14候选13模块逐文件差异、依赖调用冲突、模块级E2/E3/有限E4/UNVERIFIED证据映射、OPEN与冻结核对、16项风险登记、隔离施工顺序与回滚、施工任务书最终稿、用户待裁决清单，全部在reports/FORMAL-INTEGRATION-V14-001/evidence/next-step-003/。正式基线yang-liao-ge-jiang-v2_4_hyo9.zip完整SHA256 b20a783aa69e7697a99e74a194bfb1ef18628f00049e52d3f91a60ea2dfa762f本轮复算一致，不要求重传；resources暂留不重复批准，美术S1独立暂停不构成阻断。零生产代码/场景/Prefab/GLB/Meta/资源/构建配置修改，未合并替换覆盖发布，topHit:null关闭，OPEN-14未启用，未重跑已通过测试。下一步：ChatGPT独立复审，复审后最终施工任务书交用户决定是否批准；未获明确批准前不开始正式集成施工，替换合并覆盖回滚发布分别授权。以下为历史停点。
