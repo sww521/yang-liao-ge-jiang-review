@@ -1,0 +1,33 @@
+[model gemini-3.8-flash unavailable, trying next]
+[model: gemini-3.6-flash]
+针对 **formal-build-v4.zip**（SHA256: `114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba`）LOG 按钮不可达性及构建门禁来源链的独立复审结论如下：
+
+---
+
+### 一、逐项复审结果 (Pass / Fail)
+
+| 审查项 | 判定 | 证据分析 / 逻辑链 |
+| :--- | :---: | :--- |
+| **1. DEBUG=false 来源链** | **PASS** | `settings.json` 中配置确定为非 Debug 模式 (`debugFalse= true`)，传入 `resolveBuildGate(e)` 时 `e !== true`，`resolveBuildGate` 返回的 `diagnostic` 严格固定为 `false`。 |
+| **2. exportLog 方法体门禁** | **PASS** | `exportLog` 内部关键导出逻辑前置了 `wt.diagnostic&&` 门禁断言。由于 `wt.diagnostic === false`，`this.logBuf.exportToClipboard(...)` 被永久短路，无法触发剪贴板导出。 |
+| **3. LOG 点击回调触发链** | **PASS** | UI 点击回调逻辑中 `"LOG"===a.name && this.exportLog()` 仅作为触发入口；无论 UI 是否捕获点击，最终调用的 `exportLog()` 均受 `wt.diagnostic` 门禁保护。 |
+| **4. LOG 导出物理不可达性** | **PASS** | 综合 1~3 项，在生产环境（正式构建 v4）中，敏感日志导出/剪贴板写入路径已被代码层面彻底封堵。 |
+
+---
+
+### 二、技术复审说明
+
+1. **门禁生效机制**：
+   `resolveBuildGate: function(e) { return Object.freeze({ diagnostic: !0 === e, ... }) }`
+   只有当构建入参 `e === true` 时，`diagnostic` 才会为 `true`。正式打包产物中 `e` 为非 `true` 值，`wt.diagnostic` 被恒定冻结为 `false`。
+
+2. **逻辑短路机制**：
+   在 `exportLog` 函数体内：
+   `a.exportLog = function() { var t = this; wt.diagnostic && this.logBuf.exportToClipboard(...) }`
+   `wt.diagnostic` 为 `false` 时直接求值终止，不会发生任何日志格式化或向宿主环境（如微信小程序剪贴板）写入数据的行为。
+
+---
+
+### 三、复审结论
+
+**正式产物 formal-build-v4.zip 的 LOG 敏感信息导出门禁控制严格有效，日志导出功能不可达证据链完整，判定全面 PASS。**

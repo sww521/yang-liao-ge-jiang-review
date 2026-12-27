@@ -1,0 +1,20 @@
+$ node evidence/e4-wechat/verify-formal-log-gate.mjs
+$ unzip -q formal-build-v4.zip -d /tmp/formalv4-BDhKBR
+exit=0
+$ grep debug/CocosEngine settings.json
+debugFalse= true engine= "CocosEngine":"3.8.6"
+$ locate LOG button creation
+c.addComponent(P);d.setContentSize(150,72),d.setAnchorPoint(.5,.5);var p=c.addComponent(U);p.fontSize=28,p.string=s,e.buttons.push({name:t,x:o,y:n,w:150,h:72})}("LOG","LOG",n/2-60);!function t(e){e.layer=p.Enum.UI_2D,e.children.forEach(t)}(this.canvas)
+$ locate LOG click callback
+iTap.name===a.name&&this.nowMs-this.lastUiTap.at<400||(this.lastUiTap={name:a.name,at:this.nowMs},this.log("BUTTON",a.name+" tapped ready="+this.adapter.ready),"LOG"===a.name&&this.exportLog()),!0}return!1},a.update=function(t){if(this.frame++,this
+$ locate exportLog definition
+ng=!1,e.pendingKeyUp=new Map,e.braceReleasedAt=-1e9,e.wasBrace=!1,e.lastBraceTrueAt=-1e9,e.latchedDir=null,e.latchedAt=-1e9,e}e(o,t);var a=o.prototype;return a.exportLog=function(){var t=this;wt.diagnostic&&this.logBuf.exportToClipboard(this.runId,globalThis
+$ locate build gate binding wt=Q(X)
+id 0);var bt=a.ccclass,Et=0,At=.66,kt=3,wt=Q(X),Tt=new Set(["VECTOR","KEYDOWN","KEYUP","ANIM","CONTACT-EXIT"]);t("ProductionAss
+$ resolveBuildGate body
+resolveBuildGate:function(e){return Object.freeze({diagnostic:!0===e,highFreqLog:!0===e,robot:!0===e,testKeys:!0===e}
+LOG按钮创建门禁 wt.diagnostic&& : PASS
+LOG点击回调仅经按钮触发 : PASS
+exportLog调用路径门禁 wt.diagnostic&& : PASS
+DEBUG=false来源链 settings debug=false : PASS
+exit=0
