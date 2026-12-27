@@ -1,0 +1,9 @@
+009 B项 008 final-HEAD SHA verification archive
+verifiedCommit=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 (008 final HEAD)
+baseline008=07703bc04059e79fc847701c381df66ed6dfc0ad
+node=v24.22.1 platform=linux arch=x64
+note=--head result on the 008 final commit object, archived in 009 (008's own final verify previously existed only in terminal/delivery output). Rerun from any later HEAD with the command below; diff/list/manifest/blobs are read from the target commit, so this archive log (added in the 009 commit) does not alter the verified commit.
+$ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --round=008 --head --target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-009/
+SHA-VERIFY round=008 mode=head baseline=07703bc04059e79fc847701c381df66ed6dfc0ad target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 gitDiff=24 changedList=24 manifest=23 selfExcluded=1 deletedVerified=0 fail=0
+exit=0

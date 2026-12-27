@@ -1,4 +1,4 @@
-// 006 C项 / 007 B项 / 008 A+B项 verifier: Git diff set == changed-list set,
+// 006 C项 / 007 B项 / 008 A+B项 / 009 A+B项 verifier: Git diff set == changed-list set,
 // and changed-list set minus the self-referential SHA manifest ==
 // SHA manifest set; sizes/hashes recomputed. Any漏项/重复/路径/
 // 大小/哈希错误 exit 1. Modes: --staged (pre-commit,
@@ -8,7 +8,13 @@
 // later HEAD). --target=<sha> defaults to HEAD; 007 archives the
 // 006 final-HEAD verification as --head --target=c05ff1aa... .
 // --round=006 (default) | --round=007 (baseline = 006 final HEAD)
-// | --round=008 (baseline = 007 final HEAD).
+// | --round=008 (baseline = 007 final HEAD)
+// | --round=009 (baseline = 008 final HEAD).
+// 009 A项: --inject-del-catfile-unreadable keeps origBlob identity
+// correct and simulates the cat-file read failing, so the real
+// 'deleted origBlob object unreadable' branch is exercised. The
+// 008 --inject-del-unreadable (identity mismatch in disguise) is
+// removed; the four deleted-object anomalies are distinct.
 // 008 B项: 'D' entries are NOT skipped. Each deleted file's
 // origBlob must equal the baseline commit's blob id for that path;
 // the original blob object must be readable, its size checked
@@ -24,7 +30,8 @@ import { createHash } from 'node:crypto';
 const ROUND = (process.argv.find(a => a.startsWith('--round=')) || '--round=006').slice(8);
 const BASELINES = { '006': '32508191f856e538504a5d42ee8e3d02a2f13d43',
   '007': 'c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3',
-  '008': '07703bc04059e79fc847701c381df66ed6dfc0ad' };
+  '008': '07703bc04059e79fc847701c381df66ed6dfc0ad',
+  '009': '2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2' };
 const BASELINE = BASELINES[ROUND];
 if (!BASELINE) { console.error('unknown round ' + ROUND); process.exit(1); }
 const TARGET = (process.argv.find(a => a.startsWith('--target=')) || '--target=HEAD').slice(9);
@@ -88,9 +95,8 @@ if (inject && inject.startsWith('--inject-del-')) {
       return l.replace(/origBlob=\S+$/, 'origBlob=' + blobs[(k + 1) % blobs.length]); });
   } else if (inject === '--inject-del-bad-size')
     shaLines = shaLines.map(l => l.startsWith('D ') ? l.replace(/^D \S+ /, 'D 999999 ') : l);
-  else if (inject === '--inject-del-unreadable')
-    shaLines = shaLines.map(l => l.startsWith('D ')
-      ? l.replace(/origBlob=\S+$/, 'origBlob=' + '1'.repeat(40)) : l);
+  // --inject-del-catfile-unreadable: manifest untouched (identity
+  // stays correct); failure is simulated at cat-file read below.
 }
 const shaSet = new Map();
 for (const l of shaLines) {
@@ -120,7 +126,9 @@ for (const [path, e] of shaSet) {
     if (e.origBlob !== baselineBlob) {
       bad(`deleted origBlob mismatch ${path} manifest=${e.origBlob} baseline=${baselineBlob}`); continue; }
     let buf = null, objSize = null;
-    try { objSize = Number(git('cat-file', '-s', e.origBlob).trim());
+    try { if (inject === '--inject-del-catfile-unreadable')
+        throw new Error('simulated cat-file unreadable (test-only injection)');
+      objSize = Number(git('cat-file', '-s', e.origBlob).trim());
       buf = gitBuf('cat-file', 'blob', e.origBlob); }
     catch { bad('deleted origBlob object unreadable ' + path + ' ' + e.origBlob); continue; }
     if (buf.length !== objSize) { bad('deleted blob size inconsistent ' + path); continue; }

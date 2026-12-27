@@ -1,0 +1,15 @@
+009 B项 008 manifest negative injections archive
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-009/
+node=v24.22.1
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --round=008 --head --target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 --inject-drop
+FAIL manifest missing changed file CURRENT-STATUS.md
+SHA-VERIFY round=008 mode=head baseline=07703bc04059e79fc847701c381df66ed6dfc0ad target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 gitDiff=24 changedList=24 manifest=22 selfExcluded=1 deletedVerified=0 fail=1 inject=--inject-drop
+exit=1 expected=1
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --round=008 --head --target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 --inject-duplicate
+FAIL manifest duplicate CURRENT-STATUS.md
+SHA-VERIFY round=008 mode=head baseline=07703bc04059e79fc847701c381df66ed6dfc0ad target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 gitDiff=24 changedList=24 manifest=23 selfExcluded=1 deletedVerified=0 fail=1 inject=--inject-duplicate
+exit=1 expected=1
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --round=008 --head --target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 --inject-badhash
+FAIL hash mismatch CURRENT-STATUS.md
+SHA-VERIFY round=008 mode=head baseline=07703bc04059e79fc847701c381df66ed6dfc0ad target=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 gitDiff=24 changedList=24 manifest=23 selfExcluded=1 deletedVerified=0 fail=1 inject=--inject-badhash
+exit=1 expected=1

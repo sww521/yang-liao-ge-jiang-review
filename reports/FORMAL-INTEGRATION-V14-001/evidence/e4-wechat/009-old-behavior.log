@@ -1,0 +1,17 @@
+$ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-diagnostic-behavior.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-009/
+PASS M1 formal/false closed
+PASS M2 formal identity + E4 switch injected rejected
+PASS M3 E4/true open
+PASS M4 E4/false closed
+PASS M5 wrong target rejected
+PASS M6 missing identity rejected
+PASS M7 type errors rejected
+PASS M8 identity/switch conflict rejected
+PASS B1 formal: no button/export/clipboard
+PASS B2 formal+injected E4 switch: all rejected
+PASS B3 E4 legal: button+tap+export+clipboard
+PASS B4 missing identity: all rejected
+PASS B5 conflict: all rejected
+DIAGNOSTIC-BEHAVIOR pass=13 fail=0 skipped=0
+exit=0

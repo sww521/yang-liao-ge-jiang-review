@@ -1,0 +1,11 @@
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --round=009 --staged
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-009/
+node=v24.22.1
+iteration=1
+SHA-VERIFY round=009 mode=staged baseline=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 target=staged gitDiff=26 changedList=26 manifest=25 selfExcluded=1 deletedVerified=0 fail=0
+exit=0
+final verify (archived, not stdout-only):
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --round=009 --staged
+SHA-VERIFY round=009 mode=staged baseline=2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2 target=staged gitDiff=26 changedList=26 manifest=25 selfExcluded=1 deletedVerified=0 fail=0
+exit=0
+note=after writing this log the manifest is regenerated to cover it; gitDiff/changedList/manifest counts unchanged, only this log's hash entry updates. Post-push check: --round=009 --head --target=<009 final HEAD>.

@@ -1,0 +1,6 @@
+$ /usr/bin/node /tmp/gate009-M9RdJV/red.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-009/
+008 baseline unreadableDisguisedAsMismatch=true finalHead008ArchiveMissing=true
+RED unreadable branch never hit + 008 final archive missing
+fatal: path 'reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/009-final-head-008-sha-verify.log' exists on disk, but not in '2863b20f5560c4bf74d3e19a4bb18f1ea162b5d2'
+exit=1
