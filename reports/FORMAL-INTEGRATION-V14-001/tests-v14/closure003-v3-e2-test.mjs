@@ -68,7 +68,7 @@ ok('V3 legacy no-isBodyA support',judgeLanding(
    &&g.tick(1000,false)==='none');}
 // keyboard direction must not be wiped by blur alone (safeStop owns clearing)
 {const h={};const w={addEventListener:(n,f)=>h[n]=f,fire:(n,e)=>h[n](e)};
- const diag=new NativeKeyTracker(resolveBuildGate('E4-ReleaseDiagnostic',{target:'E4-ReleaseDiagnostic',diagnostic:true}));let blurred=0;
+ const diag=new NativeKeyTracker(resolveBuildGate('E4-ReleaseDiagnostic',{target:'E4-ReleaseDiagnostic',diagnostic:true},'wechatgame'));let blurred=0;
  registerNativeKeyboard(w,diag,()=>blurred++,()=>{},()=>{});
  w.fire('keydown',{keyCode:68});w.fire('blur',{});
  ok('V3 blur keeps held direction until safeStop',diag.keys.has(68)&&blurred===1);}

@@ -1,0 +1,44 @@
+# 006 SHA256 manifest baseline=32508191f856e538504a5d42ee8e3d02a2f13d43 diff=baseline..staged
+# self-reference exclusion: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-changed-files-sha256.txt (this file) only
+M 305482 e2bb5705834c69432970a3a8f7c1e117d5f0d466cd854dbf35042a8d235775d8 CURRENT-STATUS.md
+M 13451 c3d68090f460462a226c0f671a5215aae655ca1be3b2b2eb792d8367e41de166 reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+A 3384 23b54ac95dd05432a0bc9875caed80bbd9b9769fbad724930658456fde7eadb7 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-changed-list.txt
+A 2156 6ac7b1f2d80a2db9b4784fff7ea9283f82fffe6e801f9295ee50e4cb866816e9 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-e2.log
+A 514 cd9693d1c60778b73056de2cad2b84c9f7cebc530f705e282edeffab67dacee9 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-isolation.log
+A 543 c1fc46b772227c1ae90c47bd289f42669d7e2de0b8cd9b15ff61ec750a4246af reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-log-export.log
+A 160 98290d519e89b2c5f90dab25522ef5ee9e5ecc328b698d3666da8e57f73fddae reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-negative-injection.log
+A 681 c608835eb9974e4c9ec75a34dad80706402ae030753e6c56d596bbaa4083e856 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-old-behavior.log
+A 2382 c507e21e13c9c009634d6a05caeb411a38759a48e3a36c760c9fd2227177bb84 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-production-diagnostic.log
+A 193 d13ca7161da94b5c8533efedd2174f9c663e6022901a4cad656791218d9e891a reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-red-baseline.log
+A 518 b2bd5a477f828626496e54acdac21ebeca4ccc22c636780d8e66ba1a5a7eb021 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-red-probe.mjs
+A 324 50164464751df6e69cbe48775b58ede7fed1f40a3bc26e1c61dcf8605817fea3 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-sha-verify.log
+A 9006 7e018301a004aaaec8a47b6f79470f727153b756d6f60680003900fc440f6140 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-taskbook-verbatim.md
+A 6944 f4fc1d4fdb44ca20905b770d67e9f7aba3fbf875a1632066c8037aa7f2cae348 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/006-unified-gate.log
+A 4272 43c468c4ff4b8dc16e792092297061294a5e95285fc128514d1eb2284a25a174 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/build-e4-package.mjs
+A 386 8c1a4c4c0fb021a8412b5e775d4371bd9d31f60df9e1c7123ef8d77f5bc79ba8 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/cc-env-stub.mjs
+A 1036 0f241c9712a05181fa7a6d295a3e00f8a40c53844ec353050f78bd7b2d9ece58 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/cc-hooks.mjs
+A 3578 cf08856c2d3728237cc77631846111fa417279b3953b51315117fb5f010f2f69 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/cc-stub.mjs
+A 1171 9607beb21909625ed33d7b6f5893beac3fcfee74cbd1de80effa1209740b1825 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/e4-entry/E4Assembly.ts
+A 155 2df5a89f016e7de6a9b4c38e7cbdaf16c1adb8f4f592a1552ba57b4c9b1015ab reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/e4-entry/E4Assembly.ts.meta
+A 1998 06f79a08bcc46c6449f98b6e725be17d255fa93d8790f72404e3150eddded30e reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-prereview-attempt1-stderr.txt
+A 12697 80c0c45cadc395823c8d3b6001ae3d3a921d59286ad08b372dfdefc6988f5202 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-prereview-packet.md
+A 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-prereview-raw.txt
+A 275 6bf8688430a55fa61fcc2c94b0345d300bd489587247c8f2f690da1105cf5b31 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-prereview-stderr.txt
+A 1998 06f79a08bcc46c6449f98b6e725be17d255fa93d8790f72404e3150eddded30e reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-review-attempt1-stderr.txt
+A 31176 b842929ac2e0a655580d7a7f074a5e2a886a00c81f972cc7e3cf036ba7c27176 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-review-packet.md
+A 2969 c8e522dd52dffb5774189ca64bf834cf68409941b90b724e8f53c9834fd672c4 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-review-raw.txt
+A 31 d89d61356425b8f34917c1e4ea60b0d4428bff074469a4ed5197cf3dd53125f6 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-006-review-stderr.txt
+A 2158 4ed241847063a7307aea6d8c9b0bed74620a36060f4512e16d2030255de42cbd reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/make-sha-manifest.mjs
+A 8373 fb756cf2efa76dc0c4ee647cc1b7cfb68f836d5cb0ef863900a58064f2254836 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/run-006-gate.mjs
+M 2779 56d50109a6aeef9e40e4031664f4316e272c3abd8d079d61924b3457b7a1d9e6 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-diagnostic-behavior.mjs
+A 7277 0ab80bb219f8a08f6b047f928cd3fb1ae7adb350ba44f99f316575ee8727e35e reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-production-diagnostic.mjs
+A 4110 d382df96b787c39f2dfef45a4bbb565ff0f00d9fbf4e22ad66b50b2ba4adca30 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs
+M 2115 d01ccb8355baca6d7bfa5c444c26c340c8bb4b7cbfbf7e9a547c22c6eededfe9 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildGate.ts
+D - - reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts origBlob=b770affa48c201bf46595fe8374b489970d84e62
+D - - reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta origBlob=f296889a548d5584933e06a6ed5ae5a2d54e56ad
+D - - reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts origBlob=c65b3cfd4dd88379415c75775f93c23b2cc6a0f9
+D - - reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts.meta origBlob=f7edaebe2998b2e76e073dda5c9cca6dbe1e1a3c
+M 41832 9bdc932d89a08d7602fc4ef64c6cdce58b435ed362e756280394a99828a128a3 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionAssembly.ts
+M 12048 cea4630a554555b3978d6d8b4bed1421fe5eb9d7214d9656c3800027d2759230 reports/FORMAL-INTEGRATION-V14-001/tests-v14/closure003-v3-e2-test.mjs
+M 2216 689048d3218162541b874337a05aa0d0289a032097540bf5b5a4d2ae90c7eba5 reports/FORMAL-INTEGRATION-V14-001/tests-v14/log-export-e2-test.mjs
+A 273715 3761a22491f78d36bb4d6a3af0a4b6bc9c4f1cc043df15b241d213df5c1171a8 reports/FORMAL-INTEGRATION-V14-001/V14-E4-WX-v9-E4-ReleaseDiagnostic.zip

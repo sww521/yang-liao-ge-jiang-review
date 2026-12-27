@@ -12,8 +12,8 @@ import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEve
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
-import { DIAGNOSTIC_CONFIG } from './DiagnosticSwitch';
-import { BUILD_IDENTITY } from './BuildIdentity';
+import type { DiagnosticConfig } from './BuildGate';
+import { WECHAT } from 'cc/env';
 import { tryCreateLogButton, handleLogTap, tryExportLog } from './DiagnosticEntry';
 import { NativeKeyTracker, registerNativeKeyboard, BlurGuard, SuspectKeys, directionVector, isSyntheticKeyUp, SYNTHETIC_HOLD_MS, LATCH_TTL_MS } from './KeyboardGate';
 import { RobotChecks, pickAnim } from './RobotCheck';
@@ -24,15 +24,26 @@ import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } fro
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
-const BUILD=resolveBuildGate(BUILD_IDENTITY,DIAGNOSTIC_CONFIG); // 005: DEBUG never authorizes diagnostics
 const HIGH_FREQ=new Set(['VECTOR','KEYDOWN','KEYUP','ANIM','CONTACT-EXIT']);
 @ccclass('ProductionAssembly')
 export class ProductionAssembly extends Component {
   private runId='D1-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
+  // 006 build-entry identity: intrinsic to this entry component class.
+  // The formal scene (Integration) instantiates ProductionAssembly, so
+  // a formal build is 'formal' no matter which identity/switch files
+  // are mis-carried into the project (this entry imports neither).
+  // Only the separate E4Assembly entry (E4 package only, never in the
+  // formal project) overrides these two methods.
+  protected entryIdentity():unknown{return 'formal';}
+  protected entryDiagnosticConfig():unknown{return {target:'formal',diagnostic:false} as DiagnosticConfig;}
+  private gateCache:ReturnType<typeof resolveBuildGate>|null=null;
+  protected gate(){if(!this.gateCache)this.gateCache=resolveBuildGate(
+    this.entryIdentity(),this.entryDiagnosticConfig(),WECHAT?'wechatgame':'non-wechat');
+    return this.gateCache;}
   private nowMs=0; private frame=0;
   private logBuf=new LogBuffer(20000);
-  private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;const line=`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`;if(BUILD.diagnostic)this.logBuf.push(line);console.log(line);};
-  private exportLog(){tryExportLog(BUILD,()=>this.logBuf.exportToClipboard(this.runId,(globalThis as any).wx,(globalThis as any).navigator,(ok,summary)=>this.log('EXPORT',summary)));}
+  private log=(tag:string,msg:string)=>{if(!this.gate().highFreqLog&&HIGH_FREQ.has(tag))return;const line=`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`;if(this.gate().diagnostic)this.logBuf.push(line);console.log(line);};
+  private exportLog(){tryExportLog(this.gate(),()=>this.logBuf.exportToClipboard(this.runId,(globalThis as any).wx,(globalThis as any).navigator,(ok,summary)=>this.log('EXPORT',summary)));}
   private system!:MotionSystem; private port!:BulletPhysicsPort;
   private adapter!:ProductionInputAdapter;
   private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
@@ -186,7 +197,7 @@ export class ProductionAssembly extends Component {
     // Gemini diagnosis 2026-12-26: editor preview blur synthesizes KEYUP;
     // native window key state is the truth for held direction keys.
     try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
-      this.keyTracker=new NativeKeyTracker(BUILD);this.keys=this.keyTracker.keys;this.nativeKeys=this.keyTracker.nativeKeys;
+      this.keyTracker=new NativeKeyTracker(this.gate());this.keys=this.keyTracker.keys;this.nativeKeys=this.keyTracker.nativeKeys;
       const reg=registerNativeKeyboard(w,this.keyTracker,
         ()=>{this.onNativeBlur();},()=>{this.onNativeFocus();},
         ()=>{this.latchedDir=null;},(code)=>{this.suspect.freshDown(code);});
@@ -281,11 +292,11 @@ export class ProductionAssembly extends Component {
       this.log('ANIM',`state=${name}`);return true;}
     catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
   }
-  private onKeyDown(e:EventKeyboard){if(!shouldHandleKeyboard(BUILD))return; // formal build: test keyboard stripped at entry
+  private onKeyDown(e:EventKeyboard){if(!shouldHandleKeyboard(this.gate()))return; // formal build: test keyboard stripped at entry
     this.suspect.freshDown(e.keyCode);
     this.log('KEYDOWN','code='+e.keyCode);
     if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
-    if(e.keyCode===KeyCode.KEY_T){if(BUILD.robot)void this.runRobot();return;}
+    if(e.keyCode===KeyCode.KEY_T){if(this.gate().robot)void this.runRobot();return;}
     if(!this.adapter)return;
     if((e.keyCode===KeyCode.SHIFT_LEFT||e.keyCode===KeyCode.SHIFT_RIGHT)&&this.system&&this.adapter.ready&&this.adapter.burstPrecheck()){
     const kv=this.keyboardVector();
@@ -334,7 +345,7 @@ export class ProductionAssembly extends Component {
   // Robot = self-check with assertions. Every step is judged; any
   // failure aborts and reports ROBOT-RESULT fail, never a bare done.
   private async runRobot(){
-    if(!BUILD.robot||this.robotRunning||!this.system||!this.adapter?.ready){
+    if(!this.gate().robot||this.robotRunning||!this.system||!this.adapter?.ready){
       this.log('ROBOT-RESULT','skip not-ready pass=0 fail=1');return;}
     this.robotRunning=true;
     const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
@@ -526,7 +537,7 @@ export class ProductionAssembly extends Component {
       const lab=tn.addComponent(Label); lab.fontSize=28; lab.string=text;
       this.buttons.push({name,x:cx,y:cy,w:150,h:72});
     };
-    tryCreateLogButton(BUILD,()=>mk('LOG','LOG',vh/2-60));
+    tryCreateLogButton(this.gate(),()=>mk('LOG','LOG',vh/2-60));
     const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);}; setL(this.canvas);
     const uiCamNode=new Node('UICamera'); uiCamNode.layer=Layers.Enum.UI_2D;
     uiCamNode.setPosition(0,0,100); this.canvas.addChild(uiCamNode);
@@ -553,7 +564,7 @@ export class ProductionAssembly extends Component {
       if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
         if(this.lastUiTap.name===b.name&&this.nowMs-this.lastUiTap.at<400)return true;
         this.lastUiTap={name:b.name,at:this.nowMs};
-        this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);if(b.name==='LOG')handleLogTap(BUILD,()=>this.exportLog());
+        this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);if(b.name==='LOG')handleLogTap(this.gate(),()=>this.exportLog());
         return true;
       }
     }

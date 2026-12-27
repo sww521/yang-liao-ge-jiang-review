@@ -1,0 +1,4 @@
+$ /usr/bin/node /tmp/gate006-gRzLh9/mutant.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-006/
+mutant(no target check) E4+web diagnostic=true
+exit=0

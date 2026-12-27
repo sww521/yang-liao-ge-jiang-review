@@ -1,4 +1,5 @@
-const { resolveBuildGate } = await import('../../project/assets/scripts/d1/BuildGate.ts');
+const { resolveBuildGate: rbg } = await import('../../project/assets/scripts/d1/BuildGate.ts');
+const resolveBuildGate=(i,c)=>rbg(i,c,'wechatgame'); // 006: actual-target factor
 const { tryCreateLogButton, handleLogTap, tryExportLog } = await import('../../project/assets/scripts/d1/DiagnosticEntry.ts');
 const { LogBuffer } = await import('../../project/assets/scripts/d1/LogExport.ts');
 let pass=0,fail=0;const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n);};

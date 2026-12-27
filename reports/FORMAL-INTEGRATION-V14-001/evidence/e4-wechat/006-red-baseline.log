@@ -1,0 +1,5 @@
+$ /usr/bin/node /tmp/gate006-gRzLh9/red.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-006/
+005 baseline formal+E4 identity+switch diagnostic=true
+RED A9 violated on baseline
+exit=1

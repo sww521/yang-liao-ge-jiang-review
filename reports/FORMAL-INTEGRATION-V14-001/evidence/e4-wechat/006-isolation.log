@@ -1,0 +1,8 @@
+$ isolation checks (see run-006-gate.mjs)
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-006/
+ISOLATION-OK
+d5fc84af1b6e17feea0d002b0233623300dbd785af70125ca9d622fedaeed02f  V14-E4-WX-v7-E4-ReleaseDiagnostic.zip
+c4e1cf67fcb898fd9729662a5d9f8759c12f9aa705e39d1a7d2c7266b1be3f0f  V14-E4-WX-v8-E4-ReleaseDiagnostic.zip
+3761a22491f78d36bb4d6a3af0a4b6bc9c4f1cc043df15b241d213df5c1171a8  V14-E4-WX-v9-E4-ReleaseDiagnostic.zip
+-rw-rw---- 1 root root 273715 Dec 27 17:23 V14-E4-WX-v9-E4-ReleaseDiagnostic.zip
+exit=0
