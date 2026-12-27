@@ -1,0 +1,61 @@
+test-name: formal-v11
+script-path: reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/e2-tests/formal-v11-e2-test.mjs
+baseline-HEAD: 954bb77d76a8844378dc6c2c7d1bf9d7bdfb3c6e
+execution-time: 2026-12-28T00:26:59.717967+08:00
+working-directory: /home/hatch/workspace/yang-formal-candidate-r1/stage (repo root layout)
+command: node reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/e2-tests/formal-v11-e2-test.mjs
+tested-files-sha256:
+  1b82686ed435528f1ce0d7b63c60c6d48724e5a6728726d8ed26450ec2d05e74  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/MotionSystem.ts
+  fcd654fd38ad5c3bb3eac177b2be205310a4b65d7c51403dcc139b643a0fae04  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/ProductionInputAdapter.ts
+  e58440414d23b36115fe4770270af89b957754d7119f01151f98fc7399e86b96  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/production/ProductionConfig.ts
+  cb4ebc0a680cb3931ded54845135b2f8e4d78aae41ad9fe52d549da06fe4a9a9  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/TopHitPolicy.ts
+  4605a7915a1e9e7090805329e5e67aeabfd5d1e8565f4f5ac156305516064338  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/ProductionAssembly.ts
+  96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/resources/sheep/fluffy-sheep-v2.glb
+--- stdout ---
+PASS B1 first reset sync failure returns false
+PASS B1 first failure ready closed + safeStop
+PASS B1 first failure no physicsFault disguise
+PASS B1 first failure ledger/world rolled back
+PASS B1 second explicit reset retry allowed+succeeds
+PASS B1 retry success state consistent
+PASS B1 fail#1 closed
+PASS B1 retry still fails closed+safeStop
+PASS B1 later retry recovers
+PASS B1 onShow does not auto-open after failure
+PASS B1 explicit reset after show recovers
+PASS B1 not-ready idle reset rejected
+PASS B1 physicsFault onShow no clear
+PASS B1 physicsFault explicit reset recovers
+PASS B1 reset exception fail-closed
+PASS B1 exception retry recovers
+PASS B1 sync verify mismatch fail-closed
+PASS B1 mismatch retry recovers
+PASS B1 reentrant reset rejected
+PASS B1 suspended fault show keeps closed
+PASS B1 suspended fault explicit reset recovers
+PASS B1 velocity verify mismatch fail-closed
+PASS B1 velocity mismatch retry recovers
+PASS CFG createBaseProductionConfig exists
+PASS CFG base topHit null
+PASS CFG requireTopHit still blocks null
+PASS CFG OPEN14 adjudicated retained separate
+PASS CFG baseActionParams exists
+PASS CFG base params topHit disabled qiInitial formal 30
+PASS BASE topHit disabled zero gain/impulse/crate
+PASS BASE burst runs, Q12 no refund
+PASS BASE burst qi never refunds
+PASS BASE brace without external force no drain
+PASS BASE joystick move steps physics
+PASS BASE jump accepted
+PASS BOUND DynamicCube unclassified
+PASS BOUND checkpoint still blocked open
+PASS ASM no BoxPlaceholder
+PASS ASM no OPEN14 injection
+PASS ASM base config used
+PASS ASM roots separated
+PASS ASM formal sheep loaded
+PASS ASM sheep glb hash matches formal package
+PASS ASM sheep meta uuid preserved
+TOTAL 44/44
+--- stderr ---
+--- exit-code: 0 ---

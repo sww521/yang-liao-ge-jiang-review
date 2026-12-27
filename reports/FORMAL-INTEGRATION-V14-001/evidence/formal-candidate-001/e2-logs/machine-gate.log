@@ -1,0 +1,8 @@
+command: bash ~/workspace/execution-gate/gate-check.sh reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001
+PASS 生产无direct入口
+PASS 无异常插值
+NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+exit-code: 0

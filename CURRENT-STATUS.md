@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28凌晨，YLJ-V14-FORMAL-INTEGRATION-001-R1隔离候选一次性整体补正，基线954bb77d76a8844378dc6c2c7d1bf9d7bdfb3c6e，最终HEAD以本提交与交付报告为准）
+
+上一轮五项复审问题同一轮整体补正：①横屏 game.json portrait改landscape（对照V14），全配置无portrait覆盖，门禁横屏断言+portrait负向捕获，E4说明补产物game.json核对；②185项迁移表12字段齐全（archive107/diagnostics7/正式71含assets43），13模块唯一归属无重复无遗漏，Meta/UUID配对门禁复核，四二进制在最终ZIP内；③四组E2对最终候选重跑原始日志入evidence/e2-logs（config19/19、formal44/44、animation29/29、candidate gate36/36，原7项保留），历史closure/log/reset失败原样保留并逐项处置、未覆盖标UNVERIFIED；④候选README按实际工程重写、旧指引删除；⑤E4爆发拒绝九项验收写清（qi30/成本60/insufficient-qi，画面标签+控制台BURST-REJECT行，冲量/速度数值UNVERIFIED）。最终ZIP formal-candidate-001.zip 1,295,415字节 SHA256 c0e2c2e37c94589811bada6d3942a5141b5b98701ed984cb61e426582e3e7336，185条目与迁移表一致；六项负向全捕获caught=6/6、恢复SHA一致，最终正向门禁36/36 exit=0。topHit:null关闭、OPEN-14未启用、正式工程/D盘/V14原候选未改、未合并替换发布。Creator构建/E3/微信E4/主包UNVERIFIED，停等ChatGPT独立复审，复审通过后用户再构建实测。以下为历史停点。
+
 # 当前停点（2026-12-28凌晨，YLJ-V14-FORMAL-INTEGRATION-001正式工程隔离集成施工，基线20814ca51a4888b6817a8c3815da935f39882750，最终HEAD以本提交与交付报告为准）
 
 全新隔离候选reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001已建成（185文件：assets正式43、archive归档107、diagnostics诊断隔离7及其余骨架）；旧代码归档不删除且在assets外，738缓存不沿用，诊断三件套物理隔离至diagnostics、候选组装器剥离LOG/导出/机器人，topHit:null关闭、OPEN-14未启用、resources暂留、美术S1未启动。E2 config19/19、formal44/44、animation29/29、候选门禁7/7、gate exit=0；Creator构建/E3/微信E4/主包体积UNVERIFIED待用户实测。候选ZIP在evidence/formal-candidate-001/formal-candidate-001.zip（1,293,306字节，SHA256 176dbf04b1615bc23402a659e87d5a2fc1eaed4cd3dc3d315057507660090744）。未合并替换覆盖发布，停等ChatGPT复审。以下为历史停点。

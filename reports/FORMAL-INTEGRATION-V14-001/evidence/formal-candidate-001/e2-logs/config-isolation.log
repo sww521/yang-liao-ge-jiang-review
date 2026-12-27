@@ -1,0 +1,35 @@
+test-name: config-isolation
+script-path: reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/e2-tests/config-isolation-test.mjs
+baseline-HEAD: 954bb77d76a8844378dc6c2c7d1bf9d7bdfb3c6e
+execution-time: 2026-12-28T00:26:59.563527+08:00
+working-directory: /home/hatch/workspace/yang-formal-candidate-r1/stage (repo root layout)
+command: node reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/e2-tests/config-isolation-test.mjs
+tested-files-sha256:
+  e58440414d23b36115fe4770270af89b957754d7119f01151f98fc7399e86b96  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/production/ProductionConfig.ts
+--- stdout ---
+PASS N1 missing production config rejected
+PASS N1b null production config rejected
+PASS N2 TEST_CONFIG as production rejected
+PASS N2b test-shaped config with production label rejected
+PASS N2c source=test rejected
+PASS P1 explicit production config accepted
+PASS P1b unconfigured topHit stays null (no invented values)
+PASS P2 requireTopHitConfig blocks unconfigured module
+PASS P3 production config frozen
+PASS P3b mutation does not take effect
+PASS P4 test entry explicit TEST_CONFIG accepted
+PASS N3 invalid topHit values rejected
+PASS N3b missing version rejected
+PASS N4 hand-built production object rejected by guard
+PASS N4b cloned unregistered config rejected by guard
+PASS N4c plain object rejected by guard
+PASS P5 factory config passes source check (fails only as unconfigured)
+PASS P5b root and nested topHit frozen
+PASS P5c factory config with topHit passes guard
+config-isolation 19/19
+--- stderr ---
+(node:23522) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/production/ProductionConfig.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+--- exit-code: 0 ---

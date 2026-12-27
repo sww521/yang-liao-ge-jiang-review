@@ -1,0 +1,52 @@
+test-name: candidate-gate
+script-path: reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/candidate-gate-test.mjs
+baseline-HEAD: 954bb77d76a8844378dc6c2c7d1bf9d7bdfb3c6e
+execution-time: 2026-12-28T00:27:00.351960+08:00
+working-directory: /home/hatch/workspace/yang-formal-candidate-r1/stage (repo root layout)
+command: node reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/candidate-gate-test.mjs
+tested-files-sha256:
+  79d535aff9240051c16c10be1785413fb060fe834c95206c1fcd5289863007b9  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/build-templates/wechatgame/game.json
+  e58440414d23b36115fe4770270af89b957754d7119f01151f98fc7399e86b96  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/production/ProductionConfig.ts
+  b4f6b457f835bb8fb7a74487c5eb265e2bae2e8a8fd3ff73c3b8f053be03840c  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/ActionManager.ts
+  4605a7915a1e9e7090805329e5e67aeabfd5d1e8565f4f5ac156305516064338  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/ProductionAssembly.ts
+  76497b31cbfc09b5fec5083ce1a407d8f8f14e24c7006509c5c5e0617fb461e0  reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/03-唯一文件迁移总表.md
+--- stdout ---
+PASS landscape deviceOrientation in wechatgame template actual=landscape
+PASS no portrait override in candidate config/code
+PASS formal assembly no DiagnosticEntry/LogExport/RobotCheck
+PASS diagnostic trio only in diagnostics/
+PASS old code archived outside assets
+PASS no library/temp cache in candidate
+PASS topHit null base config text
+PASS createOpen14ProductionConfig not called by assembly
+PASS scene references assembly compressed uuid
+PASS assembly meta uuid matches scene component bb112437-0d42-4ab2-a12f-229e847246c1
+PASS sheep glb hash assets/resources/sheep/fluffy-sheep-v2.glb 415784 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
+PASS sheep glb hash archive/extensions/yang-liao-ge-jiang-v2/assets/resources/sheep/fluffy-sheep-v2.glb 415784 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
+PASS assets meta pairing complete
+PASS assets meta no orphan base
+PASS meta uuid unique in assets+diagnostics
+PASS migration rows = 185 actual=185
+PASS migration every row 12 non-empty fields bad=0
+PASS migration targets unique
+PASS migration archive = 107
+PASS migration diagnostics = 7
+PASS migration formal = 71
+PASS migration assets formal = 43
+PASS migration module ids within 1..13
+PASS migration all 13 modules present 1,2,3,4,5,6,7,8,9,10,11,12,13
+PASS ProductionConfig.ts unique module 1
+PASS DiagnosticEntry.ts unique module 10 in diagnostics
+PASS ProductionAssembly.ts unique module 13
+PASS migration meta pairing records present for assets
+PASS migration bytes+sha256 match actual files bad=0
+PASS migration targets equal candidate files on disk disk=185 table=185
+PASS base config topHit null qi30 burst60
+PASS base action params topHit disabled
+PASS burst rejected insufficient-qi at qi30 {"ok":false,"reason":"insufficient-qi"}
+PASS burst rejection keeps qi=30 qi=30
+PASS burst rejection creates no impulse
+PASS burst rejection keeps mode and move input mode=move move=1,0
+CANDIDATE-GATE pass=36 fail=0
+--- stderr ---
+--- exit-code: 0 ---

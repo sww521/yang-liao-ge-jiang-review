@@ -1,0 +1,83 @@
+test-name: history-closure003-stageA
+script-path: reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/e2-tests/closure003-stageA-e2-test.mjs
+baseline-HEAD: 954bb77d76a8844378dc6c2c7d1bf9d7bdfb3c6e
+execution-time: 2026-12-28T00:27:00.583048+08:00
+working-directory: /home/hatch/workspace/yang-formal-candidate-r1/stage (repo root layout)
+command: node reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/e2-tests/closure003-stageA-e2-test.mjs
+tested-files-sha256:
+  d01ccb8355baca6d7bfa5c444c26c340c8bb4b7cbfbf7e9a547c22c6eededfe9  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/BuildGate.ts
+  231bfdef8d43e42c247f4c029668b0b3a0f061496ccce2919244a8ac1622ca71  reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/assets/scripts/d1/KeyboardGate.ts
+--- stdout ---
+PASS AC1.1 low-qi burst no deduct
+PASS AC1.1 jump pending preserved
+PASS AC1.1 reject reason logged
+PASS AC1.2 air joystick/brace pending preserved
+PASS AC1.2 no burst-reject from non-burst
+PASS AC1 burst created qi60
+PASS AC1 burst pending preserved
+PASS AC1.3 keyboard low-qi pending preserved qi30
+PASS AC2.1 recover ok ready
+PASS AC2.1 target (0,0.66,3)
+PASS AC2.1 preserved qi/progress/rescue/carrying/roads
+PASS AC2.1 preserved crates/mechanisms non-default
+PASS AC2.1 transient cleared
+PASS AC2.1 sync fail ready closed safeStop
+PASS AC2.1 latched no resubmit
+PASS AC2.1 explicit reset recovers+unlatches
+PASS AC3 ground support
+PASS AC3 platform support
+PASS AC3 wall no land
+PASS AC3 head no land
+PASS AC3 rising no land
+PASS AC3 missing data reject
+PASS AC3 ground+wall same frame lands
+PASS AC4 blur safeStop cleared
+PASS AC4 blur double trigger stays safeStop
+PASS AC4 blur recover old input not revived
+PASS AC4 blur new input works
+PASS AC4 hide safeStop cleared
+PASS AC4 hide double trigger stays safeStop
+PASS AC4 hide recover old input not revived
+PASS AC4 hide new input works
+PASS AC4.2 fault stays closed
+FAIL AC5 diagnostic on
+PASS AC5 formal stripped
+PASS AC5 formal keyboard entry blocked
+FAIL AC5 diagnostic keyboard entry allowed
+FAIL AC5 assembly gate before dispatch/T
+PASS AC6 normal pair both ids
+PASS AC6 duplicate enter same lifecycle
+PASS AC6 orphan exit
+PASS AC6 abort generation+1
+PASS AC6 KEY late exit ambiguous flagged, new stays open
+PASS AC6 KEY uncertain never fake normal close
+PASS AC6 KEY uncertain cleaned by abort
+PASS AC6 multipoint one lifecycle
+PASS AC6 abort+generation
+PASS AC6 events five fields
+PASS AC4C triple trigger one stop txn
+PASS AC4C stop again after recover
+PASS R3 formal native keys empty no move
+FAIL R3 diagnostic native key works
+PASS R3 diagnostic native up clears
+PASS R3 seq2 UNCERTAIN not silent
+PASS R3 seq2 second exit still UNCERTAIN
+PASS R3 multi-abort exits UNCERTAIN, abort cleans
+PASS R3 generation increments each abort
+ROUND3 extra done
+PASS R4 collider uuid source
+PASS R4 ABORT log all fields
+PASS R4 late exit after abort no new
+PASS R4 formal real listener no move state
+FAIL R4 diag blur keeps held key until safeStop
+FAIL R4 cancelled blur held key still true
+PASS R4 keyup clears
+PASS R5 normal exit logged EXIT
+PASS R5 uncertain logged UNCERTAIN not EXIT
+PASS R5 uncertain abort cleanup logged
+PASS R5 identity anomaly explicit
+FAIL R5 real focus recoverFocus executed
+FAIL R5 new key after focus works+clears
+CLOSURE003-STAGEA pass=61 fail=8
+--- stderr ---
+--- exit-code: 1 ---

@@ -1,47 +1,90 @@
-Gemini参谋审查原文（gemini-3.5-flash，2026-12-28，参谋不作审批）
+YLJ-V14-FORMAL-INTEGRATION-001-R1 Gemini复审原文（模型gemini-3.8-flash，任务书原文全文+执行报告+README+E4+历史处置送审，参谋不作审批依据）
 
-我是 **Gemini参谋**。根据施工任务书《YLJ-V14-FORMAL-INTEGRATION-001》的要求，我对提交的交付摘要与八阶段记录进行了逐项严密核对。
-
-以下为逐项核对结论及依据，恪守“降级降级、无证据不宣称、未验证保持UNVERIFIED”的原则：
+我是独立复审员。本轮复审遵循“先否定再证明、逐项严格核对、杜绝口头保证、数字与证据铁证闭环”原则，对任务书各条款逐一核验。
 
 ---
 
-### 一、 施工任务书逐项核对表
+### 一、五项问题整改核验
 
-| 序号 | 任务书要求项目 | 判定 | 依据与说明（含实质缺陷/风险分析） |
-| :--- | :--- | :---: | :--- |
-| **1** | **基线与源隔离**<br>快照10,034,302字节SHA256核验；V14 HEAD 20814ca...只读；在`formal-candidate-001`全新隔离 | **PASS** | 基线包复算SHA完全匹配（10,034,302字节）；V14仅作为只读来源；未触碰原D盘及原目录。 |
-| **2** | **旧代码归档与738缓存**<br>旧代码剥离至编译外；738缓存不沿用，Creator 3.8.6重新生成，失败停止不伪造 | **UNVERIFIED** | 107个历史/旧场景文件已移至`archive/`（assets扫描外）；但本机无Creator环境，738缓存重新生成及UUID Meta场景核验未执行，**如实声明UNVERIFIED，未假冒通过**。 |
-| **3** | **13模块迁移与重复防范**<br>ProductionConfig/DiagnosticEntry/ProductionAssembly不得重复复制，按13模块清单迁移 | **PASS** | 逐文件总表覆盖185项，唯一归属；`ProductionConfig`仅存assets；`DiagnosticEntry`仅存`diagnostics/`；`ProductionAssembly`无重复复制。 |
-| **4** | **冻结/开放规则与物理逻辑**<br>topHit:null关闭不启用OPEN-14；爆发气30<60拒绝且气不变无冲量；冻结参数不变 | **PASS** | 代码物理配置中`topHit:null`保持关闭，未开启OPEN-14；保留30<60爆发拒绝逻辑；美术S1与冻结参数零修改。 |
-| **5** | **输入与Reset安全门禁**<br>ResetGate/physicsFault锁存、输入失焦安全停止 | **PASS** | `ProductionInputAdapter`挂载`bindPhysicsFault`，KeyboardGate/BuildGate安全逻辑迁入。 |
-| **6** | **场景组装与UUID配对**<br>Integration.scene组装，压缩UUID与Meta UUID精准配对 | **PASS** | 场景压缩UUID `bb112Q3DUJKsqEvIp6EckbB` 与 `ProductionAssembly.meta` (uuid `bb112437-0d42-4ab2-a12f-229e847246c1`) 准确配对。 |
-| **7** | **LOG物理隔离**<br>源码级与产物级无LOG入口，不得运行时开关冒充物理隔离 | **UNVERIFIED** (源级PASS / 产物级UNVERIFIED) | 源级已实现物理隔离（`diagnostics/`在assets外，无LOG引用）；但因缺少Creator构建产物，**产物级导出代码检查无法执行，标注UNVERIFIED**。 |
-| **8** | **E2 / E3 测试与包体硬上限**<br>E2核心断言通过；主包≤4,194,304字节；E3/E4真机准备 | **UNVERIFIED** (E2部分PASS / E3/E4 UNVERIFIED) | E2核心隔离门禁通过(19/19, 44/44, 29/29, 7/7)；由于API演进导致的历史过时测试失败已如实记录；由于缺少构建环境，主包构建体积及E3/E4真机测试**保持UNVERIFIED**。 |
-| **9** | **隔离目录内回滚演练**<br>演练仅在`formal-candidate-001`内执行；禁止动用D盘原件；验证候选ZIP恢复力 | **PASS** | 在隔离副本内完成哈希逐文件核对；生成候选ZIP（`176dbf04b1615bc23402a659e87d5a2fc1eaed4cd3dc3d315057507660090744`，1,293,306字节），确认可100%完整恢复。 |
-| **10**| **红线禁令执行**<br>严禁改原件、覆盖替换正式工程、提审发布、开启OPEN-14、使用付费云GPU | **PASS** | 审核确认无任何触犯禁令行为；变更被严格限制在隔离目录 `formal-candidate-001` 内。 |
+#### 1. 问题1：恢复横屏配置
+- **核验依据**：
+  - `build-templates/wechatgame/game.json` 明确将 `deviceOrientation` 设为 `landscape`。
+  - 候选全工程配置扫描排查未见其他覆盖横屏字段。
+  - 候选门禁增加横屏断言及 portrait 覆盖扫描。
+  - 负向测试第 1 项（改为 portrait）门禁准确 FAIL（exit=1），恢复后正向 PASS。
+  - README 与 E4 说明已明确说明构建产物核验方式，并将产物横屏标记为 UNVERIFIED。
+- **裁决**：**PASS**
+
+#### 2. 问题2：补齐185项迁移表和13模块唯一归属
+- **核验依据**：
+  - 185 项全部保留，12 字段齐全，文件与 ZIP 实测条目一致。
+  - 数量统计：archive 107 + diagnostics 7 + 候选正式 71（assets 43 + 骨架/配置 28，含 assets.meta）= 185。
+  - 13 模块统计：2 + 28 + 5 + 3 + 4 + 17 + 2 + 2 + 2 + 7 + 30 + 40 + 43 = 185，无遗漏无多计。
+  - 固定归属：ProductionConfig 归模块 1、DiagnosticEntry 归模块 10 且在 diagnostics、ProductionAssembly 归模块 13。
+  - 四个二进制文件（归档/正式 GLB 与 PNG）在 ZIP 中真实存在，字节数与 SHA256 均实算登记，且正式与归档对应文件哈希完全吻合。
+  - assets 内 Meta 配对完整，无孤儿，场景与 ProductionAssembly UUID 配对一致。
+- **裁决**：**PASS**
+
+#### 3. 问题3：补齐E2原始测试证据
+- **核验依据**：
+  - 四组测试重跑证据完整：config-isolation (19/19 PASS), formal-v11 (44/44 PASS), animation-clip-gate (29/29 PASS), candidate gate (36/36 PASS)。
+  - 保存了执行命令、HEAD、SHA256、stdout/stderr、逐项 PASS/FAIL 与退出码。
+  - 历史失败项（closure003-stageA, closure003-v3, log-export, reset-entry）均保留原始执行日志与 exit=1，逐项给出失效原因（接口升级、物理隔离导致模块移出等）、新测试替代依据与未覆盖范围说明，未强行改写为 PASS，未覆盖项目如实标注 UNVERIFIED。
+- **裁决**：**PASS**
+
+#### 4. 问题4：重写候选工程README
+- **核验依据**：
+  - README 严格反映 formal-candidate-001 真实工程现状，包含隔离边界、Creator 3.8.6 要求、Integration.scene 唯一场景、ProductionAssembly 生产入口、正式脚本与资源、diagnostics/archive 隔离规则与横屏位置。
+  - 旧指引（GameBootstrap, SprintStepper, core/game 等）已全部清理。
+  - archive 内历史 README 保持原样未篡改。
+- **裁决**：**PASS**
+
+#### 5. 问题5：补齐E4爆发拒绝验收
+- **核验依据**：
+  - 参数固定：qiInitial=30, burstCost=60, 拒绝原因 insufficient-qi。
+  - 九项验收细则逐项明确（初始 30、拒绝、原因日志、前后气量不变、无爆发冲量、无位置突变、无速度突变、不清除其他输入、不改动作/Reset）。
+  - 详细说明了画面标签观察法与控制台 `[BURST-REJECT]` 辨识方式，严格区分正常步行与爆发位移。
+  - 明确指出正式构建不包含 LOG 导出、机器人和诊断入口，对于正式构建无法直读的冲量与速度数值如实标注 UNVERIFIED，不要求也不伪造证据。
+- **裁决**：**PASS**
 
 ---
 
-### 二、 实质缺陷与风险排查报告
+### 二、ZIP / SHA / 门禁收口与负向测试核验
 
-1. **是否有隐瞒/假冒行为？**
-   * **无**。施工方未对缺少Creator构建环境进行伪造，将“738缓存重新生成”、“构建产物LOG导出检查”、“E3/E4真机运行”、“主包最终构建体积”统一如实标注为 **UNVERIFIED**，符合任务书“分级未执行UNVERIFIED不替代、不假冒成功”的要求。
-2. **是否存在架构/红线违规？**
-   * **无**。`ProductionConfig`、`DiagnosticEntry`、`ProductionAssembly` 三大核心模块未发生重复复制；`topHit:null` 保持关闭；爆发能量拒绝逻辑符合规则；未触碰原D盘工程。
-3. **关键证据链完整性：**
-   * 候选包 SHA256 (`176dbf04b1615bc23402a659e87d5a2fc1eaed4cd3dc3d315057507660090744`) 与基线 SHA256 均已留存并验证。
+- **核验依据**：
+  - 最终 ZIP `formal-candidate-001.zip`：大小 1295415 字节，SHA256 `c0e2c2e37c94589811bada6d3942a5141b5b98701ed984cb61e426582e3e7336`，条目数 185 项。
+  - 负向门禁 6 项全部按要求执行且全部捕获失败（caught=6/6，exit=1）：
+    1. portrait 覆盖
+    2. 诊断文件放入 assets
+    3. 删必需 Meta 配对
+    4. 删迁移表必需字段
+    5. topHit 开启
+    6. 犟气不足允许爆发
+  - 变异恢复后 SHA256 校验一致，最终正向门禁 36/36 全部 PASS，退出码 0。
+- **裁决**：**PASS**
 
 ---
 
-### 三、 Gemini参谋复审结论
+### 三、冻结规则与禁止事项核验
 
-基于上述核对，Gemini参谋给出最终复审意见：
+- **核验依据**：
+  - 冻结规则：qiInitial=30, burstCost=60, topHit: null，未调用 createOpen14ProductionConfig，Reset/输入/物理规则保持不变，音频及分包保持未裁决/临时状态。
+  - 禁止事项：施工严格限制在 `reports/FORMAL-INTEGRATION-V14-001/formal-candidate-001/` 及对应证据目录，加根目录 CURRENT-STATUS.md。未触碰正式工程原始快照、用户 D 盘正式工程及 V14 隔离工程，未提审上线。
+- **裁决**：**PASS**
 
-> **复审结论：隔离候选集成通过（保留真机及构建产物 UNVERIFIED）**
+---
 
-* **结论说明**：本次施工在全新隔离目录 `formal-candidate-001` 中完成了基础架构集成与源码级物理隔离，回滚演练与E2核心断言通过，无违反冻结参数或侵入原工程的违规行为。符合“形成可独立构建、可回滚、可验证的隔离候选”的施工目标。
-* **状态提示**：由于本地缺少 Creator 3.8.6 编译环境，构建产物包体、738缓存重新生成及 E4 真机体验保留 **UNVERIFIED**，已为用户准备好手动验收步骤指南。
-* **下一步约束**：**禁止**将当前候选包合并、覆盖或替换回正式主工程；**禁止**发布提审。后续任何合并或真机覆盖操作必须取得进一步明确授权。
+### 四、交付物与完成标准核验
 
-（双方认可后，当前阶段任务即告停止与锁定。）
+- **核验依据**：
+  - 185 项迁移总表、四组 E2 日志、历史失败处置说明、E4 验收说明、候选 README、候选门禁脚本、6 项负向与最终正向日志、最终 ZIP、SHA 清单、执行报告、CURRENT-STATUS 均已就绪。
+  - Creator 构建、E3 预览、微信 E4 真机及主包大小均客观标记为 UNVERIFIED，未虚报通过。
+- **裁决**：**PASS**
+
+---
+
+### 总体结论
+
+**可提交**
+
+执行者在本轮整改中严格执行了任务书要求，数据闭环、证据链完整、负向测试覆盖无死角，且对未执行的端上实测恪守 UNVERIFIED 纪律，符合验收标准。本结论供老登决策参考。
