@@ -79,3 +79,9 @@ animation-clip-gate 29/29、closure003-repro-red fail=0、closure003-stageA 69/6
 - v9 亲测（creator-v9.log，1305 行）：接触账 ENTER=52 EXIT=51 ABORT=3 未闭合=0；合成忽略 6 次全为 BRACE-end；混合续走 12 次；跳跃 35 次最小间隔 978ms；机器人 pass=7 fail=0；掉出 1 次为持续按 A 2.4s 主动走出。用户亲口确认：没有自己走。
 - AC-5.1 正式构建核验见 09 号文件：入口关闭成立，字符串物理删除未做、如实标注。
 - 残余 UNVERIFIED：微信 E4、真机、玩家手感；正式工程未合并、topHit:null、OPEN-14 未启用、检查点 OPEN。段 B 是否通过由 ChatGPT 独立复审与用户裁决，执行者不自宣通过。
+
+## V1.1 证据一致性补正（2026-12-27）
+- E2 重跑原始日志 evidence/closure003-stageB-final/closure003-v3-e2-test-57of57.log：命令 node tests-v14/closure003-v3-e2-test.mjs，57 PASS/0 FAIL exit=0，S7 四项逐项真实执行；旧 53/53 日志保留为历史（closure003-v3-e2-test-53of53-historical.log）。变异日志 mutation-s7.log：旧行为 56/1 FAIL，恢复 57/57。五组重跑 29/29、69/69、19/19、44/44、17/17，gate-check-rerun.log exit=0。
+- AC-5.1 最终 v9 构建核验见 09 号末节，grep 原始输出 ac51-grep-raw.log。
+- 交付关系：代码/报告提交 71db1c93，v8/v9 包与 v8 构建提交 f4b52180/478abf86（审查基线），本轮补正提交为最终 HEAD（状态文件不追写自身哈希）。524de213 为历史基线，非最终交付。
+- AC-6.1 接触复算维持未闭合=0；AC-6.2 交付与台账可追溯；微信 E4/真机/手感 UNVERIFIED。

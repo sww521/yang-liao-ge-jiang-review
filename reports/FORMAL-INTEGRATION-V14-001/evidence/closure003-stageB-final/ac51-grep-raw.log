@@ -1,0 +1,20 @@
+$ grep -o "debug.:false" web-desktop/src/settings.json
+"debug":false
+$ grep -c isSyntheticKeyUp web-desktop/assets/main/index.js
+2
+$ grep -o "kt=Q(X)" web-desktop/assets/main/index.js
+kt=Q(X)
+$ grep -o "resolveBuildGate:function(e){[^}]*}" web-desktop/assets/main/index.js
+resolveBuildGate:function(e){return Object.freeze({diagnostic:!0===e,highFreqLog:!0===e,robot:!0===e,testKeys:!0===e}
+$ grep -o "kt.robot&&this.runRobot" web-desktop/assets/main/index.js
+kt.robot&&this.runRobot
+$ grep -o "shouldHandleKeyboard:function(e){[^}]*}" web-desktop/assets/main/index.js
+shouldHandleKeyboard:function(e){return!0===e.testKeys}
+$ grep -o "topHitEnabled:!1" web-desktop/assets/main/index.js
+topHitEnabled:!1
+$ grep -o "qiInitial:[0-9]*" web-desktop/assets/main/index.js | sort -u
+qiInitial:
+qiInitial:30
+$ grep -o "burstCost:[0-9]*" web-desktop/assets/main/index.js | sort -u
+burstCost:
+burstCost:60
