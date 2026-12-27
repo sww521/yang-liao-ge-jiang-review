@@ -1,0 +1,16 @@
+$ node verify-formal-log-gate.mjs --inject-debug-true
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo/reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat
+artifact=formal-build-v4.zip size=2011118 sha256=114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba
+entries: web-desktop/src/settings.json | web-desktop/src/chunks/bundle.js | web-desktop/assets/main/index.js
+INJECT debug-true: in-memory DEBUG export !1 -> !0 (zip untouched)
+SOURCE_ARTIFACT=PASS evidence: size 2011118/2011118 sha256 114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba
+DEBUG_FALSE=FAIL evidence: settings.engine.debug=false bundle e("DEBUG",!1) x0 e("DEBUG",!0) x1 at bundle offset 165
+CREATOR_VERSION=PASS evidence: settings.CocosEngine=3.8.6 expected 3.8.6
+GATE_BINDING=PASS evidence: X=t.DEBUG @92186 Q=t.resolveBuildGate @92209 wt=Q(X) @92878 body=resolveBuildGate:function(e){return Object.freeze({diagnostic:!0===e
+LOG_BUTTON_CREATION=PASS evidence: guarded invocation @117525 ("LOG","LOG" x1 e.buttons.push x1
+LOG_BUTTON_CALLBACK=PASS evidence: "LOG"===a.name&&this.exportLog() @119259 exportLog occurrences x2 (1 definition + 1 callback, no bypass caller)
+EXPORT_LOG_PATH=PASS evidence: guarded definition @94409 exportToClipboard occurrences x2 (1 LogBuffer definition + 1 guarded call)
+ARTIFACT_UNMODIFIED=PASS evidence: sha256 before=114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba after=114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba
+FAILED_CHECKS=DEBUG_FALSE
+FORMAL_LOG_GATE=FAIL
+exit=1

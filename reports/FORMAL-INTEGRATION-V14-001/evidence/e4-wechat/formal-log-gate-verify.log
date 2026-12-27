@@ -1,20 +1,14 @@
-$ node evidence/e4-wechat/verify-formal-log-gate.mjs
-$ unzip -q formal-build-v4.zip -d /tmp/formalv4-BDhKBR
-exit=0
-$ grep debug/CocosEngine settings.json
-debugFalse= true engine= "CocosEngine":"3.8.6"
-$ locate LOG button creation
-c.addComponent(P);d.setContentSize(150,72),d.setAnchorPoint(.5,.5);var p=c.addComponent(U);p.fontSize=28,p.string=s,e.buttons.push({name:t,x:o,y:n,w:150,h:72})}("LOG","LOG",n/2-60);!function t(e){e.layer=p.Enum.UI_2D,e.children.forEach(t)}(this.canvas)
-$ locate LOG click callback
-iTap.name===a.name&&this.nowMs-this.lastUiTap.at<400||(this.lastUiTap={name:a.name,at:this.nowMs},this.log("BUTTON",a.name+" tapped ready="+this.adapter.ready),"LOG"===a.name&&this.exportLog()),!0}return!1},a.update=function(t){if(this.frame++,this
-$ locate exportLog definition
-ng=!1,e.pendingKeyUp=new Map,e.braceReleasedAt=-1e9,e.wasBrace=!1,e.lastBraceTrueAt=-1e9,e.latchedDir=null,e.latchedAt=-1e9,e}e(o,t);var a=o.prototype;return a.exportLog=function(){var t=this;wt.diagnostic&&this.logBuf.exportToClipboard(this.runId,globalThis
-$ locate build gate binding wt=Q(X)
-id 0);var bt=a.ccclass,Et=0,At=.66,kt=3,wt=Q(X),Tt=new Set(["VECTOR","KEYDOWN","KEYUP","ANIM","CONTACT-EXIT"]);t("ProductionAss
-$ resolveBuildGate body
-resolveBuildGate:function(e){return Object.freeze({diagnostic:!0===e,highFreqLog:!0===e,robot:!0===e,testKeys:!0===e}
-LOG按钮创建门禁 wt.diagnostic&& : PASS
-LOG点击回调仅经按钮触发 : PASS
-exportLog调用路径门禁 wt.diagnostic&& : PASS
-DEBUG=false来源链 settings debug=false : PASS
+$ node verify-formal-log-gate.mjs 
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo/reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat
+artifact=formal-build-v4.zip size=2011118 sha256=114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba
+entries: web-desktop/src/settings.json | web-desktop/src/chunks/bundle.js | web-desktop/assets/main/index.js
+SOURCE_ARTIFACT=PASS evidence: size 2011118/2011118 sha256 114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba
+DEBUG_FALSE=PASS evidence: settings.engine.debug=false bundle e("DEBUG",!1) x1 e("DEBUG",!0) x0 at bundle offset 165
+CREATOR_VERSION=PASS evidence: settings.CocosEngine=3.8.6 expected 3.8.6
+GATE_BINDING=PASS evidence: X=t.DEBUG @92186 Q=t.resolveBuildGate @92209 wt=Q(X) @92878 body=resolveBuildGate:function(e){return Object.freeze({diagnostic:!0===e
+LOG_BUTTON_CREATION=PASS evidence: guarded invocation @117525 ("LOG","LOG" x1 e.buttons.push x1
+LOG_BUTTON_CALLBACK=PASS evidence: "LOG"===a.name&&this.exportLog() @119259 exportLog occurrences x2 (1 definition + 1 callback, no bypass caller)
+EXPORT_LOG_PATH=PASS evidence: guarded definition @94409 exportToClipboard occurrences x2 (1 LogBuffer definition + 1 guarded call)
+ARTIFACT_UNMODIFIED=PASS evidence: sha256 before=114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba after=114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba
+FORMAL_LOG_GATE=PASS
 exit=0

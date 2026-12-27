@@ -1,0 +1,5 @@
+$ sha256sum formal-build-v4.zip && stat -c %s formal-build-v4.zip
+114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba  formal-build-v4.zip
+2011118 bytes
+expected size=2011118 sha256=114f91b8a12d20317b6a871d6649e2b420b2b4c48f4b8f93cca73f68d5a3f5ba
+exit=0

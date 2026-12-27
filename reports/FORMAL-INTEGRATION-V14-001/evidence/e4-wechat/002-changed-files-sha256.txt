@@ -1,0 +1,24 @@
+# 002 变更文件清单与 SHA256（基线 63cb6d8379601da6765ea1e34a23d92afae77cbd）
+8691ad85a5fa3b51ed085368d9e318a8499decd41e6561133bb7d459c03995be  CURRENT-STATUS.md
+301997 bytes  CURRENT-STATUS.md
+cb77a570f15998e5e278bdc2f8c905b37e198b3be85fff06c8b62efda31497a8  reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+6014 bytes  reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+e0637d7c3354d956408da4f0728f3b95622b5eb68dacb58d166dc7034d0b013a  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-formal-log-gate.mjs
+6852 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-formal-log-gate.mjs
+5fabe5c48b2610d4d823ac9c30576658752b8fee36cf4dc2bd66cf74e7380508  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-verify.log
+1430 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-verify.log
+81d01d0d1d2fa48016774db9d0ce407c9f42de0e6e2ccfec17612089986203d7  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-negative-debug-true.log
+1542 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-negative-debug-true.log
+07c1fbe0a058532f008f89682e09150d07b965def359e3fe12a369236fe048bc  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-negative-version.log
+1545 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-negative-version.log
+c97759daeaa8ac079c65d628e78a02454cc04b51846e8f080fa18c37a9da6aba  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-negative-gate-missing.log
+1577 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-log-gate-negative-gate-missing.log
+4c5bed23085b0eb40dda61f83058dcab4ed2c32d9b9b6b02c9751c96dd727183  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-build-v4-hash.log
+267 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/formal-build-v4-hash.log
+bb7b12bd1768f775425196585d954a7acdbb88ea4f05b744e6b5a24ecb177f4b  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-v4-review-correspondence.md
+2960 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-v4-review-correspondence.md
+a571005e932033c3ae982b3d6eb8eb97266348090df28a17fc3bb5b3046dfbd9  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-002-review-packet.md
+17077 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-002-review-packet.md
+5ad39a01b2639a6c85f897a1c9f44312cbbb365960f67029c5e1671a7f4e22a6  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-002-review-raw.txt
+3650 bytes  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-002-review-raw.txt
+生产代码/场景/资源零改动；正式产物 formal-build-v4.zip 未修改。
