@@ -1,0 +1,15 @@
+$ node tests-v14/log-export-e2-test.mjs
+PASS begin fields
+PASS end fields
+PASS order preserved
+PASS overflow complete=false dropped=3
+PASS overflow serialize marks incomplete
+PASS clipboard success ok
+PASS clipboard fail marked FAIL not success
+PASS no clipboard channel FAIL
+PASS DEBUG=false diagnostic closed
+PASS DEBUG=true diagnostic open
+PASS LOG button only diagnostic
+PASS exportLog gated
+LOG-EXPORT pass=12 fail=0
+exit=0

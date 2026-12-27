@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs';
+const { LogBuffer } = await import('../project/assets/scripts/d1/LogExport.ts');
+const { resolveBuildGate } = await import('../project/assets/scripts/d1/BuildGate.ts');
+let pass=0,fail=0;const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n);};
+// normal export fields consistent
+const b=new LogBuffer(20000);for(let i=0;i<5;i++)b.push('line'+i);
+const t=b.serialize('D1-test');
+ok('begin fields',t.startsWith('[EXPORT-BEGIN] runId=D1-test total=5 exported=5 dropped=0 complete=true'));
+ok('end fields',t.endsWith('[EXPORT-END] total=5 exported=5 dropped=0 complete=true'));
+ok('order preserved',t.indexOf('line0')<t.indexOf('line4'));
+// overflow
+const b2=new LogBuffer(20000);for(let i=0;i<20003;i++)b2.push('x'+i);
+ok('overflow complete=false dropped=3',b2.complete===false&&b2.dropped===3&&b2.lines.length===20000&&b2.total===20003);
+ok('overflow serialize marks incomplete',b2.serialize('r').includes('dropped=3 complete=false'));
+// clipboard success/fail
+let r1,r2;const wxOk={setClipboardData:o=>o.success()};const wxFail={setClipboardData:o=>o.fail()};
+b.exportToClipboard('r',wxOk,null,(okv,s)=>r1={okv,s});
+b.exportToClipboard('r',wxFail,null,(okv,s)=>r2={okv,s});
+ok('clipboard success ok',r1.okv===true&&r1.s.includes('clipboard=ok'));
+ok('clipboard fail marked FAIL not success',r2.okv===false&&r2.s.includes('clipboard=FAIL')&&!r2.s.includes('clipboard=ok'));
+let r3;b.exportToClipboard('r',null,null,(okv,s)=>r3={okv,s});
+ok('no clipboard channel FAIL',r3.okv===false&&r3.s.includes('clipboard=FAIL'));
+// diagnostic gate
+ok('DEBUG=false diagnostic closed',resolveBuildGate(false).diagnostic===false);
+ok('DEBUG=true diagnostic open',resolveBuildGate(true).diagnostic===true);
+const src=readFileSync(new URL('../project/assets/scripts/d1/ProductionAssembly.ts',import.meta.url),'utf8');
+ok('LOG button only diagnostic',src.includes("if(BUILD.diagnostic)mk('LOG'"));
+ok('exportLog gated',src.includes('private exportLog(){if(!BUILD.diagnostic)return;'));
+console.log(`LOG-EXPORT pass=${pass} fail=${fail}`);process.exit(fail?1:0);

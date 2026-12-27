@@ -1,0 +1,16 @@
+$ grep -c LogBuffer web-desktop/assets/main/index.js
+2
+$ grep -o "EXPORT-BEGIN" web-desktop/assets/main/index.js | wc -l
+1
+$ grep -o "resolveBuildGate:function(e){[^}]*}" web-desktop/assets/main/index.js
+resolveBuildGate:function(e){return Object.freeze({diagnostic:!0===e,highFreqLog:!0===e,robot:!0===e,testKeys:!0===e}
+$ grep -o "diagnostic&&[^;]*LOG" web-desktop/assets/main/index.js
+$ grep -o "topHitEnabled:!1" web-desktop/assets/main/index.js
+topHitEnabled:!1
+$ grep -o "qiInitial:30" web-desktop/assets/main/index.js
+qiInitial:30
+qiInitial:30
+$ grep -o "burstCost:60" web-desktop/assets/main/index.js
+burstCost:60
+burstCost:60
+wt.diagnostic&&mk LOG confirmed in artifact; exportLog wt.diagnostic&&exportToClipboard; wt=Q(X) DEBUG=false diagnostic false

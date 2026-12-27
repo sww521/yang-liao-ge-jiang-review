@@ -17,6 +17,7 @@ import { NativeKeyTracker, registerNativeKeyboard, BlurGuard, SuspectKeys, direc
 import { RobotChecks, pickAnim } from './RobotCheck';
 import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent, processContactExit } from './ContactLifecycle';
 import { judgeLanding } from './LandingJudge';
+import { LogBuffer } from './LogExport';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
@@ -27,9 +28,9 @@ const HIGH_FREQ=new Set(['VECTOR','KEYDOWN','KEYUP','ANIM','CONTACT-EXIT']);
 export class ProductionAssembly extends Component {
   private runId='D1-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
   private nowMs=0; private frame=0;
-  private logLines:string[]=[];private logTotal=0;private logDropped=0;
-  private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;const line=`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`;if(BUILD.diagnostic){this.logTotal++;this.logLines.push(line);if(this.logLines.length>20000){this.logLines.shift();this.logDropped++;}}console.log(line);};
-  private exportLog(){if(!BUILD.diagnostic)return;const complete=this.logDropped===0;const header=`[EXPORT-BEGIN] runId=${this.runId} total=${this.logTotal} exported=${this.logLines.length} dropped=${this.logDropped} complete=${complete}`;const footer=`[EXPORT-END] total=${this.logTotal} exported=${this.logLines.length} dropped=${this.logDropped} complete=${complete}`;const text=[header,...this.logLines,footer].join('\n');const wx=(globalThis as any).wx;const done=(ok:boolean)=>this.log('EXPORT',`total=${this.logTotal} exported=${this.logLines.length} dropped=${this.logDropped} complete=${complete} clipboard=${ok?'ok':'FAIL'}`);if(wx?.setClipboardData){wx.setClipboardData({data:text,success:()=>done(true),fail:()=>done(false)});}else{const nav=(globalThis as any).navigator;if(nav?.clipboard?.writeText){nav.clipboard.writeText(text).then(()=>done(true)).catch(()=>done(false));}else done(false);}}
+  private logBuf=new LogBuffer(20000);
+  private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;const line=`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`;if(BUILD.diagnostic)this.logBuf.push(line);console.log(line);};
+  private exportLog(){if(!BUILD.diagnostic)return;this.logBuf.exportToClipboard(this.runId,(globalThis as any).wx,(globalThis as any).navigator,(ok,summary)=>this.log('EXPORT',summary));}
   private system!:MotionSystem; private port!:BulletPhysicsPort;
   private adapter!:ProductionInputAdapter;
   private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
