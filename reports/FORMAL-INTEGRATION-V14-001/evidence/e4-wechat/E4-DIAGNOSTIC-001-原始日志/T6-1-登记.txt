@@ -1,0 +1,5 @@
+T6-1 加载期间切后台恢复 删入口扫码(录屏含私人画面, 原件不入仓只登记哈希)
+LOG: runId=D1-20261227141735 total=487 EXPORT complete=true; MODEL loaded t=254ms READY t=254ms qi=30 六Clip verified topHit:null
+LIFECYCLE t=365ms SAFE-STOP hide -> RECOVER show oldInputResumed=false ready=true (场景启动后365ms切后台, 刚加载完成窗口)
+恢复后摇杆四向/JUMP两次落地/BRACE+摇杆/撞墙ObstacleWall WestBlock未穿, LOG完整
+录屏SHA256 0998c93c3a9684d8a2f66f37e78abd9bdd0fb55778028108ec41b22228d049ab

@@ -1,0 +1,4 @@
+T4-3 热启动 不删入口从最近点入(录屏含私人画面, 原件不入仓只登记哈希)
+录屏外部: 约4.1s点入口, 约5.1s羊+ready=true pos=(-1.1,3.2)保留, 点入到可操作约1s, 无黑白屏; 摇杆多向/JUMP落地/BRACE正常, LOG复制成功
+LOG: 同会话runId=D1-20261227140942 total=1931 EXPORT complete=true; 第二次LIFECYCLE SAFE-STOP->RECOVER oldInputResumed=false
+录屏SHA256 0335f74002714a823cc105ad2d035005de65baaf409fd48dcb439d2f9f3185bf

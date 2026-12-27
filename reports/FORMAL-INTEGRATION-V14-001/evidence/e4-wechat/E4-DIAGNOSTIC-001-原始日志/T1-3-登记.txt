@@ -1,0 +1,6 @@
+T1-3 移动数据 已删入口(录屏可见已删除提示)
+runId=D1-20261227135815
+录屏外部: 约17.2s扫码, 约22.2s羊+ready=true, 扫码到可操作约5s, 启动页约4s, 无黑白屏软锁
+LOG: MODEL loaded t=206ms READY t=206ms qi=30 topHit:null clips verified count=6 EXPORT 1104/1104 complete=true
+操作: 摇杆多向/松手停/BRACE+摇杆/LATCH续走/BURST insufficient-qi拒绝/JUMPx2落地/LOG完整
+录屏SHA256 110b7d84de0ac218ef2f83e7cd17e57d6929770029b2f1fc69dee74dcb0c6beb

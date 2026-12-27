@@ -1,0 +1,4 @@
+T6-3 加载期间切后台恢复 删入口确认(录屏含私人画面, 原件不入仓只登记哈希)
+录屏: 约11s扫码, 启动页+Cocos画面约15s切回微信, 最近入口点回约20s羊+ready=true出现; 摇杆四向/JUMP落地/BRACE+摇杆松开LATCH续走/撞EastBlock未穿/BURST气不足拒绝, 无黑白屏卡死
+LOG: runId=D1-20261227142310 total=564 EXPORT complete=true; MODEL loaded t=303ms READY t=303ms qi=30 六Clip verified topHit:null; 无MODEL-FAIL/ANIM-FAIL; 无LIFECYCLE行(切后台在场景启动前加载期, 推断标注)
+录屏SHA256 348851534f683c0466b2779927b8b6173601d91dfc01164615f85dbab355c646

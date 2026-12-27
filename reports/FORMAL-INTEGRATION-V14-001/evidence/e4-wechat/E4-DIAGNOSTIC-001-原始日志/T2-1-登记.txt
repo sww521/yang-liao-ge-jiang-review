@@ -1,0 +1,6 @@
+T2-1 移动数据 删入口近似清缓存(正式清缓存等价性UNVERIFIED)
+runId=D1-20261227140232
+录屏外部: 约16.3s扫码, 约21.4s羊+ready=true, 扫码到可操作约5s, 无黑白屏软锁
+LOG: MODEL loaded t=211ms READY t=211ms qi=30 topHit:null clips verified count=6 EXPORT 704/704 complete=true
+操作: 摇杆多向/JUMPx2落地/BRACE+摇杆LATCH/BURST insufficient-qi拒绝/LOG完整
+录屏SHA256 1364db974fed381020754c1aadf41a9fb19949808fe749c525dcb680f88c64a2

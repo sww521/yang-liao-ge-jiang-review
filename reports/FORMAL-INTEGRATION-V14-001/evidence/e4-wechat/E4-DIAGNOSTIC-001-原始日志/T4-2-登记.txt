@@ -1,0 +1,5 @@
+T4-2 热启动 不删入口从最近点入(录屏含私人画面, 原件不入仓只登记哈希)
+录屏外部: 约4.1s点入口, 约5.1s羊+ready=true pos=(0.8,2.3)保留原位置, 点入到可操作约1s, 无黑白屏
+LOG: 同会话runId=D1-20261227140942 total=1608 EXPORT complete=true; LIFECYCLE SAFE-STOP hide -> RECOVER show oldInputResumed=false ready=true; 后续摇杆/JUMP/BRACE/BURST拒绝正常
+判定: 热启动秒回原局, 旧输入未复活
+录屏SHA256 311a9da00d756a3704350fd01dfdeee65430c46538deceb727714078de15b7f8

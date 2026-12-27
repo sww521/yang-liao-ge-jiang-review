@@ -1,0 +1,7 @@
+T2-3 移动数据 删除入口未确认(录屏35.7s最近列表仍有s7458521入口, 扫码到ready约2s明显快于前5轮约5s, 疑似缓存命中)
+runId=D1-20261227140708
+录屏外部: 约42.9s扫码, 约44.9s羊+ready=true, 约2s
+LOG: MODEL loaded t=190ms READY t=190ms qi=30 topHit:null clips verified count=6 EXPORT 378/378 complete=true
+判定: 不计T2清缓存轮次, 可作T4热启动候选证据; T2-3需重做删入口确认后再扫
+录屏SHA256 fbe4089a7c222165c0ae7d2771c7f926e74e96f2f0c5684085d0435b3c6ef7fa
+T3弱网: 用户2026-12-27 22:12决定不测, 原话"没有弱网，现在不是无线就是流量，根本不会卡，这点老登过于谨慎了" -> T3标UNVERIFIED(未实测), 不冒充通过, 理由随证据交老登裁决

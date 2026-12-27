@@ -27,3 +27,13 @@ command4: grep diagnosticError 014-devtools-log.txt count
 grep_exit=1 (0次命中)
 
 附: command2脚本/tmp/gen_diag.py核心逻辑: zipfile逐文件读取file_size+sha256, 按路径前缀归属主包/subpackages/resources/cocos-js/assets/cocos-js/chunks求和; 脚本为一次性核算, 逐文件结果已完整保存在E4-DIAGNOSTIC-001-分包与资源清单.txt可独立复算。
+=== 真机证据追加门禁 2026-12-27 22:24:48 CST ===
+PASS 生产无direct入口
+PASS 无异常插值
+NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+gate exit=0
+fd1777f595d9bc75e7f66d490b5bb6fc101a1d45ee19ec5d5c3051bd10a5b4d9  /home/hatch/workspace/yang-014/evidence/014-wechatgame-build.zip
+9

@@ -1,0 +1,6 @@
+T1-1 移动数据 已删入口 用户2026-12-27 21:53更正(此前误记WiFi)
+runId=D1-20261227134936
+录屏外部: 约4s扫码识别, 约9s羊+ready出现, 扫码到可操作约5s, 启动页约3s, 无黑白屏软锁
+LOG: MODEL loaded t=248ms READY t=248ms clips verified count=6 qi=30 topHit:null EXPORT 1159/1159 complete=true
+操作: 摇杆多向/松手停/JUMPx2落地/撞墙未穿/BURST insufficient-qi拒绝(预期)/LOG导出完整
+录屏SHA256 f0fc28b81ec764f960f173fb966397c08adaeb5a2ea128998668954030783438

@@ -1,0 +1,4 @@
+T6-2 加载期间切后台恢复(录屏含私人画面, 原件不入仓只登记哈希)
+录屏: 删入口扫码后在启动页/Cocos画面切回微信, 再从最近入口回来羊+ready=true出现; 含两次加载期切后台尝试, 最终摇杆/JUMP正常, 无黑白屏卡死
+LOG: runId=D1-20261227142053 total=251 EXPORT complete=true; MODEL loaded t=244ms READY t=244ms qi=30 六Clip verified topHit:null; 无MODEL-FAIL/ANIM-FAIL; 无LIFECYCLE行(切后台发生在场景启动前加载期, 推断标注)
+录屏SHA256 1305ffb6d74db8c56bac930cc76ec61125d5f4cbfa9b9669377f9f7799743038
