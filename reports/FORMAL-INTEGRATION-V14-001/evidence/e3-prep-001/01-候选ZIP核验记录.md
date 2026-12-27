@@ -1,0 +1,13 @@
+# 01 候选ZIP核验记录
+- 时间：2026-12-28T00:48:05+08:00（Asia/Shanghai）
+- 环境：Linux 7.0.0-58-generic（阿九本机，无Creator官方Linux版）
+- 被测：formal-candidate-001.zip（R1最终HEAD 920418254972d29dc41945372ec46c9dc7b77510）
+- 命令：sha256sum + zip条目枚举 + 与R1迁移表路径集合比对
+- 字节：1295415（任务书1295415，一致）
+- SHA256：c0e2c2e37c94589811bada6d3942a5141b5b98701ed984cb61e426582e3e7336
+- 与任务书c0e2c2e3…7336：一致 PASS
+- ZIP条目：185，顶层目录formal-candidate-001/
+- 迁移表登记路径数（去重）：185
+- ZIP相对路径与迁移表集合差：ZIP多[]，迁移表多[]（空=完全一致）
+- 未混入旧V14：ZIP内无project/路径（确认）；未从D盘复制，未替换GLB/PNG/Meta/场景（本轮零候选文件修改）。
+- 退出码：0
