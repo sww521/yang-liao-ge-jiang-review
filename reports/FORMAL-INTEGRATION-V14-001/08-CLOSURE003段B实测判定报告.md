@@ -85,3 +85,10 @@ animation-clip-gate 29/29、closure003-repro-red fail=0、closure003-stageA 69/6
 - AC-5.1 最终 v9 构建核验见 09 号末节，grep 原始输出 ac51-grep-raw.log。
 - 交付关系：代码/报告提交 71db1c93，v8/v9 包与 v8 构建提交 f4b52180/478abf86（审查基线），本轮补正提交为最终 HEAD（状态文件不追写自身哈希）。524de213 为历史基线，非最终交付。
 - AC-6.1 接触复算维持未闭合=0；AC-6.2 交付与台账可追溯；微信 E4/真机/手感 UNVERIFIED。
+
+## 提交链与交付台账（2026-12-27 残余补正）
+- 524de213 历史基线；71db1c93 v9代码及报告修正；f4b52180 v8/v9源包；478abf86 审查基线及v8构建产物；57bfaf9c V1.1证据与报告补正；16b5dce0 最终v9构建产物；9685cf50 构建配置截图及本轮复审最终HEAD。本轮补正提交不追写自身哈希。Git Blob SHA、文件SHA256、Commit SHA口径分开。
+- 机器门禁原始记录 evidence/closure003-stageB-final/gate-check-raw-exit.log：实际命令与工作目录、完整输出、exit=0；gate-check-rerun.log保留历史不覆盖。
+- GitHub审查仓库证据已入仓；开发工作台同步仍欠账、未完成，未经另行授权不执行外部同步，不表述为所有渠道已同步。
+- topHit:null关闭，OPEN-14未启用，正式工程未改未合并，微信E4/真机/手感UNVERIFIED。
+
