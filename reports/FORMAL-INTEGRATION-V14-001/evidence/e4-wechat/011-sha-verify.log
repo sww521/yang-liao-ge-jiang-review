@@ -1,0 +1,4 @@
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs --base=68eb9bc19f83f8459169e869da9140fe1a6da966
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-012 node=v24.22.1
+011-SHA-VERIFY base=68eb9bc19f83f8459169e869da9140fe1a6da966 target=worktree gitDiff=12 expected=9 manifest=9 selfExcluded=3 fail=0
+exit=0

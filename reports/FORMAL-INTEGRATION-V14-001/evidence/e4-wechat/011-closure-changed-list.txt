@@ -1,0 +1,12 @@
+CURRENT-STATUS.md
+reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-changed-list.txt
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-unified.log
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-package-size-breakdown.csv
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-主包瘦身与构建配置核验报告.md
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-对照构建操作单.md
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-raw.txt
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-stderr.txt
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha256-manifest.txt

@@ -1,0 +1,30 @@
+$ node verify --base=68eb9bc19f83f8459169e869da9140fe1a6da966 --inject=drop
+FAIL missing from manifest: CURRENT-STATUS.md
+FAIL extra in manifest: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-final-sha-verify.log
+FAIL extra in manifest: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-verify.log
+FAIL sha mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log
+FAIL bytes mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log manifest=2041 actual=322
+FAIL sha mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs
+FAIL bytes mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs manifest=2834 actual=3119
+011-SHA-VERIFY base=68eb9bc19f83f8459169e869da9140fe1a6da966 target=worktree gitDiff=12 expected=9 manifest=10 selfExcluded=3 fail=7
+exit=1
+$ node verify --base=68eb9bc19f83f8459169e869da9140fe1a6da966 --inject=duplicate
+FAIL duplicate manifest entries
+FAIL extra in manifest: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-final-sha-verify.log
+FAIL extra in manifest: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-verify.log
+FAIL sha mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log
+FAIL bytes mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log manifest=2041 actual=1222
+FAIL sha mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs
+FAIL bytes mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs manifest=2834 actual=3119
+011-SHA-VERIFY base=68eb9bc19f83f8459169e869da9140fe1a6da966 target=worktree gitDiff=12 expected=9 manifest=12 selfExcluded=3 fail=7
+exit=1
+$ node verify --base=68eb9bc19f83f8459169e869da9140fe1a6da966 --inject=badhash
+FAIL extra in manifest: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-final-sha-verify.log
+FAIL extra in manifest: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-verify.log
+FAIL sha mismatch: CURRENT-STATUS.md
+FAIL sha mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log
+FAIL bytes mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log manifest=2041 actual=2126
+FAIL sha mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs
+FAIL bytes mismatch: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs manifest=2834 actual=3119
+011-SHA-VERIFY base=68eb9bc19f83f8459169e869da9140fe1a6da966 target=worktree gitDiff=12 expected=9 manifest=11 selfExcluded=3 fail=7
+exit=1
