@@ -1,0 +1,11 @@
+008 B项 deleted-file original-object verification
+files=BuildIdentity.ts,BuildIdentity.ts.meta,DiagnosticSwitch.ts,DiagnosticSwitch.ts.meta
+node=v24.22.1 platform=linux arch=x64
+$ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --head --target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-008/
+DELETED-VERIFY reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts origBlob=b770affa48c201bf46595fe8374b489970d84e62 size=324 sha256=cd8ef6e0bf46923b24812df55c4389dd2926c5f43f11defa49d3327bff728d2e ok
+DELETED-VERIFY reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta origBlob=f296889a548d5584933e06a6ed5ae5a2d54e56ad size=170 sha256=61e274519799cc61fa0f5f4e8a58069c0cee15b240d1094f91a819c5db3ce8c9 ok
+DELETED-VERIFY reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts origBlob=c65b3cfd4dd88379415c75775f93c23b2cc6a0f9 size=401 sha256=02901092475a19953319266d038a50b618ee8364539eca30c007a65410b26b74 ok
+DELETED-VERIFY reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts.meta origBlob=f7edaebe2998b2e76e073dda5c9cca6dbe1e1a3c size=170 sha256=27954a8f5129b1e29ec9b68c64c45b5cc1f9bc7471985d4384ea130a89e27e67 ok
+SHA-VERIFY round=006 mode=head baseline=32508191f856e538504a5d42ee8e3d02a2f13d43 target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 gitDiff=43 changedList=43 manifest=42 selfExcluded=1 deletedVerified=4 fail=0
+exit=0

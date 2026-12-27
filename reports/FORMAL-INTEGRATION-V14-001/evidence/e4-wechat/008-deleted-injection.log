@@ -1,0 +1,30 @@
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-008/
+node=v24.22.1
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --head --target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 --inject-del-missing-origblob
+FAIL deleted entry missing origBlob reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts
+FAIL deleted entry missing origBlob reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta
+FAIL deleted entry missing origBlob reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts
+FAIL deleted entry missing origBlob reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts.meta
+SHA-VERIFY round=006 mode=head baseline=32508191f856e538504a5d42ee8e3d02a2f13d43 target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 gitDiff=43 changedList=43 manifest=42 selfExcluded=1 deletedVerified=0 fail=4 inject=--inject-del-missing-origblob
+exit=1 expected=1
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --head --target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 --inject-del-bad-origblob
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts manifest=f296889a548d5584933e06a6ed5ae5a2d54e56ad baseline=b770affa48c201bf46595fe8374b489970d84e62
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta manifest=c65b3cfd4dd88379415c75775f93c23b2cc6a0f9 baseline=f296889a548d5584933e06a6ed5ae5a2d54e56ad
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts manifest=f7edaebe2998b2e76e073dda5c9cca6dbe1e1a3c baseline=c65b3cfd4dd88379415c75775f93c23b2cc6a0f9
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts.meta manifest=b770affa48c201bf46595fe8374b489970d84e62 baseline=f7edaebe2998b2e76e073dda5c9cca6dbe1e1a3c
+SHA-VERIFY round=006 mode=head baseline=32508191f856e538504a5d42ee8e3d02a2f13d43 target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 gitDiff=43 changedList=43 manifest=42 selfExcluded=1 deletedVerified=0 fail=4 inject=--inject-del-bad-origblob
+exit=1 expected=1
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --head --target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 --inject-del-bad-size
+FAIL deleted blob size mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts manifest=999999 object=324
+FAIL deleted blob size mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta manifest=999999 object=170
+FAIL deleted blob size mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts manifest=999999 object=401
+FAIL deleted blob size mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts.meta manifest=999999 object=170
+SHA-VERIFY round=006 mode=head baseline=32508191f856e538504a5d42ee8e3d02a2f13d43 target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 gitDiff=43 changedList=43 manifest=42 selfExcluded=1 deletedVerified=0 fail=4 inject=--inject-del-bad-size
+exit=1 expected=1
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --head --target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 --inject-del-unreadable
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts manifest=1111111111111111111111111111111111111111 baseline=b770affa48c201bf46595fe8374b489970d84e62
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta manifest=1111111111111111111111111111111111111111 baseline=f296889a548d5584933e06a6ed5ae5a2d54e56ad
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts manifest=1111111111111111111111111111111111111111 baseline=c65b3cfd4dd88379415c75775f93c23b2cc6a0f9
+FAIL deleted origBlob mismatch reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticSwitch.ts.meta manifest=1111111111111111111111111111111111111111 baseline=f7edaebe2998b2e76e073dda5c9cca6dbe1e1a3c
+SHA-VERIFY round=006 mode=head baseline=32508191f856e538504a5d42ee8e3d02a2f13d43 target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 gitDiff=43 changedList=43 manifest=42 selfExcluded=1 deletedVerified=0 fail=4 inject=--inject-del-unreadable
+exit=1 expected=1

@@ -1,0 +1,16 @@
+$ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/tests-v14/log-export-e2-test.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-008/
+PASS begin fields
+PASS end fields
+PASS order preserved
+PASS overflow complete=false dropped=3
+PASS overflow serialize marks incomplete
+PASS clipboard success ok
+PASS clipboard fail marked FAIL not success
+PASS no clipboard channel FAIL
+PASS formal diagnostic closed
+PASS E4 identity+switch diagnostic open
+PASS LOG button via entry gate
+PASS exportLog via entry gate
+LOG-EXPORT pass=12 fail=0
+exit=0

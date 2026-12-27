@@ -1,0 +1,6 @@
+$ /usr/bin/node /tmp/gate008-LXY94y/red.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-008/
+007 baseline deletedSkip=true finalHead007ArchiveMissing=true
+RED deleted-object skip + missing 007 final archive on baseline
+fatal: path 'reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-final-head-007-sha-verify.log' exists on disk, but not in '07703bc04059e79fc847701c381df66ed6dfc0ad'
+exit=1

@@ -1,0 +1,21 @@
+$ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-input-event-chain.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-008/
+PASS A0 no direct uiTap() call in test layer 
+SCENARIO {"kind":"e4","wechat":"1","debug":"0","diagnostic":true,"error":"","logNodes":1,"buttons":["LOG"],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":1,"clipAfterRepeat":1,"clipAfterMouseHit":2,"clipAfterRightMouse":2,"clipAfterDirectExport":3,"buttonLogCount":2,"exportLogCount":3,"inputRejectCount":1,"tapAllowed":true,"exportAllowed":true,"cb":2,"clipHasExportBegin":true}
+PASS A1 onLoad assembly: adapter registrations=9, touch listener=1, dispatched=6 
+PASS A2 E4 button created (LOG node=1, buttons=[LOG]) 
+PASS A3 miss tap: no callback, no export, clipboard=0 
+PASS A4 touch LOG hit: uiTap callback + export + clipboard=1, EXPORT-BEGIN present 
+PASS A5 repeat click inside 400ms dedup: consumed, clipboard unchanged 
+PASS A6 mouse LOG hit after dedup window: callback count=2, clipboard=2 
+PASS A7 right-button mouse ignored by adapter: clipboard unchanged 
+SCENARIO {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS A8 formal: no LOG button, all event taps clipboard=0, callback=0 
+SCENARIO {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS A9 formal mis-carried identity+switch: event taps still clipboard=0 
+SCENARIO {"kind":"e4-detached","wechat":"1","debug":"0","diagnostic":true,"error":"","logNodes":1,"buttons":["LOG"],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":1,"buttonLogCount":0,"exportLogCount":1,"inputRejectCount":0,"tapAllowed":true,"exportAllowed":true,"cb":2,"clipHasExportBegin":true}
+PASS A10 detached adapter: LOG events clipboard=0/callback=0, direct export still =1 
+SCENARIO {"kind":"e4","wechat":"0","debug":"0","diagnostic":false,"error":"DIAGNOSTIC_TARGET_NOT_WECHATGAME","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS A11 E4 non-wechat target: no button, event taps clipboard=0 
+INPUT-EVENT-CHAIN pass=12 fail=0 skipped=0
+exit=0

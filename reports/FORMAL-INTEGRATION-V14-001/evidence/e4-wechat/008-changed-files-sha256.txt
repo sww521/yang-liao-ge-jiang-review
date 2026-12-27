@@ -1,0 +1,25 @@
+# 008 SHA256 manifest baseline=07703bc04059e79fc847701c381df66ed6dfc0ad diff=baseline..staged
+# self-reference exclusion: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-changed-files-sha256.txt (this file) only
+M 307271 3d9e5b6057300f52648ec967fc3b8513487643ae70c45ea4a76aa11186329324 CURRENT-STATUS.md
+M 19558 534f0379a33e9537357a8b47ff98454f8bc18af5dc4e25c2c794d8d52aee1642 reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+A 1860 4b74337f0611a840a118f4c4a72dd31bcccc1e8f2d73ad8bc14552378cee57ab reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-changed-list.txt
+A 4529 e03b510bf225165a89c8ffaf3eb1d1acb6465e5df0ea6d3222f2f2bda4da1675 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-deleted-injection.log
+A 1531 724946abcaa84ae564617c870f61fc0213dd929f399fe0bab09046377cc6cab0 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-deleted-objects-verify.log
+A 2156 2b4c291b38b41b8b915d6920a7d3ebce1ba406cce5ee31ccce3160124bc47079 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-e2.log
+A 1025 c14bcbaa395254d2eb3fc329440dd6232e6d8e824fcb40fc70f8a128861a4822 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-final-head-007-sha-verify.log
+A 3201 3c3cd9fccc0e15602834276212c1b742b89a1fccac5e7f1932a48d82e9661a84 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-input-event-chain.log
+A 514 b8425a9bb7da14439fafa34753bc5521cdac7cd72353f5d5ae3a4734ff1df2cc reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-isolation.log
+A 543 65e7c8ba15eceb1625011e76f68f5f171b181d19615a6d30797a3b070c840118 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-log-export.log
+A 160 ed6f236207c203b18475bc212bc7b812ec23b2b2aab9af9e63f66044f4248216 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-negative-injection.log
+A 681 2ce081e9f1573c944a08e5582f24461606cea5113bece68e4a3e79b324d43fe0 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-old-behavior.log
+A 3558 afe718a1a7c0badcd00b4f51c331834ceea69778ab26345df941d6ac69dc7dc6 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-production-diagnostic.log
+A 408 0b6074b5eca7e7e5eaf2b729d6ec01f0a7a4ab78801853f2e4cddadeaf06e02c reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-red-baseline.log
+A 428 76c4498f1b237d1289cb9b83e391a1d5e2c5148e2f934c4d706a269f2e602457 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-sha-verify.log
+A 3403 833cf69c87d9606a31c3d6989a9b4ac6614d8ff20a3b3d48164f3af3523df087 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-taskbook-verbatim.md
+A 13585 259088d9025b6f27fca25b8a4ee56f20bfd9e4ef44ab03c5d76164590f6fb2cc reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/008-unified-gate.log
+A 24046 24b403d6cdfd42724d453013e783f0f90ba1a6b2bf667bf3e0101d89aecc0cda reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-008-review-packet.md
+A 2738 180dfb3aa87808512c5e699f5ee894a5e9769bc05c2a15df8c01d7cc137d0711 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-008-review-raw.txt
+A 31 d89d61356425b8f34917c1e4ea60b0d4428bff074469a4ed5197cf3dd53125f6 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-008-review-stderr.txt
+M 2835 2a804e6b49d30a9df8bbbd7072297bdde0bfc71ca8231144be9d0d1fe88a2747 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/make-sha-manifest.mjs
+A 11789 abd10e14f50fba6bfa5e9e167bcdd767d06b9302aa92db2bbc1f345c68effbdf reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/run-008-gate.mjs
+M 8061 a561933a846c84d27c736319d12578d79a8d4c6bc8bc9851d3bcc0691b64df29 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs
