@@ -27,7 +27,9 @@ const HIGH_FREQ=new Set(['VECTOR','KEYDOWN','KEYUP','ANIM','CONTACT-EXIT']);
 export class ProductionAssembly extends Component {
   private runId='D1-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
   private nowMs=0; private frame=0;
-  private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;console.log(`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`);};
+  private logLines:string[]=[];private logTotal=0;private logDropped=0;
+  private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;const line=`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`;if(BUILD.diagnostic){this.logTotal++;this.logLines.push(line);if(this.logLines.length>20000){this.logLines.shift();this.logDropped++;}}console.log(line);};
+  private exportLog(){if(!BUILD.diagnostic)return;const complete=this.logDropped===0;const header=`[EXPORT-BEGIN] runId=${this.runId} total=${this.logTotal} exported=${this.logLines.length} dropped=${this.logDropped} complete=${complete}`;const footer=`[EXPORT-END] total=${this.logTotal} exported=${this.logLines.length} dropped=${this.logDropped} complete=${complete}`;const text=[header,...this.logLines,footer].join('\n');const wx=(globalThis as any).wx;const done=(ok:boolean)=>this.log('EXPORT',`total=${this.logTotal} exported=${this.logLines.length} dropped=${this.logDropped} complete=${complete} clipboard=${ok?'ok':'FAIL'}`);if(wx?.setClipboardData){wx.setClipboardData({data:text,success:()=>done(true),fail:()=>done(false)});}else{const nav=(globalThis as any).navigator;if(nav?.clipboard?.writeText){nav.clipboard.writeText(text).then(()=>done(true)).catch(()=>done(false));}else done(false);}}
   private system!:MotionSystem; private port!:BulletPhysicsPort;
   private adapter!:ProductionInputAdapter;
   private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
@@ -521,6 +523,7 @@ export class ProductionAssembly extends Component {
       const lab=tn.addComponent(Label); lab.fontSize=28; lab.string=text;
       this.buttons.push({name,x:cx,y:cy,w:150,h:72});
     };
+    if(BUILD.diagnostic)mk('LOG','LOG',vh/2-60);
     const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);}; setL(this.canvas);
     const uiCamNode=new Node('UICamera'); uiCamNode.layer=Layers.Enum.UI_2D;
     uiCamNode.setPosition(0,0,100); this.canvas.addChild(uiCamNode);
@@ -547,7 +550,7 @@ export class ProductionAssembly extends Component {
       if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
         if(this.lastUiTap.name===b.name&&this.nowMs-this.lastUiTap.at<400)return true;
         this.lastUiTap={name:b.name,at:this.nowMs};
-        this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);
+        this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);if(b.name==='LOG')this.exportLog();
         return true;
       }
     }
