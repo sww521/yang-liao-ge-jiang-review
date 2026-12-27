@@ -1,0 +1,16 @@
+CURRENT-STATUS.md
+reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildGate.ts
+reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts
+reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta
+reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticEntry.ts
+reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticEntry.ts.meta
+reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionAssembly.ts
+reports/FORMAL-INTEGRATION-V14-001/tests-v14/log-export-e2-test.mjs
+reports/FORMAL-INTEGRATION-V14-001/tests-v14/closure003-v3-e2-test.mjs
+reports/FORMAL-INTEGRATION-V14-001/V14-E4-WX-v8-E4-ReleaseDiagnostic.zip
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-diagnostic-behavior.mjs
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/005-unified-gate.log
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest.mjs
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/005-taskbook-verbatim.md
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-005-review-packet.md

@@ -1,0 +1,88 @@
+PASS M1 formal/false closed
+PASS M2 formal identity + E4 switch injected rejected
+PASS M3 E4/true open
+PASS M4 E4/false closed
+PASS M5 wrong target rejected
+PASS M6 missing identity rejected
+PASS M7 type errors rejected
+PASS M8 identity/switch conflict rejected
+PASS B1 formal: no button/export/clipboard
+PASS B2 formal+injected E4 switch: all rejected
+PASS B3 E4 legal: button+tap+export+clipboard
+PASS B4 missing identity: all rejected
+PASS B5 conflict: all rejected
+DIAGNOSTIC-BEHAVIOR pass=13 fail=0 skipped=0
+exit=0
+PASS begin fields
+PASS end fields
+PASS order preserved
+PASS overflow complete=false dropped=3
+PASS overflow serialize marks incomplete
+PASS clipboard success ok
+PASS clipboard fail marked FAIL not success
+PASS no clipboard channel FAIL
+PASS formal diagnostic closed
+PASS E4 identity+switch diagnostic open
+PASS LOG button via entry gate
+PASS exportLog via entry gate
+LOG-EXPORT pass=12 fail=0
+exit=0
+PASS V3 ground A support
+PASS V3 ground B support lc2
+PASS V3 ground B support lc5
+PASS V3 ground B support lc8
+PASS V3 ground B support lc10
+PASS V3 ground B support lc11
+PASS V3 wall-top A support
+PASS V3 wall side A no support
+PASS V3 wall side B no support
+PASS V3 ceiling B no support
+PASS V3 rising B no support
+PASS V3 legacy no-isBodyA support
+PASS V3 blur no-pointer waits grace
+PASS V3 blur no-pointer safeStop after grace
+PASS V3 blur brace-hold survives 300ms
+PASS V3 blur brace-hold survives 3s
+PASS V3 focus cancels held blur
+PASS V3 pointer release then grace
+PASS V3 stuck-pointer cap safeStops
+PASS V3 short click focus cancels
+PASS V3 blur keeps held direction until safeStop
+PASS V3 robot check pass recorded
+PASS V3 robot check fail recorded
+PASS V3 robot summary fail wins
+PASS V3 anim move sprint
+PASS V3 anim brace charge
+PASS V3 anim burst sprint
+PASS V3 anim idle still
+PASS V3 anim air not idle
+PASS V3 blur safeStop clears keyTracker
+PASS V3 visibility hidden immediate safeStop
+PASS V3 onSafeStop hook clears keys+latch+support
+PASS V4 jump clears stale support
+PASS V4 reconcile land guarded 300ms after jump
+PASS V4 synthetic keyup ignored+expiry
+PASS V5 brace-end anchor covers keyup-before-focus order
+PASS V6 blur-held suspect key expiry
+PASS V4 robot jump asserts air+rise
+PASS V4 no-control begin rejected
+PASS V4 same pointer reusable after no-control
+PASS S1 A drives before blur
+PASS S2 suspect marked on focus
+PASS S2 suspect does not drive
+PASS S2 mutation old-behavior differs
+PASS S3 S suspect stopped
+PASS S3 fresh S drives
+PASS S3 keyup stops
+PASS S4 five blur cycles no stick
+PASS S4 expiry cleans keys/native/suspect
+PASS S5 brace-end exempt, direction continues
+PASS S6 native-held suspect stopped
+PASS S6 fresh native down re-arms
+PASS S6 native up stops, no resurrection
+PASS S7 focus-only keyup not synthetic
+PASS S7 brace-end keyup synthetic
+PASS S7 synthetic hold bounded
+PASS S7 assembly no focus anchor, latch ttl wired
+CLOSURE003-V3 pass=57 fail=0
+exit=0

@@ -1,0 +1,17 @@
+e4e39c401130bc26a2f21b619e28e29a4d7e250a7405bedb94edffebd5c924ba 304593 CURRENT-STATUS.md
+57b47aef6f83ee96fe2d469c643717633f085e99ebc4dbbb459eea81ea1ef5b8 9458 reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+2523f113b54e2e0c9ec25eaea471caccb3188307104c6b65addaf786fd5142d1 1415 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildGate.ts
+cd8ef6e0bf46923b24812df55c4389dd2926c5f43f11defa49d3327bff728d2e 324 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts
+61e274519799cc61fa0f5f4e8a58069c0cee15b240d1094f91a819c5db3ce8c9 170 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/BuildIdentity.ts.meta
+38244f6bb04df0f99bc976fdefbf1c659bb48d34f3532f3daea2a08f1b4bce56 587 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticEntry.ts
+30918c628848ffed66a7fb78c6c4ccfe9e14f431a92ea1630988bb6c278a600e 170 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/DiagnosticEntry.ts.meta
+369f3eea017e28de008cbb85018ee4f0a9520904443c007bcdbafa5c7889b27d 41085 reports/FORMAL-INTEGRATION-V14-001/project/assets/scripts/d1/ProductionAssembly.ts
+ba53167b4925cf80d5cb4196721b801d1a8d93931ff562f491ec8aa4e9cf5d13 2178 reports/FORMAL-INTEGRATION-V14-001/tests-v14/log-export-e2-test.mjs
+70b85e01b240ea0ec5fe8308be42d819d47691d76e5bc69a16cadcf71549cd6b 12035 reports/FORMAL-INTEGRATION-V14-001/tests-v14/closure003-v3-e2-test.mjs
+c4e1cf67fcb898fd9729662a5d9f8759c12f9aa705e39d1a7d2c7266b1be3f0f 271671 reports/FORMAL-INTEGRATION-V14-001/V14-E4-WX-v8-E4-ReleaseDiagnostic.zip
+750e093cebe5ac9e813737b0a4f9e8cfc52d52dc7960451b5d0bdba28b6b9710 2692 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-diagnostic-behavior.mjs
+c128a87e2500ba685d668d7d166a37c9a75e5e5dc484c878b4b5e234256c6c1d 2931 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/005-unified-gate.log
+aca192a6b6f29a2d9ff8c3670a3f95c01073f13028ebeb2fc2bcf19d234fe0d3 706 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest.mjs
+a1481931ff85375768784b637f10342daad82b714425b9a59a3425c3a3ac3e56 16627 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/005-taskbook-verbatim.md
+344a827f618a9040e620e979ee77d467e6c1c5edc9ec3f56f5bd3f77438b5039 22905 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-005-review-packet.md
+# manifest itself excluded from self-hash

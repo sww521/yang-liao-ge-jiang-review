@@ -11,9 +11,10 @@ import { BulletPhysicsPort } from './BulletPhysicsPort';
 import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
 import { classifyTarget } from './TopHitPolicy';
-import { DEBUG } from 'cc/env';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
 import { DIAGNOSTIC_CONFIG } from './DiagnosticSwitch';
+import { BUILD_IDENTITY } from './BuildIdentity';
+import { tryCreateLogButton, handleLogTap, tryExportLog } from './DiagnosticEntry';
 import { NativeKeyTracker, registerNativeKeyboard, BlurGuard, SuspectKeys, directionVector, isSyntheticKeyUp, SYNTHETIC_HOLD_MS, LATCH_TTL_MS } from './KeyboardGate';
 import { RobotChecks, pickAnim } from './RobotCheck';
 import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent, processContactExit } from './ContactLifecycle';
@@ -23,7 +24,7 @@ import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } fro
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
-const BUILD=resolveBuildGate(DEBUG,DIAGNOSTIC_CONFIG); // DEBUG and DIAGNOSTIC independent (004)
+const BUILD=resolveBuildGate(BUILD_IDENTITY,DIAGNOSTIC_CONFIG); // 005: DEBUG never authorizes diagnostics
 const HIGH_FREQ=new Set(['VECTOR','KEYDOWN','KEYUP','ANIM','CONTACT-EXIT']);
 @ccclass('ProductionAssembly')
 export class ProductionAssembly extends Component {
@@ -31,7 +32,7 @@ export class ProductionAssembly extends Component {
   private nowMs=0; private frame=0;
   private logBuf=new LogBuffer(20000);
   private log=(tag:string,msg:string)=>{if(!BUILD.highFreqLog&&HIGH_FREQ.has(tag))return;const line=`[${this.runId}] [${tag}] t=${Math.round(this.nowMs)}ms ${msg}`;if(BUILD.diagnostic)this.logBuf.push(line);console.log(line);};
-  private exportLog(){if(!BUILD.diagnostic)return;this.logBuf.exportToClipboard(this.runId,(globalThis as any).wx,(globalThis as any).navigator,(ok,summary)=>this.log('EXPORT',summary));}
+  private exportLog(){tryExportLog(BUILD,()=>this.logBuf.exportToClipboard(this.runId,(globalThis as any).wx,(globalThis as any).navigator,(ok,summary)=>this.log('EXPORT',summary)));}
   private system!:MotionSystem; private port!:BulletPhysicsPort;
   private adapter!:ProductionInputAdapter;
   private physicsRoot!:Node; private visualRoot!:Node; private sheepRb!:RigidBody;
@@ -525,7 +526,7 @@ export class ProductionAssembly extends Component {
       const lab=tn.addComponent(Label); lab.fontSize=28; lab.string=text;
       this.buttons.push({name,x:cx,y:cy,w:150,h:72});
     };
-    if(BUILD.diagnostic)mk('LOG','LOG',vh/2-60);
+    tryCreateLogButton(BUILD,()=>mk('LOG','LOG',vh/2-60));
     const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);}; setL(this.canvas);
     const uiCamNode=new Node('UICamera'); uiCamNode.layer=Layers.Enum.UI_2D;
     uiCamNode.setPosition(0,0,100); this.canvas.addChild(uiCamNode);
@@ -552,7 +553,7 @@ export class ProductionAssembly extends Component {
       if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
         if(this.lastUiTap.name===b.name&&this.nowMs-this.lastUiTap.at<400)return true;
         this.lastUiTap={name:b.name,at:this.nowMs};
-        this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);if(b.name==='LOG')this.exportLog();
+        this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);if(b.name==='LOG')handleLogTap(BUILD,()=>this.exportLog());
         return true;
       }
     }
