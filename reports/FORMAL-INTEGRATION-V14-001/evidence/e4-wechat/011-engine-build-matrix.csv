@@ -1,0 +1,5 @@
+方案,Bullet模式,分离引擎插件,引擎原生代码分包,原生代码打包模式,功能裁剪,主包字节,运行结果,状态
+A原始基线,Bullet WASM(默认开),开(010实测勾选),未确认开,Wasm+AsmJS(默认),未配置(engine.json空),4104KB本地代码/主包4.01MB,开发者工具运行成立LOG成立,FAILED包体超4MB
+B候选,Bullet WASM保持,关,开,Wasm(仅),关2D物理/Spine等未用模块,待用户Windows实测,待实测,PREPARED待构建
+C分离引擎,Bullet须改JS才兼容,开,关,-,-,-,官方文档:微信引擎插件仅支持js模式,UNSUPPORTED与冻结Bullet WASM冲突不采用
+D组合,Bullet WASM,开,开,-,-,-,C不兼容故不测,UNSUPPORTED

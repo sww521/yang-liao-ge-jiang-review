@@ -1,0 +1,13 @@
+PASS begin fields
+PASS end fields
+PASS order preserved
+PASS overflow complete=false dropped=3
+PASS overflow serialize marks incomplete
+PASS clipboard success ok
+PASS clipboard fail marked FAIL not success
+PASS no clipboard channel FAIL
+PASS formal diagnostic closed
+PASS E4 identity+switch diagnostic open
+PASS LOG button via entry gate
+PASS exportLog via entry gate
+LOG-EXPORT pass=12 fail=0
