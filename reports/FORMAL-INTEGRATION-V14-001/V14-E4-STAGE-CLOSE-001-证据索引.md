@@ -1,0 +1,12 @@
+# V14 E4阶段证据索引（只导航，不改历史证据）
+- 唯一测试包 014-wechatgame-build.zip 1,041,355字节 SHA256 fd1777f595d9bc75e7f66d490b5bb6fc101a1d45ee19ec5d5c3051bd10a5b4d9（evidence/e4-wechat/）
+- 分包资源清单 evidence/e4-wechat/E4-DIAGNOSTIC-001-分包与资源清单.txt
+- SHA256清单 evidence/e4-wechat/E4-DIAGNOSTIC-001-SHA256清单.txt
+- 门禁日志 evidence/e4-wechat/E4-DIAGNOSTIC-001-门禁原始日志.txt
+- 原始日志目录 evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/（登记摘要，非完整原始日志冒充）
+- 截图录屏目录 evidence/e4-wechat/E4-DIAGNOSTIC-001-截图录屏/（录屏原件含私人画面不入仓，哈希清单在内）
+- 真机测试记录 evidence/e4-wechat/E4-DIAGNOSTIC-001-真机测试记录.md
+- 执行报告 evidence/e4-wechat/E4-DIAGNOSTIC-001-执行报告.md
+- Gemini审查原文 evidence/e4-wechat/E4-DIAGNOSTIC-001-Gemini审查原文.txt
+- 011—014构建证据 evidence/e4-wechat/011-*、012-*、013-*、014-*（沿用已审查结论）
+- 阶段收口报告 V14-E4-STAGE-CLOSE-001-阶段收口报告.md

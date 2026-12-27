@@ -37,3 +37,15 @@ PASS OPEN-14未启用候选值
 gate exit=0
 fd1777f595d9bc75e7f66d490b5bb6fc101a1d45ee19ec5d5c3051bd10a5b4d9  /home/hatch/workspace/yang-014/evidence/014-wechatgame-build.zip
 9
+=== STAGE-CLOSE-001 门禁 2026-12-27 23:00:31 CST ===
+PASS 生产无direct入口
+PASS 无异常插值
+NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+gate exit=0
+da4cf944621f138aadb0a2d500839fe9d2cf51667716e46d3ef7ec6fa32fbf0c  stage/reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-阶段收口报告.md
+6bd7fc5c85225a448526216964fa186cd90ea0e69cd46fe84f03c36cccb8d1ef  stage/reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-证据索引.md
+2d5c8b66287516928ae674245b4198e82a851cd408b7f06f9fd96156c593d546  stage/CURRENT-STATUS.md
+sha exit=0

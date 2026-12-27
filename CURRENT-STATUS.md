@@ -1,4 +1,6 @@
-# 当前停点（2026-12-27 晚更新）
+# 当前停点（2026-12-27晚，YLJ-V14-E4-STAGE-CLOSE-001阶段收口，基线d0ad04cf2e4b09d1f98be1d45efa9788c45ad227）
+
+用户最终裁决：YLJ-V14-E4-DIAGNOSTIC-001本轮真机首屏诊断通过，不再补测；仅限实际设备与移动数据预览扫码条件，不代表完整E4/正式集成/发布通过。T1/T2通过（六轮有效冷启动，外部约5—6s，场景内羊加载190—248ms）；T3弱网UNVERIFIED用户决定不测；T4部分证据（同会话恢复有记录，标准进程重启热启动未验证）；T5 UNVERIFIED；T6有限诊断记录通过。resources分包暂时保留、不整体搬回主包、非永久冻结（分包1,411,927字节，搬回预计主包约3,595,177字节超目标约95,177字节；09设计主角羊进主包为PROPOSED）。收口报告reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-阶段收口报告.md与证据索引同目录。生产工程零修改未合并，topHit:null关闭，OPEN-14未启用。等待ChatGPT独立复审；下一阶段正式集成/资源调整/音频/OPEN-14/topHit均未授权。以下为历史停点。
 
 YLJ-V14-E4-DIAGNOSTIC-001 真机首屏诊断已执行：T1三轮/T2三轮删入口扫码冷启动外部约5-6s、场景内羊加载190-248ms；T4热启动/同会话恢复约1-2s；T6加载期切后台三轮恢复正常；T3弱网用户决定不测标UNVERIFIED；T5复用各轮操作证据。全轮次无黑白屏/软锁/MODEL-FAIL，六Clip verified，qi=30，topHit:null。口径限制与逐轮证据见 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-真机测试记录.md。结论上限：本设备移动数据预览扫码条件下首屏可达，不等于正式版首次安装/弱网/完整E4/正式集成通过；资源归属待用户裁决。修订基线HEAD b058e6fe1b933fd705782d5af208c953f84f113a。
 
