@@ -1,0 +1,59 @@
+1: [EXPORT-BEGIN] runId=D1-20261227121411 total=787 exported=787 dropped=0 complete=true
+2: [D1-20261227121411] [ENV] t=0ms runId=D1-20261227121411 engineVersion=3.8.6 scene=Integration physicsWorld=i fixedTimeStep=0.016666666666666666
+3: [D1-20261227121411] [MODEL] t=0ms formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2
+4: [D1-20261227121411] [BASE-CONFIG] t=0ms version=formal-integration-v14-base-2026-12-26 topHit:null qiInitial=30 burstCost=60
+5: [D1-20261227121411] [TOPHIT-DISABLED] t=0ms topHit:null base movement only, zero gain/impulse/crate settlement
+6: [D1-20261227121411] [UI-BUILD] t=0ms visible=1280x720 buttons=JUMP/BURST/BRACE
+7: [D1-20261227121411] [LISTEN] t=0ms attached count=9
+8: [D1-20261227121411] [MATERIAL-APPLY] t=0ms ok=6 pending=0
+9: [D1-20261227121411] [CONTACT-ENTER] t=53ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.153 pair=Comp.171|Comp.153 lifecycleId=1 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.00,0.66,3.00) raw=[{"normal":{"x":-5.960463340670685e-7,"y":1,"z":-0.0000017881390022012056},"point":{"x":2.0861621408130304e-7,"y":0.010000050067901611,"z":3.000000476837158},"isBodyA":true}] velY=-0.17
+10: [D1-20261227121411] [LAND-JUDGE] t=53ms lifecycle=1 support=true reason=foot-support mode=idle dup=false
+11: [D1-20261227121411] [CLIPS] t=236ms prefab=idle/charge/sprint/landing/respawn_sheepish/intro missing=none duplicates=none
+12: [D1-20261227121411] [ANIM] t=236ms state=idle
+13: [D1-20261227121411] [CLIPS] t=236ms verified=idle/charge/sprint/landing/respawn_sheepish/intro count=6
+14: [D1-20261227121411] [MODEL] t=236ms formal-sheep loaded clips=idle/charge/sprint/landing/respawn_sheepish/intro physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot
+15: [D1-20261227121411] [IDENTITY] t=236ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+16: [D1-20261227121411] [READY] t=236ms qi=30 mode=idle
+280: [D1-20261227121411] [INPUT] t=40432ms end id=touch0 nid=1 result={"ok":true,"control":"joystick"} mode=idle
+281: [D1-20261227121411] [ANIM] t=40450ms state=idle
+282: [D1-20261227121411] [INPUT] t=40987ms begin id=touch0 nid=2 at=(1161,579) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+283: [D1-20261227121411] [IMPULSE] t=41005ms kind=jump vy=6.5 count=1 source=Motion
+284: [D1-20261227121411] [ANIM] t=41005ms state=sprint
+285: [D1-20261227121411] [CONTACT-EXIT] t=41023ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.153 pair=Comp.171|Comp.153 lifecycleId=1 type=EXIT note=closed points=0
+286: [D1-20261227121411] [CONTACT-EXIT-POS] t=41023ms lifecycle=1 type=EXIT vs Ground sheepPos=(0.28,0.86,2.57)
+287: [D1-20261227121411] [INPUT] t=41023ms end id=touch0 nid=2 result={"ok":true,"control":"jump"} mode=air
+288: [D1-20261227121411] [CONTACT-ENTER] t=42350ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.153 pair=Comp.171|Comp.153 lifecycleId=2 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.28,0.65,2.57) raw=[{"normal":{"x":-0.000001337275989499176,"y":-0.9999999403953552,"z":9.169892791760503e-7},"point":{"x":0.2842909097671509,"y":0.000002205371856689453,"z":2.574232578277588},"isBodyA":false}] velY=-0.00
+289: [D1-20261227121411] [LAND-JUDGE] t=42350ms lifecycle=2 support=true reason=foot-support mode=air dup=false
+290: [D1-20261227121411] [ANIM] t=42350ms state=landing
+291: [D1-20261227121411] [LAND] t=42350ms vs Ground pair=Comp.153 lifecycleId=2 modeAfter=idle
+292: [D1-20261227121411] [INPUT] t=42456ms begin id=touch0 nid=3 at=(252,521) result={"ok":true,"control":"joystick","edge":false} mode=idle qi=30
+293: [D1-20261227121411] [VECTOR] t=42475ms id=touch0 vector=(-0.25,0.00) control=joystick
+294: [D1-20261227121411] [VECTOR] t=42475ms id=touch0 vector=(-0.38,0.00) control=joystick
+295: [D1-20261227121411] [VECTOR] t=42493ms id=touch0 vector=(-0.50,0.00) control=joystick
+296: [D1-20261227121411] [VECTOR] t=42493ms id=touch0 vector=(-0.63,0.00) control=joystick
+297: [D1-20261227121411] [VECTOR] t=42510ms id=touch0 vector=(-0.76,0.00) control=joystick
+298: [D1-20261227121411] [VECTOR] t=42510ms id=touch0 vector=(-0.88,0.00) control=joystick
+299: [D1-20261227121411] [VECTOR] t=42527ms id=touch0 vector=(-0.93,0.00) control=joystick
+300: [D1-20261227121411] [VECTOR] t=42527ms id=touch0 vector=(-1.00,0.00) control=joystick
+301: [D1-20261227121411] [INPUT] t=42720ms end id=touch0 nid=3 result={"ok":true,"control":"joystick"} mode=idle
+302: [D1-20261227121411] [ANIM] t=43110ms state=idle
+303: [D1-20261227121411] [INPUT] t=43318ms begin id=touch0 nid=4 at=(1092,548) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+304: [D1-20261227121411] [IMPULSE] t=43335ms kind=jump vy=6.5 count=2 source=Motion
+305: [D1-20261227121411] [ANIM] t=43335ms state=sprint
+306: [D1-20261227121411] [CONTACT-EXIT] t=43352ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.153 pair=Comp.171|Comp.153 lifecycleId=2 type=EXIT note=closed points=0
+307: [D1-20261227121411] [CONTACT-EXIT-POS] t=43352ms lifecycle=2 type=EXIT vs Ground sheepPos=(-0.38,0.86,2.57)
+308: [D1-20261227121411] [INPUT] t=43389ms end id=touch0 nid=4 result={"ok":true,"control":"jump"} mode=air
+309: [D1-20261227121411] [INPUT] t=44621ms begin id=touch0 nid=5 at=(241,525) result={"ok":true,"control":"joystick","edge":false} mode=air qi=30
+310: [D1-20261227121411] [CONTACT-ENTER] t=44673ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.153 pair=Comp.171|Comp.153 lifecycleId=3 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.38,0.65,2.57) raw=[{"normal":{"x":3.0566309305868344e-7,"y":-0.9999999403953552,"z":0.0000024453047444694676},"point":{"x":-0.3784724473953247,"y":0.000002205371856689453,"z":2.5743637084960938},"isBodyA":false}] velY=-0.00
+311: [D1-20261227121411] [LAND-JUDGE] t=44673ms lifecycle=3 support=true reason=foot-support mode=air dup=false
+312: [D1-20261227121411] [ANIM] t=44673ms state=landing
+354: [D1-20261227121411] [CONTACT-ENTER] t=46202ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.156 pair=Comp.171|Comp.156 lifecycleId=4 type=ENTER note=opened points=1 vs ObstacleWall class=fixed topHit=disabled qi=30 sheepPos=(0.73,0.65,-1.55) raw=[{"normal":{"x":-3.0161729114297486e-7,"y":1.3195756309869466e-7,"z":-1},"point":{"x":0.7324758768081665,"y":0.7326772212982178,"z":-1.8847664594650269},"isBodyA":false}] velY=-0.00
+355: [D1-20261227121411] [LAND-JUDGE] t=46202ms lifecycle=4 support=false reason=no-foot-support mode=move dup=false
+456: [D1-20261227121411] [CONTACT-ENTER] t=47945ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.159 pair=Comp.171|Comp.159 lifecycleId=5 type=ENTER note=opened points=1 vs EastBlock class=fixed topHit=disabled qi=30 sheepPos=(3.66,0.65,0.73) raw=[{"normal":{"x":-1,"y":7.788374745132387e-8,"z":0},"point":{"x":4.007348537445068,"y":0.7333327531814575,"z":0.7272295951843262},"isBodyA":true}] velY=0.00
+457: [D1-20261227121411] [LAND-JUDGE] t=47945ms lifecycle=5 support=false reason=no-foot-support mode=move dup=false
+730: [D1-20261227121411] [CONTACT-ENTER] t=52131ms runId=D1-20261227121411 generation=0 selfId=Comp.171 otherId=Comp.162 pair=Comp.171|Comp.162 lifecycleId=6 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-3.66,0.65,4.24) raw=[{"normal":{"x":1,"y":1.1664945276379513e-7,"z":-3.1106520737012033e-7},"point":{"x":-4.006770610809326,"y":0.7333333492279053,"z":4.243226051330566},"isBodyA":true}] velY=0.00
+731: [D1-20261227121411] [LAND-JUDGE] t=52131ms lifecycle=6 support=false reason=no-foot-support mode=move dup=false
+786: [D1-20261227121411] [INPUT] t=53283ms end id=touch0 nid=5 result={"ok":true,"control":"joystick"} mode=idle
+787: [D1-20261227121411] [ANIM] t=53301ms state=idle
+788: [D1-20261227121411] [BUTTON] t=54410ms LOG tapped ready=true
+789: [EXPORT-END] total=787 exported=787 dropped=0 complete=true

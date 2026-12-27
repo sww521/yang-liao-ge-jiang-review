@@ -1,0 +1,14 @@
+Source: user photo 2026-12-27 20:32 CST, after devtools clear-cache-all + Ctrl+R recompile
+DevTools: 2.02.2609250 Stable; Wechat Lib: 3.18.3
+Console lines transcribed verbatim:
+[CC Subpackage] wasm assets loaded
+[CC Subpackage] wasm chunks loaded
+LoadScene db://assets/E4Integration.scene: 24.659912109375 ms
+[D1-20261227123118] [ENV] t=0ms engineVersion=3.8.6 scene=Integration physicsWorld=i fixedTimeStep=0.016666666666666666
+[D1-20261227123118] [BASE-CONFIG] t=0ms topHit:null qiInitial=30 burstCost=60
+[D1-20261227123118] [CONTACT-ENTER] t=31ms ... vs Ground ... qi=30
+[D1-20261227123118] [LAND-JUDGE] t=31ms lifecycle=1 support=true reason=foot-support mode=idle dup=false
+[D1-20261227123118] [CLIPS] t=190ms verified=idle/charge/sprint/landing/respawn_sheepish/intro count=6
+[D1-20261227123118] [READY] t=190ms qi=30 mode=idle
+Warnings visible: HarmonyOS platform tip; Read json failed cachelist.json (after cache clear, before subpackage load lines; game then loaded and READY)
+physicsWorld=i remains UNVERIFIED (compressed name, not renamed)

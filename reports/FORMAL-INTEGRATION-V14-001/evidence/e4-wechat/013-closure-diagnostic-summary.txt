@@ -1,0 +1,14 @@
+log_lines=789 log_bytes=71731 sha256=8a6229d373b5df880e321efec634c44e0b6d36814eb65902924c0fe0d2b5975d
+count[diagnosticError]=0
+count[DIAGNOSTIC_CONFIG_INVALID]=0
+count[DIAGNOSTIC_REJECTED]=0
+count[DIAGNOSTIC_IDENTITY]=0
+count[ERROR]=0
+count[CONTACT-ENTER]=6
+count[CONTACT-EXIT]=10
+count[LAND-JUDGE]=6
+count[control":"jump"]=4
+count[kind=jump]=2
+count[control":"joystick"]=6
+count[verified=]=1
+count[EXPORT-END]=1
