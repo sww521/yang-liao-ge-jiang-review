@@ -1,0 +1,270 @@
+Gemini审查原文（参谋, 不作审批依据）
+模型stderr: [model gemini-3.8-flash unavailable, trying next]
+[model gemini-3.6-flash unavailable, trying next]
+[model gemini-3.5-flash unavailable, trying next]
+[model: gemini-3.5-flash-lite]
+
+处置: 采纳AppID权限提示补充; 不采纳改测试号建议, 改为停测回传等裁决（保唯一包身份）。其余逐项PASS无改动。
+
+==== 完整输入 ====
+你是独立复审参谋。任务YLJ-V14-E4-DIAGNOSTIC-001准备阶段: 验证014 resources分包真机首屏, 本轮只准备不真机。基线162e4c94, 主包2183250, resources1411927, WASM469148。冻结qiInitial=30 topHit:null OPEN-14未启用 正式工程零改。验收: 唯一包可核验/与014一致/真机3+3/正常弱网/逐次耗时/失败反馈/六Clip/日志/qi-topHit-diagnosticError/正式零改/CURRENT-STATUS。请逐项挑准备材料的问题: 唯一包锁定是否成立, 操作说明用户能否照做, 计时口径, 清缓存/弱网/切后台是否可执行或应标UNVERIFIED, 失败反馈, 证据分级, 有无冒充/遗漏。只报问题和是否可提交ChatGPT复审, 不要恭维。
+
+
+==== E4-DIAGNOSTIC-001-执行报告.md ====
+任务: YLJ-V14-E4-DIAGNOSTIC-001 主角羊 resources 分包真机首屏诊断 V1.0
+任务基线 HEAD: 162e4c94a58924e215691a1d30ec093c87b4a21e（list_commits现场核对为仓库当前HEAD）
+014施工基线: e7495b7fc94a9d675190473f21f96ce117804645
+014构建/报告提交: 8d61f9fd301d771c684917143534970156e8d5a6
+审查仓库: sww521/yang-liao-ge-jiang-review
+冻结边界: FL-01~FL-04冻结; qiInitial=30; topHit:null关闭; OPEN-14未启用; 正式工程零修改零合并零发布; 六Clip不删不降级; 不引入音频资源/不裁决音频格式。
+证据等级: 本文件为准备阶段材料。开发者工具证据 != 真机E4证据; 真机未执行前全部标UNVERIFIED, 不自宣通过。
+
+# E4-DIAGNOSTIC-001 执行报告（准备阶段）
+
+## 结论先行
+准备材料已齐, 唯一测试包已锁定014构建产物原样导入, 禁止重构（理由见唯一测试包信息）。真机尚未执行, T1-T6全部UNVERIFIED。本报告不宣称分包首屏通过, 不宣称完整E4通过。下一步: ChatGPT独立复审准备材料 -> 用户按记录表真机执行 -> 证据回传后阿九判定+ChatGPT复审 -> 用户裁决资源归属。
+
+## AC判定（准备阶段）
+|AC|判定|证据|
+|---|---|---|
+|唯一包来源/路径/字节/SHA可核验|PASS（准备）|014-wechatgame-build.zip 1041355字节 SHA256 fd1777f5...; 现场重算|
+|与014 resources分包配置一致|PASS（准备）|主包2183250/resources1411927/WASM469148 SHA一致/game.json三分包与目录一致, 逐文件清单重算|
+|真机首次冷启动>=3|UNVERIFIED|待用户执行T1|
+|清缓存冷启动>=3|UNVERIFIED|待T2|
+|正常+弱网结果|UNVERIFIED|待T1/T3; 无弱网条件须标UNVERIFIED不顶替|
+|羊出现/可操作逐次耗时|UNVERIFIED|双口径计时法已定（录屏外部+LOG t）, 待实测|
+|分包失败反馈证据|部分: 源码+标签机制已核, 真机未触发|MODEL-FAIL/ANIM-FAIL标签+ready关闭; 无法安全模拟失败时标UNVERIFIED, 不伪造|
+|六Clip可用+基础操作回归|开发者工具层PASS, 真机UNVERIFIED|014 LOG六Clip verified/摇杆跳跃落地; 真机待T5|
+|日志完整导出对应轮次|机制已备, 真机UNVERIFIED|LOG剪贴板+轮次命名规则|
+|qiInitial=30/topHit:null/diagnosticError=0|开发者工具层PASS, 真机待复核|014 LOG BASE-CONFIG/READY qi=30/diagnosticError 0次|
+|正式工程零修改零合并|PASS（本轮）|只写审查仓库证据目录+CURRENT-STATUS, 未碰正式工程/生产逻辑/资源归属|
+|CURRENT-STATUS准确记录|PASS（准备）|新停点登记本轮状态/证据等级/下一步|
+
+## 阻断问题预判（测前先摆明）
+- 若真机出现长期无羊/黑白屏/软锁/失败无标签/READY前误操作无反馈/弱网或切后台无法恢复: 按任务书判定当前分包方案存在阻断, 阿九不自行搬资源回主包, 提交证据+折中方案（羊模型+首屏待机进主包/非首屏动画分包的拆分清单/包体/加载/回归风险）等用户裁决。
+- 预览真机与正式版首次安装不等同（见唯一包信息限制1）, 结论不得外推到所有设备/网络/正式版。
+
+## 检察官十条核对
+1逐文件逐行查: zip75文件逐文件字节+SHA重算; ProductionAssembly loadSheep/initAnimationThenReady/setLabel行级核查失败标签与ready关闭; resources.meta/builder.json核查重构风险。
+2证据来源: 仓库HEAD list_commits现场核对162e4c94; 包账现场重算非抄表; 014 LOG为开发者工具证据不冒充真机。
+3失败分支追问: MODEL-FAIL/ANIM-FAIL后ready关闭+标签显示, 无重试按钮, 恢复=重进/清缓存重进, 已写入操作说明; 弱网60秒卡死判定与停测路径已定。
+4失败不被覆盖: T3/T6做不到标UNVERIFIED, 不用正常网络/热启动结果顶替; 未触发切后台不写通过。
+5失败向上传播: 加载失败不进READY, 操作门禁保持关闭（adapter.ready仅finishReady置true）。
+6异常二次抛错: 本轮无新增代码; 既有失败日志含err message拼接为既有实现, 本轮不改生产逻辑, 如实保留不掩盖。
+7测试替身层级: 无替身; 开发者工具/预览真机/正式版三层分开标注。
+8参数裁决依据: 包体数值为014任务书冻结口径+现场重算; 无新毫秒硬门槛, 体验可接受与否由用户判断。
+9状态生命周期: ready设置者finishReady/失败保持关闭/切后台safeStop既有链; T6专测加载期切后台。
+10生产测试共用: 本轮零生产代码修改; 诊断LOG为014既有构建身份, 不伪造加载成功。
+机器门禁: 见门禁原始日志（命令/cwd/Node/HEAD/完整输出/退出码）。
+
+## 本轮机制新增
+- 唯一包锁定规则: 分包设置不随预置包复现时, 必须锁定构建产物原样导入并明示禁止重构, 防混测。
+- 双口径计时: 录屏外部计时与LOG场景内t分开记录, 防把场景内196ms类数值冒充用户首屏等待。
+
+
+==== E4-DIAGNOSTIC-001-唯一测试包信息.md ====
+任务: YLJ-V14-E4-DIAGNOSTIC-001 主角羊 resources 分包真机首屏诊断 V1.0
+任务基线 HEAD: 162e4c94a58924e215691a1d30ec093c87b4a21e（list_commits现场核对为仓库当前HEAD）
+014施工基线: e7495b7fc94a9d675190473f21f96ce117804645
+014构建/报告提交: 8d61f9fd301d771c684917143534970156e8d5a6
+审查仓库: sww521/yang-liao-ge-jiang-review
+冻结边界: FL-01~FL-04冻结; qiInitial=30; topHit:null关闭; OPEN-14未启用; 正式工程零修改零合并零发布; 六Clip不删不降级; 不引入音频资源/不裁决音频格式。
+证据等级: 本文件为准备阶段材料。开发者工具证据 != 真机E4证据; 真机未执行前全部标UNVERIFIED, 不自宣通过。
+
+# E4-DIAGNOSTIC-001 唯一测试包信息
+
+## 唯一指定包（只测这一个, 禁止混测）
+- 文件名: 014-wechatgame-build.zip
+- 仓库路径: reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/014-wechatgame-build.zip
+- 字节: 1041355
+- SHA256: fd1777f595d9bc75e7f66d490b5bb6fc101a1d45ee19ec5d5c3051bd10a5b4d9
+- 构建来源: Creator 3.8.6 微信小游戏构建产物（014轮, 用户Windows构建）, 单场景E4Integration, Bullet WASM分包, nativeCodeBundleMode=wasm, audio模块开
+- 包内顶层: wechatgame/（75个文件, 解压总字节4117103, 另目录条目不计字节）
+- 导入方式: 解压后在微信开发者工具导入 wechatgame 文件夹本身（不是导入zip, 不是导入Creator工程）, 编译后用预览二维码扫码真机。禁止上传体验版/提交审核/发布（本任务未授权）。
+
+## 为什么不能用预置工程重构（关键防混测）
+- V14-E4-WX-v16.1-preset.zip（176472字节, SHA256 6c7a8072c4f37bfb7c93842c49943c33838fb98f09472c1db1caeb30587a2d71）只是014构建输入, 不是本轮测试包。
+- 现场核查: 预置包内 project/assets/resources.meta 的 userData.bundleConfigID="default", builder.json bundleConfigs=[]。即 resources 改小游戏分包是014时在Creator Bundle配置界面单独设置的, 该设置不随预置包完整复现。
+- 若拿预置包重新构建, resources可能回到主包, 测的就不是014方案。故本轮禁止重构, 只用014构建产物原样导入。重新构建须另立任务并重新核算全清单/SHA。
+
+## 分包账（现场从zip逐文件重算, 见分包与资源清单.txt）
+- 主包: 23文件 2183250字节
+- subpackages/resources/: 49文件 1411927字节（主角羊模型+六Clip所在分包）
+- cocos-js/assets/: 2文件 469198字节, 其中 bullet.release.wasm.wasm 469148字节 SHA256 7a6055984d238df71a0461f9d2ae3b90155e8c937a1e4d52226f34d6d7760922（与014记录一致）
+- cocos-js/chunks/: 1文件 52728字节
+- 合计: 75文件 4117103字节
+
+## game.json分包声明（包内原文, 与目录一致）
+subpackages: resources->subpackages/resources/ ; __ccWasmAssetSubpkg__->cocos-js/assets/ ; __ccWasmChunkSubpkg__->cocos-js/chunks/
+deviceOrientation=landscapeRight; networkTimeout.downloadFile=500000（包内原值, 本轮不改）。
+
+## 诊断身份与日志能力（014已验证, 本轮不改生产逻辑）
+- 开发者工具LOG（014-devtools-log.txt）: EXPORT 861/861 dropped=0 complete=true; CLIPS verified=idle/charge/sprint/landing/respawn_sheepish/intro count=6; READY qi=30; BASE-CONFIG topHit:null qiInitial=30 burstCost=60; diagnosticError出现0次。
+- 画面标签: 加载成功后显示READY; 模型失败显示 MODEL-FAIL formal sheep not loaded; 动画失败显示 ANIM-FAIL ...; 失败时ready保持关闭（源码ProductionAssembly.loadSheep/initAnimationThenReady现场核查）, 不是静默失败。无重试按钮, 恢复路径=退出重进/清缓存后重进（见操作说明异常恢复）。
+- LOG按钮: 点LOG导出到剪贴板（真机粘贴回传）。每轮必须导出, 并注明轮次编号。
+- 计时口径（防误读）: LOG内 t= 是场景启动后累计毫秒（nowMs逐帧累加）, ENV/MODEL loading为t=0附近, MODEL loaded与READY的t差=场景内羊加载段耗时, 含resources分包在场景启动后的加载等待; 它不含扫码后主包下载/引擎启动段。故每轮同时记录: (1)录屏外部计时 扫码/点开->羊完整出现, 扫码/点开->READY可操作; (2)LOG内 MODEL loaded t 与 READY t。两口径分开写, 不得互相替代。
+
+## 已知限制（先说清, 不等老登挑）
+1. 预览二维码真机 != 正式发布版首次安装。预览包经开发者工具上传后由手机下载, 与正式版分包下载/缓存路径可能不同; 本轮结论上限=预览真机环境下分包首屏诊断, 正式版首次安装仍UNVERIFIED。
+2. physicsWorld在压缩构建下为压缩名（014 LOG physicsWorld=i）, BulletWorld全名继续UNVERIFIED, 不以接触日志冒充顶撞收益/冲量/木箱结算。
+3. 六Clip为加载核验verified count=6; respawn_sheepish未接播放触发（既有停点）, 不宣称六Clip全部实际播放。
+4. 音频: 无批准音效清单/资源, 本轮不测音效触发, UNVERIFIED。
+
+
+==== E4-DIAGNOSTIC-001-真机测试记录.md ====
+任务: YLJ-V14-E4-DIAGNOSTIC-001 主角羊 resources 分包真机首屏诊断 V1.0
+任务基线 HEAD: 162e4c94a58924e215691a1d30ec093c87b4a21e（list_commits现场核对为仓库当前HEAD）
+014施工基线: e7495b7fc94a9d675190473f21f96ce117804645
+014构建/报告提交: 8d61f9fd301d771c684917143534970156e8d5a6
+审查仓库: sww521/yang-liao-ge-jiang-review
+冻结边界: FL-01~FL-04冻结; qiInitial=30; topHit:null关闭; OPEN-14未启用; 正式工程零修改零合并零发布; 六Clip不删不降级; 不引入音频资源/不裁决音频格式。
+证据等级: 本文件为准备阶段材料。开发者工具证据 != 真机E4证据; 真机未执行前全部标UNVERIFIED, 不自宣通过。
+
+# E4-DIAGNOSTIC-001 真机测试记录（操作说明+记录表）
+
+状态: 待ChatGPT复审准备材料后, 用户执行。执行前全部UNVERIFIED。
+
+## 一页操作说明（大白话, 按顺序点）
+准备（电脑）:
+1. 解压 014-wechatgame-build.zip, 得到 wechatgame 文件夹。不要改里面任何文件, 不要用Creator打开重构。
+2. 打开微信开发者工具 -> 导入项目 -> 目录选 wechatgame 文件夹 -> AppID用包内project.config.json已有值（不要新建/不要改）-> 导入。
+3. 等编译完成, 先看模拟器能不能进画面（这只是导入自检, 不算真机证据）。若模拟器黑屏/报错, 停, 截图回传, 不扫码。
+4. 点工具栏「预览」生成二维码。禁止点上传/发布/提交审核。
+
+每轮真机（手机）:
+1. 先在记录表填: 轮次编号、日期时间、网络（WiFi/移动数据）、是否清缓存、清缓存方式。
+2. 手机开始录屏（录屏要录到扫码动作）。用微信扫预览二维码打开。
+3. 眼睛盯三件事并在录屏里能看清: (a)多久看到完整羊; (b)画面标签何时变READY; (c)有没有黑屏/白屏/长时间空白/羊缺失/贴图异常。READY前不要乱点摇杆按钮（要观察未就绪时是否误操作; 专门测误触只在T5后段做一次并注明）。
+4. READY后做基础操作: 左摇杆推四个方向各走几步松手停; 点JUMP跳一次等落地; 再跳一次。不要测爆发成功（qi=30<60, 爆发被拒绝是预期, 不是故障）。
+5. 点画面LOG按钮导出日志, 粘贴到备忘录/聊天回传, 注明轮次编号。确认日志里有EXPORT complete=true; 若提示失败, 截图回传, 不要反复点超过3次。
+6. 停止录屏, 把录屏+日志+记录表一起回传。文件名建议: T1-1录屏 / T1-1日志, 以此类推。
+
+清缓存怎么做（T1/T2/T3用, 每轮写明用了哪种）:
+- 方式A（优先）: 微信「发现-小程序」或最近使用里长按该小游戏 -> 删除; 再重新扫码。删除只删本地入口/缓存, 不删账号数据（本包无账号数据）。
+- 方式B: 微信 我->设置->通用->存储空间, 清理缓存后重新扫码。注意这会清微信其他缓存, 用户自行决定是否用B; 不愿用B就只用A并在表里写明。
+- 开发者工具「清缓存」只清电脑端, 不能替代手机清缓存, 不得写成真机无缓存。
+- 诚实口径: 预览环境下A/B是否等同正式版首次安装无缓存, UNVERIFIED; 表里只记录实际做了什么, 不推断。
+
+弱网怎么做（T3）:
+- 优先: 手机切移动数据且信号弱处, 或路由器限速（用户已有条件才用, 不为测试改家里网络设置）。
+- 开发者工具网络限速只影响模拟器, 不影响手机, 不得冒充真机弱网。
+- 若无弱网条件: T3标UNVERIFIED并写明原因, 不用正常网络结果顶替。
+- 弱网下等满60秒仍无羊/无READY/无失败标签: 记为卡死候选, 录屏保留, 点LOG导出（能点的话）, 退出重进一次看能否恢复, 全过程记录。
+
+切后台（T6）:
+- 在弱网或清缓存冷启动、羊还没出现/READY还没出现时, 按Home或切到其他App停留10秒, 再切回来。观察: 羊是否继续加载出现、READY是否恢复、旧输入是否自己动。
+- 若加载太快来不及切: 写明未触发, 重试最多3次; 3次都来不及标UNVERIFIED（未触发）, 不写通过。
+
+异常恢复:
+- 黑屏/白屏/软锁: 等30秒 -> 录屏保留 -> 退出小游戏重进一次 -> 仍异常则清缓存（方式A）再进一次 -> 仍异常停测回传, 不继续刷轮次。
+- 出现MODEL-FAIL/ANIM-FAIL标签: 截图+点LOG导出+退出重进一次; 记录是否恢复。失败标签本身是明确反馈证据, 不是要藏的故障。
+- 羊出现但不能操作/摇杆无反应: 先确认标签是否READY; READY后仍无反应记异常, 导出LOG回传。
+
+## 测试矩阵（每项至少3次; 做不到标UNVERIFIED+原因）
+T1 首次/删入口后冷启动+正常网络: 羊出现/READY外部计时+LOG t
+T2 清缓存后冷启动+正常网络: 是否重新等待分包/空白
+T3 清缓存+弱网: 是否持续推进/超时/卡死/失败标签
+T4 加载完成后再次启动（不清缓存）: 热启动是否正常/是否重复长时间加载
+T5 加载完成后操作: 摇杆四向/松手停/跳跃/落地/撞墙不穿（基础碰撞只看不穿墙, 不判顶撞收益）
+T6 加载期间切后台10秒再恢复: 继续加载或安全恢复/旧输入不复活
+
+## 每轮记录表（复制填写, 一轮一行; 共18轮起）
+|轮次|日期时间|设备/系统/微信/基础库|网络|清缓存方式|扫码->羊出现(录屏秒)|扫码->READY可操作(录屏秒)|LOG MODEL loaded t(ms)|LOG READY t(ms)|黑白屏/空白/占位|MODEL/ANIM-FAIL标签|操作是否正常|LOG文件|录屏/截图|包SHA核对|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|T1-1| | | | | | | | | | | | | |fd1777f5...|
+|T1-2| | | | | | | | | | | | | | |
+|T1-3| | | | | | | | | | | | | | |
+|T2-1| | | | | | | | | | | | | | |
+|T2-2| | | | | | | | | | | | | | |
+|T2-3| | | | | | | | | | | | | | |
+|T3-1| | | | | | | | | | | | | | |
+|T3-2| | | | | | | | | | | | | | |
+|T3-3| | | | | | | | | | | | | | |
+|T4-1| | | | | | | | | | | | | | |
+|T4-2| | | | | | | | | | | | | | |
+|T4-3| | | | | | | | | | | | | | |
+|T5-1| | | | | | | | | | | | | | |
+|T5-2| | | | | | | | | | | | | | |
+|T5-3| | | | | | | | | | | | | | |
+|T6-1| | | | | | | | | | | | | | |
+|T6-2| | | | | | | | | | | | | | |
+|T6-3| | | | | | | | | | | | | | |
+
+基础库版本: 开发者工具详情/真机调试信息里能看到就填, 看不到写UNVERIFIED, 不猜。设备/系统/微信版本从手机设置与微信设置抄。
+用户体验判断栏（测完由用户填, 阿九不代填）: 首屏等待是否可接受: __; 最长一次等待感受: __; 是否接受resources分包方案继续: __。
+
+
+==== E4-DIAGNOSTIC-001-门禁原始日志.txt ====
+E4-DIAGNOSTIC-001 门禁原始日志
+date: 2026-12-27 21:37:43 CST
+cwd: /home/hatch/workspace/yang-e4-diagnostic-001
+node: v24.22.1
+python: Python 3.12.3
+sourceHEAD: 162e4c94a58924e215691a1d30ec093c87b4a21e
+command1: bash /home/hatch/workspace/execution-gate/gate-check.sh ~/workspace/yang-014/v16/project
+PASS 生产无direct入口
+PASS 无异常插值
+NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+exit1=0
+command2: python3 /tmp/gen_diag.py (zip逐文件重算)
+[主包] files=23 bytes=2183250
+[wasm-assets分包] files=2 bytes=469198
+[wasm-chunks分包] files=1 bytes=52728
+[resources分包] files=49 bytes=1411927 4117103
+exit2=0
+command3: sha256sum /home/hatch/workspace/yang-014/evidence/014-wechatgame-build.zip V14-E4-WX-v16.1-preset.zip
+fd1777f595d9bc75e7f66d490b5bb6fc101a1d45ee19ec5d5c3051bd10a5b4d9  /home/hatch/workspace/yang-014/evidence/014-wechatgame-build.zip
+6c7a8072c4f37bfb7c93842c49943c33838fb98f09472c1db1caeb30587a2d71  /home/hatch/workspace/yang-014/evidence/V14-E4-WX-v16.1-preset.zip
+exit3=0
+command4: grep diagnosticError 014-devtools-log.txt count
+0
+grep_exit=1 (0次命中)
+
+附: command2脚本/tmp/gen_diag.py核心逻辑: zipfile逐文件读取file_size+sha256, 按路径前缀归属主包/subpackages/resources/cocos-js/assets/cocos-js/chunks求和; 脚本为一次性核算, 逐文件结果已完整保存在E4-DIAGNOSTIC-001-分包与资源清单.txt可独立复算。
+
+
+==== 原始回复 ====
+作为独立复审参谋，现对 `YLJ-V14-E4-DIAGNOSTIC-001` 的准备阶段材料进行逐项挑错审查。
+
+---
+
+### 一、 逐项问题核查
+
+1. **唯一包锁定是否成立**
+   - **判定**：**成立**。
+   - **问题/细节**：材料明确锁定了 `014-wechatgame-build.zip`（SHA256: `fd1777f5...`），排除了使用预置包（Preset）重新构建的风险，并准确识别了 Creator Bundle 配置不随预置包复现的痛点。分包账（主包 2.18M / resources 1.41M / WASM 0.46M）与 game.json 声明一致。无混测和冒充风险。
+
+2. **操作说明用户能否照做**
+   - **判定**：**基本能照做，但存在一处隐患**。
+   - **问题**：操作说明中要求：“*AppID用包内 project.config.json 已有值（不要新建/不要改）*”。但在微信开发者工具中，若用户直接导入没有绑定其个人微信号测试权限的 AppID，工具通常会直接拦截报错或要求修改为“测试号”。**此处应补充提示**：“若提示AppID无权限，请在开发者工具中临时改为‘测试号’（不影响分包首屏逻辑），但切勿重新构建。”
+
+3. **计时口径**
+   - **判定**：**成立**。
+   - **问题**：严格区分了“录屏外部计时（扫码/点开 -> 羊出现/READY）”与“LOG内部累计毫秒（`t=`）”，防止将引擎内部逻辑帧时间混淆为用户真实等待体验。口径清晰，无防作弊漏洞。
+
+4. **清缓存 / 弱网 / 切后台是否可执行或应标 UNVERIFIED**
+   - **判定**：**正确标定**。
+   - **问题**：明确规定了真机清缓存方式（长按删除小程序/存储空间清理），明确否定了用开发者工具清缓存顶替真机；弱网和切后台若无条件或来不及触发，严格执行“标 `UNVERIFIED` 不用正常结果顶替”的原则。无冒充。
+
+5. **失败反馈**
+   - **判定**：**成立**。
+   - **问题**：明确了 `MODEL-FAIL` / `ANIM-FAIL` 标签及 `ready` 保持关闭的防御性机制，且在无法安全模拟时要求标 `UNVERIFIED`，不伪造失败证据。
+
+6. **证据分级**
+   - **判定**：**成立**。
+   - **问题**：严格划分了“开发者工具证据 $\neq$ 真机 E4 证据”，真机未执行前全部标 `UNVERIFIED`，不自宣通过。
+
+7. **有无冒充 / 遗漏**
+   - **判定**：**无冒充，无重大遗漏**。
+   - **问题**：门禁日志、HEAD 检查（`162e4c94`）、零修改原则均得到严格遵守。
+
+---
+
+### 二、 结论与是否可提交 ChatGPT 复审
+
+- **发现的问题**：仅有一处关于开发者工具导入时 AppID 权限拦截的细节提示可优化（见第 2 条）。
+- **是否可提交 ChatGPT 复审**：**可以提交（PASS）**。准备材料逻辑严密，边界条件清晰，未动正式工程。只需提醒用户在导入时注意 AppID 权限问题即可。
+

@@ -1,0 +1,113 @@
+E4-DIAGNOSTIC-001 分包与资源清单（现场重算，非抄014旧表）
+唯一测试包: 014-wechatgame-build.zip
+包字节: 1041355
+包SHA256: fd1777f595d9bc75e7f66d490b5bb6fc101a1d45ee19ec5d5c3051bd10a5b4d9
+解压文件数: 75（另目录条目不计字节）
+解压总字节: 4117103
+[主包] files=23 bytes=2183250
+[wasm-assets分包] files=2 bytes=469198
+[wasm-chunks分包] files=1 bytes=52728
+[resources分包] files=49 bytes=1411927
+核对: 主包2183250 / resources分包1411927 / Bullet WASM 469148 SHA256 7a6055984d238df71a0461f9d2ae3b90155e8c937a1e4d52226f34d6d7760922
+game.json原文:
+{
+    "deviceOrientation": "landscapeRight",
+    "networkTimeout": {
+        "request": 5000,
+        "connectSocket": 5000,
+        "uploadFile": 5000,
+        "downloadFile": 500000
+    },
+    "showStatusBar": false,
+    "subpackages": [
+        {
+            "name": "resources",
+            "root": "subpackages/resources/"
+        },
+        {
+            "name": "__ccWasmAssetSubpkg__",
+            "root": "cocos-js/assets/"
+        },
+        {
+            "name": "__ccWasmChunkSubpkg__",
+            "root": "cocos-js/chunks/"
+        }
+    ]
+}
+
+逐文件清单（字节 TAB SHA256 TAB 归属 TAB 路径）:
+3302	359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2	主包	wechatgame/application.js
+2128	8d35a7aef2814e5bffcd9459fb222bdb0f55ab2bd38c08738a2b0a88c35f4176	主包	wechatgame/assets/internal/config.json
+235862	1c64c305ca84bb53eec87437a8d11d518c86e2d8a6adabba121457613cdbce66	主包	wechatgame/assets/internal/import/0b/0b2f6e07e.json
+39297	b334c90c23a3289eb8a1d7e72825528fa5be4878654bef1c38cf07933b6bbe1d	主包	wechatgame/assets/internal/index.js
+599	e97baa8e3cbb34ff8b147d490da1903c99a81f3254087396022545da9425b9cb	主包	wechatgame/assets/main/config.json
+1744	da9a0dbe90378193f80ddaa15fef3b7d455eaf8ca383b82a16a15d9cbfbd6447	主包	wechatgame/assets/main/import/4d/4dc099c3-6ebd-4163-9098-1c0d0c7f9abc.json
+480	c2eee4552a460ed97591f527e127b95c811d5f796b9448f3f705974af9beba9d	主包	wechatgame/assets/main/import/fd/fd8ec536-a354-4a17-9c74-4f3883c378c8.json
+82354	b9878a6964b9017e80055c528b8ac329c8306b0d0219a755cf908ec4d50e693e	主包	wechatgame/assets/main/index.js
+469148	7a6055984d238df71a0461f9d2ae3b90155e8c937a1e4d52226f34d6d7760922	wasm-assets分包	wechatgame/cocos-js/assets/bullet.release.wasm.wasm
+50	78e9a4042929c1ac4b725b2a166b952f7dc20d15272ab047fcdd55f0a7707ac3	wasm-assets分包	wechatgame/cocos-js/assets/game.js
+1629900	3f554a007f74abb5e6ea27a3b029e0f791610fcf7dd7b4dfa9e6264c66ea617b	主包	wechatgame/cocos-js/cc.js
+52728	7cb7b3f144afc5227061238e065164d649121061eb76a5e0e3fb5bb6a1272e3b	wasm-chunks分包	wechatgame/cocos-js/chunks/game.js
+20342	5b649b336c4be870e7d40cad6b5231623032a77444644e42af34ad31fd9fd031	主包	wechatgame/engine-adapter.js
+18877	ca507d7d4dfc5010354dc65cf43b74e571ca4df30ffccd140daf6b1ab5d73ac2	主包	wechatgame/first-screen.js
+2608	ae7c0256508b4f8c2b0a97e67291c43e9c9317cecfc6db7b2495b0818a22aa05	主包	wechatgame/game.js
+556	595e08a10262b2f3dd7b60dacead531ffce23e94efd66a18ad428dcf372d17d5	主包	wechatgame/game.json
+14496	9e6a5832c6bc9c5f2da97dc54d916fd257a6ab35e9ffd57dbe88c435bd535940	主包	wechatgame/logo.png
+462	2e0fb3f8972c3437cfdb3b034b796a018cbeaefa371a01a4bb821ebdc08ef0a5	主包	wechatgame/project.config.json
+11482	b3113554f80c03f9ce51d12ea7c17d68bf7914b89d092743cc54cd370d7f65a9	主包	wechatgame/slogan.png
+4249	ee5c0f3c75a9887d919257fbc774812faf76c8f08fdc5bb666f25da3bdd19d58	主包	wechatgame/src/chunks/bundle.js
+5442	b1720631e11a2ec9a3867fd348997d77fe56535aecd2fa07998a7196cc58933b	主包	wechatgame/src/effect.bin
+210	f3cf39bc861d3a2ffd0bfc7d2e7df4397e54d13f71d3f74fbe213219e728bbdc	主包	wechatgame/src/import-map.js
+8394	cb588d11797e0ca56123d979812db39c8b38dd01c5a6761b2aa5f79cb1d4c701	主包	wechatgame/src/polyfills.bundle.js
+2096	c4afcd168d93a6cf1c155e20c042bece64b6728171edee9b8a8b17041eb38230	主包	wechatgame/src/settings.json
+8319	9e52437715d2e6a8acacb41f1c64d916e4b455d2a9d448f09cecd551dc084b84	主包	wechatgame/src/system.bundle.js
+3889	78d4df28c3a8326cbbdacf049ba3b6eeaf06118b370d5b68f8209517f4317a8e	resources分包	wechatgame/subpackages/resources/config.json
+593	467b58232c58b714439cda57667601ce27070bc78931ac7cf0ba61c5880eb596	resources分包	wechatgame/subpackages/resources/game.js
+131	f058c23a4284c7aada4118cd402b5493220cf4f79128f0e7dcb8d69487412a48	resources分包	wechatgame/subpackages/resources/import/0c/0ccdbf9fc.json
+595243	63fead4c4a99be64d901c06f69afb4d56d911a2efcec5444dafecf68f47d8782	resources分包	wechatgame/subpackages/resources/import/0e/0ec9b5c11.json
+25972	4dae33123d8fa143be62d8cdc1089a0fbd23cfcf2d6a7202677ac7a30bed06c1	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@1f586.bin
+42778	8b87a23a1c328153a57e67fafa2657daeb75e3e5eb32d41c2688a185814bb003	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@1f586.json
+13228	92eb3c1efeae43788062eb7594c27ef5a1ecd5d6f7af13d7d02f1c0a1f8dff92	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@3d705.bin
+42732	3620bc5143c235d709ae6b1f30d3f2dcc52247fc6803430fdb53cf77ed33dea4	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@3d705.json
+72	60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@66439.json
+72	60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@6aeae.json
+13772	ce8ad3b2b6ef197a86a1d65d4bd64796e120aa34552d1752d4ae00827498f261	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@74d9e.bin
+42738	2e2898d3c33fcc3ec3215af951edb103fa1c0107f645d8cf0579cc1cfdddf9b0	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@74d9e.json
+20880	8b84fab0f42e6b6f0847ea2f2083a8a9d1c02330618620f8e7265849360b33f1	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@a272c.bin
+42789	c29118820b5a536754eac02effe79c8e0d55a4f3c92b3bcbe0c40bfd6177fab4	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@a272c.json
+19640	f1da7c824dbf3af51e9b26c23682617b63094924355218869e17dd03c9a78ed1	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@c11c5.bin
+42769	92d3ff370a869bbe49c25234f1d4b69573f49841970e2db11db09cbd44081e9a	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@c11c5.json
+10408	0f1245ad4171bf0f4e78a5f56b04515a9261a057ecea3b01ae19df2321f254ac	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@f9b45.bin
+42593	4ee3ed31687ceb43b59ad73f7427c9104af41ac1cb2d946d9bf8c2e48833a997	resources分包	wechatgame/subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@f9b45.json
+3864	0f31ecfb071a7012e3eb5a7a9be063d9fec0280033532aab9d078defc953a39d	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@0b568.bin
+3864	7c81d7b6f1180d58a562e4cd306fd5188de246f583e69bf7690c02ba3a5242e3	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@10a81.bin
+3864	a8a0a2a6c84d5b269b4871b9d8fef62c33158efffc2e4728c828bd75a47dbb6f	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@10dfa.bin
+1704	8750b0ea563f11943a3bb1599682bb2bc27001c0325f12704ff93759948bf305	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@13b8f.bin
+16680	0dae0bf187571013ce5fd48d95c26358b85327eadf3becc3e1bf3a018869ded1	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@1e446.bin
+9768	30cf307da3a4d08306127cf819f4573f0a47165494d10024774136f2dc5137dd	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@22bd9.bin
+76680	05b10349684261b5461b08db8e6734eae8e04b4cca9b6bd13b218931926a9cbc	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@29748.bin
+16680	fb91cf075694abd0956cd94864cbe60b3d95077f026f28c570a80bc249fbc711	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@2efc5.bin
+3864	7b1d20a25f805ba698ab8eafe51965becbc391537a6b452ad42331fe05658a96	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@33532.bin
+5016	42885de73ce9cecd21d0f83656c538aa76685e5bb65325b7947d95f76a125ae2	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@3fbc1.bin
+5016	028b53bbb00bca8d993b7fde9bce95630249fe023a5e2e5f6f00169fb5f84a94	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@42101.bin
+1704	5db978b6788df86abd8bf55a3263b3a4eab40ae23d907139df40cdeafdb79fab	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@46481.bin
+1704	d7a672f25b973da19055e3e97356b92405a4c8a4a277a9a187b6ae1788abe9f5	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@60058.bin
+123	e2363f03dcd31502912c4792e1d86c264e1849e3ebbd4126dc45e2a7a5b2defa	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@66439.png
+113	f8f14c34294934b3d556369e44032e42cfb50993557044aba9b4391899f7c0bd	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@6aeae.png
+16680	c1d7ad4a4b67dbc61f3c4507cfe7820aad1d7d64026a9747eee6042ddf3be984	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@6b206.bin
+238560	e44c8483fe51d02d97b4a78332d89665694d22fe60cdbc9b9ca34a84367052f2	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@727ac.bin
+1704	b424acde9968c6a2bd13a047676d7647cd848510ec64a5c2c4334234756ba94d	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@7de4e.bin
+5016	86d27e4065e3bb03ee1b94318b13c8c53df614a5d2e8ea72dc13267ce69c4593	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@9b7ae.bin
+1704	dc668047c81d23529e9afce1411b4262b7769ccf3e868d0867353fdcfe6b48cb	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@a9170.bin
+3864	fff45c8f1ebaab5f253cf37f5fbaa74f966b6745a9c39b18ecb33e7c5a7d965a	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@bbd92.bin
+5016	61da654dc1174256ff46d6e866daba7ad9abf4b99a3bbd6eafd04950e5504403	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@bcac8.bin
+3864	28fb4f211e52913716206b70927aab5adfa9e9f16bddcf4505551bd42012306b	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@bdd91.bin
+3864	2116014264992230843f82868a1af759dfbfbae2a484b077ef1c798af917d1d1	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@c244a.bin
+1704	281bcb76bfdc597916b5828096f809558681d42bafb8fb96685bfa80c10891f2	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@cbb21.bin
+1704	6902d9156a6ba0c617df98acfead353f1cc517a0bd5d18d3b234ec177f5860a8	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@ce5e7.bin
+1704	df57bc5605486aaad54cc3ef4783d33b3946243cc6eca5f6e7189282f6ea008f	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@d8faa.bin
+1704	0ecb720596d9d0d50458667ff84db670d3b098a56e2111704ca615be624ec2cc	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@df31a.bin
+5016	0150811b653b97a9c37e63fb8be99f37584bd8cbf837872814423affceedd1fd	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@e283d.bin
+3864	dacc837c9d510fcc383b0f4323973bd58e0686ea8a5bc46ff29747efc24d20ba	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@faad7.bin
+5016	7ef0fbcb98f170ec011786aa9d6d6f3a9a34a923fa3cab0046e1a91503f08ae6	resources分包	wechatgame/subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@fd3a0.bin
+90051	1d042c309ca996fd621a63f9989278dd85ef594b2799c173e2d9d487587cf9ff	主包	wechatgame/web-adapter.js

@@ -1,0 +1,29 @@
+E4-DIAGNOSTIC-001 门禁原始日志
+date: 2026-12-27 21:37:43 CST
+cwd: /home/hatch/workspace/yang-e4-diagnostic-001
+node: v24.22.1
+python: Python 3.12.3
+sourceHEAD: 162e4c94a58924e215691a1d30ec093c87b4a21e
+command1: bash /home/hatch/workspace/execution-gate/gate-check.sh ~/workspace/yang-014/v16/project
+PASS 生产无direct入口
+PASS 无异常插值
+NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+exit1=0
+command2: python3 /tmp/gen_diag.py (zip逐文件重算)
+[主包] files=23 bytes=2183250
+[wasm-assets分包] files=2 bytes=469198
+[wasm-chunks分包] files=1 bytes=52728
+[resources分包] files=49 bytes=1411927 4117103
+exit2=0
+command3: sha256sum /home/hatch/workspace/yang-014/evidence/014-wechatgame-build.zip V14-E4-WX-v16.1-preset.zip
+fd1777f595d9bc75e7f66d490b5bb6fc101a1d45ee19ec5d5c3051bd10a5b4d9  /home/hatch/workspace/yang-014/evidence/014-wechatgame-build.zip
+6c7a8072c4f37bfb7c93842c49943c33838fb98f09472c1db1caeb30587a2d71  /home/hatch/workspace/yang-014/evidence/V14-E4-WX-v16.1-preset.zip
+exit3=0
+command4: grep diagnosticError 014-devtools-log.txt count
+0
+grep_exit=1 (0次命中)
+
+附: command2脚本/tmp/gen_diag.py核心逻辑: zipfile逐文件读取file_size+sha256, 按路径前缀归属主包/subpackages/resources/cocos-js/assets/cocos-js/chunks求和; 脚本为一次性核算, 逐文件结果已完整保存在E4-DIAGNOSTIC-001-分包与资源清单.txt可独立复算。
