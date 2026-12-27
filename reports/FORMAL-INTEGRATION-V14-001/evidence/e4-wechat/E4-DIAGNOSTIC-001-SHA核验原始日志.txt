@@ -1,0 +1,76 @@
+E4-DIAGNOSTIC-001 SHA核验原始日志（YLJ-V14-NEXT-STEP-001）
+date: 2026-12-27 23:13:47 CST
+执行基线HEAD: 36098e518b520663d27c1896064ef9a4948f0642（list_commits现场核对）
+原始收口基线: d0ad04cf2e4b09d1f98be1d45efa9788c45ad227
+
+[核验1] 旧SHA256清单（36098e51版）24项对最终入仓文件逐项重算
+command: python3 hashlib.sha256 逐文件重算并与旧清单比对（文件取自36098e51 get_file_contents实读）
+MATCH CURRENT-STATUS.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-证据索引.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-阶段收口报告.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-Gemini审查原文.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-分包与资源清单.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/README.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T1-1-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T1-2-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T1-3-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-1-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-2-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-3-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-3重做-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T4-2-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T4-3-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T6-1-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T6-2-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T6-3-登记.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-唯一测试包信息.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-截图录屏/README.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-截图录屏/录屏SHA256清单.txt
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-执行报告.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-真机测试记录.md
+MATCH reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-门禁原始日志.txt
+result: 24/24 MATCH，旧清单与36098e51最终文件一致
+exit=0
+
+[核验2] 哈希差异原因
+门禁原始日志STAGE-CLOSE-001节记录阶段收口报告 da4cf944621f138aadb0a2d500839fe9d2cf51667716e46d3ef7ec6fa32fbf0c
+36098e51最终入仓版阶段收口报告 9a03a19c4b174d3a0392ed91a0460dcd15530759a2355d05a4a150821654bcf5
+施工目录记录：门禁运行2026-12-27 23:00:31，阶段收口报告文件23:00:43仍有编辑（补入Gemini复审处置等收尾文字），即门禁记录为编辑前中间版哈希，文件修改后才推送；SHA清单生成于最终版之后故与最终版一致。旧哈希保留在门禁日志作历史记录，未覆盖。
+exit=0
+
+[核验3] 最终SHA256清单对本轮最终文件核验
+command: sha256sum -c manifest-entries.txt（在合并核验树中执行，条目与最终清单逐行相同，清单头注释行不参与）
+./CURRENT-STATUS.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-证据索引.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-阶段收口报告.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-Gemini审查原文.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-分包与资源清单.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/README.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T1-1-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T1-2-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T1-3-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-1-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-2-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-3-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T2-3重做-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T4-2-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T4-3-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T6-1-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T6-2-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-原始日志/T6-3-登记.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-唯一测试包信息.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-截图录屏/README.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-截图录屏/录屏SHA256清单.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-执行报告.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-真机测试记录.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-门禁原始日志.txt: OK
+./reports/FORMAL-INTEGRATION-V14-001/V14-FORMAL-INTEGRATION-PREFLIGHT-001-正式工程集成前置评估报告.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/V14-FORMAL-INTEGRATION-EXECUTION-DRAFT-001-正式工程集成任务书草案.md: OK
+./reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/YLJ-V14-NEXT-STEP-001-Gemini审查原文.txt: OK
+exit=0
+清单自身SHA256: 27ddfcea83887a76df29e9f81badabdce450a9a56457ba3e6e267dfadfb6034a  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-SHA256清单.txt
+排除口径：清单自身与本核验日志不入清单（自指排除）；本核验日志以Git Blob SHA在交付时核对。
+
+[核验4] 机器门禁
+command: bash ~/workspace/execution-gate/gate-check.sh ~/workspace/yang-014/v16/project
+输出与exit=0见E4-DIAGNOSTIC-001-门禁原始日志.txt YLJ-V14-NEXT-STEP-001节。

@@ -49,3 +49,23 @@ da4cf944621f138aadb0a2d500839fe9d2cf51667716e46d3ef7ec6fa32fbf0c  stage/reports/
 6bd7fc5c85225a448526216964fa186cd90ea0e69cd46fe84f03c36cccb8d1ef  stage/reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-证据索引.md
 2d5c8b66287516928ae674245b4198e82a851cd408b7f06f9fd96156c593d546  stage/CURRENT-STATUS.md
 sha exit=0
+
+=== YLJ-V14-NEXT-STEP-001 门禁 2026-12-27 23:13:40 CST ===
+command: bash ~/workspace/execution-gate/gate-check.sh ~/workspace/yang-014/v16/project
+PASS 生产无direct入口
+PASS 无异常插值
+NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+gate exit=0
+本轮变更文件SHA256（门禁时点，最终以SHA256清单为准）：
+a9155993055e00a0e1af51495e00898ec1ee62ee7160b1ea21d113faff68b1d5  CURRENT-STATUS.md
+5cce8badc113e54a00381793493f055f2a4e6383d795f6c3978e5c5b20bad3b2  reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-阶段收口报告.md
+a41991860bfe6039ce0c60bd72c26f9240e6b8a758b670b07840508114ec43c8  reports/FORMAL-INTEGRATION-V14-001/V14-E4-STAGE-CLOSE-001-证据索引.md
+4b5ec81a870c4e508392708437b436421a6dd8b5e31d42e58714fe24f08b57ed  reports/FORMAL-INTEGRATION-V14-001/V14-FORMAL-INTEGRATION-PREFLIGHT-001-正式工程集成前置评估报告.md
+267eef8cda65370bf0fd06e0077fd7614667540293228fbf73d0e22b1da9b7af  reports/FORMAL-INTEGRATION-V14-001/V14-FORMAL-INTEGRATION-EXECUTION-DRAFT-001-正式工程集成任务书草案.md
+fe436a0c262d6abcdbcb55d3a20018444685c17613dae9605ab70315284652a6  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-执行报告.md
+95daa2ea8b5c15c286e40ea88e908f91ced450e7ebb68c2738128c6afe106a03  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/E4-DIAGNOSTIC-001-真机测试记录.md
+3884c1ad06ccc34ee2d48f835941c3898b496b9833aaa2d45973182755bd9539  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/YLJ-V14-NEXT-STEP-001-Gemini审查原文.txt
+生产代码/正式工程/正式资源零修改：本轮变更仅文档与证据文件（见交付清单），未触碰project/生产代码、正式工程、场景/Prefab/GLB/Meta/构建配置/resources归属/音频配置。

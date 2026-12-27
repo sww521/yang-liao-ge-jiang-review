@@ -10,3 +10,7 @@
 - Gemini审查原文 evidence/e4-wechat/E4-DIAGNOSTIC-001-Gemini审查原文.txt
 - 011—014构建证据 evidence/e4-wechat/011-*、012-*、013-*、014-*（沿用已审查结论）
 - 阶段收口报告 V14-E4-STAGE-CLOSE-001-阶段收口报告.md
+- SHA核验原始日志 evidence/e4-wechat/E4-DIAGNOSTIC-001-SHA核验原始日志.txt（YLJ-V14-NEXT-STEP-001新增：旧清单24项重算、哈希差异原因、最终清单核验命令与退出码）
+- 正式工程集成前置评估报告 V14-FORMAL-INTEGRATION-PREFLIGHT-001-正式工程集成前置评估报告.md（YLJ-V14-NEXT-STEP-001新增，只评估未施工）
+- 正式工程集成任务书草案 V14-FORMAL-INTEGRATION-EXECUTION-DRAFT-001-正式工程集成任务书草案.md（草案不代表授权）
+- Gemini复审原文 evidence/e4-wechat/YLJ-V14-NEXT-STEP-001-Gemini审查原文.txt（参谋，不作审批依据）
