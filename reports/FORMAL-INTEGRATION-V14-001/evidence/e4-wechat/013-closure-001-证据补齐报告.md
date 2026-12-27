@@ -14,7 +14,7 @@ v15 真实构建产物的逐文件实测已补齐：主包 3,656,836 字节 = 3.
 ### A1 输入包
 
 - 文件：`V14-E4-WX-v15-preset.zip`，254,984 字节，SHA256 `a438f642b1a60477fbd34d9332c1031685da20b9e40b7d2944270b21f8ebc27d`。
-- 该 zip 本身未入审查仓库（仓库内只有 013 判定报告提及文件名与字节数）；本轮以字节数与 SHA256 锁定身份，配置原文提取见 `013-closure-v15-preset-config.txt`（appid 已遮罩）。
+- 仓库路径：`reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/013-closure-V14-E4-WX-v15-preset.zip`，已入仓并取回核对字节数与 SHA256 一致；配置原文提取见 `013-closure-v15-preset-config.txt`（appid 已遮罩）。
 
 ### A2 构建配置核对（预置包配置原文 + 产物 settings.json 交叉核对）
 
@@ -87,7 +87,7 @@ v15 真实构建产物的逐文件实测已补齐：主包 3,656,836 字节 = 3.
 4. 跳跃、落地、摇杆、碰撞均有日志行号级直接证据。
 5. 六 Clip、787/787、qiInitial=30、topHit:null 关闭保持原结论；日志行数更正为 789。
 6. physicsWorld=i 继续 UNVERIFIED。
-7. 新增证据归档：本报告、package-computation、preset-config、action-excerpt、diagnostic-summary、coldstart-transcript、compute-packages 脚本、任务书原文、Gemini 复审原文、变更文件 SHA256 清单。构建产物 zip 与冷启动截图以字节数+SHA256 锁定（见 A3/C3）。
+7. 新增证据归档：本报告、package-computation、preset-config、action-excerpt、diagnostic-summary、coldstart-transcript、compute-packages 脚本、任务书原文、Gemini 复审原文、变更文件 SHA256 清单。构建产物 zip 与冷启动截图本体已入仓并取回核对一致（见 A3/C3）。
 8. CURRENT-STATUS.md 同步更新，不提前宣布主包目标通过或真机 E4 放行。
 
 ## 禁止范围遵守
@@ -115,4 +115,4 @@ v15 真实构建产物的逐文件实测已补齐：主包 3,656,836 字节 = 3.
 - 恢复 audio 后的正式包体未实证，余量仅 13,180 字节（MiB 口径），高危。
 - 擦除模块结构（experimentalEraseModules）为实验选项，长期兼容性未验证。
 - physicsWorld 全名 UNVERIFIED。
-- v15 输入 zip 与构建产物 zip 未入仓本体，以 SHA256 锁定；如 ChatGPT 要求本体入仓，再走浏览器上传补齐。
+- v15 输入 zip、构建产物 zip 与冷启动截图本体均已入仓（013-closure-V14-E4-WX-v15-preset.zip / 013-closure-wechatgame-build.zip / 013-closure-coldstart-console.jpg），取回核对字节数与 SHA256 与本地一致。
