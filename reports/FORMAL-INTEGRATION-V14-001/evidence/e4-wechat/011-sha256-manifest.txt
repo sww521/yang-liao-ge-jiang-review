@@ -1,10 +1,10 @@
-98be5b7ff5a603f546aa6d73e7ae32d06472e5b5ab6cbdfd32327615abead596  310274  CURRENT-STATUS.md
-0285dcded1e0b9395b06d8e8081364ce72692106b8d8b1857631d1bf085b6c91  24237  reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+ad3f233c51a0b99a72b82a7d3f9f4c90f80f61b466cdb73b3d7f4d1d96192ae9  310736  CURRENT-STATUS.md
+840bf3c3ee07662247cb9c746b768eb49fb40ebfd27bafb1ec932350ec88b447  24592  reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
 786f606de123cdbb90d9123b37a371d9af4f510e207588ded979f740b3255c09  940  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-changed-list.txt
 ff9ae5e25bb725cf6dcd6a8783f498e853f0abce5c5afd79ae888563fa8598d5  184  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-unified.log
 a56fd4d578d5585e87657239a8b8987acc5211f605561f84352d0f3a5167c395  26691  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-package-size-breakdown.csv
 2259d9a7d9a03f60fce25229b9b6feba0be13a70db553cc049220ca7f6d1dcc2  2714  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log
-36d89ff4deed636130baff17f7102147c310f8f1c02dd4e265bce357175d9d47  4947  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-主包瘦身与构建配置核验报告.md
+d5f30192a3143084b642c6f8c0ded6d163d85d653f141d1dc865cc8db6bb77dd  5274  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-主包瘦身与构建配置核验报告.md
 fa6193da784d7a8805325427ed8f496ed4748f4564cfe1655237035eea122db9  3089  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-对照构建操作单.md
 3683eb2df879d2727c78a6d46760c009bb89c49b19688940de1fd0a3d544f358  3463  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-raw.txt
 d89d61356425b8f34917c1e4ea60b0d4428bff074469a4ed5197cf3dd53125f6  31  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-stderr.txt
