@@ -102,8 +102,8 @@ ok('V3 anim air not idle',pickAnim({mode:'air',brace:false,move:{x:1,y:0}})==='s
  ok('V4 jump clears stale support',asm.includes('this.supportContacts.clear();}')&&asm.includes('lastJumpAt'));
  ok('V4 reconcile land guarded 300ms after jump',asm.includes('this.nowMs-this.lastJumpAt>300'));
  ok('V4 synthetic keyup ignored+expiry',asm.includes('KEYUP-SYNTHETIC-IGNORED')&&asm.includes('KEYUP-SYNTHETIC-EXPIRED'));
- ok('V5 brace-end anchor covers keyup-before-focus order',asm.includes('lastBraceEndAt<150')&&asm.includes('onBraceEnd'));
- ok('V6 blur-held suspect key expiry',asm.includes('KEY-SUSPECT-EXPIRED')&&asm.includes('blurHeldKeys'));
+ ok('V5 brace-end anchor covers keyup-before-focus order',asm.includes('isSyntheticKeyUp(this.nowMs,this.lastBraceEndAt)')&&asm.includes('onBraceEnd'));
+ ok('V6 blur-held suspect key expiry',asm.includes('KEY-SUSPECT-EXPIRED')&&asm.includes('SuspectKeys'));
  ok('V4 robot jump asserts air+rise',asm.includes('airSeen')&&asm.includes('maxY-y0>0.3'));}
 {const {MotionSystem}=await import('../project/assets/scripts/d1/MotionSystem.ts');
  const {ProductionInputAdapter}=await import('../project/assets/scripts/d1/ProductionInputAdapter.ts');
@@ -116,5 +116,75 @@ ok('V3 anim air not idle',pickAnim({mode:'air',brace:false,move:{x:1,y:0}})==='s
  ok('V4 no-control begin rejected',r1.ok===false);
  const r2=adapter.pointerBegin('mouse',1126,562,20);
  ok('V4 same pointer reusable after no-control',r2.ok===true);}
+// Stage B final: suspect direction keys must not drive movement.
+// Real state behavior via KeyboardGate classes (same code Assembly uses).
+{const {SuspectKeys,directionVector,NativeKeyTracker,registerNativeKeyboard,isSyntheticKeyUp,SYNTHETIC_HOLD_MS,LATCH_TTL_MS}
+  =await import('../project/assets/scripts/d1/KeyboardGate.ts');
+ const mk=()=>{const keys=new Set(),native=new Set(),syn=new Set();
+   const sus=new SuspectKeys();
+   return{keys,native,syn,sus,vec:()=>directionVector(keys,sus.suspect)};};
+ // 1+2: A held, blur (jump click), released while blurred, focus:
+ // old direction immediately stops driving
+ {const m=mk();m.keys.add(65);
+  ok('S1 A drives before blur',m.vec().x===-1);
+  m.sus.onBlur(1000,m.keys);
+  const added=m.sus.onFocus(1200,m.keys,m.syn,-1e9);
+  ok('S2 suspect marked on focus',added.join()==='65');
+  ok('S2 suspect does not drive',m.vec().x===0&&m.vec().y===0);
+  // mutation: old behavior (suspect still in vector) would drive
+  ok('S2 mutation old-behavior differs',directionVector(m.keys,new Set()).x===-1);}
+ // 3: fresh press re-arms, keyup stops
+ {const m=mk();m.keys.add(83);m.sus.onBlur(0,m.keys);
+  m.sus.onFocus(100,m.keys,m.syn,-1e9);
+  ok('S3 S suspect stopped',m.vec().y===0);
+  m.sus.freshDown(83);
+  ok('S3 fresh S drives',m.vec().y===1);
+  m.keys.delete(83);m.sus.keyUp(83);
+  ok('S3 keyup stops',m.vec().y===0&&m.sus.size===0);}
+ // 4: repeated blur/focus cycles, no sticking; expiry cleans 3 sets
+ {const m=mk();m.keys.add(65);m.native.add(65);let clean=true;
+  for(let i=0;i<5;i++){m.sus.onBlur(i*2000,m.keys);
+    m.sus.onFocus(i*2000+100,m.keys,m.syn,-1e9);
+    if(m.vec().x!==0)clean=false;
+    m.sus.freshDown(65);if(m.vec().x!==-1)clean=false;}
+  ok('S4 five blur cycles no stick',clean);
+  m.sus.onBlur(20000,m.keys);m.sus.onFocus(20100,m.keys,m.syn,-1e9);
+  const exp=m.sus.expire(22000,m.keys,m.native);
+  ok('S4 expiry cleans keys/native/suspect',
+    exp.join()==='65'&&m.keys.size===0&&m.native.size===0&&m.sus.size===0);}
+ // 5: brace-end during blur exempt (mixed channel latch path)
+ {const m=mk();m.keys.add(68);m.sus.onBlur(1000,m.keys);
+  const added=m.sus.onFocus(2000,m.keys,m.syn,1900);
+  ok('S5 brace-end exempt, direction continues',
+    added.length===0&&m.vec().x===1);}
+ // 6: native vs cocos order: native fresh down re-arms, native up
+ // before focus does not resurrect
+ {const tracker=new NativeKeyTracker({testKeys:true});
+  const sus=new SuspectKeys();const syn=new Set();
+  const w={ls:{},addEventListener(t,cb){this.ls[t]=cb;}};
+  registerNativeKeyboard(w,tracker,
+    ()=>sus.onBlur(1000,tracker.keys),
+    ()=>sus.onFocus(1200,tracker.keys,syn,-1e9),
+    ()=>{},(code)=>sus.freshDown(code));
+  w.ls.keydown({keyCode:65});
+  w.ls.blur();w.ls.focus();
+  ok('S6 native-held suspect stopped',
+    directionVector(tracker.keys,sus.suspect).x===0);
+  w.ls.keydown({keyCode:65}); // fresh native press
+  ok('S6 fresh native down re-arms',
+    directionVector(tracker.keys,sus.suspect).x===-1);
+  w.ls.keyup({keyCode:65});sus.keyUp(65);
+  ok('S6 native up stops, no resurrection',
+    directionVector(tracker.keys,sus.suspect).x===0&&tracker.keys.size===0);}}
+ // 7: v8 self-walk: focus-return KEYUP is a real release (stop),
+ // only brace-end anchor may ignore; ambiguous hold bounded
+ {const {isSyntheticKeyUp,SYNTHETIC_HOLD_MS,LATCH_TTL_MS}=await import('../project/assets/scripts/d1/KeyboardGate.ts');
+  ok('S7 focus-only keyup not synthetic',isSyntheticKeyUp(10000,-1e9)===false);
+  ok('S7 brace-end keyup synthetic',isSyntheticKeyUp(10000,9950)===true);
+  ok('S7 synthetic hold bounded',SYNTHETIC_HOLD_MS<=1500&&LATCH_TTL_MS<=1500);
+  const asm2=(await import('node:fs')).readFileSync(new URL('../project/assets/scripts/d1/ProductionAssembly.ts',import.meta.url),'utf8');
+  ok('S7 assembly no focus anchor, latch ttl wired',
+    !asm2.includes('lastFocusCancelAt<150')&&asm2.includes('LATCH_TTL_MS')
+    &&asm2.includes('SYNTHETIC_HOLD_MS'));}
 console.log(`CLOSURE003-V3 pass=${pass} fail=${fail}`);
 process.exit(fail?1:0);

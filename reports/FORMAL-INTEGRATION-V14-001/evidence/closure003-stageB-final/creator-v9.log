@@ -1,0 +1,1305 @@
+2026-12-27 14:27:36 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-27 14:27:37 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-27 14:27:37 - log: Request namespace: device-list
+2026-12-27 14:27:40 - log: [RB] extension loaded v0.1.22 sha256=cc4024047804d3140facd239c93928ee8f96448eef3aa2329af6ba733c0a0685 path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-27 14:27:56 - log: [Scene] meshopt wasm decoder initialized
+2026-12-27 14:27:56 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-27 14:27:56 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-27 14:27:56 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-27 14:27:56 - log: [Scene] Cocos Creator v3.8.6
+2026-12-27 14:27:57 - log: [Scene] Using custom pipeline: Builtin
+2026-12-27 14:27:57 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-27 14:27:57 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-27 14:28:04 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-27 14:28:07 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-27 14:28:07 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-27 14:28:07 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-27 14:28:07 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-27 14:28:07 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-27 14:28:07 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-27 14:28:07 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-27 14:28:07 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [ENV] t=0ms runId=D1-20261227062808 engineVersion=3.8.6 scene=Integration physicsWorld=BulletWorld fixedTimeStep=0.016666666666666666
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [MODEL] t=0ms formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [BASE-CONFIG] t=0ms version=formal-integration-v14-base-2026-12-26 topHit:null qiInitial=30 burstCost=60
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [TOPHIT-DISABLED] t=0ms topHit:null base movement only, zero gain/impulse/crate settlement
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [UI-BUILD] t=0ms visible=1280x720 buttons=JUMP/BURST/BRACE
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [LISTEN] t=0ms attached count=9
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [MATERIAL-APPLY] t=0ms ok=6 pending=0
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=229ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=1 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.00,0.66,3.00) raw=[{"normal":{"x":-5.960463340670685e-7,"y":1,"z":-0.0000017881390022012056},"point":{"x":2.0861621408130304e-7,"y":0.010000050067901611,"z":3.000000476837158},"isBodyA":true}] velY=-0.17
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=229ms lifecycle=1 support=true reason=foot-support mode=idle dup=false
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [CLIPS] t=352ms prefab=idle/charge/sprint/landing/respawn_sheepish/intro missing=none duplicates=none
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=352ms state=idle
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [CLIPS] t=352ms verified=idle/charge/sprint/landing/respawn_sheepish/intro count=6
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [MODEL] t=352ms formal-sheep loaded clips=idle/charge/sprint/landing/respawn_sheepish/intro physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [IDENTITY] t=352ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+2026-12-27 14:28:08 - log: [PreviewInEditor] [D1-20261227062808] [READY] t=352ms qi=30 mode=idle
+2026-12-27 14:28:14 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=6697ms begin id=touch0 nid=1 at=(606,417) result={"ok":false,"reason":"no-control"} mode=idle qi=30
+2026-12-27 14:28:14 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=6765ms RECOVER source=focus already-foreground ready=true
+2026-12-27 14:28:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=8000ms code=87
+2026-12-27 14:28:16 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=8016ms state=sprint
+2026-12-27 14:28:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=8388ms code=65
+2026-12-27 14:28:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=8489ms code=87 keys=65
+2026-12-27 14:28:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=8915ms code=83
+2026-12-27 14:28:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=8999ms code=65 keys=83
+2026-12-27 14:28:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=9508ms code=83
+2026-12-27 14:28:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=9577ms code=68
+2026-12-27 14:28:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=9593ms code=83 keys=68
+2026-12-27 14:28:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=10101ms code=68
+2026-12-27 14:28:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=10168ms code=83
+2026-12-27 14:28:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=10186ms code=68 keys=83
+2026-12-27 14:28:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=10440ms code=83 keys=
+2026-12-27 14:28:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=10457ms state=idle
+2026-12-27 14:28:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=10575ms code=65
+2026-12-27 14:28:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=10591ms state=sprint
+2026-12-27 14:28:19 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=11016ms code=87
+2026-12-27 14:28:19 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=11237ms code=65 keys=87
+2026-12-27 14:28:19 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=11528ms code=68
+2026-12-27 14:28:19 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=11613ms code=87 keys=68
+2026-12-27 14:28:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=11916ms code=68 keys=
+2026-12-27 14:28:20 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=11933ms state=idle
+2026-12-27 14:28:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=12051ms code=65
+2026-12-27 14:28:20 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=12069ms state=sprint
+2026-12-27 14:28:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=12271ms code=83
+2026-12-27 14:28:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=12370ms code=65 keys=83
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=12876ms code=83
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=12927ms code=83 keys=
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=12944ms state=idle
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=12944ms code=68
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=12960ms state=sprint
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=13437ms code=68 keys=
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=13454ms state=idle
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=13454ms code=87
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=13470ms state=sprint
+2026-12-27 14:28:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=13775ms code=65
+2026-12-27 14:28:22 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=13964ms code=65 keys=87
+2026-12-27 14:28:22 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=14046ms code=87 keys=
+2026-12-27 14:28:22 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=14062ms state=idle
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=14903ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=14903ms begin id=touch0 nid=2 at=(1167,580) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=14919ms kind=jump vy=6.5 count=1 source=Motion
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=14919ms state=sprint
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=14937ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=1 type=EXIT note=closed points=0
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=14937ms lifecycle=1 type=EXIT vs Ground sheepPos=(-0.36,0.86,3.13)
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=14987ms end id=touch0 nid=2 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:28:23 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=14987ms BLUR cancelled by focus (preview click)
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=16218ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=2 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.36,0.65,3.13) raw=[{"normal":{"x":0.0000030566309305868344,"y":-1,"z":-0.0000033622941373323556},"point":{"x":-0.3630334138870239,"y":0.000002205371856689453,"z":3.1259849071502686},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=16218ms lifecycle=2 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=16218ms state=landing
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=16218ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=2 modeAfter=idle
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=16423ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=16423ms begin id=touch0 nid=3 at=(1167,580) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=16440ms kind=jump vy=6.5 count=2 source=Motion
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=16457ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=2 type=EXIT note=closed points=0
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=16457ms lifecycle=2 type=EXIT vs Ground sheepPos=(-0.36,0.86,3.13)
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=16558ms end id=touch0 nid=3 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:28:24 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=16558ms BLUR cancelled by focus (preview click)
+2026-12-27 14:28:25 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=16981ms state=sprint
+2026-12-27 14:28:25 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=17742ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=3 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.36,0.65,3.13) raw=[{"normal":{"x":0.0000030566309305868344,"y":-1,"z":-0.000004279283530195244},"point":{"x":-0.3630334138870239,"y":0.000002205371856689453,"z":3.1259851455688477},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:25 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=17742ms lifecycle=3 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:25 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=17742ms state=landing
+2026-12-27 14:28:25 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=17742ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=3 modeAfter=idle
+2026-12-27 14:28:26 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=18438ms code=87
+2026-12-27 14:28:26 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=18504ms state=sprint
+2026-12-27 14:28:26 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=18757ms code=68
+2026-12-27 14:28:26 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=18791ms code=87 keys=68
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=18910ms code=68 keys=
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=18927ms state=idle
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=19235ms code=32
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=19252ms kind=jump vy=6.5 count=3 source=Motion
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=19252ms state=sprint
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=19268ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=3 type=EXIT note=closed points=0
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=19268ms lifecycle=3 type=EXIT vs Ground sheepPos=(0.07,0.86,2.07)
+2026-12-27 14:28:27 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=19386ms code=32 keys=
+2026-12-27 14:28:28 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=20565ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=4 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.07,0.65,2.07) raw=[{"normal":{"x":8.596774705438293e-7,"y":-0.9999999403953552,"z":-0.0000027509677238413133},"point":{"x":0.07076536118984222,"y":0.000002205371856689453,"z":2.0735201835632324},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:28 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=20565ms lifecycle=4 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:28 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=20565ms state=landing
+2026-12-27 14:28:28 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=20565ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=4 modeAfter=idle
+2026-12-27 14:28:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=20797ms code=68
+2026-12-27 14:28:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=20966ms code=68 keys=
+2026-12-27 14:28:29 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=21317ms state=idle
+2026-12-27 14:28:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=21453ms code=65
+2026-12-27 14:28:29 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=21470ms state=sprint
+2026-12-27 14:28:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=21723ms code=65 keys=
+2026-12-27 14:28:29 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=21740ms state=idle
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=21978ms code=32
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=21995ms kind=jump vy=6.5 count=4 source=Motion
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=21995ms state=sprint
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=22012ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=4 type=EXIT note=closed points=0
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=22012ms lifecycle=4 type=EXIT vs Ground sheepPos=(-0.24,0.86,2.07)
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=22336ms code=65
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=22555ms code=32 keys=65
+2026-12-27 14:28:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=22572ms code=65 keys=
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=23297ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=5 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.99,0.65,2.07) raw=[{"normal":{"x":-3.0566309305868344e-7,"y":-0.9999999403953552,"z":-0.0000027509677238413133},"point":{"x":-0.9852350950241089,"y":0.000002205371856689453,"z":2.0735204219818115},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=23297ms lifecycle=5 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=23297ms state=landing
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=23297ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=5 modeAfter=idle
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=23419ms code=32
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=23435ms kind=jump vy=6.5 count=5 source=Motion
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=23453ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=5 type=EXIT note=closed points=0
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=23453ms lifecycle=5 type=EXIT vs Ground sheepPos=(-0.99,0.86,2.07)
+2026-12-27 14:28:31 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=23605ms code=32 keys=
+2026-12-27 14:28:32 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=24061ms state=sprint
+2026-12-27 14:28:32 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=24282ms code=65
+2026-12-27 14:28:32 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=24535ms code=65 keys=
+2026-12-27 14:28:32 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=24742ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=6 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-1.79,0.65,2.07) raw=[{"normal":{"x":-0.0000027509677238413133,"y":-0.9999999403953552,"z":-0.0000012226523722347338},"point":{"x":-1.7852351665496826,"y":0.000002205371856689453,"z":2.073521137237549},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:32 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=24742ms lifecycle=6 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:32 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=24742ms state=landing
+2026-12-27 14:28:32 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=24742ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=6 modeAfter=idle
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=25111ms code=32
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=25129ms kind=jump vy=6.5 count=6 source=Motion
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=25147ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=6 type=EXIT note=closed points=0
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=25147ms lifecycle=6 type=EXIT vs Ground sheepPos=(-1.79,0.86,2.07)
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=25416ms code=65
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=25416ms code=32 keys=65
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=25501ms state=sprint
+2026-12-27 14:28:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=25720ms code=65 keys=
+2026-12-27 14:28:34 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=26431ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=7 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-2.75,0.65,2.07) raw=[{"normal":{"x":0.0000012226523722347338,"y":-0.9999999403953552,"z":-0.0000024453047444694676},"point":{"x":-2.7452328205108643,"y":0.000002205371856689453,"z":2.073521137237549},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:34 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=26431ms lifecycle=7 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:34 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=26431ms state=landing
+2026-12-27 14:28:34 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=26431ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=7 modeAfter=idle
+2026-12-27 14:28:34 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=26682ms code=68
+2026-12-27 14:28:35 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=27193ms state=sprint
+2026-12-27 14:28:35 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=27277ms code=32
+2026-12-27 14:28:35 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=27293ms kind=jump vy=6.5 count=7 source=Motion
+2026-12-27 14:28:35 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=27311ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=7 type=EXIT note=closed points=0
+2026-12-27 14:28:35 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=27311ms lifecycle=7 type=EXIT vs Ground sheepPos=(-0.83,0.86,2.07)
+2026-12-27 14:28:35 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=27512ms code=32 keys=68
+2026-12-27 14:28:35 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=27563ms code=68 keys=
+2026-12-27 14:28:36 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=28602ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=8 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.03,0.65,2.07) raw=[{"normal":{"x":0.0000037443728615471628,"y":-0.9999999403953552,"z":6.113261861173669e-7},"point":{"x":-0.03412121534347534,"y":0.000002205371856689453,"z":2.0735223293304443},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:36 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=28602ms lifecycle=8 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:36 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=28602ms state=landing
+2026-12-27 14:28:36 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=28602ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=8 modeAfter=idle
+2026-12-27 14:28:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=28988ms code=68
+2026-12-27 14:28:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=29362ms state=sprint
+2026-12-27 14:28:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=29464ms code=68 keys=
+2026-12-27 14:28:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=29481ms state=idle
+2026-12-27 14:28:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=29653ms code=65
+2026-12-27 14:28:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=29670ms state=sprint
+2026-12-27 14:28:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=29840ms code=65 keys=
+2026-12-27 14:28:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=29857ms state=idle
+2026-12-27 14:28:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=30594ms code=65
+2026-12-27 14:28:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=30612ms state=sprint
+2026-12-27 14:28:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=30819ms code=32
+2026-12-27 14:28:39 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=30836ms kind=jump vy=6.5 count=8 source=Motion
+2026-12-27 14:28:39 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=30853ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=8 type=EXIT note=closed points=0
+2026-12-27 14:28:39 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=30853ms lifecycle=8 type=EXIT vs Ground sheepPos=(0.07,0.86,2.07)
+2026-12-27 14:28:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=31023ms code=65 keys=32
+2026-12-27 14:28:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=31041ms code=32 keys=
+2026-12-27 14:28:40 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=32139ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=9 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.47,0.65,2.07) raw=[{"normal":{"x":0.0000016047312101363786,"y":-0.9999999403953552,"z":-0.0000024453047444694676},"point":{"x":-0.46789973974227905,"y":0.000002205371856689453,"z":2.073521137237549},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:40 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=32139ms lifecycle=9 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=32139ms state=landing
+2026-12-27 14:28:40 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=32139ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=9 modeAfter=idle
+2026-12-27 14:28:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=32379ms code=87
+2026-12-27 14:28:41 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=32899ms state=sprint
+2026-12-27 14:28:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=32933ms code=32
+2026-12-27 14:28:41 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=32949ms kind=jump vy=6.5 count=9 source=Motion
+2026-12-27 14:28:41 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=32966ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=9 type=EXIT note=closed points=0
+2026-12-27 14:28:41 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=32966ms lifecycle=9 type=EXIT vs Ground sheepPos=(-0.47,0.86,0.27)
+2026-12-27 14:28:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=33118ms code=32 keys=87
+2026-12-27 14:28:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=33171ms code=87 keys=
+2026-12-27 14:28:42 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=34248ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=10 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.47,0.65,-0.37) raw=[{"normal":{"x":6.495332058875647e-7,"y":-0.9999999403953552,"z":9.169880854642543e-7},"point":{"x":-0.46790003776550293,"y":0.000002682209014892578,"z":-0.3744771480560303},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:42 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=34248ms lifecycle=10 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=34248ms state=landing
+2026-12-27 14:28:42 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=34248ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=10 modeAfter=idle
+2026-12-27 14:28:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=34349ms code=68
+2026-12-27 14:28:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=34483ms code=68 keys=
+2026-12-27 14:28:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=34693ms code=83
+2026-12-27 14:28:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=35014ms state=sprint
+2026-12-27 14:28:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=35352ms code=68
+2026-12-27 14:28:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=35401ms code=83 keys=68
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=35910ms code=68
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=36145ms code=32
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=36161ms kind=jump vy=6.5 count=10 source=Motion
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=36178ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=10 type=EXIT note=closed points=0
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=36178ms lifecycle=10 type=EXIT vs Ground sheepPos=(2.43,0.86,1.75)
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=36601ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=11 type=ENTER note=opened points=1 vs EastBlock class=fixed topHit=disabled qi=30 sheepPos=(3.75,2.53,1.75) raw=[{"normal":{"x":-0.8192527890205383,"y":0.573432445526123,"z":1.475355873026274e-7},"point":{"x":3.9957587718963623,"y":1.9909664392471313,"z":1.7455549240112305},"isBodyA":true}] velY=2.03
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=36601ms lifecycle=11 support=false reason=rising mode=air dup=false
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=36687ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=11 type=EXIT note=closed points=0
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=36687ms lifecycle=11 type=EXIT vs EastBlock sheepPos=(3.99,2.68,1.75)
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=36754ms code=68 keys=32
+2026-12-27 14:28:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=36772ms code=32 keys=
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=37010ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=12 type=ENTER note=opened points=1 vs EastBlock class=fixed topHit=disabled qi=30 sheepPos=(4.20,2.65,1.75) raw=[{"normal":{"x":0,"y":1,"z":-2.9419067004710087e-7},"point":{"x":4.203680038452148,"y":2.0152111053466797,"z":1.7455551624298096},"isBodyA":true}] velY=-0.91
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=37010ms lifecycle=12 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=37010ms state=landing
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=37010ms vs EastBlock pair=08cgy2adRPrqY/C7CXiByS lifecycleId=12 modeAfter=idle
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=37600ms code=32
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=37617ms kind=jump vy=6.5 count=11 source=Motion
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=37634ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=12 type=EXIT note=closed points=0
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=37634ms lifecycle=12 type=EXIT vs EastBlock sheepPos=(4.20,2.86,1.75)
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=37684ms code=32 keys=
+2026-12-27 14:28:45 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=37769ms state=sprint
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=38917ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=13 type=ENTER note=opened points=1 vs EastBlock class=fixed topHit=disabled qi=30 sheepPos=(4.20,2.65,1.75) raw=[{"normal":{"x":0,"y":1,"z":-3.0566326358894e-7},"point":{"x":4.203680038452148,"y":2.000001907348633,"z":1.7455551624298096},"isBodyA":true}] velY=-0.00
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=38917ms lifecycle=13 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=38917ms state=landing
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=38917ms vs EastBlock pair=08cgy2adRPrqY/C7CXiByS lifecycleId=13 modeAfter=idle
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=39120ms code=65
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=39234ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=13 type=EXIT note=closed points=0
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=39234ms lifecycle=13 type=EXIT vs EastBlock sheepPos=(3.84,2.63,1.75)
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT-LOST] t=39370ms falling velY=-1.50
+2026-12-27 14:28:47 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=39675ms state=sprint
+2026-12-27 14:28:48 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=39845ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=14 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(1.97,0.60,1.75) raw=[{"normal":{"x":0.0000014377009165400523,"y":-1,"z":-1.7971261456750653e-7},"point":{"x":1.9707932472229004,"y":-0.058333516120910645,"z":1.7455549240112305},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:48 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=39845ms lifecycle=14 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:48 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=39845ms state=landing
+2026-12-27 14:28:48 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=39845ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=14 modeAfter=move
+2026-12-27 14:28:48 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=40604ms state=sprint
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=41228ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=41228ms begin id=touch0 nid=4 at=(1146,580) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=41244ms kind=jump vy=6.5 count=12 source=Motion
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=41261ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=14 type=EXIT note=closed points=0
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=41261ms lifecycle=14 type=EXIT vs Ground sheepPos=(-2.36,0.86,1.75)
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=41740ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=15 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-3.86,2.61,1.75) raw=[{"normal":{"x":0.5904866456985474,"y":0.807047426700592,"z":2.9754809816040506e-7},"point":{"x":-4.010098457336426,"y":2.0008678436279297,"z":1.7455549240112305},"isBodyA":true}] velY=1.52
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=41740ms lifecycle=15 support=false reason=rising mode=air dup=false
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=41792ms end id=touch0 nid=4 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=41792ms code=65 keys=
+2026-12-27 14:28:49 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=41792ms BLUR cancelled by focus (preview click)
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=41810ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=15 type=EXIT note=closed points=0
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=41810ms lifecycle=15 type=EXIT vs WestBlock sheepPos=(-4.02,2.68,1.75)
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=41876ms code=65 keys=
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=42012ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=16 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-4.02,2.65,1.75) raw=[{"normal":{"x":0.06164142116904259,"y":0.9980983734130859,"z":2.9630703579641704e-7},"point":{"x":-4.0367751121521,"y":2.0122172832489014,"z":1.7455549240112305},"isBodyA":true}] velY=-0.74
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=42012ms lifecycle=16 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=42012ms state=landing
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=42012ms vs WestBlock pair=691oNj1kxOc7HyxMVIsq4l lifecycleId=16 modeAfter=idle
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=42384ms code=65
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=42570ms code=65 keys=
+2026-12-27 14:28:50 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=42771ms state=idle
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=43006ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=43006ms begin id=touch0 nid=5 at=(1146,580) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=43023ms kind=jump vy=6.5 count=13 source=Motion
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=43023ms state=sprint
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=43041ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=16 type=EXIT note=closed points=0
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=43041ms lifecycle=16 type=EXIT vs WestBlock sheepPos=(-4.58,2.86,1.75)
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=43125ms BLUR cancelled by focus (preview click)
+2026-12-27 14:28:51 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=43125ms end id=touch0 nid=5 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:28:52 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=44328ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=17 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-4.58,2.65,1.75) raw=[{"normal":{"x":1.5283163179447e-7,"y":1,"z":-0.00000122265305435576},"point":{"x":-4.582544803619385,"y":2.000001907348633,"z":1.7455554008483887},"isBodyA":true}] velY=-0.00
+2026-12-27 14:28:52 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=44328ms lifecycle=17 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:52 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=44328ms state=landing
+2026-12-27 14:28:52 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=44328ms vs WestBlock pair=691oNj1kxOc7HyxMVIsq4l lifecycleId=17 modeAfter=idle
+2026-12-27 14:28:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=44514ms code=68
+2026-12-27 14:28:52 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=44770ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=17 type=EXIT note=closed points=0
+2026-12-27 14:28:52 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=44770ms lifecycle=17 type=EXIT vs WestBlock sheepPos=(-3.80,2.62,1.75)
+2026-12-27 14:28:53 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT-LOST] t=44907ms falling velY=-1.67
+2026-12-27 14:28:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=45091ms state=sprint
+2026-12-27 14:28:53 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=45365ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=18 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-1.99,0.60,1.75) raw=[{"normal":{"x":7.188492077148112e-7,"y":-1,"z":-0.000002875396830859245},"point":{"x":-1.9887678623199463,"y":-0.05833292007446289,"z":1.745553970336914},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:53 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=45365ms lifecycle=18 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=45365ms state=landing
+2026-12-27 14:28:53 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=45365ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=18 modeAfter=move
+2026-12-27 14:28:53 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=45755ms code=68 keys=
+2026-12-27 14:28:54 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=45874ms code=87
+2026-12-27 14:28:54 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=46128ms state=sprint
+2026-12-27 14:28:54 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=46483ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:28:54 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=46483ms begin id=touch0 nid=6 at=(1146,580) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:28:54 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=46500ms kind=jump vy=6.5 count=14 source=Motion
+2026-12-27 14:28:54 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=46518ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=18 type=EXIT note=closed points=0
+2026-12-27 14:28:54 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=46518ms lifecycle=18 type=EXIT vs Ground sheepPos=(-0.80,0.86,-0.22)
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=47163ms end id=touch0 nid=6 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=47163ms codes=87
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=47163ms BLUR cancelled by focus (preview click)
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=47163ms code=87 keys=
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=47196ms code=87 keys=
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=47262ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=c5t7MsGLtFCJKxm0/6+YVy pair=31xP4PU0tMNKwfkXt/KWhr|c5t7MsGLtFCJKxm0/6+YVy lifecycleId=19 type=ENTER note=opened points=1 vs ObstacleWall class=fixed topHit=disabled qi=30 sheepPos=(-0.80,2.65,-2.24) raw=[{"normal":{"x":-0.000009803356988413725,"y":-1,"z":-5.931030955252936e-7},"point":{"x":-0.8030378818511963,"y":2.0000014305114746,"z":-2.2437870502471924},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=47262ms lifecycle=19 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=47262ms state=landing
+2026-12-27 14:28:55 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=47262ms vs ObstacleWall pair=c5t7MsGLtFCJKxm0/6+YVy lifecycleId=19 modeAfter=idle
+2026-12-27 14:28:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=47955ms code=32
+2026-12-27 14:28:56 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=47972ms kind=jump vy=6.5 count=15 source=Motion
+2026-12-27 14:28:56 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=47989ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=c5t7MsGLtFCJKxm0/6+YVy pair=31xP4PU0tMNKwfkXt/KWhr|c5t7MsGLtFCJKxm0/6+YVy lifecycleId=19 type=EXIT note=closed points=0
+2026-12-27 14:28:56 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=47989ms lifecycle=19 type=EXIT vs ObstacleWall sheepPos=(-0.80,2.86,-2.24)
+2026-12-27 14:28:56 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=48024ms state=sprint
+2026-12-27 14:28:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=48024ms code=32 keys=
+2026-12-27 14:28:57 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=49274ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=c5t7MsGLtFCJKxm0/6+YVy pair=31xP4PU0tMNKwfkXt/KWhr|c5t7MsGLtFCJKxm0/6+YVy lifecycleId=20 type=ENTER note=opened points=1 vs ObstacleWall class=fixed topHit=disabled qi=30 sheepPos=(-0.80,2.65,-2.24) raw=[{"normal":{"x":-0.000009803345164982602,"y":-1,"z":-5.931023565608484e-7},"point":{"x":-0.8030378818511963,"y":2.000001907348633,"z":-2.2437870502471924},"isBodyA":false}] velY=-0.00
+2026-12-27 14:28:57 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=49274ms lifecycle=20 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:57 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=49274ms state=landing
+2026-12-27 14:28:57 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=49274ms vs ObstacleWall pair=c5t7MsGLtFCJKxm0/6+YVy lifecycleId=20 modeAfter=idle
+2026-12-27 14:28:57 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=49359ms code=88
+2026-12-27 14:28:58 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=50032ms state=idle
+2026-12-27 14:28:58 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=50083ms code=88 keys=
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=50793ms code=83
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=50809ms state=sprint
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=50962ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=c5t7MsGLtFCJKxm0/6+YVy pair=31xP4PU0tMNKwfkXt/KWhr|c5t7MsGLtFCJKxm0/6+YVy lifecycleId=20 type=EXIT note=closed points=0
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=50962ms lifecycle=20 type=EXIT vs ObstacleWall sheepPos=(-0.80,2.63,-1.73)
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT-LOST] t=51113ms falling velY=-1.64
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=51564ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=21 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.80,0.62,0.14) raw=[{"normal":{"x":-0.000004417899617692456,"y":-1,"z":-0.000002378869112362736},"point":{"x":-0.803036093711853,"y":-0.03921771049499512,"z":0.14102542400360107},"isBodyA":false}] velY=0.47
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=51564ms lifecycle=21 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=51564ms state=landing
+2026-12-27 14:28:59 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=51564ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=21 modeAfter=move
+2026-12-27 14:29:00 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=52327ms state=sprint
+2026-12-27 14:29:01 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=53258ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:01 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=53278ms begin id=touch0 nid=7 at=(1146,580) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:29:01 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=53294ms kind=jump vy=6.5 count=16 source=Motion
+2026-12-27 14:29:01 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=53311ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=21 type=EXIT note=closed points=0
+2026-12-27 14:29:01 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=53311ms lifecycle=21 type=EXIT vs Ground sheepPos=(-0.80,0.86,5.46)
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=53988ms end id=touch0 nid=7 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=53988ms codes=83
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=53988ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=53988ms code=83 keys=
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=54005ms code=83 keys=
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=54072ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=56SPRiICVBv63Hunv8uGof pair=31xP4PU0tMNKwfkXt/KWhr|56SPRiICVBv63Hunv8uGof lifecycleId=22 type=ENTER note=opened points=1 vs SouthWall class=fixed topHit=disabled qi=30 sheepPos=(-0.80,2.63,7.60) raw=[{"normal":{"x":-4.636675612346153e-7,"y":0.9349291920661926,"z":-0.3548341989517212},"point":{"x":-0.803034245967865,"y":2.003331422805786,"z":7.717350006103516},"isBodyA":true}] velY=-0.32
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=54072ms lifecycle=22 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=54072ms state=landing
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=54072ms vs SouthWall pair=56SPRiICVBv63Hunv8uGof lifecycleId=22 modeAfter=idle
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=54632ms code=83
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=54715ms code=83 keys=
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=54732ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=56SPRiICVBv63Hunv8uGof pair=31xP4PU0tMNKwfkXt/KWhr|56SPRiICVBv63Hunv8uGof lifecycleId=22 type=EXIT note=closed points=0
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=54732ms lifecycle=22 type=EXIT vs SouthWall sheepPos=(-0.80,2.67,7.84)
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=54782ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=56SPRiICVBv63Hunv8uGof pair=31xP4PU0tMNKwfkXt/KWhr|56SPRiICVBv63Hunv8uGof lifecycleId=23 type=ENTER note=opened points=1 vs SouthWall class=fixed topHit=disabled qi=30 sheepPos=(-0.80,2.66,7.84) raw=[{"normal":{"x":-0.0000015069692835822934,"y":1,"z":-1.1302270053192842e-7},"point":{"x":-0.8030338883399963,"y":2.015526533126831,"z":7.838385581970215},"isBodyA":true}] velY=-0.43
+2026-12-27 14:29:02 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=54782ms lifecycle=23 support=true reason=foot-support mode=idle dup=false
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=54833ms state=idle
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=55169ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=55169ms begin id=touch0 nid=8 at=(1146,580) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=55185ms kind=jump vy=6.5 count=17 source=Motion
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=55185ms state=sprint
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=55202ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=56SPRiICVBv63Hunv8uGof pair=31xP4PU0tMNKwfkXt/KWhr|56SPRiICVBv63Hunv8uGof lifecycleId=23 type=EXIT note=closed points=0
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=55202ms lifecycle=23 type=EXIT vs SouthWall sheepPos=(-0.80,2.86,7.84)
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=55302ms end id=touch0 nid=8 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:29:03 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=55319ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:04 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=56267ms code=68
+2026-12-27 14:29:04 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=56487ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=56SPRiICVBv63Hunv8uGof pair=31xP4PU0tMNKwfkXt/KWhr|56SPRiICVBv63Hunv8uGof lifecycleId=24 type=ENTER note=opened points=1 vs SouthWall class=fixed topHit=disabled qi=30 sheepPos=(-0.16,2.65,7.84) raw=[{"normal":{"x":-7.842675699976098e-7,"y":1,"z":-3.921337921042323e-8},"point":{"x":-0.16303405165672302,"y":2.000001907348633,"z":7.838385581970215},"isBodyA":true}] velY=-0.00
+2026-12-27 14:29:04 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=56487ms lifecycle=24 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:29:04 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=56487ms state=landing
+2026-12-27 14:29:04 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=56487ms vs SouthWall pair=56SPRiICVBv63Hunv8uGof lifecycleId=24 modeAfter=move
+2026-12-27 14:29:04 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=56521ms code=68 keys=
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=56890ms code=87
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=56991ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=56SPRiICVBv63Hunv8uGof pair=31xP4PU0tMNKwfkXt/KWhr|56SPRiICVBv63Hunv8uGof lifecycleId=24 type=EXIT note=closed points=0
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=56991ms lifecycle=24 type=EXIT vs SouthWall sheepPos=(-0.06,2.63,7.52)
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT-LOST] t=57144ms falling velY=-1.67
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=57247ms state=sprint
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=57298ms code=87 keys=
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=57603ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=25 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.06,0.60,6.56) raw=[{"normal":{"x":-0.0000024092721560009522,"y":-1,"z":7.188504582700261e-7},"point":{"x":-0.05992528051137924,"y":-0.058333516120910645,"z":6.563719749450684},"isBodyA":false}] velY=0.00
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=57603ms lifecycle=25 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=57603ms state=landing
+2026-12-27 14:29:05 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=57603ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=25 modeAfter=idle
+2026-12-27 14:29:06 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=57893ms code=87
+2026-12-27 14:29:06 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=58363ms state=sprint
+2026-12-27 14:29:06 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=58412ms code=87 keys=
+2026-12-27 14:29:06 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=58429ms state=idle
+2026-12-27 14:29:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=59257ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:07 - log: [PreviewInEditor] [D1-20261227062808] [BURST-REJECT] t=59257ms precheck reason=insufficient-qi qi=30 mode=idle pendingPreserved=true
+2026-12-27 14:29:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=59257ms begin id=touch0 nid=9 at=(977,445) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=30
+2026-12-27 14:29:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=59429ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=59429ms end id=touch0 nid=9 result={"ok":true,"control":"burst"} mode=idle
+2026-12-27 14:29:08 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=59818ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:08 - log: [PreviewInEditor] [D1-20261227062808] [BURST-REJECT] t=59818ms precheck reason=insufficient-qi qi=30 mode=idle pendingPreserved=true
+2026-12-27 14:29:08 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=59818ms begin id=touch0 nid=10 at=(977,445) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=30
+2026-12-27 14:29:08 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=60259ms end id=touch0 nid=10 result={"ok":true,"control":"burst"} mode=idle
+2026-12-27 14:29:08 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=60259ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=61168ms code=87
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=61186ms state=sprint
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=61422ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [BURST-REJECT] t=61439ms precheck reason=insufficient-qi qi=30 mode=move pendingPreserved=true
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=61439ms begin id=touch0 nid=11 at=(977,445) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=move qi=30
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=61606ms end id=touch0 nid=11 result={"ok":true,"control":"burst"} mode=move
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=61623ms codes=87
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=61623ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=61640ms state=idle
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=61757ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [BURST-REJECT] t=61775ms precheck reason=insufficient-qi qi=30 mode=idle pendingPreserved=true
+2026-12-27 14:29:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=61775ms begin id=touch0 nid=12 at=(977,445) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=30
+2026-12-27 14:29:10 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=62472ms code=87
+2026-12-27 14:29:10 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=62488ms state=sprint
+2026-12-27 14:29:11 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=63282ms code=87 keys=
+2026-12-27 14:29:11 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=63299ms state=idle
+2026-12-27 14:29:12 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=63920ms code=83
+2026-12-27 14:29:12 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=63937ms state=sprint
+2026-12-27 14:29:13 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=64922ms code=83 keys=
+2026-12-27 14:29:13 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=64938ms state=idle
+2026-12-27 14:29:13 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=65766ms code=65
+2026-12-27 14:29:13 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=65783ms state=sprint
+2026-12-27 14:29:14 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=66053ms code=65 keys=
+2026-12-27 14:29:14 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=66071ms state=idle
+2026-12-27 14:29:14 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=66576ms code=68
+2026-12-27 14:29:14 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=66593ms state=sprint
+2026-12-27 14:29:15 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=67117ms code=68 keys=
+2026-12-27 14:29:15 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=67135ms state=idle
+2026-12-27 14:29:15 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=67252ms end id=touch0 nid=12 result={"ok":true,"control":"burst"} mode=idle
+2026-12-27 14:29:15 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=67252ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:15 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=67436ms code=87
+2026-12-27 14:29:15 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=67452ms state=sprint
+2026-12-27 14:29:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=68193ms code=87 keys=
+2026-12-27 14:29:16 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=68210ms state=idle
+2026-12-27 14:29:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=68413ms code=83
+2026-12-27 14:29:16 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=68431ms state=sprint
+2026-12-27 14:29:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=68718ms code=83 keys=
+2026-12-27 14:29:16 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=68735ms state=idle
+2026-12-27 14:29:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=69192ms code=16
+2026-12-27 14:29:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=70006ms code=65
+2026-12-27 14:29:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=70022ms state=sprint
+2026-12-27 14:29:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=70430ms code=65 keys=16
+2026-12-27 14:29:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=70446ms state=idle
+2026-12-27 14:29:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=70446ms code=16 keys=
+2026-12-27 14:29:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=70766ms code=16
+2026-12-27 14:29:19 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=71135ms code=68
+2026-12-27 14:29:19 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=71151ms state=sprint
+2026-12-27 14:29:19 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=71504ms code=68 keys=16
+2026-12-27 14:29:19 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=71521ms state=idle
+2026-12-27 14:29:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=71827ms code=87
+2026-12-27 14:29:20 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=71843ms state=sprint
+2026-12-27 14:29:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=72179ms code=87 keys=16
+2026-12-27 14:29:20 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=72196ms state=idle
+2026-12-27 14:29:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=72604ms code=83
+2026-12-27 14:29:20 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=72621ms state=sprint
+2026-12-27 14:29:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=72893ms code=16 keys=83
+2026-12-27 14:29:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=72977ms code=83 keys=
+2026-12-27 14:29:21 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=72994ms state=idle
+2026-12-27 14:29:23 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=74920ms code=65
+2026-12-27 14:29:23 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=74937ms state=sprint
+2026-12-27 14:29:23 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=75645ms code=65 keys=
+2026-12-27 14:29:23 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=75663ms state=idle
+2026-12-27 14:29:24 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=76003ms code=68
+2026-12-27 14:29:24 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=76019ms state=sprint
+2026-12-27 14:29:24 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=76256ms code=68 keys=
+2026-12-27 14:29:24 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=76274ms state=idle
+2026-12-27 14:29:26 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=77797ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:26 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=77797ms begin id=touch0 nid=13 at=(1147,364) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 14:29:26 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=77814ms state=charge
+2026-12-27 14:29:27 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=79118ms code=68
+2026-12-27 14:29:27 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=79758ms end id=touch0 nid=13 result={"ok":true,"control":"brace"} mode=move
+2026-12-27 14:29:27 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=79758ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:27 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=79776ms {"x":1,"y":0}
+2026-12-27 14:29:27 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=79776ms state=sprint
+2026-12-27 14:29:27 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP-SYNTHETIC-IGNORED] t=79776ms code=68
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=81065ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=26 type=ENTER note=opened points=1 vs EastBlock class=fixed topHit=disabled qi=30 sheepPos=(3.67,0.65,2.80) raw=[{"normal":{"x":-1,"y":1.6338437092144886e-7,"z":-3.267687418428977e-7},"point":{"x":4.0251874923706055,"y":0.7333332300186157,"z":2.7999958992004395},"isBodyA":true}] velY=0.00
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=81065ms lifecycle=26 support=false reason=no-foot-support mode=move dup=false
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=81235ms code=68 keys=
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=81252ms state=idle
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=81557ms code=65
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=81574ms state=sprint
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=81591ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=08cgy2adRPrqY/C7CXiByS pair=31xP4PU0tMNKwfkXt/KWhr|08cgy2adRPrqY/C7CXiByS lifecycleId=26 type=EXIT note=closed points=0
+2026-12-27 14:29:29 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=81591ms lifecycle=26 type=EXIT vs EastBlock sheepPos=(3.55,0.65,2.80)
+2026-12-27 14:29:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=81885ms code=65 keys=
+2026-12-27 14:29:30 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=81901ms state=idle
+2026-12-27 14:29:31 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=83601ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:29:31 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=83601ms begin id=touch0 nid=14 at=(1122,351) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 14:29:31 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=83618ms state=charge
+2026-12-27 14:29:32 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=84657ms code=65
+2026-12-27 14:29:34 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=86096ms end id=touch0 nid=14 result={"ok":true,"control":"brace"} mode=move
+2026-12-27 14:29:34 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP-SYNTHETIC-IGNORED] t=86096ms code=65
+2026-12-27 14:29:34 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=86096ms BLUR cancelled by focus (preview click)
+2026-12-27 14:29:34 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=86113ms {"x":-1,"y":0}
+2026-12-27 14:29:34 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=86113ms state=sprint
+2026-12-27 14:29:35 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=87198ms code=65 keys=
+2026-12-27 14:29:35 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=87215ms state=idle
+2026-12-27 14:29:36 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=88065ms code=68
+2026-12-27 14:29:36 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=88082ms state=sprint
+2026-12-27 14:29:36 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=88455ms code=68 keys=
+2026-12-27 14:29:36 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=88472ms state=idle
+2026-12-27 14:29:36 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=88539ms code=87
+2026-12-27 14:29:36 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=88557ms state=sprint
+2026-12-27 14:29:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=89234ms code=87 keys=
+2026-12-27 14:29:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=89250ms state=idle
+2026-12-27 14:29:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=89401ms code=83
+2026-12-27 14:29:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=89418ms state=sprint
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=90041ms code=83 keys=
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=90058ms state=idle
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=90075ms code=68
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=90092ms state=sprint
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=90397ms code=68 keys=
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=90415ms state=idle
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=90482ms code=83
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=90499ms state=sprint
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=90666ms code=83 keys=
+2026-12-27 14:29:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=90683ms state=idle
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=90820ms code=65
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=90837ms state=sprint
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=91004ms code=65 keys=
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=91020ms state=idle
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=91122ms code=83
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=91139ms state=sprint
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=91356ms code=83 keys=
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=91373ms state=idle
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=91555ms code=68
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=91572ms state=sprint
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=91656ms code=87
+2026-12-27 14:29:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=91778ms code=68 keys=87
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=91897ms code=87 keys=
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=91913ms state=idle
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=92123ms code=83
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=92140ms state=sprint
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=92325ms code=68
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=92410ms code=83 keys=68
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=92477ms code=68 keys=
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=92495ms state=idle
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=92512ms code=83
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=92529ms state=sprint
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=92629ms code=83 keys=
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=92646ms state=idle
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=92731ms code=65
+2026-12-27 14:29:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=92747ms state=sprint
+2026-12-27 14:29:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=92982ms code=65 keys=
+2026-12-27 14:29:41 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=92999ms state=idle
+2026-12-27 14:29:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=93559ms code=87
+2026-12-27 14:29:41 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=93576ms state=sprint
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=93900ms code=87 keys=
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=93917ms state=idle
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=94104ms code=83
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=94121ms state=sprint
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=94409ms code=83 keys=
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=94425ms state=idle
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=94544ms code=65
+2026-12-27 14:29:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=94562ms state=sprint
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=94820ms code=65 keys=
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=94838ms state=idle
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=95245ms code=83
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=95262ms state=sprint
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=95467ms code=83 keys=
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=95483ms state=idle
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=95670ms code=68
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=95687ms state=sprint
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=95705ms code=68 keys=
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=95723ms state=idle
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=95740ms code=65
+2026-12-27 14:29:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=95757ms state=sprint
+2026-12-27 14:29:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=96185ms code=65 keys=
+2026-12-27 14:29:44 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=96201ms state=idle
+2026-12-27 14:29:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=96269ms code=68
+2026-12-27 14:29:44 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=96286ms state=sprint
+2026-12-27 14:29:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=96505ms code=68 keys=
+2026-12-27 14:29:44 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=96523ms state=idle
+2026-12-27 14:29:47 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=99179ms code=70
+2026-12-27 14:29:47 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=99196ms state=charge
+2026-12-27 14:29:48 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=100127ms code=68
+2026-12-27 14:29:49 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=101192ms code=70 keys=68
+2026-12-27 14:29:49 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=101209ms {"x":1,"y":0}
+2026-12-27 14:29:49 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=101209ms state=sprint
+2026-12-27 14:29:49 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=101714ms code=68
+2026-12-27 14:29:50 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=102120ms code=68 keys=
+2026-12-27 14:29:50 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=102137ms state=idle
+2026-12-27 14:29:51 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=103015ms code=65
+2026-12-27 14:29:51 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=103031ms state=sprint
+2026-12-27 14:29:51 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=103133ms code=65 keys=
+2026-12-27 14:29:51 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=103150ms state=idle
+2026-12-27 14:29:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=103791ms code=65
+2026-12-27 14:29:52 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=103808ms state=sprint
+2026-12-27 14:29:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=103877ms code=65 keys=
+2026-12-27 14:29:52 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=103894ms state=idle
+2026-12-27 14:29:53 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=104841ms code=70
+2026-12-27 14:29:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=104858ms state=charge
+2026-12-27 14:29:53 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=105196ms code=65
+2026-12-27 14:29:54 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=106414ms code=70 keys=65
+2026-12-27 14:29:54 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=106431ms {"x":-1,"y":0}
+2026-12-27 14:29:54 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=106431ms state=sprint
+2026-12-27 14:29:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=106917ms code=65
+2026-12-27 14:29:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=107219ms code=65 keys=
+2026-12-27 14:29:55 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=107236ms state=idle
+2026-12-27 14:30:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=164598ms code=68
+2026-12-27 14:30:52 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=164616ms state=sprint
+2026-12-27 14:30:53 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=164850ms code=68 keys=
+2026-12-27 14:30:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=164868ms state=idle
+2026-12-27 14:30:54 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=165801ms code=68
+2026-12-27 14:30:54 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=165818ms state=sprint
+2026-12-27 14:30:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=166991ms code=68 keys=
+2026-12-27 14:30:55 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=167008ms state=idle
+2026-12-27 14:30:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=167091ms code=65
+2026-12-27 14:30:55 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=167109ms state=sprint
+2026-12-27 14:30:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=167261ms code=65 keys=
+2026-12-27 14:30:55 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=167277ms state=idle
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=171965ms code=65
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=171982ms state=sprint
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=172490ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=172490ms begin id=touch0 nid=15 at=(1143,563) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=172507ms kind=jump vy=6.5 count=18 source=Motion
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=172524ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=25 type=EXIT note=closed points=0
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=172524ms lifecycle=25 type=EXIT vs Ground sheepPos=(0.12,0.86,5.05)
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=172608ms end id=touch0 nid=15 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=172608ms code=65 keys=
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=172608ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:00 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=172776ms code=65 keys=
+2026-12-27 14:31:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=173805ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=27 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.14,0.65,5.05) raw=[{"normal":{"x":-0.0000020441193555598147,"y":-1,"z":-6.113254471529217e-7},"point":{"x":-0.14174754917621613,"y":0.000002682209014892578,"z":5.047086715698242},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:02 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=173805ms lifecycle=27 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:02 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=173805ms state=landing
+2026-12-27 14:31:02 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=173805ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=27 modeAfter=idle
+2026-12-27 14:31:02 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=174567ms state=idle
+2026-12-27 14:31:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=175712ms code=87
+2026-12-27 14:31:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=175729ms state=sprint
+2026-12-27 14:31:04 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=175847ms code=87 keys=
+2026-12-27 14:31:04 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=175864ms state=idle
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=176937ms code=87
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=176954ms state=sprint
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=177325ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=177325ms begin id=touch0 nid=16 at=(1149,562) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=177341ms kind=jump vy=6.5 count=19 source=Motion
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=177358ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=27 type=EXIT note=closed points=0
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=177358ms lifecycle=27 type=EXIT vs Ground sheepPos=(-0.14,0.86,3.34)
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=177444ms codes=87
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=177444ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=177444ms end id=touch0 nid=16 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:06 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=178154ms code=87 keys=
+2026-12-27 14:31:06 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=178643ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=28 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.14,0.65,3.08) raw=[{"normal":{"x":0.0000010507168326512328,"y":-0.9999999403953552,"z":-9.169892791760503e-7},"point":{"x":-0.14174649119377136,"y":0.000002205371856689453,"z":3.0755300521850586},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:06 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=178643ms lifecycle=28 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:06 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=178643ms state=landing
+2026-12-27 14:31:06 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=178643ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=28 modeAfter=idle
+2026-12-27 14:31:07 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=179405ms state=idle
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=179810ms code=65
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=179827ms state=sprint
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=180535ms code=65 keys=
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=180552ms state=idle
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=180568ms code=68
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=180585ms state=sprint
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=180775ms code=68 keys=
+2026-12-27 14:31:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=180792ms state=idle
+2026-12-27 14:31:09 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=181397ms code=68
+2026-12-27 14:31:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=181413ms state=sprint
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=181836ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=181836ms begin id=touch0 nid=17 at=(1131,550) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=181854ms kind=jump vy=6.5 count=20 source=Motion
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=181871ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=28 type=EXIT note=closed points=0
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=181871ms lifecycle=28 type=EXIT vs Ground sheepPos=(-0.29,0.86,3.08)
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=181920ms end id=touch0 nid=17 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=181920ms code=68 keys=
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=181920ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:10 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=182628ms code=68 keys=
+2026-12-27 14:31:11 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=183153ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=29 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.13,0.65,3.08) raw=[{"normal":{"x":0.0000016047312101363786,"y":-0.9999999403953552,"z":-0.0000012226523722347338},"point":{"x":-0.132858008146286,"y":0.000002205371856689453,"z":3.0755300521850586},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:11 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=183153ms lifecycle=29 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:11 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=183153ms state=landing
+2026-12-27 14:31:11 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=183153ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=29 modeAfter=idle
+2026-12-27 14:31:12 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=183912ms state=idle
+2026-12-27 14:31:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=189652ms code=65
+2026-12-27 14:31:17 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=189670ms state=sprint
+2026-12-27 14:31:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=189838ms code=65 keys=
+2026-12-27 14:31:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=189855ms state=idle
+2026-12-27 14:31:27 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=199745ms code=83
+2026-12-27 14:31:27 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=199762ms state=sprint
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=200067ms code=83 keys=
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=200084ms state=idle
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=200656ms code=68
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=200673ms state=sprint
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=200689ms code=68 keys=
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=200705ms state=idle
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=200739ms code=87
+2026-12-27 14:31:28 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=200756ms state=sprint
+2026-12-27 14:31:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=201147ms code=87 keys=
+2026-12-27 14:31:29 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=201164ms state=idle
+2026-12-27 14:31:31 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=203162ms code=68
+2026-12-27 14:31:31 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=203179ms state=sprint
+2026-12-27 14:31:31 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=203685ms code=68 keys=
+2026-12-27 14:31:31 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=203702ms state=idle
+2026-12-27 14:31:31 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=203786ms code=65
+2026-12-27 14:31:31 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=203803ms state=sprint
+2026-12-27 14:31:32 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=204064ms code=65 keys=
+2026-12-27 14:31:32 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=204082ms state=idle
+2026-12-27 14:31:32 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=204303ms code=68
+2026-12-27 14:31:32 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=204319ms state=sprint
+2026-12-27 14:31:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=204961ms code=68 keys=
+2026-12-27 14:31:33 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=204978ms state=idle
+2026-12-27 14:31:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=204978ms code=65
+2026-12-27 14:31:33 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=204994ms state=sprint
+2026-12-27 14:31:34 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=206215ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:34 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=206232ms begin id=touch0 nid=18 at=(1125,560) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:34 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=206249ms kind=jump vy=6.5 count=21 source=Motion
+2026-12-27 14:31:34 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=206265ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=29 type=EXIT note=closed points=0
+2026-12-27 14:31:34 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=206265ms lifecycle=29 type=EXIT vs Ground sheepPos=(-1.73,0.86,2.82)
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=207005ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=30 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-4.07,2.65,2.82) raw=[{"normal":{"x":0.030837904661893845,"y":0.9995243549346924,"z":6.110372510192974e-7},"point":{"x":-4.038760662078857,"y":2.0001676082611084,"z":2.8177528381347656},"isBodyA":true}] velY=0.06
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=207005ms lifecycle=30 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=207005ms state=landing
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=207005ms vs WestBlock pair=691oNj1kxOc7HyxMVIsq4l lifecycleId=30 modeAfter=move
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=207123ms end id=touch0 nid=18 result={"ok":true,"control":"jump"} mode=move
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=207123ms code=65 keys=
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=207123ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=207173ms code=65 keys=
+2026-12-27 14:31:35 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=207765ms state=idle
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=208880ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=208880ms begin id=touch0 nid=19 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=208897ms kind=jump vy=6.5 count=22 source=Motion
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=208897ms state=sprint
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=208913ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=30 type=EXIT note=closed points=0
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=208913ms lifecycle=30 type=EXIT vs WestBlock sheepPos=(-4.43,2.86,2.82)
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=208930ms code=65
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=209521ms end id=touch0 nid=19 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=209521ms code=65 keys=
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=209521ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=209556ms code=65 keys=
+2026-12-27 14:31:38 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=210472ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=31 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-6.30,0.60,2.82) raw=[{"normal":{"x":0,"y":-0.9999999403953552,"z":-0.0000018434268440614687},"point":{"x":-6.295502662658691,"y":-0.06666386127471924,"z":2.8177523612976074},"isBodyA":false}] velY=0.00
+2026-12-27 14:31:38 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=210472ms lifecycle=31 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=210472ms state=landing
+2026-12-27 14:31:38 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=210472ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=31 modeAfter=idle
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=211111ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=211111ms begin id=touch0 nid=20 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=211128ms kind=jump vy=6.5 count=23 source=Motion
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=211144ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=31 type=EXIT note=closed points=0
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=211144ms lifecycle=31 type=EXIT vs Ground sheepPos=(-6.30,0.86,2.82)
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=211144ms code=65
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=211227ms state=sprint
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=211414ms end id=touch0 nid=20 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=211430ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=211430ms code=65 keys=
+2026-12-27 14:31:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=211448ms code=65 keys=
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=212430ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=32 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-7.20,0.65,2.82) raw=[{"normal":{"x":-0.0000018340301721764263,"y":-1,"z":-0.0000036680603443528526},"point":{"x":-7.202169418334961,"y":-0.000008761882781982422,"z":2.817751884460449},"isBodyA":false}] velY=0.00
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=212430ms lifecycle=32 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=212430ms state=landing
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=212430ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=32 modeAfter=idle
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=212701ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=212701ms begin id=touch0 nid=21 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=212717ms kind=jump vy=6.5 count=24 source=Motion
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=212734ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=32 type=EXIT note=closed points=0
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=212734ms lifecycle=32 type=EXIT vs Ground sheepPos=(-7.20,0.86,2.82)
+2026-12-27 14:31:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=212734ms code=65
+2026-12-27 14:31:41 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=213159ms end id=touch0 nid=21 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=213159ms code=65 keys=
+2026-12-27 14:31:41 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=213175ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=213175ms code=65 keys=
+2026-12-27 14:31:41 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=213192ms state=sprint
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=214030ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=33 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-8.54,0.65,2.82) raw=[{"normal":{"x":0.0000012226523722347338,"y":-0.9999999403953552,"z":-0.0000018339785583521007},"point":{"x":-8.535499572753906,"y":0.000002205371856689453,"z":2.817753314971924},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=214030ms lifecycle=33 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=214030ms state=landing
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=214030ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=33 modeAfter=idle
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=214573ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=214590ms begin id=touch0 nid=22 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=214590ms code=65
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=214606ms kind=jump vy=6.5 count=25 source=Motion
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=214624ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=33 type=EXIT note=closed points=0
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=214624ms lifecycle=33 type=EXIT vs Ground sheepPos=(-8.64,0.86,2.82)
+2026-12-27 14:31:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=214795ms state=sprint
+2026-12-27 14:31:43 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=214896ms end id=touch0 nid=22 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=214896ms code=65 keys=
+2026-12-27 14:31:43 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=214896ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=214980ms code=65 keys=
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=215838ms code=68
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=215906ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=34 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-9.34,0.65,2.82) raw=[{"normal":{"x":0.0000012226523722347338,"y":-0.9999999403953552,"z":-3.0566309305868344e-7},"point":{"x":-9.335498809814453,"y":0.000002205371856689453,"z":2.817753791809082},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=215906ms lifecycle=34 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=215906ms state=landing
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=215906ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=34 modeAfter=move
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=216347ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=216347ms begin id=touch0 nid=23 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=216364ms kind=jump vy=6.5 count=26 source=Motion
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=216380ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=34 type=EXIT note=closed points=0
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=216380ms lifecycle=34 type=EXIT vs Ground sheepPos=(-7.89,0.86,2.82)
+2026-12-27 14:31:44 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=216667ms state=sprint
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=217224ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=35 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-5.27,2.49,2.82) raw=[{"normal":{"x":-0.8056414127349854,"y":0.5924034714698792,"z":3.048327812393836e-7},"point":{"x":-4.993083477020264,"y":1.984326720237732,"z":2.817754030227661},"isBodyA":true}] velY=-0.04
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=217224ms lifecycle=35 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=217224ms state=landing
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=217224ms vs WestBlock pair=691oNj1kxOc7HyxMVIsq4l lifecycleId=35 modeAfter=move
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=217495ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=35 type=EXIT note=closed points=0
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=217495ms lifecycle=35 type=EXIT vs WestBlock sheepPos=(-4.93,2.69,2.82)
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=217678ms end id=touch0 nid=23 result={"ok":true,"control":"jump"} mode=move
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=217678ms code=68 keys=
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=217678ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=217712ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=36 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-4.35,2.65,2.82) raw=[{"normal":{"x":6.125656568656268e-7,"y":0.9999999403953552,"z":-0.000001410757249686867},"point":{"x":-4.3454108238220215,"y":2.011376142501831,"z":2.8177545070648193},"isBodyA":true}] velY=-0.68
+2026-12-27 14:31:45 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=217712ms lifecycle=36 support=true reason=foot-support mode=idle dup=false
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=217984ms state=idle
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=218069ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=218069ms begin id=touch0 nid=24 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=218086ms kind=jump vy=6.5 count=27 source=Motion
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=218086ms state=sprint
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=218103ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=36 type=EXIT note=closed points=0
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=218103ms lifecycle=36 type=EXIT vs WestBlock sheepPos=(-4.35,2.86,2.82)
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=218730ms end id=touch0 nid=24 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=218730ms code=68 keys=
+2026-12-27 14:31:46 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=218730ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=218886ms code=68 keys=
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=219392ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=37 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-4.35,2.65,2.82) raw=[{"normal":{"x":6.304304633886204e-7,"y":1,"z":-0.0000014519005162583198},"point":{"x":-4.3454108238220215,"y":2.000001907348633,"z":2.8177545070648193},"isBodyA":true}] velY=-0.00
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=219392ms lifecycle=37 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=219392ms state=landing
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=219392ms vs WestBlock pair=691oNj1kxOc7HyxMVIsq4l lifecycleId=37 modeAfter=idle
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=219544ms code=68
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=219578ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=219578ms begin id=touch0 nid=25 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=219596ms kind=jump vy=6.5 count=28 source=Motion
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=219613ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=37 type=EXIT note=closed points=0
+2026-12-27 14:31:47 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=219613ms lifecycle=37 type=EXIT vs WestBlock sheepPos=(-4.14,2.86,2.82)
+2026-12-27 14:31:48 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=220153ms state=sprint
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=220803ms end id=touch0 nid=25 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=220803ms codes=68
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=220803ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=220803ms code=68 keys=
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=221178ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=38 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.40,0.60,2.82) raw=[{"normal":{"x":-0.0000025807976271607913,"y":-0.9999999403953552,"z":-0.0000022121121219242923},"point":{"x":-0.40381449460983276,"y":-0.06666386127471924,"z":2.8177530765533447},"isBodyA":false}] velY=0.00
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=221178ms lifecycle=38 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=221178ms state=landing
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=221178ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=38 modeAfter=idle
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=221314ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=221314ms begin id=touch0 nid=26 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=221331ms kind=jump vy=6.5 count=29 source=Motion
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=221348ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=38 type=EXIT note=closed points=0
+2026-12-27 14:31:49 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=221348ms lifecycle=38 type=EXIT vs Ground sheepPos=(-0.40,0.85,2.82)
+2026-12-27 14:31:50 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=221938ms state=sprint
+2026-12-27 14:31:50 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=222632ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=39 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.40,0.64,2.82) raw=[{"normal":{"x":-0.0000017206234588229563,"y":-1,"z":-3.128406262931094e-7},"point":{"x":-0.40381407737731934,"y":-0.008945643901824951,"z":2.817754030227661},"isBodyA":false}] velY=0.11
+2026-12-27 14:31:50 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=222632ms lifecycle=39 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:50 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=222632ms state=landing
+2026-12-27 14:31:50 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=222632ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=39 modeAfter=idle
+2026-12-27 14:31:51 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=223392ms state=idle
+2026-12-27 14:31:51 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=223647ms end id=touch0 nid=26 result={"ok":true,"control":"jump"} mode=idle
+2026-12-27 14:31:51 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=223647ms code=68 keys=
+2026-12-27 14:31:51 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=223647ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:51 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=223681ms code=68 keys=
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=224155ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=224155ms begin id=touch0 nid=27 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=224155ms code=68
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=224173ms kind=jump vy=6.5 count=30 source=Motion
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=224173ms state=sprint
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=224190ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=39 type=EXIT note=closed points=0
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=224190ms lifecycle=39 type=EXIT vs Ground sheepPos=(-0.30,0.86,2.82)
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=224290ms end id=touch0 nid=27 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=224290ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=224290ms code=68 keys=
+2026-12-27 14:31:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=224374ms code=68 keys=
+2026-12-27 14:31:53 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=225473ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=40 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.02,0.65,2.82) raw=[{"normal":{"x":-0.00000167159498687397,"y":-0.9999999403953552,"z":-0.0000015283154652934172},"point":{"x":0.022852662950754166,"y":0.000002205371856689453,"z":2.817753553390503},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:53 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=225473ms lifecycle=40 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=225473ms state=landing
+2026-12-27 14:31:53 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=225473ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=40 modeAfter=idle
+2026-12-27 14:31:54 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=226228ms state=idle
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=226836ms code=68
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=226854ms state=sprint
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=227107ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=227107ms begin id=touch0 nid=28 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=227124ms kind=jump vy=6.5 count=31 source=Motion
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=227141ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=40 type=EXIT note=closed points=0
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=227141ms lifecycle=40 type=EXIT vs Ground sheepPos=(0.95,0.86,2.82)
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=227208ms end id=touch0 nid=28 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=227208ms codes=68
+2026-12-27 14:31:55 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=227208ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=227847ms code=68 keys=
+2026-12-27 14:31:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=228201ms code=68
+2026-12-27 14:31:56 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=228421ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=41 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(1.81,0.65,2.82) raw=[{"normal":{"x":-0.000005501942723640241,"y":-1,"z":-0.0000018339809457756928},"point":{"x":1.8077397346496582,"y":0.0000017285346984863281,"z":2.817753791809082},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:56 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=228421ms lifecycle=41 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:56 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=228421ms state=landing
+2026-12-27 14:31:56 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=228421ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=41 modeAfter=move
+2026-12-27 14:31:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=228539ms code=68 keys=
+2026-12-27 14:31:57 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=228790ms code=65
+2026-12-27 14:31:57 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=229179ms state=sprint
+2026-12-27 14:31:57 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=229770ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:31:57 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=229770ms begin id=touch0 nid=29 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:31:57 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=229788ms kind=jump vy=6.5 count=32 source=Motion
+2026-12-27 14:31:58 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=229805ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=41 type=EXIT note=closed points=0
+2026-12-27 14:31:58 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=229805ms lifecycle=41 type=EXIT vs Ground sheepPos=(-0.93,0.86,2.82)
+2026-12-27 14:31:58 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=230705ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=42 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-3.70,2.38,2.82) raw=[{"normal":{"x":0.9468222856521606,"y":0.3217568099498749,"z":6.670608740932948e-7},"point":{"x":-4.032978057861328,"y":1.9623862504959106,"z":2.817754030227661},"isBodyA":true}] velY=0.13
+2026-12-27 14:31:58 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=230705ms lifecycle=42 support=false reason=no-foot-support mode=air dup=false
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=230857ms code=65 keys=
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=230959ms end id=touch0 nid=29 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=230959ms BLUR cancelled by focus (preview click)
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=231042ms code=68
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=231075ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=42 type=EXIT note=closed points=0
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=231075ms lifecycle=42 type=EXIT vs WestBlock sheepPos=(-3.55,2.30,2.82)
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=231593ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=43 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-1.95,0.60,2.82) raw=[{"normal":{"x":-0.0000025093952444876777,"y":-1,"z":-0.0000010754550885394565},"point":{"x":-1.9489996433258057,"y":-0.057463645935058594,"z":2.817753791809082},"isBodyA":false}] velY=-0.00
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=231593ms lifecycle=43 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=231593ms state=landing
+2026-12-27 14:31:59 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=231593ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=43 modeAfter=move
+2026-12-27 14:32:00 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=232353ms state=sprint
+2026-12-27 14:32:00 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=232671ms code=68 keys=
+2026-12-27 14:32:00 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=232688ms state=idle
+2026-12-27 14:32:00 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=232772ms code=65
+2026-12-27 14:32:00 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=232789ms state=sprint
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=233851ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=233851ms begin id=touch0 nid=30 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=233867ms kind=jump vy=6.5 count=33 source=Motion
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=233884ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=43 type=EXIT note=closed points=0
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=233884ms lifecycle=43 type=EXIT vs Ground sheepPos=(-2.06,0.86,2.82)
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=234629ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=44 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-4.39,2.65,2.82) raw=[{"normal":{"x":-3.8207954844438063e-7,"y":1,"z":-0.0000033431958854635013},"point":{"x":-4.348996639251709,"y":2.0000014305114746,"z":2.8177554607391357},"isBodyA":true}] velY=-0.00
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=234629ms lifecycle=44 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=234629ms state=landing
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=234629ms vs WestBlock pair=691oNj1kxOc7HyxMVIsq4l lifecycleId=44 modeAfter=move
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=234679ms end id=touch0 nid=30 result={"ok":true,"control":"jump"} mode=move
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=234679ms code=65 keys=
+2026-12-27 14:32:02 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=234679ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=234829ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=234829ms begin id=touch0 nid=31 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=234847ms kind=jump vy=6.5 count=34 source=Motion
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=234865ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=691oNj1kxOc7HyxMVIsq4l pair=31xP4PU0tMNKwfkXt/KWhr|691oNj1kxOc7HyxMVIsq4l lifecycleId=44 type=EXIT note=closed points=0
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=234865ms lifecycle=44 type=EXIT vs WestBlock sheepPos=(-4.54,2.86,2.82)
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=235320ms end id=touch0 nid=31 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=235320ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=235320ms code=65 keys=
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=235388ms state=sprint
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=235455ms code=65 keys=
+2026-12-27 14:32:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=235757ms code=65
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=236116ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=236116ms begin id=touch0 nid=32 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=236336ms end id=touch0 nid=32 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=236336ms code=65 keys=
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=236336ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=236420ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=45 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-6.36,0.60,2.82) raw=[{"normal":{"x":7.373707262559037e-7,"y":-0.9999999403953552,"z":0.0000018434268440614687},"point":{"x":-6.357883453369141,"y":-0.06666386127471924,"z":2.8177547454833984},"isBodyA":false}] velY=0.00
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=236420ms lifecycle=45 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=236420ms state=landing
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=236420ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=45 modeAfter=idle
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=236540ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=236540ms begin id=touch0 nid=33 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=236557ms kind=jump vy=6.5 count=35 source=Motion
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=236573ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=45 type=EXIT note=closed points=0
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=236573ms lifecycle=45 type=EXIT vs Ground sheepPos=(-6.36,0.85,2.82)
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=236740ms end id=touch0 nid=33 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=236740ms code=65 keys=
+2026-12-27 14:32:04 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=236740ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=236891ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=236908ms begin id=touch0 nid=34 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=237025ms end id=touch0 nid=34 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=237025ms code=65 keys=
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=237025ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=237144ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=237144ms begin id=touch0 nid=35 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=237179ms state=sprint
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=237244ms end id=touch0 nid=35 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=237244ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=237244ms code=65 keys=
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=237531ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=237531ms begin id=touch0 nid=36 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=237684ms end id=touch0 nid=36 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=237684ms code=65 keys=
+2026-12-27 14:32:05 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=237684ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=237801ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=237801ms begin id=touch0 nid=37 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=237851ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=46 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-6.36,0.64,2.82) raw=[{"normal":{"x":-0.000001888127371785231,"y":-1,"z":-0.0000022028152670827694},"point":{"x":-6.357884883880615,"y":-0.01118248701095581,"z":2.817753314971924},"isBodyA":false}] velY=0.13
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=237851ms lifecycle=46 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=237851ms state=landing
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=237851ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=46 modeAfter=idle
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=237884ms end id=touch0 nid=37 result={"ok":true,"control":"jump"} mode=idle
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=237884ms code=65 keys=
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=237884ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=238002ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=238002ms begin id=touch0 nid=38 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=238019ms kind=jump vy=6.5 count=36 source=Motion
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=238037ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=46 type=EXIT note=closed points=0
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=238037ms lifecycle=46 type=EXIT vs Ground sheepPos=(-6.36,0.86,2.82)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=238071ms end id=touch0 nid=38 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=238071ms code=65 keys=
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=238071ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=238174ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=238174ms begin id=touch0 nid=39 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=238275ms end id=touch0 nid=39 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=238275ms code=65 keys=
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=238275ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:06 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=238611ms state=sprint
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=238797ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=238814ms begin id=touch0 nid=40 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=238930ms end id=touch0 nid=40 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=238930ms code=65 keys=
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=238930ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=238998ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=238998ms begin id=touch0 nid=41 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=239099ms end id=touch0 nid=41 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=239099ms code=65 keys=
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=239099ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=239218ms code=65 keys=
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=239318ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=47 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-6.36,0.65,2.82) raw=[{"normal":{"x":6.13214069744572e-7,"y":-1,"z":-6.13214069744572e-7},"point":{"x":-6.357883453369141,"y":-0.0011984705924987793,"z":2.817754030227661},"isBodyA":false}] velY=0.01
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=239318ms lifecycle=47 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=239318ms state=landing
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=239318ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=47 modeAfter=idle
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=239473ms code=65
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=239574ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=239574ms begin id=touch0 nid=42 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=239590ms kind=jump vy=6.5 count=37 source=Motion
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=239607ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=47 type=EXIT note=closed points=0
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=239607ms lifecycle=47 type=EXIT vs Ground sheepPos=(-6.77,0.86,2.82)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=239691ms end id=touch0 nid=42 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=239691ms codes=65
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=239691ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=239776ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:07 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=239776ms begin id=touch0 nid=43 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=239860ms end id=touch0 nid=43 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=239860ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=239945ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=239945ms begin id=touch0 nid=44 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=240045ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=240045ms end id=touch0 nid=44 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=240045ms code=65 keys=
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=240078ms state=sprint
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=240216ms code=65 keys=
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=240606ms code=83
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=240741ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:08 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=240741ms begin id=touch0 nid=45 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=240859ms codes=83
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=240859ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=240859ms end id=touch0 nid=45 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=240892ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=48 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-7.04,0.65,3.62) raw=[{"normal":{"x":-0.0000012227585557411658,"y":-1,"z":-0.000002139827529390459},"point":{"x":-7.0405659675598145,"y":-0.00003165006637573242,"z":3.617753028869629},"isBodyA":false}] velY=0.00
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=240892ms lifecycle=48 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=240892ms state=landing
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=240892ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=48 modeAfter=idle
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=240943ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=240943ms begin id=touch0 nid=46 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=240960ms kind=jump vy=6.5 count=38 source=Motion
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=240977ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=48 type=EXIT note=closed points=0
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=240977ms lifecycle=48 type=EXIT vs Ground sheepPos=(-7.04,0.86,3.62)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=241042ms end id=touch0 nid=46 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=241042ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=241160ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=241160ms begin id=touch0 nid=47 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=241244ms end id=touch0 nid=47 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=241244ms code=83 keys=
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=241244ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=241363ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=241363ms begin id=touch0 nid=48 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=241430ms end id=touch0 nid=48 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=241430ms code=83 keys=
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=241430ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=241548ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=241548ms begin id=touch0 nid=49 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=241616ms end id=touch0 nid=49 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=241616ms code=83 keys=
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=241616ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=241650ms state=sprint
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=241871ms code=83 keys=
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=242177ms code=65
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=242260ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=49 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-7.25,0.65,3.62) raw=[{"normal":{"x":0,"y":-0.9999999403953552,"z":-0.000001222692731062125},"point":{"x":-7.253898620605469,"y":-0.000010669231414794922,"z":3.617753267288208},"isBodyA":false}] velY=0.00
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=242260ms lifecycle=49 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=242260ms state=landing
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=242260ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=49 modeAfter=move
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=242277ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=242277ms begin id=touch0 nid=50 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=242294ms kind=jump vy=6.5 count=39 source=Motion
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=242310ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=49 type=EXIT note=closed points=0
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=242310ms lifecycle=49 type=EXIT vs Ground sheepPos=(-7.41,0.86,3.62)
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=242426ms end id=touch0 nid=50 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [KEY-SUSPECT] t=242426ms codes=65
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=242426ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=242495ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=242495ms begin id=touch0 nid=51 at=(1125,557) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=242629ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=242629ms end id=touch0 nid=51 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 14:32:10 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=242696ms code=65 keys=
+2026-12-27 14:32:11 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=243019ms state=sprint
+2026-12-27 14:32:11 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=243596ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=50 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-7.79,0.65,3.62) raw=[{"normal":{"x":0.0000018340099359193118,"y":-0.9999999403953552,"z":0.0000012226732906128746},"point":{"x":-7.785452842712402,"y":-0.000004470348358154297,"z":3.6177542209625244},"isBodyA":false}] velY=0.00
+2026-12-27 14:32:11 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=243596ms lifecycle=50 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:32:11 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=243596ms state=landing
+2026-12-27 14:32:11 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=243596ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=50 modeAfter=idle
+2026-12-27 14:32:12 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=244355ms state=idle
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=252939ms code=82
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ABORT] t=252939ms runId=D1-20261227062808 generation=0 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=50 type=ABORT note=reset points=0 reason=reset
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [HARD-RESET] t=252939ms source=Motion before=(-7.79,0.65,3.62) velAtReset=(0.00,0.00,0.00) target=(0,0.66,3) after=(0.00,0.66,3.00) syncOk=true
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [READY] t=252939ms after-reset
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=252939ms state=idle
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [RESET-VISUAL] t=252939ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT] t=252956ms via=stay pair=9ap0xt6kNMYrx3UDdTscMK
+2026-12-27 14:32:21 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=253040ms code=82 keys=
+2026-12-27 14:32:26 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=258685ms code=83
+2026-12-27 14:32:26 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=258701ms state=sprint
+2026-12-27 14:32:27 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=258984ms code=83 keys=
+2026-12-27 14:32:27 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=259002ms state=idle
+2026-12-27 14:32:29 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=261281ms code=65
+2026-12-27 14:32:29 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=261297ms state=sprint
+2026-12-27 14:32:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=262181ms code=65 keys=
+2026-12-27 14:32:30 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=262197ms state=idle
+2026-12-27 14:32:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=262300ms code=68
+2026-12-27 14:32:30 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=262317ms state=sprint
+2026-12-27 14:32:30 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=262654ms code=68 keys=
+2026-12-27 14:32:30 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=262671ms state=idle
+2026-12-27 14:32:31 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=263126ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:31 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=263143ms begin id=touch0 nid=52 at=(1137,347) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 14:32:31 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=263160ms state=charge
+2026-12-27 14:32:31 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=263296ms code=68
+2026-12-27 14:32:32 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=264047ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:32 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=264047ms end id=touch0 nid=52 result={"ok":true,"control":"brace"} mode=move
+2026-12-27 14:32:32 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP-SYNTHETIC-IGNORED] t=264047ms code=68
+2026-12-27 14:32:32 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=264063ms {"x":1,"y":0}
+2026-12-27 14:32:32 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=264063ms state=sprint
+2026-12-27 14:32:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=265103ms code=68 keys=
+2026-12-27 14:32:33 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=265120ms state=idle
+2026-12-27 14:32:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=265290ms code=65
+2026-12-27 14:32:33 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=265307ms state=sprint
+2026-12-27 14:32:33 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=265614ms code=65 keys=
+2026-12-27 14:32:33 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=265631ms state=idle
+2026-12-27 14:32:34 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=266386ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:34 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=266386ms begin id=touch0 nid=53 at=(1110,356) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 14:32:34 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=266403ms state=charge
+2026-12-27 14:32:34 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=266589ms code=65
+2026-12-27 14:32:35 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=267365ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:35 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=267365ms end id=touch0 nid=53 result={"ok":true,"control":"brace"} mode=move
+2026-12-27 14:32:35 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP-SYNTHETIC-IGNORED] t=267365ms code=65
+2026-12-27 14:32:35 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=267382ms {"x":-1,"y":0}
+2026-12-27 14:32:35 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=267382ms state=sprint
+2026-12-27 14:32:36 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=268343ms code=65 keys=
+2026-12-27 14:32:36 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=268360ms state=idle
+2026-12-27 14:32:36 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=268608ms code=87
+2026-12-27 14:32:36 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=268625ms state=sprint
+2026-12-27 14:32:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=269055ms code=87 keys=
+2026-12-27 14:32:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=269072ms state=idle
+2026-12-27 14:32:37 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=269407ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:37 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=269424ms begin id=touch0 nid=54 at=(1126,361) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 14:32:37 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=269441ms state=charge
+2026-12-27 14:32:37 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=269710ms code=87
+2026-12-27 14:32:38 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=270349ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:38 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=270349ms end id=touch0 nid=54 result={"ok":true,"control":"brace"} mode=move
+2026-12-27 14:32:38 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP-SYNTHETIC-IGNORED] t=270349ms code=87
+2026-12-27 14:32:38 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=270365ms {"x":0,"y":-1}
+2026-12-27 14:32:38 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=270365ms state=sprint
+2026-12-27 14:32:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=270988ms code=87 keys=
+2026-12-27 14:32:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=271005ms state=idle
+2026-12-27 14:32:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=271245ms code=83
+2026-12-27 14:32:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=271262ms state=sprint
+2026-12-27 14:32:39 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=271632ms code=83 keys=
+2026-12-27 14:32:39 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=271649ms state=idle
+2026-12-27 14:32:40 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=271990ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:32:40 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=271990ms begin id=touch0 nid=55 at=(1110,335) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 14:32:40 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=272006ms state=charge
+2026-12-27 14:32:40 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=272223ms code=83
+2026-12-27 14:32:41 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=273050ms end id=touch0 nid=55 result={"ok":true,"control":"brace"} mode=move
+2026-12-27 14:32:41 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP-SYNTHETIC-IGNORED] t=273050ms code=83
+2026-12-27 14:32:41 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=273050ms BLUR cancelled by focus (preview click)
+2026-12-27 14:32:41 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=273067ms {"x":0,"y":1}
+2026-12-27 14:32:41 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=273067ms state=sprint
+2026-12-27 14:32:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=273966ms code=83 keys=
+2026-12-27 14:32:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=273982ms state=idle
+2026-12-27 14:32:42 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=274561ms code=68
+2026-12-27 14:32:42 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=274577ms state=sprint
+2026-12-27 14:32:43 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=274902ms code=68 keys=
+2026-12-27 14:32:43 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=274920ms state=idle
+2026-12-27 14:32:45 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=276980ms code=68
+2026-12-27 14:32:45 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=276998ms state=sprint
+2026-12-27 14:32:45 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=277471ms code=70
+2026-12-27 14:32:45 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=277488ms state=charge
+2026-12-27 14:32:46 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=278402ms code=70 keys=68
+2026-12-27 14:32:46 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=278419ms {"x":1,"y":0}
+2026-12-27 14:32:46 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=278419ms state=sprint
+2026-12-27 14:32:47 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=279028ms code=68 keys=
+2026-12-27 14:32:47 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=279045ms state=idle
+2026-12-27 14:32:47 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=279383ms code=83
+2026-12-27 14:32:47 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=279400ms state=sprint
+2026-12-27 14:32:47 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=279755ms code=83 keys=
+2026-12-27 14:32:47 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=279771ms state=idle
+2026-12-27 14:32:48 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=280529ms code=87
+2026-12-27 14:32:48 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=280546ms state=sprint
+2026-12-27 14:32:49 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=280798ms code=87 keys=
+2026-12-27 14:32:49 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=280816ms state=idle
+2026-12-27 14:32:49 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=281017ms code=65
+2026-12-27 14:32:49 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=281034ms state=sprint
+2026-12-27 14:32:49 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=281288ms code=65 keys=
+2026-12-27 14:32:49 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=281304ms state=idle
+2026-12-27 14:32:50 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=282666ms code=70
+2026-12-27 14:32:50 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=282682ms state=charge
+2026-12-27 14:32:51 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=283241ms code=65
+2026-12-27 14:32:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=284138ms code=70 keys=65
+2026-12-27 14:32:52 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=284155ms {"x":-1,"y":0}
+2026-12-27 14:32:52 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=284155ms state=sprint
+2026-12-27 14:32:52 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=284641ms code=65
+2026-12-27 14:32:53 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=285016ms code=65 keys=
+2026-12-27 14:32:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=285034ms state=idle
+2026-12-27 14:32:53 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=285511ms code=87
+2026-12-27 14:32:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=285527ms state=sprint
+2026-12-27 14:32:53 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=285731ms code=87 keys=
+2026-12-27 14:32:53 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=285748ms state=idle
+2026-12-27 14:32:54 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=286490ms code=70
+2026-12-27 14:32:54 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=286507ms state=charge
+2026-12-27 14:32:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=286824ms code=65
+2026-12-27 14:32:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=287349ms code=65 keys=70
+2026-12-27 14:32:55 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=287484ms code=70 keys=
+2026-12-27 14:32:55 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=287501ms null
+2026-12-27 14:32:55 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=287501ms state=idle
+2026-12-27 14:32:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=288127ms code=70
+2026-12-27 14:32:56 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=288143ms state=charge
+2026-12-27 14:32:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=288397ms code=70 keys=
+2026-12-27 14:32:56 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=288414ms null
+2026-12-27 14:32:56 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=288414ms state=idle
+2026-12-27 14:32:56 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=288718ms code=70
+2026-12-27 14:32:56 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=288735ms state=charge
+2026-12-27 14:32:57 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=289075ms code=70 keys=
+2026-12-27 14:32:57 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=289092ms null
+2026-12-27 14:32:57 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=289092ms state=idle
+2026-12-27 14:32:57 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=289379ms code=68
+2026-12-27 14:32:57 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=289396ms state=sprint
+2026-12-27 14:32:58 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=289802ms code=68 keys=
+2026-12-27 14:32:58 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=289819ms state=idle
+2026-12-27 14:32:59 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=290813ms code=87
+2026-12-27 14:32:59 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=290830ms state=sprint
+2026-12-27 14:32:59 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=290967ms code=87 keys=
+2026-12-27 14:32:59 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=290983ms state=idle
+2026-12-27 14:32:59 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=291748ms code=70
+2026-12-27 14:32:59 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=291764ms state=charge
+2026-12-27 14:33:00 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=292303ms code=87
+2026-12-27 14:33:01 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=293236ms code=70 keys=87
+2026-12-27 14:33:01 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=293253ms {"x":0,"y":-1}
+2026-12-27 14:33:01 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=293253ms state=sprint
+2026-12-27 14:33:01 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=293744ms code=87
+2026-12-27 14:33:02 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=293913ms code=87 keys=
+2026-12-27 14:33:02 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=293931ms state=idle
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=295211ms code=83
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=295229ms state=sprint
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=295397ms code=83 keys=
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=295414ms state=idle
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=295668ms code=83
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=295684ms state=sprint
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=295768ms code=83 keys=
+2026-12-27 14:33:03 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=295784ms state=idle
+2026-12-27 14:33:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=297676ms code=70
+2026-12-27 14:33:05 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=297693ms state=charge
+2026-12-27 14:33:06 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=298419ms code=83
+2026-12-27 14:33:07 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=299230ms code=70 keys=83
+2026-12-27 14:33:07 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=299248ms {"x":0,"y":1}
+2026-12-27 14:33:07 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=299248ms state=sprint
+2026-12-27 14:33:07 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=299742ms code=83
+2026-12-27 14:33:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=300097ms code=83 keys=
+2026-12-27 14:33:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=300113ms state=idle
+2026-12-27 14:33:08 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=300524ms code=87
+2026-12-27 14:33:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=300541ms state=sprint
+2026-12-27 14:33:09 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=300865ms code=87 keys=
+2026-12-27 14:33:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=300882ms state=idle
+2026-12-27 14:33:14 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=305849ms code=82
+2026-12-27 14:33:14 - log: [PreviewInEditor] [D1-20261227062808] [HARD-RESET] t=305849ms source=Motion before=(-0.66,0.65,4.25) velAtReset=(0.00,0.00,0.00) target=(0,0.66,3) after=(0.00,0.66,3.00) syncOk=true
+2026-12-27 14:33:14 - log: [PreviewInEditor] [D1-20261227062808] [READY] t=305849ms after-reset
+2026-12-27 14:33:14 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=305849ms state=idle
+2026-12-27 14:33:14 - log: [PreviewInEditor] [D1-20261227062808] [RESET-VISUAL] t=305849ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-27 14:33:14 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT] t=305867ms via=stay pair=9ap0xt6kNMYrx3UDdTscMK
+2026-12-27 14:33:14 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=305969ms code=82 keys=
+2026-12-27 14:33:15 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=306826ms code=16
+2026-12-27 14:33:15 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=307077ms code=16 keys=
+2026-12-27 14:33:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=308044ms code=65
+2026-12-27 14:33:16 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=308061ms state=sprint
+2026-12-27 14:33:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=308539ms code=65 keys=
+2026-12-27 14:33:16 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=308556ms state=idle
+2026-12-27 14:33:16 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=308796ms code=83
+2026-12-27 14:33:17 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=308813ms state=sprint
+2026-12-27 14:33:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=309443ms code=83 keys=
+2026-12-27 14:33:17 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=309461ms state=idle
+2026-12-27 14:33:17 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=309546ms code=65
+2026-12-27 14:33:17 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=309563ms state=sprint
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=310100ms code=65 keys=
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=310117ms state=idle
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=310117ms code=83
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=310134ms state=sprint
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=310439ms code=83 keys=
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=310456ms state=idle
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=310524ms code=65
+2026-12-27 14:33:18 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=310541ms state=sprint
+2026-12-27 14:33:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=311807ms code=65 keys=
+2026-12-27 14:33:20 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=311824ms state=idle
+2026-12-27 14:33:20 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=312313ms code=65
+2026-12-27 14:33:20 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=312330ms state=sprint
+2026-12-27 14:33:22 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=313971ms runId=D1-20261227062808 generation=2 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=50 type=EXIT note=late-exit-after-abort points=0
+2026-12-27 14:33:22 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=313971ms lifecycle=50 type=EXIT vs Ground sheepPos=(-12.17,0.63,5.94)
+2026-12-27 14:33:22 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT-LOST] t=314122ms falling velY=-1.64
+2026-12-27 14:33:22 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=314695ms code=65 keys=
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [FALL-RECOVER] t=315021ms y=-5.10 vel=(0.00,-10.64,0.00) threshold=isolated-only target=safePoint(0,0.66,3) qiPreserved=30 progress=1 rescue=pending carrying=false
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [HARD-RESET] t=315021ms source=Motion before=(-14.46,-5.10,5.94) velAtReset=(0.00,0.00,0.00) target=(0,0.66,3) after=(0.00,0.66,3.00) syncOk=true
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [FALL-RECOVER-RESULT] t=315021ms ok ready=true
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [FALL-RECOVER-STATE] t=315021ms ok=true ready=true mode=idle qi=30 pos=(0.00,0.66,3.00) vel=(0.00,0.00,0.00)
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=315021ms state=idle
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [RESET-VISUAL] t=315021ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=315021ms runId=D1-20261227062808 generation=3 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=51 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.00,0.66,3.00) raw=[{"normal":{"x":0.000001192092668134137,"y":-1,"z":-5.960463340670685e-7},"point":{"x":4.172324281626061e-7,"y":0.010000050067901611,"z":2.999999761581421},"isBodyA":false}] velY=-0.17
+2026-12-27 14:33:23 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=315021ms lifecycle=51 support=true reason=foot-support mode=idle dup=false
+2026-12-27 14:34:04 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=356695ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:34:04 - log: [PreviewInEditor] [D1-20261227062808] [INPUT] t=356695ms begin id=touch0 nid=56 at=(506,379) result={"ok":false,"reason":"no-control"} mode=idle qi=30
+2026-12-27 14:34:04 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=356762ms BLUR cancelled by focus (preview click)
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYDOWN] t=357490ms code=84
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT] t=357490ms start qi=30 mode=idle
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ABORT] t=357490ms runId=D1-20261227062808 generation=3 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=51 type=ABORT note=reset points=0 reason=reset
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [HARD-RESET] t=357490ms source=Motion before=(0.00,0.65,3.00) velAtReset=(0.00,0.00,0.00) target=(0,0.66,3) after=(0.00,0.66,3.00) syncOk=true
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [READY] t=357490ms after-reset
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=357490ms state=idle
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [RESET-VISUAL] t=357490ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-PASS] t=357490ms reset-home pos={"x":0,"y":0.66,"z":3}
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [SUPPORT] t=357507ms via=stay pair=9ap0xt6kNMYrx3UDdTscMK
+2026-12-27 14:34:05 - log: [PreviewInEditor] [D1-20261227062808] [KEYUP] t=357575ms code=84 keys=
+2026-12-27 14:34:06 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-PASS] t=357898ms grounded-after-reset mode=idle support=1
+2026-12-27 14:34:06 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=357915ms state=sprint
+2026-12-27 14:34:06 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-PASS] t=358713ms move dist=2.47
+2026-12-27 14:34:06 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=358731ms state=idle
+2026-12-27 14:34:07 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=359037ms kind=jump vy=6.5 count=40 source=Motion
+2026-12-27 14:34:07 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=359037ms state=sprint
+2026-12-27 14:34:07 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT] t=359054ms runId=D1-20261227062808 generation=4 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=51 type=EXIT note=late-exit-after-abort points=0
+2026-12-27 14:34:07 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-EXIT-POS] t=359054ms lifecycle=51 type=EXIT vs Ground sheepPos=(-2.47,0.86,3.00)
+2026-12-27 14:34:08 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ENTER] t=360346ms runId=D1-20261227062808 generation=4 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=52 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-2.47,0.65,3.00) raw=[{"normal":{"x":0.0000030566309305868344,"y":-0.9999999403953552,"z":0.0000018339785583521007},"point":{"x":-2.474666118621826,"y":0.000002205371856689453,"z":3.000000476837158},"isBodyA":false}] velY=-0.00
+2026-12-27 14:34:08 - log: [PreviewInEditor] [D1-20261227062808] [LAND-JUDGE] t=360346ms lifecycle=52 support=true reason=foot-support mode=air dup=false
+2026-12-27 14:34:08 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=360346ms state=landing
+2026-12-27 14:34:08 - log: [PreviewInEditor] [D1-20261227062808] [LAND] t=360346ms vs Ground pair=9ap0xt6kNMYrx3UDdTscMK lifecycleId=52 modeAfter=idle
+2026-12-27 14:34:08 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-PASS] t=360380ms jump-land req={"ok":true} airSeen=true rise=2.06 mode=idle
+2026-12-27 14:34:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=361108ms state=charge
+2026-12-27 14:34:09 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-PASS] t=361192ms brace-move dist=0.81
+2026-12-27 14:34:09 - log: [PreviewInEditor] [D1-20261227062808] [LATCH] t=361210ms null
+2026-12-27 14:34:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=361210ms state=idle
+2026-12-27 14:34:09 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT] t=361514ms qi topped to 100 (diagnostic only)
+2026-12-27 14:34:09 - log: [PreviewInEditor] [D1-20261227062808] [IMPULSE] t=361531ms kind=burst vx=8.00 vz=0.00 count=1 source=Motion
+2026-12-27 14:34:09 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=361531ms state=sprint
+2026-12-27 14:34:10 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-PASS] t=362226ms burst req={"ok":true} qiAfter=40 mode=recover
+2026-12-27 14:34:10 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-PASS] t=362226ms alive-end mode=recover
+2026-12-27 14:34:10 - log: [PreviewInEditor] [D1-20261227062808] [ROBOT-RESULT] t=362226ms pass=7 fail=0 ok=true
+2026-12-27 14:34:10 - log: [PreviewInEditor] [D1-20261227062808] [ANIM] t=362243ms state=idle
+2026-12-27 14:34:14 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=366553ms BLUR guard pointerHeld=false (hold survives, release+grace safeStops)
+2026-12-27 14:34:15 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=366859ms BLUR guard expired -> safeStop
+2026-12-27 14:34:15 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=366859ms SAFE-STOP reason=blur before mode=idle qi=40 touches=0 pending=null
+2026-12-27 14:34:15 - log: [PreviewInEditor] [D1-20261227062808] [CONTACT-ABORT] t=366859ms runId=D1-20261227062808 generation=4 selfId=31xP4PU0tMNKwfkXt/KWhr otherId=9ap0xt6kNMYrx3UDdTscMK pair=31xP4PU0tMNKwfkXt/KWhr|9ap0xt6kNMYrx3UDdTscMK lifecycleId=52 type=ABORT note=blur points=0 reason=blur
+2026-12-27 14:34:15 - log: [PreviewInEditor] [D1-20261227062808] [LIFECYCLE] t=366859ms SAFE-STOP done reason=blur mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=40 lastBurstAt=361513.59999999776 burstCooldownUntil=361513.59999999776

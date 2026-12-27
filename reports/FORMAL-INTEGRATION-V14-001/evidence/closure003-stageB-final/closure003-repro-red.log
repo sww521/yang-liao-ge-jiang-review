@@ -1,0 +1,5 @@
+PASS R1 jump pending survives low-qi joystick tap
+PASS R2 safePoint y=0.66
+PASS R3 adapter.safeStop exists
+PASS R3 adapter.recoverLocal exists
+REPRO fail=0

@@ -13,7 +13,7 @@ import { createBaseProductionConfig, baseActionParams } from '../production/Prod
 import { classifyTarget } from './TopHitPolicy';
 import { DEBUG } from 'cc/env';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
-import { NativeKeyTracker, registerNativeKeyboard, BlurGuard } from './KeyboardGate';
+import { NativeKeyTracker, registerNativeKeyboard, BlurGuard, SuspectKeys, directionVector, isSyntheticKeyUp, SYNTHETIC_HOLD_MS, LATCH_TTL_MS } from './KeyboardGate';
 import { RobotChecks, pickAnim } from './RobotCheck';
 import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent, processContactExit } from './ContactLifecycle';
 import { judgeLanding } from './LandingJudge';
@@ -46,8 +46,7 @@ export class ProductionAssembly extends Component {
   private blurGuard=new BlurGuard();
   private lastJumpCount=0; private lastJumpAt=-1e9;
   private lastFocusCancelAt=-1e9; private lastBraceEndAt=-1e9; private syntheticKeys=new Set<number>();
-  private blurHeldKeys=new Set<number>(); private blurStartAt=-1e9;
-  private suspectKeys=new Set<number>(); private suspectExpireAt=0;
+  private suspect=new SuspectKeys();
   private syntheticExpireAt=0;
 
   private mat(r:number,g:number,b:number):Material|null{
@@ -185,7 +184,7 @@ export class ProductionAssembly extends Component {
       this.keyTracker=new NativeKeyTracker(BUILD);this.keys=this.keyTracker.keys;this.nativeKeys=this.keyTracker.nativeKeys;
       const reg=registerNativeKeyboard(w,this.keyTracker,
         ()=>{this.onNativeBlur();},()=>{this.onNativeFocus();},
-        ()=>{this.latchedDir=null;});
+        ()=>{this.latchedDir=null;},(code)=>{this.suspect.freshDown(code);});
       this.nativeDown=reg.down;this.nativeUp=reg.up;this.nativeBlur=reg.blur;this.nativeFocus=reg.focus;
       const doc:any=(globalThis as any).document;
       if(doc&&doc.addEventListener){this.nativeVis=()=>{
@@ -278,7 +277,7 @@ export class ProductionAssembly extends Component {
     catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
   }
   private onKeyDown(e:EventKeyboard){if(!shouldHandleKeyboard(BUILD))return; // formal build: test keyboard stripped at entry
-    this.suspectKeys.delete(e.keyCode);
+    this.suspect.freshDown(e.keyCode);
     this.log('KEYDOWN','code='+e.keyCode);
     if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
     if(e.keyCode===KeyCode.KEY_T){if(BUILD.robot)void this.runRobot();return;}
@@ -303,8 +302,7 @@ export class ProductionAssembly extends Component {
   }
 
   private onNativeBlur(){
-    this.blurStartAt=this.nowMs;
-    this.blurHeldKeys=new Set([...this.keys].filter(c=>[87,65,83,68,37,38,39,40].includes(c)));
+    this.suspect.onBlur(this.nowMs,this.keys);
     const held=(this.system?.input.activeCount??0)>0;
     this.blurGuard.onBlur(this.nowMs,held);
     this.log('LIFECYCLE',`BLUR guard pointerHeld=${held} (hold survives, release+grace safeStops)`);}
@@ -315,12 +313,9 @@ export class ProductionAssembly extends Component {
       // A held across jump-click blur, released, sheep walked off
       // edge). Keys held across blur with no brace-end in between
       // become suspect and expire unless freshly re-pressed.
-      if(this.lastBraceEndAt<this.blurStartAt){
-        for(const c of this.blurHeldKeys)
-          if(this.keys.has(c)&&!this.syntheticKeys.has(c))this.suspectKeys.add(c);
-        if(this.suspectKeys.size){this.suspectExpireAt=this.nowMs+1500;
-          this.log('KEY-SUSPECT','codes='+[...this.suspectKeys].join(','));}}
-      this.blurHeldKeys.clear();
+      const added=this.suspect.onFocus(this.nowMs,this.keys,
+        this.syntheticKeys,this.lastBraceEndAt);
+      if(added.length)this.log('KEY-SUSPECT','codes='+added.join(','));
       this.log('LIFECYCLE','BLUR cancelled by focus (preview click)');return;}
     this.adapter?.recoverFocus('focus');}
   private tickBlurGuard(){
@@ -399,7 +394,7 @@ export class ProductionAssembly extends Component {
     this.animState=''; this.playAnim('idle');
     this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
   }
-  private pendingKeyUp=new Map<number,number>(); private braceReleasedAt=-1e9; private wasBrace=false; private lastBraceTrueAt=-1e9; private latchedDir:{x:number;y:number}|null=null;
+  private pendingKeyUp=new Map<number,number>(); private braceReleasedAt=-1e9; private wasBrace=false; private lastBraceTrueAt=-1e9; private latchedDir:{x:number;y:number}|null=null; private latchedAt=-1e9;
   private onKeyUp(e:EventKeyboard){
     const isDir=[87,65,83,68,37,38,39,40].includes(e.keyCode);
     // Preview focus-return synthesizes KEYUP for keys pressed while
@@ -407,24 +402,16 @@ export class ProductionAssembly extends Component {
     // real release KEYUP 1.3s later). Ignoring it keeps mixed-channel
     // direction alive; the real later KEYUP clears it, expiry bounds
     // the case where the release really was at focus return.
-    if(isDir&&this.keys.has(e.keyCode)&&(this.nowMs-this.lastFocusCancelAt<150||this.nowMs-this.lastBraceEndAt<150)){
-      this.syntheticKeys.add(e.keyCode);this.syntheticExpireAt=this.nowMs+5000;
+    if(isDir&&this.keys.has(e.keyCode)&&isSyntheticKeyUp(this.nowMs,this.lastBraceEndAt)){
+      this.syntheticKeys.add(e.keyCode);this.syntheticExpireAt=this.nowMs+SYNTHETIC_HOLD_MS;
       this.log('KEYUP-SYNTHETIC-IGNORED','code='+e.keyCode);return;}
     if(isDir&&this.nativeKeys.has(e.keyCode)){this.log('KEYUP-IGNORED','spurious cocos keyup, native still held code='+e.keyCode);return;}
-    if(isDir){this.latchedDir=null;this.syntheticKeys.delete(e.keyCode);this.suspectKeys.delete(e.keyCode);}
+    if(isDir){this.latchedDir=null;this.syntheticKeys.delete(e.keyCode);this.suspect.keyUp(e.keyCode);}
     this.keys.delete(e.keyCode);
     this.log('KEYUP','code='+e.keyCode+' keys='+[...this.keys].join(','));
     if(e.keyCode===KeyCode.KEY_F&&this.system){this.system.am.setBrace(false,this.nowMs);const kv=this.keyboardVector();if(kv.x||kv.y)this.system.am.setMoveVector(kv.x,kv.y);}
   }
-  private keyboardVector(){
-    let x=0,y=0;
-    if(this.keys.has(KeyCode.KEY_A)||this.keys.has(KeyCode.ARROW_LEFT))x-=1;
-    if(this.keys.has(KeyCode.KEY_D)||this.keys.has(KeyCode.ARROW_RIGHT))x+=1;
-    if(this.keys.has(KeyCode.KEY_W)||this.keys.has(KeyCode.ARROW_UP))y-=1;
-    if(this.keys.has(KeyCode.KEY_S)||this.keys.has(KeyCode.ARROW_DOWN))y+=1;
-    if(x&&y){x*=Math.SQRT1_2;y*=Math.SQRT1_2;}
-    return {x,y};
-  }
+  private keyboardVector(){return directionVector(this.keys,this.suspect.suspect);}
   private identityOk():boolean{
     const ok=this.adapter.boundSystem===this.system
       &&this.amRef!==null&&this.system.am===this.amRef;
@@ -577,9 +564,8 @@ export class ProductionAssembly extends Component {
       for(const c of this.syntheticKeys)this.keys.delete(c);
       this.syntheticKeys.clear();this.latchedDir=null;
       this.log('KEYUP-SYNTHETIC-EXPIRED','held direction released by expiry');}
-    if(this.suspectKeys.size&&this.nowMs>this.suspectExpireAt){
-      for(const c of this.suspectKeys)this.keys.delete(c);
-      this.suspectKeys.clear();this.latchedDir=null;
+    if(this.suspect.expire(this.nowMs,this.keys,this.nativeKeys).length){
+      this.latchedDir=null;
       this.log('KEY-SUSPECT-EXPIRED','blur-held direction released by expiry');}
     // Support reconciliation: a missed ENTER must not strand mode=air
     // on the ground; walking off an edge must not keep jump rights.
@@ -591,11 +577,12 @@ export class ProductionAssembly extends Component {
       this.system.am.onSupportLost();
       this.log('SUPPORT-LOST','falling velY='+this.port.velocity.y.toFixed(2));}
     if(this.system.am.brace){this.lastBraceTrueAt=this.nowMs;if(!this.wasBrace)this.latchedDir=null;}
-    if(this.wasBrace&&!this.system.am.brace){this.braceReleasedAt=this.nowMs;const lk=this.keyboardVector();if(lk.x||lk.y)this.latchedDir={x:lk.x,y:lk.y};this.log('LATCH',JSON.stringify(this.latchedDir));}
+    if(this.wasBrace&&!this.system.am.brace){this.braceReleasedAt=this.nowMs;const lk=this.keyboardVector();if(lk.x||lk.y){this.latchedDir={x:lk.x,y:lk.y};this.latchedAt=this.nowMs;}this.log('LATCH',JSON.stringify(this.latchedDir));}
     this.wasBrace=this.system.am.brace;
+    if(this.latchedDir&&this.nowMs-this.latchedAt>LATCH_TTL_MS)this.latchedDir=null;
     let kv=this.keyboardVector(); if((!kv.x&&!kv.y)&&this.latchedDir)kv=this.latchedDir;
     if(kv.x||kv.y){this.system.am.setMoveVector(kv.x,kv.y);(this.adapter as any).lastMoveDir={x:kv.x,y:kv.y};}
-    else if(!this.robotRunning&&this.keys.size===0&&this.system.input.ownerOf('joystick')===null
+    else if(!this.robotRunning&&directionVector(this.keys,this.suspect.suspect).x===0&&directionVector(this.keys,this.suspect.suspect).y===0&&this.system.input.ownerOf('joystick')===null
       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
     this.system.step(1000/60,this.nowMs);
     if(this.port.position.y<-5){const qiBefore=this.system.am.qi;

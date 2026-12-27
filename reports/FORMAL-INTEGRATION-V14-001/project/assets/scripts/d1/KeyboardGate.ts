@@ -15,8 +15,9 @@ export class NativeKeyTracker{
 }
 
 export function registerNativeKeyboard(w:any,tracker:NativeKeyTracker,
-  onBlur:()=>void,onFocus:()=>void,onDirUp:()=>void){
-  const down=(e:any)=>{tracker.down(e.keyCode);};
+  onBlur:()=>void,onFocus:()=>void,onDirUp:()=>void,
+  onDirDown?:(code:number)=>void){
+  const down=(e:any)=>{if(tracker.down(e.keyCode))onDirDown?.(e.keyCode);};
   const up=(e:any)=>{if(tracker.up(e.keyCode))onDirUp();};
   // Blur alone must NOT wipe held direction keys: in editor preview a
   // mouse click on a control blurs the window while the other hand
@@ -61,3 +62,60 @@ export class BlurGuard{
     return 'wait';}
   get pending(){return this.blurAt>=0;}
 }
+
+// SuspectKeys (CLOSURE-003 stage B final): direction keys held across
+// a window blur whose release may never be delivered. On focus return
+// they are suspect and must NOT drive movement at all (no grace
+// period); only a fresh keydown after focus re-arms them. Brace-end
+// mixed-channel keys are exempt (synthetic-KEYUP path owns them).
+export class SuspectKeys{
+  suspect=new Set<number>();
+  private blurHeld=new Set<number>(); private blurStartAt=-1e9;
+  private expireAt=0;
+  onBlur(now:number,keys:Set<number>){
+    this.blurStartAt=now;
+    this.blurHeld=new Set([...keys].filter(c=>DIR_KEYS.includes(c)));}
+  onFocus(now:number,keys:Set<number>,synthetic:Set<number>,
+    lastBraceEndAt:number):number[]{
+    const added:number[]=[];
+    if(lastBraceEndAt<this.blurStartAt){
+      for(const c of this.blurHeld)
+        if(keys.has(c)&&!synthetic.has(c)&&!this.suspect.has(c)){
+          this.suspect.add(c);added.push(c);}
+      if(added.length)this.expireAt=now+1500;}
+    this.blurHeld.clear();
+    return added;}
+  freshDown(code:number){this.suspect.delete(code);}
+  keyUp(code:number){this.suspect.delete(code);}
+  // Timeout cleanup across all three sets; returns expired codes.
+  expire(now:number,keys:Set<number>,nativeKeys:Set<number>):number[]{
+    if(!this.suspect.size||now<=this.expireAt)return[];
+    const out=[...this.suspect];
+    for(const c of out){keys.delete(c);nativeKeys.delete(c);}
+    this.suspect.clear();
+    return out;}
+  clear(){this.suspect.clear();this.blurHeld.clear();}
+  get size(){return this.suspect.size;}
+}
+export function directionVector(keys:Set<number>,suspect:Set<number>){
+  const has=(c:number)=>keys.has(c)&&!suspect.has(c);
+  let x=0,y=0;
+  if(has(65)||has(37))x-=1;
+  if(has(68)||has(39))x+=1;
+  if(has(87)||has(38))y-=1;
+  if(has(83)||has(40))y+=1;
+  if(x&&y){x*=Math.SQRT1_2;y*=Math.SQRT1_2;}
+  return{x,y};}
+
+// v8 log (2026-12-27): sheep walked off by itself 8 times. Root
+// cause: a KEYUP arriving within 150ms of focus return was treated
+// as synthetic and ignored, so a real release right after a mouse
+// jump-click left the direction driving for up to the 5s synthetic
+// expiry. Focus-return KEYUP is therefore NOT synthetic evidence;
+// only a brace-end anchor (mixed channel: mouse BRACE release while
+// keyboard direction held) may ignore it, and even then the hold is
+// bounded: an ambiguous key must not drive indefinitely.
+export const SYNTHETIC_HOLD_MS=1500;
+export const LATCH_TTL_MS=1500;
+export function isSyntheticKeyUp(now:number,lastBraceEndAt:number){
+  return now-lastBraceEndAt<150;}

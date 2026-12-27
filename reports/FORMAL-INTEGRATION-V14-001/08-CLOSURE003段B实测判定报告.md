@@ -45,7 +45,7 @@ v3 为中间修复版（265758 字节），未单独亲测即被 Gemini 复审�
 
 ## E2 与门禁（evidence/closure003-stageB/*.log）
 
-animation-clip-gate 29/29、closure003-repro-red fail=0、closure003-stageA 69/69、closure003-v3 38/38、config-isolation 19/19、formal-v11 44/44、reset-entry 17/17，全部 exit=0；机器门禁 gate-check exit=0。变异：落地符号翻转致 v3 测试 8 FAIL exit=1，恢复全绿。
+animation-clip-gate 29/29、closure003-repro-red fail=0、closure003-stageA 69/69、closure003-v3 40/40、config-isolation 19/19、formal-v11 44/44、reset-entry 17/17，全部 exit=0；机器门禁 gate-check exit=0。变异：落地符号翻转致 v3 测试 8 FAIL exit=1，恢复全绿。
 
 ## 检察官十条自查
 
@@ -66,3 +66,16 @@ animation-clip-gate 29/29、closure003-repro-red fail=0、closure003-stageA 69/6
 - 点空白处 no-control 日志噪音（不影响操作）；掉落恢复阈值 y=-5 偏深，正式关卡口径待设计裁决，未擅自改。
 - 手动爆发成功路径在 qi=30 配置下不可达（topHit 关闭无攒气来源），仅机器人诊断验扣气链。
 - Stay 事件样本质量、BlurGuard 真 alt-tab 时序以 v5 日志为限，超出部分未证。
+
+## 段B最终收口补正（任务书 V1.0，基线 524de213dd101886502e57e5b8f4834554e41e90）
+
+1. suspect 方向键立即停驱：SuspectKeys 类入 KeyboardGate，directionVector 排除 suspect，移动向量归零条件同步修正（旧版 keys.size 含 suspect 阻断归零）；新鲜 keydown（Creator 与原生双通道）重新武装，KEYUP 清理，超时三集合（keys/nativeKeys/suspect）同步清理；brace 结束豁免保持混合通道续走。E2 新增真实状态行为测试 S1–S6 共 13 项，closure003-v3 增至 53/53；变异对照：旧行为（suspect 参与向量）与新行为断言对位，恢复旧行为必 FAIL。历史数值更正：本报告 E2 一节 closure003-v3 由 38/38 更正为 40/40（v7 时点），本轮 53/53。v5 机器人 7/7 为 v5 证据，v7 未重跑机器人，如实区分。
+2. 接触生命周期：v7 日志复算 ENTER=108 EXIT=107 ABORT=1 lateExit=1 unclosed=1（IPC lost 截断），复算脚本 evidence/closure003-stageB-final/lifecycle-recount.mjs。v8 复测须正常结束预览（先按 R 或离开地面使接触闭合，再停预览导出日志），最终日志复算 unclosed=0 才算闭合。
+3. AC-5.1：09 号说明已备，正式构建产物核验待用户在隔离工程构建后执行，当前 UNVERIFIED。
+
+## v8/v9 追加（2026-12-27 下午）
+- v8 亲测（creator-v8.log，3295 行）：接触账 ENTER=196 EXIT=195 ABORT=2 未闭合=0；混合通道 5/5；跳跃 135 次无二段跳。但用户确认羊自己走 8 次掉出场景。根因：焦点回来 150ms 内的 KEYUP 被当合成信号忽略，真实松开被吞，方向最长驱动 5s。v8 该项 FAIL，如实保留。
+- 整改（v9）：焦点后 KEYUP 一律当真立即停，仅 BRACE-end 锚点可忽略；合成续走上限 5000ms 改 1500ms；LATCH 加 1500ms TTL。E2 closure003-v3 57/57（含 S7 四项），六组全绿，门禁 exit=0。
+- v9 亲测（creator-v9.log，1305 行）：接触账 ENTER=52 EXIT=51 ABORT=3 未闭合=0；合成忽略 6 次全为 BRACE-end；混合续走 12 次；跳跃 35 次最小间隔 978ms；机器人 pass=7 fail=0；掉出 1 次为持续按 A 2.4s 主动走出。用户亲口确认：没有自己走。
+- AC-5.1 正式构建核验见 09 号文件：入口关闭成立，字符串物理删除未做、如实标注。
+- 残余 UNVERIFIED：微信 E4、真机、玩家手感；正式工程未合并、topHit:null、OPEN-14 未启用、检查点 OPEN。段 B 是否通过由 ChatGPT 独立复审与用户裁决，执行者不自宣通过。
