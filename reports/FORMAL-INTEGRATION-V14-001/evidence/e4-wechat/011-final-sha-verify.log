@@ -1,0 +1,36 @@
+date=2026-12-27T19:12:35+08:00
+repo=sww521/yang-liao-ge-jiang-review cwd=/home/hatch/workspace/yang-closure003-stageA/repo-009 node=v24.22.1
+command=node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs --base=68eb9bc19f83f8459169e869da9140fe1a6da966 --target=be6f1da76167163570a6913718d2bd19fe95e2bf
+verifiedTarget=be6f1da76167163570a6913718d2bd19fe95e2bf base=68eb9bc19f83f8459169e869da9140fe1a6da966
+excluded=011-sha256-manifest.txt(self),011-sha-verify.log,011-final-sha-verify.log(self-referential logs, identity by git commit)
+diffFiles:
+CURRENT-STATUS.md
+"reports/FORMAL-INTEGRATION-V14-001/10-E4\345\276\256\344\277\241\351\252\214\350\257\201\345\207\206\345\244\207\344\270\216\346\223\215\344\275\234\350\257\264\346\230\216.md"
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-changed-list.txt
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-unified.log
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-final-sha-verify.log
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-package-size-breakdown.csv
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-verify.log
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha256-manifest.txt
+"reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-\344\270\273\345\214\205\347\230\246\350\272\253\344\270\216\346\236\204\345\273\272\351\205\215\347\275\256\346\240\270\351\252\214\346\212\245\345\221\212.md"
+"reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-\345\257\271\347\205\247\346\236\204\345\273\272\346\223\215\344\275\234\345\215\225.md"
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-raw.txt
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-stderr.txt
+reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs
+manifestEntries:
+ad3f233c51a0b99a72b82a7d3f9f4c90f80f61b466cdb73b3d7f4d1d96192ae9  310736  CURRENT-STATUS.md
+840bf3c3ee07662247cb9c746b768eb49fb40ebfd27bafb1ec932350ec88b447  24592  reports/FORMAL-INTEGRATION-V14-001/10-E4微信验证准备与操作说明.md
+786f606de123cdbb90d9123b37a371d9af4f510e207588ded979f740b3255c09  940  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-changed-list.txt
+ff9ae5e25bb725cf6dcd6a8783f498e853f0abce5c5afd79ae888563fa8598d5  184  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-closure-unified.log
+a56fd4d578d5585e87657239a8b8987acc5211f605561f84352d0f3a5167c395  26691  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-package-size-breakdown.csv
+2259d9a7d9a03f60fce25229b9b6feba0be13a70db553cc049220ca7f6d1dcc2  2714  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-sha-injection.log
+d5f30192a3143084b642c6f8c0ded6d163d85d653f141d1dc865cc8db6bb77dd  5274  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-主包瘦身与构建配置核验报告.md
+fa6193da784d7a8805325427ed8f496ed4748f4564cfe1655237035eea122db9  3089  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/011-对照构建操作单.md
+3683eb2df879d2727c78a6d46760c009bb89c49b19688940de1fd0a3d544f358  3463  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-raw.txt
+d89d61356425b8f34917c1e4ea60b0d4428bff074469a4ed5197cf3dd53125f6  31  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/gemini-011-closure-review-stderr.txt
+c98d98d93c4236d4a49e9f538b9273fd9b580e35334f7ee282e96c8c348df36d  3119  reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-011-sha-manifest.mjs
+stdout:
+011-SHA-VERIFY base=68eb9bc19f83f8459169e869da9140fe1a6da966 target=be6f1da76167163570a6913718d2bd19fe95e2bf gitDiff=14 expected=11 manifest=11 selfExcluded=3 fail=0
+exit=0
+stderr:
