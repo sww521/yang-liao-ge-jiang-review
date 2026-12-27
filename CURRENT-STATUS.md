@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28凌晨，R1补正完成、E3验证已放行，最终HEAD 920418254972d29dc41945372ec46c9dc7b77510）
+
+YLJ-V14-FORMAL-INTEGRATION-001-R1隔离候选一次性整体补正已完成并入仓（基线954bb77d，文本e6454586+ZIP/四二进制上传，最终HEAD 92041825，API取回blob一致，Gemini任务书原文逐项全PASS，工作台台账657）。用户2026-12-28凌晨下达下一步：放行进入E3验证，先完成Creator实际构建和E3证据，不修改工程配置、代码或冻结参数；出现报错保留原始报错截图、不自行修补。执行边界：阿九本机Linux无Creator官方版，构建与E3须在用户Windows Creator 3.8.6执行（远程协助须用户在电脑旁点审批，或用户按步骤亲测回传日志截图）；在实测证据回传前Creator构建/E3/微信E4/主包继续UNVERIFIED，不自宣通过。topHit:null关闭、OPEN-14未启用、正式工程未改未合并。以下为历史停点。
+
 # 当前停点（2026-12-28凌晨，YLJ-V14-FORMAL-INTEGRATION-001-R1隔离候选一次性整体补正，基线954bb77d76a8844378dc6c2c7d1bf9d7bdfb3c6e，最终HEAD以本提交与交付报告为准）
 
 上一轮五项复审问题同一轮整体补正：①横屏 game.json portrait改landscape（对照V14），全配置无portrait覆盖，门禁横屏断言+portrait负向捕获，E4说明补产物game.json核对；②185项迁移表12字段齐全（archive107/diagnostics7/正式71含assets43），13模块唯一归属无重复无遗漏，Meta/UUID配对门禁复核，四二进制在最终ZIP内；③四组E2对最终候选重跑原始日志入evidence/e2-logs（config19/19、formal44/44、animation29/29、candidate gate36/36，原7项保留），历史closure/log/reset失败原样保留并逐项处置、未覆盖标UNVERIFIED；④候选README按实际工程重写、旧指引删除；⑤E4爆发拒绝九项验收写清（qi30/成本60/insufficient-qi，画面标签+控制台BURST-REJECT行，冲量/速度数值UNVERIFIED）。最终ZIP formal-candidate-001.zip 1,295,415字节 SHA256 c0e2c2e37c94589811bada6d3942a5141b5b98701ed984cb61e426582e3e7336，185条目与迁移表一致；六项负向全捕获caught=6/6、恢复SHA一致，最终正向门禁36/36 exit=0。topHit:null关闭、OPEN-14未启用、正式工程/D盘/V14原候选未改、未合并替换发布。Creator构建/E3/微信E4/主包UNVERIFIED，停等ChatGPT独立复审，复审通过后用户再构建实测。以下为历史停点。
