@@ -1,0 +1,19 @@
+$ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-production-diagnostic.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-007/
+PASS B1 formal: LOG button not created, input-event tap/export/clipboard all zero {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B13a formal DEBUG=true still closed 
+PASS B2/B3 formal mis-carried identity-only: still rejected {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B2/B3 formal mis-carried switch-only: still rejected {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B2/B3 formal mis-carried identity+switch: still rejected {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B7-B10 E4 legal DEBUG=false: button created, touch event->uiTap->handleLogTap->exportLog->clipboard x1, repeat dedup, mouse x2, direct export x3 {"kind":"e4","wechat":"1","debug":"0","diagnostic":true,"error":"","logNodes":1,"buttons":["LOG"],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":1,"clipAfterRepeat":1,"clipAfterMouseHit":2,"clipAfterRightMouse":2,"clipAfterDirectExport":3,"buttonLogCount":2,"exportLogCount":3,"inputRejectCount":1,"tapAllowed":true,"exportAllowed":true,"cb":2,"clipHasExportBegin":true}
+PASS B13b E4 DEBUG=true same authorization 
+PASS B12 E4 entry + non-wechat target rejected {"kind":"e4","wechat":"0","debug":"0","diagnostic":false,"error":"DIAGNOSTIC_TARGET_NOT_WECHATGAME","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B11a identity/switch conflict rejected 
+PASS B11b missing identity rejected 
+PASS B11c config type error rejected 
+PASS G1 E4+switch+wechatgame open 
+PASS G2 E4+switch+web closed 
+PASS G3 E4+switch+missing target closed 
+PASS G4 formal+E4 switch+wechatgame closed 
+PRODUCTION-DIAGNOSTIC pass=15 fail=0 skipped=0
+exit=0

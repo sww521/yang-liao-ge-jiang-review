@@ -1,0 +1,153 @@
+007 UNIFIED GATE
+command=node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/run-007-gate.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-007/
+node=v24.22.1 platform=linux arch=x64
+baselineHEAD=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3
+execHEAD=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3
+--- RED-BASELINE-INPUT-CHAIN: $ /usr/bin/node /tmp/gate007-sKRhLe/red.mjs
+006 baseline directUiTap=true noopInputStub=true
+RED input event chain bypassed on baseline
+--- RED-BASELINE-INPUT-CHAIN exit=1 expected=1
+--- PRODUCTION-DIAGNOSTIC: $ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-production-diagnostic.mjs
+PASS B1 formal: LOG button not created, input-event tap/export/clipboard all zero {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B13a formal DEBUG=true still closed 
+PASS B2/B3 formal mis-carried identity-only: still rejected {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B2/B3 formal mis-carried switch-only: still rejected {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B2/B3 formal mis-carried identity+switch: still rejected {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B7-B10 E4 legal DEBUG=false: button created, touch event->uiTap->handleLogTap->exportLog->clipboard x1, repeat dedup, mouse x2, direct export x3 {"kind":"e4","wechat":"1","debug":"0","diagnostic":true,"error":"","logNodes":1,"buttons":["LOG"],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":1,"clipAfterRepeat":1,"clipAfterMouseHit":2,"clipAfterRightMouse":2,"clipAfterDirectExport":3,"buttonLogCount":2,"exportLogCount":3,"inputRejectCount":1,"tapAllowed":true,"exportAllowed":true,"cb":2,"clipHasExportBegin":true}
+PASS B13b E4 DEBUG=true same authorization 
+PASS B12 E4 entry + non-wechat target rejected {"kind":"e4","wechat":"0","debug":"0","diagnostic":false,"error":"DIAGNOSTIC_TARGET_NOT_WECHATGAME","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS B11a identity/switch conflict rejected 
+PASS B11b missing identity rejected 
+PASS B11c config type error rejected 
+PASS G1 E4+switch+wechatgame open 
+PASS G2 E4+switch+web closed 
+PASS G3 E4+switch+missing target closed 
+PASS G4 formal+E4 switch+wechatgame closed 
+PRODUCTION-DIAGNOSTIC pass=15 fail=0 skipped=0
+--- PRODUCTION-DIAGNOSTIC exit=0 expected=0
+--- INPUT-EVENT-CHAIN: $ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-input-event-chain.mjs
+PASS A0 no direct uiTap() call in test layer 
+SCENARIO {"kind":"e4","wechat":"1","debug":"0","diagnostic":true,"error":"","logNodes":1,"buttons":["LOG"],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":1,"clipAfterRepeat":1,"clipAfterMouseHit":2,"clipAfterRightMouse":2,"clipAfterDirectExport":3,"buttonLogCount":2,"exportLogCount":3,"inputRejectCount":1,"tapAllowed":true,"exportAllowed":true,"cb":2,"clipHasExportBegin":true}
+PASS A1 onLoad assembly: adapter registrations=9, touch listener=1, dispatched=6 
+PASS A2 E4 button created (LOG node=1, buttons=[LOG]) 
+PASS A3 miss tap: no callback, no export, clipboard=0 
+PASS A4 touch LOG hit: uiTap callback + export + clipboard=1, EXPORT-BEGIN present 
+PASS A5 repeat click inside 400ms dedup: consumed, clipboard unchanged 
+PASS A6 mouse LOG hit after dedup window: callback count=2, clipboard=2 
+PASS A7 right-button mouse ignored by adapter: clipboard unchanged 
+SCENARIO {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS A8 formal: no LOG button, all event taps clipboard=0, callback=0 
+SCENARIO {"kind":"formal","wechat":"1","debug":"0","diagnostic":false,"error":"","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS A9 formal mis-carried identity+switch: event taps still clipboard=0 
+SCENARIO {"kind":"e4-detached","wechat":"1","debug":"0","diagnostic":true,"error":"","logNodes":1,"buttons":["LOG"],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":1,"buttonLogCount":0,"exportLogCount":1,"inputRejectCount":0,"tapAllowed":true,"exportAllowed":true,"cb":2,"clipHasExportBegin":true}
+PASS A10 detached adapter: LOG events clipboard=0/callback=0, direct export still =1 
+SCENARIO {"kind":"e4","wechat":"0","debug":"0","diagnostic":false,"error":"DIAGNOSTIC_TARGET_NOT_WECHATGAME","logNodes":0,"buttons":[],"registrations":9,"touchListeners":1,"dispatched":6,"clipAfterMiss":0,"clipAfterTouchHit":0,"clipAfterRepeat":0,"clipAfterMouseHit":0,"clipAfterRightMouse":0,"clipAfterDirectExport":0,"buttonLogCount":0,"exportLogCount":0,"inputRejectCount":4,"tapAllowed":false,"exportAllowed":false,"cb":0,"clipHasExportBegin":false}
+PASS A11 E4 non-wechat target: no button, event taps clipboard=0 
+INPUT-EVENT-CHAIN pass=12 fail=0 skipped=0
+--- INPUT-EVENT-CHAIN exit=0 expected=0
+--- OLD-BEHAVIOR-13: $ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-diagnostic-behavior.mjs
+PASS M1 formal/false closed
+PASS M2 formal identity + E4 switch injected rejected
+PASS M3 E4/true open
+PASS M4 E4/false closed
+PASS M5 wrong target rejected
+PASS M6 missing identity rejected
+PASS M7 type errors rejected
+PASS M8 identity/switch conflict rejected
+PASS B1 formal: no button/export/clipboard
+PASS B2 formal+injected E4 switch: all rejected
+PASS B3 E4 legal: button+tap+export+clipboard
+PASS B4 missing identity: all rejected
+PASS B5 conflict: all rejected
+DIAGNOSTIC-BEHAVIOR pass=13 fail=0 skipped=0
+--- OLD-BEHAVIOR-13 exit=0 expected=0
+--- LOG-EXPORT: $ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/tests-v14/log-export-e2-test.mjs
+PASS begin fields
+PASS end fields
+PASS order preserved
+PASS overflow complete=false dropped=3
+PASS overflow serialize marks incomplete
+PASS clipboard success ok
+PASS clipboard fail marked FAIL not success
+PASS no clipboard channel FAIL
+PASS formal diagnostic closed
+PASS E4 identity+switch diagnostic open
+PASS LOG button via entry gate
+PASS exportLog via entry gate
+LOG-EXPORT pass=12 fail=0
+--- LOG-EXPORT exit=0 expected=0
+--- E2-57: $ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/tests-v14/closure003-v3-e2-test.mjs
+PASS V3 ground A support
+PASS V3 ground B support lc2
+PASS V3 ground B support lc5
+PASS V3 ground B support lc8
+PASS V3 ground B support lc10
+PASS V3 ground B support lc11
+PASS V3 wall-top A support
+PASS V3 wall side A no support
+PASS V3 wall side B no support
+PASS V3 ceiling B no support
+PASS V3 rising B no support
+PASS V3 legacy no-isBodyA support
+PASS V3 blur no-pointer waits grace
+PASS V3 blur no-pointer safeStop after grace
+PASS V3 blur brace-hold survives 300ms
+PASS V3 blur brace-hold survives 3s
+PASS V3 focus cancels held blur
+PASS V3 pointer release then grace
+PASS V3 stuck-pointer cap safeStops
+PASS V3 short click focus cancels
+PASS V3 blur keeps held direction until safeStop
+PASS V3 robot check pass recorded
+PASS V3 robot check fail recorded
+PASS V3 robot summary fail wins
+PASS V3 anim move sprint
+PASS V3 anim brace charge
+PASS V3 anim burst sprint
+PASS V3 anim idle still
+PASS V3 anim air not idle
+PASS V3 blur safeStop clears keyTracker
+PASS V3 visibility hidden immediate safeStop
+PASS V3 onSafeStop hook clears keys+latch+support
+PASS V4 jump clears stale support
+PASS V4 reconcile land guarded 300ms after jump
+PASS V4 synthetic keyup ignored+expiry
+PASS V5 brace-end anchor covers keyup-before-focus order
+PASS V6 blur-held suspect key expiry
+PASS V4 robot jump asserts air+rise
+PASS V4 no-control begin rejected
+PASS V4 same pointer reusable after no-control
+PASS S1 A drives before blur
+PASS S2 suspect marked on focus
+PASS S2 suspect does not drive
+PASS S2 mutation old-behavior differs
+PASS S3 S suspect stopped
+PASS S3 fresh S drives
+PASS S3 keyup stops
+PASS S4 five blur cycles no stick
+PASS S4 expiry cleans keys/native/suspect
+PASS S5 brace-end exempt, direction continues
+PASS S6 native-held suspect stopped
+PASS S6 fresh native down re-arms
+PASS S6 native up stops, no resurrection
+PASS S7 focus-only keyup not synthetic
+PASS S7 brace-end keyup synthetic
+PASS S7 synthetic hold bounded
+PASS S7 assembly no focus anchor, latch ttl wired
+CLOSURE003-V3 pass=57 fail=0
+--- E2-57 exit=0 expected=0
+--- MUTATION-TARGET-CHECK-REMOVED: $ /usr/bin/node /tmp/gate007-sKRhLe/mutant.mjs
+mutant(no target check) E4+web diagnostic=true
+--- MUTATION-TARGET-CHECK-REMOVED exit=0 expected=0
+--- ISOLATION
+ISOLATION-OK
+d5fc84af1b6e17feea0d002b0233623300dbd785af70125ca9d622fedaeed02f  V14-E4-WX-v7-E4-ReleaseDiagnostic.zip
+c4e1cf67fcb898fd9729662a5d9f8759c12f9aa705e39d1a7d2c7266b1be3f0f  V14-E4-WX-v8-E4-ReleaseDiagnostic.zip
+3761a22491f78d36bb4d6a3af0a4b6bc9c4f1cc043df15b241d213df5c1171a8  V14-E4-WX-v9-E4-ReleaseDiagnostic.zip
+-rw-rw---- 1 root root 273715 Dec 27 17:35 V14-E4-WX-v9-E4-ReleaseDiagnostic.zip
+--- ISOLATION exit=0 expected=0
+--- FINAL-HEAD-SHA-006: $ /usr/bin/node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --head --target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3
+SHA-VERIFY round=006 mode=head baseline=32508191f856e538504a5d42ee8e3d02a2f13d43 target=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 gitDiff=43 changedList=43 manifest=42 selfExcluded=1 fail=0
+--- FINAL-HEAD-SHA-006 exit=0 expected=0
+--- SHA verify iteration1 in 007-sha-verify.log; final verify after manifest regeneration printed to gate stdout

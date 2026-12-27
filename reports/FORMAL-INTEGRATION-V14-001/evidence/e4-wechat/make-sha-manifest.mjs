@@ -1,11 +1,17 @@
-// 006 C项: generate changed-list + SHA256 manifest from the actual
-// Git diff (baseline..staged). The SHA manifest excludes ONLY itself
-// (self-reference); every other changed file is covered, deletions
-// record the original Git blob id.
+// 006 C项 / 007 B项: generate changed-list + SHA256 manifest from
+// the actual Git diff (baseline..staged). The SHA manifest excludes
+// ONLY itself (self-reference); every other changed file is
+// covered, deletions record the original Git blob id.
+// --round=006 (default, baseline 32508191) | --round=007
+// (baseline c05ff1aa, the 006 final HEAD).
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-const BASELINE = '32508191f856e538504a5d42ee8e3d02a2f13d43';
+const ROUND = (process.argv.find(a => a.startsWith('--round=')) || '--round=006').slice(8);
+const BASELINES = { '006': '32508191f856e538504a5d42ee8e3d02a2f13d43',
+  '007': 'c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3' };
+const BASELINE = BASELINES[ROUND];
+if (!BASELINE) { console.error('unknown round ' + ROUND); process.exit(1); }
 const repo = new URL('../../../../', import.meta.url).pathname;
 const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' });
 const raw = git('diff', '--name-status', '-M', '-z', BASELINE, '--cached');
@@ -22,11 +28,11 @@ entries.sort((x, y) => x.path.localeCompare(y.path));
 const ev = 'reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/';
 const changedList = entries.map(e =>
   e.from ? `${e.status}\t${e.from} -> ${e.path}` : `${e.status}\t${e.path}`).join('\n') + '\n';
-writeFileSync(repo + ev + '006-changed-list.txt', changedList);
-const lines = [`# 006 SHA256 manifest baseline=${BASELINE} diff=baseline..staged`,
-  `# self-reference exclusion: ${ev}006-changed-files-sha256.txt (this file) only`];
+writeFileSync(repo + ev + ROUND + '-changed-list.txt', changedList);
+const lines = [`# ${ROUND} SHA256 manifest baseline=${BASELINE} diff=baseline..staged`,
+  `# self-reference exclusion: ${ev}${ROUND}-changed-files-sha256.txt (this file) only`];
 for (const e of entries) {
-  if (e.path === ev + '006-changed-files-sha256.txt') continue;
+  if (e.path === ev + ROUND + '-changed-files-sha256.txt') continue;
   if (e.status === 'D') {
     const blob = git('rev-parse', `${BASELINE}:${e.path}`).trim();
     lines.push(`D - - ${e.path} origBlob=${blob}`);
@@ -36,5 +42,5 @@ for (const e of entries) {
       (e.from ? ` renamedFrom=${e.from}` : ''));
   }
 }
-writeFileSync(repo + ev + '006-changed-files-sha256.txt', lines.join('\n') + '\n');
+writeFileSync(repo + ev + ROUND + '-changed-files-sha256.txt', lines.join('\n') + '\n');
 console.log(`SHA-MANIFEST-GENERATED gitDiff=${entries.length} manifestLines=${lines.length - 2} selfExcluded=1`);

@@ -1,0 +1,5 @@
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat/verify-sha-manifest-006.mjs --round=007 --staged
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-007/
+iteration=1 (before this log itself is covered; final verify in gate stdout)
+SHA-VERIFY round=007 mode=staged baseline=c05ff1aa2c644fbe10e5466c4bc9bf76bf8e03c3 target=staged gitDiff=26 changedList=26 manifest=25 selfExcluded=1 fail=0
+exit=0

@@ -43,7 +43,20 @@ export class PhysicsSystem{static instance={physicsWorld:new BulletWorld()};}
 export const ERigidBodyType={STATIC:0,DYNAMIC:1};
 export const Layers={Enum:{DEFAULT:1,UI_2D:2}};
 export const view={getVisibleSize:()=>({width:1280,height:720})};
-export const input={on(){},off(){}};
+// 007: engine input/game are real event emitters (as in Cocos), so
+// ProductionAssembly.onLoad -> adapter.attach registrations are the
+// actual dispatch path tests emit through. No production logic here.
+export class Emitter{
+  constructor(){this.handlers=new Map();}
+  on(type,cb,target){const a=this.handlers.get(type)??[];
+    a.push({cb,target});this.handlers.set(type,a);}
+  off(type,cb,target){const a=this.handlers.get(type)??[];
+    this.handlers.set(type,a.filter(h=>h.cb!==cb||(target!==undefined&&h.target!==target)));}
+  emit(type,event){let n=0;for(const h of [...(this.handlers.get(type)??[])]){
+    h.cb.call(h.target,event);n++;}return n;}
+  listenerCount(type){return (this.handlers.get(type)??[]).length;}
+}
+export const input=new Emitter();
 export const Input={EventType:{TOUCH_START:'touch-start',TOUCH_MOVE:'touch-move',
   TOUCH_END:'touch-end',TOUCH_CANCEL:'touch-cancel',MOUSE_DOWN:'mouse-down',
   MOUSE_MOVE:'mouse-move',MOUSE_UP:'mouse-up',KEY_DOWN:'key-down',KEY_UP:'key-up'}};
@@ -58,6 +71,6 @@ export class Animation extends Component{}
 export class EventKeyboard{}
 export const resources={load:(path,type,cb)=>cb(new Error('cc-stub-no-asset'),null)};
 export const instantiate=(p)=>new Node('instantiated');
-export const game={on(){},off(){}};
+export const game=new Emitter();
 export const Game={EVENT_HIDE:'game-hide',EVENT_SHOW:'game-show'};
 export const _decorator={ccclass:()=>(cls)=>cls,property:()=>(t,k)=>{}};

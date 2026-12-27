@@ -1,0 +1,5 @@
+$ /usr/bin/node /tmp/gate007-sKRhLe/red.mjs
+cwd=/home/hatch/workspace/yang-closure003-stageA/repo-007/
+006 baseline directUiTap=true noopInputStub=true
+RED input event chain bypassed on baseline
+exit=1
