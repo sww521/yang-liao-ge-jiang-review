@@ -1,0 +1,14 @@
+PASS P1 DEBUG=false+DIAGNOSTIC=true(E4) diagnostic open
+PASS P2 DEBUG=true diagnostic open
+PASS P3 LOG button created only diagnostic
+PASS P4 exportLog gated at entry
+PASS P5 clipboard only via exportLog
+PASS P6 BUILD from DEBUG+DIAGNOSTIC_CONFIG unique source
+PASS N1 formal DEBUG=false+DIAGNOSTIC=false closed
+PASS N2 formal target diagnostic=true rejected fail-closed
+PASS N3 missing config rejected
+PASS N4 unknown target rejected
+PASS N5 repo default switch is formal closed
+PASS N6 E4 target diagnostic=false closed
+DIAGNOSTIC-GATE pass=12 fail=0
+exit=0

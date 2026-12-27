@@ -13,6 +13,7 @@ import { createBaseProductionConfig, baseActionParams } from '../production/Prod
 import { classifyTarget } from './TopHitPolicy';
 import { DEBUG } from 'cc/env';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
+import { DIAGNOSTIC_CONFIG } from './DiagnosticSwitch';
 import { NativeKeyTracker, registerNativeKeyboard, BlurGuard, SuspectKeys, directionVector, isSyntheticKeyUp, SYNTHETIC_HOLD_MS, LATCH_TTL_MS } from './KeyboardGate';
 import { RobotChecks, pickAnim } from './RobotCheck';
 import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent, processContactExit } from './ContactLifecycle';
@@ -22,7 +23,7 @@ import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } fro
 const { ccclass } = _decorator;
 const GROUND=1, SHEEP=2, PROP=4;
 const HOME={x:0,y:0.66,z:3};
-const BUILD=resolveBuildGate(DEBUG); // diagnostic iff Creator DEBUG build
+const BUILD=resolveBuildGate(DEBUG,DIAGNOSTIC_CONFIG); // DEBUG and DIAGNOSTIC independent (004)
 const HIGH_FREQ=new Set(['VECTOR','KEYDOWN','KEYUP','ANIM','CONTACT-EXIT']);
 @ccclass('ProductionAssembly')
 export class ProductionAssembly extends Component {
