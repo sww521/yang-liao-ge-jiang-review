@@ -168,8 +168,9 @@ console.log('ROUND3 extra done');
  registerNativeKeyboard(w,diag,()=>blurred++,()=>{},()=>{});
  w.fire('keydown',{keyCode:87});const held=diag.moving;
  w.fire('blur',{});
- ok('R4 diag listener+blur clears no revive',held===true&&diag.keys.size===0&&blurred===1);
- w.fire('focus',{});ok('R4 focus old key not revived',diag.keys.size===0);}
+ ok('R4 diag blur keeps held key until safeStop',held===true&&diag.keys.has(87)&&blurred===1);
+ w.fire('focus',{});ok('R4 cancelled blur held key still true',diag.keys.has(87));
+ w.fire('keyup',{keyCode:87});ok('R4 keyup clears',diag.keys.size===0);}
 
 
 // Round5: production contact exit path + identity anomaly + real focus recovery
@@ -192,7 +193,8 @@ console.log('ROUND3 extra done');
  const diag=new NativeKeyTracker(resolveBuildGate(true));
  registerNativeKeyboard(w,diag,()=>adapter.safeStop('blur'),()=>adapter.recoverFocus('focus'),()=>{});
  w.fire('keydown',{keyCode:87});const held=diag.moving;
- w.fire('blur',{});const cleared=diag.keys.size===0&&adapter.suspended===true;
+ w.fire('blur',{});const cleared=adapter.suspended===true;
+ diag.clear(); // Assembly onSafeStop hook clears keys (mirrored here)
  w.fire('focus',{});
  ok('R5 real focus recoverFocus executed',held&&cleared&&adapter.suspended===false&&diag.keys.size===0);
  w.fire('keydown',{keyCode:68});const again=diag.keys.has(68);

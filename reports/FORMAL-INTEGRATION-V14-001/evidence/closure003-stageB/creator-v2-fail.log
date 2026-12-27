@@ -1,0 +1,515 @@
+2026-12-27 10:19:50 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-27 10:19:50 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-27 10:19:50 - log: Request namespace: device-list
+2026-12-27 10:19:54 - log: [RB] extension loaded v0.1.22 sha256=cc4024047804d3140facd239c93928ee8f96448eef3aa2329af6ba733c0a0685 path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-27 10:20:09 - log: [Scene] meshopt wasm decoder initialized
+2026-12-27 10:20:09 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-27 10:20:09 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-27 10:20:09 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-27 10:20:09 - log: [Scene] Cocos Creator v3.8.6
+2026-12-27 10:20:09 - warn: [Scene] No needs to indicate the 'cc.Boolean' attribute for "CameraRig.overview", which its default value is type of Boolean.Error: [Scene] No needs to indicate the 'cc.Boolean' attribute for "CameraRig.overview", which its default value is type of Boolean.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146866:12)
+    at warnID (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:147054:5)
+    at Array.eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:271299:11)
+    at defineProp (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:127744:27)
+    at declareProperties (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:127905:11)
+    at CCClass (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:127930:5)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:269970:21)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:270981:18)
+    at Object.execute (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%AE%B5B%E6%B5%8B%E8%AF%95%E5%8C%85v2/project/temp/programming/packer-driver/targets/editor/chunks/5b/5bb1eda0c716e37e3e454b7d8746ab8f091cac3e.js:107:11)
+    at doExec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\static\executor\systemjs-bridge\out\index.js:517:30)
+    at postOrderExec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\static\executor\systemjs-bridge\out\index.js:508:21)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\static\executor\systemjs-bridge\out\index.js:440:12
+    at file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%AE%B5B%E6%B5%8B%E8%AF%95%E5%8C%85v2/project/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js:13:13
+    at Object.execute (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%AE%B5B%E6%B5%8B%E8%AF%95%E5%8C%85v2/project/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js:8:7)
+    at Executor._importPrerequisiteModules (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\src\executor\index.ts:358:13)
+    at Executor.reload (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\src\executor\index.ts:235:13)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:1787
+    at GlobalEnv.processQueue (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:2184)
+    at GlobalEnv.record (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:1955)
+    at ScriptManager.init (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:3794)
+2026-12-27 10:20:10 - log: [Scene] Using custom pipeline: Builtin
+2026-12-27 10:20:10 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-27 10:20:10 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-27 10:20:14 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-27 10:20:17 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-27 10:20:17 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-27 10:20:17 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-27 10:20:17 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-27 10:20:17 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-27 10:20:17 - warn: [PreviewInEditor] No needs to indicate the 'cc.Boolean' attribute for "CameraRig.overview", which its default value is type of Boolean.Error: [PreviewInEditor] No needs to indicate the 'cc.Boolean' attribute for "CameraRig.overview", which its default value is type of Boolean.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146866:12)
+    at warnID (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:147054:5)
+    at Array.eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:271299:11)
+    at defineProp (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:127744:27)
+    at declareProperties (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:127905:11)
+    at CCClass (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:127930:5)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:269970:21)
+    at eval (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:270981:18)
+    at Object.execute (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%AE%B5B%E6%B5%8B%E8%AF%95%E5%8C%85v2/project/temp/programming/packer-driver/targets/editor/chunks/5b/5bb1eda0c716e37e3e454b7d8746ab8f091cac3e.js:107:11)
+    at doExec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\static\executor\systemjs-bridge\out\index.js:517:30)
+    at postOrderExec (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\static\executor\systemjs-bridge\out\index.js:508:21)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\static\executor\systemjs-bridge\out\index.js:440:12
+    at file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%AE%B5B%E6%B5%8B%E8%AF%95%E5%8C%85v2/project/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js:13:13
+    at Object.execute (file:///D:/%E6%A1%8C%E9%9D%A2%E6%96%87%E4%BB%B6/%E6%AE%B5B%E6%B5%8B%E8%AF%95%E5%8C%85v2/project/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js:8:7)
+    at Executor._importPrerequisiteModules (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\src\executor\index.ts:358:13)
+    at Executor.reload (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@editor\lib-programming\src\executor\index.ts:235:13)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:1787
+    at GlobalEnv.processQueue (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:2184)
+    at GlobalEnv.record (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:1955)
+    at ScriptManager.init (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\scripts.ccc:1:3794)
+2026-12-27 10:20:17 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-27 10:20:17 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-27 10:20:17 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [ENV] t=0ms runId=D1-20261227022018 engineVersion=3.8.6 scene=Integration physicsWorld=BulletWorld fixedTimeStep=0.016666666666666666
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [MODEL] t=0ms formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [BASE-CONFIG] t=0ms version=formal-integration-v14-base-2026-12-26 topHit:null qiInitial=30 burstCost=60
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [TOPHIT-DISABLED] t=0ms topHit:null base movement only, zero gain/impulse/crate settlement
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [UI-BUILD] t=0ms visible=1280x720 buttons=JUMP/BURST/BRACE
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [LISTEN] t=0ms attached count=9
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [MATERIAL-APPLY] t=0ms ok=6 pending=0
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=236ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=1 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.00,0.66,3.00) raw=[{"normal":{"x":-5.960463340670685e-7,"y":1,"z":-0.0000017881390022012056},"point":{"x":2.0861621408130304e-7,"y":0.010000050067901611,"z":3.000000476837158},"isBodyA":true}] velY=-0.17
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=236ms lifecycle=1 support=true reason=foot-support mode=idle
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [CLIPS] t=343ms prefab=idle/charge/sprint/landing/respawn_sheepish/intro missing=none duplicates=none
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=343ms state=idle
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [CLIPS] t=343ms verified=idle/charge/sprint/landing/respawn_sheepish/intro count=6
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [MODEL] t=343ms formal-sheep loaded clips=idle/charge/sprint/landing/respawn_sheepish/intro physicsScale=1 visualOffsetY=-0.66 backMount=physicsRoot
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [IDENTITY] t=343ms adapterSystem===controllerSystem=true amStableSinceCreate=true
+2026-12-27 10:20:18 - log: [PreviewInEditor] [D1-20261227022018] [READY] t=343ms qi=30 mode=idle
+2026-12-27 10:20:25 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=7180ms begin id=touch0 nid=1 at=(541,373) result={"ok":false,"reason":"no-control"} mode=idle qi=30
+2026-12-27 10:20:25 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=7280ms end id=touch0 nid=1 result={"ok":false,"reason":"unbound"} mode=idle
+2026-12-27 10:20:25 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=7280ms RECOVER source=focus already-foreground ready=true
+2026-12-27 10:20:25 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=7465ms code=87
+2026-12-27 10:20:25 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=7687ms code=65
+2026-12-27 10:20:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=7808ms code=87 keys=87,65
+2026-12-27 10:20:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=7964ms code=83
+2026-12-27 10:20:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=8366ms code=68
+2026-12-27 10:20:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=8434ms code=65 keys=65,83,68
+2026-12-27 10:20:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=8451ms code=83 keys=83,68
+2026-12-27 10:20:27 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=8790ms code=87
+2026-12-27 10:20:27 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=9046ms code=68 keys=68,87
+2026-12-27 10:20:27 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=9114ms code=87 keys=87
+2026-12-27 10:20:27 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=9198ms code=65
+2026-12-27 10:20:27 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=9319ms code=83
+2026-12-27 10:20:27 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=9423ms code=65 keys=65,83
+2026-12-27 10:20:27 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=9678ms code=65
+2026-12-27 10:20:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=9746ms code=68
+2026-12-27 10:20:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=9763ms code=83 keys=83,65,68
+2026-12-27 10:20:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=10003ms code=87
+2026-12-27 10:20:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=10105ms code=68 keys=65,68,87
+2026-12-27 10:20:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=10309ms code=87 keys=65,87
+2026-12-27 10:20:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=10444ms code=68
+2026-12-27 10:20:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=10477ms code=65 keys=65,68
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=10782ms code=87
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=10849ms code=65
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=10918ms code=68 keys=68,87,65
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=11119ms code=65 keys=87,65
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=11187ms code=68
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=11287ms code=65
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=11287ms code=87 keys=87,68,65
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=11320ms code=68 keys=68,65
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=11473ms code=83
+2026-12-27 10:20:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=11542ms code=65 keys=65,83
+2026-12-27 10:20:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=11898ms code=68
+2026-12-27 10:20:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=11948ms code=83 keys=83,68
+2026-12-27 10:20:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=12216ms code=87
+2026-12-27 10:20:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=12518ms code=68 keys=68,87
+2026-12-27 10:20:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=12618ms code=87 keys=87
+2026-12-27 10:20:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=12702ms code=65
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=12872ms code=87
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=13006ms code=65 keys=65,87
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=13143ms code=87 keys=87
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=13559ms code=32
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [IMPULSE] t=13576ms kind=jump vy=6.5 count=1 source=Motion
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=13593ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=1 type=EXIT note=closed points=0
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=13593ms lifecycle=1 type=EXIT vs Ground sheepPos=(-0.56,0.86,1.98)
+2026-12-27 10:20:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=13728ms code=32 keys=32
+2026-12-27 10:20:32 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=14296ms code=68
+2026-12-27 10:20:32 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=14614ms code=68 keys=68
+2026-12-27 10:20:33 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=14883ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=2 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.46,0.65,1.98) raw=[{"normal":{"x":-0.000001337275989499176,"y":-0.9999999403953552,"z":-3.0566309305868344e-7},"point":{"x":0.45658552646636963,"y":0.000002205371856689453,"z":1.9844334125518799},"isBodyA":false}] velY=-0.00
+2026-12-27 10:20:33 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=14883ms lifecycle=2 support=false reason=no-foot-support mode=air
+2026-12-27 10:20:33 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=14952ms code=32
+2026-12-27 10:20:33 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=15188ms code=32 keys=32
+2026-12-27 10:20:33 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=15423ms code=32
+2026-12-27 10:20:33 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=15559ms code=32 keys=32
+2026-12-27 10:20:34 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=15725ms code=32
+2026-12-27 10:20:34 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=15860ms code=32 keys=32
+2026-12-27 10:20:34 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=16263ms code=32
+2026-12-27 10:20:34 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=16418ms code=32 keys=32
+2026-12-27 10:20:34 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=16501ms code=32
+2026-12-27 10:20:34 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=16651ms code=32 keys=32
+2026-12-27 10:20:35 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=16868ms code=65
+2026-12-27 10:20:35 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=16902ms code=87
+2026-12-27 10:20:35 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=17190ms code=87 keys=65,87
+2026-12-27 10:20:35 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=17222ms code=65 keys=65
+2026-12-27 10:20:35 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=17658ms code=32
+2026-12-27 10:20:36 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=17811ms code=32 keys=32
+2026-12-27 10:20:36 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=17945ms code=32
+2026-12-27 10:20:36 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=18081ms code=32 keys=32
+2026-12-27 10:20:36 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=18500ms code=68
+2026-12-27 10:20:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=19390ms code=32
+2026-12-27 10:20:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=19644ms code=32 keys=68,32
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=19745ms code=68 keys=68
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=19844ms code=32
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=20013ms code=32 keys=32
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=20184ms code=32
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=20370ms code=32 keys=32
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=20472ms code=32
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=20607ms code=32 keys=32
+2026-12-27 10:20:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=20691ms code=32
+2026-12-27 10:20:39 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=20859ms code=32 keys=32
+2026-12-27 10:20:39 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=21045ms code=65
+2026-12-27 10:20:40 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=21798ms code=32
+2026-12-27 10:20:40 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=21965ms code=32 keys=65,32
+2026-12-27 10:20:40 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=22017ms code=65 keys=65
+2026-12-27 10:20:40 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=22205ms code=65
+2026-12-27 10:20:41 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=23566ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=1cwiZss8VDVIGNmgAo+Bi3 pair=80TogDVTBNw5C6Gbc5ZfqX|1cwiZss8VDVIGNmgAo+Bi3 lifecycleId=3 type=ENTER note=opened points=1 vs WestBlock class=fixed topHit=disabled qi=30 sheepPos=(-3.67,0.65,1.36) raw=[{"normal":{"x":1,"y":4.015751642327814e-8,"z":1.6063006569311256e-7},"point":{"x":-4.018932342529297,"y":0.7333333492279053,"z":1.3646936416625977},"isBodyA":true}] velY=-0.00
+2026-12-27 10:20:41 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=23566ms lifecycle=3 support=false reason=no-foot-support mode=air
+2026-12-27 10:20:41 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=23651ms code=65 keys=65
+2026-12-27 10:20:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=23788ms code=32
+2026-12-27 10:20:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=23955ms code=32 keys=32
+2026-12-27 10:20:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=24091ms code=32
+2026-12-27 10:20:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=24208ms code=32 keys=32
+2026-12-27 10:20:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=24513ms code=68
+2026-12-27 10:20:42 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=24548ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=1cwiZss8VDVIGNmgAo+Bi3 pair=80TogDVTBNw5C6Gbc5ZfqX|1cwiZss8VDVIGNmgAo+Bi3 lifecycleId=3 type=EXIT note=closed points=0
+2026-12-27 10:20:42 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=24548ms lifecycle=3 type=EXIT vs WestBlock sheepPos=(-3.55,0.65,1.36)
+2026-12-27 10:20:43 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=25273ms code=87
+2026-12-27 10:20:43 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=25290ms code=68 keys=68,87
+2026-12-27 10:20:44 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=25777ms code=87 keys=87
+2026-12-27 10:20:44 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=25811ms code=87
+2026-12-27 10:20:44 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=26285ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=4 type=ENTER note=opened points=1 vs ObstacleWall class=fixed topHit=disabled qi=30 sheepPos=(-1.29,0.65,-1.56) raw=[{"normal":{"x":4.818130037165247e-7,"y":-8.030217202303902e-8,"z":-1},"point":{"x":-1.2936689853668213,"y":0.7326771020889282,"z":-1.9088728427886963},"isBodyA":false}] velY=-0.00
+2026-12-27 10:20:44 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=26285ms lifecycle=4 support=false reason=no-foot-support mode=air
+2026-12-27 10:20:44 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=26673ms code=87 keys=87
+2026-12-27 10:20:45 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=26857ms code=83
+2026-12-27 10:20:45 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=26891ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=4 type=EXIT note=closed points=0
+2026-12-27 10:20:45 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=26891ms lifecycle=4 type=EXIT vs ObstacleWall sheepPos=(-1.29,0.65,-1.45)
+2026-12-27 10:20:46 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=28490ms code=83 keys=83
+2026-12-27 10:20:46 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=28606ms code=68
+2026-12-27 10:20:47 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=28810ms code=87
+2026-12-27 10:20:47 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=29130ms code=68 keys=68,87
+2026-12-27 10:20:47 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=29182ms code=87 keys=87
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=30856ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=30856ms begin id=touch0 nid=2 at=(1114,333) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=30872ms state=charge
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=31175ms SAFE-STOP reason=blur before mode=air qi=30 touches=1 pending=null
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ABORT] t=31175ms runId=D1-20261227022018 generation=0 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=2 type=ABORT note=blur points=0 reason=blur
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=31175ms SAFE-STOP done reason=blur mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=30 lastBurstAt=-1000000000 burstCooldownUntil=-1000000000
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [LATCH] t=31192ms null
+2026-12-27 10:20:49 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=31192ms state=idle
+2026-12-27 10:20:50 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=32037ms code=68
+2026-12-27 10:20:51 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=33453ms RECOVER source=focus mode=idle touches=0 oldInputResumed=false ready=true
+2026-12-27 10:20:51 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=33453ms code=68 keys=68
+2026-12-27 10:20:52 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=33843ms code=68 keys=
+2026-12-27 10:20:52 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=33982ms code=68
+2026-12-27 10:20:52 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=34452ms code=68 keys=68
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=35026ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=35026ms begin id=touch0 nid=3 at=(1144,358) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=35043ms state=charge
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=35243ms code=68
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=35344ms SAFE-STOP reason=blur before mode=move qi=30 touches=1 pending=null
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=35344ms SAFE-STOP done reason=blur mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=30 lastBurstAt=-1000000000 burstCooldownUntil=-1000000000
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [LATCH] t=35362ms null
+2026-12-27 10:20:53 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=35362ms state=idle
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=38844ms code=68 keys=
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=38844ms RECOVER source=focus mode=idle touches=0 oldInputResumed=false ready=true
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=38914ms code=68 keys=
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=39199ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=39216ms begin id=touch0 nid=4 at=(1141,346) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=39232ms state=charge
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=39517ms SAFE-STOP reason=blur before mode=idle qi=30 touches=1 pending=null
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=39517ms SAFE-STOP done reason=blur mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=30 lastBurstAt=-1000000000 burstCooldownUntil=-1000000000
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [LATCH] t=39535ms null
+2026-12-27 10:20:57 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=39535ms state=idle
+2026-12-27 10:20:58 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=40429ms RECOVER source=focus mode=idle touches=0 oldInputResumed=false ready=true
+2026-12-27 10:20:59 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=40849ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:20:59 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=40849ms begin id=touch0 nid=5 at=(1140,346) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 10:20:59 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=40866ms state=charge
+2026-12-27 10:20:59 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=41167ms SAFE-STOP reason=blur before mode=idle qi=30 touches=1 pending=null
+2026-12-27 10:20:59 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=41167ms SAFE-STOP done reason=blur mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=30 lastBurstAt=-1000000000 burstCooldownUntil=-1000000000
+2026-12-27 10:20:59 - log: [PreviewInEditor] [D1-20261227022018] [LATCH] t=41184ms null
+2026-12-27 10:20:59 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=41184ms state=idle
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=42759ms RECOVER source=focus mode=idle touches=0 oldInputResumed=false ready=true
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=43111ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=43111ms begin id=touch0 nid=6 at=(1126,341) result={"ok":true,"control":"brace","edge":true,"action":{"ok":true}} mode=idle qi=30
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=43127ms state=charge
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=43432ms SAFE-STOP reason=blur before mode=idle qi=30 touches=1 pending=null
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=43432ms SAFE-STOP done reason=blur mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=30 lastBurstAt=-1000000000 burstCooldownUntil=-1000000000
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [LATCH] t=43449ms null
+2026-12-27 10:21:01 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=43449ms state=idle
+2026-12-27 10:21:03 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=45708ms code=68
+2026-12-27 10:21:04 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=46721ms RECOVER source=focus mode=idle touches=0 oldInputResumed=false ready=true
+2026-12-27 10:21:04 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=46721ms code=68 keys=68
+2026-12-27 10:21:06 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=47925ms code=68 keys=
+2026-12-27 10:21:06 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=48044ms code=68
+2026-12-27 10:21:06 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=48466ms code=68 keys=68
+2026-12-27 10:21:06 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=48601ms code=87
+2026-12-27 10:21:06 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=48635ms code=65
+2026-12-27 10:21:07 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=49076ms code=87 keys=87,65
+2026-12-27 10:21:07 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=49092ms code=65 keys=65
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=49732ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [BURST-REJECT] t=49750ms precheck reason=insufficient-qi qi=30 mode=idle pendingPreserved=true
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=49750ms begin id=touch0 nid=7 at=(980,453) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=30
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=50035ms end id=touch0 nid=7 result={"ok":true,"control":"burst"} mode=idle
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=50035ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=50343ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [BURST-REJECT] t=50343ms precheck reason=insufficient-qi qi=30 mode=idle pendingPreserved=true
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=50343ms begin id=touch0 nid=8 at=(984,448) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=30
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=50478ms end id=touch0 nid=8 result={"ok":true,"control":"burst"} mode=idle
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=50478ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=50580ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [BURST-REJECT] t=50580ms precheck reason=insufficient-qi qi=30 mode=idle pendingPreserved=true
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=50580ms begin id=touch0 nid=9 at=(984,448) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=30
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=50699ms end id=touch0 nid=9 result={"ok":true,"control":"burst"} mode=idle
+2026-12-27 10:21:08 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=50699ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:09 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=51072ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:09 - log: [PreviewInEditor] [D1-20261227022018] [BURST-REJECT] t=51072ms precheck reason=insufficient-qi qi=30 mode=idle pendingPreserved=true
+2026-12-27 10:21:09 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=51072ms begin id=touch0 nid=10 at=(984,448) result={"ok":true,"control":"burst","edge":true,"action":{"ok":false,"reason":"insufficient-qi"}} mode=idle qi=30
+2026-12-27 10:21:09 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=51208ms end id=touch0 nid=10 result={"ok":true,"control":"burst"} mode=idle
+2026-12-27 10:21:09 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=51208ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:10 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=51815ms code=16
+2026-12-27 10:21:10 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=52150ms code=16 keys=16
+2026-12-27 10:21:11 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=52790ms code=83
+2026-12-27 10:21:11 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=53316ms code=83 keys=83
+2026-12-27 10:21:12 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=54423ms code=65
+2026-12-27 10:21:12 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=54576ms code=65 keys=65
+2026-12-27 10:21:13 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=55701ms code=70
+2026-12-27 10:21:13 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=55718ms state=charge
+2026-12-27 10:21:14 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=56021ms code=65
+2026-12-27 10:21:15 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=57560ms code=70 keys=70,65
+2026-12-27 10:21:15 - log: [PreviewInEditor] [D1-20261227022018] [LATCH] t=57577ms {"x":-1,"y":0}
+2026-12-27 10:21:15 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=57577ms state=idle
+2026-12-27 10:21:16 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=58064ms code=65
+2026-12-27 10:21:16 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=58215ms code=65 keys=65
+2026-12-27 10:21:17 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=58738ms code=68
+2026-12-27 10:21:17 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=59411ms code=68 keys=68
+2026-12-27 10:21:18 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=60224ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:18 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=60224ms begin id=touch0 nid=11 at=(1103,548) result={"ok":true,"control":"jump","edge":true,"action":{"ok":true}} mode=air qi=30
+2026-12-27 10:21:18 - log: [PreviewInEditor] [D1-20261227022018] [IMPULSE] t=60241ms kind=jump vy=6.5 count=2 source=Motion
+2026-12-27 10:21:18 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=60257ms runId=D1-20261227022018 generation=5 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=2 type=EXIT note=late-exit-after-abort points=0
+2026-12-27 10:21:18 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=60257ms lifecycle=2 type=EXIT vs Ground sheepPos=(-0.10,0.86,3.15)
+2026-12-27 10:21:18 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=60358ms end id=touch0 nid=11 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 10:21:18 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=60358ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:19 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=61534ms runId=D1-20261227022018 generation=5 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=5 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.10,0.65,3.15) raw=[{"normal":{"x":-0.000005425519702839665,"y":-0.9999999403953552,"z":-0.0000036679571167042013},"point":{"x":-0.09730105102062225,"y":0.000002205371856689453,"z":3.150834321975708},"isBodyA":false}] velY=-0.00
+2026-12-27 10:21:19 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=61534ms lifecycle=5 support=false reason=no-foot-support mode=air
+2026-12-27 10:21:19 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=61702ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:19 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=61702ms begin id=touch0 nid=12 at=(1143,565) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 10:21:20 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=61802ms end id=touch0 nid=12 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 10:21:20 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=61802ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:20 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=62371ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:20 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=62371ms begin id=touch0 nid=13 at=(1143,565) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 10:21:20 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=62492ms end id=touch0 nid=13 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 10:21:20 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=62492ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=62746ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=62746ms begin id=touch0 nid=14 at=(1126,555) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=62847ms end id=touch0 nid=14 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=62847ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=62935ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=62935ms begin id=touch0 nid=15 at=(1126,555) result={"ok":true,"control":"jump","edge":true,"action":{"ok":false,"reason":"airborne"}} mode=air qi=30
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=63002ms BLUR cancelled by focus (preview click)
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [INPUT] t=63002ms end id=touch0 nid=15 result={"ok":true,"control":"jump"} mode=air
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=63221ms code=68
+2026-12-27 10:21:21 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=63557ms code=68 keys=68
+2026-12-27 10:21:22 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=63929ms code=32
+2026-12-27 10:21:22 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=64148ms code=32 keys=32
+2026-12-27 10:21:22 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=64536ms code=32
+2026-12-27 10:21:22 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=64687ms code=32 keys=32
+2026-12-27 10:21:23 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=64872ms code=32
+2026-12-27 10:21:23 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=65039ms code=32 keys=32
+2026-12-27 10:21:23 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=65122ms code=32
+2026-12-27 10:21:23 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=65277ms code=32 keys=32
+2026-12-27 10:21:24 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=65764ms code=83
+2026-12-27 10:21:24 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=66099ms code=83 keys=83
+2026-12-27 10:21:24 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=66350ms code=87
+2026-12-27 10:21:24 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=66718ms code=87 keys=87
+2026-12-27 10:21:25 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=66955ms code=83
+2026-12-27 10:21:25 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=67122ms code=83 keys=83
+2026-12-27 10:21:25 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=67308ms code=87
+2026-12-27 10:21:25 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=67524ms code=65
+2026-12-27 10:21:25 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=67642ms code=87 keys=87,65
+2026-12-27 10:21:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=67811ms code=83
+2026-12-27 10:21:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=67928ms code=65 keys=65,83
+2026-12-27 10:21:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=68046ms code=83 keys=83
+2026-12-27 10:21:26 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=68283ms code=87
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=69867ms runId=D1-20261227022018 generation=5 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=6 type=ENTER note=opened points=1 vs ObstacleWall class=fixed topHit=disabled qi=30 sheepPos=(-0.09,0.65,-1.55) raw=[{"normal":{"x":4.210654083180998e-7,"y":-3.0622939561908424e-7,"z":-1},"point":{"x":-0.09211772680282593,"y":0.7326771020889282,"z":-1.8907190561294556},"isBodyA":false}] velY=0.00
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=69867ms lifecycle=6 support=false reason=no-foot-support mode=air
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=70089ms code=32
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=70306ms code=32 keys=87,32
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=70375ms code=87 keys=87
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=70458ms code=87
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=70510ms code=32
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=70578ms code=32 keys=87,32
+2026-12-27 10:21:28 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=70595ms code=87 keys=87
+2026-12-27 10:21:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=70762ms code=83
+2026-12-27 10:21:29 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=70797ms runId=D1-20261227022018 generation=5 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=6 type=EXIT note=closed points=0
+2026-12-27 10:21:29 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=70797ms lifecycle=6 type=EXIT vs ObstacleWall sheepPos=(-0.09,0.65,-1.45)
+2026-12-27 10:21:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=71202ms code=83 keys=83
+2026-12-27 10:21:29 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=71237ms code=65
+2026-12-27 10:21:30 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=72145ms runId=D1-20261227022018 generation=5 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=acDkTQWXtEZ7z1v4ZDILgF pair=80TogDVTBNw5C6Gbc5ZfqX|acDkTQWXtEZ7z1v4ZDILgF lifecycleId=7 type=ENTER note=opened points=1 vs DynamicCube class=unclassified topHit=disabled qi=30 sheepPos=(-2.87,0.65,-0.21) raw=[{"normal":{"x":0.5462032556533813,"y":3.022051373591239e-7,"z":0.8376526236534119},"point":{"x":-3.015733480453491,"y":0.5907895565032959,"z":-0.5027339458465576},"isBodyA":true}] velY=-0.00
+2026-12-27 10:21:30 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=72145ms lifecycle=7 support=false reason=no-foot-support mode=air
+2026-12-27 10:21:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=72566ms code=65 keys=65
+2026-12-27 10:21:30 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=72566ms code=87
+2026-12-27 10:21:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=72785ms code=65
+2026-12-27 10:21:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=72901ms code=87 keys=87,65
+2026-12-27 10:21:31 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=72935ms runId=D1-20261227022018 generation=5 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=acDkTQWXtEZ7z1v4ZDILgF pair=80TogDVTBNw5C6Gbc5ZfqX|acDkTQWXtEZ7z1v4ZDILgF lifecycleId=7 type=EXIT note=closed points=0
+2026-12-27 10:21:31 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=72935ms lifecycle=7 type=EXIT vs DynamicCube sheepPos=(-4.51,0.65,-1.12)
+2026-12-27 10:21:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=73257ms code=83
+2026-12-27 10:21:31 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=73410ms code=83 keys=65,83
+2026-12-27 10:21:33 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=75486ms runId=D1-20261227022018 generation=5 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=5 type=EXIT note=closed points=0
+2026-12-27 10:21:33 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=75486ms lifecycle=5 type=EXIT vs Ground sheepPos=(-12.16,0.63,-0.79)
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=75975ms code=65 keys=65
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [FALL-RECOVER] t=76531ms y=-5.10 threshold=isolated-only target=safePoint(0,0.66,3) qiPreserved=30 progress=1 rescue=pending carrying=false
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [HARD-RESET] t=76531ms source=Motion before=(-13.71,-5.10,-0.79) velBefore=(0.00,0.00,0.00) target=(0,0.66,3) after=(0.00,0.66,3.00) syncOk=true
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [FALL-RECOVER-RESULT] t=76531ms ok ready=true
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [FALL-RECOVER-STATE] t=76531ms ok=true ready=true mode=idle qi=30 pos=(0.00,0.66,3.00) vel=(0.00,0.00,0.00)
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=76531ms state=idle
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [RESET-VISUAL] t=76531ms yaw=180 modelOffsetY=-0.66 anim=idle
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=76531ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=8 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.00,0.66,3.00) raw=[{"normal":{"x":0.000001192092668134137,"y":-1,"z":-5.960463340670685e-7},"point":{"x":4.172324281626061e-7,"y":0.010000050067901611,"z":2.999999761581421},"isBodyA":false}] velY=-0.17
+2026-12-27 10:21:34 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=76531ms lifecycle=8 support=false reason=no-foot-support mode=idle
+2026-12-27 10:21:35 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=77351ms code=83
+2026-12-27 10:21:36 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=77777ms code=83 keys=83
+2026-12-27 10:21:36 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=77948ms code=87
+2026-12-27 10:21:36 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=78488ms code=87 keys=87
+2026-12-27 10:21:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=78805ms code=68
+2026-12-27 10:21:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=78805ms code=65
+2026-12-27 10:21:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=79117ms code=68 keys=68,65
+2026-12-27 10:21:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=79151ms code=65 keys=65
+2026-12-27 10:21:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=79290ms code=83
+2026-12-27 10:21:37 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=79578ms code=83 keys=83
+2026-12-27 10:21:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=79799ms code=87
+2026-12-27 10:21:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=80138ms code=87 keys=87
+2026-12-27 10:21:38 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=80289ms code=83
+2026-12-27 10:21:39 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=81217ms code=32
+2026-12-27 10:21:39 - log: [PreviewInEditor] [D1-20261227022018] [IMPULSE] t=81235ms kind=jump vy=6.5 count=3 source=Motion
+2026-12-27 10:21:39 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=81252ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=8 type=EXIT note=closed points=0
+2026-12-27 10:21:39 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=81252ms lifecycle=8 type=EXIT vs Ground sheepPos=(-0.10,0.86,5.43)
+2026-12-27 10:21:39 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=81439ms code=32 keys=83,32
+2026-12-27 10:21:40 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=81827ms code=32
+2026-12-27 10:21:40 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=81996ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=2bMuq0bnFGBLTD23NlOka5 pair=80TogDVTBNw5C6Gbc5ZfqX|2bMuq0bnFGBLTD23NlOka5 lifecycleId=9 type=ENTER note=opened points=1 vs SouthWall class=fixed topHit=disabled qi=30 sheepPos=(-0.10,2.65,7.76) raw=[{"normal":{"x":2.5479943133177585e-7,"y":0.9996541142463684,"z":-0.02630086988210678},"point":{"x":-0.1031111627817154,"y":2.0001220703125,"z":7.729207515716553},"isBodyA":true}] velY=0.05
+2026-12-27 10:21:40 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=81996ms lifecycle=9 support=true reason=foot-support mode=air
+2026-12-27 10:21:40 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=81996ms state=landing
+2026-12-27 10:21:40 - log: [PreviewInEditor] [D1-20261227022018] [LAND] t=81996ms vs SouthWall pair=2bMuq0bnFGBLTD23NlOka5 lifecycleId=9 modeAfter=move
+2026-12-27 10:21:40 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=82064ms code=32 keys=83,32
+2026-12-27 10:21:40 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=82135ms code=83 keys=83
+2026-12-27 10:21:41 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=82745ms code=87
+2026-12-27 10:21:41 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=82763ms state=idle
+2026-12-27 10:21:41 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=82966ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=2bMuq0bnFGBLTD23NlOka5 pair=80TogDVTBNw5C6Gbc5ZfqX|2bMuq0bnFGBLTD23NlOka5 lifecycleId=9 type=EXIT note=closed points=0
+2026-12-27 10:21:41 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=82966ms lifecycle=9 type=EXIT vs SouthWall sheepPos=(-0.10,2.62,7.50)
+2026-12-27 10:21:41 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=83555ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=10 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(-0.10,0.60,5.68) raw=[{"normal":{"x":-3.3696116474857263e-7,"y":-1,"z":-7.188504582700261e-7},"point":{"x":-0.1031111627817154,"y":-0.058333516120910645,"z":5.681901931762695},"isBodyA":false}] velY=-0.00
+2026-12-27 10:21:41 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=83555ms lifecycle=10 support=false reason=no-foot-support mode=move
+2026-12-27 10:21:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=83808ms code=68
+2026-12-27 10:21:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=83859ms code=87 keys=87,68
+2026-12-27 10:21:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=84028ms code=87
+2026-12-27 10:21:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=84078ms code=68 keys=68,87
+2026-12-27 10:21:42 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=84585ms code=87
+2026-12-27 10:21:43 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=85004ms code=32
+2026-12-27 10:21:43 - log: [PreviewInEditor] [D1-20261227022018] [IMPULSE] t=85021ms kind=jump vy=6.5 count=4 source=Motion
+2026-12-27 10:21:43 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=85037ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=10 type=EXIT note=closed points=0
+2026-12-27 10:21:43 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=85037ms lifecycle=10 type=EXIT vs Ground sheepPos=(0.63,0.86,1.75)
+2026-12-27 10:21:43 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=85276ms code=32 keys=87,32
+2026-12-27 10:21:43 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=85375ms code=32
+2026-12-27 10:21:44 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=85783ms code=32 keys=87,32
+2026-12-27 10:21:44 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=85868ms code=87 keys=87
+2026-12-27 10:21:44 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=86329ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=11 type=ENTER note=opened points=1 vs Ground class=unclassified topHit=disabled qi=30 sheepPos=(0.63,0.65,-0.87) raw=[{"normal":{"x":-0.0000044321150198811665,"y":-0.9999999403953552,"z":3.0566309305868344e-7},"point":{"x":0.6313905715942383,"y":0.000002205371856689453,"z":-0.8655568361282349},"isBodyA":false}] velY=-0.00
+2026-12-27 10:21:44 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=86329ms lifecycle=11 support=false reason=no-foot-support mode=air
+2026-12-27 10:21:44 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=86397ms code=83
+2026-12-27 10:21:44 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=86582ms code=83 keys=83
+2026-12-27 10:21:45 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=86786ms code=87
+2026-12-27 10:21:45 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=87177ms code=32
+2026-12-27 10:21:45 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=87211ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=12 type=ENTER note=opened points=1 vs ObstacleWall class=fixed topHit=disabled qi=30 sheepPos=(0.63,0.65,-1.55) raw=[{"normal":{"x":-7.559807500001625e-7,"y":1.3229663409219938e-7,"z":-1},"point":{"x":0.6313918232917786,"y":0.7326772809028625,"z":-1.8857793807983398},"isBodyA":false}] velY=0.00
+2026-12-27 10:21:45 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=87211ms lifecycle=12 support=false reason=no-foot-support mode=air
+2026-12-27 10:21:45 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=87461ms code=32 keys=87,32
+2026-12-27 10:21:45 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=87561ms code=87 keys=87
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=87746ms code=83
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=87779ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=12 type=EXIT note=closed points=0
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=87779ms lifecycle=12 type=EXIT vs ObstacleWall sheepPos=(0.63,0.65,-1.45)
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=87934ms code=83 keys=83
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=88104ms code=87
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=88308ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=13 type=ENTER note=opened points=1 vs ObstacleWall class=fixed topHit=disabled qi=30 sheepPos=(0.63,0.65,-1.55) raw=[{"normal":{"x":3.1370876740766107e-7,"y":2.156747740400533e-7,"z":-1},"point":{"x":0.6313923597335815,"y":0.7326772809028625,"z":-1.9000000953674316},"isBodyA":false}] velY=0.00
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=88308ms lifecycle=13 support=false reason=no-foot-support mode=air
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=88480ms code=32
+2026-12-27 10:21:46 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=88699ms code=32 keys=87,32
+2026-12-27 10:21:47 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=88984ms code=87 keys=87
+2026-12-27 10:21:47 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=89153ms code=68
+2026-12-27 10:21:48 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=89810ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=c2k+suL8lL+7X1uzfk/PSS pair=80TogDVTBNw5C6Gbc5ZfqX|c2k+suL8lL+7X1uzfk/PSS lifecycleId=13 type=EXIT note=closed points=0
+2026-12-27 10:21:48 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=89810ms lifecycle=13 type=EXIT vs ObstacleWall sheepPos=(2.64,0.65,-1.55)
+2026-12-27 10:21:48 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=89826ms code=32
+2026-12-27 10:21:48 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=90167ms code=32 keys=68,32
+2026-12-27 10:21:48 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=90184ms code=68 keys=68
+2026-12-27 10:21:49 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=90759ms code=83
+2026-12-27 10:21:49 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=90960ms code=83 keys=83
+2026-12-27 10:21:49 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=90976ms code=65
+2026-12-27 10:21:49 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=91402ms code=83
+2026-12-27 10:21:49 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=91452ms code=65 keys=65,83
+2026-12-27 10:21:50 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=91961ms code=83
+2026-12-27 10:21:50 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=92145ms code=68
+2026-12-27 10:21:50 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=92196ms code=83 keys=83,68
+2026-12-27 10:21:50 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=92316ms code=68 keys=68
+2026-12-27 10:21:50 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=92450ms code=32
+2026-12-27 10:21:50 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=92689ms code=32 keys=32
+2026-12-27 10:21:51 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=92942ms code=65
+2026-12-27 10:21:51 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=93142ms code=65 keys=65
+2026-12-27 10:21:51 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=93227ms code=65
+2026-12-27 10:21:52 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=94394ms code=32
+2026-12-27 10:21:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=94735ms code=32 keys=65,32
+2026-12-27 10:21:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=94887ms code=32
+2026-12-27 10:21:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=94954ms code=65 keys=65,32
+2026-12-27 10:21:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=95069ms code=32 keys=32
+2026-12-27 10:21:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=95204ms code=32
+2026-12-27 10:21:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=95407ms code=32 keys=32
+2026-12-27 10:21:53 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=95693ms code=83
+2026-12-27 10:21:54 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=96015ms code=68
+2026-12-27 10:21:54 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=96595ms code=68 keys=83,68
+2026-12-27 10:21:55 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=97086ms code=32
+2026-12-27 10:21:55 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=97429ms code=32 keys=83,32
+2026-12-27 10:21:55 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=97531ms code=83 keys=83
+2026-12-27 10:21:55 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=97650ms code=32
+2026-12-27 10:21:55 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=97717ms code=32 keys=32
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=97874ms code=83
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=98043ms code=32
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=98196ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=2bMuq0bnFGBLTD23NlOka5 pair=80TogDVTBNw5C6Gbc5ZfqX|2bMuq0bnFGBLTD23NlOka5 lifecycleId=14 type=ENTER note=opened points=1 vs SouthWall class=fixed topHit=disabled qi=30 sheepPos=(-2.15,0.65,7.38) raw=[{"normal":{"x":0,"y":-8.607725732190374e-8,"z":-1},"point":{"x":-2.1504604816436768,"y":0.7326768040657043,"z":7.733772277832031},"isBodyA":true}] velY=-0.00
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=98196ms lifecycle=14 support=false reason=no-foot-support mode=air
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=98196ms code=83 keys=83,32
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=98196ms code=32 keys=32
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=98410ms code=32
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=98629ms code=32 keys=32
+2026-12-27 10:21:56 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=98715ms code=32
+2026-12-27 10:21:57 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=98969ms code=32 keys=32
+2026-12-27 10:21:57 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=99038ms code=87
+2026-12-27 10:21:57 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT] t=99071ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=2bMuq0bnFGBLTD23NlOka5 pair=80TogDVTBNw5C6Gbc5ZfqX|2bMuq0bnFGBLTD23NlOka5 lifecycleId=14 type=EXIT note=closed points=0
+2026-12-27 10:21:57 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-EXIT-POS] t=99071ms lifecycle=14 type=EXIT vs SouthWall sheepPos=(-2.15,0.65,7.25)
+2026-12-27 10:21:58 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=99882ms code=87 keys=87
+2026-12-27 10:21:58 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=100035ms code=32
+2026-12-27 10:21:58 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=100205ms code=32 keys=32
+2026-12-27 10:21:59 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=100743ms code=68
+2026-12-27 10:21:59 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=100945ms code=68 keys=68
+2026-12-27 10:22:00 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=101905ms code=68
+2026-12-27 10:22:00 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=102177ms code=68 keys=68
+2026-12-27 10:22:00 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=102227ms code=32
+2026-12-27 10:22:00 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=102501ms code=32 keys=32
+2026-12-27 10:22:01 - log: [PreviewInEditor] [D1-20261227022018] [KEYDOWN] t=103127ms code=84
+2026-12-27 10:22:01 - log: [PreviewInEditor] [D1-20261227022018] [ROBOT] t=103127ms start qi=30
+2026-12-27 10:22:01 - log: [PreviewInEditor] [D1-20261227022018] [KEYUP] t=103262ms code=84 keys=
+2026-12-27 10:22:02 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ENTER] t=103984ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=2bMuq0bnFGBLTD23NlOka5 pair=80TogDVTBNw5C6Gbc5ZfqX|2bMuq0bnFGBLTD23NlOka5 lifecycleId=15 type=ENTER note=opened points=1 vs SouthWall class=fixed topHit=disabled qi=30 sheepPos=(-0.71,0.65,7.35) raw=[{"normal":{"x":-3.137109558792872e-7,"y":7.84277389698218e-8,"z":-1},"point":{"x":-0.706904411315918,"y":0.73267662525177,"z":7.700002670288086},"isBodyA":true}] velY=0.00
+2026-12-27 10:22:02 - log: [PreviewInEditor] [D1-20261227022018] [LAND-JUDGE] t=103984ms lifecycle=15 support=false reason=no-foot-support mode=air
+2026-12-27 10:22:02 - log: [PreviewInEditor] [D1-20261227022018] [ROBOT] t=104646ms move dist=2.58
+2026-12-27 10:22:04 - log: [PreviewInEditor] [D1-20261227022018] [ROBOT] t=106076ms jump done mode=air
+2026-12-27 10:22:04 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=106093ms state=charge
+2026-12-27 10:22:05 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=107414ms BLUR deferred 300ms (preview click guard)
+2026-12-27 10:22:05 - log: [PreviewInEditor] [D1-20261227022018] [ROBOT] t=107583ms brace-move dist=0.00
+2026-12-27 10:22:05 - log: [PreviewInEditor] [D1-20261227022018] [LATCH] t=107599ms null
+2026-12-27 10:22:05 - log: [PreviewInEditor] [D1-20261227022018] [ANIM] t=107599ms state=idle
+2026-12-27 10:22:06 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=107734ms SAFE-STOP reason=blur before mode=air qi=30 touches=0 pending=null
+2026-12-27 10:22:06 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ABORT] t=107734ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=90qo2einVJDoTqYG5T4hGe pair=80TogDVTBNw5C6Gbc5ZfqX|90qo2einVJDoTqYG5T4hGe lifecycleId=11 type=ABORT note=blur points=0 reason=blur
+2026-12-27 10:22:06 - log: [PreviewInEditor] [D1-20261227022018] [CONTACT-ABORT] t=107734ms runId=D1-20261227022018 generation=6 selfId=80TogDVTBNw5C6Gbc5ZfqX otherId=2bMuq0bnFGBLTD23NlOka5 pair=80TogDVTBNw5C6Gbc5ZfqX|2bMuq0bnFGBLTD23NlOka5 lifecycleId=15 type=ABORT note=blur points=0 reason=blur
+2026-12-27 10:22:06 - log: [PreviewInEditor] [D1-20261227022018] [LIFECYCLE] t=107734ms SAFE-STOP done reason=blur mode=safeStop brace=false move=(0,0) pending=null touches=0 qi=30 lastBurstAt=-1000000000 burstCooldownUntil=-1000000000
+2026-12-27 10:22:06 - log: [PreviewInEditor] [D1-20261227022018] [ROBOT] t=108002ms qi topped to 100 (diagnostic only)
+2026-12-27 10:22:06 - log: [PreviewInEditor] [D1-20261227022018] [ROBOT] t=108611ms burst qiBefore=100 qiAfter=100 mode=safeStop
+2026-12-27 10:22:06 - log: [PreviewInEditor] [D1-20261227022018] [ROBOT] t=108611ms done
+2026-12-27 10:22:19 - warn: [PreviewInEditor] IPC message has been lost.Error: [PreviewInEditor] IPC message has been lost.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at IpcRenderer.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\webview.ccc:1:1495)
+    at IpcRenderer.emit (node:events:519:28)
+    at Object.onMessage (node:electron/js2c/renderer_init:2:8837)
+2026-12-27 10:22:19 - info: [PreviewInEditor] 预览环境初始化完毕

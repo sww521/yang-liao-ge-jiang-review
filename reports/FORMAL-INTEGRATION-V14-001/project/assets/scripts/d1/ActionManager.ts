@@ -117,6 +117,9 @@ export class ActionManager{
   }
   topHitExit(contactId:string){this.activeContacts.delete(contactId);}
   onLand(){ if(this.mode==='air')this.mode=(this.move.x||this.move.y)?'move':'idle'; }
+  // Walked/fell off support: grounded modes become air so a mid-fall
+  // jump cannot be granted by a stale move/idle mode.
+  onSupportLost(){ if(this.mode==='idle'||this.mode==='move')this.mode='air'; }
   tick(now:number,dtMs:number){
     // 犟住耗气:仅明确有效抵抗状态期间按真实时间扣10/s。
     if(this.brace&&this.braceEffective&&this.qi>0&&dtMs>0)

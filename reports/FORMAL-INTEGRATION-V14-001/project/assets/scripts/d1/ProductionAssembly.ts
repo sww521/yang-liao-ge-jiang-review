@@ -13,7 +13,8 @@ import { createBaseProductionConfig, baseActionParams } from '../production/Prod
 import { classifyTarget } from './TopHitPolicy';
 import { DEBUG } from 'cc/env';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
-import { NativeKeyTracker, registerNativeKeyboard } from './KeyboardGate';
+import { NativeKeyTracker, registerNativeKeyboard, BlurGuard } from './KeyboardGate';
+import { RobotChecks, pickAnim } from './RobotCheck';
 import { ContactLifecycleTracker, contactIdsFromEvent, formatContactEvent, processContactExit } from './ContactLifecycle';
 import { judgeLanding } from './LandingJudge';
 import { EXPECTED_CLIPS, verifyClipSet, loadExpectedClips, attachClipsOnce } from './AnimationClipGate';
@@ -33,12 +34,21 @@ export class ProductionAssembly extends Component {
   private animationRoot!:Node; private backMount!:Node; private sheepModel:Node|null=null;
   private sheepAnim:SkeletalAnimation|null=null; private animState=''; private animHoldUntil=0;
   private animReady=false; private animInitStarted=false;
-  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private keyTracker!:NativeKeyTracker; private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contacts!:ContactLifecycleTracker; private nativeFocus:any=null; private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
+  private keys=new Set<number>(); private nativeKeys=new Set<number>(); private keyTracker!:NativeKeyTracker; private nativeDown:any=null; private nativeUp:any=null; private nativeBlur:any=null; private contacts!:ContactLifecycleTracker; private nativeFocus:any=null; private nativeVis:any=null; private keySeen=new Map<number,number>(); private destroyed=false; private sheepLoadStarted=false;
   private label!:Label; private canvas!:Node; private knob!:Node;
   private buttons:{name:string;x:number;y:number;w:number;h:number}[]=[];
   private pendingMaterials:{mr:MeshRenderer;rgb:number[];name:string}[]=[];
   private materialApplied=false;
   private visualYaw=180; private lastUiTap={name:'',at:-1e9}; private amRef:any=null;
+  // Other-collider UUIDs currently giving foot support (landing judge
+  // verdict on ENTER, removed on EXIT, cleared on abort/safeStop).
+  private supportContacts=new Set<string>();
+  private blurGuard=new BlurGuard();
+  private lastJumpCount=0; private lastJumpAt=-1e9;
+  private lastFocusCancelAt=-1e9; private lastBraceEndAt=-1e9; private syntheticKeys=new Set<number>();
+  private blurHeldKeys=new Set<number>(); private blurStartAt=-1e9;
+  private suspectKeys=new Set<number>(); private suspectExpireAt=0;
+  private syntheticExpireAt=0;
 
   private mat(r:number,g:number,b:number):Material|null{
     for(const effectName of ['builtin-unlit','builtin-standard']){
@@ -114,6 +124,7 @@ export class ProductionAssembly extends Component {
     (this.sheepRb as any).allowSleep=false; (this.sheepRb as any).useCCD=true;
     try{cap.setGroup(SHEEP);cap.setMask(GROUND|PROP);}catch(e){this.log('GM','group-mask-exception');}
     cap.on('onCollisionEnter',(ev:any)=>this.onContactEnter(ev),this);
+    cap.on('onCollisionStay',(ev:any)=>this.onContactStay(ev),this);
     cap.on('onCollisionExit',(ev:any)=>this.onContactExit(ev),this);
     // V1.1 formal sheep assembly: physics and visual duties separated.
     // PhysicsRoot (scale locked 1,1,1) owns RigidBody+CapsuleCollider and
@@ -142,8 +153,10 @@ export class ProductionAssembly extends Component {
     this.contacts=new ContactLifecycleTracker(this.runId);
     this.adapter=new ProductionInputAdapter(this.log,{
       onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;
+        this.supportContacts.clear();
         for(const e of this.contacts.abortAll(reason))
           this.log('CONTACT-ABORT',formatContactEvent(e)+` reason=${reason}`);},
+      onBraceEnd:(t)=>{this.lastBraceEndAt=t;},
       onUiTap:(x,y)=>this.uiTap(x,y),
       toInput:(x,y)=>this.toInput(x,y),
       nowMs:()=>this.nowMs,
@@ -171,9 +184,16 @@ export class ProductionAssembly extends Component {
     try{const w:any=(globalThis as any).window; if(w&&w.addEventListener){
       this.keyTracker=new NativeKeyTracker(BUILD);this.keys=this.keyTracker.keys;this.nativeKeys=this.keyTracker.nativeKeys;
       const reg=registerNativeKeyboard(w,this.keyTracker,
-        ()=>{this.adapter?.safeStop('blur');},()=>{this.adapter?.recoverFocus('focus');},
+        ()=>{this.onNativeBlur();},()=>{this.onNativeFocus();},
         ()=>{this.latchedDir=null;});
       this.nativeDown=reg.down;this.nativeUp=reg.up;this.nativeBlur=reg.blur;this.nativeFocus=reg.focus;
+      const doc:any=(globalThis as any).document;
+      if(doc&&doc.addEventListener){this.nativeVis=()=>{
+        if(doc.hidden){this.blurGuard.onFocus(this.nowMs);
+          this.keyTracker?.clear();this.latchedDir=null;
+          this.log('LIFECYCLE','VISIBILITY hidden -> immediate safeStop');
+          this.adapter?.safeStop('hide');}};
+        doc.addEventListener('visibilitychange',this.nativeVis);}
     }}catch(_e){}
     this.loadSheep();
   }
@@ -258,6 +278,7 @@ export class ProductionAssembly extends Component {
     catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
   }
   private onKeyDown(e:EventKeyboard){if(!shouldHandleKeyboard(BUILD))return; // formal build: test keyboard stripped at entry
+    this.suspectKeys.delete(e.keyCode);
     this.log('KEYDOWN','code='+e.keyCode);
     if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
     if(e.keyCode===KeyCode.KEY_T){if(BUILD.robot)void this.runRobot();return;}
@@ -281,25 +302,96 @@ export class ProductionAssembly extends Component {
     },e.keyCode);
   }
 
+  private onNativeBlur(){
+    this.blurStartAt=this.nowMs;
+    this.blurHeldKeys=new Set([...this.keys].filter(c=>[87,65,83,68,37,38,39,40].includes(c)));
+    const held=(this.system?.input.activeCount??0)>0;
+    this.blurGuard.onBlur(this.nowMs,held);
+    this.log('LIFECYCLE',`BLUR guard pointerHeld=${held} (hold survives, release+grace safeStops)`);}
+  private onNativeFocus(){
+    if(this.blurGuard.onFocus(this.nowMs)==='cancelled'){
+      this.lastFocusCancelAt=this.nowMs;
+      // Key released while blurred may never deliver KEYUP (v6 log:
+      // A held across jump-click blur, released, sheep walked off
+      // edge). Keys held across blur with no brace-end in between
+      // become suspect and expire unless freshly re-pressed.
+      if(this.lastBraceEndAt<this.blurStartAt){
+        for(const c of this.blurHeldKeys)
+          if(this.keys.has(c)&&!this.syntheticKeys.has(c))this.suspectKeys.add(c);
+        if(this.suspectKeys.size){this.suspectExpireAt=this.nowMs+1500;
+          this.log('KEY-SUSPECT','codes='+[...this.suspectKeys].join(','));}}
+      this.blurHeldKeys.clear();
+      this.log('LIFECYCLE','BLUR cancelled by focus (preview click)');return;}
+    this.adapter?.recoverFocus('focus');}
+  private tickBlurGuard(){
+    if(!this.blurGuard.pending||!this.adapter)return;
+    const held=(this.system?.input.activeCount??0)>0;
+    if(this.blurGuard.tick(this.nowMs,held)==='safeStop'){
+      this.log('LIFECYCLE','BLUR guard expired -> safeStop');
+      this.keyTracker?.clear();this.latchedDir=null;
+      this.adapter.safeStop('blur');}}
   private robotRunning=false;
+  // Robot = self-check with assertions. Every step is judged; any
+  // failure aborts and reports ROBOT-RESULT fail, never a bare done.
   private async runRobot(){
-    if(!BUILD.robot||this.robotRunning||!this.system||!this.adapter?.ready){this.log('ROBOT','skip not-ready');return;}
-    this.robotRunning=true; const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
-    const pos=()=>{const v=this.physicsRoot.position;return{x:v.x,z:v.z};};
-    this.log('ROBOT','start qi='+this.system.am.qi);
-    const p0=pos(); this.system.am.setMoveVector(0,1); await wait(1500);
-    const p1=pos(); this.log('ROBOT','move dist='+Math.hypot(p1.x-p0.x,p1.z-p0.z).toFixed(2));
-    this.system.am.setMoveVector(0,0); await wait(500);
-    this.system.am.requestJump(this.system.stepCount,this.nowMs); await wait(900);
-    this.log('ROBOT','jump done mode='+this.system.am.mode);
-    this.system.am.setBrace(true,this.nowMs); this.system.am.setMoveVector(0,1);
-    const p2=pos(); await wait(1500); const p3=pos();
-    this.log('ROBOT','brace-move dist='+Math.hypot(p3.x-p2.x,p3.z-p2.z).toFixed(2));
-    this.system.am.setBrace(false,this.nowMs); this.system.am.setMoveVector(0,0); await wait(400);
-    const qiBefore=this.system.am.qi; this.system.am.requestBurst(this.system.stepCount,this.nowMs); await wait(600);
-    this.log('ROBOT','burst qiBefore='+qiBefore+' qiAfter='+this.system.am.qi+' mode='+this.system.am.mode);
-    this.log('ROBOT','done');
-    this.robotRunning=false;
+    if(!BUILD.robot||this.robotRunning||!this.system||!this.adapter?.ready){
+      this.log('ROBOT-RESULT','skip not-ready pass=0 fail=1');return;}
+    this.robotRunning=true;
+    const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+    const pos=()=>{const v=this.physicsRoot.position;return{x:v.x,y:v.y,z:v.z};};
+    const dist=(a:any,b:any)=>Math.hypot(b.x-a.x,b.z-a.z);
+    const chk=new RobotChecks();
+    const alive=()=>!this.adapter.suspended&&this.system.am.mode!=='safeStop';
+    const finish=()=>{this.system.am.setBrace(false,this.nowMs);
+      this.system.am.setMoveVector(0,0);this.robotRunning=false;
+      const s=chk.summary();
+      this.log('ROBOT-RESULT',`pass=${s.pass} fail=${s.fail} ok=${s.ok}`);};
+    const step=(name:string,cond:boolean,detail='')=>{
+      const r=chk.check(name,cond,detail);
+      this.log(r?'ROBOT-PASS':'ROBOT-FAIL',`${name} ${detail}`);return r;};
+    try{
+      this.log('ROBOT','start qi='+this.system.am.qi+' mode='+this.system.am.mode);
+      if(!step('reset-home',this.doReset('robot'),'pos='+JSON.stringify(pos())))return finish();
+      await wait(400);
+      if(!step('grounded-after-reset',alive()
+        &&(this.system.am.mode==='idle'||this.system.am.mode==='move'),
+        `mode=${this.system.am.mode} support=${this.supportContacts.size}`))return finish();
+      // move west, clear of walls from HOME
+      const p0=pos();this.system.am.setMoveVector(-1,0);await wait(800);
+      const p1=pos();this.system.am.setMoveVector(0,0);
+      if(!step('move',alive()&&dist(p0,p1)>0.5,'dist='+dist(p0,p1).toFixed(2)))return finish();
+      await wait(300);
+      const jumps0=this.system.am.jumpCount;const y0=pos().y;
+      const jr:any=this.system.am.requestJump(this.system.stepCount,this.nowMs);
+      let landed=false,airSeen=false,maxY=y0;
+      for(let i=0;i<60;i++){await wait(50);maxY=Math.max(maxY,pos().y);
+        if(this.system.am.mode==='air')airSeen=true;
+        else if(airSeen){landed=true;break;}}
+      if(!step('jump-land',jr.ok===true&&this.system.am.jumpCount===jumps0+1
+        &&airSeen&&landed&&maxY-y0>0.3,
+        `req=${JSON.stringify(jr)} airSeen=${airSeen} rise=${(maxY-y0).toFixed(2)} mode=${this.system.am.mode}`))return finish();
+      // brace slow-walk east back toward HOME
+      const br:any=this.system.am.setBrace(true,this.nowMs);
+      const p2=pos();this.system.am.setMoveVector(1,0);await wait(800);
+      const p3=pos();const braceDist=dist(p2,p3);
+      this.system.am.setBrace(false,this.nowMs);this.system.am.setMoveVector(0,0);
+      if(!step('brace-move',br.ok===true&&alive()&&braceDist>0.15&&braceDist<dist(p0,p1),
+        'dist='+braceDist.toFixed(2)))return finish();
+      await wait(300);
+      // burst success path: diagnostic qi only, formal qiInitial untouched
+      this.system.am.qi=100;
+      this.log('ROBOT','qi topped to 100 (diagnostic only)');
+      this.system.am.setMoveVector(1,0);
+      const bursts0=this.system.am.burstCount;
+      const brst:any=this.system.am.requestBurst(this.system.stepCount,this.nowMs);
+      await wait(700);
+      if(!step('burst',brst.ok===true&&this.system.am.qi===40
+        &&this.system.am.burstCount===bursts0+1,
+        `req=${JSON.stringify(brst)} qiAfter=${this.system.am.qi} mode=${this.system.am.mode}`))
+        return finish();
+      step('alive-end',alive(),'mode='+this.system.am.mode);
+      return finish();
+    }catch(e){step('exception',false,'robot-exception');return finish();}
   }
   private resetVisual(){this.latchedDir=null;this.keys.clear();
     this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
@@ -308,9 +400,20 @@ export class ProductionAssembly extends Component {
     this.log('RESET-VISUAL','yaw=180 modelOffsetY=-0.66 anim=idle');
   }
   private pendingKeyUp=new Map<number,number>(); private braceReleasedAt=-1e9; private wasBrace=false; private lastBraceTrueAt=-1e9; private latchedDir:{x:number;y:number}|null=null;
-  private onKeyUp(e:EventKeyboard){this.log('KEYUP','code='+e.keyCode+' keys='+[...this.keys].join(','));
-    if([87,65,83,68,37,38,39,40].includes(e.keyCode)&&this.nativeKeys.has(e.keyCode)){this.log('KEYUP-IGNORED','spurious cocos keyup, native still held code='+e.keyCode);return;} if([87,65,83,68,37,38,39,40].includes(e.keyCode))this.latchedDir=null;
+  private onKeyUp(e:EventKeyboard){
+    const isDir=[87,65,83,68,37,38,39,40].includes(e.keyCode);
+    // Preview focus-return synthesizes KEYUP for keys pressed while
+    // blurred (v4 log: D held, brace release+focus, KEYUP same ms,
+    // real release KEYUP 1.3s later). Ignoring it keeps mixed-channel
+    // direction alive; the real later KEYUP clears it, expiry bounds
+    // the case where the release really was at focus return.
+    if(isDir&&this.keys.has(e.keyCode)&&(this.nowMs-this.lastFocusCancelAt<150||this.nowMs-this.lastBraceEndAt<150)){
+      this.syntheticKeys.add(e.keyCode);this.syntheticExpireAt=this.nowMs+5000;
+      this.log('KEYUP-SYNTHETIC-IGNORED','code='+e.keyCode);return;}
+    if(isDir&&this.nativeKeys.has(e.keyCode)){this.log('KEYUP-IGNORED','spurious cocos keyup, native still held code='+e.keyCode);return;}
+    if(isDir){this.latchedDir=null;this.syntheticKeys.delete(e.keyCode);this.suspectKeys.delete(e.keyCode);}
     this.keys.delete(e.keyCode);
+    this.log('KEYUP','code='+e.keyCode+' keys='+[...this.keys].join(','));
     if(e.keyCode===KeyCode.KEY_F&&this.system){this.system.am.setBrace(false,this.nowMs);const kv=this.keyboardVector();if(kv.x||kv.y)this.system.am.setMoveVector(kv.x,kv.y);}
   }
   private keyboardVector(){
@@ -339,19 +442,39 @@ export class ProductionAssembly extends Component {
     if(ok)this.resetVisual();
     return ok;
   }
+  private contactSamples(ev:any){
+    return (ev?.contacts??[]).map((c:any)=>{
+      const n={x:0,y:0,z:0},pt={x:0,y:0,z:0};let okN=false,okP=false;
+      try{if(c?.isBodyA){c.getWorldNormalOnA(n);c.getWorldPointOnA(pt);}
+        else{c.getWorldNormalOnB(n);c.getWorldPointOnB(pt);}okN=okP=true;}catch(_e){}
+      return{normal:okN?n:null,point:okP?pt:null,isBodyA:!!c?.isBodyA};});}
+  // Stay re-judges support without logging spam: covers contacts that
+  // persist through reset/abort (no fresh ENTER) and missed ENTERs.
+  private onContactStay(ev:any){
+    if(!this.system||this.adapter?.suspended)return;
+    const ids=contactIdsFromEvent(ev);
+    if(this.supportContacts.has(ids.otherId)&&this.system.am.mode!=='air')return;
+    const sp=this.port.syncPosition();
+    const verdict=judgeLanding(this.contactSamples(ev),sp,this.port.velocity.y);
+    if(!verdict.support)return;
+    const isNew=!this.supportContacts.has(ids.otherId);
+    this.supportContacts.add(ids.otherId);
+    if(this.system.am.mode==='air'&&this.nowMs-this.lastJumpAt>300){this.system.am.onLand();
+      this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
+      this.log('LAND',`via=stay pair=${ids.otherId} modeAfter=${this.system.am.mode}`);}
+    else if(isNew)this.log('SUPPORT','via=stay pair='+ids.otherId);
+  }
   private onContactEnter(ev:any){
     const other=ev?.otherCollider?.node?.name??'?';
     const ids=contactIdsFromEvent(ev);const uuid=ids.otherId;
     const am=this.system.am;
     const sp=this.port.syncPosition();
-    const samples=(ev?.contacts??[]).map((c:any)=>({
-      normal:c?.normal?{x:c.normal.x,y:c.normal.y,z:c.normal.z}:null,
-      point:(c?.worldPoint??c?.point)?{x:(c.worldPoint??c.point).x,y:(c.worldPoint??c.point).y,z:(c.worldPoint??c.point).z}:null}));
+    const samples=this.contactSamples(ev);
     const evRec=this.contacts.enter(ids.selfId,uuid,samples.length);
     this.log('CONTACT-ENTER',formatContactEvent(evRec)+` vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
-    if(!evRec.isNew)return; // duplicate enter: no repeated settlement
     const verdict=judgeLanding(samples,sp,this.port.velocity.y);
-    this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode}`);
+    this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode} dup=${!evRec.isNew}`);
+    if(verdict.support)this.supportContacts.add(uuid);
     if(am.mode==='air'&&verdict.support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
       this.log('LAND',`vs ${other} pair=${uuid} lifecycleId=${evRec.lifecycleId} modeAfter=${am.mode}`);}
   }
@@ -359,6 +482,8 @@ export class ProductionAssembly extends Component {
     const other=ev?.otherCollider?.node?.name??'?';
     const ids=contactIdsFromEvent(ev);
     const evRec=processContactExit(this.contacts,ev,this.log);
+    if(evRec.type==='UNCERTAIN')this.supportContacts.clear();
+    else this.supportContacts.delete(ids.otherId);
     this.system.am.topHitExit(ids.otherId);
     const sp=this.port.syncPosition();
     this.log('CONTACT-EXIT-POS',`lifecycle=${evRec.lifecycleId} type=${evRec.type} vs ${other} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)})`);
@@ -444,7 +569,27 @@ export class ProductionAssembly extends Component {
   update(dt:number){
     this.frame++; this.nowMs+=dt*1000;
     if(!this.system)return;
-    this.adapter.pollFedDir();
+    this.adapter.pollFedDir();this.tickBlurGuard();
+    if(this.system.am.jumpCount>this.lastJumpCount){
+      this.lastJumpCount=this.system.am.jumpCount;this.lastJumpAt=this.nowMs;
+      this.supportContacts.clear();}
+    if(this.syntheticKeys.size&&this.nowMs>this.syntheticExpireAt){
+      for(const c of this.syntheticKeys)this.keys.delete(c);
+      this.syntheticKeys.clear();this.latchedDir=null;
+      this.log('KEYUP-SYNTHETIC-EXPIRED','held direction released by expiry');}
+    if(this.suspectKeys.size&&this.nowMs>this.suspectExpireAt){
+      for(const c of this.suspectKeys)this.keys.delete(c);
+      this.suspectKeys.clear();this.latchedDir=null;
+      this.log('KEY-SUSPECT-EXPIRED','blur-held direction released by expiry');}
+    // Support reconciliation: a missed ENTER must not strand mode=air
+    // on the ground; walking off an edge must not keep jump rights.
+    if(this.system.am.mode==='air'&&this.supportContacts.size>0
+      &&this.port.velocity.y<=0.5&&this.nowMs-this.lastJumpAt>300){this.system.am.onLand();
+      this.log('LAND','reconciled support='+this.supportContacts.size+' modeAfter='+this.system.am.mode);}
+    else if((this.system.am.mode==='idle'||this.system.am.mode==='move')
+      &&this.supportContacts.size===0&&this.port.velocity.y<-1.5){
+      this.system.am.onSupportLost();
+      this.log('SUPPORT-LOST','falling velY='+this.port.velocity.y.toFixed(2));}
     if(this.system.am.brace){this.lastBraceTrueAt=this.nowMs;if(!this.wasBrace)this.latchedDir=null;}
     if(this.wasBrace&&!this.system.am.brace){this.braceReleasedAt=this.nowMs;const lk=this.keyboardVector();if(lk.x||lk.y)this.latchedDir={x:lk.x,y:lk.y};this.log('LATCH',JSON.stringify(this.latchedDir));}
     this.wasBrace=this.system.am.brace;
@@ -454,13 +599,13 @@ export class ProductionAssembly extends Component {
       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
     this.system.step(1000/60,this.nowMs);
     if(this.port.position.y<-5){const qiBefore=this.system.am.qi;
-      this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} threshold=isolated-only target=safePoint(0,0.66,3) qiPreserved=${qiBefore} progress=${this.system.world.progress} rescue=${this.system.world.rescue} carrying=${this.system.world.carrying}`);
+      this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} vel=(${this.port.velocity.x.toFixed(2)},${this.port.velocity.y.toFixed(2)},${this.port.velocity.z.toFixed(2)}) threshold=isolated-only target=safePoint(0,0.66,3) qiPreserved=${qiBefore} progress=${this.system.world.progress} rescue=${this.system.world.rescue} carrying=${this.system.world.carrying}`);
       const ok=this.adapter.recoverLocal('fall-reset');
       this.log('FALL-RECOVER-STATE',`ok=${ok} ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi} pos=(${this.port.position.x.toFixed(2)},${this.port.position.y.toFixed(2)},${this.port.position.z.toFixed(2)}) vel=(${this.port.velocity.x.toFixed(2)},${this.port.velocity.y.toFixed(2)},${this.port.velocity.z.toFixed(2)})`);
       if(ok)this.resetVisual();}
     const mode=this.system.am.mode;
     if(this.nowMs>=this.animHoldUntil)
-      this.playAnim(mode==='burst'?'sprint':this.system.am.brace?'charge':'idle');
+      this.playAnim(pickAnim(this.system.am));
     const v=this.system.input.vector;
     const visible=view.getVisibleSize();
     const jp={x:(STANDARD_LAYOUT.joystick.x-0.5)*visible.width,
@@ -479,7 +624,9 @@ export class ProductionAssembly extends Component {
   onDestroy(){ this.destroyed=true; if(this.adapter)this.adapter.ready=false; this.adapter?.detach();
     input.off(Input.EventType.KEY_DOWN,this.onKeyDown,this);
     input.off(Input.EventType.KEY_UP,this.onKeyUp,this);
-    try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);if(this.nativeFocus)w.removeEventListener('focus',this.nativeFocus);}}catch(_e){}
+    try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);if(this.nativeFocus)w.removeEventListener('focus',this.nativeFocus);
+      const doc:any=(globalThis as any).document;
+      if(doc&&doc.removeEventListener&&this.nativeVis)doc.removeEventListener('visibilitychange',this.nativeVis);}}catch(_e){}
     this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;if(this.contacts)for(const e of this.contacts.abortAll('destroy'))this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=destroy');
     this.log('DESTROY','adapter detached listeners removed'); }
 }

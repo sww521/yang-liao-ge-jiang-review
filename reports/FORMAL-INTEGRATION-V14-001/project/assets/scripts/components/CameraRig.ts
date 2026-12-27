@@ -10,7 +10,7 @@
 //    总览时羊会变小（竖屏下约 51 像素宽），拖动瞄准会难一点，这是“一屏看全关”
 //    和“羊够大够好拖”之间的取舍，正式玩法仍用跟随。
 
-import { _decorator, CCBoolean, CCFloat, Camera, Color, Component, Node, Vec3 } from 'cc';
+import { _decorator, CCFloat, Camera, Color, Component, Node, Vec3 } from 'cc';
 
 const { ccclass, property } = _decorator;
 
@@ -40,7 +40,7 @@ export class CameraRig extends Component {
 
     /** 全景总览开关（临时验收用）：true = 固定在关卡中心、拉远框住整关；
      * false = 恢复跟随小羊。正式玩法请设为 false。 */
-    @property({ type: CCBoolean, tooltip: '全景总览（临时验收用；正式玩法请关掉，恢复跟随）' })
+    @property({ tooltip: '全景总览（临时验收用；正式玩法请关掉，恢复跟随）' })
     public overview = false;
 
     /** 全景总览时的相机 X（关卡中心） */

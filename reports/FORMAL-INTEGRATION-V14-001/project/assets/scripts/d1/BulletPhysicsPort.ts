@@ -124,7 +124,10 @@ export class BulletPhysicsPort {
     this.guard(source,'hardReset');
     const beforePos=this.readBulletPosition();
     const before=beforePos?{...beforePos}:{...this.position};
-    const velBefore={...this.velocity};
+    // Read live velocity at reset entry; the cached value was already
+    // zeroed by executeStop in the reset sequence and read as a fake
+    // velBefore=(0,0,0) in the v2 log.
+    const velBefore=this.readVelocity()??{...this.velocity};
     let syncOk=false; let after:any=null;
     try{
       this.rb.setLinearVelocity(new Vec3(0,0,0));
@@ -152,7 +155,7 @@ export class BulletPhysicsPort {
     }catch(e){syncOk=false;this.log('RESET-SYNC-FAIL','sync-or-write-exception');}
     if(!after)after={...this.position};
     else this.position={...after};
-    this.log('HARD-RESET',`source=${source} before=(${before.x.toFixed(2)},${before.y.toFixed(2)},${before.z.toFixed(2)}) velBefore=(${velBefore.x.toFixed(2)},${velBefore.y.toFixed(2)},${velBefore.z.toFixed(2)}) target=(${pos.x},${pos.y},${pos.z}) after=(${after.x.toFixed(2)},${after.y.toFixed(2)},${after.z.toFixed(2)}) syncOk=${syncOk}`);
+    this.log('HARD-RESET',`source=${source} before=(${before.x.toFixed(2)},${before.y.toFixed(2)},${before.z.toFixed(2)}) velAtReset=(${velBefore.x.toFixed(2)},${velBefore.y.toFixed(2)},${velBefore.z.toFixed(2)}) target=(${pos.x},${pos.y},${pos.z}) after=(${after.x.toFixed(2)},${after.y.toFixed(2)},${after.z.toFixed(2)}) syncOk=${syncOk}`);
     return {before,after,syncOk};
   }
 }

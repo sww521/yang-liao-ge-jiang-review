@@ -41,6 +41,7 @@ export interface AdapterHooks{
   toInput:(x:number,y:number)=>{x:number;y:number}|null; // screen -> 1280x720 layout space
   nowMs?:()=>number;
   onSafeStop?:(reason:string)=>void; // assembly clears keys/latch/contacts
+  onBraceEnd?:(nowMs:number)=>void; // synthetic-KEYUP race anchor
 }
 
 export class ProductionInputAdapter{
@@ -96,6 +97,7 @@ export class ProductionInputAdapter{
     if(this.system.input.peekControl(inp.x,inp.y)==='burst')this.feedBurstDir(inp.x,inp.y);
     const nid=this.nextPointer++; this.pointerIds.set(id,nid);
     const r:any=this.system.touchStart(nid,inp.x,inp.y,nowMs);
+    if(!r.ok)this.pointerIds.delete(id); // no-control/occupied: end must not forward unbound
     this.log('INPUT',`begin id=${id} nid=${nid} at=(${inp.x.toFixed(0)},${inp.y.toFixed(0)}) result=${JSON.stringify(r)} mode=${this.system.am.mode} qi=${this.system.am.qi}`);
     return r;
   }
@@ -118,6 +120,7 @@ export class ProductionInputAdapter{
     // even if the gate closed mid-touch; it cannot start a new action.
     const r:any=cancelled?this.system.touchCancel(nid,nowMs):this.system.touchEnd(nid,nowMs);
     this.log('INPUT',`${cancelled?'cancel':'end'} id=${id} nid=${nid} result=${JSON.stringify(r)} mode=${this.system.am.mode}`);
+    if(r&&r.control==='brace')this.hooks.onBraceEnd?.(nowMs);
     return r;
   }
   burstRejectReason():string|null{const am=this.system.am;
