@@ -1,0 +1,75 @@
+path,bytes,bucket
+application.js,3302,主包
+assets/internal/config.json,2204,主包
+assets/internal/import/0e/0e4407c02.json,241311,主包
+assets/internal/index.js,41297,主包
+assets/main/config.json,595,主包
+assets/main/import/64/644f5965-ddcd-4e4b-9c92-aea5ad263f8b.json,1738,主包
+assets/main/import/fd/fd8ec536-a354-4a17-9c74-4f3883c378c8.json,480,主包
+assets/main/index.js,89468,主包
+cocos-js/assets/bullet.release.wasm.wasm,469148,__ccWasmAssetSubpkg__ (cocos-js/assets)
+cocos-js/assets/game.js,50,__ccWasmAssetSubpkg__ (cocos-js/assets)
+cocos-js/cc.js,1784794,主包
+cocos-js/chunks/game.js,52728,__ccWasmChunkSubpkg__ (cocos-js/chunks)
+engine-adapter.js,20342,主包
+first-screen.js,18877,主包
+game.js,2608,主包
+game.json,575,主包
+logo.png,14496,主包
+project.config.json,462,主包
+slogan.png,11482,主包
+src/chunks/bundle.js,4783,主包
+src/effect.bin,5442,主包
+src/import-map.js,210,主包
+src/polyfills.bundle.js,8394,主包
+src/settings.json,2133,主包
+src/system.bundle.js,8319,主包
+subpackages/resources/config.json,3953,resources (subpackages/resources)
+subpackages/resources/game.js,605,resources (subpackages/resources)
+subpackages/resources/import/01/019317c1d.json,34471,resources (subpackages/resources)
+subpackages/resources/import/0c/0c17816b5.json,562225,resources (subpackages/resources)
+subpackages/resources/import/59/595d2aef-6d92-40ab-bbea-171b33f963d0.json,72,resources (subpackages/resources)
+subpackages/resources/import/59/595d2aef-6d92-40ab-bbea-171b33f963d0@6c48a.json,104,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@1f586.bin,27996,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@1f586.json,44336,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@3d705.bin,14012,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@3d705.json,44288,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@74d9e.bin,14172,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@74d9e.json,44291,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@a272c.bin,21064,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@a272c.json,44341,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@c11c5.bin,21064,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@c11c5.json,44330,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@f9b45.bin,11032,resources (subpackages/resources)
+subpackages/resources/import/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@f9b45.json,44210,resources (subpackages/resources)
+subpackages/resources/native/59/595d2aef-6d92-40ab-bbea-171b33f963d0.png,153,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@0b568.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@10a81.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@10dfa.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@13b8f.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@1e446.bin,16680,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@22bd9.bin,9768,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@29748.bin,76680,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@2efc5.bin,16680,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@33532.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@3fbc1.bin,5016,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@42101.bin,5016,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@46481.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@60058.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@6b206.bin,16680,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@727ac.bin,238560,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@7de4e.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@9b7ae.bin,5016,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@a9170.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@bbd92.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@bcac8.bin,5016,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@bdd91.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@c244a.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@cbb21.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@ce5e7.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@d8faa.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@df31a.bin,1704,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@e283d.bin,5016,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@faad7.bin,3864,resources (subpackages/resources)
+subpackages/resources/native/d7/d75aa880-ac13-4097-9c69-d9e8eec82271@fd3a0.bin,5016,resources (subpackages/resources)
+web-adapter.js,90051,主包

@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，E4实测完成待ChatGPT复审）
+
+formal-candidate-002 B方案构建成功，包体脚本整体PASS（主包2,353,363字节），开发者工具与真机核心操作成立，判定报告与证据在 reports/FORMAL-INTEGRATION-V14-001/evidence/e4-result-001/。偏差：game.json空workers字段删除后编译。真机爆发拒绝与弱网UNVERIFIED，锁屏为用户现场确认。停等ChatGPT独立复审，不自宣E4完整通过，不合并发布。以下为历史停点。
+
 # 当前停点（2026-12-28上午，E4准备复审通过，待用户B方案重构建与E4实测）
 
 用户转达ChatGPT独立复审通过YLJ-V14-E4-WECHAT-001（含R1/R2补正，最终HEAD 29ca80ff751f81626b3e7d4d6d1d6671c300839e）。下一步：用户在Windows按evidence/e4-wechat-001/03构建操作单以B方案重构建（分离引擎关、原生分包开、Wasm单份、Bullet、横屏、仅Integration、调试关），逐项截图阿九确认后构建，产物压缩回传阿九跑包体脚本，再按05开发者工具、06真机记录表执行E4。E4实测结果仍UNVERIFIED，topHit:null关闭、OPEN-14未启用、正式工程零修改、不合并发布。以下为历史停点。
