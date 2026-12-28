@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4-FINAL-CLOSE真实物理子步计数补正完成，等待ChatGPT独立复审与用户批准）
+- 任务 YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4-FINAL-CLOSE；唯一基线HEAD 44d8ef5f966cfaa672cd5a8190555059927a92a7；最终HEAD以本次提交SHA为准。修正：DynamicsWorld_stepSimulation()返回不计子步，计数对应实际完成internalSingleStepSimulation子步，零子步为零、多子步逐个、maxSubSteps裁剪等于实际执行数、不用未裁剪numSimulationSubSteps冒充；新增X14，原31案例与E四列保留。
+- 仍PROPOSED；只改提案与CURRENT、零代码修改；未执行E2/E3/E4；等待ChatGPT独立复审与用户批准，不得自行实施。以下为此前停点。
+
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4 Bullet底层真实步进计数与失败关闭边界一次性补正完成，等待ChatGPT独立复审与用户批准）
 - 任务编号 YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4；唯一基线HEAD f44258807db2a55672a9c3977e8ea44df51827d1；本轮最终HEAD以本次提交SHA为准。复审结论：R3包装层计数口径须修正，BulletWorld.step()无bodies/ghosts提前返回时包装层正常返回不能证明底层模拟执行。
 - R4修正：计数点绑定底层bt.DynamicsWorld_stepSimulation()实际执行并成功完成＋epoch绑定；提前返回/空bodies/ghosts/PhysicsSystem关/未到底层/抛错/来源不可用均不计数；多子步分别计数；新增负向X13；E映射严格四列。仍PROPOSED；零生产代码修改（只改提案与CURRENT）；未执行E2/E3/E4；等待ChatGPT独立复审与用户批准，不得自行实施。以下为此前停点。
