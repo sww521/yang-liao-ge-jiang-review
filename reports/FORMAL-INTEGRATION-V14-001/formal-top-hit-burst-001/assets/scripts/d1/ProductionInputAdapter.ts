@@ -263,6 +263,16 @@ export class PauseRestartUiCore{
     if(this.state!=='executing'&&this.state!=='failed')return false;
     this.state='playing'; return true; }
 }
+// R2: production failure-UI guarantee. Marks failed, tries the normal
+// refresh; if that refresh throws (it may be the very call that just
+// failed), runs the assembly's independent minimal fallback render.
+// Never reopens READY. Returns which path made the retry entry visible.
+export function ensureRestartFailureUi(ui:PauseRestartUiCore,
+  refresh:()=>void,fallback:()=>void):string{
+  ui.markFailed();
+  try{refresh();return 'refresh';}
+  catch(_e){ try{fallback();}catch(_e2){} return 'fallback'; }
+}
 // RESTART-001: the ONE reset transaction. Cross-frame state machine
 // Idle -> SyncReset -> WaitPhysicsStep -> StabilityVerify -> Ready, any
 // failure -> SafeStop with explicit-retry only. ready stays false and

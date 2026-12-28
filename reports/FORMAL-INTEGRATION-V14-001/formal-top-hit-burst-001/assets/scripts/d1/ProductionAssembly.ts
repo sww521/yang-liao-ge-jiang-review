@@ -8,7 +8,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort, readBulletTransform, resetFixturesProduction, verifyFixturesProduction, BulletSubstepCounter } from './BulletPhysicsPort';
-import { ProductionInputAdapter, PauseRestartUiCore, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
+import { ProductionInputAdapter, PauseRestartUiCore, bindPhysicsFault,dispatchKeyboardEvent,ensureRestartFailureUi} from './ProductionInputAdapter';
 import { topHitBurstActionParams } from '../production/ProductionConfig';
 import { classifyTarget, TargetRegistry } from './TopHitPolicy';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
@@ -454,11 +454,15 @@ export class ProductionAssembly extends Component {
       verifyAfterStep:()=>this.verifyResetStability(),
       onSuccess:()=>{this.resetVisual(true);this.pauseUi.markReady();this.refreshPauseUi();
         this.setLabel('READY');},
-      onFailure:(reason:string)=>{this.pauseUi.markFailed();this.refreshPauseUi();
-        this.setLabel('重开失败');this.log('RESTART-FAILED-UI',`reason=${reason}`);},
+      onFailure:(reason:string)=>{const path=ensureRestartFailureUi(this.pauseUi,
+          ()=>this.refreshPauseUi(),()=>this.showRestartFailureFallback());
+        try{this.setLabel('重开失败');}catch(_e){}
+        this.log('RESTART-FAILED-UI',`reason=${reason} path=${path}`);},
     });
     if(!accepted&&this.pauseUi.state==='executing'){
-      this.pauseUi.markFailed();this.refreshPauseUi();this.setLabel('重开失败');}
+      ensureRestartFailureUi(this.pauseUi,()=>this.refreshPauseUi(),
+        ()=>this.showRestartFailureFallback());
+      try{this.setLabel('重开失败');}catch(_e){}}
     return accepted;
   }
   private beginRestartDirect():boolean{
@@ -472,6 +476,40 @@ export class ProductionAssembly extends Component {
     this.adapter.clearTouches(); this.keys.clear(); this.latchedDir=null;
     this.system.am.clearTransient(); this.preSolveVel=null;
     return this.beginRestart();
+  }
+  // R2 independent minimal failure render: does not reuse
+  // refreshPauseUi. Each step guarded so a label/graphics error cannot
+  // lose the RETRY entry (registered in overlayButtons for the tap
+  // handler). Only reached when the normal refresh threw.
+  private showRestartFailureFallback(){
+    if(!this.overlay)return;
+    try{this.overlay.active=true;}catch(_e){}
+    this.overlayButtons=[{name:'RETRY',x:0,y:-80,w:260,h:84}];
+    try{for(const ch of [...this.overlay.children])ch.destroy();}catch(_e){}
+    try{
+      const dim=new Node('FailDim'); this.overlay.addChild(dim);
+      const dui=dim.addComponent(UITransform);
+      const visible=view.getVisibleSize();
+      dui.setContentSize(visible.width,visible.height); dui.setAnchorPoint(0.5,0.5);
+      const dg=dim.addComponent(Graphics); dg.fillColor=new Color(10,10,20,200);
+      dg.rect(-visible.width/2,-visible.height/2,visible.width,visible.height); dg.fill();
+    }catch(_e){}
+    try{
+      const n=new Node('FailLabel'); this.overlay.addChild(n); n.setPosition(0,80,0);
+      const ui=n.addComponent(UITransform); ui.setContentSize(700,90); ui.setAnchorPoint(0.5,0.5);
+      const lab=n.addComponent(Label); lab.fontSize=40; lab.string='重开失败';
+    }catch(_e){}
+    try{
+      const b=new Node('RETRY'); this.overlay.addChild(b); b.setPosition(0,-80,0);
+      const ui=b.addComponent(UITransform); ui.setContentSize(260,84); ui.setAnchorPoint(0.5,0.5);
+      const g=b.addComponent(Graphics); g.fillColor=new Color(30,30,30,230);
+      g.roundRect(-130,-42,260,84,16); g.fill();
+      const tn=new Node('RETRYText'); b.addChild(tn);
+      const tui=tn.addComponent(UITransform); tui.setContentSize(260,84); tui.setAnchorPoint(0.5,0.5);
+      const lab=tn.addComponent(Label); lab.fontSize=32; lab.string='重试重开';
+    }catch(_e){}
+    try{const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);};
+      setL(this.overlay);}catch(_e){}
   }
   private refreshPauseUi(){
     if(!this.overlay)return;

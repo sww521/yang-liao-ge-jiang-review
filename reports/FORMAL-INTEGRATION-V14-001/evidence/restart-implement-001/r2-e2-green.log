@@ -1,0 +1,36 @@
+PASS S1 resetVisual-throws begin
+PASS S1 resetVisual-throws poll failed-closed
+PASS S1 resetVisual-throws ready=false resetFailed=true record
+PASS S1 resetVisual-throws failure UI visible with RETRY
+PASS S1 resetVisual-throws ui state failed (not playing)
+PASS S1 resetVisual-throws retry click -> executing
+PASS S1 resetVisual-throws retry begin full gate
+PASS S1 resetVisual-throws retry needs fresh substeps
+PASS S1 resetVisual-throws retry ready + ui playing consistent
+PASS S1 resetVisual-throws static+verify reran
+PASS S2 refresh-after-markReady-throws begin
+PASS S2 refresh-after-markReady-throws poll failed-closed
+PASS S2 refresh-after-markReady-throws ready=false resetFailed=true record
+PASS S2 refresh-after-markReady-throws failure UI visible with RETRY
+PASS S2 refresh-after-markReady-throws ui state failed (not playing)
+PASS S2 refresh-after-markReady-throws retry click -> executing
+PASS S2 refresh-after-markReady-throws retry begin full gate
+PASS S2 refresh-after-markReady-throws retry needs fresh substeps
+PASS S2 refresh-after-markReady-throws retry ready + ui playing consistent
+PASS S2 refresh-after-markReady-throws static+verify reran
+PASS S3 failure-refresh-throws begin
+PASS S3 failure-refresh-throws poll failed-closed
+PASS S3 failure-refresh-throws ready=false resetFailed=true record
+PASS S3 failure-refresh-throws failure UI visible with RETRY
+PASS S3 failure-refresh-throws ui state failed (not playing)
+PASS S3 failure-refresh-throws retry click -> executing
+PASS S3 failure-refresh-throws retry begin full gate
+PASS S3 failure-refresh-throws retry needs fresh substeps
+PASS S3 failure-refresh-throws retry ready + ui playing consistent
+PASS S3 failure-refresh-throws static+verify reran
+PASS S4 normal refresh path
+PASS S5 fallback path from playing
+PASS S6 assembly calls ensureRestartFailureUi
+PASS S7 assembly has independent fallback render
+PASS S8 fallback registers RETRY button
+R2-E2 35/35

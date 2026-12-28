@@ -1,0 +1,39 @@
+**独立复审参谋报告**
+
+**结论：全面通过 (OVERALL PASS)**
+
+针对任务书（Task）的要求，逐项核对实施证据（Implementation & E2 Results），审定意见如下：
+
+### 1. 任务项：回调异常后展示“失败+重试”入口
+*   **核对依据：** 源码 272-274 行逻辑；E2 测试 `S1/S2/S3` 中 `failure UI visible with RETRY` 检查点。
+*   **意见：** **PASS**。实施代码确保了无论 `refresh()` 是否抛错，最终都会进入 `fallback` 保证渲染。测试验证了三种典型异常路径下，RETRY 按钮均可见。
+
+### 2. 任务项：可重试“完整事务”（Full Transaction）
+*   **核对依据：** E2 测试项 `retry begin full gate`、`retry needs fresh substeps`、`static+verify reran`。
+*   **意见：** **PASS**。测试证据明确显示重试并非只刷 UI，而是触发了完整的状态机重置（包含物理步进刷新与静态检查验证），符合“完整事务”定义。
+
+### 3. 任务项：不得只依赖 `refreshPauseUi`
+*   **核对依据：** `ensureRestartFailureUi` 源码中的 `try...catch` 结构及 `S3 failure-refresh-throws` 测试。
+*   **意见：** **PASS**。代码实现了双重保险（Refresh -> Fallback）。测试 S3 专门模拟了 `refreshPauseUi` 自身崩溃的情况，证明了 Fallback 路径能独立救急。
+
+### 4. 任务项：E2 验证真实生产装配路径 (拒绝 Mock 型测试)
+*   **核对依据：** 
+    *   `S1`: 验证了 `resetVisual`（事务中段）异常。
+    *   `S2`: 验证了 `markReady` 后刷新（事务末尾）异常。
+    *   `S3`: 验证了 UI 刷新函数本身异常。
+*   **意见：** **PASS**。测试覆盖了生产环境最脆弱的三个回调点。且通过 `ready=false/resetFailed=true` 的状态核对，验证了逻辑一致性。
+
+### 5. 任务项：不得只测 UiCore 字段
+*   **核对依据：** E2 测试中包含 `poll failed-closed`（外部轮询状态）、`retry click`（用户交互模拟）、`substeps`（底层物理状态）。
+*   **意见：** **PASS**。测试深入到了 Assembly 层的生命周期和物理引擎行为，超越了简单的字段赋值检查。
+
+### 6. 任务项：Creator UI 兼容性与函数提取
+*   **核对依据：** 源码 270 行 `export` 的 `ensureRestartFailureUi` 及 Assembly 调用点 457、463 行。
+*   **意见：** **PASS**。采取了正确的策略：将逻辑抽离至 `ProductionInputAdapter`，由 `Assembly` 传入生产函数指针。测试直接运行该链路，规避了 Creator 引擎环境无法 E2 的限制，同时保证了被测代码即为生产代码。
+
+---
+
+**审计结论摘要：**
+该方案通过 `ensureRestartFailureUi` 建立了健壮的错误兜底机制。E2 测试不仅覆盖了“正常失败”路径，还通过变异与异常注入验证了“异常的异常”路径下的生存能力。符合 R2 阶段对稳定性的高标准要求。
+
+**准予合入。**

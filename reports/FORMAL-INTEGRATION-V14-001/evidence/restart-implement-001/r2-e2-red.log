@@ -1,0 +1,38 @@
+PASS S1 resetVisual-throws begin
+PASS S1 resetVisual-throws poll failed-closed
+PASS S1 resetVisual-throws ready=false resetFailed=true record
+FAIL S1 resetVisual-throws failure UI visible with RETRY
+FAIL S1 resetVisual-throws ui state failed (not playing)
+FAIL S1 resetVisual-throws retry click -> executing
+PASS S1 resetVisual-throws retry begin full gate
+PASS S1 resetVisual-throws retry needs fresh substeps
+PASS S1 resetVisual-throws retry ready + ui playing consistent
+PASS S1 resetVisual-throws static+verify reran
+PASS S2 refresh-after-markReady-throws begin
+PASS S2 refresh-after-markReady-throws poll failed-closed
+PASS S2 refresh-after-markReady-throws ready=false resetFailed=true record
+FAIL S2 refresh-after-markReady-throws failure UI visible with RETRY
+FAIL S2 refresh-after-markReady-throws ui state failed (not playing)
+FAIL S2 refresh-after-markReady-throws retry click -> executing
+PASS S2 refresh-after-markReady-throws retry begin full gate
+PASS S2 refresh-after-markReady-throws retry needs fresh substeps
+FAIL S2 refresh-after-markReady-throws retry ready + ui playing consistent
+PASS S2 refresh-after-markReady-throws static+verify reran
+PASS S3 failure-refresh-throws begin
+PASS S3 failure-refresh-throws poll failed-closed
+PASS S3 failure-refresh-throws ready=false resetFailed=true record
+FAIL S3 failure-refresh-throws failure UI visible with RETRY
+FAIL S3 failure-refresh-throws ui state failed (not playing)
+FAIL S3 failure-refresh-throws retry click -> executing
+PASS S3 failure-refresh-throws retry begin full gate
+PASS S3 failure-refresh-throws retry needs fresh substeps
+FAIL S3 failure-refresh-throws retry ready + ui playing consistent
+PASS S3 failure-refresh-throws static+verify reran
+file:///home/hatch/workspace/yang-restart-implement-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/e2-tests/restart-r2-e2-test.mjs:82
+ ok('S4 normal refresh path',ensureRestartFailureUi(ui,surf.refresh,surf.fallback)==='refresh'
+                             ^
+
+TypeError: ensureRestartFailureUi is not a function
+    at file:///home/hatch/workspace/yang-restart-implement-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/e2-tests/restart-r2-e2-test.mjs:82:30
+
+Node.js v24.22.1

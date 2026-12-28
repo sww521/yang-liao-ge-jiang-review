@@ -31,3 +31,11 @@ Creator 3.8.6 E3（globalThis.Bullet 包装可达性、physicsWorld.impl 类型�
 - Gemini 复审（gemini-3-flash-preview）：首轮因材料只给 grep 行误判 full reset 漏 rescue 等，给完整原文后确认 full/local/rollback 无遗漏；其 checkpoint 分支 carrying 建议未采纳——检查点字段 OPEN 且本任务禁止实现检查点，该分支为阻断死代码。Gemini 只作参谋。
 - 正式 ZIP 更新：185 文件，1328600 字节，SHA256 411aede8f9e7833e92c7c5e7b308d4c3a54d56c1cf84023501e05c703d5f43e9。
 - E3/E4/包体仍 UNVERIFIED；正式工程未改未合并未发布；交付后停等 ChatGPT 复审。
+
+## R2 补正（YLJ-V14-TOPHIT-BURST-001-RESTART-IMPLEMENT-001-R2，基线 381520410b777b8f765e707b908782c9abf9f497）
+- 唯一问题闭合：新增生产函数 ensureRestartFailureUi（ProductionInputAdapter 导出，Assembly 实际调用）：markFailed 后试正常 refreshPauseUi，抛错则走 Assembly 独立最小渲染 showRestartFailureFallback（不复用 refreshPauseUi，逐步 guard、先注册 RETRY 到 overlayButtons 供既有 tap handler，文案/图形异常不丢重试入口）。onFailure 与 begin 拒绝路径均经此兜底；setLabel 异常单独 guard；不重开 READY。
+- E2 真实生产路径（restart-r2-e2-test.mjs，红：函数不存在 exit1 → 绿 35/35）：S1 resetVisual 异常、S2 markReady 后刷新异常、S3 失败 UI 刷新异常，均验证失败关闭、ready=false、resetFailed、失败记录、失败遮罩+RETRY 可见、UI 非 playing；点击重试进 executing、完整 ResetGate 重跑（静态核验+新鲜子步等待+步后核验计数重跑）、最终 READY 与 UI playing 一致。S6-S8 静态核 Assembly 真调用与 fallback RETRY 注册。
+- 变异：删 fallback 调用被抓（r2-mutation.log）。R1 E2 26/26 重跑绿（r2-r1regression.log）；门禁 exit 0（r2-gate.log）。A/B 沿用 R1 证据未重复施工；历史 73/73 等保留不冒充本轮。
+- Gemini 复审（gemini-3-flash-preview）OVERALL PASS，只作参谋。
+- 正式 ZIP：185 文件，1329228 字节，SHA256 738a275bb962548735aa382e5b93ad3a2ded36c09878555be45ddbfb20604c62。
+- E3/E4/包体 UNVERIFIED；正式工程未改未合并未发布；停等 ChatGPT 复审。
