@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28下午，MERGE简化验收四项完成待老登终审）
+
+构建成功、game.json无workers、开发者工具启动、包体PASS四项齐，证据在evidence/formal-merge-001/。待老登终审收口，下一阶段顶撞收益启用。以下为历史停点。
+
 # 当前停点（2026-12-28上午，FORMAL-MERGE-001施工轮完成待亲测）
 
 formal-merge-candidate-001已建（185文件，workers模板源头修复，门禁PASS，ZIP 1,299,038字节 SHA256 1924ab85136d5e12302000f0d2a5fadaaba8b196031da54990b0f815bcb7e772），证据在 reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/。待用户Creator导入构建、开发者工具与真机回归，再Gemini复审与ChatGPT终审。topHit关闭、OPEN-14未启用、正式工程零修改。以下为历史停点。
