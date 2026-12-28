@@ -11,3 +11,8 @@
 - E2 73/73、R3 66/66、门禁exit0（日志merge-*）。E3/E4历史证据复用：Creator全流程、真机15项、主包2.28MB。
 ## 状态区分
 - 正式工程代码已合并（独立副本）；Creator正式构建待用户Windows执行（Linux无Creator）；微信/真机已在候选验证、合并包构建后复核；未发布。
+
+## 正式构建记录（2026-12-28 21:57，用户Windows Creator 3.8.6）
+- build success in 14s（截图）。开发者工具包体：总量4.14MB、主包2.28MB、resources分包1.36MB、cocos-js/assets 459KB（bullet.release.wasm.wasm）、chunks 52KB；模拟器ready=true qi=30、六Clip verified、暂停入口在。
+- game.json：deviceOrientation=landscapeRight，subpackages=resources/__ccWasmAssetSubpkg__/__ccWasmChunkSubpkg__，无空workers、无分离引擎plugins（截图核对）。
+- MERGE-001构建闭环，未发布。

@@ -1,3 +1,5 @@
+> **2026-12-28 MERGE-001正式构建完成**：Creator3.8.6 build success 14s，主包2.28MB总量4.14MB，game.json横屏分包无workers/plugins；待老登构建复审，未发布。
+
 > **2026-12-28 MERGE-001复审通过**：用户转达ChatGPT独立复审通过；正式合并副本formal-merged-001为现行正式工程基线，未发布；下一步等任务书。
 
 > **2026-12-28 MERGE-001合并完成待构建复审**：基线/候选哈希一致并备份，合并副本185文件包1327687字节SHA d50336aa，E2 73/73+R3 66/66门禁exit0，Gemini PASS；Creator正式构建待用户Windows，未发布。
