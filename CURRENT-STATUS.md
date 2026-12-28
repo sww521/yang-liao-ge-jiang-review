@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，E3-PREP-001-R1复审通过，待用户Creator构建与E3实测）
+
+用户转达ChatGPT独立复审通过（最终HEAD 0509d16b）。下一步用户在Windows Creator 3.8.6打开formal-candidate-002构建微信小游戏并做E3十五项实测（录屏+日志），Reset用独立诊断副本；报错保留截图不修补。Creator构建/E3/微信E4/主包仍UNVERIFIED，topHit:null关闭、OPEN-14未启用、正式工程未改未合并。以下为历史停点。
+
 # 当前停点（2026-12-28上午，E3-PREP-001-R1补正完成待ChatGPT复审）
 
 formal-candidate-002已从R1 ZIP复制185项一致，仅恢复ProductionAssembly缺失成员；E2/gate/负向通过，TS编译UNVERIFIED（无本地tsc），映射改录屏为主，Reset独立诊断入口隔离。Creator构建/E3运行未验证，待ChatGPT复审后用户Windows Creator 3.8.6实测。topHit:null关闭、OPEN-14未启用、R1原件正式工程未改未合并。以下为历史停点。
