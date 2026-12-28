@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4 Bullet底层真实步进计数与失败关闭边界一次性补正完成，等待ChatGPT独立复审与用户批准）
+- 任务编号 YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4；唯一基线HEAD f44258807db2a55672a9c3977e8ea44df51827d1；本轮最终HEAD以本次提交SHA为准。复审结论：R3包装层计数口径须修正，BulletWorld.step()无bodies/ghosts提前返回时包装层正常返回不能证明底层模拟执行。
+- R4修正：计数点绑定底层bt.DynamicsWorld_stepSimulation()实际执行并成功完成＋epoch绑定；提前返回/空bodies/ghosts/PhysicsSystem关/未到底层/抛错/来源不可用均不计数；多子步分别计数；新增负向X13；E映射严格四列。仍PROPOSED；零生产代码修改（只改提案与CURRENT）；未执行E2/E3/E4；等待ChatGPT独立复审与用户批准，不得自行实施。以下为此前停点。
+
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R3真实Bullet步进证据与验收映射一次性补正完成，等待ChatGPT独立复审与用户批准）
 - 任务编号 YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R3；唯一基线HEAD fc388e838f5eef1effd64f54a729fa17f45b6895；本轮最终HEAD以本次提交SHA为准。R2复审结论：两问题须补正（AFTER_PHYSICS不能单独作真实步进计数、E映射表第345行列数错误）。
 - R3两项补正结果：①AFTER_PHYSICS只作回调/调度边界，真实步进计数与实际physicsWorld.step()成功完成绑定、epoch绑定、零步不计数、来源不可用失败关闭不替代，含正负向矩阵与E3前置条件；②E2/E3/E4映射表严格四列，案例组独立成行。原27案例保留新增P8/X11/X12。
