@@ -1,3 +1,6 @@
+# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4-FINAL-CLOSE-R1单处文字修正完成，等待ChatGPT独立复审与用户批准）
+- 唯一基线HEAD efa02ec92d241d131ee461059b69acbc8beb2a1c；最终HEAD以本次提交SHA为准。只修正提案§9.5 X9/X11/X12/X13/X14行E3映射文字为实际完成子步与计数一一对应、底层调用次数不作计数单位；其他内容不变，仍PROPOSED，只改提案与CURRENT、零代码，未执行E2/E3/E4，停止等待复审批准。以下为此前停点。
+
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4-FINAL-CLOSE真实物理子步计数补正完成，等待ChatGPT独立复审与用户批准）
 - 任务 YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4-FINAL-CLOSE；唯一基线HEAD 44d8ef5f966cfaa672cd5a8190555059927a92a7；最终HEAD以本次提交SHA为准。修正：DynamicsWorld_stepSimulation()返回不计子步，计数对应实际完成internalSingleStepSimulation子步，零子步为零、多子步逐个、maxSubSteps裁剪等于实际执行数、不用未裁剪numSimulationSubSteps冒充；新增X14，原31案例与E四列保留。
 - 仍PROPOSED；只改提案与CURRENT、零代码修改；未执行E2/E3/E4；等待ChatGPT独立复审与用户批准，不得自行实施。以下为此前停点。
