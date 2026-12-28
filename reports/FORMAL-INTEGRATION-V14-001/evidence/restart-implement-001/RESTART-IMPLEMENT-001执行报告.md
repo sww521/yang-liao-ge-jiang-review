@@ -1,0 +1,24 @@
+# YLJ-V14-TOPHIT-BURST-001-RESTART-IMPLEMENT-001 执行报告
+- 基线 HEAD：389b4770f8ece402189a9b9461efcef425fea65a（施工前 list_commits 实查一致；必读 CURRENT/AGENTS/审查整改纪律/提案原文已读，候选 4 个待改文件与远程逐字核对一致）。
+- 施工目录：reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/（隔离候选，185 文件不变，无新增文件）。正式工程/D 盘零修改，不合并、不发布、检查点未实现、冻结参数未改。
+- 结论：已完成、待 ChatGPT 独立复审。E2 73/73；E3/E4/真机/包体 UNVERIFIED，不自宣通过。
+
+## 实施内容（4 文件）
+1. ProductionAssembly.ts：系统层「暂停」按钮（左上，避摇杆/右三按钮/胶囊，尺寸位置为实施参数待 E4 量测）→暂停层（继续游戏/重开本关）→二次确认（取消左、确认重开右异位，文案「犟气回到 30，本关进度和已撞动的物体都会恢复到开局。」）→执行遮罩「正在重开…」→失败层只给「重试重开」。暂停真实冻结：autoSimulation=false、update 入口 gameplayFrozen 短路（nowMs/step/冷却/耗气不推进）、clearTransient 清摇杆/犟住/待发冲量、接触回调 contactFrozen 不结算；继续同帧恢复 autoSimulation、接触账作废重建、输入最后开放摇杆零。暂停中切后台保留冻结物理态（不速度清零），返回仍暂停。
+2. ProductionInputAdapter.ts：PauseRestartUiCore 纯逻辑状态机（取消安全默认、350ms 防穿透为实施参数预设非冻结待 E4 量测、点外取消、无超时、失败只重试）；ResetGate 升级跨帧唯一事务 begin/poll/interrupt（SyncReset→WaitPhysicsStep→StabilityVerify→Ready/SafeStop，resetInProgress+ready=false 全程，endReset(true) 不开放，等待期连点/重入/recoverLocal 拒绝，切后台中断失败关闭，显式重试全事务，失败记录 append-only 不被成功覆盖）；adapter.gate() 单例，UI/键盘 R/诊断 RESET 同一入口；暂停期键盘全拒（含 R 不绕确认）。
+3. BulletPhysicsPort.ts：BulletSubstepCounter 绑定底层 DynamicsWorld_stepSimulation。计数口径按 Bullet C++ 源码：maxSubSteps=0 变量步长（Cocos PhysicsSystem 自动步进实际参数，源码核对）模糊零计 0、否则恰 1 且返回值须相等；maxSubSteps>0 返回未裁剪 numSimulationSubSteps、实际执行 min(num,max)，只计裁剪后实际数并校验返回值合理性，绝不用未裁剪值冒充；异 world/参数异常/返回值异常/底层抛错/绑定不可用/函数不可写一律不计数且证据不可信→ResetGate 失败关闭。AFTER_PHYSICS/update/stepCount/日志/接触从未作计数。verifyFixturesProduction 只读稳定性核验；verifyFixtureReset 速度缺失判失败（取消旧放行）。
+4. MotionSystem.ts：主角复位速度不可读判失败（取消 !vel 放行）。主角纳入 resetSet 与三夹具同一 Bullet 标准（位置逐轴<0.05、rotDot>0.999、线/角速度<0.05，静态核验+真实子步后稳定性核验双段，requiredSubsteps=2/timeout=5000ms 为实施参数待 E3 登记）。
+
+## 证据（本目录原始文件）
+- e2-tests/restart-implement-e2-test.mjs；e2-red.log（改前红：PauseRestartUiCore 不存在 exit=1）；e2-green.log 73/73 exit=0。覆盖 UI 取消/防穿透/点外/无超时/失败重试、计数零步/多步/裁剪/异 world/抛错/返回值造假/绑定缺失/不可写/卸载还原、跨帧门禁/重入/超时/不可信证据/计数器不可用/静态失败/稳定性失败/切后台中断重试/失败记录保留、暂停输入与键盘门禁、主角旋转角速度与速度缺失、普通失败保气、检查点阻断、装配静态接线。
+- mutation.log：10 项反向故障注入全部被抓（零步计数、返回值不校验、READY 提前、不可信证据忽略、取消变执行、防穿透移除、失败记录擦除、旋转不核、Node 降级放行、暂停累计 nowMs），恢复后 73/73。
+- gate.log：机器门禁 12 项 GATE-EXIT 0。
+- regression.log：既有 reset-entry 17/17、reset-production-r4 13/13、top-hit-burst 58/58。另两套旧测试（reset-physics-r4、top-hit-burst-r1）在基线代码上同样失败（harness 与 R4 代码脱节，基线对照实测），非本轮引入，如实标注不冒充通过。
+- Gemini 复审：gemini-review-1.txt（FAIL 6 项）→逐项处置（裁剪计数实现、计数器单例、直达路径清空、防穿透标注；counter 校验顺序与 endReset 边界按原文复核）→gemini-review-2.txt PASS。其卸载建议已采纳（onDestroy 还原底层函数，E2 C13）。Gemini 只作参谋，不作审批依据。注：gemini-3.1-pro-preview 免费额度为 0，实际用 gemini-3-flash-preview，材料含任务书原文+提案原文+完整 diff+E2/变异原始输出。
+- ZIP：formal-top-hit-burst-001.zip 1328410 字节 SHA256 8323a88e963adf365f85fb58cd335cf529a6fe95a3a4239399b5fb7ea8cbbc8e（185 文件，与候选目录逐文件哈希一致）；preview-diagnostic-restart-001.zip 1331213 字节 SHA256 3759a377283c968c128e73cca0442192b8a35dc18db74df8a1ea6e264c007fd0（185 文件，与正式包仅 ProductionAssembly 身份/RESET 诊断按钮不同，键盘保留）。
+
+## 检察官十条核对
+1. 逐文件逐行含适配器内部：4 文件全 diff 自查，接触/键盘/后台/动画 READY 链逐项核。2. 证据来源：E2 替身只在 Bullet/Cocos 边界，真实子步运行时可达性标 E3 UNVERIFIED 不冒充。3. 每失败分支后续执行：fail() 统一关 ready、safeStop、记失败、回调 UI 失败层，无继续执行。4. 失败不被成功覆盖：resetFailures append-only，E2 G13+变异证明。5. 失败传播安全状态：physicsFault/切后台中断 gate，ready 锁死。6. 异常不二次抛错：catch 不读异常 message、不插值。7. 测试替身层级：真实 ResetGate/MotionSystem/adapter/counter/verify 组合，假 bt 只模拟 Bullet 返回语义。8. 参数裁决：冻结参数未动；350ms/2 子步/5000ms/按钮几何标注实施参数待 E3/E4。9. 状态生命周期：paused/ui state/epoch/resetInProgress/ready/resetFailed 所有者与清除条件见代码注释与 E2。10. 生产测试共用实现：E2 直接 import 生产模块，无手动重写回调。
+
+## UNVERIFIED（不自宣）
+Creator 3.8.6 E3（globalThis.Bullet 包装可达性、physicsWorld.impl 类型、返回值运行时类型、暂停 accumulator 时序、主角步后沉降速度、稳定性窗口步数）、微信开发者工具与真机 E4（暂停按钮热区/胶囊避让/双指/切后台锁屏整链）、包体、TypeScript 严格编译（本机无 Creator）。真实子步计数若 E3 证明绑定不可达，按任务书停工提交证据、不近似替代，届时整关重开保持失败关闭。

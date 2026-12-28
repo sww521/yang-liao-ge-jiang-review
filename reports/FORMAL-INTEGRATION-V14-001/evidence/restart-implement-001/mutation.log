@@ -1,0 +1,11 @@
+MUTATION-CAUGHT zero-step-counts (3 fails)
+MUTATION-CAUGHT return-mismatch-accepted (1 fails)
+MUTATION-CAUGHT ready-early (6 fails)
+MUTATION-CAUGHT untrusted-ignored (1 fails)
+MUTATION-CAUGHT cancel-executes (4 fails)
+MUTATION-CAUGHT anti-penetration-removed (5 fails)
+MUTATION-CAUGHT failure-record-erased (1 fails)
+MUTATION-CAUGHT rotation-not-verified (1 fails)
+MUTATION-CAUGHT node-fallback-pass (1 fails)
+MUTATION-CAUGHT pause-accumulates-nowms (1 fails)
+RESTORED-GREEN TOTAL 73/73

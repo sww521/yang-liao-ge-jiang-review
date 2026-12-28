@@ -244,7 +244,8 @@ export class MotionSystem{
         &&Math.abs(after.y-targetPosition.y)<0.05
         &&Math.abs(after.z-targetPosition.z)<0.05;
       const vel=(physResult&&physResult.velocity)||this.physics.velocity;
-      const velOk=!vel||([vel.x,vel.y,vel.z].every(Number.isFinite)
+      // RESTART-001: unreadable velocity fails closed (no missing-pass).
+      const velOk=!!vel&&([vel.x,vel.y,vel.z].every(Number.isFinite)
         &&Math.hypot(vel.x,vel.y,vel.z)<0.05);
       if(!posOk||!velOk)throw new Error('reset-physics-verify-failed');
       seq.push('openInput'); this.physicsFault=false; this.am.endReset(true);

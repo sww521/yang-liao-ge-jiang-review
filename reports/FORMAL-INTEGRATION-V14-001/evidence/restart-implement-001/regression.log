@@ -1,0 +1,9 @@
+== top-hit-burst-r1-001/e2-tests/reset-entry-e2-test.mjs
+TOTAL 17/17
+exit=0
+== top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs
+RESULT pass=13 fail=0
+exit=0
+== top-hit-burst-r1-001/e2-tests/top-hit-burst-e2-test.mjs
+RESULT pass=58 fail=0
+exit=0

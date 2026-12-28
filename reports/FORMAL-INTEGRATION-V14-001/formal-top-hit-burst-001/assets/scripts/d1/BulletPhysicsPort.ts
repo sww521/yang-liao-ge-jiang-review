@@ -80,8 +80,13 @@ export function verifyFixtureReset(bt:any,home:any,homeRot:any,lv:any,av:any):an
   const dot=Math.abs(bt.rotation.x*homeRot.x+bt.rotation.y*homeRot.y
     +bt.rotation.z*homeRot.z+bt.rotation.w*homeRot.w);
   if(!(dot>0.999))return {ok:false,field:'rotation',reason:'rotation-mismatch',dot,actual:bt.rotation,expected:homeRot};
-  if(!(Math.hypot(lv.x,lv.y,lv.z)<0.05))return {ok:false,field:'linearVelocity',reason:'linear-velocity-nonzero',actual:lv,expected:{x:0,y:0,z:0}};
-  if(!(Math.hypot(av.x,av.y,av.z)<0.05))return {ok:false,field:'angularVelocity',reason:'angular-velocity-nonzero',actual:av,expected:{x:0,y:0,z:0}};
+  // RESTART-001: unreadable/missing velocity fails closed; the old
+  // missing-velocity pass is removed for hero and fixtures alike.
+  const vecOk=(v:any)=>v&&[v.x,v.y,v.z].every((n:any)=>typeof n==='number'&&Number.isFinite(n));
+  if(!vecOk(lv))return {ok:false,field:'linearVelocity',reason:'linear-velocity-unavailable',actual:lv??null,expected:{x:0,y:0,z:0},dot};
+  if(!vecOk(av))return {ok:false,field:'angularVelocity',reason:'angular-velocity-unavailable',actual:av??null,expected:{x:0,y:0,z:0},dot};
+  if(!(Math.hypot(lv.x,lv.y,lv.z)<0.05))return {ok:false,field:'linearVelocity',reason:'linear-velocity-nonzero',actual:lv,expected:{x:0,y:0,z:0},dot};
+  if(!(Math.hypot(av.x,av.y,av.z)<0.05))return {ok:false,field:'angularVelocity',reason:'angular-velocity-nonzero',actual:av,expected:{x:0,y:0,z:0},dot};
   return {ok:true,dot};
 }
 
@@ -285,7 +290,9 @@ export class BulletPhysicsPort {
     if(!after)after={...this.position};
     else this.position={...after};
     this.log('HARD-RESET',`source=${source} before=(${before.x.toFixed(2)},${before.y.toFixed(2)},${before.z.toFixed(2)}) velAtReset=(${velBefore.x.toFixed(2)},${velBefore.y.toFixed(2)},${velBefore.z.toFixed(2)}) target=(${pos.x},${pos.y},${pos.z}) after=(${after.x.toFixed(2)},${after.y.toFixed(2)},${after.z.toFixed(2)}) syncOk=${syncOk}`);
-    return {before,after,syncOk};
+    let velocity:any=null;
+    try{const snap=this.snapshotState();if(snap)velocity={...snap.velocity};}catch(_e){velocity=null;}
+    return {before,after,syncOk,velocity};
   }
 }
 // bulletPos MUST come from the independent Bullet read; null never passes.
@@ -295,3 +302,108 @@ export function verifyPhysicsState(target:any,bulletPos:any,velocity:any,readOk:
   const velOk=Math.hypot(velocity.x,velocity.y,velocity.z)<0.05;
   return posOk&&velOk;
 }
+
+// RESTART-001 read-only stability verification after real Bullet substeps:
+// same Bullet-only thresholds as the static reset check, no writes. Used
+// for hero + fixtures alike; Node coordinates never pass.
+export function verifyFixturesProduction(fixtures:any,deps:any):boolean{
+  let allOk=true;
+  const fmt=(v:any)=>v===undefined||v===null?'unavailable':JSON.stringify(v);
+  for(const f of fixtures){
+    let failField='position';let expected:any=f.home;let failReason='exception';
+    try{
+      const bt=readBulletTransform(f.rb,deps.bt);
+      failField='linearVelocity';expected={x:0,y:0,z:0};
+      const lv=deps.makeVec(0,0,0); f.rb.getLinearVelocity(lv);
+      failField='angularVelocity';
+      const av=deps.makeVec(0,0,0); f.rb.getAngularVelocity(av);
+      failField='position';expected=f.home;
+      const verdict=verifyFixtureReset(bt,f.home,f.homeRot,lv,av);
+      const ok=verdict.ok===true;
+      if(!ok)allOk=false;
+      deps.log('RESET-STABILITY',`name=${f.name} posSrc=bullet rotSrc=bullet bulletPos=${bt?.position?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${verdict.dot!==undefined?verdict.dot.toFixed(4):'n/a'} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}${ok?'':` failField=${verdict.field} reason=${verdict.reason} expected=${fmt(verdict.expected)} actual=${fmt(verdict.actual)}`}`);
+    }catch(_e){allOk=false;
+      deps.log('RESET-STABILITY-FAIL',`name=${f.name} failField=${failField} reason=${failReason} expected=${fmt(expected)} actual=unavailable ok=false`);}
+  }
+  return allOk;
+}
+
+// RESTART-001 real Bullet substep counter.
+// Source basis (Creator 3.8.6 + Bullet): PhysicsSystem.postUpdate calls
+// BulletWorld.step(fixedTimeStep) per accumulated substep; BulletWorld
+// forwards DynamicsWorld_stepSimulation(world, fixedTimeStep, 0,
+// fixedTimeStep) and returns early (no underlying call) when bodies and
+// ghosts are both empty. Bullet btDiscreteDynamicsWorld::stepSimulation
+// with maxSubSteps=0 runs variable timestep: fuzzy-zero timeStep completes
+// 0 internalSingleStepSimulation calls, otherwise exactly 1, and returns
+// that count. With maxSubSteps>0 it returns the UNCLAMPED
+// numSimulationSubSteps while executing min(num,maxSubSteps); only the
+// clamped actual count is credited after sanity-checking the return.
+// Anything outside these proven regimes is untrusted evidence and the
+// ResetGate fails closed. AFTER_PHYSICS/update/stepCount/logs/contact
+// callbacks are never used as counting evidence.
+export class BulletSubstepCounter{
+  available=false; count=0; untrustedSeq=0;
+  private bt:any; private expectedWorld:any; private installed=false;
+  constructor(bt:any,expectedWorld:any){this.bt=bt;this.expectedWorld=expectedWorld;}
+  install():boolean{
+    try{
+      const bt=this.bt;
+      if(!bt||typeof bt.DynamicsWorld_stepSimulation!=='function')return false;
+      const cur=bt.DynamicsWorld_stepSimulation;
+      if(cur.__yljSubstepCounter===true){
+        if(!cur.__yljCounters.includes(this))cur.__yljCounters.push(this);
+        this.available=true;this.installed=true;return true;}
+      const orig=cur;
+      const counters:any[]=[this];
+      const wrapped=function(world:any,timeStep:any,maxSubSteps:any,fixed:any){
+        let result:any;
+        try{result=orig.call(bt,world,timeStep,maxSubSteps,fixed);}
+        catch(_e){for(const c of counters)c.untrustedSeq++;throw _e;}
+        for(const c of counters)c.classify(world,timeStep,maxSubSteps,fixed,result);
+        return result;
+      };
+      (wrapped as any).__yljSubstepCounter=true;
+      (wrapped as any).__yljCounters=counters;
+      (wrapped as any).__yljOrig=orig;
+      bt.DynamicsWorld_stepSimulation=wrapped;
+      if(bt.DynamicsWorld_stepSimulation!==wrapped)return false;
+      this.available=true;this.installed=true;return true;
+    }catch(_e){this.available=false;return false;}
+  }
+  classify(world:any,timeStep:any,maxSubSteps:any,fixed:any,result:any){
+    const finite=(n:any)=>typeof n==='number'&&Number.isFinite(n);
+    if(world!==this.expectedWorld||!finite(timeStep)||!finite(fixed)
+      ||Math.abs(fixed-1/60)>1e-9||timeStep<0||timeStep>1
+      ||!Number.isInteger(maxSubSteps)||maxSubSteps<0||maxSubSteps>100
+      ||!Number.isInteger(result)||result<0||result>10000){this.untrustedSeq++;return;}
+    if(maxSubSteps===0){
+      // Variable timestep: fuzzy-zero completes 0 substeps, else exactly
+      // 1; the return value must equal that completed count.
+      const expected=Math.abs(timeStep)<=1.1920929e-7?0:1;
+      if(result!==expected){this.untrustedSeq++;return;}
+      this.count+=expected;return;
+    }
+    // Fixed timestep with clamping: Bullet returns the UNCLAMPED
+    // numSimulationSubSteps but executes min(num,maxSubSteps) actual
+    // internalSingleStepSimulation calls. The unclamped return is
+    // sanity-checked against timeStep/fixed (localTime remainder < fixed
+    // allows at most one extra), then only the clamped actual count is
+    // credited -- the unclamped value itself is never counted.
+    const q=Math.floor(timeStep/fixed+1e-6);
+    if(result<q||result>q+1){this.untrustedSeq++;return;}
+    this.count+=Math.min(result,maxSubSteps);
+  }
+  snapshot(){return {count:this.count,untrustedSeq:this.untrustedSeq};}
+  uninstall(){
+    try{const bt=this.bt;const cur=bt?.DynamicsWorld_stepSimulation;
+      if(cur?.__yljSubstepCounter===true){
+        const arr=cur.__yljCounters;const i=arr.indexOf(this);
+        if(i>=0)arr.splice(i,1);
+        if(arr.length===0&&cur.__yljOrig)bt.DynamicsWorld_stepSimulation=cur.__yljOrig;
+      }
+    }catch(_e){}
+    this.available=false;this.installed=false;
+  }
+}
+

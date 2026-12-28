@@ -1,0 +1,44 @@
+[model: gemini-3-flash-preview]
+结论：**PASS**
+
+工程实施严密，完全符合任务书“跨帧事务”、“子步真实计数”与“逻辑/物理分离”的硬性要求。特别是针对 **Bullet 真实子步计数（X14/P8）** 的底层 Hook 实现，规避了 `AFTER_PHYSICS` 的伪增量风险。
+
+### 真问题清单
+
+#### 1. 参数来源：防穿透窗口硬编码（实施参数预设）
+*   **文件/位置**：`ProductionInputAdapter.ts` / `PauseRestartUiCore.ANTI_PENETRATION_MS`
+*   **为什么错**：设计提案明确要求该值为“实施参数，非冻结，须 E4 量测”，目前直接硬编码为 `350`。
+*   **怎么改**：代码注释虽已声明，但建议在 `ProductionConfig.ts` 中定义，并标注为 `MEASURE_PENDING`，防止 E4 阶段忘记根据真机采样率和触屏灵敏度微调。
+
+#### 2. 状态生命周期：`endReset(true)` 与物理步时序耦合
+*   **文件/位置**：`MotionSystem.ts` / `reset` 函数末尾
+*   **为什么错**：在逻辑层复位成功后立即调用了 `this.am.endReset(true)`。虽然 `ProductionAssembly` 在 `update` 入口通过 `resetInProgress` 拦截了时钟，但如果 `MotionSystem` 内部存在通过 `setTimeout` 或外部驱动的旁路（非 `system.step` 驱动），可能会在 READY 开放前泄露逻辑态（如 UI 指示灯变绿）。
+*   **怎么改**：严格检查 `am.endReset(true)` 产生的所有副作用（如动作机切换）。目前 `ProductionAssembly` 的拦截已足够强劲，但需断言无任何 `cc.Tween` 或 `cc.Scheduler` 绕过 `adapter` 门禁驱动主角。
+
+#### 3. 生产/测试混入：全局 Bullet 对象的“猴子补丁”风险
+*   **文件/位置**：`BulletPhysicsPort.ts` / `BulletSubstepCounter.install`
+*   **为什么错**：该实现通过修改全局 `bt.DynamicsWorld_stepSimulation` 拦截计数。若 Cocos 引擎在某些热重载场景下重新初始化 Bullet 或存在多个 World 实例，`expectedWorld` 的比对虽能防误加，但补丁本身的覆盖关系可能导致计数丢失（Reset 永不成功）。
+*   **怎么改**：目前的 `__yljSubstepCounter` 判定已实现了幂等，但应增加一个 `uninstall` 逻辑，在 `ProductionAssembly.onDestroy` 中还原原始函数，确保环境纯净。
+
+#### 4. 异常未回滚：`verifyFixturesProduction` 的异常吞噬
+*   **文件/位置**：`BulletPhysicsPort.ts` / 第 322 行 `catch(_e)`
+*   **为什么错**：当物理核验发生异常时，代码记录了 `RESET-STABILITY-FAIL` 并返回 `allOk=false`。这符合“失败关闭”原则，但 `actual=unavailable` 证据较为模糊。
+*   **怎么改**：在 `catch` 块中应尽可能读回 `f.rb` 的 `ptr` 或 `impl` 状态，明确区分是“物体被销毁”、“绑定丢失”还是“底层崩溃”，以便快速定位 X1/X2 类故障。
+
+#### 5. 双通道串线：键盘 R 键的逻辑捷径（已核实）
+*   **核实内容**：`ProductionInputAdapter.ts` 中 `dispatchKeyboardEvent` 修改。
+*   **检查结果**：已确认 `isReset` 路径现在通过 `onResetRequest` 回调触发 `beginRestartDirect`。这确保了物理键盘 R 键不再走旧的“同步 Reset”通道，而是统一进入“暂停 -> 二次确认 -> 跨帧 Reset”的唯一事务通道。**不存在串线。**
+
+#### 6. 证据冒充：主角核验标准（已核实）
+*   **核实内容**：主角（Sheep）的旋转与速度核验。
+*   **检查结果**：`resetSet()` 已包含 `Sheep`，且 `BulletPhysicsPort.ts` 中强制要求 `vecOk(lv)`。取消了旧版“速度读不到则放行”的逻辑漏洞（V2/V3）。**不存在冒充。**
+
+### 审查结论明细
+*   **参数来源**：通过。符合提案语义。
+*   **生产/测试混入**：检查了单例计数器，不再重复安装，符合 Gemini 复审处置 2。
+*   **失败假成功**：检查了 `ResetGate.poll`，超时及核验失败均锁定在 `failed` 态，需显式重试，符合设计要求。
+*   **门禁无条件放行**：已核实 `ready` 仅在子步达标且稳定性通过后置位。
+*   **状态生命周期**：`epoch` 隔离与 `resetInProgress` 全程锁定已实现。
+*   **双通道串线**：已封堵旧 R 键入口。
+
+**复审通过。允许交付。**

@@ -7,8 +7,8 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   Prefab, resources, instantiate, SkeletalAnimation, AnimationClip, EventKeyboard, Animation } from 'cc';
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
-import { BulletPhysicsPort, readBulletTransform, resetFixturesProduction } from './BulletPhysicsPort';
-import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
+import { BulletPhysicsPort, readBulletTransform, resetFixturesProduction, verifyFixturesProduction, BulletSubstepCounter } from './BulletPhysicsPort';
+import { ProductionInputAdapter, PauseRestartUiCore, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { topHitBurstActionParams } from '../production/ProductionConfig';
 import { classifyTarget, TargetRegistry } from './TopHitPolicy';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
@@ -67,6 +67,11 @@ export class ProductionAssembly extends Component {
   private preSolveVel:{x:number;z:number;at:number}|null=null;
   private flashText=''; private flashUntil=-1e9; private lastRejectionCount=0;
   private fixtures:{name:string;node:Node;rb:RigidBody;home:{x:number;y:number;z:number};homeRot:{x:number;y:number;z:number;w:number}}[]=[];
+  // RESTART-001 pause/restart UI + cross-frame reset wiring.
+  private pauseUi=new PauseRestartUiCore();
+  private overlay:Node|null=null;
+  private overlayButtons:{name:string;x:number;y:number;w:number;h:number}[]=[];
+  private substepCounter:BulletSubstepCounter|null=null;
   private targetRegistry=new TargetRegistry();
 
   private mat(r:number,g:number,b:number):Material|null{
@@ -324,6 +329,7 @@ export class ProductionAssembly extends Component {
     catch(e){this.log('ANIM-FAIL',`state=${name}`);return false;}
   }
   private onKeyDown(e:EventKeyboard){if(!shouldHandleKeyboard(this.gate()))return; // formal build: test keyboard stripped at entry
+    if(this.adapter?.paused)return; // paused: no key state accumulates
     this.suspect.freshDown(e.keyCode);
     this.log('KEYDOWN','code='+e.keyCode);
     if([KeyCode.KEY_W,KeyCode.KEY_A,KeyCode.KEY_S,KeyCode.KEY_D,KeyCode.ARROW_LEFT,KeyCode.ARROW_RIGHT,KeyCode.ARROW_UP,KeyCode.ARROW_DOWN].includes(e.keyCode)){this.keys.add(e.keyCode);this.keySeen.set(e.keyCode,this.nowMs);this.pendingKeyUp.delete(e.keyCode);}
@@ -343,7 +349,7 @@ export class ProductionAssembly extends Component {
       codes:{reset:KeyCode.KEY_R,jump:KeyCode.SPACE,
         burst:[KeyCode.SHIFT_LEFT,KeyCode.SHIFT_RIGHT],brace:KeyCode.KEY_F},
       pressed:this.keys,
-      onResetBeforeReady:()=>this.resetFixtures(),onResetSuccess:()=>this.resetVisual(true),
+      onResetRequest:()=>this.beginRestartDirect(),
     },e.keyCode);
   }
 
@@ -374,10 +380,138 @@ export class ProductionAssembly extends Component {
   // R1: restore position+rotation+velocities and verify against the
   // independent Bullet transform read; Node coordinates alone are not
   // proof. Any failure returns false so ResetGate keeps READY closed.
+  private resetSet(){
+    // Hero is verified to the same Bullet standard as fixtures:
+    // PhysicsRoot identity rotation (VisualRoot yaw is visual only).
+    return [{name:'Sheep',node:this.physicsRoot,rb:this.sheepRb,
+      home:{...HOME},homeRot:{x:0,y:0,z:0,w:1}},...this.fixtures];
+  }
   private resetFixtures():boolean{
-    return resetFixturesProduction(this.fixtures,{
+    return resetFixturesProduction(this.resetSet(),{
       makeVec:(x:number,y:number,z:number)=>new Vec3(x,y,z),
       physicsSystem:()=>PhysicsSystem.instance,log:this.log});
+  }
+  private verifyResetStability():boolean{
+    return verifyFixturesProduction(this.resetSet(),{
+      makeVec:(x:number,y:number,z:number)=>new Vec3(x,y,z),
+      physicsSystem:()=>PhysicsSystem.instance,log:this.log});
+  }
+  private installSubstepCounter():any{
+    if(this.substepCounter&&this.substepCounter.available)return this.substepCounter;
+    try{
+      const ps:any=PhysicsSystem.instance;
+      const world=ps?.physicsWorld?.impl;
+      const bt=(globalThis as any).Bullet;
+      this.log('SUBSTEP-COUNTER',`bt=${!!bt} worldImpl=${typeof world} physicsWorld=${ps?.physicsWorld?.constructor?.name}`);
+      if(typeof world!=='number'||!Number.isFinite(world)||world===0)
+        return {available:false,snapshot:()=>({count:0,untrustedSeq:0})};
+      const counter=new BulletSubstepCounter(bt,world);
+      const ok=counter.install();
+      this.log('SUBSTEP-COUNTER',`installed=${ok}`);
+      if(ok)this.substepCounter=counter;
+      return counter;
+    }catch(_e){return {available:false,snapshot:()=>({count:0,untrustedSeq:0})};}
+  }
+  private contactFrozen():boolean{
+    return !!this.adapter&&(this.adapter.paused||this.adapter.resetInProgress
+      ||this.pauseUi.state==='executing'||this.pauseUi.state==='failed'
+      ||this.pauseUi.state==='confirm');
+  }
+  private enterPause(){
+    if(!this.adapter.ready||this.adapter.resetInProgress)return;
+    if(!this.pauseUi.openPause())return;
+    this.adapter.paused=true;
+    const ps:any=PhysicsSystem.instance; if(ps)ps.autoSimulation=false;
+    this.adapter.clearTouches(); this.keys.clear(); this.latchedDir=null;
+    this.system.am.clearTransient(); // joystick/brace/pending impulse all cleared
+    this.preSolveVel=null; this.supportContacts.clear();
+    for(const e of this.contacts.abortAll('pause'))
+      this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=pause');
+    this.log('PAUSE',`enter nowMs=${Math.round(this.nowMs)} stepCount=${this.system.stepCount} qi=${this.system.am.qi} autoSimulation=false`);
+    this.refreshPauseUi();
+  }
+  private exitPauseContinue(){
+    if(!this.pauseUi.continueGame())return;
+    this.adapter.paused=false;
+    const ps:any=PhysicsSystem.instance; if(ps)ps.autoSimulation=true;
+    this.adapter.clearTouches(); this.keys.clear(); this.latchedDir=null;
+    this.system.am.setMoveVector(0,0); this.preSolveVel=null;
+    this.supportContacts.clear();
+    for(const e of this.contacts.abortAll('pause-continue'))
+      this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=pause-continue');
+    this.log('PAUSE',`continue nowMs=${Math.round(this.nowMs)} stepCount=${this.system.stepCount} qi=${this.system.am.qi} autoSimulation=true joystick=zero`);
+    this.refreshPauseUi();
+  }
+  private beginRestart(){
+    // UI core is already in executing (confirm/retry/direct diagnostic).
+    this.adapter.paused=false;
+    const ps:any=PhysicsSystem.instance; if(ps)ps.autoSimulation=true;
+    this.refreshPauseUi();
+    const counter=this.installSubstepCounter();
+    const accepted=this.adapter.gate().begin(this.system,this.log,{
+      counter,requiredSubsteps:2,timeoutMs:5000,
+      staticReset:()=>this.resetFixtures(),
+      verifyAfterStep:()=>this.verifyResetStability(),
+      onSuccess:()=>{this.resetVisual(true);this.pauseUi.markReady();this.refreshPauseUi();
+        this.setLabel('READY');},
+      onFailure:(reason:string)=>{this.pauseUi.markFailed();this.refreshPauseUi();
+        this.setLabel('重开失败');this.log('RESTART-FAILED-UI',`reason=${reason}`);},
+    });
+    if(!accepted&&this.pauseUi.state==='executing'){
+      this.pauseUi.markFailed();this.refreshPauseUi();this.setLabel('重开失败');}
+    return accepted;
+  }
+  private beginRestartDirect():boolean{
+    if(this.adapter.paused||this.adapter.resetInProgress)return false;
+    if(this.pauseUi.state==='failed'){if(!this.pauseUi.retry())return false;}
+    else if(this.pauseUi.state==='playing'){
+      // Diagnostic keyboard/button shortcut: same gate, no second path.
+      this.pauseUi.openPause();this.pauseUi.requestRestart(0);
+      if(!this.pauseUi.confirmRestart(10000))return false;
+    } else return false;
+    this.adapter.clearTouches(); this.keys.clear(); this.latchedDir=null;
+    this.system.am.clearTransient(); this.preSolveVel=null;
+    return this.beginRestart();
+  }
+  private refreshPauseUi(){
+    if(!this.overlay)return;
+    const st=this.pauseUi.state;
+    this.overlay.active=st!=='playing';
+    this.overlayButtons=[];
+    for(const c of [...this.overlay.children])c.destroy();
+    if(st==='playing')return;
+    const visible=view.getVisibleSize(); const vw=visible.width,vh=visible.height;
+    const dim=new Node('PauseDim'); this.overlay.addChild(dim);
+    const dui=dim.addComponent(UITransform); dui.setContentSize(vw,vh); dui.setAnchorPoint(0.5,0.5);
+    const dg=dim.addComponent(Graphics); dg.fillColor=new Color(10,10,20,170);
+    dg.rect(-vw/2,-vh/2,vw,vh); dg.fill();
+    const label=(text:string,y:number,size:number)=>{
+      const n=new Node('PauseLabel'); this.overlay!.addChild(n); n.setPosition(0,y,0);
+      const ui=n.addComponent(UITransform); ui.setContentSize(900,90); ui.setAnchorPoint(0.5,0.5);
+      const lab=n.addComponent(Label); lab.fontSize=size; lab.string=text;
+      lab.color=new Color(255,255,255,255); return n; };
+    const btn=(name:string,text:string,x:number,y:number,w=260)=>{
+      const b=new Node(name); this.overlay!.addChild(b); b.setPosition(x,y,0);
+      const ui=b.addComponent(UITransform); ui.setContentSize(w,84); ui.setAnchorPoint(0.5,0.5);
+      const g=b.addComponent(Graphics); g.fillColor=new Color(30,30,30,220);
+      g.roundRect(-w/2,-42,w,84,16); g.fill();
+      g.strokeColor=new Color(255,220,120,255); g.lineWidth=3;
+      g.roundRect(-w/2,-42,w,84,16); g.stroke();
+      const tn=new Node(name+'Text'); b.addChild(tn);
+      const tui=tn.addComponent(UITransform); tui.setContentSize(w,84); tui.setAnchorPoint(0.5,0.5);
+      const lab=tn.addComponent(Label); lab.fontSize=32; lab.string=text;
+      this.overlayButtons.push({name,x,y,w,h:84}); };
+    if(st==='paused'){label('已暂停',150,44);
+      btn('CONTINUE','继续游戏',0,40); btn('RESTART','重开本关',0,-80);}
+    else if(st==='confirm'){label('重开本关？',170,44);
+      label('犟气回到 30，本关进度和已撞动的物体都会恢复到开局。',80,28);
+      btn('CANCEL','取消',-180,-70,240); btn('CONFIRM','确认重开',180,-70,240);}
+    else if(st==='executing'){label('正在重开…',60,40);}
+    else if(st==='failed'){label('重开失败',120,44);
+      label('进度已锁定，只能重试重开。',40,28);
+      btn('RETRY','重试重开',0,-80);}
+    const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);};
+    setL(this.overlay);
   }
   private setFlash(text:string,ms=1600){this.flashText=text;this.flashUntil=this.nowMs+ms;this.setLabel(text);}
   private resetVisual(_full:boolean){this.latchedDir=null;this.keys.clear();
@@ -417,11 +551,7 @@ export class ProductionAssembly extends Component {
     this.setLabel('READY');
     this.log('READY',`qi=${this.system.am.qi} mode=${this.system.am.mode}`);
   }
-  doReset(_why:string){
-    const ok=new ResetGate(this.adapter).run(this.system,this.log,()=>this.resetFixtures());
-    if(ok)this.resetVisual(true);
-    return ok;
-  }
+  doReset(_why:string){ return this.beginRestartDirect(); }
   private contactSamples(ev:any){
     return (ev?.contacts??[]).map((c:any)=>{
       const n={x:0,y:0,z:0},pt={x:0,y:0,z:0};let okN=false,okP=false;
@@ -431,7 +561,7 @@ export class ProductionAssembly extends Component {
   // Stay re-judges support without logging spam: covers contacts that
   // persist through reset/abort (no fresh ENTER) and missed ENTERs.
   private onContactStay(ev:any){
-    if(!this.system||this.adapter?.suspended)return;
+    if(!this.system||this.adapter?.suspended||this.contactFrozen())return;
     const ids=contactIdsFromEvent(ev);
     if(this.supportContacts.has(ids.otherId)&&this.system.am.mode!=='air')return;
     const sp=this.port.syncPosition();
@@ -445,6 +575,7 @@ export class ProductionAssembly extends Component {
     else if(isNew)this.log('SUPPORT','via=stay pair='+ids.otherId);
   }
   private onContactEnter(ev:any){
+    if(this.contactFrozen()){this.log('CONTACT-FROZEN','enter ignored while paused/resetting');return;}
     const other=ev?.otherCollider?.node?.name??'?';
     const ids=contactIdsFromEvent(ev);const uuid=ids.otherId;
     const am=this.system.am;
@@ -493,6 +624,7 @@ export class ProductionAssembly extends Component {
     else if(r.reason==='medium-direction-threshold')this.setFlash('中型物:速度/方向不足 +0.0');
   }
   private onContactExit(ev:any){
+    if(this.contactFrozen())return;
     const other=ev?.otherCollider?.node?.name??'?';
     const ids=contactIdsFromEvent(ev);
     const evRec=processContactExit(this.contacts,ev,this.log);
@@ -548,6 +680,22 @@ export class ProductionAssembly extends Component {
       const lab=tn.addComponent(Label); lab.fontSize=28; lab.string=text;
       this.buttons.push({name,x:cx,y:cy,w:150,h:72});
     };
+    // RESTART-001 system pause entry: top-left, away from joystick
+    // (bottom-left), right action buttons and the WeChat capsule
+    // (top-right). Exact size/position are implementation parameters
+    // pending E4 device measurement, not frozen values.
+    const pauseBtn=new Node('PauseBtn'); this.canvas.addChild(pauseBtn);
+    pauseBtn.setPosition(-vw/2+76,vh/2-52,0);
+    const pui=pauseBtn.addComponent(UITransform); pui.setContentSize(116,68); pui.setAnchorPoint(0.5,0.5);
+    const pg=pauseBtn.addComponent(Graphics); pg.fillColor=new Color(30,30,30,190);
+    pg.roundRect(-58,-34,116,68,14); pg.fill();
+    pg.strokeColor=new Color(255,255,255,220); pg.lineWidth=3; pg.roundRect(-58,-34,116,68,14); pg.stroke();
+    const ptn=new Node('PauseBtnText'); pauseBtn.addChild(ptn);
+    const ptui=ptn.addComponent(UITransform); ptui.setContentSize(116,68); ptui.setAnchorPoint(0.5,0.5);
+    const plab=ptn.addComponent(Label); plab.fontSize=28; plab.string='暂停';
+    this.buttons.push({name:'PAUSE',x:-vw/2+76,y:vh/2-52,w:116,h:68});
+    this.overlay=new Node('PauseOverlay'); this.canvas.addChild(this.overlay);
+    this.overlay.active=false;
     const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);}; setL(this.canvas);
     const uiCamNode=new Node('UICamera'); uiCamNode.layer=Layers.Enum.UI_2D;
     uiCamNode.setPosition(0,0,100); this.canvas.addChild(uiCamNode);
@@ -556,7 +704,7 @@ export class ProductionAssembly extends Component {
     uiCam.priority=10; uiCam.clearFlags=Camera.ClearFlag.DEPTH_ONLY;
     uiCam.orthoHeight=vh/2; uiCam.near=1; uiCam.far=2000;
     canvasComp.cameraComponent=uiCam;
-    this.log('UI-BUILD',`visible=${vw}x${vh} buttons=JUMP/BURST/BRACE`);
+    this.log('UI-BUILD',`visible=${vw}x${vh} buttons=JUMP/BURST/BRACE/PAUSE`);
   }
   private toCanvas(x:number,y:number){
     const ui=this.canvas?.getComponent(UITransform); if(!ui)return null;
@@ -570,18 +718,49 @@ export class ProductionAssembly extends Component {
   }
   private uiTap(x:number,y:number):boolean{
     const p=this.toCanvas(x,y); if(!p)return false;
+    if(this.pauseUi.state!=='playing'){
+      for(const b of this.overlayButtons){
+        if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
+          this.log('BUTTON',`${b.name} tapped state=${this.pauseUi.state}`);
+          if(b.name==='CONTINUE')this.exitPauseContinue();
+          else if(b.name==='RESTART'){if(this.pauseUi.requestRestart(Date.now()))this.refreshPauseUi();}
+          else if(b.name==='CANCEL'){if(this.pauseUi.cancelConfirm())this.refreshPauseUi();}
+          else if(b.name==='CONFIRM'){if(this.pauseUi.confirmRestart(Date.now()))this.beginRestart();
+            else this.log('BUTTON','CONFIRM rejected anti-penetration');}
+          else if(b.name==='RETRY'){if(this.pauseUi.retry())this.beginRestart();}
+          return true;
+        }
+      }
+      const r=this.pauseUi.tapOutside();
+      this.log('BUTTON',`tap-outside state=${this.pauseUi.state} result=${r}`);
+      if(r==='cancelled')this.refreshPauseUi();
+      return true; // overlay swallows every non-button touch
+    }
     for(const b of this.buttons){
       if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
-        if(this.lastUiTap.name===b.name&&this.nowMs-this.lastUiTap.at<400)return true;
-        this.lastUiTap={name:b.name,at:this.nowMs};
+        if(this.lastUiTap.name===b.name&&Date.now()-this.lastUiTap.at<400)return true;
+        this.lastUiTap={name:b.name,at:Date.now()};
         this.log('BUTTON',`${b.name} tapped ready=${this.adapter.ready}`);
+        if(b.name==='PAUSE')this.enterPause();
         return true;
       }
     }
     return false;
   }
   update(dt:number){
-    this.frame++; this.nowMs+=dt*1000;
+    this.frame++;
+    // RESTART-001 gameplay freeze: paused/confirm/executing/failed and
+    // the cross-frame reset wait never accumulate nowMs, never step
+    // MotionSystem, never settle contacts. Physics alone advances
+    // during the reset wait (autoSimulation on) and the gate polls with
+    // wall-clock elapsed for its timeout.
+    const gameplayFrozen=!!this.adapter&&(this.adapter.paused
+      ||this.adapter.resetInProgress||this.pauseUi.state!=='playing');
+    if(gameplayFrozen){
+      if(this.adapter.resetInProgress)this.adapter.gate().poll(dt*1000);
+      return;
+    }
+    this.nowMs+=dt*1000;
     if(!this.system)return;
     const rej=this.system.am.rejections;
     if(rej.length>this.lastRejectionCount){
@@ -645,7 +824,7 @@ export class ProductionAssembly extends Component {
     if(this.frame%30===0&&this.nowMs>=this.flashUntil)this.setLabel(
       `D1 ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi.toFixed(1)} pos=(${this.port.position.x.toFixed(1)},${this.port.position.z.toFixed(1)})`);
   }
-  onDestroy(){ this.destroyed=true; if(this.adapter)this.adapter.ready=false; this.adapter?.detach();
+  onDestroy(){ this.destroyed=true; this.substepCounter?.uninstall(); this.substepCounter=null; if(this.adapter)this.adapter.ready=false; this.adapter?.detach();
     input.off(Input.EventType.KEY_DOWN,this.onKeyDown,this);
     input.off(Input.EventType.KEY_UP,this.onKeyUp,this);
     try{const w:any=(globalThis as any).window; if(w&&w.removeEventListener){if(this.nativeDown)w.removeEventListener('keydown',this.nativeDown);if(this.nativeUp)w.removeEventListener('keyup',this.nativeUp);if(this.nativeBlur)w.removeEventListener('blur',this.nativeBlur);if(this.nativeFocus)w.removeEventListener('focus',this.nativeFocus);

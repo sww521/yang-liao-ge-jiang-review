@@ -15,16 +15,20 @@ export function routeKeyboardEvent(isResetKey:boolean,ready:boolean):'reset'|'in
 export interface KeyboardCodes{reset:number;jump:number;burst:number[];brace:number}
 export interface KeyboardDispatchCtx{
   adapter:ProductionInputAdapter;system:any;log:LogFn;nowMs:number;
-  codes:KeyboardCodes;pressed:Set<number>;onResetSuccess?:()=>void;onResetBeforeReady?:()=>boolean;
+  codes:KeyboardCodes;pressed:Set<number>;onResetSuccess?:()=>void;onResetBeforeReady?:()=>boolean;onResetRequest?:()=>boolean;
 }
 export function dispatchKeyboardEvent(ctx:KeyboardDispatchCtx,keyCode:number):boolean|'input'|'rejected'|'repeat'{
   if(ctx.pressed.has(keyCode))return 'repeat';
+  // RESTART-001: while paused every gameplay key incl. R is rejected;
+  // restart is reachable only through pause -> confirm -> ResetGate.
+  if(ctx.adapter.paused)return 'rejected';
   const isReset=keyCode===ctx.codes.reset;
   const route=routeKeyboardEvent(isReset,ctx.adapter.ready);
   if(route==='reject')return 'rejected';
   ctx.pressed.add(keyCode);
   if(route==='reset'){
-    const ok=new ResetGate(ctx.adapter).run(ctx.system,ctx.log,ctx.onResetBeforeReady);
+    if(ctx.onResetRequest)return ctx.onResetRequest();
+    const ok=ctx.adapter.gate().run(ctx.system,ctx.log,ctx.onResetBeforeReady);
     if(ok&&ctx.onResetSuccess)ctx.onResetSuccess();
     return ok;
   }
@@ -50,6 +54,13 @@ export class ProductionInputAdapter{
   private pointerIds=new Map<string,number>(); private nextPointer=1;
   private lastVectorLog=''; lastMoveDir={x:0,y:-1}; private lastTouchAt=-1e9; private fedDir=false;
   ready=false; epoch=0; resetInProgress=false; fallRecoverFailed=false; private log:LogFn; private hooks:AdapterHooks;
+  // RESTART-001 pause/reset lifecycle state. paused is owned by the
+  // assembly pause UI; resetFailed/resetFailures by ResetGate. Failure
+  // records are append-only: a later success never erases them.
+  paused=false; resetFailed=false; resetFailures:{reason:string;epoch:number}[]=[];
+  private gateInstance:ResetGate|null=null;
+  gate():ResetGate{ if(!this.gateInstance)this.gateInstance=new ResetGate(this); return this.gateInstance; }
+  interruptReset(reason:string){ this.gateInstance?.interrupt(reason); }
   constructor(log:LogFn,hooks:AdapterHooks){this.log=log;this.hooks=hooks;}
   bind(system:any){ this.system=system; }
   get boundSystem(){return this.system;}
@@ -81,6 +92,7 @@ export class ProductionInputAdapter{
   get registrationCount(){return this.registrations.length;}
 
   private gateCheck(kind:string):boolean{
+    if(this.paused){this.log('INPUT-REJECT',`${kind} paused`);return false;}
     if(this.suspended){this.log('INPUT-REJECT',`${kind} suspended=background`);return false;}
     if(!this.ready){this.log('INPUT-REJECT',`${kind} not-ready`);return false;}
     return true;
@@ -148,9 +160,15 @@ export class ProductionInputAdapter{
     if(!this.system)return;
     if(this.suspended){this.log('LIFECYCLE',`SAFE-STOP duplicate-ignored reason=${reason}`);return;}
     const am=this.system.am;
+    // RESTART-001: backgrounding during the cross-frame reset wait breaks
+    // the evidence chain; fail closed, explicit retry after return.
+    if(this.resetInProgress)this.interruptReset('background-'+reason);
     this.log('LIFECYCLE',`SAFE-STOP reason=${reason} before mode=${am.mode} qi=${am.qi} touches=${this.system.input.activeCount} pending=${JSON.stringify(am.pendingImpulse)}`);
     this.suspended=true; this.pointerIds.clear(); this.fedDir=false;
     try{this.hooks.onSafeStop?.(reason);}catch(_e){}
+    // RESTART-001: backgrounding while paused must preserve the frozen
+    // physics state exactly (no velocity zeroing); return stays paused.
+    if(this.paused){this.log('LIFECYCLE',`SAFE-STOP paused-preserved reason=${reason} mode=${am.mode}`);return;}
     this.system.onFocusLost(reason);
     const snap=am.ledgerSnapshot();
     this.log('LIFECYCLE',`SAFE-STOP done reason=${reason} mode=${am.mode} brace=${am.brace} move=(${am.move.x},${am.move.y}) pending=${JSON.stringify(am.pendingImpulse)} touches=${this.system.input.activeCount} qi=${am.qi} lastBurstAt=${snap.lastBurstAt} burstCooldownUntil=${snap.burstCooldownUntil}`);
@@ -173,6 +191,7 @@ export class ProductionInputAdapter{
   // gates as ResetGate, local reset only, failure latches closed and does
   // not resubmit every frame while below threshold.
   recoverLocal(reason:string):boolean{
+    if(this.paused){this.log('FALL-RECOVER-REJECT','paused');return false;}
     if(this.resetInProgress){this.log('FALL-RECOVER-REJECT','reset-in-progress');return false;}
     if(this.fallRecoverFailed){this.log('FALL-RECOVER-REJECT','failed-latched');return false;}
     if(this.suspended){this.log('FALL-RECOVER-REJECT','suspended');return false;}
@@ -206,19 +225,125 @@ export class ProductionInputAdapter{
 
 
 // (appended method via prototype-free helper below)
+export interface ResetGateHooks{
+  counter:{available:boolean;snapshot():{count:number;untrustedSeq:number}};
+  requiredSubsteps:number; timeoutMs:number;
+  staticReset:()=>boolean; verifyAfterStep:()=>boolean;
+  onSuccess?:()=>void; onFailure?:(reason:string)=>void;
+}
+// RESTART-001 pause/confirm UI state core (pure logic, E2-driven; the
+// assembly only renders it). Cancel is the safe default: confirm needs an
+// explicit hit after the anti-penetration window, tap-outside cancels to
+// the pause layer, confirm never times out, failure offers retry only.
+export class PauseRestartUiCore{
+  state:'playing'|'paused'|'confirm'|'executing'|'failed'='playing';
+  private confirmShownAt=0;
+  // Implementation parameter (preset 350ms), NOT a frozen value:
+  // to be measured/confirmed in E4 device testing.
+  static readonly ANTI_PENETRATION_MS=350;
+  openPause():boolean{ if(this.state!=='playing')return false; this.state='paused'; return true; }
+  continueGame():boolean{ if(this.state!=='paused')return false; this.state='playing'; return true; }
+  requestRestart(nowWallMs:number):boolean{
+    if(this.state!=='paused')return false;
+    this.state='confirm'; this.confirmShownAt=nowWallMs; return true; }
+  cancelConfirm():boolean{ if(this.state!=='confirm')return false; this.state='paused'; return true; }
+  confirmRestart(nowWallMs:number):boolean{
+    if(this.state!=='confirm')return false;
+    if(nowWallMs-this.confirmShownAt<PauseRestartUiCore.ANTI_PENETRATION_MS)return false;
+    this.state='executing'; return true; }
+  tapOutside():string{
+    if(this.state==='confirm'){this.state='paused';return 'cancelled';}
+    if(this.state==='executing'||this.state==='failed')return 'swallowed';
+    return 'ignored'; }
+  markFailed():boolean{ if(this.state!=='executing')return false; this.state='failed'; return true; }
+  retry():boolean{ if(this.state!=='failed')return false; this.state='executing'; return true; }
+  markReady():boolean{
+    if(this.state!=='executing'&&this.state!=='failed')return false;
+    this.state='playing'; return true; }
+}
+// RESTART-001: the ONE reset transaction. Cross-frame state machine
+// Idle -> SyncReset -> WaitPhysicsStep -> StabilityVerify -> Ready, any
+// failure -> SafeStop with explicit-retry only. ready stays false and
+// resetInProgress true from acceptance until Ready/SafeStop;
+// MotionSystem endReset(true) alone never opens input. Gameplay stays
+// frozen during the wait (assembly update guard); only Bullet physics
+// advances and the counter/verify hooks observe it.
 export class ResetGate{
   private adapter:ProductionInputAdapter; constructor(adapter:ProductionInputAdapter){this.adapter=adapter;}
-  run(system:any,log:(t:string,m:string)=>void,extraReset?:()=>boolean):boolean{
-    // V1.1 B1 controlled retry: a failed reset leaves ready=false +
-    // safeStop (physicsFault only for real physics faults). An explicit
-    // reset request may retry from that recoverable state, or from a
-    // latched physicsFault. Any other not-ready state still rejects, so
-    // the ready gate is never generally bypassed. Reentrant requests
-    // during a running reset reject without touching state.
+  state:'idle'|'waiting'|'failed'|'ready'='idle';
+  private hooks:ResetGateHooks|null=null; private system:any=null;
+  private log:LogFn=()=>{}; private baseCount=0; private baseUntrusted=0;
+  private waitedMs=0; private epochAtBegin=-1;
+  begin(system:any,log:LogFn,hooks:ResetGateHooks):boolean{
     if(this.adapter.resetInProgress){log('RESET-REJECT','reset-in-progress');return false;}
     if(this.adapter.suspended){log('RESET-REJECT','suspended-background');return false;}
     const mode=system?.am?.mode;
-    const recoverable=!!(system&&(system.physicsFault||mode==='safeStop'||mode==='reset'));
+    const recoverable=!!(system&&(system.physicsFault||mode==='safeStop'||mode==='reset'||this.adapter.resetFailed));
+    if(!this.adapter.ready&&!recoverable){log('RESET-REJECT','not-ready');return false;}
+    this.system=system; this.log=log; this.hooks=hooks; this.waitedMs=0;
+    this.adapter.resetInProgress=true;
+    this.adapter.ready=false; this.adapter.epoch++; this.adapter.clearTouches();
+    this.epochAtBegin=this.adapter.epoch;
+    try{(this.adapter as any).hooks?.onSafeStop?.('reset');}catch(_e){}
+    // Counting source must exist before any state is touched further:
+    // unavailable counter fails closed, never approximate counting.
+    if(!hooks||!hooks.counter||hooks.counter.available!==true
+      ||!(hooks.requiredSubsteps>=1)||!(hooks.timeoutMs>0)){
+      this.fail('substep-counter-unavailable'); return false; }
+    try{
+      const r:any=system.reset('full');
+      if(!r||r.ok!==true||system.physicsFault){this.fail('logic-reset-failed');return false;}
+      if(hooks.staticReset()!==true){this.fail('static-physical-reset-failed');return false;}
+    }catch(_e){this.fail('sync-reset-exception');return false;}
+    const snap=hooks.counter.snapshot();
+    this.baseCount=snap.count; this.baseUntrusted=snap.untrustedSeq;
+    this.state='waiting';
+    log('RESET-WAIT',`requiredSubsteps=${hooks.requiredSubsteps} baseCount=${this.baseCount} epoch=${this.epochAtBegin}`);
+    return true;
+  }
+  poll(elapsedMs:number):string{
+    if(this.state!=='waiting'||!this.hooks)return this.state;
+    if(this.adapter.epoch!==this.epochAtBegin){this.fail('epoch-mismatch');return 'failed';}
+    const snap=this.hooks.counter.snapshot();
+    if(snap.untrustedSeq!==this.baseUntrusted){this.fail('untrusted-substep-evidence');return 'failed';}
+    const done=snap.count-this.baseCount;
+    if(done>=this.hooks.requiredSubsteps){
+      let ok=false;
+      try{ok=this.hooks.verifyAfterStep()===true;}catch(_e){ok=false;}
+      if(!ok){this.fail('stability-verify-failed');return 'failed';}
+      try{this.hooks.onSuccess?.();}catch(_e){this.fail('success-callback-exception');return 'failed';}
+      this.state='ready';
+      this.adapter.resetInProgress=false;
+      this.adapter.resetFailed=false; this.adapter.fallRecoverFailed=false;
+      this.adapter.ready=true; // READY opens last, after all verification
+      this.log('READY',`after-reset substeps=${done}`);
+      return 'ready';
+    }
+    this.waitedMs+=Math.max(0,elapsedMs||0);
+    if(this.waitedMs>this.hooks.timeoutMs){this.fail('substep-wait-timeout');return 'failed';}
+    return 'waiting';
+  }
+  interrupt(reason:string){
+    if(this.state!=='waiting')return;
+    this.fail('interrupted-'+reason);
+  }
+  private fail(reason:string){
+    this.state='failed';
+    this.adapter.resetInProgress=false;
+    this.adapter.ready=false;
+    this.adapter.resetFailed=true;
+    this.adapter.resetFailures.push({reason,epoch:this.epochAtBegin});
+    try{this.system?.am?.enterSafeStop();}catch(_e){}
+    this.log('RESET-FAILED',`reason=${reason} ready stays closed explicit-retry-only`);
+    try{this.hooks?.onFailure?.(reason);}catch(_e){}
+  }
+  // Legacy synchronous entry (diagnostic/keyboard fallback + old E2):
+  // same gate instance and ready discipline, no second transaction.
+  run(system:any,log:(t:string,m:string)=>void,extraReset?:()=>boolean):boolean{
+    if(this.adapter.resetInProgress){log('RESET-REJECT','reset-in-progress');return false;}
+    if(this.adapter.suspended){log('RESET-REJECT','suspended-background');return false;}
+    const mode=system?.am?.mode;
+    const recoverable=!!(system&&(system.physicsFault||mode==='safeStop'||mode==='reset'||this.adapter.resetFailed));
     if(!this.adapter.ready&&!recoverable){log('RESET-REJECT','not-ready');return false;}
     this.adapter.resetInProgress=true;
     this.adapter.ready=false; this.adapter.epoch++; this.adapter.clearTouches();
@@ -226,19 +351,23 @@ export class ResetGate{
     try{
       const r:any=system.reset('full');
       if(r&&r.ok===true&&!system.physicsFault){
-        // R1: fixture/world physical reset runs inside the gate, before
-        // READY reopens. Failure keeps ready closed in safeStop so the
-        // explicit reset retry path remains available.
         if(extraReset&&extraReset()!==true){
           try{system.am.enterSafeStop();}catch(_e){}
+          this.adapter.resetFailed=true;
+          this.adapter.resetFailures.push({reason:'fixture-physical-reset-failed',epoch:this.adapter.epoch});
           log('RESET-FAILED','fixture physical reset failed, ready stays closed');return false;
         }
-        this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
+        this.adapter.ready=true;this.adapter.resetFailed=false;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
+      this.adapter.resetFailed=true;
+      this.adapter.resetFailures.push({reason:'logic-reset-failed',epoch:this.adapter.epoch});
       log('RESET-FAILED','ready stays closed'); return false;
-    }catch(e){ log('RESET-FAILED','exception ready stays closed'); return false; }
+    }catch(e){
+      this.adapter.resetFailed=true;
+      this.adapter.resetFailures.push({reason:'reset-exception',epoch:this.adapter.epoch});
+      log('RESET-FAILED','exception ready stays closed'); return false; }
     finally{ this.adapter.resetInProgress=false; }
   }
 }
 export function bindPhysicsFault(system:any,adapter:ProductionInputAdapter,log:(t:string,m:string)=>void){
-  system.onPhysicsFault=()=>{adapter.ready=false;adapter.clearTouches();log('PHYSICS-FAULT','latched ready closed');};
+  system.onPhysicsFault=()=>{adapter.ready=false;adapter.clearTouches();adapter.interruptReset('physics-fault');log('PHYSICS-FAULT','latched ready closed');};
 }

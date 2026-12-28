@@ -1,0 +1,48 @@
+[model: gemini-3-flash-preview]
+结论：**FAIL**
+
+**核查总结**：实施在 Bullet 计数核心逻辑、状态生命周期门禁、以及内存管理上存在严重违约。特别是计数器实现采取了“鸵鸟政策”，通过硬编码拒绝 `maxSubSteps > 0` 的方式规避了设计提案中明确要求的“子步裁剪核销”，导致其在 Cocos 默认物理配置下根本无法通过验证；同时，键盘重开路径绕过了关键的状态清空逻辑，存在明显的“双通道串线”风险。
+
+---
+
+### 逐项问题清单
+
+#### 1. 真实子步计数“证据冒充”与违约 (Bullet Counter Proof)
+*   **文件/位置**：`BulletPhysicsPort.ts` / `BulletSubstepCounter.classify` (第 375-378 行)
+*   **为什么错**：
+    *   **规避设计要求**：设计提案 §2B 明确要求“必须覆盖 maxSubSteps 裁剪场景”，但代码中 `if(maxSubSteps!==0){this.untrustedSeq++;return;}` 强制只接受变量步长模式。
+    *   **生产不兼容**：Cocos Creator 物理时钟通常以固定步进累积（`maxSubSteps` 默认 > 0），该实现会导致正常运行的引擎步进被判定为 `untrustedSeq`，从而触发 `ResetGate` 永久失败关闭。
+    *   **未实现子步核销**：未按提案要求实现对 `internalSingleStepSimulation` 的真实子步计数，而是用了 `maxSubSteps=0` 时返回 1 的巧合。
+*   **怎么改**：必须移除对 `maxSubSteps !== 0` 的排斥。应通过 Hook 或是监控 `internalSingleStepSimulation` 的实际调用次数来计数，确保在单帧多子步及裁剪场景下，计数增量等于实际执行的子步数。
+
+#### 2. 生产环境内存泄漏 (Production Mixture / Memory Leak)
+*   **文件/位置**：`BulletPhysicsPort.ts` / `BulletSubstepCounter.install` (第 357 行)
+*   **为什么错**：每次执行 `beginRestart` 都会 `new BulletSubstepCounter` 并调用 `install()`。`install` 会将 `this` 推入全局 `bt.DynamicsWorld_stepSimulation.__yljCounters` 数组，但没有任何 **uninstall/dispose** 机制。
+*   **后果**：玩家每重开一次，全局 Hook 链就会增加一个失效的对象引用，导致每一帧物理步进时重复调用已废弃对象的 `classify`，造成内存泄漏和 CPU 性能衰减。
+*   **怎么改**：在 `ProductionAssembly` 中应单例化 `BulletSubstepCounter`，仅在初始化时绑定一次；或者在 `ResetGate` 事务结束（Ready/Failed）时显式调用 `uninstall` 从数组中移除当前实例。
+
+#### 3. 状态生命周期串线 (Double Channel / State Bypass)
+*   **文件/位置**：`ProductionAssembly.ts` / `beginRestartDirect` (第 447-453 行)
+*   **为什么错**：键盘快捷键 'R' 触发的 `beginRestartDirect` 仅调用了 `pauseUi.openPause()`，却绕过了 `enterPause()` 函数。
+*   **后果**：`enterPause()` 中包含极其关键的 `adapter.clearTouches()`、`system.am.clearTransient()`（清空瞬态冲量/爆发状态）和 `ps.autoSimulation = false`。绕过这些逻辑意味着在重开事务开始时，旧的摇杆输入、按住状态和物理模拟仍在背景运行，直接违反了设计提案 §6 关于“清瞬态”和“物理锁定”的顺序要求。
+*   **怎么改**：键盘路径必须强制走统一的 `enterPause()` 入口，确保在任何形式的 Reset 事务受理前，输入适配器和状态机已完成失焦清空。
+
+#### 4. 异常未回滚：半提交状态 (Abnormal Rollback)
+*   **文件/位置**：`ProductionInputAdapter.ts` / `ResetGate.begin` (第 272-277 行)
+*   **为什么错**：在 `begin` 函数中，`system.reset('full')` 和 `hooks.staticReset()` 已经被执行（状态已修改），之后才校验 `hooks.counter.available`。
+*   **后果**：如果计数器绑定失败，代码直接调用 `this.fail()`，此时账本和物理位置可能已经部分改变，但事务已中止，导致系统处于一种“既没重开成功，也回不到过去”的半提交损坏状态。
+*   **怎么改**：应将所有门禁检查（如 `counter.available`）前置到任何状态修改（`system.reset`）之前。
+
+#### 5. 证据来源冒充：硬编码参数 (Parameter Source)
+*   **文件/位置**：`ProductionInputAdapter.ts` / `PauseRestartUiCore.ANTI_PENETRATION_MS` (第 234 行)
+*   **为什么错**：设计提案 §10 明确指出“防穿透窗口时长为实施参数，须 E4 真机验证后定，不写死”。当前实现直接硬编码为 `350ms` 并作为 `static readonly`。
+*   **怎么改**：应将其定义为可配置项，并在日志中明确标记该参数为“未经验证的预设值”，而非伪装成已冻结参数。
+
+#### 6. 状态生命周期违约：READY 门控 (Ready Gate)
+*   **文件/位置**：`MotionSystem.ts` (第 247-249 行)
+*   **为什么错**：在 `MotionSystem` 的逻辑复位末尾，依然执行了 `this.am.endReset(true)`。
+*   **后果**：虽然 `adapter.ready` 此时被 `ResetGate` 强行锁死，但 `MotionSystem` 内部的 `endReset(true)` 可能会触发逻辑层（如 UI 标签、内部状态机）错误地认为复位已完成。
+*   **怎么改**：应移除或重构 `MotionSystem` 内部的 `endReset` 调用。设计提案 §2B 明确要求：`READY` 开放是跨帧事务的最后一步，且必须由 `ResetGate` 统一置位，逻辑层不应先行“宣称成功”。
+
+---
+**核查结论：FAIL。请立即修正物理计数器的兼容性与内存泄漏问题，并统一重开入口的状态清理路径。**

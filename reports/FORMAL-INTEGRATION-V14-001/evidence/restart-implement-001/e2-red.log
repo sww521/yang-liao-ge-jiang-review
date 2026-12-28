@@ -1,0 +1,8 @@
+file:///home/hatch/workspace/yang-restart-implement-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/e2-tests/restart-implement-e2-test.mjs:39
+{const ui=new PauseRestartUiCore();
+          ^
+
+TypeError: PauseRestartUiCore is not a constructor
+    at file:///home/hatch/workspace/yang-restart-implement-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/e2-tests/restart-implement-e2-test.mjs:39:11
+
+Node.js v24.22.1
