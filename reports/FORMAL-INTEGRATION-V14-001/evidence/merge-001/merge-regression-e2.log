@@ -1,0 +1,74 @@
+PASS UI1 starts playing
+PASS UI2 open pause
+PASS UI3 request restart -> confirm
+PASS UI4 confirm inside anti-penetration window rejected
+PASS UI5 cancel returns to pause zero-reset
+PASS UI6 continue returns playing
+PASS UI7 tap outside confirm cancels to pause
+PASS UI8 confirm after window executing
+PASS UI9 executing tap outside swallowed
+PASS UI10 executing cannot re-request
+PASS UI11 failure state only retry
+PASS UI12 retry executing again
+PASS UI13 success back to playing
+PASS UI14 confirm has no timeout (long wait still confirmable)
+PASS C1 install wraps underlying fn
+PASS C2 one proven-regime call counts exactly one completed substep
+PASS C3 multiple calls count per completed substep
+PASS C4/X14 zero timestep return0 counts zero
+PASS C5/P8 maxSubSteps clamp credits actual executed substeps only, never unclamped return
+PASS C6 foreign world not counted, untrusted
+PASS C7/X12 underlying throw propagates, no count, untrusted
+PASS C8 return mismatch not counted, untrusted
+PASS C9/X12 counter unavailable when binding missing
+PASS C10 counter unavailable when fn missing
+PASS C11 counter unavailable when fn not writable (fail closed)
+PASS C13 uninstall restores original underlying fn
+PASS C12 second install reuses wrapper, no double count
+PASS G1 begin accepted, ready closed, in progress
+PASS G2 qi back to 30 ledger cleared in sync phase
+PASS G3 endReset(true) mode idle but READY still closed before steps
+PASS G4 poll with zero substeps does not open
+PASS G5 poll below required substeps waits
+PASS G6 required substeps + stability verify opens READY last
+PASS G7/R5 reentrant begin rejected in progress
+PASS G8/X10 recoverLocal rejected during reset wait
+PASS G9 completes after rejections
+PASS G10/X9 timeout with zero steps fails closed
+PASS G11 failure recorded
+PASS G12 explicit retry accepted from failed state
+PASS G13 retry success opens, failure record retained
+PASS G14/X12 untrusted counting evidence fails closed even with count
+PASS G15 counter unavailable fails closed at begin
+PASS G16/X1 static reset failure fails closed
+PASS G17/X6 stability verify retries while settling then fails closed at timeout
+PASS G18/X3/X10 hide during wait interrupts to failed, no auto unlock
+PASS G19 show does not auto-open after interrupted reset
+PASS G20 explicit retry after show accepted
+PASS G21 retry after interruption succeeds
+PASS G22 not-ready idle begin rejected
+PASS G23/X8 gate poll never advances gameplay stepCount
+PASS PA1 paused pointer begin rejected
+PASS PA2 paused keyboard R cannot bypass confirm
+PASS PA3 paused jump rejected
+PASS PA4 unpaused R routes to same reset request hook
+PASS V1 verify ok
+PASS V2/X2 missing linear velocity fails (no missing-pass)
+PASS V3/X2 missing angular velocity fails
+PASS V4/X2 hero rotation mismatch fails
+PASS V5/X2 angular velocity nonzero fails
+PASS V6 after-step verify read-only passes at home
+PASS V7/X6 after-step verify fails when pushed out of threshold
+PASS V8/X2 after-step verify fails when Bullet unavailable, no Node fallback
+PASS M1 reset with velocity unreadable fails, no missing-pass
+PASS B1/N4 ordinary failure local recover keeps qi
+PASS B2/N5 checkpoint still blocked OPEN
+PASS S1 pause button + overlay texts present
+PASS S2 pause freezes physics autoSimulation off/on
+PASS S3 update freeze guard before nowMs accumulation
+PASS S4 contact settlement guarded while paused/resetting
+PASS S5 single gate instance via adapter.gate()
+PASS S6 substep counter installed from Bullet binding
+PASS S7 hero included in reset verify set
+PASS S8 confirm consequence text qi30
+TOTAL 73/73
