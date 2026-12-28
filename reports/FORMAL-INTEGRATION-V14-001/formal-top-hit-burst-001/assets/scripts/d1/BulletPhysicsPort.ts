@@ -5,6 +5,33 @@
 // order per frame: sync(command) -> applyVelocity -> engine Bullet step ->
 // contact callbacks (emitEvents equivalent, read after real simulation).
 import { Node, RigidBody, Vec3, PhysicsSystem } from 'cc';
+
+// R1: independent Bullet transform read for any RigidBody (position +
+// rotation quaternion) via the same bt/impl path as readBulletPosition.
+// Returns null when the Bullet binding is unavailable; callers must
+// fail closed, never fall back to Node coordinates as physics proof.
+export function readBulletTransform(rb:any,btOverride?:any):any{
+  try{
+    const bt=btOverride!==undefined?btOverride:(globalThis as any).Bullet;
+    const impl=rb?.body?.impl;
+    if(!bt||typeof bt.CollisionObject_getWorldTransform!=='function'
+      ||typeof bt.Transform_getOrigin!=='function'
+      ||typeof bt.Transform_getRotation!=='function'||!bt.HEAPF32
+      ||typeof impl!=='number'||!Number.isFinite(impl))return null;
+    const transform=bt.CollisionObject_getWorldTransform(impl);
+    const origin=bt.Transform_getOrigin(transform);
+    const rotation=bt.Transform_getRotation(transform);
+    if(typeof origin!=='number'||!Number.isFinite(origin)
+      ||typeof rotation!=='number'||!Number.isFinite(rotation))return null;
+    const p=bt.HEAPF32.subarray(origin/4,origin/4+3);
+    const q=bt.HEAPF32.subarray(rotation/4,rotation/4+4);
+    const out={position:{x:p[0],y:p[1],z:p[2]},
+      rotation:{x:q[0],y:q[1],z:q[2],w:q[3]}};
+    return [...Object.values(out.position),...Object.values(out.rotation)]
+      .every(Number.isFinite)?out:null;
+  }catch(e){return null;}
+}
+
 export class BulletPhysicsPort {
   position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; angularVelocity={x:0,y:0,z:0};
   writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0,topHit:0};

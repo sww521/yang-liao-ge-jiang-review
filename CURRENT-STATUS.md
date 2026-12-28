@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28下午，YLJ-V14-TOPHIT-BURST-001-R1整体补正完成待ChatGPT复审）
+
+四问题一次补正：木箱结算生产接通（注册表target→crate映射、事务校验与回滚）、TargetRegistry唯一身份（同名独立/多Collider归一/未注册拒绝）、整关Reset夹具位置旋转速度恢复+Bullet读回核验+失败关READY、README重写当前口径。仅改7文件，185文件不变，数值与V1.1裁决未改，正式零修改不合并不发布。E2：R1新套件33/33（红24保留）、top-hit 58/58、reset-entry 17/17、门禁30项退出码0；历史config19/formal44/animation29复用。正式ZIP 1320526字节SHA256 a7d6310bb2a948d1734b2b9769a80e4f46b68f1f530de328b41e2ea48b7267d7，诊断ZIP 1326101字节SHA256 483564967cb5d5d868b593cf50ecede673dcc7741c43de83148af6d0a4ecf087。Gemini任务书逐项复审四项PASS可提交。E3/E4/真机/包体UNVERIFIED，补正复审通过后再安排Creator E3与微信E4。证据 reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/。以下为历史停点。
+
 # 当前停点（2026-12-28下午，YLJ-V14-TOPHIT-BURST-001施工完成待真机与ChatGPT终审）
 
 按任务书V1.0+裁决补充V1.1（修正版方案A）新建隔离候选 reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/（185文件，仅改5文件）：topHit启用（初始30/上限100/爆发60/递减8..5.5最低5/650ms统一门控），LightCrate(2kg,light)/MediumBlock(8kg,medium)验证夹具，DynamicCube保持unclassified、四墙fixed，速度用Bullet求解前实际速度样本、targetId缺失拒绝，HUD一位小数+爆发拒绝反馈，Reset三分（检查点OPEN阻断）。E2新套件58/58、适用回归全绿、机器门禁退出码0、Gemini任务书原文逐项复审10项PASS判定可提交。证据 reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-001/（执行报告含检察官十条、真机验收说明、ZIP SHA256 c64ff1f4808fca4127cc046fd508447d5a4a455fed4ad7608f566024fbef278e）。E3/E4/真机/包体实测UNVERIFIED待用户一轮验收，犟住真机耗气UNVERIFIED/OPEN，正式工程/D盘零修改，不合并不发布。以下为历史停点。

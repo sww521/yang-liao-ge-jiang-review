@@ -1,0 +1,27 @@
+FAIL P1 light crate settled
+FAIL P1 medium crate settled
+FAIL P1 light missing crateId reject zero ledger
+FAIL P1 fixed with crateId reject no settlement
+FAIL P1 unclassified no gain no settlement
+FAIL P1 physics failure rollback crate/qi/count/cooldown
+PASS P1 650ms no repeat settlement/gain
+FAIL P1 full reset crates back initial keys preserved
+FAIL P1 assembly passes crateId from registry entry
+FAIL P1 assembly registers crate targets
+FAIL P2 TargetRegistry exists
+FAIL P2 assembly no targetId from node name
+FAIL P2 assembly resolves registry by node chain
+FAIL P3 readBulletTransform helper exists
+FAIL P3 fixture reset failure ready stays closed
+PASS P3 fixture reset success ready opens
+FAIL P3 assembly saves home rotation
+FAIL P3 assembly resetFixtures returns boolean verified
+FAIL P3 assembly fixture reset before ready via gate callback
+FAIL P3 local reset does not reset fixtures
+FAIL P4 README candidate name
+FAIL P4 README topHit enabled
+FAIL P4 README accumulate before burst
+FAIL P4 README fixtures identified
+FAIL P4 README brace/checkpoint open
+FAIL P4 README evidence path current
+RESULT pass=2 fail=24

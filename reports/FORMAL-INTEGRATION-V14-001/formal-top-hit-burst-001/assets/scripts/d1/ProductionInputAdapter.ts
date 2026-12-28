@@ -15,7 +15,7 @@ export function routeKeyboardEvent(isResetKey:boolean,ready:boolean):'reset'|'in
 export interface KeyboardCodes{reset:number;jump:number;burst:number[];brace:number}
 export interface KeyboardDispatchCtx{
   adapter:ProductionInputAdapter;system:any;log:LogFn;nowMs:number;
-  codes:KeyboardCodes;pressed:Set<number>;onResetSuccess?:()=>void;
+  codes:KeyboardCodes;pressed:Set<number>;onResetSuccess?:()=>void;onResetBeforeReady?:()=>boolean;
 }
 export function dispatchKeyboardEvent(ctx:KeyboardDispatchCtx,keyCode:number):boolean|'input'|'rejected'|'repeat'{
   if(ctx.pressed.has(keyCode))return 'repeat';
@@ -24,7 +24,7 @@ export function dispatchKeyboardEvent(ctx:KeyboardDispatchCtx,keyCode:number):bo
   if(route==='reject')return 'rejected';
   ctx.pressed.add(keyCode);
   if(route==='reset'){
-    const ok=new ResetGate(ctx.adapter).run(ctx.system,ctx.log);
+    const ok=new ResetGate(ctx.adapter).run(ctx.system,ctx.log,ctx.onResetBeforeReady);
     if(ok&&ctx.onResetSuccess)ctx.onResetSuccess();
     return ok;
   }
@@ -208,7 +208,7 @@ export class ProductionInputAdapter{
 // (appended method via prototype-free helper below)
 export class ResetGate{
   private adapter:ProductionInputAdapter; constructor(adapter:ProductionInputAdapter){this.adapter=adapter;}
-  run(system:any,log:(t:string,m:string)=>void):boolean{
+  run(system:any,log:(t:string,m:string)=>void,extraReset?:()=>boolean):boolean{
     // V1.1 B1 controlled retry: a failed reset leaves ready=false +
     // safeStop (physicsFault only for real physics faults). An explicit
     // reset request may retry from that recoverable state, or from a
@@ -225,7 +225,15 @@ export class ResetGate{
     try{(this.adapter as any).hooks?.onSafeStop?.('reset');}catch(_e){}
     try{
       const r:any=system.reset('full');
-      if(r&&r.ok===true&&!system.physicsFault){this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
+      if(r&&r.ok===true&&!system.physicsFault){
+        // R1: fixture/world physical reset runs inside the gate, before
+        // READY reopens. Failure keeps ready closed in safeStop so the
+        // explicit reset retry path remains available.
+        if(extraReset&&extraReset()!==true){
+          try{system.am.enterSafeStop();}catch(_e){}
+          log('RESET-FAILED','fixture physical reset failed, ready stays closed');return false;
+        }
+        this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
       log('RESET-FAILED','ready stays closed'); return false;
     }catch(e){ log('RESET-FAILED','exception ready stays closed'); return false; }
     finally{ this.adapter.resetInProgress=false; }

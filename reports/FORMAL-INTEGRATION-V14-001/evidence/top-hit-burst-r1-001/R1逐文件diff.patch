@@ -1,0 +1,453 @@
+--- /tmp/pre-r1/TopHitPolicy.ts	2026-12-28 14:42:29.497401978 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/TopHitPolicy.ts	2026-12-28 14:40:45.082417404 +0800
+@@ -18,3 +18,39 @@
+     && Object.prototype.hasOwnProperty.call(TOP_HIT_CLASSIFICATION, nodeName)
+     ? TOP_HIT_CLASSIFICATION[nodeName] : 'unclassified';
+ }
++
++// R1: stable unique target identity registry. Identity is assigned at
++// scene construction per root node instance, never derived from node
++// name (same-name targets stay independent) and never falls back to
++// contactId. A target with multiple colliders resolves through the
++// collider node's ancestor chain to the single registered root entry,
++// so all its colliders share one targetId/crateId/gain ledger.
++export interface TargetEntry {
++  targetId: string;
++  targetClass: TopHitClass;
++  crateId?: string;
++}
++export class TargetRegistry {
++  private byRoot = new Map<string, TargetEntry>();
++  private ids = new Set<string>();
++  register(rootKey: unknown, entry: TargetEntry): TargetEntry {
++    if (typeof rootKey !== 'string' || rootKey.trim().length === 0)
++      throw new Error('target registry: rootKey missing');
++    if (!entry || typeof entry.targetId !== 'string' || entry.targetId.trim().length === 0)
++      throw new Error('target registry: targetId missing');
++    if (this.byRoot.has(rootKey))
++      throw new Error('target registry: duplicate root');
++    if (this.ids.has(entry.targetId))
++      throw new Error('target registry: duplicate targetId');
++    const frozen = Object.freeze({ ...entry });
++    this.byRoot.set(rootKey, frozen);
++    this.ids.add(entry.targetId);
++    return frozen;
++  }
++  resolve(chainKeys: readonly unknown[]): TargetEntry | null {
++    for (const k of chainKeys) {
++      if (typeof k === 'string' && this.byRoot.has(k)) return this.byRoot.get(k)!;
++    }
++    return null;
++  }
++}
+--- /tmp/pre-r1/MotionSystem.ts	2026-12-28 14:42:29.497315488 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/MotionSystem.ts	2026-12-28 14:40:45.147452797 +0800
+@@ -71,9 +71,27 @@
+     this.layoutEditor.current=clone(r.layout); this.layoutEditor.cancel(); this.syncLayout(); return r; }
+   // 普通顶撞事务:650ms门控先行;拒绝时冲量/收益/木箱副作用全零;
+   // 通过时Motion执行冲量、账本收益已结算、木箱状态同步结算。
++  // R1: explicit target->crate-state registration. Only registered
++  // crateIds can settle; registration is idempotent and never resets
++  // an already-settled crate.
++  registerCrateTarget(crateId:string):boolean{
++    if(typeof crateId!=='string'||crateId.trim().length===0)return false;
++    if(!(crateId in this.world.crates))this.world.crates[crateId]='initial';
++    return true;
++  }
+   topHitContact(contactId:string,now:number,ctx:any){
+     // 事务闭环:门控预提交后执行物理;物理失败全量回滚(收益/计数/冷却/接触)+安全停止,绝不假成功。
+     if(this.physicsFault)return {ok:false,reason:'physics-fault-latched',impulseExecuted:false,crateSettled:false,gain:0};
++    // R1 crate settlement is part of the same transaction: settleable
++    // classes must carry a registered crateId, fixed/unclassified must
++    // carry none. Validation precedes any ledger write.
++    const cls=ctx?.targetClass;
++    if(cls==='light'||cls==='medium'){
++      if(typeof ctx.crateId!=='string'||!(ctx.crateId in this.world.crates))
++        return {ok:false,reason:'crate-not-registered',impulseExecuted:false,crateSettled:false,gain:0};
++    }else if(ctx&&ctx.crateId!==undefined){
++      return {ok:false,reason:'crate-settlement-not-allowed',impulseExecuted:false,crateSettled:false,gain:0};
++    }
+     const snap=this.am.txSnapshot();
+     const r:any=this.am.topHit(contactId,now,ctx);
+     if(!r.ok)return {...r,impulseExecuted:false,crateSettled:false};
+@@ -86,10 +104,13 @@
+       return {ok:false,reason:(imp&&imp.reason)||'physics-failed',rollbackOk:imp?.rollbackOk===true,physicsFault:true,impulseExecuted:false,crateSettled:false,gain:0};
+     }
+     let crateSettled=false;
+-    if(ctx&&typeof ctx.crateId==='string'&&ctx.crateId in this.world.crates){
++    if(cls==='light'||cls==='medium'){
+       this.world.crates[ctx.crateId]='settled'; crateSettled=true;
+     }
+-    return {...r,impulseExecuted:true,crateSettled,velocity:imp.velocity};
++    return {...r,impulseExecuted:true,crateSettled,
++      crateId:crateSettled?ctx.crateId:undefined,
++      crateState:crateSettled?this.world.crates[ctx.crateId]:undefined,
++      velocity:imp.velocity};
+   }
+   touchStart(id:number,x:number,y:number,now:number){
+     if(this.layoutEditor.editing)return{ok:false,ignored:'editing'};
+@@ -196,7 +217,7 @@
+         targetPosition=prepared.position;
+       }else{
+         this.am.clearLedger();
+-        this.world.roads=new Set();this.world.crates={c1:'initial'};
++        this.world.roads=new Set();for(const k of Object.keys(this.world.crates))this.world.crates[k]='initial';
+         this.world.mechanisms={gate:'closed'};this.world.rescue='pending';this.world.carrying=false;
+         this.world.progress=1;targetPosition=clone(this.world.start);
+       }
+--- /tmp/pre-r1/ActionManager.ts	2026-12-28 14:42:29.497144001 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ActionManager.ts	2026-12-28 14:40:45.148023192 +0800
+@@ -115,7 +115,7 @@
+     this.qi=Math.min(this.params.qiMax,this.qi+gain); // 满气溢出截断丢弃
+     this.q12++; this.lastTopHit={contactId,at:now,source:ctx.source??'move'};
+     return {ok:true,gain,qiBefore,qiAfter:this.qi,targetClass:cls,targetId,
+-      impulse:true,crateSettled:cls!=='fixed'};
++      impulse:true,crateSettled:false /* settlement authority: MotionSystem transaction */};
+   }
+   topHitExit(contactId:string){this.activeContacts.delete(contactId);}
+   onLand(){ if(this.mode==='air')this.mode=(this.move.x||this.move.y)?'move':'idle'; }
+--- /tmp/pre-r1/BulletPhysicsPort.ts	2026-12-28 14:42:29.496987126 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/BulletPhysicsPort.ts	2026-12-28 14:40:50.361417363 +0800
+@@ -5,6 +5,33 @@
+ // order per frame: sync(command) -> applyVelocity -> engine Bullet step ->
+ // contact callbacks (emitEvents equivalent, read after real simulation).
+ import { Node, RigidBody, Vec3, PhysicsSystem } from 'cc';
++
++// R1: independent Bullet transform read for any RigidBody (position +
++// rotation quaternion) via the same bt/impl path as readBulletPosition.
++// Returns null when the Bullet binding is unavailable; callers must
++// fail closed, never fall back to Node coordinates as physics proof.
++export function readBulletTransform(rb:any,btOverride?:any):any{
++  try{
++    const bt=btOverride!==undefined?btOverride:(globalThis as any).Bullet;
++    const impl=rb?.body?.impl;
++    if(!bt||typeof bt.CollisionObject_getWorldTransform!=='function'
++      ||typeof bt.Transform_getOrigin!=='function'
++      ||typeof bt.Transform_getRotation!=='function'||!bt.HEAPF32
++      ||typeof impl!=='number'||!Number.isFinite(impl))return null;
++    const transform=bt.CollisionObject_getWorldTransform(impl);
++    const origin=bt.Transform_getOrigin(transform);
++    const rotation=bt.Transform_getRotation(transform);
++    if(typeof origin!=='number'||!Number.isFinite(origin)
++      ||typeof rotation!=='number'||!Number.isFinite(rotation))return null;
++    const p=bt.HEAPF32.subarray(origin/4,origin/4+3);
++    const q=bt.HEAPF32.subarray(rotation/4,rotation/4+4);
++    const out={position:{x:p[0],y:p[1],z:p[2]},
++      rotation:{x:q[0],y:q[1],z:q[2],w:q[3]}};
++    return [...Object.values(out.position),...Object.values(out.rotation)]
++      .every(Number.isFinite)?out:null;
++  }catch(e){return null;}
++}
++
+ export class BulletPhysicsPort {
+   position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; angularVelocity={x:0,y:0,z:0};
+   writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0,topHit:0};
+--- /tmp/pre-r1/ProductionInputAdapter.ts	2026-12-28 14:42:29.496842519 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ProductionInputAdapter.ts	2026-12-28 14:40:50.362213147 +0800
+@@ -15,7 +15,7 @@
+ export interface KeyboardCodes{reset:number;jump:number;burst:number[];brace:number}
+ export interface KeyboardDispatchCtx{
+   adapter:ProductionInputAdapter;system:any;log:LogFn;nowMs:number;
+-  codes:KeyboardCodes;pressed:Set<number>;onResetSuccess?:()=>void;
++  codes:KeyboardCodes;pressed:Set<number>;onResetSuccess?:()=>void;onResetBeforeReady?:()=>boolean;
+ }
+ export function dispatchKeyboardEvent(ctx:KeyboardDispatchCtx,keyCode:number):boolean|'input'|'rejected'|'repeat'{
+   if(ctx.pressed.has(keyCode))return 'repeat';
+@@ -24,7 +24,7 @@
+   if(route==='reject')return 'rejected';
+   ctx.pressed.add(keyCode);
+   if(route==='reset'){
+-    const ok=new ResetGate(ctx.adapter).run(ctx.system,ctx.log);
++    const ok=new ResetGate(ctx.adapter).run(ctx.system,ctx.log,ctx.onResetBeforeReady);
+     if(ok&&ctx.onResetSuccess)ctx.onResetSuccess();
+     return ok;
+   }
+@@ -208,7 +208,7 @@
+ // (appended method via prototype-free helper below)
+ export class ResetGate{
+   private adapter:ProductionInputAdapter; constructor(adapter:ProductionInputAdapter){this.adapter=adapter;}
+-  run(system:any,log:(t:string,m:string)=>void):boolean{
++  run(system:any,log:(t:string,m:string)=>void,extraReset?:()=>boolean):boolean{
+     // V1.1 B1 controlled retry: a failed reset leaves ready=false +
+     // safeStop (physicsFault only for real physics faults). An explicit
+     // reset request may retry from that recoverable state, or from a
+@@ -225,7 +225,15 @@
+     try{(this.adapter as any).hooks?.onSafeStop?.('reset');}catch(_e){}
+     try{
+       const r:any=system.reset('full');
+-      if(r&&r.ok===true&&!system.physicsFault){this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
++      if(r&&r.ok===true&&!system.physicsFault){
++        // R1: fixture/world physical reset runs inside the gate, before
++        // READY reopens. Failure keeps ready closed in safeStop so the
++        // explicit reset retry path remains available.
++        if(extraReset&&extraReset()!==true){
++          try{system.am.enterSafeStop();}catch(_e){}
++          log('RESET-FAILED','fixture physical reset failed, ready stays closed');return false;
++        }
++        this.adapter.ready=true;this.adapter.fallRecoverFailed=false;log('READY','after-reset');return true;}
+       log('RESET-FAILED','ready stays closed'); return false;
+     }catch(e){ log('RESET-FAILED','exception ready stays closed'); return false; }
+     finally{ this.adapter.resetInProgress=false; }
+--- /tmp/pre-r1/ProductionAssembly.ts	2026-12-28 14:42:29.496589569 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ProductionAssembly.ts	2026-12-28 14:41:06.277817962 +0800
+@@ -7,10 +7,10 @@
+   Prefab, resources, instantiate, SkeletalAnimation, AnimationClip, EventKeyboard, Animation } from 'cc';
+ import { MotionSystem } from './MotionSystem';
+ import { STANDARD_LAYOUT } from './LayoutCore';
+-import { BulletPhysicsPort } from './BulletPhysicsPort';
++import { BulletPhysicsPort, readBulletTransform } from './BulletPhysicsPort';
+ import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
+ import { topHitBurstActionParams } from '../production/ProductionConfig';
+-import { classifyTarget } from './TopHitPolicy';
++import { classifyTarget, TargetRegistry } from './TopHitPolicy';
+ import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
+ import type { DiagnosticConfig } from './BuildGate';
+ import { WECHAT } from 'cc/env';
+@@ -66,7 +66,8 @@
+   // a failed physics read clears the sample so settlement rejects.
+   private preSolveVel:{x:number;z:number;at:number}|null=null;
+   private flashText=''; private flashUntil=-1e9; private lastRejectionCount=0;
+-  private fixtures:{name:string;node:Node;rb:RigidBody;home:{x:number;y:number;z:number}}[]=[];
++  private fixtures:{name:string;node:Node;rb:RigidBody;home:{x:number;y:number;z:number};homeRot:{x:number;y:number;z:number;w:number}}[]=[];
++  private targetRegistry=new TargetRegistry();
+ 
+   private mat(r:number,g:number,b:number):Material|null{
+     for(const effectName of ['builtin-unlit','builtin-standard']){
+@@ -123,10 +124,16 @@
+       ps.autoSimulation=true; }
+     this.log('ENV',`runId=${this.runId} engineVersion=${VERSION} scene=Integration physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep}`);
+     this.box('Ground',new Vec3(0,-0.5,0),new Vec3(24,1,18),[110,190,95],GROUND);
+-    this.box('ObstacleWall',new Vec3(0,1,-2.2),new Vec3(5,2,0.6),[170,120,80],GROUND);
+-    this.box('EastBlock',new Vec3(4.5,1,3),new Vec3(1,2,5),[150,140,190],GROUND);
+-    this.box('WestBlock',new Vec3(-4.5,1,3),new Vec3(1,2,5),[150,190,170],GROUND);
+-    this.box('SouthWall',new Vec3(0,1,8),new Vec3(8,2,0.6),[190,170,120],GROUND);
++    const wallNodes=[
++      this.box('ObstacleWall',new Vec3(0,1,-2.2),new Vec3(5,2,0.6),[170,120,80],GROUND),
++      this.box('EastBlock',new Vec3(4.5,1,3),new Vec3(1,2,5),[150,140,190],GROUND),
++      this.box('WestBlock',new Vec3(-4.5,1,3),new Vec3(1,2,5),[150,190,170],GROUND),
++      this.box('SouthWall',new Vec3(0,1,8),new Vec3(8,2,0.6),[190,170,120],GROUND)];
++    // R1 unique stable target identity per root node instance; class and
++    // crate mapping come from this registry, never from node name.
++    const wallIds=['fixed:obstacle-wall:1','fixed:east-block:1','fixed:west-block:1','fixed:south-wall:1'];
++    wallNodes.forEach((n,i)=>this.targetRegistry.register((n as any).uuid,
++      {targetId:wallIds[i],targetClass:'fixed'}));
+     const dynCube=this.box('DynamicCube',new Vec3(-3.5,0.51,-1),new Vec3(1,1,1),
+       [230,160,60],PROP,ERigidBodyType.DYNAMIC,1);
+     // V1.1 verification fixtures only (not frozen level-1 crate specs):
+@@ -135,10 +142,17 @@
+       [185,125,65],PROP,ERigidBodyType.DYNAMIC,2);
+     const mediumBlock=this.box('MediumBlock',new Vec3(-2,0.61,6),new Vec3(1.2,1.2,1.2),
+       [90,100,130],PROP,ERigidBodyType.DYNAMIC,8);
++    this.targetRegistry.register((dynCube as any).uuid,
++      {targetId:'fixture:dynamic-cube:1',targetClass:'unclassified'});
++    this.targetRegistry.register((lightCrate as any).uuid,
++      {targetId:'fixture:light-crate:1',targetClass:'light',crateId:'crate:light-crate:1'});
++    this.targetRegistry.register((mediumBlock as any).uuid,
++      {targetId:'fixture:medium-block:1',targetClass:'medium',crateId:'crate:medium-block:1'});
+     for(const n of [dynCube,lightCrate,mediumBlock]){
+-      const wp=n.worldPosition;
++      const wp=n.worldPosition; const wr:any=n.worldRotation;
+       this.fixtures.push({name:n.name,node:n,rb:n.getComponent(RigidBody) as RigidBody,
+-        home:{x:wp.x,y:wp.y,z:wp.z}});
++        home:{x:wp.x,y:wp.y,z:wp.z},
++        homeRot:{x:wr.x,y:wr.y,z:wr.z,w:wr.w}});
+     }
+     this.log('FIXTURES','DynamicCube=unclassified mass=1 LightCrate=light mass=2 MediumBlock=medium mass=8');
+     this.physicsRoot=new Node('PhysicsRoot'); this.physicsRoot.layer=Layers.Enum.DEFAULT;
+@@ -180,6 +194,8 @@
+     this.log('TOPHIT-ENABLED',`qiInitial=${actionParams.qiInitial} qiMax=${actionParams.qiMax} burstCost=${actionParams.burstCost} gains=${actionParams.topHitGains.join('/')} floor=${actionParams.gainFloor} cooldownMs=${actionParams.cooldownMs} braceDrainPerSec=${actionParams.braceDrainPerSec}`);
+     this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port,
+       actionParams:actionParams as any});
++    this.system.registerCrateTarget('crate:light-crate:1');
++    this.system.registerCrateTarget('crate:medium-block:1');
+     this.contacts=new ContactLifecycleTracker(this.runId);
+     this.adapter=new ProductionInputAdapter(this.log,{
+       onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;this.preSolveVel=null;
+@@ -327,7 +343,7 @@
+       codes:{reset:KeyCode.KEY_R,jump:KeyCode.SPACE,
+         burst:[KeyCode.SHIFT_LEFT,KeyCode.SHIFT_RIGHT],brace:KeyCode.KEY_F},
+       pressed:this.keys,
+-      onResetSuccess:()=>this.resetVisual(true),
++      onResetBeforeReady:()=>this.resetFixtures(),onResetSuccess:()=>this.resetVisual(true),
+     },e.keyCode);
+   }
+ 
+@@ -355,26 +371,42 @@
+       this.log('LIFECYCLE','BLUR guard expired -> safeStop');
+       this.keyTracker?.clear();this.latchedDir=null;
+       this.adapter.safeStop('blur');}}
+-  private resetFixtures(){
++  // R1: restore position+rotation+velocities and verify against the
++  // independent Bullet transform read; Node coordinates alone are not
++  // proof. Any failure returns false so ResetGate keeps READY closed.
++  private resetFixtures():boolean{
++    let allOk=true;
+     for(const f of this.fixtures){
+       try{
+         f.rb.setLinearVelocity(new Vec3(0,0,0));
+         f.rb.setAngularVelocity(new Vec3(0,0,0));
+         f.node.setWorldPosition(f.home.x,f.home.y,f.home.z);
++        (f.node as any).setWorldRotation(f.homeRot.x,f.homeRot.y,f.homeRot.z,f.homeRot.w);
+         const ps:any=PhysicsSystem.instance;
+-        if(ps&&typeof ps.syncSceneToPhysics==='function')ps.syncSceneToPhysics();
++        if(!ps||typeof ps.syncSceneToPhysics!=='function')throw new Error('sync-unavailable');
++        ps.syncSceneToPhysics();
+         f.rb.setLinearVelocity(new Vec3(0,0,0));
+         f.rb.setAngularVelocity(new Vec3(0,0,0));
+         try{(f.rb as any).wakeUp?.();}catch(_e){}
+-        const wp=f.node.worldPosition;
+-        const ok=Math.abs(wp.x-f.home.x)<0.05&&Math.abs(wp.y-f.home.y)<0.05&&Math.abs(wp.z-f.home.z)<0.05;
+-        this.log('RESET-FIXTURE',`name=${f.name} home=(${f.home.x},${f.home.y},${f.home.z}) after=(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)}) ok=${ok}`);
+-      }catch(_e){this.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
++        const bt=readBulletTransform(f.rb);
++        const lv=new Vec3(); f.rb.getLinearVelocity(lv);
++        const av=new Vec3(); (f.rb as any).getAngularVelocity(av);
++        const posOk=!!bt&&Math.abs(bt.position.x-f.home.x)<0.05
++          &&Math.abs(bt.position.y-f.home.y)<0.05&&Math.abs(bt.position.z-f.home.z)<0.05;
++        const dot=bt?Math.abs(bt.rotation.x*f.homeRot.x+bt.rotation.y*f.homeRot.y
++          +bt.rotation.z*f.homeRot.z+bt.rotation.w*f.homeRot.w):0;
++        const rotOk=!!bt&&dot>0.999;
++        const velOk=Math.hypot(lv.x,lv.y,lv.z)<0.05&&Math.hypot(av.x,av.y,av.z)<0.05;
++        const ok=posOk&&rotOk&&velOk;
++        if(!ok)allOk=false;
++        this.log('RESET-FIXTURE',`name=${f.name} bulletPos=${bt?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${dot.toFixed(4)} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}`);
++      }catch(_e){allOk=false;this.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
+     }
++    return allOk;
+   }
+   private setFlash(text:string,ms=1600){this.flashText=text;this.flashUntil=this.nowMs+ms;this.setLabel(text);}
+-  private resetVisual(full:boolean){this.latchedDir=null;this.keys.clear();
+-    if(full)this.resetFixtures();
++  private resetVisual(_full:boolean){this.latchedDir=null;this.keys.clear();
++    // Fixture physical reset already ran inside ResetGate before READY.
+     this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
+     this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
+     this.animState=''; this.playAnim('idle');
+@@ -411,7 +443,7 @@
+     this.log('READY',`qi=${this.system.am.qi} mode=${this.system.am.mode}`);
+   }
+   doReset(_why:string){
+-    const ok=new ResetGate(this.adapter).run(this.system,this.log);
++    const ok=new ResetGate(this.adapter).run(this.system,this.log,()=>this.resetFixtures());
+     if(ok)this.resetVisual(true);
+     return ok;
+   }
+@@ -469,14 +501,17 @@
+     const preSpeed=trusted?Math.hypot(sample!.x,sample!.z):NaN;
+     const dot=(trusted&&preSpeed>0.1&&dist>1e-6)
+       ?(sample!.x*dx+sample!.z*dz)/(preSpeed*dist):NaN;
+-    const cls=classifyTarget(other);
+-    const targetId=(typeof other==='string'&&other.trim().length>0&&other!=='?')?other:undefined;
++    // R1 identity/class/crate mapping from registry root entry only.
++    const chain:any[]=[]; let cur:any=ev?.otherCollider?.node;
++    while(cur){chain.push(cur.uuid);cur=cur.parent;}
++    const entry=this.targetRegistry.resolve(chain);
++    const cls=entry?entry.targetClass:'unclassified';
+     const r:any=this.system.topHitContact(uuid,this.nowMs,{
+       source:'move',moving:trusted&&preSpeed>0.1,
+       validDirection:Number.isFinite(dot)&&dot>0,
+-      targetClass:cls,targetId,dirDot:dot,speed:preSpeed,
++      targetClass:cls,targetId:entry?.targetId,crateId:entry?.crateId,dirDot:dot,speed:preSpeed,
+       moveVector:trusted?{x:sample!.x,y:sample!.z}:{x:0,y:0}});
+-    this.log('TOPHIT-RESULT',`target=${other} class=${cls} ok=${r.ok} gain=${r.ok?r.gain:0} qi=${this.system.am.qi.toFixed(1)} reason=${r.ok?'settled':r.reason} dot=${Number.isFinite(dot)?dot.toFixed(3):'nan'} preSpeed=${Number.isFinite(preSpeed)?preSpeed.toFixed(2):'nan'} sampleAgeMs=${Number.isFinite(age)?Math.round(age):'none'} impulseExecuted=${r.impulseExecuted===true}`);
++    this.log('TOPHIT-RESULT',`target=${other} class=${cls} ok=${r.ok} gain=${r.ok?r.gain:0} qi=${this.system.am.qi.toFixed(1)} reason=${r.ok?'settled':r.reason} dot=${Number.isFinite(dot)?dot.toFixed(3):'nan'} preSpeed=${Number.isFinite(preSpeed)?preSpeed.toFixed(2):'nan'} sampleAgeMs=${Number.isFinite(age)?Math.round(age):'none'} impulseExecuted=${r.impulseExecuted===true} crateSettled=${r.crateSettled===true} crateId=${r.crateId??'none'} targetId=${entry?.targetId??'none'}`);
+     if(r.ok&&r.gain>0)this.setFlash(`顶撞 +${r.gain.toFixed(1)} 气 ${r.qiAfter.toFixed(1)}`);
+     else if(r.ok)this.setFlash(`固定障碍 +0.0 气 ${this.system.am.qi.toFixed(1)}`);
+     else if(r.reason==='unclassified-target')this.setFlash(`未分类目标 +0.0 气 ${this.system.am.qi.toFixed(1)}`);
+--- /tmp/pre-r1/README.md	2026-12-28 14:42:29.496044922 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/README.md	2026-12-28 14:41:22.435856996 +0800
+@@ -1,57 +1,48 @@
+-# 《羊了个犟》正式工程隔离候选 formal-candidate-001
++# 《羊了个犟》顶撞收益与爆发连通隔离候选 formal-top-hit-burst-001
+ 
+-> 本目录是 YLJ-V14-FORMAL-INTEGRATION-001 建成、YLJ-V14-FORMAL-INTEGRATION-001-R1 补正的**隔离候选工程**，不是正式工程。它以旧正式工程快照为基线、V14 隔离工程为技术候选来源，在独立目录内组装基础架构，用于 Creator 构建、E3 预览和微信 E4 实测前的审查。
+-> 未经用户另行明确批准，不得把本目录合并、替换或覆盖到用户电脑上的正式工程，不得发布、提审或上线。
++> 本目录是 YLJ-V14-TOPHIT-BURST-001（含 R1 整体补正）建成的**隔离候选工程**，位于审查仓库 `reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/`，不是正式工程。本候选仅隔离验证，不等于正式工程已合并；未经用户另行明确批准，不得合并、替换或覆盖正式工程，不得发布、提审或上线。
+ 
+-## 引擎与入口
++## 当前状态（与生产配置一致）
+ 
+-- 引擎：Cocos Creator **3.8.6**（`project.json`、`package.json` 的 creator.version 均为 3.8.6）。请用 3.8.6 打开，不要用其他版本打开后保存，以免工程文件被升级改写。
+-- 唯一场景入口：`assets/Integration.scene`。
+-- 生产入口组件：`assets/scripts/d1/ProductionAssembly.ts`（ProductionAssembly），已挂在 Integration.scene 的 Stage1BaseRoot 节点上；场景与组件靠 Meta UUID 配对，不要手工改 `.scene` 或 `.meta` 里的 UUID。
+-- 正式脚本目录只有两个：
+-  - `assets/scripts/d1/`：D1 基础模块（MotionSystem、BulletPhysicsPort、ProductionInputAdapter、ActionManager、KeyboardGate、BuildGate、AnimationClipGate、ContactLifecycle、LandingJudge、TopHitPolicy 等）。
+-  - `assets/scripts/production/`：`ProductionConfig.ts`，生产配置唯一来源。基础配置初始犟气 30、爆发消耗 60、`topHit: null`（普通顶撞收益/冲量/木箱结算未接入，OPEN-14 未启用，不要调用 `createOpen14ProductionConfig`）。
+-- 正式资源：`assets/resources/sheep/fluffy-sheep-v2.glb`（占位蓬松羊，非美术定版，S1 美术暂停中）与 `assets/resources/white.png`。`assets/resources.meta` 当前把 resources 设为分包，这是临时方案，不是永久冻结的分包架构。
++- **topHit 已启用**：普通顶撞收益、冲量与木箱结算已从生产接触入口接通，爆发已完整连通（输入→扣气→真实物理位移）。
++- 犟气：初始 **30**、上限 100、爆发消耗 **60**。开局气不足爆发会被拒绝并显示「气不足」，这是预期行为；必须**先通过顶撞积气**达到 60 以上，再验证成功爆发（准确扣 60、真实窜出、不返气）。
++- 普通顶撞：移动接触自动触发，无顶撞按钮；同一目标收益递减 8/7.5/7/6.5/6/5.5、最低 5；收益/冲量/木箱结算统一受 650ms 门控；爆发不占该冷却。
++- 目标识别：棕色木箱 **LightCrate**（2kg，轻物，右前方）；灰蓝大块 **MediumBlock**（8kg，中型物，左后方，全速撞才结算）；黄色方块 **DynamicCube**（未分类，撞了不涨气）；四面墙为固定障碍（不涨气）。LightCrate/MediumBlock 是隔离验证夹具，不是正式第一关箱体规格冻结。
++- 犟住有效抵抗耗气：算法已实现（10/s），但生产环境无外力来源，**真机 UNVERIFIED/OPEN**，不要把「犟住+摇杆」当有效抵抗验收。
++- 检查点：快照字段仍 **OPEN** 并明确阻断，不验收完整恢复。
++- HUD 气量显示一位小数（如 qi=38.0），顶撞/拒绝有可见文字反馈。
+ 
+-## 隔离目录（不要移回 assets）
++## 引擎与入口
+ 
+-- `diagnostics/`：诊断隔离区。`diagnostics/assets/scripts/d1/` 下的 DiagnosticEntry、LogExport、RobotCheck 及 `diagnostics/ProductionAssembly.diagnostic.ts.txt`（原组装器诊断版副本）只供诊断构建参考，位于 `assets/` 之外，Creator 不会把它们当正式资源导入，正式构建不包含 LOG 导出按钮、机器人和诊断入口。不要把这三个文件复制回 `assets/scripts/d1/`。
+-- `archive/`：旧正式工程代码与历史嵌套副本的归档区（旧场景、旧脚本、旧文档、extensions 历史副本），位于 `assets/` 之外，不参与资源导入和编译，只作追溯保留，不要删除，也不要移回 `assets/`。`archive/` 内的历史 README 是旧工程说明，已失效，不要按它操作。
++- 引擎：Cocos Creator **3.8.6**，请用 3.8.6 打开，不要用其他版本打开后保存。
++- 唯一场景入口：`assets/Integration.scene`；生产入口组件 `assets/scripts/d1/ProductionAssembly.ts`。
++- 生产配置唯一来源：`assets/scripts/production/ProductionConfig.ts` 的 `topHitBurstActionParams()`（数值来自已裁决 OPEN-14 配置）。
++- 正式资源：`assets/resources/sheep/fluffy-sheep-v2.glb`（占位蓬松羊，非美术定版）与 `assets/resources/white.png`；resources 分包为临时方案，未冻结为永久架构。
++- `diagnostics/` 与 `archive/` 在 `assets/` 之外，不参与正式构建；不要移回 assets。诊断验收包 `preview-diagnostic-top-hit-burst-001.zip`（键盘+RESET按钮）与正式包物理隔离，正式构建不含诊断入口。
+ 
+ ## 横屏配置
+ 
+-- 微信小游戏横屏：`build-templates/wechatgame/game.json` 中 `"deviceOrientation": "landscape"`，与 1280×720 横屏设计一致。
+-- 构建后必须核对实际产物：打开构建输出目录里的 `game.json`，确认 `deviceOrientation` 仍为 `landscape`。模板正确不等于产物正确，产物对不上就停下来记录，不要继续真机测试。
++- `build-templates/wechatgame/game.json` 为 `"deviceOrientation": "landscape"`（1280×720 横屏），且无空 workers 字段。
++- 构建后必须核对产物 `game.json` 横屏一致；模板正确不等于产物正确。
+ 
+ ## 打开、预览、构建步骤（Windows，零编程基础版）
+ 
+-1. 解压候选 ZIP，得到 `formal-candidate-001` 文件夹，放在一个不含中文和空格的路径下（例如 `D:\yang-test\formal-candidate-001`）。
+-2. 打开 Cocos Creator 3.8.6，在项目列表点「导入」，选中 `formal-candidate-001` 文件夹。首次打开 Creator 会自动重新生成 `library/`、`temp/` 缓存（候选包里没有缓存，这是正常的），等导入进度走完。
+-3. 在 Creator 左下角「资源管理器」里双击 `assets/Integration.scene` 打开唯一场景。
+-4. 构建前先确认物理后端：菜单「项目 → 项目设置 → 功能裁剪」，物理引擎选 **bullet**（不要选 builtin）。
+-5. 点编辑器上方预览按钮运行预览：应看到羊、左摇杆和 JUMP / BURST / BRACE 三个按钮，画面标签显示 `qi=30`。初始犟气 30 小于爆发消耗 60，此时点 BURST 应被拒绝、羊不冲刺，这是预期行为，不是故障。
+-6. 构建微信小游戏：菜单「项目 → 构建发布」，平台选「微信小游戏」，构建场景选 Integration，点「构建」。构建完成后先打开输出目录的 `game.json` 核对横屏（见上），再用微信开发者工具导入输出目录预览、扫码真机。
+-7. 不要在本工程里新建场景替代 Integration.scene，不要改 `assets/` 下任何 `.meta` 文件的 UUID。
+-
+-## 候选门禁（Node 自动化检查）
+-
+-门禁脚本在审查仓库证据目录：`reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/candidate-gate-test.mjs`。在审查仓库根目录执行：
+-
+-```bash
+-node reports/FORMAL-INTEGRATION-V14-001/evidence/formal-candidate-001/candidate-gate-test.mjs
+-```
+-
+-全部 PASS 且退出码为 0 才算门禁通过。门禁检查横屏配置、诊断隔离、旧代码归档、topHit 关闭与犟气参数、场景与组件 UUID 配对、185 项迁移表完整性、Meta 配对、爆发拒绝行为和羊模型哈希。改动候选任何文件后都要重跑门禁。
+-
+-## 证据等级与当前状态
+-
+-- E2（Node 自动化测试）：config-isolation、formal-v11、animation-clip-gate、candidate gate 四组已对本候选重跑，原始日志在证据目录 `e2-logs/`。E2 只证明逻辑与静态配置，不证明 Creator 能构建、不证明真机能跑。
+-- E3（Creator 3.8.6 预览/构建）：**UNVERIFIED**。本候选尚未由用户在 Creator 里打开、预览和构建，缓存重生成、Bullet 后端、场景加载都要实测确认。
+-- E4（微信开发者工具与真机）：**UNVERIFIED**。尚未用本候选构建产物做开发者工具和真机测试；爆发拒绝验收步骤见证据目录 `E4验证准备与未验证清单.md`。
+-- 主包大小：**UNVERIFIED**，要等真实构建产物逐文件核算。
+-
+-## 尚未验证 / 未决定事项
+-
+-- Creator 首次导入、缓存重生成、功能裁剪 bullet、构建产物横屏与诊断隔离的产物级核验：UNVERIFIED。
+-- 微信开发者工具、真机首屏与操作、主包/分包体积：UNVERIFIED。
+-- OPEN：普通顶撞与 OPEN-14 实施（topHit 继续关闭）、检查点快照字段、音频清单、resources 永久分包架构、摇杆正式布局与多点优先级、羊步态与生命感、S1 美术定版。以上均未裁决或未实施，不要在本工程里自行补上。
++1. 解压候选 ZIP 得到 `formal-top-hit-burst-001` 文件夹，放在不含中文和空格的路径下。
++2. Cocos Creator 3.8.6 导入该文件夹，等首次导入缓存生成完成。
++3. 双击 `assets/Integration.scene` 打开唯一场景。
++4. 「项目 → 项目设置 → 功能裁剪」物理引擎选 **bullet**（不要 builtin）。
++5. 预览：应看到羊、左摇杆、JUMP/BURST/BRACE 按钮，标签 `qi=30.0`。先撞棕色木箱积气，再验爆发；桌面预览用诊断包（WASD/方向键、空格跳、Shift 爆发、F 犟住、R 重置）。
++6. 微信构建按审查仓库构建设置固定清单 B 方案（分离引擎关、引擎原生代码分包开、Wasm3D 物理开、resources 小游戏分包、Bullet、横屏、仅 Integration、调试关），构建后核对 game.json，再开发者工具导入、扫码真机。
++7. 不要新建场景替代 Integration.scene，不要改 `.meta` UUID。
++
++## 门禁与证据
++
++- 机器门禁：审查仓库 `reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-check-top-hit-burst.sh`，退出码 0 才算通过。
++- E2 证据：同目录 `e2-tests/` 与原始日志；执行报告 `执行报告R1.md`。E2 只证明逻辑与静态配置，不证明 Creator 构建或真机。
++- 真机验收说明：`evidence/top-hit-burst-001/真机验收说明.md`（一轮测完，日志回传判定）。
++
++## 证据等级与未验证项
++
++- E2（Node 自动化）：已跑，见证据目录原始日志。
++- E3（Creator 预览/构建）、E4（微信开发者工具与真机）、主包/总包体积：**UNVERIFIED**，待用户实测与构建后逐文件核算（主包≤3,500,000 字节、总量≤31,457,280 字节）。
++- OPEN：犟住有效抵抗真机耗气、检查点快照字段、音频清单、resources 永久分包架构、羊步态与生命感、S1 美术定版。均未裁决或未实施，不要在本工程自行补上。

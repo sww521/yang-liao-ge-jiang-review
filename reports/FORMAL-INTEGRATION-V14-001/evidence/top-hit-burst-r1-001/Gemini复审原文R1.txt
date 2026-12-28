@@ -1,0 +1,50 @@
+作为独立复审员，我已对 R1 任务书、执行报告、完整 diff 以及 E2 日志进行了严格的逐项交叉核对。现将四个必须修改项的复审结果汇报如下：
+
+---
+
+### 一、 逐项核对与判定
+
+#### 1. 问题1：木箱结算未从生产入口接通
+* **任务书要求**：明确稳定目标到木箱映射、生产入口传正确结算身份、固定/未分类不得误结算、物理失败收益/计数/冷却/木箱一起回滚、不允许仅靠日志宣称。验收：轻/中型成功顶撞物理与逻辑结算符合设计，固定不增益不误结算，未分类不增益不结算，650ms不重复结算，物理失败账本冷却木箱原状。
+* **执行报告与 Diff 核对**：
+  * `ProductionAssembly.ts` 中通过 `targetRegistry` 建立了物理节点到 `crate:light-crate:1` 及 `crate:medium-block:1` 的显式映射，并在调用 `MotionSystem` 时传入了 `crateId`。
+  * `MotionSystem.ts` 增加了事务前校验逻辑：`light`/`medium` 必须携带已注册的合法 `crateId` 否则触发 `crate-not-registered` 拒绝；`fixed`/`unclassified` 携带 `crateId` 则触发 `crate-settlement-not-allowed` 拒绝，先于任何账本写入。
+  * 物理成功后事务同步更新 `world.crates[ctx.crateId] = 'settled'`。由于采用事务快照机制（`ActionManager.txSnapshot()`），若物理仿真失败，收益、计数、冷却均可回滚，木箱状态维持不变。
+  * 测试断言：包含 E2 顶撞成功与负向分支验证（缺 crateId、fixed 带 crateId 等）。
+* **判定：PASS**（真正修复，逻辑严密，无假成功/范围扩大）。
+
+#### 2. 问题2：targetId用节点名称不保证唯一
+* **任务书要求**：稳定唯一目标根节点身份、同目标多Collider同targetId、同名不同目标不同targetId、不得退回contactId、无法取得可靠唯一身份拒绝。验收：同名目标各自首次收益、多Collider不重复账本、targetId缺失拒绝账本气不变。
+* **执行报告与 Diff 核对**：
+  * `TopHitPolicy.ts` 新增了 `TargetRegistry` 类，按根节点实例 `uuid` 注册唯一 `targetId`，对重复 root 或重复 `targetId` 抛错。
+  * `ProductionAssembly.ts` 中通过祖先链向上解析（`ancestor chain to single registered root entry`），确保多 Collider 能够正确归一到同一个目标条目，共享账本与身份。
+  * 不再依赖或回退到节点名称（`node.name`）作为分类或身份依据；若目标未注册，则 `resolve` 返回 null 并在后续流程中拒绝结算。
+* **判定：PASS**（真正修复，架构清晰，彻底解决了同名及多Collider身份冲突问题）。
+
+#### 3. 主动整关Reset未恢复验证完整物理状态
+* **任务书要求**：保存初始位置旋转、恢复位置旋转线/角速度、Creator3.8.6/Bullet接口同步、物理读回核验不能只查Node、任一失败整关Reset失败保持安全停止不得开放READY、普通失败不复位动态目标、检查点OPEN阻断。验收：推动旋转三目标后主动重开位置旋转线/角速度恢复、读回一致、注入失败Reset不成功READY不开放、局部恢复保留目标状态、检查点OPEN阻断。
+* **执行报告与 Diff 核对**：
+  * `ProductionAssembly.ts` 在夹具初始化时完整记录了 `home`（位置）和 `homeRot`（四元数旋转）。
+  * `resetFixtures()` 中执行了：清空线/角速度 $\rightarrow$ 设回 `home`/`homeRot` $\rightarrow$ `syncSceneToPhysics()` $\rightarrow$ 再次清空速度 $\rightarrow$ 通过 `readBulletTransform(rb)` 从独立 Bullet 物理后端读取位置与四元数进行对比（位置误差 $<0.05$，旋转点积 $>0.999$，速度归零）。
+  * `ProductionInputAdapter.ts`（`ResetGate`）将 `extraReset()`（即 `resetFixtures()`）的返回值纳入逻辑判定：若任一夹具物理读回或恢复失败，`extraReset()` 返回 `false`，门控随即将系统打入 `safeStop`，强行锁死 `ready = false`，绝不开放 READY。
+* **判定：PASS**（真正修复，做到了底层物理读回与失败闭环安全停止）。
+
+#### 4. 问题4：README旧说明
+* **任务书要求**：当前名称目录、已启用topHit爆发连通、初始30爆发60先顶撞积气、目标识别、犟住UNVERIFIED/OPEN、检查点OPEN阻断、更新构建门禁证据真机路径、仅隔离验证不等于正式合并。
+* **执行报告与 Diff 核对**：
+  * `README.md` 已全面重写，标题变更为 `《羊了个犟》顶撞收益与爆发连通隔离候选 formal-top-hit-burst-001`。
+  * 详细声明了当前状态（topHit 已启用、初始30气、需先顶撞积气再验爆发）、未验证项（E3/E4/真机 UNVERIFIED）以及严格禁止合并、替换正式工程的警示红线。
+* **判定：PASS**（内容完整、合规，未包含误导性信息）。
+
+---
+
+### 二、 总判定与结论
+
+* **总判定**：**可提交**
+* **必须修复项清单**：
+  1. 木箱结算生产接通与事务防呆（已完成，PASS）
+  2. `TargetRegistry` 唯一身份与多Collider解析（已完成，PASS）
+  3. `resetFixtures` 物理状态恢复及 Bullet 读回核验、失败关闭 READY（已完成，PASS）
+  4. `README.md` 整体同步更新（已完成，PASS）
+
+本候选圆满完成 R1 任务书规定的全部补正与验证要求，测试用例全部通过（R1 33/33, top-hit 58/58, reset-entry 17/17, gate 30 退出码 0），未发现假成功、证据冒充或范围扩大现象。准予进入后续流程。

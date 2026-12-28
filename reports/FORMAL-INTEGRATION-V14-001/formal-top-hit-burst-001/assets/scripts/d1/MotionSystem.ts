@@ -71,9 +71,27 @@ export class MotionSystem{
     this.layoutEditor.current=clone(r.layout); this.layoutEditor.cancel(); this.syncLayout(); return r; }
   // 普通顶撞事务:650ms门控先行;拒绝时冲量/收益/木箱副作用全零;
   // 通过时Motion执行冲量、账本收益已结算、木箱状态同步结算。
+  // R1: explicit target->crate-state registration. Only registered
+  // crateIds can settle; registration is idempotent and never resets
+  // an already-settled crate.
+  registerCrateTarget(crateId:string):boolean{
+    if(typeof crateId!=='string'||crateId.trim().length===0)return false;
+    if(!(crateId in this.world.crates))this.world.crates[crateId]='initial';
+    return true;
+  }
   topHitContact(contactId:string,now:number,ctx:any){
     // 事务闭环:门控预提交后执行物理;物理失败全量回滚(收益/计数/冷却/接触)+安全停止,绝不假成功。
     if(this.physicsFault)return {ok:false,reason:'physics-fault-latched',impulseExecuted:false,crateSettled:false,gain:0};
+    // R1 crate settlement is part of the same transaction: settleable
+    // classes must carry a registered crateId, fixed/unclassified must
+    // carry none. Validation precedes any ledger write.
+    const cls=ctx?.targetClass;
+    if(cls==='light'||cls==='medium'){
+      if(typeof ctx.crateId!=='string'||!(ctx.crateId in this.world.crates))
+        return {ok:false,reason:'crate-not-registered',impulseExecuted:false,crateSettled:false,gain:0};
+    }else if(ctx&&ctx.crateId!==undefined){
+      return {ok:false,reason:'crate-settlement-not-allowed',impulseExecuted:false,crateSettled:false,gain:0};
+    }
     const snap=this.am.txSnapshot();
     const r:any=this.am.topHit(contactId,now,ctx);
     if(!r.ok)return {...r,impulseExecuted:false,crateSettled:false};
@@ -86,10 +104,13 @@ export class MotionSystem{
       return {ok:false,reason:(imp&&imp.reason)||'physics-failed',rollbackOk:imp?.rollbackOk===true,physicsFault:true,impulseExecuted:false,crateSettled:false,gain:0};
     }
     let crateSettled=false;
-    if(ctx&&typeof ctx.crateId==='string'&&ctx.crateId in this.world.crates){
+    if(cls==='light'||cls==='medium'){
       this.world.crates[ctx.crateId]='settled'; crateSettled=true;
     }
-    return {...r,impulseExecuted:true,crateSettled,velocity:imp.velocity};
+    return {...r,impulseExecuted:true,crateSettled,
+      crateId:crateSettled?ctx.crateId:undefined,
+      crateState:crateSettled?this.world.crates[ctx.crateId]:undefined,
+      velocity:imp.velocity};
   }
   touchStart(id:number,x:number,y:number,now:number){
     if(this.layoutEditor.editing)return{ok:false,ignored:'editing'};
@@ -196,7 +217,7 @@ export class MotionSystem{
         targetPosition=prepared.position;
       }else{
         this.am.clearLedger();
-        this.world.roads=new Set();this.world.crates={c1:'initial'};
+        this.world.roads=new Set();for(const k of Object.keys(this.world.crates))this.world.crates[k]='initial';
         this.world.mechanisms={gate:'closed'};this.world.rescue='pending';this.world.carrying=false;
         this.world.progress=1;targetPosition=clone(this.world.start);
       }

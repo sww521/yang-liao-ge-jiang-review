@@ -115,7 +115,7 @@ export class ActionManager{
     this.qi=Math.min(this.params.qiMax,this.qi+gain); // 满气溢出截断丢弃
     this.q12++; this.lastTopHit={contactId,at:now,source:ctx.source??'move'};
     return {ok:true,gain,qiBefore,qiAfter:this.qi,targetClass:cls,targetId,
-      impulse:true,crateSettled:cls!=='fixed'};
+      impulse:true,crateSettled:false /* settlement authority: MotionSystem transaction */};
   }
   topHitExit(contactId:string){this.activeContacts.delete(contactId);}
   onLand(){ if(this.mode==='air')this.mode=(this.move.x||this.move.y)?'move':'idle'; }

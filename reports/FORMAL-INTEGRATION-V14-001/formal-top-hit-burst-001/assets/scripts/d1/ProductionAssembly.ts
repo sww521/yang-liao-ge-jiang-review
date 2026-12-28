@@ -7,10 +7,10 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   Prefab, resources, instantiate, SkeletalAnimation, AnimationClip, EventKeyboard, Animation } from 'cc';
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
-import { BulletPhysicsPort } from './BulletPhysicsPort';
+import { BulletPhysicsPort, readBulletTransform } from './BulletPhysicsPort';
 import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { topHitBurstActionParams } from '../production/ProductionConfig';
-import { classifyTarget } from './TopHitPolicy';
+import { classifyTarget, TargetRegistry } from './TopHitPolicy';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
 import type { DiagnosticConfig } from './BuildGate';
 import { WECHAT } from 'cc/env';
@@ -66,7 +66,8 @@ export class ProductionAssembly extends Component {
   // a failed physics read clears the sample so settlement rejects.
   private preSolveVel:{x:number;z:number;at:number}|null=null;
   private flashText=''; private flashUntil=-1e9; private lastRejectionCount=0;
-  private fixtures:{name:string;node:Node;rb:RigidBody;home:{x:number;y:number;z:number}}[]=[];
+  private fixtures:{name:string;node:Node;rb:RigidBody;home:{x:number;y:number;z:number};homeRot:{x:number;y:number;z:number;w:number}}[]=[];
+  private targetRegistry=new TargetRegistry();
 
   private mat(r:number,g:number,b:number):Material|null{
     for(const effectName of ['builtin-unlit','builtin-standard']){
@@ -123,10 +124,16 @@ export class ProductionAssembly extends Component {
       ps.autoSimulation=true; }
     this.log('ENV',`runId=${this.runId} engineVersion=${VERSION} scene=Integration physicsWorld=${ps?.physicsWorld?.constructor?.name} fixedTimeStep=${ps?.fixedTimeStep}`);
     this.box('Ground',new Vec3(0,-0.5,0),new Vec3(24,1,18),[110,190,95],GROUND);
-    this.box('ObstacleWall',new Vec3(0,1,-2.2),new Vec3(5,2,0.6),[170,120,80],GROUND);
-    this.box('EastBlock',new Vec3(4.5,1,3),new Vec3(1,2,5),[150,140,190],GROUND);
-    this.box('WestBlock',new Vec3(-4.5,1,3),new Vec3(1,2,5),[150,190,170],GROUND);
-    this.box('SouthWall',new Vec3(0,1,8),new Vec3(8,2,0.6),[190,170,120],GROUND);
+    const wallNodes=[
+      this.box('ObstacleWall',new Vec3(0,1,-2.2),new Vec3(5,2,0.6),[170,120,80],GROUND),
+      this.box('EastBlock',new Vec3(4.5,1,3),new Vec3(1,2,5),[150,140,190],GROUND),
+      this.box('WestBlock',new Vec3(-4.5,1,3),new Vec3(1,2,5),[150,190,170],GROUND),
+      this.box('SouthWall',new Vec3(0,1,8),new Vec3(8,2,0.6),[190,170,120],GROUND)];
+    // R1 unique stable target identity per root node instance; class and
+    // crate mapping come from this registry, never from node name.
+    const wallIds=['fixed:obstacle-wall:1','fixed:east-block:1','fixed:west-block:1','fixed:south-wall:1'];
+    wallNodes.forEach((n,i)=>this.targetRegistry.register((n as any).uuid,
+      {targetId:wallIds[i],targetClass:'fixed'}));
     const dynCube=this.box('DynamicCube',new Vec3(-3.5,0.51,-1),new Vec3(1,1,1),
       [230,160,60],PROP,ERigidBodyType.DYNAMIC,1);
     // V1.1 verification fixtures only (not frozen level-1 crate specs):
@@ -135,10 +142,17 @@ export class ProductionAssembly extends Component {
       [185,125,65],PROP,ERigidBodyType.DYNAMIC,2);
     const mediumBlock=this.box('MediumBlock',new Vec3(-2,0.61,6),new Vec3(1.2,1.2,1.2),
       [90,100,130],PROP,ERigidBodyType.DYNAMIC,8);
+    this.targetRegistry.register((dynCube as any).uuid,
+      {targetId:'fixture:dynamic-cube:1',targetClass:'unclassified'});
+    this.targetRegistry.register((lightCrate as any).uuid,
+      {targetId:'fixture:light-crate:1',targetClass:'light',crateId:'crate:light-crate:1'});
+    this.targetRegistry.register((mediumBlock as any).uuid,
+      {targetId:'fixture:medium-block:1',targetClass:'medium',crateId:'crate:medium-block:1'});
     for(const n of [dynCube,lightCrate,mediumBlock]){
-      const wp=n.worldPosition;
+      const wp=n.worldPosition; const wr:any=n.worldRotation;
       this.fixtures.push({name:n.name,node:n,rb:n.getComponent(RigidBody) as RigidBody,
-        home:{x:wp.x,y:wp.y,z:wp.z}});
+        home:{x:wp.x,y:wp.y,z:wp.z},
+        homeRot:{x:wr.x,y:wr.y,z:wr.z,w:wr.w}});
     }
     this.log('FIXTURES','DynamicCube=unclassified mass=1 LightCrate=light mass=2 MediumBlock=medium mass=8');
     this.physicsRoot=new Node('PhysicsRoot'); this.physicsRoot.layer=Layers.Enum.DEFAULT;
@@ -180,6 +194,8 @@ export class ProductionAssembly extends Component {
     this.log('TOPHIT-ENABLED',`qiInitial=${actionParams.qiInitial} qiMax=${actionParams.qiMax} burstCost=${actionParams.burstCost} gains=${actionParams.topHitGains.join('/')} floor=${actionParams.gainFloor} cooldownMs=${actionParams.cooldownMs} braceDrainPerSec=${actionParams.braceDrainPerSec}`);
     this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port,
       actionParams:actionParams as any});
+    this.system.registerCrateTarget('crate:light-crate:1');
+    this.system.registerCrateTarget('crate:medium-block:1');
     this.contacts=new ContactLifecycleTracker(this.runId);
     this.adapter=new ProductionInputAdapter(this.log,{
       onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;this.preSolveVel=null;
@@ -327,7 +343,7 @@ export class ProductionAssembly extends Component {
       codes:{reset:KeyCode.KEY_R,jump:KeyCode.SPACE,
         burst:[KeyCode.SHIFT_LEFT,KeyCode.SHIFT_RIGHT],brace:KeyCode.KEY_F},
       pressed:this.keys,
-      onResetSuccess:()=>this.resetVisual(true),
+      onResetBeforeReady:()=>this.resetFixtures(),onResetSuccess:()=>this.resetVisual(true),
     },e.keyCode);
   }
 
@@ -355,26 +371,42 @@ export class ProductionAssembly extends Component {
       this.log('LIFECYCLE','BLUR guard expired -> safeStop');
       this.keyTracker?.clear();this.latchedDir=null;
       this.adapter.safeStop('blur');}}
-  private resetFixtures(){
+  // R1: restore position+rotation+velocities and verify against the
+  // independent Bullet transform read; Node coordinates alone are not
+  // proof. Any failure returns false so ResetGate keeps READY closed.
+  private resetFixtures():boolean{
+    let allOk=true;
     for(const f of this.fixtures){
       try{
         f.rb.setLinearVelocity(new Vec3(0,0,0));
         f.rb.setAngularVelocity(new Vec3(0,0,0));
         f.node.setWorldPosition(f.home.x,f.home.y,f.home.z);
+        (f.node as any).setWorldRotation(f.homeRot.x,f.homeRot.y,f.homeRot.z,f.homeRot.w);
         const ps:any=PhysicsSystem.instance;
-        if(ps&&typeof ps.syncSceneToPhysics==='function')ps.syncSceneToPhysics();
+        if(!ps||typeof ps.syncSceneToPhysics!=='function')throw new Error('sync-unavailable');
+        ps.syncSceneToPhysics();
         f.rb.setLinearVelocity(new Vec3(0,0,0));
         f.rb.setAngularVelocity(new Vec3(0,0,0));
         try{(f.rb as any).wakeUp?.();}catch(_e){}
-        const wp=f.node.worldPosition;
-        const ok=Math.abs(wp.x-f.home.x)<0.05&&Math.abs(wp.y-f.home.y)<0.05&&Math.abs(wp.z-f.home.z)<0.05;
-        this.log('RESET-FIXTURE',`name=${f.name} home=(${f.home.x},${f.home.y},${f.home.z}) after=(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)}) ok=${ok}`);
-      }catch(_e){this.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
+        const bt=readBulletTransform(f.rb);
+        const lv=new Vec3(); f.rb.getLinearVelocity(lv);
+        const av=new Vec3(); (f.rb as any).getAngularVelocity(av);
+        const posOk=!!bt&&Math.abs(bt.position.x-f.home.x)<0.05
+          &&Math.abs(bt.position.y-f.home.y)<0.05&&Math.abs(bt.position.z-f.home.z)<0.05;
+        const dot=bt?Math.abs(bt.rotation.x*f.homeRot.x+bt.rotation.y*f.homeRot.y
+          +bt.rotation.z*f.homeRot.z+bt.rotation.w*f.homeRot.w):0;
+        const rotOk=!!bt&&dot>0.999;
+        const velOk=Math.hypot(lv.x,lv.y,lv.z)<0.05&&Math.hypot(av.x,av.y,av.z)<0.05;
+        const ok=posOk&&rotOk&&velOk;
+        if(!ok)allOk=false;
+        this.log('RESET-FIXTURE',`name=${f.name} bulletPos=${bt?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${dot.toFixed(4)} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}`);
+      }catch(_e){allOk=false;this.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
     }
+    return allOk;
   }
   private setFlash(text:string,ms=1600){this.flashText=text;this.flashUntil=this.nowMs+ms;this.setLabel(text);}
-  private resetVisual(full:boolean){this.latchedDir=null;this.keys.clear();
-    if(full)this.resetFixtures();
+  private resetVisual(_full:boolean){this.latchedDir=null;this.keys.clear();
+    // Fixture physical reset already ran inside ResetGate before READY.
     this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
     this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
     this.animState=''; this.playAnim('idle');
@@ -411,7 +443,7 @@ export class ProductionAssembly extends Component {
     this.log('READY',`qi=${this.system.am.qi} mode=${this.system.am.mode}`);
   }
   doReset(_why:string){
-    const ok=new ResetGate(this.adapter).run(this.system,this.log);
+    const ok=new ResetGate(this.adapter).run(this.system,this.log,()=>this.resetFixtures());
     if(ok)this.resetVisual(true);
     return ok;
   }
@@ -469,14 +501,17 @@ export class ProductionAssembly extends Component {
     const preSpeed=trusted?Math.hypot(sample!.x,sample!.z):NaN;
     const dot=(trusted&&preSpeed>0.1&&dist>1e-6)
       ?(sample!.x*dx+sample!.z*dz)/(preSpeed*dist):NaN;
-    const cls=classifyTarget(other);
-    const targetId=(typeof other==='string'&&other.trim().length>0&&other!=='?')?other:undefined;
+    // R1 identity/class/crate mapping from registry root entry only.
+    const chain:any[]=[]; let cur:any=ev?.otherCollider?.node;
+    while(cur){chain.push(cur.uuid);cur=cur.parent;}
+    const entry=this.targetRegistry.resolve(chain);
+    const cls=entry?entry.targetClass:'unclassified';
     const r:any=this.system.topHitContact(uuid,this.nowMs,{
       source:'move',moving:trusted&&preSpeed>0.1,
       validDirection:Number.isFinite(dot)&&dot>0,
-      targetClass:cls,targetId,dirDot:dot,speed:preSpeed,
+      targetClass:cls,targetId:entry?.targetId,crateId:entry?.crateId,dirDot:dot,speed:preSpeed,
       moveVector:trusted?{x:sample!.x,y:sample!.z}:{x:0,y:0}});
-    this.log('TOPHIT-RESULT',`target=${other} class=${cls} ok=${r.ok} gain=${r.ok?r.gain:0} qi=${this.system.am.qi.toFixed(1)} reason=${r.ok?'settled':r.reason} dot=${Number.isFinite(dot)?dot.toFixed(3):'nan'} preSpeed=${Number.isFinite(preSpeed)?preSpeed.toFixed(2):'nan'} sampleAgeMs=${Number.isFinite(age)?Math.round(age):'none'} impulseExecuted=${r.impulseExecuted===true}`);
+    this.log('TOPHIT-RESULT',`target=${other} class=${cls} ok=${r.ok} gain=${r.ok?r.gain:0} qi=${this.system.am.qi.toFixed(1)} reason=${r.ok?'settled':r.reason} dot=${Number.isFinite(dot)?dot.toFixed(3):'nan'} preSpeed=${Number.isFinite(preSpeed)?preSpeed.toFixed(2):'nan'} sampleAgeMs=${Number.isFinite(age)?Math.round(age):'none'} impulseExecuted=${r.impulseExecuted===true} crateSettled=${r.crateSettled===true} crateId=${r.crateId??'none'} targetId=${entry?.targetId??'none'}`);
     if(r.ok&&r.gain>0)this.setFlash(`顶撞 +${r.gain.toFixed(1)} 气 ${r.qiAfter.toFixed(1)}`);
     else if(r.ok)this.setFlash(`固定障碍 +0.0 气 ${this.system.am.qi.toFixed(1)}`);
     else if(r.reason==='unclassified-target')this.setFlash(`未分类目标 +0.0 气 ${this.system.am.qi.toFixed(1)}`);
