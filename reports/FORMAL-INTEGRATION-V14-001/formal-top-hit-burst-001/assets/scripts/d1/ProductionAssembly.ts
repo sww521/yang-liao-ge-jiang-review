@@ -8,7 +8,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
 import { BulletPhysicsPort, readBulletTransform, resetFixturesProduction, verifyFixturesProduction, BulletSubstepCounter } from './BulletPhysicsPort';
-import { ProductionInputAdapter, PauseRestartUiCore, bindPhysicsFault,dispatchKeyboardEvent,ensureRestartFailureUi} from './ProductionInputAdapter';
+import { ProductionInputAdapter, PauseRestartUiCore, bindPhysicsFault,dispatchKeyboardEvent,ensureRestartFailureUi,renderRestartFailureFallback,dispatchOverlayButtonTap,beginRestartSafely} from './ProductionInputAdapter';
 import { topHitBurstActionParams } from '../production/ProductionConfig';
 import { classifyTarget, TargetRegistry } from './TopHitPolicy';
 import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
@@ -446,24 +446,39 @@ export class ProductionAssembly extends Component {
     // UI core is already in executing (confirm/retry/direct diagnostic).
     this.adapter.paused=false;
     const ps:any=PhysicsSystem.instance; if(ps)ps.autoSimulation=true;
-    this.refreshPauseUi();
-    const counter=this.installSubstepCounter();
-    const accepted=this.adapter.gate().begin(this.system,this.log,{
-      counter,requiredSubsteps:2,timeoutMs:5000,
-      staticReset:()=>this.resetFixtures(),
-      verifyAfterStep:()=>this.verifyResetStability(),
-      onSuccess:()=>{this.resetVisual(true);this.pauseUi.markReady();this.refreshPauseUi();
-        this.setLabel('READY');},
-      onFailure:(reason:string)=>{const path=ensureRestartFailureUi(this.pauseUi,
+    return beginRestartSafely({
+      refreshExecuting:()=>this.refreshPauseUi(),
+      installCounter:()=>this.installSubstepCounter(),
+      gateBegin:(counter:any)=>{
+        const accepted=this.adapter.gate().begin(this.system,this.log,{
+          counter,requiredSubsteps:2,timeoutMs:5000,
+          staticReset:()=>this.resetFixtures(),
+          verifyAfterStep:()=>this.verifyResetStability(),
+          onSuccess:()=>{this.resetVisual(true);this.pauseUi.markReady();this.refreshPauseUi();
+            this.setLabel('READY');},
+          onFailure:(reason:string)=>{const path=ensureRestartFailureUi(this.pauseUi,
+              ()=>this.refreshPauseUi(),()=>this.showRestartFailureFallback());
+            try{this.setLabel('重开失败');}catch(_e){}
+            this.log('RESTART-FAILED-UI',`reason=${reason} path=${path}`);},
+        });
+        if(!accepted&&this.pauseUi.state==='executing'){
+          ensureRestartFailureUi(this.pauseUi,()=>this.refreshPauseUi(),
+            ()=>this.showRestartFailureFallback());
+          try{this.setLabel('重开失败');}catch(_e){}}
+        return accepted;
+      },
+      onPreGateFailure:(reason:string)=>{
+        // R3: pre-gate UI/counter exception -> unified safe failure.
+        const ps2:any=PhysicsSystem.instance; if(ps2)ps2.autoSimulation=false;
+        this.adapter.ready=false; this.adapter.resetFailed=true;
+        this.adapter.resetFailures.push({reason,epoch:this.adapter.epoch});
+        try{this.system.am.enterSafeStop();}catch(_e){}
+        const path=ensureRestartFailureUi(this.pauseUi,
           ()=>this.refreshPauseUi(),()=>this.showRestartFailureFallback());
         try{this.setLabel('重开失败');}catch(_e){}
-        this.log('RESTART-FAILED-UI',`reason=${reason} path=${path}`);},
+        this.log('RESTART-PRE-GATE-FAILED',`reason=${reason} path=${path}`);
+      },
     });
-    if(!accepted&&this.pauseUi.state==='executing'){
-      ensureRestartFailureUi(this.pauseUi,()=>this.refreshPauseUi(),
-        ()=>this.showRestartFailureFallback());
-      try{this.setLabel('重开失败');}catch(_e){}}
-    return accepted;
   }
   private beginRestartDirect():boolean{
     if(this.adapter.paused||this.adapter.resetInProgress)return false;
@@ -477,39 +492,43 @@ export class ProductionAssembly extends Component {
     this.system.am.clearTransient(); this.preSolveVel=null;
     return this.beginRestart();
   }
-  // R2 independent minimal failure render: does not reuse
-  // refreshPauseUi. Each step guarded so a label/graphics error cannot
-  // lose the RETRY entry (registered in overlayButtons for the tap
-  // handler). Only reached when the normal refresh threw.
+  // R3: independent minimal failure render via the shared production
+  // renderRestartFailureFallback with Cocos primitives. Does not call
+  // refreshPauseUi. RETRY hit registers only if visible entry created.
   private showRestartFailureFallback(){
     if(!this.overlay)return;
-    try{this.overlay.active=true;}catch(_e){}
-    this.overlayButtons=[{name:'RETRY',x:0,y:-80,w:260,h:84}];
-    try{for(const ch of [...this.overlay.children])ch.destroy();}catch(_e){}
-    try{
-      const dim=new Node('FailDim'); this.overlay.addChild(dim);
-      const dui=dim.addComponent(UITransform);
-      const visible=view.getVisibleSize();
-      dui.setContentSize(visible.width,visible.height); dui.setAnchorPoint(0.5,0.5);
-      const dg=dim.addComponent(Graphics); dg.fillColor=new Color(10,10,20,200);
-      dg.rect(-visible.width/2,-visible.height/2,visible.width,visible.height); dg.fill();
-    }catch(_e){}
-    try{
-      const n=new Node('FailLabel'); this.overlay.addChild(n); n.setPosition(0,80,0);
-      const ui=n.addComponent(UITransform); ui.setContentSize(700,90); ui.setAnchorPoint(0.5,0.5);
-      const lab=n.addComponent(Label); lab.fontSize=40; lab.string='重开失败';
-    }catch(_e){}
-    try{
-      const b=new Node('RETRY'); this.overlay.addChild(b); b.setPosition(0,-80,0);
-      const ui=b.addComponent(UITransform); ui.setContentSize(260,84); ui.setAnchorPoint(0.5,0.5);
-      const g=b.addComponent(Graphics); g.fillColor=new Color(30,30,30,230);
-      g.roundRect(-130,-42,260,84,16); g.fill();
-      const tn=new Node('RETRYText'); b.addChild(tn);
-      const tui=tn.addComponent(UITransform); tui.setContentSize(260,84); tui.setAnchorPoint(0.5,0.5);
-      const lab=tn.addComponent(Label); lab.fontSize=32; lab.string='重试重开';
-    }catch(_e){}
-    try{const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);};
-      setL(this.overlay);}catch(_e){}
+    const overlay=this.overlay;
+    const r=renderRestartFailureFallback({
+      activateOverlay:()=>{overlay.active=true;},
+      clearOverlay:()=>{this.overlayButtons=[];
+        for(const ch of [...overlay.children])ch.destroy();},
+      addDim:()=>{const dim=new Node('FailDim'); overlay.addChild(dim);
+        const dui=dim.addComponent(UITransform);
+        const visible=view.getVisibleSize();
+        dui.setContentSize(visible.width,visible.height); dui.setAnchorPoint(0.5,0.5);
+        const dg=dim.addComponent(Graphics); dg.fillColor=new Color(10,10,20,200);
+        dg.rect(-visible.width/2,-visible.height/2,visible.width,visible.height); dg.fill();},
+      addLabel:(text:string)=>{const n=new Node('FailLabel'); overlay.addChild(n);
+        n.setPosition(0,80,0);
+        const ui=n.addComponent(UITransform); ui.setContentSize(700,90); ui.setAnchorPoint(0.5,0.5);
+        const lab=n.addComponent(Label); lab.fontSize=40; lab.string=text;},
+      addRetryButton:()=>{const b=new Node('RETRY'); overlay.addChild(b);
+        b.setPosition(0,-80,0);
+        const ui=b.addComponent(UITransform); ui.setContentSize(260,84); ui.setAnchorPoint(0.5,0.5);
+        const g=b.addComponent(Graphics); g.fillColor=new Color(30,30,30,230);
+        g.roundRect(-130,-42,260,84,16); g.fill();
+        const tn=new Node('RETRYText'); b.addChild(tn);
+        const tui=tn.addComponent(UITransform); tui.setContentSize(260,84); tui.setAnchorPoint(0.5,0.5);
+        const lab=tn.addComponent(Label); lab.fontSize=32; lab.string='重试重开';},
+      addRetryPlainLabel:()=>{const n=new Node('RETRYPlain'); overlay.addChild(n);
+        n.setPosition(0,-80,0);
+        const ui=n.addComponent(UITransform); ui.setContentSize(260,84); ui.setAnchorPoint(0.5,0.5);
+        const lab=n.addComponent(Label); lab.fontSize=36; lab.string='重试重开';},
+      registerRetryHit:()=>{this.overlayButtons=[{name:'RETRY',x:0,y:-80,w:260,h:84}];},
+      applyLayer:()=>{const setL=(n:Node)=>{n.layer=Layers.Enum.UI_2D;n.children.forEach(setL);};
+        setL(overlay);},
+    });
+    this.log('RESTART-FALLBACK',`visible=${r.visible} path=${r.path}`);
   }
   private refreshPauseUi(){
     if(!this.overlay)return;
@@ -757,18 +776,15 @@ export class ProductionAssembly extends Component {
   private uiTap(x:number,y:number):boolean{
     const p=this.toCanvas(x,y); if(!p)return false;
     if(this.pauseUi.state!=='playing'){
-      for(const b of this.overlayButtons){
-        if(Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2){
-          this.log('BUTTON',`${b.name} tapped state=${this.pauseUi.state}`);
-          if(b.name==='CONTINUE')this.exitPauseContinue();
-          else if(b.name==='RESTART'){if(this.pauseUi.requestRestart(Date.now()))this.refreshPauseUi();}
-          else if(b.name==='CANCEL'){if(this.pauseUi.cancelConfirm())this.refreshPauseUi();}
-          else if(b.name==='CONFIRM'){if(this.pauseUi.confirmRestart(Date.now()))this.beginRestart();
-            else this.log('BUTTON','CONFIRM rejected anti-penetration');}
-          else if(b.name==='RETRY'){if(this.pauseUi.retry())this.beginRestart();}
-          return true;
-        }
-      }
+      const tapped=dispatchOverlayButtonTap(this.overlayButtons,p.x,p.y,{
+        CONTINUE:()=>this.exitPauseContinue(),
+        RESTART:()=>{if(this.pauseUi.requestRestart(Date.now()))this.refreshPauseUi();},
+        CANCEL:()=>{if(this.pauseUi.cancelConfirm())this.refreshPauseUi();},
+        CONFIRM:()=>{if(this.pauseUi.confirmRestart(Date.now()))this.beginRestart();
+          else this.log('BUTTON','CONFIRM rejected anti-penetration');},
+        RETRY:()=>{if(this.pauseUi.retry())this.beginRestart();},
+      });
+      if(tapped){this.log('BUTTON',`${tapped} tapped state=${this.pauseUi.state}`);return true;}
       const r=this.pauseUi.tapOutside();
       this.log('BUTTON',`tap-outside state=${this.pauseUi.state} result=${r}`);
       if(r==='cancelled')this.refreshPauseUi();

@@ -1,3 +1,5 @@
+> **2026-12-28 RESTART-IMPLEMENT-001-R3 完成待复审**：基线f680c81d；生产fallback渲染/点击分发/begin前置异常闭环，R3 E2 66/66、变异2/2、R1回归26/26、门禁exit0、Gemini PASS；ZIP 1330339字节SHA256 df44bcf0与候选逐文件一致；E3/E4 UNVERIFIED停等复审。
+
 > **2026-12-28 RESTART-IMPLEMENT-001-R2 补正完成待复审**：基线38152041；ensureRestartFailureUi+独立fallback渲染保证失败重试入口；R2 E2 35/35、变异被抓、R1回归26/26、门禁exit0、Gemini PASS；ZIP 1329228字节SHA256 738a275b；E3/E4 UNVERIFIED，停等ChatGPT复审。
 
 > **2026-12-28 RESTART-IMPLEMENT-001-R1 补正完成待复审**：基线07f5dcb8；phase权威字段OUTBOUND、epoch负向测试、成功回调异常UI兜底；R1 E2 26/26、变异3/3、回归17/17+13/13、基线73/73、门禁exit0、Gemini复审确认；正式ZIP 1328600字节SHA256 411aede8；E3/E4 UNVERIFIED，停等ChatGPT复审。

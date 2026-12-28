@@ -273,6 +273,54 @@ export function ensureRestartFailureUi(ui:PauseRestartUiCore,
   try{refresh();return 'refresh';}
   catch(_e){ try{fallback();}catch(_e2){} return 'fallback'; }
 }
+// R3: production fallback render shared by Assembly (Cocos prims) and
+// E2 (recording prims). Sequencing/guards live here, not in tests.
+// Hit area registers ONLY if a visible retry entry was created
+// (button, else plain label); both failing => visible:false, no fake hit.
+export interface RestartFailurePrims{
+  activateOverlay():void; clearOverlay():void; addDim():void;
+  addLabel(text:string):void; addRetryButton():void;
+  addRetryPlainLabel():void; registerRetryHit():void; applyLayer():void;
+}
+export function renderRestartFailureFallback(p:RestartFailurePrims)
+  :{visible:boolean;path:string}{
+  try{p.activateOverlay();}catch(_e){}
+  try{p.clearOverlay();}catch(_e){}
+  try{p.addDim();}catch(_e){}
+  try{p.addLabel('重开失败');}catch(_e){}
+  let visible=false;let path='none';
+  try{p.addRetryButton();visible=true;path='button';}
+  catch(_e){ try{p.addRetryPlainLabel();visible=true;path='plain-label';}catch(_e2){} }
+  if(visible){ try{p.registerRetryHit();}catch(_e){visible=false;path='hit-register-failed';} }
+  try{p.applyLayer();}catch(_e){}
+  return {visible,path};
+}
+// R3: production overlay tap hit/dispatch shared by Assembly and E2.
+export function dispatchOverlayButtonTap(
+  buttons:{name:string;x:number;y:number;w:number;h:number}[],
+  x:number,y:number,handlers:Record<string,()=>void>):string|null{
+  for(const b of buttons){
+    if(Math.abs(x-b.x)<=b.w/2&&Math.abs(y-b.y)<=b.h/2){
+      const h=handlers[b.name]; if(h)h();
+      return b.name;
+    }
+  }
+  return null;
+}
+// R3: begin-restart orchestration. Pre-gate steps (executing UI
+// refresh, counter install) throwing must not escape or half-start:
+// routes to onPreGateFailure (safe-stop + failure UI), gate untouched.
+export function beginRestartSafely(deps:{
+  refreshExecuting:()=>void; installCounter:()=>any;
+  gateBegin:(counter:any)=>boolean;
+  onPreGateFailure:(reason:string)=>void;
+}):boolean{
+  let counter:any;
+  try{ deps.refreshExecuting(); counter=deps.installCounter(); }
+  catch(_e){ try{deps.onPreGateFailure('pre-gate-exception');}catch(_e2){}
+    return false; }
+  return deps.gateBegin(counter);
+}
 // RESTART-001: the ONE reset transaction. Cross-frame state machine
 // Idle -> SyncReset -> WaitPhysicsStep -> StabilityVerify -> Ready, any
 // failure -> SafeStop with explicit-retry only. ready stays false and

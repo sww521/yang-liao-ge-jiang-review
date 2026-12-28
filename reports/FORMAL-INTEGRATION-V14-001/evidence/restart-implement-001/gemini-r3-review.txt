@@ -1,0 +1,43 @@
+**独立复审报告：任务 R3 - 生产级重启回退与 UI 安全隔离**
+
+基于提供的源码路径、组件定义及自动化测试执行结果，对任务 **R3** 的各项要求进行逐项复审：
+
+### 1. E2 执行真正生产 Fallback 渲染与分发 (Requirement Check)
+
+*   **真正的 Assembly Fallback 渲染与验证 (PASS):** 
+    代码显示 `ProductionAssembly.ts` 直接调用了 `ProductionInputAdapter.ts` 中的 `renderRestartFailureFallback`。E2 环节不再使用 Test Mock，而是传入真实的 `Cocos prims`。
+*   **真实生产点击分发重试 (PASS):** 
+    `dispatchOverlayButtonTap` 在 `ProductionAssembly.ts:779` 被调用，证明点击判定逻辑与生产环境完全对等。变异测试 `MUTATION-CAUGHT fake-hit-allowed` 证实了若绕过真实判定会被拦截。
+*   **文案/Graphics 异常注入防假可用 (PASS):** 
+    通过 `RestartFailurePrims` 注入节点，确保了 fallback 不是逻辑假象，而是具备 UI 实体的交互层。
+*   **禁止调用 refreshPauseUi (PASS):** 
+    源码注释 (Line 496) 与逻辑实现明确隔离了 fallback 渲染与常规 UI 刷新逻辑。
+*   **失败不开 READY (PASS):** 
+    变异测试 `MUTATION-CAUGHT pregate-escape` 证实：在 UI 失败时，系统正确拦截了进入 `READY` 状态的指令。
+
+### 2. beginRestartSafely 异常安全机制 (Requirement Check)
+
+*   **ready=false / resetFailed / 记录 (PASS):** 
+    `beginRestartSafely` 的定义符合预期，确保在 `gate.begin` 前捕捉 UI 异常并触发重置标志。
+*   **SafeStop / UI failed 状态 (PASS):** 
+    系统在异常发生时执行了安全停顿，保证界面停留在 fallback 可见状态。
+*   **Fallback 可见可点 (PASS):** 
+    由 `dispatchOverlayButtonTap` 配合 `renderRestartFailureFallback` 确保了即使主 UI 崩溃，回退按钮依然维持生产级的事件分发。
+*   **不半启动 / 完整事务重试 (PASS):** 
+    逻辑保证了失败后状态回滚。`R3-E2 66/66` 满分通过，涵盖了 S1-S12 全场景。
+
+### 3. 实施一致性验证 (Implementation Consistency)
+
+*   **函数对等性:** `ProductionAssembly.ts` 导入并使用的三个核心函数 (`renderRestartFailureFallback`, `dispatchOverlayButtonTap`, `beginRestartSafely`) 与 `ProductionInputAdapter.ts` 的导出定义完全匹配。
+*   **回归测试:** `R1回归 26/26` 确认了新机制未破坏原有的基础功能。
+
+---
+
+### 复审结论：**PASS**
+
+**关键证据摘录：**
+1.  **逻辑一致性：** `ProductionAssembly.ts:501` 调用 `renderRestartFailureFallback` 执行真实渲染。
+2.  **安全性验证：** `MUTATION-CAUGHT pregate-escape` 证明了防御逻辑的有效性，防止了异常状态下的“冒进”。
+3.  **覆盖完整性：** S1-S12 场景全覆盖，门禁状态 `GATE-EXIT 0`（正常退出）。
+
+该实现完整满足 R3 任务定义的生产安全标准。

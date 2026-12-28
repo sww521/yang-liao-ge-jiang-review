@@ -39,3 +39,10 @@ Creator 3.8.6 E3（globalThis.Bullet 包装可达性、physicsWorld.impl 类型�
 - Gemini 复审（gemini-3-flash-preview）OVERALL PASS，只作参谋。
 - 正式 ZIP：185 文件，1329228 字节，SHA256 738a275bb962548735aa382e5b93ad3a2ded36c09878555be45ddbfb20604c62。
 - E3/E4/包体 UNVERIFIED；正式工程未改未合并未发布；停等 ChatGPT 复审。
+
+## R3 补正（YLJ-V14-TOPHIT-BURST-001-RESTART-IMPLEMENT-001-R3，基线 f680c81d4a46017df5bd2586f409b062fe2dc544）
+- A 生产 fallback 可验证：renderRestartFailureFallback(prims)/dispatchOverlayButtonTap/beginRestartSafely 三个生产函数，Assembly 传 Cocos prims 与真实 handler 实际调用，E2 传记录 prims 执行同一份逻辑（删测试自制 fallback 验收）。命中区仅在可见重试入口创建成功后注册（按钮→纯文案两级），双失败不注册假命中。
+- B beginRestart 前置异常：refreshExecuting/installCounter 抛错经 beginRestartSafely 路由统一失败路径（autoSimulation 关、ready=false、resetFailed、失败记录追加、SafeStop、UI failed、独立 fallback 可见可点），gate 未启动不半启动；重试重新进唯一 ResetGate 全事务新鲜计数。
+- R3 E2 66/66（红 exit1→绿）覆盖 S1-S12；变异 2/2 被抓；R1 回归 26/26；门禁 exit0。历史 73/73、58/58 复用未冒充本轮。Gemini 复审 PASS（参谋）。
+- ZIP 185 文件 1330339 字节 SHA256 df44bcf09b110436ebd73762e9d48b95cddb5df0d11d3b14d931ad878ec53234，解压与候选逐文件 diff 一致。
+- E3/E4/包体 UNVERIFIED；正式工程未改；停等 ChatGPT 复审。

@@ -1,0 +1,12 @@
+PASS S1 resetVisual-throws failed-closed ready=false
+FAIL S1 resetVisual-throws overlay visible + RETRY visual + hit
+PASS S1 resetVisual-throws ui failed
+file:///home/hatch/workspace/yang-restart-implement-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/e2-tests/restart-r3-e2-test.mjs:66
+  const hit=dispatchOverlayButtonTap(view.hits,0,-80,{RETRY:()=>{retried=ui.retry();}});
+            ^
+
+TypeError: dispatchOverlayButtonTap is not a function
+    at flow (file:///home/hatch/workspace/yang-restart-implement-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/e2-tests/restart-r3-e2-test.mjs:66:13)
+    at file:///home/hatch/workspace/yang-restart-implement-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/e2-tests/restart-r3-e2-test.mjs:80:1
+
+Node.js v24.22.1
