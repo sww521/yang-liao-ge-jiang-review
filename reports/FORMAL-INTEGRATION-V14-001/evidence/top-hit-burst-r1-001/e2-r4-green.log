@@ -1,0 +1,11 @@
+PASS A bullet pos unavailable fails
+PASS B bullet rot unavailable fails
+PASS C pos mismatch fails
+PASS D rot mismatch fails
+PASS E lin vel fails
+PASS F ang vel fails
+PASS G one of three fails overall
+PASS H all correct passes
+PASS I basis layout pos+rot read
+PASS J impl invalid fail-closed
+RESULT pass=10 fail=0

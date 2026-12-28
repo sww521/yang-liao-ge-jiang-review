@@ -35,5 +35,8 @@ chk "R1 no targetId from node name" "! grep -q 'targetId=(typeof other' '$C/asse
 chk "R1 reset fixture bullet verify" "grep -q readBulletTransform '$C/assets/scripts/d1/ProductionAssembly.ts' && grep -q homeRot '$C/assets/scripts/d1/ProductionAssembly.ts'"
 chk "R1 reset before ready callback" "grep -q onResetBeforeReady '$C/assets/scripts/d1/ProductionAssembly.ts'"
 chk "R1 README current" "grep -q 'formal-top-hit-burst-001' '$C/README.md' && grep -q 'topHit 已启用' '$C/README.md'"
+# R4 checks
+if grep -q "posSrc=node\|rotSrc=node\|pp=bt?bt.position:wp" "$C/assets/scripts/d1/ProductionAssembly.ts"; then echo "FAIL R4 node fallback present"; fail=1; else echo "PASS R4 no node fallback"; fi
+grep -q "verifyFixtureReset" "$C/assets/scripts/d1/ProductionAssembly.ts" && echo "PASS R4 production verify used" || { echo "FAIL R4 verify missing"; fail=1; }
 echo "GATE-EXIT=$fail"
 exit $fail
