@@ -1,0 +1,33 @@
+#!/bin/bash
+# YLJ-V14-TOPHIT-BURST-001 machine gate. Usage: gate-check-top-hit-burst.sh <candidate-dir>
+fail=0
+C="$1"
+chk(){ if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
+chk "candidate exists" "[ -d '$C/assets/scripts' ]"
+chk "185 files" "[ \$(find '$C' -type f | wc -l) -eq 185 ]"
+chk "assembly uses enabled params" "grep -q topHitBurstActionParams '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "assembly no base params" "! grep -q 'baseActionParams(cfg)' '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "assembly no TOPHIT-DISABLED" "! grep -q TOPHIT-DISABLED '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "qiInitial 30 adjudicated" "grep -q 'qiInitial: 30' '$C/assets/scripts/production/ProductionConfig.ts'"
+chk "no qiInitial 60" "! grep -q 'qiInitial: 60' '$C/assets/scripts/production/ProductionConfig.ts'"
+chk "gains adjudicated" "grep -q 'gains: \[8, 7.5, 7, 6.5, 6, 5.5\]' '$C/assets/scripts/production/ProductionConfig.ts'"
+chk "cooldown 650" "grep -q 'cooldownMs: 650' '$C/assets/scripts/production/ProductionConfig.ts'"
+chk "classification explicit" "grep -q \"LightCrate: 'light'\" '$C/assets/scripts/d1/TopHitPolicy.ts' && grep -q \"MediumBlock: 'medium'\" '$C/assets/scripts/d1/TopHitPolicy.ts'"
+chk "DynamicCube not classified" "! grep -q 'DynamicCube:' '$C/assets/scripts/d1/TopHitPolicy.ts'"
+chk "fixtures mass2/8" "grep -q 'DYNAMIC,2' '$C/assets/scripts/d1/ProductionAssembly.ts' && grep -q 'DYNAMIC,8' '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "pre-solve velocity sample" "grep -q preSolveVel '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "no joystick speed substitute" "! grep -q 'speed:am.params.moveSpeed' '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "targetId rejection" "grep -q missing-target-id '$C/assets/scripts/d1/ActionManager.ts'"
+chk "HUD one decimal" "grep -q 'qi.toFixed(1)' '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "burst cost from config" "grep -q 'am.qi<am.params.burstCost' '$C/assets/scripts/d1/ProductionInputAdapter.ts'"
+chk "formal identity" "grep -q \"return 'formal'\" '$C/assets/scripts/d1/ProductionAssembly.ts'"
+# BuildGate.ts contains the diagnostic authorizer string by design (baseline);
+# the formal entry must not claim that identity.
+chk "formal entry not diagnostic identity" "! grep -q E4-ReleaseDiagnostic '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "no RESET button in formal" "! grep -q \"mk('RESET'\" '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "no testOnly in production" "! grep -rq 'testOnly:true' '$C/assets/scripts'"
+chk "no direct entry" "! grep -rqE 'directBegin|directMove|directEnd' '$C/assets/scripts'"
+chk "no braceEffective invented caller" "! grep -q 'setBraceEffective(true)' '$C/assets/scripts/d1/ProductionAssembly.ts'"
+chk "game.json template no workers" "! grep -q workers '$C/build-templates/wechatgame/game.json'"
+echo "GATE-EXIT=$fail"
+exit $fail

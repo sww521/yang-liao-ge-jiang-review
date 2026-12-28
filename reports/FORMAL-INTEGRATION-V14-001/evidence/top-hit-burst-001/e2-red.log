@@ -1,0 +1,25 @@
+FAIL AC1 topHitBurstActionParams exists
+FAIL AC1 values 30/100/60/enabled
+FAIL AC1 gains/cooldown/brace/thresholds
+FAIL AC1 frozen
+PASS AC1 base config still topHit null separated
+FAIL AC1 assembly uses enabled params not base
+FAIL AC2 LightCrate light
+FAIL AC2 MediumBlock medium
+PASS AC2 DynamicCube unclassified
+PASS AC2 walls fixed
+PASS AC2 unknown/null unclassified
+FAIL AC2 fixtures mass2/8 in assembly
+FAIL AC2 MediumBlock fixture present
+file:///home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ActionManager.ts:9
+  if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('action params missing: explicit production injection required');
+                                                     ^
+
+Error: action params missing: explicit production injection required
+    at validateActionParams (file:///home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ActionManager.ts:9:54)
+    at new ActionManager (file:///home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ActionManager.ts:29:48)
+    at new MotionSystem (file:///home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/MotionSystem.ts:57:13)
+    at make (file:///home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-001/e2-tests/top-hit-burst-e2-test.mjs:37:33)
+    at file:///home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-001/e2-tests/top-hit-burst-e2-test.mjs:41:10
+
+Node.js v24.22.1

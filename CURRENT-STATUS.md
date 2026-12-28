@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28下午，YLJ-V14-TOPHIT-BURST-001施工完成待真机与ChatGPT终审）
+
+按任务书V1.0+裁决补充V1.1（修正版方案A）新建隔离候选 reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/（185文件，仅改5文件）：topHit启用（初始30/上限100/爆发60/递减8..5.5最低5/650ms统一门控），LightCrate(2kg,light)/MediumBlock(8kg,medium)验证夹具，DynamicCube保持unclassified、四墙fixed，速度用Bullet求解前实际速度样本、targetId缺失拒绝，HUD一位小数+爆发拒绝反馈，Reset三分（检查点OPEN阻断）。E2新套件58/58、适用回归全绿、机器门禁退出码0、Gemini任务书原文逐项复审10项PASS判定可提交。证据 reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-001/（执行报告含检察官十条、真机验收说明、ZIP SHA256 c64ff1f4808fca4127cc046fd508447d5a4a455fed4ad7608f566024fbef278e）。E3/E4/真机/包体实测UNVERIFIED待用户一轮验收，犟住真机耗气UNVERIFIED/OPEN，正式工程/D盘零修改，不合并不发布。以下为历史停点。
+
 # 当前停点（2026-12-28下午，FORMAL-MERGE-001终审通过）
 
 用户转达ChatGPT终审通过，正式工程隔离集成候选通过（不等于正式工程已合并/替换/可发布）。下一阶段待老登顶撞收益启用任务。topHit关闭、OPEN-14未启用、正式工程零修改。以下为历史停点。

@@ -1,0 +1,320 @@
+diff -ru /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/ActionManager.ts /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ActionManager.ts
+--- /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/ActionManager.ts	2026-12-28 08:20:00.000000000 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ActionManager.ts	2026-12-28 14:17:19.742772267 +0800
+@@ -92,6 +92,8 @@
+     if(v.x*this.move.x+v.y*this.move.y<=0)return this.reject('topHit','invalid-direction');
+     if(ctx.moving!==true)return this.reject('topHit','stationary-contact');
+     if(ctx.validDirection!==true)return this.reject('topHit','invalid-direction');
++    // V1.1: stable target identity required; never fall back to contactId.
++    if(typeof ctx.targetId!=='string'||ctx.targetId.trim().length===0)return this.reject('topHit','missing-target-id');
+     // OPEN-14分类型方向门槛:未分类明确拒绝,不得默认归类。
+     const cls=ctx.targetClass;
+     if(cls!=='light'&&cls!=='medium'&&cls!=='fixed')return this.reject('topHit','unclassified-target');
+@@ -103,7 +105,7 @@
+     if(this.activeContacts.has(contactId))return this.reject('topHit','same-contact');
+     // 650ms统一门控:冲量/收益/木箱结算同进同退,重复请求全拒绝。
+     if(now-this.lastTopHitAt<this.params.cooldownMs)return this.reject('topHit','cooldown-650ms');
+-    const targetId=typeof ctx.targetId==='string'&&ctx.targetId.trim().length>0?ctx.targetId:contactId;
++    const targetId=ctx.targetId;
+     const settled=this.gainCounts.get(targetId)??0;
+     const gain=cls==='fixed'?0:(settled<this.params.topHitGains.length
+       ?this.params.topHitGains[settled]:this.params.gainFloor);
+diff -ru /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/ProductionAssembly.ts /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ProductionAssembly.ts
+--- /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/ProductionAssembly.ts	2026-12-28 08:19:08.000000000 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ProductionAssembly.ts	2026-12-28 14:18:41.337065068 +0800
+@@ -9,7 +9,7 @@
+ import { STANDARD_LAYOUT } from './LayoutCore';
+ import { BulletPhysicsPort } from './BulletPhysicsPort';
+ import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
+-import { createBaseProductionConfig, baseActionParams } from '../production/ProductionConfig';
++import { topHitBurstActionParams } from '../production/ProductionConfig';
+ import { classifyTarget } from './TopHitPolicy';
+ import { resolveBuildGate, shouldHandleKeyboard } from './BuildGate';
+ import type { DiagnosticConfig } from './BuildGate';
+@@ -59,6 +59,14 @@
+   private lastFocusCancelAt=-1e9; private lastBraceEndAt=-1e9; private syntheticKeys=new Set<number>();
+   private suspect=new SuspectKeys();
+   private syntheticExpireAt=0;
++  // YLJ-V14-TOPHIT-BURST-001: actual RigidBody horizontal velocity read
++  // back after MotionSystem.step writes it (BulletPhysicsPort.syncPosition
++  // getLinearVelocity readback), i.e. the velocity entering the next
++  // Bullet solve. Joystick vector/command speed is never substituted;
++  // a failed physics read clears the sample so settlement rejects.
++  private preSolveVel:{x:number;z:number;at:number}|null=null;
++  private flashText=''; private flashUntil=-1e9; private lastRejectionCount=0;
++  private fixtures:{name:string;node:Node;rb:RigidBody;home:{x:number;y:number;z:number}}[]=[];
+ 
+   private mat(r:number,g:number,b:number):Material|null{
+     for(const effectName of ['builtin-unlit','builtin-standard']){
+@@ -94,12 +102,12 @@
+     catch(e){this.log('MESH-FAIL',`err=exception`);return null;}
+   }
+   private box(name:string,p:Vec3,s:Vec3,rgb:number[],group:number,
+-      type:ERigidBodyType=ERigidBodyType.STATIC){
++      type:ERigidBodyType=ERigidBodyType.STATIC,mass=1){
+     const n=new Node(name); n.layer=Layers.Enum.DEFAULT; n.setPosition(p); this.node.addChild(n);
+     const col=n.addComponent(BoxCollider); col.size=s.clone();
+     const pm=new PhysicsMaterial(); pm.friction=0.8; pm.restitution=0; col.material=pm;
+     const rb=n.addComponent(RigidBody); rb.type=type;
+-    if(type===ERigidBodyType.DYNAMIC)rb.mass=1;
++    if(type===ERigidBodyType.DYNAMIC)rb.mass=mass;
+     rb.useGravity=type===ERigidBodyType.DYNAMIC; (rb as any).allowSleep=false;
+     try{col.setGroup(group);col.setMask(GROUND|SHEEP|PROP);}catch(e){this.log('GM','group-mask-exception');}
+     const mesh=this.boxMesh(s.x,s.y,s.z);
+@@ -119,8 +127,20 @@
+     this.box('EastBlock',new Vec3(4.5,1,3),new Vec3(1,2,5),[150,140,190],GROUND);
+     this.box('WestBlock',new Vec3(-4.5,1,3),new Vec3(1,2,5),[150,190,170],GROUND);
+     this.box('SouthWall',new Vec3(0,1,8),new Vec3(8,2,0.6),[190,170,120],GROUND);
+-    this.box('DynamicCube',new Vec3(-3.5,0.51,-1),new Vec3(1,1,1),
+-      [230,160,60],PROP,ERigidBodyType.DYNAMIC);
++    const dynCube=this.box('DynamicCube',new Vec3(-3.5,0.51,-1),new Vec3(1,1,1),
++      [230,160,60],PROP,ERigidBodyType.DYNAMIC,1);
++    // V1.1 verification fixtures only (not frozen level-1 crate specs):
++    // LightCrate 2kg=light, MediumBlock 8kg=medium, explicit classification.
++    const lightCrate=this.box('LightCrate',new Vec3(2,0.51,-1),new Vec3(1,1,1),
++      [185,125,65],PROP,ERigidBodyType.DYNAMIC,2);
++    const mediumBlock=this.box('MediumBlock',new Vec3(-2,0.61,6),new Vec3(1.2,1.2,1.2),
++      [90,100,130],PROP,ERigidBodyType.DYNAMIC,8);
++    for(const n of [dynCube,lightCrate,mediumBlock]){
++      const wp=n.worldPosition;
++      this.fixtures.push({name:n.name,node:n,rb:n.getComponent(RigidBody) as RigidBody,
++        home:{x:wp.x,y:wp.y,z:wp.z}});
++    }
++    this.log('FIXTURES','DynamicCube=unclassified mass=1 LightCrate=light mass=2 MediumBlock=medium mass=8');
+     this.physicsRoot=new Node('PhysicsRoot'); this.physicsRoot.layer=Layers.Enum.DEFAULT;
+     this.physicsRoot.setPosition(HOME.x,HOME.y,HOME.z); this.node.addChild(this.physicsRoot);
+     const cap=this.physicsRoot.addComponent(CapsuleCollider);
+@@ -152,17 +172,17 @@
+     this.log('MODEL','formal-sheep loading resources/sheep/fluffy-sheep-v2/fluffy-sheep-v2');
+     // unique instance chain: controller -> MotionSystem -> MotionSystem.am
+     this.port=new BulletPhysicsPort(this.physicsRoot,this.sheepRb,this.log);
+-    // V1.1 base movement only: topHit:null gate stays closed, no OPEN-14
+-    // injection, no default-filled top-hit values. Contact settlement is
+-    // disabled in onContactEnter; burst Q12 no-refund is unchanged.
+-    const cfg=createBaseProductionConfig();
+-    this.log('BASE-CONFIG',`version=${cfg.version} topHit:null qiInitial=${cfg.base.qiInitial} burstCost=${cfg.base.burstCost}`);
+-    this.log('TOPHIT-DISABLED','topHit:null base movement only, zero gain/impulse/crate settlement');
++    // YLJ-V14-TOPHIT-BURST-001: adjudicated top-hit/burst production
++    // config enabled (qiInitial=30, burstCost=60, gains decrement,
++    // 650ms gate). Brace effective resistance has no production caller
++    // this round; no external force is invented (真机UNVERIFIED/OPEN).
++    const actionParams=topHitBurstActionParams();
++    this.log('TOPHIT-ENABLED',`qiInitial=${actionParams.qiInitial} qiMax=${actionParams.qiMax} burstCost=${actionParams.burstCost} gains=${actionParams.topHitGains.join('/')} floor=${actionParams.gainFloor} cooldownMs=${actionParams.cooldownMs} braceDrainPerSec=${actionParams.braceDrainPerSec}`);
+     this.system=new MotionSystem({viewport:{w:1280,h:720},physics:this.port,
+-      actionParams:baseActionParams(cfg) as any});
++      actionParams:actionParams as any});
+     this.contacts=new ContactLifecycleTracker(this.runId);
+     this.adapter=new ProductionInputAdapter(this.log,{
+-      onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;
++      onSafeStop:(reason)=>{this.keys.clear();this.nativeKeys.clear();this.latchedDir=null;this.preSolveVel=null;
+         this.supportContacts.clear();
+         for(const e of this.contacts.abortAll(reason))
+           this.log('CONTACT-ABORT',formatContactEvent(e)+` reason=${reason}`);},
+@@ -307,7 +327,7 @@
+       codes:{reset:KeyCode.KEY_R,jump:KeyCode.SPACE,
+         burst:[KeyCode.SHIFT_LEFT,KeyCode.SHIFT_RIGHT],brace:KeyCode.KEY_F},
+       pressed:this.keys,
+-      onResetSuccess:()=>this.resetVisual(),
++      onResetSuccess:()=>this.resetVisual(true),
+     },e.keyCode);
+   }
+ 
+@@ -335,7 +355,26 @@
+       this.log('LIFECYCLE','BLUR guard expired -> safeStop');
+       this.keyTracker?.clear();this.latchedDir=null;
+       this.adapter.safeStop('blur');}}
+-  private resetVisual(){this.latchedDir=null;this.keys.clear();
++  private resetFixtures(){
++    for(const f of this.fixtures){
++      try{
++        f.rb.setLinearVelocity(new Vec3(0,0,0));
++        f.rb.setAngularVelocity(new Vec3(0,0,0));
++        f.node.setWorldPosition(f.home.x,f.home.y,f.home.z);
++        const ps:any=PhysicsSystem.instance;
++        if(ps&&typeof ps.syncSceneToPhysics==='function')ps.syncSceneToPhysics();
++        f.rb.setLinearVelocity(new Vec3(0,0,0));
++        f.rb.setAngularVelocity(new Vec3(0,0,0));
++        try{(f.rb as any).wakeUp?.();}catch(_e){}
++        const wp=f.node.worldPosition;
++        const ok=Math.abs(wp.x-f.home.x)<0.05&&Math.abs(wp.y-f.home.y)<0.05&&Math.abs(wp.z-f.home.z)<0.05;
++        this.log('RESET-FIXTURE',`name=${f.name} home=(${f.home.x},${f.home.y},${f.home.z}) after=(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)}) ok=${ok}`);
++      }catch(_e){this.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
++    }
++  }
++  private setFlash(text:string,ms=1600){this.flashText=text;this.flashUntil=this.nowMs+ms;this.setLabel(text);}
++  private resetVisual(full:boolean){this.latchedDir=null;this.keys.clear();
++    if(full)this.resetFixtures();
+     this.visualYaw=180; this.visualRoot?.setRotationFromEuler(0,180,0);
+     this.sheepModel?.setPosition(0,-0.66,0); this.sheepModel?.setScale(1,1,1);
+     this.animState=''; this.playAnim('idle');
+@@ -373,7 +412,7 @@
+   }
+   doReset(_why:string){
+     const ok=new ResetGate(this.adapter).run(this.system,this.log);
+-    if(ok)this.resetVisual();
++    if(ok)this.resetVisual(true);
+     return ok;
+   }
+   private contactSamples(ev:any){
+@@ -405,12 +444,43 @@
+     const sp=this.port.syncPosition();
+     const samples=this.contactSamples(ev);
+     const evRec=this.contacts.enter(ids.selfId,uuid,samples.length);
+-    this.log('CONTACT-ENTER',formatContactEvent(evRec)+` vs ${other} class=${classifyTarget(other)} topHit=disabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
++    this.log('CONTACT-ENTER',formatContactEvent(evRec)+` vs ${other} class=${classifyTarget(other)} topHit=enabled qi=${am.qi} sheepPos=(${sp.x.toFixed(2)},${sp.y.toFixed(2)},${sp.z.toFixed(2)}) raw=${JSON.stringify(samples)} velY=${this.port.velocity.y.toFixed(2)}`);
+     const verdict=judgeLanding(samples,sp,this.port.velocity.y);
+     this.log('LAND-JUDGE',`lifecycle=${evRec.lifecycleId} support=${verdict.support} reason=${verdict.reason} mode=${am.mode} dup=${!evRec.isNew}`);
+     if(verdict.support)this.supportContacts.add(uuid);
+     if(am.mode==='air'&&verdict.support){am.onLand();this.animHoldUntil=this.nowMs+750;this.playAnim('landing');
+       this.log('LAND',`vs ${other} pair=${uuid} lifecycleId=${evRec.lifecycleId} modeAfter=${am.mode}`);}
++    this.settleTopHit(ev,other,uuid,sp,verdict.support);
++  }
++  // Ordinary top-hit settlement: movement contact auto-triggers, no
++  // top-hit button. Speed/dot use the pre-solve actual velocity sample;
++  // untrusted/stale velocity is passed as NaN so ActionManager safely
++  // rejects before any ledger write. Ground/support contacts are
++  // landing surfaces, not top-hit targets.
++  private settleTopHit(ev:any,other:string,uuid:string,sp:{x:number;y:number;z:number},support:boolean){
++    if(other==='Ground'){this.log('TOPHIT-SKIP','target=Ground reason=support-surface');return;}
++    if(support){this.log('TOPHIT-SKIP',`target=${other} reason=support-contact`);return;}
++    const tp=ev?.otherCollider?.node?.worldPosition;
++    const dx=tp?tp.x-sp.x:NaN, dz=tp?tp.z-sp.z:NaN;
++    const dist=Math.hypot(dx,dz);
++    const sample=this.preSolveVel;
++    const age=sample?this.nowMs-sample.at:Infinity;
++    const trusted=!!sample&&sample.at<=this.nowMs&&age<=120&&Number.isFinite(sample.x)&&Number.isFinite(sample.z);
++    const preSpeed=trusted?Math.hypot(sample!.x,sample!.z):NaN;
++    const dot=(trusted&&preSpeed>0.1&&dist>1e-6)
++      ?(sample!.x*dx+sample!.z*dz)/(preSpeed*dist):NaN;
++    const cls=classifyTarget(other);
++    const targetId=(typeof other==='string'&&other.trim().length>0&&other!=='?')?other:undefined;
++    const r:any=this.system.topHitContact(uuid,this.nowMs,{
++      source:'move',moving:trusted&&preSpeed>0.1,
++      validDirection:Number.isFinite(dot)&&dot>0,
++      targetClass:cls,targetId,dirDot:dot,speed:preSpeed,
++      moveVector:trusted?{x:sample!.x,y:sample!.z}:{x:0,y:0}});
++    this.log('TOPHIT-RESULT',`target=${other} class=${cls} ok=${r.ok} gain=${r.ok?r.gain:0} qi=${this.system.am.qi.toFixed(1)} reason=${r.ok?'settled':r.reason} dot=${Number.isFinite(dot)?dot.toFixed(3):'nan'} preSpeed=${Number.isFinite(preSpeed)?preSpeed.toFixed(2):'nan'} sampleAgeMs=${Number.isFinite(age)?Math.round(age):'none'} impulseExecuted=${r.impulseExecuted===true}`);
++    if(r.ok&&r.gain>0)this.setFlash(`顶撞 +${r.gain.toFixed(1)} 气 ${r.qiAfter.toFixed(1)}`);
++    else if(r.ok)this.setFlash(`固定障碍 +0.0 气 ${this.system.am.qi.toFixed(1)}`);
++    else if(r.reason==='unclassified-target')this.setFlash(`未分类目标 +0.0 气 ${this.system.am.qi.toFixed(1)}`);
++    else if(r.reason==='medium-direction-threshold')this.setFlash('中型物:速度/方向不足 +0.0');
+   }
+   private onContactExit(ev:any){
+     const other=ev?.otherCollider?.node?.name??'?';
+@@ -503,6 +573,14 @@
+   update(dt:number){
+     this.frame++; this.nowMs+=dt*1000;
+     if(!this.system)return;
++    const rej=this.system.am.rejections;
++    if(rej.length>this.lastRejectionCount){
++      const last=rej[rej.length-1]; this.lastRejectionCount=rej.length;
++      if(last&&last.action==='burst'&&last.reason==='insufficient-qi'){
++        this.log('BURST-REJECT-FEEDBACK',`qi=${this.system.am.qi.toFixed(1)} cost=${this.system.am.params.burstCost}`);
++        this.setFlash(`气不足 ${this.system.am.qi.toFixed(1)}/${this.system.am.params.burstCost}`);
++      }
++    }
+     this.adapter.pollFedDir();this.tickBlurGuard();
+     if(this.system.am.jumpCount>this.lastJumpCount){
+       this.lastJumpCount=this.system.am.jumpCount;this.lastJumpAt=this.nowMs;
+@@ -532,11 +610,13 @@
+     else if(directionVector(this.keys,this.suspect.suspect).x===0&&directionVector(this.keys,this.suspect.suspect).y===0&&this.system.input.ownerOf('joystick')===null
+       &&this.system.am.mode!=='burst')this.system.am.setMoveVector(0,0);
+     this.system.step(1000/60,this.nowMs);
++    this.preSolveVel=this.port.readOk
++      ?{x:this.port.velocity.x,z:this.port.velocity.z,at:this.nowMs}:null;
+     if(this.port.position.y<-5){const qiBefore=this.system.am.qi;
+       this.log('FALL-RECOVER',`y=${this.port.position.y.toFixed(2)} vel=(${this.port.velocity.x.toFixed(2)},${this.port.velocity.y.toFixed(2)},${this.port.velocity.z.toFixed(2)}) threshold=isolated-only target=safePoint(0,0.66,3) qiPreserved=${qiBefore} progress=${this.system.world.progress} rescue=${this.system.world.rescue} carrying=${this.system.world.carrying}`);
+       const ok=this.adapter.recoverLocal('fall-reset');
+       this.log('FALL-RECOVER-STATE',`ok=${ok} ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi} pos=(${this.port.position.x.toFixed(2)},${this.port.position.y.toFixed(2)},${this.port.position.z.toFixed(2)}) vel=(${this.port.velocity.x.toFixed(2)},${this.port.velocity.y.toFixed(2)},${this.port.velocity.z.toFixed(2)})`);
+-      if(ok)this.resetVisual();}
++      if(ok)this.resetVisual(false);}
+     const mode=this.system.am.mode;
+     if(this.nowMs>=this.animHoldUntil)
+       this.playAnim(this.system.am.brace?'charge':(this.system.am.mode==='burst'||this.system.am.move.x||this.system.am.move.y||this.system.am.mode==='move'||this.system.am.mode==='air')?'sprint':'idle');
+@@ -552,8 +632,8 @@
+       this.visualYaw+=diff*Math.min(1,dt*10);
+       this.visualRoot.setRotationFromEuler(0,this.visualYaw,0);
+     }
+-    if(this.frame%30===0)this.setLabel(
+-      `D1 ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi.toFixed(0)} pos=(${this.port.position.x.toFixed(1)},${this.port.position.z.toFixed(1)})`);
++    if(this.frame%30===0&&this.nowMs>=this.flashUntil)this.setLabel(
++      `D1 ready=${this.adapter.ready} mode=${this.system.am.mode} qi=${this.system.am.qi.toFixed(1)} pos=(${this.port.position.x.toFixed(1)},${this.port.position.z.toFixed(1)})`);
+   }
+   onDestroy(){ this.destroyed=true; if(this.adapter)this.adapter.ready=false; this.adapter?.detach();
+     input.off(Input.EventType.KEY_DOWN,this.onKeyDown,this);
+diff -ru /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/ProductionInputAdapter.ts /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ProductionInputAdapter.ts
+--- /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/ProductionInputAdapter.ts	2026-12-28 08:19:08.000000000 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/ProductionInputAdapter.ts	2026-12-28 14:17:15.460786331 +0800
+@@ -124,7 +124,7 @@
+     return r;
+   }
+   burstRejectReason():string|null{const am=this.system.am;
+-    if(am.qi<60)return 'insufficient-qi';
++    if(am.qi<am.params.burstCost)return 'insufficient-qi';
+     if(am.mode==='air')return 'airborne';
+     if(am.mode==='burst')return 'burst-active';
+     if(am.mode==='recover')return 'recover';
+diff -ru /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/TopHitPolicy.ts /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/TopHitPolicy.ts
+--- /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/d1/TopHitPolicy.ts	2026-12-28 08:19:08.000000000 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/TopHitPolicy.ts	2026-12-28 14:17:15.407428264 +0800
+@@ -1,12 +1,20 @@
+-// OPEN-14 target classification policy (isolation project).
+-// Only explicitly whitelisted fixed obstacles are 'fixed'. Every other
+-// target is 'unclassified' and must be rejected from gain settlement:
+-// OPEN target classification must never be guessed or auto-assigned.
++// YLJ-V14-TOPHIT-BURST-001 target classification policy.
++// Explicit whitelist only; classification is never inferred from mass,
++// size, dynamics or name similarity. LightCrate/MediumBlock are
++// isolation-candidate verification fixtures (V1.1 adjudication), not a
++// frozen level-1 crate specification. DynamicCube stays unclassified
++// and is safely rejected from gain settlement.
++export const TOP_HIT_CLASSIFICATION: Readonly<Record<string, 'light'|'medium'|'fixed'>> = Object.freeze({
++  LightCrate: 'light',
++  MediumBlock: 'medium',
++  ObstacleWall: 'fixed', EastBlock: 'fixed', WestBlock: 'fixed', SouthWall: 'fixed',
++});
+ export const FIXED_OBSTACLE_WHITELIST: readonly string[] = Object.freeze([
+   'ObstacleWall', 'EastBlock', 'WestBlock', 'SouthWall',
+ ]);
+-export type TopHitClass = 'fixed' | 'unclassified';
++export type TopHitClass = 'light' | 'medium' | 'fixed' | 'unclassified';
+ export function classifyTarget(nodeName: unknown): TopHitClass {
+-  return typeof nodeName === 'string' && FIXED_OBSTACLE_WHITELIST.includes(nodeName)
+-    ? 'fixed' : 'unclassified';
++  return typeof nodeName === 'string'
++    && Object.prototype.hasOwnProperty.call(TOP_HIT_CLASSIFICATION, nodeName)
++    ? TOP_HIT_CLASSIFICATION[nodeName] : 'unclassified';
+ }
+diff -ru /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/production/ProductionConfig.ts /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/production/ProductionConfig.ts
+--- /home/hatch/workspace/yang-tophit-burst-001/formal-merge-candidate-001-orig/assets/scripts/production/ProductionConfig.ts	2026-12-28 08:20:00.000000000 +0800
++++ /home/hatch/workspace/yang-tophit-burst-001/stage/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/production/ProductionConfig.ts	2026-12-28 14:17:15.402428264 +0800
+@@ -211,3 +211,29 @@
+     moveSpeed: b.moveSpeed, jumpVel: b.jumpVel, burstSpeed: b.burstSpeed,
+   });
+ }
++
++// YLJ-V14-TOPHIT-BURST-001: production top-hit + burst enabled.
++// Sole numeric source for qi/gains/gate/thresholds is the adjudicated
++// OPEN-14 config above (createOpen14ProductionConfig, registry-guarded
++// via requireTopHitConfig). Base movement values come from
++// createBaseProductionConfig. Shared fields must agree exactly or
++// startup fails closed; no value is silently overridden.
++export function topHitBurstActionParams() {
++  const topHit = requireTopHitConfig(createOpen14ProductionConfig());
++  const base = createBaseProductionConfig().base;
++  if (topHit.qiInitial !== base.qiInitial || topHit.qiCap !== base.qiCap
++    || topHit.burstCost !== base.burstCost
++    || topHit.braceDrainPerSec !== base.braceDrainPerSec) {
++    throw new ProductionConfigError('top-hit/base config mismatch: qiInitial/qiCap/burstCost/braceDrainPerSec must agree');
++  }
++  return Object.freeze({
++    qiMax: topHit.qiCap, qiInitial: topHit.qiInitial, topHitEnabled: true,
++    topHitGains: Object.freeze([...topHit.gains]), gainFloor: topHit.gainFloor,
++    burstCost: topHit.burstCost, braceDrainPerSec: topHit.braceDrainPerSec,
++    cooldownMs: topHit.cooldownMs,
++    lightDirDotExclusive: topHit.lightDirDotExclusive,
++    mediumDirDotMin: topHit.mediumDirDotMin, mediumSpeedMin: topHit.mediumSpeedMin,
++    burstMs: base.burstMs, recoverMs: base.recoverMs,
++    moveSpeed: base.moveSpeed, jumpVel: base.jumpVel, burstSpeed: base.burstSpeed,
++  });
++}

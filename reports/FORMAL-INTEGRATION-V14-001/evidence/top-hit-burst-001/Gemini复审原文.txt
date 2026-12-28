@@ -1,0 +1,91 @@
+作为独立复审员，我已逐项核对任务书 V1.0 原文、裁决补充 V1.1 原文、执行报告、完整 diff、E2 原始日志及相关防线逻辑。
+
+---
+
+### 一、逐项核对与判定
+
+#### 1. 基础配置与数值 (任务书四.A, 裁决 V1.1 一/八)
+- **核对内容**：正式初始犟气必须为 30，上限 100，爆发消耗 60；溢出截断；爆发不返还犟气。
+- **依据**：
+  - `ProductionConfig.ts` 中 `topHitBurstActionParams()` 定义 `qiInitial: 30`, `qiCap: 100`, `burstCost: 60`，且强制校验与 `base` 配置一致，不一致时直接抛错关闭。
+  - E2 日志显示 `PASS AC1 values 30/100/60/enabled`。
+- **判定**：**PASS**
+
+#### 2. 普通顶撞收益与递减 (任务书四.B, 裁决 V1.1 二)
+- **核对内容**：同一目标收益递减 `[8, 7.5, 7, 6.5, 6, 5.5]` 最低 5；全局 650ms 冷却门控统一约束冲量/收益/木箱结算；接触自动触发不增加独立按钮。
+- **依据**：
+  - `ActionManager.ts` 中同一目标通过 `this.gainCounts` 按次数查表 `topHitGains` 递减，保底 `gainFloor: 5`。
+  - 650ms 冷却拒绝逻辑：`now - this.lastTopHitAt < 650ms` 返回 `cooldown-650ms`，冲量与账本结算同进同退。
+  - E2 日志 `PASS AC3 decrement 8..5 floor` & `PASS AC5 fixed consumes 650 gate`。
+- **判定**：**PASS**
+
+#### 3. 目标分类与防撞假 (任务书四.B, 裁决 V1.1 二)
+- **核对内容**：严禁自动推断分类或将未分类目标擅自分类；未分类目标拒绝收益；验证夹具分类显式。
+- **依据**：
+  - `TopHitPolicy.ts` 采用显式白名单字典，仅 `LightCrate` (`light`)、`MediumBlock` (`medium`) 和四面墙 (`fixed`)，未匹配直接返回 `unclassified`。
+  - `DynamicCube` 保持 `unclassified`，`ActionManager.ts` 第 98 行拒绝并返回 `unclassified-target`。
+  - 夹具仅作为场景测试使用，物理质量分别为 2kg 和 8kg，符合裁决方案 A。
+- **判定**：**PASS**
+
+#### 4. 速度来源与门槛 (任务书四.B, 裁决 V1.1 四)
+- **核对内容**：中型物速度使用求解前真实水平速度，不得以摇杆指令速度冒充；取不到可信速度时安全拒绝。
+- **依据**：
+  - `ProductionAssembly.ts` 中 `update()` 记录 `preSolveVel` 来自 `RigidBody`（`readOk`），带有 120ms 过期时间。
+  - `settleTopHit()` 读取 `preSpeed`，非可信时传 `NaN`，在 `ActionManager` 中直接拒绝，无摇杆向量冒充。
+  - 门槛逻辑：轻物点积 `> 0`；中型物点积 `≥ 0.5` 且水平速度 `≥ 3.0m/s`。
+- **判定**：**PASS**
+
+#### 5. targetId 稳定身份校验 (裁决 V1.1 四)
+- **核对内容**：`targetId` 必须为稳定目标身份，缺失/空字符串直接拒绝，严禁退回 `contactId` 冒充。
+- **依据**：
+  - `ActionManager.ts` 第 96 行增加强校验：`if(typeof ctx.targetId!=='string'||ctx.targetId.trim().length===0) return this.reject('topHit','missing-target-id');`。
+  - 彻底移除了原先 `ctx.targetId : contactId` 的 fallback 逻辑。
+- **判定**：**PASS**
+
+#### 6. 爆发完整连通与拒绝逻辑 (任务书四.C, 裁决 V1.1 五)
+- **核对内容**：按下即释放；气不足拒绝（无扣气、无冲量、无位置突变、可见文字反馈）；气满真实触发（准确扣 60，独立于 650ms 冷却，不返还犟气）。
+- **依据**：
+  - `ProductionInputAdapter.ts` 中 `burstRejectReason()` 动态读取 `am.params.burstCost`。
+  - `ProductionAssembly.ts` 收到 `insufficient-qi` 时触发 `BURST-REJECT-FEEDBACK` 并使用 `setFlash` 给用户弹窗提示。
+  - E2 测试验证了不足 60 时坐标与气量完全不变（`PASS AC8 no position mutation xz`）。
+- **判定**：**PASS**
+
+#### 7. 犟住 (Brace) 抵抗耗气 (任务书四.D, 裁决 V1.1 三/七)
+- **核对内容**：有效抵抗期间 10/s 耗气；不得将“犟住+任意摇杆”直接虚构为有效抵抗。
+- **依据**：
+  - 代码保留了标准的 10/s 耗气算法逻辑，生产环境未虚构外力或伪造 `braceEffective` 调用方。
+  - 报告与日志如实将真机有效抵抗耗气标注为 `UNVERIFIED/OPEN`，符合 V1.1 裁决补充的规定。
+- **判定**：**PASS**
+
+#### 8. Reset 三分逻辑与物体复位 (任务书五, 裁决 V1.1 六)
+- **核对内容**：普通失败局部恢复（保留进度/气量，不复位动态目标）；主动重开恢复初始状态（初始 30 气量，清收益账本，复位夹具/动态目标物理位置与速度）；检查点明确阻断。
+- **依据**：
+  - `ProductionAssembly.ts` 中 `resetFixtures()` 在主动重开时逐个试错清空线速度与角速度，并复位至初始 `home` 坐标。
+  - 掉落/局部恢复触发 `resetVisual(false)`，不重置夹具位置。
+  - 检查点在 `ResetGate` 中被拦截（字段 OPEN 明确阻断）。
+- **判定**：**PASS**
+
+#### 9. 诊断隔离与代码污染控制 (任务书六.12, 十, 十五)
+- **核对内容**：物理隔离施工；诊断入口/测试辅助代码不得混入正式构建；正式工程与 D 盘零修改。
+- **依据**：
+  - 施工仅在 `reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/` 独立目录中进行。
+  - 完整 diff 显示正式工程文件零修改。
+  - 诊断变体包 `preview-diagnostic-top-hit-burst-001.zip` 独立隔离打包，正式候选包中无诊断入口。`gate-check-top-hit-burst.sh` 退出码 0。
+- **判定**：**PASS**
+
+#### 10. 验证层级与未完成项标注 (任务书六.14, 七, 八, 裁决 V1.1 七)
+- **核对内容**：E2 测试充分覆盖；未实测的 Creator 构建、微信构建、真机 12 项和包体核算必须实事求是标注为 UNVERIFIED，不得假宣通过。
+- **依据**：
+  - 执行报告与门禁日志明确区分了 E2 (PASS) 与 E3/E4/真机 (UNVERIFIED)。
+  - 避免了证据冒充，符合复审要求。
+- **判定**：**PASS**
+
+---
+
+### 二、终审裁决与结论
+
+- **挑问题总结**：经审查，本轮施工完全遵循 OPEN-14 既有数值裁决与 V1.1 裁决补充。速度样本读回机制防止了摇杆速度冒充；`targetId` 防线严格拦截了降级逻辑；Reset 三分行为明确划分了动态物体的复位边界；所有未在真机上验证的项目均已规范标记为 `UNVERIFIED`，无虚假声明或代码污染。
+
+**最终判定：可提交**
+
+*(后续步骤：本候选包代码与 E2 防线已具备交付条件。请由用户进行一轮真机 12 项验收及 E3/微信构建核算。)*
