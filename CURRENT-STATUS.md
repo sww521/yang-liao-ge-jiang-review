@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R2微信端主动重开整关入口设计提案最终一次性补正完成，等待ChatGPT独立复审与用户批准）
+- 唯一基线HEAD b392d7b4ce2f9a7f064a131c6864ad4233395864。修订版提案 reports/FORMAL-INTEGRATION-V14-001/evidence/restart-entry-proposal-001/微信端主动重开整关入口设计提案.md（仍PROPOSED）：补齐暂停期间生产更新循环冻结（nowMs/step/冷却/耗气/机关冻结、暂停UI保留、P5计时计数核对）与Reset跨真实Bullet物理步事务闭环（ResetGate跨帧状态机、resetInProgress与ready全程门禁、endReset(true)边界、等待期玩法冻结、AFTER_PHYSICS权威步进证据与失败矩阵）；新增X8/X9/P7/X10，原23案例保留。
+- 冻结边界不变，零生产/场景/Prefab/资源/构建/正式/D盘修改，未声称E2/E3/E4验证，微信主动重开仍UNVERIFIED。本轮最终HEAD以本次提交SHA为准。提交后停止等待复审批准，不得自行实施。以下为此前停点。
+
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R1微信端主动重开整关入口设计提案一次性整体补正完成，等待ChatGPT独立复审与用户批准）
 - 唯一基线HEAD 1e104bf471f9c5044266cfc21799e92fff904e0c。修订版提案 reports/FORMAL-INTEGRATION-V14-001/evidence/restart-entry-proposal-001/微信端主动重开整关入口设计提案.md（仍为PROPOSED，不构成实施授权）：补齐暂停语义（物理/时钟/机关/输入冻结与继续顺序）、Reset唯一事务接线（UI确认进现有ResetGate、禁第二套事务）、主角Bullet核验矩阵（位置/旋转/线角速度独立核验）、真实物理步与稳定性核验；触屏安全默认项替代默认焦点表述、确认弹窗不设超时；原三方向/误触防护/三分边界/18案例保留并新增P5/P6/X6/X7/R5与E2/E3/E4映射。
 - 冻结边界不变：普通失败不变、检查点OPEN阻断、冻结参数不变、不开启其他OPEN、暂停入口推荐方向不变；零生产代码/正式/D盘修改，未声称E2/E3/E4验证，微信主动重开仍UNVERIFIED。本轮最终HEAD以本次提交SHA为准。补正后停止，等待ChatGPT独立复审和用户批准，不得自行实施。以下为此前停点。
