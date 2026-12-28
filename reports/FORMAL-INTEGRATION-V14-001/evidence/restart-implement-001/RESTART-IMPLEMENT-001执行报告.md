@@ -15,7 +15,7 @@
 - gate.log：机器门禁 12 项 GATE-EXIT 0。
 - regression.log：既有 reset-entry 17/17、reset-production-r4 13/13、top-hit-burst 58/58。另两套旧测试（reset-physics-r4、top-hit-burst-r1）在基线代码上同样失败（harness 与 R4 代码脱节，基线对照实测），非本轮引入，如实标注不冒充通过。
 - Gemini 复审：gemini-review-1.txt（FAIL 6 项）→逐项处置（裁剪计数实现、计数器单例、直达路径清空、防穿透标注；counter 校验顺序与 endReset 边界按原文复核）→gemini-review-2.txt PASS。其卸载建议已采纳（onDestroy 还原底层函数，E2 C13）。Gemini 只作参谋，不作审批依据。注：gemini-3.1-pro-preview 免费额度为 0，实际用 gemini-3-flash-preview，材料含任务书原文+提案原文+完整 diff+E2/变异原始输出。
-- ZIP：formal-top-hit-burst-001.zip 1328410 字节 SHA256 8323a88e963adf365f85fb58cd335cf529a6fe95a3a4239399b5fb7ea8cbbc8e（185 文件，与候选目录逐文件哈希一致）；preview-diagnostic-restart-001.zip 1331213 字节 SHA256 3759a377283c968c128e73cca0442192b8a35dc18db74df8a1ea6e264c007fd0（185 文件，与正式包仅 ProductionAssembly 身份/RESET 诊断按钮不同，键盘保留）。
+- ZIP：formal-top-hit-burst-001.zip 1328410 字节 SHA256 8323a88e963adf365f85fb58cd335cf529a6fe95a3a4239399b5fb7ea8cbbc8e（185 文件，与候选目录逐文件哈希一致）。诊断包用户明确不要，未提交入仓（本轮任务书未要求诊断包实测）。
 
 ## 检察官十条核对
 1. 逐文件逐行含适配器内部：4 文件全 diff 自查，接触/键盘/后台/动画 READY 链逐项核。2. 证据来源：E2 替身只在 Bullet/Cocos 边界，真实子步运行时可达性标 E3 UNVERIFIED 不冒充。3. 每失败分支后续执行：fail() 统一关 ready、safeStop、记失败、回调 UI 失败层，无继续执行。4. 失败不被成功覆盖：resetFailures append-only，E2 G13+变异证明。5. 失败传播安全状态：physicsFault/切后台中断 gate，ready 锁死。6. 异常不二次抛错：catch 不读异常 message、不插值。7. 测试替身层级：真实 ResetGate/MotionSystem/adapter/counter/verify 组合，假 bt 只模拟 Bullet 返回语义。8. 参数裁决：冻结参数未动；350ms/2 子步/5000ms/按钮几何标注实施参数待 E3/E4。9. 状态生命周期：paused/ui state/epoch/resetInProgress/ready/resetFailed 所有者与清除条件见代码注释与 E2。10. 生产测试共用实现：E2 直接 import 生产模块，无手动重写回调。

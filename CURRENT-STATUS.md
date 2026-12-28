@@ -1,7 +1,7 @@
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-IMPLEMENT-001微信端主动重开整关入口与跨帧Reset一次性实施完成，等待ChatGPT独立复审）
 - 用户2026-12-28正式批准实施，唯一设计基线HEAD 389b4770f8ece402189a9b9461efcef425fea65a（施工前实查一致）；本轮最终HEAD以本次提交SHA为准。只在隔离候选reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/施工（185文件不变，改4文件：ProductionAssembly/ProductionInputAdapter/BulletPhysicsPort/MotionSystem），正式/D盘零修改，不合并发布，检查点未实现，冻结参数未改。
 - 实施：暂停按钮→暂停层→二次确认（取消安全默认、防穿透350ms实施参数）→执行遮罩→失败只重试；真实暂停冻结（autoSimulation关、nowMs/step不推进、清瞬态、接触不结算，继续接触账重建）；跨帧唯一ResetGate（SyncReset→WaitPhysicsStep→StabilityVerify→Ready/SafeStop，ready全程锁死，失败关闭显式重试，失败记录不被成功覆盖）；Bullet真实子步计数绑底层DynamicsWorld_stepSimulation（零步0、多步逐个、maxSubSteps裁剪只计实际执行、不可信证据失败关闭，不用AFTER_PHYSICS等替代）；主角+三夹具静态+步后稳定性双段Bullet核验，速度缺失判失败。
-- E2 73/73（红转绿原始日志）、变异注入10/10被抓、机器门禁GATE-EXIT 0、既有回归17/17+13/13+58/58（另两套旧harness基线同样失败如实标注）；Gemini拿任务书+提案原文复审两轮（首轮FAIL六项处置后PASS，只作参谋）。正式ZIP 1328410字节SHA256 8323a88e963adf365f85fb58cd335cf529a6fe95a3a4239399b5fb7ea8cbbc8e，诊断ZIP 1331213字节SHA256 3759a377283c968c128e73cca0442192b8a35dc18db74df8a1ea6e264c007fd0，均185文件。报告与原始证据reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/。
+- E2 73/73（红转绿原始日志）、变异注入10/10被抓、机器门禁GATE-EXIT 0、既有回归17/17+13/13+58/58（另两套旧harness基线同样失败如实标注）；Gemini拿任务书+提案原文复审两轮（首轮FAIL六项处置后PASS，只作参谋）。正式ZIP 1328410字节SHA256 8323a88e963adf365f85fb58cd335cf529a6fe95a3a4239399b5fb7ea8cbbc8e，185文件；诊断包用户明确不要、未入仓。报告与原始证据reports/FORMAL-INTEGRATION-V14-001/evidence/restart-implement-001/。
 - E3 Creator/E4微信真机/包体/TS严格编译UNVERIFIED，不自宣通过；真实子步绑定运行时可达性待E3证明，不可达则停工不近似替代。交付后停止等待ChatGPT独立复审。以下为此前停点。
 
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R4-FINAL-CLOSE-R1单处文字修正完成，等待ChatGPT独立复审与用户批准）
