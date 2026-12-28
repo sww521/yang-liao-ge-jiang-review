@@ -1,3 +1,5 @@
+> **2026-12-28 THREE-LINE-PARALLEL-001-R1复审通过**（用户转达）；Windows切换用户决定明天做，旧工程未加未动。下一步等用户决定S1制作与切换执行。
+
 > **2026-12-28 ACTIVATE-001-R1复审通过**（用户转达ChatGPT结论），进入Windows端正式工程切换前核验；切换尚未执行、未发布。新包formal-activated-001.zip 1311387字节SHA b51763be2be96b5e6eccb4a4699ef1683519bf8e461f062288359b818819c6f4。
 
 > **2026-12-28 THREE-LINE-PARALLEL-001-R1补正完成待复审**：地图拓扑PROPOSED/OPEN、阶段6单一连续、S1环境ABC与毛绒M1/M2/M3分开、Gemini来源更正、门禁日志exit0；零工程修改，停等ChatGPT复审。
