@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，YLJ-V14-E4-WECHAT-001准备完成待ChatGPT复审）
+
+E4准备交付在reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat-001/：E3证据核对（三照片+面板截图+1300行日志原件补归档入e3-result-001，1374行日志runId D1-20261228010802在仓，录屏不存在登记未入仓不重测）；构建配置冲突判定——E3构建分离引擎确实勾选（面板截图+game.json plugins双证，非误记），与011 B方案冲突，该构建包不进E4，E4按B方案重构建（分离引擎关、引擎原生代码分包开、Wasm单份、Wasm3D物理开、功能裁剪关未用模块、resources设小游戏分包、Bullet、横屏、仅Integration、调试关）；候选包构建选项无生效预置已核实，手动逐项操作单已交付；包体逐文件核算脚本经014产物验证与故障注入。开发者工具与真机E4、主包字节UNVERIFIED，弱网用户决定不测标UNVERIFIED。topHit:null关闭、OPEN-14未启用、正式工程未改未合并未发布。下一步ChatGPT独立复审，复审后用户按操作单执行。以下为历史停点。
+
 # 当前停点（2026-12-28上午，E3构建与实测完成待ChatGPT复审）
 
 用户Windows Creator 3.8.6实测完成：预览诊断包E3十五项核心成立（原始日志1374行，runId D1-20261228010802），正式包formal-candidate-002微信构建成功（09:22:22 build success in 14 s），产物game.json deviceOrientation=landscapeRight、分离引擎插件3.8.6。判定报告与证据在reports/FORMAL-INTEGRATION-V14-001/evidence/e3-result-001/。如实保留：预览操作在诊断包、构建选项用户手动设置未预置、正式包项目物理默认builtin靠构建面板选Bullet、主包体积未量化、微信E4未测。topHit:null关闭、OPEN-14未启用、正式工程未改未合并。下一步ChatGPT独立复审，复审后决定E4。以下为历史停点。

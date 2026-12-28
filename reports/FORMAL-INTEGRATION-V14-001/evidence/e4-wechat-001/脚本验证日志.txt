@@ -1,0 +1,12 @@
+014历史构建产物验证: 主包2183250 resources1411927 cocos-js/assets469198 chunks52728 总量4117103 与014报告逐项一致 exit=0
+故障注入(主包3600000超目标+无Bullet+AsmJS/Wasm双份): 脚本报FAIL exit=1, 注入被捕获
+game.json deviceOrientation=landscapeRight plugins=无 subpackages=['resources']
+主包: 4文件 3600114字节
+总量: 4文件 3600114字节 (上限31457280 PASS)
+主包: 3600114字节 目标<=3500000 FAIL 硬上限<=4194304 PASS
+Bullet WASM: 未找到 FAIL
+WASM文件1个 AsmJS文件1个 重复打包嫌疑 FAIL
+分包声明 resources root=subpackages/resources 目录实际不存在 FAIL
+总判定(硬上限口径): FAIL | 3.5MB目标: FAIL
+
+Gemini首审指出脚本须专项打印cocos-js/assets与chunks，已补专项统计行并重跑：014产物专项 resources1411927/assets469198/chunks52728 exit=0，故障注入仍FAIL exit=1。
