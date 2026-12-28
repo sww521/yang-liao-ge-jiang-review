@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，E4准备复审通过，待用户B方案重构建与E4实测）
+
+用户转达ChatGPT独立复审通过YLJ-V14-E4-WECHAT-001（含R1/R2补正，最终HEAD 29ca80ff751f81626b3e7d4d6d1d6671c300839e）。下一步：用户在Windows按evidence/e4-wechat-001/03构建操作单以B方案重构建（分离引擎关、原生分包开、Wasm单份、Bullet、横屏、仅Integration、调试关），逐项截图阿九确认后构建，产物压缩回传阿九跑包体脚本，再按05开发者工具、06真机记录表执行E4。E4实测结果仍UNVERIFIED，topHit:null关闭、OPEN-14未启用、正式工程零修改、不合并发布。以下为历史停点。
+
 # 当前停点（2026-12-28上午，YLJ-V14-E4-WECHAT-001-R2补正完成待ChatGPT复审）
 
 R2：compute-packages.py增加Bullet WASM真实性校验（预期分包+字节数>0+文件头00 61 73 6d，读取失败FAIL），空文件与错误文件头负向捕获、有效WASM正向通过、原有11例无退化。基线beb34d7b1f03cd4e7741858fea21cfd70dcc0ae9。E4未开始，topHit:null关闭、OPEN-14未启用、正式工程零修改。等ChatGPT复审，不自行放行E4。以下为历史停点。
