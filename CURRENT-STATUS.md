@@ -1,3 +1,4 @@
+动画方案V1.1已入库 reports/FIRST-LEVEL-DETAILED-DESIGN/角色动作与动画验收方案V1.1.md（仅设计，动画未制作未接入未实测，待R4后美术阶段）。
 # 当前停点（2026-12-28下午，TOPHIT-BURST E3待老登复审）
 R3诊断包Creator预览E3核心成立（顶撞递减/木箱结算/爆发/Reset恢复，用户确认），判定报告evidence/top-hit-burst-r1-001/E3实测判定报告.md。待ChatGPT复审，通过再E4微信真机。HEAD d5aecb78。以下为历史停点。
 
