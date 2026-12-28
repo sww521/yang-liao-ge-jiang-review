@@ -1,3 +1,4 @@
+R2测试: 输入样例构造说明 base=game.json横屏+三声明分包+resources/cocos-js文件+bullet.release.wasm.wasm(有效头00 61 73 6d,469148字节); negA bullet=0字节; negB bullet=1004字节头XXXX; posC=base有效WASM。014为历史真实产物。
 ===== pos-root 输入=/tmp/pkgtests/pos-root.zip 期望退出码0 实际=0 符合 =====
 ZIP构建根前缀=(根目录)
 deviceOrientation=landscapeRight 横屏PASS
@@ -15,6 +16,7 @@ resources (subpackages/resources): 1文件 1000字节
 主包项目目标: 1236字节 <= 3500000 PASS
 主包平台硬上限: 1236字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/pos-root.csv (5行)
 整体项目验收: PASS
@@ -37,6 +39,7 @@ resources (subpackages/resources): 1文件 1000字节
 主包项目目标: 1236字节 <= 3500000 PASS
 主包平台硬上限: 1236字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/pos-wechatgame.csv (5行)
 整体项目验收: PASS
@@ -59,6 +62,7 @@ resources (subpackages/resources): 1文件 1000字节
 主包项目目标: 1236字节 <= 3500000 PASS
 主包平台硬上限: 1236字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/pos-build-wechatgame.csv (5行)
 整体项目验收: PASS
@@ -81,6 +85,7 @@ resources (subpackages/resources): 49文件 1411927字节
 主包项目目标: 2183250字节 <= 3500000 PASS
 主包平台硬上限: 2183250字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/pos-014.csv (75行)
 整体项目验收: PASS
@@ -104,6 +109,7 @@ resources (subpackages/resources): 1文件 1000字节
 主包平台硬上限: 3601236字节 <= 4194304 PASS
 说明: 未达项目目标但未超过平台硬上限，项目验收仍FAIL
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/neg-main3600000.csv (6行)
 整体项目验收: FAIL 失败项: 主包未达项目目标
@@ -147,6 +153,7 @@ deviceOrientation=landscapeRight 横屏PASS
 主包项目目标: 472187字节 <= 3500000 PASS
 主包平台硬上限: 472187字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=主包 FAIL 不在预期分包cocos-js/assets
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/neg-no-subpackages.csv (5行)
 整体项目验收: FAIL 失败项: subpackages声明缺失; 未声明subpackages/resources; 未声明cocos-js/assets; 未声明cocos-js/chunks; Bullet位置错误
@@ -155,20 +162,21 @@ WASM文件1个 AsmJS文件0个 无双份 PASS
 ===== neg-bullet-in-main 输入=/tmp/pkgtests/neg-bulletmain.zip 期望退出码非零 实际=1 符合 =====
 ZIP构建根前缀=(根目录)
 deviceOrientation=landscapeRight 横屏PASS
-__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 10字节
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 8字节
 __ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
 resources (subpackages/resources): 1文件 1000字节
 主包: 3文件 470384字节
 专项 resources分包: 1文件 1000字节
-专项 cocos-js/assets: 1文件 10字节
+专项 cocos-js/assets: 1文件 8字节
 专项 cocos-js/chunks: 1文件 1000字节
 分包声明 resources root=subpackages/resources 目录实际存在
 分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
 分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
-总量: 6文件 472394字节 上限31457280 PASS
+总量: 6文件 472392字节 上限31457280 PASS
 主包项目目标: 470384字节 <= 3500000 PASS
 主包平台硬上限: 470384字节 <= 4194304 PASS
 Bullet WASM: bullet.release.wasm.wasm 469148字节 归属=主包 FAIL 不在预期分包cocos-js/assets
+Bullet WASM文件头校验PASS: bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件2个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/neg-bullet-in-main.csv (6行)
 整体项目验收: FAIL 失败项: Bullet位置错误
@@ -191,6 +199,7 @@ FAIL 专项目录不存在或为空: cocos-js/chunks/
 主包项目目标: 1236字节 <= 3500000 PASS
 主包平台硬上限: 1236字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/neg-declared-dir-missing.csv (4行)
 整体项目验收: FAIL 失败项: 目录缺失cocos-js/chunks/; 声明目录不存在cocos-js/chunks
@@ -213,6 +222,7 @@ resources (subpackages/resources): 1文件 1000字节
 主包项目目标: 1237字节 <= 3500000 PASS
 主包平台硬上限: 1237字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件1个 重复打包 FAIL
 逐文件CSV已生成: /tmp/pkgtests/neg-asm-wasm-dup.csv (6行)
 整体项目验收: FAIL 失败项: Wasm/AsmJS重复
@@ -236,7 +246,77 @@ resources (subpackages/resources): 1文件 1000字节
 主包项目目标: 1280字节 <= 3500000 PASS
 主包平台硬上限: 1280字节 <= 4194304 PASS
 Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
 WASM文件1个 AsmJS文件0个 无双份 PASS
 逐文件CSV已生成: /tmp/pkgtests/neg-plugins.csv (5行)
 整体项目验收: FAIL 失败项: 分离引擎插件
 汇总Markdown已生成: /tmp/pkgtests/neg-plugins.md
+
+===== negA-bullet-empty 输入=/tmp/pkgtests/negA-empty.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 0字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 0字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 5文件 3236字节 上限31457280 PASS
+主包项目目标: 1236字节 <= 3500000 PASS
+主包平台硬上限: 1236字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 0字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+FAIL Bullet WASM为空文件: cocos-js/assets/bullet.release.wasm.wasm 0字节 文件头=
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/negA-bullet-empty.csv (5行)
+整体项目验收: FAIL 失败项: Bullet空文件
+汇总Markdown已生成: /tmp/pkgtests/negA-bullet-empty.md
+
+===== negB-bullet-badheader 输入=/tmp/pkgtests/negB-badhead.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 1004字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 1004字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 5文件 4240字节 上限31457280 PASS
+主包项目目标: 1236字节 <= 3500000 PASS
+主包平台硬上限: 1236字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 1004字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+FAIL Bullet WASM文件头无效: cocos-js/assets/bullet.release.wasm.wasm 1004字节 文件头=58 58 58 58 期望=00 61 73 6d
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/negB-bullet-badheader.csv (5行)
+整体项目验收: FAIL 失败项: Bullet文件头无效
+汇总Markdown已生成: /tmp/pkgtests/negB-bullet-badheader.md
+
+===== posC-bullet-valid 输入=/tmp/pkgtests/posC-valid.zip 期望退出码0 实际=0 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 5文件 472384字节 上限31457280 PASS
+主包项目目标: 1236字节 <= 3500000 PASS
+主包平台硬上限: 1236字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+Bullet WASM文件头校验PASS: cocos-js/assets/bullet.release.wasm.wasm 469148字节 文件头=00 61 73 6d
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/posC-bullet-valid.csv (5行)
+整体项目验收: PASS
+汇总Markdown已生成: /tmp/pkgtests/posC-bullet-valid.md

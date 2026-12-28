@@ -1,0 +1,15 @@
+基线 beb34d7b1f03cd4e7741858fea21cfd70dcc0ae9
+本轮修改文件（相对基线）:
+- CURRENT-STATUS.md（顶部新增R2停点）
+- evidence/e4-wechat-001/compute-packages.py（Bullet验字节数与文件头）
+- evidence/e4-wechat-001/脚本正负向测试原始日志.txt（14例）
+- evidence/e4-wechat-001/04-包体核算说明与结果模板.md（R2补充）
+- evidence/e4-wechat-001/07-PASS-FAIL-UNVERIFIED汇总.md（R2补充）
+- evidence/e4-wechat-001/08-证据目录索引.md（R2补充）
+- evidence/e4-wechat-001/09-执行报告与检察官核对表.md（R2补正段）
+- evidence/e4-wechat-001/Gemini审查原文.txt（追加R2复审）
+- evidence/e4-wechat-001/SHA256清单.txt（重算）
+- evidence/e4-wechat-001/门禁日志.txt（重跑）
+- evidence/e4-wechat-001/R2文件差异清单.txt（新增，本文件）
+未修改: formal-candidate-002、正式工程、场景/Prefab/资源/玩法代码、冻结参数。
+最终HEAD在提交后于交付报告给出（提交前不存在该commit，无法预先填写）。

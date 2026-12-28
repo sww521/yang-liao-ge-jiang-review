@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，YLJ-V14-E4-WECHAT-001-R2补正完成待ChatGPT复审）
+
+R2：compute-packages.py增加Bullet WASM真实性校验（预期分包+字节数>0+文件头00 61 73 6d，读取失败FAIL），空文件与错误文件头负向捕获、有效WASM正向通过、原有11例无退化。基线beb34d7b1f03cd4e7741858fea21cfd70dcc0ae9。E4未开始，topHit:null关闭、OPEN-14未启用、正式工程零修改。等ChatGPT复审，不自行放行E4。以下为历史停点。
+
 # 当前停点（2026-12-28上午，YLJ-V14-E4-WECHAT-001-R1补正完成待ChatGPT复审）
 
 R1三项整体补正：包体脚本错误放行已修（缺game.json/缺分包声明/Bullet不在预期分包/主包未达3,500,000目标均整体FAIL，正向4例通过负向7例全部非零退出，CSV与汇总真实生成）；05说明改resources与Bullet WASM三者核对、拿不到加载证据标UNVERIFIED；01报告区分用户现场实测与仓库原件可独立复核、录屏不存在保留不重测；SHA清单补齐。交付在evidence/e4-wechat-001/，基线66d9ea21dd0a88f0ac49d2f44808f5ebcf89c905。E4实测未开始，topHit:null关闭、OPEN-14未启用、正式工程零修改。等ChatGPT复审，不自行放行E4。以下为历史停点。
