@@ -38,5 +38,9 @@ chk "R1 README current" "grep -q 'formal-top-hit-burst-001' '$C/README.md' && gr
 # R4 checks
 if grep -q "posSrc=node\|rotSrc=node\|pp=bt?bt.position:wp" "$C/assets/scripts/d1/ProductionAssembly.ts"; then echo "FAIL R4 node fallback present"; fail=1; else echo "PASS R4 no node fallback"; fi
 grep -q "resetFixturesProduction" "$C/assets/scripts/d1/ProductionAssembly.ts" && echo "PASS R4 production verify used" || { echo "FAIL R4 verify missing"; fail=1; }
+# R4-002 checks
+chk "R4-002 per-candidate impl isolation" "grep -q candidateGetters '$C/assets/scripts/d1/BulletPhysicsPort.ts' && grep -q candidate-exception '$C/assets/scripts/d1/BulletPhysicsPort.ts'"
+chk "R4-002 stage diagnostic log" "grep -q 'stage=' '$C/assets/scripts/d1/BulletPhysicsPort.ts' && grep -q 'actual=unavailable' '$C/assets/scripts/d1/BulletPhysicsPort.ts' && grep -q 'fixture=' '$C/assets/scripts/d1/BulletPhysicsPort.ts'"
+chk "R4-002 no bare exception log" "! grep -q 'err=exception' '$C/assets/scripts/d1/BulletPhysicsPort.ts'"
 echo "GATE-EXIT=$fail"
 exit $fail

@@ -1,0 +1,27 @@
+PASS 1 three fixtures success
+PASS 2 one pos mismatch fails
+PASS 3 one rot mismatch fails
+PASS 4 binding missing fails
+PASS 5 impl invalid fails
+PASS 6 sync missing fails
+PASS 7 sync throws fails
+PASS 8 lin vel nonzero fails
+PASS 9 ang vel nonzero fails
+PASS 10 rot90 quaternion
+PASS 11 rot180 quaternion
+PASS 12 impl fallback valid
+PASS 13 all impl unavailable fails
+PASS 14 body.impl invalid sharedBody valid direct
+file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:60
+const throwFirst={HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl===1024)throw new Error('impl-boom');return impl;}};
+                                                                                                    ^
+
+Error: impl-boom
+    at Object.CollisionObject_getWorldTransform (file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:60:101)
+    at readBulletTransform (eval at <anonymous> (file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:6:72), <anonymous>:22:24)
+    at file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:61:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1

@@ -1,0 +1,43 @@
+PASS E1 normal R enters ResetGate+succeeds+visual callback
+PASS E2 first R reset fails ready=false
+PASS E3 R after failure reaches ResetGate via production dispatch
+PASS E4 second success ready=true mode idle
+RESET-FAILED ready stays closed
+KEY code=82 dispatch=false readyAfter=false
+RESET-FIXTURE name=F0 fixture=F0 posSrc=bullet rotSrc=bullet bulletPos=(-3.50,0.51,-1.00) rotDot=1.0000 linVel=0.000 angVel=0.000 ok=true nodeDiag=(-3.50,0.51,-1.00)/(0.000,0.000,0.000,1.000)
+RESET-FIXTURE name=F1 fixture=F1 posSrc=bullet rotSrc=bullet bulletPos=(2.00,0.51,-1.00) rotDot=1.0000 linVel=0.000 angVel=0.000 ok=true nodeDiag=(2.00,0.51,-1.00)/(0.000,0.000,0.000,1.000)
+RESET-FIXTURE name=F2 fixture=F2 posSrc=bullet rotSrc=bullet bulletPos=(-2.00,0.61,6.00) rotDot=1.0000 linVel=0.000 angVel=0.000 ok=true nodeDiag=(-2.00,0.61,6.00)/(0.000,0.000,0.000,1.000)
+READY after-reset
+VISUAL-RESET
+KEY code=82 dispatch=true readyAfter=true
+PASS E5 retry still fails ready closed
+PASS E6 reset exception ready closed
+PASS E6b R after exception recovers
+PASS E7 hide/show does not auto-open
+PASS E7b explicit R after show recovers
+PASS E8 physicsFault R recovers
+PASS E9 ready=false idle R rejected by gate
+PASS E10 reentrant R rejected(debounce) outer succeeds
+PASS E11 ready=false jump/burst/brace keys rejected
+PASS E11b route table
+PASS E12 identity adapter/system/am stable
+PASS E13 formal build keyboard entry gated before dispatch
+PASS E13b no ready early-return before reset route
+PASS F1 three fixtures success READY opens after callback
+PASS F2 one fixture position mismatch READY closed + safeStop + no visual reset
+PASS F2 one fixture position mismatch explicit R retry recovers READY
+PASS F3 one fixture rotation mismatch READY closed + safeStop + no visual reset
+PASS F3 one fixture rotation mismatch explicit R retry recovers READY
+PASS F4 bullet binding unavailable READY closed + safeStop + no visual reset
+PASS F4 bullet binding unavailable explicit R retry recovers READY
+PASS F5 impl unavailable READY closed + safeStop + no visual reset
+PASS F5 impl unavailable explicit R retry recovers READY
+PASS F6 syncSceneToPhysics missing READY closed + safeStop + no visual reset
+PASS F6 syncSceneToPhysics missing explicit R retry recovers READY
+PASS F7 syncSceneToPhysics throws READY closed + safeStop + no visual reset
+PASS F7 syncSceneToPhysics throws explicit R retry recovers READY
+PASS F8 assembly dispatchKeyboardEvent passes onResetBeforeReady resetFixtures
+PASS F9 assembly resetFixtures delegates resetFixturesProduction
+PASS F10 assembly doReset ResetGate callback resetFixtures
+PASS F11 dispatch forwards onResetBeforeReady into ResetGate.run
+TOTAL 34/34

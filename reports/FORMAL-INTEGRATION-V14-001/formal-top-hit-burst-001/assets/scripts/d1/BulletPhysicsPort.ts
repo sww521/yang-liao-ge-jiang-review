@@ -11,92 +11,125 @@ import { Node, RigidBody, Vec3, PhysicsSystem } from 'cc';
 // Returns null when the Bullet binding is unavailable; callers must
 // fail closed, never fall back to Node coordinates as physics proof.
 export function readBulletTransform(rb:any,btOverride?:any):any{
-  try{
-    const bt=btOverride!==undefined?btOverride:(globalThis as any).Bullet;
-    if(!bt||typeof bt.CollisionObject_getWorldTransform!=='function'||!bt.HEAPF32)
-      return {error:'bullet-binding-unavailable'};
-    const impls=[rb?.body?.impl,rb?.body?.sharedBody?.impl,rb?.impl]
-      .filter((v:any,i:number,a:any[])=>typeof v==='number'&&Number.isFinite(v)&&v!==0&&a.indexOf(v)===i);
-    if(!impls.length)return {error:'impl-invalid'};
-    for(const impl of impls){
-      const transform=bt.CollisionObject_getWorldTransform(impl);
-      if(typeof transform!=='number'||!Number.isFinite(transform)||transform===0)continue;
-      // btTransform layout: basis rows (3x btVector3, 16B each) then origin.
-      const heap=bt.HEAPF32; const b=transform/4;
-      const rows=[[heap[b],heap[b+1],heap[b+2]],[heap[b+4],heap[b+5],heap[b+6]],
-        [heap[b+8],heap[b+9],heap[b+10]]];
-      let originPtr=transform+48;
-      if(typeof bt.Transform_getOrigin==='function'){
-        const o=bt.Transform_getOrigin(transform);
-        if(typeof o==='number'&&Number.isFinite(o)&&o!==0)originPtr=o;
-      }
-      const p=heap.subarray(originPtr/4,originPtr/4+3);
-      const position={x:p[0],y:p[1],z:p[2]};
-      const flat=[...rows.flat(),position.x,position.y,position.z];
-      if(!flat.every(Number.isFinite))continue;
-      const norms=rows.map(r=>Math.hypot(r[0],r[1],r[2]));
-      if(norms.some(n=>Math.abs(n-1)>0.05))continue;
-      // basis rows -> quaternion (Bullet basis is row-major rotation)
-      const m00=rows[0][0],m01=rows[0][1],m02=rows[0][2];
-      const m10=rows[1][0],m11=rows[1][1],m12=rows[1][2];
-      const m20=rows[2][0],m21=rows[2][1],m22=rows[2][2];
-      const trace=m00+m11+m22; let q:any;
-      if(trace>0){const t=Math.sqrt(trace+1)*2;
-        q={x:(m21-m12)/t,y:(m02-m20)/t,z:(m10-m01)/t,w:t/4};}
-      else if(m00>m11&&m00>m22){const t=Math.sqrt(1+m00-m11-m22)*2;
-        q={x:t/4,y:(m01+m10)/t,z:(m02+m20)/t,w:(m21-m12)/t};}
-      else if(m11>m22){const t=Math.sqrt(1+m11-m00-m22)*2;
-        q={x:(m01+m10)/t,y:t/4,z:(m12+m21)/t,w:(m02-m20)/t};}
-      else{const t=Math.sqrt(1+m22-m00-m11)*2;
-        q={x:(m02+m20)/t,y:(m12+m21)/t,z:t/4,w:(m10-m01)/t};}
-      const qn=Math.hypot(q.x,q.y,q.z,q.w);
-      if(!Number.isFinite(qn)||qn<0.5)continue;
-      q={x:q.x/qn,y:q.y/qn,z:q.z/qn,w:q.w/qn};
-      return {position,rotation:q,impl};
+  const bt=btOverride!==undefined?btOverride:(globalThis as any).Bullet;
+  if(!bt||typeof bt.CollisionObject_getWorldTransform!=='function'||!bt.HEAPF32)
+    return {error:'bullet-binding-unavailable'};
+  // R4-002: each impl candidate is isolated. A throwing getter, a
+  // throwing Bullet call, an invalid pointer or invalid data on one
+  // candidate must fall through to the next candidate, never abort the
+  // whole read and never degrade to Node coordinates.
+  const candidateGetters=[()=>rb?.body?.impl,()=>rb?.body?.sharedBody?.impl,()=>rb?.impl];
+  const impls:any[]=[];const failures:any[]=[];
+  for(const get of candidateGetters){
+    try{const v=get();
+      if(typeof v==='number'&&Number.isFinite(v)&&v!==0&&!impls.includes(v))impls.push(v);
+      else failures.push('impl-invalid');
+    }catch(_e){failures.push('impl-getter-exception');}
+  }
+  if(!impls.length)return {error:'impl-invalid',failures};
+  for(const impl of impls){
+   try{
+    const transform=bt.CollisionObject_getWorldTransform(impl);
+    if(typeof transform!=='number'||!Number.isFinite(transform)||transform===0){
+      failures.push('transform-pointer-invalid');continue;}
+    // btTransform layout: basis rows (3x btVector3, 16B each) then origin.
+    const heap=bt.HEAPF32; const b=transform/4;
+    const rows=[[heap[b],heap[b+1],heap[b+2]],[heap[b+4],heap[b+5],heap[b+6]],
+      [heap[b+8],heap[b+9],heap[b+10]]];
+    let originPtr=transform+48;
+    if(typeof bt.Transform_getOrigin==='function'){
+      const o=bt.Transform_getOrigin(transform);
+      if(typeof o!=='number'||!Number.isFinite(o)||o===0){
+        failures.push('origin-pointer-invalid');continue;}
+      originPtr=o;
     }
-    return {error:'bullet-transform-unreadable'};
-  }catch(e){return {error:'bullet-transform-exception'};}
+    const p=heap.subarray(originPtr/4,originPtr/4+3);
+    const position={x:p[0],y:p[1],z:p[2]};
+    const flat=[...rows.flat(),position.x,position.y,position.z];
+    if(!flat.every(Number.isFinite)){failures.push('transform-data-invalid');continue;}
+    const norms=rows.map(r=>Math.hypot(r[0],r[1],r[2]));
+    if(norms.some(n=>Math.abs(n-1)>0.05)){failures.push('basis-invalid');continue;}
+    // basis rows -> quaternion (Bullet basis is row-major rotation)
+    const m00=rows[0][0],m01=rows[0][1],m02=rows[0][2];
+    const m10=rows[1][0],m11=rows[1][1],m12=rows[1][2];
+    const m20=rows[2][0],m21=rows[2][1],m22=rows[2][2];
+    const trace=m00+m11+m22; let q:any;
+    if(trace>0){const t=Math.sqrt(trace+1)*2;
+      q={x:(m21-m12)/t,y:(m02-m20)/t,z:(m10-m01)/t,w:t/4};}
+    else if(m00>m11&&m00>m22){const t=Math.sqrt(1+m00-m11-m22)*2;
+      q={x:t/4,y:(m01+m10)/t,z:(m02+m20)/t,w:(m21-m12)/t};}
+    else if(m11>m22){const t=Math.sqrt(1+m11-m00-m22)*2;
+      q={x:(m01+m10)/t,y:t/4,z:(m12+m21)/t,w:(m02-m20)/t};}
+    else{const t=Math.sqrt(1+m22-m00-m11)*2;
+      q={x:(m02+m20)/t,y:(m12+m21)/t,z:t/4,w:(m10-m01)/t};}
+    const qn=Math.hypot(q.x,q.y,q.z,q.w);
+    if(!Number.isFinite(qn)||qn<0.5){failures.push('quaternion-invalid');continue;}
+    q={x:q.x/qn,y:q.y/qn,z:q.z/qn,w:q.w/qn};
+    return {position,rotation:q,impl};
+   }catch(_e){failures.push('candidate-exception');continue;}
+  }
+  return {error:'bullet-transform-unreadable',failures};
 }
 // R4 production verification: Bullet state only; Node values never pass.
 export function verifyFixtureReset(bt:any,home:any,homeRot:any,lv:any,av:any):any{
-  if(!bt||bt.error||!bt.position)return {ok:false,field:'position',reason:bt?.error??'bullet-position-unavailable'};
-  if(!bt.rotation)return {ok:false,field:'rotation',reason:'bullet-rotation-unavailable'};
+  if(!bt||bt.error||!bt.position)return {ok:false,field:'position',reason:bt?.error??'bullet-position-unavailable',expected:home,actual:bt?.position??null};
+  if(!bt.rotation)return {ok:false,field:'rotation',reason:'bullet-rotation-unavailable',expected:homeRot,actual:null};
   const posOk=Math.abs(bt.position.x-home.x)<0.05&&Math.abs(bt.position.y-home.y)<0.05
     &&Math.abs(bt.position.z-home.z)<0.05;
   if(!posOk)return {ok:false,field:'position',reason:'position-mismatch',actual:bt.position,expected:home};
   const dot=Math.abs(bt.rotation.x*homeRot.x+bt.rotation.y*homeRot.y
     +bt.rotation.z*homeRot.z+bt.rotation.w*homeRot.w);
   if(!(dot>0.999))return {ok:false,field:'rotation',reason:'rotation-mismatch',dot,actual:bt.rotation,expected:homeRot};
-  if(!(Math.hypot(lv.x,lv.y,lv.z)<0.05))return {ok:false,field:'linearVelocity',reason:'linear-velocity-nonzero',actual:lv};
-  if(!(Math.hypot(av.x,av.y,av.z)<0.05))return {ok:false,field:'angularVelocity',reason:'angular-velocity-nonzero',actual:av};
+  if(!(Math.hypot(lv.x,lv.y,lv.z)<0.05))return {ok:false,field:'linearVelocity',reason:'linear-velocity-nonzero',actual:lv,expected:{x:0,y:0,z:0}};
+  if(!(Math.hypot(av.x,av.y,av.z)<0.05))return {ok:false,field:'angularVelocity',reason:'angular-velocity-nonzero',actual:av,expected:{x:0,y:0,z:0}};
   return {ok:true,dot};
 }
 
 // R4 production fixture reset: ProductionAssembly.resetFixtures delegates
 // here; E2 calls this same function. deps={makeVec,physicsSystem,log,bt?}.
+// R4-002: every stage is named; any exception fails closed and logs
+// fixture/stage/failField/reason/expected/actual (unavailable when the
+// value cannot be obtained). Exception messages are never interpolated.
 export function resetFixturesProduction(fixtures:any,deps:any):boolean{
   let allOk=true;
+  const fmt=(v:any)=>v===undefined||v===null?'unavailable':JSON.stringify(v);
   for(const f of fixtures){
+    let stage='velocity-zero';let failField='linearVelocity';
+    let expected:any={x:0,y:0,z:0};let failReason='exception';
     try{
       f.rb.setLinearVelocity(deps.makeVec(0,0,0));
-      f.rb.setAngularVelocity(deps.makeVec(0,0,0));
+      failField='angularVelocity';f.rb.setAngularVelocity(deps.makeVec(0,0,0));
+      stage='position-set';failField='position';expected=f.home;
       f.node.setWorldPosition(f.home.x,f.home.y,f.home.z);
+      stage='rotation-set';failField='rotation';expected=f.homeRot;
       f.node.setWorldRotation(f.homeRot.x,f.homeRot.y,f.homeRot.z,f.homeRot.w);
+      stage='bullet-sync';failField='sync';expected='syncSceneToPhysics-available';
       const ps=deps.physicsSystem();
-      if(!ps||typeof ps.syncSceneToPhysics!=='function')throw new Error('sync-unavailable');
+      if(!ps||typeof ps.syncSceneToPhysics!=='function'){
+        failReason='sync-unavailable';throw new Error('sync-unavailable');}
       ps.syncSceneToPhysics();
+      stage='velocity-zero';failField='linearVelocity';expected={x:0,y:0,z:0};
       f.rb.setLinearVelocity(deps.makeVec(0,0,0));
-      f.rb.setAngularVelocity(deps.makeVec(0,0,0));
-      try{f.rb.wakeUp?.();}catch(_e){}
+      failField='angularVelocity';f.rb.setAngularVelocity(deps.makeVec(0,0,0));
+      stage='wake-up';failField='wakeUp';expected='wakeUp-ok';
+      f.rb.wakeUp?.();
+      stage='bullet-read';failField='position';expected=f.home;
       const bt=readBulletTransform(f.rb,deps.bt);
+      stage='linear-velocity-read';failField='linearVelocity';expected={x:0,y:0,z:0};
       const lv=deps.makeVec(0,0,0); f.rb.getLinearVelocity(lv);
+      stage='angular-velocity-read';failField='angularVelocity';
       const av=deps.makeVec(0,0,0); f.rb.getAngularVelocity(av);
+      stage='verify';failField='position';expected=f.home;
       const verdict=verifyFixtureReset(bt,f.home,f.homeRot,lv,av);
       const ok=verdict.ok===true;
       if(!ok)allOk=false;
-      const wp=f.node.worldPosition; const wr=f.node.worldRotation;
-      deps.log('RESET-FIXTURE',`name=${f.name} posSrc=bullet rotSrc=bullet bulletPos=${bt?.position?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${verdict.dot!==undefined?verdict.dot.toFixed(4):'n/a'} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}${ok?'':` failField=${verdict.field} reason=${verdict.reason} expected=${JSON.stringify(verdict.expected??null)} actual=${JSON.stringify(verdict.actual??null)}`} nodeDiag=(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)})/(${wr.x.toFixed(3)},${wr.y.toFixed(3)},${wr.z.toFixed(3)},${wr.w.toFixed(3)})`);
-    }catch(_e){allOk=false;deps.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
+      let nodeDiag='unavailable';
+      try{const wp=f.node.worldPosition;const wr=f.node.worldRotation;
+        nodeDiag=`(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)})/(${wr.x.toFixed(3)},${wr.y.toFixed(3)},${wr.z.toFixed(3)},${wr.w.toFixed(3)})`;
+      }catch(_e){nodeDiag='unavailable';}
+      deps.log('RESET-FIXTURE',`name=${f.name} fixture=${f.name} posSrc=bullet rotSrc=bullet bulletPos=${bt?.position?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${verdict.dot!==undefined?verdict.dot.toFixed(4):'n/a'} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}${ok?'':` stage=${bt?.error?'bullet-read':'verify'} failField=${verdict.field} reason=${verdict.reason} expected=${fmt(verdict.expected)} actual=${fmt(verdict.actual)}`} nodeDiag=${nodeDiag}`);
+    }catch(_e){allOk=false;
+      deps.log('RESET-FIXTURE-FAIL',`name=${f.name} fixture=${f.name} stage=${stage} failField=${failField} reason=${failReason} expected=${fmt(expected)} actual=unavailable ok=false`);}
   }
   return allOk;
 }

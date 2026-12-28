@@ -1,0 +1,27 @@
+PASS 1 three fixtures success
+PASS 2 one pos mismatch fails
+PASS 3 one rot mismatch fails
+PASS 4 binding missing fails
+PASS 5 impl invalid fails
+PASS 6 sync missing fails
+PASS 7 sync throws fails
+PASS 8 lin vel nonzero fails
+PASS 9 ang vel nonzero fails
+PASS 10 rot90 quaternion
+PASS 11 rot180 quaternion
+PASS 12 impl fallback valid
+PASS 13 all impl unavailable fails
+PASS 14 body.impl invalid sharedBody valid direct
+PASS 15 body.impl throws sharedBody valid
+PASS 16 rb.impl alone valid
+PASS 17 body+shared throw rb.impl valid
+PASS 18 all impl unavailable explicit error no position
+PASS 19 body getter throws rb.impl valid
+PASS 20 position-set exception log + returns false
+PASS 21 rotation-set exception log + returns false
+PASS 22 bullet-sync exception log + returns false
+PASS 23 sync-missing log + returns false
+PASS 24 linear-velocity read exception log + returns false
+PASS 25 angular-velocity read exception log + returns false
+PASS 26 bullet-read failure log unavailable + returns false
+RESULT pass=26 fail=0

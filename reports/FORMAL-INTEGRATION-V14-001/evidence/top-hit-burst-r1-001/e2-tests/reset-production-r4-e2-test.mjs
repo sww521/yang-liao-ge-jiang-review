@@ -11,9 +11,12 @@ function heapFor(pos,rows){const h=new Float32Array(512);const T=64;
 const I=[[1,0,0],[0,1,0],[0,0,1]];
 function fixture(name,home,opts={}){const lv=opts.lv??{x:0,y:0,z:0},av=opts.av??{x:0,y:0,z:0};
  return {name,home,homeRot:{x:0,y:0,z:0,w:1},
-  node:{worldPosition:{...home},worldRotation:{x:0,y:0,z:0,w:1},setWorldPosition(){},setWorldRotation(){}},
+  node:{worldPosition:{...home},worldRotation:{x:0,y:0,z:0,w:1},
+    setWorldPosition(){if(opts.throwPos)throw new Error('pos-set');},
+    setWorldRotation(){if(opts.throwRot)throw new Error('rot-set');}},
   rb:{body:{impl:opts.impl??123},setLinearVelocity(){},setAngularVelocity(){},wakeUp(){},
-    getLinearVelocity(v){Object.assign(v,lv);},getAngularVelocity(v){Object.assign(v,av);}}};}
+    getLinearVelocity(v){if(opts.throwLv)throw new Error('lv-read');Object.assign(v,lv);},
+    getAngularVelocity(v){if(opts.throwAv)throw new Error('av-read');Object.assign(v,av);}}};}
 const homes=[{x:-3.5,y:0.51,z:-1},{x:2,y:0.51,z:-1},{x:-2,y:0.61,z:6}];
 function run(fixtures,bt,ps){const logs=[];const r=resetFixturesProduction(fixtures,
  {makeVec:(x,y,z)=>({x,y,z}),physicsSystem:()=>ps===undefined?{syncSceneToPhysics(){}}:ps,log:(t,m)=>logs.push(t+' '+m),bt});
@@ -49,4 +52,37 @@ ok('11 rot180 quaternion',Math.abs(Math.abs(st180.rotation.y)-1)<1e-6);
 const fb=fixture('FB',homes[0],{impl:1024}); fb.rb.body.sharedBody={impl:256};
 ok('12 impl fallback valid',run([fb],sharedBt([{pos:homes[0],rows:I}])).r===true);
 ok('13 all impl unavailable fails',readBulletTransform({body:{impl:1024}},sharedBt([{pos:homes[0],rows:I}])).error!==undefined);
+
+// --- R4-002 multi-impl exception fallback ---
+// body.impl invalid (garbage basis) -> sharedBody.impl valid (also case 12 via production reset)
+ok('14 body.impl invalid sharedBody valid direct',readBulletTransform({body:{impl:1024,sharedBody:{impl:256}}},good).position?.x===homes[0].x);
+// body.impl call throws -> sharedBody.impl valid
+const throwFirst={HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl===1024)throw new Error('impl-boom');return impl;}};
+const stThrow=readBulletTransform({body:{impl:1024,sharedBody:{impl:256}}},throwFirst);
+ok('15 body.impl throws sharedBody valid',stThrow.position?.x===homes[0].x&&stThrow.impl===256);
+// rb.impl alone valid (no body)
+ok('16 rb.impl alone valid',readBulletTransform({impl:256},good).position?.x===homes[0].x);
+// rb.impl alone after body candidates throw
+ok('17 body+shared throw rb.impl valid',readBulletTransform({body:{impl:1024,sharedBody:{impl:1280}},impl:256},
+ {HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl!==256)throw new Error('boom');return impl;}}).impl===256);
+// all three unavailable: throw / invalid pointer / invalid data -> explicit error, no Node fallback
+const allBad=readBulletTransform({body:{impl:1024,sharedBody:{impl:1280}},impl:1536},
+ {HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl===1024)throw new Error('boom');if(impl===1280)return 0;return impl;}});
+ok('18 all impl unavailable explicit error no position',typeof allBad.error==='string'&&allBad.position===undefined);
+// getter throwing on body.impl must not abort later candidates
+const evilRb={impl:256};Object.defineProperty(evilRb,'body',{get(){throw new Error('getter-boom');}});
+ok('19 body getter throws rb.impl valid',readBulletTransform(evilRb,good).impl===256);
+// --- R4-002 exception diagnostic log completeness ---
+function logHas(logs,parts){return logs.some(l=>parts.every(x=>l.includes(x)));}
+const stageCases=[
+ ['20 position-set exception log',mk([{throwPos:true},null,null]),good,undefined,['fixture=F0','stage=position-set','failField=position','reason=exception','expected=','actual=unavailable']],
+ ['21 rotation-set exception log',mk([null,{throwRot:true},null]),good,undefined,['fixture=F1','stage=rotation-set','failField=rotation','reason=exception','expected=','actual=unavailable']],
+ ['22 bullet-sync exception log',mk(),good,{syncSceneToPhysics(){throw new Error('sync-boom');}},['fixture=F0','stage=bullet-sync','failField=sync','reason=exception','expected=','actual=unavailable']],
+ ['23 sync-missing log',mk(),good,null,['fixture=F0','stage=bullet-sync','failField=sync','reason=sync-unavailable','expected=','actual=unavailable']],
+ ['24 linear-velocity read exception log',mk([null,null,{throwLv:true}]),good,undefined,['fixture=F2','stage=linear-velocity-read','failField=linearVelocity','reason=exception','expected=','actual=unavailable']],
+ ['25 angular-velocity read exception log',mk([{throwAv:true},null,null]),good,undefined,['fixture=F0','stage=angular-velocity-read','failField=angularVelocity','reason=exception','expected=','actual=unavailable']],
+ ['26 bullet-read failure log unavailable',mk(),null,undefined,['fixture=F0','failField=position','reason=bullet-binding-unavailable','expected=','actual=unavailable']],
+];
+for(const [name,fx,bt,ps,parts] of stageCases){const out=run(fx,bt,ps);
+ ok(name+' + returns false',out.r===false&&logHas(out.logs,parts));if(!(out.r===false&&logHas(out.logs,parts)))console.log(out.logs.join('\n'));}
 console.log(`RESULT pass=${pass} fail=${fail}`);process.exit(fail?1:0);

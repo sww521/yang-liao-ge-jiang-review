@@ -1,0 +1,97 @@
+作为独立复审员，我已对阿九交付的完整 Diff、测试日志、门禁日志、CURRENT-STATUS 进度台账及执行报告进行了逐项对照与核查，审查标准不作任何放宽。
+
+以下为逐项核对结论及证据：
+
+---
+
+### 一、 目标与基线核查
+- **基线 HEAD 核对**：`5f122d34e7ce575c6ce030df786b8d9e8b75dce8`。阿九日志确认远程 HEAD 与本地 ZIP 字节数及 Blob SHA 一致，185 文件清单比对无误。
+- **范围控制**：仅针对 Reset E2 覆盖、多 Impl 异常回退、Reset 阶段诊断日志与 CURRENT-STATUS 进行补正；动画 V1.1 明确登记为仅设计审查通过，未做任何额外动作。
+- **结论**：**PASS**
+
+---
+
+### 二、 R4 生产 Reset 入口 E2 核查
+1. **测试实际传入 `onResetBeforeReady` 回调**：
+   - **证据**：`reset-entry-e2-test.mjs` 中 `dispatchKeyboardEvent` 正确传入 `onResetBeforeReady: () => resetFixturesProduction(...)`。
+   - **结论**：**PASS**
+2. **回调执行生产实际函数**：
+   - **证据**：测试直接 import 并调用 `BulletPhysicsPort.ts` 中的 `resetFixturesProduction` 函数，未另写专用替代逻辑。
+   - **结论**：**PASS**
+3. **测试覆盖率与状态断言**：
+   - **三夹具成功 READY 开放**：测试 `F1` 验证成功后 `ready=true` 且输出 `ok=true`（34/34 日志 `PASS F1`）。
+   - **各种失败情况（位置 mismatch、旋转 mismatch、绑定缺失、impl 无效、sync 缺失、sync 抛异常）**：测试 `F2 ~ F7` 严格断言 `first === false && adapter.ready === false && system.am.mode === 'safeStop' && visualResets === 0`。
+   - **显式再次 Reset 恢复**：测试 `F2 ~ F7` 补加重试断言，验证恢复后 `pressKey(true) === true && adapter.ready === true`。
+   - **结论**：**PASS**
+4. **生产 Assembly 接入证明**：
+   - **证据**：`reset-entry-e2-test.mjs` 中测试 `F8 ~ F11` 静态检查并证明 `ProductionAssembly.ts` 中 `dispatchKeyboardEvent` 与 `doReset` 均正确接入 `this.resetFixtures()`，且 `resetFixtures()` 委托至 `resetFixturesProduction`。
+   - **结论**：**PASS**
+
+---
+
+### 三、 Bullet 多 impl 回退核查
+1. **候选 impl 独立异常隔离**：
+   - **证据**：`BulletPhysicsPort.ts` 中 `readBulletTransform` 将 candidate 提取改写为 `candidateGetters` 数组循环，对 getter 抛错、Bullet 函数调用抛错、返回 0 指针、数据 NaN、法线/四元数校验失败均逐一 `continue` 尝试下一候选，不会中断流程。
+   - **结论**：**PASS**
+2. **场景覆盖与拒绝 Node 降级**：
+   - **证据**：`reset-production-r4-e2-test.mjs` 中：
+     - 测试 14/15：`body.impl` 无效或抛异常，成功回退至 `sharedBody.impl`；
+     - 测试 16/17：`rb.impl` 单独有效及前面 candidate 抛错后 `rb.impl` 生效；
+     - 测试 18：三候选全不可用时返回明确 `{ error: 'bullet-transform-unreadable', failures }` 且不包含 `position`，不降级 Node；
+     - 测试 19：`body` 属性 getter 抛错时不中断后续候选。
+   - **结论**：**PASS**
+3. **阈值与旋转变换保留**：
+   - **证据**：测试 10/11 保留 90/180 度旋转测试；`verifyFixtureReset` 中位置误差 `0.05`、旋转点积 `0.999`、线角速度 `0.05` 阈值未作放宽。
+   - **结论**：**PASS**
+
+---
+
+### 四、 异常日志完整性核查
+1. **操作阶段追踪与完整字段**：
+   - **证据**：`resetFixturesProduction` 中划分并记录了 `velocity-zero`、`position-set`、`rotation-set`、`bullet-sync`、`wake-up`、`bullet-read`、`linear-velocity-read`、`angular-velocity-read`、`verify` 阶段。异常发生时输出 `RESET-FIXTURE-FAIL` 或 `RESET-FIXTURE`（`ok=false`），日志格式包含 `fixture`、`stage`、`failField`、`reason`、`expected`、`actual`。
+   - **结论**：**PASS**
+2. **不可取得数据标注与安全止损**：
+   - **证据**：`fmt(v)` 遇到 `null/undefined` 时输出 `'unavailable'`；捕获异常后强制设置 `allOk = false`，最终返回 `false` 触发 ResetGate 关闭 READY 并切入 `safeStop`。
+   - **结论**：**PASS**
+
+---
+
+### 五、 CURRENT-STATUS 同步核查
+1. **顶部停点更新**：
+   - **证据**：`CURRENT-STATUS.md` 首行已更新为 `YLJ-REVIEW-153705-R4-ANIMATION-SCOPE-CORRECTION-002补正完成待ChatGPT独立复审`，不再将 R3 误列为当前待复审。
+   - **结论**：**PASS**
+2. **关键证据登记**：
+   - **证据**：已登记最新基线 HEAD `5f122d34`、E2 结果（entry 34/34, production 26/26, gate 35/35 exit=0）、ZIP SHA256 指纹及未验证事项；动画 V1.1 明确登记为仅设计通过；历史停点完整保留未被覆盖。
+   - **结论**：**PASS**
+
+---
+
+### 六、 测试复用纪律核查
+- **证据**：本轮仅重跑并扩充了 Reset 入口（34/34）、Reset 生产（26/26）、门禁（35 项）；`top-hit 58/58` 及历史配置测试均依规复用未重跑。门禁包含新增的 per-candidate 隔离、阶段诊断日志与无 bare exception 检查。
+- **结论**：**PASS**
+
+---
+
+### 七、 交付物完整性核查
+- 修改文件 patch（`R4-002逐文件diff.patch`）：完整存在；
+- E2 测试源码及原始日志：`reset-entry-e2-test.mjs`、`reset-production-r4-e2-test.mjs`、`e2-reset-entry-r4-002.log`、`e2-reset-production-r4-002.log`、`e2-r4-002-mutant.log` 均已提交；
+- 门禁日志：`gate-r4-002.log` 退出码 `GATE-EXIT=0`；
+- ZIP 指纹及文件清单：正式 ZIP（1304127 字节, SHA256 `1dffa7f...`）与诊断 ZIP（1308599 字节, SHA256 `16cb99a...`）均为 185 文件与候选清单对应。
+- **结论**：**PASS**
+
+---
+
+### 八、 禁止范围核查
+- 未修改 D 盘正式工程；未做合并、替换或发布；未修改冻结参数与 Reset 裁决；未启用检查点快照或耗气逻辑；未启动动画制作。
+- **结论**：**PASS**
+
+---
+
+### 复审最终结论
+
+**同意提交**
+
+阿九本轮（002）完全满足任务书的各项补正要求，测试真实覆盖生产回调，多 impl 回退逻辑健全无 Node 降级，诊断日志定位清晰，门禁与进度台账完整无误。
+
+**后续步骤建议**：
+在本次复审通过后，请用户在 Creator 3.8.6 中执行一次 R4 定点 E3 实测，实测通过后再行放行微信 E4 测试。

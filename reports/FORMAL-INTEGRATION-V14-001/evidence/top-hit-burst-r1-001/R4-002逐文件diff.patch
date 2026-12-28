@@ -1,0 +1,507 @@
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/CURRENT-STATUS.md b/CURRENT-STATUS.md
+--- a/CURRENT-STATUS.md	2026-12-28 15:44:57.070183080 +0800
++++ b/CURRENT-STATUS.md	2026-12-28 15:57:01.135211181 +0800
+@@ -1,3 +1,6 @@
++# 当前停点（2026-12-28下午，YLJ-REVIEW-153705-R4-ANIMATION-SCOPE-CORRECTION-002补正完成待ChatGPT独立复审）
++基线HEAD 5f122d34e7ce575c6ce030df786b8d9e8b75dce8（ZIP同步版，本地ZIP字节/Blob SHA与远程一致、ZIP内185文件与候选清单对应后开工）。本轮一次性补齐：①reset-entry E2实际传入onResetBeforeReady、回调执行生产resetFixturesProduction，三夹具成功READY才开，位置/旋转/Bullet绑定/impl/sync缺失/sync异常任一失败READY关闭+safeStop，显式再次Reset可恢复，静态证明Assembly dispatchKeyboardEvent与ResetGate接入（34/34）；②readBulletTransform逐候选独立异常处理，body.impl无效或调用抛异常回退sharedBody.impl、rb.impl单独有效、三候选全不可用明确error不Node降级，90/180旋转与位置/旋转/线角速度阈值不变（reset-production 26/26，红16/26复现后转绿，变异注入exit=1被捕获）；③resetFixturesProduction阶段诊断日志含fixture/stage/failField/reason/expected/actual，取不到标unavailable，任意异常返回false、READY关闭safeStop；④本CURRENT同步。R4门禁35项GATE-EXIT=0；top-hit 58/58与config/formal/animation历史证据按任务书复用未重跑。正式ZIP formal-top-hit-burst-001.zip 1304127字节 SHA256 1dffa7f5686da97aa968eadd3b18c9af2f1de9ed8604b2181b110f81606f58a5，诊断ZIP preview-diagnostic-top-hit-burst-001.zip 1308599字节 SHA256 16cb99a7c500b5938cf1a2478feb828801bae044d8f15c484122f16fb4a79953；两ZIP均为185文件与185清单一致，正式包内容与候选逐文件哈希一致，诊断包与正式包仅ProductionAssembly.ts不同（诊断入口隔离）。第一关动画方案V1.1已通过设计一致性审查（仅设计），动画制作/接入/E3/E4/E5仍未验证，不得扩大动作范围。未验证：Creator 3.8.6 R4定点E3、微信E4、真机、包体；正式工程/D盘零修改，不合并、不替换、不发布，检查点快照不启用，犟住外力耗气生产逻辑不接入。下一步：ChatGPT一次独立复审，通过后用户Creator一次R4定点E3实测，E3通过后再放行微信E4。证据 reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/（R4执行报告、e2-*-r4-002.log、gate-r4-002.log、R4-002逐文件diff.patch）。以下为历史停点。
++
+ 动画方案V1.1已入库 reports/FIRST-LEVEL-DETAILED-DESIGN/角色动作与动画验收方案V1.1.md（仅设计，动画未制作未接入未实测，待R4后美术阶段）。
+ # 当前停点（2026-12-28下午，TOPHIT-BURST E3待老登复审）
+ R3诊断包Creator预览E3核心成立（顶撞递减/木箱结算/爆发/Reset恢复，用户确认），判定报告evidence/top-hit-burst-r1-001/E3实测判定报告.md。待ChatGPT复审，通过再E4微信真机。HEAD d5aecb78。以下为历史停点。
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' "a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/R4\346\211\247\350\241\214\346\212\245\345\221\212.md" "./reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/R4\346\211\247\350\241\214\346\212\245\345\221\212.md"
+--- "a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/R4\346\211\247\350\241\214\346\212\245\345\221\212.md"	2026-12-28 15:49:45.545194276 +0800
++++ "./reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/R4\346\211\247\350\241\214\346\212\245\345\221\212.md"	2026-12-28 15:57:01.139764507 +0800
+@@ -5,3 +5,6 @@
+ 复测说明：推开三夹具并改变旋转，点RESET，看三行RESET-FIXTURE ok=true且posSrc=bullet rotSrc=bullet，Reset后能继续操作，日志发回。失败则READY不开、日志含failField。
+ - Gemini R4复审：模型不可用（3.8/3.6-flash unavailable），未取得复审结论，如实记录不冒充已审。
+ - 补正(153705复审)：抽取生产resetFixturesProduction，ProductionAssembly实际调用，E2同函数13/13（全成功/位置旋转不匹配/绑定impl缺失/同步缺失异常/线角速度/90-180旋转/impl回退全失败关闭），reset-entry17/17，top-hit58/58，门禁0。V1.1一致性修订与00/10/CURRENT同步。
++
++- 补正002（基线5f122d34e7ce575c6ce030df786b8d9e8b75dce8）：reset-entry实际传onResetBeforeReady且回调执行生产resetFixturesProduction（34/34，含三夹具成功READY开、位置/旋转/绑定/impl/sync缺失/sync异常失败READY关+safeStop、显式R恢复、Assembly dispatch/ResetGate静态接线F8-F11）；readBulletTransform逐候选独立异常处理（body.impl无效/抛异常回退sharedBody、rb.impl单独有效、getter抛异常不中断、三候选全不可用明确error无Node降级，90/180保留）；resetFixturesProduction阶段日志fixture/stage/failField/reason/expected/actual、取不到unavailable、任意异常false。E2 reset-production 26/26（红16/26）、reset-entry 34/34、门禁35项GATE-EXIT=0、变异注入exit=1；top-hit58/58复用未重跑。正式ZIP 1304127字节 SHA256 1dffa7f5686da97aa968eadd3b18c9af2f1de9ed8604b2181b110f81606f58a5，诊断ZIP 1308599字节 SHA256 16cb99a7c500b5938cf1a2478feb828801bae044d8f15c484122f16fb4a79953，均185文件与清单一致。动画V1.1设计审查通过，制作/接入/E3/E4/E5未验证。待ChatGPT独立复审，通过后用户Creator R4定点E3，E3通过再E4；不合并发布。
++- 检察官十条（002）：①逐文件查BulletPhysicsPort/reset-entry/reset-production/gate/CURRENT/报告；②Node不作Bullet证据，失败关闭；③每失败分支return false且READY关safeStop（entry F2-F7实测）；④命令级失败不被后续覆盖（allOk锁存、任一夹具失败整体false）；⑤失败传播ResetGate safeStop；⑥异常处理不读message不插值、固定reason码；⑦替身只打Bullet/sync边界，生产函数与ResetGate/dispatch真实类；⑧参数阈值未改（0.05/0.999/0.05）；⑨READY生命周期设置/清除/重试entry全覆盖；⑩测试不重写生产回调，回调直调resetFixturesProduction。机制新增：多impl逐候选隔离+阶段日志完整性进门禁三项。
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-r4-002-mutant.log b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-r4-002-mutant.log
+--- a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-r4-002-mutant.log	1970-01-01 08:00:00.000000000 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-r4-002-mutant.log	2026-12-28 15:56:15.931209427 +0800
+@@ -0,0 +1,27 @@
++PASS 1 three fixtures success
++PASS 2 one pos mismatch fails
++PASS 3 one rot mismatch fails
++PASS 4 binding missing fails
++PASS 5 impl invalid fails
++PASS 6 sync missing fails
++PASS 7 sync throws fails
++PASS 8 lin vel nonzero fails
++PASS 9 ang vel nonzero fails
++PASS 10 rot90 quaternion
++PASS 11 rot180 quaternion
++PASS 12 impl fallback valid
++PASS 13 all impl unavailable fails
++PASS 14 body.impl invalid sharedBody valid direct
++file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:60
++const throwFirst={HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl===1024)throw new Error('impl-boom');return impl;}};
++                                                                                                    ^
++
++Error: impl-boom
++    at Object.CollisionObject_getWorldTransform (file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:60:101)
++    at readBulletTransform (eval at <anonymous> (file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:6:72), <anonymous>:22:24)
++    at file:///home/hatch/workspace/yang-r4-002/mutant/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs:61:15
++    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
++    at async node:internal/modules/esm/loader:647:26
++    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
++
++Node.js v24.22.1
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-entry-r4-002.log b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-entry-r4-002.log
+--- a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-entry-r4-002.log	1970-01-01 08:00:00.000000000 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-entry-r4-002.log	2026-12-28 15:56:11.903209270 +0800
+@@ -0,0 +1,43 @@
++PASS E1 normal R enters ResetGate+succeeds+visual callback
++PASS E2 first R reset fails ready=false
++PASS E3 R after failure reaches ResetGate via production dispatch
++PASS E4 second success ready=true mode idle
++RESET-FAILED ready stays closed
++KEY code=82 dispatch=false readyAfter=false
++RESET-FIXTURE name=F0 fixture=F0 posSrc=bullet rotSrc=bullet bulletPos=(-3.50,0.51,-1.00) rotDot=1.0000 linVel=0.000 angVel=0.000 ok=true nodeDiag=(-3.50,0.51,-1.00)/(0.000,0.000,0.000,1.000)
++RESET-FIXTURE name=F1 fixture=F1 posSrc=bullet rotSrc=bullet bulletPos=(2.00,0.51,-1.00) rotDot=1.0000 linVel=0.000 angVel=0.000 ok=true nodeDiag=(2.00,0.51,-1.00)/(0.000,0.000,0.000,1.000)
++RESET-FIXTURE name=F2 fixture=F2 posSrc=bullet rotSrc=bullet bulletPos=(-2.00,0.61,6.00) rotDot=1.0000 linVel=0.000 angVel=0.000 ok=true nodeDiag=(-2.00,0.61,6.00)/(0.000,0.000,0.000,1.000)
++READY after-reset
++VISUAL-RESET
++KEY code=82 dispatch=true readyAfter=true
++PASS E5 retry still fails ready closed
++PASS E6 reset exception ready closed
++PASS E6b R after exception recovers
++PASS E7 hide/show does not auto-open
++PASS E7b explicit R after show recovers
++PASS E8 physicsFault R recovers
++PASS E9 ready=false idle R rejected by gate
++PASS E10 reentrant R rejected(debounce) outer succeeds
++PASS E11 ready=false jump/burst/brace keys rejected
++PASS E11b route table
++PASS E12 identity adapter/system/am stable
++PASS E13 formal build keyboard entry gated before dispatch
++PASS E13b no ready early-return before reset route
++PASS F1 three fixtures success READY opens after callback
++PASS F2 one fixture position mismatch READY closed + safeStop + no visual reset
++PASS F2 one fixture position mismatch explicit R retry recovers READY
++PASS F3 one fixture rotation mismatch READY closed + safeStop + no visual reset
++PASS F3 one fixture rotation mismatch explicit R retry recovers READY
++PASS F4 bullet binding unavailable READY closed + safeStop + no visual reset
++PASS F4 bullet binding unavailable explicit R retry recovers READY
++PASS F5 impl unavailable READY closed + safeStop + no visual reset
++PASS F5 impl unavailable explicit R retry recovers READY
++PASS F6 syncSceneToPhysics missing READY closed + safeStop + no visual reset
++PASS F6 syncSceneToPhysics missing explicit R retry recovers READY
++PASS F7 syncSceneToPhysics throws READY closed + safeStop + no visual reset
++PASS F7 syncSceneToPhysics throws explicit R retry recovers READY
++PASS F8 assembly dispatchKeyboardEvent passes onResetBeforeReady resetFixtures
++PASS F9 assembly resetFixtures delegates resetFixturesProduction
++PASS F10 assembly doReset ResetGate callback resetFixtures
++PASS F11 dispatch forwards onResetBeforeReady into ResetGate.run
++TOTAL 34/34
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-production-r4-002.log b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-production-r4-002.log
+--- a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-production-r4-002.log	1970-01-01 08:00:00.000000000 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-reset-production-r4-002.log	2026-12-28 15:56:11.459209253 +0800
+@@ -0,0 +1,27 @@
++PASS 1 three fixtures success
++PASS 2 one pos mismatch fails
++PASS 3 one rot mismatch fails
++PASS 4 binding missing fails
++PASS 5 impl invalid fails
++PASS 6 sync missing fails
++PASS 7 sync throws fails
++PASS 8 lin vel nonzero fails
++PASS 9 ang vel nonzero fails
++PASS 10 rot90 quaternion
++PASS 11 rot180 quaternion
++PASS 12 impl fallback valid
++PASS 13 all impl unavailable fails
++PASS 14 body.impl invalid sharedBody valid direct
++PASS 15 body.impl throws sharedBody valid
++PASS 16 rb.impl alone valid
++PASS 17 body+shared throw rb.impl valid
++PASS 18 all impl unavailable explicit error no position
++PASS 19 body getter throws rb.impl valid
++PASS 20 position-set exception log + returns false
++PASS 21 rotation-set exception log + returns false
++PASS 22 bullet-sync exception log + returns false
++PASS 23 sync-missing log + returns false
++PASS 24 linear-velocity read exception log + returns false
++PASS 25 angular-velocity read exception log + returns false
++PASS 26 bullet-read failure log unavailable + returns false
++RESULT pass=26 fail=0
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-entry-e2-test.mjs b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-entry-e2-test.mjs
+--- a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-entry-e2-test.mjs	2026-12-28 14:40:27.886745278 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-entry-e2-test.mjs	2026-12-28 15:55:24.982227109 +0800
+@@ -8,6 +8,19 @@
+ const { MotionSystem } = await import('../../../formal-top-hit-burst-001/assets/scripts/d1/MotionSystem.ts');
+ const A = await import('../../../formal-top-hit-burst-001/assets/scripts/d1/ProductionInputAdapter.ts');
+ const { ProductionInputAdapter, ResetGate, bindPhysicsFault, routeKeyboardEvent, dispatchKeyboardEvent } = A;
++// R4-002: production fixture reset function, same one ProductionAssembly.resetFixtures delegates to.
++const { resetFixturesProduction } = await import('../../../formal-top-hit-burst-001/assets/scripts/d1/BulletPhysicsPort.ts');
++const FIXTURE_HOMES=[{x:-3.5,y:0.51,z:-1},{x:2,y:0.51,z:-1},{x:-2,y:0.61,z:6}];
++const FIXTURE_IMPLS=[256,512,768]; const IDENTITY_ROWS=[[1,0,0],[0,1,0],[0,0,1]];
++function fixtureBt(specs){const h=new Float32Array(4096);
++ specs.forEach((sp,i)=>{const T=FIXTURE_IMPLS[i],b=T/4;sp.rows.forEach((r,j)=>{h[b+j*4]=r[0];h[b+j*4+1]=r[1];h[b+j*4+2]=r[2];});
++  h[b+12]=sp.pos.x;h[b+13]=sp.pos.y;h[b+14]=sp.pos.z;});
++ return {CollisionObject_getWorldTransform:(impl)=>impl,HEAPF32:h};}
++const GOOD_BT=()=>fixtureBt(FIXTURE_HOMES.map(pos=>({pos,rows:IDENTITY_ROWS})));
++function makeFixtures(){return FIXTURE_HOMES.map((home,i)=>({name:'F'+i,home,homeRot:{x:0,y:0,z:0,w:1},
++ node:{worldPosition:{...home},worldRotation:{x:0,y:0,z:0,w:1},setWorldPosition(){},setWorldRotation(){}},
++ rb:{body:{impl:FIXTURE_IMPLS[i]},setLinearVelocity(){},setAngularVelocity(){},wakeUp(){},
++   getLinearVelocity(v){v.x=0;v.y=0;v.z=0;},getAngularVelocity(v){v.x=0;v.y=0;v.z=0;}}}));}
+ let pass=0,fail=0; const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
+ const params={qiMax:100,qiInitial:60,topHitEnabled:false,topHitGains:[0],gainFloor:0,burstCost:60,lightDirDotExclusive:0,mediumDirDotMin:0.5,mediumSpeedMin:3.0,braceDrainPerSec:10,cooldownMs:650,burstMs:320,recoverMs:400,moveSpeed:3.2,jumpVel:6.5,burstSpeed:8};
+ class StubPhysics{constructor(){this.position={x:1,y:0.66,z:3};this.velocity={x:0,y:0,z:0};this.failTimes=0;this.throwTimes=0;this.onReset=null;}
+@@ -21,16 +34,21 @@
+  const adapter=new ProductionInputAdapter(log,{toInput:(x,y)=>({x,y}),nowMs:()=>0});
+  adapter.bind(system);adapter.ready=true;bindPhysicsFault(system,adapter,log);
+  const pressed=new Set();let visualResets=0;
++ // Mutable production-reset scenario: callback below executes the real
++ // resetFixturesProduction; tests only swap Bullet/sync doubles.
++ const fixtureState={fixtures:makeFixtures(),bt:GOOD_BT(),ps:{syncSceneToPhysics(){}}};
+  const codes={reset:82,jump:32,burst:[16],brace:70};
+  // pressKey executes the exact production dispatch function ProductionAssembly.onKeyDown calls.
+  const pressKey=(isReset,action)=>{
+    const code=isReset?codes.reset:(action==='jump'?codes.jump:action==='burst'?codes.burst[0]:action==='brace'?codes.brace:65);
+    const r=dispatchKeyboardEvent({adapter,system,log,nowMs:0,codes,pressed,
++     onResetBeforeReady:()=>resetFixturesProduction(fixtureState.fixtures,
++       {makeVec:(x,y,z)=>({x,y,z}),physicsSystem:()=>fixtureState.ps,log,bt:fixtureState.bt}),
+      onResetSuccess:()=>{visualResets++;logs.push('VISUAL-RESET');}},code);
+    logs.push(`KEY code=${code} dispatch=${r} readyAfter=${adapter.ready}`);
+    pressed.delete(code); // keyup
+    return r==='rejected'?'rejected':r;};
+- return {physics,system,adapter,logs,log,pressKey,get visualResets(){return visualResets;}};}
++ return {physics,system,adapter,logs,log,pressKey,fixtureState,get visualResets(){return visualResets;}};}
+ // 1 normal R enters reset
+ {const m=make();ok('E1 normal R enters ResetGate+succeeds+visual callback',m.pressKey(true)===true&&m.visualResets===1&&m.adapter.ready===true);}
+ // 2-4 first fail ready=false, R reaches gate, second success ready=true
+@@ -74,4 +92,38 @@
+  const kdBody=src.slice(src.indexOf('private onKeyDown'),src.indexOf('private robotRunning'));
+  ok('E13 formal build keyboard entry gated before dispatch',kdBody.includes('shouldHandleKeyboard(this.gate())')&&kdBody.indexOf('shouldHandleKeyboard(this.gate())')<kdBody.indexOf('dispatchKeyboardEvent'));
+  ok('E13b no ready early-return before reset route',!kd.includes('if(!this.adapter?.ready)return')); }
++
++// --- R4-002 production Reset entry: onResetBeforeReady -> resetFixturesProduction -> ResetGate ---
++function fixtureScenario(name,mutate){
++ const m=make();mutate(m.fixtureState);
++ const first=m.pressKey(true);
++ ok(name+' READY closed + safeStop + no visual reset',
++   first===false&&m.adapter.ready===false&&m.system.am.mode==='safeStop'&&m.visualResets===0);
++ m.fixtureState.bt=GOOD_BT();m.fixtureState.ps={syncSceneToPhysics(){}};
++ m.fixtureState.fixtures=makeFixtures();
++ ok(name+' explicit R retry recovers READY',m.pressKey(true)===true&&m.adapter.ready===true&&m.visualResets===1);
++ return m;}
++{const m=make();
++ ok('F1 three fixtures success READY opens after callback',m.pressKey(true)===true&&m.adapter.ready===true
++   &&m.logs.filter(l=>l.includes('RESET-FIXTURE')&&l.includes('ok=true')).length===3);}
++fixtureScenario('F2 one fixture position mismatch',st=>{st.bt=fixtureBt([{pos:FIXTURE_HOMES[0],rows:IDENTITY_ROWS},
++ {pos:{x:9,y:0.51,z:-1},rows:IDENTITY_ROWS},{pos:FIXTURE_HOMES[2],rows:IDENTITY_ROWS}]);});
++fixtureScenario('F3 one fixture rotation mismatch',st=>{st.bt=fixtureBt([{pos:FIXTURE_HOMES[0],rows:IDENTITY_ROWS},
++ {pos:FIXTURE_HOMES[1],rows:IDENTITY_ROWS},{pos:FIXTURE_HOMES[2],rows:[[0,0,-1],[0,1,0],[1,0,0]]}]);});
++fixtureScenario('F4 bullet binding unavailable',st=>{st.bt=null;});
++fixtureScenario('F5 impl unavailable',st=>{st.fixtures.forEach(f=>{f.rb.body.impl=0;});});
++fixtureScenario('F6 syncSceneToPhysics missing',st=>{st.ps=null;});
++fixtureScenario('F7 syncSceneToPhysics throws',st=>{st.ps={syncSceneToPhysics(){throw new Error('sync-boom');}};});
++// Static wiring proof: Assembly dispatch + doReset both feed resetFixtures into the gate,
++// resetFixtures delegates to resetFixturesProduction, dispatch forwards callback to ResetGate.
++{const asm=fs.readFileSync(new URL('../../../formal-top-hit-burst-001/assets/scripts/d1/ProductionAssembly.ts',import.meta.url),'utf8');
++ const adapterSrc=fs.readFileSync(new URL('../../../formal-top-hit-burst-001/assets/scripts/d1/ProductionInputAdapter.ts',import.meta.url),'utf8');
++ ok('F8 assembly dispatchKeyboardEvent passes onResetBeforeReady resetFixtures',
++   /dispatchKeyboardEvent\(\{[\s\S]*?onResetBeforeReady:\(\)=>this\.resetFixtures\(\)/.test(asm));
++ ok('F9 assembly resetFixtures delegates resetFixturesProduction',
++   /private resetFixtures\(\):boolean\{\s*return resetFixturesProduction\(this\.fixtures/.test(asm));
++ ok('F10 assembly doReset ResetGate callback resetFixtures',
++   asm.includes('new ResetGate(this.adapter).run(this.system,this.log,()=>this.resetFixtures())'));
++ ok('F11 dispatch forwards onResetBeforeReady into ResetGate.run',
++   adapterSrc.includes('new ResetGate(ctx.adapter).run(ctx.system,ctx.log,ctx.onResetBeforeReady)'));}
+ console.log(`TOTAL ${pass}/${pass+fail}`);process.exit(fail?1:0);
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs
+--- a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs	2026-12-28 15:49:38.507546779 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/e2-tests/reset-production-r4-e2-test.mjs	2026-12-28 15:55:15.121631130 +0800
+@@ -11,9 +11,12 @@
+ const I=[[1,0,0],[0,1,0],[0,0,1]];
+ function fixture(name,home,opts={}){const lv=opts.lv??{x:0,y:0,z:0},av=opts.av??{x:0,y:0,z:0};
+  return {name,home,homeRot:{x:0,y:0,z:0,w:1},
+-  node:{worldPosition:{...home},worldRotation:{x:0,y:0,z:0,w:1},setWorldPosition(){},setWorldRotation(){}},
++  node:{worldPosition:{...home},worldRotation:{x:0,y:0,z:0,w:1},
++    setWorldPosition(){if(opts.throwPos)throw new Error('pos-set');},
++    setWorldRotation(){if(opts.throwRot)throw new Error('rot-set');}},
+   rb:{body:{impl:opts.impl??123},setLinearVelocity(){},setAngularVelocity(){},wakeUp(){},
+-    getLinearVelocity(v){Object.assign(v,lv);},getAngularVelocity(v){Object.assign(v,av);}}};}
++    getLinearVelocity(v){if(opts.throwLv)throw new Error('lv-read');Object.assign(v,lv);},
++    getAngularVelocity(v){if(opts.throwAv)throw new Error('av-read');Object.assign(v,av);}}};}
+ const homes=[{x:-3.5,y:0.51,z:-1},{x:2,y:0.51,z:-1},{x:-2,y:0.61,z:6}];
+ function run(fixtures,bt,ps){const logs=[];const r=resetFixturesProduction(fixtures,
+  {makeVec:(x,y,z)=>({x,y,z}),physicsSystem:()=>ps===undefined?{syncSceneToPhysics(){}}:ps,log:(t,m)=>logs.push(t+' '+m),bt});
+@@ -49,4 +52,37 @@
+ const fb=fixture('FB',homes[0],{impl:1024}); fb.rb.body.sharedBody={impl:256};
+ ok('12 impl fallback valid',run([fb],sharedBt([{pos:homes[0],rows:I}])).r===true);
+ ok('13 all impl unavailable fails',readBulletTransform({body:{impl:1024}},sharedBt([{pos:homes[0],rows:I}])).error!==undefined);
++
++// --- R4-002 multi-impl exception fallback ---
++// body.impl invalid (garbage basis) -> sharedBody.impl valid (also case 12 via production reset)
++ok('14 body.impl invalid sharedBody valid direct',readBulletTransform({body:{impl:1024,sharedBody:{impl:256}}},good).position?.x===homes[0].x);
++// body.impl call throws -> sharedBody.impl valid
++const throwFirst={HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl===1024)throw new Error('impl-boom');return impl;}};
++const stThrow=readBulletTransform({body:{impl:1024,sharedBody:{impl:256}}},throwFirst);
++ok('15 body.impl throws sharedBody valid',stThrow.position?.x===homes[0].x&&stThrow.impl===256);
++// rb.impl alone valid (no body)
++ok('16 rb.impl alone valid',readBulletTransform({impl:256},good).position?.x===homes[0].x);
++// rb.impl alone after body candidates throw
++ok('17 body+shared throw rb.impl valid',readBulletTransform({body:{impl:1024,sharedBody:{impl:1280}},impl:256},
++ {HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl!==256)throw new Error('boom');return impl;}}).impl===256);
++// all three unavailable: throw / invalid pointer / invalid data -> explicit error, no Node fallback
++const allBad=readBulletTransform({body:{impl:1024,sharedBody:{impl:1280}},impl:1536},
++ {HEAPF32:good.HEAPF32,CollisionObject_getWorldTransform(impl){if(impl===1024)throw new Error('boom');if(impl===1280)return 0;return impl;}});
++ok('18 all impl unavailable explicit error no position',typeof allBad.error==='string'&&allBad.position===undefined);
++// getter throwing on body.impl must not abort later candidates
++const evilRb={impl:256};Object.defineProperty(evilRb,'body',{get(){throw new Error('getter-boom');}});
++ok('19 body getter throws rb.impl valid',readBulletTransform(evilRb,good).impl===256);
++// --- R4-002 exception diagnostic log completeness ---
++function logHas(logs,parts){return logs.some(l=>parts.every(x=>l.includes(x)));}
++const stageCases=[
++ ['20 position-set exception log',mk([{throwPos:true},null,null]),good,undefined,['fixture=F0','stage=position-set','failField=position','reason=exception','expected=','actual=unavailable']],
++ ['21 rotation-set exception log',mk([null,{throwRot:true},null]),good,undefined,['fixture=F1','stage=rotation-set','failField=rotation','reason=exception','expected=','actual=unavailable']],
++ ['22 bullet-sync exception log',mk(),good,{syncSceneToPhysics(){throw new Error('sync-boom');}},['fixture=F0','stage=bullet-sync','failField=sync','reason=exception','expected=','actual=unavailable']],
++ ['23 sync-missing log',mk(),good,null,['fixture=F0','stage=bullet-sync','failField=sync','reason=sync-unavailable','expected=','actual=unavailable']],
++ ['24 linear-velocity read exception log',mk([null,null,{throwLv:true}]),good,undefined,['fixture=F2','stage=linear-velocity-read','failField=linearVelocity','reason=exception','expected=','actual=unavailable']],
++ ['25 angular-velocity read exception log',mk([{throwAv:true},null,null]),good,undefined,['fixture=F0','stage=angular-velocity-read','failField=angularVelocity','reason=exception','expected=','actual=unavailable']],
++ ['26 bullet-read failure log unavailable',mk(),null,undefined,['fixture=F0','failField=position','reason=bullet-binding-unavailable','expected=','actual=unavailable']],
++];
++for(const [name,fx,bt,ps,parts] of stageCases){const out=run(fx,bt,ps);
++ ok(name+' + returns false',out.r===false&&logHas(out.logs,parts));if(!(out.r===false&&logHas(out.logs,parts)))console.log(out.logs.join('\n'));}
+ console.log(`RESULT pass=${pass} fail=${fail}`);process.exit(fail?1:0);
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-check-top-hit-burst.sh b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-check-top-hit-burst.sh
+--- a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-check-top-hit-burst.sh	2026-12-28 15:49:38.510263807 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-check-top-hit-burst.sh	2026-12-28 15:56:11.345209249 +0800
+@@ -38,5 +38,9 @@
+ # R4 checks
+ if grep -q "posSrc=node\|rotSrc=node\|pp=bt?bt.position:wp" "$C/assets/scripts/d1/ProductionAssembly.ts"; then echo "FAIL R4 node fallback present"; fail=1; else echo "PASS R4 no node fallback"; fi
+ grep -q "resetFixturesProduction" "$C/assets/scripts/d1/ProductionAssembly.ts" && echo "PASS R4 production verify used" || { echo "FAIL R4 verify missing"; fail=1; }
++# R4-002 checks
++chk "R4-002 per-candidate impl isolation" "grep -q candidateGetters '$C/assets/scripts/d1/BulletPhysicsPort.ts' && grep -q candidate-exception '$C/assets/scripts/d1/BulletPhysicsPort.ts'"
++chk "R4-002 stage diagnostic log" "grep -q 'stage=' '$C/assets/scripts/d1/BulletPhysicsPort.ts' && grep -q 'actual=unavailable' '$C/assets/scripts/d1/BulletPhysicsPort.ts' && grep -q 'fixture=' '$C/assets/scripts/d1/BulletPhysicsPort.ts'"
++chk "R4-002 no bare exception log" "! grep -q 'err=exception' '$C/assets/scripts/d1/BulletPhysicsPort.ts'"
+ echo "GATE-EXIT=$fail"
+ exit $fail
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-r4-002.log b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-r4-002.log
+--- a/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-r4-002.log	1970-01-01 08:00:00.000000000 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/evidence/top-hit-burst-r1-001/gate-r4-002.log	2026-12-28 15:56:12.011209274 +0800
+@@ -0,0 +1,36 @@
++PASS candidate exists
++PASS 185 files
++PASS assembly uses enabled params
++PASS assembly no base params
++PASS assembly no TOPHIT-DISABLED
++PASS qiInitial 30 adjudicated
++PASS no qiInitial 60
++PASS gains adjudicated
++PASS cooldown 650
++PASS classification explicit
++PASS DynamicCube not classified
++PASS fixtures mass2/8
++PASS pre-solve velocity sample
++PASS no joystick speed substitute
++PASS targetId rejection
++PASS HUD one decimal
++PASS burst cost from config
++PASS formal identity
++PASS formal entry not diagnostic identity
++PASS no RESET button in formal
++PASS no testOnly in production
++PASS no direct entry
++PASS no braceEffective invented caller
++PASS game.json template no workers
++PASS R1 crate registry wiring
++PASS R1 target registry unique identity
++PASS R1 no targetId from node name
++PASS R1 reset fixture bullet verify
++PASS R1 reset before ready callback
++PASS R1 README current
++PASS R4 no node fallback
++PASS R4 production verify used
++PASS R4-002 per-candidate impl isolation
++PASS R4-002 stage diagnostic log
++PASS R4-002 no bare exception log
++GATE-EXIT=0
+diff -ruN '--exclude=*.zip' '--exclude=R4-002逐文件diff.patch' a/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/BulletPhysicsPort.ts b/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/BulletPhysicsPort.ts
+--- a/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/BulletPhysicsPort.ts	2026-12-28 15:49:25.980197649 +0800
++++ b/reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/assets/scripts/d1/BulletPhysicsPort.ts	2026-12-28 15:56:00.817288250 +0800
+@@ -11,92 +11,125 @@
+ // Returns null when the Bullet binding is unavailable; callers must
+ // fail closed, never fall back to Node coordinates as physics proof.
+ export function readBulletTransform(rb:any,btOverride?:any):any{
+-  try{
+-    const bt=btOverride!==undefined?btOverride:(globalThis as any).Bullet;
+-    if(!bt||typeof bt.CollisionObject_getWorldTransform!=='function'||!bt.HEAPF32)
+-      return {error:'bullet-binding-unavailable'};
+-    const impls=[rb?.body?.impl,rb?.body?.sharedBody?.impl,rb?.impl]
+-      .filter((v:any,i:number,a:any[])=>typeof v==='number'&&Number.isFinite(v)&&v!==0&&a.indexOf(v)===i);
+-    if(!impls.length)return {error:'impl-invalid'};
+-    for(const impl of impls){
+-      const transform=bt.CollisionObject_getWorldTransform(impl);
+-      if(typeof transform!=='number'||!Number.isFinite(transform)||transform===0)continue;
+-      // btTransform layout: basis rows (3x btVector3, 16B each) then origin.
+-      const heap=bt.HEAPF32; const b=transform/4;
+-      const rows=[[heap[b],heap[b+1],heap[b+2]],[heap[b+4],heap[b+5],heap[b+6]],
+-        [heap[b+8],heap[b+9],heap[b+10]]];
+-      let originPtr=transform+48;
+-      if(typeof bt.Transform_getOrigin==='function'){
+-        const o=bt.Transform_getOrigin(transform);
+-        if(typeof o==='number'&&Number.isFinite(o)&&o!==0)originPtr=o;
+-      }
+-      const p=heap.subarray(originPtr/4,originPtr/4+3);
+-      const position={x:p[0],y:p[1],z:p[2]};
+-      const flat=[...rows.flat(),position.x,position.y,position.z];
+-      if(!flat.every(Number.isFinite))continue;
+-      const norms=rows.map(r=>Math.hypot(r[0],r[1],r[2]));
+-      if(norms.some(n=>Math.abs(n-1)>0.05))continue;
+-      // basis rows -> quaternion (Bullet basis is row-major rotation)
+-      const m00=rows[0][0],m01=rows[0][1],m02=rows[0][2];
+-      const m10=rows[1][0],m11=rows[1][1],m12=rows[1][2];
+-      const m20=rows[2][0],m21=rows[2][1],m22=rows[2][2];
+-      const trace=m00+m11+m22; let q:any;
+-      if(trace>0){const t=Math.sqrt(trace+1)*2;
+-        q={x:(m21-m12)/t,y:(m02-m20)/t,z:(m10-m01)/t,w:t/4};}
+-      else if(m00>m11&&m00>m22){const t=Math.sqrt(1+m00-m11-m22)*2;
+-        q={x:t/4,y:(m01+m10)/t,z:(m02+m20)/t,w:(m21-m12)/t};}
+-      else if(m11>m22){const t=Math.sqrt(1+m11-m00-m22)*2;
+-        q={x:(m01+m10)/t,y:t/4,z:(m12+m21)/t,w:(m02-m20)/t};}
+-      else{const t=Math.sqrt(1+m22-m00-m11)*2;
+-        q={x:(m02+m20)/t,y:(m12+m21)/t,z:t/4,w:(m10-m01)/t};}
+-      const qn=Math.hypot(q.x,q.y,q.z,q.w);
+-      if(!Number.isFinite(qn)||qn<0.5)continue;
+-      q={x:q.x/qn,y:q.y/qn,z:q.z/qn,w:q.w/qn};
+-      return {position,rotation:q,impl};
++  const bt=btOverride!==undefined?btOverride:(globalThis as any).Bullet;
++  if(!bt||typeof bt.CollisionObject_getWorldTransform!=='function'||!bt.HEAPF32)
++    return {error:'bullet-binding-unavailable'};
++  // R4-002: each impl candidate is isolated. A throwing getter, a
++  // throwing Bullet call, an invalid pointer or invalid data on one
++  // candidate must fall through to the next candidate, never abort the
++  // whole read and never degrade to Node coordinates.
++  const candidateGetters=[()=>rb?.body?.impl,()=>rb?.body?.sharedBody?.impl,()=>rb?.impl];
++  const impls:any[]=[];const failures:any[]=[];
++  for(const get of candidateGetters){
++    try{const v=get();
++      if(typeof v==='number'&&Number.isFinite(v)&&v!==0&&!impls.includes(v))impls.push(v);
++      else failures.push('impl-invalid');
++    }catch(_e){failures.push('impl-getter-exception');}
++  }
++  if(!impls.length)return {error:'impl-invalid',failures};
++  for(const impl of impls){
++   try{
++    const transform=bt.CollisionObject_getWorldTransform(impl);
++    if(typeof transform!=='number'||!Number.isFinite(transform)||transform===0){
++      failures.push('transform-pointer-invalid');continue;}
++    // btTransform layout: basis rows (3x btVector3, 16B each) then origin.
++    const heap=bt.HEAPF32; const b=transform/4;
++    const rows=[[heap[b],heap[b+1],heap[b+2]],[heap[b+4],heap[b+5],heap[b+6]],
++      [heap[b+8],heap[b+9],heap[b+10]]];
++    let originPtr=transform+48;
++    if(typeof bt.Transform_getOrigin==='function'){
++      const o=bt.Transform_getOrigin(transform);
++      if(typeof o!=='number'||!Number.isFinite(o)||o===0){
++        failures.push('origin-pointer-invalid');continue;}
++      originPtr=o;
+     }
+-    return {error:'bullet-transform-unreadable'};
+-  }catch(e){return {error:'bullet-transform-exception'};}
++    const p=heap.subarray(originPtr/4,originPtr/4+3);
++    const position={x:p[0],y:p[1],z:p[2]};
++    const flat=[...rows.flat(),position.x,position.y,position.z];
++    if(!flat.every(Number.isFinite)){failures.push('transform-data-invalid');continue;}
++    const norms=rows.map(r=>Math.hypot(r[0],r[1],r[2]));
++    if(norms.some(n=>Math.abs(n-1)>0.05)){failures.push('basis-invalid');continue;}
++    // basis rows -> quaternion (Bullet basis is row-major rotation)
++    const m00=rows[0][0],m01=rows[0][1],m02=rows[0][2];
++    const m10=rows[1][0],m11=rows[1][1],m12=rows[1][2];
++    const m20=rows[2][0],m21=rows[2][1],m22=rows[2][2];
++    const trace=m00+m11+m22; let q:any;
++    if(trace>0){const t=Math.sqrt(trace+1)*2;
++      q={x:(m21-m12)/t,y:(m02-m20)/t,z:(m10-m01)/t,w:t/4};}
++    else if(m00>m11&&m00>m22){const t=Math.sqrt(1+m00-m11-m22)*2;
++      q={x:t/4,y:(m01+m10)/t,z:(m02+m20)/t,w:(m21-m12)/t};}
++    else if(m11>m22){const t=Math.sqrt(1+m11-m00-m22)*2;
++      q={x:(m01+m10)/t,y:t/4,z:(m12+m21)/t,w:(m02-m20)/t};}
++    else{const t=Math.sqrt(1+m22-m00-m11)*2;
++      q={x:(m02+m20)/t,y:(m12+m21)/t,z:t/4,w:(m10-m01)/t};}
++    const qn=Math.hypot(q.x,q.y,q.z,q.w);
++    if(!Number.isFinite(qn)||qn<0.5){failures.push('quaternion-invalid');continue;}
++    q={x:q.x/qn,y:q.y/qn,z:q.z/qn,w:q.w/qn};
++    return {position,rotation:q,impl};
++   }catch(_e){failures.push('candidate-exception');continue;}
++  }
++  return {error:'bullet-transform-unreadable',failures};
+ }
+ // R4 production verification: Bullet state only; Node values never pass.
+ export function verifyFixtureReset(bt:any,home:any,homeRot:any,lv:any,av:any):any{
+-  if(!bt||bt.error||!bt.position)return {ok:false,field:'position',reason:bt?.error??'bullet-position-unavailable'};
+-  if(!bt.rotation)return {ok:false,field:'rotation',reason:'bullet-rotation-unavailable'};
++  if(!bt||bt.error||!bt.position)return {ok:false,field:'position',reason:bt?.error??'bullet-position-unavailable',expected:home,actual:bt?.position??null};
++  if(!bt.rotation)return {ok:false,field:'rotation',reason:'bullet-rotation-unavailable',expected:homeRot,actual:null};
+   const posOk=Math.abs(bt.position.x-home.x)<0.05&&Math.abs(bt.position.y-home.y)<0.05
+     &&Math.abs(bt.position.z-home.z)<0.05;
+   if(!posOk)return {ok:false,field:'position',reason:'position-mismatch',actual:bt.position,expected:home};
+   const dot=Math.abs(bt.rotation.x*homeRot.x+bt.rotation.y*homeRot.y
+     +bt.rotation.z*homeRot.z+bt.rotation.w*homeRot.w);
+   if(!(dot>0.999))return {ok:false,field:'rotation',reason:'rotation-mismatch',dot,actual:bt.rotation,expected:homeRot};
+-  if(!(Math.hypot(lv.x,lv.y,lv.z)<0.05))return {ok:false,field:'linearVelocity',reason:'linear-velocity-nonzero',actual:lv};
+-  if(!(Math.hypot(av.x,av.y,av.z)<0.05))return {ok:false,field:'angularVelocity',reason:'angular-velocity-nonzero',actual:av};
++  if(!(Math.hypot(lv.x,lv.y,lv.z)<0.05))return {ok:false,field:'linearVelocity',reason:'linear-velocity-nonzero',actual:lv,expected:{x:0,y:0,z:0}};
++  if(!(Math.hypot(av.x,av.y,av.z)<0.05))return {ok:false,field:'angularVelocity',reason:'angular-velocity-nonzero',actual:av,expected:{x:0,y:0,z:0}};
+   return {ok:true,dot};
+ }
+ 
+ // R4 production fixture reset: ProductionAssembly.resetFixtures delegates
+ // here; E2 calls this same function. deps={makeVec,physicsSystem,log,bt?}.
++// R4-002: every stage is named; any exception fails closed and logs
++// fixture/stage/failField/reason/expected/actual (unavailable when the
++// value cannot be obtained). Exception messages are never interpolated.
+ export function resetFixturesProduction(fixtures:any,deps:any):boolean{
+   let allOk=true;
++  const fmt=(v:any)=>v===undefined||v===null?'unavailable':JSON.stringify(v);
+   for(const f of fixtures){
++    let stage='velocity-zero';let failField='linearVelocity';
++    let expected:any={x:0,y:0,z:0};let failReason='exception';
+     try{
+       f.rb.setLinearVelocity(deps.makeVec(0,0,0));
+-      f.rb.setAngularVelocity(deps.makeVec(0,0,0));
++      failField='angularVelocity';f.rb.setAngularVelocity(deps.makeVec(0,0,0));
++      stage='position-set';failField='position';expected=f.home;
+       f.node.setWorldPosition(f.home.x,f.home.y,f.home.z);
++      stage='rotation-set';failField='rotation';expected=f.homeRot;
+       f.node.setWorldRotation(f.homeRot.x,f.homeRot.y,f.homeRot.z,f.homeRot.w);
++      stage='bullet-sync';failField='sync';expected='syncSceneToPhysics-available';
+       const ps=deps.physicsSystem();
+-      if(!ps||typeof ps.syncSceneToPhysics!=='function')throw new Error('sync-unavailable');
++      if(!ps||typeof ps.syncSceneToPhysics!=='function'){
++        failReason='sync-unavailable';throw new Error('sync-unavailable');}
+       ps.syncSceneToPhysics();
++      stage='velocity-zero';failField='linearVelocity';expected={x:0,y:0,z:0};
+       f.rb.setLinearVelocity(deps.makeVec(0,0,0));
+-      f.rb.setAngularVelocity(deps.makeVec(0,0,0));
+-      try{f.rb.wakeUp?.();}catch(_e){}
++      failField='angularVelocity';f.rb.setAngularVelocity(deps.makeVec(0,0,0));
++      stage='wake-up';failField='wakeUp';expected='wakeUp-ok';
++      f.rb.wakeUp?.();
++      stage='bullet-read';failField='position';expected=f.home;
+       const bt=readBulletTransform(f.rb,deps.bt);
++      stage='linear-velocity-read';failField='linearVelocity';expected={x:0,y:0,z:0};
+       const lv=deps.makeVec(0,0,0); f.rb.getLinearVelocity(lv);
++      stage='angular-velocity-read';failField='angularVelocity';
+       const av=deps.makeVec(0,0,0); f.rb.getAngularVelocity(av);
++      stage='verify';failField='position';expected=f.home;
+       const verdict=verifyFixtureReset(bt,f.home,f.homeRot,lv,av);
+       const ok=verdict.ok===true;
+       if(!ok)allOk=false;
+-      const wp=f.node.worldPosition; const wr=f.node.worldRotation;
+-      deps.log('RESET-FIXTURE',`name=${f.name} posSrc=bullet rotSrc=bullet bulletPos=${bt?.position?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${verdict.dot!==undefined?verdict.dot.toFixed(4):'n/a'} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}${ok?'':` failField=${verdict.field} reason=${verdict.reason} expected=${JSON.stringify(verdict.expected??null)} actual=${JSON.stringify(verdict.actual??null)}`} nodeDiag=(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)})/(${wr.x.toFixed(3)},${wr.y.toFixed(3)},${wr.z.toFixed(3)},${wr.w.toFixed(3)})`);
+-    }catch(_e){allOk=false;deps.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
++      let nodeDiag='unavailable';
++      try{const wp=f.node.worldPosition;const wr=f.node.worldRotation;
++        nodeDiag=`(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)})/(${wr.x.toFixed(3)},${wr.y.toFixed(3)},${wr.z.toFixed(3)},${wr.w.toFixed(3)})`;
++      }catch(_e){nodeDiag='unavailable';}
++      deps.log('RESET-FIXTURE',`name=${f.name} fixture=${f.name} posSrc=bullet rotSrc=bullet bulletPos=${bt?.position?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${verdict.dot!==undefined?verdict.dot.toFixed(4):'n/a'} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}${ok?'':` stage=${bt?.error?'bullet-read':'verify'} failField=${verdict.field} reason=${verdict.reason} expected=${fmt(verdict.expected)} actual=${fmt(verdict.actual)}`} nodeDiag=${nodeDiag}`);
++    }catch(_e){allOk=false;
++      deps.log('RESET-FIXTURE-FAIL',`name=${f.name} fixture=${f.name} stage=${stage} failField=${failField} reason=${failReason} expected=${fmt(expected)} actual=unavailable ok=false`);}
+   }
+   return allOk;
+ }
