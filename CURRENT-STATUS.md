@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，FORMAL-MERGE-001施工轮完成待亲测）
+
+formal-merge-candidate-001已建（185文件，workers模板源头修复，门禁PASS，ZIP 1,299,038字节 SHA256 1924ab85136d5e12302000f0d2a5fadaaba8b196031da54990b0f815bcb7e772），证据在 reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/。待用户Creator导入构建、开发者工具与真机回归，再Gemini复审与ChatGPT终审。topHit关闭、OPEN-14未启用、正式工程零修改。以下为历史停点。
+
 # 当前停点（2026-12-28上午，E4复审通过，待下一阶段任务）
 
 用户转达ChatGPT独立复审通过YLJ-V14-E4-WECHAT-001 E4实测（最终HEAD 75961cff3a52f843e3a9c42f072df0df559b01ae）。formal-candidate-002 B方案构建、包体PASS主包2,353,363字节、开发者工具与真机核心成立。构建设置固定清单在 evidence/e4-result-001/构建设置固定清单.md。下一步待ChatGPT下一阶段任务（正式集成合并方向），未经任务书与用户批准不合并发布；topHit:null关闭、OPEN-14未启用、正式工程零修改。以下为历史停点。

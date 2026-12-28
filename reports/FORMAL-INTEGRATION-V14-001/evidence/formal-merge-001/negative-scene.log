@@ -1,0 +1,24 @@
+PASS workers空字段不存在
+PASS 横屏模板
+PASS diagnostics不在assets
+PASS diagnostics物理隔离
+FAIL 唯一启动场景Integration
+PASS assets Meta配对
+PASS topHit:null
+PASS qiInitial=30
+PASS qiCap=100
+PASS burstCost=60
+PASS braceDrainPerSec=10
+PASS 模块 ProductionConfig
+PASS 模块 BulletPhysicsPort
+PASS 模块 MotionSystem
+PASS 模块 ProductionInputAdapter
+PASS 模块 KeyboardGate
+PASS 模块 BuildGate
+PASS 模块 AnimationClipGate
+PASS 模块 ContactLifecycle
+PASS 模块 LandingJudge
+PASS 模块 TopHitPolicy
+PASS 模块 ProductionAssembly
+PASS ResetGate在ProductionInputAdapter
+RESULT FAIL 1

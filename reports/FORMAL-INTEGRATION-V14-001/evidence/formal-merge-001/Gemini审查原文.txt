@@ -1,0 +1,42 @@
+作为独立复审员，我已对 `YLJ-V14-FORMAL-MERGE-001` 施工轮执行报告进行了逐项对比、逻辑校验与风险评估。以下为逐项判定与复审结论。
+
+---
+
+### 一、 逐项判定矩阵
+
+| 序号 | 检查项目 | 判定 | 依据与分析 |
+|---|---|---|---|
+| 1 | **基线与候选核验** | **PASS** | 快照与001基线SHA256匹配；如实登记candidate-002作为E4实际构建来源（仅ProductionAssembly差异），追溯链条清晰，无混淆隐患。 |
+| 2 | **隔离合并候选环境** | **PASS** | 施工目录 `reports/FORMAL-INTEGRATION-V14-001/formal-merge-candidate-001/` 独立存在（185文件）；`archive/` 隔离不参与编译；原工程件与D盘零修改。 |
+| 3 | **Workers模板修复** | **PASS** | `build-templates/wechatgame/game.json` 准确移除空 `"workers": ""` 字段，保持横屏模板，符合微信小游戏配置要求。 |
+| 4 | **TopHit关闭与数值参数** | **PASS** | `topHitEnabled: false` 已显式关闭；`qiInitial=30`, `qiCap=100`, `burstCost=60`, `braceDrainPerSec=10` 均符合规范；OPEN-14未误启。 |
+| 5 | **诊断隔离 (Diagnostics)** | **PASS** | `diagnostics/ProductionAssembly.diagnostic.ts.txt` 已移出 `assets/` 目录，物理隔离生效，避免打入正式资源包。 |
+| 6 | **13模块迁移与Meta配对** | **PASS** | 13个模块文件及其 `.meta` 完整配对；`ResetGate` 归属 `ProductionInputAdapter.ts`，`ContactLifecycleTracker` 归属 `ContactLifecycle.ts`，均已明确登记。 |
+| 7 | **唯一场景约束** | **PASS** | 仅保留 `assets/Integration.scene` 及其 meta，无双场景混淆。 |
+| 8 | **门禁自动化测试 (Merge Gate)** | **PASS** | `merge_gate.py` 全量通过；负向注入测试（Workers复现/TopHit开启/诊断误入assets/双场景）均成功捕获并退出码1，门禁有效。 |
+| 9 | **E2历史测试不适用性处理** | **PASS** | `config-isolation` (19 PASS)、`formal-v11` (44 PASS)、`animation-clip-gate` (29 PASS) 核心测试通过；对因“诊断文件移出assets”及“路径迁移”导致的历史FAIL测试如实登记保留原始日志，无欺瞒隐瞒。 |
+| 10 | **回滚机制与候选ZIP** | **PASS** | 解压校验SHA256与施工目录185文件逐一一致；新打包ZIP `1924ab85...772` 格式合规。 |
+| 11 | **E3/E4与包体核算** | **UNVERIFIED** | 待用户（Creator/E4）进行实机导入构建与微信开发者工具/真机亲测，构建完成后方可进行包体核算（符合阶段流程）。 |
+
+---
+
+### 二、 E2历史测试 FAIL 专项审查
+
+针对施工报告中登记的 `closure003 / log-export / reset-entry / candidate-gate / negative-gate` 部分历史测试 FAIL 的说明：
+1. **原因合理性**：FAIL 均由“诊断文件按新规移出 `assets/`”以及“迁移总表路径变更”引发，属于测试套件对**新架构物理隔离规则**的旧假设失效，而非功能性退化。
+2. **诚信度合规**：施工方未采取篡改测试套件或伪造 100% PASS 的做法，如实保留日志在 `e2-logs/`，符合复审审计要求。
+3. **裁决**：**予以认可**。建议下一阶段将上述历史测试套件的断言路径同步更新至新架构路径。
+
+---
+
+### 三、 复审总体结论与提交建议
+
+* **总体判定**：**PASS（施工轮合格）**
+* **提交建议**：**同意提交用户（Creator/E4）进行亲测**。
+
+#### 建议用户亲测（E3/E4）关注清单：
+1. **Creator 3.8.6 导入构建（E3）**：确认 `Integration.scene` 能正常打开，资源树中无 `diagnostics` 目录。
+2. **微信开发者工具（E4）**：
+   * 检查构建出的 `game.json` 是否已不含 `"workers"` 字段且横屏生效；
+   * 确认控制台无由于 `topHit` 或 `OPEN-14` 引起的未定义异常。
+3. **真机体验与包体**：验证核心游戏循环（气血/冲刺/招架消耗）数值与 `qiInitial=30/qiCap=100/burstCost=60/braceDrainPerSec=10` 一致，并记录最终主包/小游戏包体体积。

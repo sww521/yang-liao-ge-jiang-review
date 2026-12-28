@@ -1,0 +1,97 @@
+
+=== NEGATIVE 1-portrait ===
+file=reports/FORMAL-INTEGRATION-V14-001/formal-merge-candidate-001/build-templates/wechatgame/game.json sha256-before=4cd6dc81ebb0ab5fa128faa33859520448c9792b61ec8589c27a6c721533b87a
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/candidate-gate-test.mjs   # 1-portrait
+FAIL landscape deviceOrientation in wechatgame template actual=portrait
+FAIL no portrait override in candidate config/code build-templates/wechatgame/game.json
+PASS formal assembly no DiagnosticEntry/LogExport/RobotCheck
+PASS diagnostic trio only in diagnostics/
+PASS old code archived outside assets
+PASS no library/temp cache in candidate
+PASS topHit null base config text
+PASS createOpen14ProductionConfig not called by assembly
+PASS scene references assembly compressed uuid
+PASS assembly meta uuid matches scene component bb112437-0d42-4ab2-a12f-229e847246c1
+PASS sheep glb hash assets/resources/sheep/fluffy-sheep-v2.glb 415784 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
+PASS sheep glb hash archive/extensions/yang-liao-ge-jiang-v2/assets/resources/sheep/fluffy-sheep-v2.glb 415784 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
+PASS assets meta pairing complete
+PASS assets meta no orphan base
+PASS meta uuid unique in assets+diagnostics
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/03-唯一文件迁移总表.md'
+    at Object.readFileSync (node:fs:483:20)
+    at file:///home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/candidate-gate-test.mjs:112:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/03-唯一文件迁移总表.md'
+}
+
+Node.js v24.22.1
+exit=1
+negative-result 1-portrait: gate-exit=1 expected=1 CAUGHT
+restored sha256-after=4cd6dc81ebb0ab5fa128faa33859520448c9792b61ec8589c27a6c721533b87a match=true
+
+=== NEGATIVE 2-diagnostic-in-assets ===
+copy diagnostics/assets/scripts/d1/DiagnosticEntry.ts -> assets/scripts/d1/DiagnosticEntry.ts
+$ node reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/candidate-gate-test.mjs   # 2-diagnostic-in-assets
+PASS landscape deviceOrientation in wechatgame template actual=landscape
+PASS no portrait override in candidate config/code
+PASS formal assembly no DiagnosticEntry/LogExport/RobotCheck
+FAIL diagnostic trio only in diagnostics/
+PASS old code archived outside assets
+PASS no library/temp cache in candidate
+PASS topHit null base config text
+PASS createOpen14ProductionConfig not called by assembly
+PASS scene references assembly compressed uuid
+PASS assembly meta uuid matches scene component bb112437-0d42-4ab2-a12f-229e847246c1
+PASS sheep glb hash assets/resources/sheep/fluffy-sheep-v2.glb 415784 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
+PASS sheep glb hash archive/extensions/yang-liao-ge-jiang-v2/assets/resources/sheep/fluffy-sheep-v2.glb 415784 96e75c594c38ae778f6a0aae687806dcdea12fda029620681d0ae64e868a316d
+FAIL assets meta pairing complete assets/scripts/d1/DiagnosticEntry.ts:meta-missing
+PASS assets meta no orphan base
+PASS meta uuid unique in assets+diagnostics
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/03-唯一文件迁移总表.md'
+    at Object.readFileSync (node:fs:483:20)
+    at file:///home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/candidate-gate-test.mjs:112:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/03-唯一文件迁移总表.md'
+}
+
+Node.js v24.22.1
+exit=1
+negative-result 2-diagnostic-in-assets: gate-exit=1 expected=1 CAUGHT
+restored exists=false
+node:fs:621
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open '/home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/03-唯一文件迁移总表.md'
+    at Object.openSync (node:fs:621:18)
+    at Object.readFileSync (node:fs:487:35)
+    at mutateFile (file:///home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/negative-gate-tests.mjs:28:23)
+    at file:///home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/negative-gate-tests.mjs:66:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/03-唯一文件迁移总表.md'
+}
+
+Node.js v24.22.1

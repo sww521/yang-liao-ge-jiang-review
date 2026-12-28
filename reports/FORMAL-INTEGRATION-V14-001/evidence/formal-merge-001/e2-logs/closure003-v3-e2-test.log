@@ -1,0 +1,20 @@
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/formal-merge-candidate-001/assets/scripts/d1/RobotCheck.ts' imported from /home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/evidence/formal-merge-001/e2-tests/closure003-v3-e2-test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at resolve (data:text/javascript,%0Aexport%20async%20function%20resolve(spec%2Cctx%2Cnext)%7B%0A%20%20if(spec%3D%3D%3D'cc')return%7Burl%3A'data%3Atext%2Fjavascript%2Cexport%20class%20Vec3%7Bconstructor(x%3D0%2Cy%3D0%2Cz%3D0)%7Bthis.x%3Dx%3Bthis.y%3Dy%3Bthis.z%3Dz%7D%7Dexport%20class%20Node%7B%7Dexport%20class%20RigidBody%7B%7Dexport%20const%20PhysicsSystem%3D%7Binstance%3A%7BsyncSceneToPhysics()%7B%7D%7D%7D%3B'%2CshortCircuit%3Atrue%7D%3B%0A%20%20if((spec.startsWith('.%2F')%7C%7Cspec.startsWith('..%2F'))%26%26!spec.endsWith('.ts'))%7Btry%7Breturn%20await%20next(spec%2B'.ts'%2Cctx)%3B%7Dcatch(e)%7B%7D%7D%0A%20%20return%20next(spec%2Cctx)%3B%7D:5:10)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:269:30)
+    at handleMessage (node:internal/modules/esm/worker:251:24)
+    at Immediate.checkForMessages (node:internal/modules/esm/worker:193:28)
+    at process.processImmediate (node:internal/timers:574:21) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///home/hatch/workspace/yang-formal-candidate-r1/stage/reports/FORMAL-INTEGRATION-V14-001/formal-merge-candidate-001/assets/scripts/d1/RobotCheck.ts'
+}
+
+Node.js v24.22.1
