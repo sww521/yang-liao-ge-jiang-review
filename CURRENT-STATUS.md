@@ -1,9 +1,10 @@
-# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-E4-RESULT-CLASSIFICATION-CORRECTION-001-R1 CURRENT历史作废标识与最终HEAD登记补正完成，等待ChatGPT复审）
+# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-E4-RESULT-CLASSIFICATION-CORRECTION-001-R1 CURRENT历史作废标识与最终HEAD登记补正完成，用户转达ChatGPT复审通过）
 - 本轮任务编号：YLJ-V14-TOPHIT-BURST-001-E4-RESULT-CLASSIFICATION-CORRECTION-001-R1（CURRENT历史作废标识与最终HEAD登记补正，纯文档补正）。
 - 基线HEAD：ba16e7109de776730843e3e0d2f75247671a7dc3（E4-RESULT-CLASSIFICATION-CORRECTION-001的基线HEAD）；本轮R1唯一基线HEAD：0fcb15c0b2bf6cd663ef25eb078bf556c766236f（CORRECTION-001的最终HEAD，本轮施工前已核对仓库当前HEAD与此一致）。
 - 本轮最终HEAD：以本次提交SHA为准（本文件所在提交的SHA即本轮最终HEAD，交付报告同步登记完整SHA）。
 - R4代码候选基线5f122d34e7ce575c6ce030df786b8d9e8b75dce8是历史代码基线，不是本轮文档纠正HEAD，不得与上述基线HEAD、R1唯一基线HEAD或本轮最终HEAD混淆。
 - 当前结论：普通失败局部恢复符合AC12（普通失败掉落recoverLocal局部恢复，羊回起点、qi保留、三夹具不复位，符合冻结Reset三分），微信主动重开整关仍UNVERIFIED（微信正式包无主动整关重开入口，本次未触发主动重开整关）。
+- 复审结果：用户2026-12-28晚转达ChatGPT复审通过（被审最终HEAD b0f4fa5b23403dd92562caf251f1dc399a7b07bb）；本行与标题为通过后进度同步，当前结论不变：普通失败局部恢复符合AC12，微信主动重开整关仍UNVERIFIED；下一步等后续任务书，不自动进入主动重开入口设计、正式合并或发布。
 - 本轮只修改CURRENT-STATUS.md一个文件：顶部补上述登记，历史停点中旧FAIL判定保留历史内容并在标题明确标注已作废；不修改R4-E4判定报告.md、R4-E4判定纠正记录.md、AC验收标准冻结.md，不修改任何生产代码、场景、Prefab、构建配置，不重跑E2/E3/E4，不要求用户重新测试，不设计或实现主动重开入口，不合并、不替换、不发布。已通过的Reset判定与冻结规则不变。以下为CORRECTION-001停点与历史停点。
 
 # 当前停点（2026-12-28下午，YLJ-REVIEW-153705-R4-ANIMATION-SCOPE-CORRECTION-002补正完成，ChatGPT已放行，用户Creator R4定点E3已实测成立，E4-CLOSURE-001普通失败局部恢复符合冻结Reset规则；主动重开整关微信路径未验证，等待入口设计与后续授权）
