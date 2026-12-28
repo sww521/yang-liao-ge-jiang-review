@@ -1,0 +1,67 @@
+PASS S1 resetVisual-throws failed-closed ready=false
+PASS S1 resetVisual-throws overlay visible + RETRY visual + hit
+PASS S1 resetVisual-throws ui failed
+PASS S1 resetVisual-throws tap dispatch RETRY -> executing
+PASS S1 resetVisual-throws tap outside misses
+PASS S1 resetVisual-throws retry full gate begin
+PASS S1 resetVisual-throws fresh substeps required
+PASS S1 resetVisual-throws retry ready consistent
+PASS S1 resetVisual-throws static+verify reran fresh
+PASS S1 resetVisual-throws failure record retained
+PASS S2 markReady-refresh-throws failed-closed ready=false
+PASS S2 markReady-refresh-throws overlay visible + RETRY visual + hit
+PASS S2 markReady-refresh-throws ui failed
+PASS S2 markReady-refresh-throws tap dispatch RETRY -> executing
+PASS S2 markReady-refresh-throws tap outside misses
+PASS S2 markReady-refresh-throws retry full gate begin
+PASS S2 markReady-refresh-throws fresh substeps required
+PASS S2 markReady-refresh-throws retry ready consistent
+PASS S2 markReady-refresh-throws static+verify reran fresh
+PASS S2 markReady-refresh-throws failure record retained
+PASS S3 failure-refresh-throws failed-closed ready=false
+PASS S3 failure-refresh-throws overlay visible + RETRY visual + hit
+PASS S3 failure-refresh-throws ui failed
+PASS S3 failure-refresh-throws tap dispatch RETRY -> executing
+PASS S3 failure-refresh-throws tap outside misses
+PASS S3 failure-refresh-throws retry full gate begin
+PASS S3 failure-refresh-throws fresh substeps required
+PASS S3 failure-refresh-throws retry ready consistent
+PASS S3 failure-refresh-throws static+verify reran fresh
+PASS S3 failure-refresh-throws failure record retained
+PASS S5a dim+label fault failed-closed ready=false
+PASS S5a dim+label fault overlay visible + RETRY visual + hit
+PASS S5a dim+label fault ui failed
+PASS S5a dim+label fault tap dispatch RETRY -> executing
+PASS S5a dim+label fault tap outside misses
+PASS S5a dim+label fault retry full gate begin
+PASS S5a dim+label fault fresh substeps required
+PASS S5a dim+label fault retry ready consistent
+PASS S5a dim+label fault static+verify reran fresh
+PASS S5a dim+label fault failure record retained
+PASS S5b retry graphics fault -> plain label failed-closed ready=false
+PASS S5b retry graphics fault -> plain label overlay visible + RETRY visual + hit
+PASS S5b retry graphics fault -> plain label ui failed
+PASS S5b retry graphics fault -> plain label tap dispatch RETRY -> executing
+PASS S5b retry graphics fault -> plain label tap outside misses
+PASS S5b retry graphics fault -> plain label retry full gate begin
+PASS S5b retry graphics fault -> plain label fresh substeps required
+PASS S5b retry graphics fault -> plain label retry ready consistent
+PASS S5b retry graphics fault -> plain label static+verify reran fresh
+PASS S5b retry graphics fault -> plain label failure record retained
+PASS S5c no fake hit when no visible entry
+PASS S6 production fallback visible
+PASS S4 pre-gate exception not accepted, gate not begun
+PASS S4 ready=false resetFailed record SafeStop
+PASS S4 no resetInProgress inconsistency
+PASS S4 ui failed + fallback RETRY visible
+PASS S4 autoSimulation stopped
+PASS S4 retry tap executing
+PASS S8 retry enters unique gate
+PASS S9 fresh substeps
+PASS S8 retry ready
+PASS S11 failure record not overwritten
+PASS S12 local preserves phase/carrying/qi
+PASS W1 assembly calls renderRestartFailureFallback
+PASS W2 assembly calls dispatchOverlayButtonTap
+PASS W3 assembly calls beginRestartSafely
+R3-E2 66/66

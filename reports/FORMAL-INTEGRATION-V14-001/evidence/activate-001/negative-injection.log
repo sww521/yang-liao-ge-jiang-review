@@ -1,0 +1,14 @@
+PASS file-count-185
+PASS creator-3.8.6
+PASS unique-scene
+FAIL qi30-100-burst60
+PASS gains-floor-cooldown
+PASS checkpoint-open-blocked
+PASS single-resetgate-wiring
+PASS abortAll-wechat-fix
+PASS no-testonly
+PASS no-diagnostic-in-assets
+PASS diagnostics-not-in-assets
+PASS meta-paired
+PASS final-zip-185
+GATE-EXIT 1 ['qi30-100-burst60']
