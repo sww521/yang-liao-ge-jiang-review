@@ -53,3 +53,9 @@ Creator 3.8.6 E3（globalThis.Bullet 包装可达性、physicsWorld.impl 类型�
 - 复测全流程用户确认其余没问题：基础操作、跳跃、爆发、暂停/继续/取消/两次重开（犟气回30、四物体 Bullet 复位 ok=true）、掉落自动恢复保气、暂停层锁定操作。第6步犟住+摇杆鼠标单点测不了记 UNVERIFIED 待真机双指。
 - 回归：基线 E2 73/73（G17 更新为沉降重试至超时失败关闭）、R3 E2 66/66、门禁 exit0。ZIP 1330763 字节 SHA256 19fa5a5b017b6f54b11626b680a17cf4808048010ccd9f97e45bf4061dc49c3a。
 - E4 微信/真机 UNVERIFIED；正式工程未改；停等 ChatGPT 复审。
+
+## E4 微信实测（2026-12-28 晚）
+- B方案构建成功：主包2.28MB、resources分包1.36MB、cocos-js/assets 459KB、chunks 52KB、总量4.14MB（开发者工具详情截图）。
+- 模拟器首测抓到真bug：enterPause接触abortAll在微信转译下pair undefined抛错挡暂停层；修复ContactLifecycle.abortAll改forEach+防护、暂停/继续清理异常兜底。重构建后模拟器暂停重开成功、箱羊回原位。
+- 真机15项用户确认全对（含双指BRACE+摇杆、两次重开、掉落恢复、切后台、暂停切后台）；第14锁屏录屏自动切断，用户自述回游戏羊静止可移动。录屏257秒抽帧核对含多次暂停/确认画面。
+- 回归E2 73/73、门禁exit0。正式工程未改；停等ChatGPT复审。

@@ -425,8 +425,8 @@ export class ProductionAssembly extends Component {
     this.adapter.clearTouches(); this.keys.clear(); this.latchedDir=null;
     this.system.am.clearTransient(); // joystick/brace/pending impulse all cleared
     this.preSolveVel=null; this.supportContacts.clear();
-    for(const e of this.contacts.abortAll('pause'))
-      this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=pause');
+    try{for(const e of this.contacts.abortAll('pause'))
+      this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=pause');}catch(_e){}
     this.log('PAUSE',`enter nowMs=${Math.round(this.nowMs)} stepCount=${this.system.stepCount} qi=${this.system.am.qi} autoSimulation=false`);
     this.refreshPauseUi();
   }
@@ -437,8 +437,8 @@ export class ProductionAssembly extends Component {
     this.adapter.clearTouches(); this.keys.clear(); this.latchedDir=null;
     this.system.am.setMoveVector(0,0); this.preSolveVel=null;
     this.supportContacts.clear();
-    for(const e of this.contacts.abortAll('pause-continue'))
-      this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=pause-continue');
+    try{for(const e of this.contacts.abortAll('pause-continue'))
+      this.log('CONTACT-ABORT',formatContactEvent(e)+' reason=pause-continue');}catch(_e){}
     this.log('PAUSE',`continue nowMs=${Math.round(this.nowMs)} stepCount=${this.system.stepCount} qi=${this.system.am.qi} autoSimulation=true joystick=zero`);
     this.refreshPauseUi();
   }

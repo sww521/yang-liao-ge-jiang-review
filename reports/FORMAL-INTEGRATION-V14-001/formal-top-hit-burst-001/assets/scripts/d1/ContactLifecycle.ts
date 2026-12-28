@@ -36,11 +36,15 @@ export class ContactLifecycleTracker{
     return this.rec(selfId,otherId,0,'EXIT','orphan-exit');}
   abortAll(reason:string){
     const out:ContactEvent[]=[];
-    for(const[pair,id]of[...this.open]){
-      this.open.delete(pair);
-      const q=this.aborted.get(pair)??[];q.push(id);this.aborted.set(pair,q);
-      const[selfId,otherId]=pair.split('|');
-      out.push(this.rec(selfId,otherId,id,'ABORT',reason));}
+    // WeChat minigame transpilation breaks Map-entry destructuring
+    // (pair arrived undefined in E4 devtools); use forEach + guards.
+    const entries:{pair:string;id:number}[]=[];
+    this.open.forEach((id,pair)=>{entries.push({pair:typeof pair==='string'?pair:'identity-anomaly:pair',id});});
+    this.open.clear();
+    for(const en of entries){
+      const q=this.aborted.get(en.pair)??[];q.push(en.id);this.aborted.set(en.pair,q);
+      const parts=en.pair.split('|');
+      out.push(this.rec(parts[0]??'identity-anomaly:self',parts[1]??'identity-anomaly:other',en.id,'ABORT',reason));}
     this.uncertain.clear();this.generation++;return out;}
   get openCount(){return this.open.size;}
   isOpen(selfId:string,otherId:string){return this.open.has(selfId+'|'+otherId);}
