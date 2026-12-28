@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，YLJ-V14-E4-WECHAT-001-R1补正完成待ChatGPT复审）
+
+R1三项整体补正：包体脚本错误放行已修（缺game.json/缺分包声明/Bullet不在预期分包/主包未达3,500,000目标均整体FAIL，正向4例通过负向7例全部非零退出，CSV与汇总真实生成）；05说明改resources与Bullet WASM三者核对、拿不到加载证据标UNVERIFIED；01报告区分用户现场实测与仓库原件可独立复核、录屏不存在保留不重测；SHA清单补齐。交付在evidence/e4-wechat-001/，基线66d9ea21dd0a88f0ac49d2f44808f5ebcf89c905。E4实测未开始，topHit:null关闭、OPEN-14未启用、正式工程零修改。等ChatGPT复审，不自行放行E4。以下为历史停点。
+
 # 当前停点（2026-12-28上午，YLJ-V14-E4-WECHAT-001准备完成待ChatGPT复审）
 
 E4准备交付在reports/FORMAL-INTEGRATION-V14-001/evidence/e4-wechat-001/：E3证据核对（三照片+面板截图+1300行日志原件补归档入e3-result-001，1374行日志runId D1-20261228010802在仓，录屏不存在登记未入仓不重测）；构建配置冲突判定——E3构建分离引擎确实勾选（面板截图+game.json plugins双证，非误记），与011 B方案冲突，该构建包不进E4，E4按B方案重构建（分离引擎关、引擎原生代码分包开、Wasm单份、Wasm3D物理开、功能裁剪关未用模块、resources设小游戏分包、Bullet、横屏、仅Integration、调试关）；候选包构建选项无生效预置已核实，手动逐项操作单已交付；包体逐文件核算脚本经014产物验证与故障注入。开发者工具与真机E4、主包字节UNVERIFIED，弱网用户决定不测标UNVERIFIED。topHit:null关闭、OPEN-14未启用、正式工程未改未合并未发布。下一步ChatGPT独立复审，复审后用户按操作单执行。以下为历史停点。

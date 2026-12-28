@@ -1,33 +1,64 @@
 #!/usr/bin/env python3
-"""逐文件核算微信小游戏构建包体。用法: compute-packages.py <目录或zip> [--csv out.csv]"""
-import sys, os, json, zipfile, pathlib, csv, io
+"""逐文件核算微信小游戏构建包体（YLJ-V14-E4-WECHAT-001-R1 修正版）。
+用法: python3 compute-packages.py <构建目录或zip> [--csv 输出.csv] [--md 输出.md]
+默认在当前目录生成 package-files.csv 与 package-summary.md。
+判定: 任一硬项失败或主包未达3,500,000项目目标 -> 整体FAIL, 退出码1。
+"""
+import sys, os, json, zipfile, pathlib, csv
 LIMIT_TARGET=3500000; LIMIT_HARD=4194304; LIMIT_TOTAL=31457280
+REQUIRED_ROOTS=["subpackages/resources","cocos-js/assets","cocos-js/chunks"]
+
 def collect(path):
-    files={}
     if os.path.isdir(path):
         base=pathlib.Path(path)
-        # 若目录下只有一个wechatgame子目录则下钻
-        if not (base/"game.json").exists() and (base/"wechatgame"/"game.json").exists(): base=base/"wechatgame"
-        for p in base.rglob("*"):
-            if p.is_file(): files[str(p.relative_to(base)).replace(os.sep,"/")]=p.stat().st_size
-        gj=base/"game.json"
-        game=json.loads(gj.read_text(encoding="utf-8")) if gj.exists() else {}
-    else:
-        z=zipfile.ZipFile(path); names=[n for n in z.namelist() if not n.endswith("/")]
-        prefix=""
-        for n in names:
-            if n.endswith("game.json") and n.count("/")<=1: prefix=n[:-len("game.json")]; break
-        for n in names:
-            if n.startswith(prefix): files[n[len(prefix):]]=z.getinfo(n).file_size
-        game=json.loads(z.read(prefix+"game.json")) if prefix+"game.json" in names else {}
-    return files,game
+        cands=sorted(base.rglob("game.json"), key=lambda p: len(p.parts))
+        if not cands: return {},None,"目录内无game.json"
+        root=cands[0].parent
+        files={}
+        for p in root.rglob("*"):
+            if p.is_file(): files[str(p.relative_to(root)).replace(os.sep,"/")]=p.stat().st_size
+        try: game=json.loads(cands[0].read_text(encoding="utf-8"))
+        except Exception: game=None
+        return files,game,f"构建根={root}"
+    z=zipfile.ZipFile(path); names=[n for n in z.namelist() if not n.endswith("/")]
+    gjs=[n for n in names if n=="game.json" or n.endswith("/game.json")]
+    if not gjs: return {},None,"ZIP内无game.json"
+    gjs.sort(key=lambda n: n.count("/"))
+    prefix=gjs[0][:-len("game.json")]
+    files={n[len(prefix):]:z.getinfo(n).file_size for n in names if n.startswith(prefix)}
+    try: game=json.loads(z.read(gjs[0]))
+    except Exception: game=None
+    return files,game,f"ZIP构建根前缀={prefix or '(根目录)'}"
+
 def main():
-    if len(sys.argv)<2: print("用法: compute-packages.py <构建目录或zip>"); return 2
-    files,game=collect(sys.argv[1])
+    args=[a for a in sys.argv[1:] if not a.startswith("--")]
+    if not args: print("用法: compute-packages.py <构建目录或zip> [--csv 输出.csv] [--md 输出.md]"); return 2
+    csv_out="package-files.csv"; md_out="package-summary.md"
+    if "--csv" in sys.argv: csv_out=sys.argv[sys.argv.index("--csv")+1]
+    if "--md" in sys.argv: md_out=sys.argv[sys.argv.index("--md")+1]
+    files,game,root_note=collect(args[0])
+    fails=[]; lines=[]
+    def out(s): lines.append(s); print(s)
+    out(root_note)
+    if game is None:
+        out("FAIL game.json缺失或无法解析，不得继续判定PASS")
+        fails.append("game.json缺失"); game={}
     subs=[]
     for s in game.get("subpackages",[]) or []:
         root=(s.get("root") or "").strip("/")
         if root: subs.append((s.get("name") or root,root))
+    if not subs:
+        out("FAIL subpackages声明缺失"); fails.append("subpackages声明缺失")
+    declared_roots=[r for _,r in subs]
+    for req in REQUIRED_ROOTS:
+        if req not in declared_roots:
+            out(f"FAIL 必要分包未声明: {req}"); fails.append(f"未声明{req}")
+    orient=game.get("deviceOrientation")
+    if orient not in ("landscape","landscapeRight","landscapeLeft"):
+        out(f"FAIL deviceOrientation非横屏: {orient}"); fails.append("非横屏")
+    else: out(f"deviceOrientation={orient} 横屏PASS")
+    if game.get("plugins"):
+        out("FAIL game.json含plugins分离引擎段，与B方案冲突"); fails.append("分离引擎插件")
     def bucket(p):
         for name,root in subs:
             if p==root or p.startswith(root+"/"): return name+" ("+root+")"
@@ -35,29 +66,41 @@ def main():
     agg={}
     for p,size in sorted(files.items()):
         b=bucket(p); a=agg.setdefault(b,[0,0]); a[0]+=1; a[1]+=size
-    total=sum(files.values()); main=agg.get("主包",[0,0])
-    print(f"game.json deviceOrientation={game.get('deviceOrientation')} plugins={'有' if game.get('plugins') else '无'} subpackages={[s[0] for s in subs]}")
-    for b in sorted(agg): print(f"{b}: {agg[b][0]}文件 {agg[b][1]}字节")
-    print(f"总量: {len(files)}文件 {total}字节 (上限{LIMIT_TOTAL} {'PASS' if total<=LIMIT_TOTAL else 'FAIL'})")
-    print(f"主包: {main[1]}字节 目标<={LIMIT_TARGET} {'PASS' if main[1]<=LIMIT_TARGET else 'FAIL'} 硬上限<={LIMIT_HARD} {'PASS' if main[1]<=LIMIT_HARD else 'FAIL'}")
-    # 专项统计（与04模板1:1对齐，不依赖game.json声明命名）
+    for b in sorted(agg): out(f"{b}: {agg[b][0]}文件 {agg[b][1]}字节")
     for label,prefix in [("resources分包","subpackages/resources/"),("cocos-js/assets","cocos-js/assets/"),("cocos-js/chunks","cocos-js/chunks/")]:
         sel={k:v for k,v in files.items() if k.startswith(prefix)}
-        print(f"专项 {label}: {len(sel)}文件 {sum(sel.values())}字节")
-    bullet=[p for p in files if "bullet" in p.lower() and p.endswith(".wasm")]
-    print("Bullet WASM:",bullet if bullet else "未找到 FAIL")
-    for p in bullet: print(f"  {p} {files[p]}字节 归属={bucket(p)}")
-    asm=[p for p in files if p.endswith(".asm.js")]; wasm=[p for p in files if p.endswith(".wasm")]
-    print(f"WASM文件{len(wasm)}个 AsmJS文件{len(asm)}个", "重复打包嫌疑 FAIL" if asm and wasm else "无双份 PASS")
+        out(f"专项 {label}: {len(sel)}文件 {sum(sel.values())}字节")
+        if not sel: out(f"FAIL 专项目录不存在或为空: {prefix}"); fails.append(f"目录缺失{prefix}")
     for name,root in subs:
-        print(f"分包声明 {name} root={root} 目录实际{'存在' if any(p.startswith(root+'/') for p in files) else '不存在 FAIL'}")
-    if "--csv" in sys.argv:
-        out=sys.argv[sys.argv.index("--csv")+1]
-        with open(out,"w",newline="",encoding="utf-8") as f:
-            wr=csv.writer(f); wr.writerow(["path","bytes","bucket"])
-            for p in sorted(files): wr.writerow([p,files[p],bucket(p)])
-        print("CSV已写",out)
-    ok = main[1]<=LIMIT_HARD and total<=LIMIT_TOTAL and bullet and not (asm and wasm)
-    print("总判定(硬上限口径):","PASS" if ok else "FAIL","| 3.5MB目标:","PASS" if main[1]<=LIMIT_TARGET else "FAIL")
-    return 0 if ok else 1
+        exists=any(p.startswith(root+"/") for p in files)
+        out(f"分包声明 {name} root={root} 目录实际{'存在' if exists else '不存在 FAIL'}")
+        if not exists: fails.append(f"声明目录不存在{root}")
+    total=sum(files.values()); main_bytes=agg.get("主包",[0,0])[1]
+    out(f"总量: {len(files)}文件 {total}字节 上限{LIMIT_TOTAL} {'PASS' if total<=LIMIT_TOTAL else 'FAIL'}")
+    if total>LIMIT_TOTAL: fails.append("总量超限")
+    out(f"主包项目目标: {main_bytes}字节 <= {LIMIT_TARGET} {'PASS' if main_bytes<=LIMIT_TARGET else 'FAIL 未达项目目标'}")
+    out(f"主包平台硬上限: {main_bytes}字节 <= {LIMIT_HARD} {'PASS' if main_bytes<=LIMIT_HARD else 'FAIL 超平台硬上限'}")
+    if main_bytes>LIMIT_TARGET:
+        fails.append("主包未达项目目标")
+        if main_bytes<=LIMIT_HARD: out("说明: 未达项目目标但未超过平台硬上限，项目验收仍FAIL")
+    bullet=[p for p in files if "bullet" in p.lower() and p.endswith(".wasm")]
+    if not bullet:
+        out("FAIL Bullet WASM未找到"); fails.append("Bullet缺失")
+    for p in bullet:
+        b=bucket(p); ok=p.startswith("cocos-js/assets/") and "cocos-js/assets" in declared_roots
+        out(f"Bullet WASM: {p} {files[p]}字节 归属={b} {'PASS' if ok else 'FAIL 不在预期分包cocos-js/assets'}")
+        if not ok: fails.append("Bullet位置错误")
+    asm=[p for p in files if p.endswith(".asm.js")]; wasm=[p for p in files if p.endswith(".wasm")]
+    out(f"WASM文件{len(wasm)}个 AsmJS文件{len(asm)}个 {'重复打包 FAIL' if asm and wasm else '无双份 PASS'}")
+    if asm and wasm: fails.append("Wasm/AsmJS重复")
+    with open(csv_out,"w",newline="",encoding="utf-8") as f:
+        wr=csv.writer(f); wr.writerow(["path","bytes","bucket"])
+        for p in sorted(files): wr.writerow([p,files[p],bucket(p)])
+    out(f"逐文件CSV已生成: {csv_out} ({len(files)}行)")
+    verdict="PASS" if not fails else "FAIL"
+    out(f"整体项目验收: {verdict}" + ("" if not fails else " 失败项: "+"; ".join(fails)))
+    with open(md_out,"w",encoding="utf-8") as f:
+        f.write("# 包体核算汇总\n\n```\n"+"\n".join(lines)+"\n```\n")
+    print(f"汇总Markdown已生成: {md_out}")
+    return 0 if not fails else 1
 if __name__=="__main__": sys.exit(main())

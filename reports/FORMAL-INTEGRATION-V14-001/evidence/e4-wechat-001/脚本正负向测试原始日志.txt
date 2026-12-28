@@ -1,0 +1,242 @@
+===== pos-root 输入=/tmp/pkgtests/pos-root.zip 期望退出码0 实际=0 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 5文件 472384字节 上限31457280 PASS
+主包项目目标: 1236字节 <= 3500000 PASS
+主包平台硬上限: 1236字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/pos-root.csv (5行)
+整体项目验收: PASS
+汇总Markdown已生成: /tmp/pkgtests/pos-root.md
+
+===== pos-wechatgame 输入=/tmp/pkgtests/pos-wechatgame.zip 期望退出码0 实际=0 符合 =====
+ZIP构建根前缀=wechatgame/
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 5文件 472384字节 上限31457280 PASS
+主包项目目标: 1236字节 <= 3500000 PASS
+主包平台硬上限: 1236字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/pos-wechatgame.csv (5行)
+整体项目验收: PASS
+汇总Markdown已生成: /tmp/pkgtests/pos-wechatgame.md
+
+===== pos-build-wechatgame 输入=/tmp/pkgtests/pos-build.zip 期望退出码0 实际=0 符合 =====
+ZIP构建根前缀=build/wechatgame/
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 5文件 472384字节 上限31457280 PASS
+主包项目目标: 1236字节 <= 3500000 PASS
+主包平台硬上限: 1236字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/pos-build-wechatgame.csv (5行)
+整体项目验收: PASS
+汇总Markdown已生成: /tmp/pkgtests/pos-build-wechatgame.md
+
+===== pos-014 输入=/home/hatch/workspace/yang-014/evidence/014-wechatgame-build.zip 期望退出码0 实际=0 符合 =====
+ZIP构建根前缀=wechatgame/
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 2文件 469198字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 52728字节
+resources (subpackages/resources): 49文件 1411927字节
+主包: 23文件 2183250字节
+专项 resources分包: 49文件 1411927字节
+专项 cocos-js/assets: 2文件 469198字节
+专项 cocos-js/chunks: 1文件 52728字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 75文件 4117103字节 上限31457280 PASS
+主包项目目标: 2183250字节 <= 3500000 PASS
+主包平台硬上限: 2183250字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/pos-014.csv (75行)
+整体项目验收: PASS
+汇总Markdown已生成: /tmp/pkgtests/pos-014.md
+
+===== neg-main3600000 输入=/tmp/pkgtests/neg-main.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 3文件 3601236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 6文件 4072384字节 上限31457280 PASS
+主包项目目标: 3601236字节 <= 3500000 FAIL 未达项目目标
+主包平台硬上限: 3601236字节 <= 4194304 PASS
+说明: 未达项目目标但未超过平台硬上限，项目验收仍FAIL
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/neg-main3600000.csv (6行)
+整体项目验收: FAIL 失败项: 主包未达项目目标
+汇总Markdown已生成: /tmp/pkgtests/neg-main3600000.md
+
+===== neg-no-gamejson 输入=/tmp/pkgtests/neg-nogj.zip 期望退出码非零 实际=1 符合 =====
+ZIP内无game.json
+FAIL game.json缺失或无法解析，不得继续判定PASS
+FAIL subpackages声明缺失
+FAIL 必要分包未声明: subpackages/resources
+FAIL 必要分包未声明: cocos-js/assets
+FAIL 必要分包未声明: cocos-js/chunks
+FAIL deviceOrientation非横屏: None
+专项 resources分包: 0文件 0字节
+FAIL 专项目录不存在或为空: subpackages/resources/
+专项 cocos-js/assets: 0文件 0字节
+FAIL 专项目录不存在或为空: cocos-js/assets/
+专项 cocos-js/chunks: 0文件 0字节
+FAIL 专项目录不存在或为空: cocos-js/chunks/
+总量: 0文件 0字节 上限31457280 PASS
+主包项目目标: 0字节 <= 3500000 PASS
+主包平台硬上限: 0字节 <= 4194304 PASS
+FAIL Bullet WASM未找到
+WASM文件0个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/neg-no-gamejson.csv (0行)
+整体项目验收: FAIL 失败项: game.json缺失; subpackages声明缺失; 未声明subpackages/resources; 未声明cocos-js/assets; 未声明cocos-js/chunks; 非横屏; 目录缺失subpackages/resources/; 目录缺失cocos-js/assets/; 目录缺失cocos-js/chunks/; Bullet缺失
+汇总Markdown已生成: /tmp/pkgtests/neg-no-gamejson.md
+
+===== neg-no-subpackages 输入=/tmp/pkgtests/neg-nosub.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+FAIL subpackages声明缺失
+FAIL 必要分包未声明: subpackages/resources
+FAIL 必要分包未声明: cocos-js/assets
+FAIL 必要分包未声明: cocos-js/chunks
+deviceOrientation=landscapeRight 横屏PASS
+主包: 5文件 472187字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+总量: 5文件 472187字节 上限31457280 PASS
+主包项目目标: 472187字节 <= 3500000 PASS
+主包平台硬上限: 472187字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=主包 FAIL 不在预期分包cocos-js/assets
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/neg-no-subpackages.csv (5行)
+整体项目验收: FAIL 失败项: subpackages声明缺失; 未声明subpackages/resources; 未声明cocos-js/assets; 未声明cocos-js/chunks; Bullet位置错误
+汇总Markdown已生成: /tmp/pkgtests/neg-no-subpackages.md
+
+===== neg-bullet-in-main 输入=/tmp/pkgtests/neg-bulletmain.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 10字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 3文件 470384字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 10字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 6文件 472394字节 上限31457280 PASS
+主包项目目标: 470384字节 <= 3500000 PASS
+主包平台硬上限: 470384字节 <= 4194304 PASS
+Bullet WASM: bullet.release.wasm.wasm 469148字节 归属=主包 FAIL 不在预期分包cocos-js/assets
+WASM文件2个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/neg-bullet-in-main.csv (6行)
+整体项目验收: FAIL 失败项: Bullet位置错误
+汇总Markdown已生成: /tmp/pkgtests/neg-bullet-in-main.md
+
+===== neg-declared-dir-missing 输入=/tmp/pkgtests/neg-dir.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1236字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 0文件 0字节
+FAIL 专项目录不存在或为空: cocos-js/chunks/
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际不存在 FAIL
+总量: 4文件 471384字节 上限31457280 PASS
+主包项目目标: 1236字节 <= 3500000 PASS
+主包平台硬上限: 1236字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/neg-declared-dir-missing.csv (4行)
+整体项目验收: FAIL 失败项: 目录缺失cocos-js/chunks/; 声明目录不存在cocos-js/chunks
+汇总Markdown已生成: /tmp/pkgtests/neg-declared-dir-missing.md
+
+===== neg-asm-wasm-dup 输入=/tmp/pkgtests/neg-dup.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 3文件 1237字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 6文件 472385字节 上限31457280 PASS
+主包项目目标: 1237字节 <= 3500000 PASS
+主包平台硬上限: 1237字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件1个 重复打包 FAIL
+逐文件CSV已生成: /tmp/pkgtests/neg-asm-wasm-dup.csv (6行)
+整体项目验收: FAIL 失败项: Wasm/AsmJS重复
+汇总Markdown已生成: /tmp/pkgtests/neg-asm-wasm-dup.md
+
+===== neg-plugins 输入=/tmp/pkgtests/neg-plugins.zip 期望退出码非零 实际=1 符合 =====
+ZIP构建根前缀=(根目录)
+deviceOrientation=landscapeRight 横屏PASS
+FAIL game.json含plugins分离引擎段，与B方案冲突
+__ccWasmAssetSubpkg__ (cocos-js/assets): 1文件 469148字节
+__ccWasmChunkSubpkg__ (cocos-js/chunks): 1文件 1000字节
+resources (subpackages/resources): 1文件 1000字节
+主包: 2文件 1280字节
+专项 resources分包: 1文件 1000字节
+专项 cocos-js/assets: 1文件 469148字节
+专项 cocos-js/chunks: 1文件 1000字节
+分包声明 resources root=subpackages/resources 目录实际存在
+分包声明 __ccWasmAssetSubpkg__ root=cocos-js/assets 目录实际存在
+分包声明 __ccWasmChunkSubpkg__ root=cocos-js/chunks 目录实际存在
+总量: 5文件 472428字节 上限31457280 PASS
+主包项目目标: 1280字节 <= 3500000 PASS
+主包平台硬上限: 1280字节 <= 4194304 PASS
+Bullet WASM: cocos-js/assets/bullet.release.wasm.wasm 469148字节 归属=__ccWasmAssetSubpkg__ (cocos-js/assets) PASS
+WASM文件1个 AsmJS文件0个 无双份 PASS
+逐文件CSV已生成: /tmp/pkgtests/neg-plugins.csv (5行)
+整体项目验收: FAIL 失败项: 分离引擎插件
+汇总Markdown已生成: /tmp/pkgtests/neg-plugins.md
