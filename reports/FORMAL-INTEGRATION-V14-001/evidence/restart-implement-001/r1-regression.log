@@ -1,0 +1,39 @@
+PASS E1 normal R enters ResetGate+succeeds+visual callback
+PASS E2 first R reset fails ready=false
+PASS E3 R after failure reaches ResetGate via production dispatch
+PASS E4 second success ready=true mode idle
+RESET-FAILED ready stays closed
+KEY code=82 dispatch=false readyAfter=false
+READY after-reset
+VISUAL-RESET
+KEY code=82 dispatch=true readyAfter=true
+PASS E5 retry still fails ready closed
+PASS E6 reset exception ready closed
+PASS E6b R after exception recovers
+PASS E7 hide/show does not auto-open
+PASS E7b explicit R after show recovers
+PASS E8 physicsFault R recovers
+PASS E9 ready=false idle R rejected by gate
+PASS E10 reentrant R rejected(debounce) outer succeeds
+PASS E11 ready=false jump/burst/brace keys rejected
+PASS E11b route table
+PASS E12 identity adapter/system/am stable
+PASS E13 formal build keyboard entry gated before dispatch
+PASS E13b no ready early-return before reset route
+TOTAL 17/17
+reset-entry exit=0
+PASS 1 three fixtures success
+PASS 2 one pos mismatch fails
+PASS 3 one rot mismatch fails
+PASS 4 binding missing fails
+PASS 5 impl invalid fails
+PASS 6 sync missing fails
+PASS 7 sync throws fails
+PASS 8 lin vel nonzero fails
+PASS 9 ang vel nonzero fails
+PASS 10 rot90 quaternion
+PASS 11 rot180 quaternion
+PASS 12 impl fallback valid
+PASS 13 all impl unavailable fails
+RESULT pass=13 fail=0
+reset-production exit=0

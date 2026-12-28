@@ -1,0 +1,88 @@
+经过对`reset`函数完整源码的复核，我需要修正上一轮基于片段代码得出的结论。
+
+### 1. 复核结论：问题部分成立（存在局部遗漏）
+
+在完整代码上下文下，关于 `rescue / carrying / roads / crates` 的重置情况如下：
+
+*   **Global Reset (else 分支): 全部已覆盖**
+    *   `roads`: `new Set()` (已重置)
+    *   `crates`: 循环赋值 `'initial'` (已重置)
+    *   `rescue`: `'pending'` (已重置)
+    *   `carrying`: `false` (已重置)
+    *   **结论：** 彻底重开时没有任何遗漏。
+
+*   **Checkpoint Reset (checkpoint 分支): 漏掉 `carrying`**
+    *   代码中恢复了 `roads`, `crates`, `mechanisms`, `rescue`, `progress`。
+    *   **漏项：** **`this.world.carrying` 没有从 `prepared` 中恢复**。
+    *   **风险：** 如果玩家在携带物品时触发了检查点复位（而检查点记录的是未携带状态），复位后玩家手中可能依然拿着不该存在的物品，导致逻辑冲突。
+
+*   **Local Reset (local 分支): 故意不重置（符合逻辑）**
+    *   仅处理了 `crates` 的 `'softlock'` 状态。
+    *   **结论：** 局部复位通常不应清空 `roads` 或 `rescue` 进度，这属于设计预期。
+
+*   **Rollback (异常回滚): 全部已覆盖**
+    *   `this.world = {...backup.world, roads: new Set(backup.world.roads)};`
+    *   由于 `backup.world` 是通过 `clone({...this.world})` 生成的深度快照，它包含了 `carrying` 和 `rescue` 的原始值。
+    *   **结论：** 物理同步失败导致的回滚是安全的，会完整恢复所有字段。
+
+---
+
+### 2. 关键代码缺陷分析
+
+#### A. Checkpoint 分支漏掉 `carrying`
+```typescript
+} else if(type==='checkpoint') {
+    this.am.restoreLedger(prepared.ledger);
+    this.world.roads = prepared.roads;
+    this.world.crates = prepared.crates;
+    this.world.mechanisms = prepared.mechanisms;
+    this.world.rescue = prepared.rescue;
+    this.world.progress = prepared.progress;
+    // 缺失：this.world.carrying = prepared.carrying;
+    targetPosition = prepared.position;
+}
+```
+
+#### B. `roads` 的类型潜在风险
+*   在 `Global Reset` 中，`roads` 被初始化为 `new Set()`。
+*   在 `Checkpoint Reset` 中，`roads` 被赋值为 `prepared.roads`。
+*   **潜在问题：** 如果 `prepared` 数据是从 JSON 反序列化而来的（例如从存档文件读取），`prepared.roads` 通常会变成 `Array` 而不是 `Set`。如果后续代码调用了 `this.world.roads.has()`，程序会直接崩溃。
+*   **对比：** 在 `Rollback` 逻辑里，程序员显式使用了 `new Set(backup.world.roads)` 进行转换，但在 `checkpoint` 分支漏掉了这个转换。
+
+---
+
+### 3. 关于 `markFailed` 的调用分析
+
+提供的 `grep` 结果显示了保护机制：
+
+```typescript
+// ProductionAssembly.ts
+onFailure:(reason:string)=>{this.pauseUi.markFailed(); this.refreshPauseUi();}
+
+// ProductionInputAdapter.ts
+markFailed():boolean{ 
+    if(this.state!=='executing' && this.state!=='playing') return false; 
+    this.state='failed'; 
+    return true; 
+}
+```
+
+*   **机制确认：** 当 `reset` 函数执行失败（由 `try...catch` 捕获或物理引擎返回 `syncOk: false` 触发 `onFailure`）时，系统会调用 `markFailed`。
+*   **效果：** 将状态机置为 `failed`。这意味着如果重开逻辑彻底失败（甚至回滚也失败），游戏会进入“死锁”状态并显示“重开失败”的 UI 标签。这是一种**熔断保护**，防止玩家在状态破碎的情况下继续操作。
+
+---
+
+### 4. 最终修正建议
+
+1.  **修复 Checkpoint 漏项：**
+    在 `checkpoint` 处理逻辑中补充：
+    `this.world.carrying = prepared.carrying ?? false;`
+
+2.  **防御性类型转换：**
+    为了防止 `Set` 变成 `Array` 的类型错误，建议将 checkpoint 的赋值改为：
+    `this.world.roads = new Set(prepared.roads || []);`
+
+3.  **结论汇总：**
+    *   **之前的判断（漏掉重置）在 `Global` 模式下是不成立的。**
+    *   **但在 `Checkpoint` 模式下，确实漏掉了 `carrying` 的状态恢复。**
+    *   **`roads` 的数据类型在 `Checkpoint` 恢复时存在隐患（Array vs Set）。**

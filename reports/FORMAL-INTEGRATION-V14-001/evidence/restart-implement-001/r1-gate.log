@@ -1,0 +1,13 @@
+GATE-PASS file-count-185
+GATE-PASS formal-identity
+GATE-PASS no-diagnostic-entry
+GATE-PASS no-testonly
+GATE-PASS qi30
+GATE-PASS checkpoint-open
+GATE-PASS single-gate
+GATE-PASS no-after-physics-count
+GATE-PASS pause-ui
+GATE-PASS counter
+GATE-PASS script-meta-imported-false
+GATE-PASS e2-green
+GATE-EXIT 0

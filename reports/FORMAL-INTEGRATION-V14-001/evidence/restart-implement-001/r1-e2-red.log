@@ -1,0 +1,27 @@
+FAIL A1 initial phase is OUTBOUND (explicit field, not progress)
+PASS A2 full restart ok
+FAIL A3 full restart phase=OUTBOUND
+PASS A4 rescue pending + carrying false
+PASS A5 roads/crates/mechanisms initial
+PASS A6 local recover ok
+PASS A7 local recover preserves phase/rescue/carrying/progress
+PASS B1 begin accepted
+PASS B2 epoch mismatch poll fails closed
+PASS B3 ready=false resetFailed=true
+PASS B4 failure record epoch-mismatch
+PASS B5 poll again does not resurrect
+PASS B6 explicit retry begin
+PASS B7 retry completes ready
+PASS B8 old failure record retained
+PASS C1 ui executing
+PASS C2 begin accepted
+PASS C3 poll failed on callback exception
+PASS C4 ready=false resetFailed=true
+FAIL C5 ui shows failed (retry entry), not playing
+PASS C6 failure record success-callback-exception
+FAIL C7 ui retry to executing
+PASS C8 retry begin
+PASS C9 retry ready + ui playing
+FAIL C10 markFailed from playing allowed (failure path only)
+FAIL C11 markFailed idempotent-safe from failed
+R1-E2 20/26

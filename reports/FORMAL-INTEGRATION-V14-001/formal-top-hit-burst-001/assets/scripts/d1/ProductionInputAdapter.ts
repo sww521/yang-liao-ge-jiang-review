@@ -255,7 +255,9 @@ export class PauseRestartUiCore{
     if(this.state==='confirm'){this.state='paused';return 'cancelled';}
     if(this.state==='executing'||this.state==='failed')return 'swallowed';
     return 'ignored'; }
-  markFailed():boolean{ if(this.state!=='executing')return false; this.state='failed'; return true; }
+  // R1: also from 'playing' — a success callback may markReady then throw;
+  // failure must still surface the retry entry, never playing+ready=false.
+  markFailed():boolean{ if(this.state!=='executing'&&this.state!=='playing')return false; this.state='failed'; return true; }
   retry():boolean{ if(this.state!=='failed')return false; this.state='executing'; return true; }
   markReady():boolean{
     if(this.state!=='executing'&&this.state!=='failed')return false;

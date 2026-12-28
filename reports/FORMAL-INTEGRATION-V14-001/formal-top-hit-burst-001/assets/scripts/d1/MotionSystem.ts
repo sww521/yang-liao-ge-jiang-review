@@ -51,8 +51,11 @@ export class MotionSystem{
   layoutEditor:LayoutEditor; input:InputCore; am:ActionManager;
   motion=new MotionCore(); physics=new PhysicsPort();
   stepCount=0; physicsFault=false; onPhysicsFault:(()=>void)|null=null; lastResetSequence:string[]=[]; checkpoint:any=null;
+  // R1: world.phase is the authoritative stage state ('OUTBOUND' initial;
+  // full restart restores it, local recover preserves it). progress is a
+  // numeric counter and never proves the stage.
   world:any={roads:new Set<string>(),crates:{c1:'initial'},mechanisms:{gate:'closed'},
-    rescue:'pending',carrying:false,progress:1,history:{runs:0},safePoint:{x:0,y:0.66,z:3},start:{x:0,y:0.66,z:3}};
+    rescue:'pending',carrying:false,progress:1,phase:'OUTBOUND',history:{runs:0},safePoint:{x:0,y:0.66,z:3},start:{x:0,y:0.66,z:3}};
   constructor(opts:{viewport:{w:number;h:number};layout?:Layout;layoutText?:string;physics?:any;actionParams:ActionParams}){
     this.am=new ActionManager(opts.actionParams);
     if(opts.physics)this.physics=opts.physics; // E3 adaptation: injected BulletPhysicsPort
@@ -219,7 +222,7 @@ export class MotionSystem{
         this.am.clearLedger();
         this.world.roads=new Set();for(const k of Object.keys(this.world.crates))this.world.crates[k]='initial';
         this.world.mechanisms={gate:'closed'};this.world.rescue='pending';this.world.carrying=false;
-        this.world.progress=1;targetPosition=clone(this.world.start);
+        this.world.progress=1;this.world.phase='OUTBOUND';targetPosition=clone(this.world.start);
       }
       seq.push('syncPhysics');
       const physResult:any=this.motion.executeReset(this.physics,{position:targetPosition});

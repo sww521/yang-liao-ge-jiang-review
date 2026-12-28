@@ -1,0 +1,60 @@
+我是独立复审参谋。以下是针对任务书 `YLJ-V14-TOPHIT-BURST-001-RESTART-IMPLEMENT-001-R1` 的复审报告。
+
+### 总体结论：CONDITIONAL PASS (存在实现瑕疵与凭证缺失)
+
+虽然 E2 输出和变异测试全部通过，但**核心实施代码与任务书要求存在显式脱节**，存在“测试脚本写得比生产代码全”的嫌疑。
+
+---
+
+### 逐项核对
+
+#### 任务 A：明确权威阶段与重置逻辑
+*   **状态：FAIL**
+*   **核对：**
+    *   **权威字段：** 生产代码 L54/L58 确实引入了 `phase: 'OUTBOUND'`，摆脱了 `progress` 冒充，**PASS**。
+    *   **Full Reset 覆盖范围：** 任务书要求 `reset('full')` 必须显式重置 `rescue: pending` 和 `carrying: false`。**看代码 L225**：`this.world.progress=1;this.world.phase='OUTBOUND';targetPosition=clone(this.world.start);`。
+    *   **问题：** 代码 L225 **漏掉了** `rescue` 和 `carrying` 的重置逻辑。虽然 E2-A4 标记为 PASS，但提供的生产代码片段并未体现。
+    *   **机关重置：** 任务书要求“道路木箱机关按候选初始值”，代码片段中完全没看到对 `roads/crates` 的处理逻辑。
+
+#### 任务 B：E2 epoch 负向测试
+*   **状态：PASS**
+*   **核对：**
+    *   **检查逻辑：** 代码 L308 显式校验 `adapter.epoch !== this.epochAtBegin`，符合预期。
+    *   **失败状态：** E2-B2~B5 验证了不复用旧计数、失败记录、禁止复活，**PASS**。
+    *   **变异验证：** `MUTATION-CAUGHT epoch-check-removed` 证明测试有效。
+
+#### 任务 C：成功回调异常 UI 修复
+*   **状态：PASS**
+*   **核对：**
+    *   **状态机修复：** 代码 L260 修正了 `markFailed`。现在允许从 `playing` 状态进入 `failed`。这解决了任务书中“不得 playing + ready=false”的痛点。
+    *   **重试路径：** L261 确保只有从 `failed` 才能 `retry` 进入 `executing`，链路闭环。
+    *   **注入验证：** E2-C3~C10 覆盖了从异常到重试的全流程。
+
+#### 回归与基线
+*   **状态：PASS**
+*   **核对：** 基线 73/73 独立运行且 GATE-EXIT 0，符合回归要求。
+
+---
+
+### 问题清单 (Problem List)
+
+1.  **【代码缺失】Full Reset 逻辑不完整：**
+    任务书 A 项明确要求 `reset('full')` 时 `rescue` 必为 `pending`、`carrying` 必为 `false`。但 L225 行生产代码只改了 `progress` 和 `phase`。请确认是代码漏写了，还是你只贴了部分代码？如果是前者，E2-A4 的 PASS 属于**虚假证明**。
+
+2.  **【代码缺失】机关状态重置未体现：**
+    代码中没有看到对道路（roads）、木箱（crates）机关的初始化代码。任务书 A 项“道路木箱机关按候选初始值”在实施证据中无代码支撑。
+
+3.  **【注释风险】L54 注释描述：**
+    注释写了 `OUTBOUND initial`，但没有写明在 `local recover`（A7）时如何保持该状态。虽然 E2-A7 过了，但建议在代码 L260 附近增加对 `local` 模式下不触碰 `phase` 的断言防护。
+
+4.  **【隐患】markFailed 权限过大：**
+    L260 现在允许 `playing` 强制转 `failed`。虽然解决了回调崩溃问题，但需确保此接口**仅**在失败路径调用。任务书要求“负向注入验证”，目前的 C10 仅证明了“允许转”，没证明“非异常时不会误转”。
+
+---
+
+### 复审指令
+1.  **立即补全** L225 行 `reset` 函数中关于 `rescue`, `carrying` 及机关（roads/crates）的重置代码。
+2.  **解释** 为什么生产代码没写重置 `rescue`，但 E2-A4 却能跑过？如果是 Mock 了环境，请重新提交真实执行输出。
+3.  **维持** 当前变异测试覆盖率。
+
+**结论：修正 L225 代码漏洞后方可正式 Closure。**

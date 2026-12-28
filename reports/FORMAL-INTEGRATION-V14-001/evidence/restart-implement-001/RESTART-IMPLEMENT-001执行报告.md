@@ -22,3 +22,12 @@
 
 ## UNVERIFIED（不自宣）
 Creator 3.8.6 E3（globalThis.Bullet 包装可达性、physicsWorld.impl 类型、返回值运行时类型、暂停 accumulator 时序、主角步后沉降速度、稳定性窗口步数）、微信开发者工具与真机 E4（暂停按钮热区/胶囊避让/双指/切后台锁屏整链）、包体、TypeScript 严格编译（本机无 Creator）。真实子步计数若 E3 证明绑定不可达，按任务书停工提交证据、不近似替代，届时整关重开保持失败关闭。
+
+## R1 补正（YLJ-V14-TOPHIT-BURST-001-RESTART-IMPLEMENT-001-R1，基线 07f5dcb84196db1bd0488800108f3ea45e949005）
+- A 阶段：MotionSystem world 新增权威字段 phase（初始 'OUTBOUND'），reset('full') 显式恢复 phase='OUTBOUND'（rescue pending、carrying false、roads/crates/mechanisms 初始值原已恢复）；reset('local') 保留 phase/rescue/carrying/progress。progress 仅数值计数，不证明阶段。
+- B epoch：生产检查原已存在；新增负向 E2（begin 后改 epoch、计数达标仍失败关闭、失败记录、显式重试完整事务成功）与变异（删 epoch 检查被抓）。
+- C 成功回调：根因 onSuccess 先 markReady 使 UI=playing、后续 refresh 抛错时 markFailed 只接受 executing 而失败，UI 停 playing 且 ready=false。修复 markFailed 接受 executing|playing（仅失败路径调用），失败必显重试入口。
+- 新旧分开登记：R1 新增 E2 26/26（r1-e2-red.log 红 20/26 → r1-e2-green.log 绿）；R1 变异 3/3 被抓（r1-mutation.log）；受影响回归 reset-entry 17/17、reset-production 13/13（r1-regression.log）；原 73/73 基线重跑仍绿（r1-baseline73.log）、门禁 exit 0（r1-gate.log），未覆盖原证据。
+- Gemini 复审（gemini-3-flash-preview）：首轮因材料只给 grep 行误判 full reset 漏 rescue 等，给完整原文后确认 full/local/rollback 无遗漏；其 checkpoint 分支 carrying 建议未采纳——检查点字段 OPEN 且本任务禁止实现检查点，该分支为阻断死代码。Gemini 只作参谋。
+- 正式 ZIP 更新：185 文件，1328600 字节，SHA256 411aede8f9e7833e92c7c5e7b308d4c3a54d56c1cf84023501e05c703d5f43e9。
+- E3/E4/包体仍 UNVERIFIED；正式工程未改未合并未发布；交付后停等 ChatGPT 复审。

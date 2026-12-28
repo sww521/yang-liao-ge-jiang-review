@@ -1,3 +1,5 @@
+> **2026-12-28 RESTART-IMPLEMENT-001-R1 补正完成待复审**：基线07f5dcb8；phase权威字段OUTBOUND、epoch负向测试、成功回调异常UI兜底；R1 E2 26/26、变异3/3、回归17/17+13/13、基线73/73、门禁exit0、Gemini复审确认；正式ZIP 1328600字节SHA256 411aede8；E3/E4 UNVERIFIED，停等ChatGPT复审。
+
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-IMPLEMENT-001微信端主动重开整关入口与跨帧Reset一次性实施完成，等待ChatGPT独立复审）
 - 用户2026-12-28正式批准实施，唯一设计基线HEAD 389b4770f8ece402189a9b9461efcef425fea65a（施工前实查一致）；本轮最终HEAD以本次提交SHA为准。只在隔离候选reports/FORMAL-INTEGRATION-V14-001/formal-top-hit-burst-001/施工（185文件不变，改4文件：ProductionAssembly/ProductionInputAdapter/BulletPhysicsPort/MotionSystem），正式/D盘零修改，不合并发布，检查点未实现，冻结参数未改。
 - 实施：暂停按钮→暂停层→二次确认（取消安全默认、防穿透350ms实施参数）→执行遮罩→失败只重试；真实暂停冻结（autoSimulation关、nowMs/step不推进、清瞬态、接触不结算，继续接触账重建）；跨帧唯一ResetGate（SyncReset→WaitPhysicsStep→StabilityVerify→Ready/SafeStop，ready全程锁死，失败关闭显式重试，失败记录不被成功覆盖）；Bullet真实子步计数绑底层DynamicsWorld_stepSimulation（零步0、多步逐个、maxSubSteps裁剪只计实际执行、不可信证据失败关闭，不用AFTER_PHYSICS等替代）；主角+三夹具静态+步后稳定性双段Bullet核验，速度缺失判失败。
