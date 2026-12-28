@@ -1,0 +1,14 @@
+PASS 1 three fixtures success
+PASS 2 one pos mismatch fails
+PASS 3 one rot mismatch fails
+PASS 4 binding missing fails
+PASS 5 impl invalid fails
+PASS 6 sync missing fails
+PASS 7 sync throws fails
+PASS 8 lin vel nonzero fails
+PASS 9 ang vel nonzero fails
+PASS 10 rot90 quaternion
+PASS 11 rot180 quaternion
+PASS 12 impl fallback valid
+PASS 13 all impl unavailable fails
+RESULT pass=13 fail=0

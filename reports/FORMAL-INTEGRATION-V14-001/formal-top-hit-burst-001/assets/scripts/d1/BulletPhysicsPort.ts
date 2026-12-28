@@ -72,6 +72,35 @@ export function verifyFixtureReset(bt:any,home:any,homeRot:any,lv:any,av:any):an
   return {ok:true,dot};
 }
 
+// R4 production fixture reset: ProductionAssembly.resetFixtures delegates
+// here; E2 calls this same function. deps={makeVec,physicsSystem,log,bt?}.
+export function resetFixturesProduction(fixtures:any,deps:any):boolean{
+  let allOk=true;
+  for(const f of fixtures){
+    try{
+      f.rb.setLinearVelocity(deps.makeVec(0,0,0));
+      f.rb.setAngularVelocity(deps.makeVec(0,0,0));
+      f.node.setWorldPosition(f.home.x,f.home.y,f.home.z);
+      f.node.setWorldRotation(f.homeRot.x,f.homeRot.y,f.homeRot.z,f.homeRot.w);
+      const ps=deps.physicsSystem();
+      if(!ps||typeof ps.syncSceneToPhysics!=='function')throw new Error('sync-unavailable');
+      ps.syncSceneToPhysics();
+      f.rb.setLinearVelocity(deps.makeVec(0,0,0));
+      f.rb.setAngularVelocity(deps.makeVec(0,0,0));
+      try{f.rb.wakeUp?.();}catch(_e){}
+      const bt=readBulletTransform(f.rb,deps.bt);
+      const lv=deps.makeVec(0,0,0); f.rb.getLinearVelocity(lv);
+      const av=deps.makeVec(0,0,0); f.rb.getAngularVelocity(av);
+      const verdict=verifyFixtureReset(bt,f.home,f.homeRot,lv,av);
+      const ok=verdict.ok===true;
+      if(!ok)allOk=false;
+      const wp=f.node.worldPosition; const wr=f.node.worldRotation;
+      deps.log('RESET-FIXTURE',`name=${f.name} posSrc=bullet rotSrc=bullet bulletPos=${bt?.position?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${verdict.dot!==undefined?verdict.dot.toFixed(4):'n/a'} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}${ok?'':` failField=${verdict.field} reason=${verdict.reason} expected=${JSON.stringify(verdict.expected??null)} actual=${JSON.stringify(verdict.actual??null)}`} nodeDiag=(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)})/(${wr.x.toFixed(3)},${wr.y.toFixed(3)},${wr.z.toFixed(3)},${wr.w.toFixed(3)})`);
+    }catch(_e){allOk=false;deps.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
+  }
+  return allOk;
+}
+
 export class BulletPhysicsPort {
   position={x:0,y:0,z:3}; velocity={x:0,y:0,z:0}; angularVelocity={x:0,y:0,z:0};
   writeLog:any[]=[]; order:string[]=[]; impulseCounts={jump:0,burst:0,topHit:0};

@@ -7,7 +7,7 @@ import { _decorator, Component, Node, Vec3, RigidBody, BoxCollider,
   Prefab, resources, instantiate, SkeletalAnimation, AnimationClip, EventKeyboard, Animation } from 'cc';
 import { MotionSystem } from './MotionSystem';
 import { STANDARD_LAYOUT } from './LayoutCore';
-import { BulletPhysicsPort, readBulletTransform, verifyFixtureReset } from './BulletPhysicsPort';
+import { BulletPhysicsPort, readBulletTransform, resetFixturesProduction } from './BulletPhysicsPort';
 import { ProductionInputAdapter, ResetGate, bindPhysicsFault,dispatchKeyboardEvent} from './ProductionInputAdapter';
 import { topHitBurstActionParams } from '../production/ProductionConfig';
 import { classifyTarget, TargetRegistry } from './TopHitPolicy';
@@ -375,30 +375,9 @@ export class ProductionAssembly extends Component {
   // independent Bullet transform read; Node coordinates alone are not
   // proof. Any failure returns false so ResetGate keeps READY closed.
   private resetFixtures():boolean{
-    let allOk=true;
-    for(const f of this.fixtures){
-      try{
-        f.rb.setLinearVelocity(new Vec3(0,0,0));
-        f.rb.setAngularVelocity(new Vec3(0,0,0));
-        f.node.setWorldPosition(f.home.x,f.home.y,f.home.z);
-        (f.node as any).setWorldRotation(f.homeRot.x,f.homeRot.y,f.homeRot.z,f.homeRot.w);
-        const ps:any=PhysicsSystem.instance;
-        if(!ps||typeof ps.syncSceneToPhysics!=='function')throw new Error('sync-unavailable');
-        ps.syncSceneToPhysics();
-        f.rb.setLinearVelocity(new Vec3(0,0,0));
-        f.rb.setAngularVelocity(new Vec3(0,0,0));
-        try{(f.rb as any).wakeUp?.();}catch(_e){}
-        const bt=readBulletTransform(f.rb);
-        const lv=new Vec3(); f.rb.getLinearVelocity(lv);
-        const av=new Vec3(); (f.rb as any).getAngularVelocity(av);
-        const verdict=verifyFixtureReset(bt,f.home,f.homeRot,lv,av);
-        const ok=verdict.ok===true;
-        if(!ok)allOk=false;
-        const wp=f.node.worldPosition; const wr:any=f.node.worldRotation;
-        this.log('RESET-FIXTURE',`name=${f.name} posSrc=bullet rotSrc=bullet bulletPos=${bt?.position?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${verdict.dot!==undefined?verdict.dot.toFixed(4):'n/a'} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}${ok?'':` failField=${verdict.field} reason=${verdict.reason} expected=${JSON.stringify(verdict.expected??null)} actual=${JSON.stringify(verdict.actual??null)}`} nodeDiag=(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)})/(${wr.x.toFixed(3)},${wr.y.toFixed(3)},${wr.z.toFixed(3)},${wr.w.toFixed(3)}) impl=${typeof (f.rb as any)?.body?.impl}:${(f.rb as any)?.body?.impl}`);
-      }catch(_e){allOk=false;this.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
-    }
-    return allOk;
+    return resetFixturesProduction(this.fixtures,{
+      makeVec:(x:number,y:number,z:number)=>new Vec3(x,y,z),
+      physicsSystem:()=>PhysicsSystem.instance,log:this.log});
   }
   private setFlash(text:string,ms=1600){this.flashText=text;this.flashUntil=this.nowMs+ms;this.setLabel(text);}
   private resetVisual(_full:boolean){this.latchedDir=null;this.keys.clear();
