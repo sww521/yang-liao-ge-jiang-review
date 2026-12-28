@@ -1,3 +1,5 @@
+> **2026-12-28 ACTIVATE-001-R1复审通过**（用户转达ChatGPT结论），进入Windows端正式工程切换前核验；切换尚未执行、未发布。新包formal-activated-001.zip 1311387字节SHA b51763be2be96b5e6eccb4a4699ef1683519bf8e461f062288359b818819c6f4。
+
 > **2026-12-28 THREE-LINE-PARALLEL-001-R1补正完成待复审**：地图拓扑PROPOSED/OPEN、阶段6单一连续、S1环境ABC与毛绒M1/M2/M3分开、Gemini来源更正、门禁日志exit0；零工程修改，停等ChatGPT复审。
 
 > **2026-12-28 ACTIVATE-001-R1补正完成待复审**：9中文名UTF-8恢复，新ZIP 1311387字节SHA b51763be2be96b5e6eccb4a4699ef1683519bf8e461f062288359b818819c6f4，185路径/哈希与MERGE-001一致，747处置与E2/R3来源口径修正；未切换未发布。
