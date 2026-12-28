@@ -1,0 +1,7 @@
+time 2026-12-28T22:35:14.130273+08:00
+command python3 gate-check three-line-r1
+map-proposed PASS
+stage6-single PASS
+s1-M123 PASS
+gemini-source PASS
+GATE-EXIT 0
