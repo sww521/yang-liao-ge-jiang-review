@@ -1,0 +1,24 @@
+{
+    "deviceOrientation": "landscapeRight",
+    "networkTimeout": {
+        "request": 5000,
+        "connectSocket": 5000,
+        "uploadFile": 5000,
+        "downloadFile": 500000
+    },
+    "showStatusBar": false,
+    "subpackages": [
+        {
+            "name": "resources",
+            "root": "subpackages/resources/"
+        },
+        {
+            "name": "__ccWasmAssetSubpkg__",
+            "root": "cocos-js/assets/"
+        },
+        {
+            "name": "__ccWasmChunkSubpkg__",
+            "root": "cocos-js/chunks/"
+        }
+    ]
+}
