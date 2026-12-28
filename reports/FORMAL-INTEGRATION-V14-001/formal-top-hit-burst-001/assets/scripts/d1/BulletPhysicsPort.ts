@@ -343,7 +343,7 @@ export function verifyFixturesProduction(fixtures:any,deps:any):boolean{
 // ResetGate fails closed. AFTER_PHYSICS/update/stepCount/logs/contact
 // callbacks are never used as counting evidence.
 export class BulletSubstepCounter{
-  available=false; count=0; untrustedSeq=0;
+  available=false; count=0; untrustedSeq=0; lastReject='';
   private bt:any; private expectedWorld:any; private installed=false;
   constructor(bt:any,expectedWorld:any){this.bt=bt;this.expectedWorld=expectedWorld;}
   install():boolean{
@@ -376,12 +376,17 @@ export class BulletSubstepCounter{
     if(world!==this.expectedWorld||!finite(timeStep)||!finite(fixed)
       ||Math.abs(fixed-1/60)>1e-9||timeStep<0||timeStep>1
       ||!Number.isInteger(maxSubSteps)||maxSubSteps<0||maxSubSteps>100
-      ||!Number.isInteger(result)||result<0||result>10000){this.untrustedSeq++;return;}
+      ||!(result===undefined||(Number.isInteger(result)&&result>=0&&result<=10000))){
+      this.lastReject=`worldMatch=${world===this.expectedWorld} timeStep=${timeStep} maxSubSteps=${maxSubSteps} fixed=${fixed} result=${result} resultType=${typeof result}`;
+      this.untrustedSeq++;return;}
     if(maxSubSteps===0){
       // Variable timestep: fuzzy-zero completes 0 substeps, else exactly
       // 1; the return value must equal that completed count.
       const expected=Math.abs(timeStep)<=1.1920929e-7?0:1;
-      if(result!==expected){this.untrustedSeq++;return;}
+      // Cocos Bullet binding may return void; in maxSubSteps=0 regime the
+      // executed count is determined by timeStep alone (fuzzy-zero=>0 else 1).
+      if(result===undefined){this.count+=expected;return;}
+      if(result!==expected){this.lastReject=`varStep timeStep=${timeStep} result=${result} expected=${expected}`;this.untrustedSeq++;return;}
       this.count+=expected;return;
     }
     // Fixed timestep with clamping: Bullet returns the UNCLAMPED
@@ -390,8 +395,12 @@ export class BulletSubstepCounter{
     // sanity-checked against timeStep/fixed (localTime remainder < fixed
     // allows at most one extra), then only the clamped actual count is
     // credited -- the unclamped value itself is never counted.
+    if(result===undefined){
+      if(Math.abs(timeStep-fixed)<=1e-6){this.count+=1;return;}
+      this.lastReject=`voidReturn timeStep=${timeStep} fixed=${fixed} maxSubSteps=${maxSubSteps}`;
+      this.untrustedSeq++;return;}
     const q=Math.floor(timeStep/fixed+1e-6);
-    if(result<q||result>q+1){this.untrustedSeq++;return;}
+    if(result<q||result>q+1){this.lastReject=`fixedStep timeStep=${timeStep} fixed=${fixed} maxSubSteps=${maxSubSteps} result=${result} q=${q}`;this.untrustedSeq++;return;}
     this.count+=Math.min(result,maxSubSteps);
   }
   snapshot(){return {count:this.count,untrustedSeq:this.untrustedSeq};}

@@ -1,3 +1,5 @@
+> **2026-12-28 RESTART E3 实测完成待复审**：Creator预览全流程用户确认通过（犟住+摇杆鼠标测不了UNVERIFIED待真机）；子步计数void返回/沉降重试/累积器/失败关物理四修复，E2 73/73+R3 66/66、门禁exit0；ZIP 1330763字节SHA256 19fa5a5b；E4 UNVERIFIED停等复审。
+
 > **2026-12-28 RESTART-IMPLEMENT-001-R3 完成待复审**：基线f680c81d；生产fallback渲染/点击分发/begin前置异常闭环，R3 E2 66/66、变异2/2、R1回归26/26、门禁exit0、Gemini PASS；ZIP 1330339字节SHA256 df44bcf0与候选逐文件一致；E3/E4 UNVERIFIED停等复审。
 
 > **2026-12-28 RESTART-IMPLEMENT-001-R2 补正完成待复审**：基线38152041；ensureRestartFailureUi+独立fallback渲染保证失败重试入口；R2 E2 35/35、变异被抓、R1回归26/26、门禁exit0、Gemini PASS；ZIP 1329228字节SHA256 738a275b；E3/E4 UNVERIFIED，停等ChatGPT复审。

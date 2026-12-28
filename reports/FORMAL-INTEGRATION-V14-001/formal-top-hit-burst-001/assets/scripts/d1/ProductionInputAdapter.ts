@@ -370,7 +370,13 @@ export class ResetGate{
     if(done>=this.hooks.requiredSubsteps){
       let ok=false;
       try{ok=this.hooks.verifyAfterStep()===true;}catch(_e){ok=false;}
-      if(!ok){this.fail('stability-verify-failed');return 'failed';}
+      if(!ok){
+        // Bodies may still be settling (gravity velocity) after the
+        // required substeps; keep waiting and re-verify until timeout
+        // instead of failing on the first unsettled sample.
+        this.waitedMs+=Math.max(0,elapsedMs||0);
+        if(this.waitedMs>this.hooks.timeoutMs){this.fail('stability-verify-failed');return 'failed';}
+        return 'waiting';}
       try{this.hooks.onSuccess?.();}catch(_e){this.fail('success-callback-exception');return 'failed';}
       this.state='ready';
       this.adapter.resetInProgress=false;

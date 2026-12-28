@@ -134,7 +134,7 @@ function fakeBt(){const calls=[];return {calls,
 {const m=make();const counter=fakeCounter();
  m.adapter.gate().begin(m.system,m.log,hooks(counter,{verifyAfterStep:()=>false}));
  counter.count=2;
- ok('G17/X6 stability verify failure fails closed',m.adapter.gate().poll(10)==='failed'&&m.adapter.ready===false&&m.system.am.mode==='safeStop');}
+ ok('G17/X6 stability verify retries while settling then fails closed at timeout',m.adapter.gate().poll(10)==='waiting'&&m.adapter.gate().poll(6000)==='failed'&&m.adapter.ready===false&&m.system.am.mode==='safeStop');}
 {const m=make();const counter=fakeCounter();
  m.adapter.gate().begin(m.system,m.log,hooks(counter));
  m.adapter.onHide();

@@ -445,21 +445,24 @@ export class ProductionAssembly extends Component {
   private beginRestart(){
     // UI core is already in executing (confirm/retry/direct diagnostic).
     this.adapter.paused=false;
-    const ps:any=PhysicsSystem.instance; if(ps)ps.autoSimulation=true;
+    const ps:any=PhysicsSystem.instance;
+    try{ps?.resetAccumulator?.(0);}catch(_e){}
     return beginRestartSafely({
       refreshExecuting:()=>this.refreshPauseUi(),
       installCounter:()=>this.installSubstepCounter(),
       gateBegin:(counter:any)=>{
+        const ps3:any=PhysicsSystem.instance; if(ps3)ps3.autoSimulation=true;
         const accepted=this.adapter.gate().begin(this.system,this.log,{
           counter,requiredSubsteps:2,timeoutMs:5000,
           staticReset:()=>this.resetFixtures(),
           verifyAfterStep:()=>this.verifyResetStability(),
           onSuccess:()=>{this.resetVisual(true);this.pauseUi.markReady();this.refreshPauseUi();
             this.setLabel('READY');},
-          onFailure:(reason:string)=>{const path=ensureRestartFailureUi(this.pauseUi,
+          onFailure:(reason:string)=>{const ps4:any=PhysicsSystem.instance; if(ps4)ps4.autoSimulation=false;
+            const path=ensureRestartFailureUi(this.pauseUi,
               ()=>this.refreshPauseUi(),()=>this.showRestartFailureFallback());
             try{this.setLabel('重开失败');}catch(_e){}
-            this.log('RESTART-FAILED-UI',`reason=${reason} path=${path}`);},
+            this.log('RESTART-FAILED-UI',`reason=${reason} path=${path} counterReject=${(this.substepCounter as any)?.lastReject??''} counterCount=${this.substepCounter?.count??-1}`);},
         });
         if(!accepted&&this.pauseUi.state==='executing'){
           ensureRestartFailureUi(this.pauseUi,()=>this.refreshPauseUi(),

@@ -46,3 +46,10 @@ Creator 3.8.6 E3（globalThis.Bullet 包装可达性、physicsWorld.impl 类型�
 - R3 E2 66/66（红 exit1→绿）覆盖 S1-S12；变异 2/2 被抓；R1 回归 26/26；门禁 exit0。历史 73/73、58/58 复用未冒充本轮。Gemini 复审 PASS（参谋）。
 - ZIP 185 文件 1330339 字节 SHA256 df44bcf09b110436ebd73762e9d48b95cddb5df0d11d3b14d931ad878ec53234，解压与候选逐文件 diff 一致。
 - E3/E4/包体 UNVERIFIED；正式工程未改；停等 ChatGPT 复审。
+
+## E3 实测与修复（2026-12-28 晚，用户 Windows Creator 3.8.6 编辑器预览）
+- 首测：启动/移动/顶撞涨气/暂停冻结/继续/二次确认/取消/失败兜底成立；确认重开失败 reason=untrusted-substep-evidence（计数器 installed=true，Bullet 绑定返回值与校验假设不符）。
+- 修复：①计数器在参数可确定实际步数情形接受 void 返回（maxSubSteps=0 或 timeStep=fixed），其余仍失败关闭，并记录 lastReject；②稳定性未过继续等反复验至超时（实测 LightCrate linVel 0.051→0.041 后通过）；③重开前 resetAccumulator、计数器先装再开物理；④失败关 autoSimulation。
+- 复测全流程用户确认其余没问题：基础操作、跳跃、爆发、暂停/继续/取消/两次重开（犟气回30、四物体 Bullet 复位 ok=true）、掉落自动恢复保气、暂停层锁定操作。第6步犟住+摇杆鼠标单点测不了记 UNVERIFIED 待真机双指。
+- 回归：基线 E2 73/73（G17 更新为沉降重试至超时失败关闭）、R3 E2 66/66、门禁 exit0。ZIP 1330763 字节 SHA256 19fa5a5b017b6f54b11626b680a17cf4808048010ccd9f97e45bf4061dc49c3a。
+- E4 微信/真机 UNVERIFIED；正式工程未改；停等 ChatGPT 复审。
