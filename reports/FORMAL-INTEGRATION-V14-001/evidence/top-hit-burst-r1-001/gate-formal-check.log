@@ -1,0 +1,31 @@
+PASS candidate exists
+PASS 185 files
+PASS assembly uses enabled params
+PASS assembly no base params
+PASS assembly no TOPHIT-DISABLED
+PASS qiInitial 30 adjudicated
+PASS no qiInitial 60
+PASS gains adjudicated
+PASS cooldown 650
+PASS classification explicit
+PASS DynamicCube not classified
+PASS fixtures mass2/8
+PASS pre-solve velocity sample
+PASS no joystick speed substitute
+PASS targetId rejection
+PASS HUD one decimal
+PASS burst cost from config
+PASS formal identity
+PASS formal entry not diagnostic identity
+PASS no RESET button in formal
+PASS no testOnly in production
+PASS no direct entry
+PASS no braceEffective invented caller
+PASS game.json template no workers
+PASS R1 crate registry wiring
+PASS R1 target registry unique identity
+PASS R1 no targetId from node name
+PASS R1 reset fixture bullet verify
+PASS R1 reset before ready callback
+PASS R1 README current
+GATE-EXIT=0

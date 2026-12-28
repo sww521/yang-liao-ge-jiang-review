@@ -1,0 +1,35 @@
+PASS P1 light crate settled
+PASS P1 medium crate settled
+PASS P1 light missing crateId reject zero ledger
+PASS P1 fixed with crateId reject no settlement
+PASS P1 unclassified no gain no settlement
+PASS P1 physics failure rollback crate/qi/count/cooldown
+PASS P1 650ms no repeat settlement/gain
+PASS P1 full reset crates back initial keys preserved
+PASS P1 assembly passes crateId from registry entry
+PASS P1 assembly registers crate targets
+PASS P2 TargetRegistry exists
+PASS P2 same-name roots distinct targetId
+PASS P2 multi-collider child resolves root entry
+PASS P2 unknown chain resolves null
+PASS P2 duplicate targetId registration throws
+PASS P2 same-name targets independent first gains
+PASS P2 assembly no targetId from node name
+PASS P2 assembly resolves registry by node chain
+PASS P3 readBulletTransform helper exists
+PASS P3 bullet transform pos+rot read
+PASS P3 bullet transform unavailable null
+PASS R2 no Transform_getRotation: bullet pos kept rotation null
+PASS P3 fixture reset failure ready stays closed
+PASS P3 fixture reset success ready opens
+PASS P3 assembly saves home rotation
+PASS P3 assembly resetFixtures returns boolean verified
+PASS P3 assembly fixture reset before ready via gate callback
+PASS P3 local reset does not reset fixtures
+PASS P4 README candidate name
+PASS P4 README topHit enabled
+PASS P4 README accumulate before burst
+PASS P4 README fixtures identified
+PASS P4 README brace/checkpoint open
+PASS P4 README evidence path current
+RESULT pass=34 fail=0

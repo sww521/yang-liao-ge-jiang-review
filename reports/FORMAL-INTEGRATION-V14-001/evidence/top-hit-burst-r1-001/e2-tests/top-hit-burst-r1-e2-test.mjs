@@ -72,6 +72,9 @@ if(typeof portMod.readBulletTransform==='function'){
  const st=portMod.readBulletTransform(rb,bt);
  ok('P3 bullet transform pos+rot read',!!st&&st.position.x===2&&st.rotation.w===1);
  ok('P3 bullet transform unavailable null',portMod.readBulletTransform(rb,null)===null);
+ const bt2={CollisionObject_getWorldTransform:()=>100,Transform_getOrigin:()=>32,HEAPF32:heap};
+ const st2=portMod.readBulletTransform(rb,bt2);
+ ok('R2 no Transform_getRotation: bullet pos kept rotation null',!!st2&&st2.position.x===2&&st2.rotation===null);
 }
 {const s=make();const ad=new ProductionInputAdapter(()=>{},{toInput:(x,y)=>({x,y})});ad.bind(s);ad.ready=true;
  const okReset=new ResetGate(ad).run(s,()=>{},()=>false);

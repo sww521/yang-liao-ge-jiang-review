@@ -1,0 +1,59 @@
+PASS AC1 topHitBurstActionParams exists
+PASS AC1 values 30/100/60/enabled
+PASS AC1 gains/cooldown/brace/thresholds
+PASS AC1 frozen
+PASS AC1 base config still topHit null separated
+PASS AC1 assembly uses enabled params not base
+PASS AC2 LightCrate light
+PASS AC2 MediumBlock medium
+PASS AC2 DynamicCube unclassified
+PASS AC2 walls fixed
+PASS AC2 unknown/null unclassified
+PASS AC2 fixtures mass2/8 in assembly
+PASS AC2 MediumBlock fixture present
+PASS AC3 decrement 8..5 floor
+PASS AC3 qi after 8 hits 80.5
+PASS AC3 independent target first gain 8
+PASS AC3 cap truncation no hidden balance
+PASS AC4 medium speed2.99 reject
+PASS AC4 medium dot0.49 reject no cooldown consumed
+PASS AC4 medium dot0.5 speed3.0 pass same t after rejects
+PASS AC4 light dot0 reject
+PASS AC4 light dot0.01 pass
+PASS AC4 assembly speed from pre-solve sample
+PASS AC4 assembly no joystick speed冒充
+PASS AC5 fixed gain0 qi unchanged
+PASS AC5 fixed consumes 650 gate
+PASS AC5 after gate light passes
+PASS AC5 unclassified reject qi unchanged
+PASS AC5 unclassified no gate consumed
+PASS AC6 same contact after650 no exit reject
+PASS AC6 exit+gate pass gain7.5
+PASS AC7 missing/empty targetId reject
+PASS AC7 no fallback ledger
+PASS AC7 valid after rejects same t
+PASS AC8 insufficient reject qi/pending unchanged
+PASS AC8 no position mutation xz
+PASS AC8 visible reject feedback in assembly
+PASS AC9 accumulated qi65
+PASS AC10 burst inside topHit gate ok deduct60
+PASS AC9 duplicate burst no double deduct
+PASS AC9 burst contact no refund/gain
+PASS AC9 real displacement burst velocity
+PASS AC11 brace without effective no drain
+PASS AC11 effective drain 10/s
+PASS AC11 stop effective stops drain
+PASS AC11 qi floor 0
+PASS AC11 assembly no invented braceEffective caller
+PASS AC12 local ok qi/progress/counts preserved
+PASS AC12 full qi30 counts cleared progress1
+PASS AC12 checkpoint blocked not fake
+PASS AC12 fixture reset only full path
+PASS AC13 failure rollback qi/count/gate
+PASS AC13 failure safeStop fault latched
+PASS AC14 HUD one decimal
+PASS AC14 burstRejectReason reads config cost50
+PASS AC14 burstRejectReason insufficient below50
+PASS AC15 formal identity no diagnostic
+PASS AC15 formal no RESET button mk
+RESULT pass=58 fail=0
