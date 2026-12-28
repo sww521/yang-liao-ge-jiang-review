@@ -1,3 +1,7 @@
+# 当前停点（2026-12-28上午，E3构建与实测完成待ChatGPT复审）
+
+用户Windows Creator 3.8.6实测完成：预览诊断包E3十五项核心成立（原始日志1374行，runId D1-20261228010802），正式包formal-candidate-002微信构建成功（09:22:22 build success in 14 s），产物game.json deviceOrientation=landscapeRight、分离引擎插件3.8.6。判定报告与证据在reports/FORMAL-INTEGRATION-V14-001/evidence/e3-result-001/。如实保留：预览操作在诊断包、构建选项用户手动设置未预置、正式包项目物理默认builtin靠构建面板选Bullet、主包体积未量化、微信E4未测。topHit:null关闭、OPEN-14未启用、正式工程未改未合并。下一步ChatGPT独立复审，复审后决定E4。以下为历史停点。
+
 # 当前停点（2026-12-28上午，E3-PREP-001-R1复审通过，待用户Creator构建与E3实测）
 
 用户转达ChatGPT独立复审通过（最终HEAD 0509d16b）。下一步用户在Windows Creator 3.8.6打开formal-candidate-002构建微信小游戏并做E3十五项实测（录屏+日志），Reset用独立诊断副本；报错保留截图不修补。Creator构建/E3/微信E4/主包仍UNVERIFIED，topHit:null关闭、OPEN-14未启用、正式工程未改未合并。以下为历史停点。
