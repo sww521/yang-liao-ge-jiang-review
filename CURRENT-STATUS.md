@@ -1,3 +1,8 @@
+# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R3真实Bullet步进证据与验收映射一次性补正完成，等待ChatGPT独立复审与用户批准）
+- 任务编号 YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R3；唯一基线HEAD fc388e838f5eef1effd64f54a729fa17f45b6895；本轮最终HEAD以本次提交SHA为准。R2复审结论：两问题须补正（AFTER_PHYSICS不能单独作真实步进计数、E映射表第345行列数错误）。
+- R3两项补正结果：①AFTER_PHYSICS只作回调/调度边界，真实步进计数与实际physicsWorld.step()成功完成绑定、epoch绑定、零步不计数、来源不可用失败关闭不替代，含正负向矩阵与E3前置条件；②E2/E3/E4映射表严格四列，案例组独立成行。原27案例保留新增P8/X11/X12。
+- 仍为PROPOSED；零生产代码修改（只改提案与CURRENT-STATUS.md）；未执行E2/E3/E4；等待ChatGPT独立复审与用户批准，不得自行实施。以下为此前停点。
+
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-RESTART-PROPOSAL-R2微信端主动重开整关入口设计提案最终一次性补正完成，等待ChatGPT独立复审与用户批准）
 - 唯一基线HEAD b392d7b4ce2f9a7f064a131c6864ad4233395864。修订版提案 reports/FORMAL-INTEGRATION-V14-001/evidence/restart-entry-proposal-001/微信端主动重开整关入口设计提案.md（仍PROPOSED）：补齐暂停期间生产更新循环冻结（nowMs/step/冷却/耗气/机关冻结、暂停UI保留、P5计时计数核对）与Reset跨真实Bullet物理步事务闭环（ResetGate跨帧状态机、resetInProgress与ready全程门禁、endReset(true)边界、等待期玩法冻结、AFTER_PHYSICS权威步进证据与失败矩阵）；新增X8/X9/P7/X10，原23案例保留。
 - 冻结边界不变，零生产/场景/Prefab/资源/构建/正式/D盘修改，未声称E2/E3/E4验证，微信主动重开仍UNVERIFIED。本轮最终HEAD以本次提交SHA为准。提交后停止等待复审批准，不得自行实施。以下为此前停点。
