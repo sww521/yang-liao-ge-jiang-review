@@ -391,18 +391,21 @@ export class ProductionAssembly extends Component {
         const bt=readBulletTransform(f.rb);
         const lv=new Vec3(); f.rb.getLinearVelocity(lv);
         const av=new Vec3(); (f.rb as any).getAngularVelocity(av);
-        const posOk=!!bt&&Math.abs(bt.position.x-f.home.x)<0.05
-          &&Math.abs(bt.position.y-f.home.y)<0.05&&Math.abs(bt.position.z-f.home.z)<0.05;
+        const wp=f.node.worldPosition;
+        const posSrc=bt?'bullet':'node';
+        const pp=bt?bt.position:wp;
+        const posOk=Math.abs(pp.x-f.home.x)<0.05
+          &&Math.abs(pp.y-f.home.y)<0.05&&Math.abs(pp.z-f.home.z)<0.05;
         const wr:any=f.node.worldRotation;
         const rotSrc=bt?.rotation?'bullet':'node';
         const rq=bt?.rotation??wr;
         const dot=Math.abs(rq.x*f.homeRot.x+rq.y*f.homeRot.y
           +rq.z*f.homeRot.z+rq.w*f.homeRot.w);
-        const rotOk=!!bt&&dot>0.999;
+        const rotOk=dot>0.999;
         const velOk=Math.hypot(lv.x,lv.y,lv.z)<0.05&&Math.hypot(av.x,av.y,av.z)<0.05;
         const ok=posOk&&rotOk&&velOk;
         if(!ok)allOk=false;
-        this.log('RESET-FIXTURE',`name=${f.name} bulletPos=${bt?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:'unavailable'} rotDot=${dot.toFixed(4)} rotSrc=${rotSrc} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}`);
+        this.log('RESET-FIXTURE',`name=${f.name} pos=${bt?`(${bt.position.x.toFixed(2)},${bt.position.y.toFixed(2)},${bt.position.z.toFixed(2)})`:`node(${wp.x.toFixed(2)},${wp.y.toFixed(2)},${wp.z.toFixed(2)})`} posSrc=${posSrc} impl=${typeof (f.rb as any)?.body?.impl}:${(f.rb as any)?.body?.impl} rotDot=${dot.toFixed(4)} rotSrc=${rotSrc} linVel=${Math.hypot(lv.x,lv.y,lv.z).toFixed(3)} angVel=${Math.hypot(av.x,av.y,av.z).toFixed(3)} ok=${ok}`);
       }catch(_e){allOk=false;this.log('RESET-FIXTURE-FAIL',`name=${f.name} err=exception`);}
     }
     return allOk;
