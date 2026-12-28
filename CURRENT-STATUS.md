@@ -1,3 +1,8 @@
+# 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001微信端主动重开整关入口设计提案完成，等待ChatGPT独立审查与用户批准）
+- 基线HEAD ffb47ba02b95b2d922564c2096e5a1012d31b2b9。提案文件 reports/FORMAL-INTEGRATION-V14-001/evidence/restart-entry-proposal-001/微信端主动重开整关入口设计提案.md（PROPOSED，不构成实施授权）：入口三方向比较推荐系统层暂停→暂停层重开本关→二次确认，覆盖误触防护、犟气回30清账本、动态目标位置/旋转/线角速度恢复、Bullet独立核验、失败safeStop与READY门禁、成功开放顺序、与普通失败局部恢复及检查点阻断边界、正向/负向/异常中断/重复点击验收案例、未决问题8项。
+- 冻结边界不变：普通失败局部恢复规则不变，检查点快照继续OPEN并保持阻断，不开启其他OPEN规则，未修改正式工程/D盘工程/生产代码，未改变冻结参数。微信主动重开路径仍UNVERIFIED（入口未实施）。
+- 本轮最终HEAD以本次提交SHA为准。提案完成后停止，等待ChatGPT独立审查和用户批准，不得自行开始代码实施。以下为此前停点。
+
 # 当前停点（2026-12-28晚，YLJ-V14-TOPHIT-BURST-001-E4-RESULT-CLASSIFICATION-CORRECTION-001-R1 CURRENT历史作废标识与最终HEAD登记补正完成，用户转达ChatGPT复审通过）
 - 本轮任务编号：YLJ-V14-TOPHIT-BURST-001-E4-RESULT-CLASSIFICATION-CORRECTION-001-R1（CURRENT历史作废标识与最终HEAD登记补正，纯文档补正）。
 - 基线HEAD：ba16e7109de776730843e3e0d2f75247671a7dc3（E4-RESULT-CLASSIFICATION-CORRECTION-001的基线HEAD）；本轮R1唯一基线HEAD：0fcb15c0b2bf6cd663ef25eb078bf556c766236f（CORRECTION-001的最终HEAD，本轮施工前已核对仓库当前HEAD与此一致）。
