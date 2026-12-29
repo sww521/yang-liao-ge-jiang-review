@@ -1,3 +1,5 @@
+> **2026-12-29 BELL-CONNECTION-FINAL-CLOSE 铜铃胸口连接最终收口待复审**：基线671e17b7，撤372独立毛团改连续毛绒体积(高细分+fbm位移+边缘羽化)+48半埋软簇，填充层上抬堵空腔，黑锯齿暗区与爆米花感整改，冻结哈希断言未变，三档同步，运行时58,625面，门禁GATE-EXIT=0，Gemini复审PASS可提交；报告reports/hero-sheep-refine-001/BELL-CONNECTION-FINAL-CLOSE.md；Creator/微信/真机UNVERIFIED，未选尺寸未定稿，停等ChatGPT复审与用户三档终审。
+
 > **2026-12-29 YLJ-HERO-SHEEP-REFINE-001-BELL-CONNECTION-CLOSE-001 铜铃胸口连接收尾待复审**：基线226e8824，只换胸口连接（372团羽化毛簇+退后暖色填充层堵毛绒壳开口空腔，黑锯齿沟与白垫感整改），钟身/挂环/皮带/羊体/毛绒/骨骼哈希断言未变，三档70/65/60同步，运行时62,673面（+7,892如实标注），门禁GATE-EXIT=0，Gemini逐项复审PASS可提交；报告reports/hero-sheep-refine-001/BELL-CONNECTION-CLOSE-001.md；Creator/微信/真机UNVERIFIED，未选尺寸未定稿，停等ChatGPT复审与用户选尺寸。
 
 > **2026-12-29 YLJ-HERO-SHEEP-REFINE-001 铜铃定点整改待复审**：基线79da1b32，铜铃70%/65%/60%三档真实模型同条件对照（圆肚收口钟身+竖直挂环+皮带+胸毛丘，黑锯齿沟消除），本体/毛绒哈希与v20一致，运行时54,781面，Gemini任务书原文逐项复审可提交；报告reports/hero-sheep-refine-001/BELL-REFINE-001.md；Creator/微信/真机UNVERIFIED，未定稿，停等ChatGPT复审与用户选尺寸。
