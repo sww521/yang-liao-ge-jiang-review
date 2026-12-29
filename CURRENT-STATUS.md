@@ -1,3 +1,5 @@
+> **2026-12-29 FUR-CLOSE-001 v18毛绒表面收口待复审**：v17独立小球毛簇删除，改连续毛绒壳体（域扭曲卷绒体积+蜿蜒沟纹）+烘焙颜色/法线贴图；主体冻结（本体哈希一致）；运行时52,332面（v17 67,437面，降22%）；资产归档reports/hero-sheep-refine-001/（FUR-CLOSE-001.md）；Gemini复审可提交；Creator/真机UNVERIFIED，未定稿，停等ChatGPT复审与用户画面决定。
+
 > **2026-12-29 FUR-001 v17毛簇专项待复审**：扁片叠压改扭转卷曲小绒团，主体冻结；资产归档reports/hero-sheep-refine-001/；Creator/真机UNVERIFIED，未定稿，停等ChatGPT复审与用户画面决定。
 
 > **2026-12-29 YLJ-HERO-SHEEP-REFINE-001-CLOSE-001 收口待复审**：v15历史候选，v16最终精修候选（毛簇随机扁卷绒片）；源blend/运行时GLB/优化GLB真实归档reports/hero-sheep-refine-001/，SHA见CLOSE-001.md；Creator 3.8.6 UNVERIFIED，微信真机UNVERIFIED，未定稿，未进正式工程，停等ChatGPT复审与用户画面决定。
