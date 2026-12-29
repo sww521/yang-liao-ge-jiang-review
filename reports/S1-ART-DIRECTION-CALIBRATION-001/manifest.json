@@ -1,0 +1,180 @@
+{
+ "assets": [
+  {
+   "approval": "not-approved-final; bell size undecided",
+   "collision_role": "hero-capsule (engine side, not in sample)",
+   "license": "project candidate",
+   "name": "hero_sheep_v19_candidate",
+   "pivot": "feet-center",
+   "size_m": [
+    1.47,
+    1.93,
+    1.43
+   ],
+   "source": "TripoSG v19 sheep-runtime-v19.glb, glTF-Transform decoded for Blender/Kaggle",
+   "status": "candidate-not-final",
+   "variants": [
+    "hero",
+    "lamb-0.46-red-scarf"
+   ]
+  },
+  {
+   "approval": "sample-only",
+   "collision_role": "ground",
+   "license": "project",
+   "name": "terrain_island",
+   "pivot": "island-center",
+   "size_m": [
+    36,
+    17.2
+   ],
+   "source": "procedural build_scene.py",
+   "status": "candidate",
+   "variants": [
+    "ring-island"
+   ]
+  },
+  {
+   "approval": "sample-only",
+   "collision_role": "none-decoration",
+   "license": "CC0 for photo detail",
+   "name": "vegetation_family",
+   "pivot": "ground-contact",
+   "source": "procedural; Poly Haven CC0 detail layer aerial_grass_rock/aerial_rocks_01 1K",
+   "status": "candidate",
+   "variants": [
+    "grass-18000-merged-12chunk",
+    "flowers-823-6color",
+    "bush",
+    "tree-11cluster"
+   ]
+  },
+  {
+   "approval": "sample-only",
+   "collision_role": "pushable-light (design)",
+   "license": "project",
+   "name": "crate_family",
+   "pivot": "bottom-center",
+   "source": "procedural planks+rope",
+   "status": "candidate",
+   "variants": [
+    "natural",
+    "red-restrained",
+    "tipped",
+    "stacked"
+   ]
+  },
+  {
+   "approval": "sample-only; sluice causality OPEN",
+   "collision_role": "mechanism (design)",
+   "license": "project",
+   "name": "bridge_spring_sluice",
+   "pivot": "mechanism-center",
+   "source": "procedural",
+   "status": "candidate",
+   "variants": [
+    "bridge",
+    "spring-pad",
+    "sluice-wheel"
+   ]
+  },
+  {
+   "approval": "sample-only",
+   "collision_role": "territory-actor (design)",
+   "license": "project",
+   "name": "goose_family",
+   "pivot": "feet-center",
+   "source": "procedural",
+   "status": "candidate",
+   "variants": [
+    "alert",
+    "graze",
+    "sit"
+   ]
+  },
+  {
+   "approval": "sample-only; no light pillar",
+   "collision_role": "landmark-only",
+   "license": "project",
+   "name": "morning_bell",
+   "pivot": "base-center",
+   "source": "procedural lathe",
+   "status": "candidate",
+   "variants": [
+    "wood-frame-bronze-bell"
+   ]
+  },
+  {
+   "approval": "sample-only",
+   "collision_role": "none-unreachable",
+   "license": "project",
+   "name": "far_background",
+   "pivot": "world",
+   "source": "procedural; 2D-assist candidate per doc15 (pending review)",
+   "status": "candidate",
+   "variants": [
+    "mountains-2layer",
+    "cloud-sea",
+    "mid-clouds",
+    "camp-islet",
+    "cave-islet"
+   ]
+  }
+ ],
+ "baseline_head_at_task": "80629d5fec93e60bc4ffe80dd15272e54f721e1a",
+ "glb": {
+  "bytes": 23549000,
+  "export": "export_yup=true, export_apply=true, no animations",
+  "file": "source/scene.glb",
+  "meshopt_bytes": 7204560,
+  "note": "offline sample scene, unoptimized; procedural node materials export only Principled-mappable part; Cocos direct read UNVERIFIED",
+  "meshopt_file": "source/scene-meshopt.glb"
+ },
+ "render": {
+  "anim": "72 frames 960x540 samples64",
+  "device": "Tencent Cloud Studio T4 (user-operated, script-assisted); Kaggle queued ~2h not run, retry stopped",
+  "engine": "Cycles",
+  "note": "offline render, Creator/WeChat/device UNVERIFIED",
+  "stills": "1280x720 samples384 denoiser",
+  "gpu_log": "GPU_DEVICES CUDA ['Intel Xeon Platinum 8255C CPU @ 2.50GHz','Tesla T4']",
+  "stills_rendered": 12,
+  "anim_done": true,
+  "frame_diff_adjacent_mean": 0.853,
+  "frame_diff_parent_measured": {
+   "1-36": 4.98,
+   "36-72": 3.62
+  },
+  "preview_mp4": "dynamic/preview.mp4 h264 960x540 24fps 72frames 3.0s"
+ },
+ "scene_stats": {
+  "curve_objects": 108,
+  "flowers": 823,
+  "grass_blades": 18000,
+  "materials": 51,
+  "mesh_objects": 1409,
+  "objects": 1524,
+  "triangles_static": 456979
+ },
+ "seed": 20261229,
+ "status": "candidate-awaiting-user-and-gemini-review",
+ "task": "YLJ-THREE-LINE-PARALLEL-001-S1-ART-DIRECTION-CALIBRATION-001",
+ "source_blend": {
+  "file": "source/scene.blend.zip",
+  "zip_bytes": 12181812,
+  "note": "scene.blend ~43MB exceeds GitHub web single-file comfort; zipped 12MB in repo, script build_scene.py reproduces scene"
+ },
+ "images": {
+  "close_crate.png": 1608774,
+  "close_falls.png": 1798233,
+  "close_grass.png": 1736391,
+  "close_rock.png": 1604637,
+  "close_sheep.png": 1521368,
+  "close_spring.png": 1786153,
+  "close_stump.png": 1737505,
+  "main.png": 1809267,
+  "zone1.png": 1883883,
+  "zone2.png": 1841792,
+  "zone3.png": 1872385,
+  "zone4.png": 1771308
+ }
+}
