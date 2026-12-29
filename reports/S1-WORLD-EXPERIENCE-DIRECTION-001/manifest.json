@@ -1,0 +1,169 @@
+{
+ "task": "YLJ-S1-WORLD-EXPERIENCE-DIRECTION-001",
+ "baseline_head": "137e0800c643e0d63761d6906e3f87280384cd17",
+ "status": "isolated sample, pending user decision and ChatGPT review; Creator/WeChat/device/E5 UNVERIFIED",
+ "files": [
+  {
+   "path": "images/close_crate.png",
+   "bytes": 1437377,
+   "sha256": "533eec55a868c2f71147f49c4f9642e3e2901d9ffe19ca69b76e8f6665b5bbec"
+  },
+  {
+   "path": "images/close_falls.png",
+   "bytes": 1321416,
+   "sha256": "431481527d74b331997822fe46cdffe9cc645c22e37a97d40c93066814bbe177"
+  },
+  {
+   "path": "images/close_grass.png",
+   "bytes": 1412380,
+   "sha256": "0af4dd248d2c3951442e242a0bccec68e0422c88ee9fb61ca9144ffceb5eca54"
+  },
+  {
+   "path": "images/close_rock.png",
+   "bytes": 1343477,
+   "sha256": "d6a4cef3d31784ef5a463bda39f0533b05f4b1c49ac77010d4a746fa06b6f382"
+  },
+  {
+   "path": "images/close_sheep_lamb.png",
+   "bytes": 1184297,
+   "sha256": "8a0f3ecb9312c69c528bd28f05a567db16aebad67cfe02357c05f570f1645e52"
+  },
+  {
+   "path": "images/close_sluice_mech.png",
+   "bytes": 1280365,
+   "sha256": "3fafec2d97b1611208970aade49eef16c5d44444710532554440d681df566a83"
+  },
+  {
+   "path": "images/close_stump.png",
+   "bytes": 1046029,
+   "sha256": "2d4e3460a52d9a790a180d44fbe1425285c14dacfe1345a38a90a1e6dcb186a1"
+  },
+  {
+   "path": "images/key_env_after.png",
+   "bytes": 1362164,
+   "sha256": "3d13c60a0616970169fb8834ff81ec36b4bd7fc0138620365c2bf0c16b5b2a93"
+  },
+  {
+   "path": "images/key_env_before.png",
+   "bytes": 1389771,
+   "sha256": "a19120e680fc3bda658df255fa44c018def0ddee239b5b4e56e25b1c7f83d9ae"
+  },
+  {
+   "path": "images/key_rescue.png",
+   "bytes": 1274940,
+   "sha256": "0647cb8ce2cb16b749be52d722d2353fee757d7289108297557ba7357e6abafb"
+  },
+  {
+   "path": "images/key_return.png",
+   "bytes": 1434746,
+   "sha256": "2e9ca90400e4147da4d5b91df0b4dbc14033dfd30eb823dedc38b59e9781f45d"
+  },
+  {
+   "path": "images/main.png",
+   "bytes": 1611206,
+   "sha256": "ecc44dd967642468541063ffcfd64561a81ea1f633a8531fe94ed89570df769a"
+  },
+  {
+   "path": "images/overview.png",
+   "bytes": 1554422,
+   "sha256": "7e8f53b9559cc6b353635af0fd8db1af6d9e9fc1a4bdbd2e320801c5516688ef"
+  },
+  {
+   "path": "images/route_map.png",
+   "bytes": 282251,
+   "sha256": "95916f9241645cac2b16cadc476827e1463400ac007ca7c1fbb2433b03d723f1"
+  },
+  {
+   "path": "images/zone_crates_bridge.png",
+   "bytes": 1537642,
+   "sha256": "2011c53cd39587b54cbfce14ee580ced848b1a9217ac58a6ff3be17d1e14e831"
+  },
+  {
+   "path": "images/zone_goose_plaza.png",
+   "bytes": 1456515,
+   "sha256": "7f1ea77c7fb13227b5016a733cde296d6bba24a736ae22a4750273e7030436ae"
+  },
+  {
+   "path": "images/zone_sluice.png",
+   "bytes": 1530652,
+   "sha256": "9d0bd097777dfdff9945d61333f0775679d5579b5e147da0a4a3306af54d9552"
+  },
+  {
+   "path": "images/zone_start.png",
+   "bytes": 1403606,
+   "sha256": "0b3f7ecef11419491f54d30ba3509e83ad695d31c4b997ac59077b0501eff63e"
+  },
+  {
+   "path": "reports/REPORT.md",
+   "bytes": 11500,
+   "sha256": "9e0857d62fb59d74b1f579e6e331ace6cb10af1d0dc2cdc0c5ae39d71c5c454c"
+  },
+  {
+   "path": "reports/camera_scale.md",
+   "bytes": 2440,
+   "sha256": "116a74dfac9f036f05fa45e785000de5713401e5e2a4deee8cfcd5d1e27b9cb4"
+  },
+  {
+   "path": "reports/promo_comparison.md",
+   "bytes": 2264,
+   "sha256": "4303fa4d70d583a1e95685fa7855c5e29169dbdc69ae41acf8dda6262458570a"
+  },
+  {
+   "path": "reports/residual.md",
+   "bytes": 2799,
+   "sha256": "b5429d8699b13af6b144bfbc5c7598015a71acb58c7e7b2d727cd0623e55fc1e"
+  },
+  {
+   "path": "reports/tech_cost.md",
+   "bytes": 4477,
+   "sha256": "44c54af95a4c1f98ba09a0a67b5e2e2a1b00801c7a6426d131005877f559d106"
+  },
+  {
+   "path": "source/build_world.py",
+   "bytes": 89434,
+   "sha256": "9a4845c8b7a2503c43bb4a2576c9372cbd4e2f60039193d605d736207ac85dcf"
+  },
+  {
+   "path": "source/make_route_map.py",
+   "bytes": 5062,
+   "sha256": "32e4f6ea9d41426541ff29b7c46f87aa9dbbae8aba29d68789b7de7ef1cfd233"
+  },
+  {
+   "path": "source/scene.blend.zip",
+   "bytes": 7812975,
+   "sha256": "f82fb1bf98d374be23de81d6ba3781ec1230fbf406417bf8ea6b2e3b5c23d384"
+  },
+  {
+   "path": "source/scene.glb",
+   "bytes": 11484476,
+   "sha256": "6bdf9797376d7bbe5b3c39541fa22d5ab0cecd275efb57c43bbee7e3350c0577"
+  },
+  {
+   "path": "source/verify_delivery.py",
+   "bytes": 3225,
+   "sha256": "3f2358e244fc2fda5c368ee7b98a0f6ac63d86e799918065decc149e0b4be5a4"
+  },
+  {
+   "path": "video/dynamic.mp4",
+   "bytes": 311654,
+   "sha256": "ce6b261a8a8cc0bdf3a2d63c8ff3ed1462f702e203bb076a013987b4ca5260d2"
+  },
+  {
+   "path": "video/keyframe_01.png",
+   "bytes": 380069,
+   "sha256": "31063b6264e2bc1fefa356a46ff3c145a16268256ff770592437682bdb204176"
+  },
+  {
+   "path": "video/keyframe_02.png",
+   "bytes": 377951,
+   "sha256": "19fda859c2fbb3c067fdd4380fce6a4931750a7e825066fa4f369f075d7b677a"
+  },
+  {
+   "path": "video/keyframe_03.png",
+   "bytes": 376909,
+   "sha256": "2aae2dce96deaf9b174e296a30d0acc8ccd5fcbaed87199f61cbb4fba052f13f"
+  }
+ ],
+ "file_count": 32,
+ "total_bytes": 44728491
+}
