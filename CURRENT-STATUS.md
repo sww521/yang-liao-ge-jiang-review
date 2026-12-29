@@ -1,3 +1,5 @@
+> **2026-12-29 S1-ART-DIRECTION-CALIBRATION-001 整体美术方向校准完成待定风格+复审**：统一主视觉+四区域+七特写+动态预览(72帧)入仓reports/S1-ART-DIRECTION-CALIBRATION-001/，腾讯云T4渲染6图+Gemini整改后本机CPU重渲6图(采样差异已标注)，Gemini三轮复审由不可提交整改至可提交；用户亲眼反馈「感觉游戏场景真小啊」，下一轮五项升级路线已批准(几何节点分层散布/曲线扫掠瀑布/地形连续面+远山云2D辅助/地面分层材质/相机真实尺度先行)；待用户定风格+ChatGPT复审，未授权批量/正式接入/S2，Creator/微信/真机UNVERIFIED。
+
 > **2026-12-29 BELL-CONNECTION-ULTIMATE-CLOSE 铜铃下巴胸口空腔与连续毛绒融合最终整改待复审**：基线81600831，连续体积加高+喉部桥接体积+填充上抬消除黑空腔，位移加强去软垫感，48软簇压扁沉入85%，冻结哈希断言未变，三档八视角同步，运行时60,137面，41文件门禁GATE-EXIT=0，Gemini-3.8-flash复审PASS准予提交；报告reports/hero-sheep-refine-001/BELL-CONNECTION-ULTIMATE-CLOSE.md；Creator/微信/真机UNVERIFIED，未选档未定稿，停等ChatGPT复审与用户终审。
 
 > **2026-12-29 BELL-CONNECTION-FINAL-CLOSE 铜铃胸口连接最终收口待复审**：基线671e17b7，撤372独立毛团改连续毛绒体积(高细分+fbm位移+边缘羽化)+48半埋软簇，填充层上抬堵空腔，黑锯齿暗区与爆米花感整改，冻结哈希断言未变，三档同步，运行时58,625面，门禁GATE-EXIT=0，Gemini复审PASS可提交；报告reports/hero-sheep-refine-001/BELL-CONNECTION-FINAL-CLOSE.md；Creator/微信/真机UNVERIFIED，未选尺寸未定稿，停等ChatGPT复审与用户三档终审。
