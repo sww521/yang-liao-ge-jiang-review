@@ -31,8 +31,9 @@ Muse（及任何执行 Agent）不能只负责“把交代的任务完成”。�
 
 ## 其他入口
 
-- 设计总纲索引：`reports/design-bible-v1.1/README.md`（含 00–08 分册与 11 号补充纲领入口）。
+- 设计总纲索引：`reports/design-bible-v1.1/README.md`（含 00–08 分册与 11–15 号补充纲领入口）。
 - 第一关产品设计决策记录：`reports/design-bible-v1.1/12_第一关产品设计决策记录YLJ-FL-PD-001.md`（YLJ-FL-PD-001 V1.0，用户确认基线；A—E 研究与后续设计须遵守，不构成工程实施授权）。
+- 15 号美术技术总纲：`reports/design-bible-v1.1/15_3D主体与2D辅助融合美术技术总纲.md`（V1.0，2026-12-29 用户转达 ChatGPT 纲要归档；长期美术技术指导，3D 主体/2D 辅助/混合融合，继承冻结规则不修改，新增混合路线为 PROPOSED 提案、待样板与实测验证；不构成正式资源制作、全面改造现有资源或工程实施授权，S1 样板继续按已批准任务执行）。
 - 仓库总说明：根目录 `README.md`。
 - 本文件只建立文档索引和必读规则，不授权修改游戏代码、场景、Prefab、模型、物理参数和玩法实现；具体实施仍须按既有授权与审查流程另行批准。
 
@@ -51,7 +52,7 @@ Muse（及任何执行 Agent）不能只负责“把交代的任务完成”。�
 - 唯一现行设计入口：`reports/FIRST-LEVEL-DETAILED-DESIGN/00-第一关详细设计总索引.md`（详细设计 R2）。第一关研发依据只认此入口指向的现行正文 01～10 与 decisions/ 状态清单。
 - 第一关产品总方案 V1.0：`reports/FIRST-LEVEL-PRODUCT-V1/FIRST-LEVEL-PRODUCT-V1.0.md`（整合结项 `ed5f104f6f47d248fce1da1ce24c49ccc6d608af`；整合结项不等于全部细节冻结）。
 - 冻结决策：FL-01～FL-04（12 号记录 `reports/design-bible-v1.1/12_第一关产品设计决策记录YLJ-FL-PD-001.md`）。FL-05 既有体验基线、FL-06 S1 生产审批门槛、FL-07 B1/B2a 执行约束，不得误写为新增产品冻结。
-- 11 号纲领为长期研究依据（RESEARCH），不覆盖第一关正式决策，不构成授权。长期设计纲要为 `reports/design-bible-v1.1/`（00～08 与 12 号），与现行第一关设计冲突时以 FL-01～FL-04、总方案 V1.0、详细设计 R2 为准并报告。
+- 11 号纲领为长期研究依据（RESEARCH），不覆盖第一关正式决策，不构成授权。长期设计纲要为 `reports/design-bible-v1.1/`（00～08 与 11～15 号），与现行第一关设计冲突时以 FL-01～FL-04、总方案 V1.0、详细设计 R2 为准并报告。
 - 状态标签：`FROZEN`/`APPROVED`/`PROPOSED`/`OPEN`/`RESEARCH`/`HISTORICAL`/`FUTURE-RESERVE`。PROPOSED/OPEN 不得直接实施；内容被整合进现行文件不改变其原状态。
 - 后续关卡储备：`reports/FUTURE-LEVEL-DESIGN-RESERVE/`（FUTURE-RESERVE，非第一关规则、非制作批准）。内容整合记录：`reports/DESIGN-CLEANUP-INTEGRATION/`。
 - 历史研究/旧方案文件（HISTORICAL/RESEARCH）不再与现行设计并列为规则来源；引用须写全路径并标状态。本节不授权删除旧文件或修改工程。
