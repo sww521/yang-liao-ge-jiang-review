@@ -1,3 +1,5 @@
+> **2026-12-29 FUR-POLISH-001 v19精修待复审**：毛绒三层细化（小团块+中尺度卷曲+细纤维贴图）、腹部/胸口/腿根蓬松加强、铃铛车削重做暖金金属并提供100%/-10%/-15%三档对照（候选默认-15%，待用户选）；主体冻结（非铃铛哈希一致）；运行时51,994面；Gemini复审可提交；报告reports/hero-sheep-refine-001/FUR-POLISH-001.md；Creator/真机UNVERIFIED，未定稿，停等ChatGPT复审与用户画面决定。
+
 > **2026-12-29 FUR-CLOSE-001 v18毛绒表面收口待复审**：v17独立小球毛簇删除，改连续毛绒壳体（域扭曲卷绒体积+蜿蜒沟纹）+烘焙颜色/法线贴图；主体冻结（本体哈希一致）；运行时52,332面（v17 67,437面，降22%）；资产归档reports/hero-sheep-refine-001/（FUR-CLOSE-001.md）；Gemini复审可提交；Creator/真机UNVERIFIED，未定稿，停等ChatGPT复审与用户画面决定。
 
 > **2026-12-29 FUR-001 v17毛簇专项待复审**：扁片叠压改扭转卷曲小绒团，主体冻结；资产归档reports/hero-sheep-refine-001/；Creator/真机UNVERIFIED，未定稿，停等ChatGPT复审与用户画面决定。
