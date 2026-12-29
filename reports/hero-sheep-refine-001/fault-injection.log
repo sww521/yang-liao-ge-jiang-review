@@ -1,0 +1,4 @@
+$ python3 scripts/gate.py out /tmp/tampered-manifest.txt (fault injection: first hash tampered)
+CHECK FAIL hash sheep-refine-bell70.blend 
+GATE checks=135 failures=1
+INJECT-EXIT=1

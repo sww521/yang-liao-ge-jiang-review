@@ -1,0 +1,114 @@
+$ blender -b --python scripts/verify_blend.py
+CHECK PASS 70 frozen-vertex-hash geometry_0 
+CHECK PASS 70 topology geometry_0 
+CHECK PASS 70 uv-materials geometry_0 
+CHECK PASS 70 frozen-vertex-hash FurV20 
+CHECK PASS 70 topology FurV20 
+CHECK PASS 70 uv-materials FurV20 
+CHECK PASS 70 frozen-vertex-hash Bell 
+CHECK PASS 70 topology Bell 
+CHECK PASS 70 uv-materials Bell 
+CHECK PASS 70 frozen-vertex-hash BellCrown 
+CHECK PASS 70 topology BellCrown 
+CHECK PASS 70 uv-materials BellCrown 
+CHECK PASS 70 frozen-vertex-hash BellRing 
+CHECK PASS 70 topology BellRing 
+CHECK PASS 70 uv-materials BellRing 
+CHECK PASS 70 frozen-vertex-hash BellStrap 
+CHECK PASS 70 topology BellStrap 
+CHECK PASS 70 uv-materials BellStrap 
+CHECK PASS 70 frozen-vertex-hash BellClapper 
+CHECK PASS 70 topology BellClapper 
+CHECK PASS 70 uv-materials BellClapper 
+CHECK PASS 70 chest-keep continuous 
+CHECK PASS 70 chest-keep throat 
+CHECK PASS 70 chest-keep tufts48 
+CHECK PASS 70 chest-keep colours 
+CHECK PASS 70 filler-changed 
+CHECK PASS 70 chest-topology 
+CHECK PASS 70 material-values 
+CHECK PASS 70 runtime-rig-bones bones=16
+CHECK PASS 70 runtime-actions actions=['SheepRigAction']
+CHECK PASS 70 runtime-frozen geometry_0 
+CHECK PASS 70 runtime-frozen FurV20 
+CHECK PASS 70 runtime-frozen Bell 
+CHECK PASS 70 runtime-frozen BellCrown 
+CHECK PASS 70 runtime-frozen BellRing 
+CHECK PASS 70 runtime-frozen BellStrap 
+CHECK PASS 70 runtime-frozen BellClapper 
+CHECK PASS 65 frozen-vertex-hash geometry_0 
+CHECK PASS 65 topology geometry_0 
+CHECK PASS 65 uv-materials geometry_0 
+CHECK PASS 65 frozen-vertex-hash FurV20 
+CHECK PASS 65 topology FurV20 
+CHECK PASS 65 uv-materials FurV20 
+CHECK PASS 65 frozen-vertex-hash Bell 
+CHECK PASS 65 topology Bell 
+CHECK PASS 65 uv-materials Bell 
+CHECK PASS 65 frozen-vertex-hash BellCrown 
+CHECK PASS 65 topology BellCrown 
+CHECK PASS 65 uv-materials BellCrown 
+CHECK PASS 65 frozen-vertex-hash BellRing 
+CHECK PASS 65 topology BellRing 
+CHECK PASS 65 uv-materials BellRing 
+CHECK PASS 65 frozen-vertex-hash BellStrap 
+CHECK PASS 65 topology BellStrap 
+CHECK PASS 65 uv-materials BellStrap 
+CHECK PASS 65 frozen-vertex-hash BellClapper 
+CHECK PASS 65 topology BellClapper 
+CHECK PASS 65 uv-materials BellClapper 
+CHECK PASS 65 chest-keep continuous 
+CHECK PASS 65 chest-keep throat 
+CHECK PASS 65 chest-keep tufts48 
+CHECK PASS 65 chest-keep colours 
+CHECK PASS 65 filler-changed 
+CHECK PASS 65 chest-topology 
+CHECK PASS 65 material-values 
+CHECK PASS 65 runtime-rig-bones bones=16
+CHECK PASS 65 runtime-actions actions=['SheepRigAction']
+CHECK PASS 65 runtime-frozen geometry_0 
+CHECK PASS 65 runtime-frozen FurV20 
+CHECK PASS 65 runtime-frozen Bell 
+CHECK PASS 65 runtime-frozen BellCrown 
+CHECK PASS 65 runtime-frozen BellRing 
+CHECK PASS 65 runtime-frozen BellStrap 
+CHECK PASS 65 runtime-frozen BellClapper 
+CHECK PASS 60 frozen-vertex-hash geometry_0 
+CHECK PASS 60 topology geometry_0 
+CHECK PASS 60 uv-materials geometry_0 
+CHECK PASS 60 frozen-vertex-hash FurV20 
+CHECK PASS 60 topology FurV20 
+CHECK PASS 60 uv-materials FurV20 
+CHECK PASS 60 frozen-vertex-hash Bell 
+CHECK PASS 60 topology Bell 
+CHECK PASS 60 uv-materials Bell 
+CHECK PASS 60 frozen-vertex-hash BellCrown 
+CHECK PASS 60 topology BellCrown 
+CHECK PASS 60 uv-materials BellCrown 
+CHECK PASS 60 frozen-vertex-hash BellRing 
+CHECK PASS 60 topology BellRing 
+CHECK PASS 60 uv-materials BellRing 
+CHECK PASS 60 frozen-vertex-hash BellStrap 
+CHECK PASS 60 topology BellStrap 
+CHECK PASS 60 uv-materials BellStrap 
+CHECK PASS 60 frozen-vertex-hash BellClapper 
+CHECK PASS 60 topology BellClapper 
+CHECK PASS 60 uv-materials BellClapper 
+CHECK PASS 60 chest-keep continuous 
+CHECK PASS 60 chest-keep throat 
+CHECK PASS 60 chest-keep tufts48 
+CHECK PASS 60 chest-keep colours 
+CHECK PASS 60 filler-changed 
+CHECK PASS 60 chest-topology 
+CHECK PASS 60 material-values 
+CHECK PASS 60 runtime-rig-bones bones=16
+CHECK PASS 60 runtime-actions actions=['SheepRigAction']
+CHECK PASS 60 runtime-frozen geometry_0 
+CHECK PASS 60 runtime-frozen FurV20 
+CHECK PASS 60 runtime-frozen Bell 
+CHECK PASS 60 runtime-frozen BellCrown 
+CHECK PASS 60 runtime-frozen BellRing 
+CHECK PASS 60 runtime-frozen BellStrap 
+CHECK PASS 60 runtime-frozen BellClapper 
+VERIFY checks=111 failures=0
+VERIFY-EXIT=0

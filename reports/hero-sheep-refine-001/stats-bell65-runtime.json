@@ -1,0 +1,52 @@
+{
+  "pct": 65,
+  "bones": 16,
+  "actions": {
+    "SheepRigAction": 39
+  },
+  "frozen": {
+    "geometry_0": "3490a035a5db6d49f4e5dd0d30733720255219b6085185a80ed40d801be99951",
+    "FurV20": "3553b011fc5d1f535547038a0ad88aa9f615dc246a6931fb1034d9c0b0ffd942",
+    "Bell": "54c9f0e287c0a0ef839cf04257807753e2af1b49280f197b2a5b85a82b9aea5e",
+    "BellCrown": "b1dc3ca7ca9bdb7d4d11b2b10181e304b8fa26e1263dd837e046ea5561fefefa",
+    "BellRing": "08fe3c7838b5d4731cdcf090cb7f300d330230048c25c2eb78703f0b0a0ab413",
+    "BellStrap": "ad4c6e2ff97f2273436ce74e83f943f3a4d4e944ca9c750e72ac28990403c868",
+    "BellClapper": "ff5ec5e16dc3f1d584cd0c7cdec932918cbfa382225444dd11484bb1967e4041"
+  },
+  "objects": {
+    "geometry_0": {
+      "verts": 14540,
+      "tris": 28919
+    },
+    "FurV20": {
+      "verts": 10281,
+      "tris": 19706
+    },
+    "Bell": {
+      "verts": 1152,
+      "tris": 2176
+    },
+    "BellCrown": {
+      "verts": 262,
+      "tris": 520
+    },
+    "BellRing": {
+      "verts": 384,
+      "tris": 768
+    },
+    "BellStrap": {
+      "verts": 8,
+      "tris": 12
+    },
+    "BellClapper": {
+      "verts": 262,
+      "tris": 520
+    },
+    "ChestPatch": {
+      "verts": 3860,
+      "tris": 7516
+    }
+  },
+  "runtime_glb_bytes": 4833612,
+  "total_tris": 60137
+}

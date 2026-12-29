@@ -1,0 +1,106 @@
+{
+  "pct": 60,
+  "tufts": 48,
+  "frozen": {
+    "geometry_0": "3490a035a5db6d49f4e5dd0d30733720255219b6085185a80ed40d801be99951",
+    "FurV20": "75dbf460783e3f8fb7fc33b4c6257480fb07216737297d3988600314ab9fa362",
+    "Bell": "86b0f5f8974a35780cd1f71aa072b4429c67b115b4b2f15f1290ed1a909199b5",
+    "BellCrown": "36297a156a45e135836f400f29f1efc919fffdbc1759ab9a92821ab57adc68d4",
+    "BellRing": "3850635b9069f9b8c63cd586167f9092ecd55567220345d9816a0a21ac873f39",
+    "BellStrap": "d1970a9bbf751ab8d2473cdbb085a41b6ba19a588c0a7bd06243797ab781df11",
+    "BellClapper": "7c3dc4d42b7da40ac9bb8673d324c0b914e2c14c5e59b05c0391bb715a8ebdc4"
+  },
+  "chest_components": {
+    "continuous": "ac6811032e7483ef49a0f4f1db47e499cc1aa880af1c8327a5aca598af65a67a",
+    "throat": "000832c454aafb3fc646d3692eddebd3cce6467b3cc6671b3df55fabefec5745",
+    "tufts48": "9e77a15d13e69f7da1d3a5fdbf4ffe57233c3b97eb100f7b0ffeb87705416f93",
+    "filler_before": "1ad21c34bcf79720e904f48cdd56e64cf4562d8fd7550ddeaa8895115c5f3788",
+    "filler_after": "7a277b8ed9ebbecc493fa7631f7e89d4f3d012514af059da810f54e5c98d786f",
+    "keep_vertex_colours": "8792feac0820c526a038e92b24ae4871e802ea04e0cedf5ca1fb7e69bf89c848"
+  },
+  "filler_bbox": {
+    "min": [
+      -0.5260306596755981,
+      -0.6650000214576721,
+      -0.6641955375671387
+    ],
+    "max": [
+      0.5157327651977539,
+      -0.27557840943336487,
+      0.055509455502033234
+    ]
+  },
+  "objects": {
+    "geometry_0": {
+      "verts": 14540,
+      "tris": 28919,
+      "uv_layers": [
+        "ProjUV"
+      ],
+      "materials": [
+        "sheep"
+      ]
+    },
+    "FurV20": {
+      "verts": 33670,
+      "tris": 65692,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "FurMat"
+      ]
+    },
+    "Bell": {
+      "verts": 1152,
+      "tris": 2176,
+      "uv_layers": [],
+      "materials": [
+        "BellCopper"
+      ]
+    },
+    "BellCrown": {
+      "verts": 262,
+      "tris": 520,
+      "uv_layers": [],
+      "materials": [
+        "BellCopperDark"
+      ]
+    },
+    "BellRing": {
+      "verts": 384,
+      "tris": 768,
+      "uv_layers": [],
+      "materials": [
+        "BellCopperDark"
+      ]
+    },
+    "BellStrap": {
+      "verts": 8,
+      "tris": 12,
+      "uv_layers": [],
+      "materials": [
+        "BellStrapLeather"
+      ]
+    },
+    "BellClapper": {
+      "verts": 262,
+      "tris": 520,
+      "uv_layers": [],
+      "materials": [
+        "BellCopperDark"
+      ]
+    },
+    "ChestPatch": {
+      "verts": 8454,
+      "tris": 16704,
+      "uv_layers": [],
+      "materials": [
+        "ChestFur"
+      ]
+    }
+  },
+  "total_tris": 115311,
+  "source_glb_bytes": 5790500,
+  "blend_bytes": 14174080
+}

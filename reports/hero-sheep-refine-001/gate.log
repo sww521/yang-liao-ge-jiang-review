@@ -1,0 +1,138 @@
+$ python3 scripts/gate.py out out/asset-sha256.txt
+CHECK PASS exists sheep-refine-bell70.blend 
+CHECK PASS exists sheep-source-bell70.glb 
+CHECK PASS exists sheep-runtime-bell70.blend 
+CHECK PASS exists sheep-runtime-bell70.glb 
+CHECK PASS exists sheep-runtime-bell70-opt.glb 
+CHECK PASS exists stats-bell70.json 
+CHECK PASS exists stats-bell70-runtime.json 
+CHECK PASS exists bell70-views.jpg 
+CHECK PASS exists bell70-front.jpg 
+CHECK PASS exists bell70-oblique.jpg 
+CHECK PASS exists bell70-oblique-left.jpg 
+CHECK PASS exists bell70-side.jpg 
+CHECK PASS exists bell70-side-left.jpg 
+CHECK PASS exists bell70-bottom.jpg 
+CHECK PASS exists bell70-connection.jpg 
+CHECK PASS exists sheep-refine-bell65.blend 
+CHECK PASS exists sheep-source-bell65.glb 
+CHECK PASS exists sheep-runtime-bell65.blend 
+CHECK PASS exists sheep-runtime-bell65.glb 
+CHECK PASS exists sheep-runtime-bell65-opt.glb 
+CHECK PASS exists stats-bell65.json 
+CHECK PASS exists stats-bell65-runtime.json 
+CHECK PASS exists bell65-views.jpg 
+CHECK PASS exists bell65-front.jpg 
+CHECK PASS exists bell65-oblique.jpg 
+CHECK PASS exists bell65-oblique-left.jpg 
+CHECK PASS exists bell65-side.jpg 
+CHECK PASS exists bell65-side-left.jpg 
+CHECK PASS exists bell65-bottom.jpg 
+CHECK PASS exists bell65-connection.jpg 
+CHECK PASS exists sheep-refine-bell60.blend 
+CHECK PASS exists sheep-source-bell60.glb 
+CHECK PASS exists sheep-runtime-bell60.blend 
+CHECK PASS exists sheep-runtime-bell60.glb 
+CHECK PASS exists sheep-runtime-bell60-opt.glb 
+CHECK PASS exists stats-bell60.json 
+CHECK PASS exists stats-bell60-runtime.json 
+CHECK PASS exists bell60-views.jpg 
+CHECK PASS exists bell60-front.jpg 
+CHECK PASS exists bell60-oblique.jpg 
+CHECK PASS exists bell60-oblique-left.jpg 
+CHECK PASS exists bell60-side.jpg 
+CHECK PASS exists bell60-side-left.jpg 
+CHECK PASS exists bell60-bottom.jpg 
+CHECK PASS exists bell60-connection.jpg 
+CHECK PASS exists compare-bell-70-65-60.jpg 
+CHECK PASS exists compare-bottom.jpg 
+CHECK PASS exists compare-connection.jpg 
+CHECK PASS exists compare-oblique.jpg 
+CHECK PASS exists compare-before-after.jpg 
+CHECK PASS exists clay-bottom.jpg 
+CHECK PASS exists clay-connection.jpg 
+CHECK PASS image-size bell70-front (720, 720)
+CHECK PASS image-size bell70-oblique (720, 720)
+CHECK PASS image-size bell70-oblique-left (720, 720)
+CHECK PASS image-size bell70-side (720, 720)
+CHECK PASS image-size bell70-side-left (720, 720)
+CHECK PASS image-size bell70-bottom (720, 720)
+CHECK PASS image-size bell70-connection (720, 720)
+CHECK PASS stats tufts 70 
+CHECK PASS stats runtime-tris 70 60137
+CHECK PASS stats bones 70 
+CHECK PASS image-size bell65-front (720, 720)
+CHECK PASS image-size bell65-oblique (720, 720)
+CHECK PASS image-size bell65-oblique-left (720, 720)
+CHECK PASS image-size bell65-side (720, 720)
+CHECK PASS image-size bell65-side-left (720, 720)
+CHECK PASS image-size bell65-bottom (720, 720)
+CHECK PASS image-size bell65-connection (720, 720)
+CHECK PASS stats tufts 65 
+CHECK PASS stats runtime-tris 65 60137
+CHECK PASS stats bones 65 
+CHECK PASS image-size bell60-front (720, 720)
+CHECK PASS image-size bell60-oblique (720, 720)
+CHECK PASS image-size bell60-oblique-left (720, 720)
+CHECK PASS image-size bell60-side (720, 720)
+CHECK PASS image-size bell60-side-left (720, 720)
+CHECK PASS image-size bell60-bottom (720, 720)
+CHECK PASS image-size bell60-connection (720, 720)
+CHECK PASS stats tufts 60 
+CHECK PASS stats runtime-tris 60 60137
+CHECK PASS stats bones 60 
+CHECK PASS manifest-count 52 vs 52
+CHECK PASS hash bell60-bottom.jpg 
+CHECK PASS hash bell60-connection.jpg 
+CHECK PASS hash bell60-front.jpg 
+CHECK PASS hash bell60-oblique-left.jpg 
+CHECK PASS hash bell60-oblique.jpg 
+CHECK PASS hash bell60-side-left.jpg 
+CHECK PASS hash bell60-side.jpg 
+CHECK PASS hash bell60-views.jpg 
+CHECK PASS hash bell65-bottom.jpg 
+CHECK PASS hash bell65-connection.jpg 
+CHECK PASS hash bell65-front.jpg 
+CHECK PASS hash bell65-oblique-left.jpg 
+CHECK PASS hash bell65-oblique.jpg 
+CHECK PASS hash bell65-side-left.jpg 
+CHECK PASS hash bell65-side.jpg 
+CHECK PASS hash bell65-views.jpg 
+CHECK PASS hash bell70-bottom.jpg 
+CHECK PASS hash bell70-connection.jpg 
+CHECK PASS hash bell70-front.jpg 
+CHECK PASS hash bell70-oblique-left.jpg 
+CHECK PASS hash bell70-oblique.jpg 
+CHECK PASS hash bell70-side-left.jpg 
+CHECK PASS hash bell70-side.jpg 
+CHECK PASS hash bell70-views.jpg 
+CHECK PASS hash clay-bottom.jpg 
+CHECK PASS hash clay-connection.jpg 
+CHECK PASS hash compare-before-after.jpg 
+CHECK PASS hash compare-bell-70-65-60.jpg 
+CHECK PASS hash compare-bottom.jpg 
+CHECK PASS hash compare-connection.jpg 
+CHECK PASS hash compare-oblique.jpg 
+CHECK PASS hash sheep-refine-bell60.blend 
+CHECK PASS hash sheep-refine-bell65.blend 
+CHECK PASS hash sheep-refine-bell70.blend 
+CHECK PASS hash sheep-runtime-bell60-opt.glb 
+CHECK PASS hash sheep-runtime-bell60.blend 
+CHECK PASS hash sheep-runtime-bell60.glb 
+CHECK PASS hash sheep-runtime-bell65-opt.glb 
+CHECK PASS hash sheep-runtime-bell65.blend 
+CHECK PASS hash sheep-runtime-bell65.glb 
+CHECK PASS hash sheep-runtime-bell70-opt.glb 
+CHECK PASS hash sheep-runtime-bell70.blend 
+CHECK PASS hash sheep-runtime-bell70.glb 
+CHECK PASS hash sheep-source-bell60.glb 
+CHECK PASS hash sheep-source-bell65.glb 
+CHECK PASS hash sheep-source-bell70.glb 
+CHECK PASS hash stats-bell60-runtime.json 
+CHECK PASS hash stats-bell60.json 
+CHECK PASS hash stats-bell65-runtime.json 
+CHECK PASS hash stats-bell65.json 
+CHECK PASS hash stats-bell70-runtime.json 
+CHECK PASS hash stats-bell70.json 
+GATE checks=135 failures=0
+GATE-EXIT=0

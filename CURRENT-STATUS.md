@@ -1,3 +1,5 @@
+> **2026-12-29 BELL-CAVITY-ABSOLUTE-CLOSE-001 铜铃空腔定点补正候选待复审（残余申报）**：基线2b95e105，只重塑ChestPatch内部填充层领口封堵消除下巴胸口两侧真实空腔，正面/左右斜侧/左右侧面三档无明显黑腔；下巴胡须坑黑点经黏土诊断为冻结主体geometry_0边界环洞口，用户裁决不许动冻结主体、残余如实申报交ChatGPT裁决是否允许最小补面；连续体积/喉部/48软簇/铜铃/骨骼/动画哈希与独立核验一致，运行时60,137面，门禁135项+核验111项failures=0含故障注入，Gemini-3.8-flash拿任务书原文复审可提交；报告reports/hero-sheep-refine-001/BELL-CAVITY-ABSOLUTE-CLOSE.md；Creator/微信/真机UNVERIFIED，未选档未定稿，停等ChatGPT复审与用户终审。
+
 > **2026-12-29 S1-ART-DIRECTION-CALIBRATION-001 整体美术方向校准完成待定风格+复审**：统一主视觉+四区域+七特写+动态预览(72帧)入仓reports/S1-ART-DIRECTION-CALIBRATION-001/，腾讯云T4渲染6图+Gemini整改后本机CPU重渲6图(采样差异已标注)，Gemini三轮复审由不可提交整改至可提交；用户亲眼反馈「感觉游戏场景真小啊」，下一轮五项升级路线已批准(几何节点分层散布/曲线扫掠瀑布/地形连续面+远山云2D辅助/地面分层材质/相机真实尺度先行)；待用户定风格+ChatGPT复审，未授权批量/正式接入/S2，Creator/微信/真机UNVERIFIED。
 
 > **2026-12-29 BELL-CONNECTION-ULTIMATE-CLOSE 铜铃下巴胸口空腔与连续毛绒融合最终整改待复审**：基线81600831，连续体积加高+喉部桥接体积+填充上抬消除黑空腔，位移加强去软垫感，48软簇压扁沉入85%，冻结哈希断言未变，三档八视角同步，运行时60,137面，41文件门禁GATE-EXIT=0，Gemini-3.8-flash复审PASS准予提交；报告reports/hero-sheep-refine-001/BELL-CONNECTION-ULTIMATE-CLOSE.md；Creator/微信/真机UNVERIFIED，未选档未定稿，停等ChatGPT复审与用户终审。
