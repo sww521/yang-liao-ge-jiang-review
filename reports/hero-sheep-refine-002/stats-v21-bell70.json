@@ -1,0 +1,260 @@
+{
+  "pct": 70,
+  "source": {
+    "objects": {
+      "Bell": {
+        "verts": 1152,
+        "tris": 2176,
+        "materials": [
+          "BellCopper"
+        ]
+      },
+      "BellClapper": {
+        "verts": 262,
+        "tris": 520,
+        "materials": [
+          "BellCopperDark"
+        ]
+      },
+      "BellCrown": {
+        "verts": 262,
+        "tris": 520,
+        "materials": [
+          "BellCopperDark"
+        ]
+      },
+      "BellRing": {
+        "verts": 384,
+        "tris": 768,
+        "materials": [
+          "BellCopperDark"
+        ]
+      },
+      "BellStrap": {
+        "verts": 8,
+        "tris": 12,
+        "materials": [
+          "BellStrapLeather"
+        ]
+      },
+      "ChestPatch": {
+        "verts": 8454,
+        "tris": 16704,
+        "materials": [
+          "ChestFur"
+        ]
+      },
+      "FurV21": {
+        "verts": 33869,
+        "tris": 66176,
+        "materials": [
+          "FurMatV21"
+        ]
+      },
+      "geometry_0": {
+        "verts": 14540,
+        "tris": 28919,
+        "materials": [
+          "sheep"
+        ]
+      }
+    },
+    "total_tris": 115795,
+    "mesh_objects": 8,
+    "materials": [
+      "BellCopper",
+      "BellCopperDark",
+      "BellStrapLeather",
+      "ChestFur",
+      "FurMatV21",
+      "sheep"
+    ],
+    "material_count": 6,
+    "images": [
+      {
+        "name": "face-decal.png",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "FurNormal",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "FurNormalV21",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "FurTex",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "FurTexV21",
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "draw_calls_estimate": 8
+  },
+  "runtime": {
+    "objects": {
+      "Bell": {
+        "verts": 1152,
+        "tris": 2176,
+        "materials": [
+          "BellCopper"
+        ]
+      },
+      "BellClapper": {
+        "verts": 262,
+        "tris": 520,
+        "materials": [
+          "BellCopperDark"
+        ]
+      },
+      "BellCrown": {
+        "verts": 262,
+        "tris": 520,
+        "materials": [
+          "BellCopperDark"
+        ]
+      },
+      "BellRing": {
+        "verts": 384,
+        "tris": 768,
+        "materials": [
+          "BellCopperDark"
+        ]
+      },
+      "BellStrap": {
+        "verts": 8,
+        "tris": 12,
+        "materials": [
+          "BellStrapLeather"
+        ]
+      },
+      "ChestPatch": {
+        "verts": 3860,
+        "tris": 7516,
+        "materials": [
+          "ChestFur.001"
+        ]
+      },
+      "FurV21": {
+        "verts": 10567,
+        "tris": 19706,
+        "materials": [
+          "FurMatV21"
+        ]
+      },
+      "geometry_0": {
+        "verts": 14540,
+        "tris": 28919,
+        "materials": [
+          "sheep"
+        ]
+      }
+    },
+    "total_tris": 60137,
+    "mesh_objects": 8,
+    "materials": [
+      "BellCopper",
+      "BellCopperDark",
+      "BellStrapLeather",
+      "ChestFur.001",
+      "FurMatV21",
+      "sheep"
+    ],
+    "material_count": 6,
+    "images": [
+      {
+        "name": "FurNormal",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "FurNormalV21",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "FurTex",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "FurTexV21",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "SheepTex",
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "draw_calls_estimate": 8
+  },
+  "source_glb": {
+    "bytes": 4235736,
+    "tris": 115795,
+    "meshes": 8,
+    "materials": 6,
+    "images": 3,
+    "animations": [],
+    "draw_calls_estimate": 8
+  },
+  "runtime_glb": {
+    "bytes": 4073612,
+    "tris": 60136,
+    "meshes": 8,
+    "materials": 6,
+    "images": 3,
+    "animations": [
+      "SheepRigAction"
+    ],
+    "draw_calls_estimate": 8
+  },
+  "opt_glb": {
+    "bytes": 830696,
+    "tris": 60011,
+    "meshes": 8,
+    "materials": 6,
+    "images": 3,
+    "animations": [
+      "SheepRigAction"
+    ],
+    "draw_calls_estimate": 8
+  },
+  "textures": {
+    "fur-v21-color.png": 1107430,
+    "fur-v21-normal.png": 1359255
+  },
+  "blend_bytes": {
+    "refine": 16784976,
+    "runtime": 14356460
+  }
+}

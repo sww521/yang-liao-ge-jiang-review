@@ -1,0 +1,156 @@
+Blender 4.2.0 (hash a51f293548ad built 2024-07-16 06:27:02)
+Read blend: "/home/hatch/workspace/yang-bell-cavity-close/out/sheep-refine-bell70.blend"
+Read blend: "/home/hatch/workspace/yang-hero-refine-002/out/sheep-refine-v21-bell70.blend"
+Read blend: "/home/hatch/workspace/yang-bell-cavity-close/out/sheep-runtime-bell70.blend"
+Read blend: "/home/hatch/workspace/yang-hero-refine-002/out/sheep-runtime-v21-bell70.blend"
+Read blend: "/home/hatch/workspace/yang-bell-cavity-close/out/sheep-refine-bell65.blend"
+Read blend: "/home/hatch/workspace/yang-hero-refine-002/out/sheep-refine-v21-bell65.blend"
+Read blend: "/home/hatch/workspace/yang-bell-cavity-close/out/sheep-runtime-bell65.blend"
+Read blend: "/home/hatch/workspace/yang-hero-refine-002/out/sheep-runtime-v21-bell65.blend"
+Read blend: "/home/hatch/workspace/yang-bell-cavity-close/out/sheep-refine-bell60.blend"
+Read blend: "/home/hatch/workspace/yang-hero-refine-002/out/sheep-refine-v21-bell60.blend"
+Read blend: "/home/hatch/workspace/yang-bell-cavity-close/out/sheep-runtime-bell60.blend"
+Read blend: "/home/hatch/workspace/yang-hero-refine-002/out/sheep-runtime-v21-bell60.blend"
+PASS source70 geometry_0 vertex 
+PASS source70 geometry_0 topology 
+PASS source70 geometry_0 uv+color 
+PASS source70 geometry_0 material ['sheep']
+PASS source70 ChestPatch vertex 
+PASS source70 ChestPatch topology 
+PASS source70 ChestPatch uv+color 
+PASS source70 ChestPatch material ['ChestFur']
+PASS source70 Bell vertex 
+PASS source70 Bell topology 
+PASS source70 Bell uv+color 
+PASS source70 Bell material ['BellCopper']
+PASS source70 BellCrown vertex 
+PASS source70 BellCrown topology 
+PASS source70 BellCrown uv+color 
+PASS source70 BellCrown material ['BellCopperDark']
+PASS source70 BellRing vertex 
+PASS source70 BellRing topology 
+PASS source70 BellRing uv+color 
+PASS source70 BellRing material ['BellCopperDark']
+PASS source70 BellStrap vertex 
+PASS source70 BellStrap topology 
+PASS source70 BellStrap uv+color 
+PASS source70 BellStrap material ['BellStrapLeather']
+PASS source70 BellClapper vertex 
+PASS source70 BellClapper topology 
+PASS source70 BellClapper uv+color 
+PASS source70 BellClapper material ['BellCopperDark']
+PASS source70 FurV20 removed 
+PASS source70 FurV21 present with UV+material 
+PASS runtime70 geometry_0 vertex 
+PASS runtime70 geometry_0 topology 
+PASS runtime70 ChestPatch vertex 
+PASS runtime70 ChestPatch topology 
+PASS runtime70 Bell vertex 
+PASS runtime70 Bell topology 
+PASS runtime70 BellCrown vertex 
+PASS runtime70 BellCrown topology 
+PASS runtime70 BellRing vertex 
+PASS runtime70 BellRing topology 
+PASS runtime70 BellStrap vertex 
+PASS runtime70 BellStrap topology 
+PASS runtime70 BellClapper vertex 
+PASS runtime70 BellClapper topology 
+PASS runtime70 bones 16 name/parent/head/tail 
+PASS runtime70 animation 39 curves 
+PASS runtime70 FurV21 present 
+PASS source65 geometry_0 vertex 
+PASS source65 geometry_0 topology 
+PASS source65 geometry_0 uv+color 
+PASS source65 geometry_0 material ['sheep']
+PASS source65 ChestPatch vertex 
+PASS source65 ChestPatch topology 
+PASS source65 ChestPatch uv+color 
+PASS source65 ChestPatch material ['ChestFur']
+PASS source65 Bell vertex 
+PASS source65 Bell topology 
+PASS source65 Bell uv+color 
+PASS source65 Bell material ['BellCopper']
+PASS source65 BellCrown vertex 
+PASS source65 BellCrown topology 
+PASS source65 BellCrown uv+color 
+PASS source65 BellCrown material ['BellCopperDark']
+PASS source65 BellRing vertex 
+PASS source65 BellRing topology 
+PASS source65 BellRing uv+color 
+PASS source65 BellRing material ['BellCopperDark']
+PASS source65 BellStrap vertex 
+PASS source65 BellStrap topology 
+PASS source65 BellStrap uv+color 
+PASS source65 BellStrap material ['BellStrapLeather']
+PASS source65 BellClapper vertex 
+PASS source65 BellClapper topology 
+PASS source65 BellClapper uv+color 
+PASS source65 BellClapper material ['BellCopperDark']
+PASS source65 FurV20 removed 
+PASS source65 FurV21 present with UV+material 
+PASS runtime65 geometry_0 vertex 
+PASS runtime65 geometry_0 topology 
+PASS runtime65 ChestPatch vertex 
+PASS runtime65 ChestPatch topology 
+PASS runtime65 Bell vertex 
+PASS runtime65 Bell topology 
+PASS runtime65 BellCrown vertex 
+PASS runtime65 BellCrown topology 
+PASS runtime65 BellRing vertex 
+PASS runtime65 BellRing topology 
+PASS runtime65 BellStrap vertex 
+PASS runtime65 BellStrap topology 
+PASS runtime65 BellClapper vertex 
+PASS runtime65 BellClapper topology 
+PASS runtime65 bones 16 name/parent/head/tail 
+PASS runtime65 animation 39 curves 
+PASS runtime65 FurV21 present 
+PASS source60 geometry_0 vertex 
+PASS source60 geometry_0 topology 
+PASS source60 geometry_0 uv+color 
+PASS source60 geometry_0 material ['sheep']
+PASS source60 ChestPatch vertex 
+PASS source60 ChestPatch topology 
+PASS source60 ChestPatch uv+color 
+PASS source60 ChestPatch material ['ChestFur']
+PASS source60 Bell vertex 
+PASS source60 Bell topology 
+PASS source60 Bell uv+color 
+PASS source60 Bell material ['BellCopper']
+PASS source60 BellCrown vertex 
+PASS source60 BellCrown topology 
+PASS source60 BellCrown uv+color 
+PASS source60 BellCrown material ['BellCopperDark']
+PASS source60 BellRing vertex 
+PASS source60 BellRing topology 
+PASS source60 BellRing uv+color 
+PASS source60 BellRing material ['BellCopperDark']
+PASS source60 BellStrap vertex 
+PASS source60 BellStrap topology 
+PASS source60 BellStrap uv+color 
+PASS source60 BellStrap material ['BellStrapLeather']
+PASS source60 BellClapper vertex 
+PASS source60 BellClapper topology 
+PASS source60 BellClapper uv+color 
+PASS source60 BellClapper material ['BellCopperDark']
+PASS source60 FurV20 removed 
+PASS source60 FurV21 present with UV+material 
+PASS runtime60 geometry_0 vertex 
+PASS runtime60 geometry_0 topology 
+PASS runtime60 ChestPatch vertex 
+PASS runtime60 ChestPatch topology 
+PASS runtime60 Bell vertex 
+PASS runtime60 Bell topology 
+PASS runtime60 BellCrown vertex 
+PASS runtime60 BellCrown topology 
+PASS runtime60 BellRing vertex 
+PASS runtime60 BellRing topology 
+PASS runtime60 BellStrap vertex 
+PASS runtime60 BellStrap topology 
+PASS runtime60 BellClapper vertex 
+PASS runtime60 BellClapper topology 
+PASS runtime60 bones 16 name/parent/head/tail 
+PASS runtime60 animation 39 curves 
+PASS runtime60 FurV21 present 
+PASS three tiers same FurV21 vertex hash {70: 'cabe84e46acc8018af0895c95026f72c38141be36810c7dfda9552a2322f30c4', 65: 'cabe84e46acc8018af0895c95026f72c38141be36810c7dfda9552a2322f30c4', 60: 'cabe84e46acc8018af0895c95026f72c38141be36810c7dfda9552a2322f30c4'}
+VERIFY checks=142 fails=0

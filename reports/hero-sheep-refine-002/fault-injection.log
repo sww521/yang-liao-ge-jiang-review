@@ -1,0 +1,45 @@
+PASS exists sheep-refine-v21-bell70.blend 16784976B
+PASS exists sheep-source-v21-bell70.glb 4235736B
+PASS exists sheep-runtime-v21-bell70.blend 14356460B
+PASS exists sheep-runtime-v21-bell70.glb 4073612B
+PASS exists sheep-runtime-v21-bell70-opt.glb 830696B
+PASS exists stats-v21-bell70.json 4520B
+PASS exists v21-bell70-front.jpg 29546B
+PASS exists v21-bell70-oblique.jpg 24759B
+PASS exists v21-bell70-side.jpg 28272B
+PASS exists sheep-refine-v21-bell65.blend 16784976B
+PASS exists sheep-source-v21-bell65.glb 4235740B
+PASS exists sheep-runtime-v21-bell65.blend 14357212B
+PASS exists sheep-runtime-v21-bell65.glb 4073616B
+PASS exists sheep-runtime-v21-bell65-opt.glb 830392B
+PASS exists stats-v21-bell65.json 4520B
+PASS exists v21-bell65-front.jpg 29593B
+PASS exists v21-bell65-oblique.jpg 24647B
+PASS exists v21-bell65-side.jpg 28205B
+PASS exists sheep-refine-v21-bell60.blend 16784976B
+PASS exists sheep-source-v21-bell60.glb 4235732B
+PASS exists sheep-runtime-v21-bell60.blend 14356432B
+PASS exists sheep-runtime-v21-bell60.glb 4073608B
+PASS exists sheep-runtime-v21-bell60-opt.glb 830100B
+PASS exists stats-v21-bell60.json 4520B
+PASS exists v21-bell60-front.jpg 29583B
+PASS exists v21-bell60-oblique.jpg 24612B
+PASS exists v21-bell60-side.jpg 28189B
+PASS exists fur-v21-color.png 1107430B
+PASS exists fur-v21-normal.png 1359255B
+PASS exists HERO-SHEEP-REFINE-002.md 13027B
+PASS exists asset-sha256.txt 10442B
+PASS exists verify-result.json 290B
+PASS exists compare-v20-v21-front.jpg 64251B
+PASS exists compare-v21-bell-70-65-60.jpg 73595B
+PASS exists v21-bell65-gameview.jpg 53519B
+PASS exists v21-bell65-headtop.jpg 29280B
+PASS exists v21-bell65-belly.jpg 41173B
+PASS exists v21-bell65-trot-f1.jpg 25914B
+PASS exists v21-bell65-clay-connection.jpg 24546B
+FAIL sha256 manifest
+CURRENT-STATUS.md: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+PASS verify-result fails=[]
+GATE checks=41 fails=1
+fault_gate_exit=1
