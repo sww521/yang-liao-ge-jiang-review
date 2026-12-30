@@ -1,0 +1,57 @@
+下面把 **“不改拓扑、只做美术精修”** 的需求拆成可落地的 Blender 操作，配上 **参数量级、优先级、预期效果、成本/风险**，供阿九直接在场景里敲代码或手工调节点。  
+
+> **注**：所有方案均以 **WeChat 小游戏** 为目标平台（GLB ≤ 100 k tris、材质 ≤ 12、纹理 ≤ 2 M）。  
+> **原则**：先“视觉提升”，后“几何补足”，最后“细节叠加”。  
+
+---  
+
+## 1️⃣ 消除“沙盘感”最有效的 5  手段  
+
+| 手段 | 具体做法（Blender） | 参数量级（推荐） | 预期视觉 | 优先级 | 成本/风险 |
+|------|--------------------|------------------|----------|--------|-----------|
+| **A. 前景遮挡层** | 1. 用 **Geometry Nodes (GN)** 生成 **前景植被‑岩石‑木箱** 实例。<br>2. 设定 **“Camera‑Depth‑Mask”**（`Point Distribute → Position → Camera`）让最近 30 % 区域密度提升 2‑3 倍。<br>3. 对实例使用 **“Random‑Scale‑Offset”**（0.8‑1.2）避免规律感。 | 5 k‑8 k 实例（每帧 0.8 ms 计算）| 前景密度提升，视野不再一眼看到地面底层，镜头移动时自然出现“遮挡”。 | ★★★★★ | GN 运行时略增 CPU 负担，需开启 **“Geometry Nodes → Enable GPU”**（Blender 4.0+），若 GPU 不足可把实例转为 **低模‑LOD** 再导出。 |
+| **B. 远景云海** | 1. 使用 **Shader‑Based 3‑Layer Cloud**（Noise → ColorRamp → Mix Shader）<br>2. 将云层放在 **“World”** 节点的 **Volume Scatter**，配合 **Principled Volume**，高度 80‑120 m。<br>3. 通过 **“Layer Weight → Facing”** 控制云的厚薄，使近处云更浓、远处淡化。 | 1‑2 个 Volume 节点，纹理 256 × 256 (PNG) | 让天空从单调的灰蓝变成层次丰富的云海，提升深度感。 | ★★★★ | Volume 计算对移动端较重，务必 **Bake → Cache** 为静态体，或在导出前 **Bake to 3‑D Texture**（体素贴图）。 |
+| **C. 边缘轮廓（Atmospheric Fog）** | 在 **Compositor** 加入 **Mist Pass**（`Render Layers → Mist`），在 **Shader Editor** 中把 **Mist Factor** 与 **Principled BSDF** 的 **Transmission** 混合（`Mix Shader → Fac = Mist`），颜色取 **暖黄 0.08**。| Mist 开启，起始距离 2 m，结束距离 30 m | 远景颜色渐入暖雾，避免出现 “蓝绿平铺” 的硬切面，强化 “暖阳‑蓝天” 对比。| ★★★★ | 需要 **Render Pass**，若使用实时 GLB，需在 **Material → Volume → Thickness** 中写入同样的噪声贴图（已 Bake），否则会增加渲染负担。 |
+| **D. 光照方向 & 软阴** | 1. 替换 **单一 Sun** 为 **2‑光源**：<br>   - **主光**（Sun）强度 3.6，角度 45°，色温 5600 K。<br>   - **补光**（Area）强度 1.2，软阴半径 0.5 m，颜色 6200 K。<br>2. 开启 **Contact Shadows**（在 **Light → Shadow → Contact Shadows**），距离 0.02 m，半径 0.03 m。| 2 颗光源，Shadow Map 1024×1024 | 阴影更自然、边缘柔和，草地、木箱、岩石的层次感明显提升。| ★★★★★ | 需要 **ShadowMap** 支持，GLB 中只能保留 ** baked AO + lightmaps**，因此在导出前 **Bake → Lightmap (UV2)**，保持低运行时成本。 |
+| **E. 色彩对比（LUT + AO）** | 1. 在 **Compositor** 加入 **LUT**（暖色调 0.02‑0.04 亮度提升），<br>2. 叠加 **Ambient Occlusion**（Strength 0.8、Radius 0.6 m）<br>3. 通过 **Color Balance** 调整 **Shadows → Red +0.02**，**Midtones → Yellow +0.03**。| 1 个 3D LUT (16 KB) | 整体画面从 “灰暗‑平面” 变成 “暖阳‑蓝绿对比”，与宣传片的“明亮通透”一致。| ★★★★ | 需要在导出前 **Bake → AO** 并把 AO 合入 **Base Color**，否则实时渲染时会增加 **Shader** 计算。 |
+
+> **执行顺序建议**：  
+> 1. 先完成 **光照 + AO**（D→E），因为它们是所有层次的基底；  
+> 2. 再铺设 **云海 + 雾**（B、C），提升远景深度；  
+> 3. 最后在 **GN 前景遮挡**（A）上做细化，确保不超出三角预算。  
+
+---
+
+## 2️⃣ 把稀疏的草地/花草/树木变成宣传片的 **厚绒层次**（不爆面数）
+
+### 2.1 草地（主草毯）  
+| 步骤 | 操作 | 参数 | 备注 |
+|------|------|------|------|
+| **① 实例化** | 用 **Geometry Nodes** 生成 **“Hair‑Particle”** 风格的 **草簇**（`Hair` → `Curve to Mesh`），每簇 6‑8 根草。 | **每 1 m²** → 8 簇（≈ 64 根），总数 **≈ 12 k 根**（约 30 k tris）。 | 曲线转网格后 **`Mesh → Decimate (Ratio 0.6)`**，保留形状。 |
+| **② 颜色/形态** | **Attribute Random** 为每根草分配 **`Color`**（深绿‑浅黄渐变）和 **`Scale`**（0.9‑1.2）。<br>使用 **Noise Texture** 控制 **`Tilt`**（-10°~10°）制造自然倾斜。 | `Noise Scale = 3.2`、`Detail = 2` | 颜色和倾斜在 **Shader** 中通过 **Vertex Color** 读取，无需额外纹理。 |
+| **③ 细节纹理** | **Material**：`Principled BSDF` + **`Subsurface`** 0.15、`Subsurface Color` 0.02 （模拟绒毛内部散射），`Normal` 用 **低频噪声**（Scale 0.5）+ **细噪声**（Scale 20）叠加。 | **Texture Size**：128 × 128 (DXT5) | 只用 **1‑2** 张贴图，保持 GLB 材质数 1。 |
+| **④ LOD** | 生成 **两套**：<br>**近距离**（上表）<br>**远距离**（低分辨率 **Billboard**，贴图 256 × 256）<br>使用 **Geometry Nodes → Switch** 根据 **Camera Distance** 自动切换。 | **Switch Distance**：12 m | 远处草丛降到 1‑2 k tris，整体三角数控制在 80 k 以下。 |
+
+### 2.2 小花 & 藓类（点缀）  
+| 做法 | 参数 | 说明 |
+|------|------|------|
+| **实例化花瓣**：使用 **Mesh → Icosphere → Subdivide 1** 作为花瓣基元，**GN** 随机 **Scale 0.2‑0.4**、**Rotation**、**Offset**。| 每 0.5 m² → 4‑6 朵，约 1 k 实例 | 花瓣材质采用 **单一 UV‑Atlas**（2 × 2 grid），颜色通过 **Vertex Color** 区分粉黄/白。 |
+| **苔藓/藓类**：采用 **Particle System → Hair**，根数 200 / m²，长度 0.02‑0.04 m，使用 **`Hair Shape`** 让其贴附在石块、木箱上。| 只在 **岩石/木箱** 表面开启 | 通过 **`Particle Instance`** 把 **低模苔藓**（≈ 200 tris）实例化，避免独立网格。 |
+
+### 2.3 树木（中远景）  
+| 步骤 | 操作 | 参数 |
+|------|------|------|
+| **树干** | 使用 **Cylinder (Vertices = 8)** → **Geometry Nodes → Curve → Mesh** 拉伸成 **随机扭曲**，长度 3‑5 m、底部半径 0.15 m、顶部 0.04 m。| **Decimate** 0.5 → 400 tris/棵 |
+| **树冠** | **Particle System → Hair**（根数 1500），**Children → Simple**（Count = 5）形成 **叶片**（Plane × 2），UV‑Atlas **叶子纹理 256 × 256**，颜色随机 **深绿‑黄绿**。| 每棵树 **≈ 2 k tris**（含 LOD） |
+| **LOD** | **近距**（全体） → **中距**（树干+Billboard叶） → **远距**（仅树干 + 颜色渐变贴图）。| 切换距离 8 m / 20 m |  
+
+> **总体三角预算**（草+花+树）：约 **70 k tris**，材质 4（草/花/苔藓/树），纹理总计 ≤ 2 M。  
+
+---
+
+## 3️⃣ 湖面 & 瀑布去塑料感（材质、泡沫、浪花、岸线）
+
+| 环节 | Blender 实现步骤 | 推荐节点/参数 | 预期效果 | 成本/风险 |
+|------|------------------|--------------|----------|-----------|
+| **湖面基底** | 1. **Plane** → Subdivide 64 × 64（≈ 4 k verts）<br>2. **Material**：`Principled BSDF` → **Transmission 0.9**, **Roughness 0.04**, **IOR 1.33**<br>3. **Normal**：两层 **Noise Texture**（Scale = 6, 20）叠加，**Bump** 强度 0.08 | 2 个 Noise + Bump | 透明且略有微波，摆脱“一层蓝布”。 | 需要 **Screen‑Space Refraction**（WebGL 支持），在 GLB 中保存 **`KHR_materials_transmission`**。 |
+| **湖面浪花** | 使用 **Shader → Wave Texture**（`Detail = 2`）乘 **`ColorRamp`**，输出到 **Emission**（强度 0.15）并混入 **Principled**（`Mix Shader`），再配 **`Math (Greater Than)`** 控制只有波峰有发

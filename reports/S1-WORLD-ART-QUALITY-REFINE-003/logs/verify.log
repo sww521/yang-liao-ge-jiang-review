@@ -1,0 +1,194 @@
+PASS image overview
+PASS image main
+PASS image world_showcase
+PASS image zone_start
+PASS image zone_crates
+PASS image bridge_showcase
+PASS image zone_sluice
+PASS image zone_goose
+PASS image plaza_overall
+PASS image plaza_low_showcase
+PASS image zone_return
+PASS image close_grass
+PASS image grass_mid
+PASS image close_tree
+PASS image tree_mid
+PASS image rock_ground
+PASS image water_shore
+PASS image close_falls_curtain
+PASS image falls_far
+PASS image close_crate
+PASS image far_depth
+PASS image player_cam_start
+PASS image key_env_before
+PASS image key_env_after
+PASS image key_rescue
+PASS image lighting_check
+PASS image sheep_world
+PASS image close_sheep_lamb
+PASS image promo_vs_refine_board
+PASS image before_after_board
+PASS image promo_contact_sheet
+PASS video exists world
+FFPROBE world {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "72"
+        }
+    ],
+    "format": {
+        "duration": "3.000000",
+        "size": "5408179"
+    }
+}
+PASS ffprobe world
+PASS video meta world frames=72
+PASS video decodes world
+PASS video exists vegetation
+FFPROBE vegetation {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "48"
+        }
+    ],
+    "format": {
+        "duration": "2.000000",
+        "size": "1444712"
+    }
+}
+PASS ffprobe vegetation
+PASS video meta vegetation frames=48
+PASS video decodes vegetation
+PASS video exists falls
+FFPROBE falls {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "56"
+        }
+    ],
+    "format": {
+        "duration": "2.333333",
+        "size": "2320581"
+    }
+}
+PASS ffprobe falls
+PASS video meta falls frames=56
+PASS video decodes falls
+PASS video exists plaza
+FFPROBE plaza {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "64"
+        }
+    ],
+    "format": {
+        "duration": "2.666667",
+        "size": "2561746"
+    }
+}
+PASS ffprobe plaza
+PASS video meta plaza frames=64
+PASS video decodes plaza
+PASS report PROMO-BREAKDOWN.md
+PASS report GAP-ANALYSIS.md
+PASS report ART-DIRECTION.md
+PASS report ASSET-CHANGES.md
+PASS report CAMERA-COMPARISON.md
+PASS report TECHNICAL-REPORT.md
+PASS report RESIDUAL-ISSUES.md
+PASS report TASK-RESULT.md
+PASS source source/scene.blend
+PASS source source/build_refine.py
+PASS source source/verify_refine.py
+PASS source source/make_boards.py
+PASS source source/scene.glb
+PASS source source/scene_optimized.glb
+PASS source source/DEPENDENCIES.md
+PASS source SHA256SUMS.txt
+PASS manifest exists
+PASS manifest count>=40
+PASS hash reports/ART-DIRECTION.md
+PASS hash reports/ASSET-CHANGES.md
+PASS hash reports/CAMERA-COMPARISON.md
+PASS hash reports/GAP-ANALYSIS.md
+PASS hash reports/PROMO-BREAKDOWN.md
+PASS hash reports/RESIDUAL-ISSUES.md
+PASS hash reports/SKILL-APPLICATION.md
+PASS hash reports/SKILL-AUDIT-PRE-RENDER.md
+PASS hash reports/TASK-RESULT.md
+PASS hash reports/TECHNICAL-REPORT.md
+PASS hash source/DEPENDENCIES.md
+PASS hash source/build_refine.py
+PASS hash source/make_boards.py
+PASS hash source/scene.blend
+PASS hash source/scene.glb
+PASS hash source/scene_optimized.glb
+PASS hash source/verify_refine.py
+PASS hash logs/ai-packet.md
+PASS hash logs/anim2_falls.log
+PASS hash logs/anim2_plaza.log
+PASS hash logs/anim2_vegetation.log
+PASS hash logs/anim2_world.log
+PASS hash logs/build_audit.log
+PASS hash logs/build_final.log
+PASS hash logs/export_full.log
+PASS hash logs/export_opt.log
+PASS hash logs/final_audit.log
+PASS hash logs/final_stills.log
+PASS hash logs/gemini.txt
+PASS hash logs/groq.txt
+PASS hash logs/siliconflow.txt
+PASS hash logs/status.txt
+PASS hash logs/zhipu.txt
+PASS hash images/before_after_board.png
+PASS hash images/bridge_showcase.png
+PASS hash images/close_crate.png
+PASS hash images/close_falls_curtain.png
+PASS hash images/close_grass.png
+PASS hash images/close_sheep_lamb.png
+PASS hash images/close_tree.png
+PASS hash images/falls_far.png
+PASS hash images/far_depth.png
+PASS hash images/grass_mid.png
+PASS hash images/key_env_after.png
+PASS hash images/key_env_before.png
+PASS hash images/key_rescue.png
+PASS hash images/lighting_check.png
+PASS hash images/main.png
+PASS hash images/overview.png
+PASS hash images/player_cam_start.png
+PASS hash images/plaza_low_showcase.png
+PASS hash images/plaza_overall.png
+PASS hash images/promo_contact_sheet.png
+PASS hash images/promo_vs_refine_board.png
+PASS hash images/rock_ground.png
+PASS hash images/sheep_world.png
+PASS hash images/tree_mid.png
+PASS hash images/water_shore.png
+PASS hash images/world_showcase.png
+PASS hash images/zone_crates.png
+PASS hash images/zone_goose.png
+PASS hash images/zone_return.png
+PASS hash images/zone_sluice.png
+PASS hash images/zone_start.png
+PASS hash video/falls.mp4
+PASS hash video/plaza.mp4
+PASS hash video/vegetation.mp4
+PASS hash video/world.mp4
+RESULT PASS 0
