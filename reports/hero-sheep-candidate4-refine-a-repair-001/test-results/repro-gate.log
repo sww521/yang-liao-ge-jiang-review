@@ -1,0 +1,40 @@
+INPUT output/sheep-candidate4-a-repair.glb
+INPUT_BYTES 5417316
+INPUT_SHA256 252eba8baa9b45d6c141edcbbef894a7f62b50ca0a707e47af22180c8a3c62b5
+PASS input parses as GLB 
+PASS no bell/ingot/torus node ['ear.L', 'ear.R', 'head', 'neck', 'shinFL', 'legFL', 'shinFR', 'legFR', 'chest', 'tail', 'shinBL', 'legBL', 'shinBR', 'legBR', 'spine', 'root', 'HunyuanTrioSheep', 'Plaque', 'SheepRig', 'RedCord']
+PASS sheep object exists 
+PASS Plaque object exists 
+PASS RedCord object exists 
+PASS plaque/cord skinned to rig plaque skin=0 cord skin=0
+PASS mesh[0] Mesh_0 finite+indices verts=14749 tris=22796
+PASS mesh[0] material reference valid material=0
+PASS mesh[0] weights clean zero=0 neg=0 unnorm=0
+PASS mesh[1] Cube finite+indices verts=294 tris=156
+PASS mesh[1] material reference valid material=1
+PASS mesh[1] weights clean zero=0 neg=0 unnorm=0
+PASS mesh[2] cord finite+indices verts=1030 tris=1184
+PASS mesh[2] material reference valid material=2
+PASS mesh[2] weights clean zero=0 neg=0 unnorm=0
+PASS degenerate triangles total degenerate=0
+PASS plaque size small dim=[0.1899999976158142, 0.23999999463558197, 0.03500000014901161] bbox=[-0.125, -0.4699999988079071, 0.6119999885559082]..[0.06499999761581421, -0.23000000417232513, 0.6470000147819519]
+PASS plaque at front chest z=0.612 y=-0.470..-0.230
+PASS plaque material has baseColorTexture wood
+PASS plaque jiang texture image named plaque {'bufferView': 15, 'mimeType': 'image/png', 'name': 'plaque'}
+PASS plaque texture size 512x640 (512, 640)
+PASS jiang glyph dark pixels present dark=36509
+PASS redcord material is red redcord.001 factor=[0.75, 0.029999999329447746, 0.029999999329447746, 1]
+PASS redcord connects plaque top to chest cord y=-0.254..-0.124 plaque top y=-0.230
+PASS old bell yellow verts cleared yellow=0
+PASS no shrink-collapsed cluster (baseline collapsed=689, retained chin/chest boundary legit) cluster=225
+PASS chin region geometry present chin-region verts=192
+PASS chest patch geometry present patch-region verts=79
+PASS skin joints 16 
+PASS joint names same as baseline ['root', 'spine', 'chest', 'neck', 'head', 'ear.L', 'ear.R', 'legFL', 'shinFL', 'legFR', 'shinFR', 'tail', 'legBL', 'shinBL', 'legBR', 'shinBR']
+PASS animations 48 channels 
+PASS animation channel keys same as baseline 48 vs 48
+PASS animation 48 channels values unchanged shape_bad=0 max_dt=0.00e+00 max_dv=2.98e-07
+PASS inverse bind matrices unchanged (51st accessor) shape=(16, 16) max_d=5.96e-07
+PASS sheep bbox preserved [-0.718999981880188, -0.7900000214576721, -0.8619999885559082]..[0.718999981880188, 0.8500000238418579, 0.8299999833106995]
+GATE ALL PASS (35/35)
+BOUND_SHA256 252eba8baa9b45d6c141edcbbef894a7f62b50ca0a707e47af22180c8a3c62b5

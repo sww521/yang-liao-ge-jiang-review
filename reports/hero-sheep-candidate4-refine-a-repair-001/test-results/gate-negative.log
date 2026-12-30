@@ -1,0 +1,9 @@
+NEGATIVE no-plaque: gate exit=1 expected!=0 -> PASS
+NEGATIVE no-redcord: gate exit=1 expected!=0 -> PASS
+NEGATIVE no-animation-channels: gate exit=1 expected!=0 -> PASS
+NEGATIVE missing-joints: gate exit=1 expected!=0 -> PASS
+NEGATIVE bell-restored-baseline: gate exit=1 expected!=0 -> PASS
+NEGATIVE wrong-sha256: gate exit=1 expected!=0 -> PASS
+NEGATIVE nonexistent-input: gate exit=1 expected!=0 -> PASS
+NEGATIVE corrupt-input: gate exit=1 expected!=0 -> PASS
+NEGATIVE TESTS ALL PASS
