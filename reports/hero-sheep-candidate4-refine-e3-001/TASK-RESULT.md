@@ -46,3 +46,9 @@
 9. 状态生命周期：原始只读→work-refine 迭代→final/export 定版→creator-project 待验，无跨层残留。
 10. 生产测试共用：gate 与交付共用同一 final GLB 文件核对，无手动重写冒充。
 机器门禁：gate.py exit 0（evidence/logs/gate.log）；故障注入 exit 1（evidence/logs/fault-injection.log）。
+
+## 修订记录（2026-12-30 17:24–17:54，用户亲验后整链修正，最终定版以本节为准）
+- 用户亲验指出 v10 不如原版：眉毛在游戏图仍断（系误用修眉前旧图）、额头黑线、眼睛瑕疵、眉毛进眼睛、铃铛不金黄。阿九停提交、逐处放大对参考图修正：眼睛缩放 0.84→0.90 且图层收紧（瞳孔干净、单高光、眉不入眼）；额头烘焙斑点去斑 176px（近景仍有淡淡残余，如实保留）；铃铛调金黄后用户决定换挂坠。
+- **挂坠变更（用户拍板，偏离任务书第五项「用候选四自带金铃铛」）**：金铃铛换小木牌刻「犟」字（胡桃木纹、代码排版简体、红绳细圈，绑 chest 骨）。铃铛几何 683 顶点收缩藏入胸腔（不挖洞）；木牌 0.19×0.035×0.24m。红绳金元宝方案已做实物对比，用户未选。最终视觉裁决归用户，ChatGPT 复审请按用户决定核对本偏离。
+- 最终文件：assets/final/sheep-candidate4-refine.glb 与 assets/export/sheep-candidate4-refine-hq.glb 同为木牌定版，5,495,844 字节，SHA256 cabccd8f13b300324203a379382825f4a8b1d022467bca010895fd02b367f940；优化版 sheep-candidate4-refine-opt.glb 559,012 字节，SHA256 901a593832249205f219bf21eede943dc8144ce302584f4940c4a2e09dd129bb（meshopt+webp）。正文旧哈希（v10）已被本节取代。
+- 全套 final-*.jpg 已用木牌定版重渲；Creator E3 仍 UNVERIFIED 待补验。

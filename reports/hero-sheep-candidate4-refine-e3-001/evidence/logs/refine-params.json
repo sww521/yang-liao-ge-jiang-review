@@ -15,18 +15,18 @@
  "ear_tip_after": 0.7193547536373138,
  "bell_verts": 212,
  "bell_x_before": [
-  -0.16154373656081378,
-  0.08812589044194809
+  -0.1661942188794237,
+  0.09859023217535914
  ],
  "bell_x_after": [
-  -0.16154373656081378,
-  0.08812589044194809
+  -0.1661942188794237,
+  0.09859023217535914
  ],
  "wool_verts": 1359,
- "bell_faces_remapped": 412,
- "cap_verts": 368,
- "cap_faces": 412,
- "moved_verts": 5269,
+ "bell_faces_remapped": 449,
+ "cap_verts": 395,
+ "cap_faces": 449,
+ "moved_verts": 5355,
  "max_move": 0.06131362423896791,
  "frozen_below0_moved": 198,
  "eyes": [
@@ -36,7 +36,7 @@
     914.64898989899
    ],
    "sclera_px": 792,
-   "layer_px": 4223
+   "layer_px": 2144
   },
   {
    "center_px": [
@@ -44,14 +44,15 @@
     1158.632604843473
    ],
    "sclera_px": 1693,
-   "layer_px": 5464
+   "layer_px": 3201
   }
  ],
- "brow_restored_px": 10418,
+ "brow_restored_px": 7807,
+ "despeckle_px": 176,
  "normal_detail_mask_px": 109864,
- "out": "assets/work-refine/sheep-candidate4-refine-v10.glb",
- "out_bytes": 5260160,
- "out_sha256": "355c5055ab2db6aacc3184824ba3871607c3c5422f4839bab55f30aad2f19d8d",
+ "out": "assets/work-refine/sheep-candidate4-refine-v13.glb",
+ "out_bytes": 5257164,
+ "out_sha256": "27dd3fa5223abb0833969aa6a92502f144c6c18ebebdf46af7737c1c7a96a551",
  "params": {
   "horn_scale": 0.9,
   "horn_falloff_dist": 0.14,
@@ -60,7 +61,7 @@
   "bell_widen_x": 0.16,
   "bell_widen_z": 0.06,
   "bell_cap_y": -0.452,
-  "eye_shrink": 0.84,
+  "eye_shrink": 0.9,
   "wool_smooth_iters": 20,
   "wool_smooth_lambda": 0.34,
   "wool_inflate": 0.004,

@@ -14,12 +14,12 @@ PARAMS = {
  'horn_scale': 0.90, 'horn_falloff_dist': 0.14,
  'ear_shorten': 0.17, 'ear_root_x': 0.42,
  'bell_widen_x': 0.16, 'bell_widen_z': 0.06, 'bell_cap_y': -0.452,
- 'eye_shrink': 0.84,
+ 'eye_shrink': 0.90,
  'wool_smooth_iters': 20, 'wool_smooth_lambda': 0.34, 'wool_inflate': 0.004,
  'curl_amp1': 0.0110, 'curl_amp2': 0.0035,
 }
 SRC = 'assets/source-original/sheep-trio-runtime.glb'
-OUT = 'assets/work-refine/sheep-candidate4-refine-v10.glb'
+OUT = 'assets/work-refine/sheep-candidate4-refine-v13.glb'
 pathlib.Path('assets/work-refine').mkdir(parents=True, exist_ok=True)
 
 data, js, binchunk = load_glb(SRC)
@@ -96,6 +96,11 @@ bw = mask_weight(bell, 0.08)
 cx, cz = -0.035, 0.66
 pos[bell,0] = cx + (pos[bell,0]-cx)*(1+PARAMS['bell_widen_x']*bw[bell])
 pos[bell,2] = cz + (pos[bell,2]-cz)*(1+PARAMS['bell_widen_z']*bw[bell])
+# bell profile: taper top, flare rim (reference bell shape)
+by = pos[bell,1]
+prof = np.interp(by, [-0.55,-0.48,-0.38,-0.28,-0.18], [1.02,1.14,1.0,0.9,0.8])
+pos[bell,0] = cx + (pos[bell,0]-cx)*prof
+pos[bell,2] = cz + (pos[bell,2]-cz)*np.sqrt(prof)
 report['bell_verts']=int(bell.sum())
 report['bell_x_before']=[float(x[bell].min()),float(x[bell].max())]
 report['bell_x_after']=[float(pos[bell,0].min()),float(pos[bell,0].max())]
@@ -132,7 +137,7 @@ report['wool_verts']=int(wool_region.sum())
 # bell faces on full mesh: geometric box + gold/white sampled color (excl cream wool)
 fc_full = full_pos[full_faces].mean(1)
 fcol = col_full[full_faces].mean(1)
-bell_faces_mask = (np.abs(fc_full[:,0]+0.035)<0.14)&(fc_full[:,1]>-0.55)&(fc_full[:,1]<-0.20)&(fc_full[:,2]>0.55)&(((fc_full[:,0]+0.035)/0.125)**2+((fc_full[:,2]-0.66)/0.105)**2<1.0)&(((fcol[:,0]>0.68)&(fcol[:,1]>0.38)&(fcol[:,2]<0.5))|(fcol[:,2]>0.9))
+bell_faces_mask = (np.abs(fc_full[:,0]+0.035)<0.17)&(fc_full[:,1]>-0.55)&(fc_full[:,1]<-0.20)&(fc_full[:,2]>0.55)&(((fc_full[:,0]+0.035)/0.155)**2+((fc_full[:,2]-0.66)/0.13)**2<1.0)&(((fcol[:,0]>0.68)&(fcol[:,1]>0.38)&(fcol[:,2]<0.5))|(fcol[:,2]>0.9))
 bell_face_idx = np.nonzero(bell_faces_mask)[0]
 report['bell_faces_remapped']=int(len(bell_face_idx))
 # duplicate vertices for bell faces with clean gold-patch UVs
@@ -176,13 +181,13 @@ print('eyes found',[(round(e[0]),round(e[1]),int(e[2].sum())) for e in eyes])
 assert len(eyes)==2, 'eye detection failed'
 for cx_e, cy_e, wm in eyes:
     # eye layer = sclera + pupil dark inside dilated white, excluding brow (dark above in island coords handled by distance)
-    dil = ndimage.binary_dilation(wm, iterations=26)
+    dil = ndimage.binary_dilation(wm, iterations=10)
     dark = (tex.max(2)<0.55)
     layer_mask = wm | (dark & dil)
     # remove brow: brow is elongated dark strip on one side; keep dark only within 55px of white centroid axis region
     yy,xx = np.mgrid[0:H,0:W]
     dist_c = np.hypot(xx-cx_e, yy-cy_e)
-    layer_mask &= dist_c < 95
+    layer_mask &= dist_c < 82
     layer_mask = ndimage.binary_fill_holes(layer_mask)
     # base inpaint: diffusion fill of layer area from surrounding skin
     fill = ndimage.binary_dilation(layer_mask, iterations=4)
@@ -203,7 +208,7 @@ for cx_e, cy_e, wm in eyes:
     sx = cx_e + (xx2-cx_e)/s; sy = cy_e + (yy2-cy_e)/s
     src = np.stack([ndimage.map_coordinates(tex[:,:,c], [sy,sx], order=1, mode='nearest') for c in range(3)],axis=2)
     alpha = ndimage.map_coordinates(layer_mask.astype(float), [sy,sx], order=1, mode='constant')
-    alpha = np.clip(alpha*1.4,0,1)
+    alpha = np.clip(alpha*2.5,0,1)
     # only where scaled layer lands; elsewhere keep inpainted base inside fill, original outside
     region = tex2[y0:y1,x0:x1].copy()
     base_region = work[y0:y1,x0:x1]
@@ -220,14 +225,25 @@ for cx_e, cy_e, wm in eyes:
     yy,xx = np.mgrid[0:H,0:W]
     near_eye |= np.hypot(xx-cx_e, yy-cy_e) < 140
 brow &= near_eye
-brow_dil = ndimage.binary_dilation(brow, iterations=2)
+brow_dil = brow
 tex2[brow_dil] = tex[brow_dil]
 report['brow_restored_px'] = int(brow_dil.sum())
+
+# despeckle: remove tiny isolated dark baked spots on light areas (forehead etc)
+dark_spot = (tex2.max(2)<0.45)
+lab_s,n_s = ndimage.label(dark_spot)
+sizes = ndimage.sum(dark_spot, lab_s, range(1,n_s+1)) if n_s else []
+small = np.isin(lab_s, [i+1 for i,sz in enumerate(sizes) if sz<140])
+light_near = ndimage.uniform_filter(tex2.mean(2), size=15) > 0.72
+speck = small & light_near
+med = np.stack([ndimage.median_filter(tex2[:,:,c], size=9) for c in range(3)],axis=2)
+tex2[speck] = med[speck]
+report['despeckle_px'] = int(speck.sum())
 
 # repaint bell gold patch clean (its own island area) with soft gradient
 for yy in range(1925,2025):
     t=(yy-1925)/100
-    tex2[yy,955:1065] = [0.97-0.09*t, 0.72-0.17*t, 0.18-0.13*t]
+    tex2[yy,945:1075] = [1.0-0.08*t, 0.82-0.20*t, 0.07-0.04*t]
 new_tex = Image.fromarray((np.clip(tex2,0,1)*255).astype(np.uint8))
 tex_buf = io.BytesIO(); new_tex.save(tex_buf, format='PNG')
 new_tex_bytes = tex_buf.getvalue()
