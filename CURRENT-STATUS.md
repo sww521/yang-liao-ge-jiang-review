@@ -757,3 +757,11 @@ YLJ-V14-E4-DIAGNOSTIC-001 真机首屏诊断已执行：T1三轮/T2三轮删入�
 - repair2 已提交，最终 GLB SHA256 `9be92aa76929fcb83b0ac4ce748aebf7a6b4f80ab8c79a4d0e0a38fb82af40b0`。
 - E3 UNVERIFIED。
 - 等待 ChatGPT 复审与用户确认，未进入正式项目。
+
+## YLJ-HERO-SHEEP-CANDIDATE4-CHEST-TOPOLOGY-CLOSE-001
+- CHEST-TOPOLOGY-CLOSE-001 submitted。
+- GLB SHA256 `7db5db0f8f66efc25087c7785bf557f5d3b0f0654399048b5a7f62aaec443995`。
+- chest open edges 0。
+- E3 UNVERIFIED。
+- waiting review（等待复审）。
+
