@@ -1,0 +1,15 @@
+PASS mesh count 
+FAIL vertices = orig+368 bell-uv-copy 14815->14815
+PASS triangles unchanged 22852->22852
+PASS material count 
+PASS image count 
+PASS image sizes 
+PASS skin joints 16 
+PASS joint names same 
+PASS animations 48 channels 
+PASS weights clean {'zero_sum': 0, 'negative': 0, 'unnormalized_gt_1e-3': 0, 'max_influences_nonzero': 4}
+PASS animation/skin accessors unchanged same=51 diff=0
+PASS frozen body/legs unmoved frozen=3294 moved=0
+PASS bbox height preserved +-0.02 [-0.7805165648460388, -0.7904226779937744, -0.8615627884864807]..[0.7806683778762817, 0.8581722378730774, 0.8304267525672913] -> [-0.7805165648460388, -0.7904226779937744, -0.8615627884864807]..[0.7806683778762817, 0.8581722378730774, 0.8304267525672913]
+FAIL ear tip shortened 0.781->0.781
+GATE FAIL ['vertices = orig+368 bell-uv-copy', 'ear tip shortened']
