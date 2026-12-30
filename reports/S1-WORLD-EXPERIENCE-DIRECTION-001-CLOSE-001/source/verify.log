@@ -1,0 +1,152 @@
+PASS image main
+PASS image overview
+PASS image zone_start
+PASS image zone_crates
+PASS image zone_sluice
+PASS image zone_goose
+PASS image zone_rescue
+PASS image zone_return
+PASS image close_grass
+PASS image close_tree
+PASS image close_rock
+PASS image close_falls_curtain
+PASS image sluice_compare
+PASS image far_depth
+PASS image player_cam_start
+PASS level route_overall
+PASS level route_outbound
+PASS level route_return
+PASS level zones_relation
+PASS level rescue_compare
+PASS level lamb_back
+PASS level outbound_return_diff
+PASS video exists world_experience
+FFPROBE world_experience {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 384,
+            "height": 216,
+            "r_frame_rate": "4/1",
+            "nb_read_frames": "48"
+        }
+    ],
+    "format": {
+        "duration": "12.000000",
+        "size": "462701"
+    }
+}
+PASS ffprobe world_experience
+PASS video meta world_experience
+PASS video decodes world_experience
+PASS video exists sluice_before_after
+FFPROBE sluice_before_after {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 384,
+            "height": 216,
+            "r_frame_rate": "4/1",
+            "nb_read_frames": "12"
+        }
+    ],
+    "format": {
+        "duration": "3.000000",
+        "size": "81114"
+    }
+}
+PASS ffprobe sluice_before_after
+PASS video meta sluice_before_after
+PASS video decodes sluice_before_after
+PASS video exists rescue_back
+FFPROBE rescue_back {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 384,
+            "height": 216,
+            "r_frame_rate": "4/1",
+            "nb_read_frames": "10"
+        }
+    ],
+    "format": {
+        "duration": "2.500000",
+        "size": "92163"
+    }
+}
+PASS ffprobe rescue_back
+PASS video meta rescue_back
+PASS video decodes rescue_back
+PASS video exists return_escort
+FFPROBE return_escort {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 384,
+            "height": 216,
+            "r_frame_rate": "4/1",
+            "nb_read_frames": "12"
+        }
+    ],
+    "format": {
+        "duration": "3.000000",
+        "size": "110187"
+    }
+}
+PASS ffprobe return_escort
+PASS video meta return_escort
+PASS video decodes return_escort
+PASS report REPORT.md
+PASS report VISUAL-COMPARISON.md
+PASS report LEVEL-EXPERIENCE.md
+PASS report TECHNICAL-VALIDATION.md
+PASS report DEPENDENCY-MANIFEST.md
+PASS report RESIDUAL-ISSUES.md
+PASS hash images/close_falls_curtain.png
+PASS hash images/close_grass.png
+PASS hash images/close_rock.png
+PASS hash images/close_sheep_lamb.png
+PASS hash images/close_tree.png
+PASS hash images/far_depth.png
+PASS hash images/key_env_after.png
+PASS hash images/key_env_before.png
+PASS hash images/key_rescue.png
+PASS hash images/key_return.png
+PASS hash images/main.png
+PASS hash images/overview.png
+PASS hash images/player_cam_start.png
+PASS hash images/sluice_compare.png
+PASS hash images/zone_crates.png
+PASS hash images/zone_goose.png
+PASS hash images/zone_rescue.png
+PASS hash images/zone_return.png
+PASS hash images/zone_sluice.png
+PASS hash images/zone_start.png
+PASS hash level/lamb_back.png
+PASS hash level/outbound_return_diff.png
+PASS hash level/rescue_compare.png
+PASS hash level/route_outbound.png
+PASS hash level/route_overall.png
+PASS hash level/route_return.png
+PASS hash level/zones_relation.png
+PASS hash video/keyframe_1.png
+PASS hash video/keyframe_10.png
+PASS hash video/keyframe_4.5.png
+PASS hash video/rescue_back.mp4
+PASS hash video/return_escort.mp4
+PASS hash video/sluice_before_after.mp4
+PASS hash video/world_experience.mp4
+PASS hash source/anim.log
+PASS hash source/build_close.py
+PASS hash source/make_level_maps.py
+PASS hash source/scene.blend.zip
+PASS hash source/scene.glb
+PASS hash source/stats.log
+PASS hash source/verify_close.py
+PASS hash reports/DEPENDENCY-MANIFEST.md
+PASS hash reports/LEVEL-EXPERIENCE.md
+PASS hash reports/REPORT.md
+PASS hash reports/RESIDUAL-ISSUES.md
+PASS hash reports/TECHNICAL-VALIDATION.md
+PASS hash reports/VISUAL-COMPARISON.md
+RESULT PASS 0
