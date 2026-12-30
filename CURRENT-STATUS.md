@@ -749,3 +749,11 @@ YLJ-V14-E4-DIAGNOSTIC-001 真机首屏诊断已执行：T1三轮/T2三轮删入�
 - 每完成一步（设计、审查、工程、实测），执行方更新本文件：更新日期、最新 Commit、停点、最近完成表、待裁决与下一步，并随该步成果一并推送；只给最终 HEAD，不给中间 Commit。
 - 本文件与具体报告冲突时，以具体报告和最新 Commit 为准，并立即修正本文件。
 - 阶段B（报告122/123）已授权并完成39轮正式实测判定PASS 18/FAIL 15/INVALID 6；不得写成整体E3通过或C′胜B，复审裁决前不重跑。
+
+## YLJ-HERO-SHEEP-CANDIDATE4-REFINE-A-REPAIR-001 定点修复2
+
+- A-REPAIR-001 已提交，HEAD `c901a56d`。
+- ChatGPT 评审要求修复胸部（chest fix）。
+- repair2 已提交，最终 GLB SHA256 `9be92aa76929fcb83b0ac4ce748aebf7a6b4f80ab8c79a4d0e0a38fb82af40b0`。
+- E3 UNVERIFIED。
+- 等待 ChatGPT 复审与用户确认，未进入正式项目。
