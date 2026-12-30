@@ -774,3 +774,9 @@ YLJ-V14-E4-DIAGNOSTIC-001 真机首屏诊断已执行：T1三轮/T2三轮删入�
 - black gap gone。
 - E3 UNVERIFIED。
 - awaiting review（等待复审）。
+
+## EVIDENCE-CLOSE-001
+- EVIDENCE-CLOSE-001 done。
+- merged SHA e5e0dff1 match。
+- 11 final images bound（visual-evidence-final/ 11 final-*.jpg）。
+- E3 UNVERIFIED awaiting review（等待复审）。
