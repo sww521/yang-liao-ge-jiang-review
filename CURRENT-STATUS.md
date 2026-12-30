@@ -765,3 +765,12 @@ YLJ-V14-E4-DIAGNOSTIC-001 真机首屏诊断已执行：T1三轮/T2三轮删入�
 - E3 UNVERIFIED。
 - waiting review（等待复审）。
 
+
+
+## BACKING-CLOSE-001
+- BACKING-CLOSE-001 done。
+- GLB SHA256 `e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a`。
+- gate 37/37。
+- black gap gone。
+- E3 UNVERIFIED。
+- awaiting review（等待复审）。
