@@ -1,0 +1,75 @@
+{
+  "final_head": "866ca1fe26d52f90603b7a7ae8618a67b17482e5",
+  "baseline_head": "0a672e4947e256f271b5160e44053b6fc93be7e8",
+  "parts": [
+    {
+      "path": "reports/hero-sheep-candidate4-refine-a-repair-001/backing-close/sheep.glb.part-00",
+      "bytes": 3145728
+    },
+    {
+      "path": "reports/hero-sheep-candidate4-refine-a-repair-001/backing-close/sheep.glb.part-01",
+      "bytes": 2273596
+    }
+  ],
+  "merged_bytes": 5419324,
+  "merged_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+  "target_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+  "match": true,
+  "screenshots": [
+    {
+      "file": "final-chest-side.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "b56da5dd5c780d15da80c78abd037c21165e8f87c2e97d04ae0250352b7d13ab"
+    },
+    {
+      "file": "final-chin-up.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "d124b54264fc04fccbb9a8b650fd532af4c63beeb4f61906df028d287d326fa2"
+    },
+    {
+      "file": "final-clay-hidden-plaque.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "7824c9c92e34e52fe6b9405292e2bd23a97437082e55f7b7a4a4b7bdb36fe7bd"
+    },
+    {
+      "file": "final-front.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "5c289d533752df9ce6ae51d1ab78846536943cb55396c52849098d7d5566f7d3"
+    },
+    {
+      "file": "final-hidden-plaque-front.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "a1b022c030fe6467160b9b05967811d27005751dbc5c4811fae8c312668f2815"
+    },
+    {
+      "file": "final-left-front45.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "30fc8aff11648dadc6e67bf347fd6331fc0bb6137bd88c1a0b1045da8907ed15"
+    },
+    {
+      "file": "final-left-junction.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "324f9f362df7b927fe619c0f3523f340113839ef5d378e4bd809f37c1e794d21"
+    },
+    {
+      "file": "final-plaque-front.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "576de9760789032ceb681b27cfd4b7755bd23e79f0cc78ccbd7e1fb1f49dfa53"
+    },
+    {
+      "file": "final-plaque-side.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "4a5f38918121c623ca9f1fe85082d97af13a42990c4466b5fec8d213cff11266"
+    },
+    {
+      "file": "final-right-front45.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "953f697b946586c8e4117391cc6a97b77366a35adf0a94e606a613836aa5a84c"
+    },
+    {
+      "file": "final-right-junction.jpg",
+      "input_glb_sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+      "sha256": "0bd5eceafc771298ce2fc8a947be0fad12b6d062f9d67b539bd840f992f0b923"
+    }
+  ]
+}
