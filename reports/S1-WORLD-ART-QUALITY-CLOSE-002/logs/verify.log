@@ -1,0 +1,180 @@
+PASS image main
+PASS image sheep_world
+PASS image zone_start
+PASS image close_grass
+PASS image grass_mid
+PASS image close_tree
+PASS image tree_mid
+PASS image zone_sluice
+PASS image close_falls_curtain
+PASS image sluice_compare
+PASS image water_shore
+PASS image rock_ground
+PASS image far_depth
+PASS image plaza_overall
+PASS image key_rescue
+PASS image key_return
+PASS image overview
+PASS image lighting_check
+PASS image before_after_board
+PASS image near_mid_far_board
+PASS video exists world
+FFPROBE world {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "72"
+        }
+    ],
+    "format": {
+        "duration": "3.000000",
+        "size": "3878147"
+    }
+}
+PASS ffprobe world
+PASS video meta world
+PASS video decodes world
+PASS video exists vegetation
+FFPROBE vegetation {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "48"
+        }
+    ],
+    "format": {
+        "duration": "2.000000",
+        "size": "1126918"
+    }
+}
+PASS ffprobe vegetation
+PASS video meta vegetation
+PASS video decodes vegetation
+PASS video exists falls
+FFPROBE falls {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "56"
+        }
+    ],
+    "format": {
+        "duration": "2.333333",
+        "size": "1459711"
+    }
+}
+PASS ffprobe falls
+PASS video meta falls
+PASS video decodes falls
+PASS video exists rescue
+FFPROBE rescue {
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "56"
+        }
+    ],
+    "format": {
+        "duration": "2.333008",
+        "size": "1797746"
+    }
+}
+PASS ffprobe rescue
+PASS video meta rescue
+PASS video decodes rescue
+PASS report ART-DIRECTION.md
+PASS report ASSET-CHANGES.md
+PASS report CAMERA-COMPARISON.md
+PASS report TECHNICAL-REPORT.md
+PASS report RESIDUAL-ISSUES.md
+PASS report REPORT.md
+PASS source source/scene.blend
+PASS source source/build_art.py
+PASS source source/verify_art.py
+PASS source source/scene.glb
+PASS source source/scene_optimized.glb
+PASS source source/DEPENDENCIES.md
+PASS manifest exists
+PASS manifest file count >= 30
+PASS hash images/before_after_board.png
+PASS hash images/close_falls_curtain.png
+PASS hash images/close_grass.png
+PASS hash images/close_sheep_lamb.png
+PASS hash images/close_tree.png
+PASS hash images/falls_far.png
+PASS hash images/far_depth.png
+PASS hash images/grass_far.png
+PASS hash images/grass_mid.png
+PASS hash images/key_env_after.png
+PASS hash images/key_env_before.png
+PASS hash images/key_rescue.png
+PASS hash images/key_return.png
+PASS hash images/lighting_check.png
+PASS hash images/main.png
+PASS hash images/near_mid_far_board.png
+PASS hash images/overview.png
+PASS hash images/player_cam_start.png
+PASS hash images/plaza_overall.png
+PASS hash images/rock_ground.png
+PASS hash images/sheep_world.png
+PASS hash images/sluice_compare.png
+PASS hash images/tree_far.png
+PASS hash images/tree_mid.png
+PASS hash images/water_shore.png
+PASS hash images/zone_crates.png
+PASS hash images/zone_goose.png
+PASS hash images/zone_rescue.png
+PASS hash images/zone_return.png
+PASS hash images/zone_sluice.png
+PASS hash images/zone_start.png
+PASS hash logs/anim_falls.log
+PASS hash logs/anim_falls2.log
+PASS hash logs/anim_falls3.log
+PASS hash logs/anim_rescue.log
+PASS hash logs/anim_vegetation.log
+PASS hash logs/anim_world.log
+PASS hash logs/anim_world2.log
+PASS hash logs/anim_world3.log
+PASS hash logs/build_final.log
+PASS hash logs/export_full.log
+PASS hash logs/export_opt.log
+PASS hash logs/fault_missing_sheep.log
+PASS hash logs/ffmpeg_falls.log
+PASS hash logs/ffmpeg_rescue.log
+PASS hash logs/ffmpeg_vegetation.log
+PASS hash logs/ffmpeg_world.log
+PASS hash logs/ffprobe_falls.json
+PASS hash logs/ffprobe_rescue.json
+PASS hash logs/ffprobe_vegetation.json
+PASS hash logs/ffprobe_world.json
+PASS hash logs/final_stills.log
+PASS hash reports/ART-DIRECTION.md
+PASS hash reports/ASSET-CHANGES.md
+PASS hash reports/CAMERA-COMPARISON.md
+PASS hash reports/REPORT.md
+PASS hash reports/RESIDUAL-ISSUES.md
+PASS hash reports/TECHNICAL-REPORT.md
+PASS hash source/DEPENDENCIES.md
+PASS hash source/build_art.py
+PASS hash source/make_boards.py
+PASS hash source/scene.blend
+PASS hash source/scene.glb
+PASS hash source/scene_optimized.glb
+PASS hash source/verify_art.py
+PASS hash video/falls.mp4
+PASS hash video/rescue.mp4
+PASS hash video/vegetation.mp4
+PASS hash video/world.mp4
+RESULT PASS 0
