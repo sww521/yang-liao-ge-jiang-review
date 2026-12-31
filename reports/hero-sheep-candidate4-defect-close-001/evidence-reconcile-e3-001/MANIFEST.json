@@ -1,0 +1,638 @@
+{
+ "baseline_head": "a721ca01b75a88232248bb9a739e272434ea7a83",
+ "glb": "creator-project/assets/sheep-candidate4-final.glb",
+ "glb_sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+ "glb_size": 5152652,
+ "images": [
+  {
+   "file": "neck-left.jpg",
+   "size": 18556,
+   "sha256": "9246fb3f8f013864da85b656d8cb5b4ab93bfc1f7832fcec8340424e2e948083",
+   "part": "neck-left",
+   "camera_location": [
+    -1.3,
+    -0.7,
+    0.1
+   ],
+   "camera_target": [
+    -0.35,
+    -0.3,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "neck-right.jpg",
+   "size": 15475,
+   "sha256": "49f86acfbc82eb6d54e369caf62f11a06f66196fe4617a138ffb201b67dec161",
+   "part": "neck-right",
+   "camera_location": [
+    1.3,
+    -0.7,
+    0.1
+   ],
+   "camera_target": [
+    0.35,
+    -0.3,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "neck-front-chin-chest.jpg",
+   "size": 26104,
+   "sha256": "a7314e0ed29ec793a65f7c1d95a678633bf99376bbe2674a4f463257918b0dec",
+   "part": "neck-front-chin-chest",
+   "camera_location": [
+    0,
+    -1.5,
+    -0.25
+   ],
+   "camera_target": [
+    0,
+    -0.45,
+    -0.1
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "ear-left-front.jpg",
+   "size": 17656,
+   "sha256": "e50a0ac890efd76fabcf37e4496c365e09cc320a9c00c9139df3c318185251a7",
+   "part": "ear-left-front",
+   "camera_location": [
+    -1.15,
+    -0.85,
+    0.3
+   ],
+   "camera_target": [
+    -0.62,
+    -0.4,
+    0.1
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "ear-left-back.jpg",
+   "size": 13260,
+   "sha256": "ceb074f4c574a483a9d153a069da04068e5f1a7940775d778a834cc257ee66ff",
+   "part": "ear-left-back",
+   "camera_location": [
+    -1.15,
+    0.55,
+    0.3
+   ],
+   "camera_target": [
+    -0.62,
+    -0.1,
+    0.1
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "ear-right-front.jpg",
+   "size": 15891,
+   "sha256": "dbd9ea87c798911b4bb6e9c7d8c9a504f09c9dac5bc82632e8c8c17a5d1cd778",
+   "part": "ear-right-front",
+   "camera_location": [
+    1.15,
+    -0.85,
+    0.3
+   ],
+   "camera_target": [
+    0.62,
+    -0.4,
+    0.1
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "ear-right-back.jpg",
+   "size": 12650,
+   "sha256": "7fbfd8d6058a23705c91f1464965deceb62c1a70804955183e534f4809695ba1",
+   "part": "ear-right-back",
+   "camera_location": [
+    1.15,
+    0.55,
+    0.3
+   ],
+   "camera_target": [
+    0.62,
+    -0.1,
+    0.1
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "collar-front.jpg",
+   "size": 24411,
+   "sha256": "a0cfb0b93c7d94a05891f1440edffb0df492559ccec9398795900de9f9745312",
+   "part": "collar-front",
+   "camera_location": [
+    0,
+    -1.4,
+    0.05
+   ],
+   "camera_target": [
+    0,
+    -0.45,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "collar-left.jpg",
+   "size": 15811,
+   "sha256": "0f3dde716fdaa938ee01226b0863532ef5828cdb7bd8a25723fe3b6391b7043c",
+   "part": "collar-left",
+   "camera_location": [
+    -1.4,
+    -0.35,
+    0.05
+   ],
+   "camera_target": [
+    -0.4,
+    -0.2,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "collar-right.jpg",
+   "size": 13706,
+   "sha256": "08788a5947c6b942ec26a9774109a0876f11c2ade78d2b5a08fde6c0c4df51d2",
+   "part": "collar-right",
+   "camera_location": [
+    1.4,
+    -0.35,
+    0.05
+   ],
+   "camera_target": [
+    0.4,
+    -0.2,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "collar-back.jpg",
+   "size": 10690,
+   "sha256": "e73f3a6b5dfc55cbc3dae294831b97f0016c2d459c1866ca4b081a5c25255b0d",
+   "part": "collar-back",
+   "camera_location": [
+    0,
+    1.3,
+    0.25
+   ],
+   "camera_target": [
+    0,
+    0.1,
+    0
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "hoof-front-left-bottom.jpg",
+   "size": 18456,
+   "sha256": "565a5aaab28754f8401223b97a618c6199e07ab2be3971b506357e02af61b25a",
+   "part": "hoof-front-left-bottom",
+   "camera_location": [
+    -0.45,
+    -0.85,
+    -1.15
+   ],
+   "camera_target": [
+    -0.3,
+    -0.35,
+    -0.62
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "hoof-front-right-bottom.jpg",
+   "size": 18678,
+   "sha256": "ef5ca4c40e6e5dcb960d86e29c738a1bffe3b5a638cc22955cba77b71162db15",
+   "part": "hoof-front-right-bottom",
+   "camera_location": [
+    0.45,
+    -0.85,
+    -1.15
+   ],
+   "camera_target": [
+    0.3,
+    -0.35,
+    -0.62
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "hoof-back-left-bottom.jpg",
+   "size": 19137,
+   "sha256": "3744a5e1cd91b5d22d9c5fbd25296d9cd58e68632d47b4703734d756e6037852",
+   "part": "hoof-back-left-bottom",
+   "camera_location": [
+    -0.45,
+    0.95,
+    -1.15
+   ],
+   "camera_target": [
+    -0.3,
+    0.4,
+    -0.62
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "hoof-back-right-bottom.jpg",
+   "size": 18667,
+   "sha256": "8e8818f46797bf044608219a72527f6d60a60063c584b295497ba3bc0ef71236",
+   "part": "hoof-back-right-bottom",
+   "camera_location": [
+    0.45,
+    0.95,
+    -1.15
+   ],
+   "camera_target": [
+    0.3,
+    0.4,
+    -0.62
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "body-front.jpg",
+   "size": 27195,
+   "sha256": "602ec277c254dc18c73b8dd33fe96bb1a5d24174df171332d0047d24cef4bd43",
+   "part": "body-front",
+   "camera_location": [
+    0,
+    -2.2,
+    0.15
+   ],
+   "camera_target": [
+    0,
+    0,
+    0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "body-back.jpg",
+   "size": 16988,
+   "sha256": "f9018e917550222cb30dda47f8d90c0eb9c44a1cf75863f711c7b4f73f784b42",
+   "part": "body-back",
+   "camera_location": [
+    0,
+    2.2,
+    0.3
+   ],
+   "camera_target": [
+    0,
+    0,
+    0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "body-left.jpg",
+   "size": 19516,
+   "sha256": "293b18d8026faed338c8ea342158008b35bdc811b1a2f3d029f69218420ec16d",
+   "part": "body-left",
+   "camera_location": [
+    -2.2,
+    0,
+    0.15
+   ],
+   "camera_target": [
+    0,
+    0,
+    0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "body-right.jpg",
+   "size": 16864,
+   "sha256": "793699ed63691cb76ddee0af9c0ecb5be8a6298f4fdfc41242df9aa4e0477617",
+   "part": "body-right",
+   "camera_location": [
+    2.2,
+    0,
+    0.15
+   ],
+   "camera_target": [
+    0,
+    0,
+    0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "body-bottom.jpg",
+   "size": 22443,
+   "sha256": "d27ddfbe283941b497609288b0e92dc77bda832704b26ad2c335a3e0ebf70620",
+   "part": "body-bottom",
+   "camera_location": [
+    0,
+    0,
+    -2.2
+   ],
+   "camera_target": [
+    0,
+    0,
+    -0.2
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "body-top-head.jpg",
+   "size": 20323,
+   "sha256": "fa98351f2807e0c7d99efd51c06288c997ecf494f289f3b49e5266e117941bcf",
+   "part": "body-top-head",
+   "camera_location": [
+    0,
+    -0.7,
+    2.0
+   ],
+   "camera_target": [
+    0,
+    -0.2,
+    0.3
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "chest-plaque.jpg",
+   "size": 24103,
+   "sha256": "7f1dbb8211ab55353f0a6cf3dc98bff58aaf65328f23961711be4fdfbd3d7c97",
+   "part": "chest-plaque",
+   "camera_location": [
+    0,
+    -1.4,
+    -0.3
+   ],
+   "camera_target": [
+    0,
+    -0.55,
+    -0.25
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "horn-root-right.jpg",
+   "size": 19331,
+   "sha256": "4bb996afee7f16279f94a5dc576df3eff2266842be95743dbe28f39296b06749",
+   "part": "horn-root-right",
+   "camera_location": [
+    1.05,
+    -0.75,
+    0.85
+   ],
+   "camera_target": [
+    0.55,
+    -0.35,
+    0.45
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "eye-left.jpg",
+   "size": 19391,
+   "sha256": "728f43d45b3e53428d9ec358e841572a5e4af6b1a9015f920d46eaa48b8aa350",
+   "part": "eye-left",
+   "camera_location": [
+    -0.35,
+    -1.25,
+    0.3
+   ],
+   "camera_target": [
+    -0.22,
+    -0.55,
+    0.18
+   ],
+   "frame": "static(frame1)",
+   "clay": false
+  },
+  {
+   "file": "neck-left-clay.jpg",
+   "size": 9440,
+   "sha256": "87dff21aca65a1e2bd0e81b2e0cd413d511b777e76868be6bbe2079a592824c2",
+   "part": "neck-left-clay",
+   "camera_location": [
+    -1.3,
+    -0.7,
+    0.1
+   ],
+   "camera_target": [
+    -0.35,
+    -0.3,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": true
+  },
+  {
+   "file": "neck-right-clay.jpg",
+   "size": 10375,
+   "sha256": "af1e09bc4f100bc3f57e36a66396a53dad0f88d42d5717f3e706190f2cc1639c",
+   "part": "neck-right-clay",
+   "camera_location": [
+    1.3,
+    -0.7,
+    0.1
+   ],
+   "camera_target": [
+    0.35,
+    -0.3,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": true
+  },
+  {
+   "file": "collar-front-clay.jpg",
+   "size": 9884,
+   "sha256": "0531e1f649a949f5469302a060bffdad8053f6cdc99f0d0ed4ff869e8b877b67",
+   "part": "collar-front-clay",
+   "camera_location": [
+    0,
+    -1.4,
+    0.05
+   ],
+   "camera_target": [
+    0,
+    -0.45,
+    -0.05
+   ],
+   "frame": "static(frame1)",
+   "clay": true
+  },
+  {
+   "file": "anim8-side.jpg",
+   "size": 16582,
+   "sha256": "13ac24d75e570c3be4b93fa75667f53808c4fa509f23afb6fe47aa606303b8e4",
+   "part": "anim8-side",
+   "camera_location": [
+    1.9,
+    0,
+    -0.1
+   ],
+   "camera_target": [
+    0,
+    0,
+    -0.15
+   ],
+   "frame": 8,
+   "clay": false
+  },
+  {
+   "file": "anim8-side-close.jpg",
+   "size": 17130,
+   "sha256": "5310ce64ce284bc02017220bcd2ef8398b51a7e2b0c7affd01326b152e6a1424",
+   "part": "anim8-side-close",
+   "camera_location": [
+    1.55,
+    -0.1,
+    -0.35
+   ],
+   "camera_target": [
+    0.2,
+    0.1,
+    -0.35
+   ],
+   "frame": 8,
+   "clay": false
+  },
+  {
+   "file": "anim15-side.jpg",
+   "size": 15274,
+   "sha256": "265fd0b2ec8a5a41636eeceb01f23417f754355e05d257f946dcdc439def19ab",
+   "part": "anim15-side",
+   "camera_location": [
+    1.9,
+    0,
+    -0.1
+   ],
+   "camera_target": [
+    0,
+    0,
+    -0.15
+   ],
+   "frame": 15,
+   "clay": false
+  },
+  {
+   "file": "anim15-side-close.jpg",
+   "size": 13317,
+   "sha256": "223d04cc79cc278eefa79fc2eb19134d19dca5e2d70fa7fd523dc698cfcdde10",
+   "part": "anim15-side-close",
+   "camera_location": [
+    1.55,
+    -0.1,
+    -0.35
+   ],
+   "camera_target": [
+    0.2,
+    0.1,
+    -0.35
+   ],
+   "frame": 15,
+   "clay": false
+  },
+  {
+   "file": "anim20-side.jpg",
+   "size": 15419,
+   "sha256": "e048e812ed4b5f9b5c8958a0065b3431fb39818cfab151a5ef1e01b6f9eb5e29",
+   "part": "anim20-side",
+   "camera_location": [
+    1.9,
+    0,
+    -0.1
+   ],
+   "camera_target": [
+    0,
+    0,
+    -0.15
+   ],
+   "frame": 20,
+   "clay": false
+  },
+  {
+   "file": "anim20-side-close.jpg",
+   "size": 12440,
+   "sha256": "36f699516c1b74ff98c3fe282aba7ac583953752be53750b9bba4063d8a2ef7c",
+   "part": "anim20-side-close",
+   "camera_location": [
+    1.55,
+    -0.1,
+    -0.35
+   ],
+   "camera_target": [
+    0.2,
+    0.1,
+    -0.35
+   ],
+   "frame": 20,
+   "clay": false
+  },
+  {
+   "file": "anim25-side.jpg",
+   "size": 15812,
+   "sha256": "27efba72fb2a222704a004e9c3adfc3b2ecebedae16194eedb02c6b87a237641",
+   "part": "anim25-side",
+   "camera_location": [
+    1.9,
+    0,
+    -0.1
+   ],
+   "camera_target": [
+    0,
+    0,
+    -0.15
+   ],
+   "frame": 25,
+   "clay": false
+  },
+  {
+   "file": "anim25-side-close.jpg",
+   "size": 13899,
+   "sha256": "7af060ffc6bc0e273bc07b1835e588e50752493896646cef0779d043643486c7",
+   "part": "anim25-side-close",
+   "camera_location": [
+    1.55,
+    -0.1,
+    -0.35
+   ],
+   "camera_target": [
+    0.2,
+    0.1,
+    -0.35
+   ],
+   "frame": 25,
+   "clay": false
+  }
+ ]
+}

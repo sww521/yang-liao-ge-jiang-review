@@ -1,0 +1,9 @@
+# FINAL-REPORT YLJ-HERO-SHEEP-CANDIDATE4-EVIDENCE-RECONCILE-E3-001
+基线HEAD a721ca01b75a88232248bb9a739e272434ea7a83;最终GLB 9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8 5152652字节16骨48通道。
+A渲染绑定:脚本直读creator-project/assets/sheep-candidate4-final.glb,前后哈希一致,35图重渲登记(RENDER-SOURCE-REPORT)。
+B拓扑双口径分开:GLB开放边13520/302/652原始保留;源Blend焊接(容差0.0005审计副本)主体开放边10/木牌0/红绳40,更正此前全零说法(STRUCTURE-AUDIT-REPORT)。
+C七项争议逐项对账(DISPUTE-RECONCILIATION-REPORT),Gemini原文保留。
+D继承复核(ASSET-LINEAGE-RECHECK) E权重动画数值审计异常0(WEIGHT-ANIMATION-AUDIT)。
+F Creator隔离工程准备完成,E3未执行UNVERIFIED(CREATOR-E3-STATUS)。
+H负面12项全非零失败+正向恢复PASS(NEGATIVE-TEST-REPORT)。
+未改模型/正式工程/正式资源,未定稿。残余待用户裁决,待Gemini复审后提交,老登独立复审。
