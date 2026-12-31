@@ -784,3 +784,4 @@ YLJ-V14-E4-DIAGNOSTIC-001 真机首屏诊断已执行：T1三轮/T2三轮删入�
 
 - 2026-12-31 E3-INSPECTION-001 E3 PARTIAL, import/front/animation pass, runtime camera-aimed preview pending.
 - 2026-12-31 E3 correction FAIL animation tears side/rump holes ear hole hoof fragments speckles.
+- 2026-12-31 E3 defect list user-found complete: reports/hero-sheep-candidate4-refine-a-repair-001/e3-inspection-001/DEFECT-LIST.md + screenshots/ (5 screenshots).
