@@ -1,0 +1,13 @@
+1 GLB不存在 exit 2 PASS FAIL GLB missing
+2 GLB哈希不匹配 exit 2 PASS FAIL GLB hash mismatch
+3 源Blend不存在 exit 2 PASS FAIL Blend missing
+4 Mesh缺失 exit 2 PASS FAIL mesh missing
+5 权重NaN exit 2 PASS FAIL weight nan
+6 权重Infinity exit 2 PASS FAIL weight inf
+7 权重负值 exit 2 PASS FAIL weight negative
+8 骨骼索引越界 exit 2 PASS FAIL joint oob
+9 图片证据缺失 exit 2 PASS FAIL image missing __nope__.jpg
+10 图片哈希不匹配 exit 2 PASS FAIL image hash mismatch body-front.jpg
+11 报告引用不存在图片 exit 2 PASS FAIL image missing __nope__.jpg
+12 渲染脚本无法读取模型 exit 2 PASS FAIL GLB missing /nonexistent/model.glb
+positive exit 0 PASS gate

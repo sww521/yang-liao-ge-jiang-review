@@ -1,0 +1,33 @@
+{
+ "blend_path": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/creator-project/source-sheep.blend",
+ "blend_sha256": "3d0a69564da006ce456636d83e06b2c98c070b29c5c0dbf3d8bd77e89d4fc102",
+ "blender_version": "4.2.0",
+ "weld_tolerance": 0.0005,
+ "weld_on_audit_copy_only": true,
+ "objects": {
+  "HunyuanTrioSheep": {
+   "verts_before_weld": 11058,
+   "verts_after_weld": 11054,
+   "edges": 32434,
+   "faces": 21351,
+   "open_edges": 10,
+   "nonmanifold_edges": 0
+  },
+  "Plaque": {
+   "verts_before_weld": 296,
+   "verts_after_weld": 80,
+   "edges": 234,
+   "faces": 156,
+   "open_edges": 0,
+   "nonmanifold_edges": 0
+  },
+  "RedCord": {
+   "verts_before_weld": 1056,
+   "verts_after_weld": 614,
+   "edges": 1796,
+   "faces": 1184,
+   "open_edges": 40,
+   "nonmanifold_edges": 0
+  }
+ }
+}

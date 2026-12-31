@@ -1,0 +1,93 @@
+[
+ {
+  "case": "1 GLB不存在",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL GLB missing",
+  "pass": true
+ },
+ {
+  "case": "2 GLB哈希不匹配",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL GLB hash mismatch",
+  "pass": true
+ },
+ {
+  "case": "3 源Blend不存在",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL Blend missing",
+  "pass": true
+ },
+ {
+  "case": "4 Mesh缺失",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL mesh missing",
+  "pass": true
+ },
+ {
+  "case": "5 权重NaN",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL weight nan",
+  "pass": true
+ },
+ {
+  "case": "6 权重Infinity",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL weight inf",
+  "pass": true
+ },
+ {
+  "case": "7 权重负值",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL weight negative",
+  "pass": true
+ },
+ {
+  "case": "8 骨骼索引越界",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL joint oob",
+  "pass": true
+ },
+ {
+  "case": "9 图片证据缺失",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL image missing __nope__.jpg",
+  "pass": true
+ },
+ {
+  "case": "10 图片哈希不匹配",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL image hash mismatch body-front.jpg",
+  "pass": true
+ },
+ {
+  "case": "11 报告引用不存在图片",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL image missing __nope__.jpg",
+  "pass": true
+ },
+ {
+  "case": "12 渲染脚本无法读取模型",
+  "expected": "nonzero exit FAIL",
+  "actual_exit": 2,
+  "output": "FAIL GLB missing /nonexistent/model.glb",
+  "pass": true
+ },
+ {
+  "case": "恢复正常输入正向测试",
+  "expected": "exit0 PASS",
+  "actual_exit": 0,
+  "output": "PASS gate",
+  "pass": true
+ }
+]
