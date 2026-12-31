@@ -1,0 +1,9 @@
+version,focus,components,winding_inward,winding_outward,winding_inward_frac,normal_reversed,normal_valid,normal_reversed_frac,degenerate,undetermined,nonmanifold_edges
+before,trees,295,6401,29,0.9955,52,4797,0.0108,0,104,1
+before,bushes,51,1199,11,0.9909,0,901,0.0,0,0,0
+before,rocks,98,1800,6,0.9967,2,1455,0.0014,0,2,0
+before,far,18,1208,2,0.9983,0,769,0.0,0,0,0
+after,trees,683,81,10183,0.0079,109,8242,0.0132,0,136,10
+after,bushes,44,13,1145,0.0112,0,804,0.0,0,0,0
+after,rocks,135,20,2020,0.0098,12,1654,0.0073,0,0,1
+after,far,36,8,616,0.0128,9,483,0.0186,0,2,1

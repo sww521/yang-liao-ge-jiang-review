@@ -1,0 +1,103 @@
+{
+ "generated": "2027-01-01T01:29:26+08:00",
+ "inputs": [
+  {
+   "path": "assets/source/props/bell.glb",
+   "purpose": "Hy3D道具bell,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 1039272,
+   "sha256": "4cd3a383edf233c52c3f6a1e5a9ea09f07b573251aa7ad3d6327ed6cecf39653"
+  },
+  {
+   "path": "assets/source/props/sluice.glb",
+   "purpose": "Hy3D道具sluice,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 1196524,
+   "sha256": "13ec3e640a53c940008154a71f85cbec4bf38ddae4d4c31e5ac25c63846f8933"
+  },
+  {
+   "path": "assets/source/props/goose.glb",
+   "purpose": "Hy3D道具goose,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 551140,
+   "sha256": "a32b0099dd6d6404e43a12ab13d7eb90e29a14b112929df6c32d177f8541bb43"
+  },
+  {
+   "path": "assets/source/props/stall.glb",
+   "purpose": "Hy3D道具stall,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 1453820,
+   "sha256": "1026c45b78a7d5bf3ae86a6f0c57a272fe7a5ef5ae4fb8f1b6ca612cbe3a2042"
+  },
+  {
+   "path": "assets/source/props/cart.glb",
+   "purpose": "Hy3D道具cart,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 1955808,
+   "sha256": "f89eeb20037396108b61d7baf23871a905c35e81b6ae0808cb6214873710a0da"
+  },
+  {
+   "path": "assets/source/props/windmill.glb",
+   "purpose": "Hy3D道具windmill,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 459296,
+   "sha256": "8278411fa8d2145e68b2e5ff57c5ff5551f5f8d12e9def82373437c2422c9416"
+  },
+  {
+   "path": "assets/source/props/lantern.glb",
+   "purpose": "Hy3D道具lantern,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 381160,
+   "sha256": "17dae2cdc2603246b910827fcd1f0971fa2cafcb73ca923619e26cc09cbbc34a"
+  },
+  {
+   "path": "assets/source/props/mushroom.glb",
+   "purpose": "Hy3D道具mushroom,build_scene.import_hy3d导入",
+   "participates_in_final_glb": true,
+   "bytes": 420660,
+   "sha256": "46cae6e4730a3074ae6aa5ae274ec0f06e002e362cccb1b38a7688188832a28f"
+  },
+  {
+   "path": "assets/source/textures/crate.png",
+   "purpose": "程序贴图",
+   "participates_in_final_glb": true,
+   "bytes": 6456,
+   "sha256": "dd9dfcaefa3d35da77893fd527199f19ec39c2018ee1423c9a5391ec4908724d"
+  },
+  {
+   "path": "assets/source/textures/wood.png",
+   "purpose": "程序贴图",
+   "participates_in_final_glb": true,
+   "bytes": 2950,
+   "sha256": "379653ad93ee7a8d601790641613f45a3d12f689756b46e9ebb1597d687b6461"
+  },
+  {
+   "path": "assets/source/textures/waterfall.png",
+   "purpose": "程序贴图",
+   "participates_in_final_glb": true,
+   "bytes": 9474,
+   "sha256": "a63238eb89c36f729dd354de5cd32f36e2fadf7148620edb98b85cb2f84c502c"
+  },
+  {
+   "path": "assets/source/route_data.json",
+   "purpose": "路线/区域单一数据源(与src/route_data.json同文件)",
+   "participates_in_final_glb": true,
+   "bytes": 2262,
+   "sha256": "50ba0eadf6723e3bd08d07c5cb46cead08560a919ec4750bbf08c918e925cb92"
+  },
+  {
+   "path": "src/route_data.json",
+   "purpose": "构建脚本实际读取路径",
+   "participates_in_final_glb": true,
+   "bytes": 2262,
+   "sha256": "50ba0eadf6723e3bd08d07c5cb46cead08560a919ec4750bbf08c918e925cb92"
+  },
+  {
+   "path": "assets/source/sheep-candidate4-final.glb",
+   "purpose": "比例参照羊,export_glb排除hero_sheep对象;但其贴图/cord网格泄漏进最终GLB(残余缺陷,见RESIDUAL-ISSUES)",
+   "participates_in_final_glb": false,
+   "bytes": 5419324,
+   "sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+// Water toon effect. Color ramp adapted from LYGIA water palette idea
+// (pow(vec3(.1,.7,.8), 4*(1-x))) - rewritten, not copied wholesale.
+// Creator 3.8.6 compile UNVERIFIED.
+CCEffect %{
+  techniques:
+  - name: opaque
+    passes:
+    - vert: water-vs
+      frag: water-fs
+      properties:
+        mainColor: { value: [1, 1, 1, 1] }
+        foamStrength: { value: 0.6 }
+%}
+CCProgram water-vs %{
+  precision highp float;
+  #include <cc-global>
+  #include <cc-local>
+  in vec3 a_position;
+  in vec3 a_normal;
+  in vec4 a_color;
+  out vec4 v_color;
+  out vec3 v_worldPos;
+  void main() {
+    vec4 wp = cc_matWorld * vec4(a_position, 1.0);
+    v_worldPos = wp.xyz;
+    v_color = a_color;
+    gl_Position = cc_matViewProj * wp;
+  }
+%}
+CCProgram water-fs %{
+  precision highp float;
+  #include <cc-global>
+  in vec4 v_color;
+  in vec3 v_worldPos;
+  layout(location = 0) out vec4 fragColor;
+  uniform WaterParams {
+    vec4 mainColor;
+    float foamStrength;
+    vec3 _padding;
+  };
+  vec3 waterRamp(float x) {
+    return pow(vec3(0.10, 0.70, 0.80), vec3(4.0 * clamp(1.0 - x, 0.0, 1.0)));
+  }
+  void main() {
+    float t = cc_time.x;
+    float wave = sin(v_worldPos.x * 1.8 + t * 1.6) * sin(v_worldPos.z * 1.5 - t * 1.2);
+    float sparkle = smoothstep(0.92, 1.0, wave) * 0.35;
+    vec3 col = mix(v_color.rgb, waterRamp(v_color.g), 0.45);
+    col += sparkle;
+    float foam = smoothstep(0.75, 0.95, v_color.r) * foamStrength;
+    col = mix(col, vec3(1.15), foam * (0.6 + 0.4 * sin(t * 2.0 + v_worldPos.x)));
+    fragColor = vec4(col * mainColor.rgb, 1.0);
+  }
+%}

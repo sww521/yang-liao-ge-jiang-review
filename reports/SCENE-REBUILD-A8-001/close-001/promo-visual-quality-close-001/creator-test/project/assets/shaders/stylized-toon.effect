@@ -1,0 +1,82 @@
+// YLJ stylized toon: warm/cool two-step, cloud shadow, vertex wind.
+// Parameters reviewed by Gemini 2026-12-31. Creator 3.8.6 compile UNVERIFIED.
+CCEffect %{
+  techniques:
+  - name: opaque
+    passes:
+    - vert: toon-vs
+      frag: toon-fs
+      properties:
+        mainColor: { value: [1, 1, 1, 1], editor: { type: color } }
+        lightDir: { value: [0.45, 0.75, 0.35] }
+        windStrength: { value: 0.12 }
+        cloudStrength: { value: 0.4 }
+}%
+
+CCProgram toon-vs %{
+  precision highp float;
+  #include <cc-global>
+  #include <cc-local>
+
+  in vec3 a_position;
+  in vec3 a_normal;
+  in vec4 a_color;
+  in vec2 a_texCoord;
+
+  out vec4 v_color;
+  out vec3 v_normal;
+  out vec3 v_worldPos;
+
+  void main () {
+    vec4 wp = cc_matWorld * vec4(a_position, 1.0);
+    // wind weight: vertex colour alpha (root 0, tip 1); fallback height
+    float w = a_texCoord.x; // wind weight in UV.x
+    float t = cc_time.x;
+    float wind = sin(t * 2.2 + wp.x * 0.5 + wp.z * 0.5) * 0.15
+               + sin(t * 5.5 + wp.x * 1.5) * 0.03;
+    wp.x += wind * w;
+    wp.z += wind * 0.6 * w;
+    v_worldPos = wp.xyz;
+    v_normal = normalize((cc_matWorldIT * vec4(a_normal, 0.0)).xyz);
+    v_color = a_color;
+    gl_Position = cc_matViewProj * wp;
+  }
+}%
+
+CCProgram toon-fs %{
+  precision highp float;
+  #include <cc-global>
+
+  in vec4 v_color;
+  in vec3 v_normal;
+  in vec3 v_worldPos;
+
+  uniform ToonParams {
+    vec4 mainColor;
+    vec3 lightDir;
+    float windStrength;
+    float cloudStrength;
+  };
+
+  out vec4 fragColor;
+
+  void main () {
+    vec3 N = normalize(v_normal);
+    vec3 L = normalize(lightDir);
+    float halfLambert = dot(N, L) * 0.5 + 0.5;
+    float shadowMask = smoothstep(0.48, 0.52, halfLambert);
+    vec3 litCol = v_color.rgb * mainColor.rgb * vec3(1.05, 0.98, 0.88);
+    vec3 shadeCol = v_color.rgb * mainColor.rgb * vec3(0.22, 0.32, 0.45) * 1.35;
+    vec3 col = mix(shadeCol, litCol, shadowMask);
+    // fake cloud shadow: large slow drifting soft blotches
+    float cloud = sin(v_worldPos.x * 0.08 + cc_time.x * 0.15)
+                * cos(v_worldPos.z * 0.06 + cc_time.x * 0.10);
+    cloud = smoothstep(0.1, 0.6, cloud);
+    col *= mix(1.0 - cloudStrength, 1.0, cloud);
+    // height/distance fog toward horizon sky colour
+    float dist = length(v_worldPos.xz);
+    float fog = clamp((dist - 55.0) / 90.0, 0.0, 0.65);
+    col = mix(col, vec3(0.62, 0.80, 0.96), fog);
+    fragColor = vec4(col, mainColor.a);
+  }
+}%

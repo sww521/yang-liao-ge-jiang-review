@@ -1,0 +1,63 @@
+TEST 10 delete-skill-ledger
+EXPECTED gate exit != 0
+ACTUAL gate exit = 1
+DETECTED yes
+RESTORED_HASH_OK True
+--- gate output ---
+PASS exists:evidence/preflight/CLOSE003-PREFLIGHT-REPORT.md 
+PASS exists:evidence/source-input-manifest.json 
+PASS exists:evidence/logs/clean-build.log 
+PASS exists:evidence/logs/clean-verify.log 
+PASS exists:evidence/logs/clean-environment.txt 
+PASS exists:evidence/logs/final-glb-statistics.log 
+PASS exists:evidence/logs/asset-restore.log 
+PASS exists:evidence/normals/audit-before.log 
+PASS exists:evidence/normals/audit-after.log 
+PASS exists:evidence/normals/normals-comparison.csv 
+PASS exists:evidence/normals/NORMAL-AUDIT-METHOD.md 
+PASS exists:evidence/renders/RENDER-EVIDENCE-INDEX.md 
+PASS exists:evidence/creator/A8-CREATOR-E3-TEST-PACKAGE.zip 
+PASS exists:evidence/creator/ZIP-MANIFEST.txt 
+PASS exists:evidence/creator/ZIP-SHA256.txt 
+PASS exists:evidence/creator/RESTORE-TEST.log 
+PASS exists:evidence/creator/ASSET-REFERENCE-CHECK.log 
+PASS exists:evidence/hashes/asset-sha256.txt 
+PASS exists:assets/before/scene-a8-opt.glb 
+PASS exists:assets/final/scene-promo-opt.glb 
+PASS exists:src/build_scene.py 
+PASS exists:src/audit_normals.py 
+PASS exists:src/verify_scene.py 
+PASS exists:src/negative_tests.py 
+PASS exists:src/gate_check.py 
+PASS exists:src/route_data.json 
+PASS exists:creator-test/README-E3.md 
+PASS exists:CLOSE003-TASK-RESULT-FINAL.md 
+PASS exists:ART-DIRECTION-REPORT.md 
+PASS exists:DEFECT-ROOT-CAUSE.md 
+PASS exists:RESIDUAL-ISSUES.md 
+FAIL exists:技能使用账本-A8.md 
+PASS exists:FINAL-ASSET-MANIFEST.json 
+PASS exists:SHA256SUMS.txt 
+PASS nonempty:evidence/renders/before 
+PASS nonempty:evidence/renders/after 
+PASS nonempty:evidence/renders/compare 
+PASS nonempty:assets/source/props 
+PASS manifest_final_sha256 
+PASS manifest_before_sha256 
+PASS manifest_final_bytes 7514468
+PASS report_final_bytes_match 
+PASS report_no_pending_fill 
+PASS report_e3_unverified 
+SHA_MISMATCH 技能使用账本-A8.md
+FAIL sha256sums_all_match entries=136 bad=1
+PASS audit_script_runs rc=0
+PASS focus_winding_outward [0.0079, 0.0112, 0.0098, 0.0128]
+PASS verify_script_passes rc=0
+PASS creator_zip_readable files=25
+PASS creator_zip_has_final_glb ['project/assets/scene/scene-promo-opt.glb', 'project/assets/resources/scene-promo-opt.glb']
+PASS creator_zip_glb_is_final 191d6970c6ed0334
+PASS creator_zip_no_old_glb 
+PASS creator_zip_sha_matches 
+NOTE negative report check skipped only during negative-suite generation; final gate runs without this flag
+GATE_RESULT FAIL exists:技能使用账本-A8.md,sha256sums_all_match
+

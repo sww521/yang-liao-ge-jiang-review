@@ -1,1 +1,58 @@
-{"final_glb":"assets/final/scene-promo-opt.glb","bytes":7514468,"triangles":136987,"meshes":129,"materials":31,"images":14,"nodes":209,"sha256":"191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a","before_glb":"assets/before/scene-a8-opt.glb","before_sha256":"fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c","note":"历史137443/7525196为redo前版本，136987/7514468为唯一最终版，差异来自风动UV重建"}
+{
+ "task": "YLJ-A8-PROMO-VISUAL-QUALITY-EVIDENCE-CLOSE-003",
+ "baseline_head": "4a73f60697c56bf5940fba5468bf84c56ceda582",
+ "final_glb": "assets/final/scene-promo-opt.glb",
+ "final_sha256": "191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a",
+ "bytes": 7514468,
+ "triangles": 136987,
+ "vertices": 157409,
+ "meshes": 129,
+ "materials": 31,
+ "images": 14,
+ "nodes": 209,
+ "before_glb": "assets/before/scene-a8-opt.glb",
+ "before_sha256": "fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c",
+ "before_bytes": 5606760,
+ "before_triangles": 100657,
+ "final_stats": {
+  "file": "assets/final/scene-promo-opt.glb",
+  "bytes": 7514468,
+  "sha256": "191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a",
+  "nodes": 209,
+  "meshes": 129,
+  "primitives": 129,
+  "objects": 197,
+  "vertices": 157409,
+  "triangles": 136987,
+  "materials": 31,
+  "images": 14,
+  "image_bytes": 1594664,
+  "image_formats": {
+   "image/png": 6,
+   "image/jpeg": 8
+  },
+  "embedded_buffer_views": 141,
+  "extensions": []
+ },
+ "before_stats": {
+  "file": "assets/before/scene-a8-opt.glb",
+  "bytes": 5606760,
+  "sha256": "fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c",
+  "nodes": 204,
+  "meshes": 199,
+  "primitives": 199,
+  "objects": 199,
+  "vertices": 106817,
+  "triangles": 100657,
+  "materials": 28,
+  "images": 9,
+  "image_bytes": 1327295,
+  "image_formats": {
+   "image/png": 6,
+   "image/jpeg": 3
+  },
+  "embedded_buffer_views": 209,
+  "extensions": []
+ },
+ "note": "唯一FINAL=scene-promo-opt.glb 7514468字节/136987三角面(按Mesh计,共享Mesh只计一次);历史7525196/137443为dedup共享合并前/重建口径,干净重建实测7526864/137443,差异为共享Mesh计数与导出accessor顺序非确定性,几何与焦点法线审计一致。GLB面=三角面;顶点数!=面数。"
+}

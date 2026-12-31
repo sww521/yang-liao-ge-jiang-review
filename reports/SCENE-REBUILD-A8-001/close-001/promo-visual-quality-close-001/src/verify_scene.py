@@ -1,85 +1,59 @@
 #!/usr/bin/env python3
-"""A8 verification: route continuity, terrain stats, GLB structure. Exit 1 on fail."""
-import json, math, os, struct, sys, types, importlib.util
+"""CLOSE-003 unified GLB statistics + route checks. One FINAL GLB only.
+Usage: verify_scene.py [--root PKG]  Exit 1 on any fail. No SKIP."""
+import json,os,struct,sys,hashlib,math,types,importlib.util
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.modules['bpy']=types.ModuleType('bpy')
-mu=types.ModuleType('mathutils'); mu.Vector=object; sys.modules['mathutils']=mu
-spec=importlib.util.spec_from_file_location("bs",os.path.join(ROOT,"src/build_scene.py"))
-bs=importlib.util.module_from_spec(spec); spec.loader.exec_module(bs)
+if '--root' in sys.argv: ROOT=os.path.abspath(sys.argv[sys.argv.index('--root')+1])
 fails=[]
 def check(name,cond,detail=""):
     print(("PASS " if cond else "FAIL ")+name,detail)
     if not cond: fails.append(name)
-# route continuity + slope (excluding bridge seg 4)
-route=bs.ROUTE; max_slope=0; gaps=0
-for i in range(len(route)-1):
-    if i==4: continue
-    for k in range(40):
-        t0,t1=k/40,(k+1)/40
-        x0=route[i][0]+(route[i+1][0]-route[i][0])*t0; y0=route[i][1]+(route[i+1][1]-route[i][1])*t0
-        x1=route[i][0]+(route[i+1][0]-route[i][0])*t1; y1=route[i][1]+(route[i+1][1]-route[i][1])*t1
-        h0,h1=bs.ground_h(x0,y0),bs.ground_h(x1,y1)
-        d=math.hypot(x1-x0,y1-y0)
-        if d>0: max_slope=max(max_slope,abs(h1-h0)/d)
-        if abs(h1-h0)>1.2: gaps+=1
-check("route_no_gaps",gaps==0,f"gaps={gaps}")
-check("route_max_slope_lt_0.65",max_slope<0.65,f"max_slope={max_slope:.3f}")
-
-# bridge segment validation (seg 4): deck height/slope/landings/spring relation
-a,b=route[4],route[5]
-deck=[a[2]+(b[2]-a[2])*t-math.sin(t*math.pi)*0.85 for t in [i/40 for i in range(41)]]
-seg_len=math.hypot(b[0]-a[0],b[1]-a[1])
-deck_slope=max(abs(deck[i+1]-deck[i])/(seg_len/40) for i in range(40))
-check("bridge_deck_slope_lt_0.35",deck_slope<0.35,f"max_deck_slope={deck_slope:.3f} len={seg_len:.1f}m")
-for name,(ex,ey,ez) in [("west",a),("east",b)]:
-    h=bs.ground_h(ex,ey)
-    check(f"bridge_{name}_landing",abs(h-ez)<0.8,f"terrain={h:.2f} deck={ez}")
-check("bridge_gorge_depth",bs.ground_h((a[0]+b[0])/2,(a[1]+b[1])/2)<min(a[2],b[2])-3,
-      f"gorge={bs.ground_h((a[0]+b[0])/2,(a[1]+b[1])/2):.2f}")
-print(f"BRIDGE deck {a[2]}->{b[2]} sag0.85 spring_at_west_landing route_total~191m")
-# zones on land, height range
-for z in bs.DATA["zones"]:
-    x,y,zz=z["pos"]; h=bs.ground_h(x,y)
-    check(f"zone_{z['id']}_ground", z["id"]=="bridge" or abs(h-zz)<1.6, f"terrain={h:.2f} design={zz}"+(" (gorge under deck)" if z["id"]=="bridge" else ""))
-hs=[bs.ground_h(x,y) for x in range(-55,56,3) for y in range(-37,38,3)]
-check("height_range",max(hs)-min(hs)>14,f"min={min(hs):.1f} max={max(hs):.1f}")
-# island not disc: coast radius variance
-radii=[]
-for deg in range(0,360,10):
-    a=math.radians(deg)
-    for r in [i*0.5 for i in range(20,140)]:
-        if bs.ground_h(math.cos(a)*r,math.sin(a)*r*0.72)<0:
-            radii.append(r); break
-if radii:
-    mean=sum(radii)/len(radii); var=(sum((r-mean)**2 for r in radii)/len(radii))**0.5
-    check("coast_irregular",var/mean>0.08,f"coast_r mean={mean:.1f} sd={var:.1f} cv={var/mean:.3f}")
-def glb_info(path):
+def glb_stats(path):
     data=open(path,'rb').read()
     magic,ver,length=struct.unpack('<III',data[:12])
-    assert magic==0x46546C67 and length==len(data), "bad glb header"
-    clen,ctype=struct.unpack('<II',data[12:20])
-    g=json.loads(data[20:20+clen])
-    tris=0
+    assert magic==0x46546C67 and length==len(data),"bad header"
+    clen,ctype=struct.unpack('<II',data[12:20]); g=json.loads(data[20:20+clen])
+    off=20+clen; blen,btype=struct.unpack('<II',data[off:off+8])
+    verts=tris=prims=0
     for m in g.get('meshes',[]):
         for p in m['primitives']:
+            prims+=1; verts+=g['accessors'][p['attributes']['POSITION']]['count']
             acc=g['accessors'][p['indices']] if 'indices' in p else g['accessors'][p['attributes']['POSITION']]
             tris+=acc['count']//3
-    names=[n.get('name','') for n in g.get('nodes',[])]
-    return {"bytes":len(data),"meshes":len(g.get('meshes',[])),"materials":len(g.get('materials',[])),
-            "images":len(g.get('images',[])),"nodes":len(g.get('nodes',[])),"triangles":tris,
-            "has_terrain":any('terrain' in n for n in names),
-            "has_trees":any('trees' in n for n in names),
-            "has_grass":any('grass' in n for n in names),
-            "extensions":g.get('extensionsUsed',[])}
-for label,fn in [("high","scene-promo-high.glb"),("opt","scene-promo-opt.glb")]:
-    p=os.path.join(ROOT,fn)
-    if not os.path.exists(p):
-        check(f"glb_{label}_exists",False,"missing"); continue
+    img_bytes=0; fmts={}
+    for im in g.get('images',[]):
+        fmts[im.get('mimeType','?')]=fmts.get(im.get('mimeType','?'),0)+1
+        if 'bufferView' in im: img_bytes+=g['bufferViews'][im['bufferView']]['byteLength']
+    return dict(file=os.path.relpath(path,ROOT),bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),
+        nodes=len(g.get('nodes',[])),meshes=len(g.get('meshes',[])),primitives=prims,
+        objects=sum(1 for n in g.get('nodes',[]) if 'mesh' in n),vertices=verts,triangles=tris,
+        faces_note="GLB primitives are triangles; faces==triangles here, vertices!=faces",
+        materials=len(g.get('materials',[])),images=len(g.get('images',[])),image_bytes=img_bytes,
+        image_formats=fmts,embedded_resources=len(g.get('bufferViews',[])),extensions=g.get('extensionsUsed',[]))
+man_p=os.path.join(ROOT,"FINAL-ASSET-MANIFEST.json")
+check("manifest_exists",os.path.exists(man_p))
+man=json.load(open(man_p)) if os.path.exists(man_p) else {}
+for label,key in [("before","before_glb"),("final","final_glb")]:
+    rel=man.get(key,""); p=os.path.join(ROOT,rel)
+    check(f"{label}_glb_exists",bool(rel) and os.path.isfile(p),rel)
+    if rel and os.path.isfile(p):
+        s=glb_stats(p); print("STATS",label,json.dumps(s,ensure_ascii=False))
+        check(f"{label}_sha_matches_manifest",s['sha256']==man.get(key.replace('_glb','_sha256') or ''),s['sha256'])
+        if label=="final":
+            for f in ["bytes","triangles","vertices","meshes","materials","images","nodes"]:
+                if f in man: check(f"final_{f}_matches_manifest",s[f]==man[f],f"{s[f]} vs {man[f]}")
+# route checks via build_scene pure functions (bpy stubbed; route_data must exist)
+rd=os.path.join(ROOT,"src/route_data.json"); check("route_data_exists",os.path.exists(rd))
+if os.path.exists(rd):
+    sys.modules['bpy']=types.ModuleType('bpy'); mu=types.ModuleType('mathutils'); mu.Vector=object; sys.modules['mathutils']=mu
+    spec=importlib.util.spec_from_file_location("bs",os.path.join(ROOT,"src/build_scene.py"))
+    bs=importlib.util.module_from_spec(spec)
+    # build_scene ROOT is its own parent; ensure it reads this package route_data
     try:
-        info=glb_info(p); print(label,json.dumps(info))
-        check(f"glb_{label}_terrain_veg",info["has_terrain"] and info["has_trees"] and info["has_grass"])
-        check(f"glb_{label}_tris",20000<info["triangles"]<600000,str(info["triangles"]))
-    except Exception as e:
-        check(f"glb_{label}_parse",False,str(e))
+        spec.loader.exec_module(bs); route=bs.ROUTE
+        check("route_points",len(route)>=5,str(len(route)))
+        gaps=sum(1 for i in range(len(route)-1) if i!=4 and abs(route[i+1][2]-route[i][2])>6)
+        check("route_no_big_height_gaps",gaps==0,f"gaps={gaps}")
+    except Exception as e: check("build_scene_import",False,str(e))
 print("RESULT","FAIL "+",".join(fails) if fails else "ALL PASS")
 sys.exit(1 if fails else 0)

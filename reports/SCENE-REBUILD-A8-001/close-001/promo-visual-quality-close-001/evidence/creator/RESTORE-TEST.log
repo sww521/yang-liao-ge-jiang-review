@@ -1,0 +1,8 @@
+zip=/home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/evidence/creator/A8-CREATOR-E3-TEST-PACKAGE.zip
+zip_bytes=15803708 zip_sha256=c524f9f6fc2e04c8ada6ee03644b5387254d14cfd5302cbec59aab7fbc34c590
+testzip_bad=None
+files=25
+restored_glb=/home/hatch/workspace/yang-a8-promo-close003/creator-restore/project/assets/scene/scene-promo-opt.glb
+restored_glb_sha256=191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a
+final_glb_sha256=191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a
+match=True
