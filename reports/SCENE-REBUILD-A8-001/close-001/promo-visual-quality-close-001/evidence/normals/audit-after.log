@@ -1,0 +1,44 @@
+materials:
+0 terrain_vcol base None rough 0.949999988079071 metal 0 doubleSided True alpha None
+1 sea base [0.03575443476438522, 0.34935078024864197, 0.6462349891662598, 0.9700000286102295] rough 0.30000001192092896 metal 0 doubleSided True alpha BLEND
+2 water_vcol base [1, 1, 1, 0.8799999952316284] rough 0.1599999964237213 metal 0 doubleSided True alpha BLEND
+3 veg_vcol base None rough 0.8999999761581421 metal 0 doubleSided True alpha None
+4 water base [0.011237646453082561, 0.26840952038764954, 0.48543545603752136, 0.8399999737739563] rough 0.18000000715255737 metal 0 doubleSided True alpha BLEND
+5 falls base None rough 0.25 metal 0 doubleSided True alpha BLEND
+6 foam base [0.9141063094139099, 0.978131890296936, 1, 0.9200000166893005] rough 0.6000000238418579 metal 0 doubleSided True alpha BLEND
+7 lily base [0.04736614227294922, 0.30167657136917114, 0.08153235167264938, 1] rough 0.800000011920929 metal 0 doubleSided True alpha None
+8 wood_dark base [0.14830249547958374, 0.0607781782746315, 0.017744507640600204, 1] rough 0.8999999761581421 metal 0 doubleSided True alpha None
+9 wood base None rough 0.8500000238418579 metal 0 doubleSided True alpha None
+10 crate base None rough 0.8500000238418579 metal 0 doubleSided True alpha None
+11 metal base [0.10564902424812317, 0.11221315711736679, 0.1332085132598877, 1] rough 0.44999998807907104 metal 0.75 doubleSided True alpha None
+12 red base [0.6993935704231262, 0.017744507640600204, 0.009423207491636276, 1] rough 0.550000011920929 metal 0 doubleSided True alpha None
+13 rope base [0.48543545603752136, 0.30167657136917114, 0.11899368464946747, 1] rough 0.949999988079071 metal 0 doubleSided True alpha None
+14 nest base [0.26840952038764954, 0.14830249547958374, 0.051634665578603745, 1] rough None metal 0 doubleSided True alpha None
+15 egg base [0.9351856112480164, 0.8727327585220337, 0.7176234126091003, 1] rough 0.6000000238418579 metal 0 doubleSided True alpha None
+16 stone base [0.30167657136917114, 0.24740411341190338, 0.1811620444059372, 1] rough 0.949999988079071 metal 0 doubleSided True alpha None
+17 lantern base [0.832402229309082, 0.07074027508497238, 0.017744507640600204, 1] rough 0.6000000238418579 metal 0 doubleSided True alpha None
+18 marker base [1, 0.5310492515563965, 0.04736614227294922, 1] rough 0.5 metal 0 doubleSided True alpha None
+19 bronze base [0.26840952038764954, 0.14830249547958374, 0.03575443476438522, 1] rough 0.3799999952316284 metal 0.8500000238418579 doubleSided True alpha None
+20 Material_0 base None rough None metal 0 doubleSided None alpha None
+21 Material_0.001 base None rough None metal 0 doubleSided None alpha None
+22 Material_0.002 base None rough None metal 0 doubleSided None alpha None
+23 Material_0.005 base None rough None metal 0 doubleSided None alpha None
+24 Material_0.006 base None rough None metal 0 doubleSided None alpha None
+25 Material_0.007 base None rough None metal 0 doubleSided None alpha None
+26 Material_0.008 base None rough None metal 0 doubleSided None alpha None
+27 Material_0.010 base None rough None metal 0 doubleSided None alpha None
+28 HunyuanTrioBaked base None rough 0.8999999761581421 metal 0 doubleSided True alpha None
+29 wood.001 base None rough 0.699999988079071 metal 0 doubleSided True alpha None
+30 redcord.001 base [0.75, 0.029999999329447746, 0.029999999329447746, 1] rough 0.550000011920929 metal 0 doubleSided True alpha None
+['terrain_island'] verts 1827 inward_frac 0.238 dark_vcol 0 mat 0
+['trees_merged'] verts 8242 inward_frac 0.465 dark_vcol 0 mat 3
+['bushes_merged'] verts 804 inward_frac 0.465 dark_vcol 0 mat 3
+['grass_flowers_reeds_merged'] verts 11659 inward_frac 0.58 dark_vcol 0 mat 3
+['rocks_merged'] verts 1654 inward_frac 0.458 dark_vcol 0 mat 3
+['far_islands_merged'] verts 483 inward_frac 0.447 dark_vcol 0 mat 3
+
+component face-orientation audit (face normal vs outward from component centroid):
+['trees_merged'] components 683 faces_inward 136 faces_outward 10238 inward_frac 0.013
+['bushes_merged'] components 44 faces_inward 13 faces_outward 1145 inward_frac 0.011
+['rocks_merged'] components 135 faces_inward 20 faces_outward 2020 inward_frac 0.01
+['far_islands_merged'] components 36 faces_inward 9 faces_outward 617 inward_frac 0.014

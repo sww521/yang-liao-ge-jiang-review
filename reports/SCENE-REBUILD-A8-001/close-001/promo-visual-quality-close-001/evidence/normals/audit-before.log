@@ -1,0 +1,41 @@
+materials:
+0 terrain_vcol base None rough 0.949999988079071 metal 0 doubleSided True alpha None
+1 sea base [0.0063095735386013985, 0.19894394278526306, 0.42807474732398987, 0.9599999785423279] rough 0.2199999988079071 metal 0 doubleSided True alpha BLEND
+2 water_deep base [0.002878827741369605, 0.14830249547958374, 0.34935078024864197, 0.8799999952316284] rough 0.15000000596046448 metal 0 doubleSided True alpha BLEND
+3 water base [0.011237646453082561, 0.26840952038764954, 0.48543545603752136, 0.8399999737739563] rough 0.18000000715255737 metal 0 doubleSided True alpha BLEND
+4 falls base None rough 0.25 metal 0 doubleSided True alpha BLEND
+5 foam base [0.9141063094139099, 0.978131890296936, 1, 0.9200000166893005] rough 0.6000000238418579 metal 0 doubleSided True alpha BLEND
+6 lily base [0.04736614227294922, 0.30167657136917114, 0.08153235167264938, 1] rough 0.800000011920929 metal 0 doubleSided True alpha None
+7 veg_vcol base None rough 0.8999999761581421 metal 0 doubleSided True alpha None
+8 wood_dark base [0.14830249547958374, 0.0607781782746315, 0.017744507640600204, 1] rough 0.8999999761581421 metal 0 doubleSided True alpha None
+9 wood base None rough 0.8500000238418579 metal 0 doubleSided True alpha None
+10 crate base None rough 0.8500000238418579 metal 0 doubleSided True alpha None
+11 metal base [0.10564902424812317, 0.11221315711736679, 0.1332085132598877, 1] rough 0.44999998807907104 metal 0.75 doubleSided True alpha None
+12 red base [0.6993935704231262, 0.017744507640600204, 0.009423207491636276, 1] rough 0.550000011920929 metal 0 doubleSided True alpha None
+13 rope base [0.48543545603752136, 0.30167657136917114, 0.11899368464946747, 1] rough 0.949999988079071 metal 0 doubleSided True alpha None
+14 nest base [0.26840952038764954, 0.14830249547958374, 0.051634665578603745, 1] rough None metal 0 doubleSided True alpha None
+15 egg base [0.9351856112480164, 0.8727327585220337, 0.7176234126091003, 1] rough 0.6000000238418579 metal 0 doubleSided True alpha None
+16 stone base [0.34935078024864197, 0.3250369727611542, 0.2792631685733795, 1] rough 0.949999988079071 metal 0 doubleSided True alpha None
+17 lantern base [0.832402229309082, 0.07074027508497238, 0.017744507640600204, 1] rough 0.6000000238418579 metal 0 doubleSided True alpha None
+18 marker base [1, 0.5310492515563965, 0.04736614227294922, 1] rough 0.5 metal 0 doubleSided True alpha None
+19 cloud base [0.9565272927284241, 0.978131890296936, 1, 1] rough None metal 0 doubleSided True alpha None
+20 Material_0 base None rough None metal 0 doubleSided None alpha None
+21 Material_0.001 base None rough None metal 0 doubleSided None alpha None
+22 Material_0.002 base None rough None metal 0 doubleSided None alpha None
+23 Material_0.003 base None rough None metal 0 doubleSided None alpha None
+24 Material_0.004 base None rough None metal 0 doubleSided None alpha None
+25 HunyuanTrioBaked base None rough 0.8999999761581421 metal 0 doubleSided True alpha None
+26 wood.001 base None rough 0.699999988079071 metal 0 doubleSided True alpha None
+27 redcord.001 base [0.75, 0.029999999329447746, 0.029999999329447746, 1] rough 0.550000011920929 metal 0 doubleSided True alpha None
+['terrain_island'] verts 2857 inward_frac 0.239 dark_vcol 0 mat 0
+['trees_merged'] verts 4797 inward_frac 0.526 dark_vcol 0 mat 7
+['bushes_merged'] verts 901 inward_frac 0.513 dark_vcol 0 mat 7
+['grass_flowers_reeds_merged'] verts 13177 inward_frac 0.497 dark_vcol 0 mat 7
+['rocks_merged'] verts 1455 inward_frac 0.531 dark_vcol 0 mat 7
+['far_islands_merged'] verts 769 inward_frac 0.583 dark_vcol 0 mat 7
+
+component face-orientation audit (face normal vs outward from component centroid):
+['trees_merged'] components 295 faces_inward 6447 faces_outward 75 inward_frac 0.989
+['bushes_merged'] components 51 faces_inward 1199 faces_outward 11 inward_frac 0.991
+['rocks_merged'] components 98 faces_inward 1800 faces_outward 6 inward_frac 0.997
+['far_islands_merged'] components 18 faces_inward 1208 faces_outward 2 inward_frac 0.998

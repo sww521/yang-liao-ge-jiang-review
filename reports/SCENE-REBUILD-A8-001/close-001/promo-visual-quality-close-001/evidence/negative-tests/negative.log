@@ -1,0 +1,5 @@
+PASS winding_outward_in_source
+PASS fault_injection_winding_detectable
+PASS truncated_glb_rejected
+PASS opt_normals_outward [0.013, 0.011, 0.01, 0.014]
+RESULT ALL PASS
