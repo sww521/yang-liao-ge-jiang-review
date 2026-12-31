@@ -1,0 +1,1601 @@
+[
+ {
+  "path": "/home/hatch/workspace/yang-candidate4-visual-close-002/output/sheep-visual-close.glb",
+  "bytes": 5419324,
+  "sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+  "asset": {
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "version": "2.0"
+  },
+  "scene_nodes": [
+   19
+  ],
+  "nodes": [
+   {
+    "name": "ear.L",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     0.4200000762939453,
+     -0.034731537103652954,
+     -0.0937749445438385
+    ],
+    "rotation": [
+     -0.6885489821434021,
+     -0.5404905080795288,
+     -0.37618839740753174,
+     0.30373120307922363
+    ],
+    "scale": [
+     0.9999999403953552,
+     0.9999998807907104,
+     1.0000001192092896
+    ]
+   },
+   {
+    "name": "ear.R",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -0.4200000464916229,
+     -0.03473157435655594,
+     -0.09377468377351761
+    ],
+    "rotation": [
+     -0.6885488033294678,
+     0.5404906868934631,
+     0.37618863582611084,
+     0.3037309944629669
+    ],
+    "scale": [
+     1.0000001192092896,
+     1.000000238418579,
+     1
+    ]
+   },
+   {
+    "name": "head",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     0,
+     1
+    ],
+    "translation": [
+     -1.4901745608959446e-14,
+     0.26925814151763916,
+     1.4901161193847656e-08
+    ],
+    "rotation": [
+     -0.012899951077997684,
+     -2.1000320771236147e-07,
+     1.3774967833057872e-09,
+     0.9999167919158936
+    ],
+    "scale": [
+     1,
+     1,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "neck",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     2
+    ],
+    "translation": [
+     -9.621142316000586e-16,
+     0.31622767448425293,
+     0
+    ],
+    "rotation": [
+     -0.42074811458587646,
+     -1.2681388739110844e-07,
+     -1.0225347324421818e-07,
+     0.9071775078773499
+    ],
+    "scale": [
+     1,
+     0.9999998807907104,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "shinFL",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -2.4564819511851965e-08,
+     0.19999989867210388,
+     3.0165825393169143e-08
+    ],
+    "rotation": [
+     -1.0430818520035245e-07,
+     -1.9518477500923836e-08,
+     -4.1931372152248514e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legFL",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     4
+    ],
+    "translation": [
+     0.2799997925758362,
+     0.2181970775127411,
+     0.5154510736465454
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -1.0696999197534751e-07,
+     2.3385766212413728e-07,
+     0.5847103595733643
+    ],
+    "scale": [
+     1,
+     0.9999999403953552,
+     0.9999997615814209
+    ]
+   },
+   {
+    "name": "shinFR",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -2.4564762668433104e-08,
+     0.19999973475933075,
+     5.20886054289349e-08
+    ],
+    "rotation": [
+     -7.450586281265714e-08,
+     -1.9518477500923836e-08,
+     -4.193143610109473e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legFR",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     6
+    ],
+    "translation": [
+     -0.28000015020370483,
+     0.21819709241390228,
+     0.5154508948326111
+    ],
+    "rotation": [
+     0.8112421631813049,
+     -1.0697007013504845e-07,
+     2.3385771896755614e-07,
+     0.5847103595733643
+    ],
+    "scale": [
+     1,
+     0.9999998807907104,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "chest",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     3,
+     5,
+     7
+    ],
+    "translation": [
+     5.3135288188713506e-14,
+     0.31622758507728577,
+     -5.306588946041302e-08
+    ],
+    "rotation": [
+     -8.940696716308594e-08,
+     -3.963867243328423e-07,
+     -7.98221216772102e-14,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "tail",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     1.5613674975156755e-07,
+     -0.24033299088478088,
+     -0.13281555473804474
+    ],
+    "rotation": [
+     -0.8857792615890503,
+     -2.488430368430272e-07,
+     -5.663802085109637e-07,
+     0.4641067683696747
+    ],
+    "scale": [
+     1,
+     0.9999998807907104,
+     0.9999998211860657
+    ]
+   },
+   {
+    "name": "shinBL",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -5.155282778446235e-08,
+     0.20000000298023224,
+     5.9170616850678925e-08
+    ],
+    "rotation": [
+     -1.1241308821025985e-15,
+     1.609858912843265e-08,
+     -3.841455509245861e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legBL",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     10
+    ],
+    "translation": [
+     0.27999964356422424,
+     -0.16760040819644928,
+     0.28144288063049316
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -3.473010679044819e-07,
+     5.3753285556013e-07,
+     0.584710419178009
+    ],
+    "scale": [
+     1,
+     1,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "shinBR",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     1.3032419587943878e-10,
+     0.19999995827674866,
+     -2.9086349329077166e-08
+    ],
+    "rotation": [
+     -1.3411046495548362e-07,
+     -6.172351518785035e-09,
+     -3.8414849967693954e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legBR",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     12
+    ],
+    "translation": [
+     -0.28000032901763916,
+     -0.16760052740573883,
+     0.2814422845840454
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -3.625319777711411e-07,
+     5.164015419723e-07,
+     0.5847103595733643
+    ],
+    "scale": [
+     1,
+     0.9999999403953552,
+     0.9999997615814209
+    ]
+   },
+   {
+    "name": "spine",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     8,
+     9,
+     11,
+     13
+    ],
+    "translation": [
+     1.836382601538844e-08,
+     0.09999996423721313,
+     -0.2999998927116394
+    ],
+    "rotation": [
+     0.584710419178009,
+     4.520152003806288e-07,
+     3.6158590432933124e-07,
+     0.8112421035766602
+    ],
+    "scale": null
+   },
+   {
+    "name": "root",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     14
+    ],
+    "translation": [
+     0,
+     -0.20000000298023224,
+     -0.05000000074505806
+    ],
+    "rotation": [
+     -8.835304043941505e-09,
+     3.0606390311049836e-08,
+     -5.408335543767454e-16,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "HunyuanTrioSheep",
+    "mesh": 0,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "Plaque",
+    "mesh": 1,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "RedCord",
+    "mesh": 2,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "SheepRig",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     16,
+     17,
+     18,
+     15
+    ],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   }
+  ],
+  "meshes": [
+   {
+    "name": "Mesh_0",
+    "vertices": 14843,
+    "triangles": 22073,
+    "primitives": 1,
+    "materials": [
+     0
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "name": "Cube",
+    "vertices": 296,
+    "triangles": 156,
+    "primitives": 1,
+    "materials": [
+     1
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "name": "cord",
+    "vertices": 1056,
+    "triangles": 1184,
+    "primitives": 1,
+    "materials": [
+     2
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ],
+  "materials": [
+   "HunyuanTrioBaked",
+   "wood",
+   "redcord.001"
+  ],
+  "images": [
+   {
+    "name": "trio-baked-normal-1024",
+    "mime": "image/png",
+    "bytes": 1032277,
+    "sha256": "f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5"
+   },
+   {
+    "name": "trio-baked-2048",
+    "mime": "image/png",
+    "bytes": 3137505,
+    "sha256": "b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5"
+   },
+   {
+    "name": "plaque",
+    "mime": "image/png",
+    "bytes": 240806,
+    "sha256": "df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a"
+   }
+  ],
+  "skins": [
+   {
+    "joints": [
+     "root",
+     "spine",
+     "chest",
+     "neck",
+     "head",
+     "ear.L",
+     "ear.R",
+     "legFL",
+     "shinFL",
+     "legFR",
+     "shinFR",
+     "tail",
+     "legBL",
+     "shinBL",
+     "legBR",
+     "shinBR"
+    ],
+    "skeleton": null
+   }
+  ],
+  "animations": [
+   {
+    "name": "SheepRigAction",
+    "channels": 48,
+    "samplers": 48,
+    "targets": {
+     "translation": 16,
+     "rotation": 16,
+     "scale": 16
+    },
+    "target_nodes": [
+     "chest",
+     "ear.L",
+     "ear.R",
+     "head",
+     "legBL",
+     "legBR",
+     "legFL",
+     "legFR",
+     "neck",
+     "root",
+     "shinBL",
+     "shinBR",
+     "shinFL",
+     "shinFR",
+     "spine",
+     "tail"
+    ]
+   }
+  ],
+  "accessors": 69,
+  "bufferViews": 72
+ },
+ {
+  "path": "/home/hatch/workspace/yang-candidate4-refine-e3-001/assets/final/sheep-candidate4-refine.glb",
+  "bytes": 5495844,
+  "sha256": "cabccd8f13b300324203a379382825f4a8b1d022467bca010895fd02b367f940",
+  "asset": {
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "version": "2.0"
+  },
+  "scene_nodes": [
+   17,
+   18,
+   19
+  ],
+  "nodes": [
+   {
+    "name": "ear.L",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     0.4200000464916229,
+     -0.034731484949588776,
+     -0.09377483278512955
+    ],
+    "rotation": [
+     -0.6885488033294678,
+     -0.5404906272888184,
+     -0.37618863582611084,
+     0.30373117327690125
+    ],
+    "scale": [
+     1.0000001192092896,
+     1.000000238418579,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "ear.R",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -0.4200000464916229,
+     -0.034731484949588776,
+     -0.09377483278512955
+    ],
+    "rotation": [
+     -0.6885488033294678,
+     0.5404906272888184,
+     0.37618863582611084,
+     0.30373117327690125
+    ],
+    "scale": [
+     1.0000001192092896,
+     1.000000238418579,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "head",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     0,
+     1
+    ],
+    "translation": [
+     -1.9827347229328662e-16,
+     0.2692582607269287,
+     1.4901161193847656e-08
+    ],
+    "rotation": [
+     -0.012900025583803654,
+     -2.979987634432746e-08,
+     -3.8443512262453794e-10,
+     0.9999167919158936
+    ],
+    "scale": [
+     1,
+     0.9999998807907104,
+     1
+    ]
+   },
+   {
+    "name": "neck",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     2
+    ],
+    "translation": [
+     2.3629966120755283e-15,
+     0.3162277042865753,
+     5.587935447692871e-09
+    ],
+    "rotation": [
+     -0.4207480251789093,
+     -1.2409977045990672e-07,
+     -8.2635928322361e-08,
+     0.9071775674819946
+    ],
+    "scale": [
+     1,
+     0.9999998807907104,
+     1
+    ]
+   },
+   {
+    "name": "shinFL",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -2.193733905642148e-08,
+     0.19999998807907104,
+     -5.960618665312722e-10
+    ],
+    "rotation": [
+     -5.960467319710006e-08,
+     -1.4901139877565583e-08,
+     9.039096582341699e-09,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legFL",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     4
+    ],
+    "translation": [
+     0.27999982237815857,
+     0.21819715201854706,
+     0.515451192855835
+    ],
+    "rotation": [
+     0.8112422227859497,
+     -7.265413870527482e-08,
+     1.5404459929868608e-07,
+     0.5847102403640747
+    ],
+    "scale": [
+     1,
+     0.9999999403953552,
+     0.9999998807907104
+    ]
+   },
+   {
+    "name": "shinFR",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -2.193733905642148e-08,
+     0.19999997317790985,
+     2.5630017219668844e-08
+    ],
+    "rotation": [
+     -5.960467319710006e-08,
+     -1.4901139877565583e-08,
+     9.039096582341699e-09,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legFR",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     6
+    ],
+    "translation": [
+     -0.2800001800060272,
+     0.21819715201854706,
+     0.5154509544372559
+    ],
+    "rotation": [
+     0.8112422227859497,
+     -7.265413870527482e-08,
+     1.5404459929868608e-07,
+     0.5847102403640747
+    ],
+    "scale": [
+     1,
+     0.9999999403953552,
+     0.9999998807907104
+    ]
+   },
+   {
+    "name": "chest",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     3,
+     5,
+     7
+    ],
+    "translation": [
+     2.4250443165607476e-15,
+     0.3162277042865753,
+     -1.0940674144421791e-08
+    ],
+    "rotation": [
+     -4.470348002882929e-08,
+     4.372181550138521e-08,
+     -1.459667483454455e-14,
+     1
+    ],
+    "scale": [
+     1,
+     1,
+     1.0000001192092896
+    ]
+   },
+   {
+    "name": "tail",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     3.2640283365026335e-08,
+     -0.24033303558826447,
+     -0.1328156292438507
+    ],
+    "rotation": [
+     -0.8857793807983398,
+     -4.3197132981731556e-08,
+     -1.3524123687602696e-07,
+     0.46410661935806274
+    ],
+    "scale": [
+     1,
+     1,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "shinBL",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     2.77075145049821e-08,
+     0.20000006258487701,
+     4.2319250326272595e-08
+    ],
+    "rotation": [
+     -1.1920928955078125e-07,
+     -2.0751712167084912e-15,
+     -3.24391038475369e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legBL",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     10
+    ],
+    "translation": [
+     0.2799999415874481,
+     -0.16760064661502838,
+     0.2814428210258484
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -8.945129081894265e-08,
+     1.307398207472943e-07,
+     0.584710419178009
+    ],
+    "scale": [
+     1,
+     0.9999999403953552,
+     0.9999998211860657
+    ]
+   },
+   {
+    "name": "shinBR",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -2.09484429802842e-09,
+     0.20000004768371582,
+     -2.6822116083735636e-08
+    ],
+    "rotation": [
+     -8.940693874137651e-08,
+     -2.151273611832559e-14,
+     -3.243907897854115e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legBR",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     12
+    ],
+    "translation": [
+     -0.28000006079673767,
+     -0.16760067641735077,
+     0.28144264221191406
+    ],
+    "rotation": [
+     0.8112422227859497,
+     -8.945119134295965e-08,
+     1.307399202232773e-07,
+     0.5847102999687195
+    ],
+    "scale": [
+     1,
+     1.0000001192092896,
+     1.000000238418579
+    ]
+   },
+   {
+    "name": "spine",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     8,
+     9,
+     11,
+     13
+    ],
+    "translation": [
+     1.0602361655287496e-08,
+     0.09999997913837433,
+     -0.2999999523162842
+    ],
+    "rotation": [
+     0.5847103595733643,
+     8.53488231200572e-08,
+     8.218033542561898e-08,
+     0.8112421035766602
+    ],
+    "scale": null
+   },
+   {
+    "name": "root",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     14
+    ],
+    "translation": [
+     0,
+     -0.20000000298023224,
+     -0.05000000074505806
+    ],
+    "rotation": [
+     -8.835302267584666e-09,
+     1.7670604535169332e-08,
+     -3.122502521456049e-16,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "HunyuanTrioSheep",
+    "mesh": 0,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "SheepRig",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     16,
+     15
+    ],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "Plaque",
+    "mesh": 1,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "Torus",
+    "mesh": 2,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   }
+  ],
+  "meshes": [
+   {
+    "name": "Mesh_0",
+    "vertices": 14888,
+    "triangles": 22852,
+    "primitives": 1,
+    "materials": [
+     0
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "name": "Cube",
+    "vertices": 384,
+    "triangles": 188,
+    "primitives": 1,
+    "materials": [
+     1
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "name": "Torus",
+    "vertices": 2304,
+    "triangles": 1152,
+    "primitives": 1,
+    "materials": [
+     2
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ],
+  "materials": [
+   "HunyuanTrioBaked",
+   "wood",
+   "redcord"
+  ],
+  "images": [
+   {
+    "name": "trio-baked-normal-1024",
+    "mime": "image/png",
+    "bytes": 1032277,
+    "sha256": "f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5"
+   },
+   {
+    "name": "trio-baked-2048",
+    "mime": "image/png",
+    "bytes": 3137505,
+    "sha256": "b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5"
+   },
+   {
+    "name": "plaque",
+    "mime": "image/png",
+    "bytes": 240806,
+    "sha256": "df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a"
+   }
+  ],
+  "skins": [
+   {
+    "joints": [
+     "root",
+     "spine",
+     "chest",
+     "neck",
+     "head",
+     "ear.L",
+     "ear.R",
+     "legFL",
+     "shinFL",
+     "legFR",
+     "shinFR",
+     "tail",
+     "legBL",
+     "shinBL",
+     "legBR",
+     "shinBR"
+    ],
+    "skeleton": null
+   }
+  ],
+  "animations": [
+   {
+    "name": "SheepRigAction",
+    "channels": 48,
+    "samplers": 48,
+    "targets": {
+     "translation": 16,
+     "rotation": 16,
+     "scale": 16
+    },
+    "target_nodes": [
+     "chest",
+     "ear.L",
+     "ear.R",
+     "head",
+     "legBL",
+     "legBR",
+     "legFL",
+     "legFR",
+     "neck",
+     "root",
+     "shinBL",
+     "shinBR",
+     "shinFL",
+     "shinFR",
+     "spine",
+     "tail"
+    ]
+   }
+  ],
+  "accessors": 69,
+  "bufferViews": 72
+ },
+ {
+  "path": "/home/hatch/workspace/yang-defect-close-001/export/sheep-defect-close.glb",
+  "bytes": 5152652,
+  "sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+  "asset": {
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "version": "2.0"
+  },
+  "scene_nodes": [
+   19
+  ],
+  "nodes": [
+   {
+    "name": "ear.L",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     0.4200001358985901,
+     -0.03473152965307236,
+     -0.0937749519944191
+    ],
+    "rotation": [
+     -0.6885490417480469,
+     -0.540490448474884,
+     -0.37618836760520935,
+     0.30373111367225647
+    ],
+    "scale": [
+     0.9999999403953552,
+     0.9999998211860657,
+     1.0000001192092896
+    ]
+   },
+   {
+    "name": "ear.R",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -0.4200000762939453,
+     -0.03473156690597534,
+     -0.09377466887235641
+    ],
+    "rotation": [
+     -0.6885488629341125,
+     0.5404906868934631,
+     0.37618863582611084,
+     0.30373093485832214
+    ],
+    "scale": [
+     0.9999999403953552,
+     0.9999998807907104,
+     1
+    ]
+   },
+   {
+    "name": "head",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     0,
+     1
+    ],
+    "translation": [
+     -6.217946893049414e-15,
+     0.26925814151763916,
+     1.4901161193847656e-08
+    ],
+    "rotation": [
+     -0.012899942696094513,
+     -2.8377436933624267e-07,
+     5.854024487383924e-10,
+     0.9999167919158936
+    ],
+    "scale": null
+   },
+   {
+    "name": "neck",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     2
+    ],
+    "translation": [
+     -8.728803270463548e-15,
+     0.31622767448425293,
+     3.725290298461914e-09
+    ],
+    "rotation": [
+     -0.4207480847835541,
+     -1.1066353522437566e-07,
+     -1.516397531986513e-07,
+     0.9071775674819946
+    ],
+    "scale": null
+   },
+   {
+    "name": "shinFL",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     3.66476768931534e-08,
+     0.19999994337558746,
+     4.3861803078470984e-11
+    ],
+    "rotation": [
+     1.4901125666710868e-08,
+     -9.149209390102442e-09,
+     -6.92048445216642e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legFL",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     4
+    ],
+    "translation": [
+     0.2799997627735138,
+     0.2181970328092575,
+     0.5154510736465454
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -1.604072537020329e-07,
+     2.871407787097269e-07,
+     0.5847103595733643
+    ],
+    "scale": null
+   },
+   {
+    "name": "shinFR",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     6.845670696975503e-09,
+     0.19999977946281433,
+     1.1877055783315882e-08
+    ],
+    "rotation": [
+     -1.490132817139056e-08,
+     -9.149252022666587e-09,
+     -6.92051287387585e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legFR",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     6
+    ],
+    "translation": [
+     -0.2800001800060272,
+     0.2181970626115799,
+     0.5154508352279663
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -1.604075379191272e-07,
+     2.87140920818274e-07,
+     0.584710419178009
+    ],
+    "scale": [
+     1,
+     0.9999998807907104,
+     0.9999998211860657
+    ]
+   },
+   {
+    "name": "chest",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     3,
+     5,
+     7
+    ],
+    "translation": [
+     4.3938370465883975e-14,
+     0.31622758507728577,
+     -4.2654704657252296e-08
+    ],
+    "rotation": [
+     -6.705523247774181e-08,
+     -3.846536742457829e-07,
+     -6.254848391616316e-14,
+     1
+    ],
+    "scale": [
+     1,
+     0.9999998807907104,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "tail",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     1.6624525756014918e-07,
+     -0.24033299088478088,
+     -0.1328156590461731
+    ],
+    "rotation": [
+     -0.8857792019844055,
+     -2.6279823828190274e-07,
+     -6.071612688174355e-07,
+     0.4641069173812866
+    ],
+    "scale": [
+     1,
+     1,
+     1.0000001192092896
+    ]
+   },
+   {
+    "name": "shinBL",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -3.248159430313535e-08,
+     0.19999992847442627,
+     9.231060715819694e-08
+    ],
+    "rotation": [
+     -4.470348358154297e-08,
+     2.8874522328692365e-08,
+     -7.681911995405244e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legBL",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     10
+    ],
+    "translation": [
+     0.27999961376190186,
+     -0.16760039329528809,
+     0.28144288063049316
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -4.0157866010304133e-07,
+     5.896503125768504e-07,
+     0.584710419178009
+    ],
+    "scale": [
+     1,
+     0.9999998211860657,
+     0.9999997615814209
+    ]
+   },
+   {
+    "name": "shinBR",
+    "mesh": null,
+    "skin": null,
+    "children": [],
+    "translation": [
+     -1.553264183939973e-08,
+     0.19999998807907104,
+     2.150840572312518e-08
+    ],
+    "rotation": [
+     -7.450589123436657e-08,
+     -4.380830809225245e-09,
+     -7.681927627345431e-08,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "legBR",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     12
+    ],
+    "translation": [
+     -0.28000035881996155,
+     -0.16760048270225525,
+     0.28144213557243347
+    ],
+    "rotation": [
+     0.8112421035766602,
+     -4.1337642642247374e-07,
+     5.732819658987864e-07,
+     0.584710419178009
+    ],
+    "scale": [
+     1,
+     0.9999999403953552,
+     0.9999999403953552
+    ]
+   },
+   {
+    "name": "spine",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     8,
+     9,
+     11,
+     13
+    ],
+    "translation": [
+     2.1204749955927582e-08,
+     0.09999993443489075,
+     -0.299999862909317
+    ],
+    "rotation": [
+     0.5847103595733643,
+     4.79045297652192e-07,
+     3.86605080393565e-07,
+     0.8112421631813049
+    ],
+    "scale": [
+     1,
+     0.9999999403953552,
+     1
+    ]
+   },
+   {
+    "name": "root",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     14
+    ],
+    "translation": [
+     0,
+     -0.20000000298023224,
+     -0.05000000074505806
+    ],
+    "rotation": [
+     -8.835304932119925e-09,
+     3.53412197284797e-08,
+     -6.245009278076834e-16,
+     1
+    ],
+    "scale": null
+   },
+   {
+    "name": "HunyuanTrioSheep",
+    "mesh": 0,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "Plaque",
+    "mesh": 1,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "RedCord",
+    "mesh": 2,
+    "skin": 0,
+    "children": [],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   },
+   {
+    "name": "SheepRig",
+    "mesh": null,
+    "skin": null,
+    "children": [
+     16,
+     17,
+     18,
+     15
+    ],
+    "translation": null,
+    "rotation": null,
+    "scale": null
+   }
+  ],
+  "meshes": [
+   {
+    "name": "Mesh_0",
+    "vertices": 19293,
+    "triangles": 22134,
+    "primitives": 1,
+    "materials": [
+     0
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "name": "Cube",
+    "vertices": 296,
+    "triangles": 156,
+    "primitives": 1,
+    "materials": [
+     1
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "name": "cord",
+    "vertices": 1066,
+    "triangles": 1184,
+    "primitives": 1,
+    "materials": [
+     2
+    ],
+    "attributes": [
+     "JOINTS_0",
+     "NORMAL",
+     "POSITION",
+     "TEXCOORD_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ],
+  "materials": [
+   "HunyuanTrioBaked",
+   "wood",
+   "redcord.001"
+  ],
+  "images": [
+   {
+    "name": "trio-baked-normal-1024",
+    "mime": "image/png",
+    "bytes": 1032277,
+    "sha256": "f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5"
+   },
+   {
+    "name": "tex-repair8",
+    "mime": "image/png",
+    "bytes": 2638598,
+    "sha256": "03b2e01f8d525eb4ee3a4129a14d5e1bc0c2e591cb6cbcb8fe2dc2620c39353e"
+   },
+   {
+    "name": "plaque",
+    "mime": "image/png",
+    "bytes": 240806,
+    "sha256": "df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a"
+   }
+  ],
+  "skins": [
+   {
+    "joints": [
+     "root",
+     "spine",
+     "chest",
+     "neck",
+     "head",
+     "ear.L",
+     "ear.R",
+     "legFL",
+     "shinFL",
+     "legFR",
+     "shinFR",
+     "tail",
+     "legBL",
+     "shinBL",
+     "legBR",
+     "shinBR"
+    ],
+    "skeleton": null
+   }
+  ],
+  "animations": [
+   {
+    "name": "SheepRigAction",
+    "channels": 48,
+    "samplers": 48,
+    "targets": {
+     "translation": 16,
+     "rotation": 16,
+     "scale": 16
+    },
+    "target_nodes": [
+     "chest",
+     "ear.L",
+     "ear.R",
+     "head",
+     "legBL",
+     "legBR",
+     "legFL",
+     "legFR",
+     "neck",
+     "root",
+     "shinBL",
+     "shinBR",
+     "shinFL",
+     "shinFR",
+     "spine",
+     "tail"
+    ]
+   }
+  ],
+  "accessors": 69,
+  "bufferViews": 72
+ }
+]

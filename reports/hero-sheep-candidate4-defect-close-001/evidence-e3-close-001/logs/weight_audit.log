@@ -1,0 +1,49 @@
+{
+ "sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+ "skins": [
+  {
+   "joints": [
+    "root",
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "ear.L",
+    "ear.R",
+    "legFL",
+    "shinFL",
+    "legFR",
+    "shinFR",
+    "tail",
+    "legBL",
+    "shinBL",
+    "legBR",
+    "shinBR"
+   ],
+   "skeleton": null
+  }
+ ],
+ "joint_attributes": [
+  [
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "TEXCOORD_0",
+   "WEIGHTS_0"
+  ],
+  [
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "TEXCOORD_0",
+   "WEIGHTS_0"
+  ],
+  [
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "TEXCOORD_0",
+   "WEIGHTS_0"
+  ]
+ ]
+}

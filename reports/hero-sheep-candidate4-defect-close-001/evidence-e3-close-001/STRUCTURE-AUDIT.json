@@ -1,0 +1,137 @@
+{
+ "HunyuanTrioSheep": {
+  "vertices": 19293,
+  "edges": 39961,
+  "faces": 22134,
+  "open_edges": 13520,
+  "nonmanifold_edges": 0,
+  "vertex_groups": [
+   "root",
+   "spine",
+   "chest",
+   "neck",
+   "head",
+   "ear.L",
+   "ear.R",
+   "legFL",
+   "shinFL",
+   "legFR",
+   "shinFR",
+   "tail",
+   "legBL",
+   "shinBL",
+   "legBR",
+   "shinBR"
+  ],
+  "zero_weight_vertices": 0,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "materials": [
+   "HunyuanTrioBaked"
+  ]
+ },
+ "Icosphere": {
+  "vertices": 42,
+  "edges": 120,
+  "faces": 80,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "vertex_groups": [],
+  "zero_weight_vertices": 42,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "materials": []
+ },
+ "Plaque": {
+  "vertices": 296,
+  "edges": 385,
+  "faces": 156,
+  "open_edges": 302,
+  "nonmanifold_edges": 0,
+  "vertex_groups": [
+   "root",
+   "spine",
+   "chest",
+   "neck",
+   "head",
+   "ear.L",
+   "ear.R",
+   "legFL",
+   "shinFL",
+   "legFR",
+   "shinFR",
+   "tail",
+   "legBL",
+   "shinBL",
+   "legBR",
+   "shinBR"
+  ],
+  "zero_weight_vertices": 0,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "materials": [
+   "wood"
+  ]
+ },
+ "RedCord": {
+  "vertices": 1066,
+  "edges": 2102,
+  "faces": 1184,
+  "open_edges": 652,
+  "nonmanifold_edges": 0,
+  "vertex_groups": [
+   "root",
+   "spine",
+   "chest",
+   "neck",
+   "head",
+   "ear.L",
+   "ear.R",
+   "legFL",
+   "shinFL",
+   "legFR",
+   "shinFR",
+   "tail",
+   "legBL",
+   "shinBL",
+   "legBR",
+   "shinBR"
+  ],
+  "zero_weight_vertices": 0,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "materials": [
+   "redcord.001"
+  ]
+ },
+ "_armature": {
+  "bones": [
+   "root",
+   "spine",
+   "chest",
+   "neck",
+   "head",
+   "ear.L",
+   "ear.R",
+   "legFL",
+   "shinFL",
+   "legFR",
+   "shinFR",
+   "tail",
+   "legBL",
+   "shinBL",
+   "legBR",
+   "shinBR"
+  ],
+  "actions": [
+   "SheepRigAction_SheepRig"
+  ],
+  "fcurves": [
+   160
+  ]
+ }
+}

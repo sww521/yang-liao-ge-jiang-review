@@ -1,0 +1,75 @@
+{
+ "sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+ "meshes": [
+  {
+   "name": "Mesh_0",
+   "vertices": 19293,
+   "triangles": 22134,
+   "primitives": 1,
+   "materials": [
+    0
+   ],
+   "attributes": [
+    "JOINTS_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "WEIGHTS_0"
+   ]
+  },
+  {
+   "name": "Cube",
+   "vertices": 296,
+   "triangles": 156,
+   "primitives": 1,
+   "materials": [
+    1
+   ],
+   "attributes": [
+    "JOINTS_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "WEIGHTS_0"
+   ]
+  },
+  {
+   "name": "cord",
+   "vertices": 1066,
+   "triangles": 1184,
+   "primitives": 1,
+   "materials": [
+    2
+   ],
+   "attributes": [
+    "JOINTS_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "WEIGHTS_0"
+   ]
+  }
+ ],
+ "nodes": [
+  "ear.L",
+  "ear.R",
+  "head",
+  "neck",
+  "shinFL",
+  "legFL",
+  "shinFR",
+  "legFR",
+  "chest",
+  "tail",
+  "shinBL",
+  "legBL",
+  "shinBR",
+  "legBR",
+  "spine",
+  "root",
+  "HunyuanTrioSheep",
+  "Plaque",
+  "RedCord",
+  "SheepRig"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+ "animations": [
+  {
+   "name": "SheepRigAction",
+   "channels": 48,
+   "samplers": 48,
+   "targets": {
+    "translation": 16,
+    "rotation": 16,
+    "scale": 16
+   },
+   "target_nodes": [
+    "chest",
+    "ear.L",
+    "ear.R",
+    "head",
+    "legBL",
+    "legBR",
+    "legFL",
+    "legFR",
+    "neck",
+    "root",
+    "shinBL",
+    "shinBR",
+    "shinFL",
+    "shinFR",
+    "spine",
+    "tail"
+   ]
+  }
+ ]
+}

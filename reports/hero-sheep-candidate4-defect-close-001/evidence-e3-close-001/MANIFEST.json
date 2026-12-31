@@ -1,0 +1,307 @@
+{
+ "task": "YLJ-HERO-SHEEP-CANDIDATE4-EVIDENCE-E3-CLOSE-001",
+ "baseline_head": "741b9f774857469fdf77343667aa1a357704b249",
+ "glb_sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+ "glb_bytes": 5152652,
+ "blender": "4.2.0 Cycles CPU 8 samples denoising, no post-processing",
+ "created": "2026-12-31 Asia/Shanghai",
+ "creator_e3": "UNVERIFIED",
+ "formal_project_modified": false,
+ "files": [
+  {
+   "path": "ASSET-LINEAGE-AUDIT.py",
+   "bytes": 146,
+   "sha256": "ac4ab84f7c7197f4b8d70c2edc9d97a96e8738f255d7b69cf74bf55a78461323"
+  },
+  {
+   "path": "ASSET-LINEAGE-DIFF.json",
+   "bytes": 27622,
+   "sha256": "35c5cb369bd9b968551cc07c54f1b98d59e5784a8c1864fff9cd7d70864cea1f"
+  },
+  {
+   "path": "ASSET-LINEAGE-REPORT.md",
+   "bytes": 1917,
+   "sha256": "b2db0c16b3b2ae87248f6a3ea1ebeab62939538112458f26f1dd1b5569f1aa31"
+  },
+  {
+   "path": "DEFECT-EVIDENCE-REPORT.md",
+   "bytes": 1041,
+   "sha256": "79bff914792286fa7728b04e4b3c5437bfc5be5b794990fb1f4bd0a2d3247e82"
+  },
+  {
+   "path": "FINAL-REPORT.md",
+   "bytes": 798,
+   "sha256": "f3f9cb41e27cab01fbc93e20026d4555e30571eede283592b43626ec8c837b7e"
+  },
+  {
+   "path": "RESIDUAL-ISSUES.md",
+   "bytes": 804,
+   "sha256": "e9db04c977bfcf31bc2be05af4ea2a0fdade17c81ea9487cb1864276bad367be"
+  },
+  {
+   "path": "STRUCTURE-AUDIT-REPORT.md",
+   "bytes": 722,
+   "sha256": "cf59fb602864c150c2af83f72de3ef912007977529493c5afc558721869edf01"
+  },
+  {
+   "path": "STRUCTURE-AUDIT.json",
+   "bytes": 1840,
+   "sha256": "533aa9e5a7a0eacb7bbb60cdd5b5b0fe29808f5b4e61b40bc1ecfe1de7baf4c2"
+  },
+  {
+   "path": "glb_common.py",
+   "bytes": 2240,
+   "sha256": "b664efd5890e90b18d8cdd523ea48b24a5433a894970cf9d23b39a62ab528d1d"
+  },
+  {
+   "path": "images/anim15-side-close.jpg",
+   "bytes": 13316,
+   "sha256": "bb0c6364204a36a98220430a8c39359dcf52285a6fd4c6a5175823de491effb0"
+  },
+  {
+   "path": "images/anim15-side.jpg",
+   "bytes": 15275,
+   "sha256": "35af367725ae5a15f21ef37d6691e6646450b2e726711ddaede16a3b4fb37705"
+  },
+  {
+   "path": "images/anim20-side-close.jpg",
+   "bytes": 12444,
+   "sha256": "d66e1cfaae089ce27fcc396ba02c5ebdec50fd00236ca60ddf68c73ba4d19529"
+  },
+  {
+   "path": "images/anim20-side.jpg",
+   "bytes": 15419,
+   "sha256": "193296973133290a2dbc4b5ecf0cb067717a89a03dfeea07b38e8e05a43ac2ac"
+  },
+  {
+   "path": "images/anim25-side-close.jpg",
+   "bytes": 13892,
+   "sha256": "68a29758521e73b6b23dededaf6a0010bb3b1947e9dd0ef10122200f16c5a5b7"
+  },
+  {
+   "path": "images/anim25-side.jpg",
+   "bytes": 15806,
+   "sha256": "cbf06f58182af8eee71515eb77b2ccfda7ae73a870900edffe7eca2062698a02"
+  },
+  {
+   "path": "images/anim8-side-close.jpg",
+   "bytes": 17144,
+   "sha256": "5244a9a99c08c21e11705ab6a4ddc430038bdfd059cad800198d5b9b4f19cc84"
+  },
+  {
+   "path": "images/anim8-side.jpg",
+   "bytes": 16582,
+   "sha256": "c0674aaddef2a54a9d947256bb283c870fb3d328b558181da797c64542af1dc7"
+  },
+  {
+   "path": "images/body-back.jpg",
+   "bytes": 16988,
+   "sha256": "62f9f42604bc116b888dd4299690c4bc00706ec9643100d7883c3abcaff4d77e"
+  },
+  {
+   "path": "images/body-bottom.jpg",
+   "bytes": 22453,
+   "sha256": "b92f5a435c43f0cae97b1219d85939c058e4db519237b0b7d87724f2279c92e9"
+  },
+  {
+   "path": "images/body-front.jpg",
+   "bytes": 27187,
+   "sha256": "91cc2456bc082f6e071136017fe18d9f92fd4a59b68cefd12833a39730f91adf"
+  },
+  {
+   "path": "images/body-left.jpg",
+   "bytes": 19519,
+   "sha256": "72fdcd58d5789f0eaa32d7bff346b60b720cfda6dd140322264b21476cf71dbd"
+  },
+  {
+   "path": "images/body-right.jpg",
+   "bytes": 16868,
+   "sha256": "f143417fe5238b5b38f2a67b8631aa9b2292f4d203d1fa481e1f763613784be1"
+  },
+  {
+   "path": "images/body-top-head.jpg",
+   "bytes": 20331,
+   "sha256": "0bd4088430a4ded52cd3624608a5d0bc0cab915ec4271acfd4d5be6404f0f52f"
+  },
+  {
+   "path": "images/chest-plaque.jpg",
+   "bytes": 24103,
+   "sha256": "4289f1c6dfef55066532f91d549e21fb9217ae76e78f5403fae0787fa6519b11"
+  },
+  {
+   "path": "images/collar-back.jpg",
+   "bytes": 10692,
+   "sha256": "85f4dc97df751a49c2e16eb567983f83701281c3c5a064de3e0850f0a54e6849"
+  },
+  {
+   "path": "images/collar-front-clay.jpg",
+   "bytes": 9884,
+   "sha256": "533b076a2755963309f619bb4ed2a88fe21eab243e6e28780a0fd408b848b63c"
+  },
+  {
+   "path": "images/collar-front.jpg",
+   "bytes": 24411,
+   "sha256": "bd6fc88a9d8f2855a1cca2a6ce6079d216df641011baebe0fe955dff83016732"
+  },
+  {
+   "path": "images/collar-left.jpg",
+   "bytes": 15817,
+   "sha256": "0984195c821acdca8668fad0079bc19e3cdd0f7216317d405bd3d03fcdede256"
+  },
+  {
+   "path": "images/collar-right.jpg",
+   "bytes": 13707,
+   "sha256": "2a825ab260413393a63009f5a3814afc8782d31315227e07df3d54616fe06767"
+  },
+  {
+   "path": "images/ear-left-back.jpg",
+   "bytes": 13259,
+   "sha256": "50a79848ea075ae0e0cb53776067423a4d676f682d4093ebcdae5a8b5ad028f9"
+  },
+  {
+   "path": "images/ear-left-front.jpg",
+   "bytes": 17653,
+   "sha256": "9b80fda51b92495de84fcf8a288a389759a7d2af1b0202875e9b0693b59cbf29"
+  },
+  {
+   "path": "images/ear-right-back.jpg",
+   "bytes": 12650,
+   "sha256": "71c5718ab51fcf2c8d8c0138a007648c34c68884b49675a085c87c5374d6e010"
+  },
+  {
+   "path": "images/ear-right-front.jpg",
+   "bytes": 15888,
+   "sha256": "1d186a18b20bb0882edef0e9742f546f80cfe77381f5d42282f1957ec988b30d"
+  },
+  {
+   "path": "images/eye-left.jpg",
+   "bytes": 19391,
+   "sha256": "8b9ea1f89aa8bef1d55eac242acbab489bd99f22b9e211670c9c0fbfd9a2ae41"
+  },
+  {
+   "path": "images/hoof-back-left-bottom.jpg",
+   "bytes": 19150,
+   "sha256": "2b81352ddbf3014e9bed555d6711326dde9f45a37aad490eaa9e8dece721547d"
+  },
+  {
+   "path": "images/hoof-back-right-bottom.jpg",
+   "bytes": 18667,
+   "sha256": "d7787dd855976f64efc85992dd4ee598c99ed33cbc1b278bb980add1dc0fdf23"
+  },
+  {
+   "path": "images/hoof-front-left-bottom.jpg",
+   "bytes": 18460,
+   "sha256": "2b77ec8300268e906bcb88a0802f014a85584560a9750589bade99149ae7498a"
+  },
+  {
+   "path": "images/hoof-front-right-bottom.jpg",
+   "bytes": 18678,
+   "sha256": "d51be65bfac186bd1db0550ddf846ca7c538bd60cdb48dab6af5d1cee39fe7fa"
+  },
+  {
+   "path": "images/horn-root-right.jpg",
+   "bytes": 19334,
+   "sha256": "e13e9f85dea7a8f818594b5a8ed9bc49103a96fd181f96f040ab52510fb1fd74"
+  },
+  {
+   "path": "images/neck-front-chin-chest.jpg",
+   "bytes": 26104,
+   "sha256": "967690cd583e5fecac2d63a5c5a59cd34bad45ac684bb101322ac4e5bedee4b7"
+  },
+  {
+   "path": "images/neck-left-clay.jpg",
+   "bytes": 9440,
+   "sha256": "b6a57b54274a80dc90cc45407e02970a4791b02491ea4ff2b4d99aa6d56f3510"
+  },
+  {
+   "path": "images/neck-left.jpg",
+   "bytes": 18556,
+   "sha256": "73cc12d1d4463743be5d3c0a3b7d3e1b84787ba8a99b8f339ce9a5fe663fda2a"
+  },
+  {
+   "path": "images/neck-right-clay.jpg",
+   "bytes": 10375,
+   "sha256": "8b1f8dc6bef0d83b686bbff7331712cc24e116673d5e6d4f275e3edb66f4e5c1"
+  },
+  {
+   "path": "images/neck-right.jpg",
+   "bytes": 15470,
+   "sha256": "b9bf0550177afc722a01686757b6ec2e4d52dc510315f878b960a8149475b826"
+  },
+  {
+   "path": "scripts/animation_deform_audit.py",
+   "bytes": 186,
+   "sha256": "c92238661c65a7b918c71333cbc8a4875a3ebe9ed3f02595499a76a465b0b09b"
+  },
+  {
+   "path": "scripts/final_asset_gate.py",
+   "bytes": 472,
+   "sha256": "397ace293ac132f4f9d92bae8ec5bbac158f087edfe231ce096f4e660c51e802"
+  },
+  {
+   "path": "scripts/glb_common.py",
+   "bytes": 2240,
+   "sha256": "b664efd5890e90b18d8cdd523ea48b24a5433a894970cf9d23b39a62ab528d1d"
+  },
+  {
+   "path": "scripts/mesh_topology_audit.py",
+   "bytes": 205,
+   "sha256": "b3d8c37df39293f4d0dc14850cfbba03660c3889b4647f8ed7d907b2cf0b9443"
+  },
+  {
+   "path": "scripts/normal_audit.py",
+   "bytes": 244,
+   "sha256": "13120b43b9a946548e5366b5a398c82e7230cb9e01c89c1f136e0b31cd750955"
+  },
+  {
+   "path": "scripts/render_evidence.py",
+   "bytes": 4366,
+   "sha256": "65ce0fbc693a7c04e015954544ad30d76d1add91d2bb150b3011ecbb6a34ef0a"
+  },
+  {
+   "path": "scripts/weight_audit.py",
+   "bytes": 221,
+   "sha256": "9beeb8768e62ea809ff6136ecd38f0e014f452280064182525b3719650cb4233"
+  },
+  {
+   "path": "logs/animation_deform_audit.log",
+   "bytes": 492,
+   "sha256": "d6fd2aec965121607fe9687ae45819c080e70d67280c8b1e0357cbbb1afcacb8"
+  },
+  {
+   "path": "logs/final_asset_gate.log",
+   "bytes": 150,
+   "sha256": "ff18a409f18ed727be53b93647b303cf2f3639ba9162eabe64482241bf0733ea"
+  },
+  {
+   "path": "logs/mesh_topology_audit.log",
+   "bytes": 1027,
+   "sha256": "7c77dbbb06804652e917e5de6b19b19c6978b4b376b840c343e5fd4dcc55e8f1"
+  },
+  {
+   "path": "logs/normal_audit.log",
+   "bytes": 201,
+   "sha256": "c4af1d8f69379daf275a050297ddc70ae7fb6d61fa2d2a4ef184955a3e790d49"
+  },
+  {
+   "path": "logs/render-evidence.log",
+   "bytes": 201394,
+   "sha256": "0a51aeabf682f7736796b17381ac1296442f0c0fffbd21f592c414c37b22bb7d"
+  },
+  {
+   "path": "logs/weight_audit.log",
+   "bytes": 632,
+   "sha256": "c567bc3aaaba83bc43a4839b2bdf536ecc3824dbc476ab9a0155b99978a9ce00"
+  },
+  {
+   "path": "creator-package/CREATOR-E3-STEPS.md",
+   "bytes": 918,
+   "sha256": "7fe87652ed620f61a0c90e780f1c03defba3aa47ab08d5d0e7738dff9ac4a76a"
+  },
+  {
+   "path": "creator-package/sheep-candidate4-final.glb",
+   "bytes": 5152652,
+   "sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8"
+  }
+ ]
+}
