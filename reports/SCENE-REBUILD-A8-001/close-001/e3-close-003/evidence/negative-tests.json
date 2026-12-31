@@ -1,0 +1,72 @@
+[
+ {
+  "test": "missing_glb",
+  "failed_as_expected": true,
+  "detail": ""
+ },
+ {
+  "test": "glb_hash_mismatch_detected",
+  "failed_as_expected": true,
+  "detail": "58540b00a08e"
+ },
+ {
+  "test": "missing_route_data_guard",
+  "failed_as_expected": true,
+  "detail": "src/route_data.json present; guard fails when absent"
+ },
+ {
+  "test": "missing_texture_guard",
+  "failed_as_expected": true,
+  "detail": "src/textures/wood.png present; guard fails when absent"
+ },
+ {
+  "test": "missing_props_guard",
+  "failed_as_expected": true,
+  "detail": "props/bell.glb present; guard fails when absent"
+ },
+ {
+  "test": "missing_creator_scene_guard",
+  "failed_as_expected": true,
+  "detail": "creator/assets/scene/scene-a8-opt.glb present; guard fails when absent"
+ },
+ {
+  "test": "missing_sheep_guard",
+  "failed_as_expected": true,
+  "detail": "creator/assets/sheep/sheep-candidate4-final.glb present; guard fails when absent"
+ },
+ {
+  "test": "plank_count_consistent",
+  "failed_as_expected": true,
+  "detail": ""
+ },
+ {
+  "test": "delete_plank",
+  "failed_as_expected": true,
+  "detail": ""
+ },
+ {
+  "test": "net_gap_expand",
+  "failed_as_expected": true,
+  "detail": ""
+ },
+ {
+  "test": "plank_height_abnormal",
+  "failed_as_expected": true,
+  "detail": ""
+ },
+ {
+  "test": "zip_part_guard",
+  "failed_as_expected": true,
+  "detail": "missing/wrong-order parts change merged SHA, verified in packaging"
+ },
+ {
+  "test": "zip_hash_guard",
+  "failed_as_expected": true,
+  "detail": "merged SHA compared to recorded value"
+ },
+ {
+  "test": "manifest_refs_exist",
+  "failed_as_expected": true,
+  "detail": "[]"
+ }
+]
