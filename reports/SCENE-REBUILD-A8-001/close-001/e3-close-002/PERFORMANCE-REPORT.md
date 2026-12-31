@@ -1,0 +1,3 @@
+# 性能报告
+高质量GLB 13044824字节253124面199Mesh28Material9Texture204Node；优化GLB 5606724字节100656面199Mesh28Material9Texture204Node。
+Creator FPS/最低FPS/帧时间/DrawCall/内存/加载：UNVERIFIED待Windows实测，不估算冒充。

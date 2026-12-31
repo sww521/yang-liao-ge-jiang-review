@@ -1,0 +1,3 @@
+# Creator E3 报告
+UNVERIFIED。阻塞：本机Linux无Creator 3.8.6，无可用Windows Creator执行环境；MuseLink仅授权「羊测试」文件夹，GUI导入巡游录像不可靠驱动，不虚构结果。
+最小方案：用户Windows Dashboard打开 creator/，优化GLB a8335164b2ebc18bccf82416fc9eaaadd32db6a2cf3927e29d579d7f455278f7 已在工程内，羊参照 e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a 仅比例，相机挂SceneTour.ts运行录60秒+，回传录像截图Console与Profiler。
