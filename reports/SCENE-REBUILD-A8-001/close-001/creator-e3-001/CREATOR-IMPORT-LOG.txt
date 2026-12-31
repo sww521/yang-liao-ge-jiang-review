@@ -1,0 +1,15 @@
+Creator import log excerpt (from CREATOR-CONSOLE-LOG.txt, 2026-12-31)
+Project: ylj-scene-rebuild-a8-001-e3, Cocos Creator 3.8.6
+Opened approx 15:22, assets scene/scripts/sheep present, no red ERROR.
+
+2026-12-31 15:24:37 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-31 15:24:44 - log: [Scene] meshopt wasm decoder initialized
+2026-12-31 15:24:44 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-31 15:24:44 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-31 15:24:44 - log: [Scene] Cocos Creator v3.8.6
+2026-12-31 15:24:44 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-31 15:27:29 - warn: [Scene] You are trying to destroy a object twice or more. (editor MiniPreview, before tour)
+2026-12-31 15:28:01 - info: [PreviewInEditor] preview environment ready
+2026-12-31 15:28:04 - log: [PreviewInEditor] [A8-E3] tour start, duration 70
+2026-12-31 15:29:13 - log: [PreviewInEditor] [A8-E3] tour done frames=4052 avgFps=57.9 worstFrameMs=790.5
+Full original console text: CREATOR-CONSOLE-LOG.txt

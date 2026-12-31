@@ -1,0 +1,70 @@
+2026-12-31 15:24:37 - log: Load engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine
+2026-12-31 15:24:37 - log: Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\native
+2026-12-31 15:24:38 - log: Request namespace: device-list
+2026-12-31 15:24:41 - log: [RB] extension loaded v0.1.22 sha256=cc4024047804d3140facd239c93928ee8f96448eef3aa2329af6ba733c0a0685 path=C:\Users\Administrator\.CocosCreator\builtin-extensions\3.8.6\runtime-bridge
+2026-12-31 15:24:44 - log: [Scene] meshopt wasm decoder initialized
+2026-12-31 15:24:44 - log: [Scene] [box2d]:box2d wasm lib loaded.
+2026-12-31 15:24:44 - log: [Scene] [bullet]:bullet wasm lib loaded.
+2026-12-31 15:24:44 - log: [Scene] [PHYSICS]: using builtin.
+2026-12-31 15:24:44 - log: [Scene] Cocos Creator v3.8.6
+2026-12-31 15:24:44 - log: [Scene] Using custom pipeline: Builtin
+2026-12-31 15:24:44 - log: [Scene] [PHYSICS]: switch from builtin to bullet.
+2026-12-31 15:24:44 - log: [Scene] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-31 15:27:29 - warn: [Scene] You are trying to destroy a object twice or more.Error: [Scene] You are trying to destroy a object twice or more.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\node_modules\@sentry\src\instrument\console.ts:40:20)
+    at warn (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:146866:12)
+    at warnID (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:147054:5)
+    at Node.destroy (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:128984:13)
+    at Node.destroy (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\index.js:55122:21)
+    at MiniPreview.clearByComponent (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\mini-preview\index.ccc:1:3572)
+    at MiniPreview.removePreviewNode (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\mini-preview\index.ccc:1:3877)
+    at MiniPreview.handleUnselect (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\mini-preview\index.ccc:1:3269)
+    at PreviewManager.callPreviewFunction (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\preview\index.ccc:1:3277)
+    at SceneFacadeManager.callPreviewFunction (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\facade\scene-facade-manager.ccc:1:28115)
+    at step (C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\ipc.ccc:1:732)
+    at C:\ProgramData\cocos\editors\Creator\3.8.6\resources\app.asar\builtin\scene\dist\script\3d\manager\ipc\web\ipc.ccc:2:126
+    at <anonymous>
+2026-12-31 15:28:01 - info: [PreviewInEditor] 预览环境初始化完毕
+2026-12-31 15:28:02 - log: [PreviewInEditor] meshopt wasm decoder initialized
+2026-12-31 15:28:02 - log: [PreviewInEditor] [bullet]:bullet wasm lib loaded.
+2026-12-31 15:28:03 - log: [PreviewInEditor] [box2d]:box2d wasm lib loaded.
+2026-12-31 15:28:03 - log: [PreviewInEditor] [PHYSICS]: using builtin.
+2026-12-31 15:28:03 - log: [PreviewInEditor] Cocos Creator v3.8.6
+2026-12-31 15:28:03 - log: [PreviewInEditor] Using custom pipeline: Builtin
+2026-12-31 15:28:03 - log: [PreviewInEditor] [PHYSICS]: switch from builtin to bullet.
+2026-12-31 15:28:03 - log: [PreviewInEditor] [PHYSICS2D]: switch from box2d-wasm to box2d.
+2026-12-31 15:28:04 - log: [PreviewInEditor] [A8-E3] tour start, duration 70
+2026-12-31 15:28:06 - log: [PreviewInEditor] [A8-E3] t=2.9s fps=59.9 worstFrameMs=790.5
+2026-12-31 15:28:08 - log: [PreviewInEditor] [A8-E3] t=5.0s fps=58.8 worstFrameMs=790.5
+2026-12-31 15:28:10 - log: [PreviewInEditor] [A8-E3] t=7.0s fps=58.8 worstFrameMs=790.5
+2026-12-31 15:28:12 - log: [PreviewInEditor] [A8-E3] t=9.0s fps=58.5 worstFrameMs=790.5
+2026-12-31 15:28:14 - log: [PreviewInEditor] [A8-E3] t=11.1s fps=55.2 worstFrameMs=790.5
+2026-12-31 15:28:16 - log: [PreviewInEditor] [A8-E3] t=13.2s fps=55.9 worstFrameMs=790.5
+2026-12-31 15:28:18 - log: [PreviewInEditor] [A8-E3] t=15.2s fps=58.5 worstFrameMs=790.5
+2026-12-31 15:28:20 - log: [PreviewInEditor] [A8-E3] t=17.2s fps=59.9 worstFrameMs=790.5
+2026-12-31 15:28:22 - log: [PreviewInEditor] [A8-E3] t=19.3s fps=58.5 worstFrameMs=790.5
+2026-12-31 15:28:24 - log: [PreviewInEditor] [A8-E3] t=21.3s fps=60.2 worstFrameMs=790.5
+2026-12-31 15:28:26 - log: [PreviewInEditor] [A8-E3] t=23.4s fps=58.5 worstFrameMs=790.5
+2026-12-31 15:28:28 - log: [PreviewInEditor] [A8-E3] t=25.4s fps=58.5 worstFrameMs=790.5
+2026-12-31 15:28:31 - log: [PreviewInEditor] [A8-E3] t=27.5s fps=55.9 worstFrameMs=790.5
+2026-12-31 15:28:33 - log: [PreviewInEditor] [A8-E3] t=29.5s fps=57.8 worstFrameMs=790.5
+2026-12-31 15:28:35 - log: [PreviewInEditor] [A8-E3] t=31.6s fps=56.5 worstFrameMs=790.5
+2026-12-31 15:28:37 - log: [PreviewInEditor] [A8-E3] t=33.6s fps=58.5 worstFrameMs=790.5
+2026-12-31 15:28:39 - log: [PreviewInEditor] [A8-E3] t=35.7s fps=59.9 worstFrameMs=790.5
+2026-12-31 15:28:41 - log: [PreviewInEditor] [A8-E3] t=37.7s fps=59.9 worstFrameMs=790.5
+2026-12-31 15:28:43 - log: [PreviewInEditor] [A8-E3] t=39.7s fps=59.9 worstFrameMs=790.5
+2026-12-31 15:28:45 - log: [PreviewInEditor] [A8-E3] t=41.8s fps=59.2 worstFrameMs=790.5
+2026-12-31 15:28:47 - log: [PreviewInEditor] [A8-E3] t=43.8s fps=56.2 worstFrameMs=790.5
+2026-12-31 15:28:49 - log: [PreviewInEditor] [A8-E3] t=46.0s fps=59.2 worstFrameMs=790.5
+2026-12-31 15:28:51 - log: [PreviewInEditor] [A8-E3] t=48.0s fps=60.2 worstFrameMs=790.5
+2026-12-31 15:28:53 - log: [PreviewInEditor] [A8-E3] t=50.1s fps=59.2 worstFrameMs=790.5
+2026-12-31 15:28:55 - log: [PreviewInEditor] [A8-E3] t=52.1s fps=59.2 worstFrameMs=790.5
+2026-12-31 15:28:57 - log: [PreviewInEditor] [A8-E3] t=54.2s fps=58.8 worstFrameMs=790.5
+2026-12-31 15:28:59 - log: [PreviewInEditor] [A8-E3] t=56.2s fps=58.8 worstFrameMs=790.5
+2026-12-31 15:29:01 - log: [PreviewInEditor] [A8-E3] t=58.3s fps=55.9 worstFrameMs=790.5
+2026-12-31 15:29:03 - log: [PreviewInEditor] [A8-E3] t=60.3s fps=57.1 worstFrameMs=790.5
+2026-12-31 15:29:05 - log: [PreviewInEditor] [A8-E3] t=62.3s fps=57.5 worstFrameMs=790.5
+2026-12-31 15:29:07 - log: [PreviewInEditor] [A8-E3] t=64.4s fps=58.5 worstFrameMs=790.5
+2026-12-31 15:29:09 - log: [PreviewInEditor] [A8-E3] t=66.4s fps=58.1 worstFrameMs=790.5
+2026-12-31 15:29:12 - log: [PreviewInEditor] [A8-E3] t=68.4s fps=60.2 worstFrameMs=790.5
+2026-12-31 15:29:13 - log: [PreviewInEditor] [A8-E3] tour done frames=4052 avgFps=57.9 worstFrameMs=790.5
