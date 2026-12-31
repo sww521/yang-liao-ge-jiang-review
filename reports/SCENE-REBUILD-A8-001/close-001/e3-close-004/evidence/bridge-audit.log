@@ -1,0 +1,11 @@
+{
+ "plank_count": 22,
+ "net_gap_max_m": 0.07683181493372526,
+ "net_gap_min_m": 0.07682776322058582,
+ "net_gap_mean_m": 0.07682998709321062,
+ "max_slope": 0.2579237336738343,
+ "max_deviation_m": 4.978807366384785e-07,
+ "fails": []
+}
+faults {'delete_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}}
+BRIDGE AUDIT PASS

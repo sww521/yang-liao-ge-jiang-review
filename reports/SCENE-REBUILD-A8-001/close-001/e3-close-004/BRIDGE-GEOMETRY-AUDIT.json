@@ -1,0 +1,138 @@
+{
+ "plank_count": 22,
+ "index_continuous": true,
+ "center_distances_m": [
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389,
+  0.6389
+ ],
+ "plank_axis_lengths_m": [
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562,
+  0.562
+ ],
+ "net_gaps_m": [
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768,
+  0.0768
+ ],
+ "net_gap_max_m": 0.07683181493372526,
+ "net_gap_min_m": 0.07682776322058582,
+ "net_gap_mean_m": 0.07682998709321062,
+ "max_slope": 0.2579237336738343,
+ "max_deviation_m": 4.978807366384785e-07,
+ "west_top_z": 5.890000194311142,
+ "east_top_z": 6.689999908208847,
+ "fails": [],
+ "glb_sha256": "58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7",
+ "route_endpoints": [
+  [
+   -25,
+   6,
+   5.8
+  ],
+  [
+   -13,
+   12,
+   6.6
+  ]
+ ],
+ "sag": 0.85,
+ "fault_injection": {
+  "delete_plank": {
+   "detected": true,
+   "fails": [
+    "plank_count",
+    "index_continuity",
+    "net_gap"
+   ],
+   "exit_code": 1
+  },
+  "raise_plank": {
+   "detected": true,
+   "fails": [
+    "slope",
+    "deviation"
+   ],
+   "exit_code": 1
+  },
+  "lower_plank": {
+   "detected": true,
+   "fails": [
+    "slope",
+    "deviation"
+   ],
+   "exit_code": 1
+  },
+  "move_along_axis_net_gap": {
+   "detected": true,
+   "fails": [
+    "net_gap"
+   ],
+   "exit_code": 1
+  },
+  "endpoint_height": {
+   "detected": true,
+   "fails": [
+    "slope",
+    "deviation"
+   ],
+   "exit_code": 1
+  }
+ }
+}

@@ -1,0 +1,206 @@
+{
+ "task": "YLJ-SCENE-REBUILD-A8-E3-CLOSE-004",
+ "baseline": "efc406f7150572d48cd17a6a5826aa60671c9043",
+ "files": [
+  {
+   "path": "BRIDGE-GEOMETRY-AUDIT.json",
+   "bytes": 1820,
+   "sha256": "4d5734ff11af9007a95348bd12621ce6ad6932530aa8bc49af6ca270793b51ff"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "bytes": 204,
+   "sha256": "0b538d4ba78af376f890bf7eab958b09e027f3747ddbb08f3404c91135ed8bdd"
+  },
+  {
+   "path": "COASTLINE-INTERSECTION-AUDIT.json",
+   "bytes": 9589,
+   "sha256": "90cb78ae18a302961ad620feaaa3f89ac80b71969497ed062c89d09155e470c1"
+  },
+  {
+   "path": "COASTLINE-INTERSECTION-AUDIT.md",
+   "bytes": 275,
+   "sha256": "e75bc614c9c9c11c0d46f0d232f72df4db84b5f13aed84bb668d74c80dd65afb"
+  },
+  {
+   "path": "CREATOR-E3-PACKAGE-README.md",
+   "bytes": 900,
+   "sha256": "880bafc44264c6158c5c5edc322e4316e607da9b07873716e57934d0cd592d05"
+  },
+  {
+   "path": "FINAL-REPORT.md",
+   "bytes": 960,
+   "sha256": "4d4775e3cff282e9b1483322849bda70301d07334a09a452fc1e3a289ebc6934"
+  },
+  {
+   "path": "NEGATIVE-TEST-REPORT.md",
+   "bytes": 244,
+   "sha256": "535e46850444a4b8c9ba65153af05df7cbfdf936c7f4fef19303331caea30797"
+  },
+  {
+   "path": "PACKAGE-REPRODUCIBILITY-REPORT.md",
+   "bytes": 149,
+   "sha256": "6bfc8e90b4873e218374cfe5779bce2e4bbb8df4dff452558d274afc0eba4d2f"
+  },
+  {
+   "path": "PARAMETRIC-COASTLINE-AUDIT.json",
+   "bytes": 9426,
+   "sha256": "fa0475f8f651ec53d5490896c851bbca1454d9f8eb39b3e5d8973ded62c7cd08"
+  },
+  {
+   "path": "PRECHECK-REPORT.md",
+   "bytes": 367,
+   "sha256": "c83192575d714c2e2d2844f94081b5039085d94d3633f705d1ec4c7e240da49f"
+  },
+  {
+   "path": "SCOPE-BOUNDARY-REPORT.md",
+   "bytes": 329,
+   "sha256": "d4702f090f0d23ada2e5f26c1e26e96f61263b46002dcfa85d6d1413e05457be"
+  },
+  {
+   "path": "src/audit_bridge.py",
+   "bytes": 5596,
+   "sha256": "bb3961a56b7e128faf9f283d706192e01e5a2f8d645098277ab6082e1387bf9b"
+  },
+  {
+   "path": "src/audit_coastline.py",
+   "bytes": 2739,
+   "sha256": "81d10e4d9efb61e4aa34f442c101828700ff7ae0260c592e28d0f06ed6df8a8a"
+  },
+  {
+   "path": "src/build_scene.py",
+   "bytes": 36773,
+   "sha256": "e518578c6471659b1f757ba2a0edafc42abac7092adc21d7c0ee4d0b376073fe"
+  },
+  {
+   "path": "src/gates.py",
+   "bytes": 1525,
+   "sha256": "fd66572f7125aedb724802b1f17e708c39b856afb2084279bc408c31c8bef14e"
+  },
+  {
+   "path": "src/make_diagrams.py",
+   "bytes": 4977,
+   "sha256": "d2c07921eefe93d0894aac7ca6c806a9078a01f82e939dd8f1e2b49d44a8d640"
+  },
+  {
+   "path": "src/make_textures.py",
+   "bytes": 2076,
+   "sha256": "37a37376befe51107429f5e417dfd5f150b0df480c71f243ede6c003cb511c46"
+  },
+  {
+   "path": "src/negative_tests.py",
+   "bytes": 5555,
+   "sha256": "ca874df1e89a465006063b06af7a07d24fae3aafb020d9cd714cd5b255b8faa1"
+  },
+  {
+   "path": "src/route_data.json",
+   "bytes": 2325,
+   "sha256": "cd2ba6b6314e262c46c71a6a4364ab867a2629f8045c4198836877a25d9249ee"
+  },
+  {
+   "path": "src/verify_scene.py",
+   "bytes": 4958,
+   "sha256": "e526c0b8dbe5ae61e4cf3345f6b4b5f50946bcc960844041c681369006e36a7a"
+  },
+  {
+   "path": "src/textures/crate.png",
+   "bytes": 6456,
+   "sha256": "dd9dfcaefa3d35da77893fd527199f19ec39c2018ee1423c9a5391ec4908724d"
+  },
+  {
+   "path": "src/textures/waterfall.png",
+   "bytes": 9474,
+   "sha256": "a63238eb89c36f729dd354de5cd32f36e2fadf7148620edb98b85cb2f84c502c"
+  },
+  {
+   "path": "src/textures/wood.png",
+   "bytes": 2950,
+   "sha256": "379653ad93ee7a8d601790641613f45a3d12f689756b46e9ebb1597d687b6461"
+  },
+  {
+   "path": "assets/scene-a8-high.glb",
+   "bytes": 13044824,
+   "sha256": "58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7"
+  },
+  {
+   "path": "assets/scene-a8-opt.glb",
+   "bytes": 5606724,
+   "sha256": "a8335164b2ebc18bccf82416fc9eaaadd32db6a2cf3927e29d579d7f455278f7"
+  },
+  {
+   "path": "props/bell.glb",
+   "bytes": 1039272,
+   "sha256": "4cd3a383edf233c52c3f6a1e5a9ea09f07b573251aa7ad3d6327ed6cecf39653"
+  },
+  {
+   "path": "props/goose.glb",
+   "bytes": 551140,
+   "sha256": "a32b0099dd6d6404e43a12ab13d7eb90e29a14b112929df6c32d177f8541bb43"
+  },
+  {
+   "path": "props/sluice.glb",
+   "bytes": 1196524,
+   "sha256": "13ec3e640a53c940008154a71f85cbec4bf38ddae4d4c31e5ac25c63846f8933"
+  },
+  {
+   "path": "creator/README-E3.md",
+   "bytes": 1038,
+   "sha256": "18dbd047a5d3c452c48f3977069ce4e1aacbc1cb0f76be12fee3399a577733c4"
+  },
+  {
+   "path": "creator/package.json",
+   "bytes": 103,
+   "sha256": "f8021c68fe647bd6cf8b761aa2ed84a50ed77a4a5069e95aea51a1671a034df4"
+  },
+  {
+   "path": "creator/assets/scene/scene-a8-opt.glb",
+   "bytes": 5606724,
+   "sha256": "a8335164b2ebc18bccf82416fc9eaaadd32db6a2cf3927e29d579d7f455278f7"
+  },
+  {
+   "path": "creator/assets/sheep/sheep-candidate4-final.glb",
+   "bytes": 5419324,
+   "sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a"
+  },
+  {
+   "path": "creator/assets/scripts/SceneTour.ts",
+   "bytes": 2311,
+   "sha256": "df3b18f8c0d220e47c57809d1ea77817ee8b2c894e1438979597c13d61fbc113"
+  },
+  {
+   "path": "evidence/bridge-audit.log",
+   "bytes": 708,
+   "sha256": "2393ed951c1f78ce7ea9ade6a9e62c035d4a628b4e47e77d6c72cc9ee02eb5f4"
+  },
+  {
+   "path": "evidence/coastline-intersection.log",
+   "bytes": 80,
+   "sha256": "21406a381acd0c345dd27494739d3aa95433694a57b6c480c2d9dd645ed47423"
+  },
+  {
+   "path": "evidence/gemini-review.txt",
+   "bytes": 2095,
+   "sha256": "0a1e5d04a5eb456b2e88bb333ffb7744de32a58757440f73cb9c3159aee84024"
+  },
+  {
+   "path": "evidence/gemini-review2.txt",
+   "bytes": 2150,
+   "sha256": "ded13bccc3debb238dfb7d8f405bd19759bff42dff68191884c5b810129ad68e"
+  },
+  {
+   "path": "evidence/negative-tests.json",
+   "bytes": 6534,
+   "sha256": "bd4a908c40a438c9396587686118c0150104a7c1afebef37c46d7801452b1162"
+  },
+  {
+   "path": "evidence/negative-tests.log",
+   "bytes": 6210,
+   "sha256": "76323bd5e9b70d5288685afeceed1f890b706f2ebe8acfccbd332e6344126f9e"
+  },
+  {
+   "path": "evidence/verify.log",
+   "bytes": 1278,
+   "sha256": "c7890dc9123bbcc4afa3c67a558fcb208adfada15790f1f5b72133c2b739861b"
+  }
+ ]
+}

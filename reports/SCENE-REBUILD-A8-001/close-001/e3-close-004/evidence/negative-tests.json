@@ -1,0 +1,156 @@
+[
+ {
+  "id": "A_glb_missing",
+  "fault": "remove high GLB",
+  "temp_copy": "/tmp/negtest-dg7ynhwu",
+  "command": "python3 src/audit_bridge.py",
+  "exit_code": 2,
+  "stdout": "FAIL missing GLB /tmp/negtest-dg7ynhwu/scene-a8-high.glb",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "B_glb_hash_wrong",
+  "fault": "flip GLB byte",
+  "temp_copy": "/tmp/negtest-zjlrchm6",
+  "command": "python3 src/gates.py hash assets/scene-a8-high.glb 58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7",
+  "exit_code": 1,
+  "stdout": "FAIL hash mismatch 1dca264a0289d20371d0b6bfbe30aa3fdc4e060b0b6217b6eeebafe8764e461d != 58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "C_route_data_missing",
+  "fault": "remove route_data",
+  "temp_copy": "/tmp/negtest-yw_j0zko",
+  "command": "python3 src/audit_bridge.py",
+  "exit_code": 2,
+  "stdout": "FAIL missing route_data",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "D_texture_missing",
+  "fault": "remove wood texture",
+  "temp_copy": "/tmp/negtest-x0yxicy2",
+  "command": "python3 src/gates.py deps",
+  "exit_code": 1,
+  "stdout": "FAIL missing src/textures/wood.png",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "E_props_missing",
+  "fault": "remove bell prop",
+  "temp_copy": "/tmp/negtest-_e6pk00l",
+  "command": "python3 src/gates.py deps",
+  "exit_code": 1,
+  "stdout": "FAIL missing props/bell.glb",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "F_creator_scene_missing",
+  "fault": "remove creator scene",
+  "temp_copy": "/tmp/negtest-rycdl7hm",
+  "command": "python3 src/gates.py creator",
+  "exit_code": 1,
+  "stdout": "FAIL missing creator/assets/scene/scene-a8-opt.glb",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "G_creator_sheep_missing",
+  "fault": "remove sheep",
+  "temp_copy": "/tmp/negtest-mo0h7349",
+  "command": "python3 src/gates.py creator",
+  "exit_code": 1,
+  "stdout": "FAIL missing creator/assets/sheep/sheep-candidate4-final.glb",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "H_plank_count_mismatch",
+  "fault": "route planks=15",
+  "temp_copy": "/tmp/negtest-6ofa9ffx",
+  "command": "python3 src/audit_bridge.py",
+  "exit_code": 1,
+  "stdout": ": True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['plank_count', 'slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['plank_count', 'slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['plank_count', 'net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['plank_count', 'slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "I_delete_plank",
+  "fault": "delete plank node in GLB",
+  "temp_copy": "/tmp/negtest-4bwwfv7p",
+  "command": "python3 src/audit_bridge.py",
+  "exit_code": 1,
+  "stdout": "e, 'fails': ['plank_count', 'index_continuity', 'net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap', 'slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "J_net_gap_expand",
+  "fault": "move plank along axis",
+  "temp_copy": "/tmp/negtest-pps1r6vf",
+  "command": "python3 src/audit_bridge.py",
+  "exit_code": 1,
+  "stdout": "'delete_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "K_plank_height",
+  "fault": "raise plank 0.6m",
+  "temp_copy": "/tmp/negtest-hohie1ei",
+  "command": "python3 src/audit_bridge.py",
+  "exit_code": 1,
+  "stdout": "\",\n  \"deviation\"\n ]\n}\nfaults {'delete_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': False, 'fails': [], 'exit_code': 0}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ },
+ {
+  "id": "L_zip_part_missing",
+  "fault": "[0, 1, 2, 3, 4, 5]",
+  "temp_copy": "/tmp/negzip-2auyw8v8",
+  "command": "merge parts + sha256",
+  "exit_code": 1,
+  "stdout": "cf00b900b72c08191e15d55a52388d05ce18100c75c6e30ada469fdde7cf9aa8",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp discarded"
+ },
+ {
+  "id": "M_zip_order_wrong",
+  "fault": "[1, 0, 2, 3, 4, 5, 6]",
+  "temp_copy": "/tmp/negzip-83kz473f",
+  "command": "merge parts + sha256",
+  "exit_code": 1,
+  "stdout": "62f64c52e598924f934067aa9331be5c3562fba8ca276c5d970d881df35aa611",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp discarded"
+ },
+ {
+  "id": "N_manifest_ref_missing",
+  "fault": "delete manifest-referenced file",
+  "temp_copy": "/tmp/negtest-dgcreiv4",
+  "command": "python3 src/gates.py manifest",
+  "exit_code": 1,
+  "stdout": "FAIL manifest missing assets/scene-a8-high.glb",
+  "stderr": "",
+  "detected": true,
+  "restored": "temp copy discarded, original untouched"
+ }
+]
