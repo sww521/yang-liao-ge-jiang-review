@@ -1,0 +1,38 @@
+command: python3 src/verify_scene.py (cwd=work-root copy of e3-close-004 bundle)
+PASS route_no_gaps gaps=0
+PASS route_max_slope_lt_0.65 max_slope=0.624
+PASS bridge_deck_slope_lt_0.35 max_deck_slope=0.258 len=13.4m
+PASS bridge_west_landing terrain=5.74 deck=5.8
+PASS bridge_east_landing terrain=6.47 deck=6.6
+PASS bridge_gorge_depth gorge=-1.02
+BRIDGE deck 5.8->6.6 sag0.85 spring_at_west_landing route_total~191m
+PASS zone_start_ground terrain=1.97 design=2.0
+PASS zone_crates_ground terrain=3.59 design=3.6
+PASS zone_bridge_ground terrain=-1.02 design=6.2 (gorge under deck)
+PASS zone_sluice_ground terrain=8.89 design=9.0
+PASS zone_goose_ground terrain=5.08 design=5.2
+PASS zone_plaza_ground terrain=9.99 design=10.0
+PASS zone_return_ground terrain=3.13 design=3.2
+PASS height_range min=-7.5 max=10.0
+PASS coast_irregular coast_r mean=39.5 sd=12.1 cv=0.306 min=22.8 max=70.7
+high {"bytes": 13044824, "meshes": 199, "materials": 28, "images": 9, "nodes": 204, "triangles": 253124, "has_terrain": true, "has_trees": true, "has_grass": true, "extensions": []}
+PASS glb_high_terrain_veg 
+PASS glb_high_tris 253124
+opt {"bytes": 5606724, "meshes": 199, "materials": 28, "images": 9, "nodes": 204, "triangles": 100656, "has_terrain": true, "has_trees": true, "has_grass": true, "extensions": []}
+PASS glb_opt_terrain_veg 
+PASS glb_opt_tris 100656
+RESULT ALL PASS
+VERIFY_EXIT=0
+command: python3 src/audit_bridge.py
+{
+ "plank_count": 22,
+ "net_gap_max_m": 0.07683181493372526,
+ "net_gap_min_m": 0.07682776322058582,
+ "net_gap_mean_m": 0.07682998709321062,
+ "max_slope": 0.2579237336738343,
+ "max_deviation_m": 4.978807366384785e-07,
+ "fails": []
+}
+faults {'delete_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}}
+BRIDGE AUDIT PASS
+BRIDGE_EXIT=0

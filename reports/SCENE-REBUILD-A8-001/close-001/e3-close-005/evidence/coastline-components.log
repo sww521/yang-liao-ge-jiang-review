@@ -1,0 +1,16 @@
+command: python3 src/audit_coastline.py --glb <e3-close-004>/assets/scene-a8-high.glb --expected-glb-sha256 58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7
+segments=1001 components=4 external=1 internal=3 anomalies=0
+external_closed=False closure_status=UNVERIFIED
+valid=343 missing=17 multi=0 mean=38.8290 sd=9.2920 cv=0.239306 min=24.1822 max=58.5958
+wrote /home/hatch/workspace/yang-scene-a8-e3-close-005/package/COASTLINE-COMPONENT-AUDIT.json and /home/hatch/workspace/yang-scene-a8-e3-close-005/package/COASTLINE-COMPONENT-AUDIT.md
+COASTLINE_EXIT=0
+command: python3 src/audit_coastline.py --glb <e3-close-004>/assets/scene-a8-high.glb --strict-closure
+segments=1001 components=4 external=1 internal=3 anomalies=0
+external_closed=False closure_status=UNVERIFIED
+valid=343 missing=17 multi=0 mean=38.8290 sd=9.2920 cv=0.239306 min=24.1822 max=58.5958
+wrote /home/hatch/workspace/yang-scene-a8-e3-close-005/package/COASTLINE-COMPONENT-AUDIT.json and /home/hatch/workspace/yang-scene-a8-e3-close-005/package/COASTLINE-COMPONENT-AUDIT.md
+STRICT CLOSURE FAIL external component is not closed
+STRICT_CLOSURE_EXIT=3
+command: python3 src/audit_coastline.py --glb <e3-close-004>/assets/scene-a8-high.glb --expected-glb-sha256 0000000000000000000000000000000000000000000000000000000000000000
+FAIL GLB sha256 58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7 != expected 0000000000000000000000000000000000000000000000000000000000000000
+BAD_HASH_EXIT=2

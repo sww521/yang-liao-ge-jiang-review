@@ -1,0 +1,14 @@
+REPRODUCTION (red) baseline 45e14dbf4b9725810bcb4a37104d6512e7b183d8
+--- A zip_test manual exit_code in e3-close-004/src/negative_tests.py
+69:def zip_test(name,order):
+79:    results.append({"id":name,"fault":str(order),"temp_copy":tmp,"command":"merge parts + sha256",
+80:      "exit_code":1 if detected else 0,"stdout":h,"stderr":"","detected":detected,"restored":"temp discarded"})
+--- B max-radius + interior counter in e3-close-004/src/audit_coastline.py
+30:    # outer boundary: per degree, farthest intersection point (excludes interior lakes)
+31:    radii=[0.0]*360; interior=0
+35:            if rad>radii[deg]:
+36:                if radii[deg]>0: interior+=1
+37:                radii[deg]=rad
+38:            else: interior+=1
+39:    vals=[r for r in radii if r>15]  # bins without outer coast excluded
+43:         "interior_points_excluded":interior,"valid_angle_bins":len(vals),

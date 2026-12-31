@@ -1,0 +1,25 @@
+== gate-check.sh on package (historical Cocos gate; NA items expected)
+PASS 生产无direct入口
+PASS 无异常插值
+NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
+PASS 生产无testOnly
+PASS OPEN-14未启用候选值
+GATE_CHECK_EXIT=0
+== python compile
+COMPILE_OK
+COMPILE_EXIT=0
+== no manufactured exit_code in new zip path
+NO_MANUFACTURED_EXIT_CODE
+== no farthest/max-radius selection in new coastline audit
+5:in e3-close-004, which took the farthest intersection point per degree
+24:     resolved by picking the farthest hit.
+483:                                "resolved by farthest hit",
+498:            "old_mesh_plane_max_radius_cv": 0.240,
+== json validity
+JSON_OK
+== versions
+zip_recovery_check 1.0.0
+zip_negative_tests 1.0.0
+negative_tests 2.0.0
+audit_coastline 2.0.0

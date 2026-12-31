@@ -1,0 +1,320 @@
+{
+ "task": "YLJ-SCENE-REBUILD-A8-E3-CLOSE-005",
+ "harness": "negative_tests 2.0.0",
+ "root": "/home/hatch/workspace/yang-scene-a8-e3-close-005/work-root",
+ "parts_dir": "/home/hatch/workspace/yang-scene-a8-e3-close-004/zip-parts-ref",
+ "original_shards_unchanged": true,
+ "results": [
+  {
+   "id": "A_glb_missing",
+   "fault": "remove high GLB",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-d1o10mj4",
+   "command": "/usr/bin/python3 src/audit_bridge.py",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/audit_bridge.py"
+   ],
+   "returncode": 2,
+   "exit_code": 2,
+   "stdout": "FAIL missing GLB /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-d1o10mj4/scene-a8-high.glb",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "B_glb_hash_wrong",
+   "fault": "flip GLB byte",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-ddpkh3m8",
+   "command": "/usr/bin/python3 src/gates.py hash assets/scene-a8-high.glb 58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/gates.py",
+    "hash",
+    "assets/scene-a8-high.glb",
+    "58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "FAIL hash mismatch 1dca264a0289d20371d0b6bfbe30aa3fdc4e060b0b6217b6eeebafe8764e461d != 58540b00a08eece25bce2cdd33c09227275449c6ae9acaf374d81aea34c6d4c7",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "C_route_data_missing",
+   "fault": "remove route_data",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-zzv061ak",
+   "command": "/usr/bin/python3 src/audit_bridge.py",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/audit_bridge.py"
+   ],
+   "returncode": 2,
+   "exit_code": 2,
+   "stdout": "FAIL missing route_data",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "D_texture_missing",
+   "fault": "remove wood texture",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-vhj8_tqq",
+   "command": "/usr/bin/python3 src/gates.py deps",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/gates.py",
+    "deps"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "FAIL missing src/textures/wood.png",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "E_props_missing",
+   "fault": "remove bell prop",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-fpf_ozfv",
+   "command": "/usr/bin/python3 src/gates.py deps",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/gates.py",
+    "deps"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "FAIL missing props/bell.glb",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "F_creator_scene_missing",
+   "fault": "remove creator scene",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-i7lku09_",
+   "command": "/usr/bin/python3 src/gates.py creator",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/gates.py",
+    "creator"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "FAIL missing creator/assets/scene/scene-a8-opt.glb",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "G_creator_sheep_missing",
+   "fault": "remove sheep",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-yq7i_q5f",
+   "command": "/usr/bin/python3 src/gates.py creator",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/gates.py",
+    "creator"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "FAIL missing creator/assets/sheep/sheep-candidate4-final.glb",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "H_plank_count_mismatch",
+   "fault": "route planks=15",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-kn61rwn5",
+   "command": "/usr/bin/python3 src/audit_bridge.py",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/audit_bridge.py"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": ": True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['plank_count', 'slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['plank_count', 'slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['plank_count', 'net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['plank_count', 'slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "I_delete_plank",
+   "fault": "delete plank node in GLB",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-5lh_blpc",
+   "command": "/usr/bin/python3 src/audit_bridge.py",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/audit_bridge.py"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "e, 'fails': ['plank_count', 'index_continuity', 'net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap', 'slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "J_net_gap_expand",
+   "fault": "move plank along axis",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-ygct53is",
+   "command": "/usr/bin/python3 src/audit_bridge.py",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/audit_bridge.py"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "'delete_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['net_gap'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "K_plank_height",
+   "fault": "raise plank 0.6m",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-aa07cwmz",
+   "command": "/usr/bin/python3 src/audit_bridge.py",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/audit_bridge.py"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "\",\n  \"deviation\"\n ]\n}\nfaults {'delete_plank': {'detected': True, 'fails': ['plank_count', 'index_continuity', 'net_gap'], 'exit_code': 1}, 'raise_plank': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}, 'lower_plank': {'detected': False, 'fails': [], 'exit_code': 0}, 'move_along_axis_net_gap': {'detected': True, 'fails': ['net_gap', 'slope', 'deviation'], 'exit_code': 1}, 'endpoint_height': {'detected': True, 'fails': ['slope', 'deviation'], 'exit_code': 1}}\nBRIDGE AUDIT FAIL",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "L_zip_part_missing",
+   "fault": "temporary copy fed to checker without part-06",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt",
+   "command": "/usr/bin/python3 /home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py --expected-count 7 --expected-sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9 --prefix e3-close-003.zip.part- --output /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/merged.zip /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-00 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-01 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-02 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-03 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-04 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-05",
+   "command_argv": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py",
+    "--expected-count",
+    "7",
+    "--expected-sha256",
+    "478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9",
+    "--prefix",
+    "e3-close-003.zip.part-",
+    "--output",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/merged.zip",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-00",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-01",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-02",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-03",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-04",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-73rjk9pt/e3-close-003.zip.part-05"
+   ],
+   "returncode": 2,
+   "exit_code": 2,
+   "stdout": "FAIL stage=count expected 7 shards, got 6\n{\"ok\": false, \"stage\": \"count\", \"exit_code\": 2, \"message\": \"expected 7 shards, got 6\", \"detail\": {\"parts\": [\"e3-close-003.zip.part-00\", \"e3-close-003.zip.part-01\", \"e3-close-003.zip.part-02\", \"e3-close-003.zip.part-03\", \"e3-close-003.zip.part-04\", \"e3-close-003.zip.part-05\"]}}\n",
+   "stderr": "",
+   "detected": true,
+   "expected_detected": true,
+   "restored": "temp copy discarded, original shards untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "M_zip_order_wrong",
+   "fault": "first two shards swapped in checker argument order",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29",
+   "command": "/usr/bin/python3 /home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py --expected-count 7 --expected-sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9 --prefix e3-close-003.zip.part- --output /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/merged.zip /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-01 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-00 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-02 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-03 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-04 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-05 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-06",
+   "command_argv": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py",
+    "--expected-count",
+    "7",
+    "--expected-sha256",
+    "478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9",
+    "--prefix",
+    "e3-close-003.zip.part-",
+    "--output",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/merged.zip",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-01",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-00",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-02",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-03",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-04",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-05",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-zernqt29/e3-close-003.zip.part-06"
+   ],
+   "returncode": 3,
+   "exit_code": 3,
+   "stdout": "PASS count shards=7\nFAIL stage=order expected order ['e3-close-003.zip.part-00', 'e3-close-003.zip.part-01', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06'], got ['e3-close-003.zip.part-01', 'e3-close-003.zip.part-00', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06']\n{\"ok\": false, \"stage\": \"order\", \"exit_code\": 3, \"message\": \"expected order ['e3-close-003.zip.part-00', 'e3-close-003.zip.part-01', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06'], got ['e3-close-003.zip.part-01', 'e3-close-003.zip.part-00', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06']\", \"detail\": {\"expected\": [\"e3-close-003.zip.part-00\", \"e3-close-003.zip.part-01\", \"e3-close-003.zip.part-02\", \"e3-close-003.zip.part-03\", \"e3-close-003.zip.part-04\", \"e3-close-003.zip.part-05\", \"e3-close-003.zip.part-06\"], \"actual\": [\"e3-close-003.zip.part-01\", \"e3-close-003.zip.part-00\", \"e3-close-003.zip.part-02\", \"e3-close-003.zip.part-03\", \"e3-close-003.zip.part-04\", \"e3-close-003.zip.part-05\", \"e3-close-003.zip.part-06\"]}}\n",
+   "stderr": "",
+   "detected": true,
+   "expected_detected": true,
+   "restored": "temp copy discarded, original shards untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "P_zip_positive_recovery",
+   "fault": "none: seven shards, correct order",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0",
+   "command": "/usr/bin/python3 /home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py --expected-count 7 --expected-sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9 --prefix e3-close-003.zip.part- --output /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/merged.zip /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-00 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-01 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-02 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-03 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-04 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-05 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-06",
+   "command_argv": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py",
+    "--expected-count",
+    "7",
+    "--expected-sha256",
+    "478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9",
+    "--prefix",
+    "e3-close-003.zip.part-",
+    "--output",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/merged.zip",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-00",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-01",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-02",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-03",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-04",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-05",
+    "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/e3-close-003.zip.part-06"
+   ],
+   "returncode": 0,
+   "exit_code": 0,
+   "stdout": "PASS count shards=7\nPASS order first=e3-close-003.zip.part-00 last=e3-close-003.zip.part-06\nPASS merge bytes=51043605 output=/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negzip-gtxt3zi0/merged.zip\nPASS zip_integrity members=70 testzip=None\nPASS sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9\n{\"ok\": true, \"stage\": \"complete\", \"exit_code\": 0, \"merged_sha256\": \"478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9\", \"bytes\": 51043605, \"members\": 70, \"parts\": [\"e3-close-003.zip.part-00\", \"e3-close-003.zip.part-01\", \"e3-close-003.zip.part-02\", \"e3-close-003.zip.part-03\", \"e3-close-003.zip.part-04\", \"e3-close-003.zip.part-05\", \"e3-close-003.zip.part-06\"]}\n",
+   "stderr": "",
+   "detected": false,
+   "expected_detected": false,
+   "restored": "temp copy discarded, original shards untouched",
+   "temp_copy_deleted": true
+  },
+  {
+   "id": "N_manifest_ref_missing",
+   "fault": "delete manifest-referenced file",
+   "temp_copy": "/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-neg/negtest-nbn3wt_a",
+   "command": "/usr/bin/python3 src/gates.py manifest",
+   "command_argv": [
+    "/usr/bin/python3",
+    "src/gates.py",
+    "manifest"
+   ],
+   "returncode": 1,
+   "exit_code": 1,
+   "stdout": "FAIL manifest missing assets/scene-a8-high.glb",
+   "stderr": "",
+   "detected": true,
+   "restored": "temp copy discarded, original untouched",
+   "temp_copy_deleted": true
+  }
+ ],
+ "overall": "PASS"
+}

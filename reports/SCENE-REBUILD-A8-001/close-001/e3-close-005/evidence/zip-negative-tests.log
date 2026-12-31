@@ -1,0 +1,46 @@
+=== positive_recovery fault=none: seven original shards, correct order
+temp_copy=/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4 deleted=True
+command=/usr/bin/python3 /home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py --expected-count 7 --expected-sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9 --prefix e3-close-003.zip.part- --output /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/merged.zip /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/e3-close-003.zip.part-00 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/e3-close-003.zip.part-01 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/e3-close-003.zip.part-02 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/e3-close-003.zip.part-03 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/e3-close-003.zip.part-04 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/e3-close-003.zip.part-05 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/e3-close-003.zip.part-06
+stdout:
+PASS count shards=7
+PASS order first=e3-close-003.zip.part-00 last=e3-close-003.zip.part-06
+PASS merge bytes=51043605 output=/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-positive_recovery-r3folwk4/merged.zip
+PASS zip_integrity members=70 testzip=None
+PASS sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9
+{"ok": true, "stage": "complete", "exit_code": 0, "merged_sha256": "478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9", "bytes": 51043605, "members": 70, "parts": ["e3-close-003.zip.part-00", "e3-close-003.zip.part-01", "e3-close-003.zip.part-02", "e3-close-003.zip.part-03", "e3-close-003.zip.part-04", "e3-close-003.zip.part-05", "e3-close-003.zip.part-06"]}
+stderr:
+returncode=0 expected=returncode == 0 verdict=PASS
+
+=== missing_part fault=temporary copy omits shard part-06 (six shards fed to checker)
+temp_copy=/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e deleted=True
+command=/usr/bin/python3 /home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py --expected-count 7 --expected-sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9 --prefix e3-close-003.zip.part- --output /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e/merged.zip /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e/e3-close-003.zip.part-00 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e/e3-close-003.zip.part-01 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e/e3-close-003.zip.part-02 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e/e3-close-003.zip.part-03 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e/e3-close-003.zip.part-04 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-missing_part-axgvdi6e/e3-close-003.zip.part-05
+stdout:
+FAIL stage=count expected 7 shards, got 6
+{"ok": false, "stage": "count", "exit_code": 2, "message": "expected 7 shards, got 6", "detail": {"parts": ["e3-close-003.zip.part-00", "e3-close-003.zip.part-01", "e3-close-003.zip.part-02", "e3-close-003.zip.part-03", "e3-close-003.zip.part-04", "e3-close-003.zip.part-05"]}}
+stderr:
+returncode=2 expected=returncode != 0 verdict=PASS
+
+=== wrong_order fault=first two shards swapped in the order fed to checker (part-01 before part-00)
+temp_copy=/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac deleted=True
+command=/usr/bin/python3 /home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py --expected-count 7 --expected-sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9 --prefix e3-close-003.zip.part- --output /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/merged.zip /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/e3-close-003.zip.part-01 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/e3-close-003.zip.part-00 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/e3-close-003.zip.part-02 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/e3-close-003.zip.part-03 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/e3-close-003.zip.part-04 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/e3-close-003.zip.part-05 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-wrong_order-sxewahac/e3-close-003.zip.part-06
+stdout:
+PASS count shards=7
+FAIL stage=order expected order ['e3-close-003.zip.part-00', 'e3-close-003.zip.part-01', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06'], got ['e3-close-003.zip.part-01', 'e3-close-003.zip.part-00', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06']
+{"ok": false, "stage": "order", "exit_code": 3, "message": "expected order ['e3-close-003.zip.part-00', 'e3-close-003.zip.part-01', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06'], got ['e3-close-003.zip.part-01', 'e3-close-003.zip.part-00', 'e3-close-003.zip.part-02', 'e3-close-003.zip.part-03', 'e3-close-003.zip.part-04', 'e3-close-003.zip.part-05', 'e3-close-003.zip.part-06']", "detail": {"expected": ["e3-close-003.zip.part-00", "e3-close-003.zip.part-01", "e3-close-003.zip.part-02", "e3-close-003.zip.part-03", "e3-close-003.zip.part-04", "e3-close-003.zip.part-05", "e3-close-003.zip.part-06"], "actual": ["e3-close-003.zip.part-01", "e3-close-003.zip.part-00", "e3-close-003.zip.part-02", "e3-close-003.zip.part-03", "e3-close-003.zip.part-04", "e3-close-003.zip.part-05", "e3-close-003.zip.part-06"]}}
+stderr:
+returncode=3 expected=returncode != 0 verdict=PASS
+
+=== content_swapped_supplementary fault=supplementary: contents of part-00 and part-01 swapped, file names and argument order unchanged
+temp_copy=/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8 deleted=True
+command=/usr/bin/python3 /home/hatch/workspace/yang-scene-a8-e3-close-005/package/src/zip_recovery_check.py --expected-count 7 --expected-sha256 478138e18596a200b0a32d3e4cfc0256dc81671173d9bdbda3e4feebed3620b9 --prefix e3-close-003.zip.part- --output /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/merged.zip /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/e3-close-003.zip.part-00 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/e3-close-003.zip.part-01 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/e3-close-003.zip.part-02 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/e3-close-003.zip.part-03 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/e3-close-003.zip.part-04 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/e3-close-003.zip.part-05 /home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/e3-close-003.zip.part-06
+stdout:
+PASS count shards=7
+PASS order first=e3-close-003.zip.part-00 last=e3-close-003.zip.part-06
+PASS merge bytes=51043605 output=/home/hatch/workspace/yang-scene-a8-e3-close-005/tmp-zipneg/zipneg-content_swapped_supplementary-ljyxpuw8/merged.zip
+FAIL stage=zip_integrity CRC failure in member reports/SCENE-REBUILD-A8-001/close-001/e3-close-003/
+{"ok": false, "stage": "zip_integrity", "exit_code": 5, "message": "CRC failure in member reports/SCENE-REBUILD-A8-001/close-001/e3-close-003/", "detail": {"merged_sha256": "62f64c52e598924f934067aa9331be5c3562fba8ca276c5d970d881df35aa611", "bytes": 51043605}}
+stderr:
+returncode=5 expected=returncode != 0 verdict=PASS
+
+original_shards_unchanged=True
+OVERALL PASS
