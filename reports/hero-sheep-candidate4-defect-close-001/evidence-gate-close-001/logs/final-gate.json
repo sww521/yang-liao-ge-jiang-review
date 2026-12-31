@@ -1,0 +1,1053 @@
+{
+ "evidence_root": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001",
+ "glb": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/creator-project/assets/sheep-candidate4-final.glb",
+ "glb_size": 5152652,
+ "glb_sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+ "audit_cmd": [
+  "/usr/bin/python3",
+  "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+  "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/creator-project/assets/sheep-candidate4-final.glb",
+  "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+  "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/glb-audit-fresh.json"
+ ],
+ "audit_exit": 0,
+ "audit_summary": {
+  "mesh_count": 3,
+  "bone_count": 16,
+  "animation_channels": 48,
+  "weight_issue_count": 0,
+  "joint_issue_count": 0,
+  "timestamp_issue_count": 0,
+  "output_issue_count": 0
+ },
+ "manifest_image_count": 35,
+ "report_ref_count": 50,
+ "report_refs": [
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim15-side-close.jpg",
+   "file": "anim15-side-close.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim15-side.jpg",
+   "file": "anim15-side.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim20-side-close.jpg",
+   "file": "anim20-side-close.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim20-side.jpg",
+   "file": "anim20-side.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim25-side-close.jpg",
+   "file": "anim25-side-close.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim25-side.jpg",
+   "file": "anim25-side.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim8-side-close.jpg",
+   "file": "anim8-side-close.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "anim8-side.jpg",
+   "file": "anim8-side.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "body-back.jpg",
+   "file": "body-back.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "body-bottom.jpg",
+   "file": "body-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "body-front.jpg",
+   "file": "body-front.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "body-left.jpg",
+   "file": "body-left.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "body-right.jpg",
+   "file": "body-right.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "body-top-head.jpg",
+   "file": "body-top-head.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "chest-plaque.jpg",
+   "file": "chest-plaque.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "collar-back.jpg",
+   "file": "collar-back.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "collar-front-clay.jpg",
+   "file": "collar-front-clay.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "collar-front.jpg",
+   "file": "collar-front.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "collar-left.jpg",
+   "file": "collar-left.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "collar-right.jpg",
+   "file": "collar-right.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "ear-left-back.jpg",
+   "file": "ear-left-back.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "ear-left-front.jpg",
+   "file": "ear-left-front.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "ear-right-back.jpg",
+   "file": "ear-right-back.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "ear-right-front.jpg",
+   "file": "ear-right-front.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "eye-left.jpg",
+   "file": "eye-left.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "hoof-back-left-bottom.jpg",
+   "file": "hoof-back-left-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "hoof-back-right-bottom.jpg",
+   "file": "hoof-back-right-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "hoof-front-left-bottom.jpg",
+   "file": "hoof-front-left-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "hoof-front-right-bottom.jpg",
+   "file": "hoof-front-right-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "horn-root-right.jpg",
+   "file": "horn-root-right.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "neck-front-chin-chest.jpg",
+   "file": "neck-front-chin-chest.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "neck-left-clay.jpg",
+   "file": "neck-left-clay.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "neck-left.jpg",
+   "file": "neck-left.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "neck-right-clay.jpg",
+   "file": "neck-right-clay.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "RENDER-SOURCE-REPORT.md",
+   "token": "neck-right.jpg",
+   "file": "neck-right.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "anim8-side-close.jpg",
+   "file": "anim8-side-close.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "body-front/back/left/right.jpg",
+   "file": "body-front.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "body-front/back/left/right.jpg",
+   "file": "body-back.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "body-front/back/left/right.jpg",
+   "file": "body-left.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "body-front/back/left/right.jpg",
+   "file": "body-right.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "chest-plaque.jpg",
+   "file": "chest-plaque.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "eye-left.jpg",
+   "file": "eye-left.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "hoof-*-bottom.jpg",
+   "file": "hoof-back-left-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "hoof-*-bottom.jpg",
+   "file": "hoof-back-right-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "hoof-*-bottom.jpg",
+   "file": "hoof-front-left-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "hoof-*-bottom.jpg",
+   "file": "hoof-front-right-bottom.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "horn-root-right.jpg",
+   "file": "horn-root-right.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "neck-left/right.jpg",
+   "file": "neck-left.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "DISPUTE-RECONCILIATION-REPORT.md",
+   "token": "neck-left/right.jpg",
+   "file": "neck-right.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  },
+  {
+   "report": "ASSET-LINEAGE-RECHECK.md",
+   "token": "evidence-images/chest-plaque.jpg",
+   "file": "chest-plaque.jpg",
+   "exists": true,
+   "in_manifest": true,
+   "sha_match": true,
+   "inside_evidence_root": true
+  }
+ ],
+ "checks": {
+  "glb_exists": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/creator-project/assets/sheep-candidate4-final.glb"
+  },
+  "glb_size": {
+   "ok": true,
+   "detail": "5152652 vs 5152652"
+  },
+  "glb_sha256_recomputed": {
+   "ok": true,
+   "detail": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8"
+  },
+  "blend_exists": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/creator-project/source-sheep.blend"
+  },
+  "blend_sha256_recomputed": {
+   "ok": true,
+   "detail": "3d0a69564da006ce456636d83e06b2c98c070b29c5c0dbf3d8bd77e89d4fc102"
+  },
+  "audit_rerun_exit0": {
+   "ok": true,
+   "detail": "exit=0"
+  },
+  "audit_sha_matches_current_glb": {
+   "ok": true,
+   "detail": "audit=9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8 glb=9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8"
+  },
+  "mesh_count_3": {
+   "ok": true,
+   "detail": "3"
+  },
+  "bones_16": {
+   "ok": true,
+   "detail": "16"
+  },
+  "channels_48": {
+   "ok": true,
+   "detail": "48"
+  },
+  "weights_clean": {
+   "ok": true,
+   "detail": "0"
+  },
+  "joints_clean": {
+   "ok": true,
+   "detail": "0"
+  },
+  "timestamps_strict": {
+   "ok": true,
+   "detail": "0"
+  },
+  "anim_outputs_clean": {
+   "ok": true,
+   "detail": "0"
+  },
+  "manifest_exists": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/MANIFEST.json"
+  },
+  "manifest_image_exists:anim15-side-close.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim15-side-close.jpg"
+  },
+  "manifest_image_sha:anim15-side-close.jpg": {
+   "ok": true,
+   "detail": "anim15-side-close.jpg"
+  },
+  "manifest_image_exists:anim15-side.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim15-side.jpg"
+  },
+  "manifest_image_sha:anim15-side.jpg": {
+   "ok": true,
+   "detail": "anim15-side.jpg"
+  },
+  "manifest_image_exists:anim20-side-close.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim20-side-close.jpg"
+  },
+  "manifest_image_sha:anim20-side-close.jpg": {
+   "ok": true,
+   "detail": "anim20-side-close.jpg"
+  },
+  "manifest_image_exists:anim20-side.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim20-side.jpg"
+  },
+  "manifest_image_sha:anim20-side.jpg": {
+   "ok": true,
+   "detail": "anim20-side.jpg"
+  },
+  "manifest_image_exists:anim25-side-close.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim25-side-close.jpg"
+  },
+  "manifest_image_sha:anim25-side-close.jpg": {
+   "ok": true,
+   "detail": "anim25-side-close.jpg"
+  },
+  "manifest_image_exists:anim25-side.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim25-side.jpg"
+  },
+  "manifest_image_sha:anim25-side.jpg": {
+   "ok": true,
+   "detail": "anim25-side.jpg"
+  },
+  "manifest_image_exists:anim8-side-close.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim8-side-close.jpg"
+  },
+  "manifest_image_sha:anim8-side-close.jpg": {
+   "ok": true,
+   "detail": "anim8-side-close.jpg"
+  },
+  "manifest_image_exists:anim8-side.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/anim8-side.jpg"
+  },
+  "manifest_image_sha:anim8-side.jpg": {
+   "ok": true,
+   "detail": "anim8-side.jpg"
+  },
+  "manifest_image_exists:body-back.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/body-back.jpg"
+  },
+  "manifest_image_sha:body-back.jpg": {
+   "ok": true,
+   "detail": "body-back.jpg"
+  },
+  "manifest_image_exists:body-bottom.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/body-bottom.jpg"
+  },
+  "manifest_image_sha:body-bottom.jpg": {
+   "ok": true,
+   "detail": "body-bottom.jpg"
+  },
+  "manifest_image_exists:body-front.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/body-front.jpg"
+  },
+  "manifest_image_sha:body-front.jpg": {
+   "ok": true,
+   "detail": "body-front.jpg"
+  },
+  "manifest_image_exists:body-left.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/body-left.jpg"
+  },
+  "manifest_image_sha:body-left.jpg": {
+   "ok": true,
+   "detail": "body-left.jpg"
+  },
+  "manifest_image_exists:body-right.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/body-right.jpg"
+  },
+  "manifest_image_sha:body-right.jpg": {
+   "ok": true,
+   "detail": "body-right.jpg"
+  },
+  "manifest_image_exists:body-top-head.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/body-top-head.jpg"
+  },
+  "manifest_image_sha:body-top-head.jpg": {
+   "ok": true,
+   "detail": "body-top-head.jpg"
+  },
+  "manifest_image_exists:chest-plaque.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/chest-plaque.jpg"
+  },
+  "manifest_image_sha:chest-plaque.jpg": {
+   "ok": true,
+   "detail": "chest-plaque.jpg"
+  },
+  "manifest_image_exists:collar-back.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/collar-back.jpg"
+  },
+  "manifest_image_sha:collar-back.jpg": {
+   "ok": true,
+   "detail": "collar-back.jpg"
+  },
+  "manifest_image_exists:collar-front-clay.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/collar-front-clay.jpg"
+  },
+  "manifest_image_sha:collar-front-clay.jpg": {
+   "ok": true,
+   "detail": "collar-front-clay.jpg"
+  },
+  "manifest_image_exists:collar-front.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/collar-front.jpg"
+  },
+  "manifest_image_sha:collar-front.jpg": {
+   "ok": true,
+   "detail": "collar-front.jpg"
+  },
+  "manifest_image_exists:collar-left.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/collar-left.jpg"
+  },
+  "manifest_image_sha:collar-left.jpg": {
+   "ok": true,
+   "detail": "collar-left.jpg"
+  },
+  "manifest_image_exists:collar-right.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/collar-right.jpg"
+  },
+  "manifest_image_sha:collar-right.jpg": {
+   "ok": true,
+   "detail": "collar-right.jpg"
+  },
+  "manifest_image_exists:ear-left-back.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/ear-left-back.jpg"
+  },
+  "manifest_image_sha:ear-left-back.jpg": {
+   "ok": true,
+   "detail": "ear-left-back.jpg"
+  },
+  "manifest_image_exists:ear-left-front.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/ear-left-front.jpg"
+  },
+  "manifest_image_sha:ear-left-front.jpg": {
+   "ok": true,
+   "detail": "ear-left-front.jpg"
+  },
+  "manifest_image_exists:ear-right-back.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/ear-right-back.jpg"
+  },
+  "manifest_image_sha:ear-right-back.jpg": {
+   "ok": true,
+   "detail": "ear-right-back.jpg"
+  },
+  "manifest_image_exists:ear-right-front.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/ear-right-front.jpg"
+  },
+  "manifest_image_sha:ear-right-front.jpg": {
+   "ok": true,
+   "detail": "ear-right-front.jpg"
+  },
+  "manifest_image_exists:eye-left.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/eye-left.jpg"
+  },
+  "manifest_image_sha:eye-left.jpg": {
+   "ok": true,
+   "detail": "eye-left.jpg"
+  },
+  "manifest_image_exists:hoof-back-left-bottom.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/hoof-back-left-bottom.jpg"
+  },
+  "manifest_image_sha:hoof-back-left-bottom.jpg": {
+   "ok": true,
+   "detail": "hoof-back-left-bottom.jpg"
+  },
+  "manifest_image_exists:hoof-back-right-bottom.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/hoof-back-right-bottom.jpg"
+  },
+  "manifest_image_sha:hoof-back-right-bottom.jpg": {
+   "ok": true,
+   "detail": "hoof-back-right-bottom.jpg"
+  },
+  "manifest_image_exists:hoof-front-left-bottom.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/hoof-front-left-bottom.jpg"
+  },
+  "manifest_image_sha:hoof-front-left-bottom.jpg": {
+   "ok": true,
+   "detail": "hoof-front-left-bottom.jpg"
+  },
+  "manifest_image_exists:hoof-front-right-bottom.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/hoof-front-right-bottom.jpg"
+  },
+  "manifest_image_sha:hoof-front-right-bottom.jpg": {
+   "ok": true,
+   "detail": "hoof-front-right-bottom.jpg"
+  },
+  "manifest_image_exists:horn-root-right.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/horn-root-right.jpg"
+  },
+  "manifest_image_sha:horn-root-right.jpg": {
+   "ok": true,
+   "detail": "horn-root-right.jpg"
+  },
+  "manifest_image_exists:neck-front-chin-chest.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/neck-front-chin-chest.jpg"
+  },
+  "manifest_image_sha:neck-front-chin-chest.jpg": {
+   "ok": true,
+   "detail": "neck-front-chin-chest.jpg"
+  },
+  "manifest_image_exists:neck-left-clay.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/neck-left-clay.jpg"
+  },
+  "manifest_image_sha:neck-left-clay.jpg": {
+   "ok": true,
+   "detail": "neck-left-clay.jpg"
+  },
+  "manifest_image_exists:neck-left.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/neck-left.jpg"
+  },
+  "manifest_image_sha:neck-left.jpg": {
+   "ok": true,
+   "detail": "neck-left.jpg"
+  },
+  "manifest_image_exists:neck-right-clay.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/neck-right-clay.jpg"
+  },
+  "manifest_image_sha:neck-right-clay.jpg": {
+   "ok": true,
+   "detail": "neck-right-clay.jpg"
+  },
+  "manifest_image_exists:neck-right.jpg": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/evidence-images/neck-right.jpg"
+  },
+  "manifest_image_sha:neck-right.jpg": {
+   "ok": true,
+   "detail": "neck-right.jpg"
+  },
+  "report_exists:FINAL-REPORT.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/FINAL-REPORT.md"
+  },
+  "report_exists:RENDER-SOURCE-REPORT.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/RENDER-SOURCE-REPORT.md"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim15-side-close.jpg->anim15-side-close.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim15-side.jpg->anim15-side.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim20-side-close.jpg->anim20-side-close.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim20-side.jpg->anim20-side.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim25-side-close.jpg->anim25-side-close.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim25-side.jpg->anim25-side.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim8-side-close.jpg->anim8-side-close.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:anim8-side.jpg->anim8-side.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:body-back.jpg->body-back.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:body-bottom.jpg->body-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:body-front.jpg->body-front.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:body-left.jpg->body-left.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:body-right.jpg->body-right.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:body-top-head.jpg->body-top-head.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:chest-plaque.jpg->chest-plaque.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:collar-back.jpg->collar-back.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:collar-front-clay.jpg->collar-front-clay.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:collar-front.jpg->collar-front.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:collar-left.jpg->collar-left.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:collar-right.jpg->collar-right.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:ear-left-back.jpg->ear-left-back.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:ear-left-front.jpg->ear-left-front.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:ear-right-back.jpg->ear-right-back.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:ear-right-front.jpg->ear-right-front.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:eye-left.jpg->eye-left.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:hoof-back-left-bottom.jpg->hoof-back-left-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:hoof-back-right-bottom.jpg->hoof-back-right-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:hoof-front-left-bottom.jpg->hoof-front-left-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:hoof-front-right-bottom.jpg->hoof-front-right-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:horn-root-right.jpg->horn-root-right.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:neck-front-chin-chest.jpg->neck-front-chin-chest.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:neck-left-clay.jpg->neck-left-clay.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:neck-left.jpg->neck-left.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:neck-right-clay.jpg->neck-right-clay.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:RENDER-SOURCE-REPORT.md:neck-right.jpg->neck-right.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_exists:STRUCTURE-AUDIT-REPORT.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/STRUCTURE-AUDIT-REPORT.md"
+  },
+  "report_exists:DISPUTE-RECONCILIATION-REPORT.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/DISPUTE-RECONCILIATION-REPORT.md"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:anim8-side-close.jpg->anim8-side-close.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-front.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-back.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-left.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-right.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:chest-plaque.jpg->chest-plaque.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:eye-left.jpg->eye-left.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-back-left-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-back-right-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_exists:ASSET-LINEAGE-RECHECK.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/ASSET-LINEAGE-RECHECK.md"
+  },
+  "report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg": {
+   "ok": true,
+   "detail": "exists=True manifest=True sha_match=True inside=True"
+  },
+  "report_exists:WEIGHT-ANIMATION-AUDIT.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/WEIGHT-ANIMATION-AUDIT.md"
+  },
+  "report_exists:CREATOR-E3-STATUS.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/CREATOR-E3-STATUS.md"
+  },
+  "report_exists:NEGATIVE-TEST-REPORT.md": {
+   "ok": true,
+   "detail": "/home/hatch/workspace/yang-defect-close-001/evidence-reconcile-e3-001/NEGATIVE-TEST-REPORT.md"
+  }
+ },
+ "failures": [],
+ "result": "PASS"
+}

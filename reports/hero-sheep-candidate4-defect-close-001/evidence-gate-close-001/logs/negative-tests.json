@@ -1,0 +1,357 @@
+{
+ "baseline_head": "ef433b8e99987884630e80b0b675f4a06cbae4ee",
+ "glb_sha256_after": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+ "blend_sha256_after": "3d0a69564da006ce456636d83e06b2c98c070b29c5c0dbf3d8bd77e89d4fc102",
+ "negative_tests": [
+  {
+   "id": 1,
+   "name": "GLB文件不存在",
+   "purpose": "gate detects missing GLB",
+   "injection": "temp root: remove GLB symlink",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/final_gate.py",
+    "--evidence-root",
+    "/tmp/gate-neg-0alraz7f/t01/evidence",
+    "--out-json",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "hoof-*-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:ASSET-LINEAGE-RECHECK.md /tmp/gate-neg-0alraz7f/t01/evidence/ASSET-LINEAGE-RECHECK.md\nPASS report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:WEIGHT-ANIMATION-AUDIT.md /tmp/gate-neg-0alraz7f/t01/evidence/WEIGHT-ANIMATION-AUDIT.md\nPASS report_exists:CREATOR-E3-STATUS.md /tmp/gate-neg-0alraz7f/t01/evidence/CREATOR-E3-STATUS.md\nPASS report_exists:NEGATIVE-TEST-REPORT.md /tmp/gate-neg-0alraz7f/t01/evidence/NEGATIVE-TEST-REPORT.md\nGATE_JSON /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json\nFAIL gate failures= 2\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/01.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 2,
+   "name": "GLB SHA256不匹配",
+   "purpose": "gate recomputes hash",
+   "injection": "temp root: flip one byte in GLB copy",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/final_gate.py",
+    "--evidence-root",
+    "/tmp/gate-neg-0alraz7f/t02/evidence",
+    "--out-json",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "hoof-*-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:ASSET-LINEAGE-RECHECK.md /tmp/gate-neg-0alraz7f/t02/evidence/ASSET-LINEAGE-RECHECK.md\nPASS report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:WEIGHT-ANIMATION-AUDIT.md /tmp/gate-neg-0alraz7f/t02/evidence/WEIGHT-ANIMATION-AUDIT.md\nPASS report_exists:CREATOR-E3-STATUS.md /tmp/gate-neg-0alraz7f/t02/evidence/CREATOR-E3-STATUS.md\nPASS report_exists:NEGATIVE-TEST-REPORT.md /tmp/gate-neg-0alraz7f/t02/evidence/NEGATIVE-TEST-REPORT.md\nGATE_JSON /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json\nFAIL gate failures= 2\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/02.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 3,
+   "name": "源Blend文件不存在",
+   "purpose": "gate detects missing blend",
+   "injection": "temp root: remove blend symlink",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/final_gate.py",
+    "--evidence-root",
+    "/tmp/gate-neg-0alraz7f/t03/evidence",
+    "--out-json",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "hoof-*-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:ASSET-LINEAGE-RECHECK.md /tmp/gate-neg-0alraz7f/t03/evidence/ASSET-LINEAGE-RECHECK.md\nPASS report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:WEIGHT-ANIMATION-AUDIT.md /tmp/gate-neg-0alraz7f/t03/evidence/WEIGHT-ANIMATION-AUDIT.md\nPASS report_exists:CREATOR-E3-STATUS.md /tmp/gate-neg-0alraz7f/t03/evidence/CREATOR-E3-STATUS.md\nPASS report_exists:NEGATIVE-TEST-REPORT.md /tmp/gate-neg-0alraz7f/t03/evidence/NEGATIVE-TEST-REPORT.md\nGATE_JSON /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json\nFAIL gate failures= 1\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/03.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 4,
+   "name": "Mesh缺失",
+   "purpose": "audit detects mesh_missing",
+   "injection": "independent mutated GLB copy: mesh_missing",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-mesh_missing.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154604, \"sha256\": \"c9425c561e4916feef2798ff8c365a573db4734e9628f50642711599017b69a2\", \"mesh_count\": 2, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 0, \"joint_issue_count\": 0, \"timestamp_issue_count\": 0, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}]\nFAIL mesh_count=2 expected 3 (mesh missing)\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/04.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 5,
+   "name": "权重NaN",
+   "purpose": "audit detects weight_nan",
+   "injection": "independent mutated GLB copy: weight_nan",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-weight_nan.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"1b656b5888fb9974f87f4a205b95b17557c2078537efc27810a0477572db362e\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 1, \"joint_issue_count\": 0, \"timestamp_issue_count\": 0, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL weight_issues=1 first={'mesh': 'Mesh_0', 'vertex': 0, 'issues': ['weight_nan_or_inf'], 'joints': [2, 3, 0, 1], 'weights': ['nan', 0.2828909158706665, 0.19755755364894867, 0.19749106466770172]}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/05.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 6,
+   "name": "权重Infinity",
+   "purpose": "audit detects weight_inf",
+   "injection": "independent mutated GLB copy: weight_inf",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-weight_inf.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"1831db5581c3b85255abb9d53da291773bf78acc9a1ef1fb634546fcbdbca8a9\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 1, \"joint_issue_count\": 0, \"timestamp_issue_count\": 0, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL weight_issues=1 first={'mesh': 'Mesh_0', 'vertex': 0, 'issues': ['weight_nan_or_inf'], 'joints': [2, 3, 0, 1], 'weights': ['inf', 0.2828909158706665, 0.19755755364894867, 0.19749106466770172]}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/06.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 7,
+   "name": "权重负值",
+   "purpose": "audit detects weight_negative",
+   "injection": "independent mutated GLB copy: weight_negative",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-weight_negative.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"c2e7f32eec0d540e4ffc79148c6488c0c711798b390ce5e73c90e2ecf0117aae\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 1, \"joint_issue_count\": 0, \"timestamp_issue_count\": 0, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL weight_issues=1 first={'mesh': 'Mesh_0', 'vertex': 0, 'issues': ['weight_negative', 'weight_sum=0.177940'], 'joints': [2, 3, 0, 1], 'weights': [-0.5, 0.2828909158706665, 0.19755755364894867, 0.19749106466770172]}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/07.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 8,
+   "name": "骨骼索引越界",
+   "purpose": "audit detects joint_oob",
+   "injection": "independent mutated GLB copy: joint_oob",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-joint_oob.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"23b8fba1d3eb1d6794dc1bac923a2227d6887c7f4b608e681dba45e61dc28d93\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 0, \"joint_issue_count\": 1, \"timestamp_issue_count\": 0, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL joint_issues=1 first={'mesh': 'Mesh_0', 'vertex': 0, 'issue': 'joint_index_out_of_bounds', 'joints': [99, 3, 0, 1], 'bone_count': 16}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/08.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 9,
+   "name": "证据图片不存在",
+   "purpose": "gate detects missing registered image",
+   "injection": "temp root: delete neck-left.jpg, reports unchanged",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/final_gate.py",
+    "--evidence-root",
+    "/tmp/gate-neg-0alraz7f/t09/evidence",
+    "--out-json",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "of-*-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True\nFAIL report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg exists=False manifest=True sha_match=False inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:ASSET-LINEAGE-RECHECK.md /tmp/gate-neg-0alraz7f/t09/evidence/ASSET-LINEAGE-RECHECK.md\nPASS report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:WEIGHT-ANIMATION-AUDIT.md /tmp/gate-neg-0alraz7f/t09/evidence/WEIGHT-ANIMATION-AUDIT.md\nPASS report_exists:CREATOR-E3-STATUS.md /tmp/gate-neg-0alraz7f/t09/evidence/CREATOR-E3-STATUS.md\nPASS report_exists:NEGATIVE-TEST-REPORT.md /tmp/gate-neg-0alraz7f/t09/evidence/NEGATIVE-TEST-REPORT.md\nGATE_JSON /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json\nFAIL gate failures= 3\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/09.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 10,
+   "name": "证据图片SHA256不匹配",
+   "purpose": "gate recomputes image hash",
+   "injection": "temp root: flip byte in neck-left.jpg",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/final_gate.py",
+    "--evidence-root",
+    "/tmp/gate-neg-0alraz7f/t10/evidence",
+    "--out-json",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "oof-*-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True\nFAIL report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg exists=True manifest=True sha_match=False inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:ASSET-LINEAGE-RECHECK.md /tmp/gate-neg-0alraz7f/t10/evidence/ASSET-LINEAGE-RECHECK.md\nPASS report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:WEIGHT-ANIMATION-AUDIT.md /tmp/gate-neg-0alraz7f/t10/evidence/WEIGHT-ANIMATION-AUDIT.md\nPASS report_exists:CREATOR-E3-STATUS.md /tmp/gate-neg-0alraz7f/t10/evidence/CREATOR-E3-STATUS.md\nPASS report_exists:NEGATIVE-TEST-REPORT.md /tmp/gate-neg-0alraz7f/t10/evidence/NEGATIVE-TEST-REPORT.md\nGATE_JSON /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json\nFAIL gate failures= 3\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/10.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 11,
+   "name": "报告引用不存在的图片",
+   "purpose": "gate parses report refs",
+   "injection": "temp root: append nonexistent image ref to FINAL-REPORT.md copy, all images present",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/final_gate.py",
+    "--evidence-root",
+    "/tmp/gate-neg-0alraz7f/t11/evidence",
+    "--out-json",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "hoof-*-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:ASSET-LINEAGE-RECHECK.md /tmp/gate-neg-0alraz7f/t11/evidence/ASSET-LINEAGE-RECHECK.md\nPASS report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True\nPASS report_exists:WEIGHT-ANIMATION-AUDIT.md /tmp/gate-neg-0alraz7f/t11/evidence/WEIGHT-ANIMATION-AUDIT.md\nPASS report_exists:CREATOR-E3-STATUS.md /tmp/gate-neg-0alraz7f/t11/evidence/CREATOR-E3-STATUS.md\nPASS report_exists:NEGATIVE-TEST-REPORT.md /tmp/gate-neg-0alraz7f/t11/evidence/NEGATIVE-TEST-REPORT.md\nGATE_JSON /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json\nFAIL gate failures= 1\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/11.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 12,
+   "name": "Blender真实渲染输入GLB不存在",
+   "purpose": "real Blender process fails on missing input",
+   "injection": "pass nonexistent GLB path to render_evidence.py via Blender 4.2.0",
+   "command": [
+    "/home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/blender",
+    "--background",
+    "--python",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/render_evidence.py",
+    "--",
+    "/tmp/gate-neg-0alraz7f/definitely-missing.glb",
+    "/tmp/gate-neg-0alraz7f/render-out"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "BLENDER_VERSION 4.2.0\nFAIL GLB missing /tmp/gate-neg-0alraz7f/definitely-missing.glb\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/12.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 13,
+   "name": "动画时间戳重复",
+   "purpose": "audit detects time_duplicate",
+   "injection": "independent mutated GLB copy: time_duplicate",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-time_duplicate.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"370c268c35fe4d3b80281631601de515fe02d3231b9642c00b9b10c547701e83\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 0, \"joint_issue_count\": 0, \"timestamp_issue_count\": 13, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL timestamp_issues=13 first={'animation': 'SheepRigAction', 'channel': 0, 'node': 'root', 'path': 'translation', 'index': 2, 'issue': 'timestamp_duplicate_not_strictly_increasing', 'prev': 0.0833333358168602, 'value': 0.0833333358168602}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/13.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 14,
+   "name": "动画时间戳NaN",
+   "purpose": "audit detects time_nan",
+   "injection": "independent mutated GLB copy: time_nan",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-time_nan.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"341906ce4ad5e2a4828e0f2718f29e53b4668d966511e55fe4799b012fb4dce6\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 0, \"joint_issue_count\": 0, \"timestamp_issue_count\": 13, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL timestamp_issues=13 first={'animation': 'SheepRigAction', 'channel': 0, 'node': 'root', 'path': 'translation', 'index': 1, 'issue': 'timestamp_nan', 'value': 'nan'}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/14.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 15,
+   "name": "动画时间戳Infinity",
+   "purpose": "audit detects time_inf",
+   "injection": "independent mutated GLB copy: time_inf",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-time_inf.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"2aa7f196d6998d001e0b56b8479215db38f50dd26e4c0841416a68d2fe33b12d\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 0, \"joint_issue_count\": 0, \"timestamp_issue_count\": 13, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL timestamp_issues=13 first={'animation': 'SheepRigAction', 'channel': 0, 'node': 'root', 'path': 'translation', 'index': 1, 'issue': 'timestamp_inf', 'value': 'inf'}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/15.log",
+   "restored": true,
+   "pass": true
+  },
+  {
+   "id": 16,
+   "name": "动画时间戳乱序",
+   "purpose": "audit detects time_out_of_order",
+   "injection": "independent mutated GLB copy: time_out_of_order",
+   "command": [
+    "/usr/bin/python3",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py",
+    "/tmp/gate-neg-0alraz7f/mut-time_out_of_order.glb",
+    "-",
+    "/home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json"
+   ],
+   "exit_code": 2,
+   "stdout_tail": "{\"size\": 5154764, \"sha256\": \"8b18886c50fbe10335cb14144d20b8e13e7fc56a6a4f2fadbe0ebcb53ddc29cc\", \"mesh_count\": 3, \"bone_count\": 16, \"animation_channels\": 48, \"weight_issue_count\": 0, \"joint_issue_count\": 0, \"timestamp_issue_count\": 13, \"output_issue_count\": 0, \"unused_joints\": []}\nmeshes [{\"mesh\": \"Mesh_0\", \"prim\": 0, \"vertices\": 19293, \"edges\": 39961, \"faces_triangles\": 22134, \"components\": 1745, \"open_edges\": 13520, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"HunyuanTrioBaked\"}, {\"mesh\": \"Cube\", \"prim\": 0, \"vertices\": 296, \"edges\": 385, \"faces_triangles\": 156, \"components\": 67, \"open_edges\": 302, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"wood\"}, {\"mesh\": \"cord\", \"prim\": 0, \"vertices\": 1066, \"edges\": 2102, \"faces_triangles\": 1184, \"components\": 148, \"open_edges\": 652, \"nonmanifold_edges\": 0, \"duplicate_faces\": 0, \"degenerate_faces\": 0, \"normal_anomalies\": 0, \"material\": \"redcord.001\"}]\nFAIL timestamp_issues=13 first={'animation': 'SheepRigAction', 'channel': 0, 'node': 'root', 'path': 'translation', 'index': 2, 'issue': 'timestamp_out_of_order', 'prev': 0.13500000536441803, 'value': 0.0833333358168602}\n",
+   "stderr_tail": "",
+   "expected": "nonzero exit, fault detected",
+   "actual": "detected (nonzero)",
+   "log": "logs/negative/16.log",
+   "restored": true,
+   "pass": true
+  }
+ ],
+ "positive": {
+  "exit_code": 0,
+  "pass": true,
+  "log": "logs/positive-test.log"
+ },
+ "all_negative_pass": true
+}
