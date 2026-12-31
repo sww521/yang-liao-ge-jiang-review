@@ -1,0 +1,75 @@
+{
+  "glb": {
+    "bytes": 5152652,
+    "sha256": "9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8",
+    "parts": [
+      "sheep-defect-close.glb.b64.part-00",
+      "sheep-defect-close.glb.b64.part-01",
+      "sheep-defect-close.glb.b64.part-02",
+      "sheep-defect-close.glb.b64.part-03",
+      "sheep-defect-close.glb.b64.part-04",
+      "sheep-defect-close.glb.b64.part-05",
+      "sheep-defect-close.glb.b64.part-06",
+      "sheep-defect-close.glb.b64.part-07"
+    ]
+  },
+  "blend": {
+    "bytes": 7265056,
+    "sha256": "3d0a69564da006ce456636d83e06b2c98c070b29c5c0dbf3d8bd77e89d4fc102",
+    "parts": [
+      "sheep.blend.b64.part-00",
+      "sheep.blend.b64.part-01",
+      "sheep.blend.b64.part-02",
+      "sheep.blend.b64.part-03",
+      "sheep.blend.b64.part-04",
+      "sheep.blend.b64.part-05",
+      "sheep.blend.b64.part-06",
+      "sheep.blend.b64.part-07",
+      "sheep.blend.b64.part-08",
+      "sheep.blend.b64.part-09",
+      "sheep.blend.b64.part-10"
+    ]
+  },
+  "images": [
+    {
+      "name": "anim15-side-close.jpg",
+      "bytes": 31598,
+      "sha256": "68fc7dd4bfd84effb0cc80dc7d201368d58cc441ed86e21cd94144ddcf43c311"
+    },
+    {
+      "name": "anim8-side-close.jpg",
+      "bytes": 37877,
+      "sha256": "31911b3d0ec41f9872848a26f33824d6546eec527d60c3fb004ddf657e78d1ef"
+    },
+    {
+      "name": "back-close.jpg",
+      "bytes": 29660,
+      "sha256": "f047a7066afae57babebb72385eb0742c7790f34b2ea02d974bbce2b99dd6da2"
+    },
+    {
+      "name": "chest-plaque-left.jpg",
+      "bytes": 51155,
+      "sha256": "2fdc432e442dd29b9ae53e1f9a8e08c8b8cc7f94491b824bc51a8f60924b7bde"
+    },
+    {
+      "name": "ear-right-tip.jpg",
+      "bytes": 35991,
+      "sha256": "77ac93c48b75716eeb2c5469d7333b6d912c3be2a1e0bc37156743645b8ace77"
+    },
+    {
+      "name": "eye-left.jpg",
+      "bytes": 40744,
+      "sha256": "7f1ea56a64cfe8733348567b4d02a1035a5791e7f1426cc0ca534693a33ff889"
+    },
+    {
+      "name": "front.jpg",
+      "bytes": 54489,
+      "sha256": "e568e391c0fd2ad192b14cbc3a9760deca7bb5f2c01e4e3744aa93d20d312c03"
+    },
+    {
+      "name": "horn-root-right.jpg",
+      "bytes": 41396,
+      "sha256": "545abbb0196116a63f1c9c794bbf965bae640ccdbcacf282225514e5898314bb"
+    }
+  ]
+}
