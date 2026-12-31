@@ -781,3 +781,5 @@ YLJ-V14-E4-DIAGNOSTIC-001 真机首屏诊断已执行：T1三轮/T2三轮删入�
 - 11 final images bound（visual-evidence-final/ 11 final-*.jpg）。
 - E3 UNVERIFIED awaiting review（等待复审）。
 - 2026-12-31 REFINE-003 第一关世界美术宣传片风格对齐完成待验收：reports/S1-WORLD-ART-QUALITY-REFINE-003/，28静帧+2对照板+4视频，校验PASS，Gemini文本复审认可，E0-E2，Creator/微信/真机UNVERIFIED，停等ChatGPT复审与用户视觉裁决，不进正式工程/S2。
+
+- 2026-12-31 E3-INSPECTION-001 E3 PARTIAL, import/front/animation pass, runtime camera-aimed preview pending.
