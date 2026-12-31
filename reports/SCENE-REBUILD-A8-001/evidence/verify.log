@@ -1,0 +1,18 @@
+PASS route_no_gaps gaps=0
+PASS route_max_slope_lt_0.65 max_slope=0.624
+PASS zone_start_ground terrain=1.94 design=2.0
+PASS zone_crates_ground terrain=3.59 design=3.6
+PASS zone_bridge_ground terrain=-1.02 design=6.2 (gorge under deck)
+PASS zone_sluice_ground terrain=8.89 design=9.0
+PASS zone_goose_ground terrain=5.08 design=5.2
+PASS zone_plaza_ground terrain=9.99 design=10.0
+PASS zone_return_ground terrain=3.19 design=3.2
+PASS height_range min=-7.5 max=10.0
+PASS coast_irregular coast_r mean=29.4 sd=18.3 cv=0.622
+high {"bytes": 13185980, "meshes": 199, "materials": 28, "images": 9, "nodes": 204, "triangles": 256327, "has_terrain": true, "has_trees": true, "has_grass": true, "extensions": []}
+PASS glb_high_terrain_veg 
+PASS glb_high_tris 256327
+opt {"bytes": 5656544, "meshes": 199, "materials": 28, "images": 9, "nodes": 204, "triangles": 101410, "has_terrain": true, "has_trees": true, "has_grass": true, "extensions": []}
+PASS glb_opt_terrain_veg 
+PASS glb_opt_tris 101410
+RESULT ALL PASS
