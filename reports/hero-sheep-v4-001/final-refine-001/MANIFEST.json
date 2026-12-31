@@ -1,0 +1,75 @@
+{
+  "task": "YLJ-HERO-SHEEP-V4-FINAL-REFINE-001",
+  "baseline_head": "d4e184f8d03f234839daa929e190416bc6304ab0",
+  "e2": "pass",
+  "creator_e3": "unverified",
+  "wechat_e4": "unverified",
+  "player_e5": "unverified",
+  "files": [
+    {
+      "path": "ANIMATION-REPORT.md",
+      "bytes": 1748,
+      "sha256": "2cc7948de5ef6b95e2afcf8f455e2fe90f3bb8dbf0066c1a0a273c320be72a36"
+    },
+    {
+      "path": "CREATOR-E3-REPORT.md",
+      "bytes": 607,
+      "sha256": "a30c268c892540c6e743a2e6b9f5fb7038b188675f90bf997108a65a7e410519"
+    },
+    {
+      "path": "EVIDENCE-E2.txt",
+      "bytes": 584,
+      "sha256": "95c0482a7ae29a5e0c8e5c85ba106d499ca8577798982426b0243d57eedab0e2"
+    },
+    {
+      "path": "MATERIAL-RECONCILE.md",
+      "bytes": 1264,
+      "sha256": "88d71064cdeb5b40fcf31d72ef089ab1b10ed497b75f5176c11569edfad08393"
+    },
+    {
+      "path": "PACKAGE-OPTIMIZATION.md",
+      "bytes": 703,
+      "sha256": "0f6c607ec9bae69dd3ac1d23009c9a128202d1c02bc99cb8551ff4f3edaa40ff"
+    },
+    {
+      "path": "RESIDUAL-ISSUES.md",
+      "bytes": 654,
+      "sha256": "273600f2cd72803a61027ca02f306330acdbd3f5dda771290c2284a5e6641f32"
+    },
+    {
+      "path": "check_anim.py",
+      "bytes": 4411,
+      "sha256": "25e0dc26106046b224a2539bc7c4214725dbaf57d60298607ce46b016f4da5f6"
+    },
+    {
+      "path": "final_refine.py",
+      "bytes": 10795,
+      "sha256": "959a26bd7fc4bfa8192eaf1082598b1e21e19c8cd06bb5929d7b86874a6c94c1"
+    },
+    {
+      "path": "idle-plaque-compare.png",
+      "bytes": 228682,
+      "sha256": "b36b61ce4d82a5ea6cb49132cb1faf870f724f6be3ad91cf7de462e4b0e7798a"
+    },
+    {
+      "path": "render_compare.py",
+      "bytes": 3022,
+      "sha256": "b3247523f0a90886e13c44ff78edb0a48d432cfc7895a375a6acabd1f0bc90b8"
+    },
+    {
+      "path": "sheep-v4-final-test.zip",
+      "bytes": 1811589,
+      "sha256": "5e94a29d770f29419e2162d6570f3f5e3436fa8544c4cd75c4479d306b80bcd8"
+    },
+    {
+      "path": "sheep-v4-final.glb",
+      "bytes": 2112132,
+      "sha256": "55c8b41873ac77dcf763eb03c95762b62d43c96fadf12268dea5373a192ef3dc"
+    },
+    {
+      "path": "sheep-v4-optimized.glb",
+      "bytes": 848624,
+      "sha256": "d413aee964483d818efd51e0e197ed8763ed82db0bee80d3f004d0cc4cb4f542"
+    }
+  ]
+}
