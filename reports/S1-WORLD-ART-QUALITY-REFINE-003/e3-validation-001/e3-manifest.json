@@ -1,0 +1,47 @@
+[
+ {
+  "path": "./E3-VALIDATION-REPORT.md",
+  "bytes": 2206,
+  "sha256": "0a2ae85f8e8e6abfdf5697be9eee36acbae255228ddeb7c25c0c49a915fa04d0"
+ },
+ {
+  "path": "./screenshots/01-import-console.jpg",
+  "bytes": 876412,
+  "sha256": "bbb20a9a339125ab17955775225b62822bdb672da12af301b412f85ddb3961ed"
+ },
+ {
+  "path": "./screenshots/02-overview-editor.jpg",
+  "bytes": 507661,
+  "sha256": "6ffd5670a780a78037be5f6b3561b80ba49e389d893a242db2810988613cf3f2"
+ },
+ {
+  "path": "./screenshots/03-sluice-waterfall.jpg",
+  "bytes": 773332,
+  "sha256": "8c241005cc6e74569a795a71975163b249d187cdb8408b6d2c85b92a0c3f5aaa"
+ },
+ {
+  "path": "./screenshots/04-main-view.jpg",
+  "bytes": 1052512,
+  "sha256": "e143538f1221024a448f19ae2f636cbc5a9b6bb1689a4164c9bc04d9ab1ddf8c"
+ },
+ {
+  "path": "./screenshots/05-crates.jpg",
+  "bytes": 330711,
+  "sha256": "4f5c4b74b5cb6b9cb3fcacff610387c318d2ecaf9eb4ef7e9c048b09585f8b6a"
+ },
+ {
+  "path": "./screenshots/06-preview-running.jpg",
+  "bytes": 658398,
+  "sha256": "6159696af9755664118a08c8e43ad35b67ecfc5c790c07bcd954f22131896260"
+ },
+ {
+  "path": "./screenshots/07-console-hierarchy-fps60.jpg",
+  "bytes": 1142028,
+  "sha256": "3cf26464673e4edcd20e7b040181525259c19fdbb8bcc8c09bcb45d60d04c46e"
+ },
+ {
+  "path": "./videos/preview-running.mp4",
+  "bytes": 2252462,
+  "sha256": "88107e902ed8db581bdfcdbc21f68ff50d3ad5b1afceb70d6cd8ea7f5a1ac0da"
+ }
+]
