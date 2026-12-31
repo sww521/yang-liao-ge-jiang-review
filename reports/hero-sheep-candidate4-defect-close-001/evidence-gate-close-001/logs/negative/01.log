@@ -1,0 +1,143 @@
+CMD: /usr/bin/python3 /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/final_gate.py --evidence-root /tmp/gate-neg-0alraz7f/t01/evidence --out-json /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json
+EXIT: 2
+--- STDOUT ---
+FAIL glb_exists /tmp/gate-neg-0alraz7f/t01/evidence/creator-project/assets/sheep-candidate4-final.glb
+PASS blend_exists /tmp/gate-neg-0alraz7f/t01/evidence/creator-project/source-sheep.blend
+PASS blend_sha256_recomputed 3d0a69564da006ce456636d83e06b2c98c070b29c5c0dbf3d8bd77e89d4fc102
+AUDIT_CMD /usr/bin/python3 /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py /tmp/gate-neg-0alraz7f/t01/evidence/creator-project/assets/sheep-candidate4-final.glb 9f1c38728481a142c911f256b931640208fb9bad28618300244d1821816d6eb8 /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/glb-audit-fresh.json
+FAIL GLB missing /tmp/gate-neg-0alraz7f/t01/evidence/creator-project/assets/sheep-candidate4-final.glb
+FAIL audit_rerun_exit0 exit=2
+PASS manifest_exists /tmp/gate-neg-0alraz7f/t01/evidence/MANIFEST.json
+PASS manifest_image_exists:anim15-side-close.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim15-side-close.jpg
+PASS manifest_image_sha:anim15-side-close.jpg anim15-side-close.jpg
+PASS manifest_image_exists:anim15-side.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim15-side.jpg
+PASS manifest_image_sha:anim15-side.jpg anim15-side.jpg
+PASS manifest_image_exists:anim20-side-close.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim20-side-close.jpg
+PASS manifest_image_sha:anim20-side-close.jpg anim20-side-close.jpg
+PASS manifest_image_exists:anim20-side.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim20-side.jpg
+PASS manifest_image_sha:anim20-side.jpg anim20-side.jpg
+PASS manifest_image_exists:anim25-side-close.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim25-side-close.jpg
+PASS manifest_image_sha:anim25-side-close.jpg anim25-side-close.jpg
+PASS manifest_image_exists:anim25-side.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim25-side.jpg
+PASS manifest_image_sha:anim25-side.jpg anim25-side.jpg
+PASS manifest_image_exists:anim8-side-close.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim8-side-close.jpg
+PASS manifest_image_sha:anim8-side-close.jpg anim8-side-close.jpg
+PASS manifest_image_exists:anim8-side.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/anim8-side.jpg
+PASS manifest_image_sha:anim8-side.jpg anim8-side.jpg
+PASS manifest_image_exists:body-back.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/body-back.jpg
+PASS manifest_image_sha:body-back.jpg body-back.jpg
+PASS manifest_image_exists:body-bottom.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/body-bottom.jpg
+PASS manifest_image_sha:body-bottom.jpg body-bottom.jpg
+PASS manifest_image_exists:body-front.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/body-front.jpg
+PASS manifest_image_sha:body-front.jpg body-front.jpg
+PASS manifest_image_exists:body-left.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/body-left.jpg
+PASS manifest_image_sha:body-left.jpg body-left.jpg
+PASS manifest_image_exists:body-right.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/body-right.jpg
+PASS manifest_image_sha:body-right.jpg body-right.jpg
+PASS manifest_image_exists:body-top-head.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/body-top-head.jpg
+PASS manifest_image_sha:body-top-head.jpg body-top-head.jpg
+PASS manifest_image_exists:chest-plaque.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/chest-plaque.jpg
+PASS manifest_image_sha:chest-plaque.jpg chest-plaque.jpg
+PASS manifest_image_exists:collar-back.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/collar-back.jpg
+PASS manifest_image_sha:collar-back.jpg collar-back.jpg
+PASS manifest_image_exists:collar-front-clay.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/collar-front-clay.jpg
+PASS manifest_image_sha:collar-front-clay.jpg collar-front-clay.jpg
+PASS manifest_image_exists:collar-front.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/collar-front.jpg
+PASS manifest_image_sha:collar-front.jpg collar-front.jpg
+PASS manifest_image_exists:collar-left.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/collar-left.jpg
+PASS manifest_image_sha:collar-left.jpg collar-left.jpg
+PASS manifest_image_exists:collar-right.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/collar-right.jpg
+PASS manifest_image_sha:collar-right.jpg collar-right.jpg
+PASS manifest_image_exists:ear-left-back.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/ear-left-back.jpg
+PASS manifest_image_sha:ear-left-back.jpg ear-left-back.jpg
+PASS manifest_image_exists:ear-left-front.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/ear-left-front.jpg
+PASS manifest_image_sha:ear-left-front.jpg ear-left-front.jpg
+PASS manifest_image_exists:ear-right-back.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/ear-right-back.jpg
+PASS manifest_image_sha:ear-right-back.jpg ear-right-back.jpg
+PASS manifest_image_exists:ear-right-front.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/ear-right-front.jpg
+PASS manifest_image_sha:ear-right-front.jpg ear-right-front.jpg
+PASS manifest_image_exists:eye-left.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/eye-left.jpg
+PASS manifest_image_sha:eye-left.jpg eye-left.jpg
+PASS manifest_image_exists:hoof-back-left-bottom.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/hoof-back-left-bottom.jpg
+PASS manifest_image_sha:hoof-back-left-bottom.jpg hoof-back-left-bottom.jpg
+PASS manifest_image_exists:hoof-back-right-bottom.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/hoof-back-right-bottom.jpg
+PASS manifest_image_sha:hoof-back-right-bottom.jpg hoof-back-right-bottom.jpg
+PASS manifest_image_exists:hoof-front-left-bottom.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/hoof-front-left-bottom.jpg
+PASS manifest_image_sha:hoof-front-left-bottom.jpg hoof-front-left-bottom.jpg
+PASS manifest_image_exists:hoof-front-right-bottom.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/hoof-front-right-bottom.jpg
+PASS manifest_image_sha:hoof-front-right-bottom.jpg hoof-front-right-bottom.jpg
+PASS manifest_image_exists:horn-root-right.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/horn-root-right.jpg
+PASS manifest_image_sha:horn-root-right.jpg horn-root-right.jpg
+PASS manifest_image_exists:neck-front-chin-chest.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/neck-front-chin-chest.jpg
+PASS manifest_image_sha:neck-front-chin-chest.jpg neck-front-chin-chest.jpg
+PASS manifest_image_exists:neck-left-clay.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/neck-left-clay.jpg
+PASS manifest_image_sha:neck-left-clay.jpg neck-left-clay.jpg
+PASS manifest_image_exists:neck-left.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/neck-left.jpg
+PASS manifest_image_sha:neck-left.jpg neck-left.jpg
+PASS manifest_image_exists:neck-right-clay.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/neck-right-clay.jpg
+PASS manifest_image_sha:neck-right-clay.jpg neck-right-clay.jpg
+PASS manifest_image_exists:neck-right.jpg /tmp/gate-neg-0alraz7f/t01/evidence/evidence-images/neck-right.jpg
+PASS manifest_image_sha:neck-right.jpg neck-right.jpg
+PASS report_exists:FINAL-REPORT.md /tmp/gate-neg-0alraz7f/t01/evidence/FINAL-REPORT.md
+PASS report_exists:RENDER-SOURCE-REPORT.md /tmp/gate-neg-0alraz7f/t01/evidence/RENDER-SOURCE-REPORT.md
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim15-side-close.jpg->anim15-side-close.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim15-side.jpg->anim15-side.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim20-side-close.jpg->anim20-side-close.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim20-side.jpg->anim20-side.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim25-side-close.jpg->anim25-side-close.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim25-side.jpg->anim25-side.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim8-side-close.jpg->anim8-side-close.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:anim8-side.jpg->anim8-side.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:body-back.jpg->body-back.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:body-bottom.jpg->body-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:body-front.jpg->body-front.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:body-left.jpg->body-left.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:body-right.jpg->body-right.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:body-top-head.jpg->body-top-head.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:collar-back.jpg->collar-back.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:collar-front-clay.jpg->collar-front-clay.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:collar-front.jpg->collar-front.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:collar-left.jpg->collar-left.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:collar-right.jpg->collar-right.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:ear-left-back.jpg->ear-left-back.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:ear-left-front.jpg->ear-left-front.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:ear-right-back.jpg->ear-right-back.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:ear-right-front.jpg->ear-right-front.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:eye-left.jpg->eye-left.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:hoof-back-left-bottom.jpg->hoof-back-left-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:hoof-back-right-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:hoof-front-left-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:hoof-front-right-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:neck-front-chin-chest.jpg->neck-front-chin-chest.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:neck-left-clay.jpg->neck-left-clay.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:neck-left.jpg->neck-left.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:neck-right-clay.jpg->neck-right-clay.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:RENDER-SOURCE-REPORT.md:neck-right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_exists:STRUCTURE-AUDIT-REPORT.md /tmp/gate-neg-0alraz7f/t01/evidence/STRUCTURE-AUDIT-REPORT.md
+PASS report_exists:DISPUTE-RECONCILIATION-REPORT.md /tmp/gate-neg-0alraz7f/t01/evidence/DISPUTE-RECONCILIATION-REPORT.md
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:anim8-side-close.jpg->anim8-side-close.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-front.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-back.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-left.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:body-front/back/left/right.jpg->body-right.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:eye-left.jpg->eye-left.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-back-left-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-back-right-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-left-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:hoof-*-bottom.jpg->hoof-front-right-bottom.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:horn-root-right.jpg->horn-root-right.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-left.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_ref:DISPUTE-RECONCILIATION-REPORT.md:neck-left/right.jpg->neck-right.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_exists:ASSET-LINEAGE-RECHECK.md /tmp/gate-neg-0alraz7f/t01/evidence/ASSET-LINEAGE-RECHECK.md
+PASS report_ref:ASSET-LINEAGE-RECHECK.md:evidence-images/chest-plaque.jpg->chest-plaque.jpg exists=True manifest=True sha_match=True inside=True
+PASS report_exists:WEIGHT-ANIMATION-AUDIT.md /tmp/gate-neg-0alraz7f/t01/evidence/WEIGHT-ANIMATION-AUDIT.md
+PASS report_exists:CREATOR-E3-STATUS.md /tmp/gate-neg-0alraz7f/t01/evidence/CREATOR-E3-STATUS.md
+PASS report_exists:NEGATIVE-TEST-REPORT.md /tmp/gate-neg-0alraz7f/t01/evidence/NEGATIVE-TEST-REPORT.md
+GATE_JSON /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/gate-temp.json
+FAIL gate failures= 2
+
+--- STDERR ---
+

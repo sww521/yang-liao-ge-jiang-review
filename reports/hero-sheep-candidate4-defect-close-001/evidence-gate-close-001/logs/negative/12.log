@@ -1,0 +1,8 @@
+CMD: /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/blender --background --python /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/render_evidence.py -- /tmp/gate-neg-0alraz7f/definitely-missing.glb /tmp/gate-neg-0alraz7f/render-out
+EXIT: 2
+--- STDOUT ---
+BLENDER_VERSION 4.2.0
+FAIL GLB missing /tmp/gate-neg-0alraz7f/definitely-missing.glb
+
+--- STDERR ---
+

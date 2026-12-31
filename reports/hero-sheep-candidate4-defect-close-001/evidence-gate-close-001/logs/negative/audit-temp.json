@@ -1,0 +1,629 @@
+{
+ "glb": "/tmp/gate-neg-0alraz7f/mut-time_out_of_order.glb",
+ "size": 5154764,
+ "sha256": "8b18886c50fbe10335cb14144d20b8e13e7fc56a6a4f2fadbe0ebcb53ddc29cc",
+ "meshes": [
+  {
+   "mesh": "Mesh_0",
+   "prim": 0,
+   "vertices": 19293,
+   "edges": 39961,
+   "faces_triangles": 22134,
+   "components": 1745,
+   "open_edges": 13520,
+   "nonmanifold_edges": 0,
+   "duplicate_faces": 0,
+   "degenerate_faces": 0,
+   "normal_anomalies": 0,
+   "material": "HunyuanTrioBaked"
+  },
+  {
+   "mesh": "Cube",
+   "prim": 0,
+   "vertices": 296,
+   "edges": 385,
+   "faces_triangles": 156,
+   "components": 67,
+   "open_edges": 302,
+   "nonmanifold_edges": 0,
+   "duplicate_faces": 0,
+   "degenerate_faces": 0,
+   "normal_anomalies": 0,
+   "material": "wood"
+  },
+  {
+   "mesh": "cord",
+   "prim": 0,
+   "vertices": 1066,
+   "edges": 2102,
+   "faces_triangles": 1184,
+   "components": 148,
+   "open_edges": 652,
+   "nonmanifold_edges": 0,
+   "duplicate_faces": 0,
+   "degenerate_faces": 0,
+   "normal_anomalies": 0,
+   "material": "redcord.001"
+  }
+ ],
+ "mesh_count": 3,
+ "bones": [
+  "root",
+  "spine",
+  "chest",
+  "neck",
+  "head",
+  "ear.L",
+  "ear.R",
+  "legFL",
+  "shinFL",
+  "legFR",
+  "shinFR",
+  "tail",
+  "legBL",
+  "shinBL",
+  "legBR",
+  "shinBR"
+ ],
+ "bone_count": 16,
+ "weight_issue_count": 0,
+ "weight_issues_sample": [],
+ "joint_issue_count": 0,
+ "joint_issues_sample": [],
+ "unused_joints": [],
+ "animations": [
+  {
+   "name": "SheepRigAction",
+   "channels": 48,
+   "channel_detail": [
+    {
+     "node": "root",
+     "path": "translation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "root",
+     "path": "rotation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "root",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "spine",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "spine",
+     "path": "rotation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "spine",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "chest",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "chest",
+     "path": "rotation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "chest",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "neck",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "neck",
+     "path": "rotation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "neck",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "head",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "head",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "head",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "ear.L",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "ear.L",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "ear.L",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "ear.R",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "ear.R",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "ear.R",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legFL",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legFL",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "legFL",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinFL",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinFL",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "shinFL",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legFR",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legFR",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "legFR",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinFR",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinFR",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "shinFR",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "tail",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "tail",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "tail",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legBL",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legBL",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "legBL",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinBL",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinBL",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "shinBL",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legBR",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "legBR",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "legBR",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinBR",
+     "path": "translation",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    },
+    {
+     "node": "shinBR",
+     "path": "rotation",
+     "keys": 24,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": false
+    },
+    {
+     "node": "shinBR",
+     "path": "scale",
+     "keys": 2,
+     "t_first": 0.0416666679084301,
+     "t_last": 1.0,
+     "strictly_increasing": true
+    }
+   ]
+  }
+ ],
+ "animation_channels": 48,
+ "timestamp_issue_count": 13,
+ "timestamp_issues_sample": [
+  {
+   "animation": "SheepRigAction",
+   "channel": 0,
+   "node": "root",
+   "path": "translation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 13,
+   "node": "head",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 16,
+   "node": "ear.L",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 19,
+   "node": "ear.R",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 22,
+   "node": "legFL",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 25,
+   "node": "shinFL",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 28,
+   "node": "legFR",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 31,
+   "node": "shinFR",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 34,
+   "node": "tail",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 37,
+   "node": "legBL",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 40,
+   "node": "shinBL",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 43,
+   "node": "legBR",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  },
+  {
+   "animation": "SheepRigAction",
+   "channel": 46,
+   "node": "shinBR",
+   "path": "rotation",
+   "index": 2,
+   "issue": "timestamp_out_of_order",
+   "prev": 0.13500000536441803,
+   "value": 0.0833333358168602
+  }
+ ],
+ "output_issue_count": 0,
+ "output_issues_sample": [],
+ "materials": [
+  "HunyuanTrioBaked",
+  "wood",
+  "redcord.001"
+ ],
+ "nodes": [
+  "ear.L",
+  "ear.R",
+  "head",
+  "neck",
+  "shinFL",
+  "legFL",
+  "shinFR",
+  "legFR",
+  "chest",
+  "tail",
+  "shinBL",
+  "legBL",
+  "shinBR",
+  "legBR",
+  "spine",
+  "root",
+  "HunyuanTrioSheep",
+  "Plaque",
+  "RedCord",
+  "SheepRig"
+ ]
+}

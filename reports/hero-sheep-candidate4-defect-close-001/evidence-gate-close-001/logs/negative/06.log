@@ -1,0 +1,9 @@
+CMD: /usr/bin/python3 /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/audit_glb.py /tmp/gate-neg-0alraz7f/mut-weight_inf.glb - /home/hatch/workspace/yang-defect-close-001/evidence-gate-close-001/logs/negative/audit-temp.json
+EXIT: 2
+--- STDOUT ---
+{"size": 5154764, "sha256": "1831db5581c3b85255abb9d53da291773bf78acc9a1ef1fb634546fcbdbca8a9", "mesh_count": 3, "bone_count": 16, "animation_channels": 48, "weight_issue_count": 1, "joint_issue_count": 0, "timestamp_issue_count": 0, "output_issue_count": 0, "unused_joints": []}
+meshes [{"mesh": "Mesh_0", "prim": 0, "vertices": 19293, "edges": 39961, "faces_triangles": 22134, "components": 1745, "open_edges": 13520, "nonmanifold_edges": 0, "duplicate_faces": 0, "degenerate_faces": 0, "normal_anomalies": 0, "material": "HunyuanTrioBaked"}, {"mesh": "Cube", "prim": 0, "vertices": 296, "edges": 385, "faces_triangles": 156, "components": 67, "open_edges": 302, "nonmanifold_edges": 0, "duplicate_faces": 0, "degenerate_faces": 0, "normal_anomalies": 0, "material": "wood"}, {"mesh": "cord", "prim": 0, "vertices": 1066, "edges": 2102, "faces_triangles": 1184, "components": 148, "open_edges": 652, "nonmanifold_edges": 0, "duplicate_faces": 0, "degenerate_faces": 0, "normal_anomalies": 0, "material": "redcord.001"}]
+FAIL weight_issues=1 first={'mesh': 'Mesh_0', 'vertex': 0, 'issues': ['weight_nan_or_inf'], 'joints': [2, 3, 0, 1], 'weights': ['inf', 0.2828909158706665, 0.19755755364894867, 0.19749106466770172]}
+
+--- STDERR ---
+
