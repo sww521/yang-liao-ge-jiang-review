@@ -1,0 +1,14 @@
+Fault injection 2027-01-01 23:19:40 CST
+FI1 corrupt-glb audit exit=1 (expect !=0)
+           ^^^^^^^^^^^^^^^^
+AssertionError: not glb
+node name at 230
+FI2 sheep-residue audit exit=1 (expect 1)
+  "problems": [
+   "sheep residue ['sheep_vegx']"
+  ]
+FI3 missing-render gate exit=1 (expect 1)
+FAIL AC2 render b-overview
+FAIL doc SHA256SUMS.txt
+GATE FAIL 2
+restored

@@ -1,0 +1,54 @@
+Creator pack audit 2027-01-01 23:19:35 CST
+Archive:  creator-project/visual-sample-creator.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2027-01-01 23:19   visual-sample-creator/
+       93  2027-01-01 23:19   visual-sample-creator/tsconfig.json
+        0  2027-01-01 23:19   visual-sample-creator/settings/
+        0  2027-01-01 23:19   visual-sample-creator/settings/v2/
+        0  2027-01-01 23:19   visual-sample-creator/settings/v2/packages/
+       95  2027-01-01 23:19   visual-sample-creator/settings/v2/packages/project.json
+      100  2027-01-01 23:19   visual-sample-creator/package.json
+        0  2027-01-01 23:19   visual-sample-creator/assets/
+        0  2027-01-01 23:19   visual-sample-creator/assets/scripts/
+      171  2027-01-01 23:19   visual-sample-creator/assets/scripts/SceneTour.ts.meta
+     6233  2027-01-01 23:19   visual-sample-creator/assets/scripts/SceneTour.ts
+        0  2027-01-01 23:19   visual-sample-creator/assets/scenes/
+      165  2027-01-01 23:19   visual-sample-creator/assets/scenes/ScenePromo.scene.meta
+     6255  2027-01-01 23:19   visual-sample-creator/assets/scenes/ScenePromo.scene
+        0  2027-01-01 23:19   visual-sample-creator/assets/resources/
+  4463464  2027-01-01 23:19   visual-sample-creator/assets/resources/visual-sample-a.glb
+  6013340  2027-01-01 23:19   visual-sample-creator/assets/resources/visual-sample-b.glb
+      165  2027-01-01 23:19   visual-sample-creator/assets/resources/visual-sample-a.glb.meta
+      165  2027-01-01 23:19   visual-sample-creator/assets/resources/visual-sample-b.glb.meta
+     1952  2027-01-01 23:19   visual-sample-creator/README-操作说明.md
+---------                     -------
+ 10492198                     20 files
+---
+"duration": 60
+1
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": false,
+  "uuid": "745ebc46-5f64-4137-b4a7-eb9869664883",
+  "files": [],
+  "subMetas": {},
+  "userData": {}
+}            amb.skyIllum = 0.85;
+        if (cam) cam.clearColor = new Color(140, 196, 245, 255);
+            dl.illuminance = 65000; dl.shadowEnabled = true;
+        if (e.keyCode === KeyCode.DIGIT_1) this.loadVariant('A');
+        else if (e.keyCode === KeyCode.DIGIT_2) this.loadVariant('B');
+        else if (e.keyCode === KeyCode.KEY_B) this.downloadLog();
+{
+  "general": {
+    "designResolution": {
+      "width": 1280,
+      "height": 720
+    }
+  }
+}8c59dbb67af2df68de38fb85866837ea17709a0274083be33e3fbd46a480501a  creator-project/visual-sample-creator/assets/resources/visual-sample-a.glb
+21c151a24cf71acc2de496471fc5a1ccf5eb2ee627ebe0fcb5365a3219cf6590  creator-project/visual-sample-creator/assets/resources/visual-sample-b.glb
+8c59dbb67af2df68de38fb85866837ea17709a0274083be33e3fbd46a480501a  assets/visual-sample-a.glb
+21c151a24cf71acc2de496471fc5a1ccf5eb2ee627ebe0fcb5365a3219cf6590  assets/visual-sample-b.glb

@@ -1,0 +1,24 @@
+PASS AC1 promo frames>=20
+PASS AC1 contact sheet+ffprobe
+PASS AC2 render a-main
+PASS AC2 render a-falls_bridge
+PASS AC2 render a-veg_crates
+PASS AC2 render a-overview
+PASS AC2 render b-main
+PASS AC2 render b-falls_bridge
+PASS AC2 render b-veg_crates
+PASS AC2 render b-overview
+PASS AC2/3 boards+wireframe
+PASS AC4/6 GLB audit a exit0
+PASS blend source a
+PASS AC4/6 GLB audit b exit0
+PASS blend source b
+PASS AC7 creator zip
+PASS AC7 creator A glb
+PASS AC8 gemini final reply
+PASS doc reports/PREFLIGHT-AND-STANDARDS.md
+PASS doc reports/SKILL-AND-LEARNING-LEDGER.md
+PASS doc reports/PERFORMANCE.md
+PASS doc TASK-RESULT-FINAL.md
+PASS doc SHA256SUMS.txt
+GATE ALL PASS 0

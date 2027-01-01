@@ -1,0 +1,101 @@
+Blender 4.2.0 (hash a51f293548ad built 2024-07-16 06:27:02)
+Fra:1 Mem:20.32M (Peak 20.32M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_terrain
+Fra:1 Mem:20.32M (Peak 20.32M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_trunk
+Fra:1 Mem:20.41M (Peak 20.41M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_sky
+Fra:1 Mem:24.13M (Peak 24.13M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_rock
+Fra:1 Mem:24.97M (Peak 24.97M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_mist
+Fra:1 Mem:24.97M (Peak 24.97M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_foam
+Fra:1 Mem:25.14M (Peak 25.14M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_cloud
+Fra:1 Mem:25.40M (Peak 25.40M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_falls
+Fra:1 Mem:25.47M (Peak 25.47M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_rope
+Fra:1 Mem:25.66M (Peak 25.66M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_sea
+Fra:1 Mem:26.28M (Peak 26.28M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | sample_wood
+Fra:1 Mem:31.13M (Peak 32.21M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:30.11M (Peak 32.21M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:30.11M (Peak 32.21M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:30.11M (Peak 32.21M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:30.11M (Peak 32.21M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:30.20M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:31.41M (Peak 32.21M) | Time:00:00.02 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:33.72M (Peak 33.72M) | Time:00:00.03 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:33.71M (Peak 33.72M) | Time:00:00.03 | Mem:2.32M, Peak:2.32M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:33.71M (Peak 33.72M) | Time:00:00.03 | Mem:2.32M, Peak:2.32M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:33.71M (Peak 33.72M) | Time:00:00.03 | Mem:4.72M, Peak:4.72M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:33.71M (Peak 33.72M) | Time:00:00.04 | Mem:7.34M, Peak:9.75M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:33.71M (Peak 33.72M) | Time:00:00.04 | Mem:7.34M, Peak:9.75M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:37.81M (Peak 37.81M) | Time:00:00.04 | Mem:7.34M, Peak:9.75M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:37.81M (Peak 37.81M) | Time:00:00.04 | Mem:11.44M, Peak:11.44M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:37.81M (Peak 37.81M) | Time:00:00.04 | Mem:11.44M, Peak:11.44M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:37.81M (Peak 37.81M) | Time:00:00.04 | Mem:11.44M, Peak:11.44M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:37.81M (Peak 37.81M) | Time:00:00.04 | Mem:11.44M, Peak:11.44M | Scene, ViewLayer | Updating Images | Loading mist_sprite.png
+Fra:1 Mem:38.06M (Peak 38.06M) | Time:00:00.04 | Mem:11.44M, Peak:11.44M | Scene, ViewLayer | Updating Images | Loading sky_gradient.png
+Fra:1 Mem:38.19M (Peak 38.19M) | Time:00:00.04 | Mem:11.44M, Peak:11.44M | Scene, ViewLayer | Updating Images | Loading sea_sparkle.png
+Fra:1 Mem:39.45M (Peak 39.45M) | Time:00:00.05 | Mem:11.57M, Peak:11.57M | Scene, ViewLayer | Updating Images | Loading falls_streaks.png
+Fra:1 Mem:39.95M (Peak 39.95M) | Time:00:00.06 | Mem:13.57M, Peak:13.57M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:39.95M (Peak 39.95M) | Time:00:00.06 | Mem:13.57M, Peak:13.57M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:39.95M (Peak 39.95M) | Time:00:00.06 | Mem:13.65M, Peak:13.65M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:39.95M (Peak 39.95M) | Time:00:00.06 | Mem:13.65M, Peak:13.65M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:40.05M (Peak 40.05M) | Time:00:00.07 | Mem:13.75M, Peak:13.75M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:40.05M (Peak 40.05M) | Time:00:00.07 | Mem:13.75M, Peak:13.75M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:40.05M (Peak 40.05M) | Time:00:00.07 | Mem:13.67M, Peak:13.75M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:40.05M (Peak 40.05M) | Time:00:00.07 | Mem:13.75M, Peak:13.75M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:40.05M (Peak 40.05M) | Time:00:00.07 | Mem:13.75M, Peak:13.75M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:40.05M (Peak 40.05M) | Time:00:00.07 | Mem:13.75M, Peak:13.75M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:40.05M (Peak 40.05M) | Time:00:00.07 | Mem:13.75M, Peak:13.75M | Scene, ViewLayer | Sample 0/10
+Fra:1 Mem:106.86M (Peak 106.86M) | Time:00:14.36 | Remaining:02:08.61 | Mem:80.56M, Peak:80.56M | Scene, ViewLayer | Sample 1/10
+Fra:1 Mem:106.86M (Peak 106.86M) | Time:00:42.34 | Remaining:01:38.63 | Mem:80.56M, Peak:80.56M | Scene, ViewLayer | Sample 3/10
+Fra:1 Mem:106.86M (Peak 106.86M) | Time:01:09.74 | Remaining:01:09.67 | Mem:80.56M, Peak:80.56M | Scene, ViewLayer | Sample 5/10
+Fra:1 Mem:106.86M (Peak 106.86M) | Time:01:37.83 | Remaining:00:41.89 | Mem:80.56M, Peak:80.56M | Scene, ViewLayer | Sample 7/10
+Fra:1 Mem:106.86M (Peak 106.86M) | Time:02:07.25 | Remaining:00:14.13 | Mem:80.56M, Peak:80.56M | Scene, ViewLayer | Sample 9/10
+Fra:1 Mem:134.99M (Peak 177.18M) | Time:02:36.04 | Mem:80.56M, Peak:80.56M | Scene, ViewLayer | Sample 10/10
+Fra:1 Mem:134.99M (Peak 177.18M) | Time:02:36.04 | Mem:80.56M, Peak:80.56M | Scene, ViewLayer | Finished
+Saved: '/home/hatch/workspace/yang-a8-visual-rebuild-001/stage/reports/YLJ-A8-VISUAL-SYSTEM-REBUILD-001/renders/sample-a-main.png'
+Time: 02:36.50 (Saving: 00:00.45)
+
+Info: Total files 5 | Changed 5 | Failed 0
+22:39:26 | INFO: Starting glTF 2.0 export
+22:39:26 | INFO: Extracting primitive: sample_terrain
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_veg
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_trunk
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_rock
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_cloud
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_sea
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_wood
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_rope
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_falls
+22:39:26 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_foam
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_mist
+22:39:26 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Extracting primitive: sample_sky
+22:39:26 | INFO: Primitives created: 1
+22:39:26 | INFO: Finished glTF 2.0 export in 0.24326682090759277 s
+STATS {"terrain": {"verts": 4015, "tris": 7776}, "veg": {"verts": 56196, "tris": 37505}, "trunk": {"verts": 2904, "tris": 4704}, "rock": {"verts": 1758, "tris": 2344}, "cloud": {"verts": 14418, "tris": 19224}, "sea": {"verts": 528, "tris": 960}, "wood": {"verts": 1372, "tris": 756}, "rope": {"verts": 2004, "tris": 3296}, "falls": {"verts": 405, "tris": 672}, "foam": {"verts": 1138, "tris": 1056}, "mist": {"verts": 16, "tris": 8}, "sky": {"verts": 312, "tris": 528}}
+TOTAL_TRIS 78829
+RENDERED main
+Info: Saved "visual-sample-a.blend"
+INFO Draco mesh compression is available, use library at /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+
+DONE A
+
+Blender quit
