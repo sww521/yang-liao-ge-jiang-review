@@ -1,3 +1,11 @@
+# CURRENT-STATUS
+
+## 2027-01-01 YLJ-A8-VISUAL-SYSTEM-REBUILD-001 第一阶段已提交待验收
+- 基线 b9fadb046099c355e86930eb9faff3c1a7495983；包分片提交 835d7f2b7394f3d09fda691ce04d3ff2e0049f7e，关键图 a0723e56d05f72605d067969124c6ef5f284f373，文本证据 8024ac1a82773d19783f667ca182526473f75d11（最终 HEAD 以本状态提交为准）。
+- A/B 综合视觉样板同机位同光位各 4 视角；A 81519 面、B 99136 面、12 材质、透明占比 <0.9%；Gemini 三轮看图终审可提交推荐 B；门禁 ALL PASS exit0、故障注入 3/3 变红。
+- Creator 隔离包 visual-sample-creator.zip 3184464 字节预置巡游/日志，E3 待用户 Windows 实测 UNVERIFIED；E4/E5 未验证。停等用户 A/B 视觉裁决与 ChatGPT 独立复审，不进第二阶段、不改正式工程。
+- 目录 reports/YLJ-A8-VISUAL-SYSTEM-REBUILD-001/，最终报告 TASK-RESULT-FINAL.md（20 问逐项）。
+
 > **2027-01-01晚 A8场景E3用户实测视觉不通过**：原ZIP空场景报红，修复包后岛可加载FPS约60；用户意见天空纯黑、海面发白、岛暗闷、瀑布黑条纹、桥板悬空绳索穿柱，提出全部重做，并质询技能与学习成果未用于画面。报告E3-USER-TEST-RESULT-20270101.md，提交873eeb7572a52116d3a831eb91e43a86afc03d01。阿九建议A画面层重做保留路线骨架，请ChatGPT裁决、用户拍板，不进正式集成。
 
 > **2027-01-01 YLJ-A8-PROMO-VISUAL-QUALITY-UV-RASTER-VERIFY-CLOSE-009 UV实际验证收口提交待ChatGPT独立复审，未自宣E2/E3通过**：基线09fa2e0623125caa9165dac1fb7da38b6406cce3；包提交51ff137d64deadf5a2352170a6ae83ce01b7e172（26文本取回Blob一致）；falls40三角生产与独立参考逐单元一致16384/1.0；material/texture/image/sampler负数越界、Clamp/Mirrored、非TRIANGLES、索引非3倍数全部unknown失败关闭九负测检出；平铺隔离副本真注入exit1检出；Gemini标注改摘要转写；注入17/17专项12/12门禁ALL PASS GATE_EXIT=0，GLB/ZIP哈希不变，Gemini五项PASS可提交；E2待复审E3/E4/E5 UNVERIFIED。报告CLOSE-009-TASK-RESULT-FINAL.md。
