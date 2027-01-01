@@ -1,6 +1,38 @@
-PASS 生产无direct入口
-PASS 无异常插值
-NA step5-fix008-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
-NA step5-fix009-e2-test.mjs 不在本工程（历史工程文件，判定不适用）
-PASS 生产无testOnly
-PASS OPEN-14未启用候选值
+gate_dir=/home/hatch/workspace/yang-v10-action-final-001/stage/reports/YLJ-V10-SHEEP-ACTION-FINAL-IMPLEMENT-001
+node=v24.22.1
+PASS 文件存在非空 TASK-RESULT-FINAL.md | TASK-RESULT-FINAL.md
+PASS 文件存在非空 check_action.mjs | check_action.mjs
+PASS 文件存在非空 negative_tests.sh | negative_tests.sh
+PASS 文件存在非空 gate-check.sh | gate-check.sh
+PASS 文件存在非空 tscheck.sh | tscheck.sh
+PASS 文件存在非空 package_integrity.sh | package_integrity.sh
+PASS 文件存在非空 SheepV4Bootstrap.after.ts | SheepV4Bootstrap.after.ts
+PASS 文件存在非空 SheepV4Bootstrap.before.ts | SheepV4Bootstrap.before.ts
+PASS 文件存在非空 asset-hashes.md | asset-hashes.md
+PASS 文件存在非空 code-diff.patch | code-diff.patch
+PASS 文件存在非空 sheep-v10-action-final-test.zip | sheep-v10-action-final-test.zip
+PASS 文件存在非空 action-sequence.mp4 | action-sequence.mp4
+PASS 文件存在非空 test-before-red.log | test-before-red.log
+PASS 文件存在非空 tscheck/cc.d.ts | tscheck/cc.d.ts
+PASS 文件存在非空 tscheck/tsconfig.json | tscheck/tsconfig.json
+PASS 文件存在非空 images/keyframes-contact-sheet.png | images/keyframes-contact-sheet.png
+PASS 冻结参数 SQUASH_Y = 0.72 | SheepV4Bootstrap.after.ts
+PASS 冻结参数 SQUASH_XZ = 1.12 | SheepV4Bootstrap.after.ts
+PASS 冻结参数 STRETCH_Y = 1.08 | SheepV4Bootstrap.after.ts
+PASS 冻结参数 PIVOT_Y = 0.53 | SheepV4Bootstrap.after.ts
+PASS 冻结参数 FLY_DURATION = 1.15 | SheepV4Bootstrap.after.ts
+PASS ZIP完整性与源码/GLB一致 | package_integrity.sh -> package-integrity.log
+positive_pass=22 positive_fail=0
+PASS 正向测试22/22 | check_action.mjs exit=0 PASS=22 FAIL=0
+PASS 负面测试5/5检出 | negative_tests.sh exit=0
+PASS 负测日志 neg1-squash-068 | negative-logs/neg1-squash-068.log
+PASS 负测日志 neg2-pivot-feet | negative-logs/neg2-pivot-feet.log
+PASS 负测日志 neg3-duration-changed | negative-logs/neg3-duration-changed.log
+PASS 负测日志 neg4-interrupt-residual | negative-logs/neg4-interrupt-residual.log
+PASS 负测日志 neg5-accumulation | negative-logs/neg5-accumulation.log
+PASS TypeScript桩检查 | tscheck.sh exit=0
+PASS 日志非空 test-after-green.log | test-after-green.log bytes=1368
+PASS 日志非空 negative-tests.log | negative-tests.log bytes=887
+PASS 日志非空 tscheck.log | tscheck.log bytes=634
+PASS 日志非空 package-integrity.log | package-integrity.log bytes=2574
+FINAL_EXIT_CODE=0

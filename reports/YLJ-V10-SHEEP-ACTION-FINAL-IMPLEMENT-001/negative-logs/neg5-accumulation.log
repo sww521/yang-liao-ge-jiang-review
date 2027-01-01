@@ -22,3 +22,4 @@ PASS 连续触发5次无缩放/旋转累积 | {"s":[1,1,1],"p":0.530000000000000
 PASS 动作模式有退出路径(fly完成回breath)
 PASS V10模型GLB哈希=基线 | 9c5ee0ca4b0ad48058c9789e18d02a21e6661cd9e2c218404a4c7e8558147e13
 1 FAIL
+exit_code=1

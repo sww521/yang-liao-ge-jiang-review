@@ -84,3 +84,13 @@
 - 可以进入 ChatGPT 独立复审：是。
 - 需要用户 Creator 试玩：是，复审通过后。
 - 未进正式工程，未替换正式羊，未关闭其他 OPEN。
+
+## 证据复现闭环整改（YLJ-V10-SHEEP-ACTION-EVIDENCE-REPRODUCIBILITY-CLOSE-001）
+基线 HEAD 65c61da78f231615f2ae0a987ac690435e257748。生产动作代码与 V10 资产零修改（脚本 SHA256 e83f824d…、GLB 9c5ee0ca…、贴图 a2d599d2…、ZIP 851130 字节 157586ec… 全部不变），未触碰正式工程。
+1. 负面测试路径问题：原 negative_tests.sh 引用仓库外 project/、tests/、evidence/ 路径，无法从提交目录独立运行。已重写为自定位：从脚本目录找 ZIP 与 check_action.mjs，解压 ZIP 定位真实生产脚本与 GLB，注入五份错误副本逐项执行；前置失败直接 FAIL。本轮 5/5 DETECTED（negative-tests.log、negative-logs/）。
+2. 机器门禁：新增 gate-check.sh 入仓，从头执行文件/冻结参数/ZIP一致性/正向22项/负面5项/TypeScript/日志非空检查，输出 gate-check.log 末尾 FINAL_EXIT_CODE=0；故障注入验证（副本改参数）门禁正确 exit 1。
+3. TypeScript：原 tscheck.log 0 字节已补齐。Node v24.22.1、TypeScript 6.0.3、tscheck.sh + tscheck/tsconfig.json（镜像工程配置）+ tscheck/cc.d.ts 桩，exit_code=0；静态类型检查不等于 Creator 3.8.6 真实编译。
+4. ZIP 一致性：package_integrity.sh 本轮实测字节/SHA256/unzip -t/解压 cmp 源码/GLB 哈希全 PASS（package-integrity.log/.md），ZIP 内脚本与仓库 SheepV4Bootstrap.after.ts 一致。
+5. 全量回归本轮重跑：正向 22/22 PASS exit 0、负面 5/5、tscheck exit 0、门禁 FINAL_EXIT_CODE=0，未用历史日志冒充。
+6. 证据等级：E2 自动化/静态/可复现检查齐备待 ChatGPT 独立复审；E3 未由 Creator 3.8.6 实测，不声称通过；正式集成待用户另行授权。
+技能账本补充：code-quality-gate（验收表/红绿/反方故障注入）、myths-tdd-workflow（负测先检出）、myths-systematic-debugging（路径根因）、myths-verification-before-completion（全量重跑）、proof_of_work（日志字节哈希可复核）。

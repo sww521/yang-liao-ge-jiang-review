@@ -1,0 +1,9 @@
+node_version=v24.22.1
+tsc_command=/home/hatch/workspace/tools/mesh2motion/node_modules/.bin/tsc
+typescript_version=Version 6.0.3
+entry=SheepV4Bootstrap.after.ts
+stub=tscheck/cc.d.ts
+config=tscheck/tsconfig.json (镜像ZIP内工程tsconfig: strict=false, experimentalDecorators, skipLibCheck, noEmit, files=[cc.d.ts, ../SheepV4Bootstrap.after.ts])
+command=/home/hatch/workspace/tools/mesh2motion/node_modules/.bin/tsc -p tscheck/tsconfig.json
+scope=生产动作脚本静态类型检查（本地 cc 桩声明）
+limitation=这是 TypeScript 静态类型检查，不等于 Cocos Creator 3.8.6 真实编译

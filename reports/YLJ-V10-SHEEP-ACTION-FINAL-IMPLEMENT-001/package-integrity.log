@@ -1,0 +1,39 @@
+zip_bytes=851130 expected=851130
+zip_sha256=157586ecea915cb3b3ce28ce65cbda3b8eb552e5bf326010f32b1e6fb0b938a8 expected=157586ecea915cb3b3ce28ce65cbda3b8eb552e5bf326010f32b1e6fb0b938a8
+PASS ZIP字节数
+PASS ZIP SHA256
+Archive:  /home/hatch/workspace/yang-v10-action-final-001/stage/reports/YLJ-V10-SHEEP-ACTION-FINAL-IMPLEMENT-001/sheep-v10-action-final-test.zip
+    testing: sheep-v4-test/           OK
+    testing: sheep-v4-test/assets/    OK
+    testing: sheep-v4-test/assets/scripts/   OK
+    testing: sheep-v4-test/assets/scripts/SheepV4Bootstrap.ts   OK
+    testing: sheep-v4-test/assets/scripts/SheepV4Bootstrap.ts.meta   OK
+    testing: sheep-v4-test/assets/resources/   OK
+    testing: sheep-v4-test/assets/resources/sheep-v4-animated.glb   OK
+    testing: sheep-v4-test/assets/resources/sheep-v4-animated.glb.meta   OK
+    testing: sheep-v4-test/assets/scripts.meta   OK
+    testing: sheep-v4-test/assets/resources.meta   OK
+    testing: sheep-v4-test/assets/SheepV4.scene   OK
+    testing: sheep-v4-test/assets/SheepV4.scene.meta   OK
+    testing: sheep-v4-test/settings/   OK
+    testing: sheep-v4-test/settings/v2/   OK
+    testing: sheep-v4-test/settings/v2/packages/   OK
+    testing: sheep-v4-test/settings/v2/packages/engine.json   OK
+    testing: sheep-v4-test/settings/v2/packages/project.json   OK
+    testing: sheep-v4-test/settings/v2/packages/scene.json   OK
+    testing: sheep-v4-test/package.json   OK
+    testing: sheep-v4-test/project.json   OK
+    testing: sheep-v4-test/tsconfig.json   OK
+    testing: sheep-v4-test/assets.meta   OK
+    testing: sheep-v4-test/打开说明.txt   OK
+No errors detected in compressed data of /home/hatch/workspace/yang-v10-action-final-001/stage/reports/YLJ-V10-SHEEP-ACTION-FINAL-IMPLEMENT-001/sheep-v10-action-final-test.zip.
+PASS ZIP完整性 unzip -t
+source_in_zip=sheep-v4-test/assets/scripts/SheepV4Bootstrap.ts
+glb_in_zip=sheep-v4-test/assets/resources/sheep-v4-animated.glb
+PASS ZIP内生产脚本与仓库SheepV4Bootstrap.after.ts内容一致 cmp
+zip_source_sha256=e83f824d0513ee9c1ed8a18df200347270f5c17176fd1fc8f394993323b5b92d
+repo_source_sha256=e83f824d0513ee9c1ed8a18df200347270f5c17176fd1fc8f394993323b5b92d
+glb_sha256=9c5ee0ca4b0ad48058c9789e18d02a21e6661cd9e2c218404a4c7e8558147e13 expected=9c5ee0ca4b0ad48058c9789e18d02a21e6661cd9e2c218404a4c7e8558147e13
+PASS GLB哈希冻结值
+texture_embedded_in_glb=sheep_v10_basecolor expected_sha256=a2d599d249ddbc320191ac3decaf0252e5fbb7e3e47f879ea05f6f6c43024b26 (独立贴图文件不在本目录，GLB哈希不变即内嵌贴图不变)
+FINAL_EXIT_CODE=0
