@@ -46,10 +46,10 @@ PASS 状态故障日志 sf8-charging-no-rotation | state-fault-logs/sf8-charging
 PASS 状态故障日志 sf9-fly-no-rotation | state-fault-logs/sf9-fly-no-rotation.log
 PASS 状态故障日志 sf10-breath-broken | state-fault-logs/sf10-breath-broken.log
 PASS TypeScript桩检查 | tscheck.sh exit=0
-PASS 日志非空 test-after-green.log | test-after-green.log bytes=1356
+PASS 日志非空 test-after-green.log | test-after-green.log bytes=1357
 PASS 日志非空 negative-tests.log | negative-tests.log bytes=972
-PASS 日志非空 state-test.log | state-test.log bytes=3350
-PASS 日志非空 state-fault-tests.log | state-fault-tests.log bytes=2238
+PASS 日志非空 state-test.log | state-test.log bytes=3343
+PASS 日志非空 state-fault-tests.log | state-fault-tests.log bytes=2168
 PASS 日志非空 tscheck.log | tscheck.log bytes=634
-PASS 日志非空 package-integrity.log | package-integrity.log bytes=2574
+PASS 日志非空 package-integrity.log | package-integrity.log bytes=2576
 FINAL_EXIT_CODE=0

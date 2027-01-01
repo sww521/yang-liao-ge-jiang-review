@@ -1,27 +1,27 @@
-production_source=/home/hatch/workspace/yang-v10-action-final-001/stage/reports/YLJ-V10-SHEEP-ACTION-FINAL-IMPLEMENT-001/state-fault-logs/sf1-no-fly-reset.ts chars=9801 transform=strip-import+decorator,inject-cc-stub
+production_source=/home/hatch/workspace/yang-v10-action-final-001/stage/reports/YLJ-V10-SHEEP-ACTION-FINAL-IMPLEMENT-001/state-fault-logs/sf1-no-fly-reset.ts chars=10887 transform=strip-import+decorator,inject-cc-stub
 FAIL fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0) | midRotX=-159.7 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"}
 PASS fly结束回breath且actT清零 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"}
 PASS onDisable清理charging/charge/actMode/actT | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.53,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
 PASS onDisable复位变换无残值 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.53,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
-FAIL 压扁中途切fly结束恢复基准 | squashY=0.723 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"}
-PASS charging蓄力压扁由生产逻辑执行 | chargeScaleY=0.720
+FAIL 压扁中途切fly结束恢复基准 | squashY=1.000 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"}
+PASS charging蓄力压扁由生产逻辑执行 | chargeScaleY=0.900
 PASS 模式切换绝对赋值不继承残值(squash/breath/fly) | squashStartY=1.000 breathOk=true flyOk=true
 FAIL 连续触发5次无缩放/旋转/位置累积 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"}
-PASS squash循环缩放有界(峰值1.12/最低0.72) | maxXZ=1.1200 minY=0.7201
-PASS charging.scale.x | got=1.060144 exp=1.060144
-PASS charging.scale.y | got=0.859664 exp=0.859664
-PASS charging.scale.z | got=1.060144 exp=1.060144
+PASS squash形变模式缩放保持1(形变权重驱动) | maxXZ=1.0000 minY=1.0000
+PASS charging.scale.x | got=1.020048 exp=1.020048
+PASS charging.scale.y | got=0.9498800000000001 exp=0.9498800000000001
+PASS charging.scale.z | got=1.020048 exp=1.020048
 PASS charging.position.x | got=0 exp=0
-PASS charging.position.y | got=0.53 exp=0.53
-PASS charging.position.z | got=0 exp=0
-PASS charging.rotation.x | got=0 exp=0
+PASS charging.position.y | got=0.5042294789986311 exp=0.5042294789986311
+PASS charging.position.z | got=-0.036202838556074035 exp=-0.036202838556074035
+PASS charging.rotation.x | got=-4.0096 exp=-4.0096
 PASS charging.rotation.y | got=-12 exp=-12
 PASS charging.rotation.z | got=0 exp=0
 PASS charging.state | charge=0.5012
 PASS squash.actT清零 | {"s":{"x":9,"y":8,"z":7},"p":{"x":9,"y":8,"z":7},"r":{"x":9,"y":8,"z":7},"mode":"squash"}
-PASS squash.scale.x | got=1.12 exp=1.12
-PASS squash.scale.y | got=0.72 exp=0.72
-PASS squash.scale.z | got=1.12 exp=1.12
+PASS squash.scale.x | got=1 exp=1
+PASS squash.scale.y | got=1 exp=1
+PASS squash.scale.z | got=1 exp=1
 PASS squash.position.x | got=0 exp=0
 PASS squash.position.y | got=0.53 exp=0.53
 PASS squash.position.z | got=0 exp=0
@@ -29,15 +29,15 @@ PASS squash.rotation.x | got=0 exp=0
 PASS squash.rotation.y | got=-12 exp=-12
 PASS squash.rotation.z | got=0 exp=0
 PASS breath.actT清零 | {"s":{"x":9,"y":8,"z":7},"p":{"x":9,"y":8,"z":7},"r":{"x":9,"y":8,"z":7},"mode":"breath"}
-PASS breath.scale.x | got=1.0087317611612516 exp=1.0087317611612516
-PASS breath.scale.y | got=1.0145529352687526 exp=1.0145529352687526
-PASS breath.scale.z | got=1.0087317611612516 exp=1.0087317611612516
+PASS breath.scale.x | got=0.9965358983848622 exp=0.9965358983848622
+PASS breath.scale.y | got=1.0103923048454133 exp=1.0103923048454133
+PASS breath.scale.z | got=0.9965358983848622 exp=0.9965358983848622
 PASS breath.position.x | got=0 exp=0
-PASS breath.position.y | got=0.5364679712305568 exp=0.5364679712305568
+PASS breath.position.y | got=0.53 exp=0.53
 PASS breath.position.z | got=0 exp=0
 PASS breath.rotation.x | got=0 exp=0
-PASS breath.rotation.y | got=-10.041682725931292 exp=-10.041682725931292
-PASS breath.rotation.z | got=1.1825396759861522 exp=1.1825396759861522
+PASS breath.rotation.y | got=-12 exp=-12
+PASS breath.rotation.z | got=0 exp=0
 PASS fly.actT清零 | {"s":{"x":9,"y":8,"z":7},"p":{"x":9,"y":8,"z":7},"r":{"x":9,"y":8,"z":7},"mode":"fly"}
 PASS fly.scale.x | got=0.968805627854283 exp=0.968805627854283
 PASS fly.scale.y | got=1.0654343488613374 exp=1.0654343488613374

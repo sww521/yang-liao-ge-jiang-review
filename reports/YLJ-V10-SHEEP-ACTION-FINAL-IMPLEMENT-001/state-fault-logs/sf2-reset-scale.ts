@@ -23,6 +23,8 @@ export class SheepV4Bootstrap extends Component {
     private auto = false;
     private timer = 0;
     private sheepNode: Node = null;
+    private morphRenderers: any[] = [];
+    private setMorph(w: number) { for (const r of this.morphRenderers) r.setWeights([w], 0); }
     private pivotNode: Node = null;
     private actT = 0;
     private actMode = 'breath'; // breath | squash | fly
@@ -44,6 +46,12 @@ export class SheepV4Bootstrap extends Component {
             this.node.addChild(pivot);
             this.sheepNode = sheep;
             this.pivotNode = pivot;
+            const first = sheep.getComponentInChildren(SkinnedMeshRenderer) || sheep.getComponentInChildren(MeshRenderer);
+            if (first && typeof (first as any).setWeights === 'function') {
+                (first as any).enableMorph = true; this.morphRenderers.push(first);
+            }
+            this.setMorph(0);
+            console.log('[SheepV4] morphRenderers=' + this.morphRenderers.length);
             for (const mr of sheep.getComponentsInChildren(MeshRenderer)) {
                 mr.receiveShadow = MeshRenderer.ShadowReceivingMode.OFF;
                 mr.shadowCastingMode = MeshRenderer.ShadowCastingMode.ON;
@@ -135,15 +143,21 @@ export class SheepV4Bootstrap extends Component {
         };
         if (this.charging) {
             this.charge = Math.min(1, this.charge + dt * 1.2);
-            squashScale(this.charge);
-            p.setPosition(0, PIVOT_Y, 0);
-            p.setRotationFromEuler(0, -12, 0);
+            n.setScale(1 + 0.04 * this.charge, 1 - 0.10 * this.charge, 1 + 0.04 * this.charge); this.setMorph(0);
+            // 低头前倾8度，绕前脚为轴：补偿轴心位置使前脚点不移；快满力轻抖
+            const tilt = 8 * this.charge;
+            const jit = this.charge > 0.85 ? Math.sin(t * 45) * 0.2 * ((this.charge - 0.85) / 0.15) : 0;
+            const a = -(tilt + jit) * Math.PI / 180, zf = 0.35;
+            const vy = -PIVOT_Y, vz = zf;
+            const ry = vy * Math.cos(a) - vz * Math.sin(a), rz = vy * Math.sin(a) + vz * Math.cos(a);
+            p.setPosition(0, 0 - ry, zf - rz);
+            p.setRotationFromEuler(-(tilt + jit), -12, 0);
             return;
         }
         if (this.actMode === 'squash') {
             const ph = (t % 1.6) / 1.6;
-            const c = ph < 0.6 ? ph / 0.6 : 1 - (ph - 0.6) / 0.4;
-            squashScale(c * c * (3 - 2 * c));
+            const c = Math.sin(ph * Math.PI);
+            n.setScale(1, 1, 1); this.setMorph(c * c);
             p.setPosition(0, PIVOT_Y, 0);
             p.setRotationFromEuler(0, -12, 0);
         } else if (this.actMode === 'fly') {
@@ -153,23 +167,25 @@ export class SheepV4Bootstrap extends Component {
             const stretch = ph < 0.18
                 ? 1 + (STRETCH_Y - 1) * Math.sin(ph / 0.18 * Math.PI * 0.5)
                 : 1 + (STRETCH_Y - 1) * Math.cos((ph - 0.18) / 0.82 * Math.PI * 0.5);
-            n.setScale(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
+            this.setMorph(0); n.setScale(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
             // 绕身体中心翻转，轴心抬高保证不穿地
             const y = PIVOT_Y + Math.sin(ph * Math.PI) * FLY_LIFT;
             p.setPosition(0, y, 0);
             p.setRotationFromEuler(-360 * ph, -12, 0);
             if (ph >= 1) { this.resetActionTransform(); this.actMode = 'breath'; this.actT = 0; }
         } else {
-            const b = Math.sin(t * 2.2) * 0.018;
-            n.setScale(1 + b * 0.6, 1 + b, 1 + b * 0.6);
-            p.setPosition(0, PIVOT_Y + Math.max(0, Math.sin(t * 2.2)) * 0.008, 0);
-            p.setRotationFromEuler(0, -12 + Math.sin(t * 0.9) * 2.5, Math.sin(t * 1.4) * 1.2);
+            // 待机呼吸：周期约3秒，Y 0.988~1.012，X/Z反向0.996~1.004，无摇摆倾斜，脚底固定
+            const b = Math.sin(t * Math.PI * 2 / 3);
+            this.setMorph(0); n.setScale(1 - 0.004 * b, 1 + 0.012 * b, 1 - 0.004 * b);
+            p.setPosition(0, PIVOT_Y, 0);
+            p.setRotationFromEuler(0, -12, 0);
         }
     }
 
     // 动作结束/中断/节点禁用时精确恢复基准变换，不残留缩放/旋转/位置偏差
     private resetActionTransform() {
         if (this.sheepNode) this.sheepNode.setScale(0.9, 0.9, 0.9);
+        this.setMorph(0);
         if (this.pivotNode) {
             this.pivotNode.setPosition(0, PIVOT_Y, 0);
             this.pivotNode.setRotationFromEuler(0, -12, 0);

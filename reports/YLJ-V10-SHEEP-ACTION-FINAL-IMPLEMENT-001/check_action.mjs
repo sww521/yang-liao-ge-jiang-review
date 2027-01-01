@@ -147,7 +147,7 @@ if (glbPath) {
 // ---- 资产哈希（可选） ----
 if (glbPath) {
   const h=createHash('sha256').update(readFileSync(glbPath)).digest('hex');
-  ok('V10模型GLB哈希=基线', h==='9c5ee0ca4b0ad48058c9789e18d02a21e6661cd9e2c218404a4c7e8558147e13', h);
+  ok('V11形变模型GLB哈希=定稿', h==='a3b03d4e10c11b0dc238c9f043c7c5e9fb3f0d2f2de1357eed805cb02204637b', h);
 }
 console.log(fails===0 ? 'ALL PASS' : `${fails} FAIL`);
 process.exit(fails===0?0:1);

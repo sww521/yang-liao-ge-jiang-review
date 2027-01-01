@@ -4,9 +4,9 @@ set -u
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ZIP="$DIR/sheep-v10-action-final-test.zip"
 LOG="$DIR/package-integrity.log"
-EXPECTED_BYTES=851130
-EXPECTED_SHA=157586ecea915cb3b3ce28ce65cbda3b8eb552e5bf326010f32b1e6fb0b938a8
-GLB_SHA=9c5ee0ca4b0ad48058c9789e18d02a21e6661cd9e2c218404a4c7e8558147e13
+EXPECTED_BYTES=1106938
+EXPECTED_SHA=7dca7d5b758781463b13b0153efa26c7691a32f310c95633f9fd65c580c0ef88
+GLB_SHA=a3b03d4e10c11b0dc238c9f043c7c5e9fb3f0d2f2de1357eed805cb02204637b
 fails=0
 say() { echo "$1" | tee -a "$LOG"; }
 : > "$LOG"
