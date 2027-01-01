@@ -79,6 +79,12 @@ REQUIRED = [
     "evidence/export/close006-provenance-audit.log",
     "evidence/export/provenance-transform-tests.log",
     "src/test_provenance_transforms.py",
+    "CLOSE007-TASK-RESULT-FINAL.md",
+    "evidence/export/CLOSE007-ATLAS-UV-AUDIT.json",
+    "evidence/export/CLOSE007-ATLAS-UV-AUDIT.md",
+    "evidence/export/atlas-embedding-tests.log",
+    "evidence/export/atlas-positive-negative-calibration.json",
+    "evidence/export/atlas-positive-negative-calibration.md",
     "ART-DIRECTION-REPORT.md", "DEFECT-ROOT-CAUSE.md", "RESIDUAL-ISSUES.md",
     "技能使用账本-A8.md", "FINAL-ASSET-MANIFEST.json", "SHA256SUMS.txt",
 ]
@@ -179,11 +185,22 @@ if os.path.isfile(prov) and os.path.isfile(sheep_glb) and os.path.isfile(FIN):
     # suite; the outer gate run executes it in full (not a skip of evidence:
     # provenance-transform-tests.log + outer check remain mandatory).
     if os.path.isfile(tpt) and os.environ.get("YLJ_NEG_DEPTH", "0") == "0":
-        r = subprocess.run([sys.executable, tpt], capture_output=True, text=True)
+        rt = subprocess.run([sys.executable, tpt], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, prov, sheep_glb, FIN, "--atlas-scan"] + src_args,
+                           capture_output=True, text=True)
+        check("atlas_region_uv_audit_final",
+              r.returncode == 0 and r.stdout.count("REGION image=") == 11
+              and "detected=True" not in r.stdout
+              and "UV_UNKNOWN count=0" in r.stdout, f"rc={r.returncode}")
+        r = subprocess.run([sys.executable, tpt, "--atlas"], capture_output=True, text=True)
+        check("atlas_embedding_tests_pass",
+              r.returncode == 0 and "ATLAS_RESULT ALL PASS" in r.stdout
+              and "missed=0" in r.stdout and "false_positives=0" in r.stdout,
+              f"rc={r.returncode}")
         check("provenance_transform_tests_pass",
-              r.returncode == 0 and "ALL PASS" in r.stdout
-              and "false_negatives=0/21" in r.stdout
-              and "false_positives=0/11" in r.stdout, f"rc={r.returncode}")
+              rt.returncode == 0 and "ALL PASS" in rt.stdout
+              and "false_negatives=0/21" in rt.stdout
+              and "false_positives=0/11" in rt.stdout, f"rc={rt.returncode}")
 
 # CLOSE-005: geometry hash tuple algorithm tests
 ght = os.path.join(ROOT, "src/test_geometry_hash.py")

@@ -178,6 +178,234 @@ def content_score(src, tgt):
 
 
 
+
+# ---- CLOSE-007 atlas local-region scan + UV triangle coverage ----
+# Region score = aligned 48x48 normalized MAD of best sheep template
+# variant (full/centre/quadrant x rotations/flip) inside the target.
+# Calibrated separately from whole-image score: embedded positives
+# <=0.464, scene negatives >=0.60 (calibration report); threshold 0.50.
+REGION_THRESHOLD = 0.50
+
+
+def _zarr(a):
+    a = a.astype(np.float64)
+    return (a - a.mean(axis=(0, 1), keepdims=True)) / (a.std(axis=(0, 1), keepdims=True) + 1e-6)
+
+
+def sheep_templates(sheep_images):
+    """sheep_images: list of PIL images. Returns [(name, PIL variant)]."""
+    out = []
+    for i, img in enumerate(sheep_images):
+        W, H = img.size
+        variants = {'full': img,
+                    'center60': img.crop((W // 5, H // 5, 4 * W // 5, 4 * H // 5)),
+                    'quad': img.crop((0, 0, W // 2, H // 2))}
+        for vn, v in variants.items():
+            for rn, r in [('r0', v), ('r90', v.rotate(90, expand=True)),
+                          ('r180', v.rotate(180)), ('r270', v.rotate(270, expand=True)),
+                          ('flip', v.transpose(Image.FLIP_LEFT_RIGHT))]:
+                out.append((f'sheep{i}-{vn}-{rn}', r))
+    return out
+
+
+def region_scan(templates, target):
+    """Multi-scale sliding-window candidate search (16px normalized
+    correlation) + batched alignment refinement (48px normalized MAD,
+    scale/offset/anisotropic search). Returns best match dict."""
+    from numpy.lib.stride_tricks import sliding_window_view
+    from scipy.ndimage import map_coordinates
+    def _zgray(a):
+        a = a.astype(np.float64)
+        return ((a - a.mean()) / (a.std() + 1e-6)).ravel()
+    T = np.stack([_zgray(np.asarray(v.convert('L').resize((16, 16), Image.LANCZOS)))
+                  for _n, v in templates]).astype(np.float32)
+    Tn = np.linalg.norm(T, axis=1)
+    cand = []
+    for frac in [0.125, 0.16, 0.2, 0.25, 0.31, 0.39, 0.49, 0.61, 0.76, 0.95]:
+        for aspect in [(1, 1), (1.5, 1), (1, 1.5), (1.25, 1), (1, 1.25)]:
+            tw, th = int(16 * aspect[0]), int(16 * aspect[1])
+            scale = tw / (frac * 512)
+            nw, nh = int(512 * scale), int(512 * scale)
+            if nw > 256 or nh > 256 or nw < tw or nh < th:
+                continue
+            img = np.asarray(target.convert('L').resize((nw, nh), Image.LANCZOS), dtype=np.float64)[:, :, None]
+            win = sliding_window_view(img, (th, tw, 1))[::2, ::2, 0]
+            ny, nx = win.shape[:2]
+            W = win.reshape(-1, th, tw, 1)
+            yi = np.linspace(0, th - 1, 16).astype(int)
+            xi = np.linspace(0, tw - 1, 16).astype(int)
+            W = W[:, yi][:, :, xi]
+            m = W.mean(axis=(1, 2), keepdims=True)
+            sd = W.std(axis=(1, 2), keepdims=True) + 1e-6
+            Wz = ((W - m) / sd).reshape(len(W), -1).astype(np.float32)
+            Wn = np.linalg.norm(Wz, axis=1, keepdims=True) + 1e-9
+            r = (Wz @ T.T) / (Wn * Tn)
+            idx = np.argpartition(r.ravel(), -16)[-16:]
+            for flat in idx:
+                wi, ti = divmod(int(flat), r.shape[1])
+                wy, wx = divmod(wi, nx)
+                cand.append((float(r[wi, ti]), ti, (wx * 2 / nw, wy * 2 / nh, tw / nw, th / nh)))
+    # Keep each template's best window so a true template is never crowded
+    # out by stronger false candidates, then verify the top 16 templates.
+    best_per_template = {}
+    for c in cand:
+        if c[1] not in best_per_template or c[0] > best_per_template[c[1]][0]:
+            best_per_template[c[1]] = c
+    dedup = sorted(best_per_template.values(), reverse=True)[:24]
+    arr = np.asarray(target, dtype=np.float64)
+    H, Wd = arr.shape[:2]
+    n = 32
+    grid = np.linspace(0, 1, n)
+    best = {'score': 1e9, 'template': None, 'bbox': None, 'candidate_r': None}
+    for r, ti, (x, y, w, h) in dedup:
+        boxes = []
+        for ds in (0.8, 0.88, 0.96, 1.04, 1.14, 1.26, 1.4):
+            for dx in (-0.03, -0.016, -0.008, -0.003, 0, 0.003, 0.008, 0.016, 0.03):
+                for dy in (-0.03, -0.016, -0.008, -0.003, 0, 0.003, 0.008, 0.016, 0.03):
+                    for ax, ay in [(1, 1), (1.25, 0.8), (0.8, 1.25)]:
+                        x0, y0 = (x + dx) * Wd, (y + dy) * H
+                        x1, y1 = x0 + w * ds * ax * Wd, y0 + h * ds * ay * H
+                        if x0 < 0 or y0 < 0 or x1 > Wd or y1 > H:
+                            continue
+                        boxes.append((x0, y0, x1, y1))
+        if not boxes:
+            continue
+        B = np.array(boxes)
+        xs = B[:, 0, None, None] + (B[:, 2] - B[:, 0])[:, None, None] * grid[None, None, :]
+        ys = B[:, 1, None, None] + (B[:, 3] - B[:, 1])[:, None, None] * grid[None, :, None]
+        xs = np.broadcast_to(xs, (len(B), n, n))
+        ys = np.broadcast_to(ys, (len(B), n, n))
+        crops = np.stack([map_coordinates(arr[:, :, c], [ys.ravel(), xs.ravel()],
+                                          order=1, mode='nearest').reshape(len(B), n, n)
+                          for c in range(3)], axis=3)
+        m = crops.mean(axis=(1, 2), keepdims=True)
+        sd = crops.std(axis=(1, 2), keepdims=True) + 1e-6
+        cz = (crops - m) / sd
+        tmpl = _zarr(np.asarray(templates[ti][1].resize((n, n), Image.LANCZOS)))
+        d = np.abs(cz - tmpl).mean(axis=(1, 2, 3))
+        j = int(d.argmin())
+        if d[j] < best['score']:
+            best = {'score': round(float(d[j]), 4), 'template': templates[ti][0],
+                    'bbox': [int(v) for v in B[j]], 'candidate_r': round(r, 3)}
+    # Stage-2 local refinement around the best box (finer scale/offset).
+    if best['bbox'] is not None:
+        ti = [n for n, _v in templates].index(best['template'])
+        x0, y0, x1, y1 = best['bbox']
+        bw, bh = x1 - x0, y1 - y0
+        boxes = []
+        for ds in (0.9, 0.94, 0.98, 1.02, 1.06, 1.1, 1.14, 1.18, 1.22, 1.26, 1.3):
+            for dx in (-0.03, -0.018, -0.009, 0, 0.009, 0.018, 0.03):
+                for dy in (-0.03, -0.018, -0.009, 0, 0.009, 0.018, 0.03):
+                    for ax, ay in [(1, 1), (1.25, 1), (1, 1.25), (0.8, 1), (1, 0.8)]:
+                        nx0, ny0 = x0 + dx * Wd, y0 + dy * H
+                        nx1, ny1 = nx0 + bw * ds * ax, ny0 + bh * ds * ay
+                        if nx0 < 0 or ny0 < 0 or nx1 > Wd or ny1 > H:
+                            continue
+                        boxes.append((nx0, ny0, nx1, ny1))
+        if boxes:
+            B = np.array(boxes)
+            xs = B[:, 0, None, None] + (B[:, 2] - B[:, 0])[:, None, None] * grid[None, None, :]
+            ys = B[:, 1, None, None] + (B[:, 3] - B[:, 1])[:, None, None] * grid[None, :, None]
+            xs = np.broadcast_to(xs, (len(B), n, n))
+            ys = np.broadcast_to(ys, (len(B), n, n))
+            crops = np.stack([map_coordinates(arr[:, :, c], [ys.ravel(), xs.ravel()],
+                                              order=1, mode='nearest').reshape(len(B), n, n)
+                              for c in range(3)], axis=3)
+            m = crops.mean(axis=(1, 2), keepdims=True)
+            sd = crops.std(axis=(1, 2), keepdims=True) + 1e-6
+            cz = (crops - m) / sd
+            tmpl = _zarr(np.asarray(templates[ti][1].resize((n, n), Image.LANCZOS)))
+            d = np.abs(cz - tmpl).mean(axis=(1, 2, 3))
+            j = int(d.argmin())
+            if d[j] < best['score']:
+                best['score'] = round(float(d[j]), 4)
+                best['bbox'] = [int(v) for v in B[j]]
+    best['detected'] = best['score'] <= REGION_THRESHOLD
+    return best
+
+
+def uv_coverage_audit(path):
+    """Actual UV triangle coverage per textured material: rasterize
+    TEXCOORD_0 triangles (wrapped modulo 1 for tiling) on a 128 grid.
+    Broken texture/UV/index references are reported as unknown."""
+    _data, g, buf = load_glb(path)
+    from repair_nonmanifold import acc_array
+    per_mat = {}
+    unknown = []
+    for mi, mesh in enumerate(g.get('meshes', [])):
+        for pi, prim in enumerate(mesh.get('primitives', [])):
+            mat_idx = prim.get('material')
+            if mat_idx is None:
+                continue
+            mat = g['materials'][mat_idx]
+            slots = []
+            pbr = mat.get('pbrMetallicRoughness', {})
+            for slot in ('baseColorTexture', 'metallicRoughnessTexture'):
+                if slot in pbr:
+                    slots.append((slot, pbr[slot].get('index')))
+            for slot in ('normalTexture', 'occlusionTexture', 'emissiveTexture'):
+                if slot in mat:
+                    slots.append((slot, mat[slot].get('index')))
+            if not slots:
+                continue
+            rec = per_mat.setdefault(mat_idx, {'material': mat_idx,
+                                               'name': mat.get('name'),
+                                               'grid': np.zeros((128, 128), bool),
+                                               'uv_min': [9, 9], 'uv_max': [-9, -9],
+                                               'triangles': 0, 'slots': slots})
+            if 'TEXCOORD_0' not in prim.get('attributes', {}):
+                unknown.append(f'mesh{mi} prim{pi} material{mat_idx} textured but no TEXCOORD_0')
+                continue
+            try:
+                uv = acc_array(g, buf, prim['attributes']['TEXCOORD_0']).astype(np.float64)
+                if 'indices' in prim:
+                    idx = acc_array(g, buf, prim['indices']).ravel().astype(int)
+                else:
+                    idx = np.arange(len(uv))
+                if idx.max() >= len(uv) or idx.min() < 0:
+                    raise ValueError('index out of range')
+                for slot, tex_idx in slots:
+                    if tex_idx is None or tex_idx >= len(g.get('textures', [])):
+                        raise ValueError(f'{slot} texture index invalid')
+                    img_idx = g['textures'][tex_idx].get('source')
+                    if img_idx is None or img_idx >= len(g.get('images', [])):
+                        raise ValueError(f'{slot} image index invalid')
+            except Exception as e:
+                unknown.append(f'mesh{mi} prim{pi} material{mat_idx} UV/texture unparseable: {type(e).__name__}')
+                continue
+            rec['uv_min'] = [min(rec['uv_min'][k], float(uv[:, k].min())) for k in range(2)]
+            rec['uv_max'] = [max(rec['uv_max'][k], float(uv[:, k].max())) for k in range(2)]
+            tris = uv[idx[:len(idx) // 3 * 3]].reshape(-1, 3, 2)
+            rec['triangles'] += len(tris)
+            # rasterize wrapped triangles: sample barycentric points
+            steps = 12
+            for a in range(steps + 1):
+                for b in range(steps + 1 - a):
+                    w0, w1 = a / steps, b / steps
+                    w2 = 1 - w0 - w1
+                    pts = tris[:, 0] * w0 + tris[:, 1] * w1 + tris[:, 2] * w2
+                    gx = (np.floor((pts[:, 0] % 1.0) * 128).astype(int)) % 128
+                    gy = (np.floor((pts[:, 1] % 1.0) * 128).astype(int)) % 128
+                    rec['grid'][gy, gx] = True
+    out = []
+    for mat_idx in sorted(per_mat):
+        rec = per_mat[mat_idx]
+        grid = rec.pop('grid')
+        ys, xs = np.where(grid)
+        out.append({**rec,
+                    'uv_min': [round(v, 4) for v in rec['uv_min']],
+                    'uv_max': [round(v, 4) for v in rec['uv_max']],
+                    'coverage_fraction': round(float(grid.mean()), 4),
+                    'covered_bbox_uv': ([round(float(xs.min()) / 128, 3),
+                                         round(float(ys.min()) / 128, 3),
+                                         round(float(xs.max() + 1) / 128, 3),
+                                         round(float(ys.max() + 1) / 128, 3)]
+                                        if len(xs) else None),
+                    'tiling': bool(rec['uv_min'][0] < 0 or rec['uv_min'][1] < 0
+                                   or rec['uv_max'][0] > 1 or rec['uv_max'][1] > 1)})
+    return {'materials': out, 'unknown': unknown}
+
+
 def _best_match(sources, ti):
     """sources: list of (label, image_record). Returns best by content_score."""
     best = None
@@ -210,7 +438,7 @@ def describe_source(path):
     return info, [(path, rec)]
 
 
-def audit(sheep_path, target_path, scene_source_paths=()):
+def audit(sheep_path, target_path, scene_source_paths=(), atlas_scan=False):
     sheep = describe(sheep_path)
     target = describe(target_path)
     scene_infos, scene_sources = [], []
@@ -298,6 +526,20 @@ def audit(sheep_path, target_path, scene_source_paths=()):
                                 'texture_chain': chain,
                                 'used_by_nodes': tm['used_by_nodes'],
                                 'classification': mcls})
+    region_results = []
+    uv_result = None
+    if atlas_scan:
+        templates = sheep_templates([im['_pil'] for im in sheep['images']])
+        for ti in target['images']:
+            rr = region_scan(templates, ti['_pil'])
+            region_results.append({'target_image': ti['index'], 'name': ti['name'], **rr})
+            if rr['detected']:
+                findings.append(f"sheep local region in target image {ti['index']} "
+                                f"({ti['name']}) template={rr['template']} bbox={rr['bbox']} "
+                                f"region_score={rr['score']}")
+        uv_result = uv_coverage_audit(target_path)
+        for u in uv_result['unknown']:
+            findings.append(f'UV/texture unknown: {u}')
     for d in [sheep, target] + scene_infos:
         for im in d['images']:
             im.pop('_thumb', None); im.pop('_pil', None); im.pop('_crop_thumbs', None)
@@ -306,6 +548,8 @@ def audit(sheep_path, target_path, scene_source_paths=()):
             'image_verdicts': image_verdicts,
             'target_image_classification': classified,
             'material_chains': material_chains,
+            'region_scan': region_results,
+            'uv_coverage': uv_result,
             'thresholds': {'mad128_report_only': SIMILAR_MAD,
                            'content_score': SIMILAR_NMAD},
             'findings': findings,
@@ -314,6 +558,8 @@ def audit(sheep_path, target_path, scene_source_paths=()):
 
 def main(argv):
     json_out, scene_sources, rest = None, [], argv[1:]
+    atlas_scan = '--atlas-scan' in rest
+    rest = [a for a in rest if a != '--atlas-scan']
     while '--json' in rest or '--scene-source' in rest:
         for flag in ('--json', '--scene-source'):
             if flag in rest:
@@ -326,7 +572,7 @@ def main(argv):
     if len(rest) != 2:
         print(__doc__)
         return 2
-    result = audit(rest[0], rest[1], scene_sources)
+    result = audit(rest[0], rest[1], scene_sources, atlas_scan=atlas_scan)
     for v in result['image_verdicts']:
         c = v['closest_target']
         print(f"SHEEP_IMAGE {v['sheep_image']} {v['sheep_name']} raw={v['sheep_raw_sha256']} "
@@ -337,6 +583,14 @@ def main(argv):
         print(f"CLASSIFY image={c['target_image']} name={c['name']} class={c['classification']} "
               f"sheep_score={c['best_sheep']['score']} "
               f"scene={bc['source'] if bc else None} scene_score={bc['score'] if bc else None}")
+    for rr in result.get('region_scan') or []:
+        print(f"REGION image={rr['target_image']} name={rr['name']} score={rr['score']} "
+              f"template={rr['template']} bbox={rr['bbox']} detected={rr['detected']}")
+    if result.get('uv_coverage'):
+        for m in result['uv_coverage']['materials']:
+            print(f"UV material={m['material']} name={m['name']} coverage={m['coverage_fraction']} "
+                  f"bbox={m['covered_bbox_uv']} tiling={m['tiling']}")
+        print(f"UV_UNKNOWN count={len(result['uv_coverage']['unknown'])}")
     print(f"TARGET materials={len(result['target']['materials'])} "
           f"textures={len(result['target']['textures'])} images={len(result['target']['images'])}")
     for f in result['findings']:

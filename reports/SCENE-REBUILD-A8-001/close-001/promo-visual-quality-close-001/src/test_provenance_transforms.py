@@ -160,5 +160,146 @@ def main():
     return 0 if all(results) else 1
 
 
+
+
+# ---- CLOSE-007 atlas embedding calibration + injection ----
+def atlas_main():
+    from audit_sheep_provenance import region_scan, sheep_templates, REGION_THRESHOLD
+    from PIL import ImageEnhance
+    sheep_imgs = pil_images(SHEEP)
+    final_imgs = pil_images(FINAL)
+    templates = sheep_templates(sheep_imgs)
+    s = sheep_imgs[1]; W, H = s.size
+    bg_wood = final_imgs[1].resize((512, 512))
+    bg_crate = final_imgs[2].resize((512, 512))
+    goose = pil_images(os.path.join(ROOT, 'assets/source/props/goose.glb'))[0].resize((512, 512))
+
+    def embed(bg, patch, size, pos):
+        c = bg.copy(); c.paste(patch.resize(size), pos); return c
+
+    buf = io.BytesIO()
+    jpeg_patch = s.resize((170, 170)); jpeg_patch.save(buf, 'JPEG', quality=70)
+    jpeg_patch = Image.open(io.BytesIO(buf.getvalue())).convert('RGB')
+    positives = {
+        'full_small_corner': embed(bg_wood, s, (160, 160), (20, 20)),
+        'full_tiny80': embed(bg_wood, s, (80, 80), (400, 400)),
+        'center60_embed': embed(bg_wood, s.crop((W // 5, H // 5, 4 * W // 5, 4 * H // 5)), (200, 200), (280, 250)),
+        'quad_embed': embed(bg_crate, s.crop((0, 0, W // 2, H // 2)), (180, 180), (60, 300)),
+        'quad_rot90': embed(bg_wood, s.crop((0, 0, W // 2, H // 2)).rotate(90, expand=True), (180, 180), (150, 150)),
+        'full_rot180': embed(bg_crate, s.rotate(180), (170, 170), (300, 60)),
+        'full_flip': embed(bg_wood, s.transpose(Image.FLIP_LEFT_RIGHT), (150, 150), (330, 320)),
+        'jpeg_embed': embed(bg_wood, jpeg_patch, (170, 170), (40, 300)),
+        'bright_embed': embed(bg_wood, ImageEnhance.Brightness(s).enhance(1.3), (170, 170), (300, 40)),
+        'contrast_embed': embed(bg_crate, ImageEnhance.Contrast(s).enhance(0.7), (180, 180), (150, 150)),
+        'gamma_embed': embed(bg_wood, Image.fromarray((255 * (np.asarray(s) / 255) ** 1.4).astype('uint8')), (170, 170), (170, 170)),
+        'nonuniform_embed': embed(bg_wood, s, (220, 120), (100, 300)),
+        'plaque_embed': embed(goose, sheep_imgs[2], (140, 175), (30, 30)),
+        'normalmap_embed': embed(bg_crate, sheep_imgs[0], (160, 160), (320, 320)),
+    }
+    negatives = {f'final{i}_{n}': img for i, (n, img) in enumerate(
+        zip(['waterfall', 'wood', 'crate'] + ['Image_0'] * 8, final_imgs))}
+    negatives['props_goose_embedded_in_wood'] = embed(bg_wood, goose, (180, 180), (150, 150))
+    negatives['wood_embedded_in_crate'] = embed(bg_crate, bg_wood, (180, 180), (100, 100))
+    pos_scores, neg_scores = [], []
+    for name, img in positives.items():
+        rr = region_scan(templates, img); pos_scores.append(rr['score'])
+        check(f'atlas_positive {name}', rr['detected'],
+              f"score={rr['score']} template={rr['template']} bbox={rr['bbox']}")
+    for name, img in negatives.items():
+        rr = region_scan(templates, img); neg_scores.append(rr['score'])
+        check(f'atlas_negative {name}', not rr['detected'],
+              f"score={rr['score']} template={rr['template']} bbox={rr['bbox']}")
+    print(f'CALIBRATION threshold={REGION_THRESHOLD} positives={len(pos_scores)} '
+          f'detected={sum(v <= REGION_THRESHOLD for v in pos_scores)} '
+          f'missed={sum(v > REGION_THRESHOLD for v in pos_scores)} '
+          f'pos_max={max(pos_scores)} pos_min={min(pos_scores)} '
+          f'negatives={len(neg_scores)} false_positives={sum(v <= REGION_THRESHOLD for v in neg_scores)} '
+          f'neg_min={min(neg_scores)} neg_max={max(neg_scores)}')
+    calib = {'threshold': REGION_THRESHOLD,
+             'positives': {k: v for k, v in zip(positives, pos_scores)},
+             'negatives': {k: v for k, v in zip(negatives, neg_scores)}}
+    with open(os.path.join(ROOT, 'evidence/export/atlas-positive-negative-calibration.json'),
+              'w', encoding='utf-8') as f:
+        json.dump(calib, f, ensure_ascii=False, indent=1)
+
+    # --- 10 GLB atlas injections ---
+    final_sha_before = hashlib.sha256(open(FINAL, 'rb').read()).hexdigest()
+    inject_cases = [
+        ('atlas_inject_full_corner', positives['full_small_corner'], (20, 20, 180, 180), 1, 1),
+        ('atlas_inject_center', positives['center60_embed'], (280, 250, 480, 450), 1, 1),
+        ('atlas_inject_quad', positives['quad_embed'], (60, 300, 240, 480), 1, 1),
+        ('atlas_inject_rot90', positives['quad_rot90'], (150, 150, 330, 330), 1, 1),
+        ('atlas_inject_flip', positives['full_flip'], (330, 320, 480, 470), 1, 1),
+        ('atlas_inject_jpeg', positives['jpeg_embed'], (40, 300, 210, 470), 1, 1),
+        ('atlas_inject_color', positives['gamma_embed'], (170, 170, 340, 340), 1, 1),
+        ('atlas_inject_props', negatives['props_goose_embedded_in_wood'], (150, 150, 330, 330), None, 0),
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        for name, img, region, sheep_idx, expect in inject_cases:
+            out = os.path.join(td, name + '.glb')
+            raw_sha, glb_sha = inject_image(FINAL, 0, img, 'PNG', out)
+            r = run_audit_atlas(out)
+            region_line = [ln for ln in r.stdout.splitlines()
+                           if ln.startswith('REGION image=0')]
+            if name == 'atlas_inject_props':
+                # Legit props embedded in an atlas: whole image is not a
+                # known scene source, so unknown fail-closed (exit 1) is
+                # correct; the requirement is no sheep detection/false alarm.
+                ok = (r.returncode == 1 and 'detected=True' not in r.stdout
+                      and 'sheep local region' not in r.stdout
+                      and 'present in target' not in r.stdout)
+                check(name, ok,
+                      f'before_glb_sha256={final_sha_before} after_glb_sha256={glb_sha} '
+                      f'injected_image_sha256={raw_sha} embed_region={region} '
+                      f'exit={r.returncode} expect=1-unknown-fail-closed-no-sheep {region_line}')
+                continue
+            check(name, r.returncode == expect,
+                  f'before_glb_sha256={final_sha_before} after_glb_sha256={glb_sha} '
+                  f'injected_image_sha256={raw_sha} embed_region={region} '
+                  f'sheep_image={sheep_idx} exit={r.returncode} expect={expect} {region_line}')
+        # unknown region: noise patch embedded -> unknown classification fail
+        rng = np.random.default_rng(7)
+        noise = Image.fromarray(rng.integers(0, 256, (512, 512, 3), dtype='uint8'))
+        out = os.path.join(td, 'atlas_inject_unknown.glb')
+        raw_sha, glb_sha = inject_image(FINAL, 0, noise, 'PNG', out)
+        r = run_audit_atlas(out)
+        check('atlas_inject_unknown', r.returncode == 1,
+              f'after_glb_sha256={glb_sha} injected_image_sha256={raw_sha} '
+              f'exit={r.returncode} expect=1 '
+              f'{[ln for ln in r.stdout.splitlines() if "unknown" in ln][:2]}')
+        # broken UV/texture reference -> fail closed
+        out = os.path.join(td, 'atlas_inject_broken_uv.glb')
+        _data, g, bufb = load_glb(FINAL)
+        g['textures'][0]['source'] = 999
+        write_glb(g, bufb, out)
+        glb_sha = hashlib.sha256(open(out, 'rb').read()).hexdigest()
+        r = run_audit_atlas(out)
+        check('atlas_inject_broken_uv', r.returncode == 1,
+              f'after_glb_sha256={glb_sha} exit={r.returncode} expect=1 '
+              f'{[ln for ln in r.stdout.splitlines() if "unknown" in ln or "UV_UNKNOWN" in ln][:3]}')
+    final_sha_after = hashlib.sha256(open(FINAL, 'rb').read()).hexdigest()
+    check('atlas_final_glb_unmodified', final_sha_before == final_sha_after, final_sha_after)
+    print(f"ATLAS_RESULT {'ALL PASS' if all(results) else 'FAILURES'} {sum(results)}/{len(results)}")
+    return 0 if all(results) else 1
+
+
+def run_audit_atlas(target):
+    cmd = [sys.executable, os.path.join(ROOT, 'src/audit_sheep_provenance.py'),
+           SHEEP, target, '--atlas-scan']
+    for sp in SCENE_SOURCES:
+        cmd += ['--scene-source', sp]
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+
+
+def write_glb(g, buf, out_path):
+    js = json.dumps(g, ensure_ascii=False, separators=(',', ':')).encode()
+    while len(js) % 4:
+        js += b' '
+    total = 12 + 8 + len(js) + 8 + len(buf)
+    with open(out_path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, total))
+        f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
+        f.write(struct.pack('<II', len(buf), 0x004E4942)); f.write(buf)
+
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(atlas_main() if '--atlas' in sys.argv else main())

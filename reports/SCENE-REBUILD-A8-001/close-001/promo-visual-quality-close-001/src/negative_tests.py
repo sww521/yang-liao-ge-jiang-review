@@ -44,7 +44,10 @@ shutil.copytree(ROOT, work)
 def gate(root=None, extra=None):
     cmd = [sys.executable, os.path.join(root or work, "src/gate_check.py"),
            "--root", root or work] + (extra or [])
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    # Inner gate copies skip slow outer-only audits (transform/atlas/
+    # provenance) via depth marker; outer gate executes them in full.
+    env = dict(os.environ, YLJ_NEG_DEPTH=str(DEPTH + 1))
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     return r.returncode, " ".join(cmd), r.stdout + r.stderr
 
 

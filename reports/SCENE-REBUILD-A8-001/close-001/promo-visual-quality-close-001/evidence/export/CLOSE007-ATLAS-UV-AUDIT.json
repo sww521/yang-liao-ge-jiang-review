@@ -1,0 +1,3575 @@
+{
+ "sheep_source": {
+  "path": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+  "bytes": 5419324,
+  "sha256": "e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a",
+  "images": [
+   {
+    "index": 0,
+    "name": "trio-baked-normal-1024",
+    "mimeType": "image/png",
+    "bytes": 1032277,
+    "raw_sha256": "f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB",
+    "pixel_sha256": "c5b36aeae3c78f3c9d6dcc38b5af92d7c052bdb40cdd6add606b87ece50b9d30"
+   },
+   {
+    "index": 1,
+    "name": "trio-baked-2048",
+    "mimeType": "image/png",
+    "bytes": 3137505,
+    "raw_sha256": "b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGB",
+    "pixel_sha256": "96c5ae3cb8aeb775a7628f5d95021935ce7e84a1dc88c9f3450c0ddd263e8948"
+   },
+   {
+    "index": 2,
+    "name": "plaque",
+    "mimeType": "image/png",
+    "bytes": 240806,
+    "raw_sha256": "df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a",
+    "width": 512,
+    "height": 640,
+    "mode": "RGB",
+    "pixel_sha256": "3075223e0e71285c346f9baa7f8581d245eec5d310d8760671ee15d7bb9a66b6"
+   }
+  ],
+  "textures": [
+   {
+    "index": 0,
+    "name": null,
+    "source_image": 0,
+    "sampler": 0,
+    "image_raw_sha256": "f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5"
+   },
+   {
+    "index": 1,
+    "name": null,
+    "source_image": 1,
+    "sampler": 0,
+    "image_raw_sha256": "b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5"
+   },
+   {
+    "index": 2,
+    "name": null,
+    "source_image": 2,
+    "sampler": 0,
+    "image_raw_sha256": "df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a"
+   }
+  ],
+  "materials": [
+   {
+    "index": 0,
+    "name": "HunyuanTrioBaked",
+    "params": {
+     "doubleSided": true,
+     "name": "HunyuanTrioBaked",
+     "normalTexture": {
+      "index": 0,
+      "scale": 0.4000000059604645
+     },
+     "pbrMetallicRoughness": {
+      "baseColorTexture": {
+       "index": 1
+      },
+      "metallicFactor": 0,
+      "roughnessFactor": 0.8999999761581421
+     }
+    },
+    "fingerprint_sha256": "b290c2fc466bddb4030742e8de55cc95843a5833d0c58d9c8ef631c7f4696334",
+    "texture_refs": [
+     {
+      "slot": "normalTexture",
+      "texture": 0,
+      "image": 0,
+      "image_raw_sha256": "f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5"
+     },
+     {
+      "slot": "baseColorTexture",
+      "texture": 1,
+      "image": 1,
+      "image_raw_sha256": "b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5"
+     }
+    ],
+    "used_by_nodes": [
+     "HunyuanTrioSheep"
+    ]
+   },
+   {
+    "index": 1,
+    "name": "wood",
+    "params": {
+     "doubleSided": true,
+     "name": "wood",
+     "pbrMetallicRoughness": {
+      "baseColorTexture": {
+       "index": 2
+      },
+      "metallicFactor": 0,
+      "roughnessFactor": 0.699999988079071
+     }
+    },
+    "fingerprint_sha256": "6662a8a674149993a09e2ed66005a137c242383acf08e8b4060cdd88a44381a4",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 2,
+      "image": 2,
+      "image_raw_sha256": "df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a"
+     }
+    ],
+    "used_by_nodes": [
+     "Plaque"
+    ]
+   },
+   {
+    "index": 2,
+    "name": "redcord.001",
+    "params": {
+     "doubleSided": true,
+     "name": "redcord.001",
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.75,
+       0.029999999329447746,
+       0.029999999329447746,
+       1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.550000011920929
+     }
+    },
+    "fingerprint_sha256": "b0f3cd9f1002e0faa140da20fb13577bf768e446e3f2a3245d460fa15675ada9",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "RedCord"
+    ]
+   }
+  ]
+ },
+ "target": {
+  "path": "assets/final/scene-promo-opt.glb",
+  "bytes": 6231684,
+  "sha256": "7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608",
+  "images": [
+   {
+    "index": 0,
+    "name": "waterfall",
+    "mimeType": "image/png",
+    "bytes": 8731,
+    "raw_sha256": "e89fde1ede3b129b7cf5e5e64e30a2d3ae711479d23cf058605a34ef9a0b165b",
+    "width": 256,
+    "height": 512,
+    "mode": "RGBA",
+    "pixel_sha256": "45d013db4febf938e1fee0db98cee569ae5eca4c2b9d3571c07c7a30ac24886f"
+   },
+   {
+    "index": 1,
+    "name": "wood",
+    "mimeType": "image/png",
+    "bytes": 5664,
+    "raw_sha256": "78089d3722184ef90b02ec1634710d582c9476c1281f9fd539bb364485cb83b2",
+    "width": 512,
+    "height": 256,
+    "mode": "RGB",
+    "pixel_sha256": "9eb6b6caeadb5bdd59943472b4964068dd84cf4b3996ece6c4efc4675cb0dbfa"
+   },
+   {
+    "index": 2,
+    "name": "crate",
+    "mimeType": "image/png",
+    "bytes": 8253,
+    "raw_sha256": "3642e3c4c7fec954c51b115e5378b3a05f83fe3ab33a355f635ac8f5579a2220",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "8d7435c7c0b2c81c3596b2b9962d459d809d39c16317c4457c62cf177e7ca1e2"
+   },
+   {
+    "index": 3,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 64781,
+    "raw_sha256": "838ffbaa8735fab5f2a381a478269c98566be92104460933538df7345d0c5b0c",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "7c3dccf0d42a28ae861a0dd82ba523888a3136cf536b98e197c91e35a6c3b861"
+   },
+   {
+    "index": 4,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 66406,
+    "raw_sha256": "e04b4c1551dbe91e4765a941b96b8026a00de87b35a85c3e789b8ec314e673c5",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "5013c3f32eb74c30c4c520f68f4cc4b874074e39bbca8bf4e23cf1febc9be7ec"
+   },
+   {
+    "index": 5,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 23320,
+    "raw_sha256": "28edde97219d38d8042e7dd98d19ed0d7bb9185616f08537d2fc6bc18400f2aa",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "899f48f9b517b4dc3272acb38fed62b67527e24f90ab168c92a4e979b5da4fc9"
+   },
+   {
+    "index": 6,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 71723,
+    "raw_sha256": "1c9654a163c611046440ceec6436e16078269edd0697cc66f09919d07837b031",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "8c490f924994f6929fe94fa4c78a709a526f0748bd36c4c0cdccd01b551d9cff"
+   },
+   {
+    "index": 7,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 78430,
+    "raw_sha256": "67e27a09ea88a2eeef92c54ac2046d2ed69ee8e9bde7ae2c7648c0a7d5fb2312",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "5acac4b2961c07bf222c0a878a9262b4b5192411078b1f47d3ffbccccb55a30f"
+   },
+   {
+    "index": 8,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 47603,
+    "raw_sha256": "79656205d5d50faf1aa4ad6e2a3c8197dbd5e025db0a9df5299d819f3211826b",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "d1cdb542473b54dfa0edc20d4edd273cef58f29bea1347516959f00cac3e0df4"
+   },
+   {
+    "index": 9,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 32296,
+    "raw_sha256": "95d0ec675f35dcfcffceabaa45b130f4b834742a29110fcc3c14b22fe3873699",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "e07b90365394ce7e2c78b932ae8a2700c7ff60b28020ee83ba43df8bdb48b9a5"
+   },
+   {
+    "index": 10,
+    "name": "Image_0",
+    "mimeType": "image/jpeg",
+    "bytes": 37317,
+    "raw_sha256": "49ce585203d56e054e2a64549b273da13d923f351d0de06081137be8cd7a70aa",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "pixel_sha256": "f302a1dc2907ba2212c3ddd07160edefa7e43345da4446806e1b27f651aa7553"
+   }
+  ],
+  "textures": [
+   {
+    "index": 0,
+    "name": null,
+    "source_image": 0,
+    "sampler": 0,
+    "image_raw_sha256": "e89fde1ede3b129b7cf5e5e64e30a2d3ae711479d23cf058605a34ef9a0b165b"
+   },
+   {
+    "index": 1,
+    "name": null,
+    "source_image": 1,
+    "sampler": 0,
+    "image_raw_sha256": "78089d3722184ef90b02ec1634710d582c9476c1281f9fd539bb364485cb83b2"
+   },
+   {
+    "index": 2,
+    "name": null,
+    "source_image": 2,
+    "sampler": 0,
+    "image_raw_sha256": "3642e3c4c7fec954c51b115e5378b3a05f83fe3ab33a355f635ac8f5579a2220"
+   },
+   {
+    "index": 3,
+    "name": null,
+    "source_image": 3,
+    "sampler": 0,
+    "image_raw_sha256": "838ffbaa8735fab5f2a381a478269c98566be92104460933538df7345d0c5b0c"
+   },
+   {
+    "index": 4,
+    "name": null,
+    "source_image": 4,
+    "sampler": 0,
+    "image_raw_sha256": "e04b4c1551dbe91e4765a941b96b8026a00de87b35a85c3e789b8ec314e673c5"
+   },
+   {
+    "index": 5,
+    "name": null,
+    "source_image": 5,
+    "sampler": 0,
+    "image_raw_sha256": "28edde97219d38d8042e7dd98d19ed0d7bb9185616f08537d2fc6bc18400f2aa"
+   },
+   {
+    "index": 6,
+    "name": null,
+    "source_image": 6,
+    "sampler": 0,
+    "image_raw_sha256": "1c9654a163c611046440ceec6436e16078269edd0697cc66f09919d07837b031"
+   },
+   {
+    "index": 7,
+    "name": null,
+    "source_image": 7,
+    "sampler": 0,
+    "image_raw_sha256": "67e27a09ea88a2eeef92c54ac2046d2ed69ee8e9bde7ae2c7648c0a7d5fb2312"
+   },
+   {
+    "index": 8,
+    "name": null,
+    "source_image": 8,
+    "sampler": 0,
+    "image_raw_sha256": "79656205d5d50faf1aa4ad6e2a3c8197dbd5e025db0a9df5299d819f3211826b"
+   },
+   {
+    "index": 9,
+    "name": null,
+    "source_image": 9,
+    "sampler": 0,
+    "image_raw_sha256": "95d0ec675f35dcfcffceabaa45b130f4b834742a29110fcc3c14b22fe3873699"
+   },
+   {
+    "index": 10,
+    "name": null,
+    "source_image": 10,
+    "sampler": 0,
+    "image_raw_sha256": "49ce585203d56e054e2a64549b273da13d923f351d0de06081137be8cd7a70aa"
+   }
+  ],
+  "materials": [
+   {
+    "index": 0,
+    "name": "terrain_vcol",
+    "params": {
+     "name": "terrain_vcol",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "roughnessFactor": 0.949999988079071,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "25d977c6f7122de5779abb4ed7c7af8f0943263ad0236f65bf4947a2c1c787b6",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "terrain_island"
+    ]
+   },
+   {
+    "index": 1,
+    "name": "sea",
+    "params": {
+     "name": "sea",
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.03575443476438522,
+       0.34935078024864197,
+       0.6462349891662598,
+       0.9700000286102295
+      ],
+      "roughnessFactor": 0.30000001192092896,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "ed3514f960052ab2b76616e720d20a316382f95d819e294a46d5116fb3fb07d8",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "sea"
+    ]
+   },
+   {
+    "index": 2,
+    "name": "water_vcol",
+    "params": {
+     "name": "water_vcol",
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       1,
+       1,
+       1,
+       0.8799999952316284
+      ],
+      "roughnessFactor": 0.1599999964237213,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "67d24e1e5362df38203b8f345682740de4d07a68b5adf277d722c57632ddff1c",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "pond",
+     "upstream_lake",
+     "wetland_water"
+    ]
+   },
+   {
+    "index": 3,
+    "name": "veg_vcol",
+    "params": {
+     "name": "veg_vcol",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "roughnessFactor": 0.8999999761581421,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "401eee349718b98136b7279dd4501ef9826aa1188ec51777d7537918df1db5af",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "banner_0",
+     "banner_1",
+     "banner_2",
+     "banner_3",
+     "bushes_merged",
+     "cloud_sea_sky_merged",
+     "decor_beds_merged",
+     "far_islands_merged",
+     "goose_nest_twigs",
+     "grass_flowers_reeds_merged",
+     "rocks_merged",
+     "shore_foam_sparkle_merged",
+     "trees_merged",
+     "waterfall_streaks_merged"
+    ]
+   },
+   {
+    "index": 4,
+    "name": "water",
+    "params": {
+     "name": "water",
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.011237646453082561,
+       0.26840952038764954,
+       0.48543545603752136,
+       0.8399999737739563
+      ],
+      "roughnessFactor": 0.18000000715255737,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "2293bb8d752ab2cb12f83fa5df5bf978a5c59e2e9f1488f9ab87447fa97ba1dd",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "gorge_stream",
+     "stream_outlet",
+     "stream_pond_wetland"
+    ]
+   },
+   {
+    "index": 5,
+    "name": "falls",
+    "params": {
+     "name": "falls",
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "roughnessFactor": 0.25,
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 0
+      }
+     }
+    },
+    "fingerprint_sha256": "6ab8d5ddc738436a149f2f680f5442204ad763960f6790b0b4fad2aaa26f1281",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 0,
+      "image": 0,
+      "image_raw_sha256": "e89fde1ede3b129b7cf5e5e64e30a2d3ae711479d23cf058605a34ef9a0b165b"
+     }
+    ],
+    "used_by_nodes": [
+     "waterfall_0",
+     "waterfall_1"
+    ]
+   },
+   {
+    "index": 6,
+    "name": "foam",
+    "params": {
+     "name": "foam",
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.9141063094139099,
+       0.978131890296936,
+       1,
+       0.9200000166893005
+      ],
+      "roughnessFactor": 0.6000000238418579,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "7a9ed74a502bd43f7e9285d0379abdc216b2ceb7eec589f3e97d77316dbea605",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "falls_foam",
+     "foam_0",
+     "foam_1",
+     "foam_10",
+     "foam_11",
+     "foam_12",
+     "foam_13",
+     "foam_14",
+     "foam_15",
+     "foam_2",
+     "foam_3",
+     "foam_4",
+     "foam_5",
+     "foam_6",
+     "foam_7",
+     "foam_8",
+     "foam_9"
+    ]
+   },
+   {
+    "index": 7,
+    "name": "lily",
+    "params": {
+     "name": "lily",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.04736614227294922,
+       0.30167657136917114,
+       0.08153235167264938,
+       1
+      ],
+      "roughnessFactor": 0.800000011920929,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "33eefe7827f7011508f5603203db7d244888ef71d90c21596b3e96ff28bae943",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "lily_0",
+     "lily_1",
+     "lily_10",
+     "lily_11",
+     "lily_12",
+     "lily_13",
+     "lily_14",
+     "lily_15",
+     "lily_16",
+     "lily_17",
+     "lily_18",
+     "lily_19",
+     "lily_2",
+     "lily_20",
+     "lily_21",
+     "lily_3",
+     "lily_4",
+     "lily_5",
+     "lily_6",
+     "lily_7",
+     "lily_8",
+     "lily_9"
+    ]
+   },
+   {
+    "index": 8,
+    "name": "wood_dark",
+    "params": {
+     "name": "wood_dark",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.14830249547958374,
+       0.0607781782746315,
+       0.017744507640600204,
+       1
+      ],
+      "roughnessFactor": 0.8999999761581421,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "c83b474df2e95094f471bc9b301e29092c4ae304e7dc45b88a0ca363ff3cff9f",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "banner_pole_0",
+     "banner_pole_1",
+     "banner_pole_2",
+     "banner_pole_3",
+     "bridge_post_-1_0.0",
+     "bridge_post_-1_0.5",
+     "bridge_post_-1_1.0",
+     "bridge_post_1_0.0",
+     "bridge_post_1_0.5",
+     "bridge_post_1_1.0",
+     "fence_0",
+     "fence_1",
+     "fence_2",
+     "fence_3",
+     "fence_4",
+     "fence_5",
+     "fence_6",
+     "plaza_lamp_post_0",
+     "plaza_lamp_post_1",
+     "plaza_lamp_post_2",
+     "plaza_lamp_post_3",
+     "return_lamp_0",
+     "return_lamp_1",
+     "return_lamp_2",
+     "sign_post",
+     "string_pole_-38_-23",
+     "string_pole_-46_-17",
+     "string_pole_30_12",
+     "string_pole_30_2",
+     "string_pole_42_12",
+     "string_pole_42_2"
+    ]
+   },
+   {
+    "index": 9,
+    "name": "wood",
+    "params": {
+     "name": "wood",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "roughnessFactor": 0.8500000238418579,
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 1
+      }
+     }
+    },
+    "fingerprint_sha256": "3eb24d003c429a6de69ff03d7a2f7eeff0ad309de95182fc6b29421f2331ce61",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 1,
+      "image": 1,
+      "image_raw_sha256": "78089d3722184ef90b02ec1634710d582c9476c1281f9fd539bb364485cb83b2"
+     }
+    ],
+    "used_by_nodes": [
+     "barrel_0",
+     "barrel_1",
+     "bridge_plank_0",
+     "bridge_plank_1",
+     "bridge_plank_10",
+     "bridge_plank_11",
+     "bridge_plank_12",
+     "bridge_plank_13",
+     "bridge_plank_14",
+     "bridge_plank_15",
+     "bridge_plank_16",
+     "bridge_plank_17",
+     "bridge_plank_18",
+     "bridge_plank_19",
+     "bridge_plank_2",
+     "bridge_plank_20",
+     "bridge_plank_21",
+     "bridge_plank_3",
+     "bridge_plank_4",
+     "bridge_plank_5",
+     "bridge_plank_6",
+     "bridge_plank_7",
+     "bridge_plank_8",
+     "bridge_plank_9",
+     "sign_board_a",
+     "sign_board_b",
+     "stump"
+    ]
+   },
+   {
+    "index": 10,
+    "name": "crate",
+    "params": {
+     "name": "crate",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "roughnessFactor": 0.8500000238418579,
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 2
+      }
+     }
+    },
+    "fingerprint_sha256": "35be1daf02117e1bfc9aab1a6b3aa3da8f04f43005d6d56c174bf15b70da23d8",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 2,
+      "image": 2,
+      "image_raw_sha256": "3642e3c4c7fec954c51b115e5378b3a05f83fe3ab33a355f635ac8f5579a2220"
+     }
+    ],
+    "used_by_nodes": [
+     "crate_-31_-7_3.6",
+     "crate_-32_-7_3.6",
+     "crate_-33_-3_3.6",
+     "crate_-34_-4_3.6",
+     "crate_-35_-4_4.8",
+     "crate_-36_-4_3.6"
+    ]
+   },
+   {
+    "index": 11,
+    "name": "metal",
+    "params": {
+     "name": "metal",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.10564902424812317,
+       0.11221315711736679,
+       0.1332085132598877,
+       1
+      ],
+      "roughnessFactor": 0.44999998807907104,
+      "metallicFactor": 0.75
+     }
+    },
+    "fingerprint_sha256": "f255bced695ecdf1dd58445297c9ae488c45a599104352716a9bba732f76270f",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "barrel_hoop_0_0.25",
+     "barrel_hoop_0_0.85",
+     "barrel_hoop_1_0.25",
+     "barrel_hoop_1_0.85",
+     "spring_base"
+    ]
+   },
+   {
+    "index": 12,
+    "name": "red",
+    "params": {
+     "name": "red",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.6993935704231262,
+       0.017744507640600204,
+       0.009423207491636276,
+       1
+      ],
+      "roughnessFactor": 0.550000011920929,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "6c96b54609668d1199dc79a096753497119456b7f93f1fa0cc01564b78639af8",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "spring_coil",
+     "spring_pad"
+    ]
+   },
+   {
+    "index": 13,
+    "name": "rope",
+    "params": {
+     "name": "rope",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.48543545603752136,
+       0.30167657136917114,
+       0.11899368464946747,
+       1
+      ],
+      "roughnessFactor": 0.949999988079071,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "4969bbf40690593799f6ae26cd16615f1889dcb4717b04463d337894a9368d5a",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "bridge_rope_-1_0.55",
+     "bridge_rope_-1_1.05",
+     "bridge_rope_1_0.55",
+     "bridge_rope_1_1.05",
+     "lantern_string_-46_-17",
+     "lantern_string_30_12",
+     "lantern_string_30_2"
+    ]
+   },
+   {
+    "index": 14,
+    "name": "nest",
+    "params": {
+     "name": "nest",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.26840952038764954,
+       0.14830249547958374,
+       0.051634665578603745,
+       1
+      ],
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "37c198e079326c06e96468873360e89f6a0442b49f28b6cdcaa0017de761b45f",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "goose_nest"
+    ]
+   },
+   {
+    "index": 15,
+    "name": "egg",
+    "params": {
+     "name": "egg",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.9351856112480164,
+       0.8727327585220337,
+       0.7176234126091003,
+       1
+      ],
+      "roughnessFactor": 0.6000000238418579,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "cbd5bd5dc9ad6afce846b5934f45276f8d7663a860e2ac896f53727e5f7e71f9",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "egg_0",
+     "egg_1",
+     "egg_2"
+    ]
+   },
+   {
+    "index": 16,
+    "name": "stone",
+    "params": {
+     "name": "stone",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.30167657136917114,
+       0.24740411341190338,
+       0.1811620444059372,
+       1
+      ],
+      "roughnessFactor": 0.949999988079071,
+      "metallicFactor": 0
+     }
+    },
+    "fingerprint_sha256": "1d3937f1616451dfd4adc0b9189d819e4d55d948bf47605a9477b81af7cf4e53",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "plaza_step_0",
+     "plaza_step_1",
+     "plaza_step_2",
+     "plaza_step_3"
+    ]
+   },
+   {
+    "index": 17,
+    "name": "lantern",
+    "params": {
+     "name": "lantern",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.832402229309082,
+       0.07074027508497238,
+       0.017744507640600204,
+       1
+      ],
+      "roughnessFactor": 0.6000000238418579,
+      "metallicFactor": 0
+     },
+     "emissiveFactor": [
+      0.43621061495673885,
+      0.054615056953431385,
+      0.005182764232733339
+     ]
+    },
+    "fingerprint_sha256": "e2b47eaa180a3fdd3bec52aa43b520bffd4586483e86fde55fdf58a4c224ee5e",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "plaza_lantern_0",
+     "plaza_lantern_1",
+     "plaza_lantern_2",
+     "plaza_lantern_3",
+     "return_lantern_0",
+     "return_lantern_1",
+     "return_lantern_2",
+     "string_lantern_-46_1",
+     "string_lantern_-46_2",
+     "string_lantern_-46_3",
+     "string_lantern_-46_4",
+     "string_lantern_-46_5",
+     "string_lantern_-46_6",
+     "string_lantern_-46_7",
+     "string_lantern_30_1",
+     "string_lantern_30_1.001",
+     "string_lantern_30_2",
+     "string_lantern_30_2.001",
+     "string_lantern_30_3",
+     "string_lantern_30_3.001",
+     "string_lantern_30_4",
+     "string_lantern_30_4.001",
+     "string_lantern_30_5",
+     "string_lantern_30_5.001",
+     "string_lantern_30_6",
+     "string_lantern_30_6.001",
+     "string_lantern_30_7",
+     "string_lantern_30_7.001"
+    ]
+   },
+   {
+    "index": 18,
+    "name": "marker",
+    "params": {
+     "name": "marker",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       1,
+       0.5310492515563965,
+       0.04736614227294922,
+       1
+      ],
+      "roughnessFactor": 0.5,
+      "metallicFactor": 0
+     },
+     "emissiveFactor": [
+      0.550000011920929,
+      0.2509449044616634,
+      0.01594515319083556
+     ]
+    },
+    "fingerprint_sha256": "882ba96b915ade52395fbaa539c985777b856218c2ea54b05457f5f827dfb47a",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "rescue_marker_ring_LAMB_ASSET_MISSING"
+    ]
+   },
+   {
+    "index": 19,
+    "name": "bronze",
+    "params": {
+     "name": "bronze",
+     "doubleSided": true,
+     "pbrMetallicRoughness": {
+      "baseColorFactor": [
+       0.26840952038764954,
+       0.14830249547958374,
+       0.03575443476438522,
+       1
+      ],
+      "roughnessFactor": 0.3799999952316284,
+      "metallicFactor": 0.8500000238418579
+     }
+    },
+    "fingerprint_sha256": "e580d4068c36e56f66752a94b0159379851dd48cf771f4cfbceb9b780cb69b24",
+    "texture_refs": [],
+    "used_by_nodes": [
+     "banner_ball_0",
+     "banner_ball_1",
+     "banner_ball_2",
+     "banner_ball_3"
+    ]
+   },
+   {
+    "index": 20,
+    "name": "Material_0",
+    "params": {
+     "name": "Material_0",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 3
+      }
+     }
+    },
+    "fingerprint_sha256": "d1247b00b77504a0853b2c7a0512b53bae7b87cff7b7b920ac9d8c7da11893f9",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 3,
+      "image": 3,
+      "image_raw_sha256": "838ffbaa8735fab5f2a381a478269c98566be92104460933538df7345d0c5b0c"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0"
+    ]
+   },
+   {
+    "index": 21,
+    "name": "Material_0.001",
+    "params": {
+     "name": "Material_0.001",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 4
+      }
+     }
+    },
+    "fingerprint_sha256": "ac80cf4be86245588e39577b1c930550f77c7f15bee28b31cf3803d0a28f9192",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 4,
+      "image": 4,
+      "image_raw_sha256": "e04b4c1551dbe91e4765a941b96b8026a00de87b35a85c3e789b8ec314e673c5"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0.001"
+    ]
+   },
+   {
+    "index": 22,
+    "name": "Material_0.002",
+    "params": {
+     "name": "Material_0.002",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 5
+      }
+     }
+    },
+    "fingerprint_sha256": "3a28091434fd14acb2ad7130ff93a7d92098e4581a316eb5e7324a241a28d4dd",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 5,
+      "image": 5,
+      "image_raw_sha256": "28edde97219d38d8042e7dd98d19ed0d7bb9185616f08537d2fc6bc18400f2aa"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0.002",
+     "Mesh_0.003",
+     "Mesh_0.004"
+    ]
+   },
+   {
+    "index": 23,
+    "name": "Material_0.005",
+    "params": {
+     "name": "Material_0.005",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 6
+      }
+     }
+    },
+    "fingerprint_sha256": "50bde7da8be5612e9bf751fe5905cc2e782d8b7d8f480c317df7e5a88940f039",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 6,
+      "image": 6,
+      "image_raw_sha256": "1c9654a163c611046440ceec6436e16078269edd0697cc66f09919d07837b031"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0.005"
+    ]
+   },
+   {
+    "index": 24,
+    "name": "Material_0.006",
+    "params": {
+     "name": "Material_0.006",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 7
+      }
+     }
+    },
+    "fingerprint_sha256": "ea6e0e43617d92a30d486515578db1c41448580c6b80f5932a479ab47b181675",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 7,
+      "image": 7,
+      "image_raw_sha256": "67e27a09ea88a2eeef92c54ac2046d2ed69ee8e9bde7ae2c7648c0a7d5fb2312"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0.006"
+    ]
+   },
+   {
+    "index": 25,
+    "name": "Material_0.007",
+    "params": {
+     "name": "Material_0.007",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 8
+      }
+     }
+    },
+    "fingerprint_sha256": "70e0f336c838c4b2fec3c5765c08226cef6851779488b13eec2d54ca661f278a",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 8,
+      "image": 8,
+      "image_raw_sha256": "79656205d5d50faf1aa4ad6e2a3c8197dbd5e025db0a9df5299d819f3211826b"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0.007"
+    ]
+   },
+   {
+    "index": 26,
+    "name": "Material_0.008",
+    "params": {
+     "name": "Material_0.008",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 9
+      }
+     }
+    },
+    "fingerprint_sha256": "0b0069d800dc433e3c6d3e52d33f611d118111e5dc7f460e8238c347db86f0c5",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 9,
+      "image": 9,
+      "image_raw_sha256": "95d0ec675f35dcfcffceabaa45b130f4b834742a29110fcc3c14b22fe3873699"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0.008",
+     "Mesh_0.009"
+    ]
+   },
+   {
+    "index": 27,
+    "name": "Material_0.010",
+    "params": {
+     "name": "Material_0.010",
+     "pbrMetallicRoughness": {
+      "metallicFactor": 0,
+      "baseColorTexture": {
+       "index": 10
+      }
+     }
+    },
+    "fingerprint_sha256": "d3f63ba850a27d1224154cfab529f7f9d159550be12e38ac7e57a45b959dfa29",
+    "texture_refs": [
+     {
+      "slot": "baseColorTexture",
+      "texture": 10,
+      "image": 10,
+      "image_raw_sha256": "49ce585203d56e054e2a64549b273da13d923f351d0de06081137be8cd7a70aa"
+     }
+    ],
+    "used_by_nodes": [
+     "Mesh_0.010",
+     "Mesh_0.011"
+    ]
+   }
+  ]
+ },
+ "scene_sources": [
+  {
+   "path": "assets/source/props/bell.glb",
+   "bytes": 1039272,
+   "sha256": "4cd3a383edf233c52c3f6a1e5a9ea09f07b573251aa7ad3d6327ed6cecf39653",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 197719,
+     "raw_sha256": "3b65c3ae5d42932562cf3be6cdeb1aec89b5895b544a7f9fc3ba4f1cbe05773d",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "db4795c816e05d776cee4479924fe98735056ec6e0b5c9795e5a7e2c9bd5d1cb"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "3b65c3ae5d42932562cf3be6cdeb1aec89b5895b544a7f9fc3ba4f1cbe05773d"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "b9431dde21c1fa1b1905eeae0f7c4692abbdea67f1a8d417fa2a2eecda08de81",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "3b65c3ae5d42932562cf3be6cdeb1aec89b5895b544a7f9fc3ba4f1cbe05773d"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/props/cart.glb",
+   "bytes": 1955808,
+   "sha256": "f89eeb20037396108b61d7baf23871a905c35e81b6ae0808cb6214873710a0da",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 252740,
+     "raw_sha256": "04e452e6e7f76e1eff4e057b8342d612563a076884d5e2d495f69c62a42b1e7a",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "3b2c2324096fdc4a43391cb37a92e65342f159601647ba989857cf80a865bb50"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "04e452e6e7f76e1eff4e057b8342d612563a076884d5e2d495f69c62a42b1e7a"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "74e4de7a0e70140fbc793bb375f63bcbafcbe83ce60c8bd7612003ba6d021863",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "04e452e6e7f76e1eff4e057b8342d612563a076884d5e2d495f69c62a42b1e7a"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/props/goose.glb",
+   "bytes": 551140,
+   "sha256": "a32b0099dd6d6404e43a12ab13d7eb90e29a14b112929df6c32d177f8541bb43",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 58094,
+     "raw_sha256": "1ce1499a5fa96a9ec2e9bc2a97a54a2374b4f008784a3787787c526b2b6b1fac",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "3d711861156de2f1ea8870bf868c2996da98af283f662ebf1f3e92892c3822f1"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "1ce1499a5fa96a9ec2e9bc2a97a54a2374b4f008784a3787787c526b2b6b1fac"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "4514ed74ff25fd94fb4edeb5153fa120c749fe1d3b1ad054471e922f50ce5b37",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "1ce1499a5fa96a9ec2e9bc2a97a54a2374b4f008784a3787787c526b2b6b1fac"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/props/lantern.glb",
+   "bytes": 381160,
+   "sha256": "17dae2cdc2603246b910827fcd1f0971fa2cafcb73ca923619e26cc09cbbc34a",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 88695,
+     "raw_sha256": "d53ecc966184601250a302134c314edc561487b9f808f635a18dbb6b6560dc7d",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "a784b5d4478a7ca0cafb56eb65694b9d86c92f745b55e2c66e680497039484cf"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "d53ecc966184601250a302134c314edc561487b9f808f635a18dbb6b6560dc7d"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "bc597bba2d4ce542047ad9fa89a136b1a3bc00d77ffb06a931a753ba05e8a0c8",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "d53ecc966184601250a302134c314edc561487b9f808f635a18dbb6b6560dc7d"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/props/mushroom.glb",
+   "bytes": 420660,
+   "sha256": "46cae6e4730a3074ae6aa5ae274ec0f06e002e362cccb1b38a7688188832a28f",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 92721,
+     "raw_sha256": "f86b4ac7cb3f1c8867154c99091de0249a0b96b25a1826697bb180da6ce0096a",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "274d898fde1d6e5e8e509ecf0e74b8898a6f4d230d23b755cd07c2a8f1a89b08"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "f86b4ac7cb3f1c8867154c99091de0249a0b96b25a1826697bb180da6ce0096a"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "b5ea7312ae89e8e024fe93d83c1b7ce40f408d114ba6b16be805b64cae71ed0e",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "f86b4ac7cb3f1c8867154c99091de0249a0b96b25a1826697bb180da6ce0096a"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/props/sluice.glb",
+   "bytes": 1196524,
+   "sha256": "13ec3e640a53c940008154a71f85cbec4bf38ddae4d4c31e5ac25c63846f8933",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 198767,
+     "raw_sha256": "c3fafcebef2b56b055ee93426aea96f78615b54d573dda3bec62679957ef3230",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "bf3cdd6c9d60a3b8f8d4c3c6c61f6b58ed35c7c36e5f2edcddd58d3fa8199930"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "c3fafcebef2b56b055ee93426aea96f78615b54d573dda3bec62679957ef3230"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "c776f9815ed14763189345fe816142e497b234bb0e6e829fc14187c308d8a831",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "c3fafcebef2b56b055ee93426aea96f78615b54d573dda3bec62679957ef3230"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/props/stall.glb",
+   "bytes": 1453820,
+   "sha256": "1026c45b78a7d5bf3ae86a6f0c57a272fe7a5ef5ae4fb8f1b6ca612cbe3a2042",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 227107,
+     "raw_sha256": "253b672db3ba68483b7d114187e3119e60350a0347dbcbe7ffb409a09e802d14",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "6490dc7856113570b41677e560dbb7da7ebbe99b43a5f03cdf42df6964773614"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "253b672db3ba68483b7d114187e3119e60350a0347dbcbe7ffb409a09e802d14"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "7b3f34d6a0e3c2a03c24800770b6dcd1e14e6d14732418de012946ccd747563a",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "253b672db3ba68483b7d114187e3119e60350a0347dbcbe7ffb409a09e802d14"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/props/windmill.glb",
+   "bytes": 459296,
+   "sha256": "8278411fa8d2145e68b2e5ff57c5ff5551f5f8d12e9def82373437c2422c9416",
+   "images": [
+    {
+     "index": 0,
+     "name": null,
+     "mimeType": "image/jpeg",
+     "bytes": 128602,
+     "raw_sha256": "f4ce64cc5a278cb3de6ce69352f876b0f42e656aedf8517303a2a203ddb25828",
+     "width": 1024,
+     "height": 1024,
+     "mode": "RGB",
+     "pixel_sha256": "1192f5b715b5924b46369727e07150e21dd6e3e8843d9485eef251e0504a9c98"
+    }
+   ],
+   "textures": [
+    {
+     "index": 0,
+     "name": null,
+     "source_image": 0,
+     "sampler": 0,
+     "image_raw_sha256": "f4ce64cc5a278cb3de6ce69352f876b0f42e656aedf8517303a2a203ddb25828"
+    }
+   ],
+   "materials": [
+    {
+     "index": 0,
+     "name": null,
+     "params": {
+      "pbrMetallicRoughness": {
+       "metallicFactor": 0,
+       "baseColorTexture": {
+        "index": 0
+       }
+      }
+     },
+     "fingerprint_sha256": "27309860f35adffb68acc9ced2cf77667617ae86730be6a3f3464390be15d73a",
+     "texture_refs": [
+      {
+       "slot": "baseColorTexture",
+       "texture": 0,
+       "image": 0,
+       "image_raw_sha256": "f4ce64cc5a278cb3de6ce69352f876b0f42e656aedf8517303a2a203ddb25828"
+      }
+     ],
+     "used_by_nodes": [
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "path": "assets/source/textures/crate.png",
+   "bytes": 6456,
+   "sha256": "dd9dfcaefa3d35da77893fd527199f19ec39c2018ee1423c9a5391ec4908724d",
+   "images": [
+    {
+     "index": 0,
+     "name": "crate.png",
+     "mimeType": null,
+     "bytes": 6456,
+     "raw_sha256": "dd9dfcaefa3d35da77893fd527199f19ec39c2018ee1423c9a5391ec4908724d",
+     "width": 512,
+     "height": 512,
+     "mode": "RGB",
+     "pixel_sha256": "8d7435c7c0b2c81c3596b2b9962d459d809d39c16317c4457c62cf177e7ca1e2"
+    }
+   ],
+   "textures": [],
+   "materials": []
+  },
+  {
+   "path": "assets/source/textures/waterfall.png",
+   "bytes": 9474,
+   "sha256": "a63238eb89c36f729dd354de5cd32f36e2fadf7148620edb98b85cb2f84c502c",
+   "images": [
+    {
+     "index": 0,
+     "name": "waterfall.png",
+     "mimeType": null,
+     "bytes": 9474,
+     "raw_sha256": "a63238eb89c36f729dd354de5cd32f36e2fadf7148620edb98b85cb2f84c502c",
+     "width": 256,
+     "height": 512,
+     "mode": "RGB",
+     "pixel_sha256": "45d013db4febf938e1fee0db98cee569ae5eca4c2b9d3571c07c7a30ac24886f"
+    }
+   ],
+   "textures": [],
+   "materials": []
+  },
+  {
+   "path": "assets/source/textures/wood.png",
+   "bytes": 2950,
+   "sha256": "379653ad93ee7a8d601790641613f45a3d12f689756b46e9ebb1597d687b6461",
+   "images": [
+    {
+     "index": 0,
+     "name": "wood.png",
+     "mimeType": null,
+     "bytes": 2950,
+     "raw_sha256": "379653ad93ee7a8d601790641613f45a3d12f689756b46e9ebb1597d687b6461",
+     "width": 512,
+     "height": 256,
+     "mode": "RGB",
+     "pixel_sha256": "9eb6b6caeadb5bdd59943472b4964068dd84cf4b3996ece6c4efc4675cb0dbfa"
+    }
+   ],
+   "textures": [],
+   "materials": []
+  }
+ ],
+ "image_verdicts": [
+  {
+   "sheep_image": 0,
+   "sheep_name": "trio-baked-normal-1024",
+   "sheep_raw_sha256": "f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5",
+   "closest_target": {
+    "target_image": 5,
+    "target_name": "Image_0",
+    "score": 0.8885,
+    "mad128": 83.877,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "present_in_target": false
+  },
+  {
+   "sheep_image": 1,
+   "sheep_name": "trio-baked-2048",
+   "sheep_raw_sha256": "b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5",
+   "closest_target": {
+    "target_image": 5,
+    "target_name": "Image_0",
+    "score": 0.9596,
+    "mad128": 77.581,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "present_in_target": false
+  },
+  {
+   "sheep_image": 2,
+   "sheep_name": "plaque",
+   "sheep_raw_sha256": "df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a",
+   "closest_target": {
+    "target_image": 5,
+    "target_name": "Image_0",
+    "score": 0.9212,
+    "mad128": 112.254,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "present_in_target": false
+  }
+ ],
+ "target_image_classification": [
+  {
+   "target_image": 0,
+   "name": "waterfall",
+   "raw_sha256": "e89fde1ede3b129b7cf5e5e64e30a2d3ae711479d23cf058605a34ef9a0b165b",
+   "bytes": 8731,
+   "width": 256,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 1,
+    "source_name": "trio-baked-2048",
+    "score": 0.9976,
+    "mad128": 98.486,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/textures/waterfall.png",
+    "source_image": 0,
+    "source_name": "waterfall.png",
+    "score": 0.0,
+    "mad128": 0.0,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": true
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 1,
+   "name": "wood",
+   "raw_sha256": "78089d3722184ef90b02ec1634710d582c9476c1281f9fd539bb364485cb83b2",
+   "bytes": 5664,
+   "width": 512,
+   "height": 256,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 2,
+    "source_name": "plaque",
+    "score": 0.9851,
+    "mad128": 18.089,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/textures/wood.png",
+    "source_image": 0,
+    "source_name": "wood.png",
+    "score": 0.0,
+    "mad128": 0.0,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": true
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 2,
+   "name": "crate",
+   "raw_sha256": "3642e3c4c7fec954c51b115e5378b3a05f83fe3ab33a355f635ac8f5579a2220",
+   "bytes": 8253,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 1,
+    "source_name": "trio-baked-2048",
+    "score": 0.9874,
+    "mad128": 95.248,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/textures/crate.png",
+    "source_image": 0,
+    "source_name": "crate.png",
+    "score": 0.0,
+    "mad128": 0.0,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": true
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 3,
+   "name": "Image_0",
+   "raw_sha256": "838ffbaa8735fab5f2a381a478269c98566be92104460933538df7345d0c5b0c",
+   "bytes": 64781,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 0,
+    "source_name": "trio-baked-normal-1024",
+    "score": 1.0799,
+    "mad128": 82.163,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/bell.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.0399,
+    "mad128": 1.759,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 4,
+   "name": "Image_0",
+   "raw_sha256": "e04b4c1551dbe91e4765a941b96b8026a00de87b35a85c3e789b8ec314e673c5",
+   "bytes": 66406,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 1,
+    "source_name": "trio-baked-2048",
+    "score": 1.0674,
+    "mad128": 98.803,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/sluice.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.0474,
+    "mad128": 1.818,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 5,
+   "name": "Image_0",
+   "raw_sha256": "28edde97219d38d8042e7dd98d19ed0d7bb9185616f08537d2fc6bc18400f2aa",
+   "bytes": 23320,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 0,
+    "source_name": "trio-baked-normal-1024",
+    "score": 0.8885,
+    "mad128": 83.877,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/goose.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.0246,
+    "mad128": 0.89,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 6,
+   "name": "Image_0",
+   "raw_sha256": "1c9654a163c611046440ceec6436e16078269edd0697cc66f09919d07837b031",
+   "bytes": 71723,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 0,
+    "source_name": "trio-baked-normal-1024",
+    "score": 1.0141,
+    "mad128": 100.295,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/stall.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.0654,
+    "mad128": 2.461,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 7,
+   "name": "Image_0",
+   "raw_sha256": "67e27a09ea88a2eeef92c54ac2046d2ed69ee8e9bde7ae2c7648c0a7d5fb2312",
+   "bytes": 78430,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 0,
+    "source_name": "trio-baked-normal-1024",
+    "score": 0.9892,
+    "mad128": 105.18,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/cart.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.0711,
+    "mad128": 2.531,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 8,
+   "name": "Image_0",
+   "raw_sha256": "79656205d5d50faf1aa4ad6e2a3c8197dbd5e025db0a9df5299d819f3211826b",
+   "bytes": 47603,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 1,
+    "source_name": "trio-baked-2048",
+    "score": 1.056,
+    "mad128": 84.582,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/windmill.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.0281,
+    "mad128": 1.487,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 9,
+   "name": "Image_0",
+   "raw_sha256": "95d0ec675f35dcfcffceabaa45b130f4b834742a29110fcc3c14b22fe3873699",
+   "bytes": 32296,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 2,
+    "source_name": "plaque",
+    "score": 0.9739,
+    "mad128": 60.335,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/lantern.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.033,
+    "mad128": 1.095,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  },
+  {
+   "target_image": 10,
+   "name": "Image_0",
+   "raw_sha256": "49ce585203d56e054e2a64549b273da13d923f351d0de06081137be8cd7a70aa",
+   "bytes": 37317,
+   "width": 512,
+   "height": 512,
+   "best_sheep": {
+    "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+    "source_image": 1,
+    "source_name": "trio-baked-2048",
+    "score": 1.046,
+    "mad128": 89.849,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "best_scene": {
+    "source": "assets/source/props/mushroom.glb",
+    "source_image": 0,
+    "source_name": null,
+    "score": 0.0268,
+    "mad128": 1.577,
+    "raw_hash_equal": false,
+    "pixel_hash_equal": false
+   },
+   "classification": "scene-source"
+  }
+ ],
+ "material_chains": [
+  {
+   "target_material": 0,
+   "target_name": "terrain_vcol",
+   "params": {
+    "name": "terrain_vcol",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "roughnessFactor": 0.949999988079071,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "25d977c6f7122de5779abb4ed7c7af8f0943263ad0236f65bf4947a2c1c787b6",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "terrain_island"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 1,
+   "target_name": "sea",
+   "params": {
+    "name": "sea",
+    "alphaMode": "BLEND",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.03575443476438522,
+      0.34935078024864197,
+      0.6462349891662598,
+      0.9700000286102295
+     ],
+     "roughnessFactor": 0.30000001192092896,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "ed3514f960052ab2b76616e720d20a316382f95d819e294a46d5116fb3fb07d8",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "sea"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 2,
+   "target_name": "water_vcol",
+   "params": {
+    "name": "water_vcol",
+    "alphaMode": "BLEND",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      0.8799999952316284
+     ],
+     "roughnessFactor": 0.1599999964237213,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "67d24e1e5362df38203b8f345682740de4d07a68b5adf277d722c57632ddff1c",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "pond",
+    "upstream_lake",
+    "wetland_water"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 3,
+   "target_name": "veg_vcol",
+   "params": {
+    "name": "veg_vcol",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "roughnessFactor": 0.8999999761581421,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "401eee349718b98136b7279dd4501ef9826aa1188ec51777d7537918df1db5af",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "banner_0",
+    "banner_1",
+    "banner_2",
+    "banner_3",
+    "bushes_merged",
+    "cloud_sea_sky_merged",
+    "decor_beds_merged",
+    "far_islands_merged",
+    "goose_nest_twigs",
+    "grass_flowers_reeds_merged",
+    "rocks_merged",
+    "shore_foam_sparkle_merged",
+    "trees_merged",
+    "waterfall_streaks_merged"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 4,
+   "target_name": "water",
+   "params": {
+    "name": "water",
+    "alphaMode": "BLEND",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.011237646453082561,
+      0.26840952038764954,
+      0.48543545603752136,
+      0.8399999737739563
+     ],
+     "roughnessFactor": 0.18000000715255737,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "2293bb8d752ab2cb12f83fa5df5bf978a5c59e2e9f1488f9ab87447fa97ba1dd",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "gorge_stream",
+    "stream_outlet",
+    "stream_pond_wetland"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 5,
+   "target_name": "falls",
+   "params": {
+    "name": "falls",
+    "alphaMode": "BLEND",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "roughnessFactor": 0.25,
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 0
+     }
+    }
+   },
+   "fingerprint_sha256": "6ab8d5ddc738436a149f2f680f5442204ad763960f6790b0b4fad2aaa26f1281",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 0,
+     "image": 0,
+     "image_raw_sha256": "e89fde1ede3b129b7cf5e5e64e30a2d3ae711479d23cf058605a34ef9a0b165b",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/textures/waterfall.png",
+      "source_image": 0,
+      "source_name": "waterfall.png",
+      "score": 0.0,
+      "mad128": 0.0,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": true
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 1,
+      "source_name": "trio-baked-2048",
+      "score": 0.9976,
+      "mad128": 98.486,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "waterfall_0",
+    "waterfall_1"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 6,
+   "target_name": "foam",
+   "params": {
+    "name": "foam",
+    "alphaMode": "BLEND",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.9141063094139099,
+      0.978131890296936,
+      1,
+      0.9200000166893005
+     ],
+     "roughnessFactor": 0.6000000238418579,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "7a9ed74a502bd43f7e9285d0379abdc216b2ceb7eec589f3e97d77316dbea605",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "falls_foam",
+    "foam_0",
+    "foam_1",
+    "foam_10",
+    "foam_11",
+    "foam_12",
+    "foam_13",
+    "foam_14",
+    "foam_15",
+    "foam_2",
+    "foam_3",
+    "foam_4",
+    "foam_5",
+    "foam_6",
+    "foam_7",
+    "foam_8",
+    "foam_9"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 7,
+   "target_name": "lily",
+   "params": {
+    "name": "lily",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.04736614227294922,
+      0.30167657136917114,
+      0.08153235167264938,
+      1
+     ],
+     "roughnessFactor": 0.800000011920929,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "33eefe7827f7011508f5603203db7d244888ef71d90c21596b3e96ff28bae943",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "lily_0",
+    "lily_1",
+    "lily_10",
+    "lily_11",
+    "lily_12",
+    "lily_13",
+    "lily_14",
+    "lily_15",
+    "lily_16",
+    "lily_17",
+    "lily_18",
+    "lily_19",
+    "lily_2",
+    "lily_20",
+    "lily_21",
+    "lily_3",
+    "lily_4",
+    "lily_5",
+    "lily_6",
+    "lily_7",
+    "lily_8",
+    "lily_9"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 8,
+   "target_name": "wood_dark",
+   "params": {
+    "name": "wood_dark",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.14830249547958374,
+      0.0607781782746315,
+      0.017744507640600204,
+      1
+     ],
+     "roughnessFactor": 0.8999999761581421,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "c83b474df2e95094f471bc9b301e29092c4ae304e7dc45b88a0ca363ff3cff9f",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "banner_pole_0",
+    "banner_pole_1",
+    "banner_pole_2",
+    "banner_pole_3",
+    "bridge_post_-1_0.0",
+    "bridge_post_-1_0.5",
+    "bridge_post_-1_1.0",
+    "bridge_post_1_0.0",
+    "bridge_post_1_0.5",
+    "bridge_post_1_1.0",
+    "fence_0",
+    "fence_1",
+    "fence_2",
+    "fence_3",
+    "fence_4",
+    "fence_5",
+    "fence_6",
+    "plaza_lamp_post_0",
+    "plaza_lamp_post_1",
+    "plaza_lamp_post_2",
+    "plaza_lamp_post_3",
+    "return_lamp_0",
+    "return_lamp_1",
+    "return_lamp_2",
+    "sign_post",
+    "string_pole_-38_-23",
+    "string_pole_-46_-17",
+    "string_pole_30_12",
+    "string_pole_30_2",
+    "string_pole_42_12",
+    "string_pole_42_2"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 9,
+   "target_name": "wood",
+   "params": {
+    "name": "wood",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "roughnessFactor": 0.8500000238418579,
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 1
+     }
+    }
+   },
+   "fingerprint_sha256": "3eb24d003c429a6de69ff03d7a2f7eeff0ad309de95182fc6b29421f2331ce61",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 1,
+     "image": 1,
+     "image_raw_sha256": "78089d3722184ef90b02ec1634710d582c9476c1281f9fd539bb364485cb83b2",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/textures/wood.png",
+      "source_image": 0,
+      "source_name": "wood.png",
+      "score": 0.0,
+      "mad128": 0.0,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": true
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 2,
+      "source_name": "plaque",
+      "score": 0.9851,
+      "mad128": 18.089,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "barrel_0",
+    "barrel_1",
+    "bridge_plank_0",
+    "bridge_plank_1",
+    "bridge_plank_10",
+    "bridge_plank_11",
+    "bridge_plank_12",
+    "bridge_plank_13",
+    "bridge_plank_14",
+    "bridge_plank_15",
+    "bridge_plank_16",
+    "bridge_plank_17",
+    "bridge_plank_18",
+    "bridge_plank_19",
+    "bridge_plank_2",
+    "bridge_plank_20",
+    "bridge_plank_21",
+    "bridge_plank_3",
+    "bridge_plank_4",
+    "bridge_plank_5",
+    "bridge_plank_6",
+    "bridge_plank_7",
+    "bridge_plank_8",
+    "bridge_plank_9",
+    "sign_board_a",
+    "sign_board_b",
+    "stump"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 10,
+   "target_name": "crate",
+   "params": {
+    "name": "crate",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "roughnessFactor": 0.8500000238418579,
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 2
+     }
+    }
+   },
+   "fingerprint_sha256": "35be1daf02117e1bfc9aab1a6b3aa3da8f04f43005d6d56c174bf15b70da23d8",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 2,
+     "image": 2,
+     "image_raw_sha256": "3642e3c4c7fec954c51b115e5378b3a05f83fe3ab33a355f635ac8f5579a2220",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/textures/crate.png",
+      "source_image": 0,
+      "source_name": "crate.png",
+      "score": 0.0,
+      "mad128": 0.0,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": true
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 1,
+      "source_name": "trio-baked-2048",
+      "score": 0.9874,
+      "mad128": 95.248,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "crate_-31_-7_3.6",
+    "crate_-32_-7_3.6",
+    "crate_-33_-3_3.6",
+    "crate_-34_-4_3.6",
+    "crate_-35_-4_4.8",
+    "crate_-36_-4_3.6"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 11,
+   "target_name": "metal",
+   "params": {
+    "name": "metal",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.10564902424812317,
+      0.11221315711736679,
+      0.1332085132598877,
+      1
+     ],
+     "roughnessFactor": 0.44999998807907104,
+     "metallicFactor": 0.75
+    }
+   },
+   "fingerprint_sha256": "f255bced695ecdf1dd58445297c9ae488c45a599104352716a9bba732f76270f",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "barrel_hoop_0_0.25",
+    "barrel_hoop_0_0.85",
+    "barrel_hoop_1_0.25",
+    "barrel_hoop_1_0.85",
+    "spring_base"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 12,
+   "target_name": "red",
+   "params": {
+    "name": "red",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.6993935704231262,
+      0.017744507640600204,
+      0.009423207491636276,
+      1
+     ],
+     "roughnessFactor": 0.550000011920929,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "6c96b54609668d1199dc79a096753497119456b7f93f1fa0cc01564b78639af8",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "spring_coil",
+    "spring_pad"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 13,
+   "target_name": "rope",
+   "params": {
+    "name": "rope",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.48543545603752136,
+      0.30167657136917114,
+      0.11899368464946747,
+      1
+     ],
+     "roughnessFactor": 0.949999988079071,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "4969bbf40690593799f6ae26cd16615f1889dcb4717b04463d337894a9368d5a",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "bridge_rope_-1_0.55",
+    "bridge_rope_-1_1.05",
+    "bridge_rope_1_0.55",
+    "bridge_rope_1_1.05",
+    "lantern_string_-46_-17",
+    "lantern_string_30_12",
+    "lantern_string_30_2"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 14,
+   "target_name": "nest",
+   "params": {
+    "name": "nest",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.26840952038764954,
+      0.14830249547958374,
+      0.051634665578603745,
+      1
+     ],
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "37c198e079326c06e96468873360e89f6a0442b49f28b6cdcaa0017de761b45f",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "goose_nest"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 15,
+   "target_name": "egg",
+   "params": {
+    "name": "egg",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.9351856112480164,
+      0.8727327585220337,
+      0.7176234126091003,
+      1
+     ],
+     "roughnessFactor": 0.6000000238418579,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "cbd5bd5dc9ad6afce846b5934f45276f8d7663a860e2ac896f53727e5f7e71f9",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "egg_0",
+    "egg_1",
+    "egg_2"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 16,
+   "target_name": "stone",
+   "params": {
+    "name": "stone",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.30167657136917114,
+      0.24740411341190338,
+      0.1811620444059372,
+      1
+     ],
+     "roughnessFactor": 0.949999988079071,
+     "metallicFactor": 0
+    }
+   },
+   "fingerprint_sha256": "1d3937f1616451dfd4adc0b9189d819e4d55d948bf47605a9477b81af7cf4e53",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "plaza_step_0",
+    "plaza_step_1",
+    "plaza_step_2",
+    "plaza_step_3"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 17,
+   "target_name": "lantern",
+   "params": {
+    "name": "lantern",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.832402229309082,
+      0.07074027508497238,
+      0.017744507640600204,
+      1
+     ],
+     "roughnessFactor": 0.6000000238418579,
+     "metallicFactor": 0
+    },
+    "emissiveFactor": [
+     0.43621061495673885,
+     0.054615056953431385,
+     0.005182764232733339
+    ]
+   },
+   "fingerprint_sha256": "e2b47eaa180a3fdd3bec52aa43b520bffd4586483e86fde55fdf58a4c224ee5e",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "plaza_lantern_0",
+    "plaza_lantern_1",
+    "plaza_lantern_2",
+    "plaza_lantern_3",
+    "return_lantern_0",
+    "return_lantern_1",
+    "return_lantern_2",
+    "string_lantern_-46_1",
+    "string_lantern_-46_2",
+    "string_lantern_-46_3",
+    "string_lantern_-46_4",
+    "string_lantern_-46_5",
+    "string_lantern_-46_6",
+    "string_lantern_-46_7",
+    "string_lantern_30_1",
+    "string_lantern_30_1.001",
+    "string_lantern_30_2",
+    "string_lantern_30_2.001",
+    "string_lantern_30_3",
+    "string_lantern_30_3.001",
+    "string_lantern_30_4",
+    "string_lantern_30_4.001",
+    "string_lantern_30_5",
+    "string_lantern_30_5.001",
+    "string_lantern_30_6",
+    "string_lantern_30_6.001",
+    "string_lantern_30_7",
+    "string_lantern_30_7.001"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 18,
+   "target_name": "marker",
+   "params": {
+    "name": "marker",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      1,
+      0.5310492515563965,
+      0.04736614227294922,
+      1
+     ],
+     "roughnessFactor": 0.5,
+     "metallicFactor": 0
+    },
+    "emissiveFactor": [
+     0.550000011920929,
+     0.2509449044616634,
+     0.01594515319083556
+    ]
+   },
+   "fingerprint_sha256": "882ba96b915ade52395fbaa539c985777b856218c2ea54b05457f5f827dfb47a",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "rescue_marker_ring_LAMB_ASSET_MISSING"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 19,
+   "target_name": "bronze",
+   "params": {
+    "name": "bronze",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.26840952038764954,
+      0.14830249547958374,
+      0.03575443476438522,
+      1
+     ],
+     "roughnessFactor": 0.3799999952316284,
+     "metallicFactor": 0.8500000238418579
+    }
+   },
+   "fingerprint_sha256": "e580d4068c36e56f66752a94b0159379851dd48cf771f4cfbceb9b780cb69b24",
+   "texture_chain": [],
+   "used_by_nodes": [
+    "banner_ball_0",
+    "banner_ball_1",
+    "banner_ball_2",
+    "banner_ball_3"
+   ],
+   "classification": "scene-source (no texture; parameter-only, see params)"
+  },
+  {
+   "target_material": 20,
+   "target_name": "Material_0",
+   "params": {
+    "name": "Material_0",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 3
+     }
+    }
+   },
+   "fingerprint_sha256": "d1247b00b77504a0853b2c7a0512b53bae7b87cff7b7b920ac9d8c7da11893f9",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 3,
+     "image": 3,
+     "image_raw_sha256": "838ffbaa8735fab5f2a381a478269c98566be92104460933538df7345d0c5b0c",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/bell.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.0399,
+      "mad128": 1.759,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 0,
+      "source_name": "trio-baked-normal-1024",
+      "score": 1.0799,
+      "mad128": 82.163,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 21,
+   "target_name": "Material_0.001",
+   "params": {
+    "name": "Material_0.001",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 4
+     }
+    }
+   },
+   "fingerprint_sha256": "ac80cf4be86245588e39577b1c930550f77c7f15bee28b31cf3803d0a28f9192",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 4,
+     "image": 4,
+     "image_raw_sha256": "e04b4c1551dbe91e4765a941b96b8026a00de87b35a85c3e789b8ec314e673c5",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/sluice.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.0474,
+      "mad128": 1.818,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 1,
+      "source_name": "trio-baked-2048",
+      "score": 1.0674,
+      "mad128": 98.803,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0.001"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 22,
+   "target_name": "Material_0.002",
+   "params": {
+    "name": "Material_0.002",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 5
+     }
+    }
+   },
+   "fingerprint_sha256": "3a28091434fd14acb2ad7130ff93a7d92098e4581a316eb5e7324a241a28d4dd",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 5,
+     "image": 5,
+     "image_raw_sha256": "28edde97219d38d8042e7dd98d19ed0d7bb9185616f08537d2fc6bc18400f2aa",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/goose.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.0246,
+      "mad128": 0.89,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 0,
+      "source_name": "trio-baked-normal-1024",
+      "score": 0.8885,
+      "mad128": 83.877,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0.002",
+    "Mesh_0.003",
+    "Mesh_0.004"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 23,
+   "target_name": "Material_0.005",
+   "params": {
+    "name": "Material_0.005",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 6
+     }
+    }
+   },
+   "fingerprint_sha256": "50bde7da8be5612e9bf751fe5905cc2e782d8b7d8f480c317df7e5a88940f039",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 6,
+     "image": 6,
+     "image_raw_sha256": "1c9654a163c611046440ceec6436e16078269edd0697cc66f09919d07837b031",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/stall.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.0654,
+      "mad128": 2.461,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 0,
+      "source_name": "trio-baked-normal-1024",
+      "score": 1.0141,
+      "mad128": 100.295,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0.005"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 24,
+   "target_name": "Material_0.006",
+   "params": {
+    "name": "Material_0.006",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 7
+     }
+    }
+   },
+   "fingerprint_sha256": "ea6e0e43617d92a30d486515578db1c41448580c6b80f5932a479ab47b181675",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 7,
+     "image": 7,
+     "image_raw_sha256": "67e27a09ea88a2eeef92c54ac2046d2ed69ee8e9bde7ae2c7648c0a7d5fb2312",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/cart.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.0711,
+      "mad128": 2.531,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 0,
+      "source_name": "trio-baked-normal-1024",
+      "score": 0.9892,
+      "mad128": 105.18,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0.006"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 25,
+   "target_name": "Material_0.007",
+   "params": {
+    "name": "Material_0.007",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 8
+     }
+    }
+   },
+   "fingerprint_sha256": "70e0f336c838c4b2fec3c5765c08226cef6851779488b13eec2d54ca661f278a",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 8,
+     "image": 8,
+     "image_raw_sha256": "79656205d5d50faf1aa4ad6e2a3c8197dbd5e025db0a9df5299d819f3211826b",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/windmill.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.0281,
+      "mad128": 1.487,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 1,
+      "source_name": "trio-baked-2048",
+      "score": 1.056,
+      "mad128": 84.582,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0.007"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 26,
+   "target_name": "Material_0.008",
+   "params": {
+    "name": "Material_0.008",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 9
+     }
+    }
+   },
+   "fingerprint_sha256": "0b0069d800dc433e3c6d3e52d33f611d118111e5dc7f460e8238c347db86f0c5",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 9,
+     "image": 9,
+     "image_raw_sha256": "95d0ec675f35dcfcffceabaa45b130f4b834742a29110fcc3c14b22fe3873699",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/lantern.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.033,
+      "mad128": 1.095,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 2,
+      "source_name": "plaque",
+      "score": 0.9739,
+      "mad128": 60.335,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0.008",
+    "Mesh_0.009"
+   ],
+   "classification": "scene-source"
+  },
+  {
+   "target_material": 27,
+   "target_name": "Material_0.010",
+   "params": {
+    "name": "Material_0.010",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "baseColorTexture": {
+      "index": 10
+     }
+    }
+   },
+   "fingerprint_sha256": "d3f63ba850a27d1224154cfab529f7f9d159550be12e38ac7e57a45b959dfa29",
+   "texture_chain": [
+    {
+     "slot": "baseColorTexture",
+     "texture": 10,
+     "image": 10,
+     "image_raw_sha256": "49ce585203d56e054e2a64549b273da13d923f351d0de06081137be8cd7a70aa",
+     "image_classification": "scene-source",
+     "best_scene": {
+      "source": "assets/source/props/mushroom.glb",
+      "source_image": 0,
+      "source_name": null,
+      "score": 0.0268,
+      "mad128": 1.577,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     },
+     "best_sheep": {
+      "source": "creator-test/project/assets/sheep/sheep-candidate4-final.glb",
+      "source_image": 1,
+      "source_name": "trio-baked-2048",
+      "score": 1.046,
+      "mad128": 89.849,
+      "raw_hash_equal": false,
+      "pixel_hash_equal": false
+     }
+    }
+   ],
+   "used_by_nodes": [
+    "Mesh_0.010",
+    "Mesh_0.011"
+   ],
+   "classification": "scene-source"
+  }
+ ],
+ "region_scan": [
+  {
+   "target_image": 0,
+   "name": "waterfall",
+   "score": 0.606,
+   "template": "sheep2-quad-flip",
+   "bbox": [
+    2,
+    462,
+    31,
+    500
+   ],
+   "candidate_r": 0.678,
+   "detected": false
+  },
+  {
+   "target_image": 1,
+   "name": "wood",
+   "score": 0.7076,
+   "template": "sheep2-quad-r0",
+   "bbox": [
+    172,
+    0,
+    228,
+    54
+   ],
+   "candidate_r": 0.514,
+   "detected": false
+  },
+  {
+   "target_image": 2,
+   "name": "crate",
+   "score": 0.6195,
+   "template": "sheep2-quad-r180",
+   "bbox": [
+    359,
+    134,
+    426,
+    238
+   ],
+   "candidate_r": 0.644,
+   "detected": false
+  },
+  {
+   "target_image": 3,
+   "name": "Image_0",
+   "score": 0.6317,
+   "template": "sheep2-quad-r0",
+   "bbox": [
+    17,
+    468,
+    68,
+    502
+   ],
+   "candidate_r": 0.671,
+   "detected": false
+  },
+  {
+   "target_image": 4,
+   "name": "Image_0",
+   "score": 0.7212,
+   "template": "sheep2-quad-r270",
+   "bbox": [
+    40,
+    401,
+    91,
+    435
+   ],
+   "candidate_r": 0.598,
+   "detected": false
+  },
+  {
+   "target_image": 5,
+   "name": "Image_0",
+   "score": 0.6183,
+   "template": "sheep2-quad-r90",
+   "bbox": [
+    199,
+    407,
+    256,
+    452
+   ],
+   "candidate_r": 0.709,
+   "detected": false
+  },
+  {
+   "target_image": 6,
+   "name": "Image_0",
+   "score": 0.7372,
+   "template": "sheep2-quad-r0",
+   "bbox": [
+    67,
+    390,
+    111,
+    427
+   ],
+   "candidate_r": 0.54,
+   "detected": false
+  },
+  {
+   "target_image": 7,
+   "name": "Image_0",
+   "score": 0.8381,
+   "template": "sheep2-quad-flip",
+   "bbox": [
+    44,
+    318,
+    95,
+    352
+   ],
+   "candidate_r": 0.466,
+   "detected": false
+  },
+  {
+   "target_image": 8,
+   "name": "Image_0",
+   "score": 0.6169,
+   "template": "sheep2-quad-r270",
+   "bbox": [
+    92,
+    430,
+    122,
+    469
+   ],
+   "candidate_r": 0.604,
+   "detected": false
+  },
+  {
+   "target_image": 9,
+   "name": "Image_0",
+   "score": 0.6422,
+   "template": "sheep2-quad-r180",
+   "bbox": [
+    210,
+    309,
+    241,
+    349
+   ],
+   "candidate_r": 0.622,
+   "detected": false
+  },
+  {
+   "target_image": 10,
+   "name": "Image_0",
+   "score": 0.6047,
+   "template": "sheep2-quad-r180",
+   "bbox": [
+    348,
+    108,
+    389,
+    184
+   ],
+   "candidate_r": 0.734,
+   "detected": false
+  }
+ ],
+ "uv_coverage": {
+  "materials": [
+   {
+    "material": 5,
+    "name": "falls",
+    "uv_min": [
+     0.0,
+     -1.0
+    ],
+    "uv_max": [
+     1.0,
+     1.0
+    ],
+    "triangles": 40,
+    "slots": [
+     [
+      "baseColorTexture",
+      0
+     ]
+    ],
+    "coverage_fraction": 0.0995,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": true
+   },
+   {
+    "material": 9,
+    "name": "wood",
+    "uv_min": [
+     0.0,
+     0.0
+    ],
+    "uv_max": [
+     1.0,
+     1.0
+    ],
+    "triangles": 612,
+    "slots": [
+     [
+      "baseColorTexture",
+      1
+     ]
+    ],
+    "coverage_fraction": 0.3708,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 10,
+    "name": "crate",
+    "uv_min": [
+     0.125,
+     0.0
+    ],
+    "uv_max": [
+     0.875,
+     1.0
+    ],
+    "triangles": 648,
+    "slots": [
+     [
+      "baseColorTexture",
+      2
+     ]
+    ],
+    "coverage_fraction": 0.0989,
+    "covered_bbox_uv": [
+     0.125,
+     0.0,
+     0.883,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 20,
+    "name": "Material_0",
+    "uv_min": [
+     0.001,
+     0.0012
+    ],
+    "uv_max": [
+     0.999,
+     0.999
+    ],
+    "triangles": 6688,
+    "slots": [
+     [
+      "baseColorTexture",
+      3
+     ]
+    ],
+    "coverage_fraction": 0.9397,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 21,
+    "name": "Material_0.001",
+    "uv_min": [
+     0.001,
+     0.001
+    ],
+    "uv_max": [
+     0.999,
+     0.999
+    ],
+    "triangles": 8835,
+    "slots": [
+     [
+      "baseColorTexture",
+      4
+     ]
+    ],
+    "coverage_fraction": 0.9697,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 22,
+    "name": "Material_0.002",
+    "uv_min": [
+     0.001,
+     0.001
+    ],
+    "uv_max": [
+     0.9883,
+     0.999
+    ],
+    "triangles": 2500,
+    "slots": [
+     [
+      "baseColorTexture",
+      5
+     ]
+    ],
+    "coverage_fraction": 0.8465,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     0.992,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 23,
+    "name": "Material_0.005",
+    "uv_min": [
+     0.001,
+     0.0012
+    ],
+    "uv_max": [
+     0.999,
+     0.999
+    ],
+    "triangles": 26572,
+    "slots": [
+     [
+      "baseColorTexture",
+      6
+     ]
+    ],
+    "coverage_fraction": 0.9541,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 24,
+    "name": "Material_0.006",
+    "uv_min": [
+     0.001,
+     0.0012
+    ],
+    "uv_max": [
+     0.999,
+     0.999
+    ],
+    "triangles": 37175,
+    "slots": [
+     [
+      "baseColorTexture",
+      7
+     ]
+    ],
+    "coverage_fraction": 0.9689,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 25,
+    "name": "Material_0.007",
+    "uv_min": [
+     0.001,
+     0.0021
+    ],
+    "uv_max": [
+     0.999,
+     0.999
+    ],
+    "triangles": 2544,
+    "slots": [
+     [
+      "baseColorTexture",
+      8
+     ]
+    ],
+    "coverage_fraction": 0.7385,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 26,
+    "name": "Material_0.008",
+    "uv_min": [
+     0.0012,
+     0.0108
+    ],
+    "uv_max": [
+     0.999,
+     0.999
+    ],
+    "triangles": 1676,
+    "slots": [
+     [
+      "baseColorTexture",
+      9
+     ]
+    ],
+    "coverage_fraction": 0.7183,
+    "covered_bbox_uv": [
+     0.0,
+     0.008,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   },
+   {
+    "material": 27,
+    "name": "Material_0.010",
+    "uv_min": [
+     0.001,
+     0.001
+    ],
+    "uv_max": [
+     0.9989,
+     0.999
+    ],
+    "triangles": 2072,
+    "slots": [
+     [
+      "baseColorTexture",
+      10
+     ]
+    ],
+    "coverage_fraction": 0.8644,
+    "covered_bbox_uv": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "tiling": false
+   }
+  ],
+  "unknown": []
+ },
+ "thresholds": {
+  "mad128_report_only": 12.0,
+  "content_score": 0.35
+ },
+ "findings": [],
+ "verdict": "NO_SHEEP_CONTENT_ALL_SOURCED"
+}
