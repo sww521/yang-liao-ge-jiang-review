@@ -58,3 +58,12 @@ after 对应 GLB assets/final/scene-promo-opt.glb sha256=191d6970c6ed0334906ab29
 |evidence/renders/compare/12_plaza_close_compare.jpg|before+after|(24, -6, 17)|50|1152x648|8ae72e4484c5c67e2bbfbcfb482944c803bc56a4c3b006f4b412e1eada5b74af|
 |evidence/renders/compare/13_bridge_close_compare.jpg|before+after|(-30, -4, 12)|50|1152x648|8c8767673a03e114a0394a17f992588308fd39a678ab4e3ed4f64ce4d7bd3682|
 |evidence/renders/compare/14_goose_wetland_close_compare.jpg|before+after|(6, -4, 11)|50|1152x648|026678ba62c783520783b769c88e98799c21e7557dbe8bba8414c2a671855e6e|
+
+## CLOSE-004 视觉回归（最终 GLB 本体渲染，2027-01-01T09:30:48+08:00）
+最终 GLB 6231684 字节 SHA256 7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608；脚本 src/render_glb_check.py，Blender 4.2.0 Cycles samples=16，960x540，机位同 build_scene VIEWS，太阳光 energy6.4 angle0.05 color(1,0.88,0.70)，世界背景蓝。导入对象 206，羊/牌/绳命名对象为空。判定：树冠完整绿色无黑面、岩石/道具/远景完整、起点无羊参照、无意外空洞/悬浮/破面（阿九逐图目检）。离线渲染不替代 Creator E3。
+- close004/close004_01_overview_tilt.png bytes=896125 sha256=3ed31ad76567e41e07c7e9dfbbfcc2e1744bbc37d3d0275c3f4588093fec938a
+- close004/close004_02_game_panorama.png bytes=926383 sha256=bfc20839532adf113c3d2e1e27a3469b552e5558b908ae2e3db4b4773d82c892
+- close004/close004_03_start_no_sheep_ref.png bytes=797646 sha256=0d6bbbc3a89459906f4c011c56fca3490e41b69de6a2c5984b0faec44d3649e5
+- close004/close004_04_tree_canopy.png bytes=768892 sha256=9253f4a9d06d1f74a204dfe81e186c6b4fe63c657922763bc8dee60ea2250a91
+- close004/close004_05_rock.png bytes=719773 sha256=5492a9233b7eb9c1d7ee0badc4db49f9feff35a4d03cdaee328e3470d14c813a
+- close004/close004_06_far_cloudsea.png bytes=858788 sha256=f55dd56961a12c015f199465223743173831a8fbfd39768f20bdf2b770b44edf

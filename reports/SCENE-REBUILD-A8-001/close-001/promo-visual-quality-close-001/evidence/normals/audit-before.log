@@ -1,6 +1,4 @@
-$ python3 src/audit_normals.py assets/before/scene-a8-opt.glb
-exit=0
-FILE /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/before/scene-a8-opt.glb bytes=5606760 sha256=fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c
+FILE /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/before/scene-a8-opt.glb bytes=5606760 sha256=fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c
 METRIC_A geometric face winding per connected component; METRIC_B GLB vertex NORMAL attribute. Separate, not interchangeable.
 ROW {"object": "terrain_island", "mesh": "terrain_island", "prim": 0, "components": 1, "triangles": 5624, "outward": 4259, "inward": 1365, "degenerate": 0, "undetermined": 0, "nonmanifold_edges": 0, "boundary_edges": 88, "vertices": 2857, "normal_valid": 2857, "normal_missing": 0, "normal_zero": 0, "normal_abnormal": 0, "normal_reversed": 0, "inward_frac": 0.24271, "reversed_frac": 0.0}
 ROW {"object": "stream_pond_wetland", "mesh": "stream_pond_wetland", "prim": 0, "components": 2, "triangles": 4, "outward": 2, "inward": 2, "degenerate": 0, "undetermined": 0, "nonmanifold_edges": 0, "boundary_edges": 8, "vertices": 8, "normal_valid": 8, "normal_missing": 0, "normal_zero": 0, "normal_abnormal": 0, "normal_reversed": 0, "inward_frac": 0.5, "reversed_frac": 0.0}

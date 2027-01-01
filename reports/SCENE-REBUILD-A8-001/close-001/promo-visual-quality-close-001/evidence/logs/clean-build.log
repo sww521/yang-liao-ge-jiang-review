@@ -1,461 +1,471 @@
-干净目录构建原始日志（仅用包内 src+assets/source 组装 clean-build 后执行 blender export + gltf-transform optimize）
-+ PKG=/home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001
-+ CLEAN=/home/hatch/workspace/yang-a8-promo-close003/clean-build
-+ rm -rf /home/hatch/workspace/yang-a8-promo-close003/clean-build
-+ mkdir -p /home/hatch/workspace/yang-a8-promo-close003/clean-build/src /home/hatch/workspace/yang-a8-promo-close003/clean-build/props /home/hatch/workspace/yang-a8-promo-close003/clean-build/creator/assets/sheep
-+ cp -r /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/src/. /home/hatch/workspace/yang-a8-promo-close003/clean-build/src/
-+ cp /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/bell.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/cart.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/goose.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/lantern.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/mushroom.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/sluice.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/stall.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/windmill.glb /home/hatch/workspace/yang-a8-promo-close003/clean-build/props/
-+ cp /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/sheep-candidate4-final.glb /home/hatch/workspace/yang-a8-promo-close003/clean-build/creator/assets/sheep/
-+ cd /home/hatch/workspace/yang-a8-promo-close003/clean-build
++ PKG=/home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001
++ BUILD=/home/hatch/workspace/yang-a8-promo-close004/build-a
++ rm -rf /home/hatch/workspace/yang-a8-promo-close004/build-a
++ mkdir -p /home/hatch/workspace/yang-a8-promo-close004/build-a/src /home/hatch/workspace/yang-a8-promo-close004/build-a/props /home/hatch/workspace/yang-a8-promo-close004/build-a/creator/assets/sheep
++ cp -r /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/src/. /home/hatch/workspace/yang-a8-promo-close004/build-a/src/
++ rm -rf /home/hatch/workspace/yang-a8-promo-close004/build-a/src/__pycache__
++ cp /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/bell.glb /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/cart.glb /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/goose.glb /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/lantern.glb /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/mushroom.glb /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/sluice.glb /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/stall.glb /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/windmill.glb /home/hatch/workspace/yang-a8-promo-close004/build-a/props/
++ cp /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/sheep-candidate4-final.glb /home/hatch/workspace/yang-a8-promo-close004/build-a/creator/assets/sheep/
++ cd /home/hatch/workspace/yang-a8-promo-close004/build-a
 + date -Is
-2027-01-01T01:26:26+08:00
+2027-01-01T09:22:42+08:00
 + uname -a
 Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
 + python3 --version
 Python 3.12.3
-+ /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/blender --version
 + head -2
++ /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/blender --version
 Blender 4.2.0
 	build date: 2024-07-16
++ /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform --version
+4.5.1
++ sha256sum src/build_scene.py src/optimize.sh src/repair_nonmanifold.py src/route_data.json props/bell.glb props/cart.glb props/goose.glb props/lantern.glb props/mushroom.glb props/sluice.glb props/stall.glb props/windmill.glb creator/assets/sheep/sheep-candidate4-final.glb
+e80dd6af7c22d0240ba1e9045e5cc6bb08c66f6ab0f095351879f66e5e61e444  src/build_scene.py
+036c8c712f2417a36d3ae8fbfd1f46da95fa8c86378208957eaf230d0a2390ea  src/optimize.sh
+03cc2cce11fe2afe2350c7ed00de6e6cd0c086535f86d4cfec28b86541b85303  src/repair_nonmanifold.py
+50ba0eadf6723e3bd08d07c5cb46cead08560a919ec4750bbf08c918e925cb92  src/route_data.json
+4cd3a383edf233c52c3f6a1e5a9ea09f07b573251aa7ad3d6327ed6cecf39653  props/bell.glb
+f89eeb20037396108b61d7baf23871a905c35e81b6ae0808cb6214873710a0da  props/cart.glb
+a32b0099dd6d6404e43a12ab13d7eb90e29a14b112929df6c32d177f8541bb43  props/goose.glb
+17dae2cdc2603246b910827fcd1f0971fa2cafcb73ca923619e26cc09cbbc34a  props/lantern.glb
+46cae6e4730a3074ae6aa5ae274ec0f06e002e362cccb1b38a7688188832a28f  props/mushroom.glb
+13ec3e640a53c940008154a71f85cbec4bf38ddae4d4c31e5ac25c63846f8933  props/sluice.glb
+1026c45b78a7d5bf3ae86a6f0c57a272fe7a5ef5ae4fb8f1b6ca612cbe3a2042  props/stall.glb
+8278411fa8d2145e68b2e5ff57c5ff5551f5f8d12e9def82373437c2422c9416  props/windmill.glb
+e5e0dff156cddac11aac29ebb656ee8bfb7ff0d1dc38c2011d346fa2c1fea38a  creator/assets/sheep/sheep-candidate4-final.glb
 + /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/blender -b --python src/build_scene.py -- export
-01:26:36 | INFO: Data are loaded, start creating Blender stuff
-01:26:36 | INFO: Blender create Mesh node 0
-01:26:36 | INFO: glTF import finished in 0.08s
-01:26:36 | INFO: Data are loaded, start creating Blender stuff
-01:26:36 | INFO: Blender create Mesh node 0
-01:26:36 | INFO: glTF import finished in 0.07s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.04s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.08s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.09s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.19s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.11s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.04s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.03s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.03s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.03s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:37 | INFO: Blender create Mesh node 0
-01:26:37 | INFO: glTF import finished in 0.03s
-01:26:37 | INFO: Data are loaded, start creating Blender stuff
-01:26:38 | INFO: Blender create Mesh node Mesh_0
-01:26:38 | INFO: Blender create Mesh node Cube
-01:26:38 | INFO: Blender create Mesh node cord
-01:26:38 | INFO: glTF import finished in 0.21s
-01:26:38 | INFO: Starting glTF 2.0 export
-01:26:38 | INFO: Extracting primitive: terrain_island
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Plane
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: upstream_lake
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: pond
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: wetland_water
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: shore_foam_sparkle_merged
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: stream_pond_wetland
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: stream_outlet
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: gorge_stream
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: waterfall_0
-01:26:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: waterfall_1
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: waterfall_streaks_merged
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: falls_foam
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.001
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.002
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.003
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.004
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.005
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.006
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.007
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.008
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.009
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.010
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.011
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.012
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.013
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.014
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.015
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_0
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_1
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_2
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_3
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_4
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_5
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_6
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_7
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_8
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_9
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_10
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_11
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_12
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_13
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_14
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_15
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_16
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_17
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_18
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_19
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_20
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: lily_21
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: trees_merged
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: bushes_merged
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: grass_flowers_reeds_merged
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: rocks_merged
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.001
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.002
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.001
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.002
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.003
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.004
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.005
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.006
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.007
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.008
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.003
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.004
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.005
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.006
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.007
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.008
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.009
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Torus
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Torus.001
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.010
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Torus.002
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Torus.003
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.011
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: spring_coil
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.012
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.009
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.010
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.011
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.012
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.013
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.014
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.015
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.016
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.017
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.018
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.019
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.020
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.021
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.022
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.023
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.024
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.025
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.026
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.027
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.028
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.029
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.030
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: bridge_rope_-1_1.05
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: bridge_rope_-1_0.55
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.013
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.014
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.015
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: bridge_rope_1_1.05
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: bridge_rope_1_0.55
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.016
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.017
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cylinder.018
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Torus.004
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: goose_nest_twigs
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.016
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.017
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Sphere.018
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.031
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.032
-01:26:38 | INFO: Primitives created: 1
-01:26:38 | INFO: Extracting primitive: Cube.033
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cube.034
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.019
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.019
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.020
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.020
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.021
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.021
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.022
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.022
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Torus.005
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.023
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.023
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.024
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.024
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.025
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.025
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: decor_beds_merged
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: lantern_string_30_12
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.026
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.027
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.028
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.029
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.030
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.031
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.032
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.026
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.027
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: lantern_string_30_2
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.033
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.034
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.035
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.036
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.037
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.038
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.039
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.028
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.029
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: lantern_string_-46_-17
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.040
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.041
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.042
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.043
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.044
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.045
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.046
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.030
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.031
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.032
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: banner_0
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.047
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.033
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: banner_1
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.048
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.034
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: banner_2
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.049
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Cylinder.035
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: banner_3
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Sphere.050
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: far_islands_merged
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: cloud_sea_sky_merged
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.001
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.002
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.003
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.004
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.005
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.006
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.007
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.008
-01:26:39 | INFO: Primitives created: 1
-01:26:39 | INFO: Extracting primitive: Mesh_0.009
-01:26:40 | INFO: Primitives created: 1
-01:26:40 | INFO: Extracting primitive: Mesh_0.010
-01:26:40 | INFO: Primitives created: 1
-01:26:40 | INFO: Extracting primitive: Mesh_0.011
-01:26:40 | INFO: Primitives created: 1
-01:26:40 | INFO: Extracting primitive: Mesh_0.012
-01:26:40 | INFO: Primitives created: 1
-01:26:40 | INFO: Extracting primitive: Cube.035
-01:26:40 | INFO: Primitives created: 1
-01:26:40 | INFO: Extracting primitive: cord
-01:26:40 | INFO: Primitives created: 1
-01:26:40 | INFO: Finished glTF 2.0 export in 2.283259391784668 s
+09:23:16 | INFO: Data are loaded, start creating Blender stuff
+09:23:16 | INFO: Blender create Mesh node 0
+09:23:16 | INFO: glTF import finished in 0.21s
+09:23:16 | INFO: Data are loaded, start creating Blender stuff
+09:23:16 | INFO: Blender create Mesh node 0
+09:23:16 | INFO: glTF import finished in 0.28s
+09:23:16 | INFO: Data are loaded, start creating Blender stuff
+09:23:16 | INFO: Blender create Mesh node 0
+09:23:17 | INFO: glTF import finished in 0.18s
+09:23:17 | INFO: Data are loaded, start creating Blender stuff
+09:23:17 | INFO: Blender create Mesh node 0
+09:23:17 | INFO: glTF import finished in 0.18s
+09:23:17 | INFO: Data are loaded, start creating Blender stuff
+09:23:17 | INFO: Blender create Mesh node 0
+09:23:17 | INFO: glTF import finished in 0.19s
+09:23:17 | INFO: Data are loaded, start creating Blender stuff
+09:23:17 | INFO: Blender create Mesh node 0
+09:23:17 | INFO: glTF import finished in 0.29s
+09:23:17 | INFO: Data are loaded, start creating Blender stuff
+09:23:17 | INFO: Blender create Mesh node 0
+09:23:18 | INFO: glTF import finished in 0.38s
+09:23:18 | INFO: Data are loaded, start creating Blender stuff
+09:23:18 | INFO: Blender create Mesh node 0
+09:23:18 | INFO: glTF import finished in 0.11s
+09:23:18 | INFO: Data are loaded, start creating Blender stuff
+09:23:18 | INFO: Blender create Mesh node 0
+09:23:18 | INFO: glTF import finished in 0.10s
+09:23:18 | INFO: Data are loaded, start creating Blender stuff
+09:23:18 | INFO: Blender create Mesh node 0
+09:23:18 | INFO: glTF import finished in 0.10s
+09:23:18 | INFO: Data are loaded, start creating Blender stuff
+09:23:18 | INFO: Blender create Mesh node 0
+09:23:18 | INFO: glTF import finished in 0.10s
+09:23:18 | INFO: Data are loaded, start creating Blender stuff
+09:23:18 | INFO: Blender create Mesh node 0
+09:23:18 | INFO: glTF import finished in 0.10s
+09:23:18 | INFO: Data are loaded, start creating Blender stuff
+09:23:19 | INFO: Blender create Mesh node Mesh_0
+09:23:19 | INFO: Blender create Mesh node Cube
+09:23:19 | INFO: Blender create Mesh node cord
+09:23:19 | INFO: glTF import finished in 0.51s
+09:23:20 | INFO: Starting glTF 2.0 export
+09:23:20 | INFO: Extracting primitive: terrain_island
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Plane
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: upstream_lake
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: pond
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: wetland_water
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: shore_foam_sparkle_merged
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: stream_pond_wetland
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: stream_outlet
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: gorge_stream
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: waterfall_0
+09:23:20 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: waterfall_1
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: waterfall_streaks_merged
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: falls_foam
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.001
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.002
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.003
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.004
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.005
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.006
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.007
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.008
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.009
+09:23:20 | INFO: Primitives created: 1
+09:23:20 | INFO: Extracting primitive: Sphere.010
+09:23:20 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: Sphere.011
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: Sphere.012
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: Sphere.013
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: Sphere.014
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: Sphere.015
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_0
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_1
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_2
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_3
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_4
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_5
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_6
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_7
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_8
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_9
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_10
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_11
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_12
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_13
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_14
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_15
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_16
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_17
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_18
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_19
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_20
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: lily_21
+09:23:21 | INFO: Primitives created: 1
+09:23:21 | INFO: Extracting primitive: trees_merged
+09:23:21 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: bushes_merged
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: grass_flowers_reeds_merged
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: rocks_merged
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.001
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.002
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.001
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.002
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.003
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.004
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.005
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.006
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.007
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.008
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.003
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.004
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.005
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.006
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.007
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cube.008
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.009
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Torus
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Torus.001
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.010
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Torus.002
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Torus.003
+09:23:22 | INFO: Primitives created: 1
+09:23:22 | INFO: Extracting primitive: Cylinder.011
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: spring_coil
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.012
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.009
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.010
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.011
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.012
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.013
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.014
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.015
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.016
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.017
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.018
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.019
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.020
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.021
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.022
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.023
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.024
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.025
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.026
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.027
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.028
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.029
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.030
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: bridge_rope_-1_1.05
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: bridge_rope_-1_0.55
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.013
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.014
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.015
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: bridge_rope_1_1.05
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: bridge_rope_1_0.55
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.016
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.017
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.018
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Torus.004
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: goose_nest_twigs
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.016
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.017
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.018
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.031
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.032
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.033
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cube.034
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.019
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.019
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.020
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.020
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.021
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.021
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.022
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.022
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Torus.005
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.023
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.023
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.024
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.024
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.025
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.025
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: decor_beds_merged
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: lantern_string_30_12
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.026
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.027
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.028
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.029
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.030
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.031
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.032
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.026
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.027
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: lantern_string_30_2
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.033
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.034
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.035
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.036
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.037
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.038
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.039
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.028
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.029
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: lantern_string_-46_-17
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.040
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.041
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.042
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.043
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.044
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.045
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.046
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.030
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.031
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.032
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: banner_0
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.047
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.033
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: banner_1
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.048
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.034
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: banner_2
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.049
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Cylinder.035
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: banner_3
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: Sphere.050
+09:23:23 | INFO: Primitives created: 1
+09:23:23 | INFO: Extracting primitive: far_islands_merged
+09:23:24 | INFO: Primitives created: 1
+09:23:24 | INFO: Extracting primitive: cloud_sea_sky_merged
+09:23:24 | INFO: Primitives created: 1
+09:23:24 | INFO: Extracting primitive: Mesh_0
+09:23:24 | INFO: Primitives created: 1
+09:23:24 | INFO: Extracting primitive: Mesh_0.001
+09:23:25 | INFO: Primitives created: 1
+09:23:25 | INFO: Extracting primitive: Mesh_0.002
+09:23:25 | INFO: Primitives created: 1
+09:23:25 | INFO: Extracting primitive: Mesh_0.003
+09:23:26 | INFO: Primitives created: 1
+09:23:26 | INFO: Extracting primitive: Mesh_0.004
+09:23:26 | INFO: Primitives created: 1
+09:23:26 | INFO: Extracting primitive: Mesh_0.005
+09:23:26 | INFO: Primitives created: 1
+09:23:27 | INFO: Extracting primitive: Mesh_0.006
+09:23:27 | INFO: Primitives created: 1
+09:23:27 | INFO: Extracting primitive: Mesh_0.007
+09:23:27 | INFO: Primitives created: 1
+09:23:27 | INFO: Extracting primitive: Mesh_0.008
+09:23:27 | INFO: Primitives created: 1
+09:23:27 | INFO: Extracting primitive: Mesh_0.009
+09:23:28 | INFO: Primitives created: 1
+09:23:28 | INFO: Extracting primitive: Mesh_0.010
+09:23:28 | INFO: Primitives created: 1
+09:23:28 | INFO: Extracting primitive: Mesh_0.011
+09:23:28 | INFO: Primitives created: 1
+09:23:29 | INFO: Finished glTF 2.0 export in 8.900600671768188 s
 ROCKS_PLACED 135
 HY3D_OK hy3d_bell_pavilion h=0.86 scale=10.022 objects=1
 HY3D_OK hy3d_sluice_gate h=0.80 scale=7.973 objects=1
@@ -470,42 +480,62 @@ HY3D_OK hy3d_stone_lantern_b h=1.09 scale=2.392 objects=1
 HY3D_OK hy3d_mushroom_a h=0.85 scale=2.248 objects=1
 HY3D_OK hy3d_mushroom_b h=0.85 scale=1.893 objects=1
 HY3D_OK hero_sheep_scale_ref_NOT_IN_SCENE_GLB h=2.00 scale=0.575 objects=5
+SHEEP_REF_TAGGED count=6 objects=['hero_sheep_scale_ref_NOT_IN_SCENE_GLB', 'Icosphere', 'SheepRig', 'HunyuanTrioSheep', 'Plaque', 'RedCord']
 STATS {"objects": 213, "meshes": 198, "triangles": 517107, "materials": 44} trees 54
+EXPORT_EXCLUDED_SHEEP_REF count=6 objects=['hero_sheep_scale_ref_NOT_IN_SCENE_GLB', 'HunyuanTrioSheep', 'Icosphere', 'Plaque', 'RedCord', 'SheepRig']
 INFO Draco mesh compression is available, use library at /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/4.2/python/lib/python3.11/site-packages/libextern_draco.so
 
-EXPORTED /home/hatch/workspace/yang-a8-promo-close003/clean-build/scene-promo-high.glb 23288060
+EXPORTED /home/hatch/workspace/yang-a8-promo-close004/build-a/scene-promo-high.glb 18214392
 Blender 4.2.0 (hash a51f293548ad built 2024-07-16 06:27:02)
 
 Blender quit
-
-real	0m14.305s
-user	0m12.669s
-sys	0m1.363s
 + echo BLENDER_EXIT=0
 BLENDER_EXIT=0
-+ ls -lh scene-promo-high.glb
--rw-rw---- 1 root root 23M Jan  1 01:26 scene-promo-high.glb
-+ GT=/home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform
-+ /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform --version
++ bash src/optimize.sh
+gltf-transform: /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform
 4.5.1
-+ /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform weld scene-promo-high.glb promo-weld.glb
-info: scene-promo-high.glb (23.29 MB) → promo-weld.glb (23.74 MB)
-+ /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform simplify promo-weld.glb promo-simp.glb --ratio 0.14 --error 0.01
-info: promo-weld.glb (23.74 MB) → promo-simp.glb (12.92 MB)
-+ /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform resize promo-simp.glb promo-resize.glb --width 512 --height 512
-info: promo-simp.glb (12.92 MB) → promo-resize.glb (8.84 MB)
-+ /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform prune promo-resize.glb promo-prune.glb
-info: prune: Removed types... Accessor (142)
-info: promo-resize.glb (8.84 MB) → promo-prune.glb (8.37 MB)
-+ /home/hatch/workspace/tools/gltf-transform/node_modules/.bin/gltf-transform dedup promo-prune.glb scene-promo-opt.glb
-info: promo-prune.glb (8.37 MB) → scene-promo-opt.glb (7.53 MB)
+info: scene-promo-high.glb (18.21 MB) → promo-weld.glb (18.66 MB)
+info: promo-weld.glb (18.66 MB) → promo-simp.glb (8.35 MB)
+info: promo-simp.glb (8.35 MB) → promo-resize.glb (7.53 MB)
+info: prune: Removed types... Accessor (141)
+info: promo-resize.glb (7.53 MB) → promo-prune.glb (7.06 MB)
+info: promo-prune.glb (7.06 MB) → promo-dedup.glb (6.22 MB)
+REPAIR {"triangles": 980, "vertices_before": 1450, "vertices_after": 1538, "nonmanifold_before": 22, "nonmanifold_after": 0, "split_face_groups": 44, "geometry_hash_before": "93a84fd05b632c002a7d7e019b888d4021eb7385a660fcd26d5a85ab0fe8e7fb", "geometry_hash_after": "93a84fd05b632c002a7d7e019b888d4021eb7385a660fcd26d5a85ab0fe8e7fb", "geometry_unchanged": true, "object": "shore_foam_sparkle_merged", "mesh": "shore_foam_sparkle_merged", "prim": 0}
+REPAIR {"triangles": 10400, "vertices_before": 8242, "vertices_after": 8282, "nonmanifold_before": 10, "nonmanifold_after": 0, "split_face_groups": 20, "geometry_hash_before": "506ad840758dc70704b94e697f2117f429850f6d089fad060106fd8e1fca9ff7", "geometry_hash_after": "506ad840758dc70704b94e697f2117f429850f6d089fad060106fd8e1fca9ff7", "geometry_unchanged": true, "object": "trees_merged", "mesh": "trees_merged", "prim": 0}
+REPAIR {"triangles": 1158, "vertices_before": 804, "vertices_after": 804, "nonmanifold_before": 0, "nonmanifold_after": 0, "split_face_groups": 0, "geometry_hash_before": "a659d8099a04601e78bfb9b15c14e4c0edc505223903bdd4674985dfebda3b5d", "geometry_hash_after": "a659d8099a04601e78bfb9b15c14e4c0edc505223903bdd4674985dfebda3b5d", "geometry_unchanged": true, "object": "bushes_merged", "mesh": "bushes_merged", "prim": 0}
+REPAIR {"triangles": 4545, "vertices_before": 11659, "vertices_after": 11679, "nonmanifold_before": 5, "nonmanifold_after": 0, "split_face_groups": 10, "geometry_hash_before": "a5bb5a94a53b5e03000412e3ecddbdfb856eb2b8772f7a9b99f8d48ada593305", "geometry_hash_after": "a5bb5a94a53b5e03000412e3ecddbdfb856eb2b8772f7a9b99f8d48ada593305", "geometry_unchanged": true, "object": "grass_flowers_reeds_merged", "mesh": "grass_flowers_reeds_merged", "prim": 0}
+REPAIR {"triangles": 2040, "vertices_before": 1654, "vertices_after": 1658, "nonmanifold_before": 1, "nonmanifold_after": 0, "split_face_groups": 2, "geometry_hash_before": "03dae0f4fb92493b4ee037f8b2850b9d0df9f0f9bc6e0bab13ff720257a40830", "geometry_hash_after": "03dae0f4fb92493b4ee037f8b2850b9d0df9f0f9bc6e0bab13ff720257a40830", "geometry_unchanged": true, "object": "rocks_merged", "mesh": "rocks_merged", "prim": 0}
+REPAIR {"triangles": 3034, "vertices_before": 3519, "vertices_after": 3549, "nonmanifold_before": 8, "nonmanifold_after": 0, "split_face_groups": 15, "geometry_hash_before": "35ce9d164765c77d5080b9960be7de8ce9a180b2ee0e70ab915855628345f084", "geometry_hash_after": "35ce9d164765c77d5080b9960be7de8ce9a180b2ee0e70ab915855628345f084", "geometry_unchanged": true, "object": "decor_beds_merged", "mesh": "decor_beds_merged", "prim": 0}
+REPAIR {"triangles": 626, "vertices_before": 483, "vertices_after": 487, "nonmanifold_before": 1, "nonmanifold_after": 0, "split_face_groups": 2, "geometry_hash_before": "a6717e9fac5efaa04d0dc2078cdbeb4bffbf2885eeb0fba248232c975e3ee448", "geometry_hash_after": "a6717e9fac5efaa04d0dc2078cdbeb4bffbf2885eeb0fba248232c975e3ee448", "geometry_unchanged": true, "object": "far_islands_merged", "mesh": "far_islands_merged", "prim": 0}
+REPAIR {"triangles": 6064, "vertices_before": 5331, "vertices_after": 5351, "nonmanifold_before": 5, "nonmanifold_after": 0, "split_face_groups": 10, "geometry_hash_before": "a0270be5c631ffd665d54828b7b8c69133105aae2b349a6cea64416b49908509", "geometry_hash_after": "a0270be5c631ffd665d54828b7b8c69133105aae2b349a6cea64416b49908509", "geometry_unchanged": true, "object": "cloud_sea_sky_merged", "mesh": "cloud_sea_sky_merged", "prim": 0}
+REPAIR {"triangles": 6688, "vertices_before": 7886, "vertices_after": 7898, "nonmanifold_before": 3, "nonmanifold_after": 0, "split_face_groups": 6, "geometry_hash_before": "6658bc9dfcd7775c8b0ec00adcdabc1a5df37318d4725f9e7ba0a41ac9bfd21a", "geometry_hash_after": "6658bc9dfcd7775c8b0ec00adcdabc1a5df37318d4725f9e7ba0a41ac9bfd21a", "geometry_unchanged": true, "object": "Mesh_0", "mesh": "Mesh_0", "prim": 0}
+REPAIR {"triangles": 8835, "vertices_before": 11171, "vertices_after": 11183, "nonmanifold_before": 4, "nonmanifold_after": 0, "split_face_groups": 6, "geometry_hash_before": "b048a20f78eb65bef259cb6d76410b1ebbf712623a9f11f80d48a2d7df08e407", "geometry_hash_after": "b048a20f78eb65bef259cb6d76410b1ebbf712623a9f11f80d48a2d7df08e407", "geometry_unchanged": true, "object": "Mesh_0.001", "mesh": "Mesh_0.001", "prim": 0}
+REPAIR {"triangles": 26572, "vertices_before": 31832, "vertices_after": 31836, "nonmanifold_before": 2, "nonmanifold_after": 0, "split_face_groups": 2, "geometry_hash_before": "e183e229481304d68ee411593791baffe6571bc0900c28ad6f598825646dd80d", "geometry_hash_after": "e183e229481304d68ee411593791baffe6571bc0900c28ad6f598825646dd80d", "geometry_unchanged": true, "object": "Mesh_0.005", "mesh": "Mesh_0.005", "prim": 0}
+REPAIR {"triangles": 37175, "vertices_before": 43890, "vertices_after": 43898, "nonmanifold_before": 2, "nonmanifold_after": 0, "split_face_groups": 4, "geometry_hash_before": "da4151f87c2f6021fa1589ab251dee7418e61183f29d25c619a8c57b9e0ac23c", "geometry_hash_after": "da4151f87c2f6021fa1589ab251dee7418e61183f29d25c619a8c57b9e0ac23c", "geometry_unchanged": true, "object": "Mesh_0.006", "mesh": "Mesh_0.006", "prim": 0}
+REPAIR {"triangles": 2544, "vertices_before": 2284, "vertices_after": 2316, "nonmanifold_before": 9, "nonmanifold_after": 0, "split_face_groups": 16, "geometry_hash_before": "463a1368771a2ce4ddf638e01c67e6d53239133186ad6e5672ba8aed096289c9", "geometry_hash_after": "463a1368771a2ce4ddf638e01c67e6d53239133186ad6e5672ba8aed096289c9", "geometry_unchanged": true, "object": "Mesh_0.007", "mesh": "Mesh_0.007", "prim": 0}
+REPAIR {"triangles": 1676, "vertices_before": 1106, "vertices_after": 1128, "nonmanifold_before": 6, "nonmanifold_after": 0, "split_face_groups": 11, "geometry_hash_before": "05091edbf647923a79179bc27ababdc78ecf3ea7dcdba42afe313dfbddd800c3", "geometry_hash_after": "05091edbf647923a79179bc27ababdc78ecf3ea7dcdba42afe313dfbddd800c3", "geometry_unchanged": true, "object": "Mesh_0.008,Mesh_0.009", "mesh": "Mesh_0.008", "prim": 0}
+REPAIR_TOTAL nonmanifold_before=78 nonmanifold_after=0 geometry_unchanged_all=True
+OUT promo-repaired.glb bytes=11212416 sha256=1befb342502ed58d5dd5debfc5f4199ac92a015e2ea05209e46800df3f067ff1
+REPAIR_RESULT OK
+info: prune: Removed types... Accessor (52)
+info: promo-repaired.glb (11.21 MB) → scene-promo-opt.glb (6.23 MB)
+-rw-rw---- 1 root root 6.0M Jan  1 09:24 promo-dedup.glb
+-rw-rw---- 1 root root 6.8M Jan  1 09:23 promo-prune.glb
+-rw-rw---- 1 root root  11M Jan  1 09:24 promo-repaired.glb
+-rw-rw---- 1 root root 7.2M Jan  1 09:23 promo-resize.glb
+-rw-rw---- 1 root root 8.0M Jan  1 09:23 promo-simp.glb
+-rw-rw---- 1 root root  18M Jan  1 09:23 promo-weld.glb
+-rw-rw---- 1 root root  18M Jan  1 09:23 scene-promo-high.glb
+-rw-rw---- 1 root root 6.0M Jan  1 09:24 scene-promo-opt.glb
+2486162a0ea24e1a3635c45d0d87cc9eb34de5bb26e1c110db1687ea4bd7921f  scene-promo-high.glb
+e2499bcf6fc4dc17dab7d81663db6a6b8c5fec3f7fadc6defa128f44eab51a61  promo-weld.glb
+edc53a9f6f3c7e9797be7f902285c30079d1f29c5a939057cbbca6b3e654390f  promo-simp.glb
+8abf2000b72b38aaa0c01915bdafd947bb788f85d0e156a1328d66c909c54e0b  promo-resize.glb
+6fe8842da650a457f4f92092a51bb3b3f879c29eb87cb159069cbf9292f491fc  promo-prune.glb
+f68f76979d0b7007b28025c18b0771006e2d1f220c57221c916f2b9e716c65b6  promo-dedup.glb
+1befb342502ed58d5dd5debfc5f4199ac92a015e2ea05209e46800df3f067ff1  promo-repaired.glb
+7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608  scene-promo-opt.glb
 + echo OPTIMIZE_EXIT=0
 OPTIMIZE_EXIT=0
-+ ls -lh scene-promo-opt.glb
--rw-rw---- 1 root root 7.2M Jan  1 01:26 scene-promo-opt.glb
-+ sha256sum scene-promo-high.glb scene-promo-opt.glb /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/final/scene-promo-opt.glb
-e10ee59c556c311d0431620715713f58dad1e749b5f144eb35ef457205afee94  scene-promo-high.glb
-a7081fb0d2e9b12e11da4cb7403f3a7164016a6d5bf2028e9c5e5e39ff613424  scene-promo-opt.glb
-191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a  /home/hatch/workspace/yang-a8-promo-close003/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/final/scene-promo-opt.glb
 + date -Is
-2027-01-01T01:26:47+08:00
+2027-01-01T09:24:13+08:00

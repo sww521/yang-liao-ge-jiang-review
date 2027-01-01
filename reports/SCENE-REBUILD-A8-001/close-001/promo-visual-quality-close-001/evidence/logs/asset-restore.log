@@ -1,2 +1,2 @@
-assets/before/scene-a8-opt.glb -> restore-test/scene-a8-opt.glb bytes=5606760 sha256=fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c match=True
-assets/final/scene-promo-opt.glb -> restore-test/scene-promo-opt.glb bytes=7514468 sha256=191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a match=True
+assets/before/scene-a8-opt.glb bytes=5606760 sha256=fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c match=True (原件未覆盖)
+assets/final/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 match=True (CLOSE-004重生成)

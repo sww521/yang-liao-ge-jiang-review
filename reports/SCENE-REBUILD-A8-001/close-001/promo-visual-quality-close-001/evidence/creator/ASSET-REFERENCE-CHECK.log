@@ -1,4 +1,5 @@
-creator-test/project/assets/scene/scene-promo-opt.glb bytes=7514468 sha256=191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a is_final=True
-creator-test/project/assets/resources/scene-promo-opt.glb bytes=7514468 sha256=191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a is_final=True
+creator-test/project/assets/scene/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 is_final=True
+creator-test/project/assets/resources/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 is_final=True
 old_glb_referenced=False
 absolute_path_or_old_ref_hits=[]
+note sheep-candidate4-final.glb in creator-test/project/assets/sheep/ is the Creator-side scale reference asset, NOT part of scene GLB (CLOSE-004 exclusion verified by glb_inventory).

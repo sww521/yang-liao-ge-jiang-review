@@ -1,0 +1,14 @@
+TAGGED count=7
+PASS 1_root_excluded expected_excluded=True got=True
+PASS 2_direct_child_excluded expected_excluded=True got=True
+PASS 3_grandchild_excluded expected_excluded=True got=True
+PASS 4_deeper_excluded expected_excluded=True got=True
+PASS 4b_deepest_excluded expected_excluded=True got=True
+PASS 5_attachment_plaque_excluded expected_excluded=True got=True
+PASS 5b_attachment_cord_excluded expected_excluded=True got=True
+PASS 6_same_name_independent_plaque_kept expected_excluded=False got=False
+PASS 6b_same_name_independent_root_kept expected_excluded=False got=False
+PASS 7_normal_scene_object_kept expected_excluded=False got=False
+PASS 7b_normal_scene_child_kept expected_excluded=False got=False
+PASS 8_late_child_under_tagged_ancestor_excluded got=True
+SHEEP_EXCLUSION_TEST ALL PASS

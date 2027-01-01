@@ -835,12 +835,51 @@ def import_hy3d(name, path, loc, target_h, yaw=0.0):
     print(f"HY3D_OK {name} h={h:.2f} scale={scale:.3f} objects={len(new)}")
     return empty
 
+# CLOSE-004: sheep scale-reference must never enter the scene GLB.
+# Root cause of CLOSE-003 leak: imported hierarchy is
+# hero_sheep_scale_ref empty -> SheepRig -> HunyuanTrioSheep/Plaque/RedCord
+# (+ bones), so checking only the object name / direct parent missed every
+# mesh. Fix: tag the WHOLE imported subtree at import time and exclude by
+# tag + full ancestor chain at export. Name alone never excludes, so an
+# independent scene object that happens to share a name is kept.
+SHEEP_REF_PROP = "ylj_sheep_reference"
+
+def tag_sheep_reference(root):
+    """Tag root and every descendant as sheep-reference. Returns count."""
+    if root is None:
+        return 0
+    root[SHEEP_REF_PROP] = True
+    n = 1
+    for child in root.children_recursive:
+        child[SHEEP_REF_PROP] = True
+        n += 1
+    return n
+
+def is_sheep_reference(obj):
+    """True if obj or ANY ancestor is tagged sheep-reference."""
+    seen = set()
+    o = obj
+    while o is not None and id(o) not in seen:
+        seen.add(id(o))
+        try:
+            if o.get(SHEEP_REF_PROP):
+                return True
+        except Exception:
+            if getattr(o, SHEEP_REF_PROP, False):
+                return True
+        o = getattr(o, "parent", None)
+    return False
+
 def import_sheep():
     path = os.environ.get("YLJ_SHEEP_GLB", os.path.join(ROOT, "creator/assets/sheep/sheep-candidate4-final.glb"))
     if not os.path.exists(path):
         print("SHEEP_MISSING"); return None
     sx, sy, sz = ZONES["start"]
     ob = import_hy3d("hero_sheep_scale_ref_NOT_IN_SCENE_GLB", path, (sx, sy, sz), 1.15, yaw=0.9)
+    if ob is not None:
+        n = tag_sheep_reference(ob)
+        names = [ob.name] + [c.name for c in ob.children_recursive]
+        print(f"SHEEP_REF_TAGGED count={n} objects={names}")
     return ob
 
 def setup_world_light():
@@ -912,12 +951,14 @@ def stats():
 
 def export_glb(path, exclude_colls=("cameras", "lights")):
     bpy.ops.object.select_all(action='DESELECT')
+    excluded = []
     for o in bpy.data.objects:
         if o.type in ('CAMERA', 'LIGHT'): continue
         if any(c.name in exclude_colls for c in o.users_collection): continue
-        if o.name.startswith("hero_sheep"): continue
-        if o.parent and o.parent.name.startswith("hero_sheep"): continue
+        if is_sheep_reference(o):
+            excluded.append(o.name); continue
         o.select_set(True)
+    print(f"EXPORT_EXCLUDED_SHEEP_REF count={len(excluded)} objects={excluded}")
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True,
                               export_yup=True, export_apply=True, export_animations=False)
     print("EXPORTED", path, os.path.getsize(path))

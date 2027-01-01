@@ -1,10 +1,15 @@
 TEST 7 manifest-hash-tampered
+PURPOSE tampered manifest hash must fail gate
+INJECTION set manifest final_sha256 to zeros
+COMMAND /usr/bin/python3 /tmp/close004-neg-85pzgqth/pkg/src/gate_check.py --root /tmp/close004-neg-85pzgqth/pkg
 EXPECTED gate exit != 0
-ACTUAL gate exit = 1
+ACTUAL_EXIT 1
 DETECTED yes
+DETECTION_REASON ['FAIL manifest_final_sha256 ', 'FAIL sha256sums_all_match entries=160 bad=1', 'FAIL verify_script_passes rc=1', 'FAIL final_sha_matches_manifest 7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608']
 RESTORED_HASH_OK True
 --- gate output ---
 PASS exists:evidence/preflight/CLOSE003-PREFLIGHT-REPORT.md 
+PASS exists:evidence/preflight/CLOSE004-PREFLIGHT-REPORT.md 
 PASS exists:evidence/source-input-manifest.json 
 PASS exists:evidence/logs/clean-build.log 
 PASS exists:evidence/logs/clean-verify.log 
@@ -21,7 +26,18 @@ PASS exists:evidence/creator/ZIP-MANIFEST.txt
 PASS exists:evidence/creator/ZIP-SHA256.txt 
 PASS exists:evidence/creator/RESTORE-TEST.log 
 PASS exists:evidence/creator/ASSET-REFERENCE-CHECK.log 
+PASS exists:evidence/creator/ZIP-GLB-HASH-CHECK.log 
 PASS exists:evidence/hashes/asset-sha256.txt 
+PASS exists:evidence/export/sheep-reference-exclusion-report.md 
+PASS exists:evidence/export/sheep-reference-exclusion-test.log 
+PASS exists:evidence/export/final-glb-node-inventory.json 
+PASS exists:evidence/rebuild/STAGE-BY-STAGE-STATISTICS.csv 
+PASS exists:evidence/rebuild/STAGE-BY-STAGE-HASHES.txt 
+PASS exists:evidence/rebuild/REBUILD-DIFF-ROOT-CAUSE.md 
+PASS exists:evidence/rebuild/clean-rebuild-final.log 
+PASS exists:evidence/topology/nonmanifold-edge-diff.csv 
+PASS exists:evidence/topology/nonmanifold-investigation.md 
+PASS exists:evidence/topology/nonmanifold-before-after.log 
 PASS exists:assets/before/scene-a8-opt.glb 
 PASS exists:assets/final/scene-promo-opt.glb 
 PASS exists:src/build_scene.py 
@@ -30,8 +46,14 @@ PASS exists:src/verify_scene.py
 PASS exists:src/negative_tests.py 
 PASS exists:src/gate_check.py 
 PASS exists:src/route_data.json 
+PASS exists:src/test_sheep_exclusion.py 
+PASS exists:src/glb_inventory.py 
+PASS exists:src/repair_nonmanifold.py 
+PASS exists:src/audit_topology.py 
+PASS exists:src/optimize.sh 
 PASS exists:creator-test/README-E3.md 
 PASS exists:CLOSE003-TASK-RESULT-FINAL.md 
+PASS exists:CLOSE004-TASK-RESULT-FINAL.md 
 PASS exists:ART-DIRECTION-REPORT.md 
 PASS exists:DEFECT-ROOT-CAUSE.md 
 PASS exists:RESIDUAL-ISSUES.md 
@@ -44,27 +66,66 @@ PASS nonempty:evidence/renders/compare
 PASS nonempty:assets/source/props 
 FAIL manifest_final_sha256 
 PASS manifest_before_sha256 
-PASS manifest_final_bytes 7514468
+PASS manifest_final_bytes 6231684
+PASS manifest_sheep_reference_not_in_final_glb False
 PASS report_final_bytes_match 
 PASS report_no_pending_fill 
 PASS report_e3_unverified 
 SHA_MISMATCH FINAL-ASSET-MANIFEST.json
-FAIL sha256sums_all_match entries=136 bad=1
+FAIL sha256sums_all_match entries=160 bad=1
+FILE /tmp/close004-neg-85pzgqth/pkg/assets/final/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+STATS nodes=206 meshes=128 primitives=128 objects_with_mesh=194 materials=28 images=11
+TRIANGLES per_mesh=133619 per_node=150659
+VERTICES per_mesh=153715 per_node=175415
+FORBIDDEN_SEARCH ['HunyuanTrioSheep', 'Plaque', 'RedCord', 'HunyuanTrioBaked', 'redcord'] hits=[]
+INVENTORY_RESULT OK
+PASS final_glb_no_sheep_reference_residue rc=0
+PASS sheep_exclusion_tests_pass rc=0
 PASS audit_script_runs rc=0
-PASS focus_winding_outward [0.0079, 0.0112, 0.0098, 0.0128]
+PASS focus_winding_outward [0.0077, 0.0112, 0.0088, 0.0128]
+PASS focus_nonmanifold_zero:trees nonmanifold=0
+PASS focus_nonmanifold_zero:bushes nonmanifold=0
+PASS focus_nonmanifold_zero:rocks nonmanifold=0
+PASS focus_nonmanifold_zero:far nonmanifold=0
+PASS total_nonmanifold_zero nonmanifold=0
 FAIL verify_script_passes rc=1
-PASS creator_zip_readable files=25
-PASS creator_zip_has_final_glb ['project/assets/scene/scene-promo-opt.glb', 'project/assets/resources/scene-promo-opt.glb']
-PASS creator_zip_glb_is_final 191d6970c6ed0334
+37c1a3e19f7d0f8a19198c", "nodes": 204, "meshes": 199, "primitives": 199, "objects": 199, "vertices": 106817, "triangles": 100657, "triangles_per_mesh": 100657, "triangles_per_node": 100657, "vertices_per_node": 106817, "sheep_reference_hits": ["HunyuanTrioSheep", "Plaque", "RedCord", "HunyuanTrioBaked", "redcord.001", "plaque"], "faces_note": "GLB primitives are triangles; faces==triangles here, vertices!=faces", "materials": 28, "images": 9, "image_bytes": 1327295, "image_formats": {"image/png": 6, "image/jpeg": 3}, "embedded_resources": 209, "extensions": []}
+PASS before_sha_matches_manifest fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c
+PASS final_glb_exists assets/final/scene-promo-opt.glb
+STATS final {"file": "assets/final/scene-promo-opt.glb", "bytes": 6231684, "sha256": "7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608", "nodes": 206, "meshes": 128, "primitives": 128, "objects": 194, "vertices": 153715, "triangles": 133619, "triangles_per_mesh": 133619, "triangles_per_node": 150659, "vertices_per_node": 175415, "sheep_reference_hits": [], "faces_note": "GLB primitives are triangles; faces==triangles here, vertices!=faces", "materials": 28, "images": 11, "image_bytes": 444524, "image_formats": {"image/png": 3, "image/jpeg": 8}, "embedded_resources": 137, "extensions": []}
+FAIL final_sha_matches_manifest 7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+PASS final_bytes_matches_manifest 6231684 vs 6231684
+PASS final_triangles_matches_manifest 133619 vs 133619
+PASS final_vertices_matches_manifest 153715 vs 153715
+PASS final_meshes_matches_manifest 128 vs 128
+PASS final_materials_matches_manifest 28 vs 28
+PASS final_images_matches_manifest 11 vs 11
+PASS final_nodes_matches_manifest 206 vs 206
+PASS final_triangles_per_node_matches_manifest 150659 vs 150659
+PASS final_no_sheep_reference_residue []
+PASS route_data_exists 
+PASS route_points 23
+PASS route_no_big_height_gaps gaps=0
+RESULT FAIL final_sha_matches_manifest
+
+PASS creator_zip_readable files=25 bad=None
+PASS creator_zip_no_duplicate_paths []
+PASS creator_zip_no_unsafe_paths []
+PASS creator_zip_has_final_glb ['project/assets/resources/scene-promo-opt.glb', 'project/assets/scene/scene-promo-opt.glb']
+ZIP_GLB path=project/assets/resources/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 expected=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 match=True
+PASS creator_zip_glb_is_final:project/assets/resources/scene-promo-opt.glb 7067bb3cbda3b282
+ZIP_GLB path=project/assets/scene/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 expected=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 match=True
+PASS creator_zip_glb_is_final:project/assets/scene/scene-promo-opt.glb 7067bb3cbda3b282
 PASS creator_zip_no_old_glb 
 PASS creator_zip_sha_matches 
-NOTE negative report check skipped only during negative-suite generation; final gate runs without this flag
 PASS skill_ledger:yang-blender-qa-render-check 
 PASS skill_ledger:yang-blender-asset-optimization 
 PASS skill_ledger:yang-blender-export-cocos 
 PASS skill_ledger:myths-systematic-debugging 
 PASS skill_ledger:defect-discovery 
+PASS skill_ledger:myths-tdd-workflow 
 PASS skill_ledger:proof_of_work 
 PASS skill_ledger:myths-verification-before-completion 
+PASS skill_ledger:code-quality-gate 
 GATE_RESULT FAIL manifest_final_sha256,sha256sums_all_match,verify_script_passes
 

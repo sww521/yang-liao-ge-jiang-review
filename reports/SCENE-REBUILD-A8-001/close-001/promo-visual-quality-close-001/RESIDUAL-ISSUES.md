@@ -18,3 +18,7 @@
 9. 最终 GLB 混入主角羊贴图（trio-baked-2048/trio-baked-normal-1024/plaque）与 cord/RedCord 网格：build_scene 导入羊做比例参照，export 排除 hero_sheep 对象但贴图与绳索网格仍被导出。占最终包体一部分（14 图共 1594664 字节含此三图）。本轮为证据闭环，未擅自改场景/重导最终 GLB（会使渲染与 Creator 包失效）；是否清理重导须用户+老登裁决后另轮执行。
 10. 干净重建非字节级复现：Blender glTF 导出 accessor 顺序非确定，dedup 共享 Mesh 计数使重建 137443 面/7526864 字节 vs 最终 136987 面/7514468 字节；几何统计与焦点法线审计一致。不得宣称哈希级复现。
 11. 顶点 NORMAL 反向率 after：trees 1.32%、far 1.86%（口径B），非零；绕序内向率 after 0.79%-1.28%。视觉黑面是否消除以 Creator E3 为准。
+
+## CLOSE-004 更新（2027-01-01T09:30:48+08:00）
+9/10/11 项状态更新：第9项羊贴图/cord 泄漏已修复（最终 GLB 无羊节点/网格/材质/贴图）；第10项重建差异已定位 dedup 分组机制，仍非字节级复现（不宣称）；第11项 NORMAL 反向率仍非零（trees 1.44%、far 2.46%），保留。
+新增残余：Creator E3/E4/E5 仍 UNVERIFIED；任务书非流形表 before 列与同脚本复算不一致（trees 2 vs 1、rocks 3 vs 0）已如实记录待老登确认口径；dedup 分组非确定使每次干净构建字节/按 Mesh 面数可变，最终版以入仓哈希为准。

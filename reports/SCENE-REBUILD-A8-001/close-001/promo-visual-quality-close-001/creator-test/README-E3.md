@@ -1,7 +1,7 @@
-# Creator 3.8.6 独立测试工程（CLOSE-003）
+# Creator 3.8.6 独立测试工程（CLOSE-004）
 
 E3 状态：UNVERIFIED。阿九本机 Linux 无 Creator，不得宣称 E3 通过；须用户 Windows 实测。
-唯一最终 GLB：assets/final/scene-promo-opt.glb，7514468 字节，SHA256 191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a。
+唯一最终 GLB：assets/final/scene-promo-opt.glb，6231684 字节，SHA256 7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608（CLOSE-004：羊参照整子树已排除、非流形边已修复为 0）。
 工程内 project/assets/scene/scene-promo-opt.glb 与 project/assets/resources/scene-promo-opt.glb 均为同一最终版（哈希见 ASSET-REFERENCE-CHECK.log），不引用旧版 scene-a8-opt.glb，不依赖本机绝对路径。
 
 ## 操作（零编程基础版）

@@ -1,0 +1,11 @@
+TEST1 delete-final-glb gate_rc=1 DETECTED restored=True
+TEST2 flip-one-byte-final-glb gate_rc=1 DETECTED restored=True
+TEST3 delete-audit-log gate_rc=1 DETECTED restored=True
+TEST4 audit-script-fails gate_rc=1 DETECTED restored=True
+TEST5 negative-suite-fails gate_rc=1 DETECTED restored=True
+TEST6 delete-creator-zip gate_rc=1 DETECTED restored=True
+TEST7 manifest-hash-tampered gate_rc=1 DETECTED restored=True
+TEST8 report-bytes-tampered gate_rc=1 DETECTED restored=True
+TEST9 creator-zip-old-glb-reference gate_rc=1 DETECTED restored=True
+TEST10 delete-skill-ledger gate_rc=1 DETECTED restored=True
+NEGATIVE_RESULT ALL PASS

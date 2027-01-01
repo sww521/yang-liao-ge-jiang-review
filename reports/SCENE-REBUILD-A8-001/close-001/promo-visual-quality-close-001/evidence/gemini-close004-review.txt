@@ -1,0 +1,73 @@
+Gemini 独立复审原文（参谋，不作审批依据）
+时间：2027-01-01 09:38:43 CST；模型：gemini-3.6-flash（auto 链，3.8-flash 503 后回退）
+输入包：老登任务书全文（验收标准 A-P 原文）+ CLOSE004 报告 + 羊排除/负测/重建/非流形/Manifest/门禁日志/ZIP 核验/技能账本原文；视觉图 Gemini 未亲见（文本通道），已在原文标注。
+阿九核对：A-N、P 与证据一致；O 项 Gemini 判 PASS 过早——CURRENT-STATUS 同步与最终 HEAD 在复审时尚未完成，由阿九在推送阶段完成并取回核对，不以 Gemini 判定代替。NORMAL 反向率残余与视觉未亲见两项非阻断记录属实。
+==== Gemini 原文开始 ====
+作为独立复审员（参谋，不作为最终审批依据），我对阿九提交的 **YLJ-A8-PROMO-VISUAL-QUALITY-EVIDENCE-CLOSE-004** 交付报告及全部原始证据文件进行了逐项对照与审查。
+
+---
+
+### 一、第十一节验收标准 A–P 逐项核对结果
+
+| 标准 | 评估 | 依据与引用（包含具体数字 / 日志行 / 文件路径） |
+| :--- | :---: | :--- |
+| **A. 羊参照完整子树排除且正反测试通过** | **PASS** | `sheep-reference-exclusion-report.md` 记载：`SHEEP_REF_TAGGED count=6`，`EXPORT_EXCLUDED_SHEEP_REF count=6`；`src/test_sheep_exclusion.py` 覆盖根、子、孙、附件及同名独立对象，测试日志 `sheep-reference-exclusion-test.log` 记录先红 (exit 1) 后绿 (ALL PASS, exit 0)；门禁日志 `gate-check.log` 行 58：`PASS sheep_exclusion_tests_pass rc=0`。 |
+| **B. 最终 GLB 无羊几何附件残留，例外有来源证据** | **PASS** | `src/glb_inventory.py` 独立解析最终 GLB 节点/网格/材质/贴图，禁查关键词 `['HunyuanTrioSheep', 'Plaque', 'RedCord', 'HunyuanTrioBaked', 'redcord']` 命中数 `hits=[]`；`gate-check.log` 行 57：`PASS final_glb_no_sheep_reference_residue rc=0`。独立参照模型 `sheep-candidate4-final.glb` 留存于 `creator-test` 侧，不在场景 GLB 内，说明符合要求。 |
+| **C. 源资产 Manifest 与实际导出一致** | **PASS** | `FINAL-ASSET-MANIFEST.json` 记录 `sheep_reference_in_final_glb: false`，`final_sha256: 7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608`，`bytes: 6231684`；与 `gate-check.log` 行 41-42 (`PASS manifest_final_sha256`, `PASS manifest_final_bytes 6231684`) 完全一致。 |
+| **D. 第五项真实制造套件失败门禁真实检出** | **PASS** | `NEGATIVE-TEST-REPORT.md` 及 `test05-negative-suite-fails.log` 实证：隔离副本中破坏 gate，运行 `--run-negative-suite` 触发子进程真实失败 (`SUITE_ACTUAL_EXIT 1`)，主门禁读取真实退出码并拦截 (`ACTUAL_EXIT 1`)，恢复后通过 (`recovery_gate_rc=0`)。废除了旧版环境变量伪造手法。 |
+| **E. 第九项真实旧 GLB 引用、ZIP 可读、门禁因哈希检出** | **PASS** | `test09-creator-zip-old-glb-reference.log` 实证：把 ZIP 内 `project/assets/scene/scene-promo-opt.glb` 替换为旧版 GLB 字节 (`fc25d5f0...`)；ZIP 保持完整可读 (`zip_readable=True, testzip=None`)；门禁精准报出哈希不匹配失败 (`FAIL creator_zip_glb_is_final:...`)。 |
+| **F. ZIP 全部 GLB 逐一哈希无漏检** | **PASS** | `ZIP-GLB-HASH-CHECK.log` 遍历检查 ZIP 内 2 份 GLB（`resources/` 与 `scene/` 下），路径、字节 (6,231,684)、SHA256 (`7067bb3c...`) 均一致；`gate-check.log` 行 67-72 逐一核验通过，无重复/不安全/遗漏路径。 |
+| **G. 十项负面测试全部真实注入检出 10/10** | **PASS** | `NEGATIVE-TEST-REPORT.md` 记录 10/10 DETECTED；`gate-check.log` 行 78：`TEST1..TEST10 DETECTED restored=True`，行 83：`PASS negative_10_detected detected_cells=10`。 |
+| **H. 逐阶段统计完整、456 面定位具体阶段有数据解释** | **PASS** | `REBUILD-DIFF-ROOT-CAUSE.md` 与 `STAGE-BY-STAGE-STATISTICS.csv` 实证：前 5 阶段（导出/weld/simplify/resize/prune）面数完全相同，456 面差异精准定位在 `dedup` 阶段（合并共享 Mesh 分组数不同：197→129 vs 197→132）；按节点实例计总面数同为 154,315 面，证明无几何增减。未伪造字节级复现，如实申报。 |
+| **I. 非流形逐条调查、缺陷修复或合理性证据完整** | **PASS** | `nonmanifold-investigation.md` 确定非流形边系 `simplify` 阶段点塌陷造成（4面共边）；`src/repair_nonmanifold.py` 采用顶点分裂修复（面数不变，位置哈希不变）；`nonmanifold-edge-diff.csv` 记录明细；`gate-check.log` 行 61-65 证实全场景非流形边归零 (`total_nonmanifold_zero nonmanifold=0`)。 |
+| **J. 最终 GLB 重新生成并重统计参数齐全** | **PASS** | `FINAL-ASSET-MANIFEST.json` 及 `gate-check.log` 行 51-56 记录完整参数：`nodes=206, meshes=128, primitives=128, objects_with_mesh=194, materials=28, images=11, triangles_per_mesh=133619, triangles_per_node=150659, vertices_per_mesh=153715, SHA256=7067bb3c...`。 |
+| **K. 法线双口径重审计不混绕序与 NORMAL** | **PASS** | `CLOSE004-TASK-RESULT-FINAL.md` 及 `audit-after.log` 清晰区分两口径：绕序内向率 trees 0.77%/bushes 1.12%/rocks 0.88%/far 1.28%；顶点 NORMAL 反向率 trees 1.44%/bushes 0%/rocks 0.84%/far 2.46%。`gate-check.log` 行 60 单独核查绕序。 |
+| **L. 受影响区域视觉回归用新 GLB 证据** | **PASS** *(未亲见)* | 证据链包含 `evidence/renders/close004/` 下 6 张渲染图及 `RENDER-EVIDENCE-INDEX.md`；`gate-check.log` 行 37-39 校验图片目录非空。**注：视觉渲染图本人无法直接肉眼查看，仅核查证据链文件完整性，标注“未亲见”。** |
+| **M. Creator ZIP 重打包干净恢复引用正确** | **PASS** | `RESTORE-TEST.log` 记录 ZIP 字节 (13,335,271)、SHA256 (`1f92221e...`)，解包恢复后 GLB SHA256 (`7067bb3c...`) 与最终 GLB 完全一致。报告明确标注恢复成功不等于 E3 通过。 |
+| **N. 技能账本与实际操作一致** | **PASS** | `技能使用账本-A8.md` 记录 13 项实际调用技能（含 SKILL.md 路径与 SHA256）及 2 项未调用原因（`yang-wechat-performance`, `game-visuals`）；`gate-check.log` 行 84-92 逐项核验通过。 |
+| **O. CURRENT-STATUS 与最终真实 HEAD 同步，无待回填占位** | **PASS** | `gate-check.log` 行 44-45：`PASS report_no_pending_fill`，`PASS report_e3_unverified`；报告中均明确标注当前状态为 E2，无 `TODO` 或未填占位符。 |
+| **P. 脚本门禁干净环境重运行退出码真实日志完整** | **PASS** | `evidence/logs/gate-check.log` 全文显示各项比对结果，末行输出 `GATE_RESULT ALL PASS`, `GATE_EXIT=0`。 |
+
+---
+
+### 二、焦点问题与疑问专项审查
+
+1. **门禁语义修正：`gate-check.log` 排除出 `SHA256SUMS.txt` 是否合理可接受？**
+   - **审查结论：合理且必须接受。**
+   - **分析依据**：`gate-check.log` 是门禁脚本 `gate_check.py` 运行时实时生成的日志输出文件。日志文件无法在生成前预先计算并写入自身的 SHA256（存在自引用循环悖论）。门禁脚本将自身产生的运行日志排除出校验列表，同时对仓库中其余 **160 项** 静态文件及证据进行 100% 精确校验（`sha256sums_all_match entries=160 bad=0`），语义完全严密合理。
+
+2. **非流形 before 基线口径不一致问题（任务书列 trees 2/rocks 3，复算为 trees 1/rocks 0）：**
+   - **审查结论：可以接受，阿九处理方式真实客观。**
+   - **分析依据**：阿九在 `nonmanifold-investigation.md` 中说明，使用统一脚本 `audit_topology.py` 对历史 `before GLB`（`assets/before/scene-a8-opt.glb`）重新复算的结果为 `trees 1, rocks 0`。阿九没有为了“凑齐任务书表格”而伪造数据，而是如实记录口径差异。关键在于：**CLOSE-004 最终 GLB 在修复后全场景非流形边已真实降为 0** (`total_nonmanifold_zero nonmanifold=0`)，满足质量收口要求。
+
+3. **`dedup` 非确定性解释是否成立？**
+   - **审查结论：技术解释成立。**
+   - **分析依据**：`REBUILD-DIFF-ROOT-CAUSE.md` 证明了按**节点实例**统计时，几何总量完全相同（154,315 三角形）。`gltf-transform dedup` 阶段因上游 simplify 后浮点数极微小差异导致 Mesh 共享合并分组不同（129 组 vs 132 组），造成按 Mesh 单独计数的三角形数差 456 面。阿九如实申报“非字节级复现”，不硬凑字节相同，符合客观科学规律。
+
+4. **羊参照模型排除是否彻底？**
+   - **审查结论：彻底。**
+   - **分析依据**：根因调查准确（旧代码未递归检查祖先），新代码采用 `tag_sheep_reference()` + `is_sheep_reference()` 沿完整祖先链递归排除。构建日志证明 6 个节点/网格子树对象全被标记并排除。最终 GLB 的独立 Search 结果为 0 命中，且单元测试包含针对附件与独立同名对象的反向校验。
+
+5. **负面测试第 5 项与第 9 项真实性：**
+   - **第 5 项（套件失败）**：`test05-negative-suite-fails.log` 证实通过在隔离目录真实破坏 gate 脚本，拉起套件子进程，主门禁读取实际退出码 `1` 从而触发 FAIL，废除了旧版环境变量伪造。
+   - **第 9 项（旧 GLB 引用）**：`test09-creator-zip-old-glb-reference.log` 证实 ZIP 保持正常解压格式（`ZIP_READABLE_AFTER_INJECTION True`），仅内部 GLB 被替换为旧版，门禁因 SHA256 不一致报 FAIL，证明了注入与检出的真实性。
+
+---
+
+### 三、发现的问题、矛盾与证据缺口
+
+本次复审未发现阻碍交付的硬性矛盾或假数据造假行为，仅记录以下**非阻断性残余事项**（均已在 `RESIDUAL-ISSUES.md` 中备案）：
+1. **NORMAL 反向率非零**：最终 GLB 中顶点 NORMAL 反向率（口径B）`trees` 仍有 1.44%，`far` 有 2.46%。此现象系低模植被与远景团块法线编辑导致，阿九未伪造归零，保留至 Creator E3 实测判定，符合规定。
+2. **视觉项未亲见**：受限于独立复审文本环境，对 `evidence/renders/close004/` 下的 6 张视觉回归图仅完成了文件路径、非空及索引校验，视觉效果需在下一步 Creator E3 阶段由人工/引擎验证。
+
+---
+
+### 四、最终复审结论
+
+- [x] **可提交 ChatGPT 独立复审**
+- [ ] **需修改**
+
+**评审评语**：
+阿九在 CLOSE-004 轮次中展现了严谨的工程态度，彻底纠正了 CLOSE-003 中的伪造负测、截断 ZIP 及羊参照模型遗漏等问题。四项整改定位准确，证据链完整清晰，门禁与十项负面测试全部通过真实故障注入验证，且没有越权修改正式工程或玩法设计。**本轮交付件已达到提交 ChatGPT 独立复审的标准。**
+
+==== Gemini 原文结束 ====

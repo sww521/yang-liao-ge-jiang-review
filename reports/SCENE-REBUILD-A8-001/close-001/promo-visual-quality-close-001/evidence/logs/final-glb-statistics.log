@@ -1,22 +1,5 @@
-统一统计口径：字节/nodes/meshes/primitives/objects(引用mesh的node)/vertices/triangles(GLB面=三角面)/materials/images/贴图字节/格式/bufferViews
-FINAL {"file": "assets/final/scene-promo-opt.glb", "bytes": 7514468, "sha256": "191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a", "nodes": 209, "meshes": 129, "primitives": 129, "objects": 197, "vertices": 157409, "triangles": 136987, "materials": 31, "images": 14, "image_bytes": 1594664, "image_formats": {"image/png": 6, "image/jpeg": 8}, "embedded_buffer_views": 141, "extensions": []}
-BEFORE {"file": "assets/before/scene-a8-opt.glb", "bytes": 5606760, "sha256": "fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c", "nodes": 204, "meshes": 199, "primitives": 199, "objects": 199, "vertices": 106817, "triangles": 100657, "materials": 28, "images": 9, "image_bytes": 1327295, "image_formats": {"image/png": 6, "image/jpeg": 3}, "embedded_buffer_views": 209, "extensions": []}
-verify exit=0
-PASS manifest_exists 
-PASS before_glb_exists assets/before/scene-a8-opt.glb
-STATS before {"file": "assets/before/scene-a8-opt.glb", "bytes": 5606760, "sha256": "fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c", "nodes": 204, "meshes": 199, "primitives": 199, "objects": 199, "vertices": 106817, "triangles": 100657, "faces_note": "GLB primitives are triangles; faces==triangles here, vertices!=faces", "materials": 28, "images": 9, "image_bytes": 1327295, "image_formats": {"image/png": 6, "image/jpeg": 3}, "embedded_resources": 209, "extensions": []}
-PASS before_sha_matches_manifest fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c
-PASS final_glb_exists assets/final/scene-promo-opt.glb
-STATS final {"file": "assets/final/scene-promo-opt.glb", "bytes": 7514468, "sha256": "191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a", "nodes": 209, "meshes": 129, "primitives": 129, "objects": 197, "vertices": 157409, "triangles": 136987, "faces_note": "GLB primitives are triangles; faces==triangles here, vertices!=faces", "materials": 31, "images": 14, "image_bytes": 1594664, "image_formats": {"image/png": 6, "image/jpeg": 8}, "embedded_resources": 141, "extensions": []}
-PASS final_sha_matches_manifest 191d6970c6ed0334906ab29d101bece29ad52e27c4f6ea55aa4719dc7a2fc05a
-PASS final_bytes_matches_manifest 7514468 vs 7514468
-PASS final_triangles_matches_manifest 136987 vs 136987
-PASS final_vertices_matches_manifest 157409 vs 157409
-PASS final_meshes_matches_manifest 129 vs 129
-PASS final_materials_matches_manifest 31 vs 31
-PASS final_images_matches_manifest 14 vs 14
-PASS final_nodes_matches_manifest 209 vs 209
-PASS route_data_exists 
-PASS route_points 23
-PASS route_no_big_height_gaps gaps=0
-RESULT ALL PASS
+FILE assets/final/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+nodes=206 meshes=128 primitives=128 objects_with_mesh=194 materials=28 images=11 image_bytes=444524 image_formats={'image/png': 3, 'image/jpeg': 8}
+triangles_per_mesh=133619 triangles_per_node=150659 vertices_per_mesh=153715 vertices_per_node=175415
+sheep_reference_residue=none (glb_inventory --forbid HunyuanTrioSheep,Plaque,RedCord,HunyuanTrioBaked,redcord exit 0)
+nonmanifold_edges_total=0 (audit_normals.py)

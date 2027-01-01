@@ -1,0 +1,116 @@
+TEST 9 creator-zip-old-glb-reference
+PURPOSE old GLB content in one ZIP copy must fail gate by hash
+INJECTION replace project/assets/scene/scene-promo-opt.glb inside valid ZIP with before GLB bytes
+COMMAND /usr/bin/python3 /tmp/close004-neg-85pzgqth/pkg/src/gate_check.py --root /tmp/close004-neg-85pzgqth/pkg
+EXPECTED gate exit != 0 due to that entry hash mismatch; ZIP readable
+ACTUAL_EXIT 1
+DETECTED yes
+DETECTION_REASON ['FAIL sha256sums_all_match entries=160 bad=1', 'FAIL creator_zip_glb_is_final:project/assets/scene/scene-promo-opt.glb fc25d5f06eadf8f8', 'FAIL creator_zip_sha_matches ']
+RESTORED_HASH_OK True
+ZIP_READABLE_AFTER_INJECTION True testzip=None
+REPLACED_ENTRY project/assets/scene/scene-promo-opt.glb
+INJECTED_OLD_GLB_SHA256 fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c
+ALL_GLB_ENTRIES ['project/assets/resources/scene-promo-opt.glb', 'project/assets/scene/scene-promo-opt.glb']
+--- gate output ---
+PASS exists:evidence/preflight/CLOSE003-PREFLIGHT-REPORT.md 
+PASS exists:evidence/preflight/CLOSE004-PREFLIGHT-REPORT.md 
+PASS exists:evidence/source-input-manifest.json 
+PASS exists:evidence/logs/clean-build.log 
+PASS exists:evidence/logs/clean-verify.log 
+PASS exists:evidence/logs/clean-environment.txt 
+PASS exists:evidence/logs/final-glb-statistics.log 
+PASS exists:evidence/logs/asset-restore.log 
+PASS exists:evidence/normals/audit-before.log 
+PASS exists:evidence/normals/audit-after.log 
+PASS exists:evidence/normals/normals-comparison.csv 
+PASS exists:evidence/normals/NORMAL-AUDIT-METHOD.md 
+PASS exists:evidence/renders/RENDER-EVIDENCE-INDEX.md 
+PASS exists:evidence/creator/A8-CREATOR-E3-TEST-PACKAGE.zip 
+PASS exists:evidence/creator/ZIP-MANIFEST.txt 
+PASS exists:evidence/creator/ZIP-SHA256.txt 
+PASS exists:evidence/creator/RESTORE-TEST.log 
+PASS exists:evidence/creator/ASSET-REFERENCE-CHECK.log 
+PASS exists:evidence/creator/ZIP-GLB-HASH-CHECK.log 
+PASS exists:evidence/hashes/asset-sha256.txt 
+PASS exists:evidence/export/sheep-reference-exclusion-report.md 
+PASS exists:evidence/export/sheep-reference-exclusion-test.log 
+PASS exists:evidence/export/final-glb-node-inventory.json 
+PASS exists:evidence/rebuild/STAGE-BY-STAGE-STATISTICS.csv 
+PASS exists:evidence/rebuild/STAGE-BY-STAGE-HASHES.txt 
+PASS exists:evidence/rebuild/REBUILD-DIFF-ROOT-CAUSE.md 
+PASS exists:evidence/rebuild/clean-rebuild-final.log 
+PASS exists:evidence/topology/nonmanifold-edge-diff.csv 
+PASS exists:evidence/topology/nonmanifold-investigation.md 
+PASS exists:evidence/topology/nonmanifold-before-after.log 
+PASS exists:assets/before/scene-a8-opt.glb 
+PASS exists:assets/final/scene-promo-opt.glb 
+PASS exists:src/build_scene.py 
+PASS exists:src/audit_normals.py 
+PASS exists:src/verify_scene.py 
+PASS exists:src/negative_tests.py 
+PASS exists:src/gate_check.py 
+PASS exists:src/route_data.json 
+PASS exists:src/test_sheep_exclusion.py 
+PASS exists:src/glb_inventory.py 
+PASS exists:src/repair_nonmanifold.py 
+PASS exists:src/audit_topology.py 
+PASS exists:src/optimize.sh 
+PASS exists:creator-test/README-E3.md 
+PASS exists:CLOSE003-TASK-RESULT-FINAL.md 
+PASS exists:CLOSE004-TASK-RESULT-FINAL.md 
+PASS exists:ART-DIRECTION-REPORT.md 
+PASS exists:DEFECT-ROOT-CAUSE.md 
+PASS exists:RESIDUAL-ISSUES.md 
+PASS exists:技能使用账本-A8.md 
+PASS exists:FINAL-ASSET-MANIFEST.json 
+PASS exists:SHA256SUMS.txt 
+PASS nonempty:evidence/renders/before 
+PASS nonempty:evidence/renders/after 
+PASS nonempty:evidence/renders/compare 
+PASS nonempty:assets/source/props 
+PASS manifest_final_sha256 
+PASS manifest_before_sha256 
+PASS manifest_final_bytes 6231684
+PASS manifest_sheep_reference_not_in_final_glb False
+PASS report_final_bytes_match 
+PASS report_no_pending_fill 
+PASS report_e3_unverified 
+SHA_MISMATCH evidence/creator/A8-CREATOR-E3-TEST-PACKAGE.zip
+FAIL sha256sums_all_match entries=160 bad=1
+FILE /tmp/close004-neg-85pzgqth/pkg/assets/final/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+STATS nodes=206 meshes=128 primitives=128 objects_with_mesh=194 materials=28 images=11
+TRIANGLES per_mesh=133619 per_node=150659
+VERTICES per_mesh=153715 per_node=175415
+FORBIDDEN_SEARCH ['HunyuanTrioSheep', 'Plaque', 'RedCord', 'HunyuanTrioBaked', 'redcord'] hits=[]
+INVENTORY_RESULT OK
+PASS final_glb_no_sheep_reference_residue rc=0
+PASS sheep_exclusion_tests_pass rc=0
+PASS audit_script_runs rc=0
+PASS focus_winding_outward [0.0077, 0.0112, 0.0088, 0.0128]
+PASS focus_nonmanifold_zero:trees nonmanifold=0
+PASS focus_nonmanifold_zero:bushes nonmanifold=0
+PASS focus_nonmanifold_zero:rocks nonmanifold=0
+PASS focus_nonmanifold_zero:far nonmanifold=0
+PASS total_nonmanifold_zero nonmanifold=0
+PASS verify_script_passes rc=0
+PASS creator_zip_readable files=25 bad=None
+PASS creator_zip_no_duplicate_paths []
+PASS creator_zip_no_unsafe_paths []
+PASS creator_zip_has_final_glb ['project/assets/resources/scene-promo-opt.glb', 'project/assets/scene/scene-promo-opt.glb']
+ZIP_GLB path=project/assets/resources/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 expected=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 match=True
+PASS creator_zip_glb_is_final:project/assets/resources/scene-promo-opt.glb 7067bb3cbda3b282
+ZIP_GLB path=project/assets/scene/scene-promo-opt.glb bytes=5606760 sha256=fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c expected=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 match=False
+FAIL creator_zip_glb_is_final:project/assets/scene/scene-promo-opt.glb fc25d5f06eadf8f8
+PASS creator_zip_no_old_glb 
+FAIL creator_zip_sha_matches 
+PASS skill_ledger:yang-blender-qa-render-check 
+PASS skill_ledger:yang-blender-asset-optimization 
+PASS skill_ledger:yang-blender-export-cocos 
+PASS skill_ledger:myths-systematic-debugging 
+PASS skill_ledger:defect-discovery 
+PASS skill_ledger:myths-tdd-workflow 
+PASS skill_ledger:proof_of_work 
+PASS skill_ledger:myths-verification-before-completion 
+PASS skill_ledger:code-quality-gate 
+GATE_RESULT FAIL sha256sums_all_match,creator_zip_glb_is_final:project/assets/scene/scene-promo-opt.glb,creator_zip_sha_matches
+

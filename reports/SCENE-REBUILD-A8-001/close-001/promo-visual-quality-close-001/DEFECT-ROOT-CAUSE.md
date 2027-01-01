@@ -27,3 +27,10 @@
 ## 残余风险
 - Creator 运行时光照与 Cycles 不同，最终黑/亮判定以用户 Windows Creator 3.8.6 复验录像为准（E3 未验证）。
 - Hy3D 道具（晨钟亭/水闸/鹅/集市摊/花车）为单网格烘焙贴图，其法线由生成服务产出，未发现整片发黑；近景图供 Gemini/用户裁决。
+
+## CLOSE-004 四项根因与修复（2027-01-01T09:30:48+08:00）
+1. 羊泄漏：旧导出过滤只查对象名+直接父节点，SheepRig 下的 HunyuanTrioSheep/Plaque/RedCord 全漏。修复为导入整子树打标记+导出祖先链排除，正反测试通过，最终 GLB 无残留。
+2. 负测假注入：旧第5项环境变量伪造、第9项截断 ZIP、ZIP 只查第一份 GLB。修复为真实注入（破坏 gate 使套件真失败+总门禁读实际退出码；有效 ZIP 内替换一份旧 GLB）与 ZIP 全量哈希。
+3. 456 面差异：dedup 合并共享 Mesh 分组非确定，按 Mesh 计差 456、按节点计同为 154315，逐阶段数据证明，非几何差异。
+4. 非流形边：simplify 塌陷产生（导出/weld 为 0），顶点分裂修复到全场景 0，几何位置集合哈希不变。
+详见 evidence/export、evidence/rebuild、evidence/topology、evidence/negative-tests。

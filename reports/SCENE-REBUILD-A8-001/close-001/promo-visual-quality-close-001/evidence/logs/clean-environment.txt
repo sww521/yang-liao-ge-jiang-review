@@ -1,12 +1,10 @@
-time=2027-01-01T01:29:26+08:00
-os=Linux-7.0.0-58-generic-x86_64-with-glibc2.39
+time=2027-01-01T09:30:48+08:00
+os=Linux x86_64
 python=3.12.3
 blender=Blender 4.2.0
 node=v24.22.1
 gltf-transform=4.5.1
-numpy=1.26.4
-build_command=blender -b --python src/build_scene.py -- export  (in clean dir assembled only from package src/ + assets/source/)
-optimize_command=gltf-transform weld|simplify --ratio 0.14 --error 0.01|resize 512|prune|dedup (src/optimize.sh)
-verify_command=python3 src/verify_scene.py && python3 src/audit_normals.py assets/final/scene-promo-opt.glb
-exit_codes: blender=0 optimize=0 audit_rebuilt=0 verify=0
-note=重建opt与最终GLB字节哈希不同:Blender glTF导出accessor顺序非确定+dedup共享Mesh计数差异(137443 vs 136987);焦点法线审计与几何统计一致,不得宣称字节级复现。
+build_command=blender -b --python src/build_scene.py -- export (clean dir from package src/ + assets/source/)
+optimize_command=bash src/optimize.sh (weld|simplify --ratio 0.14 --error 0.01|resize 512|prune|dedup|repair_nonmanifold|prune)
+exit_codes: blender=0 optimize=0 (Build A and Build B both)
+note=非字节级复现:dedup合并分组非确定,按节点面数一致,见REBUILD-DIFF-ROOT-CAUSE.md
