@@ -1,0 +1,6 @@
+case=material-neg
+mutation=mesh60 prim0 material=-1
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=500da0af5284d206dfd4e5bd34a3278e10fecbc999f1d2ee8911155e55dca6c7
+expect=unknown unknown=['mesh60 prim0 material index -1 out of range'] coverage_changed=False
+detected=True exit=0

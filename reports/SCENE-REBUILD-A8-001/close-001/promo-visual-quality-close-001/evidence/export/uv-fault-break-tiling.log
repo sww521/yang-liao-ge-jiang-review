@@ -1,3 +1,8 @@
-case=break-tiling
-mutation=per-vertex modulo vs tile-clip differing cells=4851 (must be >0)
-detected=True exit=0
+case=break-tiling-real
+orig_source_sha256=7af078f0418c5173d2ce1e310a829c976e1ef47ffab655c097033690482e122b
+broken_source_sha256=68211cc38ac9dddefd7bdf9d5492035dd7716b3f27025f89754a58cdf947dc7a
+command=/usr/bin/python3 run_broken.py (isolated copy, per-vertex modulo injected)
+stdout=broken cross-U left True right False middle True cells 3889
+stderr=
+exit=1
+detected=True

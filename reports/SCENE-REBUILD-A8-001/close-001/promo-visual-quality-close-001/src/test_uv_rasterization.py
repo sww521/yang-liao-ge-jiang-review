@@ -52,9 +52,27 @@ check('test04b_cross_v1',[[(0.2,0.8),(0.8,0.8),(0.5,1.2)]])
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 audit=uv_coverage_audit(os.path.join(root,'assets/final/scene-promo-opt.glb'))
 falls=[m for m in audit['materials'] if m['name']=='falls'][0]
-ok=falls['covered_cells']>0 and falls['coverage_fraction']<=1.0 and not audit['unknown']  # V -1..1 full-width strip wraps to full coverage; old sampling 0.0995 under-sampled
+# falls actual triangles: production grid vs independent reference per-cell
+from audit_sheep_provenance import load_glb
+from repair_nonmanifold import acc_array
+_d,_g,_buf=load_glb(os.path.join(root,'assets/final/scene-promo-opt.glb'))
+falls_tris=[]
+for _mesh in _g['meshes']:
+    for _prim in _mesh['primitives']:
+        _mi=_prim.get('material')
+        if _mi is not None and _g['materials'][_mi].get('name')=='falls' and 'TEXCOORD_0' in _prim.get('attributes',{}):
+            _uv=acc_array(_g,_buf,_prim['attributes']['TEXCOORD_0']).astype(float)
+            _idx=acc_array(_g,_buf,_prim['indices']).ravel().astype(int)
+            falls_tris.extend(list(_uv[_idx].reshape(-1,3,2)))
+prod_grid=rasterize_uv_triangles(falls_tris,RES)
+ref_grid=reference([ [tuple(v) for v in t] for t in falls_tris])
+cells_match=bool((prod_grid==ref_grid).all())
+ok=(falls['covered_cells']==16384 and falls['coverage_fraction']==1.0
+    and falls['coverage_bbox']==[0.0,0.0,1.0,1.0]
+    and falls['uv_min_v']==-1.0 and falls['uv_max_v']==1.0
+    and not audit['unknown'] and cells_match and int(ref_grid.sum())==16384)
 results.append(ok)
-print(f"{'PASS' if ok else 'FAIL'} test05_falls_actual covered_cells={falls['covered_cells']} fraction={falls['coverage_fraction']} bbox={falls['coverage_bbox']} uv_v={falls['uv_min_v']}..{falls['uv_max_v']} unknown={audit['unknown']}",flush=True)
+print(f"{'PASS' if ok else 'FAIL'} test05_falls_actual tris={len(falls_tris)} covered_cells={falls['covered_cells']} fraction={falls['coverage_fraction']} bbox={falls['coverage_bbox']} uv_v={falls['uv_min_v']}..{falls['uv_max_v']} reference_cells={int(ref_grid.sum())} per_cell_match={cells_match} unknown={audit['unknown']}",flush=True)
 # 6 narrow long triangle old sampling misses cells
 check('test06_narrow_long',[[(0.0,0.500),(1.0,0.504),(0.0,0.508)]])
 # 7 overlapping union

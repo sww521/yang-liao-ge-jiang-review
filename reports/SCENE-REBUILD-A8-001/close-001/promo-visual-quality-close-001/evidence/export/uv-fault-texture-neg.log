@@ -1,0 +1,6 @@
+case=texture-neg
+mutation=crate baseColorTexture index=-1
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=152186b4d95c45f5be2f2b6d53de72112307923d506a15a5734b082605974d4c
+expect=unknown unknown=['mesh60 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index -1 invalid material10', 'mesh61 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index -1 invalid material10', 'mesh62 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index -1 invalid material10', 'mesh63 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index -1 invalid material10', 'mesh64 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index -1 invalid material10', 'mesh65 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index -1 invalid material10'] coverage_changed=True
+detected=True exit=0

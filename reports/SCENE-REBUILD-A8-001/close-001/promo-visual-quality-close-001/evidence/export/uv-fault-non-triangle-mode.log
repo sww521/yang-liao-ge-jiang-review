@@ -1,0 +1,6 @@
+case=non-triangle-mode
+mutation=mesh60 prim0 mode=5 strip
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=4f3baa1bf9ebaad0b9c7f5f8803458825b6573fd661940ebb03c8a5e13766c86
+expect=unknown unknown=['mesh60 prim0 material10 UV/texture unparseable: ValueError: primitive mode 5 not TRIANGLES mesh60 prim0'] coverage_changed=False
+detected=True exit=0

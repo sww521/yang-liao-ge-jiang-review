@@ -1,0 +1,6 @@
+case=sampler-oob
+mutation=textures[0].sampler=999
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=8e6d61fc503ca065b529617ffa8d723bce7e28865f6792d044e06bba8a211c28
+expect=unknown unknown=['mesh9 prim0 material5 UV/texture unparseable: ValueError: sampler index 999 invalid material5', 'mesh10 prim0 material5 UV/texture unparseable: ValueError: sampler index 999 invalid material5'] coverage_changed=True
+detected=True exit=0

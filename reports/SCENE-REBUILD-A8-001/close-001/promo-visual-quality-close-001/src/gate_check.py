@@ -92,6 +92,8 @@ REQUIRED = [
     "evidence/export/close008-uv-final-audit.log",
     "src/test_uv_rasterization.py",
     "src/test_uv_fault_injection.py",
+    "CLOSE-009-TASK-RESULT-FINAL.md",
+    "evidence/export/close009-uv-fault-tests.log",
     "ART-DIRECTION-REPORT.md", "DEFECT-ROOT-CAUSE.md", "RESIDUAL-ISSUES.md",
     "技能使用账本-A8.md", "FINAL-ASSET-MANIFEST.json", "SHA256SUMS.txt",
 ]

@@ -1,0 +1,6 @@
+case=image-neg
+mutation=textures[0].source=-1
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=eefb1f32b40f89c3a88adc5bc8ad155d0a4e6ace2528f7272fb92b9eae3de9da
+expect=unknown unknown=['mesh9 prim0 material5 UV/texture unparseable: ValueError: baseColorTexture image index -1 invalid material5', 'mesh10 prim0 material5 UV/texture unparseable: ValueError: baseColorTexture image index -1 invalid material5'] coverage_changed=True
+detected=True exit=0

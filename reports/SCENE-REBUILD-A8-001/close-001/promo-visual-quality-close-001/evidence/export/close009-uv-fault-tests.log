@@ -1,0 +1,19 @@
+PASS uv_fault_delete-triangle expect=changed unknown=0 changed=True
+PASS uv_fault_modify-uv-vertex expect=changed unknown=0 changed=True
+PASS uv_fault_index-oob expect=unknown unknown=10 changed=True
+PASS uv_fault_delete-texcoord expect=unknown unknown=1 changed=False
+PASS uv_fault_bad-texture-ref expect=unknown unknown=6 changed=True
+PASS uv_fault_break-tiling per-vertex modulo vs tile-clip differing cells=4851 (must be >0)
+PASS uv_fault_sampler-neg expect=unknown unknown=2 changed=True
+PASS uv_fault_sampler-oob expect=unknown unknown=2 changed=True
+PASS uv_fault_texture-neg expect=unknown unknown=6 changed=True
+PASS uv_fault_image-neg expect=unknown unknown=2 changed=True
+PASS uv_fault_material-neg expect=unknown unknown=1 changed=False
+PASS uv_fault_clamp-wrap expect=unknown unknown=23 changed=True
+PASS uv_fault_mirrored-wrap expect=unknown unknown=23 changed=True
+PASS uv_fault_non-triangle-mode expect=unknown unknown=1 changed=False
+PASS uv_fault_index-mod3 expect=unknown unknown=10 changed=True
+PASS uv_fault_break-tiling-real exit=1 broken cross-U left True right False middle True cells 3889
+PASS uv_fault_recovery_original unknown=[]
+UV_FAULT_RESULT ALL PASS 17/17
+FAULT_EXIT=0

@@ -411,7 +411,7 @@ def uv_coverage_audit(path, res=128):
             mat_idx = prim.get('material')
             if mat_idx is None:
                 continue
-            if mat_idx >= len(g.get('materials', [])):
+            if not isinstance(mat_idx, int) or mat_idx < 0 or mat_idx >= len(g.get('materials', [])):
                 unknown.append(f'mesh{mi} prim{pi} material index {mat_idx} out of range')
                 continue
             mat = g['materials'][mat_idx]
@@ -438,25 +438,34 @@ def uv_coverage_audit(path, res=128):
                 unknown.append(err); rec['error_details'].append(err)
                 continue
             try:
+                if prim.get('mode', 4) != 4:
+                    raise ValueError(f"primitive mode {prim.get('mode')} not TRIANGLES mesh{mi} prim{pi}")
                 uv = acc_array(g, buf, prim['attributes']['TEXCOORD_0']).astype(np.float64)
                 if 'indices' in prim:
                     idx = acc_array(g, buf, prim['indices']).ravel().astype(int)
                 else:
                     idx = np.arange(len(uv))
+                if len(idx) % 3 != 0:
+                    raise ValueError(f'index count {len(idx)} not divisible by 3 mesh{mi} prim{pi}')
                 if len(idx) and (idx.max() >= len(uv) or idx.min() < 0):
                     raise ValueError(f'index out of range prim{pi} max={idx.max()} verts={len(uv)}')
                 for slot, tex_idx in slots:
-                    if tex_idx is None or tex_idx >= len(g.get('textures', [])):
+                    if not isinstance(tex_idx, int) or tex_idx < 0 or tex_idx >= len(g.get('textures', [])):
                         raise ValueError(f'{slot} texture index {tex_idx} invalid material{mat_idx}')
                     tex = g['textures'][tex_idx]
                     img_idx = tex.get('source')
-                    if img_idx is None or img_idx >= len(g.get('images', [])):
+                    if not isinstance(img_idx, int) or img_idx < 0 or img_idx >= len(g.get('images', [])):
                         raise ValueError(f'{slot} image index {img_idx} invalid material{mat_idx}')
                     samp_idx = tex.get('sampler')
-                    if samp_idx is not None and samp_idx < len(g.get('samplers', [])):
+                    if samp_idx is not None:
+                        if not isinstance(samp_idx, int) or samp_idx < 0 or samp_idx >= len(g.get('samplers', [])):
+                            raise ValueError(f'sampler index {samp_idx} invalid material{mat_idx}')
                         samp = g['samplers'][samp_idx]
-                        rec['wrap_mode_u'] = wrap_names.get(samp.get('wrapS', 10497), str(samp.get('wrapS')))
-                        rec['wrap_mode_v'] = wrap_names.get(samp.get('wrapT', 10497), str(samp.get('wrapT')))
+                        for axis, key in (('u', 'wrapS'), ('v', 'wrapT')):
+                            wrap = samp.get(key, 10497)
+                            if wrap != 10497:
+                                raise ValueError(f'unsupported wrap {key}={wrap} material{mat_idx} (only Repeat implemented)')
+                            rec[f'wrap_mode_{axis}'] = wrap_names.get(wrap, str(wrap))
             except Exception as e:
                 err = f'mesh{mi} prim{pi} material{mat_idx} UV/texture unparseable: {type(e).__name__}: {e}'
                 unknown.append(err); rec['error_details'].append(err)
