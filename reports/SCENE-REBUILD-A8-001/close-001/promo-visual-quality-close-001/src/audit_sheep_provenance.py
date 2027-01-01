@@ -22,6 +22,14 @@ from PIL import Image
 import numpy as np
 
 SIMILAR_MAD = 12.0  # mean abs diff (0-255) at 128x128; resized copies score <5
+# CLOSE-006 transform-tolerant score: min(full-image normalized MAD,
+# best crop-region normalized MAD). Validated on constructed samples
+# (src/test_provenance_transforms.py): sheep positives (JPEG re-encode,
+# brightness/contrast/gamma, centre/quadrant crop) score <= 0.154;
+# known scene props/texture negatives vs sheep score >= 0.887.
+# Threshold 0.35 sits in the empty band; mad128 alone is NOT sufficient
+# (brightness/gamma positives exceed mad 12) and is kept only as a report.
+SIMILAR_NMAD = 0.35
 
 
 def load_glb(path):
@@ -49,7 +57,7 @@ def image_records(g, buf):
             'bytes': len(raw), 'raw_sha256': hashlib.sha256(raw).hexdigest(),
             'width': img.width, 'height': img.height, 'mode': img.mode,
             'pixel_sha256': hashlib.sha256(rgb.tobytes()).hexdigest(),
-            '_thumb': thumb,
+            '_thumb': thumb, '_pil': rgb,
         })
     return recs
 
@@ -127,91 +135,208 @@ def mad(a, b):
     return float(np.abs(a['_thumb'] - b['_thumb']).mean())
 
 
-def audit(sheep_path, target_path):
+def _thumb_of(img):
+    return np.asarray(img.resize((128, 128), Image.LANCZOS), dtype=np.float64)
+
+
+def _nmad_arr(a, b):
+    def n(x):
+        return (x - x.mean(axis=(0, 1), keepdims=True)) / (x.std(axis=(0, 1), keepdims=True) + 1e-6)
+    return float(np.abs(n(a) - n(b)).mean())
+
+
+def nmad(a, b):
+    """Brightness/contrast/gamma-tolerant normalized MAD."""
+    return _nmad_arr(a['_thumb'], b['_thumb'])
+
+
+def crop_nmad(src, tgt):
+    """Best normalized MAD over centre/corner crops of src (fractions
+    0.5-0.8) against the full target: catches cropped/region-extracted
+    copies that full-image comparison misses. Crop thumbnails are cached
+    on the source record (computed from a 512px downscale)."""
+    if '_crop_thumbs' not in src:
+        img = src['_pil']
+        if max(img.size) > 512:
+            img = img.resize((512, int(512 * img.height / img.width))
+                             if img.width >= img.height else
+                             (int(512 * img.width / img.height), 512), Image.LANCZOS)
+        W, H = img.size
+        thumbs = []
+        for frac in (0.5, 0.6, 0.7, 0.8):
+            w, h = int(W * frac), int(H * frac)
+            for x0, y0 in [(0, 0), (W - w, 0), (0, H - h), (W - w, H - h),
+                           ((W - w) // 2, (H - h) // 2)]:
+                thumbs.append(_thumb_of(img.crop((x0, y0, x0 + w, y0 + h))))
+        src['_crop_thumbs'] = thumbs
+    return min(_nmad_arr(ct, tgt['_thumb']) for ct in src['_crop_thumbs'])
+
+
+def content_score(src, tgt):
+    """Transform-tolerant distance src->tgt (lower = same source)."""
+    return min(nmad(src, tgt), crop_nmad(src, tgt))
+
+
+
+def _best_match(sources, ti):
+    """sources: list of (label, image_record). Returns best by content_score."""
+    best = None
+    for label, si in sources:
+        score = content_score(si, ti)
+        if best is None or score < best['score']:
+            best = {'source': label, 'source_image': si['index'],
+                    'source_name': si['name'], 'score': round(score, 4),
+                    'mad128': round(mad(si, ti), 3),
+                    'raw_hash_equal': si['raw_sha256'] == ti['raw_sha256'],
+                    'pixel_hash_equal': si['pixel_sha256'] == ti['pixel_sha256']}
+    return best
+
+
+def describe_source(path):
+    """A scene source: GLB (its embedded images) or a loose texture file."""
+    if path.lower().endswith('.glb'):
+        d = describe(path)
+        return d, [(path, im) for im in d['images']]
+    data = open(path, 'rb').read()
+    img = Image.open(io.BytesIO(data)).convert('RGB')
+    rec = {'index': 0, 'name': path.split('/')[-1], 'mimeType': None,
+           'bytes': len(data), 'raw_sha256': hashlib.sha256(data).hexdigest(),
+           'width': img.width, 'height': img.height, 'mode': img.mode,
+           'pixel_sha256': hashlib.sha256(img.tobytes()).hexdigest(),
+           '_thumb': _thumb_of(img), '_pil': img}
+    info = {'path': path, 'bytes': len(data),
+            'sha256': hashlib.sha256(data).hexdigest(),
+            'images': [rec], 'textures': [], 'materials': []}
+    return info, [(path, rec)]
+
+
+def audit(sheep_path, target_path, scene_source_paths=()):
     sheep = describe(sheep_path)
     target = describe(target_path)
+    scene_infos, scene_sources = [], []
+    for sp in scene_source_paths:
+        info, srcs = describe_source(sp)
+        scene_infos.append(info)
+        scene_sources.extend(srcs)
+    sheep_sources = [(sheep_path, im) for im in sheep['images']]
     findings = []
-    # 1. Every sheep image vs every target image (content, not name).
+    # 1. Every sheep image vs every target image (transform-tolerant).
     image_verdicts = []
     for si in sheep['images']:
         best = None
         for ti in target['images']:
-            d = mad(si, ti)
-            if best is None or d < best['mad128']:
+            score = content_score(si, ti)
+            if best is None or score < best['score']:
                 best = {'target_image': ti['index'], 'target_name': ti['name'],
-                        'mad128': round(d, 3),
+                        'score': round(score, 4), 'mad128': round(mad(si, ti), 3),
                         'raw_hash_equal': si['raw_sha256'] == ti['raw_sha256'],
                         'pixel_hash_equal': si['pixel_sha256'] == ti['pixel_sha256']}
-        present = best['raw_hash_equal'] or best['pixel_hash_equal'] or best['mad128'] <= SIMILAR_MAD
+        present = (best['raw_hash_equal'] or best['pixel_hash_equal']
+                   or best['score'] <= SIMILAR_NMAD)
         image_verdicts.append({'sheep_image': si['index'], 'sheep_name': si['name'],
                                'sheep_raw_sha256': si['raw_sha256'],
-                               'closest_target': best,
-                               'present_in_target': present})
+                               'closest_target': best, 'present_in_target': present})
         if present:
             findings.append(f"sheep image {si['index']} ({si['name']}) present in target "
-                            f"as image {best['target_image']} ({best['target_name']}) mad128={best['mad128']}")
-    # 2. Material parameter fingerprints (name-blind).
-    sheep_fps = {m['fingerprint_sha256']: m for m in sheep['materials']}
-    material_verdicts = []
-    for tm in target['materials']:
-        match = sheep_fps.get(tm['fingerprint_sha256'])
-        material_verdicts.append({'target_material': tm['index'], 'target_name': tm['name'],
-                                  'fingerprint_sha256': tm['fingerprint_sha256'],
-                                  'matches_sheep_material': match['name'] if match else None,
-                                  'texture_refs': tm['texture_refs'],
-                                  'used_by_nodes': tm['used_by_nodes']})
-        if match:
-            findings.append(f"target material {tm['index']} ({tm['name']}) parameter fingerprint "
-                            f"matches sheep material {match['name']}")
-    # 3. Classify target images: sheep-exclusive / scene / shared / unknown.
-    sheep_hashes = {i['raw_sha256'] for i in sheep['images']}
+                            f"as image {best['target_image']} ({best['target_name']}) "
+                            f"score={best['score']} mad128={best['mad128']}")
+    # 2. Classify every target image against sheep AND scene sources.
+    #    "Not sheep" is never enough: scene-source requires a positive
+    #    scene-source match; otherwise unknown (fail-closed in gate).
     classified = []
     for ti in target['images']:
-        nearest = min((mad(si, ti), si['name']) for si in sheep['images'])
-        if ti['raw_sha256'] in sheep_hashes or nearest[0] <= SIMILAR_MAD:
-            cls = 'sheep-exclusive'
+        bs = _best_match(sheep_sources, ti)
+        bc = _best_match(scene_sources, ti) if scene_sources else None
+        sheep_hit = bs['score'] <= SIMILAR_NMAD or bs['raw_hash_equal']
+        scene_hit = bool(bc) and (bc['score'] <= SIMILAR_NMAD or bc['raw_hash_equal'])
+        if sheep_hit and scene_hit:
+            cls = 'shared-source'
+        elif sheep_hit:
+            cls = 'sheep-source'
+        elif scene_hit:
+            cls = 'scene-source'
+        elif scene_sources:
+            cls = 'unknown'
         else:
-            cls = 'scene (no sheep content match)'
+            cls = 'unknown (no scene sources supplied)'
         classified.append({'target_image': ti['index'], 'name': ti['name'],
                            'raw_sha256': ti['raw_sha256'], 'bytes': ti['bytes'],
                            'width': ti['width'], 'height': ti['height'],
-                           'nearest_sheep_image': nearest[1],
-                           'nearest_mad128': round(nearest[0], 3),
+                           'best_sheep': bs, 'best_scene': bc,
                            'classification': cls})
-    for d in (sheep, target):
+        if cls.startswith('unknown') and scene_sources:
+            findings.append(f"target image {ti['index']} ({ti['name']}) source unknown "
+                            f"(best sheep score={bs['score']}, best scene "
+                            f"{bc['source'] if bc else None} score={bc['score'] if bc else None})")
+    # 3. Material chains: params -> texture slot -> texture -> image ->
+    #    nodes -> classified source. Fingerprint uses the image's
+    #    classified source + content score, not only its raw hash, so a
+    #    transformed copy does not break material provenance.
+    cls_by_image = {c['target_image']: c for c in classified}
+    material_chains = []
+    for tm in target['materials']:
+        chain = []
+        for ref in tm['texture_refs']:
+            c = cls_by_image.get(ref['image'], {})
+            chain.append({**ref, 'image_classification': c.get('classification'),
+                          'best_scene': c.get('best_scene'),
+                          'best_sheep': c.get('best_sheep')})
+        classes = [c['image_classification'] for c in chain]
+        if any(c and c.startswith('unknown') for c in classes):
+            mcls = 'unknown'
+        elif 'sheep-source' in classes:
+            mcls = 'sheep-source'
+        elif 'shared-source' in classes:
+            mcls = 'shared-source'
+        elif classes:
+            mcls = 'scene-source'
+        else:
+            mcls = 'scene-source (no texture; parameter-only, see params)'
+        material_chains.append({'target_material': tm['index'],
+                                'target_name': tm['name'], 'params': tm['params'],
+                                'fingerprint_sha256': tm['fingerprint_sha256'],
+                                'texture_chain': chain,
+                                'used_by_nodes': tm['used_by_nodes'],
+                                'classification': mcls})
+    for d in [sheep, target] + scene_infos:
         for im in d['images']:
-            im.pop('_thumb', None)
+            im.pop('_thumb', None); im.pop('_pil', None); im.pop('_crop_thumbs', None)
     return {'sheep_source': sheep, 'target': target,
+            'scene_sources': scene_infos,
             'image_verdicts': image_verdicts,
-            'material_verdicts': material_verdicts,
             'target_image_classification': classified,
-            'similarity_threshold_mad128': SIMILAR_MAD,
+            'material_chains': material_chains,
+            'thresholds': {'mad128_report_only': SIMILAR_MAD,
+                           'content_score': SIMILAR_NMAD},
             'findings': findings,
-            'verdict': 'SHEEP_CONTENT_PRESENT' if findings else 'NO_SHEEP_CONTENT'}
+            'verdict': 'FAIL' if findings else 'NO_SHEEP_CONTENT_ALL_SOURCED'}
 
 
 def main(argv):
-    json_out = None
-    rest = argv[1:]
-    if '--json' in rest:
-        i = rest.index('--json')
-        json_out = rest[i + 1]
-        rest = rest[:i] + rest[i + 2:]
-    args = rest
-    if len(args) != 2:
+    json_out, scene_sources, rest = None, [], argv[1:]
+    while '--json' in rest or '--scene-source' in rest:
+        for flag in ('--json', '--scene-source'):
+            if flag in rest:
+                i = rest.index(flag)
+                if flag == '--json':
+                    json_out = rest[i + 1]
+                else:
+                    scene_sources.append(rest[i + 1])
+                rest = rest[:i] + rest[i + 2:]
+    if len(rest) != 2:
         print(__doc__)
         return 2
-    result = audit(args[0], args[1])
+    result = audit(rest[0], rest[1], scene_sources)
     for v in result['image_verdicts']:
         c = v['closest_target']
         print(f"SHEEP_IMAGE {v['sheep_image']} {v['sheep_name']} raw={v['sheep_raw_sha256']} "
-              f"closest_target={c['target_image']}({c['target_name']}) mad128={c['mad128']} "
-              f"raw_equal={c['raw_hash_equal']} pixel_equal={c['pixel_hash_equal']} "
-              f"present={v['present_in_target']}")
-    for v in result['material_verdicts']:
-        if v['matches_sheep_material']:
-            print(f"MATERIAL_MATCH target={v['target_material']}({v['target_name']}) "
-                  f"sheep={v['matches_sheep_material']}")
+              f"closest_target={c['target_image']}({c['target_name']}) score={c['score']} "
+              f"mad128={c['mad128']} present={v['present_in_target']}")
+    for c in result['target_image_classification']:
+        bc = c['best_scene']
+        print(f"CLASSIFY image={c['target_image']} name={c['name']} class={c['classification']} "
+              f"sheep_score={c['best_sheep']['score']} "
+              f"scene={bc['source'] if bc else None} scene_score={bc['score'] if bc else None}")
     print(f"TARGET materials={len(result['target']['materials'])} "
           f"textures={len(result['target']['textures'])} images={len(result['target']['images'])}")
     for f in result['findings']:

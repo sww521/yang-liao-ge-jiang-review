@@ -1,4 +1,4 @@
-CLOSE-005 final gate run (gate-check.log excluded from SHA256SUMS: gate output cannot hash itself)
+CLOSE-006 final gate run (gate-check.log excluded from SHA256SUMS)
 PASS exists:evidence/preflight/CLOSE003-PREFLIGHT-REPORT.md 
 PASS exists:evidence/preflight/CLOSE004-PREFLIGHT-REPORT.md 
 PASS exists:evidence/source-input-manifest.json 
@@ -55,6 +55,12 @@ PASS exists:evidence/topology/before-count-reconciliation.log
 PASS exists:evidence/topology/geometry-hash-close005.log 
 PASS exists:src/audit_sheep_provenance.py 
 PASS exists:src/test_geometry_hash.py 
+PASS exists:CLOSE006-TASK-RESULT-FINAL.md 
+PASS exists:evidence/export/CLOSE006-SOURCE-PROVENANCE.json 
+PASS exists:evidence/export/CLOSE006-SOURCE-PROVENANCE.md 
+PASS exists:evidence/export/close006-provenance-audit.log 
+PASS exists:evidence/export/provenance-transform-tests.log 
+PASS exists:src/test_provenance_transforms.py 
 PASS exists:ART-DIRECTION-REPORT.md 
 PASS exists:DEFECT-ROOT-CAUSE.md 
 PASS exists:RESIDUAL-ISSUES.md 
@@ -72,7 +78,7 @@ PASS manifest_sheep_reference_not_in_final_glb False
 PASS report_final_bytes_match 
 PASS report_no_pending_fill 
 PASS report_e3_unverified 
-PASS sha256sums_all_match entries=171 bad=0
+PASS sha256sums_all_match entries=178 bad=0
 FILE /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/final/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
 STATS nodes=206 meshes=128 primitives=128 objects_with_mesh=194 materials=28 images=11
 TRIANGLES per_mesh=133619 per_node=150659
@@ -83,6 +89,7 @@ PASS final_glb_no_sheep_reference_residue rc=0
 PASS sheep_exclusion_tests_pass rc=0
 PASS sheep_provenance_final_clean rc=0
 PASS sheep_provenance_before_detected rc=1
+PASS provenance_transform_tests_pass rc=0
 PASS geometry_hash_tests_pass rc=0
 PASS audit_script_runs rc=0
 PASS focus_winding_outward [0.0077, 0.0112, 0.0088, 0.0128]
@@ -103,7 +110,7 @@ PASS creator_zip_glb_is_final:project/assets/scene/scene-promo-opt.glb 7067bb3cb
 PASS creator_zip_no_old_glb 
 PASS creator_zip_sha_matches 
 NEGATIVE_SUITE_SUBPROCESS exit= 0
-copying package to /tmp/close004-neg-3wq3dulh/pkg
+copying package to /tmp/close004-neg-m4a51tyy/pkg
 TEST1 delete-final-glb gate_rc=1 DETECTED restored=True
 TEST2 flip-one-byte-final-glb gate_rc=1 DETECTED restored=True
 TEST3 delete-audit-log gate_rc=1 DETECTED restored=True

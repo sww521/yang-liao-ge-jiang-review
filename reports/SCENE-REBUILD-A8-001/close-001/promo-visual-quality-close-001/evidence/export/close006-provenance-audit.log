@@ -1,0 +1,38 @@
+CMD audit final with all scene sources
+SHEEP_IMAGE 0 trio-baked-normal-1024 raw=f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5 closest_target=5(Image_0) score=0.8885 mad128=83.877 present=False
+SHEEP_IMAGE 1 trio-baked-2048 raw=b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5 closest_target=5(Image_0) score=0.9596 mad128=77.581 present=False
+SHEEP_IMAGE 2 plaque raw=df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a closest_target=5(Image_0) score=0.9212 mad128=112.254 present=False
+CLASSIFY image=0 name=waterfall class=scene-source sheep_score=0.9976 scene=assets/source/textures/waterfall.png scene_score=0.0
+CLASSIFY image=1 name=wood class=scene-source sheep_score=0.9851 scene=assets/source/textures/wood.png scene_score=0.0
+CLASSIFY image=2 name=crate class=scene-source sheep_score=0.9874 scene=assets/source/textures/crate.png scene_score=0.0
+CLASSIFY image=3 name=Image_0 class=scene-source sheep_score=1.0799 scene=assets/source/props/bell.glb scene_score=0.0399
+CLASSIFY image=4 name=Image_0 class=scene-source sheep_score=1.0674 scene=assets/source/props/sluice.glb scene_score=0.0474
+CLASSIFY image=5 name=Image_0 class=scene-source sheep_score=0.8885 scene=assets/source/props/goose.glb scene_score=0.0246
+CLASSIFY image=6 name=Image_0 class=scene-source sheep_score=1.0141 scene=assets/source/props/stall.glb scene_score=0.0654
+CLASSIFY image=7 name=Image_0 class=scene-source sheep_score=0.9892 scene=assets/source/props/cart.glb scene_score=0.0711
+CLASSIFY image=8 name=Image_0 class=scene-source sheep_score=1.056 scene=assets/source/props/windmill.glb scene_score=0.0281
+CLASSIFY image=9 name=Image_0 class=scene-source sheep_score=0.9739 scene=assets/source/props/lantern.glb scene_score=0.033
+CLASSIFY image=10 name=Image_0 class=scene-source sheep_score=1.046 scene=assets/source/props/mushroom.glb scene_score=0.0268
+TARGET materials=28 textures=11 images=11
+VERDICT NO_SHEEP_CONTENT_ALL_SOURCED
+JSON_WRITTEN evidence/export/CLOSE006-SOURCE-PROVENANCE.json
+EXIT=0
+CMD audit before positive control with scene sources
+SHEEP_IMAGE 0 trio-baked-normal-1024 raw=f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5 closest_target=6(trio-baked-normal-1024) score=0.0068 mad128=0.127 present=True
+SHEEP_IMAGE 1 trio-baked-2048 raw=b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5 closest_target=7(trio-baked-2048) score=0.0068 mad128=0.521 present=True
+SHEEP_IMAGE 2 plaque raw=df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a closest_target=8(plaque) score=0.0087 mad128=0.146 present=True
+CLASSIFY image=0 name=waterfall class=scene-source sheep_score=0.9976 scene=assets/source/textures/waterfall.png scene_score=0.0
+CLASSIFY image=1 name=wood class=scene-source sheep_score=0.9851 scene=assets/source/textures/wood.png scene_score=0.0
+CLASSIFY image=2 name=crate class=scene-source sheep_score=0.9874 scene=assets/source/textures/crate.png scene_score=0.0
+CLASSIFY image=3 name=Image_0 class=scene-source sheep_score=1.0799 scene=assets/source/props/bell.glb scene_score=0.0399
+CLASSIFY image=4 name=Image_0 class=scene-source sheep_score=1.0674 scene=assets/source/props/sluice.glb scene_score=0.0474
+CLASSIFY image=5 name=Image_0 class=scene-source sheep_score=0.8885 scene=assets/source/props/goose.glb scene_score=0.0246
+CLASSIFY image=6 name=trio-baked-normal-1024 class=sheep-source sheep_score=0.0068 scene=assets/source/props/goose.glb scene_score=0.8401
+CLASSIFY image=7 name=trio-baked-2048 class=sheep-source sheep_score=0.0068 scene=assets/source/props/goose.glb scene_score=0.96
+CLASSIFY image=8 name=plaque class=sheep-source sheep_score=0.0087 scene=assets/source/props/goose.glb scene_score=0.9102
+TARGET materials=28 textures=9 images=9
+FINDING sheep image 0 (trio-baked-normal-1024) present in target as image 6 (trio-baked-normal-1024) score=0.0068 mad128=0.127
+FINDING sheep image 1 (trio-baked-2048) present in target as image 7 (trio-baked-2048) score=0.0068 mad128=0.521
+FINDING sheep image 2 (plaque) present in target as image 8 (plaque) score=0.0087 mad128=0.146
+VERDICT FAIL
+EXIT=1

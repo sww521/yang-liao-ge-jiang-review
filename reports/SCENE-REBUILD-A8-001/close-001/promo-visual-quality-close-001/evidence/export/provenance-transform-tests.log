@@ -1,0 +1,40 @@
+PASS positive sheep0 jpeg512_q75 score=0.1286 mad128=2.61
+PASS positive sheep0 resize256 score=0.0150 mad128=0.28
+PASS positive sheep0 brightness1.25 score=0.1543 mad128=22.73
+PASS positive sheep0 contrast0.75 score=0.0212 mad128=12.13
+PASS positive sheep0 gamma1.4 score=0.0719 mad128=21.14
+PASS positive sheep0 crop_center60 score=0.0689 mad128=17.77
+PASS positive sheep0 crop_quadrant score=0.0093 mad128=20.18
+PASS positive sheep1 jpeg512_q75 score=0.0169 mad128=1.43
+PASS positive sheep1 resize256 score=0.0069 mad128=0.53
+PASS positive sheep1 brightness1.25 score=0.0414 mad128=22.67
+PASS positive sheep1 contrast0.75 score=0.0169 mad128=20.09
+PASS positive sheep1 gamma1.4 score=0.0636 mad128=12.12
+PASS positive sheep1 crop_center60 score=0.0350 mad128=93.69
+PASS positive sheep1 crop_quadrant score=0.0040 mad128=93.35
+PASS positive sheep2 jpeg512_q75 score=0.0559 mad128=1.05
+PASS positive sheep2 resize256 score=0.0131 mad128=0.25
+PASS positive sheep2 brightness1.25 score=0.0151 mad128=22.17
+PASS positive sheep2 contrast0.75 score=0.0208 mad128=9.48
+PASS positive sheep2 gamma1.4 score=0.0619 mad128=27.07
+PASS positive sheep2 crop_center60 score=0.0841 mad128=28.59
+PASS positive sheep2 crop_quadrant score=0.0324 mad128=25.21
+PASS negative bell.glb best_sheep_score=1.0800
+PASS negative cart.glb best_sheep_score=0.9901
+PASS negative goose.glb best_sheep_score=0.8873
+PASS negative lantern.glb best_sheep_score=0.9731
+PASS negative mushroom.glb best_sheep_score=1.0453
+PASS negative sluice.glb best_sheep_score=1.0676
+PASS negative stall.glb best_sheep_score=1.0160
+PASS negative windmill.glb best_sheep_score=1.0554
+PASS negative crate.png best_sheep_score=0.9874
+PASS negative waterfall.png best_sheep_score=0.9976
+PASS negative wood.png best_sheep_score=0.9851
+THRESHOLD score<=0.35 positives_max=0.1543 negatives_min=0.8873 false_negatives=0/21 false_positives=0/11
+PASS inject_sheep_jpeg injected_raw_sha256=3261d2ca7e3bbe47fa50a00f797d3319425e4b7d6175535adb78fe40dc2e695c glb_sha256=8d52c1412ba362e8e0445f3f9f26092463114a89432b0fe5f0a98b0581f252e7 exit=1 expect=1 ['FINDING sheep image 1 (trio-baked-2048) present in target as image 0 (waterfall) score=0.0195 mad128=1.669', 'VERDICT FAIL']
+PASS inject_sheep_crop injected_raw_sha256=5881ede0fc56464ee8abbd88922ac50b2fc722ed0bb366442877d469b4c593e6 glb_sha256=fd8c8470a20229969f322925fda86f484751770a218500d29d4b4ff43ed94209 exit=1 expect=1 ['FINDING sheep image 1 (trio-baked-2048) present in target as image 0 (waterfall) score=0.035 mad128=93.686', 'VERDICT FAIL']
+PASS inject_sheep_color injected_raw_sha256=412253730aa860e23f796e3ae84d61ab31e409ec1b9f6d874bb69271bbe65a65 glb_sha256=758070dc1d55748ad61ada4cbea5fd36601b83b7cdb7a9c097ec850fcd6b800b exit=1 expect=1 ['FINDING sheep image 1 (trio-baked-2048) present in target as image 0 (waterfall) score=0.0636 mad128=12.117', 'VERDICT FAIL']
+PASS inject_props_goose injected_raw_sha256=8c033bbd2d4995c7e2840102226973e14deb5ec0529cd8356311af577569f47b glb_sha256=c97262d2b624977ad329654ce79bcdbd9d3e0a37f84f7ef63a5197d37f5906d8 exit=0 expect=0 ['VERDICT NO_SHEEP_CONTENT_ALL_SOURCED']
+PASS inject_unknown_noise injected_raw_sha256=ba538b4bbe590de5b42fa80453a1c740cff3ca25813f3132aa001923ffcc2e2c glb_sha256=ae5a223b5df94bd60674f6a2bd404e1ca557cbffc7eac15244f0aaee85246b60 exit=1 expect=1 ['FINDING target image 0 (waterfall) source unknown (best sheep score=1.0331, best scene /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/source/props/goose.glb score=1.009)', 'VERDICT FAIL']
+PASS final_glb_unmodified 7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+RESULT ALL PASS 38/38
