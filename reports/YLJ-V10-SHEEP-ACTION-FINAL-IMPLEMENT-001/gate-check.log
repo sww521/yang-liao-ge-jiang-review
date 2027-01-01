@@ -2,6 +2,8 @@ gate_dir=/home/hatch/workspace/yang-v10-action-final-001/stage/reports/YLJ-V10-S
 node=v24.22.1
 PASS 文件存在非空 TASK-RESULT-FINAL.md | TASK-RESULT-FINAL.md
 PASS 文件存在非空 check_action.mjs | check_action.mjs
+PASS 文件存在非空 state_test.mjs | state_test.mjs
+PASS 文件存在非空 state_fault_tests.sh | state_fault_tests.sh
 PASS 文件存在非空 negative_tests.sh | negative_tests.sh
 PASS 文件存在非空 gate-check.sh | gate-check.sh
 PASS 文件存在非空 tscheck.sh | tscheck.sh
@@ -30,9 +32,18 @@ PASS 负测日志 neg2-pivot-feet | negative-logs/neg2-pivot-feet.log
 PASS 负测日志 neg3-duration-changed | negative-logs/neg3-duration-changed.log
 PASS 负测日志 neg4-interrupt-residual | negative-logs/neg4-interrupt-residual.log
 PASS 负测日志 neg5-accumulation | negative-logs/neg5-accumulation.log
+PASS 状态测试真实执行生产脚本 | node state_test.mjs SheepV4Bootstrap.after.ts exit=0
+PASS 状态故障注入5/5检出 | state_fault_tests.sh exit=0
+PASS 状态故障日志 sf1-no-fly-reset | state-fault-logs/sf1-no-fly-reset.log
+PASS 状态故障日志 sf2-reset-scale | state-fault-logs/sf2-reset-scale.log
+PASS 状态故障日志 sf3-reset-pivot | state-fault-logs/sf3-reset-pivot.log
+PASS 状态故障日志 sf4-no-ondisable-reset | state-fault-logs/sf4-no-ondisable-reset.log
+PASS 状态故障日志 sf5-accumulate | state-fault-logs/sf5-accumulate.log
 PASS TypeScript桩检查 | tscheck.sh exit=0
-PASS 日志非空 test-after-green.log | test-after-green.log bytes=1368
-PASS 日志非空 negative-tests.log | negative-tests.log bytes=887
+PASS 日志非空 test-after-green.log | test-after-green.log bytes=1356
+PASS 日志非空 negative-tests.log | negative-tests.log bytes=972
+PASS 日志非空 state-test.log | state-test.log bytes=1288
+PASS 日志非空 state-fault-tests.log | state-fault-tests.log bytes=1497
 PASS 日志非空 tscheck.log | tscheck.log bytes=634
 PASS 日志非空 package-integrity.log | package-integrity.log bytes=2574
 FINAL_EXIT_CODE=0

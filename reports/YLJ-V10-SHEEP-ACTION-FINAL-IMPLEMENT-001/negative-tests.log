@@ -5,6 +5,6 @@ DETECTED neg1-squash-068 exit=1 检出: FAIL 压扁Y=0.72 | 实际=0.68;FAIL 模
 DETECTED neg2-pivot-feet exit=1 检出: FAIL 翻转轴心=0.53m | 实际=0;FAIL 翻转全程不穿地(真实顶点最小世界Y>=0) | minWorldY=-0.0815 verts=16444;
 DETECTED neg3-duration-changed exit=1 检出: FAIL 翻转时长=新版基线1.15s不变 | 实际=0.9;
 DETECTED neg4-interrupt-residual exit=1 检出: FAIL 翻转整圈-360度 | 实际=-350;FAIL 翻转结束旋转整圈回正 | endRot=-350;FAIL 翻转全程不穿地(真实顶点最小世界Y>=0) | minWorldY=-0.0181 verts=16444;
-DETECTED neg5-accumulation exit=1 检出: FAIL 变换为绝对赋值无累积写法;
+DETECTED neg5-accumulation exit=1 检出: FAIL 变换为绝对赋值无累积写法;FAIL 连续触发5次无缩放/旋转累积(结构:绝对赋值,执行见state_test);
 RESULT 5/5 DETECTED
 FINAL_EXIT_CODE=0

@@ -1,0 +1,12 @@
+production_source=/home/hatch/workspace/yang-v10-action-final-001/stage/reports/YLJ-V10-SHEEP-ACTION-FINAL-IMPLEMENT-001/state-fault-logs/sf3-reset-pivot.ts chars=9814 transform=strip-import+decorator,inject-cc-stub
+FAIL fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0) | midRotX=-159.7 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
+PASS fly结束回breath且actT清零 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
+PASS onDisable清理charging/charge/actMode/actT | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
+FAIL onDisable复位变换无残值 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
+FAIL 压扁中途切fly结束恢复基准 | squashY=0.723 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
+PASS charging蓄力压扁由生产逻辑执行 | chargeScaleY=0.720
+PASS 模式切换绝对赋值不继承残值(squash/breath/fly) | squashStartY=1.000 breathOk=true flyOk=true
+FAIL 连续触发5次无缩放/旋转/位置累积 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"}
+PASS squash循环缩放有界(峰值1.12/最低0.72) | maxXZ=1.1200 minY=0.7201
+STATE TEST 4 FAIL
+exit_code=1

@@ -16,10 +16,10 @@ PASS 翻转结束旋转整圈回正 | endRot=-360
 PASS 翻转结束轴心回基准 | endPivot=0.5300000000000001
 PASS 翻转全程不穿地(真实顶点最小世界Y>=0) | minWorldY=0.0001 verts=16444
 PASS 变换为绝对赋值无累积写法
-PASS 中断后恢复基准无残值 | {"s":[1,1,1],"p":0.53,"r":0}
-PASS 压扁中途释放翻转结束恢复 | {"s":[1,1,1],"p":0.5300000000000001,"r":-360}
-PASS 连续触发5次无缩放/旋转累积 | {"s":[1,1,1],"p":0.5300000000000001,"r":-360}
-PASS 动作模式有退出路径(fly完成回breath)
+PASS 中断后恢复基准无残值(结构:reset/onDisable,执行见state_test)
+PASS 压扁中途释放翻转结束恢复(结构:fly结束调用复位,执行见state_test)
+PASS 连续触发5次无缩放/旋转累积(结构:绝对赋值,执行见state_test)
+PASS fly有退出路径回breath
 PASS V10模型GLB哈希=基线 | 9c5ee0ca4b0ad48058c9789e18d02a21e6661cd9e2c218404a4c7e8558147e13
 1 FAIL
 exit_code=1

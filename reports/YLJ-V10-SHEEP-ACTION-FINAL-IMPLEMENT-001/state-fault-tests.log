@@ -1,0 +1,8 @@
+DETECTED sf1-no-fly-reset exit=1 检出: FAIL fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0) | midRotX=-159.7 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"};FAIL 压扁中途切fly结束恢复基准 | squashY=0.723 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"};
+DETECTED sf2-reset-scale exit=1 检出: FAIL fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0) | midRotX=-159.7 end={"s":{"x":0.9,"y":0.9,"z":0.9},"p":{"x":0,"y":0.53,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};FAIL onDisable复位变换无残值 | {"s":{"x":0.9,"y":0.9,"z":0.9},"p":{"x":0,"y":0.53,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};
+DETECTED sf3-reset-pivot exit=1 检出: FAIL fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0) | midRotX=-159.7 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};FAIL onDisable复位变换无残值 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};
+DETECTED sf4-no-ondisable-reset exit=1 检出: FAIL onDisable复位变换无残值 | {"s":{"x":1.12,"y":0.72,"z":1.12},"p":{"x":0,"y":1.5,"z":0},"r":{"x":-180,"y":-12,"z":0},"mode":"breath"};
+DETECTED sf5-accumulate exit=1 检出: FAIL squash循环缩放有界(峰值1.12/最低0.72) | maxXZ=4.8400 minY=0.7201;
+RESULT 5/5 DETECTED
+restored_positive_exit=0
+FINAL_EXIT_CODE=0

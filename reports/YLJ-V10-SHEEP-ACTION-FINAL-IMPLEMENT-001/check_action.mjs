@@ -1,6 +1,6 @@
 // YLJ-V10-SHEEP-ACTION-FINAL-IMPLEMENT-001 动作参数与状态检查
 // 用法: node check_action.mjs <SheepV4Bootstrap.ts> [glb路径]
-// 从真实源码解析参数（常量或旧式系数），模拟压扁/拉伸/翻转/中断/连触发。
+// 从真实源码解析参数（常量或旧式系数），模拟压扁/拉伸/翻转几何；状态行为由state_test.mjs真实执行生产脚本。
 // 这是 E2 逻辑检查，不冒充 Creator E3。
 import { readFileSync } from 'fs';
 import { createHash } from 'crypto';
@@ -127,23 +127,21 @@ if (glbPath) {
   const srcNoBreath = src.replace(/setRotationFromEuler\(0, -12 \+ Math\.sin[^)]*\)[^)]*\)/g,'');
   const accumulates = /setScale\([^)]*\.scale|setPosition\([^)]*\.position|rotation[^;\n]*\+=/.test(srcNoBreath);
   ok('变换为绝对赋值无累积写法', !accumulates);
-  // 状态模拟: 每帧按当前模式绝对写transform；任意中断/连触发后回到breath基准
-  const frame=(mode,t)=>{
-    if(mode==='squash'){const ph=(t%1.6)/1.6;const c0=ph<0.6?ph/0.6:1-(ph-0.6)/0.4;const c=c0*c0*(3-2*c0);
-      return {s:[1+(squashXZ-1)*c,1-(1-squashY)*c,1+(squashXZ-1)*c],p:pivotY,r:0};}
-    if(mode==='fly'){const ph=Math.min(1,t/flyDur);
-      const st=ph<0.18?1+(stretchY-1)*Math.sin(ph/0.18*Math.PI*0.5):1+(stretchY-1)*Math.cos((ph-0.18)/0.82*Math.PI*0.5);
-      return {s:[1/Math.sqrt(st),st,1/Math.sqrt(st)],p:pivotY+Math.sin(ph*Math.PI)*flyLift,r:flyRot*ph};}
-    return {s:[1,1,1],p:pivotY,r:0}; // breath基准(呼吸小幅除外)
-  };
-  // 中断: fly中途切squash再切breath；squash中途切fly跑完；连触发fly x5
-  let cur=frame('fly',0.5); cur=frame('squash',0.3); cur=frame('breath',0);
-  ok('中断后恢复基准无残值', cur.s.every(v=>near(v,1))&&near(cur.p,pivotY)&&near(cur.r,0), JSON.stringify(cur));
-  cur=frame('squash',0.9); cur=frame('fly',flyDur);
-  ok('压扁中途释放翻转结束恢复', cur.s.every(v=>near(v,1,1e-9))&&near(cur.p,pivotY,1e-9)&&near(cur.r,-360), JSON.stringify(cur));
-  for(let k=0;k<5;k++){ cur=frame('fly',0.2); cur=frame('fly',flyDur); }
-  ok('连续触发5次无缩放/旋转累积', cur.s.every(v=>near(v,1,1e-9))&&near(cur.r,-360), JSON.stringify(cur));
-  ok('动作模式有退出路径(fly完成回breath)', /actMode = 'breath'/.test(src));
+  // 状态行为真实执行见 state_test.mjs（加载生产脚本+cc桩实际运行）；
+  // 本检查器只做可追溯源码结构验证，不再自写 frame() 模拟冒充生产结果。
+  const flyEndReset = /ph >= 1\) \{ this\.resetActionTransform\(\); this\.actMode = 'breath'; this\.actT = 0; \}/.test(src);
+  const resetBody = (src.match(/resetActionTransform\(\) \{[\s\S]*?\n    \}/) || [''])[0];
+  const resetOk = /setScale\(1, 1, 1\)/.test(resetBody)
+    && /setPosition\(0, PIVOT_Y, 0\)/.test(resetBody)
+    && /setRotationFromEuler\(0, -12, 0\)/.test(resetBody);
+  const onDisableBody = (src.match(/onDisable\(\) \{[\s\S]*?\n    \}/) || [''])[0];
+  const onDisableOk = /this\.charging = false/.test(onDisableBody) && /this\.charge = 0/.test(onDisableBody)
+    && /this\.actMode = 'breath'/.test(onDisableBody) && /this\.actT = 0/.test(onDisableBody)
+    && /this\.resetActionTransform\(\)/.test(onDisableBody);
+  ok('中断后恢复基准无残值(结构:reset/onDisable,执行见state_test)', resetOk && onDisableOk);
+  ok('压扁中途释放翻转结束恢复(结构:fly结束调用复位,执行见state_test)', flyEndReset && resetOk);
+  ok('连续触发5次无缩放/旋转累积(结构:绝对赋值,执行见state_test)', !accumulates && flyEndReset);
+  ok('fly有退出路径回breath', flyEndReset);
 }
 
 // ---- 资产哈希（可选） ----

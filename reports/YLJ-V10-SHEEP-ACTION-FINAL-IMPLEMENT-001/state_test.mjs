@@ -1,0 +1,117 @@
+// 状态切换与复位测试：真实执行生产脚本 SheepV4Bootstrap（Cocos 最小桩 + Node 类型剥离）
+// 用法: node state_test.mjs <SheepV4Bootstrap.ts>
+// 变换处理：仅移除 import 块与 @ccclass 装饰器并注入 cc 桩，生产方法体原文执行，不重写动作公式。
+import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { pathToFileURL } from 'url';
+
+const srcPath = process.argv[2];
+if (!srcPath) { console.log('FAIL 未提供生产源码路径'); process.exit(1); }
+let src = readFileSync(srcPath, 'utf8');
+const origLen = src.length;
+src = src.replace(/import \{[\s\S]*?\} from 'cc';/, '');
+src = src.replace(/const \{ ccclass \} = _decorator;/, '');
+src = src.replace(/@ccclass\([^)]*\)\s*/, '');
+const stub = `
+class Node {
+  constructor(name=''){ this.name=name; this.children=[]; this.scale={x:1,y:1,z:1};
+    this.position={x:0,y:0,z:0}; this.rotation={x:0,y:0,z:0}; this.calls=[]; }
+  setScale(x,y,z){ this.scale={x,y,z}; this.calls.push(['setScale',x,y,z]); }
+  setPosition(x,y,z){ this.position={x,y,z}; this.calls.push(['setPosition',x,y,z]); }
+  setRotationFromEuler(x,y,z){ this.rotation={x,y,z}; this.calls.push(['setRotationFromEuler',x,y,z]); }
+  addChild(n){ this.children.push(n); }
+  getComponent(){ return null; } getComponentsInChildren(){ return []; }
+  getComponentInChildren(){ return null; } addComponent(){ return {}; }
+}
+class Component { constructor(){ this.node=new Node('root'); } }
+class Prefab {} class AnimationClip {} class SkeletalAnimation {} class Animation {}
+class MeshRenderer {} class SkinnedMeshRenderer {} class Material {}
+class Color { constructor(...a){} }
+class EventKeyboard {}
+const _decorator={}; const resources={load(){}}; const instantiate=(p)=>new Node('sheep');
+const primitives={}; const utils={}; const input={on(){}}; const Input={EventType:{KEY_DOWN:1,KEY_UP:2}};
+const KeyCode={SPACE:32,DIGIT_0:48,DIGIT_1:49,DIGIT_2:50,DIGIT_3:51};
+`;
+const dir = mkdtempSync(join(tmpdir(), 'sheep-state-'));
+const modPath = join(dir, 'production.mts');
+writeFileSync(modPath, stub + src);
+console.log(`production_source=${srcPath} chars=${origLen} transform=strip-import+decorator,inject-cc-stub`);
+const mod = await import(pathToFileURL(modPath).href);
+const Cls = mod.SheepV4Bootstrap;
+if (!Cls) { console.log('FAIL 生产类 SheepV4Bootstrap 未导出'); process.exit(1); }
+
+let fails = 0;
+const ok = (name, cond, detail='') => { console.log(`${cond?'PASS':'FAIL'} ${name}${detail?' | '+detail:''}`); if(!cond) fails++; };
+const near = (a,b,e=1e-9)=>Math.abs(a-b)<=e;
+function fresh() {
+  const c = new Cls();
+  c.sheepNode = new (Object.getPrototypeOf(c.node).constructor)('sheep');
+  c.pivotNode = new (Object.getPrototypeOf(c.node).constructor)('pivot');
+  c.sheepNode.setPosition(0,-0.53,0);
+  return c;
+}
+const baseline = (c) => near(c.sheepNode.scale.x,1)&&near(c.sheepNode.scale.y,1)&&near(c.sheepNode.scale.z,1)
+  && near(c.pivotNode.position.x,0)&&near(c.pivotNode.position.y,0.53)&&near(c.pivotNode.position.z,0)
+  && near(c.pivotNode.rotation.x,0)&&near(c.pivotNode.rotation.y,-12)&&near(c.pivotNode.rotation.z,0);
+const snap = (c)=>JSON.stringify({s:c.sheepNode.scale,p:c.pivotNode.position,r:c.pivotNode.rotation,mode:c.actMode});
+
+// 1 fly 结束调用复位：中途污染变换，跑到结束必须精确回基准
+{
+  const c=fresh(); c.actMode='fly'; c.actT=0.5; c.codeAnim(0.01);
+  const mid={...c.pivotNode.rotation};
+  c.actT=1.14; c.codeAnim(0.02);
+  ok('fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0)', baseline(c), `midRotX=${mid.x.toFixed(1)} end=${snap(c)}`);
+  ok('fly结束回breath且actT清零', c.actMode==='breath'&&near(c.actT,0), snap(c));
+}
+// 2 onDisable 清理状态并复位
+{
+  const c=fresh(); c.charging=true; c.charge=0.8; c.actMode='fly'; c.actT=0.7;
+  c.sheepNode.setScale(1.12,0.72,1.12); c.pivotNode.setPosition(0,1.5,0); c.pivotNode.setRotationFromEuler(-180,-12,0);
+  c.onDisable();
+  ok('onDisable清理charging/charge/actMode/actT', c.charging===false&&near(c.charge,0)&&c.actMode==='breath'&&near(c.actT,0), snap(c));
+  ok('onDisable复位变换无残值', baseline(c), snap(c));
+}
+// 3 压扁中途切 fly（经生产 onKey），结束恢复
+{
+  const c=fresh(); c.onKey({keyCode:50}); // DIGIT_2 squash
+  for(let i=0;i<18;i++) c.codeAnim(0.05); // 0.9s 压扁中途
+  const squashed=c.sheepNode.scale.y;
+  c.onKey({keyCode:51}); // DIGIT_3 fly
+  for(let i=0;i<40 && c.actMode==='fly';i++) c.codeAnim(0.05);
+  ok('压扁中途切fly结束恢复基准', squashed<0.85 && baseline(c) && c.actMode==='breath', `squashY=${squashed.toFixed(3)} end=${snap(c)}`);
+}
+// 4 charging 切 squash/breath/fly 各分支绝对赋值不继承残值
+{
+  const c=fresh(); c.charging=true; c.charge=0;
+  for(let i=0;i<20;i++) c.codeAnim(0.05);
+  const charged=c.sheepNode.scale.y;
+  c.charging=false; c.onKey({keyCode:50}); c.codeAnim(0.001); // squash 起点
+  const sq={...c.sheepNode.scale};
+  c.sheepNode.setScale(9,9,9); c.pivotNode.setPosition(9,9,9); c.pivotNode.setRotationFromEuler(9,9,9);
+  c.onKey({keyCode:49}); c.codeAnim(0.001); // breath 覆盖污染值
+  const brOk = c.sheepNode.scale.y<1.05 && Math.abs(c.pivotNode.position.y-0.53)<0.02 && Math.abs(c.pivotNode.rotation.x)<1;
+  c.sheepNode.setScale(9,9,9); c.pivotNode.setPosition(9,9,9);
+  c.onKey({keyCode:51}); c.codeAnim(0.001); // fly 覆盖污染值
+  const flyOk = c.sheepNode.scale.y<1.1 && Math.abs(c.pivotNode.position.y-0.53)<0.05;
+  ok('charging蓄力压扁由生产逻辑执行', charged<=0.73, `chargeScaleY=${charged.toFixed(3)}`);
+  ok('模式切换绝对赋值不继承残值(squash/breath/fly)', sq.y>0.95 && brOk && flyOk, `squashStartY=${sq.y.toFixed(3)} breathOk=${brOk} flyOk=${flyOk}`);
+}
+// 5 连续触发 fly 5 次无累积
+{
+  const c=fresh(); let allBase=true; const ends=[];
+  for(let k=0;k<5;k++){
+    c.onKey({keyCode:51});
+    for(let i=0;i<40 && c.actMode==='fly';i++) c.codeAnim(0.05);
+    ends.push(snap(c)); if(!baseline(c)) allBase=false;
+  }
+  ok('连续触发5次无缩放/旋转/位置累积', allBase, ends[4]);
+}
+// 6 squash 重复帧缩放有界（累积写法会越界）
+{
+  const c=fresh(); c.onKey({keyCode:50}); let maxXZ=0,minY=9;
+  for(let i=0;i<64;i++){ c.codeAnim(0.025); maxXZ=Math.max(maxXZ,c.sheepNode.scale.x); minY=Math.min(minY,c.sheepNode.scale.y); }
+  ok('squash循环缩放有界(峰值1.12/最低0.72)', maxXZ<=1.120001 && minY>=0.719999 && maxXZ>1.10 && minY<0.74, `maxXZ=${maxXZ.toFixed(4)} minY=${minY.toFixed(4)}`);
+}
+console.log(fails===0 ? 'STATE TEST ALL PASS' : `STATE TEST ${fails} FAIL`);
+process.exit(fails===0?0:1);

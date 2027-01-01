@@ -94,3 +94,11 @@
 5. 全量回归本轮重跑：正向 22/22 PASS exit 0、负面 5/5、tscheck exit 0、门禁 FINAL_EXIT_CODE=0，未用历史日志冒充。
 6. 证据等级：E2 自动化/静态/可复现检查齐备待 ChatGPT 独立复审；E3 未由 Creator 3.8.6 实测，不声称通过；正式集成待用户另行授权。
 技能账本补充：code-quality-gate（验收表/红绿/反方故障注入）、myths-tdd-workflow（负测先检出）、myths-systematic-debugging（路径根因）、myths-verification-before-completion（全量重跑）、proof_of_work（日志字节哈希可复核）。
+
+## 状态切换测试真实性收口（YLJ-V10-SHEEP-ACTION-E2-STATE-TRANSITION-TEST-CLOSE-001）
+基线 HEAD 5d77e8c640c99e9c1647b57456d9e170c96dc75d。生产动作脚本与 V10 资产零修改，未触碰正式工程。
+- 问题属实：原 check_action.mjs 三项状态测试用自写 frame() 模拟，未执行生产代码。已删除该模拟，三项改为源码结构验证并标注执行证据位置。
+- 新增 state_test.mjs：真实加载生产脚本（仅移除 import/装饰器并注入 cc 最小桩，方法体原文执行），实际调用 onKey/codeAnim/onDisable，9 项断言全过（state-test.log）：fly 结束复位、onDisable 清理、压扁中途切 fly、charging 切三模式绝对赋值、连续触发 5 次无累积、squash 有界。方法与限制见 state-test-method.md。
+- 新增 state_fault_tests.sh 五项状态故障注入（删 fly 复位/复位缩放 0.9/复位轴心 0.4/删 onDisable 复位/绝对赋值改累积）逐项真实检出，恢复原源码正向重新通过（state-fault-tests.log + state-fault-logs/）。
+- gate-check.sh 已纳入状态测试与故障注入，全量回归：正向 22/22、参数负面 5/5、状态故障 5/5、tscheck exit 0、ZIP 一致性 PASS、门禁 FINAL_EXIT_CODE=0。
+- E2 待 ChatGPT 重新裁定；E3 仍待用户 Creator 3.8.6 实测，不宣称通过，不进正式工程。
