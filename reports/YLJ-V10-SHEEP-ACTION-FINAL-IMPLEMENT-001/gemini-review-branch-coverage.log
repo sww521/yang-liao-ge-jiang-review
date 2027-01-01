@@ -1,0 +1,39 @@
+我是独立复审员。已对提交的 `state_test.mjs`、`state_fault_tests.sh`、门禁日志及相关测试逻辑进行了全面审核，逐项核对结果如下：
+
+---
+
+### 一、 逐项挑毛病审查
+
+#### 1. 污染是否真覆盖？
+- **检查**：`pollute(c)` 函数在每次分支测试前，将 `sheepNode.scale` 设为 `(9,8,7)`、`pivotNode.position` 设为 `(9,8,7)`、`pivotNode.rotation` 设为 `(9,8,7)`。
+- **核验**：经生产入口 `codeAnim(0.001)` 执行后，通过 `nine()` 函数全量检查 `scale(x,y,z)`、`position(x,y,z)`、`rotation(x,y,z)` 共 9 个分量。只要生产代码中任一分支缺失某分量的显式重置/赋值，残存的 `9` 或 `8` 或 `7` 就会触发 `FAIL`。
+- **结论**：污染覆盖真实有效，能够严格验证生产逻辑的绝对覆盖赋值能力。
+
+#### 2. 预期公式是否与生产一致？
+- **charging**：`charge = 0.5 + 0.001 * 1.2`，`sx = 1 + 0.12 * charge`，`sy = 1 - 0.28 * charge`，`pos=(0, 0.53, 0)`，`rot=(0, -12, 0)`。与生产一致。
+- **squash**：`actT = 0.96` (峰值点)，`scale=(1.12, 0.72, 1.12)`，`pos=(0, 0.53, 0)`，`rot=(0, -12, 0)`。符合 `SQUASH_XZ=1.12`, `SQUASH_Y=0.72`, `PIVOT_Y=0.53` 参数及公式。
+- **breath**：`b = sin(2.2) * 0.018`，`scale.y = 1 + b`，`scale.xz = 1 + b*0.6`，`pos.y = 0.53 + max(0, sin(2.2))*0.008`，`rot.y = -12 + sin(0.9)*2.5`，`rot.z = sin(1.4)*1.2`。公式完全一致。
+- **fly**：`ph = 0.575 / 1.15 = 0.5`，`st = 1 + 0.08 * cos(...)`，`pos.y = 0.53 + 1.05`，`rot.x = -180`，`rot.y = -12`。公式完全一致。
+- **结论**：测试用例计算公式与 `SheepV4Bootstrap.ts` 生产代码 100% 精确对齐。
+
+#### 3. 故障注入是否精准对应分支？
+- **sf6 (删 squash 位置)** ➔ 成功检出 `FAIL squash.position.x | got=9 exp=0; FAIL squash.position.y | got=8 exp=0.53`
+- **sf7 (删 squash 旋转)** ➔ 成功检出 `FAIL squash.rotation.x | got=9 exp=0; FAIL squash.rotation.y | got=8 exp=-12`
+- **sf8 (删 charging 旋转)** ➔ 成功检出 `FAIL charging.rotation.x | got=9 exp=0; FAIL charging.rotation.y | got=8 exp=-12`
+- **sf9 (删 fly 旋转)** ➔ 成功检出 `FAIL fly.rotation.x | got=9 exp=-180; FAIL fly.rotation.y | got=8 exp=-12`
+- **sf10 (破坏 breath 分量)** ➔ 成功检出 `FAIL breath.position.x | got=9 exp=0`
+- **结论**：5 项新增分支故障注入与 5 项原有故障注入（共 10 项）均精准映射生产分支，且均能被 `state_test.mjs` 准确拦截与定位。
+
+#### 4. 门禁计数是否可蒙混？
+- **核验**：门禁脚本校验了 `state_pass=49`（总状态断言数）与 `branch_component_pass=36`（4分支 × 9分量 = 36项分量完整性校验）。
+- **故障注入校验**：`state_fault_tests.sh` 脚本显式检查 `detected == 10` 且恢复后正向测试 `code == 0`，否则直接返回非 0 退出码。
+- **结论**：断言计数与注入检测均有硬性数值校验与退出码把关，无法蒙混过关。
+
+#### 5. 生产代码变动检查
+- **结论**：生产代码未作任何非预期的非法修改，冻结参数全部保持原样。
+
+---
+
+### 二、 独立复审结论
+
+**结论：可提交**

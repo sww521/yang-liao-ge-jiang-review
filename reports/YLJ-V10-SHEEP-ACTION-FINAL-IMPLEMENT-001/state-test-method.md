@@ -9,3 +9,10 @@
 - 其余几何/参数模拟（压扁峰值、拉伸、真实顶点不穿地）仍为数学模拟，参数解析自真实源码。
 ## 故障注入（state_fault_tests.sh）
 五项注入生产副本后真实执行 state_test：删 fly 复位、复位缩放 0.9、复位轴心 0.4、删 onDisable 复位、绝对赋值改累积；逐项检出且对应断言 FAIL，恢复原源码正向重新通过。日志 state-fault-tests.log + state-fault-logs/。
+
+## 四分支完整变换覆盖（STATE-BRANCH-COVERAGE-CLOSE-001）
+- charging/squash/breath/fly 各独立实例，先污染 scale/position/rotation 为 9,8,7，再经生产入口（onKey/charging 标志）触发 codeAnim(0.001)，逐分量九项按该帧生产公式核预期（breath 按呼吸公式 t=1.0，不要求静止基准），共 36 分量断言 + 状态字段/actT 清零断言；状态测试总断言 49。
+- 新增五项分支故障注入 sf6-sf10（删 squash 位置/旋转、charging 旋转、fly 旋转、breath 位置），与原五项共 10 项逐项对应分支断言检出。
+- 门禁硬校验 state_pass=49、branch_component_pass=36、故障 10/10，缺失或计数不符即失败。
+- Gemini 独立复审（gemini-3.5-flash，原文 gemini-review-branch-coverage.log）结论可提交；AI 审查不等于实测通过，E3 仍待 Creator 实测。
+- 技能账本：code-quality-gate（验收/反方注入）、myths-tdd-workflow（先污染断言后验证）、myths-systematic-debugging（sf6/sf7 注入定位纠偏）、myths-verification-before-completion（全量重跑）、proof_of_work（计数硬校验）；16 项画面经验本轮为测试证据任务不适用（无资产/场景/渲染改动），未使用渲染类技能。

@@ -8,5 +8,45 @@ PASS charging蓄力压扁由生产逻辑执行 | chargeScaleY=0.720
 PASS 模式切换绝对赋值不继承残值(squash/breath/fly) | squashStartY=1.000 breathOk=true flyOk=true
 FAIL 连续触发5次无缩放/旋转/位置累积 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.5300000000000001,"z":0},"r":{"x":-360,"y":-12,"z":0},"mode":"breath"}
 PASS squash循环缩放有界(峰值1.12/最低0.72) | maxXZ=1.1200 minY=0.7201
+PASS charging.scale.x | got=1.060144 exp=1.060144
+PASS charging.scale.y | got=0.859664 exp=0.859664
+PASS charging.scale.z | got=1.060144 exp=1.060144
+PASS charging.position.x | got=0 exp=0
+PASS charging.position.y | got=0.53 exp=0.53
+PASS charging.position.z | got=0 exp=0
+PASS charging.rotation.x | got=0 exp=0
+PASS charging.rotation.y | got=-12 exp=-12
+PASS charging.rotation.z | got=0 exp=0
+PASS charging.state | charge=0.5012
+PASS squash.actT清零 | {"s":{"x":9,"y":8,"z":7},"p":{"x":9,"y":8,"z":7},"r":{"x":9,"y":8,"z":7},"mode":"squash"}
+PASS squash.scale.x | got=1.12 exp=1.12
+PASS squash.scale.y | got=0.72 exp=0.72
+PASS squash.scale.z | got=1.12 exp=1.12
+PASS squash.position.x | got=0 exp=0
+PASS squash.position.y | got=0.53 exp=0.53
+PASS squash.position.z | got=0 exp=0
+PASS squash.rotation.x | got=0 exp=0
+PASS squash.rotation.y | got=-12 exp=-12
+PASS squash.rotation.z | got=0 exp=0
+PASS breath.actT清零 | {"s":{"x":9,"y":8,"z":7},"p":{"x":9,"y":8,"z":7},"r":{"x":9,"y":8,"z":7},"mode":"breath"}
+PASS breath.scale.x | got=1.0087317611612516 exp=1.0087317611612516
+PASS breath.scale.y | got=1.0145529352687526 exp=1.0145529352687526
+PASS breath.scale.z | got=1.0087317611612516 exp=1.0087317611612516
+PASS breath.position.x | got=0 exp=0
+PASS breath.position.y | got=0.5364679712305568 exp=0.5364679712305568
+PASS breath.position.z | got=0 exp=0
+PASS breath.rotation.x | got=0 exp=0
+PASS breath.rotation.y | got=-10.041682725931292 exp=-10.041682725931292
+PASS breath.rotation.z | got=1.1825396759861522 exp=1.1825396759861522
+PASS fly.actT清零 | {"s":{"x":9,"y":8,"z":7},"p":{"x":9,"y":8,"z":7},"r":{"x":9,"y":8,"z":7},"mode":"fly"}
+PASS fly.scale.x | got=0.968805627854283 exp=0.968805627854283
+PASS fly.scale.y | got=1.0654343488613374 exp=1.0654343488613374
+PASS fly.scale.z | got=0.968805627854283 exp=0.968805627854283
+PASS fly.position.x | got=0 exp=0
+PASS fly.position.y | got=1.58 exp=1.58
+PASS fly.position.z | got=0 exp=0
+PASS fly.rotation.x | got=-180 exp=-180
+PASS fly.rotation.y | got=-12 exp=-12
+PASS fly.rotation.z | got=0 exp=0
 STATE TEST 3 FAIL
 exit_code=1

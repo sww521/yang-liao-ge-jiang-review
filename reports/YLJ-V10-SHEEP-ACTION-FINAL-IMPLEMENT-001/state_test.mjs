@@ -113,5 +113,42 @@ const snap = (c)=>JSON.stringify({s:c.sheepNode.scale,p:c.pivotNode.position,r:c
   for(let i=0;i<64;i++){ c.codeAnim(0.025); maxXZ=Math.max(maxXZ,c.sheepNode.scale.x); minY=Math.min(minY,c.sheepNode.scale.y); }
   ok('squash循环缩放有界(峰值1.12/最低0.72)', maxXZ<=1.120001 && minY>=0.719999 && maxXZ>1.10 && minY<0.74, `maxXZ=${maxXZ.toFixed(4)} minY=${minY.toFixed(4)}`);
 }
+
+// 7 四分支完整变换覆盖：污染 9,8,7 后经生产入口触发，逐分量按生产公式核预期
+function pollute(c){ c.sheepNode.setScale(9,8,7); c.pivotNode.setPosition(9,8,7); c.pivotNode.setRotationFromEuler(9,8,7); }
+function nine(branch,c,exp){
+  const got=[c.sheepNode.scale.x,c.sheepNode.scale.y,c.sheepNode.scale.z,
+    c.pivotNode.position.x,c.pivotNode.position.y,c.pivotNode.position.z,
+    c.pivotNode.rotation.x,c.pivotNode.rotation.y,c.pivotNode.rotation.z];
+  const names=['scale.x','scale.y','scale.z','position.x','position.y','position.z','rotation.x','rotation.y','rotation.z'];
+  names.forEach((n,i)=>ok(`${branch}.${n}`, near(got[i],exp[i],1e-6), `got=${got[i]} exp=${exp[i]}`));
+}
+{ // charging: charge 0.5 + dt0.001*1.2
+  const c=fresh(); pollute(c); c.charging=true; c.charge=0.5; c.codeAnim(0.001);
+  const ch=0.5+0.001*1.2, sx=1+0.12*ch, sy=1-0.28*ch;
+  nine('charging',c,[sx,sy,sx,0,0.53,0,0,-12,0]);
+  ok('charging.state', c.charging===true && near(c.charge,ch,1e-9), `charge=${c.charge}`);
+}
+{ // squash: t=0.96 ph=0.6 c=1 峰值
+  const c=fresh(); pollute(c); c.onKey({keyCode:50});
+  ok('squash.actT清零', near(c.actT,0)&&c.actMode==='squash', snap(c));
+  c.actT=0.959; c.codeAnim(0.001);
+  nine('squash',c,[1.12,0.72,1.12,0,0.53,0,0,-12,0]);
+}
+{ // breath: t=1.0 呼吸公式
+  const c=fresh(); pollute(c); c.onKey({keyCode:49});
+  ok('breath.actT清零', near(c.actT,0)&&c.actMode==='breath', snap(c));
+  c.actT=0.999; c.codeAnim(0.001);
+  const b=Math.sin(2.2)*0.018;
+  nine('breath',c,[1+b*0.6,1+b,1+b*0.6,0,0.53+Math.max(0,Math.sin(2.2))*0.008,0,0,-12+Math.sin(0.9)*2.5,Math.sin(1.4)*1.2]);
+}
+{ // fly: t=0.575 ph=0.5
+  const c=fresh(); pollute(c); c.onKey({keyCode:51});
+  ok('fly.actT清零', near(c.actT,0)&&c.actMode==='fly', snap(c));
+  c.actT=0.574; c.codeAnim(0.001);
+  const st=1+0.08*Math.cos((0.5-0.18)/0.82*Math.PI*0.5), sx=1/Math.sqrt(st);
+  nine('fly',c,[sx,st,sx,0,0.53+1.05,0,-180,-12,0]);
+}
+
 console.log(fails===0 ? 'STATE TEST ALL PASS' : `STATE TEST ${fails} FAIL`);
 process.exit(fails===0?0:1);

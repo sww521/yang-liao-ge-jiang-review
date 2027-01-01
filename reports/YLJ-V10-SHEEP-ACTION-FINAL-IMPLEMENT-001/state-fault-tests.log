@@ -2,7 +2,12 @@ DETECTED sf1-no-fly-reset exit=1 检出: FAIL fly结束复位基准(缩放1/轴�
 DETECTED sf2-reset-scale exit=1 检出: FAIL fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0) | midRotX=-159.7 end={"s":{"x":0.9,"y":0.9,"z":0.9},"p":{"x":0,"y":0.53,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};FAIL onDisable复位变换无残值 | {"s":{"x":0.9,"y":0.9,"z":0.9},"p":{"x":0,"y":0.53,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};
 DETECTED sf3-reset-pivot exit=1 检出: FAIL fly结束复位基准(缩放1/轴心0.53/旋转0,-12,0) | midRotX=-159.7 end={"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};FAIL onDisable复位变换无残值 | {"s":{"x":1,"y":1,"z":1},"p":{"x":0,"y":0.4,"z":0},"r":{"x":0,"y":-12,"z":0},"mode":"breath"};
 DETECTED sf4-no-ondisable-reset exit=1 检出: FAIL onDisable复位变换无残值 | {"s":{"x":1.12,"y":0.72,"z":1.12},"p":{"x":0,"y":1.5,"z":0},"r":{"x":-180,"y":-12,"z":0},"mode":"breath"};
-DETECTED sf5-accumulate exit=1 检出: FAIL squash循环缩放有界(峰值1.12/最低0.72) | maxXZ=4.8400 minY=0.7201;
-RESULT 5/5 DETECTED
+DETECTED sf5-accumulate exit=1 检出: FAIL squash循环缩放有界(峰值1.12/最低0.72) | maxXZ=4.8400 minY=0.7201;FAIL charging.scale.x | got=9.060144 exp=1.060144;
+DETECTED sf6-squash-no-position exit=1 检出: FAIL squash.position.x | got=9 exp=0;FAIL squash.position.y | got=8 exp=0.53;
+DETECTED sf7-squash-no-rotation exit=1 检出: FAIL squash.rotation.x | got=9 exp=0;FAIL squash.rotation.y | got=8 exp=-12;
+DETECTED sf8-charging-no-rotation exit=1 检出: FAIL charging.rotation.x | got=9 exp=0;FAIL charging.rotation.y | got=8 exp=-12;
+DETECTED sf9-fly-no-rotation exit=1 检出: FAIL fly.rotation.x | got=9 exp=-180;FAIL fly.rotation.y | got=8 exp=-12;
+DETECTED sf10-breath-broken exit=1 检出: FAIL 模式切换绝对赋值不继承残值(squash/breath/fly) | squashStartY=1.000 breathOk=false flyOk=true;FAIL breath.position.x | got=9 exp=0;
+RESULT 10/10 DETECTED
 restored_positive_exit=0
 FINAL_EXIT_CODE=0

@@ -42,10 +42,12 @@ done
 # 5b 状态切换真实执行 + 五项状态故障注入
 node state_test.mjs SheepV4Bootstrap.after.ts > state-test.log 2>&1; code=$?
 echo "exit_code=$code" >> state-test.log
-[ "$code" -eq 0 ] && grep -q "STATE TEST ALL PASS" state-test.log; check "状态测试真实执行生产脚本" $? "node state_test.mjs SheepV4Bootstrap.after.ts exit=$code"
+state_pass=$(grep -c '^PASS' state-test.log); branch_pass=$(grep -cE '^PASS (charging|squash|breath|fly)\.(scale|position|rotation)\.' state-test.log)
+echo "state_pass=$state_pass branch_component_pass=$branch_pass"
+[ "$code" -eq 0 ] && grep -q "STATE TEST ALL PASS" state-test.log && [ "$state_pass" -eq 49 ] && [ "$branch_pass" -eq 36 ]; check "状态测试真实执行生产脚本(49断言/四分支36分量)" $? "exit=$code state_pass=$state_pass branch=$branch_pass"
 bash state_fault_tests.sh > /dev/null 2>&1; code=$?
-grep -q "RESULT 5/5 DETECTED" state-fault-tests.log && [ "$code" -eq 0 ]; check "状态故障注入5/5检出" $? "state_fault_tests.sh exit=$code"
-for n in sf1-no-fly-reset sf2-reset-scale sf3-reset-pivot sf4-no-ondisable-reset sf5-accumulate; do
+grep -q "RESULT 10/10 DETECTED" state-fault-tests.log && [ "$code" -eq 0 ]; check "状态故障注入10/10检出" $? "state_fault_tests.sh exit=$code"
+for n in sf1-no-fly-reset sf2-reset-scale sf3-reset-pivot sf4-no-ondisable-reset sf5-accumulate sf6-squash-no-position sf7-squash-no-rotation sf8-charging-no-rotation sf9-fly-no-rotation sf10-breath-broken; do
   [ -s "state-fault-logs/$n.log" ] && grep -q '^FAIL' "state-fault-logs/$n.log"; check "状态故障日志 $n" $? "state-fault-logs/$n.log"
 done
 # 6 TypeScript 桩检查真实执行

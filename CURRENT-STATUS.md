@@ -1,3 +1,5 @@
+> **2027-01-01 YLJ-V10-SHEEP-ACTION-STATE-BRANCH-COVERAGE-CLOSE-001 状态分支完整变换覆盖提交待ChatGPT独立复审**：基线5c8214bfd000f24ea25f26ee476c59d04f3e2cf9；四分支污染9,8,7九分量逐项断言（总49/分量36）、状态故障注入共10/10、门禁计数硬校验全量FINAL_EXIT_CODE=0；Gemini复审可提交原文入仓；生产脚本与V10资产零修改，未进正式工程；E2待裁定、E3待用户Creator实测。
+
 > **2027-01-01 YLJ-V10-SHEEP-ACTION-E2-STATE-TRANSITION-TEST-CLOSE-001 状态测试真实性收口提交待ChatGPT独立复审**：基线5d77e8c640c99e9c1647b57456d9e170c96dc75d；删除check_action.mjs自写frame()模拟三项改源码结构验证；新增state_test.mjs真实执行生产脚本（cc最小桩）9项全过、state_fault_tests.sh五项状态故障注入全检出；门禁纳入状态测试全量回归FINAL_EXIT_CODE=0（正向22/22、参数负面5/5、状态故障5/5、tscheck/ZIP一致性PASS）；生产脚本与V10资产零修改，未进正式工程；E2待重新裁定、E3待用户Creator实测。
 
 > **2027-01-01 YLJ-V10-SHEEP-ACTION-EVIDENCE-REPRODUCIBILITY-CLOSE-001 证据复现闭环整改提交待ChatGPT独立复审**：基线65c61da78f231615f2ae0a987ac690435e257748；生产动作代码与V10定稿资产零修改（脚本e83f824d…/GLB 9c5ee0ca…/贴图a2d599d2…/ZIP 851130字节157586ec…不变），未触碰正式工程；negative_tests.sh重写自定位解压ZIP取真实源码注入、5/5检出；gate-check.sh入仓从头执行全量检查FINAL_EXIT_CODE=0且故障注入正确exit1；tscheck补齐命令/版本/配置（Node v24.22.1/TS 6.0.3/exit0，静态检查非Creator编译）；package_integrity实测ZIP与仓库源码一致；正向22/22本轮重跑；E2待复审、E3待用户Creator 3.8.6实测，不自宣通过。

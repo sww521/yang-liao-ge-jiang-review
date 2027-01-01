@@ -102,3 +102,7 @@
 - 新增 state_fault_tests.sh 五项状态故障注入（删 fly 复位/复位缩放 0.9/复位轴心 0.4/删 onDisable 复位/绝对赋值改累积）逐项真实检出，恢复原源码正向重新通过（state-fault-tests.log + state-fault-logs/）。
 - gate-check.sh 已纳入状态测试与故障注入，全量回归：正向 22/22、参数负面 5/5、状态故障 5/5、tscheck exit 0、ZIP 一致性 PASS、门禁 FINAL_EXIT_CODE=0。
 - E2 待 ChatGPT 重新裁定；E3 仍待用户 Creator 3.8.6 实测，不宣称通过，不进正式工程。
+
+## 状态分支完整变换覆盖（YLJ-V10-SHEEP-ACTION-STATE-BRANCH-COVERAGE-CLOSE-001）
+基线 5c8214bfd000f24ea25f26ee476c59d04f3e2cf9。生产脚本与 V10 资产零修改。
+四分支污染 9,8,7 后九分量逐项按生产公式断言（36 分量+状态字段，总断言 49）；新增 sf6-sf10 分支故障注入共 10/10 检出；门禁硬校验断言计数，全量回归 FINAL_EXIT_CODE=0。Gemini 独立复审可提交（原文入仓），E2 待 ChatGPT 裁定，E3 待用户 Creator 实测。
