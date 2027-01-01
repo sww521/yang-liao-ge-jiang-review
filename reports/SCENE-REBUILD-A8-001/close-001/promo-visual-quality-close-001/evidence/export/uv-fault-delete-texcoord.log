@@ -1,0 +1,6 @@
+case=delete-texcoord
+mutation=mesh60 prim0 TEXCOORD_0 deleted
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=fdd1bdc25c78ae1d49b162fa11dc8a02cf5fa75693caf59cc1eea79d811b44ad
+expect=unknown unknown=['mesh60 prim0 material10 textured but no TEXCOORD_0'] coverage_changed=False
+detected=True exit=0

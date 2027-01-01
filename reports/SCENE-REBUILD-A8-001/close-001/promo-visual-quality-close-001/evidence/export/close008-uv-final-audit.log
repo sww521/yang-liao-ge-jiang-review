@@ -1,0 +1,40 @@
+SHEEP_IMAGE 0 trio-baked-normal-1024 raw=f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5 closest_target=5(Image_0) score=0.8885 mad128=83.877 present=False
+SHEEP_IMAGE 1 trio-baked-2048 raw=b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5 closest_target=5(Image_0) score=0.9596 mad128=77.581 present=False
+SHEEP_IMAGE 2 plaque raw=df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a closest_target=5(Image_0) score=0.9212 mad128=112.254 present=False
+CLASSIFY image=0 name=waterfall class=scene-source sheep_score=0.9976 scene=assets/source/textures/waterfall.png scene_score=0.0
+CLASSIFY image=1 name=wood class=scene-source sheep_score=0.9851 scene=assets/source/textures/wood.png scene_score=0.0
+CLASSIFY image=2 name=crate class=scene-source sheep_score=0.9874 scene=assets/source/textures/crate.png scene_score=0.0
+CLASSIFY image=3 name=Image_0 class=scene-source sheep_score=1.0799 scene=assets/source/props/bell.glb scene_score=0.0399
+CLASSIFY image=4 name=Image_0 class=scene-source sheep_score=1.0674 scene=assets/source/props/sluice.glb scene_score=0.0474
+CLASSIFY image=5 name=Image_0 class=scene-source sheep_score=0.8885 scene=assets/source/props/goose.glb scene_score=0.0246
+CLASSIFY image=6 name=Image_0 class=scene-source sheep_score=1.0141 scene=assets/source/props/stall.glb scene_score=0.0654
+CLASSIFY image=7 name=Image_0 class=scene-source sheep_score=0.9892 scene=assets/source/props/cart.glb scene_score=0.0711
+CLASSIFY image=8 name=Image_0 class=scene-source sheep_score=1.056 scene=assets/source/props/windmill.glb scene_score=0.0281
+CLASSIFY image=9 name=Image_0 class=scene-source sheep_score=0.9739 scene=assets/source/props/lantern.glb scene_score=0.033
+CLASSIFY image=10 name=Image_0 class=scene-source sheep_score=1.046 scene=assets/source/props/mushroom.glb scene_score=0.0268
+REGION image=0 name=waterfall score=0.606 template=sheep2-quad-flip bbox=[2, 462, 31, 500] detected=False
+REGION image=1 name=wood score=0.7076 template=sheep2-quad-r0 bbox=[172, 0, 228, 54] detected=False
+REGION image=2 name=crate score=0.6195 template=sheep2-quad-r180 bbox=[359, 134, 426, 238] detected=False
+REGION image=3 name=Image_0 score=0.6317 template=sheep2-quad-r0 bbox=[17, 468, 68, 502] detected=False
+REGION image=4 name=Image_0 score=0.7212 template=sheep2-quad-r270 bbox=[40, 401, 91, 435] detected=False
+REGION image=5 name=Image_0 score=0.6183 template=sheep2-quad-r90 bbox=[199, 407, 256, 452] detected=False
+REGION image=6 name=Image_0 score=0.7372 template=sheep2-quad-r0 bbox=[67, 390, 111, 427] detected=False
+REGION image=7 name=Image_0 score=0.8381 template=sheep2-quad-flip bbox=[44, 318, 95, 352] detected=False
+REGION image=8 name=Image_0 score=0.6169 template=sheep2-quad-r270 bbox=[92, 430, 122, 469] detected=False
+REGION image=9 name=Image_0 score=0.6422 template=sheep2-quad-r180 bbox=[210, 309, 241, 349] detected=False
+REGION image=10 name=Image_0 score=0.6047 template=sheep2-quad-r180 bbox=[348, 108, 389, 184] detected=False
+UV material=5 name=falls coverage=1.0 bbox=[0.0, 0.0, 1.0, 1.0] tiling=True
+UV material=9 name=wood coverage=0.9146 bbox=[0.0, 0.0, 1.0, 1.0] tiling=False
+UV material=10 name=crate coverage=0.375 bbox=[0.125, 0.0, 0.875, 1.0] tiling=False
+UV material=20 name=Material_0 coverage=0.7045 bbox=[0.0, 0.0078, 1.0, 1.0] tiling=False
+UV material=21 name=Material_0.001 coverage=0.6793 bbox=[0.0, 0.0, 1.0, 1.0] tiling=False
+UV material=22 name=Material_0.002 coverage=0.7382 bbox=[0.0, 0.0, 0.9844, 1.0] tiling=False
+UV material=23 name=Material_0.005 coverage=0.5709 bbox=[0.0, 0.0156, 1.0, 1.0] tiling=False
+UV material=24 name=Material_0.006 coverage=0.5021 bbox=[0.0, 0.0, 1.0, 1.0] tiling=False
+UV material=25 name=Material_0.007 coverage=0.7034 bbox=[0.0, 0.0, 1.0, 1.0] tiling=False
+UV material=26 name=Material_0.008 coverage=0.7021 bbox=[0.0, 0.0156, 1.0, 1.0] tiling=False
+UV material=27 name=Material_0.010 coverage=0.7578 bbox=[0.0, 0.0, 0.9844, 1.0] tiling=False
+UV_UNKNOWN count=0
+TARGET materials=28 textures=11 images=11
+VERDICT NO_SHEEP_CONTENT_ALL_SOURCED
+JSON_WRITTEN evidence/export/CLOSE008-UV-AUDIT.json

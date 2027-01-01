@@ -85,6 +85,13 @@ REQUIRED = [
     "evidence/export/atlas-embedding-tests.log",
     "evidence/export/atlas-positive-negative-calibration.json",
     "evidence/export/atlas-positive-negative-calibration.md",
+    "CLOSE-008-TASK-RESULT-FINAL.md",
+    "evidence/export/CLOSE008-UV-AUDIT.json",
+    "evidence/export/CLOSE008-UV-AUDIT.md",
+    "evidence/export/close008-uv-raster-tests.log",
+    "evidence/export/close008-uv-final-audit.log",
+    "src/test_uv_rasterization.py",
+    "src/test_uv_fault_injection.py",
     "ART-DIRECTION-REPORT.md", "DEFECT-ROOT-CAUSE.md", "RESIDUAL-ISSUES.md",
     "技能使用账本-A8.md", "FINAL-ASSET-MANIFEST.json", "SHA256SUMS.txt",
 ]
@@ -197,6 +204,14 @@ if os.path.isfile(prov) and os.path.isfile(sheep_glb) and os.path.isfile(FIN):
               r.returncode == 0 and "ATLAS_RESULT ALL PASS" in r.stdout
               and "missed=0" in r.stdout and "false_positives=0" in r.stdout,
               f"rc={r.returncode}")
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "src/test_uv_rasterization.py")],
+                           capture_output=True, text=True)
+        check("uv_rasterization_tests_pass",
+              r.returncode == 0 and "UV_RASTER_RESULT ALL PASS" in r.stdout, f"rc={r.returncode}")
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "src/test_uv_fault_injection.py")],
+                           capture_output=True, text=True)
+        check("uv_fault_injection_pass",
+              r.returncode == 0 and "UV_FAULT_RESULT ALL PASS" in r.stdout, f"rc={r.returncode}")
         check("provenance_transform_tests_pass",
               rt.returncode == 0 and "ALL PASS" in rt.stdout
               and "false_negatives=0/21" in rt.stdout

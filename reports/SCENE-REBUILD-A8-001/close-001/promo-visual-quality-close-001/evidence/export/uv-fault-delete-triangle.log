@@ -1,0 +1,6 @@
+case=delete-triangle
+mutation=mesh60 prim0 indices count -3 (one triangle deleted)
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=5ab2e4ff323b61b132981ff7c8cf2e097fae91a9986434b98d1e0394ec3b1bec
+expect=changed unknown=[] coverage_changed=True
+detected=True exit=0

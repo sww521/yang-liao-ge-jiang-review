@@ -1,0 +1,157 @@
+CLOSE-008 final gate run
+PASS exists:evidence/preflight/CLOSE003-PREFLIGHT-REPORT.md 
+PASS exists:evidence/preflight/CLOSE004-PREFLIGHT-REPORT.md 
+PASS exists:evidence/source-input-manifest.json 
+PASS exists:evidence/logs/clean-build.log 
+PASS exists:evidence/logs/clean-verify.log 
+PASS exists:evidence/logs/clean-environment.txt 
+PASS exists:evidence/logs/final-glb-statistics.log 
+PASS exists:evidence/logs/asset-restore.log 
+PASS exists:evidence/normals/audit-before.log 
+PASS exists:evidence/normals/audit-after.log 
+PASS exists:evidence/normals/normals-comparison.csv 
+PASS exists:evidence/normals/NORMAL-AUDIT-METHOD.md 
+PASS exists:evidence/renders/RENDER-EVIDENCE-INDEX.md 
+PASS exists:evidence/creator/A8-CREATOR-E3-TEST-PACKAGE.zip 
+PASS exists:evidence/creator/ZIP-MANIFEST.txt 
+PASS exists:evidence/creator/ZIP-SHA256.txt 
+PASS exists:evidence/creator/RESTORE-TEST.log 
+PASS exists:evidence/creator/ASSET-REFERENCE-CHECK.log 
+PASS exists:evidence/creator/ZIP-GLB-HASH-CHECK.log 
+PASS exists:evidence/hashes/asset-sha256.txt 
+PASS exists:evidence/export/sheep-reference-exclusion-report.md 
+PASS exists:evidence/export/sheep-reference-exclusion-test.log 
+PASS exists:evidence/export/final-glb-node-inventory.json 
+PASS exists:evidence/rebuild/STAGE-BY-STAGE-STATISTICS.csv 
+PASS exists:evidence/rebuild/STAGE-BY-STAGE-HASHES.txt 
+PASS exists:evidence/rebuild/REBUILD-DIFF-ROOT-CAUSE.md 
+PASS exists:evidence/rebuild/clean-rebuild-final.log 
+PASS exists:evidence/topology/nonmanifold-edge-diff.csv 
+PASS exists:evidence/topology/nonmanifold-investigation.md 
+PASS exists:evidence/topology/nonmanifold-before-after.log 
+PASS exists:assets/before/scene-a8-opt.glb 
+PASS exists:assets/final/scene-promo-opt.glb 
+PASS exists:src/build_scene.py 
+PASS exists:src/audit_normals.py 
+PASS exists:src/verify_scene.py 
+PASS exists:src/negative_tests.py 
+PASS exists:src/gate_check.py 
+PASS exists:src/route_data.json 
+PASS exists:src/test_sheep_exclusion.py 
+PASS exists:src/glb_inventory.py 
+PASS exists:src/repair_nonmanifold.py 
+PASS exists:src/audit_topology.py 
+PASS exists:src/optimize.sh 
+PASS exists:creator-test/README-E3.md 
+PASS exists:CLOSE003-TASK-RESULT-FINAL.md 
+PASS exists:CLOSE004-TASK-RESULT-FINAL.md 
+PASS exists:CLOSE005-TASK-RESULT-FINAL.md 
+PASS exists:CLOSE005-PREFLIGHT-RECONCILIATION.md 
+PASS exists:evidence/export/sheep-material-texture-provenance.json 
+PASS exists:evidence/export/sheep-material-texture-provenance.md 
+PASS exists:evidence/export/sheep-provenance-audit.log 
+PASS exists:evidence/topology/BEFORE-COUNT-RECONCILIATION.md 
+PASS exists:evidence/topology/before-count-reconciliation.log 
+PASS exists:evidence/topology/geometry-hash-close005.log 
+PASS exists:src/audit_sheep_provenance.py 
+PASS exists:src/test_geometry_hash.py 
+PASS exists:CLOSE006-TASK-RESULT-FINAL.md 
+PASS exists:evidence/export/CLOSE006-SOURCE-PROVENANCE.json 
+PASS exists:evidence/export/CLOSE006-SOURCE-PROVENANCE.md 
+PASS exists:evidence/export/close006-provenance-audit.log 
+PASS exists:evidence/export/provenance-transform-tests.log 
+PASS exists:src/test_provenance_transforms.py 
+PASS exists:CLOSE007-TASK-RESULT-FINAL.md 
+PASS exists:evidence/export/CLOSE007-ATLAS-UV-AUDIT.json 
+PASS exists:evidence/export/CLOSE007-ATLAS-UV-AUDIT.md 
+PASS exists:evidence/export/atlas-embedding-tests.log 
+PASS exists:evidence/export/atlas-positive-negative-calibration.json 
+PASS exists:evidence/export/atlas-positive-negative-calibration.md 
+PASS exists:CLOSE-008-TASK-RESULT-FINAL.md 
+PASS exists:evidence/export/CLOSE008-UV-AUDIT.json 
+PASS exists:evidence/export/CLOSE008-UV-AUDIT.md 
+PASS exists:evidence/export/close008-uv-raster-tests.log 
+PASS exists:evidence/export/close008-uv-final-audit.log 
+PASS exists:src/test_uv_rasterization.py 
+PASS exists:src/test_uv_fault_injection.py 
+PASS exists:ART-DIRECTION-REPORT.md 
+PASS exists:DEFECT-ROOT-CAUSE.md 
+PASS exists:RESIDUAL-ISSUES.md 
+PASS exists:技能使用账本-A8.md 
+PASS exists:FINAL-ASSET-MANIFEST.json 
+PASS exists:SHA256SUMS.txt 
+PASS nonempty:evidence/renders/before 
+PASS nonempty:evidence/renders/after 
+PASS nonempty:evidence/renders/compare 
+PASS nonempty:assets/source/props 
+PASS manifest_final_sha256 
+PASS manifest_before_sha256 
+PASS manifest_final_bytes 6231684
+PASS manifest_sheep_reference_not_in_final_glb False
+PASS report_final_bytes_match 
+PASS report_no_pending_fill 
+PASS report_e3_unverified 
+PASS sha256sums_all_match entries=200 bad=0
+FILE /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/final/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+STATS nodes=206 meshes=128 primitives=128 objects_with_mesh=194 materials=28 images=11
+TRIANGLES per_mesh=133619 per_node=150659
+VERTICES per_mesh=153715 per_node=175415
+FORBIDDEN_SEARCH ['HunyuanTrioSheep', 'Plaque', 'RedCord', 'HunyuanTrioBaked', 'redcord'] hits=[]
+INVENTORY_RESULT OK
+PASS final_glb_no_sheep_reference_residue rc=0
+PASS sheep_exclusion_tests_pass rc=0
+PASS sheep_provenance_final_clean rc=0
+PASS sheep_provenance_before_detected rc=1
+PASS atlas_region_uv_audit_final rc=0
+PASS atlas_embedding_tests_pass rc=0
+PASS uv_rasterization_tests_pass rc=0
+PASS uv_fault_injection_pass rc=0
+PASS provenance_transform_tests_pass rc=0
+PASS geometry_hash_tests_pass rc=0
+PASS audit_script_runs rc=0
+PASS focus_winding_outward [0.0077, 0.0112, 0.0088, 0.0128]
+PASS focus_nonmanifold_zero:trees nonmanifold=0
+PASS focus_nonmanifold_zero:bushes nonmanifold=0
+PASS focus_nonmanifold_zero:rocks nonmanifold=0
+PASS focus_nonmanifold_zero:far nonmanifold=0
+PASS total_nonmanifold_zero nonmanifold=0
+PASS verify_script_passes rc=0
+PASS creator_zip_readable files=25 bad=None
+PASS creator_zip_no_duplicate_paths []
+PASS creator_zip_no_unsafe_paths []
+PASS creator_zip_has_final_glb ['project/assets/resources/scene-promo-opt.glb', 'project/assets/scene/scene-promo-opt.glb']
+ZIP_GLB path=project/assets/resources/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 expected=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 match=True
+PASS creator_zip_glb_is_final:project/assets/resources/scene-promo-opt.glb 7067bb3cbda3b282
+ZIP_GLB path=project/assets/scene/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 expected=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608 match=True
+PASS creator_zip_glb_is_final:project/assets/scene/scene-promo-opt.glb 7067bb3cbda3b282
+PASS creator_zip_no_old_glb 
+PASS creator_zip_sha_matches 
+NEGATIVE_SUITE_SUBPROCESS exit= 0
+copying package to /tmp/close004-neg-4llvc9hc/pkg
+TEST1 delete-final-glb gate_rc=1 DETECTED restored=True
+TEST2 flip-one-byte-final-glb gate_rc=1 DETECTED restored=True
+TEST3 delete-audit-log gate_rc=1 DETECTED restored=True
+TEST4 audit-script-fails gate_rc=1 DETECTED restored=True
+TEST5 negative-suite-fails suite_rc=1 gate_rc=1 recovery_gate_rc=0 DETECTED restored=True
+TEST6 delete-creator-zip gate_rc=1 DETECTED restored=True
+TEST7 manifest-hash-tampered gate_rc=1 DETECTED restored=True
+TEST8 report-bytes-tampered gate_rc=1 DETECTED restored=True
+TEST9 creator-zip-old-glb-reference gate_rc=1 zip_readable=True DETECTED restored=True
+TEST10 delete-skill-ledger gate_rc=1 DETECTED restored=True
+NEGATIVE_RESULT ALL PASS
+PASS negative_suite_real_exit_zero rc=0
+PASS suite_product:NEGATIVE-TEST-REPORT.md 
+PASS suite_product:negative-suite-final.log 
+PASS suite_product:recovery-hashes.txt 
+PASS negative_10_detected detected_cells=10
+PASS skill_ledger:yang-blender-qa-render-check 
+PASS skill_ledger:yang-blender-asset-optimization 
+PASS skill_ledger:yang-blender-export-cocos 
+PASS skill_ledger:myths-systematic-debugging 
+PASS skill_ledger:defect-discovery 
+PASS skill_ledger:myths-tdd-workflow 
+PASS skill_ledger:proof_of_work 
+PASS skill_ledger:myths-verification-before-completion 
+PASS skill_ledger:code-quality-gate 
+GATE_RESULT ALL PASS
+GATE_EXIT=0

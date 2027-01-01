@@ -1,0 +1,6 @@
+case=bad-texture-ref
+mutation=material10 baseColorTexture index=999
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=9cba40700d20c6589f03b7c11d0ba06e237d3667df5aaf1a3016f51c427e47b4
+expect=unknown unknown=['mesh60 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index 999 invalid material10', 'mesh61 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index 999 invalid material10', 'mesh62 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index 999 invalid material10', 'mesh63 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index 999 invalid material10', 'mesh64 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index 999 invalid material10', 'mesh65 prim0 material10 UV/texture unparseable: ValueError: baseColorTexture texture index 999 invalid material10'] coverage_changed=True
+detected=True exit=0

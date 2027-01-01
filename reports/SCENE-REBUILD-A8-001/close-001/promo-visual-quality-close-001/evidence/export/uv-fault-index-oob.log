@@ -1,0 +1,6 @@
+case=index-oob
+mutation=mesh60 prim0 first index set 60000
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=fd02a3beb4236c8d670b95c59b552144e0c036d9c83ba373c2b029b281582fb1
+expect=unknown unknown=['mesh56 prim0 material9 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh57 prim0 material9 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh60 prim0 material10 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh61 prim0 material10 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh62 prim0 material10 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh63 prim0 material10 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh64 prim0 material10 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh65 prim0 material10 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh72 prim0 material9 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216', 'mesh73 prim0 material9 UV/texture unparseable: ValueError: index out of range prim0 max=60000 verts=216'] coverage_changed=True
+detected=True exit=0

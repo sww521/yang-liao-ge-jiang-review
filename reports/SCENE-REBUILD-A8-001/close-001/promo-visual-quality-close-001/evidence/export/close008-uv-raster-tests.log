@@ -1,0 +1,12 @@
+PASS test01_full_square input=[[(0, 0), (1, 0), (1, 1)], [(0, 0), (1, 1), (0, 1)]] covered_cells=16384 reference_cells=16384 expect=16384 tol=0 fraction=1.0000 exit=0
+PASS test02_half_triangle input=[[(0, 0), (1, 0), (0, 1)]] covered_cells=8256 reference_cells=8256 expect=8256 tol=0 fraction=0.5039 exit=0
+PASS test03_cross_u1 input=[[(0.9, 0.2), (1.1, 0.2), (1.0, 0.8)]] covered_cells=962 reference_cells=962 expect=None tol=0 fraction=0.0587 exit=0
+test03 middle column covered False left True right True
+PASS test04_cross_v input=[[(0.2, -0.1), (0.8, -0.1), (0.5, 0.3)]] covered_cells=1976 reference_cells=1976 expect=None tol=0 fraction=0.1206 exit=0
+PASS test04b_cross_v1 input=[[(0.2, 0.8), (0.8, 0.8), (0.5, 1.2)]] covered_cells=2002 reference_cells=2002 expect=None tol=0 fraction=0.1222 exit=0
+PASS test05_falls_actual covered_cells=16384 fraction=1.0 bbox=[0.0, 0.0, 1.0, 1.0] uv_v=-1.0..1.0 unknown=[]
+PASS test06_narrow_long input=[[(0.0, 0.5), (1.0, 0.504), (0.0, 0.508)]] covered_cells=125 reference_cells=125 expect=None tol=0 fraction=0.0076 exit=0
+PASS test07_overlap input=[[(0, 0), (0.8, 0), (0, 0.8)], [(0.2, 0), (1, 0), (0.2, 0.8)]] covered_cells=7580 reference_cells=7580 expect=None tol=0 fraction=0.4626 exit=0
+PASS test08_shared_edge_rect input=[[(0.25, 0.25), (0.75, 0.25), (0.75, 0.75)], [(0.25, 0.25), (0.75, 0.75), (0.25, 0.75)]] covered_cells=4096 reference_cells=4096 expect=4096 tol=0 fraction=0.2500 exit=0
+PASS test09_11_fields_and_materials materials=11 fields_ok=True
+UV_RASTER_RESULT ALL PASS 12/12

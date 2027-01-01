@@ -324,18 +324,95 @@ def region_scan(templates, target):
     return best
 
 
-def uv_coverage_audit(path):
-    """Actual UV triangle coverage per textured material: rasterize
-    TEXCOORD_0 triangles (wrapped modulo 1 for tiling) on a 128 grid.
-    Broken texture/UV/index references are reported as unknown."""
+
+def _clip_poly(poly, axis, value, keep_below):
+    """Sutherland-Hodgman clip of a convex polygon against one axis plane."""
+    if not poly:
+        return poly
+    out = []
+    for cur, nxt in zip(poly, poly[1:] + poly[:1]):
+        c_in = cur[axis] <= value if keep_below else cur[axis] >= value
+        n_in = nxt[axis] <= value if keep_below else nxt[axis] >= value
+        if c_in:
+            out.append(cur)
+        if c_in != n_in:
+            t = (value - cur[axis]) / (nxt[axis] - cur[axis])
+            out.append(tuple(cur[k] + t * (nxt[k] - cur[k]) for k in range(2)))
+    return out
+
+
+def rasterize_uv_triangles(tris, res=128):
+    """True triangle grid coverage: pixel-center edge-function test.
+
+    Tiling: each triangle is clipped against every integer UV tile it
+    crosses (never per-vertex modulo, which would break topology), each
+    fragment is translated back into [0,1], then pixel centers inside the
+    fragment (boundary inclusive) are marked. A shared boolean grid
+    deduplicates shared edges and overlaps, so coverage never exceeds 1.
+    Discrete grid coverage, not continuous exact area."""
+    grid = np.zeros((res, res), bool)
+    centers = (np.arange(res) + 0.5) / res
+    for tri in tris:
+        tri = np.asarray(tri, dtype=np.float64)
+        if tri.shape != (3, 2):
+            continue
+        area2 = ((tri[1, 0] - tri[0, 0]) * (tri[2, 1] - tri[0, 1])
+                 - (tri[1, 1] - tri[0, 1]) * (tri[2, 0] - tri[0, 0]))
+        if abs(area2) < 1e-15:
+            continue  # degenerate zero-area triangle covers no centers
+        lo = np.floor(tri.min(0)).astype(int)
+        hi = np.floor(tri.max(0)).astype(int)
+        for ti in range(lo[0], hi[0] + 1):
+            for tj in range(lo[1], hi[1] + 1):
+                poly = [tuple(v) for v in tri]
+                poly = _clip_poly(poly, 0, ti, False)
+                poly = _clip_poly(poly, 0, ti + 1, True)
+                poly = _clip_poly(poly, 1, tj, False)
+                poly = _clip_poly(poly, 1, tj + 1, True)
+                if len(poly) < 3:
+                    continue
+                frag = np.array(poly) - np.array([ti, tj], float)
+                x0 = max(0, int(np.floor(frag[:, 0].min() * res)))
+                x1 = min(res - 1, int(np.floor(frag[:, 0].max() * res)))
+                y0 = max(0, int(np.floor(frag[:, 1].min() * res)))
+                y1 = min(res - 1, int(np.floor(frag[:, 1].max() * res)))
+                if x1 < x0 or y1 < y0:
+                    continue
+                px = centers[None, x0:x1 + 1]
+                py = centers[y0:y1 + 1, None]
+                inside = np.ones((y1 - y0 + 1, x1 - x0 + 1), bool)
+                sign = 1.0 if _poly_area2(frag) > 0 else -1.0
+                for a, b in zip(frag, np.roll(frag, -1, axis=0)):
+                    edge = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0])
+                    inside &= sign * edge >= -1e-12
+                grid[y0:y1 + 1, x0:x1 + 1] |= inside
+    return grid
+
+
+def _poly_area2(poly):
+    return float(np.sum(poly[:, 0] * np.roll(poly[:, 1], -1)
+                        - np.roll(poly[:, 0], -1) * poly[:, 1]))
+
+
+def uv_coverage_audit(path, res=128):
+    """UV triangle grid coverage per textured material (CLOSE-008).
+
+    Pixel-center edge-function rasterization on a 128x128 grid after
+    integer-tile clipping for repeat wrapping. Discrete coverage
+    fraction, not continuous exact area. Broken texture/UV/index
+    references are reported as unknown with error details."""
     _data, g, buf = load_glb(path)
     from repair_nonmanifold import acc_array
     per_mat = {}
     unknown = []
+    wrap_names = {33071: 'clamp', 33648: 'mirrored-repeat', 10497: 'repeat'}
     for mi, mesh in enumerate(g.get('meshes', [])):
         for pi, prim in enumerate(mesh.get('primitives', [])):
             mat_idx = prim.get('material')
             if mat_idx is None:
+                continue
+            if mat_idx >= len(g.get('materials', [])):
+                unknown.append(f'mesh{mi} prim{pi} material index {mat_idx} out of range')
                 continue
             mat = g['materials'][mat_idx]
             slots = []
@@ -348,13 +425,17 @@ def uv_coverage_audit(path):
                     slots.append((slot, mat[slot].get('index')))
             if not slots:
                 continue
-            rec = per_mat.setdefault(mat_idx, {'material': mat_idx,
-                                               'name': mat.get('name'),
-                                               'grid': np.zeros((128, 128), bool),
-                                               'uv_min': [9, 9], 'uv_max': [-9, -9],
-                                               'triangles': 0, 'slots': slots})
+            rec = per_mat.setdefault(mat_idx, {
+                'material_index': mat_idx, 'material_name': mat.get('name'),
+                'primitive_count': 0, 'triangle_count': 0,
+                'grid': np.zeros((res, res), bool),
+                'uv_min': [9, 9], 'uv_max': [-9, -9], 'slots': slots,
+                'wrap_mode_u': 'repeat', 'wrap_mode_v': 'repeat',
+                'error_details': []})
+            rec['primitive_count'] += 1
             if 'TEXCOORD_0' not in prim.get('attributes', {}):
-                unknown.append(f'mesh{mi} prim{pi} material{mat_idx} textured but no TEXCOORD_0')
+                err = f'mesh{mi} prim{pi} material{mat_idx} textured but no TEXCOORD_0'
+                unknown.append(err); rec['error_details'].append(err)
                 continue
             try:
                 uv = acc_array(g, buf, prim['attributes']['TEXCOORD_0']).astype(np.float64)
@@ -362,50 +443,55 @@ def uv_coverage_audit(path):
                     idx = acc_array(g, buf, prim['indices']).ravel().astype(int)
                 else:
                     idx = np.arange(len(uv))
-                if idx.max() >= len(uv) or idx.min() < 0:
-                    raise ValueError('index out of range')
+                if len(idx) and (idx.max() >= len(uv) or idx.min() < 0):
+                    raise ValueError(f'index out of range prim{pi} max={idx.max()} verts={len(uv)}')
                 for slot, tex_idx in slots:
                     if tex_idx is None or tex_idx >= len(g.get('textures', [])):
-                        raise ValueError(f'{slot} texture index invalid')
-                    img_idx = g['textures'][tex_idx].get('source')
+                        raise ValueError(f'{slot} texture index {tex_idx} invalid material{mat_idx}')
+                    tex = g['textures'][tex_idx]
+                    img_idx = tex.get('source')
                     if img_idx is None or img_idx >= len(g.get('images', [])):
-                        raise ValueError(f'{slot} image index invalid')
+                        raise ValueError(f'{slot} image index {img_idx} invalid material{mat_idx}')
+                    samp_idx = tex.get('sampler')
+                    if samp_idx is not None and samp_idx < len(g.get('samplers', [])):
+                        samp = g['samplers'][samp_idx]
+                        rec['wrap_mode_u'] = wrap_names.get(samp.get('wrapS', 10497), str(samp.get('wrapS')))
+                        rec['wrap_mode_v'] = wrap_names.get(samp.get('wrapT', 10497), str(samp.get('wrapT')))
             except Exception as e:
-                unknown.append(f'mesh{mi} prim{pi} material{mat_idx} UV/texture unparseable: {type(e).__name__}')
+                err = f'mesh{mi} prim{pi} material{mat_idx} UV/texture unparseable: {type(e).__name__}: {e}'
+                unknown.append(err); rec['error_details'].append(err)
                 continue
             rec['uv_min'] = [min(rec['uv_min'][k], float(uv[:, k].min())) for k in range(2)]
             rec['uv_max'] = [max(rec['uv_max'][k], float(uv[:, k].max())) for k in range(2)]
             tris = uv[idx[:len(idx) // 3 * 3]].reshape(-1, 3, 2)
-            rec['triangles'] += len(tris)
-            # rasterize wrapped triangles: sample barycentric points
-            steps = 12
-            for a in range(steps + 1):
-                for b in range(steps + 1 - a):
-                    w0, w1 = a / steps, b / steps
-                    w2 = 1 - w0 - w1
-                    pts = tris[:, 0] * w0 + tris[:, 1] * w1 + tris[:, 2] * w2
-                    gx = (np.floor((pts[:, 0] % 1.0) * 128).astype(int)) % 128
-                    gy = (np.floor((pts[:, 1] % 1.0) * 128).astype(int)) % 128
-                    rec['grid'][gy, gx] = True
+            rec['triangle_count'] += len(tris)
+            rec['grid'] |= rasterize_uv_triangles(tris, res)
     out = []
     for mat_idx in sorted(per_mat):
         rec = per_mat[mat_idx]
         grid = rec.pop('grid')
         ys, xs = np.where(grid)
+        bbox = ([round(float(xs.min()) / res, 4), round(float(ys.min()) / res, 4),
+                 round(float(xs.max() + 1) / res, 4), round(float(ys.max() + 1) / res, 4)]
+                if len(xs) else None)
+        tiled = bool(rec['uv_min'][0] < 0 or rec['uv_min'][1] < 0
+                     or rec['uv_max'][0] > 1 or rec['uv_max'][1] > 1)
         out.append({**rec,
+                    'material': mat_idx, 'name': rec['material_name'],
+                    'triangles': rec['triangle_count'],
                     'uv_min': [round(v, 4) for v in rec['uv_min']],
                     'uv_max': [round(v, 4) for v in rec['uv_max']],
+                    'uv_min_u': round(rec['uv_min'][0], 4), 'uv_max_u': round(rec['uv_max'][0], 4),
+                    'uv_min_v': round(rec['uv_min'][1], 4), 'uv_max_v': round(rec['uv_max'][1], 4),
+                    'tiled': tiled, 'tiling': tiled,
+                    'raster_resolution': res,
+                    'covered_cells': int(grid.sum()),
                     'coverage_fraction': round(float(grid.mean()), 4),
-                    'covered_bbox_uv': ([round(float(xs.min()) / 128, 3),
-                                         round(float(ys.min()) / 128, 3),
-                                         round(float(xs.max() + 1) / 128, 3),
-                                         round(float(ys.max() + 1) / 128, 3)]
-                                        if len(xs) else None),
-                    'tiling': bool(rec['uv_min'][0] < 0 or rec['uv_min'][1] < 0
-                                   or rec['uv_max'][0] > 1 or rec['uv_max'][1] > 1)})
-    return {'materials': out, 'unknown': unknown}
-
-
+                    'coverage_bbox': bbox, 'covered_bbox_uv': bbox,
+                    'unknown': bool(rec['error_details'])})
+    return {'materials': out, 'unknown': unknown,
+            'algorithm': 'pixel-center edge-function triangle grid coverage, '
+                         'integer-tile clipping for repeat wrap, 128x128 discrete cells'}
 def _best_match(sources, ti):
     """sources: list of (label, image_record). Returns best by content_score."""
     best = None

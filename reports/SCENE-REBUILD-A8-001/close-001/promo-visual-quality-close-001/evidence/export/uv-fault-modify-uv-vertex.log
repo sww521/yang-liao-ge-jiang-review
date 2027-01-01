@@ -1,0 +1,6 @@
+case=modify-uv-vertex
+mutation=mesh60 prim0 first UV u set 0.123 at byte 933548
+before_sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
+after_sha256=ebfdaf112b45e942c7b83673f988ccb25badd5cd4d12450794cb5cdbe146177f
+expect=changed unknown=[] coverage_changed=True
+detected=True exit=0
