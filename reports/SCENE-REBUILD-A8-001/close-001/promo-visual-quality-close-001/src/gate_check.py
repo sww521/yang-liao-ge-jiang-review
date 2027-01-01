@@ -65,6 +65,14 @@ REQUIRED = [
     "src/repair_nonmanifold.py", "src/audit_topology.py", "src/optimize.sh",
     "creator-test/README-E3.md",
     "CLOSE003-TASK-RESULT-FINAL.md", "CLOSE004-TASK-RESULT-FINAL.md",
+    "CLOSE005-TASK-RESULT-FINAL.md", "CLOSE005-PREFLIGHT-RECONCILIATION.md",
+    "evidence/export/sheep-material-texture-provenance.json",
+    "evidence/export/sheep-material-texture-provenance.md",
+    "evidence/export/sheep-provenance-audit.log",
+    "evidence/topology/BEFORE-COUNT-RECONCILIATION.md",
+    "evidence/topology/before-count-reconciliation.log",
+    "evidence/topology/geometry-hash-close005.log",
+    "src/audit_sheep_provenance.py", "src/test_geometry_hash.py",
     "ART-DIRECTION-REPORT.md", "DEFECT-ROOT-CAUSE.md", "RESIDUAL-ISSUES.md",
     "技能使用账本-A8.md", "FINAL-ASSET-MANIFEST.json", "SHA256SUMS.txt",
 ]
@@ -126,6 +134,28 @@ tst = os.path.join(ROOT, "src/test_sheep_exclusion.py")
 if os.path.isfile(tst):
     r = subprocess.run([sys.executable, tst], capture_output=True, text=True)
     check("sheep_exclusion_tests_pass",
+          r.returncode == 0 and "ALL PASS" in r.stdout, f"rc={r.returncode}")
+
+# CLOSE-005: content-level sheep provenance (final clean, before detected)
+prov = os.path.join(ROOT, "src/audit_sheep_provenance.py")
+sheep_glb = os.path.join(ROOT, "creator-test/project/assets/sheep/sheep-candidate4-final.glb")
+before_glb = os.path.join(ROOT, "assets/before/scene-a8-opt.glb")
+if os.path.isfile(prov) and os.path.isfile(sheep_glb) and os.path.isfile(FIN):
+    r = subprocess.run([sys.executable, prov, sheep_glb, FIN],
+                       capture_output=True, text=True)
+    check("sheep_provenance_final_clean",
+          r.returncode == 0 and "NO_SHEEP_CONTENT" in r.stdout, f"rc={r.returncode}")
+    r = subprocess.run([sys.executable, prov, sheep_glb, before_glb],
+                       capture_output=True, text=True)
+    check("sheep_provenance_before_detected",
+          r.returncode == 1 and "SHEEP_CONTENT_PRESENT" in r.stdout, f"rc={r.returncode}")
+
+# CLOSE-005: geometry hash tuple algorithm tests
+ght = os.path.join(ROOT, "src/test_geometry_hash.py")
+if os.path.isfile(ght):
+    r = subprocess.run([sys.executable, ght], capture_output=True, text=True,
+                       cwd=os.path.join(ROOT, "src"))
+    check("geometry_hash_tests_pass",
           r.returncode == 0 and "ALL PASS" in r.stdout, f"rc={r.returncode}")
 
 # audit script runs on final GLB; focus winding outward; focus non-manifold = 0

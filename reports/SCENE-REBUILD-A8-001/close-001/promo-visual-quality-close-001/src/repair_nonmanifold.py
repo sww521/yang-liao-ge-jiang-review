@@ -53,10 +53,25 @@ def nonmanifold_edges(tri):
 
 
 def tri_position_hash(pos, tri):
-    """Hash of the sorted triangle-position multiset (geometry fingerprint)."""
-    tris = np.sort(pos[tri].reshape(len(tri), 9), axis=1)
-    order = np.lexsort(tris.T[::-1])
-    return hashlib.sha256(np.ascontiguousarray(tris[order]).tobytes()).hexdigest()
+    """Hash of the triangle position multiset (geometry fingerprint).
+
+    CLOSE-005 correction: each triangle is three complete XYZ vertex
+    tuples; the tuples are sorted within the triangle (XYZ components are
+    never split apart), then all triangles are sorted, then SHA256 over
+    the canonical float64 bytes plus the triangle count. The previous
+    version sorted the nine coordinates flat, which could not distinguish
+    an XYZ component swap (proven red by src/test_geometry_hash.py).
+    """
+    verts = pos.astype(np.float64)[tri]              # (n, 3, 3)
+    order = np.lexsort((verts[:, :, 2], verts[:, :, 1], verts[:, :, 0]), axis=1)
+    tris = np.take_along_axis(verts, order[:, :, None], axis=1)
+    flat = tris.reshape(len(tri), 9)
+    order = np.lexsort(flat.T[::-1])
+    canon = np.ascontiguousarray(flat[order])
+    h = hashlib.sha256()
+    h.update(struct.pack('<q', len(tri)))
+    h.update(canon.tobytes())
+    return h.hexdigest()
 
 
 def repair_primitive(g, buf, prim):
@@ -88,6 +103,15 @@ def repair_primitive(g, buf, prim):
                 repaired += 1
     after_nm = nonmanifold_edges(tri)
     geo_after = tri_position_hash(attrs['POSITION'].astype(np.float64), tri)
+    # CLOSE-005: every split (appended) vertex must copy ALL attributes
+    # (position/normal/uv/color/...) verbatim from an original vertex.
+    n_orig = len(pos)
+    orig_rows = {name: {arr[i].tobytes() for i in range(n_orig)}
+                 for name, arr in
+                 ((n, acc_array(g, buf, prim['attributes'][n])) for n in attrs)}
+    attr_copy_ok = all(attrs[name][i].tobytes() in orig_rows[name]
+                       for name in attrs
+                       for i in range(n_orig, len(attrs[name])))
     return attrs, tri.reshape(-1), {
         "triangles": int(len(tri)),
         "vertices_before": int(len(pos)),
@@ -98,6 +122,7 @@ def repair_primitive(g, buf, prim):
         "geometry_hash_before": geo_before,
         "geometry_hash_after": geo_after,
         "geometry_unchanged": geo_before == geo_after,
+        "attribute_copy_verbatim": bool(attr_copy_ok),
     }
 
 
@@ -178,7 +203,7 @@ def main():
     print(f"REPAIR_TOTAL nonmanifold_before={tot_before} nonmanifold_after={tot_after} "
           f"geometry_unchanged_all={all(r['geometry_unchanged'] for r in reports)}")
     print(f"OUT {dst} bytes={total} sha256={hashlib.sha256(open(dst,'rb').read()).hexdigest()}")
-    ok = tot_after == 0 and all(r['geometry_unchanged'] for r in reports)
+    ok = tot_after == 0 and all(r['geometry_unchanged'] and r['attribute_copy_verbatim'] for r in reports)
     print("REPAIR_RESULT", "OK" if ok else "FAIL")
     return 0 if ok else 1
 

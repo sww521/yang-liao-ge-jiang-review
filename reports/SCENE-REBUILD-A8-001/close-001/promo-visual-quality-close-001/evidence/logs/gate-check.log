@@ -1,6 +1,4 @@
-CLOSE-004 final gate evidence run: gate_check.py --run-negative-suite (real suite subprocess)
-note: evidence/logs/gate-check.log excluded from SHA256SUMS.txt (gate output cannot hash itself)
-2027-01-01 09:35:53 CST
+CLOSE-005 final gate run (gate-check.log excluded from SHA256SUMS: gate output cannot hash itself)
 PASS exists:evidence/preflight/CLOSE003-PREFLIGHT-REPORT.md 
 PASS exists:evidence/preflight/CLOSE004-PREFLIGHT-REPORT.md 
 PASS exists:evidence/source-input-manifest.json 
@@ -47,6 +45,16 @@ PASS exists:src/optimize.sh
 PASS exists:creator-test/README-E3.md 
 PASS exists:CLOSE003-TASK-RESULT-FINAL.md 
 PASS exists:CLOSE004-TASK-RESULT-FINAL.md 
+PASS exists:CLOSE005-TASK-RESULT-FINAL.md 
+PASS exists:CLOSE005-PREFLIGHT-RECONCILIATION.md 
+PASS exists:evidence/export/sheep-material-texture-provenance.json 
+PASS exists:evidence/export/sheep-material-texture-provenance.md 
+PASS exists:evidence/export/sheep-provenance-audit.log 
+PASS exists:evidence/topology/BEFORE-COUNT-RECONCILIATION.md 
+PASS exists:evidence/topology/before-count-reconciliation.log 
+PASS exists:evidence/topology/geometry-hash-close005.log 
+PASS exists:src/audit_sheep_provenance.py 
+PASS exists:src/test_geometry_hash.py 
 PASS exists:ART-DIRECTION-REPORT.md 
 PASS exists:DEFECT-ROOT-CAUSE.md 
 PASS exists:RESIDUAL-ISSUES.md 
@@ -64,7 +72,7 @@ PASS manifest_sheep_reference_not_in_final_glb False
 PASS report_final_bytes_match 
 PASS report_no_pending_fill 
 PASS report_e3_unverified 
-PASS sha256sums_all_match entries=160 bad=0
+PASS sha256sums_all_match entries=171 bad=0
 FILE /home/hatch/workspace/yang-a8-promo-close004/repo/reports/SCENE-REBUILD-A8-001/close-001/promo-visual-quality-close-001/assets/final/scene-promo-opt.glb bytes=6231684 sha256=7067bb3cbda3b2826da40382bc887688ac5b602d98a1020801bd7a17fe043608
 STATS nodes=206 meshes=128 primitives=128 objects_with_mesh=194 materials=28 images=11
 TRIANGLES per_mesh=133619 per_node=150659
@@ -73,6 +81,9 @@ FORBIDDEN_SEARCH ['HunyuanTrioSheep', 'Plaque', 'RedCord', 'HunyuanTrioBaked', '
 INVENTORY_RESULT OK
 PASS final_glb_no_sheep_reference_residue rc=0
 PASS sheep_exclusion_tests_pass rc=0
+PASS sheep_provenance_final_clean rc=0
+PASS sheep_provenance_before_detected rc=1
+PASS geometry_hash_tests_pass rc=0
 PASS audit_script_runs rc=0
 PASS focus_winding_outward [0.0077, 0.0112, 0.0088, 0.0128]
 PASS focus_nonmanifold_zero:trees nonmanifold=0
@@ -92,7 +103,7 @@ PASS creator_zip_glb_is_final:project/assets/scene/scene-promo-opt.glb 7067bb3cb
 PASS creator_zip_no_old_glb 
 PASS creator_zip_sha_matches 
 NEGATIVE_SUITE_SUBPROCESS exit= 0
-copying package to /tmp/close004-neg-2ohee_mb/pkg
+copying package to /tmp/close004-neg-3wq3dulh/pkg
 TEST1 delete-final-glb gate_rc=1 DETECTED restored=True
 TEST2 flip-one-byte-final-glb gate_rc=1 DETECTED restored=True
 TEST3 delete-audit-log gate_rc=1 DETECTED restored=True

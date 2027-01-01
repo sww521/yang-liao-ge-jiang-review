@@ -63,5 +63,6 @@
   "extensions": []
  },
  "pipeline": "Blender 4.2.0 export -> gltf-transform 4.5.1 weld -> simplify --ratio 0.14 --error 0.01 -> resize 512 -> prune -> dedup -> src/repair_nonmanifold.py (vertex split) -> prune",
- "note": "唯一FINAL=scene-promo-opt.glb。triangles=按Mesh计(共享只计一次);triangles_per_node=按节点实例计。两口径差来自dedup共享Mesh,见evidence/rebuild/REBUILD-DIFF-ROOT-CAUSE.md。羊参照不进最终GLB。非字节级复现:dedup合并分组非确定,按节点几何一致。"
+ "note": "唯一FINAL=scene-promo-opt.glb。triangles=按Mesh计(共享只计一次);triangles_per_node=按节点实例计。两口径差来自dedup共享Mesh,见evidence/rebuild/REBUILD-DIFF-ROOT-CAUSE.md。羊参照不进最终GLB。非字节级复现:dedup合并分组非确定,按节点几何一致。",
+ "close005_note": "CLOSE-005 evidence correction only: final GLB/ZIP bytes and SHA256 unchanged (7067bb3c/1f92221e); sheep provenance content-level audit NO_SHEEP_CONTENT; geometry hash tuple algorithm; before-count 2/3 unreproducible retained."
 }

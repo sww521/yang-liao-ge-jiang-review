@@ -1,0 +1,20 @@
+CMD python3 src/audit_sheep_provenance.py creator-test/project/assets/sheep/sheep-candidate4-final.glb assets/final/scene-promo-opt.glb --json evidence/export/sheep-material-texture-provenance.json
+SHEEP_IMAGE 0 trio-baked-normal-1024 raw=f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5 closest_target=0(waterfall) mad128=51.191 raw_equal=False pixel_equal=False present=False
+SHEEP_IMAGE 1 trio-baked-2048 raw=b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5 closest_target=5(Image_0) mad128=77.581 raw_equal=False pixel_equal=False present=False
+SHEEP_IMAGE 2 plaque raw=df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a closest_target=1(wood) mad128=18.089 raw_equal=False pixel_equal=False present=False
+TARGET materials=28 textures=11 images=11
+VERDICT NO_SHEEP_CONTENT
+JSON_WRITTEN evidence/export/sheep-material-texture-provenance.json
+EXIT=0
+CMD positive-control: same audit vs assets/before/scene-a8-opt.glb (known sheep residue, must detect)
+SHEEP_IMAGE 0 trio-baked-normal-1024 raw=f7093b2f3e09c5016c1e7e1d416b713976f3821f9f15e69aaf97668753e74fc5 closest_target=6(trio-baked-normal-1024) mad128=0.127 raw_equal=False pixel_equal=False present=True
+SHEEP_IMAGE 1 trio-baked-2048 raw=b859738ba25cc037876c9d3a3348d0293337d286e079bfd33ca720b8e5c597f5 closest_target=7(trio-baked-2048) mad128=0.521 raw_equal=False pixel_equal=False present=True
+SHEEP_IMAGE 2 plaque raw=df7e89df7c299737b622492f038eba204f960da07ec5db0a8bd2ebb983a99f3a closest_target=8(plaque) mad128=0.146 raw_equal=False pixel_equal=False present=True
+MATERIAL_MATCH target=27(redcord.001) sheep=redcord.001
+TARGET materials=28 textures=9 images=9
+FINDING sheep image 0 (trio-baked-normal-1024) present in target as image 6 (trio-baked-normal-1024) mad128=0.127
+FINDING sheep image 1 (trio-baked-2048) present in target as image 7 (trio-baked-2048) mad128=0.521
+FINDING sheep image 2 (plaque) present in target as image 8 (plaque) mad128=0.146
+FINDING target material 27 (redcord.001) parameter fingerprint matches sheep material redcord.001
+VERDICT SHEEP_CONTENT_PRESENT
+EXIT=1

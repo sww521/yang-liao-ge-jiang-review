@@ -1,0 +1,32 @@
+before GLB assets/before/scene-a8-opt.glb
+fc25d5f06eadf8f886e651246ba2236f92536f0ee837c1a3e19f7d0f8a19198c  assets/before/scene-a8-opt.glb
+15556f53fed09d25fb2f1b30fb9a8049975d944e8fe599af2283206d47830945  src/audit_topology.py
+b5319a1e19a60dd6c08518e40601a0ae3ed56bf83bc2e43fcf480ec7a883ef6d  src/audit_normals.py
+in-repo audit-before.log focus rows (blob 4afb7b222fae57ba0ffcb55215b252c5ca1ec3df at both 50b9e1fb and 4316191b):
+ROW {"object": "trees_merged", "mesh": "trees_merged", "prim": 0, "components": 295, "triangles": 6534, "outward": 29, "inward": 6401, "degenerate": 0, "undetermined": 104, "nonmanifold_edges": 1, "boundary_edges": 2912, "vertices": 4797, "normal_valid": 4797, "normal_missing": 0, "normal_zero": 0, "normal_abnormal": 0, "normal_reversed": 52, "inward_frac": 0.99549, "reversed_frac": 0.01084}
+ROW {"object": "bushes_merged", "mesh": "bushes_merged", "prim": 0, "components": 51, "triangles": 1210, "outward": 11, "inward": 1199, "degenerate": 0, "undetermined": 0, "nonmanifold_edges": 0, "boundary_edges": 580, "vertices": 901, "normal_valid": 901, "normal_missing": 0, "normal_zero": 0, "normal_abnormal": 0, "normal_reversed": 0, "inward_frac": 0.990909, "reversed_frac": 0.0}
+ROW {"object": "rocks_merged", "mesh": "rocks_merged", "prim": 0, "components": 98, "triangles": 1808, "outward": 6, "inward": 1800, "degenerate": 0, "undetermined": 2, "nonmanifold_edges": 0, "boundary_edges": 1062, "vertices": 1455, "normal_valid": 1455, "normal_missing": 0, "normal_zero": 0, "normal_abnormal": 0, "normal_reversed": 2, "inward_frac": 0.996678, "reversed_frac": 0.001375}
+ROW {"object": "far_islands_merged", "mesh": "far_islands_merged", "prim": 0, "components": 18, "triangles": 1210, "outward": 2, "inward": 1208, "degenerate": 0, "undetermined": 0, "nonmanifold_edges": 0, "boundary_edges": 328, "vertices": 769, "normal_valid": 769, "normal_missing": 0, "normal_zero": 0, "normal_abnormal": 0, "normal_reversed": 0, "inward_frac": 0.998347, "reversed_frac": 0.0}
+version,focus,components,winding_inward,winding_outward,winding_inward_frac,normal_reversed,normal_valid,normal_reversed_frac,degenerate,undetermined,nonmanifold_edges
+before,trees,295,6401,29,0.9955,52,4797,0.0108,0,104,1
+before,bushes,51,1199,11,0.9909,0,901,0.0,0,0,0
+before,rocks,98,1800,6,0.9967,2,1455,0.0014,0,2,0
+before,far,18,1208,2,0.9983,0,769,0.0,0,0,0
+after,trees,690,79,10178,0.0077,119,8282,0.0144,0,143,0
+after,bushes,44,13,1145,0.0112,0,804,0.0,0,0,0
+after,rocks,137,18,2018,0.0088,14,1658,0.0084,0,4,0
+after,far,36,8,616,0.0128,12,487,0.0246,0,2,0
+['trees_merged'] index_nm 1
+['trees_merged'] weld_prec None nm 1 nm_nodegen 1
+['trees_merged'] weld_prec 6 nm 1 nm_nodegen 1
+['trees_merged'] weld_prec 4 nm 1 nm_nodegen 1
+['trees_merged'] weld_prec 3 nm 1 nm_nodegen 1
+['trees_merged'] weld_prec 2 nm 1 nm_nodegen 1
+['trees_merged'] duplicate_faces_extra 1
+['rocks_merged'] index_nm 0
+['rocks_merged'] weld_prec None nm 0 nm_nodegen 0
+['rocks_merged'] weld_prec 6 nm 0 nm_nodegen 0
+['rocks_merged'] weld_prec 4 nm 0 nm_nodegen 0
+['rocks_merged'] weld_prec 3 nm 0 nm_nodegen 0
+['rocks_merged'] weld_prec 2 nm 0 nm_nodegen 0
+['rocks_merged'] duplicate_faces_extra 0
