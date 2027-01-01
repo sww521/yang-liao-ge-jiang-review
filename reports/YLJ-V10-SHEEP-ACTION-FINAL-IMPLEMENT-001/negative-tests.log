@@ -1,0 +1,15 @@
+neg1-squash-068 checker_exit=1 2 FAIL lines
+FAIL 压扁Y=0.72 | 实际=0.68
+FAIL 模拟压扁最低点Y=0.72 | minY=0.68
+neg2-pivot-feet checker_exit=1 2 FAIL lines
+FAIL 翻转轴心=0.53m | 实际=0
+FAIL 翻转全程不穿地(真实顶点最小世界Y>=0) | minWorldY=-0.0815 verts=16444
+neg3-duration-changed checker_exit=1 1 FAIL lines
+FAIL 翻转时长=新版基线1.15s不变 | 实际=0.9
+neg4-interrupt-residual checker_exit=1 5 FAIL lines
+FAIL 翻转整圈-360度 | 实际=-350
+FAIL 翻转结束旋转整圈回正 | endRot=-350
+FAIL 翻转全程不穿地(真实顶点最小世界Y>=0) | minWorldY=-0.0181 verts=16444
+neg5-accumulation checker_exit=1 1 FAIL lines
+FAIL 变换为绝对赋值无累积写法
+ALL 5 NEGATIVE TESTS DETECTED
