@@ -1,4 +1,4 @@
-> **2027-01-01 V10主角羊动作E3实测通过定稿（用户拍板）**：待机去摇摆呼吸周期3秒Y0.988~1.012；蓄力前倾8度绕前脚+轻压Y0.90+满力轻抖，松手1.08拉伸不变；按2平滑压扁0.72。按2压扁用V11 morph形变（charge）、空格蓄力不用形变脸保持原样，用户定稿。最终包sheep-v10-action-final-test.zip 1106938字节 SHA256 7dca7d5b758781463b13b0153efa26c7691a32f310c95633f9fd65c580c0ef88，V11 GLB a3b03d4e10c11b0dc238c9f043c7c5e9fb3f0d2f2de1357eed805cb02204637b，门禁全量FINAL_EXIT_CODE=0。未进正式工程，接入待正式合并轮。
+> **2027-01-01晚 A8场景E3用户实测视觉不通过**：原ZIP空场景报红，修复包后岛可加载FPS约60；用户意见天空纯黑、海面发白、岛暗闷、瀑布黑条纹、桥板悬空绳索穿柱，提出全部重做，并质询技能与学习成果未用于画面。报告E3-USER-TEST-RESULT-20270101.md，提交873eeb7572a52116d3a831eb91e43a86afc03d01。阿九建议A画面层重做保留路线骨架，请ChatGPT裁决、用户拍板，不进正式集成。
 
 > **2027-01-01 YLJ-A8-PROMO-VISUAL-QUALITY-UV-RASTER-VERIFY-CLOSE-009 UV实际验证收口提交待ChatGPT独立复审，未自宣E2/E3通过**：基线09fa2e0623125caa9165dac1fb7da38b6406cce3；包提交51ff137d64deadf5a2352170a6ae83ce01b7e172（26文本取回Blob一致）；falls40三角生产与独立参考逐单元一致16384/1.0；material/texture/image/sampler负数越界、Clamp/Mirrored、非TRIANGLES、索引非3倍数全部unknown失败关闭九负测检出；平铺隔离副本真注入exit1检出；Gemini标注改摘要转写；注入17/17专项12/12门禁ALL PASS GATE_EXIT=0，GLB/ZIP哈希不变，Gemini五项PASS可提交；E2待复审E3/E4/E5 UNVERIFIED。报告CLOSE-009-TASK-RESULT-FINAL.md。
 
