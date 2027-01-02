@@ -1,0 +1,150 @@
+[FOREST-LOD-WATER-FLOW] camera forest
+[FOREST-LOD-WATER-FLOW] start keys 1 forest 2 falls 3 creek 4 combined | 5/6/7/8 stripes 0/8/12/16 | Q/W/E creek modes | T tour | B log
+[FOREST-LOD-WATER-FLOW] forest built trees=29 (8 fixed row + 21 LOD-switched)
+[FOREST-LOD-WATER-FLOW] creek foam pool=24 (advect downstream, fade out, respawn at stones)
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=6 lod2=19 lod3=2
+[FOREST-LOD-WATER-FLOW] waterfall stripes=12 (0=curtain baseline)
+[FOREST-LOD-WATER-FLOW] scene-base loaded stripeNodes 8:8 12:12 16:16
+[FOREST-LOD-WATER-FLOW] waterfall effect applied mats=37
+[FOREST-LOD-WATER-FLOW] creek FlowMap effect applied (flowmap texture must import as linear/Non-Color)
+[FOREST-LOD-WATER-FLOW] camera forest
+[FOREST-LOD-WATER-FLOW] perf 10s frames=565 avgFps=56.5 worstFrameMs=35.8 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.8 worstFrameMs=21.3 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=19.3 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=21.8 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=19.5 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=22.8 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=585 avgFps=58.5 worstFrameMs=21.8 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.5 worstFrameMs=23.6 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=19.0 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.7 worstFrameMs=18.5 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=22.3 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=585 avgFps=58.4 worstFrameMs=21.9 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=20.1 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] tour=true
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=7 lod2=18 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=8 lod2=17 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=16 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=10 lod2=15 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=11 lod2=14 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=12 lod2=13 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=13 lod2=12 lod3=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=25.1 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=14 lod2=11 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=15 lod2=10 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=16 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=3 lod1=15 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=4 lod1=14 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=4 lod1=15 lod2=8 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=5 lod1=14 lod2=8 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=5 lod1=15 lod2=7 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=6 lod1=14 lod2=7 lod3=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=589 avgFps=58.8 worstFrameMs=22.0 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=5 lod1=15 lod2=7 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=5 lod1=14 lod2=8 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=4 lod1=15 lod2=8 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=4 lod1=14 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=3 lod1=15 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=3 lod1=14 lod2=10 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=15 lod2=10 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=14 lod2=11 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=13 lod2=12 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=13 lod2=11 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=12 lod2=12 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=11 lod2=13 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=10 lod2=14 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=15 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=14 lod3=4
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=13 lod3=5
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=8 lod2=14 lod3=5
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=7 lod2=15 lod3=5
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=7 lod2=14 lod3=6
+[FOREST-LOD-WATER-FLOW] perf 10s frames=584 avgFps=58.3 worstFrameMs=53.7 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=5 lod2=16 lod3=6
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=5 lod2=15 lod3=7
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=4 lod2=16 lod3=7
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=4 lod2=15 lod3=8
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=3 lod2=16 lod3=8
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=17 lod3=8
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=16 lod3=9
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=15 lod3=10
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=14 lod3=11
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=23.1 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=15 lod3=10
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=16 lod3=9
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=17 lod3=8
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=3 lod2=16 lod3=8
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=4 lod2=15 lod3=8
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=4 lod2=16 lod3=7
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=5 lod2=15 lod3=7
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=5 lod2=16 lod3=6
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=6 lod2=15 lod3=6
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=7 lod2=14 lod3=6
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=7 lod2=15 lod3=5
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=8 lod2=14 lod3=5
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=13 lod3=5
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=14 lod3=4
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=15 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=10 lod2=14 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=11 lod2=13 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=12 lod2=12 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=13 lod2=11 lod3=3
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=13 lod2=12 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=14 lod2=11 lod3=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=20.0 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=15 lod2=10 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=16 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=3 lod1=15 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=4 lod1=14 lod2=9 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=4 lod1=15 lod2=8 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=5 lod1=14 lod2=8 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=5 lod1=15 lod2=7 lod3=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=6 lod1=14 lod2=7 lod3=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.8 worstFrameMs=18.2 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=5 lod1=15 lod2=7 lod3=2
+[FOREST-LOD-WATER-FLOW] tour=false
+[FOREST-LOD-WATER-FLOW] perf 10s frames=589 avgFps=58.9 worstFrameMs=19.4 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] camera waterfall
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=9 lod2=14 lod3=4
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=20.2 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.7 worstFrameMs=18.9 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=585 avgFps=58.4 worstFrameMs=24.9 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=19.1 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=23.8 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=20.0 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=20.0 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.5 worstFrameMs=23.6 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=21.4 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=25.0 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] camera creek
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=16 lod3=9
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=25.1 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.5 worstFrameMs=23.4 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.7 worstFrameMs=23.1 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] creek mode=plain-UV
+[FOREST-LOD-WATER-FLOW] perf 10s frames=585 avgFps=58.5 worstFrameMs=18.7 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.7 worstFrameMs=18.1 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] creek mode=FlowMap
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=30.1 stripes=12 creekMode=1
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.7 worstFrameMs=18.1 stripes=12 creekMode=1
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=21.6 stripes=12 creekMode=1
+[FOREST-LOD-WATER-FLOW] creek mode=FlowMap+noise+foam
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=18.3 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=20.7 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.7 worstFrameMs=18.3 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=20.7 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=21.9 stripes=12 creekMode=2
+[FOREST-LOD-WATER-FLOW] creek mode=plain-UV
+[FOREST-LOD-WATER-FLOW] perf 10s frames=589 avgFps=58.8 worstFrameMs=20.9 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=585 avgFps=58.5 worstFrameMs=33.4 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=22.0 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=588 avgFps=58.7 worstFrameMs=18.2 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=18.2 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=19.2 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=18.3 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=18.2 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=586 avgFps=58.6 worstFrameMs=19.8 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] camera combined
+[FOREST-LOD-WATER-FLOW] LOD counts lod0=2 lod1=2 lod2=12 lod3=13
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.6 worstFrameMs=18.2 stripes=12 creekMode=0
+[FOREST-LOD-WATER-FLOW] perf 10s frames=587 avgFps=58.7 worstFrameMs=18.4 stripes=12 creekMode=0
