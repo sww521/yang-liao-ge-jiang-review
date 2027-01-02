@@ -34,9 +34,9 @@ CCProgram falls-fs %{
     vec4 params;
   };
   vec4 frag () {
-    vec2 uv = vec2(v_uv.x, v_uv.y * params.w + params.x * params.y);
+    vec2 uv = vec2(v_uv.x, v_uv.y * params.w - params.x * params.y);
     vec4 s1 = texture(mainTexture, uv);
-    vec4 s2 = texture(mainTexture, vec2(v_uv.x * 1.7 + 0.31, v_uv.y * params.w * 0.63 + params.x * params.y * 0.72));
+    vec4 s2 = texture(mainTexture, vec2(v_uv.x * 1.7 + 0.31, v_uv.y * params.w * 0.63 - params.x * params.y * 0.72));
     float a = clamp(s1.a * 0.78 + s2.a * 0.42, 0.0, 1.0) * params.z * mainColor.a;
     vec3 col = mix(mainColor.rgb, s1.rgb, 0.65);
     // fade at very top (lip) and bottom (into foam) to avoid hard cut

@@ -76,3 +76,18 @@ for cmd, label in [(["python3", os.path.expanduser("~/workspace/yang-forest-refi
     check(r.returncode == 0, f"{label} exit={r.returncode}")
 print("GATE", "FAIL" if fails else "PASS", len(fails), "failures")
 sys.exit(1 if fails else 0)
+
+# --- added 2027-01-02 after user retest: Creator attribute whitelist + stripe scroll direction
+import struct as _s, json as _j, glob as _g
+_ok = True
+for _p in _g.glob("stage/YLJ-FOREST-LOD-WATER-FLOW-REFINE-001/project/forest-lod-water-flow/assets/resources/*.glb"):
+    _d = open(_p,'rb').read(); _ln = _s.unpack('<I',_d[12:16])[0]
+    _jj = _j.loads(_d[20:20+_ln])
+    for _m in _jj.get('meshes',[]):
+        for _pr in _m['primitives']:
+            for _k in _pr['attributes']:
+                if _k not in ('POSITION','NORMAL','TEXCOORD_0','COLOR_0','JOINTS_0','WEIGHTS_0'):
+                    print("FAIL unsupported attribute", _p, _k); _ok = False
+print("PASS glb attribute whitelist" if _ok else "FAIL glb attribute whitelist")
+_eff = open("work/creator/waterfall-stripe.effect").read()
+print("PASS stripe scroll downward sign" if "v_uv.y * params.w - params.x" in _eff else "FAIL stripe scroll sign")
