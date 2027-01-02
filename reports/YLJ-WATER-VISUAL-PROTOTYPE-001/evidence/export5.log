@@ -1,0 +1,68 @@
+13:53:28 | INFO: Starting glTF 2.0 export
+13:53:28 | INFO: Extracting primitive: A_island
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Icosphere
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Icosphere.008
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Cylinder
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Cone
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Cone.001
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Cone.006
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Sphere
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: Sphere.014
+13:53:28 | INFO: Primitives created: 1
+13:53:28 | INFO: Extracting primitive: A_pool_floor
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: A_pool
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: A_falls_main
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: A_falls_left
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: A_falls_right
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: A_falls_core
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: FXE_A_foamring
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: FXC_A_pool_caustics
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: FXC2_A_pool_caustics2
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: FXW_A_pool_wet
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: B_seafloor
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: B_sea
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: FXC_B_sea_caustics
+13:53:29 | INFO: Primitives created: 1
+13:53:29 | INFO: Extracting primitive: FXC2_B_sea_caustics2
+13:53:30 | INFO: Primitives created: 1
+13:53:30 | INFO: Extracting primitive: B_shore_foam
+13:53:30 | INFO: Primitives created: 1
+13:53:30 | INFO: Extracting primitive: C_pool
+13:53:30 | INFO: Primitives created: 1
+13:53:30 | INFO: Extracting primitive: FXC_C_pool_caustics
+13:53:30 | INFO: Primitives created: 1
+13:53:30 | INFO: Extracting primitive: FXC2_C_pool_caustics2
+13:53:30 | INFO: Primitives created: 1
+13:53:30 | INFO: Extracting primitive: Sphere.054
+13:53:30 | INFO: Primitives created: 1
+13:53:30 | INFO: Finished glTF 2.0 export in 2.1973867416381836 s
+Warning: No mesh data to join
+nodes after join 31
+tris 62802
+INFO Draco mesh compression is available, use library at /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+
+creator glb bytes 1960284
+Blender 4.2.0 (hash a51f293548ad built 2024-07-16 06:27:02)
+Read blend: "/home/hatch/workspace/yang-water-visual-prototype-001/stage/reports/YLJ-WATER-VISUAL-PROTOTYPE-001/source/water-prototype.blend"
+
+Blender quit
