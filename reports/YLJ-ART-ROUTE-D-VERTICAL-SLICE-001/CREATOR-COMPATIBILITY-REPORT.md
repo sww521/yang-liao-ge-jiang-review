@@ -1,0 +1,1 @@
+隔离工程creator-project.zip分片入仓：基于S1隔离工程结构，resources/route-d-slice.glb，脚本按键1主机位2侧机位B下载日志，profiler开。GLB属性COLOR_0/NORMAL/POSITION/TEXCOORD_0、无扩展、MASK+OPAQUE。E3须用户Windows Creator 3.8.6实测，UNVERIFIED；透明排序/材质颜色待实测。

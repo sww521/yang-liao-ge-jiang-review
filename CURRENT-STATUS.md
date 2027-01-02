@@ -1,3 +1,8 @@
+## 2027-01-02 路线D垂直切片（YLJ-ART-ROUTE-D-VERTICAL-SLICE-001）
+- 起点草原切片已组装（连续地形/曲线道路/Quaternius CC0植被/远山/羊V10木箱弹簧同框），四机位+优化GLB 7.77MB/103474面+Creator隔离工程入仓。
+- 诚实判定视觉未全过：Quaternius低模卡片植被与毛绒羊风格割裂、草尖刺、地形偏平；不宣布路线D通过。E3/E4/E5 UNVERIFIED，未改正式工程/冻结资产，未付费。
+- 目录 reports/YLJ-ART-ROUTE-D-VERTICAL-SLICE-001/。停等GPT-6复审+用户裁决。
+
 ## 2027-01-02 美术生产能力重新选型（YLJ-ART-PRODUCTION-ROUTE-SELECTION-001）
 - 结论：无单一AI工具能生产完整高品质场景；实证图生3D地形=沙盘块、草簇=断开尖刺，淘汰。首选路线D混合（专业流程骨架+混元flash单件+Quaternius CC0补量+Blender优化），备选A专业美术师垂直切片，淘汰C本地开源主线与纯B拼场景。
 - 许可红灯：Kolors商用登记未清，相关生成资产标COMMERCIAL-USE-UNVERIFIED；混元输出权利归用户。未付费（免费积分耗50）、未改正式工程/冻结羊，E3/E4/E5 UNVERIFIED。

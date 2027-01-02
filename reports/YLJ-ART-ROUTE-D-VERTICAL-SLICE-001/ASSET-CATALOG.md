@@ -1,0 +1,1 @@
+Quaternius Stylized Nature MegaKit[Standard]免费版：CommonTree1-5×26、Pine1-5×7、Plant1/7×36、Pebble_Round1-5×22、Grass_Wispy/Common×340、Flower/Clover/Fern×50。羊V10只读（24044面）；木箱/弹簧场景副本减面至约8000面（原件未改）。地形52×38m连续网格8800面顶点色分层；远山双层脊线。
