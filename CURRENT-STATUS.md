@@ -1,10 +1,8 @@
-## 2027-01-02 YLJ-FOREST-LOD-WATER-FLOW-REFINE-001 一次性整改已提交待复审与用户复测
-- 叶灰白根因：灰度叶喷贴图+顶点色混色，Creator 不读顶点色；颜色烘入贴图（橡 (203,203,203)->(134,191,82)，冷杉 (200,200,200)->(84,154,94)），Alpha MASK 0.45 双面，非运行时染色。
-- 瀑布绿线消除（草盖后移+唇口岩石排），池面三层，岩石平滑；小溪 Effect 加深+深度渐变+岸边宽渐隐+泡沫去粉。
-- DrawCall：静态合并 171->15 对象，泡沫 24->1，预计全景 182->约71，Creator 复测待用户，不冒充实测。
-- 错误 sRGB 指引删除；E3 原轮已完成、本轮复测待用户，E4/E5 UNVERIFIED。
-- 门禁 PASS，故障注入退出码1，恢复 PASS。目录 reports/YLJ-FOREST-LOD-WATER-FLOW-REFINE-001/，全包 17152755 字节 SHA256 7bb3770129bdfee28d342b87bb5562ed5ae76962dcef17da1cfc35ee275814b6，分片 package/flwf-refine-part-00..02。
-- 不进正式工程；不预设第二轮；视觉裁决归用户，复审归 ChatGPT。
+## 2027-01-02 水体样板 Creator E3 实测（YLJ-WATER-VISUAL-PROTOTYPE-001 续）
+- 用户 Windows Creator 3.8.6 实测回传 5 张原始截图+原始日志，已入仓 evidence/creator-e3/（报告与日志提交 7981d18aefa66cb65f9bad66ab219629df37ae97，截图二进制提交 c8fbaa2b33f426f75c823d5aa2872fe40140c546），详见 CREATOR-E3-RESULT.md。
+- 实测：A组合 FPS59/DrawCall22/Tri61544，B组合 59/20/74964，C组合 59/15/71412，C基线 59/12/69740；FPS为预览上限不外推真机。组合vs基线 DrawCall+3、Tri+1672，三效果实际增量低，先前节点计数估算组合55偏保守已更正。自研焦散Effect customEffect=true编译挂载成功；入水池反复触发约40次 peak27、结束poolNow2无累积。
+- E3缺陷登记：云朵发黑（材质颜色导出丢失）、焦散白色条纹溢出池外（E3新发现）、瀑布偏暗玻璃感且落水池焦散不可见、羊机位偏小偏暗水花不明显。一次整改已用于离线审图，E3缺陷是否追加整改待ChatGPT裁决，不自行无限迭代。
+- 证据：E3已实测；微信E4/E5 UNVERIFIED。正式工程零修改，样板不自动集成。下一步：ChatGPT复审裁决+用户审美决定。
 
 ## 2027-01-02 森林LOD/瀑布条带/小溪FlowMap样板（YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001）
 - 基线 8b43141b2144c685e4fdc0a36d66010039d9121c；并行任务使远程前进，叠加推送未覆盖。目录 reports/YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001/。文本 8c3aff04c28042b13a690e3965b295875ebb0e3a、关键图 408f7b70338d502747cb728af4086f37cae55c57、全包分片 be9d22e815b1f2f6aad42b64c9ed1c731f97a0cc（full.zip 32970622字节 SHA256 e5ae0fadc49c7ea4257bab19bb5e5a0565431744a3e1d15d122cc892fb10025a，package/flwf-part-00..03 拼接还原）、E3报告 9a4ef7f1cbf4d8c45353fddffd711767d2e39db4、E3截图 ec28234d1ad13c12f909eaf4821a6d3fc9060eca。
