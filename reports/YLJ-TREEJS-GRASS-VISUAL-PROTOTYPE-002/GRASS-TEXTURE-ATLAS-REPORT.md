@@ -7,7 +7,7 @@
 ## 图集（grass/grass-atlas.png，1024×1024，104KB）
 12 区：grass_short/medium/long、grass_short2/medium2、flowers（白/黄/浅粉，无信号红）、leaves、combo_a、combo_b、clover、fern、ground_patch。手绘渐变：叶基深绿→叶尖黄绿，统一色板；UV 区表 grass/grass-atlas-zones.json，区与区留白防串色。底行 1/4 为预留区（浪费，如实记录，正式版应重排为 1024×768 或补变体）。
 ## 场景
-- 草簇十字双卡（2 面/簇），260 簇随机散布（种子 42，避让参照物），合并单网格单材质：grass/grass-meadow.glb。
+- 草簇十字双卡（2 面/簇），260 次候选尝试随机散布（种子 42），2 次避让参照物跳过，实际 258 簇，合并单网格单材质：grass/grass-meadow.glb。
 - 地面圆盘 UV 映射 ground_patch 区，与草簇同图集同贴图（材质不同：地面不透明、草 alpha clip）。
 | 文件 | 字节 | 三角面 | 顶点 | 材质 | 贴图 | 包围盒尺寸(m,未缩放) |
 |---|---|---|---|---|---|---|

@@ -6,7 +6,7 @@
 ## 三个问题结论（待用户视觉裁决 + ChatGPT 独立审核，不自宣通过）
 1. tree.js 能否做出明亮童话岛树：**有条件能，但不是开箱即用。** 七画风中 painterly 最接近斜俯视童话感；stylized 是光滑球簇、low-poly 是棱面球簇、realistic 碎叶暗沉、enchanted 青色发光不合白天岛、stylized-painterly 弯曲蛇干+暗冠、whimsical 在 Node 导出失败。painterly 实时预览（编辑器，带 spray 贴图+包裹光）明亮圆润；但 Node 烘焙 GLB 丢失贴图与包裹光，直接用是暗色碎三角片，必须 Blender 补贴图、提亮顶点色后才接近。精修后橡树/冷杉剪影可辨、主枝关系合理，但树冠仍有团块分离、裸枝外露、近景碎片感，离宣传片品质有明确差距。
 2. 烘焙进 Cocos + 风动：**静态资产路线可行（E2），风动数据可映射但 Creator 实机未验证。** 原始 painterly GLB 带 _PAINT/_MASS_NORMAL 自定义属性，Blender 4.2 导入直接报错，必须先剥离/映射。风动 _WIND 等已映射到 TEXCOORD_1/2 并写了独立 Effect 草案（含 shadow-caster 同位移），但未在 Creator 3.8.6 编译运行，E3 UNVERIFIED，不得宣称风动成功。
-3. 手绘草地图集：**样板成立（E2），值得继续。** 一张 1024 图集含短/中/长草、小花、叶片、两种组合、 clover、fern、地面块；260 簇合并为单网格单材质。是否降 DrawCall 必须 Creator Profiler 实测，本报告不把共用图集等同于 DrawCall 下降。
+3. 手绘草地图集：**样板成立（E2），值得继续。** 一张 1024 图集含短/中/长草、小花、叶片、两种组合、 clover、fern、地面块；258 簇合并为单网格单材质（260 次候选尝试，2 次避让参照物跳过；516 四边形面=1032 三角面，2064 顶点）。是否降 DrawCall 必须 Creator Profiler 实测，本报告不把共用图集等同于 DrawCall 下降。
 ## 关键实测
 | 文件 | 字节 | 三角面 | 顶点 | 材质 | 贴图 | 包围盒尺寸(m,未缩放) |
 |---|---|---|---|---|---|---|
