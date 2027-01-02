@@ -1,0 +1,160 @@
+{
+ "tree_large_apple_cream_red_pixels_recolored": 32148,
+ "tree_large_round_red_pixels_recolored": 52102,
+ "tree_medium_tall_red_pixels_recolored": 84918,
+ "assets": {
+  "tree_large_apple_cream": {
+   "glb": "assets/trees/tree_large_apple_cream.glb",
+   "bytes": 930024,
+   "tris": 16000,
+   "dims_m": [
+    3.41,
+    3.57,
+    4.62
+   ],
+   "materials": 1
+  },
+  "tree_large_round": {
+   "glb": "assets/trees/tree_large_round.glb",
+   "bytes": 1037496,
+   "tris": 16000,
+   "dims_m": [
+    4.12,
+    4.14,
+    4.43
+   ],
+   "materials": 1
+  },
+  "tree_large_oak_layered": {
+   "glb": "assets/trees/tree_large_oak_layered.glb",
+   "bytes": 795916,
+   "tris": 7848,
+   "dims_m": [
+    5.28,
+    4.37,
+    5.12
+   ],
+   "materials": 5
+  },
+  "tree_medium_tall": {
+   "glb": "assets/trees/tree_medium_tall.glb",
+   "bytes": 831972,
+   "tris": 13999,
+   "dims_m": [
+    4.08,
+    3.94,
+    3.61
+   ],
+   "materials": 1
+  },
+  "tree_medium_pine_tiers": {
+   "glb": "assets/trees/tree_medium_pine_tiers.glb",
+   "bytes": 527432,
+   "tris": 5148,
+   "dims_m": [
+    2.74,
+    2.32,
+    3.42
+   ],
+   "materials": 4
+  },
+  "tree_medium_willow_droop": {
+   "glb": "assets/trees/tree_medium_willow_droop.glb",
+   "bytes": 1059572,
+   "tris": 10464,
+   "dims_m": [
+    3.4,
+    3.33,
+    4.09
+   ],
+   "materials": 5
+  },
+  "rock_main_moss_boulder": {
+   "glb": "assets/rocks/rock_main_moss_boulder.glb",
+   "bytes": 468740,
+   "tris": 10000,
+   "dims_m": [
+    2.86,
+    2.77,
+    1.9
+   ],
+   "materials": 1
+  },
+  "rock_main_layered_slab": {
+   "glb": "assets/rocks/rock_main_layered_slab.glb",
+   "bytes": 58672,
+   "tris": 560,
+   "dims_m": [
+    3.0,
+    2.42,
+    1.48
+   ],
+   "materials": 3
+  },
+  "rock_main_tall_pillar": {
+   "glb": "assets/rocks/rock_main_tall_pillar.glb",
+   "bytes": 58668,
+   "tris": 560,
+   "dims_m": [
+    1.9,
+    1.56,
+    2.38
+   ],
+   "materials": 3
+  },
+  "rock_aux_round": {
+   "glb": "assets/rocks/rock_aux_round.glb",
+   "bytes": 58660,
+   "tris": 560,
+   "dims_m": [
+    1.24,
+    1.13,
+    0.64
+   ],
+   "materials": 3
+  },
+  "rock_aux_flat": {
+   "glb": "assets/rocks/rock_aux_flat.glb",
+   "bytes": 58668,
+   "tris": 560,
+   "dims_m": [
+    1.69,
+    1.18,
+    0.5
+   ],
+   "materials": 3
+  },
+  "rock_aux_pointy": {
+   "glb": "assets/rocks/rock_aux_pointy.glb",
+   "bytes": 60244,
+   "tris": 560,
+   "dims_m": [
+    1.14,
+    0.98,
+    1.04
+   ],
+   "materials": 3
+  },
+  "waterfall_cliff_combo": {
+   "glb": "assets/waterfall/waterfall_cliff_combo.glb",
+   "bytes": 290040,
+   "tris": 3664,
+   "dims_m": [
+    5.4,
+    4.6,
+    3.1
+   ],
+   "materials": 9,
+   "water_thickness_m": {
+    "main": 0.36,
+    "side_left": 0.2,
+    "side_right": 0.18,
+    "streaks": 0.06
+   },
+   "foam_discs": 22,
+   "ripple_rings": 0,
+   "mist_discs": 0,
+   "transparent_objects": 28
+  }
+ }
+}

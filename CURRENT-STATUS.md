@@ -1,3 +1,10 @@
+## 2027-01-02 YLJ-A8-HUNYUAN-ASSET-FINAL-CLOSE-001 最终收口提交待复审
+- 基线 4156fa3cc52e0fe8c2028272a80cf6d4ebb0b986；目录 reports/YLJ-A8-HUNYUAN-AI-ASSET-PROTOTYPE-001/final-close-001/。
+- 完成：瀑布3D体积（主厚0.32-0.38m三股撕裂带/次0.20/0.18m，侧面证明非贴片）、泡沫扁平扩散删白球、水雾圆片涟漪圈删除；三棵混元树全去红改奶油黄（根因贴图同名串扰）；6树（大3中3）6岩（主3辅3）悬崖1齐全；13件资产约4.0MB，贴图压1024；Creator隔离工程已备。
+- Gemini四轮审图：前三轮必须先改逐项整改，第四轮判可提交待老登裁决（原文 evidence/gemini/）。
+- E3 UNVERIFIED（未真实运行，待用户Windows实测），E4/E5 UNVERIFIED。未改正式工程/正式资源/主角羊/冻结规则。
+- 停点：等ChatGPT独立复审+用户最终裁决；不自行全岛重建或正式集成。是否建议下一阶段：待复审后定。
+
 ## 2027-01-02 YLJ-A8-VISUAL-AI-ART-DIRECTION-REFINE-001 需修改
 
 C主攻B备选同镜头渲染，阴影死黑改善（Gemini 16.4边际通过），树冠/岩石/瀑布仍必须先改。Kandinsky3D安全检查未通过暂停，待用户裁决路线。Creator E3 UNVERIFIED。文本提交 407bd69b7878b376a5de994da7e0f99c865af802。
