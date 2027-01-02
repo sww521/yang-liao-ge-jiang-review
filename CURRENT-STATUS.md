@@ -1,3 +1,9 @@
+## 2027-01-02 水体焦散/湿润水线/羊入水样板（YLJ-WATER-VISUAL-PROTOTYPE-001）
+- 基线 daf638855e6f45f9fa83e4cc3e0fc2e7830de269 施工前远程核对一致；施工期间远程因并行任务前进，文本提交 94877f97f2f27c79c12c8e0e92c948fc200da5cb、全包与关键图提交 0e7187d33bc28efdb5c062fa1cb5319718543006 叠加推送未覆盖他人工作。目录 reports/YLJ-WATER-VISUAL-PROTOTYPE-001/。
+- 三样板：A 瀑布三股3D水体+落水池、B 海面岸边深度渐变+岩石接触、C 冻结V10羊只读入水涟漪/水花/梯形尾迹；焦散双层低强度、湿润水线、入水对象池三开关对照（Creator工程按1/2/3切样板、4-8切效果、R重播、B日志）。23张对照图、3段动态视频（854x480/12fps/32帧）、13份报告、Creator 3.8.6隔离工程ZIP 2042431字节、全包ZIP 10871513字节 SHA256 db347ce8f9ab2996a25f35a7b732fb568e8c5a12bf6d0ccb6296701572c6f7b3。机器门禁退出码0、故障注入退出码1（evidence/gate*.log）。
+- Gemini任务书原文+6图独立审图判必须先改，一次针对性整改已用（湿润提亮收窄、尾迹梯形、涟漪平滑软边、瀑布纹理打断+内芯降透），整改后A/B/C复看改善；残余：岸线偏直、海面焦散偏弱、水花近景纸片感、崖岩树低模、深水焦散未衰减。建议：湿润水线优先采用、双层低强度焦散有条件采用、入水涟漪尾迹成立水花降级；均为建议待用户审美裁决+ChatGPT独立复审，执行者不自宣通过。
+- 证据等级：Blender离线渲染与Creator工程静态/TS类型检查 E2；Creator E3 待用户Windows实测 UNVERIFIED；微信E4/E5 UNVERIFIED。正式工程/正式资源/冻结羊/玩法水位物理零修改；样板通过也不自动集成，正式集成另行授权。下一步：用户Creator E3实测、ChatGPT复审裁决。
+
 ## 2027-01-02 草地图集 E3 证据收口与集成准备（YLJ-GRASS-ATLAS-E3-EVIDENCE-CLOSE-INTEGRATION-PREP-001）
 - Creator E3 实测统一数据：A 合并 258 簇 DrawCall 3/Triangle 1222/Renderer 0.33ms/FPS 59（预览上限）/贴图 28.22M；B 独立 DrawCall 260/Triangle 1222/Renderer 1.28ms/FPS 59/28.22M。DrawCall 减少 257（约98.85%），Renderer 降约74.2%；FPS 不外推真机，E4/E5 UNVERIFIED，不构成正式集成授权。
 - 证据：grass-e3-full.zip 36 条目、SHA256SUMS 22/22 对账 OK；四张原始截图入仓 reports/YLJ-GRASS-ATLAS-E3-EVIDENCE-CLOSE-INTEGRATION-PREP-001/evidence/creator-e3/；原始 Console 日志文本缺失已登记。
