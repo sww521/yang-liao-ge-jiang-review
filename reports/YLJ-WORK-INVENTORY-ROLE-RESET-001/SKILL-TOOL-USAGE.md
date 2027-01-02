@@ -1,3 +1,4 @@
-# 技能工具使用
+# 技能工具
+盘点基准：仓库远程 HEAD 3c932f9e76bfeb69ef71833b8f7a2dfef1359e2d（2027-01-02 16:09 实查 list_commits）；台账 ~/workspace/execution-gate/台账.md 至735；本地工作区 ~/workspace/yang-* 实查。正式工程/正式资源/冻结羊/玩法零修改。
 
-本轮盘点实际使用：GitHub 连接器 list_commits 核查远程 HEAD 与提交链；本地文件系统核查 stage 工作区。技能清单已读口径沿用；本轮无美术制作，未调用渲染/生图技能，如实记。用户 2027-01-02 指示已安装技能能用上要用，后续工程任务按此执行并登记账本。
+实际使用：GitHub连接器list_commits实查远程HEAD与近30提交；台账与本地目录实查。技能清单reports/技能与学习调用清单.md上一轮已读原文，本轮盘点不施工不调用美术技能；工程类技能（cocos-creator/yang-wechat-performance/proof_of_work等）在后续批准任务中按需打开使用。未安装新工具，未生成新场景作品。
