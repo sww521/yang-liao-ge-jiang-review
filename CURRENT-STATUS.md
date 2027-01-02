@@ -1,3 +1,8 @@
+## 2027-01-02 美术生产能力重新选型（YLJ-ART-PRODUCTION-ROUTE-SELECTION-001）
+- 结论：无单一AI工具能生产完整高品质场景；实证图生3D地形=沙盘块、草簇=断开尖刺，淘汰。首选路线D混合（专业流程骨架+混元flash单件+Quaternius CC0补量+Blender优化），备选A专业美术师垂直切片，淘汰C本地开源主线与纯B拼场景。
+- 许可红灯：Kolors商用登记未清，相关生成资产标COMMERCIAL-USE-UNVERIFIED；混元输出权利归用户。未付费（免费积分耗50）、未改正式工程/冻结羊，E3/E4/E5 UNVERIFIED。
+- 目录 reports/YLJ-ART-PRODUCTION-ROUTE-SELECTION-001/，13交付物+证据。停等ChatGPT GPT-6复审+用户裁决，不自行进入下一阶段。
+
 ## 2027-01-02 GPT-5.5主导S1样板（YLJ-GPT55-FIRST-LEVEL-ART-DIRECTION-S1-001）
 - GPT-5.5真实看图诊断并整改，木箱弹簧AI生成，冻结羊V10只读同框六项成立；免费点数耗尽第二轮未复查。E3 UNVERIFIED待用户实测。目录 reports/YLJ-GPT55-FIRST-LEVEL-ART-DIRECTION-S1-001/。等ChatGPT复审+用户裁决。
 
