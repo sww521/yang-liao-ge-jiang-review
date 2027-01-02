@@ -1,10 +1,7 @@
-## 2027-01-02 YLJ-GRASS-ATLAS-DOC-CLOSE-CREATOR-E3-001 文档收口与草地E3待实测
-
-- 原任务 YLJ-TREEJS-GRASS-VISUAL-PROTOTYPE-002，基线 28d8d094a96bbb85926938d2ebbddb2c8c49972a，最终 HEAD 05b8c5b059ba3dc3d177448118858194f0210207。本轮目录 reports/YLJ-GRASS-ATLAS-DOC-CLOSE-CREATOR-E3-001/。
-- 文档纠错：258簇（260次尝试避让2次，516四边形面=1032三角面，2064顶点）已统一原报告与write_reports.py，原始日志未改，文本提交4018c4d8d677de24473e60f04208be070e5aa104。
-- tree.js结论：painterly有条件可用，不作主要量产路线，保留程序化枝干与Seed候选；风动E3未验证暂缓。
-- 手绘草地图集E2成立，Creator E3待用户Windows实测：A合并单网格/B258独立网格隔离工程已备，DrawCall/FPS未验证，不把单网格等同性能收益。
-- 未进入正式工程。下一步等E3数据、ChatGPT复审与用户决策。
+## 2027-01-02 草地图集 E3 证据收口与集成准备（YLJ-GRASS-ATLAS-E3-EVIDENCE-CLOSE-INTEGRATION-PREP-001）
+- Creator E3 实测统一数据：A 合并 258 簇 DrawCall 3/Triangle 1222/Renderer 0.33ms/FPS 59（预览上限）/贴图 28.22M；B 独立 DrawCall 260/Triangle 1222/Renderer 1.28ms/FPS 59/28.22M。DrawCall 减少 257（约98.85%），Renderer 降约74.2%；FPS 不外推真机，E4/E5 UNVERIFIED，不构成正式集成授权。
+- 证据：grass-e3-full.zip 36 条目、SHA256SUMS 22/22 对账 OK；四张原始截图入仓 reports/YLJ-GRASS-ATLAS-E3-EVIDENCE-CLOSE-INTEGRATION-PREP-001/evidence/creator-e3/；原始 Console 日志文本缺失已登记。
+- 集成准备方案与性能回归计划已形成（分区合并、地面承托、回滚、授权关口），未实施正式工程修改。等待 ChatGPT 独立复审。
 
 ## 2027-01-02 YLJ-A8-HUNYUAN-ASSET-FINAL-CLOSE-001 最终收口提交待复审
 - 基线 4156fa3cc52e0fe8c2028272a80cf6d4ebb0b986；目录 reports/YLJ-A8-HUNYUAN-AI-ASSET-PROTOTYPE-001/final-close-001/。
