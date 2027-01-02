@@ -1,0 +1,84 @@
+[
+ {
+  "file": "vertical-slice-c.glb",
+  "bytes": 9342988,
+  "nodes": 13,
+  "meshes": 13,
+  "primitives": 13,
+  "triangles": 172227,
+  "materials": [
+   "terrain_vcol",
+   "veg_vcol",
+   "trunk_vcol",
+   "rock_vcol",
+   "cloud_vcol",
+   "sea_tex_vcol",
+   "wood_tex",
+   "rope_vcol",
+   "falls_tex",
+   "foam_vcol",
+   "mist_tex",
+   "leaf_card_tex",
+   "sky_tex"
+  ],
+  "alpha_modes": [
+   [
+    "terrain_vcol",
+    "OPAQUE"
+   ],
+   [
+    "veg_vcol",
+    "OPAQUE"
+   ],
+   [
+    "trunk_vcol",
+    "OPAQUE"
+   ],
+   [
+    "rock_vcol",
+    "OPAQUE"
+   ],
+   [
+    "cloud_vcol",
+    "OPAQUE"
+   ],
+   [
+    "sea_tex_vcol",
+    "OPAQUE"
+   ],
+   [
+    "wood_tex",
+    "OPAQUE"
+   ],
+   [
+    "rope_vcol",
+    "OPAQUE"
+   ],
+   [
+    "falls_tex",
+    "BLEND"
+   ],
+   [
+    "foam_vcol",
+    "OPAQUE"
+   ],
+   [
+    "mist_tex",
+    "BLEND"
+   ],
+   [
+    "leaf_card_tex",
+    "BLEND"
+   ],
+   [
+    "sky_tex",
+    "OPAQUE"
+   ]
+  ],
+  "transparent_triangles": 6660,
+  "transparent_ratio": 0.0387,
+  "images": 6,
+  "sheep_residue": [],
+  "problems": []
+ }
+]
