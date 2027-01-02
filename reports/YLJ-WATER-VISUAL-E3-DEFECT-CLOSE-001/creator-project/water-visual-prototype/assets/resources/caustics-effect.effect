@@ -1,0 +1,49 @@
+// YLJ-WATER-VISUAL-PROTOTYPE-001 caustics: two-layer scrolling caustics texture.
+// Based on Cocos Creator builtin-unlit structure (official Effect syntax docs).
+// Plain GLSL fragment. Offset driven from script (params.xy), strength params.z.
+CCEffect %{
+  techniques:
+  - name: transparent
+    passes:
+    - vert: general-vs:vert
+      frag: caustics-fs:frag
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      depthStencilState:
+        depthTest: true
+        depthWrite: false
+      rasterizerState:
+        cullMode: none
+      properties:
+        mainTexture: { value: white }
+        mainColor: { value: [0.75, 0.94, 1.0, 1.0], editor: { type: color } }
+        params: { value: [0, 0, 0.55, 0] }
+}%
+CCProgram caustics-fs %{
+  precision highp float;
+  #include <output>
+  #include <cc-fog-fs>
+  in vec2 v_uv;
+  uniform sampler2D mainTexture;
+  uniform Constant {
+    vec4 mainColor;
+    vec4 params;
+  };
+  vec4 frag () {
+    vec2 uv1 = v_uv * 3.0 + params.xy;
+    vec2 uv2 = v_uv * 1.7 - params.yx + vec2(0.37, 0.61);
+    float a1 = texture(mainTexture, uv1).a;
+    float a2 = texture(mainTexture, uv2).a;
+    vec2 ec = abs(v_uv - 0.5) * 2.0;
+    float edge = smoothstep(1.0, 0.72, max(ec.x, ec.y));
+    float a = clamp(a1 * 0.65 + a2 * 0.5, 0.0, 1.0) * mainColor.a * params.z * edge;
+    vec4 col = vec4(mainColor.rgb, a);
+    CC_APPLY_FOG(col);
+    return CCFragOutput(col);
+  }
+}%

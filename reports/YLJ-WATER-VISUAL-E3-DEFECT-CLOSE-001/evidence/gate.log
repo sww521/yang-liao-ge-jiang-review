@@ -1,0 +1,29 @@
+PASS report TASK-RESULT-FINAL.md
+PASS report WATER-VISUAL-TECH-DECISION.md
+PASS report CAUSTICS-PROTOTYPE-REPORT.md
+PASS report SHORELINE-WETNESS-REPORT.md
+PASS report SHEEP-WATER-ENTRY-FX-REPORT.md
+PASS report WATERFALL-SAMPLE-REPORT.md
+PASS report SEA-SHORE-SAMPLE-REPORT.md
+PASS report COCOS-EFFECT-COMPATIBILITY.md
+PASS report PERFORMANCE-COMPARISON.md
+PASS report VISUAL-SELF-CRITIQUE.md
+PASS report SKILL-LEARNING-APPLICATION-LEDGER.md
+PASS report TEST-MATRIX.md
+PASS report SHA256SUMS.txt
+PASS renders>=20 actual=23
+PASS video A-waterfall.mp4
+PASS video B-sea-shore.mp4
+PASS video C-sheep-entry.mp4
+PASS sheep V10 frozen hash unchanged
+PASS script contains ripples.length < 12
+PASS script contains splashes.length < 48
+PASS script contains trails.length < 8
+PASS script contains DIGIT_4
+PASS script contains DIGIT_8
+PASS effect no compute/webgpu
+PASS effect uses builtin general-vs
+PASS creator zip valid
+PASS zip contains scene
+PASS zip contains scene glb
+FAILS 0

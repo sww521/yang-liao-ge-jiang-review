@@ -1,0 +1,21 @@
+nodes 28 meshes 28 materials 19 images 7 tris 65074
+FXC [('FXC_A_pool_caustics', 308), ('FXC2_A_pool_caustics2', 308), ('FXC_B_sea_caustics', 768), ('FXC2_B_sea_caustics2', 768), ('FXC_C_pool_caustics', 308), ('FXC2_C_pool_caustics2', 308)] sum 2768
+FXW [('FXW_wet', 1056)] sum 1056
+img grass-noise 21952
+img rock-noise 22961
+img foam 73198
+img sand-noise 19593
+img falls-streak 36997
+img caustics 71826
+img wet-gradient 18168
+glb bytes 1960284
+sheep bytes 1024344
+tex caustics.png 153315
+tex falls-streak.png 69913
+tex foam.png 167414
+tex grass-noise.png 21952
+tex ripple.png 46447
+tex rock-noise.png 22961
+tex sand-noise.png 19593
+tex splash.png 2216
+tex wet-gradient.png 18168

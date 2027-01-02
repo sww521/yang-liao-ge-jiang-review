@@ -1,0 +1,77 @@
+[WATER-PROTOTYPE] camera sample A
+[WATER-PROTOTYPE] start keys 1/2/3 samples 4=baseline 5=caustics 6=wet 7=entry 8=combined R=replay N=next-entry B=log
+[WATER-PROTOTYPE] sheep-v10 loaded (read-only frozen model)
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] water-scene loaded nodes=29
+[WATER-PROTOTYPE] mode=combined caustics=true wet=true entry=true
+[WATER-PROTOTYPE] caustics material applied nodes=6 customEffect=true
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] camera sample A
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] camera sample B
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] camera sample C
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] mode=baseline caustics=false wet=false entry=false
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] mode=combined caustics=true wet=true entry=true
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=low-speed
+[WATER-PROTOTYPE] entry FX spawn speed=2.0 ripples=3 splash=17 trails=1 peak=21
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=1 peak=26
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=1 peak=26
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=1 peak=26
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=1 peak=26
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=2 peak=27
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=1 peak=27
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=1 peak=27
+[WATER-PROTOTYPE] entry replay state=high-speed
+[WATER-PROTOTYPE] entry FX spawn speed=5.2 ripples=3 splash=22 trails=1 peak=27
+[WATER-PROTOTYPE] summary frames=10781 elapsed=184.0s avgFrameMs=17.07 worstFrameMs=254.2 poolPeak=27 poolNow=2 mode=combined

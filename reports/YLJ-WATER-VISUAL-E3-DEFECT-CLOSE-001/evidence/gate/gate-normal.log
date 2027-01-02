@@ -1,0 +1,34 @@
+PASS report TASK-RESULT-FINAL.md
+PASS report CREATOR-E3-RETEST-REPORT.md
+PASS report CLOUD-MATERIAL-EXPORT-ROOT-CAUSE.md
+PASS report CAUSTICS-BOUNDS-FIX-REPORT.md
+PASS report WATERFALL-CREATOR-REFINE-REPORT.md
+PASS report SHEEP-ENTRY-VISUAL-REFINE-REPORT.md
+PASS report PERFORMANCE-COMPARISON.md
+PASS report REPORT-STATE-SYNC.md
+PASS report PROJECT-RESTORE-AND-HASH-REPORT.md
+PASS report GATE-VERIFICATION-REPORT.md
+PASS report SKILL-LEARNING-APPLICATION-LEDGER.md
+PASS report TEST-MATRIX.md
+PASS report KNOWN-ISSUES.md
+PASS report README.md
+PASS report SHA256SUMS.txt
+PASS E3 screenshots>=5
+PASS E3 log
+PASS video A-waterfall.mp4
+PASS video B-sea-shore.mp4
+PASS video C-sheep-entry.mp4
+PASS creator zip valid
+PASS zip contains WaterPrototype.scene
+PASS zip contains water-scene.glb
+PASS zip contains sheep-v10.glb
+PASS zip contains caustics-effect.effect
+PASS zip contains WaterPrototype.ts
+PASS zip contains caustics.png
+PASS frozen sheep hash in zip
+PASS script applyFxVisibility
+PASS script ripples.length < 12
+PASS script splashes.length < 48
+PASS script trails.length < 8
+PASS effect edge fade
+FAILS 0
