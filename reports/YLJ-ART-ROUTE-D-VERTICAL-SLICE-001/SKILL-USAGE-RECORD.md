@@ -1,0 +1,1 @@
+使用：ai-visual-director（路线组合）、game-visuals（13项标准）、yang-blender-qa-render-check（四机位）、yang-blender-asset-optimization（贴图/去重）、yang-blender-export-cocos（GLB属性）、cocos-creator（隔离工程）、yang-wechat-performance（节点/包体风险）。未用blender-image-to-3d：本轮未新生成单件。
