@@ -1,0 +1,8 @@
+PASS approach-monotonic 3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,0,0,0,0,0
+PASS approach-ends-lod0 lod=0
+PASS retreat-monotonic 0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3
+PASS retreat-ends-lod3 lod=3
+PASS jitter-no-oscillation switches=0 lod=0
+PASS cross-once-then-stable switches=1 lod=1
+PASS teleport-multi-level 5m from lod3->0, 80m from lod0->3
+FAILS 0

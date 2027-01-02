@@ -1,0 +1,98 @@
+{
+ "forest_meshes": 48,
+ "forest_tris_by_lod": {
+  "0": 57958,
+  "2": 6197,
+  "1": 65131
+ },
+ "forest_mesh_count_by_lod": {
+  "0": 14,
+  "2": 6,
+  "1": 28
+ },
+ "forest_total_tris": 129286,
+ "lod_metrics": {
+  "oak-lod0": {
+   "tris": 7948,
+   "verts": 13890,
+   "wood_tris": 1804,
+   "leaf_tris": 6144,
+   "meshes": 2,
+   "height_m": 5.2
+  },
+  "oak-lod1": {
+   "tris": 4553,
+   "verts": 9533,
+   "wood_tris": 1172,
+   "leaf_tris": 3381,
+   "meshes": 2,
+   "height_m": 5.2
+  },
+  "oak-lod2": {
+   "tris": 1929,
+   "verts": 4527,
+   "wood_tris": 577,
+   "leaf_tris": 1352,
+   "meshes": 2,
+   "height_m": 5.2
+  },
+  "oak-lod3": {
+   "tris": 6,
+   "verts": 12,
+   "wood_tris": 0,
+   "leaf_tris": 6,
+   "meshes": 3,
+   "height_m": 5.2
+  },
+  "spruce-lod0": {
+   "tris": 8722,
+   "verts": 14829,
+   "wood_tris": 2170,
+   "leaf_tris": 6552,
+   "meshes": 2,
+   "height_m": 6.0
+  },
+  "spruce-lod1": {
+   "tris": 5016,
+   "verts": 10118,
+   "wood_tris": 1410,
+   "leaf_tris": 3606,
+   "meshes": 2,
+   "height_m": 6.0
+  },
+  "spruce-lod2": {
+   "tris": 2134,
+   "verts": 4777,
+   "wood_tris": 694,
+   "leaf_tris": 1440,
+   "meshes": 2,
+   "height_m": 6.0
+  },
+  "spruce-lod3": {
+   "tris": 6,
+   "verts": 12,
+   "wood_tris": 0,
+   "leaf_tris": 6,
+   "meshes": 3,
+   "height_m": 6.0
+  }
+ },
+ "falls-curtain_tris": 720,
+ "stripes8": {
+  "meshes": 8,
+  "tris": 448
+ },
+ "stripes12": {
+  "meshes": 12,
+  "tris": 672
+ },
+ "stripes16": {
+  "meshes": 16,
+  "tris": 896
+ },
+ "falls_transparent_meshes_12": 39,
+ "creek_tris": 2,
+ "creek_stones": 19,
+ "total_scene_meshes": 246,
+ "total_scene_tris_all_variants": 223700
+}

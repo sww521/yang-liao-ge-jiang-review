@@ -1,0 +1,25 @@
+{
+ "world_w_m": 10.0,
+ "world_l_m": 28.0,
+ "halfwidth_uv": 0.16,
+ "stones": [
+  {
+   "v": 0.3,
+   "off": -0.03,
+   "r_m": 0.55
+  },
+  {
+   "v": 0.55,
+   "off": 0.05,
+   "r_m": 0.72
+  },
+  {
+   "v": 0.78,
+   "off": -0.04,
+   "r_m": 0.5
+  }
+ ],
+ "centerline": "cx(v)=0.5+0.20*sin(2pi*1.15*v+0.4)",
+ "encoding": "R=du*0.5+0.5 G=dv*0.5+0.5 (UV-space unit dir), B=speed01, A=channel mask",
+ "import": "linear/Non-Color, no sRGB"
+}

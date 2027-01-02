@@ -1,0 +1,24 @@
+PASS encode-decode-roundtrip max_err=0.00392 (<=1/255)
+PASS neutral-zero zero dir -> (128,128) -> ~0
+PASS flow-never-upstream frac wz>0 inside=0.9996
+PASS flow-mostly-downstream frac wz>0.55 inside=0.9768 (rest=lateral around stones/banks)
+ bend v=0.12 slope=+0.154 dir=(+0.143,+0.990)
+PASS bend-sign-v0.12 slope=+0.154 wx=+0.143
+ bend v=0.35 slope=-0.504 dir=(-0.451,+0.892)
+PASS bend-sign-v0.35 slope=-0.504 wx=-0.451
+ bend v=0.62 slope=+0.086 dir=(+0.086,+0.996)
+PASS bend-sign-v0.62 slope=+0.086 wx=+0.086
+ bend v=0.88 slope=+0.459 dir=(+0.414,+0.910)
+PASS bend-sign-v0.88 slope=+0.459 wx=+0.414
+ stone0 foam up=0.000 down=0.949 speed up=0.572 down=0.357
+PASS stone0-foam-downstream down=0.949 up=0.000
+PASS stone0-side-faster-than-wake side=0.860 wake=0.357
+ stone1 foam up=0.000 down=0.960 speed up=0.621 down=0.328
+PASS stone1-foam-downstream down=0.960 up=0.000
+PASS stone1-side-faster-than-wake side=0.588 wake=0.328
+ stone2 foam up=0.000 down=0.937 speed up=0.625 down=0.300
+PASS stone2-foam-downstream down=0.937 up=0.000
+PASS stone2-side-faster-than-wake side=0.883 wake=0.300
+PASS center-faster-than-edge center=0.625 edge=0.300
+PASS channel-continuous rows_with_channel=1.0000
+FAILS []
