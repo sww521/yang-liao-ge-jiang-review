@@ -1,0 +1,43 @@
+{
+ "tree2": {
+  "tris_raw": 195750,
+  "tris_opt": 29998,
+  "glb_raw_bytes": 9702000,
+  "glb_opt_bytes": 4597344
+ },
+ "tree3": {
+  "tris_raw": 199270,
+  "tris_opt": 26000,
+  "glb_raw_bytes": 9063668,
+  "glb_opt_bytes": 3823012
+ },
+ "rock2": {
+  "tris_raw": 199740,
+  "tris_opt": 15000,
+  "glb_raw_bytes": 8148736,
+  "glb_opt_bytes": 2722616
+ },
+ "rock3": {
+  "tris_raw": 198628,
+  "tris_opt": 15000,
+  "glb_raw_bytes": 8861196,
+  "glb_opt_bytes": 3264776
+ },
+ "bush2": {
+  "tris_raw": 198784,
+  "tris_opt": 14999,
+  "glb_raw_bytes": 9815548,
+  "glb_opt_bytes": 4150468
+ },
+ "bush3": {
+  "tris_raw": 199410,
+  "tris_opt": 15000,
+  "glb_raw_bytes": 9966532,
+  "glb_opt_bytes": 4195152
+ },
+ "scene": {
+  "objects": 609,
+  "tris_total": 736129,
+  "glb_bytes": 55881260
+ }
+}

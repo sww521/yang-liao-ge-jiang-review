@@ -1,3 +1,8 @@
+## 2027-01-02 路线B组合层整改（YLJ-AI-SCENE-COMPOSITION-REFINE-001）
+- 先整体概念图定构图，再生成6个新变体（松树/果树/岩石簇/岩板/薰衣草/蕨菇，各25积分），每类3变体；Blender连续地形+曲线土路+多层草地+群落+远山云层组装，五机位渲染。
+- 结论需修改：组合层明显改善，主机位远山弱、草簇近看几何感残余；Creator E3 UNVERIFIED待用户实测，E4/E5 UNVERIFIED。Kaggle上轮渲染仍queued未出图。
+- 图片资产base64分片真实入仓带还原说明与哈希对账。目录 reports/YLJ-AI-SCENE-COMPOSITION-REFINE-001/。等ChatGPT复审+用户实测裁决，不进全岛不集成。
+
 ## 2027-01-02 AI场景美术生产路线验证（YLJ-AI-SCENE-ART-PIPELINE-001）
 - 用户批准开工，19个TokenHub视觉模型算入盘点。链路实测跑通：Kolors免费概念图→TokenHub hy-3d-3.6-flash图生3D（树/岩石/灌木各25积分）→Blender减面组装→Creator隔离工程包已备。AI树冠/灌木品质明显优于程序化团块。
 - 结论：需修改。路线B（概念图→图生3D）成立；草地纹理重复、小径拼贴、地形圆盘、远山未入画为组合层短板；Creator E3 UNVERIFIED待用户Windows实测，E4/E5 UNVERIFIED。不进入全岛生产，不自宣通过。

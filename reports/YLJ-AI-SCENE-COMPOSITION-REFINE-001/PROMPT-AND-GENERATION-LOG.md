@@ -1,0 +1,4 @@
+# 提示词与生成记录（2027-01-02 17:35-17:41）
+整体概念："wide establishing shot of a cute 3D mobile game starting meadow, oblique top-down view, bright warm fairy-tale island, winding dirt path through lush green grass, clusters of stylized round-canopy trees, flowering bushes, layered grey rocks, gentle rolling hills, distant blue mountains, fluffy white clouds, clear blue sky, hand-painted soft texture, rich natural layers, no characters" 选用理由：S 路+混林+远山构图与目标一致。
+变体概念提示词要点：tree2 高瘦分层松树、tree3 红果小树、rock2 低宽岩石簇、rock3 平顶岩板、bush2 薰衣草、bush3 蕨菇，均白底单体手绘风（全文与上轮同格式，概念图见 images/*_concept.jpg）。
+TokenHub 任务：tree2 1530871538349301760、tree3 1530871553423646720、rock2 1530871569705918464、rock3 1530871993422913536、bush2 1530872005506703360、bush3 1530872018467102720，全部 completed，各耗 25 积分。失败记录：rock3/bush2/bush3 首次提交因并发上限 3 被拒（JobNumExceed），前批完成后重试成功。
