@@ -3,6 +3,9 @@
 - 证据：grass-e3-full.zip 36 条目、SHA256SUMS 22/22 对账 OK；四张原始截图入仓 reports/YLJ-GRASS-ATLAS-E3-EVIDENCE-CLOSE-INTEGRATION-PREP-001/evidence/creator-e3/；原始 Console 日志文本缺失已登记。
 - 集成准备方案与性能回归计划已形成（分区合并、地面承托、回滚、授权关口），未实施正式工程修改。等待 ChatGPT 独立复审。
 
+## 2027-01-02 草地图集文档收口与 Creator E3 待实测（YLJ-GRASS-ATLAS-DOC-CLOSE-CREATOR-E3-001，恢复条目）
+- 258 簇数据口径统一（260 次尝试避让 2 次）；A 合并 vs B 独立 Creator E3 对照工程已交付用户实测（后已实测，见上条）。此条为 2027-01-02 状态文件误用旧副本覆盖后恢复的历史条目，原文以提交 447f64673fdac07d9b88e93fabd6354d485e0cfb 为准。
+
 ## 2027-01-02 YLJ-A8-HUNYUAN-ASSET-FINAL-CLOSE-001 最终收口提交待复审
 - 基线 4156fa3cc52e0fe8c2028272a80cf6d4ebb0b986；目录 reports/YLJ-A8-HUNYUAN-AI-ASSET-PROTOTYPE-001/final-close-001/。
 - 完成：瀑布3D体积（主厚0.32-0.38m三股撕裂带/次0.20/0.18m，侧面证明非贴片）、泡沫扁平扩散删白球、水雾圆片涟漪圈删除；三棵混元树全去红改奶油黄（根因贴图同名串扰）；6树（大3中3）6岩（主3辅3）悬崖1齐全；13件资产约4.0MB，贴图压1024；Creator隔离工程已备。
