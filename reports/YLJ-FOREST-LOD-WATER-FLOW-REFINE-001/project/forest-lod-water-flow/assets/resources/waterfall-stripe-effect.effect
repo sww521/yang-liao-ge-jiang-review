@@ -1,0 +1,48 @@
+// YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001 waterfall curtain/stripe (Cocos Creator 3.8.6).
+// Vertical streak texture scrolls downward; params.x=time, params.y=speed, params.z=opacity, params.w=uv repeat y
+CCEffect %{
+  techniques:
+  - name: transparent
+    passes:
+    - vert: general-vs:vert
+      frag: falls-fs:frag
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      depthStencilState:
+        depthTest: true
+        depthWrite: false
+      rasterizerState:
+        cullMode: none
+      properties:
+        mainTexture: { value: white }
+        mainColor: { value: [0.82, 0.94, 0.98, 1.0], editor: { type: color } }
+        params: { value: [0, 0.55, 0.85, 1.6] }
+}%
+CCProgram falls-fs %{
+  precision highp float;
+  #include <output>
+  #include <cc-fog-fs>
+  in vec2 v_uv;
+  uniform sampler2D mainTexture;
+  uniform Constant {
+    vec4 mainColor;
+    vec4 params;
+  };
+  vec4 frag () {
+    vec2 uv = vec2(v_uv.x, v_uv.y * params.w + params.x * params.y);
+    vec4 s1 = texture(mainTexture, uv);
+    vec4 s2 = texture(mainTexture, vec2(v_uv.x * 1.7 + 0.31, v_uv.y * params.w * 0.63 + params.x * params.y * 0.72));
+    float a = clamp(s1.a * 0.78 + s2.a * 0.42, 0.0, 1.0) * params.z * mainColor.a;
+    vec3 col = mix(mainColor.rgb, s1.rgb, 0.65);
+    // fade at very top (lip) and bottom (into foam) to avoid hard cut
+    a *= smoothstep(0.0, 0.10, v_uv.y) * (1.0 - smoothstep(0.93, 1.0, v_uv.y) * 0.55);
+    vec4 outCol = vec4(col, a);
+    CC_APPLY_FOG(outCol);
+    return CCFragOutput(outCol);
+  }
+}%

@@ -1,0 +1,55 @@
+PASS report TASK-RESULT-FINAL.md
+PASS report VISUAL-DIRECTION.md
+PASS report TREE-LEAF-MATERIAL-EXPORT-ROOT-CAUSE.md
+PASS report FOREST-LOD-REFINE-REPORT.md
+PASS report WATERFALL-REFINE-REPORT.md
+PASS report CREEK-FLOWMAP-REFINE-REPORT.md
+PASS report DRAWCALL-OPTIMIZATION-REPORT.md
+PASS report CREATOR-E3-RETEST-REPORT.md
+PASS report EVIDENCE-RESTORE-AND-HASH-REPORT.md
+PASS report GATE-VERIFICATION-REPORT.md
+PASS report SKILL-LEARNING-APPLICATION-LEDGER.md
+PASS report TEST-MATRIX.md
+PASS report KNOWN-ISSUES.md
+PASS report README.md
+PASS E3 screenshot 01
+PASS E3 screenshot 02
+PASS E3 screenshot 03
+PASS E3 screenshot 04
+PASS E3 screenshot 05
+PASS E3 screenshot 06
+PASS E3 screenshot 07
+PASS E3 log
+PASS videos 2
+PASS project resource scene-base.glb
+PASS project resource oak-lod0.glb
+PASS project resource oak-lod1.glb
+PASS project resource oak-lod2.glb
+PASS project resource oak-lod3.glb
+PASS project resource spruce-lod0.glb
+PASS project resource spruce-lod1.glb
+PASS project resource spruce-lod2.glb
+PASS project resource spruce-lod3.glb
+PASS project resource creek-flowmap.png
+PASS project resource flowmap-creek-effect.effect
+PASS project resource waterfall-stripe-effect.effect
+PASS scene
+PASS script
+PASS README no wrong sRGB instruction
+  oak-lod0 leaf avg RGB [134, 191, 82]
+PASS GLB leaf green+MASK oak-lod0
+  oak-lod1 leaf avg RGB [134, 191, 82]
+PASS GLB leaf green+MASK oak-lod1
+  oak-lod2 leaf avg RGB [134, 191, 82]
+PASS GLB leaf green+MASK oak-lod2
+  spruce-lod0 leaf avg RGB [84, 154, 94]
+PASS GLB leaf green+MASK spruce-lod0
+  spruce-lod1 leaf avg RGB [84, 154, 94]
+PASS GLB leaf green+MASK spruce-lod1
+  spruce-lod2 leaf avg RGB [84, 154, 94]
+PASS GLB leaf green+MASK spruce-lod2
+PASS SHA256SUMS 90 entries bad=0
+PASS package parts 3 reassemble hash
+PASS flowmap test exit=0
+PASS lod logic test exit=0
+GATE PASS 0 failures

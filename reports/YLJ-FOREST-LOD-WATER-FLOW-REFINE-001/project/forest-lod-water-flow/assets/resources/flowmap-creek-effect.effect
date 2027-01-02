@@ -1,0 +1,97 @@
+// YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001 creek Flow Map (Cocos Creator 3.8.6, unlit transparent).
+// flowTexture RG = UV-space unit direction encoded dir*0.5+0.5 (linear import, no sRGB),
+// B = speed 0..1, A = channel mask. Two-phase flowmap blending avoids pulsing.
+// params: x=time seconds, y=mode (0=plain UV scroll,1=flowmap,2=flowmap+noise+foam), z=flow strength, w=foam strength
+CCEffect %{
+  techniques:
+  - name: transparent
+    passes:
+    - vert: general-vs:vert
+      frag: flowmap-fs:frag
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      depthStencilState:
+        depthTest: true
+        depthWrite: false
+      rasterizerState:
+        cullMode: none
+      properties:
+        mainTexture: { value: white }
+        flowTexture: { value: white }
+        foamTexture: { value: white }
+        mainColor: { value: [0.20, 0.58, 0.70, 0.94], editor: { type: color } }
+        params: { value: [0, 2, 0.16, 1.0] }
+}%
+CCProgram flowmap-fs %{
+  precision highp float;
+  #include <output>
+  #include <cc-fog-fs>
+  in vec2 v_uv;
+  uniform sampler2D mainTexture;
+  uniform sampler2D flowTexture;
+  uniform sampler2D foamTexture;
+  uniform Constant {
+    vec4 mainColor;
+    vec4 params;
+  };
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+  float noise(vec2 p){
+    vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y);
+  }
+  vec4 frag () {
+    float t = params.x;
+    vec4 flow = texture(flowTexture, v_uv);
+    vec2 dir = flow.rg * 2.0 - 1.0;
+    float speed = flow.b;
+    float mask = flow.a;
+    vec3 col; float alpha;
+    if (params.y < 0.5) {
+      // baseline: plain UV scroll, single direction
+      vec2 uv = v_uv * vec2(2.0, 7.0) + vec2(0.0, -t * 0.55);
+      vec4 s = texture(mainTexture, uv);
+      col = mix(mainColor.rgb, s.rgb, 0.55);
+      alpha = mainColor.a;
+    } else {
+      float phase = fract(t * (0.25 + speed * 0.55));
+      float phase2 = fract(phase + 0.5);
+      vec2 jitter = vec2(0.0);
+      if (params.y > 1.5) {
+        float n = noise(v_uv * vec2(9.0, 26.0) + vec2(0.0, -t * 0.7));
+        jitter = (vec2(n, noise(v_uv * vec2(13.0,31.0) + 4.7)) - 0.5) * 0.012;
+      }
+      vec2 base = v_uv * vec2(2.0, 7.0) + jitter;
+      vec2 uv1 = base - dir * phase * params.z * vec2(2.0, 7.0);
+      vec2 uv2 = base - dir * phase2 * params.z * vec2(2.0, 7.0) + vec2(0.37, 0.61);
+      vec4 s1 = texture(mainTexture, uv1);
+      vec4 s2 = texture(mainTexture, uv2);
+      float blendW = abs(phase - 0.5) * 2.0;
+      vec4 s = mix(s1, s2, blendW);
+      col = mix(mainColor.rgb, s.rgb, 0.6);
+      alpha = mainColor.a;
+      if (params.y > 1.5) {
+        vec4 foamMask = texture(foamTexture, v_uv);
+        float fn = noise(v_uv * vec2(26.0, 74.0) + dir * -t * 1.4);
+        float foam = smoothstep(0.45, 0.85, foamMask.a * (0.55 + 0.65 * fn)) * params.w;
+        col = mix(col, vec3(1.0, 1.0, 1.0), clamp(foam, 0.0, 0.75));
+        alpha = max(alpha, foam * 0.9);
+      }
+    }
+    // depth gradient: channel center deeper blue-green, edges shallow
+    float depth = smoothstep(0.15, 0.95, mask);
+    col = mix(vec3(0.45, 0.78, 0.82), col, 0.35 + 0.65 * depth);
+    col = mix(col, vec3(0.07, 0.36, 0.55), depth * 0.35);
+    // soft channel edge + pale sandy rim (wide fade, no hard cut)
+    float rim = smoothstep(0.02, 0.20, mask) * (1.0 - smoothstep(0.20, 0.48, mask));
+    col = mix(col, vec3(0.90, 0.84, 0.64), rim * 0.45);
+    alpha *= smoothstep(0.0, 0.22, mask);
+    vec4 outCol = vec4(col, alpha);
+    CC_APPLY_FOG(outCol);
+    return CCFragOutput(outCol);
+  }
+}%

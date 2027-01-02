@@ -1,0 +1,49 @@
+15:28:15 | INFO: Starting glTF 2.0 export
+15:28:15 | INFO: Extracting primitive: ground
+15:28:15 | INFO: Primitives created: 1
+15:28:15 | INFO: Extracting primitive: Icosphere
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: Icosphere.001
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: top-stream
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: lip-foam
+15:28:16 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: falls-curtain
+15:28:16 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: stripes8-0
+15:28:16 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:16 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:16 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:16 | INFO: Primitives created: 3
+15:28:16 | INFO: Extracting primitive: stripes12-0
+15:28:16 | INFO: Primitives created: 3
+15:28:16 | INFO: Extracting primitive: stripes16-0
+15:28:16 | INFO: Primitives created: 3
+15:28:16 | INFO: Extracting primitive: falls-pool
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: falls-pool-deep
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: falls-pool-sand
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: falls-ripple-0
+15:28:16 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: falls-mist-0
+15:28:16 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:16 | INFO: Primitives created: 1
+15:28:16 | INFO: Extracting primitive: creek-water
+15:28:17 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:28:17 | INFO: Primitives created: 1
+15:28:17 | INFO: Finished glTF 2.0 export in 2.4281187057495117 s
+groups {'merged-grass': 3, 'merged-rock': 44, 'merged-rock-dark': 10, 'merged-pool': 2, 'merged-foam': 53, 'falls-curtain': 1, 'stripes8-merged': 8, 'stripes12-merged': 12, 'stripes16-merged': 16, 'merged-pool-shallow': 1, 'merged-pool-deep': 1, 'merged-sand': 1, 'merged-ripple': 5, 'merged-mist': 7, 'creek-water': 1}
+merged objects 15 ['creek-water', 'falls-curtain', 'falls-pool', 'falls-pool-deep', 'falls-pool-sand', 'merged-foam', 'merged-grass', 'merged-mist', 'merged-pool', 'merged-ripple', 'merged-rock', 'merged-rock-dark', 'stripes12-merged', 'stripes16-merged', 'stripes8-merged']
+INFO Draco mesh compression is available, use library at /home/hatch/workspace/tools/blender/blender-4.2.0-linux-x64/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+
+scene-base merged 15 objects 8318504
+Blender 4.2.0 (hash a51f293548ad built 2024-07-16 06:27:02)
+Read blend: "/home/hatch/workspace/yang-forest-refine-001/work/scene-v2.blend"
+
+Blender quit
