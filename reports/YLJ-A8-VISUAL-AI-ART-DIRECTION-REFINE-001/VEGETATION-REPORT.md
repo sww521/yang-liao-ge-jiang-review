@@ -1,0 +1,2 @@
+# VEGETATION-REPORT
+见 TASK-RESULT-FINAL.md 与 evidence/；结论需修改，E3 UNVERIFIED。
