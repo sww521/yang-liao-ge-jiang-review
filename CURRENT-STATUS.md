@@ -1,3 +1,11 @@
+## 2027-01-02 YLJ-FOREST-LOD-WATER-FLOW-REFINE-001 一次性整改已提交待复审与用户复测
+- 叶灰白根因：灰度叶喷贴图+顶点色混色，Creator 不读顶点色；颜色烘入贴图（橡 (203,203,203)->(134,191,82)，冷杉 (200,200,200)->(84,154,94)），Alpha MASK 0.45 双面，非运行时染色。
+- 瀑布绿线消除（草盖后移+唇口岩石排），池面三层，岩石平滑；小溪 Effect 加深+深度渐变+岸边宽渐隐+泡沫去粉。
+- DrawCall：静态合并 171->15 对象，泡沫 24->1，预计全景 182->约71，Creator 复测待用户，不冒充实测。
+- 错误 sRGB 指引删除；E3 原轮已完成、本轮复测待用户，E4/E5 UNVERIFIED。
+- 门禁 PASS，故障注入退出码1，恢复 PASS。目录 reports/YLJ-FOREST-LOD-WATER-FLOW-REFINE-001/，全包 17152755 字节 SHA256 7bb3770129bdfee28d342b87bb5562ed5ae76962dcef17da1cfc35ee275814b6，分片 package/flwf-refine-part-00..02。
+- 不进正式工程；不预设第二轮；视觉裁决归用户，复审归 ChatGPT。
+
 ## 2027-01-02 森林LOD/瀑布条带/小溪FlowMap样板（YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001）
 - 基线 8b43141b2144c685e4fdc0a36d66010039d9121c；并行任务使远程前进，叠加推送未覆盖。目录 reports/YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001/。文本 8c3aff04c28042b13a690e3965b295875ebb0e3a、关键图 408f7b70338d502747cb728af4086f37cae55c57、全包分片 be9d22e815b1f2f6aad42b64c9ed1c731f97a0cc（full.zip 32970622字节 SHA256 e5ae0fadc49c7ea4257bab19bb5e5a0565431744a3e1d15d122cc892fb10025a，package/flwf-part-00..03 拼接还原）、E3报告 9a4ef7f1cbf4d8c45353fddffd711767d2e39db4、E3截图 ec28234d1ad13c12f909eaf4821a6d3fc9060eca。
 - 结论：A LOD0/1/2保留为正式方案候选（橡树7948->4553->1929面、冷杉8722->5016->2134面，LOD3仅52m外或不用）；B 瀑布12条带推荐（8弱、16无可见收益）；C FlowMap保留P0（普通UV仅基线）。阈值18/34/52m、迟滞3m、条带12、flow强度0.16均为候选未冻结。
