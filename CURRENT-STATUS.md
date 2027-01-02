@@ -1,3 +1,11 @@
+## 2027-01-02 YLJ-GRASS-ATLAS-DOC-CLOSE-CREATOR-E3-001 文档收口与草地E3待实测
+
+- 原任务 YLJ-TREEJS-GRASS-VISUAL-PROTOTYPE-002，基线 28d8d094a96bbb85926938d2ebbddb2c8c49972a，最终 HEAD 05b8c5b059ba3dc3d177448118858194f0210207。本轮目录 reports/YLJ-GRASS-ATLAS-DOC-CLOSE-CREATOR-E3-001/。
+- 文档纠错：258簇（260次尝试避让2次，516四边形面=1032三角面，2064顶点）已统一原报告与write_reports.py，原始日志未改，文本提交4018c4d8d677de24473e60f04208be070e5aa104。
+- tree.js结论：painterly有条件可用，不作主要量产路线，保留程序化枝干与Seed候选；风动E3未验证暂缓。
+- 手绘草地图集E2成立，Creator E3待用户Windows实测：A合并单网格/B258独立网格隔离工程已备，DrawCall/FPS未验证，不把单网格等同性能收益。
+- 未进入正式工程。下一步等E3数据、ChatGPT复审与用户决策。
+
 ## 2027-01-02 YLJ-A8-HUNYUAN-ASSET-FINAL-CLOSE-001 最终收口提交待复审
 - 基线 4156fa3cc52e0fe8c2028272a80cf6d4ebb0b986；目录 reports/YLJ-A8-HUNYUAN-AI-ASSET-PROTOTYPE-001/final-close-001/。
 - 完成：瀑布3D体积（主厚0.32-0.38m三股撕裂带/次0.20/0.18m，侧面证明非贴片）、泡沫扁平扩散删白球、水雾圆片涟漪圈删除；三棵混元树全去红改奶油黄（根因贴图同名串扰）；6树（大3中3）6岩（主3辅3）悬崖1齐全；13件资产约4.0MB，贴图压1024；Creator隔离工程已备。
