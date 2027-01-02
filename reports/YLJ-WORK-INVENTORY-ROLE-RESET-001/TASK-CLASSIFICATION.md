@@ -1,9 +1,7 @@
 # 分类
-盘点基准：仓库远程 HEAD 3c932f9e76bfeb69ef71833b8f7a2dfef1359e2d（2027-01-02 16:09 实查 list_commits）；台账 ~/workspace/execution-gate/台账.md 至735；本地工作区 ~/workspace/yang-* 实查。正式工程/正式资源/冻结羊/玩法零修改。
-
-A类已提交待ChatGPT复审（11项）：水体样板、水体E3缺陷闭环、森林LOD样板、森林整改、treejs草002、草图集收口、草E3证据收口、A8混元收口、视觉认知训练、A8垂直切片、A8视觉重构一阶段。停止自行追加修改，保留证据交复审。
-B类已批准可继续技术/工程（0项在施工）：当前无正在施工的已批准技术任务；用户Creator复测属用户动作，阿九只做证据整理。
-C类独立场景美术创作暂停（2项）：草地视觉品质升级（施工中未提交）、A8美术方向整改。立即暂停新增创作，现场保存，标记岗位调整后暂停等待重新授权。
-D类未批准（4项）：正式集成、V10进正式工程、全岛重建、定名备案。不得施工。
-E类已完成/关闭（3项）：V10冻结定稿、草合并性能结论、D1正式基线。封存不重开。
-合计20项，未结17项（A11+C2+D4），已完成3项。
+A 已提交待复审(5): REFINE-001、WATER-E3-DEFECT-CLOSE、TREEJS-GRASS-002、GRASS-ATLAS-E3-CLOSE、A8-HUNYUAN-FINAL-CLOSE、VISUAL-COGNITION-TRAINING 共6项(逐项见清单1,2,4,5,10,11)。停止自改,交ChatGPT。
+B 已批准可继续技术工程(0项独立新开): 现有技术任务均已提交;后续仅在复审裁决后按原授权继续证据收口/工程实现。
+C 独立美术创作暂停(3): GRASS-VISUAL-QUALITY-REFINE美术部分、A8-VERTICAL-SLICE、A8-AI-ART-DIRECTION-REFINE。现场保留,不删除不扩展,等用户重新授权。
+D 未批准(1): 草地/森林/水体正式集成。不施工。
+E 已完成/关闭(4): FOREST-PROTOTYPE、WATER-PROTOTYPE、V10冻结、正式工程基线。
+总数14项未结/登记(A6+B0+C3+D1+E4=14)。
