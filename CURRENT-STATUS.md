@@ -1,3 +1,9 @@
+## 2027-01-02 森林LOD/瀑布条带/小溪FlowMap样板（YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001）
+- 基线 8b43141b2144c685e4fdc0a36d66010039d9121c；并行任务使远程前进，叠加推送未覆盖。目录 reports/YLJ-FOREST-LOD-WATER-FLOW-PROTOTYPE-001/。文本 8c3aff04c28042b13a690e3965b295875ebb0e3a、关键图 408f7b70338d502747cb728af4086f37cae55c57、全包分片 be9d22e815b1f2f6aad42b64c9ed1c731f97a0cc（full.zip 32970622字节 SHA256 e5ae0fadc49c7ea4257bab19bb5e5a0565431744a3e1d15d122cc892fb10025a，package/flwf-part-00..03 拼接还原）、E3报告 9a4ef7f1cbf4d8c45353fddffd711767d2e39db4、E3截图 ec28234d1ad13c12f909eaf4821a6d3fc9060eca。
+- 结论：A LOD0/1/2保留为正式方案候选（橡树7948->4553->1929面、冷杉8722->5016->2134面，LOD3仅52m外或不用）；B 瀑布12条带推荐（8弱、16无可见收益）；C FlowMap保留P0（普通UV仅基线）。阈值18/34/52m、迟滞3m、条带12、flow强度0.16均为候选未冻结。
+- Creator E3用户实测（2027-01-02下午）：LOD切换真实工作（lod0 2->6、lod3 2->13）、条带与FlowMap Effect编译运行、W/Q零额外DrawCall；森林FPS59/Draw68、瀑布58/109、小溪Q59/143 W58/143 E59/167、全景58/182（全场景加载口径，FPS顶预览上限）。缺陷：树叶Creator中灰白（叶卡颜色导出丢失，首要整改项）、瀑布顶绿线、池面平、小溪水色淡岸边无过渡、全场景DrawCall182须实例化/合并。E3技术链路通、视觉未通过；E4/E5 UNVERIFIED。一次针对性整改未使用，等ChatGPT一次性列明。正式工程零修改，不自动集成。
+- 证据：13份报告+PERFORMANCE/TEST-MATRIX/VISUAL-SELF-CRITIQUE、对照图sheet-*.png与combined-wide.png单独入仓、E3截图7张evidence/creator-e3/、日志、两段mp4、Creator隔离工程、全包分片、SHA256SUMS、机器门禁退出码0（故障注入1）。下一步：ChatGPT独立复审+用户审美裁决。
+
 ## 2027-01-02 水体焦散/湿润水线/羊入水样板（YLJ-WATER-VISUAL-PROTOTYPE-001）
 - 基线 daf638855e6f45f9fa83e4cc3e0fc2e7830de269 施工前远程核对一致；施工期间远程因并行任务前进，文本提交 94877f97f2f27c79c12c8e0e92c948fc200da5cb、全包与关键图提交 0e7187d33bc28efdb5c062fa1cb5319718543006 叠加推送未覆盖他人工作。目录 reports/YLJ-WATER-VISUAL-PROTOTYPE-001/。
 - 三样板：A 瀑布三股3D水体+落水池、B 海面岸边深度渐变+岩石接触、C 冻结V10羊只读入水涟漪/水花/梯形尾迹；焦散双层低强度、湿润水线、入水对象池三开关对照（Creator工程按1/2/3切样板、4-8切效果、R重播、B日志）。23张对照图、3段动态视频（854x480/12fps/32帧）、13份报告、Creator 3.8.6隔离工程ZIP 2042431字节、全包ZIP 10871513字节 SHA256 db347ce8f9ab2996a25f35a7b732fb568e8c5a12bf6d0ccb6296701572c6f7b3。机器门禁退出码0、故障注入退出码1（evidence/gate*.log）。
