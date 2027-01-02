@@ -1,0 +1,27 @@
+OK oak-low-poly seed=7 bytes=678156 ms=197 wind=false
+OK oak-stylized seed=7 bytes=682816 ms=290 wind=false
+OK oak-realistic seed=7 bytes=937280 ms=280 wind=false
+OK oak-painterly seed=7 bytes=2333316 ms=585 wind=false
+FAIL oak-whimsical seed=7 error=ReferenceError: document is not defined |     at getCanvas (file:///home/hatch/workspace/tools/treejs-test/node_modules/three/examples/jsm/exporters/GLTFExporter.js:541:2) |     at GLTFWriter.processImage (file:///home/hatch/workspace/tools/treejs-test/node_modules/three/examples/jsm/exporters/GLTFExporter.js:1455:19) |     at GLTFWriter.processTextureAsync (file:///home/hatch/workspace/tools/treejs-test/node_modules/three/examples/jsm/exporters/GLTFExporter.js:1594:27)
+OK oak-enchanted seed=7 bytes=626204 ms=118 wind=false
+OK oak-stylized-painterly seed=7 bytes=2605824 ms=637 wind=false
+OK oak-painterly-seed3 seed=3 bytes=2341764 ms=348 wind=false
+OK oak-painterly-seed7 seed=7 bytes=2333316 ms=350 wind=false
+OK oak-painterly-seed11 seed=11 bytes=2350188 ms=524 wind=false
+OK oak-stylized-seed7 seed=7 bytes=682816 ms=94 wind=false
+OK birch-painterly-seed3 seed=3 bytes=1237440 ms=300 wind=false
+OK birch-painterly-seed7 seed=7 bytes=1237436 ms=208 wind=false
+OK birch-painterly-seed11 seed=11 bytes=1237456 ms=165 wind=false
+OK birch-stylized-seed7 seed=7 bytes=264404 ms=33 wind=false
+OK spruce-painterly-seed3 seed=3 bytes=1010304 ms=190 wind=false
+OK spruce-painterly-seed7 seed=7 bytes=1002700 ms=138 wind=false
+OK spruce-painterly-seed11 seed=11 bytes=1030600 ms=156 wind=false
+OK spruce-stylized-seed7 seed=7 bytes=365592 ms=50 wind=false
+parseDefinition OK oak-refined
+OK oak-refined seed=7 bytes=5084012 ms=1028 wind=false
+OK oak-refined-wind seed=7 bytes=7536580 ms=1079 wind=true
+OK oak-refined-spring seed=7 bytes=5073932 ms=843 wind=false
+parseDefinition OK spruce-refined
+OK spruce-refined seed=7 bytes=1206852 ms=203 wind=false
+OK spruce-refined-wind seed=7 bytes=1802040 ms=227 wind=true
+OK spruce-refined-spring seed=7 bytes=1206852 ms=177 wind=false

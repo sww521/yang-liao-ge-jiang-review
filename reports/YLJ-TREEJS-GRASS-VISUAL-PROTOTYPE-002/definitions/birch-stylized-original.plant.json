@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 4,
+  "habit": "tree",
+  "name": "Birch",
+  "species": "birch",
+  "scientificName": "Betula pendula",
+  "description": "A slender, graceful tree with papery white bark and small leaves on drooping twigs. It is one of the first trees to colonise open ground.",
+  "tree": {
+    "trunk": {
+      "length": 8,
+      "radius": 0.2,
+      "taper": 0.3,
+      "sides": 10,
+      "sections": 8,
+      "lengthVariation": 0.12,
+      "bend": 0.1,
+      "flare": 0.15,
+      "flareSections": 3
+    },
+    "branches": [
+      {
+        "count": 12,
+        "start": 0.4,
+        "end": 0.98,
+        "angle": 38,
+        "angleVariation": 0.15,
+        "spiral": 137.5,
+        "length": 0.32,
+        "lengthVariation": 0.15,
+        "radius": 0.5,
+        "taper": 0.4,
+        "sides": 6,
+        "sections": 3,
+        "bend": 0.12,
+        "gravity": -0.1,
+        "lengthProfile": [
+          {
+            "t": 0.4,
+            "value": 1
+          },
+          {
+            "t": 0.7,
+            "value": 0.9
+          },
+          {
+            "t": 1,
+            "value": 0.35
+          }
+        ],
+        "angleProfile": [
+          {
+            "t": 0.4,
+            "value": 1.4
+          },
+          {
+            "t": 1,
+            "value": 0.6
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "start": 0.3,
+        "end": 1,
+        "angle": 30,
+        "angleVariation": 0.15,
+        "spiral": 137.5,
+        "length": 0.8,
+        "lengthVariation": 0.15,
+        "radius": 0.6,
+        "taper": 0.4,
+        "sides": 4,
+        "sections": 1,
+        "bend": 0.1,
+        "gravity": -1
+      }
+    ],
+    "roots": {
+      "count": 3,
+      "length": 0.1,
+      "lengthVariation": 0.3,
+      "radius": 0.22,
+      "angle": 20,
+      "bend": 0.25,
+      "sides": 6,
+      "sections": 4
+    },
+    "sculpts": []
+  },
+  "leaves": {
+    "type": "broad",
+    "count": 1,
+    "shape": "puff",
+    "size": 1.413,
+    "sizeVariation": 0.25,
+    "start": 0.1,
+    "angle": 40
+  },
+  "materials": {
+    "shading": "toon",
+    "bark": {
+      "type": "papery",
+      "color": "#efece4",
+      "roughness": 1,
+      "map": null,
+      "normalMap": null
+    },
+    "leaf": {
+      "roughness": 1,
+      "map": null,
+      "alphaTest": 0.5
+    }
+  },
+  "season": {
+    "leafColor": [
+      {
+        "t": 0,
+        "value": "#b4d468"
+      },
+      {
+        "t": 0.2,
+        "value": "#6a9a38"
+      },
+      {
+        "t": 0.52,
+        "value": "#6a9a38"
+      },
+      {
+        "t": 0.6,
+        "value": "#e6c83a"
+      },
+      {
+        "t": 0.7,
+        "value": "#d4a628"
+      },
+      {
+        "t": 0.97,
+        "value": "#d4a628"
+      },
+      {
+        "t": 1,
+        "value": "#b4d468"
+      }
+    ],
+    "leafCoverage": [
+      {
+        "t": 0,
+        "value": 0.3
+      },
+      {
+        "t": 0.1,
+        "value": 1
+      },
+      {
+        "t": 0.6,
+        "value": 1
+      },
+      {
+        "t": 0.74,
+        "value": 0
+      },
+      {
+        "t": 0.96,
+        "value": 0
+      },
+      {
+        "t": 1,
+        "value": 0.3
+      }
+    ]
+  },
+  "wind": {
+    "trunk": 0.12,
+    "branches": 0.45,
+    "leaves": 0.9,
+    "frequency": 1.2
+  },
+  "variation": {
+    "color": 0.1,
+    "growth": 0.1,
+    "season": 0.05
+  }
+}

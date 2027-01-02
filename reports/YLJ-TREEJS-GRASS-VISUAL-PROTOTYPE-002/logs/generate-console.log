@@ -1,0 +1,28 @@
+OK oak-low-poly seed=7 bytes=678156 ms=291 wind=false
+OK oak-stylized seed=7 bytes=682816 ms=302 wind=false
+OK oak-realistic seed=7 bytes=937280 ms=273 wind=false
+OK oak-painterly seed=7 bytes=2333316 ms=495 wind=false
+FAIL oak-whimsical seed=7 error=ReferenceError: document is not defined |     at getCanvas (file:///home/hatch/workspace/tools/treejs-test/node_modules/three/examples/jsm/exporters/GLTFExporter.js:541:2) |     at GLTFWriter.processImage (file:///home/hatch/workspace/tools/treejs-test/node_modules/three/examples/jsm/exporters/GLTFExporter.js:1455:19) |     at GLTFWriter.processTextureAsync (file:///home/hatch/workspace/tools/treejs-test/node_modules/three/examples/jsm/exporters/GLTFExporter.js:1594:27)
+OK oak-enchanted seed=7 bytes=626204 ms=168 wind=false
+OK oak-stylized-painterly seed=7 bytes=2605824 ms=637 wind=false
+OK oak-painterly-seed3 seed=3 bytes=2341764 ms=506 wind=false
+OK oak-painterly-seed7 seed=7 bytes=2333316 ms=348 wind=false
+OK oak-painterly-seed11 seed=11 bytes=2350188 ms=379 wind=false
+OK oak-stylized-seed7 seed=7 bytes=682816 ms=217 wind=false
+OK birch-painterly-seed3 seed=3 bytes=1237440 ms=263 wind=false
+OK birch-painterly-seed7 seed=7 bytes=1237436 ms=187 wind=false
+OK birch-painterly-seed11 seed=11 bytes=1237456 ms=159 wind=false
+OK birch-stylized-seed7 seed=7 bytes=264404 ms=37 wind=false
+OK spruce-painterly-seed3 seed=3 bytes=1010304 ms=180 wind=false
+OK spruce-painterly-seed7 seed=7 bytes=1002700 ms=134 wind=false
+OK spruce-painterly-seed11 seed=11 bytes=1030600 ms=156 wind=false
+OK spruce-stylized-seed7 seed=7 bytes=365592 ms=44 wind=false
+parseDefinition FAIL oak-refined: Invalid Plant Definition: tree.crownOutline is not a known field field=tree.crownOutline
+FAIL oak-refined seed=7 error=DefinitionError: Invalid Plant Definition: tree.crownOutline is not a known field |     at Object.tree (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:84:69) |     at file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:87:29 |     at plantDefinition (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:434:4)
+FAIL oak-refined-wind seed=7 error=DefinitionError: Invalid Plant Definition: tree.crownOutline is not a known field |     at Object.tree (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:84:69) |     at file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:87:29 |     at plantDefinition (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:434:4)
+FAIL oak-refined-spring seed=7 error=DefinitionError: Invalid Plant Definition: tree.crownOutline is not a known field |     at Object.tree (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:84:69) |     at file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:87:29 |     at plantDefinition (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:434:4)
+parseDefinition FAIL spruce-refined: Invalid Plant Definition: tree.crownOutline is not a known field field=tree.crownOutline
+FAIL spruce-refined seed=7 error=DefinitionError: Invalid Plant Definition: tree.crownOutline is not a known field |     at Object.tree (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:84:69) |     at file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:87:29 |     at plantDefinition (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:434:4)
+FAIL spruce-refined-wind seed=7 error=DefinitionError: Invalid Plant Definition: tree.crownOutline is not a known field |     at Object.tree (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:84:69) |     at file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:87:29 |     at plantDefinition (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:434:4)
+FAIL spruce-refined-spring seed=7 error=DefinitionError: Invalid Plant Definition: tree.crownOutline is not a known field |     at Object.tree (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:84:69) |     at file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:87:29 |     at plantDefinition (file:///home/hatch/workspace/tools/treejs-test/node_modules/@casmo/tree.js/dist/migrations-CtlympZA.js:434:4)
+DONE

@@ -1,0 +1,1550 @@
+{
+  "birch-painterly-seed11.glb": {
+    "file": "birch-painterly-seed11.glb",
+    "bytes": 1237456,
+    "tris": 15386,
+    "verts": 15064,
+    "meshes": [
+      [
+        null,
+        1606,
+        1284
+      ],
+      [
+        null,
+        13780,
+        13780
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -3.8,
+      -0.29,
+      -3.7
+    ],
+    "bbox_max": [
+      3.36,
+      9.11,
+      3.57
+    ],
+    "size": [
+      7.17,
+      9.4,
+      7.27
+    ],
+    "extensions": []
+  },
+  "birch-painterly-seed3.glb": {
+    "file": "birch-painterly-seed3.glb",
+    "bytes": 1237440,
+    "tris": 15386,
+    "verts": 15064,
+    "meshes": [
+      [
+        null,
+        1606,
+        1284
+      ],
+      [
+        null,
+        13780,
+        13780
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -3.42,
+      -0.28,
+      -3.19
+    ],
+    "bbox_max": [
+      2.88,
+      8.51,
+      2.66
+    ],
+    "size": [
+      6.3,
+      8.79,
+      5.85
+    ],
+    "extensions": []
+  },
+  "birch-painterly-seed7.glb": {
+    "file": "birch-painterly-seed7.glb",
+    "bytes": 1237436,
+    "tris": 15386,
+    "verts": 15064,
+    "meshes": [
+      [
+        null,
+        1606,
+        1284
+      ],
+      [
+        null,
+        13780,
+        13780
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -2.48,
+      -0.29,
+      -3.35
+    ],
+    "bbox_max": [
+      3.14,
+      8.78,
+      3.37
+    ],
+    "size": [
+      5.62,
+      9.07,
+      6.72
+    ],
+    "extensions": []
+  },
+  "birch-stylized-seed7.glb": {
+    "file": "birch-stylized-seed7.glb",
+    "bytes": 264404,
+    "tris": 6882,
+    "verts": 4057,
+    "meshes": [
+      [
+        null,
+        1682,
+        1327
+      ],
+      [
+        null,
+        5200,
+        2730
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -2.75,
+      -0.29,
+      -3.37
+    ],
+    "bbox_max": [
+      3.45,
+      8.84,
+      3.72
+    ],
+    "size": [
+      6.2,
+      9.13,
+      7.09
+    ],
+    "extensions": []
+  },
+  "oak-editor-refined-wind.glb": {
+    "file": "oak-editor-refined-wind.glb",
+    "bytes": 4425792,
+    "tris": 36159,
+    "verts": 35031,
+    "meshes": [
+      [
+        null,
+        2299,
+        2007
+      ],
+      [
+        null,
+        32100,
+        32100
+      ],
+      [
+        null,
+        1760,
+        924
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_OCCLUSION",
+      "_PAINT",
+      "_WIND",
+      "_WIND_ORIGIN",
+      "_WIND_PHASE",
+      "_WIND_RANDOM"
+    ],
+    "bbox_min": [
+      -7.25,
+      -0.29,
+      -7.27
+    ],
+    "bbox_max": [
+      7.07,
+      11.11,
+      7.43
+    ],
+    "size": [
+      14.32,
+      11.4,
+      14.7
+    ],
+    "extensions": [
+      "KHR_materials_diffuse_transmission"
+    ]
+  },
+  "oak-enchanted.glb": {
+    "file": "oak-enchanted.glb",
+    "bytes": 626204,
+    "tris": 11902,
+    "verts": 10870,
+    "meshes": [
+      [
+        null,
+        8590,
+        6016
+      ],
+      [
+        null,
+        2112,
+        4224
+      ],
+      [
+        null,
+        1200,
+        630
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -4.45,
+      -0.22,
+      -5.13
+    ],
+    "bbox_max": [
+      3.91,
+      8.41,
+      5.94
+    ],
+    "size": [
+      8.37,
+      8.63,
+      11.08
+    ],
+    "extensions": []
+  },
+  "oak-final.glb": {
+    "file": "oak-final.glb",
+    "bytes": 1057328,
+    "tris": 7948,
+    "verts": 15295,
+    "meshes": [
+      [
+        "Mesh_1",
+        6144,
+        13693
+      ],
+      [
+        "Mesh_0",
+        1804,
+        1602
+      ]
+    ],
+    "materials": 2,
+    "textures": 2,
+    "images": 2,
+    "attrs": [
+      "COLOR_0",
+      "COLOR_1",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "TEXCOORD_1",
+      "TEXCOORD_2"
+    ],
+    "bbox_min": [
+      -4.45,
+      -0.25,
+      -4.95
+    ],
+    "bbox_max": [
+      3.8,
+      7.06,
+      5.63
+    ],
+    "size": [
+      8.25,
+      7.31,
+      10.57
+    ],
+    "extensions": []
+  },
+  "oak-low-poly.glb": {
+    "file": "oak-low-poly.glb",
+    "bytes": 678156,
+    "tris": 5468,
+    "verts": 16404,
+    "meshes": [
+      [
+        null,
+        1328,
+        3984
+      ],
+      [
+        null,
+        3840,
+        11520
+      ],
+      [
+        null,
+        300,
+        900
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -4.43,
+      -0.22,
+      -5.4
+    ],
+    "bbox_max": [
+      4.62,
+      8.63,
+      5.37
+    ],
+    "size": [
+      9.05,
+      8.85,
+      10.77
+    ],
+    "extensions": []
+  },
+  "oak-painterly-seed11.glb": {
+    "file": "oak-painterly-seed11.glb",
+    "bytes": 2350188,
+    "tris": 29596,
+    "verts": 28596,
+    "meshes": [
+      [
+        null,
+        1804,
+        1602
+      ],
+      [
+        null,
+        26112,
+        26112
+      ],
+      [
+        null,
+        1680,
+        882
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -5.44,
+      -0.22,
+      -5.52
+    ],
+    "bbox_max": [
+      5.56,
+      8.64,
+      5.68
+    ],
+    "size": [
+      10.99,
+      8.86,
+      11.2
+    ],
+    "extensions": []
+  },
+  "oak-painterly-seed3.glb": {
+    "file": "oak-painterly-seed3.glb",
+    "bytes": 2341764,
+    "tris": 29356,
+    "verts": 28470,
+    "meshes": [
+      [
+        null,
+        1804,
+        1602
+      ],
+      [
+        null,
+        26112,
+        26112
+      ],
+      [
+        null,
+        1440,
+        756
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -5.22,
+      -0.22,
+      -4.67
+    ],
+    "bbox_max": [
+      4.84,
+      7.68,
+      4.32
+    ],
+    "size": [
+      10.06,
+      7.9,
+      8.99
+    ],
+    "extensions": []
+  },
+  "oak-painterly-seed7.glb": {
+    "file": "oak-painterly-seed7.glb",
+    "bytes": 2333316,
+    "tris": 29116,
+    "verts": 28344,
+    "meshes": [
+      [
+        null,
+        1804,
+        1602
+      ],
+      [
+        null,
+        26112,
+        26112
+      ],
+      [
+        null,
+        1200,
+        630
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -3.96,
+      -0.22,
+      -4.87
+    ],
+    "bbox_max": [
+      3.66,
+      8.23,
+      5.36
+    ],
+    "size": [
+      7.62,
+      8.45,
+      10.23
+    ],
+    "extensions": []
+  },
+  "oak-painterly.glb": {
+    "file": "oak-painterly.glb",
+    "bytes": 2333316,
+    "tris": 29116,
+    "verts": 28344,
+    "meshes": [
+      [
+        null,
+        1804,
+        1602
+      ],
+      [
+        null,
+        26112,
+        26112
+      ],
+      [
+        null,
+        1200,
+        630
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -3.96,
+      -0.22,
+      -4.87
+    ],
+    "bbox_max": [
+      3.66,
+      8.23,
+      5.36
+    ],
+    "size": [
+      7.62,
+      8.45,
+      10.23
+    ],
+    "extensions": []
+  },
+  "oak-realistic.glb": {
+    "file": "oak-realistic.glb",
+    "bytes": 937280,
+    "tris": 12676,
+    "verts": 17735,
+    "meshes": [
+      [
+        null,
+        4564,
+        3281
+      ],
+      [
+        null,
+        6912,
+        13824
+      ],
+      [
+        null,
+        1200,
+        630
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -4.64,
+      -0.22,
+      -5.18
+    ],
+    "bbox_max": [
+      3.57,
+      8.17,
+      6.19
+    ],
+    "size": [
+      8.21,
+      8.39,
+      11.37
+    ],
+    "extensions": []
+  },
+  "oak-refined-l24-wind.glb": {
+    "file": "oak-refined-l24-wind.glb",
+    "bytes": 1305196,
+    "tris": 11020,
+    "verts": 10818,
+    "meshes": [
+      [
+        null,
+        1804,
+        1602
+      ],
+      [
+        null,
+        9216,
+        9216
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT",
+      "_WIND",
+      "_WIND_ORIGIN",
+      "_WIND_PHASE",
+      "_WIND_RANDOM"
+    ],
+    "bbox_min": [
+      -4.41,
+      -0.25,
+      -5.02
+    ],
+    "bbox_max": [
+      3.66,
+      7.19,
+      5.58
+    ],
+    "size": [
+      8.08,
+      7.44,
+      10.59
+    ],
+    "extensions": []
+  },
+  "oak-refined-l32-wind.glb": {
+    "file": "oak-refined-l32-wind.glb",
+    "bytes": 1686136,
+    "tris": 14092,
+    "verts": 13890,
+    "meshes": [
+      [
+        null,
+        1804,
+        1602
+      ],
+      [
+        null,
+        12288,
+        12288
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT",
+      "_WIND",
+      "_WIND_ORIGIN",
+      "_WIND_PHASE",
+      "_WIND_RANDOM"
+    ],
+    "bbox_min": [
+      -4.45,
+      -0.25,
+      -4.95
+    ],
+    "bbox_max": [
+      3.8,
+      7.06,
+      5.63
+    ],
+    "size": [
+      8.25,
+      7.31,
+      10.57
+    ],
+    "extensions": []
+  },
+  "oak-refined-l40-wind.glb": {
+    "file": "oak-refined-l40-wind.glb",
+    "bytes": 2067064,
+    "tris": 17164,
+    "verts": 16962,
+    "meshes": [
+      [
+        null,
+        1804,
+        1602
+      ],
+      [
+        null,
+        15360,
+        15360
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT",
+      "_WIND",
+      "_WIND_ORIGIN",
+      "_WIND_PHASE",
+      "_WIND_RANDOM"
+    ],
+    "bbox_min": [
+      -4.36,
+      -0.25,
+      -5.07
+    ],
+    "bbox_max": [
+      3.66,
+      6.95,
+      5.44
+    ],
+    "size": [
+      8.02,
+      7.2,
+      10.51
+    ],
+    "extensions": []
+  },
+  "oak-refined-spring.glb": {
+    "file": "oak-refined-spring.glb",
+    "bytes": 5073932,
+    "tris": 61369,
+    "verts": 61143,
+    "meshes": [
+      [
+        null,
+        2689,
+        2463
+      ],
+      [
+        null,
+        58680,
+        58680
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -4.51,
+      -0.25,
+      -4.92
+    ],
+    "bbox_max": [
+      4.49,
+      7.08,
+      4.71
+    ],
+    "size": [
+      9.0,
+      7.33,
+      9.63
+    ],
+    "extensions": []
+  },
+  "oak-refined-wind.glb": {
+    "file": "oak-refined-wind.glb",
+    "bytes": 7536580,
+    "tris": 61489,
+    "verts": 61263,
+    "meshes": [
+      [
+        null,
+        2689,
+        2463
+      ],
+      [
+        null,
+        58800,
+        58800
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT",
+      "_WIND",
+      "_WIND_ORIGIN",
+      "_WIND_PHASE",
+      "_WIND_RANDOM"
+    ],
+    "bbox_min": [
+      -4.51,
+      -0.25,
+      -4.92
+    ],
+    "bbox_max": [
+      4.49,
+      7.08,
+      4.71
+    ],
+    "size": [
+      9.0,
+      7.33,
+      9.63
+    ],
+    "extensions": []
+  },
+  "oak-refined.glb": {
+    "file": "oak-refined.glb",
+    "bytes": 5084012,
+    "tris": 61489,
+    "verts": 61263,
+    "meshes": [
+      [
+        null,
+        2689,
+        2463
+      ],
+      [
+        null,
+        58800,
+        58800
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -4.51,
+      -0.25,
+      -4.92
+    ],
+    "bbox_max": [
+      4.49,
+      7.08,
+      4.71
+    ],
+    "size": [
+      9.0,
+      7.33,
+      9.63
+    ],
+    "extensions": []
+  },
+  "oak-stylized-painterly.glb": {
+    "file": "oak-stylized-painterly.glb",
+    "bytes": 2605824,
+    "tris": 35818,
+    "verts": 32709,
+    "meshes": [
+      [
+        null,
+        8506,
+        5967
+      ],
+      [
+        null,
+        26112,
+        26112
+      ],
+      [
+        null,
+        1200,
+        630
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -4.1,
+      -0.22,
+      -5.13
+    ],
+    "bbox_max": [
+      3.41,
+      7.77,
+      5.44
+    ],
+    "size": [
+      7.52,
+      7.99,
+      10.57
+    ],
+    "extensions": []
+  },
+  "oak-stylized-seed7.glb": {
+    "file": "oak-stylized-seed7.glb",
+    "bytes": 682816,
+    "tris": 18488,
+    "verts": 10367,
+    "meshes": [
+      [
+        null,
+        1928,
+        1673
+      ],
+      [
+        null,
+        15360,
+        8064
+      ],
+      [
+        null,
+        1200,
+        630
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -4.98,
+      -0.22,
+      -5.04
+    ],
+    "bbox_max": [
+      4.45,
+      8.58,
+      6.04
+    ],
+    "size": [
+      9.43,
+      8.8,
+      11.08
+    ],
+    "extensions": []
+  },
+  "oak-stylized.glb": {
+    "file": "oak-stylized.glb",
+    "bytes": 682816,
+    "tris": 18488,
+    "verts": 10367,
+    "meshes": [
+      [
+        null,
+        1928,
+        1673
+      ],
+      [
+        null,
+        15360,
+        8064
+      ],
+      [
+        null,
+        1200,
+        630
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -4.98,
+      -0.22,
+      -5.04
+    ],
+    "bbox_max": [
+      4.45,
+      8.58,
+      6.04
+    ],
+    "size": [
+      9.43,
+      8.8,
+      11.08
+    ],
+    "extensions": []
+  },
+  "spruce-final.glb": {
+    "file": "spruce-final.glb",
+    "bytes": 1153512,
+    "tris": 8722,
+    "verts": 16322,
+    "meshes": [
+      [
+        "Mesh_1.001",
+        6552,
+        14597
+      ],
+      [
+        "Mesh_0.001",
+        2170,
+        1725
+      ]
+    ],
+    "materials": 2,
+    "textures": 2,
+    "images": 2,
+    "attrs": [
+      "COLOR_0",
+      "COLOR_1",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "TEXCOORD_1",
+      "TEXCOORD_2"
+    ],
+    "bbox_min": [
+      -2.85,
+      -0.43,
+      -3.04
+    ],
+    "bbox_max": [
+      2.94,
+      7.18,
+      3.17
+    ],
+    "size": [
+      5.79,
+      7.6,
+      6.21
+    ],
+    "extensions": []
+  },
+  "spruce-painterly-seed11.glb": {
+    "file": "spruce-painterly-seed11.glb",
+    "bytes": 1030600,
+    "tris": 13954,
+    "verts": 12863,
+    "meshes": [
+      [
+        null,
+        2170,
+        1725
+      ],
+      [
+        null,
+        10416,
+        10416
+      ],
+      [
+        null,
+        1368,
+        722
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -3.7,
+      -1.41,
+      -4.25
+    ],
+    "bbox_max": [
+      3.8,
+      9.53,
+      3.95
+    ],
+    "size": [
+      7.5,
+      10.94,
+      8.2
+    ],
+    "extensions": []
+  },
+  "spruce-painterly-seed3.glb": {
+    "file": "spruce-painterly-seed3.glb",
+    "bytes": 1010304,
+    "tris": 13378,
+    "verts": 12559,
+    "meshes": [
+      [
+        null,
+        2170,
+        1725
+      ],
+      [
+        null,
+        10416,
+        10416
+      ],
+      [
+        null,
+        792,
+        418
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -3.78,
+      -1.48,
+      -3.68
+    ],
+    "bbox_max": [
+      3.61,
+      9.15,
+      3.52
+    ],
+    "size": [
+      7.39,
+      10.62,
+      7.2
+    ],
+    "extensions": []
+  },
+  "spruce-painterly-seed7.glb": {
+    "file": "spruce-painterly-seed7.glb",
+    "bytes": 1002700,
+    "tris": 13162,
+    "verts": 12445,
+    "meshes": [
+      [
+        null,
+        2170,
+        1725
+      ],
+      [
+        null,
+        10416,
+        10416
+      ],
+      [
+        null,
+        576,
+        304
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -3.23,
+      -1.1,
+      -3.6
+    ],
+    "bbox_max": [
+      3.35,
+      9.23,
+      3.5
+    ],
+    "size": [
+      6.58,
+      10.33,
+      7.1
+    ],
+    "extensions": []
+  },
+  "spruce-refined-spring.glb": {
+    "file": "spruce-refined-spring.glb",
+    "bytes": 1206852,
+    "tris": 15274,
+    "verts": 14829,
+    "meshes": [
+      [
+        null,
+        2170,
+        1725
+      ],
+      [
+        null,
+        13104,
+        13104
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -2.85,
+      -0.43,
+      -3.04
+    ],
+    "bbox_max": [
+      2.94,
+      7.18,
+      3.17
+    ],
+    "size": [
+      5.79,
+      7.6,
+      6.21
+    ],
+    "extensions": []
+  },
+  "spruce-refined-wind.glb": {
+    "file": "spruce-refined-wind.glb",
+    "bytes": 1802040,
+    "tris": 15274,
+    "verts": 14829,
+    "meshes": [
+      [
+        null,
+        2170,
+        1725
+      ],
+      [
+        null,
+        13104,
+        13104
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT",
+      "_WIND",
+      "_WIND_ORIGIN",
+      "_WIND_PHASE",
+      "_WIND_RANDOM"
+    ],
+    "bbox_min": [
+      -2.85,
+      -0.43,
+      -3.04
+    ],
+    "bbox_max": [
+      2.94,
+      7.18,
+      3.17
+    ],
+    "size": [
+      5.79,
+      7.6,
+      6.21
+    ],
+    "extensions": []
+  },
+  "spruce-refined.glb": {
+    "file": "spruce-refined.glb",
+    "bytes": 1206852,
+    "tris": 15274,
+    "verts": 14829,
+    "meshes": [
+      [
+        null,
+        2170,
+        1725
+      ],
+      [
+        null,
+        13104,
+        13104
+      ]
+    ],
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "_MASS_NORMAL",
+      "_PAINT"
+    ],
+    "bbox_min": [
+      -2.85,
+      -0.43,
+      -3.04
+    ],
+    "bbox_max": [
+      2.94,
+      7.18,
+      3.17
+    ],
+    "size": [
+      5.79,
+      7.6,
+      6.21
+    ],
+    "extensions": []
+  },
+  "spruce-stylized-seed7.glb": {
+    "file": "spruce-stylized-seed7.glb",
+    "bytes": 365592,
+    "tris": 9542,
+    "verts": 5600,
+    "meshes": [
+      [
+        null,
+        2246,
+        1768
+      ],
+      [
+        null,
+        6720,
+        3528
+      ],
+      [
+        null,
+        576,
+        304
+      ]
+    ],
+    "materials": 3,
+    "textures": 0,
+    "images": 0,
+    "attrs": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -3.41,
+      -1.75,
+      -3.43
+    ],
+    "bbox_max": [
+      3.51,
+      9.16,
+      3.37
+    ],
+    "size": [
+      6.92,
+      10.91,
+      6.8
+    ],
+    "extensions": []
+  },
+  "grass-meadow.glb": {
+    "file": "grass-meadow.glb",
+    "bytes": 185284,
+    "tris": 1032,
+    "verts": 2064,
+    "meshes": [
+      [
+        "GrassMeadow",
+        1032,
+        2064
+      ]
+    ],
+    "materials": 1,
+    "textures": 1,
+    "images": 1,
+    "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ],
+    "bbox_min": [
+      -9.37,
+      0,
+      -9.28
+    ],
+    "bbox_max": [
+      8.97,
+      1.06,
+      9.42
+    ],
+    "size": [
+      18.34,
+      1.06,
+      18.7
+    ],
+    "extensions": []
+  },
+  "meadow-combined.glb": {
+    "file": "meadow-combined.glb",
+    "bytes": 2400684,
+    "tris": 17776,
+    "verts": 33769,
+    "meshes": [
+      [
+        "Mesh_1",
+        6144,
+        13693
+      ],
+      [
+        "Mesh_0",
+        1804,
+        1602
+      ],
+      [
+        "Mesh_1.001",
+        6552,
+        14597
+      ],
+      [
+        "Mesh_0.001",
+        2170,
+        1725
+      ],
+      [
+        "GrassMeadow",
+        1032,
+        2064
+      ],
+      [
+        "Circle.001",
+        62,
+        64
+      ],
+      [
+        "Cube.001",
+        12,
+        24
+      ]
+    ],
+    "materials": 7,
+    "textures": 6,
+    "images": 5,
+    "attrs": [
+      "COLOR_0",
+      "COLOR_1",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0",
+      "TEXCOORD_1",
+      "TEXCOORD_2"
+    ],
+    "bbox_min": [
+      -10,
+      -0.57,
+      -10
+    ],
+    "bbox_max": [
+      10,
+      7.18,
+      10
+    ],
+    "size": [
+      20,
+      7.75,
+      20
+    ],
+    "extensions": []
+  }
+}

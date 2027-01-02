@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 4,
+  "habit": "tree",
+  "name": "Oak",
+  "species": "oak",
+  "scientificName": "Quercus robur",
+  "description": "The English oak, a broad, long-lived tree with a rugged trunk and wide, spreading limbs. Its lobed leaves and acorns are classic woodland symbols.",
+  "tree": {
+    "trunk": {
+      "length": 4.2,
+      "radius": 0.55,
+      "taper": 0.4,
+      "sides": 10,
+      "sections": 8,
+      "lengthVariation": 0.12,
+      "bend": 0.22,
+      "twist": 0.5,
+      "twists": 3,
+      "twistStyle": "snake",
+      "spin": "random",
+      "twistCurve": 0,
+      "flare": 0.8,
+      "flareSections": 3
+    },
+    "branches": [
+      {
+        "count": 5,
+        "start": 0.45,
+        "end": 0.95,
+        "angle": 60,
+        "angleVariation": 0.25,
+        "spiral": 137.5,
+        "length": 0.85,
+        "lengthVariation": 0.25,
+        "radius": 0.62,
+        "taper": 0.45,
+        "sides": 5,
+        "sections": 3,
+        "bend": 0.25,
+        "gravity": 0.06,
+        "twist": 0.8,
+        "twists": 4,
+        "twistStyle": "snake",
+        "spin": "random",
+        "twistCurve": 0,
+        "followTwist": false,
+        "lengthProfile": [
+          {
+            "t": 0.45,
+            "value": 1
+          },
+          {
+            "t": 0.75,
+            "value": 0.9
+          },
+          {
+            "t": 1,
+            "value": 0.6
+          }
+        ],
+        "angleProfile": [
+          {
+            "t": 0.45,
+            "value": 1.15
+          },
+          {
+            "t": 1,
+            "value": 0.6
+          }
+        ]
+      },
+      {
+        "count": 3,
+        "start": 0.3,
+        "end": 1,
+        "angle": 48,
+        "angleVariation": 0.3,
+        "spiral": 137.5,
+        "length": 0.55,
+        "lengthVariation": 0.15,
+        "radius": 0.6,
+        "taper": 0.45,
+        "sides": 4,
+        "sections": 1,
+        "bend": 0.25,
+        "gravity": 0.1,
+        "twist": 0.6,
+        "twists": 3,
+        "twistStyle": "snake",
+        "spin": "random",
+        "twistCurve": 0,
+        "followTwist": false
+      },
+      {
+        "count": 3,
+        "start": 0.35,
+        "end": 1,
+        "angle": 42,
+        "angleVariation": 0.15,
+        "spiral": 137.5,
+        "length": 0.5,
+        "lengthVariation": 0.15,
+        "radius": 0.6,
+        "taper": 0.45,
+        "sides": 3,
+        "sections": 1,
+        "bend": 0.2,
+        "gravity": 0.15,
+        "twist": 0.6,
+        "twists": 3,
+        "twistStyle": "snake",
+        "spin": "random",
+        "twistCurve": 0,
+        "followTwist": false
+      }
+    ],
+    "roots": {
+      "count": 7,
+      "length": 0.3,
+      "lengthVariation": 0.3,
+      "radius": 0.4,
+      "angle": 10,
+      "bend": 0.35,
+      "sides": 6,
+      "sections": 4
+    },
+    "sculpts": []
+  },
+  "leaves": {
+    "type": "lobed",
+    "count": 11,
+    "shape": "card",
+    "size": 1.44,
+    "sizeVariation": 0.25,
+    "start": 0.05,
+    "angle": 50
+  },
+  "fruit": {
+    "type": "nut",
+    "count": 0.3,
+    "size": 0.09,
+    "sizeVariation": 0.2,
+    "hang": 0.3,
+    "sides": 6
+  },
+  "materials": {
+    "shading": "enchanted",
+    "bark": {
+      "type": "furrowed",
+      "color": "#2c2458",
+      "roughness": 0.85,
+      "map": "enchanted/bark-veins.png",
+      "normalMap": null
+    },
+    "leaf": {
+      "roughness": 0.8,
+      "map": "enchanted/leaf-lobed.png",
+      "alphaTest": 0.4
+    },
+    "innerGlow": {
+      "leaf": 1,
+      "veins": 1
+    }
+  },
+  "season": {
+    "leafColor": [
+      {
+        "t": 0,
+        "value": "#8ff0dc"
+      },
+      {
+        "t": 0.1,
+        "value": "#1fd0b4"
+      },
+      {
+        "t": 0.62,
+        "value": "#1fd0b4"
+      },
+      {
+        "t": 0.684,
+        "value": "#e33fc8"
+      },
+      {
+        "t": 0.97,
+        "value": "#e33fc8"
+      },
+      {
+        "t": 1,
+        "value": "#8ff0dc"
+      }
+    ],
+    "leafCoverage": [
+      {
+        "t": 0,
+        "value": 0.3
+      },
+      {
+        "t": 0.1,
+        "value": 1
+      },
+      {
+        "t": 0.62,
+        "value": 1
+      },
+      {
+        "t": 0.78,
+        "value": 0
+      },
+      {
+        "t": 0.96,
+        "value": 0
+      },
+      {
+        "t": 1,
+        "value": 0.3
+      }
+    ],
+    "fruit": [
+      {
+        "t": 0.25,
+        "value": 0
+      },
+      {
+        "t": 0.4,
+        "value": 1
+      },
+      {
+        "t": 0.62,
+        "value": 1
+      },
+      {
+        "t": 0.7,
+        "value": 0
+      }
+    ],
+    "fruitColor": [
+      {
+        "t": 0.35,
+        "value": "#7d9a3a"
+      },
+      {
+        "t": 0.55,
+        "value": "#8a5a2b"
+      }
+    ],
+    "leafPalettes": [
+      {
+        "leafColor": [
+          {
+            "t": 0,
+            "value": "#8ff0dc"
+          },
+          {
+            "t": 0.1,
+            "value": "#1fd0b4"
+          },
+          {
+            "t": 0.62,
+            "value": "#1fd0b4"
+          },
+          {
+            "t": 0.684,
+            "value": "#e33fc8"
+          },
+          {
+            "t": 0.97,
+            "value": "#e33fc8"
+          },
+          {
+            "t": 1,
+            "value": "#8ff0dc"
+          }
+        ],
+        "accent": "#5cf7e0"
+      },
+      {
+        "leafColor": [
+          {
+            "t": 0,
+            "value": "#93e6fa"
+          },
+          {
+            "t": 0.1,
+            "value": "#20bde0"
+          },
+          {
+            "t": 0.62,
+            "value": "#20bde0"
+          },
+          {
+            "t": 0.684,
+            "value": "#b23ff0"
+          },
+          {
+            "t": 0.97,
+            "value": "#b23ff0"
+          },
+          {
+            "t": 1,
+            "value": "#93e6fa"
+          }
+        ],
+        "accent": "#62e3ff"
+      },
+      {
+        "leafColor": [
+          {
+            "t": 0,
+            "value": "#a9d8ff"
+          },
+          {
+            "t": 0.1,
+            "value": "#3aa6e8"
+          },
+          {
+            "t": 0.62,
+            "value": "#3aa6e8"
+          },
+          {
+            "t": 0.684,
+            "value": "#d24ae6"
+          },
+          {
+            "t": 0.97,
+            "value": "#d24ae6"
+          },
+          {
+            "t": 1,
+            "value": "#a9d8ff"
+          }
+        ],
+        "accent": "#8ab8ff"
+      }
+    ]
+  },
+  "wind": {
+    "trunk": 0.08,
+    "branches": 0.3,
+    "leaves": 0.6,
+    "frequency": 0.9
+  },
+  "variation": {
+    "color": 0.1,
+    "growth": 0.1,
+    "season": 0.05
+  }
+}

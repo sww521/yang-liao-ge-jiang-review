@@ -1,0 +1,5 @@
+bakePlant OK
+wood verts=4537 index=19038
+leaves verts=4032 index=23040
+fruit verts=630 index=3600
+exportBakedPlant in Node FAIL: ReferenceError document is not defined (GLTFExporter processImage needs canvas). Geometry validated; texture export needs browser.

@@ -1,0 +1,101 @@
+// YLJ tree wind prototype effect (UNVERIFIED in Creator 3.8.6, E3 pending)
+// Data mapping from tree.js windAttributes (see COCOS-WIND-SHADER-FEASIBILITY.md):
+//   TEXCOORD_1 (a_uv1): x = branch sway weight, y = leaf flutter weight
+//   TEXCOORD_2 (a_uv2): x = trunk sway weight,  y = per-part random phase
+// Phase also offset by world position so multiple trees do not sway in sync.
+// IMPORTANT: shadow-caster pass must use the same vertex displacement (same vs entry
+// or a shadow vs including windDisplacement), otherwise shadows detach from crowns.
+CCEffect %{
+  techniques:
+  - name: opaque
+    passes:
+    - vert: tree-wind-vs
+      frag: tree-wind-fs
+      properties: &props
+        mainTexture: { value: white }
+        mainColor: { value: [1, 1, 1, 1] }
+        windStrength: { value: 0.12 }
+        windFrequency: { value: 1.4 }
+      depthStencilState:
+        depthTest: true
+        depthWrite: true
+      rasterizerState:
+        cullMode: none
+    - vert: tree-wind-vs
+      frag: tree-wind-shadow-fs
+      phase: shadow-caster
+      properties: *props
+      depthStencilState:
+        depthTest: true
+        depthWrite: true
+      rasterizerState:
+        cullMode: none
+}%
+
+CCProgram tree-wind-vs %{
+  precision highp float;
+  #include <legacy/input>
+  #include <legacy/constants>
+  in vec3 a_position;
+  in vec3 a_normal;
+  in vec2 a_uv0;
+  in vec2 a_uv1;
+  in vec2 a_uv2;
+  in vec4 a_color;
+  out vec2 v_uv0;
+  out vec4 v_color;
+  out vec3 v_normalW;
+  uniform WindParams {
+    float windStrength;
+    float windFrequency;
+  };
+  vec3 windDisplacement(vec3 pos, vec2 w1, vec2 w2, float t, float phase) {
+    float trunk = w2.x;
+    float branch = w1.x;
+    float flutter = w1.y;
+    float sway = sin(t * windFrequency + phase) * 0.6
+               + sin(t * windFrequency * 2.17 + phase * 1.7) * 0.4;
+    float flut = sin(t * windFrequency * 5.3 + w2.y * 6.2831 + phase) * flutter;
+    vec2 dir = vec2(0.83, 0.55);
+    vec2 offset = dir * windStrength * (sway * (trunk * 0.35 + branch) + flut * 0.35);
+    return vec3(offset.x, flut * windStrength * 0.12, offset.y);
+  }
+  void main() {
+    vec4 worldPos = cc_matWorld * vec4(a_position, 1.0);
+    float phase = dot(worldPos.xz, vec2(0.37, 0.53));
+    worldPos.xyz += windDisplacement(a_position, a_uv1, a_uv2, cc_time.x, phase);
+    gl_Position = cc_matViewProj * worldPos;
+    v_uv0 = a_uv0;
+    v_color = a_color;
+    v_normalW = normalize((cc_matWorldIT * vec4(a_normal, 0.0)).xyz);
+  }
+}%
+
+CCProgram tree-wind-fs %{
+  precision highp float;
+  uniform sampler2D mainTexture;
+  uniform vec4 mainColor;
+  in vec2 v_uv0;
+  in vec4 v_color;
+  in vec3 v_normalW;
+  out vec4 fragColor;
+  void main() {
+    vec4 tex = texture(mainTexture, v_uv0);
+    if (tex.a < 0.42) discard;
+    float ndl = clamp(dot(normalize(v_normalW), normalize(vec3(0.45, 0.8, 0.35))) * 0.5 + 0.5, 0.35, 1.0);
+    fragColor = vec4(tex.rgb * v_color.rgb * mainColor.rgb * ndl, 1.0);
+  }
+}%
+
+CCProgram tree-wind-shadow-fs %{
+  precision highp float;
+  uniform sampler2D mainTexture;
+  in vec2 v_uv0;
+  in vec4 v_color;
+  in vec3 v_normalW;
+  out vec4 fragColor;
+  void main() {
+    if (texture(mainTexture, v_uv0).a < 0.42) discard;
+    fragColor = vec4(1.0);
+  }
+}%
