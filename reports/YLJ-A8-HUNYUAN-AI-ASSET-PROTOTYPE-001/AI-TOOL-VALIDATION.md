@@ -1,0 +1,2 @@
+# AI-TOOL-VALIDATION
+见TASK-RESULT-FINAL与evidence/hunyuan原始日志。E3 UNVERIFIED。
