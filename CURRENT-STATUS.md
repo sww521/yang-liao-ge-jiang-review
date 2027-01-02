@@ -1,3 +1,11 @@
+## 2027-01-02 全量盘点纠偏与岗位调整最终收口（YLJ-WORK-INVENTORY-ROLE-RESET-001 V1.1）
+- 盘点纠偏完成：最终分类 A5/B0/C3/D1/E5，总登记 14 项，未结 9 项，完成或关闭 5 项。原 A 类标题 5 正文 6、"14 项未结"口径错误已纠正；视觉能力考核 YLJ-VISUAL-COGNITION-TRAINING-001 移入 E 类（考核不通过但任务已完成，一次整改已用、不追加训练）。
+- 岗位调整已生效：阿九停止独立复杂场景美术创作，转工程实现/资源整理/资产导入/技术验证/性能优化/自动化检查/证据收口。
+- A 类五项交 ChatGPT 复审：森林 REFINE、水体 E3 缺陷闭环、草地图集 E3 证据收口、混元资产收口（实际目录 reports/YLJ-A8-HUNYUAN-AI-ASSET-PROTOTYPE-001/final-close-001/，E3 UNVERIFIED）、tree.js 草地样板。当前没有 B 类新施工任务。
+- 工作区实查：~/workspace/yang-* 共 102 个目录（原"约 110"纠正），Git 仓库 0 个，逐项清单在本任务 evidence/workspace-census.txt；无法核实：Windows 正式工程当前状态、草地整改与 A8 美术方向旁聊现场、仓库分支/PR。
+- 技能核查：proof_of_work 与 defect-fixing-verification-loop 原声称无证据，登记未证实/未使用。
+- 本轮未修改正式工程、正式资源、主角羊与冻结设计；未新增美术创作，未启动未批准施工。目录 reports/YLJ-WORK-INVENTORY-ROLE-RESET-001/，最终 HEAD 见本轮提交（推送后以 list_commits 为准）。下一步等 ChatGPT 按序复审五项 A 类。
+
 ## 2027-01-02 全量盘点与岗位调整（YLJ-WORK-INVENTORY-ROLE-RESET-001）
 - 阿九停独立复杂场景美术创作,转工程实现/资源整理/资产导入/技术验证/性能优化/自动化检查/证据收口。已有成果保留待审不删不覆盖。
 - 登记14项: A已提交待复审6、B可继续0、C美术暂停3、D未批准1(正式集成)、E完成关闭4。目录 reports/YLJ-WORK-INVENTORY-ROLE-RESET-001/。
